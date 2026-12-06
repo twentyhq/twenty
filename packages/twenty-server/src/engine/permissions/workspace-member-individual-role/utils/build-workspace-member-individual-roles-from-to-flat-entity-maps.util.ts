@@ -10,7 +10,7 @@ import { fromRoleManifestToUniversalFlatRole } from 'src/engine/core-modules/app
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import {
-  API_KEYS_INDIVIDUAL_ROLE_HOLDER_NAME,
+  API_KEYS_INDIVIDUAL_ROLE_PRINCIPAL_NAME,
   WORKSPACE_MEMBER_INDIVIDUAL_ROLE_LABEL_PREFIX,
   WORKSPACE_MEMBER_INDIVIDUAL_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE,
 } from 'src/engine/permissions/workspace-member-individual-role/constants/workspace-member-individual-role.constant';
@@ -212,19 +212,19 @@ export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
   };
 
   const desiredEntities = individualRoles.map(
-    ({ holder, recordsPermissions, unreadableNestedFields }) => {
+    ({ principal, recordsPermissions, unreadableNestedFields }) => {
       const roleUniversalIdentifier =
-        getWorkspaceMemberIndividualRoleUniversalIdentifier({ holder });
+        getWorkspaceMemberIndividualRoleUniversalIdentifier({ principal });
       const roleManifest: RoleManifest = {
         universalIdentifier: roleUniversalIdentifier,
         // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
         label: `${WORKSPACE_MEMBER_INDIVIDUAL_ROLE_LABEL_PREFIX}${
-          holder.type === 'apiKeys'
-            ? API_KEYS_INDIVIDUAL_ROLE_HOLDER_NAME
-            : holder.userWorkspaceId
+          principal.type === 'apiKeys'
+            ? API_KEYS_INDIVIDUAL_ROLE_PRINCIPAL_NAME
+            : principal.userWorkspaceId
         }`,
         description:
-          holder.type === 'apiKeys'
+          principal.type === 'apiKeys'
             ? 'Permissions of API keys'
             : 'Permissions of one workspace member',
         icon: 'IconLock',
@@ -287,8 +287,8 @@ export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
         },
         // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
         roleTarget:
-          holder.type === 'userWorkspace'
-            ? buildRoleTarget(holder.userWorkspaceId)
+          principal.type === 'userWorkspace'
+            ? buildRoleTarget(principal.userWorkspaceId)
             : undefined,
         ...recordsPermissionsEntities,
         fieldPermissions: withUnreadableNestedFields({

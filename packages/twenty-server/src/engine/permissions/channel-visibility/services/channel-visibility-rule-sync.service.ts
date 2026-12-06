@@ -14,11 +14,11 @@ import {
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
-import { buildAgentChatThreadHolderObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-holder-object-records-permissions.util';
+import { buildAgentChatThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-principal-object-records-permissions.util';
 import { findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-user-workspace-id.util';
 import { CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/channel-child-object-universal-identifiers.constant';
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
-import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { WorkspaceMemberIndividualRoleService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -84,7 +84,7 @@ export class ChannelVisibilityRuleSyncService {
         ),
       );
 
-    const holders: WorkspaceMemberIndividualRoleHolder[] = [
+    const principals: WorkspaceMemberIndividualRolePrincipal[] = [
       ...Object.keys(flatWorkspaceMemberMaps.idByUserWorkspaceId).map(
         (userWorkspaceId) => ({
           type: 'userWorkspace' as const,
@@ -119,12 +119,12 @@ export class ChannelVisibilityRuleSyncService {
 
     await this.workspaceMemberIndividualRoleService.syncIndividualRoles({
       workspaceId,
-      individualRoles: holders.map((holder) => ({
-        holder,
+      individualRoles: principals.map((principal) => ({
+        principal,
         recordsPermissions: {
           objects: [
             buildChannelVisibilityObjectRecordsPermissions({
-              holder,
+              principal,
               channels: messageChannels,
               objectUniversalIdentifier: message.universalIdentifier,
               associationRelationFieldUniversalIdentifier:
@@ -147,7 +147,7 @@ export class ChannelVisibilityRuleSyncService {
               canUpdateRecords: false,
             }),
             buildChannelVisibilityObjectRecordsPermissions({
-              holder,
+              principal,
               channels: calendarChannels,
               objectUniversalIdentifier: calendarEvent.universalIdentifier,
               associationRelationFieldUniversalIdentifier:
@@ -166,8 +166,8 @@ export class ChannelVisibilityRuleSyncService {
               canUpdateRecords: true,
             }),
             ...(isDefined(agentChatChannelAccess)
-              ? buildAgentChatThreadHolderObjectRecordsPermissions({
-                  holder,
+              ? buildAgentChatThreadPrincipalObjectRecordsPermissions({
+                  principal,
                   ...agentChatChannelAccess,
                 })
               : []),

@@ -18,7 +18,7 @@ import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs
 
 import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { type ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
-import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -27,15 +27,15 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 const { agentChatThread, agentChatThreadParticipant } = STANDARD_OBJECTS;
 
-const JONY: WorkspaceMemberIndividualRoleHolder = {
+const JONY: WorkspaceMemberIndividualRolePrincipal = {
   type: 'userWorkspace',
   userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
 };
-const PHIL: WorkspaceMemberIndividualRoleHolder = {
+const PHIL: WorkspaceMemberIndividualRolePrincipal = {
   type: 'userWorkspace',
   userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.PHIL,
 };
-const API_KEYS: WorkspaceMemberIndividualRoleHolder = { type: 'apiKeys' };
+const API_KEYS: WorkspaceMemberIndividualRolePrincipal = { type: 'apiKeys' };
 
 const setRuleAccess = async (value: boolean) => {
   await updateFeatureFlag({
@@ -56,11 +56,11 @@ const waitForRuleSync = async () => {
   await waitForAllJobsToFinish();
 };
 
-const findHolderRules = async ({
-  holder,
+const findPrincipalRules = async ({
+  principal,
   objectUniversalIdentifier,
 }: {
-  holder: WorkspaceMemberIndividualRoleHolder;
+  principal: WorkspaceMemberIndividualRolePrincipal;
   objectUniversalIdentifier: string;
 }) => {
   const { rolesPermissions, flatRoleMaps, flatObjectMetadataMaps } =
@@ -73,7 +73,7 @@ const findHolderRules = async ({
     ]);
   const roleId =
     flatRoleMaps.byUniversalIdentifier[
-      getWorkspaceMemberIndividualRoleUniversalIdentifier({ holder })
+      getWorkspaceMemberIndividualRoleUniversalIdentifier({ principal })
     ]?.id;
   const objectMetadataId =
     flatObjectMetadataMaps.byUniversalIdentifier[objectUniversalIdentifier]?.id;
@@ -91,12 +91,12 @@ const findHolderRules = async ({
   }));
 };
 
-const findHolderChannelIds = async (
-  holder: WorkspaceMemberIndividualRoleHolder,
+const findPrincipalChannelIds = async (
+  principal: WorkspaceMemberIndividualRolePrincipal,
 ): Promise<string[]> =>
   (
-    await findHolderRules({
-      holder,
+    await findPrincipalRules({
+      principal,
       objectUniversalIdentifier: agentChatThread.universalIdentifier,
     })
   ).flatMap(({ value }) => (Array.isArray(value) ? value : []));
@@ -127,8 +127,8 @@ describe('Chat rules written into individual roles (integration)', () => {
     await setRuleAccess(false);
 
     expect(
-      await findHolderRules({
-        holder: JONY,
+      await findPrincipalRules({
+        principal: JONY,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toEqual([]);
@@ -137,8 +137,8 @@ describe('Chat rules written into individual roles (integration)', () => {
   it('writes the chats a member owns, takes part in or shares a direct message in, and their own participant row, once the flag is on', async () => {
     await setRuleAccess(true);
 
-    const threadRules = await findHolderRules({
-      holder: JONY,
+    const threadRules = await findPrincipalRules({
+      principal: JONY,
       objectUniversalIdentifier: agentChatThread.universalIdentifier,
     });
 
@@ -158,8 +158,8 @@ describe('Chat rules written into individual roles (integration)', () => {
       ),
     ).toHaveLength(1);
     expect(
-      await findHolderRules({
-        holder: JONY,
+      await findPrincipalRules({
+        principal: JONY,
         objectUniversalIdentifier:
           agentChatThreadParticipant.universalIdentifier,
       }),
@@ -168,8 +168,8 @@ describe('Chat rules written into individual roles (integration)', () => {
 
   it('writes no rule for a member whose roles do not grant AI', async () => {
     expect(
-      await findHolderRules({
-        holder: PHIL,
+      await findPrincipalRules({
+        principal: PHIL,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toEqual([]);
@@ -187,7 +187,7 @@ describe('Chat rules written into individual roles (integration)', () => {
     channelId = created.body.data.createAgentChatChannel.id;
     await waitForRuleSync();
 
-    expect(await findHolderChannelIds(JONY)).not.toContain(channelId);
+    expect(await findPrincipalChannelIds(JONY)).not.toContain(channelId);
 
     assertGraphQLSuccessfulResponse(
       await makeMetadataApiRequest({
@@ -200,14 +200,14 @@ describe('Chat rules written into individual roles (integration)', () => {
     );
     await waitForRuleSync();
 
-    expect(await findHolderChannelIds(JONY)).toContain(channelId);
+    expect(await findPrincipalChannelIds(JONY)).toContain(channelId);
   });
 
   it('lets API keys reach the chats of every channel, and only those', async () => {
-    expect(await findHolderChannelIds(API_KEYS)).toContain(channelId);
+    expect(await findPrincipalChannelIds(API_KEYS)).toContain(channelId);
     expect(
-      await findHolderRules({
-        holder: API_KEYS,
+      await findPrincipalRules({
+        principal: API_KEYS,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toEqual([expect.objectContaining({ canReadRecords: true })]);
@@ -228,8 +228,8 @@ describe('Chat rules written into individual roles (integration)', () => {
     await setJonyRole(guestRoleId);
 
     expect(
-      await findHolderRules({
-        holder: JONY,
+      await findPrincipalRules({
+        principal: JONY,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toEqual([]);
@@ -237,8 +237,8 @@ describe('Chat rules written into individual roles (integration)', () => {
     await setJonyRole(memberRoleId);
 
     expect(
-      await findHolderRules({
-        holder: JONY,
+      await findPrincipalRules({
+        principal: JONY,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).not.toEqual([]);
@@ -248,14 +248,14 @@ describe('Chat rules written into individual roles (integration)', () => {
     await setRuleAccess(false);
 
     expect(
-      await findHolderRules({
-        holder: JONY,
+      await findPrincipalRules({
+        principal: JONY,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toEqual([]);
     expect(
-      await findHolderRules({
-        holder: API_KEYS,
+      await findPrincipalRules({
+        principal: API_KEYS,
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toEqual([]);

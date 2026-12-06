@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-thread-child-object-universal-identifiers.constant';
 import { buildAgentChatThreadObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-object-records-permissions.util';
-import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
 
 const buildNoAccessObjects = (
@@ -14,18 +14,18 @@ const buildNoAccessObjects = (
     objectUniversalIdentifier,
   }));
 
-export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
-  holder,
+export const buildAgentChatThreadPrincipalObjectRecordsPermissions = ({
+  principal,
   agentChatChannelIdsByUserWorkspaceId,
   allAgentChatChannelIds,
 }: {
-  holder: WorkspaceMemberIndividualRoleHolder;
+  principal: WorkspaceMemberIndividualRolePrincipal;
   agentChatChannelIdsByUserWorkspaceId: Map<string, string[]>;
   allAgentChatChannelIds: string[];
 }): ObjectRecordsPermissionsManifest[] => {
   const accessibleChannelIds =
-    holder.type === 'userWorkspace'
-      ? agentChatChannelIdsByUserWorkspaceId.get(holder.userWorkspaceId)
+    principal.type === 'userWorkspace'
+      ? agentChatChannelIdsByUserWorkspaceId.get(principal.userWorkspaceId)
       : allAgentChatChannelIds;
 
   if (!isDefined(accessibleChannelIds)) {
@@ -39,9 +39,9 @@ export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
   return [
     ...buildAgentChatThreadObjectRecordsPermissions({
       roleUniversalIdentifier:
-        getWorkspaceMemberIndividualRoleUniversalIdentifier({ holder }),
+        getWorkspaceMemberIndividualRoleUniversalIdentifier({ principal }),
       accessibleChannelIds,
-      isHeldByWorkspaceMember: holder.type === 'userWorkspace',
+      isHeldByWorkspaceMember: principal.type === 'userWorkspace',
     }),
     ...buildNoAccessObjects(
       AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
