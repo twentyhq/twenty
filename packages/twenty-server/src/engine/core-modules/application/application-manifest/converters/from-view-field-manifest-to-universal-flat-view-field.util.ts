@@ -33,6 +33,7 @@ export const fromViewFieldManifestToUniversalFlatViewField = ({
       viewFieldManifest.relationTargetFieldMetadataUniversalIdentifier ?? null,
     universalRelationScope: viewFieldManifest.relationScope ?? null,
     label: normalizeViewFieldLabel(viewFieldManifest.label ?? null),
+    // TODO: read the rule from the manifest once apps can write field rules
     conditionalAvailability: null,
     universalOverrides: null,
     createdAt: now,
