@@ -7,7 +7,7 @@ import { BooleanValue } from '../BooleanValue';
 runComponentConformance({
   name: 'BooleanValue',
   element: <BooleanValue value trueLabel="Yes" falseLabel="No" />,
-  refInstanceOf: HTMLDivElement,
+  refInstanceOf: HTMLSpanElement,
 });
 
 it('shows the caller label for the value with a decorative icon', () => {
@@ -44,4 +44,10 @@ it('keeps its height but shows nothing for a missing value', () => {
   );
 
   expect(screen.getByTestId('value')).toBeEmptyDOMElement();
+});
+
+it('falls back to English labels', () => {
+  render(<BooleanValue value={false} data-testid="value" />);
+
+  expect(screen.getByTestId('value')).toHaveTextContent('False');
 });

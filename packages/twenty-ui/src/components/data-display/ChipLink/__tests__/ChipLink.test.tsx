@@ -3,19 +3,19 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
-import { RoundedLink } from '../RoundedLink';
+import { ChipLink } from '../ChipLink';
 
 runComponentConformance({
-  name: 'RoundedLink',
-  element: <RoundedLink href="https://twenty.com">twenty.com</RoundedLink>,
+  name: 'ChipLink',
+  element: <ChipLink href="https://twenty.com">twenty.com</ChipLink>,
   refInstanceOf: HTMLAnchorElement,
 });
 
 it('opens safe destinations in a new tab and drops unsafe ones', () => {
   render(
     <>
-      <RoundedLink href="twenty.com">Website</RoundedLink>
-      <RoundedLink href="javascript:alert(1)">Unsafe</RoundedLink>
+      <ChipLink href="twenty.com">Website</ChipLink>
+      <ChipLink href="javascript:alert(1)">Unsafe</ChipLink>
     </>,
   );
 
@@ -23,15 +23,15 @@ it('opens safe destinations in a new tab and drops unsafe ones', () => {
 
   expect(link).toHaveAttribute('href', 'https://twenty.com');
   expect(link).toHaveAttribute('target', '_blank');
-  expect(link).toHaveAttribute('rel', 'noreferrer');
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   expect(screen.getByText('Unsafe').closest('a')).not.toHaveAttribute('href');
 });
 
 it('renders nothing without a label', () => {
   const { container } = render(
     <>
-      <RoundedLink href="https://twenty.com" />
-      <RoundedLink href="https://twenty.com">{''}</RoundedLink>
+      <ChipLink href="https://twenty.com" />
+      <ChipLink href="https://twenty.com">{''}</ChipLink>
     </>,
   );
 
@@ -51,9 +51,9 @@ it('keeps the click on the link instead of the surrounding row', async () => {
       onClick={handleRowClick}
       onKeyDown={handleRowKeyDown}
     >
-      <RoundedLink href="mailto:hello@twenty.com" onClick={handleLinkClick}>
+      <ChipLink href="mailto:hello@twenty.com" onClick={handleLinkClick}>
         hello@twenty.com
-      </RoundedLink>
+      </ChipLink>
     </div>,
   );
 
@@ -65,9 +65,9 @@ it('keeps the click on the link instead of the surrounding row', async () => {
 
 it('isolates the label direction so it can be ellipsized inside the chip', () => {
   render(
-    <RoundedLink href="tel:+972521234567" dir="ltr">
+    <ChipLink href="tel:+972521234567" dir="ltr">
       +972 52 123 4567
-    </RoundedLink>,
+    </ChipLink>,
   );
 
   const link = screen.getByRole('link', { name: '+972 52 123 4567' });

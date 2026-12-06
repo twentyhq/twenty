@@ -4,29 +4,27 @@ import { type MouseEvent } from 'react';
 
 import { getSafeUrl } from '@ui/utilities/utils/getSafeUrl';
 
-import { linkifyText } from './internal/linkifyText';
-import styles from './LinkifiedText.module.scss';
-import { type LinkifiedTextProps } from './types/LinkifiedTextProps';
+import { splitTextIntoLinkSegments } from './internal/splitTextIntoLinkSegments';
+import styles from './AutoLinkText.module.scss';
+import { type AutoLinkTextProps } from './types/AutoLinkTextProps';
 
 const stopPropagation = (event: MouseEvent<HTMLAnchorElement>) =>
   event.stopPropagation();
 
-export const LinkifiedText = ({
+export const AutoLinkText = ({
   children,
   render,
   ref,
   ...props
-}: LinkifiedTextProps) => {
-  const text = children ?? '';
-
+}: AutoLinkTextProps) => {
   return useRender({
     defaultTagName: 'span',
     render,
     ref,
-    enabled: isNonEmptyString(text),
+    enabled: isNonEmptyString(children),
     props: {
       ...props,
-      children: linkifyText(text).map((segment, index) =>
+      children: splitTextIntoLinkSegments(children).map((segment, index) =>
         segment.type === 'link' ? (
           <a
             key={index}

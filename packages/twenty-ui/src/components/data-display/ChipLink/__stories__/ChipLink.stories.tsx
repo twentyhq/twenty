@@ -2,14 +2,14 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type MouseEvent } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { RoundedLink, OverflowingList } from '@ui/components';
+import { ChipLink, OverflowingList } from '@ui/components';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
-const meta: Meta<typeof RoundedLink> = {
-  id: 'ui-data-display-roundedlink',
-  title: 'UI/Components/Data display/RoundedLink',
-  component: RoundedLink,
+const meta: Meta<typeof ChipLink> = {
+  id: 'ui-data-display-chiplink',
+  title: 'UI/Components/Data display/ChipLink',
+  component: ChipLink,
   decorators: [ComponentDecorator],
   parameters: {
     container: { width: 320 },
@@ -27,7 +27,7 @@ const meta: Meta<typeof RoundedLink> = {
 
 export default meta;
 
-type Story = StoryObj<typeof RoundedLink>;
+type Story = StoryObj<typeof ChipLink>;
 
 export const Display: Story = {};
 
@@ -50,9 +50,9 @@ export const InOverflowingList: Story = {
   render: () => (
     <OverflowingList showOverflowCount overflowLabel="Show all links">
       {CONTACT_LINKS.map(({ href, label, dir }) => (
-        <RoundedLink key={href} href={href} dir={dir}>
+        <ChipLink key={href} href={href} dir={dir}>
           {label}
-        </RoundedLink>
+        </ChipLink>
       ))}
     </OverflowingList>
   ),
@@ -61,7 +61,7 @@ export const InOverflowingList: Story = {
 export const Truncated: Story = {
   render: (args) => (
     <div style={{ width: 120 }}>
-      <RoundedLink {...args} dir="ltr" />
+      <ChipLink {...args} dir="ltr" />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -102,7 +102,7 @@ export const ClickAndKeyboard: Story = {
       onClick={handleRowClick}
       onKeyDown={handleRowKeyDown}
     >
-      <RoundedLink {...args} />
+      <ChipLink {...args} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -150,12 +150,12 @@ export const CatalogDark: Story = {
 export const RightToLeft: Story = {
   render: () => (
     <div dir="rtl" style={{ display: 'flex', gap: 4 }}>
-      <RoundedLink href="tel:+972521234567" dir="ltr">
+      <ChipLink href="tel:+972521234567" dir="ltr">
         +972 52 123 4567
-      </RoundedLink>
-      <RoundedLink href="mailto:john.levi@globex.co.il">
+      </ChipLink>
+      <ChipLink href="mailto:john.levi@globex.co.il">
         john.levi@globex.co.il
-      </RoundedLink>
+      </ChipLink>
     </div>
   ),
   play: async ({ canvasElement }) => {

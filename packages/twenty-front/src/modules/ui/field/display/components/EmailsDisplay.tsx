@@ -5,7 +5,7 @@ import { type FieldEmailsValue } from '@/object-record/record-field/ui/types/Fie
 import { OverflowingList } from 'twenty-ui/components/layout';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
-import { RoundedLink } from 'twenty-ui/components/data-display';
+import { ChipLink } from 'twenty-ui/components/data-display';
 
 type EmailsDisplayProps = {
   value?: FieldEmailsValue;
@@ -45,25 +45,25 @@ export const EmailsDisplay = ({
   return isFocused ? (
     <OverflowingList overflowLabel={t`Show all items`} showOverflowCount>
       {emails.map((email, index) => (
-        <RoundedLink
+        <ChipLink
           key={index}
           href={`mailto:${email}`}
           onClick={(event) => onEmailClick?.(email, event)}
         >
           {email}
-        </RoundedLink>
+        </ChipLink>
       ))}
     </OverflowingList>
   ) : (
     <StyledContainer>
       {emails.map((email, index) => (
-        <RoundedLink
+        <ChipLink
           key={index}
           href={`mailto:${email}`}
           onClick={(event) => onEmailClick?.(email, event)}
         >
           {email}
-        </RoundedLink>
+        </ChipLink>
       ))}
     </StyledContainer>
   );

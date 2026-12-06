@@ -1,8 +1,8 @@
 import { type ComponentProps } from 'react';
 
-import { type RoundedLink } from '../src/components/data-display/RoundedLink/RoundedLink';
+import { type ChipLink } from '../src/components/data-display/ChipLink/ChipLink';
 
-export const ROUNDED_LINK_PROP_DESCRIPTIONS = {
+export const CHIP_LINK_PROP_DESCRIPTIONS = {
   href: 'Link destination. Values without a scheme get https; unsafe protocols render the chip without an href.',
   children:
     'Visible label, also the accessible name. An empty or missing label renders nothing.',
@@ -15,4 +15,4 @@ export const ROUNDED_LINK_PROP_DESCRIPTIONS = {
   className: 'CSS class applied to the link root.',
   style: 'Inline styles applied to the link root.',
   render: 'Replaces the link root element, for example with a router link.',
-} satisfies Partial<Record<keyof ComponentProps<typeof RoundedLink>, string>>;
+} satisfies Partial<Record<keyof ComponentProps<typeof ChipLink>, string>>;

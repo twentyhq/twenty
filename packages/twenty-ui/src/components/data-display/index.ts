@@ -13,10 +13,14 @@ export type { AssistantAvatarFace } from './AssistantAvatar/types/AssistantAvata
 export type { AssistantAvatarProps } from './AssistantAvatar/types/AssistantAvatarProps';
 export type { AssistantAvatarShape } from './AssistantAvatar/types/AssistantAvatarShape';
 export type { AssistantAvatarSize } from './AssistantAvatar/types/AssistantAvatarSize';
+export { AutoLinkText } from './AutoLinkText/AutoLinkText';
+export type { AutoLinkTextProps } from './AutoLinkText/types/AutoLinkTextProps';
 export { AvatarGroup } from './AvatarGroup/AvatarGroup';
 export type { AvatarGroupProps } from './AvatarGroup/types/AvatarGroupProps';
 export { BooleanValue } from './BooleanValue/BooleanValue';
 export type { BooleanValueProps } from './BooleanValue/types/BooleanValueProps';
+export { ChipLink } from './ChipLink/ChipLink';
+export type { ChipLinkProps } from './ChipLink/types/ChipLinkProps';
 export { CommandBlock } from './CommandBlock/CommandBlock';
 export type { CommandBlockProps } from './CommandBlock/types/CommandBlockProps';
 export { DetailsRow } from './DetailsRow/DetailsRow';
@@ -27,12 +31,8 @@ export type { JsonNodeHighlighting } from './JsonTree/types/JsonNodeHighlighting
 export type { JsonTreeEntry } from './JsonTree/types/JsonTreeEntry';
 export type { JsonTreeProps } from './JsonTree/types/JsonTreeProps';
 export type { ShouldExpandNodeInitiallyProps } from './JsonTree/types/ShouldExpandNodeInitiallyProps';
-export { LinkifiedText } from './LinkifiedText/LinkifiedText';
-export type { LinkifiedTextProps } from './LinkifiedText/types/LinkifiedTextProps';
 export { MetricRow } from './MetricRow/MetricRow';
 export type { MetricRowProps } from './MetricRow/types/MetricRowProps';
-export { RoundedLink } from './RoundedLink/RoundedLink';
-export type { RoundedLinkProps } from './RoundedLink/types/RoundedLinkProps';
 export { StackIcon } from './StackIcon/StackIcon';
 export type { StackIconProps } from './StackIcon/types/StackIconProps';
 export { TextLink } from './TextLink/TextLink';

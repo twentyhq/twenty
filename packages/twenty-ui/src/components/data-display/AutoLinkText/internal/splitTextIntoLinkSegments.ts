@@ -1,18 +1,20 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-type LinkifiedTextSegment = {
+type AutoLinkTextSegment = {
   type: 'text' | 'link';
   content: string;
 };
 
 const URL_REGEX = /https?:\/\/[^\s<>[\]]+[^\s<>[\].,;:!?)]/g;
 
-export const linkifyText = (text: string): LinkifiedTextSegment[] => {
+export const splitTextIntoLinkSegments = (
+  text: string,
+): AutoLinkTextSegment[] => {
   if (!text.includes('http')) {
     return isNonEmptyString(text) ? [{ type: 'text', content: text }] : [];
   }
 
-  const segments: LinkifiedTextSegment[] = [];
+  const segments: AutoLinkTextSegment[] = [];
   let lastIndex = 0;
 
   for (const match of text.matchAll(URL_REGEX)) {

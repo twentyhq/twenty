@@ -1,6 +1,6 @@
 import { type useRender } from '@base-ui/react/use-render';
 
-export type RoundedLinkProps = Omit<
+export type ChipLinkProps = Omit<
   useRender.ComponentProps<'a'>,
   'children' | 'color' | 'href'
 > & {

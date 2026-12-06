@@ -1,4 +1,4 @@
 declare const classNames: {
-  readonly roundedLink: 'roundedLink';
+  readonly chipLink: 'chipLink';
 };
 export default classNames;

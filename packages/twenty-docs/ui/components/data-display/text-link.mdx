@@ -10,7 +10,7 @@ import TextLinkReference from '/snippets/ui/generated/components/data-display/te
 
 ## Overview
 
-`TextLink` renders inline, underlined link text that inherits the surrounding color. Use it for a single email, phone number, or URL in a dense layout where a [RoundedLink](/ui/components/data-display/rounded-link) would be too heavy.
+`TextLink` renders inline, underlined link text that inherits the surrounding color. Use it for a single email, phone number, or URL in a dense layout where a [ChipLink](/ui/components/data-display/chip-link) would be too heavy.
 
 <StoryEmbed
   storyId="ui-data-display-textlink--display"
@@ -36,9 +36,9 @@ The application builds the destination and formats the content.
 
 Links open in a new tab with `rel="noopener noreferrer"`. Destinations without a scheme get `https://`. Unsafe protocols render the content without an `href`.
 
-Content stays on one line and is ellipsized at the container width. Pass `maxWidth` as pixels or a CSS length to bound it further.
+Content stays on one line, flows inline with surrounding text, and is ellipsized when it is wider than its container.
 
-Unlike `RoundedLink`, clicks propagate. Stop propagation in `onClick` when the link sits inside a clickable row.
+Unlike `ChipLink`, clicks propagate. Stop propagation in `onClick` when the link sits inside a clickable row.
 
 Native anchor attributes, `className`, `style`, and `ref` target the link. `render` can replace it, for example with a router link.
 

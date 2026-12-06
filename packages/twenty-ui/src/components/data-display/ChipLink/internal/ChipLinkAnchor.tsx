@@ -1,6 +1,6 @@
 import { useRender } from '@base-ui/react/use-render';
 
-export const RoundedLinkAnchor = ({
+export const ChipLinkAnchor = ({
   render,
   ref,
   ...props

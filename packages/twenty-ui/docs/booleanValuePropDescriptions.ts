@@ -5,8 +5,8 @@ import { type BooleanValue } from '../src/components/data-display/BooleanValue/B
 export const BOOLEAN_VALUE_PROP_DESCRIPTIONS = {
   value:
     'Value to display. null and undefined keep the row height but show nothing.',
-  trueLabel: 'Caller-translated label shown next to the check icon.',
-  falseLabel: 'Caller-translated label shown next to the cross icon.',
+  trueLabel: 'Label shown next to the check icon. Pass a translated string.',
+  falseLabel: 'Label shown next to the cross icon. Pass a translated string.',
   className: 'CSS class applied to the root.',
   style: 'Inline styles applied to the root.',
   render: 'Replaces the root element while preserving its contents.',

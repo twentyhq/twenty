@@ -28,7 +28,7 @@ export const SubscriptionStatus = ({ isActive }: { isActive: boolean }) => (
 );
 ```
 
-The application supplies both labels and translates them.
+Labels default to `True` and `False` in English. Pass translated labels in a localized application.
 
 ## Missing values
 
@@ -36,7 +36,7 @@ The application supplies both labels and translates them.
 
 ## Accessibility
 
-The icon is decorative; the label carries the meaning. Native attributes, `className`, `style`, and `ref` target the root `div`. `render` can replace it.
+The icon is decorative; the label carries the meaning. Native attributes, `className`, `style`, and `ref` target the root `span`. `render` can replace it.
 
 ## Props
 

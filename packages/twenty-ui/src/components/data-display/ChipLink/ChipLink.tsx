@@ -6,11 +6,11 @@ import { Chip } from '@ui/primitives/data-display/Chip/Chip';
 import { OverflowingTextTooltipModeProvider } from '@ui/primitives/typography/OverflowingTextWithTooltip/OverflowingTextTooltipModeProvider';
 import { getSafeUrl } from '@ui/utilities/utils/getSafeUrl';
 
-import { RoundedLinkAnchor } from './internal/RoundedLinkAnchor';
-import styles from './RoundedLink.module.scss';
-import { type RoundedLinkProps } from './types/RoundedLinkProps';
+import { ChipLinkAnchor } from './internal/ChipLinkAnchor';
+import styles from './ChipLink.module.scss';
+import { type ChipLinkProps } from './types/ChipLinkProps';
 
-export const RoundedLink = ({
+export const ChipLink = ({
   href,
   children,
   color = 'primary',
@@ -21,7 +21,7 @@ export const RoundedLink = ({
   render,
   ref,
   ...props
-}: RoundedLinkProps) => {
+}: ChipLinkProps) => {
   if (!isNonEmptyString(children)) {
     return null;
   }
@@ -40,12 +40,12 @@ export const RoundedLink = ({
         color={color}
         dir={dir}
         clickable
-        className={clsx(styles.roundedLink, className)}
+        className={clsx(styles.chipLink, className)}
         style={style}
         render={(chipProps) => (
-          <RoundedLinkAnchor
+          <ChipLinkAnchor
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             {...props}
             {...chipProps}
             href={getSafeUrl(href)}

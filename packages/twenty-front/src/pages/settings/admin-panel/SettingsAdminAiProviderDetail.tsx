@@ -17,7 +17,7 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
-import { RoundedLink } from 'twenty-ui/components/data-display';
+import { ChipLink } from 'twenty-ui/components/data-display';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -236,7 +236,7 @@ export const SettingsAdminAiProviderDetail = () => {
         Icon: IconKey,
         label: t`API Key`,
         value: (
-          <RoundedLink
+          <ChipLink
             href={configPath}
             onClick={(event) => {
               event.preventDefault();
@@ -244,7 +244,7 @@ export const SettingsAdminAiProviderDetail = () => {
             }}
           >
             {provider.apiKey ?? t`Configure`}
-          </RoundedLink>
+          </ChipLink>
         ),
       });
     } else if (provider.apiKey) {

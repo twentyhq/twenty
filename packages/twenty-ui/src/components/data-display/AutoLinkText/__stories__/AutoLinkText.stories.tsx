@@ -1,14 +1,14 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { LinkifiedText } from '@ui/components';
+import { AutoLinkText } from '@ui/components';
 import { Text } from '@ui/primitives/typography/Text/Text';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 
-const meta: Meta<typeof LinkifiedText> = {
-  id: 'ui-data-display-linkifiedtext',
-  title: 'UI/Components/Data display/LinkifiedText',
-  component: LinkifiedText,
+const meta: Meta<typeof AutoLinkText> = {
+  id: 'ui-data-display-autolinktext',
+  title: 'UI/Components/Data display/AutoLinkText',
+  component: AutoLinkText,
   decorators: [ComponentDecorator],
   parameters: {
     container: { width: 320 },
@@ -25,7 +25,7 @@ const meta: Meta<typeof LinkifiedText> = {
 
 export default meta;
 
-type Story = StoryObj<typeof LinkifiedText>;
+type Story = StoryObj<typeof AutoLinkText>;
 
 export const Display: Story = {};
 
@@ -44,7 +44,7 @@ export const PlainText: Story = {
 export const Clamped: Story = {
   render: (args) => (
     <Text truncate>
-      <LinkifiedText {...args} />
+      <AutoLinkText {...args} />
     </Text>
   ),
 };
@@ -60,7 +60,7 @@ export const InsideClickableRow: Story = {
       onClick={handleRowClick}
       onKeyDown={handleRowKeyDown}
     >
-      <LinkifiedText {...args} />
+      <AutoLinkText {...args} />
     </div>
   ),
   play: async ({ canvasElement }) => {

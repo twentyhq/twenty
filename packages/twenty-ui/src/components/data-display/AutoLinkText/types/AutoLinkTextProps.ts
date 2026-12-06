@@ -1,8 +1,8 @@
 import { type useRender } from '@base-ui/react/use-render';
 
-export type LinkifiedTextProps = Omit<
+export type AutoLinkTextProps = Omit<
   useRender.ComponentProps<'span'>,
   'children'
 > & {
-  children?: string | null;
+  children: string;
 };

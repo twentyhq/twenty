@@ -1,33 +1,33 @@
 ---
-title: LinkifiedText
+title: AutoLinkText
 description: Display plain text with its URLs turned into links.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
-import LinkifiedTextReference from '/snippets/ui/generated/components/data-display/linkified-text.mdx';
+import AutoLinkTextReference from '/snippets/ui/generated/components/data-display/auto-link-text.mdx';
 
 ## Overview
 
-`LinkifiedText` displays user-entered text and turns each `http` or `https` URL in it into a link. Use it for descriptions, notes, and other free text.
+`AutoLinkText` displays user-entered text and turns each `http` or `https` URL in it into a link. Use it for descriptions, notes, and other free text.
 
 <StoryEmbed
-  storyId="ui-data-display-linkifiedtext--display"
-  title="Linkified text example"
+  storyId="ui-data-display-autolinktext--display"
+  title="Auto-link text example"
   height={100}
 />
 
 ## Usage
 
 ```tsx
-import { LinkifiedText } from 'twenty-ui/components/data-display';
+import { AutoLinkText } from 'twenty-ui/components/data-display';
 
 export const MeetingDescription = () => (
-  <LinkifiedText>
+  <AutoLinkText>
     Kickoff notes are at https://twenty.com/docs and the agenda is in the
     invite.
-  </LinkifiedText>
+  </AutoLinkText>
 );
 ```
 
@@ -43,6 +43,6 @@ The root is an inline `span`, so the text follows the surrounding typography, wr
 
 ## Props
 
-<LinkifiedTextReference />
+<AutoLinkTextReference />
 
 <PageBanner illustration="dashboards" />

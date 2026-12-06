@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { LinkifiedText } from 'twenty-ui/components/data-display';
+import { AutoLinkText } from 'twenty-ui/components/data-display';
 import { beautifyExactDate, hasDatePassed } from '~/utils/date-utils';
 
 import { ActivityRow } from '@/activities/components/ActivityRow';
@@ -143,7 +143,7 @@ export const TaskRow = ({
         </StyledTaskTitle>
         <Card.Control render={<StyledTaskBody />}>
           <OverflowingTextWithTooltip
-            text={<LinkifiedText>{body}</LinkifiedText>}
+            text={<AutoLinkText>{body}</AutoLinkText>}
             tooltipContent={body}
           />
         </Card.Control>

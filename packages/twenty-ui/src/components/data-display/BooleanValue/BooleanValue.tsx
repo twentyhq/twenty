@@ -3,6 +3,7 @@ import { isBoolean } from '@sniptt/guards';
 import { clsx } from 'clsx';
 
 import { IconCheck, IconX } from '@ui/icon';
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 
 import styles from './BooleanValue.module.scss';
 import { type BooleanValueProps } from './types/BooleanValueProps';
@@ -11,14 +12,15 @@ const ICON_SIZE = 14;
 
 export const BooleanValue = ({
   value,
-  trueLabel,
-  falseLabel,
+  trueLabel = doNotTranslate('True'),
+  falseLabel = doNotTranslate('False'),
   render,
   ref,
   className,
   ...props
 }: BooleanValueProps) =>
   useRender({
+    defaultTagName: 'span',
     render,
     ref,
     props: {

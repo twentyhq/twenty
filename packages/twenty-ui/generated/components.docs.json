@@ -1105,9 +1105,9 @@
     ]
   },
   {
-    "name": "RoundedLink",
+    "name": "ChipLink",
     "entryPoint": "twenty-ui/components/data-display",
-    "slug": "components/data-display/rounded-link",
+    "slug": "components/data-display/chip-link",
     "props": [
       {
         "name": "children",
@@ -1155,7 +1155,7 @@
         "name": "rel",
         "type": "string",
         "required": false,
-        "defaultValue": "noreferrer",
+        "defaultValue": "noopener noreferrer",
         "description": "Link relationship."
       },
       {
@@ -1208,13 +1208,6 @@
         "description": "Link destination. Values without a scheme get https; unsafe protocols render the text without an href."
       },
       {
-        "name": "maxWidth",
-        "type": "string | number",
-        "required": false,
-        "defaultValue": null,
-        "description": "Maximum width as pixels or a CSS length. Defaults to the container width; longer content is ellipsized."
-      },
-      {
         "name": "rel",
         "type": "string",
         "required": false,
@@ -1245,14 +1238,14 @@
     ]
   },
   {
-    "name": "LinkifiedText",
+    "name": "AutoLinkText",
     "entryPoint": "twenty-ui/components/data-display",
-    "slug": "components/data-display/linkified-text",
+    "slug": "components/data-display/auto-link-text",
     "props": [
       {
         "name": "children",
-        "type": "string | null",
-        "required": false,
+        "type": "string",
+        "required": true,
         "defaultValue": null,
         "description": "Plain text. http and https URLs become links that open in a new tab; empty text renders nothing."
       },
@@ -1294,9 +1287,9 @@
       {
         "name": "falseLabel",
         "type": "ReactNode",
-        "required": true,
-        "defaultValue": null,
-        "description": "Caller-translated label shown next to the cross icon."
+        "required": false,
+        "defaultValue": "False",
+        "description": "Label shown next to the cross icon. Pass a translated string."
       },
       {
         "name": "render",
@@ -1315,9 +1308,9 @@
       {
         "name": "trueLabel",
         "type": "ReactNode",
-        "required": true,
-        "defaultValue": null,
-        "description": "Caller-translated label shown next to the check icon."
+        "required": false,
+        "defaultValue": "True",
+        "description": "Label shown next to the check icon. Pass a translated string."
       },
       {
         "name": "value",

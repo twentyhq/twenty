@@ -12,9 +12,9 @@ import { CURRENCY_PICKER_PROP_DESCRIPTIONS } from './currencyPickerPropDescripti
 import { COUNT_PAGER_PROP_DESCRIPTIONS } from './countPagerPropDescriptions';
 import { OVERFLOWING_LIST_PROP_DESCRIPTIONS } from './overflowingListPropDescriptions';
 import { METRIC_ROW_PROP_DESCRIPTIONS } from './metricRowPropDescriptions';
-import { ROUNDED_LINK_PROP_DESCRIPTIONS } from './roundedLinkPropDescriptions';
+import { CHIP_LINK_PROP_DESCRIPTIONS } from './chipLinkPropDescriptions';
 import { TEXT_LINK_PROP_DESCRIPTIONS } from './textLinkPropDescriptions';
-import { LINKIFIED_TEXT_PROP_DESCRIPTIONS } from './linkifiedTextPropDescriptions';
+import { AUTO_LINK_TEXT_PROP_DESCRIPTIONS } from './autoLinkTextPropDescriptions';
 import { BOOLEAN_VALUE_PROP_DESCRIPTIONS } from './booleanValuePropDescriptions';
 import { DETAILS_ROW_PROP_DESCRIPTIONS } from './detailsRowPropDescriptions';
 import { PROGRESS_PART_PROP_DESCRIPTIONS } from './progressPartPropDescriptions';
@@ -162,16 +162,16 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: METRIC_ROW_PROP_DESCRIPTIONS,
   },
   {
-    name: 'RoundedLink',
-    source: 'components/data-display/RoundedLink/RoundedLink.tsx',
+    name: 'ChipLink',
+    source: 'components/data-display/ChipLink/ChipLink.tsx',
     entryPoint: 'twenty-ui/components/data-display',
-    slug: 'components/data-display/rounded-link',
-    propDescriptions: ROUNDED_LINK_PROP_DESCRIPTIONS,
+    slug: 'components/data-display/chip-link',
+    propDescriptions: CHIP_LINK_PROP_DESCRIPTIONS,
     propDefaults: {
       color: 'primary',
       dir: 'auto',
       target: '_blank',
-      rel: 'noreferrer',
+      rel: 'noopener noreferrer',
     },
   },
   {
@@ -183,11 +183,11 @@ export const DOCUMENTED_COMPONENTS = [
     propDefaults: { target: '_blank', rel: 'noopener noreferrer' },
   },
   {
-    name: 'LinkifiedText',
-    source: 'components/data-display/LinkifiedText/LinkifiedText.tsx',
+    name: 'AutoLinkText',
+    source: 'components/data-display/AutoLinkText/AutoLinkText.tsx',
     entryPoint: 'twenty-ui/components/data-display',
-    slug: 'components/data-display/linkified-text',
-    propDescriptions: LINKIFIED_TEXT_PROP_DESCRIPTIONS,
+    slug: 'components/data-display/auto-link-text',
+    propDescriptions: AUTO_LINK_TEXT_PROP_DESCRIPTIONS,
   },
   {
     name: 'BooleanValue',
@@ -195,6 +195,7 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/data-display',
     slug: 'components/data-display/boolean-value',
     propDescriptions: BOOLEAN_VALUE_PROP_DESCRIPTIONS,
+    propDefaults: { trueLabel: 'True', falseLabel: 'False' },
   },
   {
     name: 'Shortcut',

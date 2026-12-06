@@ -3,11 +3,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
-import { LinkifiedText } from '../LinkifiedText';
+import { AutoLinkText } from '../AutoLinkText';
 
 runComponentConformance({
-  name: 'LinkifiedText',
-  element: <LinkifiedText>Read https://twenty.com today</LinkifiedText>,
+  name: 'AutoLinkText',
+  element: <AutoLinkText>Read https://twenty.com today</AutoLinkText>,
   refInstanceOf: HTMLSpanElement,
 });
 
@@ -23,7 +23,7 @@ it('turns URLs into links that do not trigger the surrounding row', async () => 
       onClick={handleRowClick}
       onKeyDown={handleRowKeyDown}
     >
-      <LinkifiedText>Read https://twenty.com/docs today</LinkifiedText>
+      <AutoLinkText>Read https://twenty.com/docs today</AutoLinkText>
     </div>,
   );
 
@@ -42,13 +42,7 @@ it('turns URLs into links that do not trigger the surrounding row', async () => 
 });
 
 it('renders nothing for empty text', () => {
-  const { container } = render(
-    <>
-      <LinkifiedText />
-      <LinkifiedText>{null}</LinkifiedText>
-      <LinkifiedText>{''}</LinkifiedText>
-    </>,
-  );
+  const { container } = render(<AutoLinkText>{''}</AutoLinkText>);
 
   expect(container).toBeEmptyDOMElement();
 });

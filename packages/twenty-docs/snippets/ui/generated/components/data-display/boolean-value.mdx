@@ -15,8 +15,8 @@
   CSS class applied to the root.
 </ParamField>
 
-<ParamField body="falseLabel" type="ReactNode" required>
-  Caller-translated label shown next to the cross icon.
+<ParamField body="falseLabel" type="ReactNode" default="False">
+  Label shown next to the cross icon. Pass a translated string.
 </ParamField>
 
 <ParamField body="render" type="ReactElement&lt;unknown, string | JSXElementConstructor&lt;any&gt;&gt; | ComponentRenderFn&lt;HTMLProps, {}&gt;">
@@ -27,8 +27,8 @@
   Inline styles applied to the root.
 </ParamField>
 
-<ParamField body="trueLabel" type="ReactNode" required>
-  Caller-translated label shown next to the check icon.
+<ParamField body="trueLabel" type="ReactNode" default="True">
+  Label shown next to the check icon. Pass a translated string.
 </ParamField>
 
 <ParamField body="value" type="boolean | null | undefined" required>
