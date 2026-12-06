@@ -10,6 +10,7 @@ import { AiFrontComponentModule } from 'src/engine/metadata-modules/ai/ai-front-
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
 import { AgentChatStreamStateModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-stream-state.module';
 import { AgentChatThreadLifecycleModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-thread-lifecycle.module';
+import { AgentChatAccessSwitchModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-access-switch.module';
 import { AgentChatThreadModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-thread.module';
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
@@ -69,6 +70,7 @@ import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules
   imports: [
     ApplicationGrantRoleLookupModule,
     CoreEntityCacheModule,
+    AgentChatAccessSwitchModule,
     AgentChatStreamStateModule,
     AgentChatThreadLifecycleModule,
     AgentChatThreadModule,

@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
@@ -11,7 +10,7 @@ import {
   WORKSPACE_LOCK_OPTIONS,
 } from 'src/engine/core-modules/workspace/constants/workspace-lock.constant';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-thread-child-object-universal-identifiers.constant';
+import { AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-object-universal-identifiers.constant';
 import { buildAgentChatThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-principal-object-records-permissions.util';
 import { findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-user-workspace-id.util';
 import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
@@ -19,12 +18,6 @@ import { WorkspaceMemberIndividualRoleService } from 'src/engine/permissions/wor
 import { buildIndividualRoleObjectsRecordsPermissions } from 'src/engine/permissions/workspace-member-individual-role/utils/build-individual-role-objects-records-permissions.util';
 import { getWorkspaceMemberIndividualRolePrincipals } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-principals.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-
-const AGENT_CHAT_THREAD_OBJECT_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
-  ...AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
-];
 
 @Injectable()
 export class AgentChatThreadRuleSyncService {
@@ -37,14 +30,34 @@ export class AgentChatThreadRuleSyncService {
   ) {}
 
   async syncWorkspace(workspaceId: string): Promise<void> {
+    await this.syncWithLock({ workspaceId, isSwitchingToRules: false });
+  }
+
+  async writeRulesBeforeSwitch(workspaceId: string): Promise<void> {
+    await this.syncWithLock({ workspaceId, isSwitchingToRules: true });
+  }
+
+  private async syncWithLock({
+    workspaceId,
+    isSwitchingToRules,
+  }: {
+    workspaceId: string;
+    isSwitchingToRules: boolean;
+  }): Promise<void> {
     await this.cacheLockService.withLock(
-      () => this.syncWorkspaceWithLock(workspaceId),
+      () => this.syncExistingWorkspace({ workspaceId, isSwitchingToRules }),
       buildWorkspaceLockKey(workspaceId),
       WORKSPACE_LOCK_OPTIONS,
     );
   }
 
-  private async syncWorkspaceWithLock(workspaceId: string): Promise<void> {
+  private async syncExistingWorkspace({
+    workspaceId,
+    isSwitchingToRules,
+  }: {
+    workspaceId: string;
+    isSwitchingToRules: boolean;
+  }): Promise<void> {
     const workspace = await this.workspaceRepository.findOneBy({
       id: workspaceId,
     });
@@ -53,10 +66,16 @@ export class AgentChatThreadRuleSyncService {
       return;
     }
 
-    await this.writeOrRemoveRules(workspaceId);
+    await this.writeOrRemoveRules({ workspaceId, isSwitchingToRules });
   }
 
-  private async writeOrRemoveRules(workspaceId: string): Promise<void> {
+  private async writeOrRemoveRules({
+    workspaceId,
+    isSwitchingToRules,
+  }: {
+    workspaceId: string;
+    isSwitchingToRules: boolean;
+  }): Promise<void> {
     const {
       featureFlagsMap,
       flatWorkspaceMemberMaps,
@@ -77,9 +96,8 @@ export class AgentChatThreadRuleSyncService {
       'flatAgentChatChannelRoleMaps',
     ]);
 
-    const isRuleAccessEnabled = isAgentChatRuleAccessEnabled({
-      featureFlagsMap,
-    });
+    const areRulesWritten =
+      isSwitchingToRules || isAgentChatRuleAccessEnabled({ featureFlagsMap });
     const agentChatChannelIdsByUserWorkspaceId =
       findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId({
         userWorkspaceIds: Object.keys(
@@ -99,17 +117,16 @@ export class AgentChatThreadRuleSyncService {
 
     await this.workspaceMemberIndividualRoleService.syncIndividualRoles({
       workspaceId,
-      objectUniversalIdentifiers:
-        AGENT_CHAT_THREAD_OBJECT_UNIVERSAL_IDENTIFIERS,
+      objectUniversalIdentifiers: AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
       individualRoles: getWorkspaceMemberIndividualRolePrincipals({
         flatWorkspaceMemberMaps,
       }).map((principal) => ({
         principal,
         recordsPermissions: {
-          objects: isRuleAccessEnabled
+          objects: areRulesWritten
             ? buildIndividualRoleObjectsRecordsPermissions({
                 objectUniversalIdentifiers:
-                  AGENT_CHAT_THREAD_OBJECT_UNIVERSAL_IDENTIFIERS,
+                  AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
                 flatObjectMetadataMaps,
                 objectsRecordsPermissions:
                   buildAgentChatThreadPrincipalObjectRecordsPermissions({
