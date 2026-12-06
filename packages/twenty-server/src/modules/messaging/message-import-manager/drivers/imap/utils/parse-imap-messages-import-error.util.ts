@@ -1,7 +1,10 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import {
   MessageImportDriverException,
   MessageImportDriverExceptionCode,
 } from 'src/modules/messaging/message-import-manager/drivers/exceptions/message-import-driver.exception';
+import { IMAP_TRANSIENT_RESPONSE_CODES } from 'src/modules/messaging/message-import-manager/drivers/imap/constants/imap-transient-response-codes.constant';
 import { isImapFlowError } from 'src/modules/messaging/message-import-manager/drivers/imap/utils/is-imap-flow-error.util';
 import { isImapNetworkError } from 'src/modules/messaging/message-import-manager/drivers/imap/utils/is-imap-network-error.util';
 
@@ -32,6 +35,17 @@ export const parseImapMessagesImportError = (
     return new MessageImportDriverException(
       `Unknown IMAP message import error for message ${messageExternalId}: ${errorMessage}`,
       MessageImportDriverExceptionCode.UNKNOWN,
+      { cause: options?.cause || error },
+    );
+  }
+
+  if (
+    isDefined(error.serverResponseCode) &&
+    IMAP_TRANSIENT_RESPONSE_CODES.has(error.serverResponseCode)
+  ) {
+    return new MessageImportDriverException(
+      `IMAP transient error [${error.serverResponseCode}]: ${error.responseText ?? errorMessage}`,
+      MessageImportDriverExceptionCode.TEMPORARY_ERROR,
       { cause: options?.cause || error },
     );
   }

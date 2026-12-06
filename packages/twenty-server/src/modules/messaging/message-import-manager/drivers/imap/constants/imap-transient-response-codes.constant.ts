@@ -1,0 +1,5 @@
+export const IMAP_TRANSIENT_RESPONSE_CODES = new Set([
+  'UNAVAILABLE',
+  'INUSE',
+  'SERVERBUG',
+]);
