@@ -467,13 +467,16 @@ export class AgentChatSharingService {
       return throwAgentChatThreadNotFound();
     }
 
-    return thread.conversationType ===
-      AgentChatThreadConversationType.DIRECT_MESSAGE
-      ? [
-          thread.directMessageFirstWorkspaceMemberId,
-          thread.directMessageSecondWorkspaceMemberId,
-        ]
-      : undefined;
+    if (
+      thread.conversationType !== AgentChatThreadConversationType.DIRECT_MESSAGE
+    ) {
+      return undefined;
+    }
+
+    return [
+      thread.directMessageFirstWorkspaceMemberId,
+      thread.directMessageSecondWorkspaceMemberId,
+    ];
   }
 
   async createThread(args: {
