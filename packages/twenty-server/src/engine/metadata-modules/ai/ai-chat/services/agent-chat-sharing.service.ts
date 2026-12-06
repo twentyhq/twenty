@@ -1,4 +1,5 @@
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
@@ -375,8 +376,17 @@ export class AgentChatSharingService {
     }
 
     if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
-      return candidateMemberIds.filter((memberId) =>
-        memberIdsWithAiAccess.has(memberId),
+      const directMessageMemberIds = await this.findDirectMessageMemberIds({
+        workspaceId,
+        threadId,
+        transactionScope,
+      });
+
+      return candidateMemberIds.filter(
+        (memberId) =>
+          memberIdsWithAiAccess.has(memberId) &&
+          (!isDefined(directMessageMemberIds) ||
+            directMessageMemberIds.includes(memberId)),
       );
     }
 
@@ -435,6 +445,35 @@ export class AgentChatSharingService {
     return candidateMemberIds.filter((memberId) =>
       replyingMemberIds.has(memberId),
     );
+  }
+
+  private async findDirectMessageMemberIds({
+    workspaceId,
+    threadId,
+    transactionScope,
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    transactionScope?: WorkspaceTransactionScope;
+  }): Promise<(string | null | undefined)[] | undefined> {
+    const where = { id: threadId };
+    const thread = isDefined(transactionScope)
+      ? await transactionScope
+          .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+            'inboxThread',
+          )
+          .findOne({ where })
+      : await this.threadRepository.findOne(workspaceId, { where });
+
+    if (!isDefined(thread)) {
+      return throwAgentChatThreadNotFound();
+    }
+
+    return thread.conversationType ===
+      AgentChatThreadConversationType.DIRECT_MESSAGE
+      ? [
+          thread.directMessageFirstWorkspaceMemberId,
+          thread.directMessageSecondWorkspaceMemberId,
+        ]
+      : undefined;
   }
 
   async createThread(args: {

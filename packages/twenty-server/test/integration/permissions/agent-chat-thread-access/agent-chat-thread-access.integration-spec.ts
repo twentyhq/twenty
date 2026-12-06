@@ -29,6 +29,10 @@ const ADD_PARTICIPANTS = parse(
   'mutation AddParticipants($input: AddAgentChatThreadParticipantsInput!) { addAgentChatThreadParticipants(input: $input) }',
 );
 
+const OPEN_DIRECT_MESSAGE = parse(
+  'mutation OpenDirectMessage($workspaceMemberId: UUID!) { openDirectMessage(workspaceMemberId: $workspaceMemberId) }',
+);
+
 const setRuleAccess = async (value: boolean) => {
   await updateFeatureFlag({
     featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
@@ -119,6 +123,34 @@ describe('Chats reached through access rules (integration)', () => {
     expect(await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
       threadId,
     );
+    expect(await findSharesAndPrivateRows(threadId)).toEqual([]);
+  });
+
+  it('should keep a direct message between its two members', async () => {
+    const response = await makeMetadataApiRequest({
+      query: OPEN_DIRECT_MESSAGE,
+      variables: { workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM },
+    });
+
+    assertGraphQLSuccessfulResponse(response);
+
+    const threadId = response.body.data.openDirectMessage;
+
+    threadIds.push(threadId);
+
+    await makeMetadataApiRequest({
+      query: ADD_PARTICIPANTS,
+      variables: {
+        input: {
+          threadId,
+          workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+        },
+      },
+    });
+
+    expect(
+      await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    ).not.toContain(threadId);
     expect(await findSharesAndPrivateRows(threadId)).toEqual([]);
   });
 
