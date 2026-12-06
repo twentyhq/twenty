@@ -6664,7 +6664,7 @@ msgstr "圖表"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "聊天室存取規則"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35992,7 +35992,7 @@ msgstr "撰寫電子郵件"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "撰寫規則，讓成員能存取他們擁有、參與，或其角色可開啟頻道的聊天室。在工作區遷移完成前，仍可透過分享存取聊天室。"
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

@@ -6664,7 +6664,7 @@ msgstr "Diagram"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "Åtkomstregler för chatt"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -36000,7 +36000,7 @@ msgstr "Skriv e-postmeddelandet"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "Skriv reglerna som låter medlemmar nå de chattar de äger, deltar i eller vars kanal deras roller öppnar. Chattar förblir åtkomliga via sina delningar tills arbetsytan har migrerats."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

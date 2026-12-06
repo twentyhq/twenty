@@ -6664,7 +6664,7 @@ msgstr "Wykresy"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "Zasady dostępu do czatu"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35992,7 +35992,7 @@ msgstr "Napisz wiadomość e-mail"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "Napisz zasady, które umożliwiają członkom dostęp do czatów, których są właścicielami, w których uczestniczą lub których kanał jest otwierany przez ich role. Czaty pozostają dostępne dzięki udostępnieniom do czasu migracji obszaru roboczego."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

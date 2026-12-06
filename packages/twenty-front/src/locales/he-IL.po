@@ -6664,7 +6664,7 @@ msgstr "תרשימים"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "כללי גישה לצ'אטים"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35992,7 +35992,7 @@ msgstr "כתוב את הודעת הדוא\"ל"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "כתבו את הכללים המאפשרים לחברים לגשת לצ'אטים שבבעלותם, שבהם הם משתתפים או לערוצים שהתפקידים שלהם פותחים. הצ'אטים נשארים נגישים דרך השיתופים שלהם עד שסביבת העבודה מועברת."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

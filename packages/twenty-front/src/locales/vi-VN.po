@@ -6664,7 +6664,7 @@ msgstr "Biểu đồ"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "Quy tắc truy cập cuộc trò chuyện"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35992,7 +35992,7 @@ msgstr "Soạn email"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "Viết các quy tắc cho phép thành viên truy cập các cuộc trò chuyện mà họ sở hữu, tham gia hoặc có kênh được mở bởi vai trò của họ. Các cuộc trò chuyện vẫn có thể truy cập thông qua nội dung chia sẻ của chúng cho đến khi không gian làm việc được di chuyển."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

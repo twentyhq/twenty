@@ -6664,7 +6664,7 @@ msgstr "Діаграми"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "Правила доступу до чатів"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35994,7 +35994,7 @@ msgstr "Написати електронний лист"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "Напишіть правила, які дозволяють учасникам отримувати доступ до чатів, якими вони володіють, у яких беруть участь або канали яких відкривають їхні ролі. Чати залишаються доступними через спільний доступ до них, доки робочий простір не буде перенесено."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

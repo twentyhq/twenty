@@ -6664,7 +6664,7 @@ msgstr "نمودارها"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "قوانین دسترسی به گفت‌وگو"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35992,7 +35992,7 @@ msgstr "ایمیل را بنویسید"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "قوانینی را بنویسید که به اعضا اجازه می‌دهد به گفت‌وگوهایی که مالک آن‌ها هستند، در آن‌ها شرکت دارند یا نقش‌هایشان کانال آن‌ها را باز می‌کند، دسترسی پیدا کنند. گفت‌وگوها تا زمانی که فضای کاری منتقل شود، از طریق اشتراک‌گذاری‌هایشان قابل دسترسی می‌مانند."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

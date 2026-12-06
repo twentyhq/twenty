@@ -6664,7 +6664,7 @@ msgstr "Diagramok"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "Csevegési hozzáférési szabályok"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35992,7 +35992,7 @@ msgstr "E-mail írása"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "Írja meg azokat a szabályokat, amelyek lehetővé teszik a tagok számára, hogy elérjék az általuk birtokolt, az általuk használt, illetve azokat a csevegéseket, amelyek csatornáját a szerepköreik megnyitják. A csevegések a megosztásaikon keresztül továbbra is elérhetők maradnak, amíg a munkaterület át nem kerül áttelepítésre."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

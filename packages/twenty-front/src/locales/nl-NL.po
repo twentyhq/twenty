@@ -6664,7 +6664,7 @@ msgstr "Grafieken"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "Toegangsregels voor chats"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35994,7 +35994,7 @@ msgstr "De e-mail schrijven"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "Stel de regels op waarmee leden toegang krijgen tot chats die ze bezitten, waaraan ze deelnemen of waarvan hun rollen het kanaal openen. Chats blijven toegankelijk via hun gedeelde items totdat de werkruimte is gemigreerd."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

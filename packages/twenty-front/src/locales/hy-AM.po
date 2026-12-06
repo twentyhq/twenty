@@ -6664,7 +6664,7 @@ msgstr "Գծապատկերներ"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "Զրույցների հասանելիության կանոններ"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35992,7 +35992,7 @@ msgstr "Գրել էլ. նամակը"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "Սահմանեք կանոնները, որոնք անդամներին թույլ են տալիս հասանելիություն ունենալ իրենց պատկանող, իրենց մասնակցած կամ այն զրույցներին, որոնց ալիքը բացում են նրանց դերերը։ Զրույցները հասանելի կմնան իրենց համօգտագործումների միջոցով, մինչև աշխատանքային տարածքը տեղափոխվի։"
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

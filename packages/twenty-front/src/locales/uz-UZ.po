@@ -6664,7 +6664,7 @@ msgstr "Diagrammalar"
 #. js-lingui-id: nL4x6v
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Chat access rules"
-msgstr ""
+msgstr "Chatga kirish qoidalari"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -35992,7 +35992,7 @@ msgstr "Elektron xatni yozish"
 #. js-lingui-id: Dz5gcQ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr ""
+msgstr "A'zolarga o'zlari egalik qiladigan, ishtirok etadigan yoki rollari ochadigan kanalga tegishli chatlarga kirish imkonini beruvchi qoidalarni yozing. Ish maydoni ko'chirilmaguncha, chatlarga ulashishlari orqali kirish mumkin bo'lib qoladi."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
