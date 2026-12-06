@@ -230,7 +230,7 @@ export const getFieldDisplayValue = ({
   switch (field.type) {
     case 'TEXT':
     case 'UUID':
-      return toText(isString(value) ? value : '');
+      return isString(value) ? toText(value) : EMPTY;
     case 'NUMBER':
     case 'NUMERIC': {
       const numberValue = isString(value) ? Number(value) : value;
