@@ -110,20 +110,18 @@ export class FlatObjectPermissionValidatorService {
       }),
     );
 
-    const duplicateForSameRoleAndObject = Object.values(
-      optimisticFlatObjectPermissionMaps.byUniversalIdentifier,
-    ).filter(
-      (op) =>
-        isDefined(op) &&
-        op.roleUniversalIdentifier ===
-          flatObjectPermissionToValidate.roleUniversalIdentifier &&
-        op.objectMetadataUniversalIdentifier ===
-          flatObjectPermissionToValidate.objectMetadataUniversalIdentifier &&
-        op.universalIdentifier !==
-          flatObjectPermissionToValidate.universalIdentifier,
-    );
+    const hasDuplicateForSameRoleAndObject =
+      referencedRole?.objectPermissionUniversalIdentifiers.some(
+        (universalIdentifier) =>
+          universalIdentifier !==
+            flatObjectPermissionToValidate.universalIdentifier &&
+          optimisticFlatObjectPermissionMaps.byUniversalIdentifier[
+            universalIdentifier
+          ]?.objectMetadataUniversalIdentifier ===
+            flatObjectPermissionToValidate.objectMetadataUniversalIdentifier,
+      ) ?? false;
 
-    if (duplicateForSameRoleAndObject.length > 0) {
+    if (hasDuplicateForSameRoleAndObject) {
       validationResult.errors.push({
         code: PermissionsExceptionCode.INVALID_SETTING,
         message: t`Object permission for this role and object already exists`,
