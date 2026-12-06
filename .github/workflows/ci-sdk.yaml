@@ -40,8 +40,6 @@ jobs:
           fetch-depth: 10
       - name: Install dependencies
         uses: ./.github/actions/yarn-install
-      - name: Build
-        run: npx nx build twenty-sdk
       - name: Run ${{ matrix.task }} task
         uses: ./.github/actions/nx-affected
         with:
