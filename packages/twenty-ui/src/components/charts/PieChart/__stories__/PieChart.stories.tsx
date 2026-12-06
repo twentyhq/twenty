@@ -42,8 +42,11 @@ export const CenterMetric: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText('41')).toBeVisible();
-    await expect(canvas.getByText('Deals')).toBeVisible();
+    // The center fades in from opacity 0.
+    await waitFor(() => {
+      expect(canvas.getByText('41')).toBeVisible();
+      expect(canvas.getByText('Deals')).toBeVisible();
+    });
   },
 };
 
