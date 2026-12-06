@@ -102,7 +102,6 @@ const buildWorkspaceMemberThreadRules = (
   }),
 ];
 
-// Participant rows hold each member's own inbox state, so a member only reads theirs
 export const buildAgentChatThreadObjectRecordsPermissions = ({
   roleUniversalIdentifier,
   accessibleChannelIds,

@@ -259,7 +259,6 @@ export const computeRoleRecordsPermissions = ({
       objectMetadata,
       roleDefinition,
     });
-    // The sync only writes chat rules into individual roles of members granted AI
     const hasAiAccess =
       universalIdentifier !==
         STANDARD_OBJECTS.agentChatThread.universalIdentifier ||

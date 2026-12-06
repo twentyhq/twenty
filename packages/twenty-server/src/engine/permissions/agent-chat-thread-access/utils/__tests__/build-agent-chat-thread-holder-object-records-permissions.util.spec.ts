@@ -137,7 +137,6 @@ describe('buildAgentChatThreadHolderObjectRecordsPermissions', () => {
     ]);
   });
 
-  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   it('lets API keys reach the chats of every channel and nothing else', () => {
     expect(
       findRules({

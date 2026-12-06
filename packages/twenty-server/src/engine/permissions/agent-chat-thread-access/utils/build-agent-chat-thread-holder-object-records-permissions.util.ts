@@ -23,7 +23,6 @@ export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
   agentChatChannelIdsByUserWorkspaceId: Map<string, string[]>;
   allAgentChatChannelIds: string[];
 }): ObjectRecordsPermissionsManifest[] => {
-  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   const accessibleChannelIds =
     holder.type === 'userWorkspace'
       ? agentChatChannelIdsByUserWorkspaceId.get(holder.userWorkspaceId)
@@ -44,7 +43,6 @@ export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
       accessibleChannelIds,
       isHeldByWorkspaceMember: holder.type === 'userWorkspace',
     }),
-    // Children of a chat get no access of their own: they follow the chat
     ...buildNoAccessObjects(
       AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
     ),

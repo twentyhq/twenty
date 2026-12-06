@@ -17,7 +17,6 @@ import { OnCustomBatchEvent } from 'src/engine/workspace-event-emitter/decorator
 import { type CustomWorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/custom-workspace-batch-event.type';
 import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/metadata-event.type';
 
-// canAccessAllTools grants the AI permission flag to the whole role
 const ROLE_CHAT_ACCESS_PROPERTIES = [
   'canAccessAllAgentChatChannels',
   'canAccessAllTools',
@@ -41,7 +40,6 @@ const isRoleChatAccessChanged = (event: MetadataEvent): boolean => {
   }
 };
 
-// Chat rules follow a member's roles, their AI permission and the channels they open
 @Injectable()
 export class AgentChatThreadAccessSyncListener {
   constructor(
@@ -79,7 +77,6 @@ export class AgentChatThreadAccessSyncListener {
       ['flatRoleMaps'],
     );
 
-    // The sync assigns individual roles itself, so skipping them keeps it from retriggering
     const assignsMemberARegularRole = (roleTarget: object): boolean => {
       if (
         !('userWorkspaceId' in roleTarget) ||

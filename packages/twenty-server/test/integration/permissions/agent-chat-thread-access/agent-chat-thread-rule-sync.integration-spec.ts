@@ -199,7 +199,6 @@ describe('Chat rules written into individual roles (integration)', () => {
     expect(await findHolderChannelIds(JONY)).toContain(channelId);
   });
 
-  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   it('lets API keys reach the chats of every channel, and only those', async () => {
     expect(await findHolderChannelIds(API_KEYS)).toContain(channelId);
     expect(

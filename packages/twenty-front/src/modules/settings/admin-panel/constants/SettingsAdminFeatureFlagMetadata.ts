@@ -40,7 +40,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Direct message pair identity`,
     description: msg`Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes.`,
   },
-  // TODO(@charlesBochet): remove once every workspace reaches chats through rules
   [FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED]: {
     label: msg`Chat access rules`,
     description: msg`Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated.`,
