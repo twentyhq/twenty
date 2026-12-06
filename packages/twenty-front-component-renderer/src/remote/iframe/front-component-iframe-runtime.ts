@@ -21,7 +21,6 @@ import { FRONT_COMPONENT_IFRAME_RESIZE_FAILURE_WARNING } from '@/remote/iframe/c
 import { type FrontComponentIframeHostThreadExports } from '@/types/FrontComponentIframeHostThreadExports';
 import { createClonableErrorThreadSerialization } from '@/utils/clonable-error/createClonableErrorThreadSerialization';
 
-// The frame is the sandbox, so the component renders on its real DOM and only reaches Twenty through the thread
 let hostThread: FrontComponentIframeHostThread | null = null;
 
 const getHostThreadOrThrow = (): FrontComponentIframeHostThread => {
