@@ -9,5 +9,4 @@ export const getInboxDirectMessageMember = (
   workspaceMemberId: workspaceMember.id,
   name: getWorkspaceMemberNameOrEmail(workspaceMember),
   avatarUrl: workspaceMember.avatarUrl,
-  email: workspaceMember.userEmail,
 });

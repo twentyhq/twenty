@@ -5,7 +5,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
   currentMember: {
     workspaceMemberId: 'raphael',
     name: 'Raphael',
-    email: 'raphael@example.com',
   },
   directMessages: [
     {
@@ -13,7 +12,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'anna',
         name: 'Anna',
-        email: 'anna@example.com',
       },
       isUnread: false,
     },
@@ -22,7 +20,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'felix',
         name: 'Felix',
-        email: 'felix@example.com',
       },
       isUnread: true,
     },
@@ -31,7 +28,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'alice',
         name: 'Alice',
-        email: 'alice@example.com',
       },
       isUnread: true,
     },
@@ -40,7 +36,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'thomas',
         name: 'Thomas',
-        email: 'thomas@example.com',
       },
       isUnread: false,
     },
@@ -49,7 +44,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'mike',
         name: 'Mike',
-        email: 'mike@example.com',
       },
       isUnread: false,
     },
@@ -58,7 +52,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'emma',
         name: 'Emma',
-        email: 'emma@example.com',
       },
       isUnread: false,
     },
@@ -67,7 +60,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'hugo',
         name: 'Hugo',
-        email: 'hugo@example.com',
       },
       isUnread: false,
     },
@@ -76,7 +68,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'ines',
         name: 'Ines',
-        email: 'ines@example.com',
       },
       isUnread: false,
     },
@@ -85,7 +76,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'jules',
         name: 'Jules',
-        email: 'jules@example.com',
       },
       isUnread: false,
     },
@@ -94,7 +84,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'karim',
         name: 'Karim',
-        email: 'karim@example.com',
       },
       isUnread: false,
     },
@@ -103,7 +92,6 @@ export const INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE = {
       peer: {
         workspaceMemberId: 'lucas',
         name: 'Lucas',
-        email: 'lucas@example.com',
       },
       isUnread: false,
     },
