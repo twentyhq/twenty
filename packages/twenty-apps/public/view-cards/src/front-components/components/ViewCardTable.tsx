@@ -1,14 +1,14 @@
 import styled from '@emotion/styled';
-import { useLocale, useTranslate } from 'twenty-sdk/front-component';
+import { useTranslate } from 'twenty-sdk/front-component';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ViewCardTableCellValue } from 'src/front-components/components/ViewCardTableCellValue';
 import { type ViewCardData } from 'src/front-components/types/view-card-data.type';
-import { getIntlLocale } from 'src/front-components/utils/get-intl-locale.util';
 
 type ViewCardTableProps = {
   data: ViewCardData;
+  locale: string | undefined;
 };
 
 const StyledTableScroller = styled.div`
@@ -54,9 +54,8 @@ const StyledEmptyCell = styled.td`
   padding: 0 ${() => themeCssVariables.spacing[2]};
 `;
 
-export const ViewCardTable = ({ data }: ViewCardTableProps) => {
+export const ViewCardTable = ({ data, locale }: ViewCardTableProps) => {
   const { t } = useTranslate();
-  const locale = getIntlLocale(useLocale());
   const tableWidth = data.columns.reduce(
     (width, column) => width + column.width,
     0,

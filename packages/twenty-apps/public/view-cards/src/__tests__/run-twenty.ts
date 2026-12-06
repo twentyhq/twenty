@@ -33,11 +33,11 @@ export function runTwenty(cliArguments: string[]): Promise<TwentyCliResult> {
       },
       stdio: ['ignore', 'pipe', 'inherit'],
     });
-    const stdoutChunks: string[] = [];
+    let stdout = '';
 
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (chunk: string) => {
-      stdoutChunks.push(chunk);
+      stdout += chunk;
     });
 
     child.on('error', (error: NodeJS.ErrnoException) => {
@@ -56,7 +56,7 @@ export function runTwenty(cliArguments: string[]): Promise<TwentyCliResult> {
 
     child.on('close', (exitCode) => {
       try {
-        resolve(JSON.parse(stdoutChunks.join('')));
+        resolve(JSON.parse(stdout));
       } catch {
         reject(
           new Error(
