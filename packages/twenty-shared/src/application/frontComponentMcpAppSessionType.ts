@@ -3,4 +3,5 @@ export type FrontComponentMcpAppSession = {
   userId: string;
   applicationAccessToken: string;
   applicationVariables: Record<string, string>;
+  frontComponentUrl: string;
 };

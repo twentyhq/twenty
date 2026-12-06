@@ -16,7 +16,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./mcp-app-runtime": "./dist/mcp-app/front-component-mcp-app-runtime.js"
   },
   "license": "AGPL-3.0",
   "dependencies": {

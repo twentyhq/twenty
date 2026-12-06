@@ -13,6 +13,7 @@ const frontComponentMcpAppSessionSchema = z.object({
   userId: z.string(),
   applicationAccessToken: z.string(),
   applicationVariables: z.record(z.string(), z.string()),
+  frontComponentUrl: z.url(),
 }) satisfies z.ZodType<FrontComponentMcpAppSession>;
 
 export const requestFrontComponentMcpAppSessionOrThrow = async ({

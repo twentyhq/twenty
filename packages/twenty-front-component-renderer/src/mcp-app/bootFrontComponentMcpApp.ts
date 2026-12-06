@@ -7,12 +7,12 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type FrontComponentMcpAppToolCallProgress } from '@/mcp-app/types/FrontComponentMcpAppToolCallProgress';
 import { type FrontComponentMcpAppToolEvent } from '@/mcp-app/types/FrontComponentMcpAppToolEvent';
-import { type RenderFrontComponentFunction } from '@/mcp-app/types/RenderFrontComponentFunction';
 import { applyFrontComponentMcpAppHostStyles } from '@/mcp-app/utils/applyFrontComponentMcpAppHostStyles';
 import { applyFrontComponentMcpAppToolEvent } from '@/mcp-app/utils/applyFrontComponentMcpAppToolEvent';
 import { buildFrontComponentMcpAppExecutionContext } from '@/mcp-app/utils/buildFrontComponentMcpAppExecutionContext';
 import { buildFrontComponentMcpAppHostCommunicationApi } from '@/mcp-app/utils/buildFrontComponentMcpAppHostCommunicationApi';
 import { getFrontComponentMcpAppColorScheme } from '@/mcp-app/utils/getFrontComponentMcpAppColorScheme';
+import { importFrontComponentModule } from '@/mcp-app/utils/importFrontComponentModule';
 import { requestFrontComponentMcpAppSessionOrThrow } from '@/mcp-app/utils/requestFrontComponentMcpAppSessionOrThrow';
 import { appendFrontComponentContainer } from '@/remote/document/utils/appendFrontComponentContainer';
 import { applyFrontComponentDocumentColorScheme } from '@/remote/document/utils/applyFrontComponentDocumentColorScheme';
@@ -21,13 +21,9 @@ import { setFrontComponentEnvironmentVariablesFromRenderContext } from '@/remote
 import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
 
 // Renders exactly as Twenty's iframe does; only the host transport differs
-export const bootFrontComponentMcpApp = async ({
-  bootConfig,
-  renderFrontComponent,
-}: {
-  bootConfig: FrontComponentMcpAppBootConfig;
-  renderFrontComponent: RenderFrontComponentFunction;
-}): Promise<void> => {
+export const bootFrontComponentMcpApp = async (
+  bootConfig: FrontComponentMcpAppBootConfig,
+): Promise<void> => {
   // Options replace the defaults wholesale, so autoResize must be restated
   const app = new App(
     { name: 'Twenty', version: '1.0.0' },
@@ -113,7 +109,10 @@ export const bootFrontComponentMcpApp = async ({
     }),
   );
 
-  await refreshSession();
+  const { frontComponentUrl } = await refreshSession();
 
-  await renderFrontComponent(appendFrontComponentContainer());
+  // The component and its SDK client read process.env as they evaluate, so they load once the session set it
+  const componentModule = await importFrontComponentModule(frontComponentUrl);
+
+  await componentModule.default(appendFrontComponentContainer());
 };

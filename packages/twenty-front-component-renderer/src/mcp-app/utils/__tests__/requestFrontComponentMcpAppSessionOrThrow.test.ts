@@ -7,6 +7,8 @@ const SESSION = {
   userId: 'user-id',
   applicationAccessToken: 'application-access-token',
   applicationVariables: { REGION: 'eu' },
+  frontComponentUrl:
+    'https://api.example.com/front-component-modules/grant/component.mjs',
 };
 
 const requestSession = (result: CallToolResult) =>

@@ -5,6 +5,7 @@ import { createJavaScriptModuleBlobUrl } from '@/remote/module-loading/utils/cre
 import { createSdkClientModuleBlobUrls } from '@/remote/module-loading/utils/createSdkClientModuleBlobUrls';
 import { revokeSdkClientModuleBlobUrls } from '@/remote/module-loading/utils/revokeSdkClientModuleBlobUrls';
 import { rewriteModuleImportsToBlobUrls } from '@/remote/module-loading/utils/rewriteModuleImportsToBlobUrls';
+import { type FrontComponentModule } from '@/types/FrontComponentModule';
 import { type SdkClientSources } from '@/types/SdkClientSources';
 import { containsSharedDependenciesImportSpecifier } from '@/utils/module-imports/containsSharedDependenciesImportSpecifier';
 
@@ -12,14 +13,6 @@ type LoadFrontComponentModuleInput = {
   componentSource: string;
   sdkClientSources?: SdkClientSources;
   sharedDependenciesSource?: string;
-};
-
-type FrontComponentModule = {
-  // Already-built components expect the container as their first argument.
-  default: (
-    container: Element,
-    props?: Record<string, unknown>,
-  ) => void | Promise<void>;
 };
 
 export const loadFrontComponentModule = async ({

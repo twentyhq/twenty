@@ -7,14 +7,7 @@
     "build": {
       "executor": "nx:run-commands",
       "cache": true,
-      "inputs": [
-        "^production",
-        "production",
-        "!{projectRoot}/test/**/*",
-        {
-          "dependentTasksOutputFiles": "**/front-component-mcp-app-runtime.json"
-        }
-      ],
+      "inputs": ["^production", "production", "!{projectRoot}/test/**/*"],
       "options": {
         "cwd": "packages/twenty-server",
         "parallel": false,
@@ -24,13 +17,7 @@
           "mkdir -p dist/assets/twenty-client-sdk && cp ../twenty-client-sdk/package.json dist/assets/twenty-client-sdk/ && cp -r ../twenty-client-sdk/dist dist/assets/twenty-client-sdk/dist"
         ]
       },
-      "dependsOn": [
-        "^build",
-        {
-          "target": "mcp-app:build",
-          "projects": "twenty-front-component-renderer"
-        }
-      ]
+      "dependsOn": ["^build"]
     },
     "test:integration:secure": {
       "executor": "nx:run-commands",
@@ -58,13 +45,7 @@
             "NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=12288 --import tsx/esm\" nx database:reset > reset-logs.log && NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=6144\" nx jest --config ./jest-integration.config.ts --logHeapUsage"
           ]
         }
-      },
-      "dependsOn": [
-        {
-          "target": "mcp-app:build",
-          "projects": "twenty-front-component-renderer"
-        }
-      ]
+      }
     },
     "test:ci": {
       "executor": "nx:run-commands",
@@ -81,13 +62,7 @@
     "start": {
       "executor": "nx:run-commands",
       "cache": false,
-      "dependsOn": [
-        "^build",
-        {
-          "target": "mcp-app:build",
-          "projects": "twenty-front-component-renderer"
-        }
-      ],
+      "dependsOn": ["^build"],
       "options": {
         "cwd": "packages/twenty-server",
         "command": "rimraf dist && NODE_ENV=development nest start --watch"

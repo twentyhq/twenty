@@ -15,7 +15,8 @@
         "cwd": "{projectRoot}",
         "commands": [
           "npx rimraf dist && npx vite build -c vite.config.ts",
-          "tsgo -p tsconfig.lib.json --declaration --emitDeclarationOnly --noEmit false --outDir dist --rootDir src && npx tsc-alias -p tsconfig.lib.json --outDir dist"
+          "tsgo -p tsconfig.lib.json --declaration --emitDeclarationOnly --noEmit false --outDir dist --rootDir src && npx tsc-alias -p tsconfig.lib.json --outDir dist",
+          "tsx scripts/front-component-mcp-app/build-front-component-mcp-app-runtime.ts"
         ],
         "parallel": false
       }
@@ -89,24 +90,6 @@
           "tsx scripts/front-component-iframe/build-iframe-document.ts"
         ],
         "parallel": false
-      }
-    },
-    "mcp-app:build": {
-      "executor": "nx:run-commands",
-      "cache": true,
-      "dependsOn": [
-        {
-          "target": "build",
-          "projects": "twenty-ui"
-        }
-      ],
-      "inputs": ["production", "^production"],
-      "outputs": [
-        "{workspaceRoot}/packages/twenty-server/src/engine/metadata-modules/front-component/mcp-app/generated/front-component-mcp-app-runtime.json"
-      ],
-      "options": {
-        "cwd": "packages/twenty-front-component-renderer",
-        "command": "tsx scripts/front-component-mcp-app/build-front-component-mcp-app-runtime.ts"
       }
     },
     "storybook:prebuild": {
