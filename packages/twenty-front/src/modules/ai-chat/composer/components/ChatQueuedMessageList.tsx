@@ -80,7 +80,7 @@ const StyledMoreButtonContainer = styled.div`
   justify-content: flex-start;
 `;
 
-type AgentQueuedMessageListProps = {
+type ChatQueuedMessageListProps = {
   messages: {
     id: string;
     text: string;
@@ -90,10 +90,10 @@ type AgentQueuedMessageListProps = {
   onRemove?: (messageId: string) => void;
 };
 
-export const AgentQueuedMessageList = ({
+export const ChatQueuedMessageList = ({
   messages,
   onRemove,
-}: AgentQueuedMessageListProps) => {
+}: ChatQueuedMessageListProps) => {
   const { t } = useLingui();
   const [isExpanded, setIsExpanded] = useState(false);
   const itemsId = useId();

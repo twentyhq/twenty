@@ -9,7 +9,7 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
-import { AgentQueuedMessageList } from '@/ai-chat/composer/components/AgentQueuedMessageList';
+import { ChatQueuedMessageList } from '@/ai-chat/composer/components/ChatQueuedMessageList';
 import { useDeleteAiChatQueuedMessage } from '@/ai-chat/composer/hooks/useDeleteAiChatQueuedMessage';
 import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsCurrentAiChatThreadReadOnly';
 import { aiChatThreadFetchedMessagesFamilyState } from '@/ai-chat/states/server/aiChatThreadFetchedMessagesFamilyState';
@@ -94,7 +94,7 @@ export const AgentQueuedMessages = () => {
   });
 
   return (
-    <AgentQueuedMessageList
+    <ChatQueuedMessageList
       messages={messages}
       onRemove={isReadOnly ? undefined : deleteQueuedMessage}
     />

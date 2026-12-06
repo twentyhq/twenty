@@ -5,7 +5,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AgentQueuedMessageList } from '@/ai-chat/composer/components/AgentQueuedMessageList';
+import { ChatQueuedMessageList } from '@/ai-chat/composer/components/ChatQueuedMessageList';
 import { RootDecorator } from '~/testing/decorators/RootDecorator';
 
 const StyledContainer = styled.div`
@@ -14,8 +14,8 @@ const StyledContainer = styled.div`
 `;
 
 const meta = {
-  title: 'Modules/AI/AgentQueuedMessageList',
-  component: AgentQueuedMessageList,
+  title: 'Modules/AI/ChatQueuedMessageList',
+  component: ChatQueuedMessageList,
   decorators: [
     (Story) => (
       <StyledContainer>
@@ -45,7 +45,7 @@ const meta = {
     ],
     onRemove: fn(),
   },
-} satisfies Meta<typeof AgentQueuedMessageList>;
+} satisfies Meta<typeof ChatQueuedMessageList>;
 
 export default meta;
 
@@ -56,7 +56,7 @@ export const Default: Story = {
     const [messages, setMessages] = useState(args.messages);
 
     return (
-      <AgentQueuedMessageList
+      <ChatQueuedMessageList
         messages={messages}
         onRemove={(messageId) => {
           args.onRemove?.(messageId);
