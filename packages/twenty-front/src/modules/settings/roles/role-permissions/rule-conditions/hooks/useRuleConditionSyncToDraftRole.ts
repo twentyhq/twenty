@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { doesFieldMetadataItemMatchFieldMetadataId } from '@/object-metadata/utils/doesFieldMetadataItemMatchFieldMetadataId';
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import {
@@ -22,7 +21,7 @@ type UseRuleConditionSyncToDraftRoleProps = {
   currentRecordFilters: RecordFilter[];
   currentRecordFilterGroups: RecordFilterGroup[];
   hasInitialized: boolean;
-  ruleConditionFieldMetadataItems: FieldMetadataItem[];
+  filterableFieldMetadataItems: FieldMetadataItem[];
 };
 
 export const useRuleConditionSyncToDraftRole = ({
@@ -32,7 +31,7 @@ export const useRuleConditionSyncToDraftRole = ({
   currentRecordFilters,
   currentRecordFilterGroups,
   hasInitialized,
-  ruleConditionFieldMetadataItems,
+  filterableFieldMetadataItems,
 }: UseRuleConditionSyncToDraftRoleProps) => {
   const setSettingsDraftRole = useSetAtomFamilyState(
     settingsDraftRoleFamilyState,
@@ -47,11 +46,9 @@ export const useRuleConditionSyncToDraftRole = ({
         (predicate) =>
           predicate.rowLevelPermissionRuleId !== rowLevelPermissionRuleId ||
           isDefined(predicate.relationFieldMetadataId) ||
-          !ruleConditionFieldMetadataItems.some((fieldMetadataItem) =>
-            doesFieldMetadataItemMatchFieldMetadataId({
-              fieldMetadataItem,
-              fieldMetadataId: predicate.fieldMetadataId,
-            }),
+          !filterableFieldMetadataItems.some(
+            (fieldMetadataItem) =>
+              fieldMetadataItem.id === predicate.fieldMetadataId,
           ),
       );
 
@@ -101,7 +98,7 @@ export const useRuleConditionSyncToDraftRole = ({
   }, [
     currentRecordFilters,
     currentRecordFilterGroups,
-    ruleConditionFieldMetadataItems,
+    filterableFieldMetadataItems,
     objectMetadataItem.id,
     roleId,
     rowLevelPermissionRuleId,

@@ -20,8 +20,8 @@ import { useApplyAdvancedFilterSourceField } from '@/object-record/advanced-filt
 import { usePushFocusForLeafFieldValuePicker } from '@/object-record/advanced-filter/hooks/usePushFocusForLeafFieldValuePicker';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { isCompositeFilterableFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFilterableFieldType';
+import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
 import { RULE_CONDITION_FIELD_TYPES } from '@/settings/roles/role-permissions/rule-conditions/constants/RuleConditionFieldTypes';
-import { useRuleConditionFieldMetadataItems } from '@/settings/roles/role-permissions/rule-conditions/hooks/useRuleConditionFieldMetadataItems';
 import { getComparableWorkspaceMemberRelationFields } from '@/settings/roles/role-permissions/rule-conditions/utils/getComparableWorkspaceMemberRelationFields';
 import { useContext } from 'react';
 
@@ -49,8 +49,9 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
 
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
 
-  const { ruleConditionFieldMetadataItems } =
-    useRuleConditionFieldMetadataItems(objectMetadataItem);
+  const { filterableFieldMetadataItems } = useFilterableFieldMetadataItems(
+    objectMetadataItem.id,
+  );
 
   const { objectMetadataItem: workspaceMemberObjectMetadataItem } =
     useObjectMetadataItem({
@@ -60,10 +61,7 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
   const isPredicateFieldMetadataItem = (
     fieldMetadataItem: FieldMetadataItem,
   ) => {
-    if (
-      RULE_CONDITION_FIELD_TYPES.includes(fieldMetadataItem.type) ||
-      fieldMetadataItem.type === FieldMetadataType.MORPH_RELATION
-    ) {
+    if (RULE_CONDITION_FIELD_TYPES.includes(fieldMetadataItem.type)) {
       return true;
     }
 
@@ -88,7 +86,7 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
     );
   };
 
-  const filteredFieldMetadataItems = ruleConditionFieldMetadataItems
+  const filteredFieldMetadataItems = filterableFieldMetadataItems
     .filter(
       (fieldMetadataItem) =>
         fieldMetadataItem.label
@@ -104,19 +102,7 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
   const { pushFocusForLeafFieldValuePicker } =
     usePushFocusForLeafFieldValuePicker();
 
-  const hasFieldSubmenu = (fieldMetadataItem: FieldMetadataItem) =>
-    fieldMetadataItem.type === FieldMetadataType.MORPH_RELATION ||
-    isCompositeFilterableFieldType(
-      getFilterTypeFromFieldType(fieldMetadataItem.type),
-    );
-
   const handleFieldSelect = (selectedFieldMetadataItem: FieldMetadataItem) => {
-    if (selectedFieldMetadataItem.type === FieldMetadataType.MORPH_RELATION) {
-      onSubPageFieldMetadataItemSelect(selectedFieldMetadataItem);
-      goToPage('morph-relation');
-      return;
-    }
-
     const filterType = getFilterTypeFromFieldType(
       selectedFieldMetadataItem.type,
     );
@@ -151,7 +137,9 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
           <Dropdown.OptionItem
             key={fieldMetadataItem.id}
             closeOnSelect={false}
-            hasSubmenu={hasFieldSubmenu(fieldMetadataItem)}
+            hasSubmenu={isCompositeFilterableFieldType(
+              getFilterTypeFromFieldType(fieldMetadataItem.type),
+            )}
             startIcon={
               <SelectOptionIcon Icon={getIcon(fieldMetadataItem.icon)} />
             }
