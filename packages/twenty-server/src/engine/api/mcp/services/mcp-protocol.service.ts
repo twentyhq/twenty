@@ -523,7 +523,7 @@ export class McpProtocolService {
     };
   }
 
-  // Called by name, a registry tool is not in the tool set; a stale binding only duplicates the payload
+  // Called by name, a registry tool is not in the tool set, so its binding is resolved as tools/list does
   private async getRegistryToolResultDelivery({
     toolName,
     toolContext,
@@ -536,10 +536,12 @@ export class McpProtocolService {
       toolContext,
     );
 
-    return isDefined(catalogEntry?.frontComponentId) &&
-      (await this.mcpAppService.canDisplayViews(toolContext))
-      ? 'modelAndView'
-      : 'model';
+    return getMcpToolResultDelivery(
+      await this.mcpAppService.buildToolMeta({
+        frontComponentId: catalogEntry?.frontComponentId,
+        toolContext,
+      }),
+    );
   }
 
   private listRegistryTools({

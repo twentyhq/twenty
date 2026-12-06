@@ -2,7 +2,11 @@ import { Test } from '@nestjs/testing';
 
 import { Readable } from 'stream';
 
-import { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from 'twenty-shared/application';
+import {
+  FRONT_COMPONENT_MCP_APP_BOOT_CONFIG_ELEMENT_ID,
+  FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER,
+  frontComponentMcpAppBootConfigSchema,
+} from 'twenty-shared/application';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -392,4 +396,36 @@ describe('FrontComponentMcpAppService', () => {
     );
     expect(document.html).not.toContain('token');
   });
+
+  it.each([
+    ['with a functions domain', 'https://acme.twenty.app'],
+    ['without a functions domain', undefined],
+  ])(
+    'should write a boot config the runtime accepts %s',
+    async (_, functionsBaseUrl) => {
+      const { service } = await setup({ functionsBaseUrl });
+
+      const { html } = await service.buildDocument({
+        workspace: WORKSPACE,
+        frontComponent: FRONT_COMPONENT,
+      });
+
+      const bootConfigJson = html.match(
+        new RegExp(
+          `<script type="application/json" id="${FRONT_COMPONENT_MCP_APP_BOOT_CONFIG_ELEMENT_ID}">(.*?)</script>`,
+        ),
+      )?.[1];
+
+      expect(
+        frontComponentMcpAppBootConfigSchema.parse(
+          JSON.parse(bootConfigJson ?? ''),
+        ),
+      ).toEqual({
+        frontComponentId: FRONT_COMPONENT.id,
+        apiUrl: 'https://api.twenty.com',
+        functionsBaseUrl,
+        workspaceUrl: 'https://acme.twenty.com/',
+      });
+    },
+  );
 });
