@@ -292,34 +292,34 @@ export class UserWorkspaceService {
       workspace,
     );
 
-    const userWorkspace =
-      await this.billingSeatService.addMemberWithinSeatLimit({
-        workspaceId: workspace.id,
-        addMember: () =>
-          this.create({
-            userId: user.id,
+    await this.billingSeatService.addMemberWithinSeatLimit({
+      workspaceId: workspace.id,
+      addMember: async () => {
+        const userWorkspace = await this.create({
+          userId: user.id,
+          workspaceId: workspace.id,
+          isExistingUser: true,
+          locale: user.locale,
+        });
+
+        try {
+          await this.roleAssignmentWriteService.assignRoleToUserWorkspaces({
             workspaceId: workspace.id,
-            isExistingUser: true,
-            locale: user.locale,
-          }),
-      });
+            userWorkspaceIds: [userWorkspace.id],
+            roleId: resolvedRoleId,
+          });
 
-    try {
-      await this.roleAssignmentWriteService.assignRoleToUserWorkspaces({
-        workspaceId: workspace.id,
-        userWorkspaceIds: [userWorkspace.id],
-        roleId: resolvedRoleId,
-      });
+          await this.createWorkspaceMember(workspace.id, user);
+        } catch (error) {
+          await this.deleteUserWorkspace({
+            userWorkspaceId: userWorkspace.id,
+            workspaceId: workspace.id,
+          });
 
-      await this.createWorkspaceMember(workspace.id, user);
-    } catch (error) {
-      await this.deleteUserWorkspace({
-        userWorkspaceId: userWorkspace.id,
-        workspaceId: workspace.id,
-      });
-
-      throw error;
-    }
+          throw error;
+        }
+      },
+    });
 
     await this.workspaceCacheService.invalidateAndRecompute(workspace.id, [
       'flatWorkspaceMemberMaps',
