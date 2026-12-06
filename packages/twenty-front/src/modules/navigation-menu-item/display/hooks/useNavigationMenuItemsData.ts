@@ -1,11 +1,14 @@
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
+import { filterNavigationMenuItemsByVisibilityRule } from '@/navigation-menu-item/common/utils/filterNavigationMenuItemsByVisibilityRule';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { isDefined } from 'twenty-shared/utils';
+import { useIsMobile } from 'twenty-ui/utilities';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 type NavigationMenuItemsData = {
@@ -25,13 +28,22 @@ export const useNavigationMenuItemsData = (): NavigationMenuItemsData => {
   const navigationMenuItemsDraft = useAtomStateValue(
     navigationMenuItemsDraftState,
   );
+  const currentUserContext = useConditionalAvailabilityCurrentUserContext();
+  const isMobile = useIsMobile();
 
   const userNavigationMenuItems = navigationMenuItems.filter((item) =>
     isDefined(item.userWorkspaceId),
   );
 
   const workspaceNavigationMenuItemsFromState =
-    filterWorkspaceNavigationMenuItems(navigationMenuItems);
+    filterNavigationMenuItemsByVisibilityRule({
+      navigationMenuItems:
+        filterWorkspaceNavigationMenuItems(navigationMenuItems),
+      context: {
+        ...currentUserContext,
+        device: isMobile ? 'MOBILE' : 'DESKTOP',
+      },
+    });
 
   const workspaceNavigationMenuItems =
     isLayoutCustomizationModeEnabled && isDefined(navigationMenuItemsDraft)
