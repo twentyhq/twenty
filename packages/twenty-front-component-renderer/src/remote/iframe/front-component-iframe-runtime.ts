@@ -48,6 +48,7 @@ installFrontComponentIframeClipboard({
 });
 forwardFrontComponentIframeKeyDowns({
   targetWindow: window,
+  // Before the host connects nothing is rendered, and throwing here would surface as a sandbox error
   forwardKeyDown: (keyDown) => {
     hostThread?.imports.forwardKeyDown(keyDown);
   },
