@@ -5,6 +5,12 @@ import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissi
 
 const { agentChatThread, agentChatThreadParticipant } = STANDARD_OBJECTS;
 
+type ExpectedRule = [
+  objectUniversalIdentifier: string,
+  fieldUniversalIdentifier: string,
+  channelIds: string[] | undefined,
+];
+
 const OWNER = agentChatThread.fields.workspaceMember.universalIdentifier;
 const FIRST_DIRECT_MESSAGE_MEMBER =
   agentChatThread.fields.directMessageFirstWorkspaceMemberId
@@ -37,20 +43,20 @@ const findRules = (principal: WorkspaceMemberIndividualRolePrincipal) =>
   );
 
 const THREAD = agentChatThread.universalIdentifier;
-const MEMBER_THREAD_RULES = [
+const MEMBER_THREAD_RULES: ExpectedRule[] = [
   [THREAD, OWNER, undefined],
   [THREAD, FIRST_DIRECT_MESSAGE_MEMBER, undefined],
   [THREAD, SECOND_DIRECT_MESSAGE_MEMBER, undefined],
   [THREAD, PARTICIPANT, undefined],
 ];
-const OWN_PARTICIPANT_RULE = [
+const OWN_PARTICIPANT_RULE: ExpectedRule = [
   agentChatThreadParticipant.universalIdentifier,
   PARTICIPANT,
   undefined,
 ];
 
 describe('buildAgentChatThreadPrincipalObjectRecordsPermissions', () => {
-  it.each<[string, WorkspaceMemberIndividualRolePrincipal, unknown[]]>([
+  it.each<[string, WorkspaceMemberIndividualRolePrincipal, ExpectedRule[]]>([
     [
       'a member whose roles open channels',
       { type: 'userWorkspace', userWorkspaceId: 'jony' },

@@ -14,10 +14,28 @@ export class ChannelVisibilityRuleSyncSchedulerService {
   ) {}
 
   async scheduleSync(workspaceId: string): Promise<void> {
+    await this.addSyncJob({ workspaceId });
+  }
+
+  async scheduleMessageChannelSync(workspaceId: string): Promise<void> {
+    await this.addSyncJob({ workspaceId, channelType: 'message' });
+  }
+
+  async scheduleCalendarChannelSync(workspaceId: string): Promise<void> {
+    await this.addSyncJob({ workspaceId, channelType: 'calendar' });
+  }
+
+  private async addSyncJob(
+    jobData: SyncChannelVisibilityRulesJobData,
+  ): Promise<void> {
     await this.messageQueueService.add<SyncChannelVisibilityRulesJobData>(
       SYNC_CHANNEL_VISIBILITY_RULES_JOB_NAME,
-      { workspaceId },
-      { isWorkspaceJob: true, workspaceId, retryLimit: 3 },
+      jobData,
+      {
+        isWorkspaceJob: true,
+        workspaceId: jobData.workspaceId,
+        retryLimit: 3,
+      },
     );
   }
 }
