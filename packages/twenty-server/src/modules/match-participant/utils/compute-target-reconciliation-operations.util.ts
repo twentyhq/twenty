@@ -57,6 +57,7 @@ export const computeTargetReconciliationOperations = ({
 
   const targetsToCreate = [...desiredTargetByKey.entries()]
     .filter(([key]) => !liveTargetByKey.has(key) && !tombstoneKeys.has(key))
+    .sort(([firstKey], [secondKey]) => (firstKey < secondKey ? -1 : 1))
     .map(([, target]) => target);
 
   const targetsToMarkAutomatic = [...desiredTargetByKey.keys()]

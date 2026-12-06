@@ -23,6 +23,7 @@ export const buildOptimisticNavigationMenuItem = (
   nativePageKey: input.nativePageKey ?? null,
   builtInSectionKey: input.builtInSectionKey ?? null,
   visibleItemLimit: input.visibleItemLimit ?? null,
+  conditionalAvailability: input.conditionalAvailability ?? null,
   icon: input.icon ?? null,
   color: input.color ?? null,
   applicationId: null,

@@ -31,9 +31,11 @@ export class WorkspaceMemberIndividualRoleService {
 
   async syncIndividualRoles({
     workspaceId,
+    objectUniversalIdentifiers,
     individualRoles,
   }: {
     workspaceId: string;
+    objectUniversalIdentifiers: string[];
     individualRoles: WorkspaceMemberIndividualRole[];
   }): Promise<void> {
     const { workspaceCustomFlatApplication } =
@@ -59,6 +61,7 @@ export class WorkspaceMemberIndividualRoleService {
           },
           fromToAllFlatEntityMaps:
             buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps({
+              objectUniversalIdentifiers,
               individualRoles,
               flatEntityMaps,
               workspaceCustomApplicationUniversalIdentifier:

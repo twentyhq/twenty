@@ -11,6 +11,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   type BuiltInSectionKey,
   type NativePageKey,
@@ -23,6 +24,7 @@ import { RENAME_NAVIGATION_MENU_ITEM_FOLDER_ID_TO_PARENT_ID_UPGRADE_COMMAND_NAME
 import { ADD_NAVIGATION_MENU_ITEM_BUILT_IN_SECTION_KEY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/add-navigation-menu-item-built-in-section-key-upgrade-command-name.constant';
 import { ADD_NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-65/add-navigation-menu-item-visible-item-limit-upgrade-command-name.constant';
 import { ADD_NAVIGATION_MENU_ITEM_OVERRIDABLE_ENTITY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/add-navigation-menu-item-overridable-entity-upgrade-command-name.constant';
+import { ADD_CONDITIONAL_AVAILABILITY_TO_NAVIGATION_MENU_ITEM_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-69/add-conditional-availability-to-navigation-menu-item-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -34,9 +36,11 @@ import { PageLayoutEntity } from 'src/engine/metadata-modules/page-layout/entiti
 import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entity';
 import { NavigationMenuItemType } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-type.enum';
 import { OverridableEntity } from 'src/engine/workspace-manager/types/overridable-entity.type';
+import { type JsonbProperty } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/jsonb-property.type';
 
 export type NavigationMenuItemOverrides = {
   isActive?: boolean;
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 };
 
 @Entity({ name: 'navigationMenuItem', schema: 'core' })
@@ -214,6 +218,13 @@ export class NavigationMenuItemEntity
   })
   @Column({ nullable: true, type: 'integer' })
   visibleItemLimit: number | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_CONDITIONAL_AVAILABILITY_TO_NAVIGATION_MENU_ITEM_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ type: 'jsonb', nullable: true })
+  conditionalAvailability: JsonbProperty<ConditionalEvaluationNode | null>;
 
   @ManyToOne(() => WorkflowEntity, {
     onDelete: 'CASCADE',
