@@ -47,9 +47,11 @@ const findFrontComponentIframe = async (
     () => {
       const iframe = canvasElement.querySelector('iframe');
 
-      expect(iframe).not.toBeNull();
+      if (!(iframe instanceof HTMLIFrameElement)) {
+        throw new Error('The front component iframe is not mounted yet');
+      }
 
-      return iframe as HTMLIFrameElement;
+      return iframe;
     },
     { timeout: 10000 },
   );
@@ -118,4 +120,13 @@ export const Playground: StoryObj<PlaygroundStoryArgs> = {
       )}
     />
   ),
+  play: async ({ canvasElement }) => {
+    await findFrontComponentIframe(canvasElement);
+
+    await waitFor(() => expect(readyHandler).toHaveBeenCalled(), {
+      timeout: 30000,
+    });
+
+    expect(errorHandler).not.toHaveBeenCalled();
+  },
 };

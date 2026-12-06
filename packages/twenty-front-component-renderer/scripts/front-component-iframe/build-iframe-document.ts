@@ -11,8 +11,13 @@ const OUTPUT_FILE = resolve(
   '../../src/remote/iframe/generated/frontComponentIframeDocument.ts',
 );
 
-const escapeClosingTag = (code: string, tagName: string): string =>
-  code.replace(new RegExp(`</${tagName}`, 'gi'), `<\\/${tagName}`);
+const escapeClosingTag = ({
+  code,
+  tagName,
+}: {
+  code: string;
+  tagName: string;
+}): string => code.replace(new RegExp(`</${tagName}`, 'gi'), `<\\/${tagName}`);
 
 const buildIframeDocument = async (): Promise<string> => {
   const [script, stylesheet] = await Promise.all([
@@ -25,7 +30,7 @@ const buildIframeDocument = async (): Promise<string> => {
     ),
   ]);
 
-  return `<!doctype html><html><head><meta charset="utf-8" /><style>${escapeClosingTag(stylesheet, 'style')}</style></head><body><script>${escapeClosingTag(script, 'script')}</script></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8" /><style>${escapeClosingTag({ code: stylesheet, tagName: 'style' })}</style></head><body><script>${escapeClosingTag({ code: script, tagName: 'script' })}</script></body></html>`;
 };
 
 buildIframeDocument()

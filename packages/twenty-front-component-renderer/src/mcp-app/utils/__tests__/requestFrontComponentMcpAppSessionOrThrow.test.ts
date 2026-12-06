@@ -1,4 +1,3 @@
-import { type App } from '@modelcontextprotocol/ext-apps';
 import { type CallToolResult } from '@modelcontextprotocol/client';
 import { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from 'twenty-shared/application';
 
@@ -12,7 +11,7 @@ const SESSION = {
 
 const requestSession = (result: CallToolResult) =>
   requestFrontComponentMcpAppSessionOrThrow({
-    app: { callServerTool: async () => result } as unknown as App,
+    app: { callServerTool: async () => result },
     frontComponentId: 'front-component-id',
   });
 

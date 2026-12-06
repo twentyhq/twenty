@@ -11,7 +11,6 @@ const OUTPUT_FILE = resolve(
   '../../../twenty-server/src/engine/metadata-modules/front-component/mcp-app/generated/front-component-mcp-app-runtime.json',
 );
 
-// The server links this module into each front component's MCP App document
 const buildFrontComponentMcpAppRuntime = async () => ({
   source: await buildFrontComponentDocumentScript({
     entryPoint: 'src/mcp-app/bootFrontComponentMcpApp.ts',

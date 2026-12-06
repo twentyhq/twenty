@@ -29,7 +29,27 @@ export const observeFrontComponentDocumentHeight = (
 
   resizeObserver.observe(document.documentElement);
   resizeObserver.observe(document.body);
+
+  // html and body fill the frame, so content growing inside them resizes neither
+  const mutationObserver = new MutationObserver(scheduleMeasurement);
+
+  mutationObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    characterData: true,
+  });
+
+  // Images and fonts change the layout without a DOM mutation
+  document.addEventListener('load', scheduleMeasurement, true);
+  document.fonts.addEventListener('loadingdone', scheduleMeasurement);
+
   scheduleMeasurement();
 
-  return () => resizeObserver.disconnect();
+  return () => {
+    resizeObserver.disconnect();
+    mutationObserver.disconnect();
+    document.removeEventListener('load', scheduleMeasurement, true);
+    document.fonts.removeEventListener('loadingdone', scheduleMeasurement);
+  };
 };

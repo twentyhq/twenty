@@ -20,7 +20,7 @@ import { frontComponentHostCommunicationApi } from '@/remote/environment/states/
 import { setFrontComponentEnvironmentVariablesFromRenderContext } from '@/remote/environment/utils/setFrontComponentEnvironmentVariablesFromRenderContext';
 import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
 
-// MCP App adapter of the iframe runtime: same real-DOM rendering as in Twenty, with the host reached over MCP
+// Renders exactly as Twenty's iframe does; only the host transport differs
 export const bootFrontComponentMcpApp = async ({
   bootConfig,
   renderFrontComponent,

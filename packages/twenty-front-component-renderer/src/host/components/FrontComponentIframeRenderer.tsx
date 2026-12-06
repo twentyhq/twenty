@@ -43,7 +43,7 @@ type FrontComponentIframeRendererProps = {
   errorFallback?: ReactNode;
 };
 
-// Renders the component on a real DOM inside a sandboxed frame, the model MCP App hosts impose too
+// The same real-DOM model MCP App hosts impose
 export const FrontComponentIframeRenderer = ({
   componentUrl,
   componentSource,

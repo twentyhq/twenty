@@ -17,6 +17,7 @@ import { buildFrontComponentHostCommunicationApiFromThreadImports } from '@/remo
 import { handleCommandConfirmationModalResult } from '@/remote/thread/utils/handleCommandConfirmationModalResult';
 import { type FrontComponentIframeExports } from '@/types/FrontComponentIframeExports';
 import { type FrontComponentIframeHostThread } from '@/types/FrontComponentIframeHostThread';
+import { FRONT_COMPONENT_IFRAME_RESIZE_FAILURE_WARNING } from '@/remote/iframe/constants/FrontComponentIframeResizeFailureWarning';
 import { type FrontComponentIframeHostThreadExports } from '@/types/FrontComponentIframeHostThreadExports';
 import { createClonableErrorThreadSerialization } from '@/utils/clonable-error/createClonableErrorThreadSerialization';
 
@@ -57,7 +58,9 @@ const iframeExports: FrontComponentIframeExports = {
     });
 
     observeFrontComponentDocumentHeight((height) => {
-      imports.resizeIframe(height).catch(() => {});
+      imports.resizeIframe(height).catch(() => {
+        console.warn(FRONT_COMPONENT_IFRAME_RESIZE_FAILURE_WARNING);
+      });
     });
   },
   initializeHostCommunicationApi: async () => {
