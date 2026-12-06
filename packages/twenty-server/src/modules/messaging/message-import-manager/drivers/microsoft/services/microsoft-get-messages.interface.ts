@@ -7,6 +7,7 @@ export interface MicrosoftGraphBatchResponse {
     headers?: {
       'Cache-Control': string;
       'Content-Type': string;
+      'Retry-After'?: string;
     };
     body?: {
       '@odata.context'?: string;

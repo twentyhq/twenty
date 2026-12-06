@@ -85,6 +85,7 @@ export class MicrosoftGetMessagesService {
           response.error.message,
           response.error.code,
           response.error.statusCode,
+          { retryAfter: response.error.retryAfter },
         );
       }
 
@@ -202,6 +203,7 @@ export class MicrosoftGetMessagesService {
         error: {
           ...errorParsed,
           statusCode: response?.status,
+          retryAfter: response?.headers?.['Retry-After'],
         },
       };
     });
