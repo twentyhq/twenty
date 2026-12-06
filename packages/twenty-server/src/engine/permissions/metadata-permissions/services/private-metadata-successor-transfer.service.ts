@@ -5,6 +5,8 @@ import { isNonEmptyArray } from '@sniptt/guards';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 import { DataSource, In } from 'typeorm';
 
+import { MetadataSharePrincipalType } from 'src/engine/core-modules/metadata-share/enums/metadata-share-principal-type.enum';
+import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { UserWorkspaceSuccessorService } from 'src/engine/core-modules/user-workspace/services/user-workspace-successor.service';
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
@@ -91,6 +93,15 @@ export class PrivateMetadataSuccessorTransferService {
           },
           { createdByUserWorkspaceId: successorUserWorkspace.id },
         );
+
+        await new WorkspaceScopedRepository(
+          transactionManager.getRepository(MetadataShareEntity),
+        ).delete(workspaceId, {
+          metadataName,
+          entityId: In(privateEntityIds),
+          principalType: MetadataSharePrincipalType.USER_WORKSPACE,
+          principalId: successorUserWorkspace.id,
+        });
       }
     });
 

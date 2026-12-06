@@ -27,6 +27,8 @@ import { BillingSeatService } from 'src/engine/core-modules/billing/services/bil
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { FileCorePictureService } from 'src/engine/core-modules/file/file-core-picture/services/file-core-picture.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
+import { MetadataSharePrincipalType } from 'src/engine/core-modules/metadata-share/enums/metadata-share-principal-type.enum';
+import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { OnboardingService } from 'src/engine/core-modules/onboarding/onboarding.service';
 import { type InboxNotificationSettings } from 'src/engine/core-modules/user-workspace/types/inbox-notification-settings.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -64,6 +66,8 @@ export class UserWorkspaceService {
     private readonly userRepository: Repository<UserEntity>,
     @InjectWorkspaceScopedRepository(RoleTargetEntity)
     private readonly roleTargetRepository: WorkspaceScopedRepository<RoleTargetEntity>,
+    @InjectWorkspaceScopedRepository(MetadataShareEntity)
+    private readonly metadataShareRepository: WorkspaceScopedRepository<MetadataShareEntity>,
     private readonly workspaceInvitationService: WorkspaceInvitationService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly loginTokenService: LoginTokenService,
@@ -434,6 +438,10 @@ export class UserWorkspaceService {
       await this.userWorkspaceRepository.softDelete({ id: userWorkspaceId });
     } else {
       await this.roleTargetRepository.delete(workspaceId, { userWorkspaceId }); // TODO remove once userWorkspace foreign key is added on roleTarget
+      await this.metadataShareRepository.delete(workspaceId, {
+        principalType: MetadataSharePrincipalType.USER_WORKSPACE,
+        principalId: userWorkspaceId,
+      });
       await this.userWorkspaceRepository.delete({ id: userWorkspaceId });
       await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
         'flatRoleTargetMaps',

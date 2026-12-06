@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
+import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import {
   FlatDeleteWorkflowAction,
@@ -31,6 +32,17 @@ export class DeleteWorkflowActionHandlerService extends WorkspaceMigrationRunner
     context: WorkspaceMigrationActionRunnerContext<FlatDeleteWorkflowAction>,
   ): Promise<void> {
     const { flatAction, queryRunner, workspaceId } = context;
+
+    const metadataShareRepository =
+      queryRunner.manager.getRepository<MetadataShareEntity>(
+        MetadataShareEntity,
+      );
+
+    await metadataShareRepository.delete({
+      workspaceId,
+      metadataName: flatAction.metadataName,
+      entityId: flatAction.entityId,
+    });
 
     const workflowRepository =
       queryRunner.manager.getRepository<WorkflowEntity>(WorkflowEntity);
