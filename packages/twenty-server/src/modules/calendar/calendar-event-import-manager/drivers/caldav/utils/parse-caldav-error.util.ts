@@ -2,11 +2,20 @@ import {
   CalendarEventImportDriverException,
   CalendarEventImportDriverExceptionCode,
 } from 'src/modules/calendar/calendar-event-import-manager/drivers/exceptions/calendar-event-import-driver.exception';
+import { isCalendarNetworkError } from 'src/modules/calendar/calendar-event-import-manager/drivers/utils/is-calendar-network-error.util';
 
 export const parseCalDAVError = (
   error: Error,
 ): CalendarEventImportDriverException => {
   const { message } = error;
+
+  if (isCalendarNetworkError(error)) {
+    return new CalendarEventImportDriverException(
+      message,
+      CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+      { cause: error },
+    );
+  }
 
   if (message.includes('Invalid credentials')) {
     return new CalendarEventImportDriverException(
