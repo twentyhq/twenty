@@ -84,6 +84,7 @@ export type {
   BillableOperationManifest,
   BillableOperations,
 } from './billableOperationsType';
+export { buildModuleImportContextPattern } from './buildModuleImportContextPattern';
 export type {
   CheckConnectionPayload,
   CheckConnectionResult,
@@ -297,6 +298,7 @@ export type { PreInstallLogicFunctionApplicationManifest } from './preInstallLog
 export type { RecordEventTriggerManifestAction } from './recordEventTriggerManifestActionType';
 export type { RecordEventTriggerManifestSettings } from './recordEventTriggerManifestSettingsType';
 export type { RelatedRecordPathManifest } from './relatedRecordPathManifestType';
+export { rewriteModuleImportSpecifiers } from './rewriteModuleImportSpecifiers';
 export type { RoleManifestGrant } from './roleManifestGrantType';
 export type {
   LegacyObjectPermissionManifest,

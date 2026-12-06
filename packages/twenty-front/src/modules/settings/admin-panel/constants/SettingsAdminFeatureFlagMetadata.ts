@@ -98,4 +98,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`App permission approval`,
     description: msg`Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it.`,
   },
+  [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
+    label: msg`MCP Apps`,
+    description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
+  },
 };

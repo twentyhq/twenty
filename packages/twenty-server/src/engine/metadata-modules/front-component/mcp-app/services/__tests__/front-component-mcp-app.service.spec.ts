@@ -1,0 +1,319 @@
+import { Readable } from 'stream';
+
+import { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from 'twenty-shared/application';
+
+import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
+import { type DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
+import { type WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
+import { type JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
+import { type SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { FrontComponentException } from 'src/engine/metadata-modules/front-component/front-component.exception';
+import { type FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
+import { FrontComponentMcpAppModuleTokenService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app-module-token.service';
+import { FrontComponentMcpAppService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app.service';
+import { type FrontComponentMcpAppFrontComponent } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-front-component.type';
+
+jest.mock(
+  'src/engine/core-modules/sdk-client/utils/get-installed-sdk-metadata-module.util',
+  () => ({
+    getInstalledSdkMetadataModule: async () => ({
+      moduleBuffer: Buffer.from('export const metadata = true;'),
+      checksum: 'sdk-metadata-checksum',
+    }),
+  }),
+);
+
+const WORKSPACE = {
+  id: '20202020-0000-4000-8000-000000000001',
+  subdomain: 'acme',
+  customDomain: null,
+  isCustomDomainEnabled: false,
+};
+
+const FRONT_COMPONENT: FrontComponentMcpAppFrontComponent = {
+  id: '20202020-0000-4000-8000-000000000002',
+  name: 'Pipeline',
+  applicationId: '20202020-0000-4000-8000-000000000003',
+  builtComponentPath: 'src/front-components/Pipeline.mjs',
+  builtComponentChecksum: 'component-checksum',
+  usesSdkClient: true,
+};
+
+const COMPONENT_SOURCE = [
+  `import { React } from '${FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER}';`,
+  `import { CoreApiClient } from 'twenty-client-sdk/core';`,
+  `import { MetadataApiClient } from 'twenty-client-sdk/metadata';`,
+  `console.log('twenty-client-sdk/core');`,
+].join('\n');
+
+const SHARED_DEPENDENCIES_SOURCE = 'export const React = {};';
+
+const buildApplication = (
+  overrides: Partial<FlatApplication> = {},
+): FlatApplication =>
+  ({
+    id: FRONT_COMPONENT.applicationId,
+    universalIdentifier: '20202020-0000-4000-8000-000000000004',
+    sdkClientCoreChecksum: 'sdk-core-checksum',
+    frontComponentSharedDependenciesChecksum: 'shared-dependencies-checksum',
+    frontComponentSharedDependenciesBuiltPath: 'shared-dependencies.mjs',
+    ...overrides,
+  }) as FlatApplication;
+
+const setup = ({
+  application = buildApplication(),
+  frontComponent = FRONT_COMPONENT,
+  isMcpAppsEnabled = true,
+  functionsBaseUrl,
+}: {
+  application?: FlatApplication;
+  frontComponent?: FrontComponentMcpAppFrontComponent;
+  isMcpAppsEnabled?: boolean;
+  functionsBaseUrl?: string;
+} = {}) => {
+  const tokenService = new FrontComponentMcpAppModuleTokenService({
+    generateAppSecret: (type: JwtTokenTypeEnum, appSecretBody: string) =>
+      `app-secret-${type}-${appSecretBody}`,
+  } as JwtWrapperService);
+
+  const builtFiles: Record<string, string> = {
+    [FRONT_COMPONENT.builtComponentPath]: COMPONENT_SOURCE,
+    'shared-dependencies.mjs': SHARED_DEPENDENCIES_SOURCE,
+  };
+
+  const service = new FrontComponentMcpAppService(
+    {
+      findInstalledFlatApplicationOrThrow: async () => application,
+    } as unknown as ApplicationService,
+    {
+      findByIdOrThrow: async () => frontComponent,
+    } as unknown as FrontComponentService,
+    tokenService,
+    {
+      isFeatureEnabled: async () => isMcpAppsEnabled,
+    } as unknown as FeatureFlagService,
+    {
+      readFile: async ({ resourcePath }: { resourcePath: string }) =>
+        Readable.from([Buffer.from(builtFiles[resourcePath])]),
+    } as unknown as FileStorageService,
+    {
+      getClientModuleFromArchive: async () =>
+        Buffer.from('export const core = true;'),
+    } as unknown as SdkClientArchiveService,
+    {
+      buildBaseUrl: ({ pathname }: { pathname: string }) =>
+        new URL(pathname, 'https://app.twenty.com'),
+    } as unknown as DomainServerConfigService,
+    {
+      buildApplicationFunctionsBaseUrl: async () => functionsBaseUrl,
+      buildWorkspaceURL: () => new URL('https://acme.twenty.com'),
+    } as unknown as WorkspaceDomainsService,
+    {
+      get: () => 'https://api.twenty.com',
+    } as unknown as TwentyConfigService,
+  );
+
+  return { service, tokenService };
+};
+
+const parseModuleUrl = (moduleUrl: string) => {
+  const url = new URL(moduleUrl);
+  const [, , , workspaceId, frontComponentId, version, moduleFileName] =
+    url.pathname.split('/');
+
+  return {
+    url,
+    workspaceId,
+    frontComponentId,
+    version,
+    moduleFileName,
+    token: url.searchParams.get('token') ?? '',
+  };
+};
+
+describe('FrontComponentMcpAppService', () => {
+  it('should build a component URL on the module route that carries a valid token', async () => {
+    const { service, tokenService } = setup();
+
+    const componentUrl = parseModuleUrl(
+      await service.buildFrontComponentUrl({
+        workspaceId: WORKSPACE.id,
+        frontComponent: FRONT_COMPONENT,
+      }),
+    );
+
+    expect(componentUrl.url.origin).toBe('https://api.twenty.com');
+    expect(componentUrl.url.pathname).toMatch(
+      /^\/file\/front-component-modules\//,
+    );
+    expect(componentUrl).toMatchObject({
+      workspaceId: WORKSPACE.id,
+      frontComponentId: FRONT_COMPONENT.id,
+      moduleFileName: 'component.mjs',
+    });
+    expect(
+      tokenService.isTokenValid({
+        workspaceId: WORKSPACE.id,
+        frontComponentId: FRONT_COMPONENT.id,
+        token: componentUrl.token,
+      }),
+    ).toBe(true);
+  });
+
+  it('should point the component imports at its sibling modules, token included', async () => {
+    const { service } = setup();
+    const { token, version } = parseModuleUrl(
+      await service.buildFrontComponentUrl({
+        workspaceId: WORKSPACE.id,
+        frontComponent: FRONT_COMPONENT,
+      }),
+    );
+
+    const { moduleBuffer, isCurrentVersion } = await service.readModule({
+      workspaceId: WORKSPACE.id,
+      frontComponentId: FRONT_COMPONENT.id,
+      version,
+      token,
+      moduleFileName: 'component.mjs',
+    });
+
+    const tokenQuery = new URLSearchParams({ token }).toString();
+
+    expect(isCurrentVersion).toBe(true);
+    expect(moduleBuffer.toString()).toBe(
+      [
+        `import { React } from './shared-dependencies.mjs?${tokenQuery}';`,
+        `import { CoreApiClient } from './twenty-client-sdk-core.mjs?${tokenQuery}';`,
+        `import { MetadataApiClient } from './twenty-client-sdk-metadata.mjs?${tokenQuery}';`,
+        `console.log('twenty-client-sdk/core');`,
+      ].join('\n'),
+    );
+  });
+
+  it('should serve the sibling modules the component imports', async () => {
+    const { service } = setup();
+    const readModule = async (
+      moduleFileName:
+        | 'shared-dependencies.mjs'
+        | 'twenty-client-sdk-core.mjs'
+        | 'twenty-client-sdk-metadata.mjs',
+    ) =>
+      (
+        await service.readModule({
+          workspaceId: WORKSPACE.id,
+          frontComponentId: FRONT_COMPONENT.id,
+          version: 'any',
+          token: 'any',
+          moduleFileName,
+        })
+      ).moduleBuffer.toString();
+
+    expect(await readModule('shared-dependencies.mjs')).toBe(
+      SHARED_DEPENDENCIES_SOURCE,
+    );
+    expect(await readModule('twenty-client-sdk-core.mjs')).toBe(
+      'export const core = true;',
+    );
+    expect(await readModule('twenty-client-sdk-metadata.mjs')).toBe(
+      'export const metadata = true;',
+    );
+  });
+
+  it('should move to a new version when a module the component loads changes', async () => {
+    const buildVersion = async (application: FlatApplication) =>
+      parseModuleUrl(
+        await setup({ application }).service.buildFrontComponentUrl({
+          workspaceId: WORKSPACE.id,
+          frontComponent: FRONT_COMPONENT,
+        }),
+      ).version;
+
+    const version = await buildVersion(buildApplication());
+
+    expect(await buildVersion(buildApplication())).toBe(version);
+    expect(
+      await buildVersion(
+        buildApplication({
+          frontComponentSharedDependenciesChecksum: 'other-checksum',
+        }),
+      ),
+    ).not.toBe(version);
+    expect(
+      await buildVersion(
+        buildApplication({ sdkClientCoreChecksum: 'other-checksum' }),
+      ),
+    ).not.toBe(version);
+  });
+
+  it('should serve the current module, uncached, for an outdated version', async () => {
+    const { service } = setup();
+
+    const { isCurrentVersion } = await service.readModule({
+      workspaceId: WORKSPACE.id,
+      frontComponentId: FRONT_COMPONENT.id,
+      version: 'outdated',
+      token: 'any',
+      moduleFileName: 'component.mjs',
+    });
+
+    expect(isCurrentVersion).toBe(false);
+  });
+
+  it.each([
+    [
+      'while MCP Apps are off',
+      { isMcpAppsEnabled: false },
+      'component.mjs' as const,
+    ],
+    [
+      'for the SDK client of a component that does not use it',
+      { frontComponent: { ...FRONT_COMPONENT, usesSdkClient: false } },
+      'twenty-client-sdk-core.mjs' as const,
+    ],
+    [
+      'for shared dependencies the application does not have',
+      {
+        application: buildApplication({
+          frontComponentSharedDependenciesBuiltPath: null,
+        }),
+      },
+      'shared-dependencies.mjs' as const,
+    ],
+  ])('should refuse a module %s', async (_, setupOptions, moduleFileName) => {
+    const { service } = setup(setupOptions);
+
+    await expect(
+      service.readModule({
+        workspaceId: WORKSPACE.id,
+        frontComponentId: FRONT_COMPONENT.id,
+        version: 'any',
+        token: 'any',
+        moduleFileName,
+      }),
+    ).rejects.toThrow(FrontComponentException);
+  });
+
+  it('should build a document that loads the front runtime and holds no token', async () => {
+    const { service } = setup({ functionsBaseUrl: 'https://acme.twenty.app' });
+
+    const document = await service.buildDocument({
+      workspace: WORKSPACE,
+      frontComponent: FRONT_COMPONENT,
+    });
+
+    expect(document).toMatchObject({
+      uri: `ui://front-components/${FRONT_COMPONENT.id}`,
+      connectDomains: ['https://api.twenty.com', 'https://acme.twenty.app'],
+      resourceDomains: ['https://app.twenty.com', 'https://api.twenty.com'],
+    });
+    expect(document.html).toContain(
+      '<script defer src="https://app.twenty.com/assets/front-component-mcp-app-runtime.js"></script>',
+    );
+    expect(document.html).not.toContain('token');
+  });
+});
