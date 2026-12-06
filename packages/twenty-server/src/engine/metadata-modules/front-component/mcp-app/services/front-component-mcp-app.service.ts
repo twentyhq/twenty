@@ -5,6 +5,7 @@ import { createHash } from 'crypto';
 import {
   FRONT_COMPONENT_MCP_APP_RUNTIME_PATH,
   FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER,
+  type FrontComponentMcpAppSession,
   rewriteModuleImportSpecifiers,
   SDK_CLIENT_IMPORT_SPECIFIERS,
 } from 'twenty-shared/application';
@@ -13,6 +14,7 @@ import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
@@ -34,6 +36,7 @@ import { FrontComponentService } from 'src/engine/metadata-modules/front-compone
 import { FRONT_COMPONENT_MCP_APP_MODULE_FILE_NAMES } from 'src/engine/metadata-modules/front-component/mcp-app/constants/front-component-mcp-app-module-file-names.constant';
 import { FRONT_COMPONENT_MCP_APP_MODULES_PATH } from 'src/engine/metadata-modules/front-component/mcp-app/constants/front-component-mcp-app-modules-path.constant';
 import { FrontComponentMcpAppModuleTokenService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app-module-token.service';
+import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
 import { type FrontComponentMcpAppDocument } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-document.type';
 import { type FrontComponentMcpAppFrontComponent } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-front-component.type';
 import { type FrontComponentMcpAppModuleFileName } from 'src/engine/metadata-modules/front-component/mcp-app/types/front-component-mcp-app-module-file-name.type';
@@ -61,6 +64,8 @@ export class FrontComponentMcpAppService {
     private readonly domainServerConfigService: DomainServerConfigService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly applicationTokenService: ApplicationTokenService,
+    private readonly frontComponentApplicationVariablesService: FrontComponentApplicationVariablesService,
   ) {}
 
   // Hosts cache the document, so it must hold nothing that expires or depends on the reader
@@ -115,6 +120,43 @@ export class FrontComponentMcpAppService {
         ]),
       ],
       resourceDomains: [...new Set([runtimeUrl.origin, apiOrigin])],
+    };
+  }
+
+  async createSession({
+    workspaceId,
+    frontComponent,
+    userId,
+    userWorkspaceId,
+  }: {
+    workspaceId: string;
+    frontComponent: FrontComponentMcpAppFrontComponent;
+    userId: string;
+    userWorkspaceId: string;
+  }): Promise<FrontComponentMcpAppSession> {
+    const [applicationAccessToken, applicationVariables, frontComponentUrl] =
+      await Promise.all([
+        this.applicationTokenService.generateApplicationAccessToken({
+          workspaceId,
+          applicationId: frontComponent.applicationId,
+          userWorkspaceId,
+          userId,
+        }),
+        this.frontComponentApplicationVariablesService.getPublicApplicationVariables(
+          {
+            workspaceId,
+            applicationId: frontComponent.applicationId,
+            userWorkspaceId,
+          },
+        ),
+        this.buildFrontComponentUrl({ workspaceId, frontComponent }),
+      ]);
+
+    return {
+      userId,
+      applicationAccessToken: applicationAccessToken.token,
+      applicationVariables,
+      frontComponentUrl,
     };
   }
 
