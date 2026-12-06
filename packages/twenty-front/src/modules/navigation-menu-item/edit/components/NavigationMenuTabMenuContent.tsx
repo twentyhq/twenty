@@ -8,7 +8,6 @@ import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/s
 import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
-import { NavigationMenuItemVisibilityPage } from '@/navigation-menu-item/edit/components/NavigationMenuItemVisibilityPage';
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
 import { useNavigationMenuItemVisibilityOption } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption';
@@ -87,9 +86,6 @@ export const NavigationMenuTabMenuContent = ({
           </>
         )}
       </Dropdown.Page>
-      {isDefined(visibilityOption) && (
-        <NavigationMenuItemVisibilityPage item={tab} />
-      )}
     </>
   );
 };

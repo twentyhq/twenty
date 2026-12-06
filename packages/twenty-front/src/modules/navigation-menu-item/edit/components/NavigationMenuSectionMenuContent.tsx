@@ -19,7 +19,6 @@ import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
-import { NavigationMenuItemVisibilityPage } from '@/navigation-menu-item/edit/components/NavigationMenuItemVisibilityPage';
 import { NavigationMenuSectionVisibleItemLimitEditor } from '@/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor';
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
@@ -200,9 +199,6 @@ export const NavigationMenuSectionMenuContent = ({
             onSubmit={onClose}
           />
         </Dropdown.Page>
-      )}
-      {isDefined(visibilityOption) && (
-        <NavigationMenuItemVisibilityPage item={section} />
       )}
       <Dropdown.Page id="tabs">
         <Dropdown.Back>{t`Move to tab`}</Dropdown.Back>
