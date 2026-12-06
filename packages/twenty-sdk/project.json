@@ -35,6 +35,7 @@
     "test": {
       "executor": "nx:run-commands",
       "cache": true,
+      "dependsOn": ["build"],
       "inputs": ["default", "^default"],
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
@@ -49,6 +50,7 @@
     },
     "test:unit": {
       "executor": "nx:run-commands",
+      "dependsOn": ["build"],
       "options": {
         "cwd": "packages/twenty-sdk",
         "command": "npx vitest run --config vitest.unit.config.ts"
