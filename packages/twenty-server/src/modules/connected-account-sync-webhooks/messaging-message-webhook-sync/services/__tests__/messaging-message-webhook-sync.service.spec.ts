@@ -43,7 +43,7 @@ const syncMessageChannel = async (
     .get(MessagingMessageWebhookSyncService)
     .processMessagingMessageWebhookSync({ messageChannelId, workspaceId });
 
-  return { processMessageListFetch };
+  return { processMessageListFetch, messageChannel };
 };
 
 describe('MessagingMessageWebhookSyncService', () => {
@@ -70,24 +70,34 @@ describe('MessagingMessageWebhookSyncService', () => {
   });
 
   it('should sync a channel that is not throttled', async () => {
-    const { processMessageListFetch } = await syncMessageChannel({
-      id: messageChannelId,
-      throttleFailureCount: 0,
-      syncStageStartedAt: null,
-      throttleRetryAfter: null,
-    });
+    const { processMessageListFetch, messageChannel } =
+      await syncMessageChannel({
+        id: messageChannelId,
+        throttleFailureCount: 0,
+        syncStageStartedAt: null,
+        throttleRetryAfter: null,
+      });
 
-    expect(processMessageListFetch).toHaveBeenCalled();
+    expect(processMessageListFetch).toHaveBeenCalledTimes(1);
+    expect(processMessageListFetch).toHaveBeenCalledWith(
+      messageChannel,
+      workspaceId,
+    );
   });
 
   it('should sync a channel whose backoff has expired', async () => {
-    const { processMessageListFetch } = await syncMessageChannel({
-      id: messageChannelId,
-      throttleFailureCount: 1,
-      syncStageStartedAt: new Date(Date.now() - 10 * 60_000),
-      throttleRetryAfter: null,
-    });
+    const { processMessageListFetch, messageChannel } =
+      await syncMessageChannel({
+        id: messageChannelId,
+        throttleFailureCount: 1,
+        syncStageStartedAt: new Date(Date.now() - 10 * 60_000),
+        throttleRetryAfter: null,
+      });
 
-    expect(processMessageListFetch).toHaveBeenCalled();
+    expect(processMessageListFetch).toHaveBeenCalledTimes(1);
+    expect(processMessageListFetch).toHaveBeenCalledWith(
+      messageChannel,
+      workspaceId,
+    );
   });
 });

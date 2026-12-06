@@ -16,6 +16,7 @@ import { MicrosoftMessageListFetchErrorHandler } from 'src/modules/messaging/mes
 import { type MicrosoftGraphBatchResponse } from 'src/modules/messaging/message-import-manager/drivers/microsoft/types/microsoft-graph-batch-response.type';
 import { type MicrosoftGraphDeltaListResponseBody } from 'src/modules/messaging/message-import-manager/drivers/microsoft/types/microsoft-graph-delta-list-response-body.type';
 import { toRelativeGraphUrl } from 'src/modules/messaging/message-import-manager/drivers/microsoft/utils/to-relative-graph-url.util';
+import { getLongestMicrosoftBatchRetryAfter } from 'src/modules/messaging/message-import-manager/drivers/microsoft/utils/get-longest-microsoft-batch-retry-after.util';
 import { type GetMessageListsArgs } from 'src/modules/messaging/message-import-manager/types/get-message-lists-args.type';
 import {
   type GetMessageListsResponse,
@@ -116,6 +117,9 @@ export class MicrosoftGetMessageListService {
         );
 
     const results: GetOneMessageListResponse[] = [];
+    const retryAfter = getLongestMicrosoftBatchRetryAfter(
+      batchResponse.responses,
+    );
 
     for (const response of batchResponse.responses) {
       const folder = folderByRequestId.get(response.id);
@@ -131,9 +135,7 @@ export class MicrosoftGetMessageListService {
           statusCode: response.status,
           message: response.body?.error?.message,
           code: response.body?.error?.code,
-          retryAfter: Object.entries(response.headers ?? {}).find(
-            ([name]) => name.toLowerCase() === 'retry-after',
-          )?.[1],
+          retryAfter,
         });
       }
 

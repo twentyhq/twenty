@@ -68,4 +68,57 @@ describe('MicrosoftGetMessagesService', () => {
       ).toBeGreaterThan(Date.now() + 119 * 1000);
     },
   );
+
+  it('should back off for the longest Retry-After when several batch requests are throttled', async () => {
+    const throttledResponse = (id: string, retryAfter: string) => ({
+      id,
+      status: 429,
+      headers: { 'Retry-After': retryAfter },
+      body: {
+        error: {
+          code: 'ApplicationThrottled',
+          message: 'Application is over its MailboxConcurrency limit.',
+        },
+      },
+    });
+
+    const module = await Test.createTestingModule({
+      providers: [
+        MicrosoftGetMessagesService,
+        MicrosoftMessagesImportErrorHandler,
+        MicrosoftNetworkErrorHandler,
+        {
+          provide: MicrosoftFetchByBatchService,
+          useValue: {
+            fetchAllByBatches: jest.fn().mockResolvedValue({
+              messageIdsByBatch: [['first-message-id', 'second-message-id']],
+              batchResponses: [
+                {
+                  responses: [
+                    throttledResponse('1', '60'),
+                    throttledResponse('2', '3600'),
+                  ],
+                },
+              ],
+            }),
+          },
+        },
+      ],
+    }).compile();
+
+    const error = await module
+      .get(MicrosoftGetMessagesService)
+      .getMessages(['first-message-id', 'second-message-id'], {
+        id: 'connected-account-id',
+        provider: ConnectedAccountProvider.MICROSOFT,
+        handle: 'user@example.com',
+        handleAliases: null,
+      })
+      .catch((caughtError: unknown) => caughtError);
+
+    expect(error).toBeInstanceOf(MessageImportDriverException);
+    expect(
+      (error as MessageImportDriverException).throttleRetryAfter?.getTime(),
+    ).toBeGreaterThan(Date.now() + 3599 * 1000);
+  });
 });
