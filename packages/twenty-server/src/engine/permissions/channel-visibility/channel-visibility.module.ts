@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
-import { AgentChatThreadAccessSyncListener } from 'src/engine/permissions/agent-chat-thread-access/listeners/agent-chat-thread-access-sync.listener';
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
@@ -35,7 +34,6 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ChannelVisibilityRuleSyncSchedulerService,
     ChannelVisibilityRuleSyncService,
     ChannelVisibilityRuleSyncListener,
-    AgentChatThreadAccessSyncListener,
     SyncChannelVisibilityRulesJob,
     ChannelVisibilityBypassService,
     ChannelVisibilityResolver,

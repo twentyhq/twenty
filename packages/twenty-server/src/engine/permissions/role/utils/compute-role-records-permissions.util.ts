@@ -30,6 +30,7 @@ type RoleDefinitionForRecordsPermissions = Pick<
   isPermissionFlagGranted: (permissionFlag: PermissionFlagType) => boolean;
   // an AI run scope leaves system objects readable unless it says otherwise
   areSystemObjectsReadableByDefault?: boolean;
+  isWorkspaceMemberIndividualRole?: boolean;
   objectPermissions: Pick<
     ObjectPermissionEntity,
     | 'objectMetadataId'
@@ -258,9 +259,11 @@ export const computeRoleRecordsPermissions = ({
       objectMetadata,
       roleDefinition,
     });
+    // The sync only writes chat rules into individual roles of members granted AI
     const hasAiAccess =
       universalIdentifier !==
         STANDARD_OBJECTS.agentChatThread.universalIdentifier ||
+      roleDefinition.isWorkspaceMemberIndividualRole === true ||
       isPermissionFlagGranted(PermissionFlagType.AI);
 
     const rowLevelRecordsPermissions = rowLevelPermissionRules

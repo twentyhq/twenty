@@ -1,4 +1,5 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-thread-child-object-universal-identifiers.constant';
 import { buildAgentChatThreadHolderObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-holder-object-records-permissions.util';
@@ -36,8 +37,9 @@ const findRules = ({
       fieldUniversalIdentifier: predicate?.fieldUniversalIdentifier,
       relationFieldUniversalIdentifier:
         predicate?.relationFieldUniversalIdentifier,
-      isBoundToWorkspaceMember:
-        predicate?.workspaceMemberFieldUniversalIdentifier !== undefined,
+      isBoundToWorkspaceMember: isDefined(
+        predicate?.workspaceMemberFieldUniversalIdentifier,
+      ),
       value: predicate?.value,
       canSoftDeleteRecords,
     };

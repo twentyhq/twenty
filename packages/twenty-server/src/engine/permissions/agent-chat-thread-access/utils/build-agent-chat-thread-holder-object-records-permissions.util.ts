@@ -7,8 +7,6 @@ import { buildAgentChatThreadObjectRecordsPermissions } from 'src/engine/permiss
 import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
 
-// Children of a chat get no access of their own: they follow the chat.
-// A member whose roles do not grant AI has no channels and reaches no chat
 export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
   holder,
   agentChatChannelIdsByUserWorkspaceId,
@@ -18,6 +16,7 @@ export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
   agentChatChannelIdsByUserWorkspaceId: Map<string, string[]>;
   allAgentChatChannelIds: string[];
 }): ObjectRecordsPermissionsManifest[] => {
+  // A member missing from the map has no AI permission and reaches no chat
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   const accessibleChannelIds =
     holder.type === 'userWorkspace'
@@ -36,6 +35,7 @@ export const buildAgentChatThreadHolderObjectRecordsPermissions = ({
           STANDARD_OBJECTS.agentChatThread.universalIdentifier,
           STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
         ].map((objectUniversalIdentifier) => ({ objectUniversalIdentifier }))),
+    // Children of a chat get no access of their own: they follow the chat
     ...AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS.map(
       (objectUniversalIdentifier) => ({ objectUniversalIdentifier }),
     ),

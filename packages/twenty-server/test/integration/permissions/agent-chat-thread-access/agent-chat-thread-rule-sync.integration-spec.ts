@@ -79,7 +79,10 @@ const findHolderRules = async ({
   return (
     rolesPermissions[roleId]?.objects[objectMetadataId]
       ?.rowLevelRecordsPermissions ?? []
-  ).map(({ predicates }) => predicates[0]);
+  ).map(({ predicates, canReadRecords }) => ({
+    ...predicates[0],
+    canReadRecords,
+  }));
 };
 
 const findHolderChannelIds = async (
@@ -133,12 +136,15 @@ describe('Chat rules written into individual roles (integration)', () => {
       objectUniversalIdentifier: agentChatThread.universalIdentifier,
     });
 
+    expect(threadRules.every(({ canReadRecords }) => canReadRecords)).toBe(
+      true,
+    );
+
     const memberBoundRules = threadRules.filter(
       ({ workspaceMemberFieldMetadataId }) =>
         isDefined(workspaceMemberFieldMetadataId),
     );
 
-    // Owner and both sides of a direct message, then participants through a relation
     expect(memberBoundRules).toHaveLength(4);
     expect(
       memberBoundRules.filter(({ relationFieldMetadataId }) =>
@@ -172,7 +178,7 @@ describe('Chat rules written into individual roles (integration)', () => {
     });
 
     assertGraphQLSuccessfulResponse(created);
-    channelId = created.body.data.createAgentChatChannel.id as string;
+    channelId = created.body.data.createAgentChatChannel.id;
     await waitForRuleSync();
 
     expect(await findHolderChannelIds(JONY)).not.toContain(channelId);

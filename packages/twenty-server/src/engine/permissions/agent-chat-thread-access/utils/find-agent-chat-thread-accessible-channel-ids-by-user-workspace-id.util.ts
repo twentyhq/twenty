@@ -14,7 +14,6 @@ import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
 import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
 
-// Members whose roles do not grant AI are left out: they reach no chat
 export const findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId = ({
   userWorkspaceIds,
   flatRoleMaps,

@@ -1,3 +1,4 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
@@ -416,5 +417,63 @@ describe('computeRoleRecordsPermissions on a system object', () => {
       canSoftDeleteAllRecords: false,
       canDestroyAllRecords: false,
     });
+  });
+});
+
+describe('computeRoleRecordsPermissions on chat threads', () => {
+  const computeChatThreadRuleReadAccess = ({
+    isWorkspaceMemberIndividualRole,
+  }: {
+    isWorkspaceMemberIndividualRole: boolean;
+  }) =>
+    computeRoleRecordsPermissions({
+      roleDefinition: {
+        canCreateAllObjectRecords: false,
+        canReadAllObjectRecords: false,
+        canUpdateAllObjectRecords: false,
+        canSoftDeleteAllObjectRecords: false,
+        canDestroyAllObjectRecords: false,
+        isPermissionFlagGranted: () => false,
+        isWorkspaceMemberIndividualRole,
+        objectPermissions: [],
+        fieldPermissions: [],
+        rowLevelPermissionRules: [buildRule({ id: RLS_RULE_ID })],
+        rowLevelPermissionPredicates: [
+          buildPredicate({
+            id: 'predicate-id',
+            rowLevelPermissionRuleId: RLS_RULE_ID,
+          }),
+        ],
+        rowLevelPermissionPredicateGroups: [],
+      },
+      objectMetadataCollection: [
+        {
+          id: OBJECT_METADATA_ID,
+          isSystem: true,
+          universalIdentifier:
+            STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+          labelIdentifierFieldMetadataId: null,
+        },
+      ],
+      resolveMorphRelationPermissionFieldIds: (fieldMetadataId) => [
+        fieldMetadataId,
+      ],
+    }).objects[OBJECT_METADATA_ID]?.rowLevelRecordsPermissions?.[0]
+      ?.canReadRecords;
+
+  it('should drop the chat rules of a role without the AI permission', () => {
+    expect(
+      computeChatThreadRuleReadAccess({
+        isWorkspaceMemberIndividualRole: false,
+      }),
+    ).toBe(false);
+  });
+
+  it('should keep the chat rules of an individual role, written only for members granted AI', () => {
+    expect(
+      computeChatThreadRuleReadAccess({
+        isWorkspaceMemberIndividualRole: true,
+      }),
+    ).toBe(true);
   });
 });

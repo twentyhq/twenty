@@ -21,10 +21,12 @@ import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migra
 const ROLE_CHAT_ACCESS_PROPERTIES = [
   'canAccessAllAgentChatChannels',
   'canAccessAllTools',
-];
+] as const;
 
-const hasRoleChatAccess = (role: Record<string, unknown>): boolean =>
-  ROLE_CHAT_ACCESS_PROPERTIES.some((property) => role[property] === true);
+const hasRoleChatAccess = (role: object): boolean =>
+  ROLE_CHAT_ACCESS_PROPERTIES.some(
+    (property) => property in role && role[property] === true,
+  );
 
 const isRoleChatAccessChanged = (event: MetadataEvent): boolean => {
   switch (event.type) {
@@ -39,8 +41,7 @@ const isRoleChatAccessChanged = (event: MetadataEvent): boolean => {
   }
 };
 
-// Chat rules follow the roles a member holds, their AI permission and the
-// channels those roles open, so any of these changing syncs them again
+// Chat rules follow a member's roles, their AI permission and the channels they open
 @Injectable()
 export class AgentChatThreadAccessSyncListener {
   constructor(
@@ -78,7 +79,7 @@ export class AgentChatThreadAccessSyncListener {
       ['flatRoleMaps'],
     );
 
-    // Individual roles are assigned by the sync itself
+    // The sync assigns individual roles itself, so skipping them keeps it from retriggering
     const isMemberRoleAssignmentChanged = events.some((event) => {
       const roleTarget =
         event.type === 'deleted'
@@ -138,9 +139,7 @@ export class AgentChatThreadAccessSyncListener {
       ['featureFlagsMap'],
     );
 
-    if (
-      featureFlagsMap[FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED] !== true
-    ) {
+    if (!featureFlagsMap[FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED]) {
       return;
     }
 
