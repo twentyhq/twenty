@@ -61,7 +61,11 @@ describe('CalendarEventImportErrorHandlerService', () => {
 
     expect(
       calendarChannelSyncStatusService.markAsFailedUnknownAndFlushCalendarEventsToImport,
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      calendarChannelSyncStatusService.markAsFailedUnknownAndFlushCalendarEventsToImport,
     ).toHaveBeenCalledWith(['calendar-channel-id'], workspaceId);
+    expect(exceptionHandlerService.captureExceptions).toHaveBeenCalledTimes(1);
 
     const [[capturedExceptions, options]] =
       exceptionHandlerService.captureExceptions.mock.calls;
@@ -90,12 +94,16 @@ describe('CalendarEventImportErrorHandlerService', () => {
       workspaceId,
     );
 
+    expect(calendarChannelRepository.increment).toHaveBeenCalledTimes(1);
     expect(calendarChannelRepository.increment).toHaveBeenCalledWith(
       workspaceId,
       { id: 'calendar-channel-id' },
       'throttleFailureCount',
       1,
     );
+    expect(
+      calendarChannelSyncStatusService.markAsCalendarEventListFetchPending,
+    ).toHaveBeenCalledTimes(1);
     expect(
       calendarChannelSyncStatusService.markAsCalendarEventListFetchPending,
     ).toHaveBeenCalledWith(['calendar-channel-id'], workspaceId, true);
