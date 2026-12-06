@@ -4,10 +4,9 @@ import { SettingsRolePermissionsObjectOperationsSelect } from '@/settings/roles/
 import { SETTINGS_ROLE_OBJECT_LEVEL_PERMISSION_TO_ROLE_OBJECT_PERMISSION_MAPPING } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectLevelPermissionToRoleObjectPermissionMapping';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
-import { useAdvancedObjectDefaultPermissions } from '@/settings/roles/role-permissions/object-overrides/hooks/useAdvancedObjectDefaultPermissions';
-import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useLingui } from '@lingui/react/macro';
 import { IconDatabase } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
@@ -28,17 +27,16 @@ export const SettingsRolePermissionsAllObjectsCard = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
-  const { advancedObjectMetadataItems } =
-    useObjectMetadataItemsThatCanHavePermission();
-  const { setAllObjectsAccess } = useAdvancedObjectDefaultPermissions({
+  const setSettingsDraftRole = useSetAtomFamilyState(
+    settingsDraftRoleFamilyState,
     roleId,
-    advancedObjectMetadataItems,
-  });
+  );
 
   const handleChange = (
     selectedOperations: SettingsRoleObjectPermissionKey[],
-  ) =>
-    setAllObjectsAccess({
+  ) => {
+    setSettingsDraftRole((currentSettingsDraftRole) => ({
+      ...currentSettingsDraftRole,
       canReadAllObjectRecords: selectedOperations.includes(
         'canReadObjectRecords',
       ),
@@ -51,7 +49,8 @@ export const SettingsRolePermissionsAllObjectsCard = ({
       canDestroyAllObjectRecords: selectedOperations.includes(
         'canDestroyObjectRecords',
       ),
-    });
+    }));
+  };
 
   return (
     <StyledSettingsSelectGroup controlWidth={ALL_OBJECTS_SELECT_WIDTH}>
