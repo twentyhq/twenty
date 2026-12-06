@@ -4,7 +4,12 @@ import { styled } from '@linaria/react';
 
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { fieldsWidgetGroupsDraftComponentState } from '@/page-layout/states/fieldsWidgetGroupsDraftComponentState';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { fieldsWidgetUngroupedFieldsDraftComponentState } from '@/page-layout/states/fieldsWidgetUngroupedFieldsDraftComponentState';
+import { fieldsWidgetVisibilityOpenFieldMetadataIdComponentState } from '@/page-layout/states/fieldsWidgetVisibilityOpenFieldMetadataIdComponentState';
+import { useSidePanelSubPageHistory } from '@/side-panel/hooks/useSidePanelSubPageHistory';
+import { SidePanelSubPages } from '@/side-panel/types/SidePanelSubPages';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { FieldsConfigurationGroupEditor } from '@/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor';
 import { FieldsConfigurationUngroupedEditor } from '@/page-layout/widgets/fields/components/FieldsConfigurationUngroupedEditor';
 import { FIELDS_CONFIGURATION_GROUP_DND_TYPE } from '@/page-layout/widgets/fields/constants/FieldsConfigurationGroupDndType';
@@ -122,6 +127,13 @@ export const FieldsConfigurationEditor = ({
 
   const { openDropdown } = useOpenDropdown();
 
+  const { navigateToSidePanelSubPage } = useSidePanelSubPageHistory();
+
+  const setFieldsWidgetVisibilityOpenFieldMetadataId = useSetAtomComponentState(
+    fieldsWidgetVisibilityOpenFieldMetadataIdComponentState,
+    pageLayoutId,
+  );
+
   const [renamingGroupValue, setRenamingGroupValue] = useState('');
 
   const handleStartRename = ({ groupName }: { groupName: string }) => {
@@ -165,12 +177,21 @@ export const FieldsConfigurationEditor = ({
     });
   };
 
+  const handleOpenFieldVisibility = (fieldMetadataItem: FieldMetadataItem) => {
+    setFieldsWidgetVisibilityOpenFieldMetadataId(fieldMetadataItem.id);
+    navigateToSidePanelSubPage(
+      SidePanelSubPages.PageLayoutFieldVisibility,
+      fieldMetadataItem.label,
+    );
+  };
+
   if (editorMode === 'ungrouped') {
     return (
       <FieldsConfigurationUngroupedEditor
         ungroupedFields={ungroupedFields}
         onMoveField={moveUngroupedField}
         onToggleFieldVisibility={toggleUngroupedFieldVisibility}
+        onOpenFieldVisibility={handleOpenFieldVisibility}
         onAddGroup={() => handleAddGroup({})}
       />
     );
@@ -228,6 +249,7 @@ export const FieldsConfigurationEditor = ({
                     onToggleFieldVisibility={(fieldMetadataId) =>
                       toggleFieldVisibility(group.id, fieldMetadataId)
                     }
+                    onOpenFieldVisibility={handleOpenFieldVisibility}
                     onRenameGroup={handleRenameGroup}
                     onDeleteGroup={handleDeleteGroup}
                     canCollapseGroupByDefault={canCollapseGroupsByDefault}

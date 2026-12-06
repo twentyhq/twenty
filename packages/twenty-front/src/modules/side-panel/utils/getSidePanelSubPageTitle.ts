@@ -18,6 +18,8 @@ export const getSidePanelSubPageTitle = (
       return t`Fields`;
     case SidePanelSubPages.PageLayoutWidgetVisibility:
       return t`Visibility`;
+    case SidePanelSubPages.PageLayoutFieldVisibility:
+      return t`Visibility`;
     default:
       assertUnreachable(subPage);
   }

@@ -2,24 +2,33 @@ import { DraggableListRow } from '@/ui/layout/draggable-list/components/Draggabl
 import { ApplicationStackIcon } from '@/applications/components/ApplicationStackIcon';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type FieldsConfigurationFieldItem } from '@/page-layout/types/FieldsConfiguration';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconEye, IconEyeOff } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useLingui } from '@lingui/react/macro';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type FieldsConfigurationFieldEditorProps = {
   field: FieldsConfigurationFieldItem;
   fieldMetadata: FieldMetadataItem;
+  hasConditionalAvailability: boolean;
   onToggleVisibility: () => void;
+  onOpenVisibility: () => void;
 };
 
 export const FieldsConfigurationFieldEditor = ({
   field,
   fieldMetadata,
+  hasConditionalAvailability,
   onToggleVisibility,
+  onOpenVisibility,
 }: FieldsConfigurationFieldEditorProps) => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
+  const isConditionalAvailabilityEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
+  );
   const isVisible = field.isVisible ?? true;
   const FieldIcon = getIcon(fieldMetadata.icon);
 
@@ -33,6 +42,12 @@ export const FieldsConfigurationFieldEditor = ({
       }
       dragHandleVisibility="hover"
       hasIconBackground
+      description={
+        isConditionalAvailabilityEnabled && hasConditionalAvailability
+          ? t`Custom rule`
+          : undefined
+      }
+      onAction={isConditionalAvailabilityEnabled ? onOpenVisibility : undefined}
       actionsVisibility="always"
       actions={
         <LightIconButton
