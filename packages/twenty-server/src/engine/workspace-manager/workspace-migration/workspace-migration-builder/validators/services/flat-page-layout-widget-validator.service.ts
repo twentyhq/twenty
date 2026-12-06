@@ -16,6 +16,7 @@ import { PageLayoutWidgetExceptionCode } from 'src/engine/metadata-modules/page-
 import { validatePageLayoutWidgetGridPosition } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util';
 import { validatePageLayoutWidgetVerticalListPosition } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-vertical-list-position.util';
 import { resolveEffectiveUniversalFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity.util';
+import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type UniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-tab.type';
 import { type UniversalFlatPageLayoutWidget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-widget.type';
 import {
@@ -157,16 +158,25 @@ export class FlatPageLayoutWidgetValidatorService {
         metadataName: 'pageLayoutWidget',
         declared: {
           conditionalAvailability: flatEntityUpdate.conditionalAvailability,
-          pageLayoutUniversalIdentifier:
-            optimisticFlatEntityMapsAndRelatedFlatEntityMaps
-              .flatPageLayoutTabMaps.byUniversalIdentifier[
-              updatedFlatPageLayoutWidget.pageLayoutTabUniversalIdentifier
-            ]?.pageLayoutUniversalIdentifier,
+          objectMetadataUniversalIdentifier:
+            this.getPageLayoutTabObjectMetadataUniversalIdentifier({
+              pageLayoutTab:
+                optimisticFlatEntityMapsAndRelatedFlatEntityMaps
+                  .flatPageLayoutTabMaps.byUniversalIdentifier[
+                  updatedFlatPageLayoutWidget.pageLayoutTabUniversalIdentifier
+                ],
+              flatPageLayoutMaps:
+                optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutMaps,
+            }),
         },
         effective: {
           conditionalAvailability: effectiveWidget.conditionalAvailability,
-          pageLayoutUniversalIdentifier:
-            referencedPageLayoutTab?.pageLayoutUniversalIdentifier,
+          objectMetadataUniversalIdentifier:
+            this.getPageLayoutTabObjectMetadataUniversalIdentifier({
+              pageLayoutTab: referencedPageLayoutTab,
+              flatPageLayoutMaps:
+                optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutMaps,
+            }),
         },
         previousEffectiveRule: previousEffectiveWidget.conditionalAvailability,
         flatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
@@ -306,8 +316,12 @@ export class FlatPageLayoutWidgetValidatorService {
       ...validatePageLayoutConditionalAvailability({
         conditionalAvailability: effectiveWidget.conditionalAvailability,
         metadataName: 'pageLayoutWidget',
-        pageLayoutUniversalIdentifier:
-          referencedPageLayoutTab?.pageLayoutUniversalIdentifier,
+        objectMetadataUniversalIdentifier:
+          this.getPageLayoutTabObjectMetadataUniversalIdentifier({
+            pageLayoutTab: referencedPageLayoutTab,
+            flatPageLayoutMaps:
+              optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutMaps,
+          }),
         flatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
       }),
     );
@@ -322,6 +336,22 @@ export class FlatPageLayoutWidgetValidatorService {
       metadataName: 'pageLayoutWidget',
       universalFlatEntity: widget,
     });
+  }
+
+  private getPageLayoutTabObjectMetadataUniversalIdentifier({
+    pageLayoutTab,
+    flatPageLayoutMaps,
+  }: {
+    pageLayoutTab: UniversalFlatPageLayoutTab | undefined;
+    flatPageLayoutMaps: AllUniversalFlatEntityMaps['flatPageLayoutMaps'];
+  }): string | null | undefined {
+    if (!isDefined(pageLayoutTab)) {
+      return undefined;
+    }
+
+    return flatPageLayoutMaps.byUniversalIdentifier[
+      pageLayoutTab.pageLayoutUniversalIdentifier
+    ]?.objectMetadataUniversalIdentifier;
   }
 
   private validatePosition({

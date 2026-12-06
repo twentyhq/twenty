@@ -4538,6 +4538,9 @@ export default {
             "aggregateOperation": [
                 33
             ],
+            "conditionalAvailability": [
+                362
+            ],
             "fieldMetadataId": [
                 592
             ],
@@ -16031,6 +16034,9 @@ export default {
             "aggregateOperation": [
                 33
             ],
+            "conditionalAvailability": [
+                362
+            ],
             "isVisible": [
                 1
             ],
@@ -16424,6 +16430,9 @@ export default {
             ]
         },
         "UpsertFieldsWidgetFieldInput": {
+            "conditionalAvailability": [
+                362
+            ],
             "fieldMetadataId": [
                 592
             ],
@@ -17417,6 +17426,9 @@ export default {
             ],
             "applicationId": [
                 592
+            ],
+            "conditionalAvailability": [
+                362
             ],
             "createdAt": [
                 241

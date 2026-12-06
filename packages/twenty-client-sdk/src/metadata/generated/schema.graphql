@@ -2065,6 +2065,7 @@ input CreateViewFieldGroupInput {
 
 input CreateViewFieldInput {
   aggregateOperation: AggregateOperations
+  conditionalAvailability: JSON
   fieldMetadataId: UUID!
   id: UUID
   isCanonical: Boolean = true
@@ -6073,6 +6074,7 @@ input UpdateViewFieldInput {
 
 input UpdateViewFieldInputUpdates {
   aggregateOperation: AggregateOperations
+  conditionalAvailability: JSON
   isVisible: Boolean
   label: String
   position: Float
@@ -6244,6 +6246,8 @@ input UpsertFieldPermissionsInput {
 }
 
 input UpsertFieldsWidgetFieldInput {
+  conditionalAvailability: JSON
+
   """
   The id of the field metadata. Used to create a new view field when viewFieldId is not provided.
   """
@@ -6726,6 +6730,7 @@ type ViewConfiguration {
 type ViewField {
   aggregateOperation: AggregateOperations
   applicationId: UUID!
+  conditionalAvailability: JSON
   createdAt: DateTime!
   fieldMetadataId: UUID!
   id: UUID!
