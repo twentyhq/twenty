@@ -14142,7 +14142,7 @@
         "type": "\"amber\" | \"blue\" | \"bronze\" | \"brown\" | \"crimson\" | \"cyan\" | \"gold\" | \"grass\" | \"gray\" | \"green\" | \"iris\" | \"jade\" | \"lime\" | \"mint\" | \"orange\" | \"pink\" | \"plum\" | \"purple\" | \"red\" | \"ruby\" | \"sky\" | \"tomato\" | \"turquoise\" | \"violet\" | \"yellow\"",
         "required": false,
         "defaultValue": null,
-        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors stay stable when data changes."
+        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors do not depend on series order or on which series the legend hides."
       },
       {
         "name": "data",
@@ -14331,7 +14331,7 @@
         "type": "\"amber\" | \"blue\" | \"bronze\" | \"brown\" | \"crimson\" | \"cyan\" | \"gold\" | \"grass\" | \"gray\" | \"green\" | \"iris\" | \"jade\" | \"lime\" | \"mint\" | \"orange\" | \"pink\" | \"plum\" | \"purple\" | \"red\" | \"ruby\" | \"sky\" | \"tomato\" | \"turquoise\" | \"violet\" | \"yellow\"",
         "required": false,
         "defaultValue": null,
-        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors stay stable when data changes."
+        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors do not depend on series order or on which series the legend hides."
       },
       {
         "name": "data",
@@ -14520,7 +14520,7 @@
         "type": "\"amber\" | \"blue\" | \"bronze\" | \"brown\" | \"crimson\" | \"cyan\" | \"gold\" | \"grass\" | \"gray\" | \"green\" | \"iris\" | \"jade\" | \"lime\" | \"mint\" | \"orange\" | \"pink\" | \"plum\" | \"purple\" | \"red\" | \"ruby\" | \"sky\" | \"tomato\" | \"turquoise\" | \"violet\" | \"yellow\"",
         "required": false,
         "defaultValue": null,
-        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors stay stable when data changes."
+        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors do not depend on series order or on which series the legend hides."
       },
       {
         "name": "data",

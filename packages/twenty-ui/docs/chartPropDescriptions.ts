@@ -4,7 +4,7 @@ import { type PieChartProps } from '../src/components/charts/PieChart/types/PieC
 
 const SHARED_CHART_PROP_DESCRIPTIONS = {
   color:
-    'Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors stay stable when data changes.',
+    'Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors do not depend on series order or on which series the legend hides.',
   showLegend: 'Shows the legend below the plot when there are several items.',
   showValueLabels: 'Draws each value next to its bar, point or slice.',
   isLegendInteractive:
