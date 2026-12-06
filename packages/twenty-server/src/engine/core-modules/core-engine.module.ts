@@ -78,6 +78,7 @@ import { AiBillingModule } from 'src/engine/metadata-modules/ai/ai-billing/ai-bi
 import { AiModelsModule } from 'src/engine/metadata-modules/ai/ai-models/ai-models.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
 import { RoleModule } from 'src/engine/metadata-modules/role/role.module';
+import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-thread-access/agent-chat-thread-access.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
@@ -143,6 +144,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     LabModule,
     RoleModule,
     ChannelVisibilityModule,
+    AgentChatThreadAccessModule,
     RedisClientModule,
     WorkspaceQueryRunnerModule,
     WorkspaceResolverNameMapCacheModule,

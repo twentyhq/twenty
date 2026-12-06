@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { MessageChannelVisibility } from 'twenty-shared/types';
+import { FeatureFlagKey, MessageChannelVisibility } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
@@ -14,6 +14,8 @@ import {
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { buildAgentChatThreadHolderObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-holder-object-records-permissions.util';
+import { findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-user-workspace-id.util';
 import { CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/channel-child-object-universal-identifiers.constant';
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
 import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
@@ -64,10 +66,12 @@ export class ChannelVisibilityRuleSyncService {
       flatWorkspaceMemberMaps,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
+      featureFlagsMap,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatWorkspaceMemberMaps',
       'flatObjectMetadataMaps',
       'flatFieldMetadataMaps',
+      'featureFlagsMap',
     ]);
     const hasObject = (objectUniversalIdentifier: string) =>
       isDefined(
@@ -90,6 +94,17 @@ export class ChannelVisibilityRuleSyncService {
       // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
       { type: 'apiKeys' as const },
     ];
+
+    const agentChatChannelAccess = featureFlagsMap[
+      FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED
+    ]
+      ? await this.findAgentChatChannelAccess({
+          workspaceId,
+          userWorkspaceIds: Object.keys(
+            flatWorkspaceMemberMaps.idByUserWorkspaceId,
+          ),
+        })
+      : undefined;
 
     const [messageChannels, calendarChannels] = await Promise.all([
       this.messageChannelRepository.find({
@@ -150,6 +165,12 @@ export class ChannelVisibilityRuleSyncService {
               },
               canUpdateRecords: true,
             }),
+            ...(isDefined(agentChatChannelAccess)
+              ? buildAgentChatThreadHolderObjectRecordsPermissions({
+                  holder,
+                  ...agentChatChannelAccess,
+                })
+              : []),
             ...[
               ...CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
               STANDARD_OBJECTS.attachment.universalIdentifier,
@@ -187,5 +208,44 @@ export class ChannelVisibilityRuleSyncService {
         ),
       })),
     });
+  }
+
+  private async findAgentChatChannelAccess({
+    workspaceId,
+    userWorkspaceIds,
+  }: {
+    workspaceId: string;
+    userWorkspaceIds: string[];
+  }) {
+    const {
+      flatRoleMaps,
+      flatRoleTargetMaps,
+      flatRolePermissionFlagMaps,
+      flatAgentChatChannelMaps,
+      flatAgentChatChannelRoleMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatRoleMaps',
+      'flatRoleTargetMaps',
+      'flatRolePermissionFlagMaps',
+      'flatAgentChatChannelMaps',
+      'flatAgentChatChannelRoleMaps',
+    ]);
+
+    return {
+      agentChatChannelIdsByUserWorkspaceId:
+        findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId({
+          userWorkspaceIds,
+          flatRoleMaps,
+          flatRoleTargetMaps,
+          flatRolePermissionFlagMaps,
+          flatAgentChatChannelMaps,
+          flatAgentChatChannelRoleMaps,
+        }),
+      allAgentChatChannelIds: Object.values(
+        flatAgentChatChannelMaps.byUniversalIdentifier,
+      )
+        .filter(isDefined)
+        .map(({ id }) => id),
+    };
   }
 }
