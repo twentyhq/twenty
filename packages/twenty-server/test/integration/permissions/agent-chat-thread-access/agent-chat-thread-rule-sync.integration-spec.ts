@@ -1,0 +1,221 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+
+import {
+  CREATE_CHANNEL,
+  DELETE_CHANNEL,
+  UPDATE_CHANNEL,
+  setRoleAllChannelsAccess,
+} from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
+import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
+import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
+
+import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
+import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+
+const { agentChatThread, agentChatThreadParticipant } = STANDARD_OBJECTS;
+
+const JONY: WorkspaceMemberIndividualRoleHolder = {
+  type: 'userWorkspace',
+  userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+};
+const PHIL: WorkspaceMemberIndividualRoleHolder = {
+  type: 'userWorkspace',
+  userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.PHIL,
+};
+const API_KEYS: WorkspaceMemberIndividualRoleHolder = { type: 'apiKeys' };
+
+const setRuleAccess = async (value: boolean) => {
+  await updateFeatureFlag({
+    featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
+    value,
+    expectToFail: false,
+  });
+  await waitForRuleSync();
+};
+
+const waitForRuleSync = async () => {
+  await getAppProviderByClassName<MetadataEventEmitter>(
+    'MetadataEventEmitter',
+  ).drain();
+  await waitForAllJobsToFinish();
+};
+
+const findHolderRules = async ({
+  holder,
+  objectUniversalIdentifier,
+}: {
+  holder: WorkspaceMemberIndividualRoleHolder;
+  objectUniversalIdentifier: string;
+}) => {
+  const { rolesPermissions, flatRoleMaps, flatObjectMetadataMaps } =
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, [
+      'rolesPermissions',
+      'flatRoleMaps',
+      'flatObjectMetadataMaps',
+    ]);
+  const roleId =
+    flatRoleMaps.byUniversalIdentifier[
+      getWorkspaceMemberIndividualRoleUniversalIdentifier({ holder })
+    ]?.id;
+  const objectMetadataId =
+    flatObjectMetadataMaps.byUniversalIdentifier[objectUniversalIdentifier]?.id;
+
+  if (!isDefined(roleId) || !isDefined(objectMetadataId)) {
+    return [];
+  }
+
+  return (
+    rolesPermissions[roleId]?.objects[objectMetadataId]
+      ?.rowLevelRecordsPermissions ?? []
+  ).map(({ predicates }) => predicates[0]);
+};
+
+const findHolderChannelIds = async (
+  holder: WorkspaceMemberIndividualRoleHolder,
+): Promise<string[]> =>
+  (
+    await findHolderRules({
+      holder,
+      objectUniversalIdentifier: agentChatThread.universalIdentifier,
+    })
+  ).flatMap(({ value }) => (Array.isArray(value) ? value : []));
+
+describe('Chat rules written into individual roles (integration)', () => {
+  let memberRoleId: string;
+  let adminRoleId: string;
+  let channelId: string | undefined;
+
+  beforeAll(async () => {
+    memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
+    adminRoleId = (await findOneRoleByLabel({ label: 'Admin' })).id;
+    await setRoleAllChannelsAccess(memberRoleId, false);
+  });
+
+  afterAll(async () => {
+    if (isDefined(channelId)) {
+      await makeMetadataApiRequest({
+        query: DELETE_CHANNEL,
+        variables: { channelId },
+      });
+    }
+    await setRoleAllChannelsAccess(memberRoleId, true);
+    await setRuleAccess(false);
+  });
+
+  it('writes no chat rule while the flag is off', async () => {
+    await setRuleAccess(false);
+
+    expect(
+      await findHolderRules({
+        holder: JONY,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).toEqual([]);
+  });
+
+  it('writes the chats a member owns, takes part in or shares a direct message in, and their own participant row, once the flag is on', async () => {
+    await setRuleAccess(true);
+
+    const threadRules = await findHolderRules({
+      holder: JONY,
+      objectUniversalIdentifier: agentChatThread.universalIdentifier,
+    });
+
+    const memberBoundRules = threadRules.filter(
+      ({ workspaceMemberFieldMetadataId }) =>
+        isDefined(workspaceMemberFieldMetadataId),
+    );
+
+    // Owner and both sides of a direct message, then participants through a relation
+    expect(memberBoundRules).toHaveLength(4);
+    expect(
+      memberBoundRules.filter(({ relationFieldMetadataId }) =>
+        isDefined(relationFieldMetadataId),
+      ),
+    ).toHaveLength(1);
+    expect(
+      await findHolderRules({
+        holder: JONY,
+        objectUniversalIdentifier:
+          agentChatThreadParticipant.universalIdentifier,
+      }),
+    ).toHaveLength(1);
+  });
+
+  it('writes no rule for a member whose roles do not grant AI', async () => {
+    expect(
+      await findHolderRules({
+        holder: PHIL,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).toEqual([]);
+  });
+
+  it('opens a channel to the members of the roles it is open to', async () => {
+    const created = await makeMetadataApiRequest({
+      query: CREATE_CHANNEL,
+      variables: {
+        input: { name: 'Rule sync channel', roleIds: [adminRoleId] },
+      },
+    });
+
+    assertGraphQLSuccessfulResponse(created);
+    channelId = created.body.data.createAgentChatChannel.id as string;
+    await waitForRuleSync();
+
+    expect(await findHolderChannelIds(JONY)).not.toContain(channelId);
+
+    assertGraphQLSuccessfulResponse(
+      await makeMetadataApiRequest({
+        query: UPDATE_CHANNEL,
+        variables: {
+          channelId,
+          input: { roleIds: [adminRoleId, memberRoleId] },
+        },
+      }),
+    );
+    await waitForRuleSync();
+
+    expect(await findHolderChannelIds(JONY)).toContain(channelId);
+  });
+
+  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
+  it('lets API keys reach the chats of every channel, and only those', async () => {
+    expect(await findHolderChannelIds(API_KEYS)).toContain(channelId);
+    expect(
+      await findHolderRules({
+        holder: API_KEYS,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).toHaveLength(1);
+  });
+
+  it('removes the chat rules once the flag is off again', async () => {
+    await setRuleAccess(false);
+
+    expect(
+      await findHolderRules({
+        holder: JONY,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).toEqual([]);
+    expect(
+      await findHolderRules({
+        holder: API_KEYS,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+    ).toEqual([]);
+  });
+});
