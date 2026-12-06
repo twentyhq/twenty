@@ -23,27 +23,29 @@ import {
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useContext, useMemo } from 'react';
 import { isString } from '@sniptt/guards';
+import { evaluateConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import {
   ContextStorePageType,
   StandardObjectNameSingular,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
-import { evaluateConditionalAvailabilityExpression } from 'twenty-shared/utils';
 import { EngineComponentKey } from '~/generated-metadata/graphql';
+
+const INBOX_HEADER_UNPINNED_COMMANDS = new Set<EngineComponentKey>([
+  EngineComponentKey.ADD_TO_FAVORITES,
+  EngineComponentKey.REMOVE_FROM_FAVORITES,
+]);
 
 const WORKSPACE_DEFINITION_COMMANDS = new Set<EngineComponentKey>([
   EngineComponentKey.ADD_TO_FAVORITES,
   EngineComponentKey.REMOVE_FROM_FAVORITES,
   EngineComponentKey.EDIT_RECORD_PAGE_LAYOUT,
   EngineComponentKey.EXPORT_RECORDS,
-  EngineComponentKey.EXPORT_FROM_RECORD_INDEX,
   EngineComponentKey.EXPORT_VIEW,
   EngineComponentKey.IMPORT_RECORDS,
   EngineComponentKey.SEE_DELETED_RECORDS,
   EngineComponentKey.CREATE_NEW_VIEW,
   EngineComponentKey.HIDE_DELETED_RECORDS,
-  EngineComponentKey.EXPORT_FROM_RECORD_SHOW,
-  EngineComponentKey.EXPORT_MULTIPLE_RECORDS,
   EngineComponentKey.UPDATE_MULTIPLE_RECORDS,
   EngineComponentKey.NAVIGATE_TO_NEXT_RECORD,
   EngineComponentKey.NAVIGATE_TO_PREVIOUS_RECORD,
@@ -142,7 +144,7 @@ export const CommandMenuContextProviderContent = ({
       .filter(doesCommandMenuItemMatchSelectionState(hasSelectedRecords))
       .filter(doesCommandMenuItemMatchPageLayoutId(effectivePageLayoutId))
       .filter((item) =>
-        evaluateConditionalAvailabilityExpression(
+        evaluateConditionalEvaluationExpression(
           item.conditionalAvailabilityExpression,
           commandMenuContextApiForAvailability,
         ),
@@ -152,9 +154,11 @@ export const CommandMenuContextProviderContent = ({
           {
             ...item,
             isPinned:
-              item.isPinned ||
-              (isInboxHeader &&
-                item.engineComponentKey === EngineComponentKey.SHARE_RECORD),
+              item.isPinned &&
+              !(
+                isInboxHeader &&
+                INBOX_HEADER_UNPINNED_COMMANDS.has(item.engineComponentKey)
+              ),
           },
           commandMenuContextApiForAvailability,
         ),

@@ -73,11 +73,11 @@ Add a column with the Company's unique identifier:
 
 | Column Name | Format | Example |
 |-------------|--------|---------|
-| `companyDomain` | URL format | `https://acme.com` |
+| `companyDomain` | Domain, with or without `https://` | `acme.com` |
 | `companyId` | UUID | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
 
 <Note>
-**Use Domain URL format** (`https://acme.com`), not the label. This matches how Companies are stored in Twenty.
+**Use the domain**, not the label. Domains are normalized before matching, so `https://acme.com` and `acme.com` both work.
 </Note>
 
 ### Sample CSV Structure
@@ -89,7 +89,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 ```
 
 <Note>
-**Pro tip:** Click **Download sample file** during import or export a few existing People to see the exact column names Twenty expects.
+**Pro tip:** Click **Download sample** during import or export a few existing People to see the exact column names Twenty expects.
 </Note>
 
 ## Step 2: Access the Import Feature
@@ -97,13 +97,12 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **Option 1: From the People View**
 1. Navigate to **People** in the left sidebar
 2. Click the **⋮** icon on the top right
-3. Select **Import records**
+3. Select **Import People**
 
 **Option 2: Using Command Menu**
 1. Press `Cmd + K` (Mac) or `Ctrl + K` (Windows)
 2. Type "import"
-3. Select **Import records**
-4. Choose **People**
+3. Select **Import People** (available from the People page)
 
 ## Step 3: Upload Your File
 
@@ -117,7 +116,7 @@ Twenty automatically tries to match your columns to fields. Review and adjust:
 
 1. **Check automatic mappings** — verify they're correct
 2. **Fix incorrect mappings** — click the dropdown to select the right field
-3. **Skip columns** — select **Do not map** for columns you don't want to import
+3. **Skip columns** — select **Do not import** for columns you don't want to import
 
 ### Important Mapping Rules
 
@@ -152,7 +151,7 @@ If you have Select or Multi-Select fields (like Lead Source):
 3. Or create new options if needed
 
 <Note>
-Select options use **API names**, not display labels. To see them, open the field in **Settings → Data Model**, then choose **Show API values** from the **⋮** menu next to **Options**.
+Values that match an option's **API name** or exact display label are matched automatically. To see them, open the field in **Settings → Data Model**, then choose **Show API values** from the **⋮** menu next to **Options**.
 </Note>
 
 ## Step 6: Review and Fix Errors
@@ -168,7 +167,7 @@ Before completing the import, Twenty validates your data:
 
 | Error | Cause | Solution |
 |-------|-------|----------|
-| **Duplicate email** | Email already exists in Twenty or file | Remove duplicate or update existing record |
+| **Duplicate email** | Email appears twice in your file | Remove one of the rows. An email that already exists in Twenty updates that person |
 | **Invalid email format** | Email format incorrect | Fix to `name@domain.com` |
 | **Relation not found** | Company doesn't exist | Import Companies first or fix the reference |
 | **Missing required field** | Required field is empty | Fill in the value or remove the row |

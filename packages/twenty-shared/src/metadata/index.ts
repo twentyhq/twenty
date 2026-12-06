@@ -15,8 +15,10 @@ export {
 export { ALL_METADATA_NAME } from './constants/all-metadata-name.constant';
 export { DEFAULT_RELATIONS_OBJECTS_STANDARD_IDS } from './constants/default-relations-object-standard-ids.constant';
 export { IDENTIFIER_MAX_CHAR_LENGTH } from './constants/identifier-max-char-length.constant';
+export { OPTION_DESCRIPTION_MAX_CHAR_LENGTH } from './constants/option-description-max-char-length.constant';
 export { RESERVED_METADATA_NAME_KEYWORDS } from './constants/reserved-metadata-name-keywords.constant';
 export { RESERVED_SYSTEM_FIELD_TYPE_BY_NAME } from './constants/reserved-system-field-type-by-name.constant';
+export { STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS } from './constants/standard-navigation-menu-item-universal-identifiers.constant';
 export { STANDARD_OBJECT_FIELDS } from './constants/standard-object-fields.constant';
 export type { StandardObjectWithUniversalIdentifierName } from './constants/standard-object-universal-identifiers.constant';
 export { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from './constants/standard-object-universal-identifiers.constant';
@@ -29,6 +31,7 @@ export type {
   MetadataValidationErrorResponse,
 } from './types/MetadataValidationError';
 export { WorkspaceMigrationV2ExceptionCode } from './types/MetadataValidationError';
+export type { StandardObjectDefinition } from './types/StandardObjectDefinition';
 export type { SyncAction } from './types/SyncAction';
 export { addCustomSuffixIfIsReserved } from './utils/add-custom-suffix-if-reserved.util';
 export { computeMetadataNameFromLabel } from './utils/compute-metadata-name-from-label.util';

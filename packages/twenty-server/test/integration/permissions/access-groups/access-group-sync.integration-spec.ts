@@ -3,22 +3,21 @@ import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findAccessGroupPropagationProgress } from 'test/integration/metadata/suites/role/utils/find-access-group-propagation-progress.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { findRoleAccessGroupCompactIds } from 'test/integration/permissions/utils/find-role-access-group-compact-ids.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { restoreWorkspaceAccessGroups } from 'test/integration/permissions/utils/restore-workspace-access-groups.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import {
-  FeatureFlagKey,
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { v4 } from 'uuid';
 
-import { type AccessGroupReadService } from 'src/engine/permissions/internal/access-group/services/access-group-read.service';
+import { type AccessGroupSyncSchedulerService } from 'src/engine/permissions/internal/access-group/services/access-group-sync-scheduler.service';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type AccessGroupPropagationProgressDTO } from 'src/engine/permissions/dtos/access-group-propagation-progress.dto';
-import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-role-permissions-principals.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
@@ -54,34 +53,37 @@ const readAccessGroups = async (): Promise<
 
 describe('access group sync (integration)', () => {
   let accessGroupSyncService: AccessGroupSyncService;
-  let accessGroupReadService: AccessGroupReadService;
 
   beforeAll(() => {
     accessGroupSyncService = getAppProviderByClassName<AccessGroupSyncService>(
       'AccessGroupSyncService',
     );
-    accessGroupReadService = getAppProviderByClassName<AccessGroupReadService>(
-      'AccessGroupReadService',
-    );
   });
 
   afterAll(async () => {
-    await global.testDataSource.query(`DELETE FROM ${ACCESS_GROUP_TABLE}`);
+    await restoreWorkspaceAccessGroups({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      recomputedObjectNamesSingular: ['person'],
+    });
   });
 
   it('should create a group per grant, keep their ids and remove stale ones', async () => {
-    await accessGroupSyncService.syncAccessGroups(SEED_APPLE_WORKSPACE_ID);
+    await accessGroupSyncService.syncAccessGroups({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+    });
 
     const accessGroups = await readAccessGroups();
 
     expect(accessGroups.length).toBeGreaterThan(0);
 
     await global.testDataSource.query(
-      `INSERT INTO ${ACCESS_GROUP_TABLE} ("roleId", "objectMetadataId", "groupHash") VALUES ($1, $2, 'stale-group')`,
-      [await findAdminRoleId(), await findPersonObjectMetadataId()],
+      `INSERT INTO ${ACCESS_GROUP_TABLE} ("type", "ruleShapeHash", "objectMetadataId", "groupHash") VALUES ('ALL_RECORDS', 'stale-rule-shape', $1, 'stale-group')`,
+      [await findPersonObjectMetadataId()],
     );
 
-    await accessGroupSyncService.syncAccessGroups(SEED_APPLE_WORKSPACE_ID);
+    await accessGroupSyncService.syncAccessGroups({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+    });
 
     expect(await readAccessGroups()).toEqual(accessGroups);
   });
@@ -136,25 +138,33 @@ describe('access group sync (integration)', () => {
           ],
         },
       });
-    const readRuleAccessGroups = (): Promise<
+    const readRuleAccessGroups = async (): Promise<
       { compactId: number; groupHash: string }[]
     > =>
       global.testDataSource.query(
-        `SELECT "compactId", "groupHash" FROM ${ACCESS_GROUP_TABLE} WHERE "rowLevelPermissionPredicateGroupId" = (
-          SELECT "rowLevelPermissionRuleId" FROM core."rowLevelPermissionPredicateGroup" WHERE "id" = $1
-        )`,
-        [predicateGroupId],
+        `SELECT "compactId", "groupHash" FROM ${ACCESS_GROUP_TABLE} WHERE "compactId" = ANY($1)`,
+        [
+          await findRoleAccessGroupCompactIds({
+            workspaceId: SEED_APPLE_WORKSPACE_ID,
+            roleId,
+            objectMetadataId,
+          }),
+        ],
       );
 
     try {
       await revokeObjectRecordsPermissions({ roleId, objectMetadataId });
       await upsertRule('Paris');
-      await accessGroupSyncService.syncAccessGroups(SEED_APPLE_WORKSPACE_ID);
+      await accessGroupSyncService.syncAccessGroups({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+      });
 
       const [parisAccessGroup] = await readRuleAccessGroups();
 
       await upsertRule('London');
-      await accessGroupSyncService.syncAccessGroups(SEED_APPLE_WORKSPACE_ID);
+      await accessGroupSyncService.syncAccessGroups({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+      });
 
       const londonAccessGroups = await readRuleAccessGroups();
 
@@ -175,17 +185,14 @@ describe('access group sync (integration)', () => {
   });
 
   it('should resolve the caller to the groups of its role', async () => {
-    await accessGroupSyncService.syncAccessGroups(SEED_APPLE_WORKSPACE_ID);
-
-    const principals = buildRolePermissionsPrincipals({
+    await accessGroupSyncService.syncAccessGroups({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      roleIds: [await findAdminRoleId()],
     });
-    const objectMetadataId = await findPersonObjectMetadataId();
-    const compactIds = await accessGroupReadService.findPrincipalsCompactIds({
-      principals,
-      objectMetadataId,
-      operationType: 'read',
+
+    const compactIds = await findRoleAccessGroupCompactIds({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      roleId: await findAdminRoleId(),
+      objectMetadataId: await findPersonObjectMetadataId(),
     });
     const storedCompactIds = (await readAccessGroups()).map(
       ({ compactId }) => compactId,
@@ -245,10 +252,11 @@ describe('access group propagation progress (integration)', () => {
       `INSERT INTO ${PERSON_TABLE} ("id", "jobTitle") VALUES ($1, 'Paris office')`,
       [personId],
     );
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_ACCESS_GROUPS_ENABLED,
-      value: true,
-      expectToFail: false,
+    await getAppProviderByClassName<AccessGroupSyncSchedulerService>(
+      'AccessGroupSyncSchedulerService',
+    ).scheduleSync({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      isRelatedRecordPathChanged: true,
     });
     await waitForAllJobsToFinish();
     await global.testDataSource.query(`ANALYZE ${PERSON_TABLE}`);
@@ -256,21 +264,16 @@ describe('access group propagation progress (integration)', () => {
 
   afterAll(async () => {
     jest.restoreAllMocks();
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_ACCESS_GROUPS_ENABLED,
-      value: false,
-      expectToFail: false,
-    });
     await deleteOneRole({ expectToFail: false, input: { idToDelete: roleId } });
     await waitForAllJobsToFinish();
     await global.testDataSource.query(
       `DELETE FROM ${PERSON_TABLE} WHERE "id" = $1`,
       [personId],
     );
-    await global.testDataSource.query(
-      `UPDATE ${PERSON_TABLE} SET "_accessGroupIds" = NULL`,
-    );
-    await global.testDataSource.query(`DELETE FROM ${ACCESS_GROUP_TABLE}`);
+    await restoreWorkspaceAccessGroups({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      recomputedObjectNamesSingular: ['person'],
+    });
   });
 
   it('should plan the records of a rule change and report them until they are computed', async () => {
@@ -344,7 +347,7 @@ describe('access group propagation progress (integration)', () => {
         [SEED_APPLE_WORKSPACE_ID],
       );
       const accessGroups = await global.testDataSource.query(
-        `SELECT "objectMetadataId", "roleId", "rowLevelPermissionPredicateGroupId" FROM ${ACCESS_GROUP_TABLE}`,
+        `SELECT "objectMetadataId", "type", "ruleShapeHash" FROM ${ACCESS_GROUP_TABLE}`,
       );
 
       throw new Error(

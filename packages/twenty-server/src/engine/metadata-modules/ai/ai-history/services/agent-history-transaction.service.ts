@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { isString } from '@sniptt/guards';
 import { type ObjectLiteral } from 'typeorm';
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -38,9 +39,10 @@ export class AgentHistoryTransactionService {
     return this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       (transactionScope) => {
         const getRepository = (name: AgentHistoryObjectName) =>
-          transactionScope.getRepositoryWithoutPermissionChecks(name, {
-            shouldSkipEventEmission: true,
-          });
+          transactionScope.getRepositoryWithoutPermissionChecks(
+            INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name],
+            { shouldSkipEventEmission: true },
+          );
 
         const writtenMessageIds = new Set<string>();
         let directMessagePair: Promise<readonly [string, string] | null>;

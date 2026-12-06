@@ -6,6 +6,7 @@ import { getApplicationDisplayName } from '@/applications/utils/getApplicationDi
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsAppPreferencesGeneralTab } from '@/settings/app-preferences/components/SettingsAppPreferencesGeneralTab';
 import { MY_APPLICATION_HEALTH_CHECK_RUNNER } from '@/settings/app-preferences/constants/MyApplicationHealthCheckRunner';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { SETTINGS_APPLICATION_PREFERENCES_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsApplicationPreferencesTabListComponentId';
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { SettingsApplicationHealthCheckBanner } from '@/settings/applications/components/SettingsApplicationHealthCheckBanner';
@@ -27,7 +28,7 @@ import {
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
-import { IconDeviceFloppy, IconSettings, IconVariable } from 'twenty-ui/icon';
+import { IconDeviceFloppy, IconInfoCircle, IconVariable } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import {
@@ -106,8 +107,8 @@ export const SettingsApplicationPreferencesDetail = ({
   const tabs: SingleTabProps[] = [
     {
       id: SETTINGS_GENERAL_TAB_ID,
-      title: t`General`,
-      Icon: IconSettings,
+      title: t`Overview`,
+      Icon: IconInfoCircle,
     },
     ...(hasVariablesTab
       ? [
@@ -158,6 +159,25 @@ export const SettingsApplicationPreferencesDetail = ({
     );
   }
 
+  const healthCheckBanner = !hasMissingRequiredVariables ? (
+    <SettingsApplicationHealthCheckBanner
+      applicationId={application.id}
+      healthCheckFamilyState={
+        MY_APPLICATION_HEALTH_CHECK_RUNNER.healthCheckFamilyState
+      }
+      fallbackLocation={
+        activeTabId === SETTINGS_GENERAL_TAB_ID
+          ? undefined
+          : getSettingsPath(
+              SettingsPath.AppPreferencesApp,
+              { applicationId: application.id },
+              undefined,
+              SETTINGS_GENERAL_TAB_ID,
+            )
+      }
+    />
+  ) : null;
+
   return (
     <SettingsApplicationDetailPageLayout
       applicationId={application.id}
@@ -168,7 +188,7 @@ export const SettingsApplicationPreferencesDetail = ({
           href: getSettingsPath(SettingsPath.ProfilePage),
         },
         {
-          children: t`Apps preferences`,
+          children: t(SETTINGS_APP_PREFERENCES_PAGE.label),
           href: getSettingsPath(SettingsPath.AppPreferences),
         },
         { children: appName },
@@ -208,30 +228,13 @@ export const SettingsApplicationPreferencesDetail = ({
           />
         )}
       {!hasMissingRequiredVariables && (
-        <>
-          <SettingsApplicationHealthCheckEffect
-            key={application.id}
-            applicationId={application.id}
-            runner={MY_APPLICATION_HEALTH_CHECK_RUNNER}
-          />
-          <SettingsApplicationHealthCheckBanner
-            applicationId={application.id}
-            healthCheckFamilyState={
-              MY_APPLICATION_HEALTH_CHECK_RUNNER.healthCheckFamilyState
-            }
-            fallbackLocation={
-              activeTabId === SETTINGS_GENERAL_TAB_ID
-                ? undefined
-                : getSettingsPath(
-                    SettingsPath.AppPreferencesApp,
-                    { applicationId: application.id },
-                    undefined,
-                    SETTINGS_GENERAL_TAB_ID,
-                  )
-            }
-          />
-        </>
+        <SettingsApplicationHealthCheckEffect
+          key={application.id}
+          applicationId={application.id}
+          runner={MY_APPLICATION_HEALTH_CHECK_RUNNER}
+        />
       )}
+      {activeTabId !== SETTINGS_GENERAL_TAB_ID && healthCheckBanner}
       <SettingsApplicationStoppedBanner
         applicationUniversalIdentifier={application.universalIdentifier}
       />
@@ -241,6 +244,7 @@ export const SettingsApplicationPreferencesDetail = ({
           displayName={appName}
           connectionProviders={connectionProviders}
           settingsMenuItems={settingsMenuItems}
+          healthCheckBanner={healthCheckBanner}
         />
       )}
       {activeTabId === SETTINGS_VARIABLES_TAB_ID && (

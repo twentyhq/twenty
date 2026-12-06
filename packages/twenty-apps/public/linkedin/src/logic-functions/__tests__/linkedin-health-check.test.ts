@@ -10,7 +10,7 @@ describe('linkedinHealthCheckHandler', () => {
       status: 'INFO',
       action: {
         label: 'Open app preferences',
-        location: '/settings/accounts/applications/application-id',
+        location: '/settings/app-preferences/application-id',
       },
     });
   });

@@ -116,6 +116,9 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     calendarEndFieldMetadata: {
       foreignKey: 'calendarEndFieldMetadataId',
     },
+    listPinnedFieldMetadata: {
+      foreignKey: 'listPinnedFieldMetadataId',
+    },
     kanbanAggregateOperationFieldMetadata: {
       foreignKey: 'kanbanAggregateOperationFieldMetadataId',
     },
@@ -241,6 +244,9 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     rowLevelPermissionRule: {
       foreignKey: 'rowLevelPermissionRuleId',
     },
+    sourceFieldMetadata: {
+      foreignKey: 'sourceFieldMetadataId',
+    },
   },
   pageLayout: {
     workspace: null,
@@ -256,6 +262,32 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     workspace: null,
     pageLayout: {
       foreignKey: 'pageLayoutId',
+    },
+    application: null,
+  },
+  pageLayoutFilter: {
+    workspace: null,
+    pageLayout: {
+      foreignKey: 'pageLayoutId',
+    },
+    fieldMetadata: {
+      foreignKey: 'fieldMetadataId',
+    },
+    application: null,
+  },
+  pageLayoutFilterBinding: {
+    workspace: null,
+    pageLayoutFilter: {
+      foreignKey: 'pageLayoutFilterId',
+    },
+    pageLayoutWidget: {
+      foreignKey: 'pageLayoutWidgetId',
+    },
+    fieldMetadata: {
+      foreignKey: 'fieldMetadataId',
+    },
+    relationTargetFieldMetadata: {
+      foreignKey: 'relationTargetFieldMetadataId',
     },
     application: null,
   },
@@ -282,6 +314,12 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     },
     workspaceMemberFieldMetadata: {
       foreignKey: 'workspaceMemberFieldMetadataId',
+    },
+    workspaceMemberRelationFieldMetadata: {
+      foreignKey: 'workspaceMemberRelationFieldMetadataId',
+    },
+    workspaceMemberRelationFilterFieldMetadata: {
+      foreignKey: 'workspaceMemberRelationFilterFieldMetadataId',
     },
     objectMetadata: {
       foreignKey: 'objectMetadataId',
@@ -367,6 +405,10 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     application: null,
   },
   messagingProvider: {
+    workspace: null,
+    application: null,
+  },
+  eventMetadata: {
     workspace: null,
     application: null,
   },

@@ -360,7 +360,7 @@ describe('defineApplication', () => {
     expect(result.success).toBe(true);
     expect(result.errors).toEqual([]);
     expect(result.warnings).toEqual([
-      '`billing.recurring` is deprecated in favor of `billing.prices`. Prices are not billed yet: keep your recurring charges until they are.',
+      '`billing.recurring` is no longer charged. Declare `billing.prices` instead.',
     ]);
   });
 
@@ -599,6 +599,38 @@ describe('defineApplication', () => {
       '"recordMeeting" is declared both as a recurring charge and as a billable operation. Give them distinct names.',
     );
   });
+
+  it('should accept allowed outbound hosts', () => {
+    const result = defineApplication({
+      universalIdentifier: 'a9faf5f8-cf7e-4f24-9d37-fd523c30febe',
+      displayName: 'My App',
+      description: 'My app description',
+      allowedOutboundHosts: ['us-west-2.recall.ai', '*.recall.ai'],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.config?.allowedOutboundHosts).toEqual([
+      'us-west-2.recall.ai',
+      '*.recall.ai',
+    ]);
+  });
+
+  it.each(['https://api.recall.ai', 'localhost', '10.0.0.1', '*'])(
+    'should return error when an allowed outbound host is %p',
+    (allowedOutboundHost) => {
+      const result = defineApplication({
+        universalIdentifier: 'a9faf5f8-cf7e-4f24-9d37-fd523c30febe',
+        displayName: 'My App',
+        description: 'My app description',
+        allowedOutboundHosts: [allowedOutboundHost],
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.errors).toContain(
+        `Allowed outbound host "${allowedOutboundHost}" must be a lowercase hostname, such as api.example.com, or *. followed by one`,
+      );
+    },
+  );
 
   it('should accept requested iframe media permissions for exact HTTPS origins', () => {
     const config = {

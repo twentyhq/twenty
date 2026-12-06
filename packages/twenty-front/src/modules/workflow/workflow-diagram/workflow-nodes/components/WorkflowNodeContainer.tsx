@@ -48,8 +48,8 @@ const StyledNodeContainer = styled.div<{
     }};
 
     border-color: ${({ runStatus, selected, isConnectable }) => {
-      if (isConnectable === true) {
-        return themeCssVariables.color.blue;
+      if (isConnectable) {
+        return themeCssVariables.accent.accent9;
       }
       const colors = getWorkflowDiagramColors({ runStatus });
       return selected

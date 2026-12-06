@@ -87,6 +87,21 @@ export const ImportSections = () => (
 );
 ```
 
+## Andocare
+
+O gazdă poate andoca un card pe suprafața de sub acesta, cum ar fi un editor de compunere, prin setarea a două variabile CSS pe un element ascendent:
+
+```css
+.composer-dock {
+  --dock-bottom-border-width: 0;
+  --dock-bottom-radius: 0;
+}
+```
+
+`Card.Root` le citește pentru lățimea marginii sale inferioare și razele celor două colțuri inferioare, astfel încât fiecare card de sub gazdă se andochează, cu excepția cazului în care se află în interiorul altui card: fiecare card resetează ambele variabile pentru copiii săi direcți, iar un card imbricat își păstrează propria margine și rază. Componentele construite pe `Card.Root`, precum [ApprovalCard](/ro/ui/components/feedback/approval-card), se fixează în același mod.
+
+<StoryEmbed storyId="ui-surfaces-card--docked" title="Card fixat" height={260} />
+
 ## Compoziție interactivă
 
 Alegeți un buton nativ pentru o acțiune sau o ancoră pentru navigare prin `render`. Furnizați atribute specifice țintei, precum `type`, `disabled`, `href` și `target`, pe acel element. Proprietarul efectiv furnizează comportamentul pentru tastatură, focalizare, dezactivare și link. Card nu adaugă aceste comportamente la un `div` de afișare.

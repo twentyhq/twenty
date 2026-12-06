@@ -10,11 +10,8 @@ import {
 import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
 import { type LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
-import {
-  type LogicFunctionExecutionMode,
-  type LogicFunctionRuntime,
-} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
-import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
+import { type LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 
 export type LogicFunctionExecuteError = {
   errorType: string;
@@ -32,22 +29,30 @@ export type LogicFunctionExecuteResult = {
 };
 
 export type LogicFunctionExecuteParams = {
-  flatLogicFunction: FlatLogicFunction;
+  flatLogicFunction: ExecutableFlatLogicFunction;
   flatApplication: FlatApplication;
   payload: object;
   context: LogicFunctionExecutionContext;
   env?: Record<string, string>;
   timeoutMs?: number;
-  forceExecutionMode?: LogicFunctionExecutionMode;
 };
 
-export type LogicFunctionInstallPrebuiltBundleParams = {
-  flatLogicFunction: FlatLogicFunction;
+export type LogicFunctionEnsureExecutorUpToDateParams = {
+  flatLogicFunction: ExecutableFlatLogicFunction;
   flatApplication: FlatApplication;
 };
 
+export type LogicFunctionWarmUpParams = {
+  flatLogicFunction: Pick<
+    ExecutableFlatLogicFunction,
+    'id' | 'executorNamePrefix'
+  >;
+  env?: Record<string, string>;
+  secretValues: string[];
+};
+
 export type LogicFunctionTranspileParams = {
-  targetRuntime: LogicFunctionRuntime;
+  targetRuntime: typeof LOGIC_FUNCTION_RUNTIME;
   sourceCode: string;
   sourceFileName: string;
   builtFileName: string;
@@ -63,7 +68,7 @@ export type LogicFunctionDeleteApplicationResourcesParams = {
 };
 
 export interface LogicFunctionDriver {
-  delete(flatLogicFunction: FlatLogicFunction): Promise<void>;
+  delete(flatLogicFunction: ExecutableFlatLogicFunction): Promise<void>;
   deleteApplicationResources(
     params: LogicFunctionDeleteApplicationResourcesParams,
   ): Promise<void>;
@@ -77,12 +82,10 @@ export interface LogicFunctionDriver {
   buildDependencies(
     params: BrowserDependenciesBuildParams,
   ): Promise<BrowserDependenciesBuildResult>;
-  installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
+  ensureExecutorUpToDate(
+    params: LogicFunctionEnsureExecutorUpToDateParams,
   ): Promise<void>;
-  getInstalledBundleChecksum(
-    flatLogicFunction: FlatLogicFunction,
-  ): Promise<string | null>;
+  warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;
 }
 

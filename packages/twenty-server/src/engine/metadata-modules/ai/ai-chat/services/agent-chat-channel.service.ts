@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 import { Any } from 'typeorm';
@@ -25,7 +25,7 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
-import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
+import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
@@ -43,6 +43,8 @@ type ChannelChanges = {
 
 @Injectable()
 export class AgentChatChannelService {
+  private readonly logger = new Logger(AgentChatChannelService.name);
+
   constructor(
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
@@ -154,13 +156,10 @@ export class AgentChatChannelService {
       channelId,
     });
 
-    // The standard sync would bring a standard channel back, so its chats stay
-    if (belongsToTwentyStandardApp(channel)) {
-      throw new AiException(
-        'A standard channel cannot be deleted',
-        AiExceptionCode.CHAT_CHANNEL_IS_STANDARD,
-      );
-    }
+    await this.channelMetadataService.assertChannelCanBeDeletedOrThrow({
+      workspaceId,
+      channel,
+    });
 
     if (destinationChannelId === channelId) {
       throw new AiException(
@@ -200,6 +199,57 @@ export class AgentChatChannelService {
 
     if (!lockResult.acquired) {
       throwAgentChatChannelBusy();
+    }
+  }
+
+  // A sync or uninstall deletes an application's channels with no destination to ask for
+  async moveThreadsOfDeletedChannelsToGeneral({
+    workspaceId,
+    channelIds,
+  }: {
+    workspaceId: string;
+    channelIds: string[];
+  }): Promise<void> {
+    const { flatAgentChatChannelMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatAgentChatChannelMaps',
+      ]);
+    const generalChannel =
+      flatAgentChatChannelMaps.byUniversalIdentifier[
+        STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier
+      ];
+
+    // Only rolling back the channels upgrade removes General, and a retry would not bring it back
+    if (!isDefined(generalChannel)) {
+      this.logger.warn(
+        `No General channel in workspace ${workspaceId}, so threads of deleted channels stay where they are`,
+      );
+
+      return;
+    }
+
+    // The sync deleted the channels without their locks, so taking each one waits out sends that filed a thread meanwhile
+    for (const channelId of channelIds) {
+      const lockResult = await this.postgresAdvisoryLockService.tryWithLock(
+        buildAgentChatChannelDeletionLockKey({ workspaceId, channelId }),
+        () =>
+          this.moveThreads({
+            workspaceId,
+            sourceChannelIds: [channelId],
+            destinationChannelId: generalChannel.id,
+          }),
+      );
+
+      if (!lockResult.acquired) {
+        return throwAgentChatChannelBusy();
+      }
+
+      if (lockResult.value.length > 0) {
+        await this.threadRecordEventService.emitThreadsUpdated({
+          workspaceId,
+          threads: lockResult.value,
+        });
+      }
     }
   }
 
@@ -263,6 +313,27 @@ export class AgentChatChannelService {
       );
     }
 
+    return this.moveThreads({
+      workspaceId,
+      sourceChannelIds: [channelId],
+      destinationChannelId,
+    });
+  }
+
+  private async moveThreads({
+    workspaceId,
+    sourceChannelIds,
+    destinationChannelId,
+  }: {
+    workspaceId: string;
+    sourceChannelIds: string[];
+    destinationChannelId: string;
+  }): Promise<
+    {
+      before: AgentChatThreadWorkspaceEntity;
+      after: AgentChatThreadWorkspaceEntity;
+    }[]
+  > {
     const { threadsBefore, threadsAfter } =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
         async (transactionScope) => {
@@ -275,11 +346,11 @@ export class AgentChatChannelService {
 
           const threadRepository =
             transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-              'agentChatThread',
+              'inboxThread',
               { shouldSkipEventEmission: true },
             );
           const threadsBefore = await threadRepository.find({
-            where: { channelId },
+            where: { channelId: Any(sourceChannelIds) },
             withDeleted: true,
           });
           const movedThreadIds = threadsBefore.map(({ id }) => id);
@@ -287,7 +358,7 @@ export class AgentChatChannelService {
           await WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
             threadRepository
               .createQueryBuilder()
-              .where({ channelId })
+              .where({ channelId: Any(sourceChannelIds) })
               .withDeleted(),
             'update',
           )
@@ -304,7 +375,7 @@ export class AgentChatChannelService {
             transactionScope,
             workspaceId,
             threadIds: movedThreadIds,
-            affectedChannelIds: [channelId, destinationChannelId],
+            affectedChannelIds: [...sourceChannelIds, destinationChannelId],
           });
 
           return { threadsBefore, threadsAfter };

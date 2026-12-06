@@ -43,8 +43,10 @@ import {
   type McpServerManifest,
   type RelatedRecordPathManifest,
   type MessagingProviderManifest,
+  type EventManifest,
   type FieldManifest,
   type FrontComponentManifest,
+  type InboxChannelManifest,
   type IndexManifest,
   type ValidationRuleManifest,
   type LogicFunctionManifest,
@@ -66,6 +68,9 @@ import {
   type TimelineActivityTypeManifest,
   type ViewManifest,
   type WorkflowManifest,
+  withDeprecatedConnectionProviderReferences,
+  withDeprecatedMcpServerReferences,
+  withDeprecatedMessagingProviderReferences,
 } from 'twenty-shared/application';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
@@ -121,6 +126,8 @@ export const buildManifest = async (
   const messagingProviders: MessagingProviderManifest[] = [];
   const mcpServers: McpServerManifest[] = [];
   const relatedRecordPaths: RelatedRecordPathManifest[] = [];
+  const inboxChannels: InboxChannelManifest[] = [];
+  const events: EventManifest[] = [];
   const logicFunctions: LogicFunctionManifest[] = [];
   const frontComponents: FrontComponentManifest[] = [];
   const publicAssets: AssetManifest[] = [];
@@ -157,6 +164,8 @@ export const buildManifest = async (
   const messagingProvidersFilePaths: string[] = [];
   const mcpServersFilePaths: string[] = [];
   const relatedRecordPathsFilePaths: string[] = [];
+  const inboxChannelsFilePaths: string[] = [];
+  const eventsFilePaths: string[] = [];
   const logicFunctionsFilePaths: string[] = [];
   const frontComponentsFilePaths: string[] = [];
   const publicAssetsFilePaths: string[] = [];
@@ -295,7 +304,9 @@ export const buildManifest = async (
             appPath,
             filePath,
           });
-        connectionProviders.push(extract.config);
+        connectionProviders.push(
+          withDeprecatedConnectionProviderReferences(extract.config),
+        );
         errors.push(...extract.errors);
         warnings.push(...(extract.warnings ?? []));
         connectionProvidersFilePaths.push(relativePath);
@@ -307,7 +318,9 @@ export const buildManifest = async (
             appPath,
             filePath,
           });
-        messagingProviders.push(extract.config);
+        messagingProviders.push(
+          withDeprecatedMessagingProviderReferences(extract.config),
+        );
         errors.push(...extract.errors);
         warnings.push(...(extract.warnings ?? []));
         messagingProvidersFilePaths.push(relativePath);
@@ -318,7 +331,7 @@ export const buildManifest = async (
           appPath,
           filePath,
         });
-        mcpServers.push(extract.config);
+        mcpServers.push(withDeprecatedMcpServerReferences(extract.config));
         errors.push(...extract.errors);
         warnings.push(...(extract.warnings ?? []));
         mcpServersFilePaths.push(relativePath);
@@ -334,6 +347,28 @@ export const buildManifest = async (
         errors.push(...extract.errors);
         warnings.push(...(extract.warnings ?? []));
         relatedRecordPathsFilePaths.push(relativePath);
+        break;
+      }
+      case 'inboxChannels': {
+        const extract = await extractManifestFromFile<InboxChannelManifest>({
+          appPath,
+          filePath,
+        });
+        inboxChannels.push(extract.config);
+        errors.push(...extract.errors);
+        warnings.push(...(extract.warnings ?? []));
+        inboxChannelsFilePaths.push(relativePath);
+        break;
+      }
+      case 'events': {
+        const extract = await extractManifestFromFile<EventManifest>({
+          appPath,
+          filePath,
+        });
+        events.push(extract.config);
+        errors.push(...extract.errors);
+        warnings.push(...(extract.warnings ?? []));
+        eventsFilePaths.push(relativePath);
         break;
       }
       case 'logicFunctions': {
@@ -783,6 +818,7 @@ export const buildManifest = async (
         connectionProviders: connectionProviders.sort(byId),
         messagingProviders: messagingProviders.sort(byId),
         mcpServers: mcpServers.sort(byId),
+        events: events.sort(byId),
         logicFunctions: logicFunctions.sort(byId),
         frontComponents: frontComponents.sort(byId),
         publicAssets: publicAssets.sort(byPath),
@@ -797,6 +833,7 @@ export const buildManifest = async (
         settingsMenuItems: settingsMenuItems.sort(byId),
         validationRules: validationRules.sort(byId),
         relatedRecordPaths: relatedRecordPaths.sort(byId),
+        inboxChannels: inboxChannels.sort(byId),
       };
 
   const entityFilePaths: EntityFilePaths = {
@@ -814,6 +851,8 @@ export const buildManifest = async (
     messagingProviders: messagingProvidersFilePaths,
     mcpServers: mcpServersFilePaths,
     relatedRecordPaths: relatedRecordPathsFilePaths,
+    inboxChannels: inboxChannelsFilePaths,
+    events: eventsFilePaths,
     logicFunctions: logicFunctionsFilePaths,
     frontComponents: frontComponentsFilePaths,
     publicAssets: publicAssetsFilePaths,

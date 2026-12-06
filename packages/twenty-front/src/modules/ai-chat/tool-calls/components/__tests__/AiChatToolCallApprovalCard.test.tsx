@@ -13,6 +13,7 @@ import { type ReactNode } from 'react';
 import {
   PUBLISH_FRONT_COMPONENT_TOOL_NAME,
   type ProposedToolCall,
+  type ToolCallApprovalResponse,
 } from 'twenty-shared/ai';
 
 import { AiChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard';
@@ -32,14 +33,13 @@ jest.mock('@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall', () => ({
   useAnswerAiChatToolCall: () => ({ answerAiChatToolCall }),
 }));
 
-// record fields need workspace metadata, so a stub stands in for them
 const mockRecordFields = jest.fn(
   (_props: RecordFieldsStubProps): ReactNode => null,
 );
 jest.mock(
-  '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordFields',
+  '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordCreateFields',
   () => ({
-    AiChatToolCallApprovalRecordFields: (props: RecordFieldsStubProps) =>
+    AiChatToolCallApprovalRecordCreateFields: (props: RecordFieldsStubProps) =>
       mockRecordFields(props),
   }),
 );
@@ -72,23 +72,25 @@ jest.mock('@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName', () => ({
   useFrontComponentIdByToolName: () => mockFrontComponentIdByToolName(),
 }));
 
-type ToolFrontComponentStubProps = {
+type FrontComponentRendererStubProps = {
   toolCall: { input?: Record<string, unknown> };
-  onToolCallArgumentsChange: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer: (response: ToolCallApprovalResponse) => void;
 };
 
-// the app's component runs in a sandboxed worker, so a stub plays its part
-jest.mock('@/ai-chat/tool-calls/components/AiChatToolFrontComponent', () => ({
-  AiChatToolFrontComponent: ({
+jest.mock('@/front-components/components/LazyFrontComponentRenderer', () => ({
+  LazyFrontComponentRenderer: ({
     toolCall,
-    onToolCallArgumentsChange,
-  }: ToolFrontComponentStubProps) => (
+    onToolCallApprovalAnswer,
+  }: FrontComponentRendererStubProps) => (
     <button
       onClick={() =>
-        onToolCallArgumentsChange({ ...toolCall.input, decision: 'DECLINE' })
+        onToolCallApprovalAnswer({
+          decision: 'approve',
+          arguments: { ...toolCall.input, decision: 'DECLINE' },
+        })
       }
     >
-      Decline instead
+      Decline booking
     </button>
   ),
 }));
@@ -112,10 +114,8 @@ const PROPOSAL: ProposedToolCall = {
 
 const renderCard = ({
   proposal = PROPOSAL,
-  isActive = true,
 }: {
   proposal?: ProposedToolCall;
-  isActive?: boolean;
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
@@ -123,7 +123,7 @@ const renderCard = ({
         <AiChatToolCallApprovalCard
           toolCallId="call-1"
           proposal={proposal}
-          isActive={isActive}
+          isActive
         />
       </Provider>
     </I18nProvider>,
@@ -140,7 +140,7 @@ describe('AiChatToolCallApprovalCard', () => {
     mockFrontComponentIdByToolName.mockReset().mockReturnValue(new Map());
   });
 
-  it("shows the tool's front component instead of the raw arguments and approves what it sets", async () => {
+  it('lets the front component draw the whole card and approve with its own arguments', async () => {
     const user = userEvent.setup();
     answerAiChatToolCall.mockReturnValue(new Promise(() => {}));
     mockFrontComponentIdByToolName.mockReturnValue(
@@ -160,9 +160,11 @@ describe('AiChatToolCallApprovalCard', () => {
     expect(
       screen.queryByRole('textbox', { name: 'Arguments' }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Approve' }),
+    ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Decline instead' }));
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    await user.click(screen.getByRole('button', { name: 'Decline booking' }));
 
     expect(answerAiChatToolCall).toHaveBeenCalledTimes(1);
     expect(answerAiChatToolCall).toHaveBeenCalledWith(
@@ -182,6 +184,22 @@ describe('AiChatToolCallApprovalCard', () => {
     expect(screen.getByText('HTTP request')).toBeInTheDocument();
   });
 
+  it('keeps Approve and Reject for a tool without a built-in label', () => {
+    renderCard({
+      proposal: {
+        ...PROPOSAL,
+        toolName: 'mcp__linear__create_issue',
+        toolLabel: 'create_issue',
+      },
+    });
+
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'create_issue' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('approves the call with the arguments as the person edited them', async () => {
     const user = userEvent.setup();
     answerAiChatToolCall.mockReturnValue(new Promise(() => {}));
@@ -191,7 +209,7 @@ describe('AiChatToolCallApprovalCard', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Arguments' }), {
       target: { value: '{"url":"https://billing.example.com","method":"PUT"}' },
     });
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    await user.click(screen.getByRole('button', { name: 'Send request' }));
 
     expect(answerAiChatToolCall).toHaveBeenCalledWith({
       toolCallId: 'call-1',
@@ -201,7 +219,7 @@ describe('AiChatToolCallApprovalCard', () => {
       },
       optimisticToolOutput: undefined,
     });
-    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeDisabled();
   });
 
   it('cannot approve arguments that are not a JSON object', () => {
@@ -211,7 +229,7 @@ describe('AiChatToolCallApprovalCard', () => {
       target: { value: '{"url":' },
     });
 
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled();
     expect(
       screen.getByText('Arguments must be a valid JSON object.'),
     ).toBeInTheDocument();
@@ -224,7 +242,7 @@ describe('AiChatToolCallApprovalCard', () => {
       target: { value: '[]' },
     });
 
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled();
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Arguments must be a valid JSON object.',
     );
@@ -233,7 +251,6 @@ describe('AiChatToolCallApprovalCard', () => {
   it('keeps every edit to one composite field when approving a record', async () => {
     const user = userEvent.setup();
     answerAiChatToolCall.mockReturnValue(new Promise(() => {}));
-    // like the composite form inputs, each part is changed from the values it is given
     mockRecordFields.mockImplementation(({ values, onChange }) => {
       const name = values.name as Record<string, string>;
 
@@ -266,7 +283,7 @@ describe('AiChatToolCallApprovalCard', () => {
 
     await user.click(screen.getByRole('button', { name: 'Set first name' }));
     await user.click(screen.getByRole('button', { name: 'Set last name' }));
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    await user.click(screen.getByRole('button', { name: 'Create person' }));
 
     expect(answerAiChatToolCall).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -278,56 +295,28 @@ describe('AiChatToolCallApprovalCard', () => {
     );
   });
 
-  it('approves the call with the feedback the person wrote', async () => {
-    const user = userEvent.setup();
-    answerAiChatToolCall.mockReturnValue(new Promise(() => {}));
-
-    renderCard();
-
-    await user.click(screen.getByRole('button', { name: 'Add feedback' }));
-    await user.type(
-      screen.getByRole('textbox', { name: 'Feedback' }),
-      'Use the staging URL next time',
-    );
-    await user.click(screen.getByRole('button', { name: 'Approve' }));
-
-    expect(answerAiChatToolCall).toHaveBeenCalledWith(
-      expect.objectContaining({
-        response: {
-          decision: 'approve',
-          arguments: PROPOSAL.arguments,
-          feedback: 'Use the staging URL next time',
-        },
-      }),
-    );
-  });
-
-  it('rejects the call with the feedback the person wrote', async () => {
+  it('rejects the call without asking for feedback', async () => {
     const user = userEvent.setup();
     answerAiChatToolCall.mockResolvedValue(true);
 
     renderCard();
 
-    await user.click(screen.getByRole('button', { name: 'Add feedback' }));
-    await user.type(
-      screen.getByRole('textbox', { name: 'Feedback' }),
-      'Wait for the signed quote',
-    );
-    await user.click(screen.getByRole('button', { name: 'Reject' }));
+    expect(
+      screen.queryByRole('button', { name: 'Add feedback' }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Skip' }));
 
     expect(answerAiChatToolCall).toHaveBeenCalledWith({
       toolCallId: 'call-1',
-      response: { decision: 'reject', feedback: 'Wait for the signed quote' },
+      response: { decision: 'reject' },
       optimisticToolOutput: {
         success: true,
-        result: {
-          status: 'rejected',
-          proposal: PROPOSAL,
-          feedback: 'Wait for the signed quote',
-        },
+        result: { status: 'rejected', proposal: PROPOSAL },
       },
     });
   });
+
   it.each(['frontComponent', 'generic'] as const)(
     'shows a %s publication preview and approves its unchanged revision',
     async (template) => {
@@ -362,7 +351,7 @@ describe('AiChatToolCallApprovalCard', () => {
       expect(
         screen.queryByText(argumentsToApprove.checksum),
       ).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Approve' }));
+      await user.click(screen.getByRole('button', { name: 'Publish' }));
       expect(answerAiChatToolCall).toHaveBeenCalledWith(
         expect.objectContaining({
           response: { decision: 'approve', arguments: argumentsToApprove },
@@ -402,7 +391,7 @@ describe('AiChatToolCallApprovalCard', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(
         'Could not load preview.',
       );
-      expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
     },
   );
 
@@ -443,14 +432,14 @@ describe('AiChatToolCallApprovalCard', () => {
         },
       });
 
-      expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
-      expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
-      await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+      expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
+      await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
       expect(answerAiChatToolCall).not.toHaveBeenCalled();
     },
   );
 
-  it('blocks approval and explains an unavailable feature', () => {
+  it('shows a server-authorized preview despite a stale disabled client flag', () => {
     mockIsFeatureEnabled.mockReturnValue(false);
     renderCard({
       proposal: {
@@ -460,61 +449,25 @@ describe('AiChatToolCallApprovalCard', () => {
       },
     });
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Could not load preview.',
-    );
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
+    expect(
+      screen.getByRole('region', { name: 'Preview of current' }),
+    ).toBeInTheDocument();
   });
 
-  it('does not mount the preview loader for an inactive approval', () => {
+  it('does not refresh front components after approving another tool', async () => {
+    const user = userEvent.setup();
+    answerAiChatToolCall.mockResolvedValue(true);
     renderCard({
       proposal: {
         ...PROPOSAL,
-        template: 'frontComponent',
-        arguments: { draftId: 'hidden' },
+        arguments: { draftId: 'current', checksum: 'a'.repeat(64) },
       },
-      isActive: false,
     });
-
-    expect(mockUsePreview).not.toHaveBeenCalled();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Send request' }));
+    expect(answerAiChatToolCall).toHaveBeenCalledTimes(1);
+    expect(refreshFrontComponents).not.toHaveBeenCalled();
   });
-
-  it.each([
-    {
-      toolName: PUBLISH_FRONT_COMPONENT_TOOL_NAME,
-      decision: 'Reject',
-      isAnswered: true,
-    },
-    {
-      toolName: PUBLISH_FRONT_COMPONENT_TOOL_NAME,
-      decision: 'Approve',
-      isAnswered: false,
-    },
-    { toolName: 'http_request', decision: 'Approve', isAnswered: true },
-  ])(
-    'does not refresh for $toolName / $decision / $isAnswered',
-    async ({ toolName, decision, isAnswered }) => {
-      const user = userEvent.setup();
-      let completeAnswer: (answered: boolean) => void = () => {};
-      answerAiChatToolCall.mockReturnValue(
-        new Promise<boolean>((resolve) => {
-          completeAnswer = resolve;
-        }),
-      );
-      renderCard({
-        proposal: {
-          ...PROPOSAL,
-          toolName,
-          arguments: { draftId: 'current', checksum: 'a'.repeat(64) },
-        },
-      });
-      await user.click(screen.getByRole('button', { name: decision }));
-      await act(async () => completeAnswer(isAnswered));
-      expect(answerAiChatToolCall).toHaveBeenCalledTimes(1);
-      expect(refreshFrontComponents).not.toHaveBeenCalled();
-    },
-  );
 });

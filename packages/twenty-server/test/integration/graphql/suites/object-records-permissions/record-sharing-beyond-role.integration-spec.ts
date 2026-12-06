@@ -21,13 +21,14 @@ import { updateOneOperationFactory } from 'test/integration/graphql/utils/update
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
-import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { setObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/set-object-records-permissions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-rules.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { type RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -107,19 +108,14 @@ describe('Records shared beyond the role that can access their object', () => {
     );
 
   const setMemberObjectAccess = (canAccessObject: boolean) =>
-    upsertObjectPermissions({
-      expectToFail: false,
-      input: {
-        roleId: memberRoleId,
-        objectPermissions: [
-          {
-            objectMetadataId,
-            canReadObjectRecords: canAccessObject,
-            canUpdateObjectRecords: canAccessObject,
-            canSoftDeleteObjectRecords: canAccessObject,
-            canDestroyObjectRecords: canAccessObject,
-          },
-        ],
+    setObjectRecordsPermissions({
+      roleId: memberRoleId,
+      objectPermission: {
+        objectMetadataId,
+        canReadObjectRecords: canAccessObject,
+        canUpdateObjectRecords: canAccessObject,
+        canSoftDeleteObjectRecords: canAccessObject,
+        canDestroyObjectRecords: canAccessObject,
       },
     });
 
@@ -475,6 +471,7 @@ describe('Records shared beyond the role that can access their object', () => {
         ],
       },
     });
+    await waitForAllJobsToFinish();
 
     try {
       expect((await findIdsAsJony()).ids).toEqual([OTHER_RECORD_ID]);
@@ -526,6 +523,7 @@ describe('Records shared beyond the role that can access their object', () => {
         ],
       },
     });
+    await waitForAllJobsToFinish();
 
     try {
       await setShare({

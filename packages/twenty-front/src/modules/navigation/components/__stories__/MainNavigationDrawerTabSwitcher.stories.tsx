@@ -9,6 +9,8 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { MainNavigationDrawerTabSwitcher } from '@/navigation/components/MainNavigationDrawerTabSwitcher';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
@@ -28,6 +30,8 @@ type TabSwitcherStoryProps = {
   isExpanded: boolean;
   isInboxEnabled: boolean;
   routePath: string;
+  isEditingLayout: boolean;
+  isCustomizableSidebarEnabled: boolean;
 };
 
 const TabSwitcherWithCollapseControl = () => {
@@ -50,6 +54,8 @@ const TabSwitcherStory = ({
   isExpanded,
   isInboxEnabled,
   routePath,
+  isEditingLayout,
+  isCustomizableSidebarEnabled,
 }: TabSwitcherStoryProps) => {
   const [store] = useState(() => {
     const initialStore = createStore();
@@ -58,9 +64,22 @@ const TabSwitcherStory = ({
     initialStore.set(currentWorkspaceState.atom, {
       ...mockCurrentWorkspace,
       featureFlags: [
+        ...mockCurrentWorkspace.featureFlags,
         { key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED, value: isInboxEnabled },
+        {
+          key: FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
+          value: isCustomizableSidebarEnabled,
+        },
       ],
     });
+    initialStore.set(
+      isLayoutCustomizationModeEnabledState.atom,
+      isEditingLayout,
+    );
+    initialStore.set(
+      navigationMenuItemsDraftState.atom,
+      isEditingLayout ? [] : null,
+    );
     initialStore.set(currentUserWorkspaceState.atom, {
       ...mockedUserData.currentUserWorkspace,
       permissionFlags: [PermissionFlagType.AI],
@@ -99,7 +118,6 @@ const TabSwitcherStory = ({
 
 const meta: Meta<TabSwitcherStoryProps> = {
   title: 'Modules/Navigation/MainNavigationDrawerTabSwitcher',
-  component: MainNavigationDrawerTabSwitcher,
   decorators: [ComponentDecorator, ToastDecorator],
   parameters: { container: { width: 240, height: 180 } },
   args: {
@@ -107,14 +125,18 @@ const meta: Meta<TabSwitcherStoryProps> = {
     isExpanded: true,
     isInboxEnabled: true,
     routePath: '/',
+    isEditingLayout: false,
+    isCustomizableSidebarEnabled: false,
   },
   render: (args) => (
     <TabSwitcherStory
-      key={`${args.unreadOpenThreadCount}-${args.isExpanded}-${args.isInboxEnabled}-${args.routePath}`}
+      key={`${args.unreadOpenThreadCount}-${args.isExpanded}-${args.isInboxEnabled}-${args.routePath}-${args.isEditingLayout}-${args.isCustomizableSidebarEnabled}`}
       unreadOpenThreadCount={args.unreadOpenThreadCount}
       isExpanded={args.isExpanded}
       isInboxEnabled={args.isInboxEnabled}
       routePath={args.routePath}
+      isEditingLayout={args.isEditingLayout}
+      isCustomizableSidebarEnabled={args.isCustomizableSidebarEnabled}
     />
   ),
   play: async ({ args, canvasElement }) => {
@@ -195,4 +217,19 @@ export const InboxActive: Story = {
 
 export const InboxDisabled: Story = {
   args: { isInboxEnabled: false },
+};
+
+export const HomeTabOffersResetInEditMode: Story = {
+  args: { isEditingLayout: true, isCustomizableSidebarEnabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'Home' }));
+    await userEvent.click(await body.findByText('Reset Home'));
+
+    await expect(
+      await body.findByText('Reset Home to default'),
+    ).toBeInTheDocument();
+  },
 };

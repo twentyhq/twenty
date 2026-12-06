@@ -40,7 +40,7 @@ type AddMessageArgs = {
   turnStatus?: AgentTurnStatus;
   id?: string;
   workspaceId: string;
-  userWorkspaceId?: string;
+  workspaceMemberId?: string;
 };
 
 @Injectable()
@@ -61,33 +61,33 @@ export class AgentChatService {
 
   private getMessageSenderValues({
     workspaceId,
-    userWorkspaceId,
+    workspaceMemberId,
   }: {
     workspaceId: string;
-    userWorkspaceId?: string;
+    workspaceMemberId?: string;
   }) {
     return {
-      senderUserWorkspaceId: userWorkspaceId ?? null,
+      senderWorkspaceMemberId: workspaceMemberId ?? null,
       senderApplicationId: resolveMessageSenderApplicationId({
         workspaceId,
-        userWorkspaceId,
+        workspaceMemberId,
       }),
     };
   }
 
   private getMessageSenderActor({
     workspaceId,
-    userWorkspaceId,
+    workspaceMemberId,
   }: {
     workspaceId: string;
-    userWorkspaceId?: string;
+    workspaceMemberId?: string;
   }): ActorMetadata | undefined {
     const context = workspaceAuthContextStorage.getStore();
 
     return isDefined(context) &&
       isUserAuthContext(context) &&
       context.workspace.id === workspaceId &&
-      context.userWorkspaceId === userWorkspaceId
+      context.workspaceMemberId === workspaceMemberId
       ? buildActorMetadataFromAuthContext(context)
       : undefined;
   }
@@ -99,7 +99,7 @@ export class AgentChatService {
     turnStatus = AgentTurnStatus.RUNNING,
     id,
     workspaceId,
-    userWorkspaceId,
+    workspaceMemberId,
     scope,
   }: AddMessageArgs & { scope?: AgentHistoryTransactionScope }) {
     const turnId = await this.conversationWriterService.insertTurn({
@@ -107,13 +107,13 @@ export class AgentChatService {
       threadId,
       agentId: null,
       status: turnStatus,
-      createdBy: this.getMessageSenderActor({ workspaceId, userWorkspaceId }),
+      createdBy: this.getMessageSenderActor({ workspaceId, workspaceMemberId }),
       scope,
     });
 
     const senderValues = this.getMessageSenderValues({
       workspaceId,
-      userWorkspaceId,
+      workspaceMemberId,
     });
     const processedAt = new Date();
 
@@ -139,6 +139,36 @@ export class AgentChatService {
       processedAt: processedAt.toISOString(),
       ...senderValues,
     };
+  }
+
+  async addAnswerTurn({
+    threadId,
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    threadId: string;
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<string> {
+    const actor = this.getMessageSenderActor({
+      workspaceId,
+      workspaceMemberId,
+    });
+    const applicationId = resolveMessageSenderApplicationId({
+      workspaceId,
+      workspaceMemberId,
+    });
+
+    return this.conversationWriterService.insertTurn({
+      workspaceId,
+      threadId,
+      agentId: null,
+      status: AgentTurnStatus.RUNNING,
+      createdBy:
+        isDefined(actor) && isDefined(applicationId)
+          ? { ...actor, context: { ...actor.context, applicationId } }
+          : actor,
+    });
   }
 
   // the contexts are the thread owner's, so the turns of other participants run without them

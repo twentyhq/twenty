@@ -448,6 +448,29 @@ exports[`Page layout widget creation should succeed should create a page layout 
 }
 `;
 
+exports[`Page layout widget creation should succeed should create a page layout widget with TASKS configuration 1`] = `
+{
+  "configuration": {
+    "configurationType": "TASKS",
+  },
+  "createdAt": Any<String>,
+  "deletedAt": null,
+  "id": Any<String>,
+  "objectMetadataId": null,
+  "pageLayoutTabId": Any<String>,
+  "position": {
+    "column": 0,
+    "columnSpan": 1,
+    "layoutMode": "GRID",
+    "row": 0,
+    "rowSpan": 1,
+  },
+  "title": "Tasks Widget",
+  "type": "TASKS",
+  "updatedAt": Any<String>,
+}
+`;
+
 exports[`Page layout widget creation should succeed should create a page layout widget with VERTICAL BAR_CHART full configuration 1`] = `
 {
   "configuration": {

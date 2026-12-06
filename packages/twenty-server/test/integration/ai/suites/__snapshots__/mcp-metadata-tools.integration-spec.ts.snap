@@ -346,11 +346,81 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "inputSchema": {
       "properties": {
         "defaultValue": {
-          "description": "Default value",
+          "anyOf": [
+            {
+              "type": "string",
+            },
+            {
+              "type": "number",
+            },
+            {
+              "type": "boolean",
+            },
+            {
+              "items": {},
+              "type": "array",
+            },
+            {
+              "additionalProperties": {},
+              "propertyNames": {
+                "type": "string",
+              },
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Default value. Text and select values are quoted strings (e.g. "'OPTION_A'"), multi-select an array of them, composite fields an object of subfields.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null",
+          ],
         },
         "description": {
           "description": "Description",
           "type": "string",
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "properties": {
+                "currencyCodeExpression": {
+                  "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+                  "type": "string",
+                },
+                "evaluation": {
+                  "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+                  "enum": [
+                    "QUERY_TIME",
+                    "WRITE_TIME",
+                    "STORED",
+                  ],
+                  "type": "string",
+                },
+                "expression": {
+                  "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "expression",
+              ],
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
+          "type": [
+            "object",
+            "null",
+          ],
         },
         "icon": {
           "description": "Tabler icon name, PascalCase with "Icon" prefix (e.g. IconCurrencyDollar, IconCalendarTime, IconPaw). Set one matching the field meaning; falls back to a type-based default.",
@@ -386,7 +456,56 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "string",
         },
         "options": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": {},
+                "properties": {
+                  "color": {
+                    "description": "Tag color",
+                    "type": [
+                      "string",
+                      "null",
+                    ],
+                  },
+                  "id": {
+                    "description": "Option ID, keep it when updating",
+                    "type": "string",
+                  },
+                  "isActive": {
+                    "description": "Whether it can still be picked",
+                    "type": "boolean",
+                  },
+                  "label": {
+                    "description": "Display label",
+                    "type": "string",
+                  },
+                  "position": {
+                    "description": "Position in the list",
+                    "type": "number",
+                  },
+                  "value": {
+                    "description": "Stored value (SCREAMING_SNAKE_CASE)",
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "label",
+                  "value",
+                ],
+                "type": "object",
+              },
+              "type": "array",
+            },
+            {
+              "type": "null",
+            },
+          ],
           "description": "SELECT/MULTI_SELECT options: [{ label, value, position, color }]. color is one of red, ruby, crimson, tomato, orange, amber, yellow, lime, grass, green, jade, mint, turquoise, cyan, sky, blue, iris, violet, purple, plum, pink, bronze, gold, brown, gray; defaults to gray when omitted.",
+          "type": [
+            "array",
+            "null",
+          ],
         },
         "relationCreationPayload": {
           "description": "Required when type is RELATION. Defines the relation direction and the inverse field created on the target object.",
@@ -421,7 +540,23 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "object",
         },
         "settings": {
-          "description": "Field settings",
+          "anyOf": [
+            {
+              "additionalProperties": {},
+              "propertyNames": {
+                "type": "string",
+              },
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "How the field displays its values, by field type. NUMBER: { decimals, type: 'number' | 'percentage' | 'shortNumber' }; 'percentage' shows the value times 100 with %, 'shortNumber' shows compact values (1.2k) and ignores decimals. CURRENCY: { format: 'short' | 'full', decimals }; 'short', the default, shows compact amounts (12.34 as 12.3, 1234 as 1.2k) and ignores decimals, so exact amounts need format 'full' with decimals (2 for cents). DATE and DATE_TIME: { displayFormat: 'RELATIVE' | 'USER_SETTINGS' | 'CUSTOM', customUnicodeDateFormat }, the format (e.g. 'yyyy-MM-dd') only with CUSTOM. TEXT: { displayedMaxRows }. LINKS, EMAILS, PHONES, ARRAY and FILES: { maxNumberOfValues }. On update, settings replace the current ones as a whole: read them with get_field_metadata and send them back with your change.",
+          "type": [
+            "object",
+            "null",
+          ],
         },
         "type": {
           "description": "Field type",
@@ -470,11 +605,81 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "inputSchema": {
       "properties": {
         "defaultValue": {
-          "description": "Default value",
+          "anyOf": [
+            {
+              "type": "string",
+            },
+            {
+              "type": "number",
+            },
+            {
+              "type": "boolean",
+            },
+            {
+              "items": {},
+              "type": "array",
+            },
+            {
+              "additionalProperties": {},
+              "propertyNames": {
+                "type": "string",
+              },
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Default value. Text and select values are quoted strings (e.g. "'OPTION_A'"), multi-select an array of them, composite fields an object of subfields.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null",
+          ],
         },
         "description": {
           "description": "Description",
           "type": "string",
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "properties": {
+                "currencyCodeExpression": {
+                  "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+                  "type": "string",
+                },
+                "evaluation": {
+                  "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+                  "enum": [
+                    "QUERY_TIME",
+                    "WRITE_TIME",
+                    "STORED",
+                  ],
+                  "type": "string",
+                },
+                "expression": {
+                  "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                  "type": "string",
+                },
+              },
+              "required": [
+                "expression",
+              ],
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
+          "type": [
+            "object",
+            "null",
+          ],
         },
         "icon": {
           "description": "Tabler icon name (e.g. IconCurrencyDollar)",
@@ -510,10 +715,75 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "string",
         },
         "options": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": {},
+                "properties": {
+                  "color": {
+                    "description": "Tag color",
+                    "type": [
+                      "string",
+                      "null",
+                    ],
+                  },
+                  "id": {
+                    "description": "Option ID, keep it when updating",
+                    "type": "string",
+                  },
+                  "isActive": {
+                    "description": "Whether it can still be picked",
+                    "type": "boolean",
+                  },
+                  "label": {
+                    "description": "Display label",
+                    "type": "string",
+                  },
+                  "position": {
+                    "description": "Position in the list",
+                    "type": "number",
+                  },
+                  "value": {
+                    "description": "Stored value (SCREAMING_SNAKE_CASE)",
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "label",
+                  "value",
+                ],
+                "type": "object",
+              },
+              "type": "array",
+            },
+            {
+              "type": "null",
+            },
+          ],
           "description": "SELECT/MULTI_SELECT options: [{ label, value, position, color }]. color is one of red, ruby, crimson, tomato, orange, amber, yellow, lime, grass, green, jade, mint, turquoise, cyan, sky, blue, iris, violet, purple, plum, pink, bronze, gold, brown, gray; defaults to gray when omitted.",
+          "type": [
+            "array",
+            "null",
+          ],
         },
         "settings": {
-          "description": "Field settings",
+          "anyOf": [
+            {
+              "additionalProperties": {},
+              "propertyNames": {
+                "type": "string",
+              },
+              "type": "object",
+            },
+            {
+              "type": "null",
+            },
+          ],
+          "description": "How the field displays its values, by field type. NUMBER: { decimals, type: 'number' | 'percentage' | 'shortNumber' }; 'percentage' shows the value times 100 with %, 'shortNumber' shows compact values (1.2k) and ignores decimals. CURRENCY: { format: 'short' | 'full', decimals }; 'short', the default, shows compact amounts (12.34 as 12.3, 1234 as 1.2k) and ignores decimals, so exact amounts need format 'full' with decimals (2 for cents). DATE and DATE_TIME: { displayFormat: 'RELATIVE' | 'USER_SETTINGS' | 'CUSTOM', customUnicodeDateFormat }, the format (e.g. 'yyyy-MM-dd') only with CUSTOM. TEXT: { displayedMaxRows }. LINKS, EMAILS, PHONES, ARRAY and FILES: { maxNumberOfValues }. On update, settings replace the current ones as a whole: read them with get_field_metadata and send them back with your change.",
+          "type": [
+            "object",
+            "null",
+          ],
         },
       },
       "required": [
@@ -549,11 +819,81 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "items": {
             "properties": {
               "defaultValue": {
-                "description": "Default value",
+                "anyOf": [
+                  {
+                    "type": "string",
+                  },
+                  {
+                    "type": "number",
+                  },
+                  {
+                    "type": "boolean",
+                  },
+                  {
+                    "items": {},
+                    "type": "array",
+                  },
+                  {
+                    "additionalProperties": {},
+                    "propertyNames": {
+                      "type": "string",
+                    },
+                    "type": "object",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "Default value. Text and select values are quoted strings (e.g. "'OPTION_A'"), multi-select an array of them, composite fields an object of subfields.",
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "array",
+                  "object",
+                  "null",
+                ],
               },
               "description": {
                 "description": "Description",
                 "type": "string",
+              },
+              "formula": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "currencyCodeExpression": {
+                        "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+                        "type": "string",
+                      },
+                      "evaluation": {
+                        "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+                        "enum": [
+                          "QUERY_TIME",
+                          "WRITE_TIME",
+                          "STORED",
+                        ],
+                        "type": "string",
+                      },
+                      "expression": {
+                        "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "expression",
+                    ],
+                    "type": "object",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
+                "type": [
+                  "object",
+                  "null",
+                ],
               },
               "icon": {
                 "description": "Tabler icon name, PascalCase with "Icon" prefix (e.g. IconCurrencyDollar, IconCalendarTime, IconPaw). Set one matching the field meaning; falls back to a type-based default.",
@@ -589,7 +929,56 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "options": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "color": {
+                          "description": "Tag color",
+                          "type": [
+                            "string",
+                            "null",
+                          ],
+                        },
+                        "id": {
+                          "description": "Option ID, keep it when updating",
+                          "type": "string",
+                        },
+                        "isActive": {
+                          "description": "Whether it can still be picked",
+                          "type": "boolean",
+                        },
+                        "label": {
+                          "description": "Display label",
+                          "type": "string",
+                        },
+                        "position": {
+                          "description": "Position in the list",
+                          "type": "number",
+                        },
+                        "value": {
+                          "description": "Stored value (SCREAMING_SNAKE_CASE)",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "label",
+                        "value",
+                      ],
+                      "type": "object",
+                    },
+                    "type": "array",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
                 "description": "SELECT/MULTI_SELECT options: [{ label, value, position, color }]. color is one of red, ruby, crimson, tomato, orange, amber, yellow, lime, grass, green, jade, mint, turquoise, cyan, sky, blue, iris, violet, purple, plum, pink, bronze, gold, brown, gray; defaults to gray when omitted.",
+                "type": [
+                  "array",
+                  "null",
+                ],
               },
               "relationCreationPayload": {
                 "description": "Required when type is RELATION. Defines the relation direction and the inverse field created on the target object.",
@@ -624,7 +1013,23 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "object",
               },
               "settings": {
-                "description": "Field settings",
+                "anyOf": [
+                  {
+                    "additionalProperties": {},
+                    "propertyNames": {
+                      "type": "string",
+                    },
+                    "type": "object",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "How the field displays its values, by field type. NUMBER: { decimals, type: 'number' | 'percentage' | 'shortNumber' }; 'percentage' shows the value times 100 with %, 'shortNumber' shows compact values (1.2k) and ignores decimals. CURRENCY: { format: 'short' | 'full', decimals }; 'short', the default, shows compact amounts (12.34 as 12.3, 1234 as 1.2k) and ignores decimals, so exact amounts need format 'full' with decimals (2 for cents). DATE and DATE_TIME: { displayFormat: 'RELATIVE' | 'USER_SETTINGS' | 'CUSTOM', customUnicodeDateFormat }, the format (e.g. 'yyyy-MM-dd') only with CUSTOM. TEXT: { displayedMaxRows }. LINKS, EMAILS, PHONES, ARRAY and FILES: { maxNumberOfValues }. On update, settings replace the current ones as a whole: read them with get_field_metadata and send them back with your change.",
+                "type": [
+                  "object",
+                  "null",
+                ],
               },
               "type": {
                 "description": "Field type",
@@ -687,11 +1092,81 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "items": {
             "properties": {
               "defaultValue": {
-                "description": "Default value",
+                "anyOf": [
+                  {
+                    "type": "string",
+                  },
+                  {
+                    "type": "number",
+                  },
+                  {
+                    "type": "boolean",
+                  },
+                  {
+                    "items": {},
+                    "type": "array",
+                  },
+                  {
+                    "additionalProperties": {},
+                    "propertyNames": {
+                      "type": "string",
+                    },
+                    "type": "object",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "Default value. Text and select values are quoted strings (e.g. "'OPTION_A'"), multi-select an array of them, composite fields an object of subfields.",
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "array",
+                  "object",
+                  "null",
+                ],
               },
               "description": {
                 "description": "Description",
                 "type": "string",
+              },
+              "formula": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "currencyCodeExpression": {
+                        "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+                        "type": "string",
+                      },
+                      "evaluation": {
+                        "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+                        "enum": [
+                          "QUERY_TIME",
+                          "WRITE_TIME",
+                          "STORED",
+                        ],
+                        "type": "string",
+                      },
+                      "expression": {
+                        "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "expression",
+                    ],
+                    "type": "object",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "Makes the field a formula field. Only for types TEXT, NUMBER, BOOLEAN, DATE, DATE_TIME, SELECT, RATING, CURRENCY. Formula fields cannot be unique or the record label. On update, leave it out to keep the formula, or send null to remove it.",
+                "type": [
+                  "object",
+                  "null",
+                ],
               },
               "icon": {
                 "description": "Tabler icon name (e.g. IconCurrencyDollar)",
@@ -727,10 +1202,75 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "options": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "color": {
+                          "description": "Tag color",
+                          "type": [
+                            "string",
+                            "null",
+                          ],
+                        },
+                        "id": {
+                          "description": "Option ID, keep it when updating",
+                          "type": "string",
+                        },
+                        "isActive": {
+                          "description": "Whether it can still be picked",
+                          "type": "boolean",
+                        },
+                        "label": {
+                          "description": "Display label",
+                          "type": "string",
+                        },
+                        "position": {
+                          "description": "Position in the list",
+                          "type": "number",
+                        },
+                        "value": {
+                          "description": "Stored value (SCREAMING_SNAKE_CASE)",
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "label",
+                        "value",
+                      ],
+                      "type": "object",
+                    },
+                    "type": "array",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
                 "description": "SELECT/MULTI_SELECT options: [{ label, value, position, color }]. color is one of red, ruby, crimson, tomato, orange, amber, yellow, lime, grass, green, jade, mint, turquoise, cyan, sky, blue, iris, violet, purple, plum, pink, bronze, gold, brown, gray; defaults to gray when omitted.",
+                "type": [
+                  "array",
+                  "null",
+                ],
               },
               "settings": {
-                "description": "Field settings",
+                "anyOf": [
+                  {
+                    "additionalProperties": {},
+                    "propertyNames": {
+                      "type": "string",
+                    },
+                    "type": "object",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "How the field displays its values, by field type. NUMBER: { decimals, type: 'number' | 'percentage' | 'shortNumber' }; 'percentage' shows the value times 100 with %, 'shortNumber' shows compact values (1.2k) and ignores decimals. CURRENCY: { format: 'short' | 'full', decimals }; 'short', the default, shows compact amounts (12.34 as 12.3, 1234 as 1.2k) and ignores decimals, so exact amounts need format 'full' with decimals (2 for cents). DATE and DATE_TIME: { displayFormat: 'RELATIVE' | 'USER_SETTINGS' | 'CUSTOM', customUnicodeDateFormat }, the format (e.g. 'yyyy-MM-dd') only with CUSTOM. TEXT: { displayedMaxRows }. LINKS, EMAILS, PHONES, ARRAY and FILES: { maxNumberOfValues }. On update, settings replace the current ones as a whole: read them with get_field_metadata and send them back with your change.",
+                "type": [
+                  "object",
+                  "null",
+                ],
               },
             },
             "required": [
@@ -825,6 +1365,59 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "create_many_relation_fields",
   },
   {
+    "description": "Check a formula field expression against an object without saving anything, with the same checks as create_field_metadata. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, WRITE_TIME by the write of its record, STORED (any formula that aggregates related records) in the background; the last two read null until their backfill reaches each record.",
+    "inputSchema": {
+      "properties": {
+        "currencyCodeExpression": {
+          "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
+          "type": "string",
+        },
+        "evaluation": {
+          "description": "When the value is computed. QUERY_TIME: on every read, never written, so it is absent from events, webhooks and workflow triggers and other formulas cannot read it. WRITE_TIME: by the write of its record, so the saved record, its event and its triggers carry it at once; it reads fields of its own record and other WRITE_TIME formulas (no relation, no STORED formula). STORED: in the background, a moment after a write of the record or of a related record it reads; an aggregate must be STORED, while a many-to-one lookup can also be QUERY_TIME. WRITE_TIME and STORED cannot read now or updatedAt. On update, leave it out to keep the current evaluation. On creation, leaving it out gives QUERY_TIME, so an aggregate must say STORED.",
+          "enum": [
+            "QUERY_TIME",
+            "WRITE_TIME",
+            "STORED",
+          ],
+          "type": "string",
+        },
+        "expression": {
+          "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules.",
+          "type": "string",
+        },
+        "fieldName": {
+          "description": "Name of the field when it already exists and its formula is being changed. Leave out for a new field.",
+          "type": "string",
+        },
+        "objectName": {
+          "description": "Object the formula field belongs to, singular or plural (e.g. "company").",
+          "type": "string",
+        },
+        "type": {
+          "description": "Type of the formula field, which its value must match.",
+          "enum": [
+            "TEXT",
+            "NUMBER",
+            "BOOLEAN",
+            "DATE",
+            "DATE_TIME",
+            "SELECT",
+            "RATING",
+            "CURRENCY",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "objectName",
+        "type",
+        "expression",
+      ],
+      "type": "object",
+    },
+    "name": "validate_formula_expression",
+  },
+  {
     "description": "List the validation rules of an object: conditions a record must meet to be saved.",
     "inputSchema": {
       "properties": {
@@ -845,7 +1438,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "inputSchema": {
       "properties": {
         "expression": {
-          "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'). To require a field, use not isEmpty(field).",
+          "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'); if(condition, valueIfTrue, valueIfFalse) is the second value when the condition is true, otherwise the third; coalesce(value, ...fallbacks) is the first value that is set; concat(value, ...values) joins values as text, skipping the ones that are not set; lower(text) and upper(text) change letter case; min(number, ...numbers) and max(number, ...numbers) ignore values that are not numbers; roundTo(number, decimals) rounds to a number of decimals. a || b joins two values as text, skipping the ones that are not set. To require a field, use not isEmpty(field).",
           "type": "string",
         },
         "objectName": {
@@ -871,7 +1464,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "string",
         },
         "expression": {
-          "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'). To require a field, use not isEmpty(field).",
+          "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'); if(condition, valueIfTrue, valueIfFalse) is the second value when the condition is true, otherwise the third; coalesce(value, ...fallbacks) is the first value that is set; concat(value, ...values) joins values as text, skipping the ones that are not set; lower(text) and upper(text) change letter case; min(number, ...numbers) and max(number, ...numbers) ignore values that are not numbers; roundTo(number, decimals) rounds to a number of decimals. a || b joins two values as text, skipping the ones that are not set. To require a field, use not isEmpty(field).",
           "type": "string",
         },
         "message": {
@@ -898,7 +1491,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "create_validation_rule",
   },
   {
-    "description": "Update a validation rule. Only the provided properties change. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), requests about a rule are about that one. An active rule rejects an invalid expression with the reason; an inactive rule only checks it when activated, so check it first with validate_validation_rule_expression. Keep the rule inactive unless the user asks to activate it.",
+    "description": "Update a validation rule. Only the provided properties change. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), requests about a rule are about that one. An active rule rejects an invalid expression with the reason; an inactive rule only checks its syntax until activated, so check it first with validate_validation_rule_expression. Keep the rule inactive unless the user asks to activate it.",
     "inputSchema": {
       "properties": {
         "errorFieldMetadataId": {
@@ -914,7 +1507,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "description": "ID of the field the message is shown on, or null to show it on the whole record.",
         },
         "expression": {
-          "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'). To require a field, use not isEmpty(field).",
+          "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'); if(condition, valueIfTrue, valueIfFalse) is the second value when the condition is true, otherwise the third; coalesce(value, ...fallbacks) is the first value that is set; concat(value, ...values) joins values as text, skipping the ones that are not set; lower(text) and upper(text) change letter case; min(number, ...numbers) and max(number, ...numbers) ignore values that are not numbers; roundTo(number, decimals) rounds to a number of decimals. a || b joins two values as text, skipping the ones that are not set. To require a field, use not isEmpty(field).",
           "type": "string",
         },
         "id": {

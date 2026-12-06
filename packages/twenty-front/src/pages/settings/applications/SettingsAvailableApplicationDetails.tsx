@@ -24,7 +24,11 @@ import { useQuery } from '@apollo/client/react';
 import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import {
+  getSettingsPath,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { IconEyeOff, IconShoppingBag } from 'twenty-ui/icon';
 import {
@@ -38,6 +42,7 @@ import { SettingsApplicationDetailAbout } from '~/pages/settings/applications/co
 import { SettingsApplicationLoadErrorBanner } from '@/settings/applications/components/SettingsApplicationLoadErrorBanner';
 import { SettingsApplicationNotFound } from '~/pages/settings/applications/components/SettingsApplicationNotFound';
 import { CUSTOM_APPLICATION_ILLUSTRATIONS } from '@/settings/applications/constants/CustomApplicationIllustrations';
+import { SETTINGS_APPLICATIONS_TABS } from '@/settings/applications/constants/SettingsApplicationsTabs';
 import { STANDARD_APPLICATION_ILLUSTRATIONS } from '@/settings/applications/constants/StandardApplicationIllustrations';
 import { getApplicationLookupStatus } from '~/pages/settings/applications/utils/getApplicationLookupStatus';
 import { isUuidFormat } from '~/pages/settings/applications/utils/isUuidFormat';
@@ -174,7 +179,7 @@ export const SettingsAvailableApplicationDetails = () => {
             SettingsPath.Applications,
             undefined,
             undefined,
-            'marketplace',
+            SETTINGS_APPLICATIONS_TABS.TABS_IDS.MARKETPLACE,
           )}
           linkLabel={t`Browse the marketplace`}
           LinkIcon={IconShoppingBag}
@@ -202,7 +207,7 @@ export const SettingsAvailableApplicationDetails = () => {
           undefined
         }
         pricingDescription={detail.pricingDescription ?? undefined}
-        billsCredits={detail.billsCredits}
+        isPaid={detail.billsCredits || isNonEmptyArray(detail.billingPrices)}
         screenshots={
           builtInApplicationContent?.illustrations ?? detail.galleryImages
         }
@@ -296,6 +301,7 @@ export const SettingsAvailableApplicationDetails = () => {
           detail?.requestedIframeMediaPermissions
         }
         billsCredits={detail?.billsCredits}
+        billingPrices={detail?.billingPrices}
         isListed={detail?.isListed}
         onAuthorize={install}
         isInstalling={isInstalling}

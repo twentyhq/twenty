@@ -1,10 +1,10 @@
 name: CI E2E Main
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
 
   pull_request:
+    branches: [main, 'v[0-9]+.[0-9]+']
     types: [labeled, synchronize, opened, reopened]
 
   # Manual QA Scout run against an already-merged PR (executes on main).
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-e2e-main-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -430,6 +430,34 @@ jobs:
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
 
+  # Main E2E health is tracked from this status, since the CI Main run that
+  # calls this workflow aggregates every other main workflow.
+  e2e-main-commit-status:
+    if: >-
+      !cancelled() &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      contains(fromJSON('["success", "failure"]'), needs.e2e-test.result)
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    needs: [e2e-test]
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the E2E result as a commit status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          STATE: ${{ needs.e2e-test.result }}
+          TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/$REPO/statuses/$SHA" \
+            -f state="$STATE" \
+            -f context=ci-e2e-main \
+            -f target_url="$TARGET_URL" \
+            -f description="E2E on main: $STATE"
+
   # Posts the QA Scout verdict as a comment on the merged PR. Separate job so
   # pull-requests:write never coexists with the agent step: the agent reads
   # untrusted page/log content, so the write TARGET is bound to the prepare
@@ -458,6 +486,7 @@ jobs:
           path: qa-scout-report
 
       - name: Post verdict comment
+        id: comment
         if: steps.download.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -509,6 +538,7 @@ jobs:
             --jq '.[] | select((.body // "") | startswith("<!-- qa-scout -->")) | .id' \
             | jq -rs 'first // empty')
           if [ "$VERDICT" = "PASS" ]; then
+            echo "cleared=true" >> "$GITHUB_OUTPUT"
             if [ -z "$EXISTING" ]; then
               echo "Verdict PASS for PR #${PR_NUMBER}; staying quiet (report is in the job summary and artifact)."
               exit 0
@@ -552,4 +582,64 @@ jobs:
             gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING}" -F body=@comment.md
           else
             gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F body=@comment.md
+          fi
+          echo "posted=true" >> "$GITHUB_OUTPUT"
+
+      - name: Mint core-team-issues token
+        id: core-team-token
+        if: >-
+          (steps.comment.outputs.posted == 'true' || steps.comment.outputs.cleared == 'true') &&
+          github.event_name != 'pull_request'
+        continue-on-error: true
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.TWENTY_WORKFLOW_DISPATCHER_CLIENT_ID }}
+          private-key: ${{ secrets.TWENTY_WORKFLOW_DISPATCHER_PRIVATE_KEY }}
+          owner: twentyhq
+          repositories: core-team-issues
+          permission-issues: write
+
+      - name: Open, update or close QA Scout issue
+        if: steps.core-team-token.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.core-team-token.outputs.token }}
+          ISSUES_REPO: twentyhq/core-team-issues
+          PR_NUMBER: ${{ needs.e2e-test.outputs.qa-scout-pr-number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CLEARED: ${{ steps.comment.outputs.cleared }}
+        run: |
+          set -euo pipefail
+          PR_REF="${GITHUB_REPOSITORY}#${PR_NUMBER}"
+          MARKER="<!-- qa-scout:${PR_REF} -->"
+          EXISTING=$(gh api --paginate "repos/${ISSUES_REPO}/issues?labels=qa-scout&state=open&per_page=100" \
+            | jq -rs --arg marker "$MARKER" \
+              '[.[][] | select(.pull_request == null) | select((.body // "") | startswith($marker)) | .number] | first // empty')
+          if [ "$CLEARED" = "true" ]; then
+            if [ -z "$EXISTING" ]; then
+              echo "No open QA Scout issue for ${PR_REF}; nothing to clear."
+              exit 0
+            fi
+            gh api --silent --method POST "repos/${ISSUES_REPO}/issues/${EXISTING}/comments" \
+              -f body="A newer [QA Scout run](${RUN_URL}) on ${PR_REF} passed, so this finding no longer stands. Reopen it if it still reproduces."
+            gh api --silent --method PATCH "repos/${ISSUES_REPO}/issues/${EXISTING}" \
+              -f state=closed -f state_reason=not_planned
+            exit 0
+          fi
+          VERDICT_FILE=$(find qa-scout-report -name verdict.json | head -1)
+          TITLE=$(jq -r --arg pr "$PR_REF" \
+            '"QA Scout \(.verdict) on \($pr): \((.headline // "no headline recorded") | gsub("\n"; " "))" | .[0:250]' \
+            "$VERDICT_FILE")
+          {
+            echo "$MARKER"
+            echo "QA Scout flagged ${PR_REF} after it merged."
+            echo ""
+            tail -n +2 comment.md
+          } > issue.md
+          if [ -n "$EXISTING" ]; then
+            gh api --silent --method PATCH "repos/${ISSUES_REPO}/issues/${EXISTING}" \
+              -f title="$TITLE" -F body=@issue.md
+          else
+            gh api --silent --method POST "repos/${ISSUES_REPO}/issues" \
+              -f title="$TITLE" -F body=@issue.md -f type=Bug -f 'labels[]=qa-scout'
           fi

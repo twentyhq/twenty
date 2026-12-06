@@ -37,6 +37,13 @@ const PAYLOAD = {
   connectedAccountId: 'connected-account-id',
 };
 
+const setAllChatsSettings = () =>
+  mocks.kvGet.mockImplementation(async (key: string) =>
+    key === 'linkedin-settings:connected-account-id'
+      ? { importPolicy: 'ALL' }
+      : null,
+  );
+
 describe('linkedinOnConnectHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -58,7 +65,7 @@ describe('linkedinOnConnectHandler', () => {
     );
   });
 
-  it('creates a private channel on the member profile that replies go through, claims the account and leaves importing to the Sync button', async () => {
+  it('creates a private channel on the member profile that replies go through, claims the account and imports nothing until conversations are selected', async () => {
     await expect(linkedinOnConnectHandler(PAYLOAD)).resolves.toEqual({
       messageChannelId: 'channel-id',
     });
@@ -79,10 +86,31 @@ describe('linkedinOnConnectHandler', () => {
       undefined,
       { scope: 'SERVER' },
     );
+    expect(mocks.kvSet).toHaveBeenCalledWith(
+      'linkedin-settings:connected-account-id',
+      { importPolicy: 'SELECTED' },
+    );
     expect(mocks.enqueueJobs).not.toHaveBeenCalled();
   });
 
-  it('reuses the channel of a reconnected account', async () => {
+  it('imports the most recent conversations of a connection on All chats', async () => {
+    setAllChatsSettings();
+
+    await linkedinOnConnectHandler(PAYLOAD);
+
+    expect(mocks.kvSet).toHaveBeenCalledWith(
+      'linkedin-history-import:connected-account-id',
+      expect.objectContaining({
+        status: 'IMPORTING',
+        importPolicy: 'ALL',
+        conversationLimit: 50,
+      }),
+    );
+    expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
+  });
+
+  it('reuses the channel of a reconnected account and imports its conversations again', async () => {
+    setAllChatsSettings();
     mocks.listMessageChannels.mockResolvedValue([
       {
         id: 'existing-channel-id',
@@ -96,7 +124,11 @@ describe('linkedinOnConnectHandler', () => {
     });
     expect(mocks.createMessageChannel).not.toHaveBeenCalled();
     expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
-    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalledWith(
+      'linkedin-settings:connected-account-id',
+      expect.anything(),
+    );
+    expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
   });
 
   it('lets members reply through a reconnected channel created before replies existed', async () => {

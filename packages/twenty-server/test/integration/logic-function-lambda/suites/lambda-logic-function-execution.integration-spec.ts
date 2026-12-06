@@ -1,9 +1,14 @@
 import { randomUUID } from 'crypto';
 
-import { ResourceNotFoundException } from '@aws-sdk/client-lambda';
+import {
+  ResourceNotFoundException,
+  waitUntilFunctionUpdatedV2,
+} from '@aws-sdk/client-lambda';
 import { DEPENDENCY_LAYER_FIXTURE } from 'test/integration/logic-function-lambda/constants/dependency-layer-fixture.constant';
 import { type FlociLambdaDriver } from 'test/integration/logic-function-lambda/types/floci-lambda-driver.type';
+import { clearCachedLambdaFunctions } from 'test/integration/logic-function-lambda/utils/clear-cached-lambda-functions.util';
 import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
+import { installStubExecutor } from 'test/integration/logic-function-lambda/utils/install-stub-executor.util';
 import { publishDependencyLayerFixture } from 'test/integration/logic-function-lambda/utils/publish-dependency-layer-fixture.util';
 import { switchToFlociLambdaDriver } from 'test/integration/logic-function-lambda/utils/switch-to-floci-lambda-driver.util';
 import { createOneLogicFunction } from 'test/integration/metadata/suites/logic-function/utils/create-logic-function.util';
@@ -18,17 +23,29 @@ import { getCoreRepository } from 'test/integration/utils/get-core-repository.ut
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { isDefined } from 'twenty-shared/utils';
 
-import { LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
+import {
+  LAMBDA_EXECUTOR_VERSION,
+  LAMBDA_EXECUTOR_VERSION_TAG,
+  LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
 import { type SdkClientGenerationService } from 'src/engine/core-modules/sdk-client/sdk-client-generation.service';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import {
   LogicFunctionEntity,
   LogicFunctionExecutionMode,
+  LOGIC_FUNCTION_RUNTIME,
 } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { type LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logic-function/services/logic-function-from-source.service';
 import { type CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import {
+  SEED_APPLE_WORKSPACE_ID,
+  SEED_YCOMBINATOR_WORKSPACE_ID,
+} from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const LAMBDA_TEST_TIMEOUT_MS = 300_000;
 
@@ -57,8 +74,14 @@ const GREETING_CODE_STEP_SOURCE = `export const main = async (params: { name: st
   literal: '{{trigger.name}}',
 });`;
 
+const NODE_VERSION_SOURCE = `export const main = async (): Promise<object> => ({
+  nodeMajorVersion: Number(process.versions.node.split('.')[0]),
+});`;
+
 const buildVersionedSource = (version: number) =>
   `export const main = async (): Promise<object> => ({ version: ${version} });`;
+
+const STUB_EXECUTOR_RESULT = { executor: 'stub' };
 
 describe('Logic functions on the Lambda driver (integration)', () => {
   let flociLambdaDriver: FlociLambdaDriver;
@@ -269,6 +292,36 @@ describe('Logic functions on the Lambda driver (integration)', () => {
   );
 
   it(
+    'moves a Lambda still on an older runtime onto the current one',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const logicFunctionId = await createLogicFunction({
+        sourceHandlerCode: NODE_VERSION_SOURCE,
+      });
+
+      await runLogicFunction(logicFunctionId);
+      await lambdaClient.updateFunctionConfiguration({
+        FunctionName: logicFunctionId,
+        Runtime: 'nodejs22.x',
+      });
+      await waitUntilFunctionUpdatedV2(
+        { client: lambdaClient, maxWaitTime: 60 },
+        { FunctionName: logicFunctionId },
+      );
+      await clearCachedLambdaFunctions();
+
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        nodeMajorVersion: 26,
+      });
+      expect(
+        (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
+          .Configuration?.Runtime,
+      ).toBe(LOGIC_FUNCTION_RUNTIME);
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
     'moves every function of the application to a regenerated SDK client',
     async () => {
       const firstLogicFunctionId = await createLogicFunction({
@@ -386,6 +439,178 @@ describe('Logic functions on the Lambda driver (integration)', () => {
   );
 
   it(
+    'runs a PREBUILT function on demand from its installed bundle',
+    async () => {
+      const logicFunctionId = await createLogicFunction();
+      const logicFunctionRepository =
+        getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity);
+
+      await logicFunctionRepository.update(
+        { id: logicFunctionId },
+        { executionMode: LogicFunctionExecutionMode.PREBUILT },
+      );
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+        'flatLogicFunctionMaps',
+      ]);
+
+      expect(await runLogicFunction(logicFunctionId)).toMatchObject({
+        status: LogicFunctionExecutionStatus.SUCCESS,
+      });
+
+      const { checksum } = await logicFunctionRepository.findOneByOrFail({
+        id: logicFunctionId,
+      });
+      const lambda = await flociLambdaDriver.lambdaClient.getFunction({
+        FunctionName: logicFunctionId,
+      });
+
+      expect(lambda.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]).toBe(checksum);
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  describe('executor version', () => {
+    const getLambda = (logicFunctionId: string) =>
+      flociLambdaDriver.lambdaClient.getFunction({
+        FunctionName: logicFunctionId,
+      });
+
+    const replaceExecutorWithStub = (logicFunctionId: string) =>
+      installStubExecutor({
+        lambdaClient: flociLambdaDriver.lambdaClient,
+        functionName: logicFunctionId,
+        result: STUB_EXECUTOR_RESULT,
+      });
+
+    const tagExecutorVersion = async (
+      logicFunctionId: string,
+      executorVersion: number,
+    ) => {
+      await flociLambdaDriver.lambdaClient.tagResource({
+        Resource: (await getLambda(logicFunctionId)).Configuration?.FunctionArn,
+        Tags: { [LAMBDA_EXECUTOR_VERSION_TAG]: String(executorVersion) },
+      });
+      await clearCachedLambdaFunctions();
+    };
+
+    const setPrebuiltExecutionMode = async (logicFunctionId: string) => {
+      await getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity).update(
+        { id: logicFunctionId },
+        { executionMode: LogicFunctionExecutionMode.PREBUILT },
+      );
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+        'flatLogicFunctionMaps',
+      ]);
+    };
+
+    it(
+      'redeploys the executor of a LIVE function on an older version',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
+
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 1,
+        });
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_EXECUTOR_VERSION_TAG
+          ],
+        ).toBe(String(LAMBDA_EXECUTOR_VERSION));
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+
+    it(
+      'redeploys the executor of a LIVE function with no version tag',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await flociLambdaDriver.lambdaClient.untagResource({
+          Resource: (await getLambda(logicFunctionId)).Configuration
+            ?.FunctionArn,
+          TagKeys: [LAMBDA_EXECUTOR_VERSION_TAG],
+        });
+        await clearCachedLambdaFunctions();
+
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 1,
+        });
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_EXECUTOR_VERSION_TAG
+          ],
+        ).toBe(String(LAMBDA_EXECUTOR_VERSION));
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+
+    it(
+      'leaves an executor on a newer version alone',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION + 1);
+
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual(
+          STUB_EXECUTOR_RESULT,
+        );
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_EXECUTOR_VERSION_TAG
+          ],
+        ).toBe(String(LAMBDA_EXECUTOR_VERSION + 1));
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+
+    it(
+      'reinstalls the bundle of a PREBUILT function on an older version',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await setPrebuiltExecutionMode(logicFunctionId);
+        await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
+
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 1,
+        });
+
+        const { checksum } = await getCoreRepository<LogicFunctionEntity>(
+          LogicFunctionEntity,
+        ).findOneByOrFail({ id: logicFunctionId });
+
+        expect((await getLambda(logicFunctionId)).Tags).toMatchObject({
+          [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
+          [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: checksum,
+        });
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+  });
+
+  it(
     'deletes its Lambda when the logic function is deleted',
     async () => {
       const logicFunctionId = await createLogicFunction({
@@ -439,6 +664,130 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         status: LogicFunctionExecutionStatus.SUCCESS,
         data: { greeting: 'Hi Bob' },
       });
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'keeps the code step Lambda apart from a logic function created with its id',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const codeStepExecutorId = getWorkflowCodeStepLogicFunctionId({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        applicationUniversalIdentifier: (
+          await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID)
+        ).universalIdentifier,
+      });
+      const codeStepFunctionName = getLambdaExecutorFunctionName({
+        id: codeStepExecutorId,
+        executorNamePrefix:
+          NON_PERSISTED_EXECUTOR_NAME_PREFIXES.WORKFLOW_CODE_STEP,
+      });
+
+      try {
+        expect(
+          await runCodeStep({ code: buildVersionedSource(1) }),
+        ).toMatchObject({ data: { version: 1 } });
+
+        const codeStepLambda = await lambdaClient.getFunction({
+          FunctionName: codeStepFunctionName,
+        });
+
+        await createOneLogicFunction({
+          input: { id: codeStepExecutorId, name: `Claim ${randomUUID()}` },
+          expectToFail: false,
+        });
+        await updateLogicFunctionSource({
+          input: {
+            id: codeStepExecutorId,
+            update: { sourceHandlerCode: buildVersionedSource(2) },
+          },
+          expectToFail: false,
+        });
+
+        expect((await runLogicFunction(codeStepExecutorId)).data).toEqual({
+          version: 2,
+        });
+
+        await deleteLogicFunction({
+          input: { id: codeStepExecutorId },
+          expectToFail: false,
+        });
+        await waitForAllJobsToFinish();
+
+        expect(
+          (
+            await lambdaClient.getFunction({
+              FunctionName: codeStepFunctionName,
+            })
+          ).Configuration?.LastModified,
+        ).toBe(codeStepLambda.Configuration?.LastModified);
+        expect(
+          await runCodeStep({ code: buildVersionedSource(1) }),
+        ).toMatchObject({ data: { version: 1 } });
+      } finally {
+        await getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity)
+          .delete({ id: codeStepExecutorId })
+          .catch(() => undefined);
+      }
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'keeps the code step Lambda when another workspace creates and deletes a logic function with its id',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const logicFunctionFromSourceService =
+        getAppProviderByClassName<LogicFunctionFromSourceService>(
+          'LogicFunctionFromSourceService',
+        );
+      const codeStepExecutorId = getWorkflowCodeStepLogicFunctionId({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        applicationUniversalIdentifier: (
+          await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID)
+        ).universalIdentifier,
+      });
+      const codeStepFunctionName = getLambdaExecutorFunctionName({
+        id: codeStepExecutorId,
+        executorNamePrefix:
+          NON_PERSISTED_EXECUTOR_NAME_PREFIXES.WORKFLOW_CODE_STEP,
+      });
+
+      try {
+        expect(
+          await runCodeStep({ code: buildVersionedSource(1) }),
+        ).toMatchObject({ data: { version: 1 } });
+
+        const codeStepLambda = await lambdaClient.getFunction({
+          FunctionName: codeStepFunctionName,
+        });
+
+        await logicFunctionFromSourceService.createOneFromSource({
+          input: { id: codeStepExecutorId, name: `Claim ${randomUUID()}` },
+          workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+        });
+        await logicFunctionFromSourceService.deleteOneWithSource({
+          id: codeStepExecutorId,
+          workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+        });
+        await waitForAllJobsToFinish();
+
+        expect(
+          (
+            await lambdaClient.getFunction({
+              FunctionName: codeStepFunctionName,
+            })
+          ).Configuration?.LastModified,
+        ).toBe(codeStepLambda.Configuration?.LastModified);
+        expect(
+          await runCodeStep({ code: buildVersionedSource(1) }),
+        ).toMatchObject({ data: { version: 1 } });
+      } finally {
+        await getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity)
+          .delete({ id: codeStepExecutorId })
+          .catch(() => undefined);
+      }
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

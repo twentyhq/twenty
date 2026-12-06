@@ -138,7 +138,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     messageId,
   }: {
     threadId: string;
-    messageId: string;
+    messageId?: string;
   }) =>
     context.replyExecutionPolicyService.shouldExecute({
       threadId,
@@ -163,7 +163,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -407,7 +406,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     const { turnId } = await context.chatService.addMessage({
       threadId,
       workspaceId: context.workspaceId,
-      userWorkspaceId: context.userWorkspaceId,
+      workspaceMemberId: context.workspaceMemberId,
       uiMessage: {
         role: AgentMessageRole.USER,
         parts: [{ type: 'text', text: 'Draft a quote.' }],
@@ -429,7 +428,7 @@ describe('Assistant reply selection with stored conversation participants', () =
       turnId,
       role: AgentMessageRole.ASSISTANT,
       agentId: null,
-      senderUserWorkspaceId: null,
+      senderWorkspaceMemberId: null,
       isAwaitingAnswer: true,
       parts: [
         {
@@ -467,7 +466,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -493,7 +491,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -513,7 +510,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -525,23 +521,18 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('executes a persisted structured answer under mention-only mode', async () => {
+  it('executes a turn without a member message, such as an answer resuming the agent, unless the mode is Never', async () => {
     models.enableEvaluation();
     const threadId = await createGroup();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: false,
-        isStructuredRequestContinuation: true,
-      },
-    });
 
     await context.setAssistantModes({
       aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
     });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
+    await expect(shouldExecute({ threadId })).resolves.toBe(true);
+    await context.setAssistantModes({
+      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
+    });
+    await expect(shouldExecute({ threadId })).resolves.toBe(false);
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
@@ -566,7 +557,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -594,7 +584,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -615,27 +604,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: true,
-        isStructuredRequestContinuation: false,
-      },
-    });
-
-    await context.setAssistantModes({
-      aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
-      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
-    });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
-    expect(models.evaluate).not.toHaveBeenCalled();
-  });
-
-  it('executes a structured answer in an Ada-only chat under both Never settings', async () => {
-    const threadId = await context.createThread();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: false,
-        isStructuredRequestContinuation: true,
       },
     });
 
@@ -655,7 +623,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -683,7 +650,7 @@ describe('Assistant reply selection with stored conversation participants', () =
       const message = await context.chatService.addMessage({
         threadId,
         workspaceId: context.workspaceId,
-        userWorkspaceId: context.userWorkspaceId,
+        workspaceMemberId: context.workspaceMemberId,
         turnStatus: AgentTurnStatus.COMPLETED,
         uiMessage: {
           role: AgentMessageRole.USER,
@@ -698,7 +665,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     }
 
     await global.testDataSource.query(
-      `UPDATE "${context.schema}"."agentMessage" message
+      `UPDATE "${context.schema}"."inboxMessage" message
        SET "processedAt" = $2::timestamptz + source.ordinality * interval '1 second',
            "createdAt" = $2::timestamptz + source.ordinality * interval '1 second'
        FROM unnest($1::uuid[]) WITH ORDINALITY AS source(id, ordinality)
@@ -709,7 +676,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     await context.chatService.addMessage({
       threadId,
       workspaceId: context.workspaceId,
-      userWorkspaceId: context.userWorkspaceId,
+      workspaceMemberId: context.workspaceMemberId,
       turnStatus: AgentTurnStatus.FAILED,
       uiMessage: {
         role: AgentMessageRole.USER,
@@ -719,7 +686,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     const queuedMessage = await context.chatService.addMessage({
       threadId,
       workspaceId: context.workspaceId,
-      userWorkspaceId: context.userWorkspaceId,
+      workspaceMemberId: context.workspaceMemberId,
       turnStatus: AgentTurnStatus.COMPLETED,
       uiMessage: {
         role: AgentMessageRole.USER,
@@ -727,7 +694,7 @@ describe('Assistant reply selection with stored conversation participants', () =
       },
     });
     await global.testDataSource.query(
-      `UPDATE "${context.schema}"."agentMessage"
+      `UPDATE "${context.schema}"."inboxMessage"
        SET status = $2, "processedAt" = NULL WHERE id = $1`,
       [queuedMessage.id, AgentMessageStatus.QUEUED],
     );
@@ -764,7 +731,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     await context.chatService.addMessage({
       threadId,
       workspaceId: context.workspaceId,
-      userWorkspaceId: context.userWorkspaceId,
+      workspaceMemberId: context.workspaceMemberId,
       turnStatus: AgentTurnStatus.COMPLETED,
       uiMessage: {
         role: AgentMessageRole.ASSISTANT,
@@ -779,7 +746,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     await context.chatService.addMessage({
       threadId,
       workspaceId: context.workspaceId,
-      userWorkspaceId: context.userWorkspaceId,
+      workspaceMemberId: context.workspaceMemberId,
       turnStatus: AgentTurnStatus.COMPLETED,
       uiMessage: {
         role: AgentMessageRole.ASSISTANT,

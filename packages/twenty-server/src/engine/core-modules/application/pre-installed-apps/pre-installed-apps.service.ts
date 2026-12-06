@@ -31,14 +31,23 @@ export class PreInstalledAppsService {
     private readonly messageQueueService: MessageQueueService,
   ) {}
 
-  async enqueueInstallOnWorkspace(workspaceId: string): Promise<void> {
+  async enqueueInstallOnWorkspace({
+    workspaceId,
+    deferredOperationsWaitAttempt,
+    delayMilliseconds,
+  }: {
+    workspaceId: string;
+    deferredOperationsWaitAttempt?: number;
+    delayMilliseconds?: number;
+  }): Promise<void> {
     await this.messageQueueService.add<InstallPreInstalledAppsJobData>(
       INSTALL_PRE_INSTALLED_APPS_JOB_NAME,
-      { workspaceId },
+      { workspaceId, deferredOperationsWaitAttempt },
       {
         id: `${INSTALL_PRE_INSTALLED_APPS_JOB_NAME}-${workspaceId}`,
         workspaceId,
         isWorkspaceJob: true,
+        delay: delayMilliseconds,
       },
     );
   }

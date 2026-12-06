@@ -1,4 +1,7 @@
 import { type StepResult, type ToolSet } from 'ai';
+import { ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME } from 'twenty-shared/ai';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { AGENT_CHAT_OBJECT_PERMISSIONS } from 'test/integration/constants/agent-chat-object-permissions.constant';
 import { buildToolCallStepResult } from 'test/utils/mock-agent-run-turns.util';
 import { randomUUID } from 'node:crypto';
 import { parse } from 'graphql';
@@ -6,6 +9,14 @@ import {
   type AgentRunExecution,
   captureAgentRunExecution,
 } from 'test/integration/graphql/suites/user-session/utils/capture-agent-run-execution.util';
+import {
+  answerWith,
+  mockScriptedAiModel,
+} from 'test/integration/ai/utils/mock-scripted-ai-model.util';
+import { runAgentQueryFactory } from 'test/integration/graphql/suites/user-session/utils/run-agent-query-factory.util';
+import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
+import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
+import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import {
@@ -14,12 +25,15 @@ import {
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
+import { type AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -87,7 +101,7 @@ const findRecordedTurn = async (threadId: string) => {
   const [[message], [turn]] = await Promise.all([
     globalThis.testDataSource.query(
       `SELECT "senderWorkspaceMemberId", "senderApplicationId"
-       FROM "${WORKSPACE_SCHEMA}"."agentMessage"
+       FROM "${WORKSPACE_SCHEMA}"."inboxMessage"
        WHERE "threadId" = $1 AND role = $2`,
       [threadId, AgentMessageRole.USER],
     ),
@@ -105,7 +119,7 @@ const findRecordedTurn = async (threadId: string) => {
 const findThread = async (threadId: string) => {
   const [thread] = await globalThis.testDataSource.query(
     `SELECT "workspaceMemberId", "deletedAt"
-     FROM "${WORKSPACE_SCHEMA}"."agentChatThread"
+     FROM "${WORKSPACE_SCHEMA}"."inboxThread"
      WHERE id = $1`,
     [threadId],
   );
@@ -124,7 +138,7 @@ const isThreadFollowed = async ({
   workspaceMemberId: string;
 }) => {
   const [participant] = await globalThis.testDataSource.query(
-    `SELECT "isSubscribed" FROM "${WORKSPACE_SCHEMA}"."agentChatThreadParticipant"
+    `SELECT "isSubscribed" FROM "${WORKSPACE_SCHEMA}"."inboxThreadParticipant"
      WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
     [threadId, workspaceMemberId],
   );
@@ -154,12 +168,39 @@ const disownThread = async (threadId: string) => {
     [threadId],
   );
   await globalThis.testDataSource.query(
-    `DELETE FROM "${WORKSPACE_SCHEMA}"."agentChatThreadParticipant" WHERE "threadId" = $1`,
+    `DELETE FROM "${WORKSPACE_SCHEMA}"."inboxThreadParticipant" WHERE "threadId" = $1`,
     [threadId],
   );
   await globalThis.testDataSource.query(
-    `UPDATE "${WORKSPACE_SCHEMA}"."agentChatThread" SET "workspaceMemberId" = NULL WHERE id = $1`,
+    `UPDATE "${WORKSPACE_SCHEMA}"."inboxThread" SET "workspaceMemberId" = NULL WHERE id = $1`,
     [threadId],
+  );
+};
+
+const attachThroughRegistry = async ({
+  execution: { workspaceId, threadId, persona, executionContext },
+  record,
+}: {
+  execution: Pick<
+    AgentRunExecution,
+    'workspaceId' | 'threadId' | 'persona' | 'executionContext'
+  >;
+  record: { objectNameSingular: string; recordId: string };
+}) => {
+  const authContext = await getAppProviderByClassName<AgentRunPersonaService>(
+    'AgentRunPersonaService',
+  ).resolveRunAuthContext({
+    workspaceId,
+    persona,
+    authContext: executionContext.authContext,
+  });
+
+  return getAppProviderByClassName<ToolRegistryService>(
+    'ToolRegistryService',
+  ).resolveAndExecute(
+    ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+    { records: [record] },
+    { workspaceId, threadId, authContext },
   );
 };
 
@@ -170,6 +211,7 @@ describe('Agent run conversation should be recorded for the caller', () => {
   let application: ApplicationWithResources;
   let globalTestContext: GlobalTestContext;
   const threadIds: string[] = [];
+  const createdRecords: { objectNameSingular: string; recordId: string }[] = [];
 
   const runAgent = async ({
     token,
@@ -197,9 +239,75 @@ describe('Agent run conversation should be recorded for the caller', () => {
     return execution;
   };
 
+  const runAgentAndReadSystemPrompt = async ({
+    token,
+    runAsWorkspaceMemberId,
+  }: {
+    token: string;
+    runAsWorkspaceMemberId?: string;
+  }) => {
+    const systemPrompts: string[] = [];
+
+    mockScriptedAiModel(({ options }) => {
+      systemPrompts.push(
+        ...options.prompt.flatMap((message) =>
+          message.role === 'system' ? [message.content] : [],
+        ),
+      );
+
+      return answerWith('Done');
+    });
+
+    try {
+      const response = await makeMetadataApiRequest(
+        runAgentQueryFactory({
+          agentUniversalIdentifier: globalTestContext.agentUniversalIdentifier,
+          prompt: 'Run',
+          thread: { key: randomUUID() },
+          runAsWorkspaceMemberId,
+        }),
+        token,
+      );
+
+      expect(response.body.errors).toBeUndefined();
+      threadIds.push(response.body.data.runAgent.threadId);
+    } finally {
+      jest.restoreAllMocks();
+    }
+
+    return systemPrompts.join('\n');
+  };
+
+  const createRecord = async (objectNameSingular: string) => {
+    const record = { objectNameSingular, recordId: randomUUID() };
+    const response = await makeGraphqlApiRequest(
+      createOneOperationFactory({
+        objectMetadataSingularName: objectNameSingular,
+        gqlFields: 'id',
+        data: { id: record.recordId },
+      }),
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    createdRecords.push(record);
+
+    return record;
+  };
+
   beforeAll(async () => {
     application = await setupApplicationWithResources({
       name: 'Agent Run Conversation Probe',
+      objectPermissions: [
+        {
+          universalIdentifier: randomUUID(),
+          objectUniversalIdentifier:
+            STANDARD_OBJECTS.company.universalIdentifier,
+          canReadObjectRecords: true,
+          canUpdateObjectRecords: true,
+        },
+        ...AGENT_CHAT_OBJECT_PERMISSIONS,
+      ],
+      shouldAssignDefaultRoleToAgent: true,
     });
 
     const [{ universalIdentifier: agentUniversalIdentifier }] =
@@ -241,9 +349,19 @@ describe('Agent run conversation should be recorded for the caller', () => {
       [threadIds],
     );
     await globalThis.testDataSource.query(
-      `DELETE FROM "${WORKSPACE_SCHEMA}"."agentChatThread" WHERE id = ANY($1)`,
+      `DELETE FROM "${WORKSPACE_SCHEMA}"."inboxThread" WHERE id = ANY($1)`,
       [threadIds],
     );
+
+    for (const { objectNameSingular, recordId } of createdRecords) {
+      await makeGraphqlApiRequest(
+        destroyOneOperationFactory({
+          objectMetadataSingularName: objectNameSingular,
+          gqlFields: 'id',
+          recordId,
+        }),
+      );
+    }
 
     if (!isDefined(application)) {
       return;
@@ -374,7 +492,7 @@ describe('Agent run conversation should be recorded for the caller', () => {
     const { threadId } = await runAsJony();
 
     await globalThis.testDataSource.query(
-      `UPDATE "${WORKSPACE_SCHEMA}"."agentChatThread" SET "deletedAt" = NOW() WHERE id = $1`,
+      `UPDATE "${WORKSPACE_SCHEMA}"."inboxThread" SET "deletedAt" = NOW() WHERE id = $1`,
       [threadId],
     );
 
@@ -384,6 +502,43 @@ describe('Agent run conversation should be recorded for the caller', () => {
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       deletedAt: null,
     });
+  });
+
+  it('should let the member a conversation continues as file it only under records the agent can read', async () => {
+    const execution = await runAgent({
+      token: globalTestContext.applicationToken,
+      threadKey: randomUUID(),
+      runAsWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+
+    await expect(
+      attachThroughRegistry({
+        execution,
+        record: await createRecord('person'),
+      }),
+    ).resolves.toMatchObject({ success: false });
+
+    await expect(
+      attachThroughRegistry({
+        execution,
+        record: await createRecord('company'),
+      }),
+    ).resolves.toMatchObject({ success: true });
+  });
+
+  it('should offer filing the conversation under records only to a run made as a member', async () => {
+    await expect(
+      runAgentAndReadSystemPrompt({
+        token: globalTestContext.applicationToken,
+        runAsWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      }),
+    ).resolves.toContain(ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME);
+
+    await expect(
+      runAgentAndReadSystemPrompt({
+        token: globalTestContext.applicationToken,
+      }),
+    ).resolves.not.toContain(ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME);
   });
 
   it('should show a member only the text of a turn another member sent in the same thread', async () => {

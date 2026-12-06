@@ -19,6 +19,9 @@ export class ViewFieldGroupDTO {
   @Field({ nullable: false, defaultValue: true })
   isVisible: boolean;
 
+  @Field({ nullable: false, defaultValue: false })
+  isCollapsedByDefault: boolean;
+
   @Field(() => UUIDScalarType, { nullable: false })
   viewId: string;
 
@@ -36,9 +39,6 @@ export class ViewFieldGroupDTO {
 
   @Field(() => Boolean, { nullable: false })
   isActive: boolean;
-
-  @Field(() => Date, { nullable: true })
-  deletedAt?: Date | null;
 
   @Field(() => [ViewFieldDTO])
   viewFields?: ViewFieldDTO[];

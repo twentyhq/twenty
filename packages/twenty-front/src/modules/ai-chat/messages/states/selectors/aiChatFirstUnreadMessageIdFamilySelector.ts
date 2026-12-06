@@ -1,22 +1,23 @@
+import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
-import { aiChatMessagesFamilyState } from '@/ai-chat/states/aiChatMessagesFamilyState';
-import { aiChatThreadVisitFamilyState } from '@/ai-chat/threads/states/aiChatThreadVisitFamilyState';
+import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
+import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { isAiChatMessageOwn } from '@/ai-chat/messages/utils/isAiChatMessageOwn';
 import { isSilentAiChatMessage } from '@/ai-chat/messages/utils/isSilentAiChatMessage';
+import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
 
-// A senderless user message predates multiplayer chats, when every user message was the owner's
 export const aiChatFirstUnreadMessageIdFamilySelector =
   createAtomFamilySelector<string | null, string>({
     key: 'aiChatFirstUnreadMessageIdFamilySelector',
     get:
       (threadId) =>
       ({ get }) => {
-        const visit = get(aiChatThreadVisitFamilyState, { threadId });
+        const visit = get(aiChatThreadViewVisitFamilyState, { threadId });
 
         if (!visit?.isUnread) {
           return null;
@@ -34,16 +35,17 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
           ? new Date(visit.lastReadAt).getTime()
           : null;
 
-        const messages = get(aiChatMessagesFamilyState, { threadId }).filter(
-          (message) => !isSilentAiChatMessage(message),
-        );
+        const messages = get(aiChatThreadDisplayedMessagesFamilyState, {
+          threadId,
+        }).filter((message) => !isSilentAiChatMessage(message));
 
-        const firstUnreadMessageIndex = messages.findIndex((message) => {
+        const isNewMessage = (message: ExtendedUIMessage) => {
           const createdAt = message.metadata?.createdAt;
 
           if (
             message.role === AGENT_MESSAGE_ROLE.SYSTEM ||
-            !isDefined(createdAt)
+            !isDefined(createdAt) ||
+            isToolsOnlyAiChatMessage(message)
           ) {
             return false;
           }
@@ -64,10 +66,12 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
             !isDefined(lastReadAtMs) ||
             new Date(createdAt).getTime() > lastReadAtMs
           );
-        });
+        };
 
-        return firstUnreadMessageIndex > 0
-          ? messages[firstUnreadMessageIndex].id
-          : null;
+        const newMessageIndex = isDefined(lastReadAtMs)
+          ? messages.findIndex(isNewMessage)
+          : messages.findLastIndex(isNewMessage);
+
+        return newMessageIndex > 0 ? messages[newMessageIndex].id : null;
       },
   });

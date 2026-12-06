@@ -1,3 +1,4 @@
+import isEqual from 'lodash.isequal';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
@@ -91,7 +92,10 @@ export class WorkspaceMigrationRunnerService {
       ...new Set([
         ...withDerivedFieldMetadataMaps(allFlatEntityMapsKeys),
         ...(hasRolesPermissionsChanged || hasMorphRelationFieldChanged
-          ? ['rolesPermissions' as const]
+          ? [
+              'rolesPermissions' as const,
+              'rlsWorkspaceMemberRelationValueMaps' as const,
+            ]
           : []),
         ...(hasWorkflowVersionsChanged
           ? ['workflowAutomatedTriggerMaps' as const]
@@ -111,6 +115,9 @@ export class WorkspaceMigrationRunnerService {
       await this.workspaceMetadataVersionService.incrementMetadataVersion(
         workspaceId,
       );
+      await this.workspaceCacheService.flush(workspaceId, [
+        'flatWorkspaceMemberMaps',
+      ]);
     }
 
     this.logger.perfTimeEnd(
@@ -314,7 +321,7 @@ export class WorkspaceMigrationRunnerService {
       (action) =>
         action.metadataName === 'fieldMetadata' &&
         (action.type === 'create'
-          ? action.flatEntity
+          ? action.flatEntities[0]
           : cachedAllFlatEntityMaps.flatFieldMetadataMaps
               ?.byUniversalIdentifier[action.universalIdentifier]
         )?.type === FieldMetadataType.MORPH_RELATION,
@@ -457,8 +464,18 @@ export class WorkspaceMigrationRunnerService {
           searchFieldMetadatasByTsVectorFieldIdAccessor.invalidate();
         }
 
-        allMetadataEvents.push(...metadataEvents);
-        allDeferredOperations.push(...deferredOperations);
+        for (const metadataEvent of metadataEvents) {
+          allMetadataEvents.push(metadataEvent);
+        }
+        // Several actions can ask for the same operation, such as two formulas of one object: it runs once
+        allDeferredOperations.push(
+          ...deferredOperations.filter(
+            (deferredOperation) =>
+              !allDeferredOperations.some((collectedDeferredOperation) =>
+                isEqual(collectedDeferredOperation, deferredOperation),
+              ),
+          ),
+        );
       }
 
       if (shouldDeferActions) {

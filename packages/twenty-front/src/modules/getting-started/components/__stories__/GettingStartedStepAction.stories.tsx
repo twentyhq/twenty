@@ -6,13 +6,17 @@ import { expect, within } from 'storybook/test';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { aiModelsState } from '@/client-config/states/aiModelsState';
 import { GettingStartedStepAction } from '@/getting-started/components/GettingStartedStepAction';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { GettingStartedStepActionKey } from '~/generated-metadata/graphql';
+import { ChatObjectMetadataDecorator } from '~/testing/decorators/ChatObjectMetadataDecorator';
+import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { mockGettingStartedStepDefinitions } from '~/testing/mock-data/gettingStartedSteps';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const StyledFrame = styled.div`
   padding: ${themeCssVariables.spacing[6]};
@@ -34,12 +38,15 @@ const getMockStepDefinition = (actionKey: GettingStartedStepActionKey) => {
 const meta: Meta<typeof GettingStartedStepAction> = {
   title: 'Modules/GettingStarted/GettingStartedStepAction',
   component: GettingStartedStepAction,
+  args: { isCompleted: false },
   decorators: [
     (Story) => (
       <StyledFrame>
         <Story />
       </StyledFrame>
     ),
+    ChatObjectMetadataDecorator,
+    ObjectMetadataItemsDecorator,
     ComponentWithRouterDecorator,
     (Story, { parameters }) => {
       const { apolloMocks }: { apolloMocks?: MockedResponse[] } = parameters;
@@ -51,6 +58,9 @@ const meta: Meta<typeof GettingStartedStepAction> = {
       );
     },
   ],
+  beforeEach: () => {
+    jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
+  },
 };
 
 export default meta;

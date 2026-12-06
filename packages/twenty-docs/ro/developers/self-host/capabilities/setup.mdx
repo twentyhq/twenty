@@ -24,7 +24,7 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=true  # default
 **Majoritatea configurărilor se fac prin UI** după instalare:
 
 1. Accesați instanța dumneavoastră Twenty (de obicei `http://localhost:3000`)
-2. Mergeți la **Setări / Panou Admin / Variabile de Configurare**
+2. Mergeți la **Setări → Panou Administrator → Configurare**
 3. Configurați integrările, e-mailul, stocarea și multe altele
 4. Schimbările intră în vigoare imediat (în termen de 15 secunde pentru implementări cu mai multe containere)
 
@@ -44,7 +44,7 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=true  # default
 ![Variabile de Configurare Panou Admin](/images/user-guide/setup/admin-panel-config-variables.png)
 
 <Warning>
-Fiecare variabilă este documentată cu descrieri în panoul dvs. de administrare la **Setări → Panou Admin → Variabile de Configurare**.
+Fiecare variabilă este documentată cu descrieri în panoul de administrare la **Setări → Panou de Admin → Config**.
 Unele setări de infrastructură, cum ar fi conexiunile la baze de date (`PG_DATABASE_URL`), URL-urile serverului (`SERVER_URL`) și secretele (`ENCRYPTION_KEY`, `FALLBACK_ENCRYPTION_KEY`) pot fi configurate doar prin fișierul `.env`.
 
 [Referință tehnică completă →](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts)
@@ -107,7 +107,7 @@ Activați modul cu mai multe spații de lucru pentru implementări de tip SaaS, 
 * Pe aceeași instanță pot fi create mai multe spații de lucru
 * Fiecare spațiu de lucru primește propriul subdomeniu (de ex., `sales.your-domain.com`, `marketing.your-domain.com`)
 * Utilizatorii se înregistrează și se autentifică la `{DEFAULT_SUBDOMAIN}.your-domain.com` (de ex., `app.your-domain.com`)
-* Fără privilegii administrative automate — primul utilizator din fiecare spațiu de lucru este un utilizator obișnuit
+* Doar primul utilizator al instanței primește drepturi de administrator al serverului; primul utilizator al fiecărui spațiu de lucru ulterior este un utilizator obișnuit
 * Setări specifice spațiului de lucru, precum subdomeniu și domeniu personalizat, devin disponibile în setările spațiului de lucru
 
 <Warning>
@@ -126,13 +126,15 @@ Acest lucru permite rutarea automată a subdomeniilor pentru spațiile de lucru 
 
 ### Restricționarea creării de spații de lucru
 
-În modul cu mai multe spații de lucru, este posibil să doriți să limitați cine poate crea spații de lucru noi:
+În modul multi-spațiu de lucru, crearea spațiului de lucru este limitată la administratorii de server în mod implicit:
 
 ```bash
-IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS=true
+IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS=true  # default
 ```
 
-Când este activată, doar utilizatorii cu `canAccessFullAdminPanel` pot crea spații de lucru suplimentare. Utilizatorii își pot crea în continuare primul spațiu de lucru în timpul înregistrării inițiale.
+Când este activată, numai utilizatorii cu `canAccessFullAdminPanel` pot crea spaţii de lucru suplimentare, şi se pot înregistra fără o invitaţie în aşteptare sau un domeniu de acces aprobat este refuzat. Setați-l la `false` pentru a permite oricui să se înregistreze și să creeze un spațiu de lucru.
+
+Fără o cheie valabilă de întreprindere (`ENTERPRISE_KEY`), o instanță poate deține cel mult 5 locuri de muncă.
 
 ## Integrare Gmail & Google Calendar
 
@@ -156,11 +158,12 @@ Când este activată, doar utilizatorii cu `canAccessFullAdminPanel` pot crea sp
 
 ### Configurați în Twenty
 
-1. Mergeți la **Setări → Panou Admin → Variabile de Configurare**
-2. Găsiți secțiunea **Autentificare Google**
+1. Mergeți la **Setări → Panou Administrator → Configurare**
+2. Găsește secțiunea **GOOGLE_AUTH**
 3. Setați aceste variabile:
    * `MESSAGING_PROVIDER_GMAIL_ENABLED=true`
    * `CALENDAR_PROVIDER_GOOGLE_ENABLED=true`
+   * `AUTH_GOOGLE_ENABLED=true` (pentru SSO)
    * `AUTH_GOOGLE_CLIENT_ID={client-id}`
    * `AUTH_GOOGLE_CLIENT_SECRET={client-secret}`
    * `AUTH_GOOGLE_CALLBACK_URL=https://{your-domain}/auth/google/redirect`
@@ -171,11 +174,15 @@ Când este activată, doar utilizatorii cu `canAccessFullAdminPanel` pot crea sp
 </Warning>
 
 **Domenii necesare** (configurate automat):
-[Consultați codul sursă relevant](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/auth/utils/get-google-apis-oauth-scopes.ts#L4-L10)
+[Consultați codul sursă relevant](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/auth/utils/get-google-apis-oauth-scopes.ts#L2-L12)
 
-* `https://www.googleapis.com/auth/calendar.events`
+* `email`
+* `profile`
 * `https://www.googleapis.com/auth/gmail.readonly`
+* `https://www.googleapis.com/auth/calendar.events`
 * `https://www.googleapis.com/auth/profile.emails.read`
+* `https://www.googleapis.com/auth/gmail.send`
+* `https://www.googleapis.com/auth/gmail.compose`
 
 ### Dacă aplicația dvs. este în modul de test
 
@@ -223,8 +230,8 @@ Trebuie să adăugați următoarele URI-uri de redirecționare în proiectul dvs
 
 ### Configurați în Twenty
 
-1. Mergeți la **Setări → Panou Admin → Variabile de Configurare**
-2. Găsiți secțiunea **Autentificare Microsoft**
+1. Mergeți la **Setări → Panou Administrator → Configurare**
+2. Găsiți secțiunea **MICROSOFT_AUTH**
 3. Setați aceste variabile:
    * `MESSAGING_PROVIDER_MICROSOFT_ENABLED=true`
    * `CALENDAR_PROVIDER_MICROSOFT_ENABLED=true`
@@ -259,19 +266,13 @@ Adăugați utilizatorii de test în secțiunea "Utilizatori și grupuri".
 
 ## Procese în fundal pentru Calendar și Mesagerie
 
-După configurarea integrărilor Gmail, Google Calendar, sau Microsoft 365, trebuie să porniți joburile de fundal care sincronizează datele.
+Lucrări de fundal care sincronizează date pentru Gmail, Google Calendar, si Microsoft 365 sunt inregistrate automat cand containerul serverului pornește, cu excepția cazului in care `DISABLE_CRON_JOBS_REGISTRATION=true` este setat pe el.
 
-Înregistrați următoarele joburi recurente în containerul dvs. worker:
+Dacă aţi dezactivat înregistrarea automată, înregistraţi toate joburile recurente manual:
 
 ```bash
-# from your worker container
-yarn command:prod cron:messaging:messages-import
-yarn command:prod cron:messaging:message-list-fetch
-yarn command:prod cron:calendar:calendar-event-list-fetch
-yarn command:prod cron:calendar:calendar-events-import
-yarn command:prod cron:messaging:ongoing-stale
-yarn command:prod cron:calendar:ongoing-stale
-yarn command:prod cron:workflow:automated-cron-trigger
+# from your server or worker container
+yarn command:prod cron:register:all
 ```
 
 ## Limite de memorie pentru coada de joburi
@@ -305,8 +306,8 @@ Această listă nu acoperă atașamentele de fișiere AI: imaginile și PDF-uril
 
 ## Configurare Email
 
-1. Mergeți la **Setări → Panou Admin → Variabile de Configurare**
-2. Găsiți secțiunea **Email**
+1. Mergeți la **Setări → Panou Administrator → Configurare**
+2. Găsește secțiunea **EMAIL_SETTINGS**
 3. Configurați setările dvs. SMTP:
 
 <Tabs>
@@ -482,6 +483,11 @@ Twenty acceptă funcții logice pentru fluxuri de lucru și interpretorul de cod
 LOGIC_FUNCTION_TYPE=LOCAL  # default when NODE_ENV=development
 ```
 
+Driverul local rulează fiecare execuție în propriul proces copil Node.js pe gazdă. Două variabile de mediu, citite la pornire, limitează ceea ce utilizează:
+
+* `LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS` (implicit `5`): procese copil care rulează simultan în fiecare proces de server sau worker. Execuțiile ulterioare așteaptă un slot liber. Compilările componentei Front folosesc și aceste sloturi. Un proces copil inactiv ocupă aproximativ 50 MB; dimensionați memoria pentru scenariul cel mai nefavorabil de sloturi × `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB`, plus supraîncărcarea proceselor.
+* `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB` (implicit `512`): limita heap-ului fiecărui proces copil al unei funcții logice. Compilările componentei Front nu sunt supuse acestei limite de heap.
+
 **Pentru producție (AWS):**
 
 ```bash
@@ -508,6 +514,8 @@ LOGIC_FUNCTION_TYPE=DISABLED  # default when NODE_ENV=production
 | Dezactivat | `CODE_INTERPRETER_TYPE=DISABLED` | Dezactivați execuția codului de către AI | N/A                      |
 | Local      | `CODE_INTERPRETER_TYPE=LOCAL`    | Doar pentru dezvoltare                   | Scăzut (fără sandboxing) |
 | E2B        | `CODE_INTERPRETER_TYPE=E_2_B`    | Producție cu execuție în sandbox         | Ridicat (sandbox izolat) |
+
+Conducătorul E2B are nevoie de `E2B_API_KEY`.
 
 <Note>
 Când utilizați `LOGIC_FUNCTION_TYPE=DISABLED` sau `CODE_INTERPRETER_TYPE=DISABLED`, orice încercare de execuție va returna o eroare. Acest lucru este util dacă doriți să rulați Twenty fără aceste capabilități.

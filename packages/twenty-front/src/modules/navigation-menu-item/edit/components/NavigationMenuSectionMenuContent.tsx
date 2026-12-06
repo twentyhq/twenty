@@ -1,17 +1,25 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { Dropdown, useDropdownPage } from 'twenty-ui/components/navigation';
-import { IconFolderSymlink, IconHome, IconTrash } from 'twenty-ui/icon';
-import { useIcons } from 'twenty-ui/icon/provider';
+import {
+  IconEye,
+  IconFolderSymlink,
+  IconPlus,
+  IconTrash,
+} from 'twenty-ui/icon';
 import { isDefined } from 'twenty-shared/utils';
 
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
-import { canAddBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canAddBuiltInSectionToContainer';
+import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
+import { canMoveBuiltInSectionToContainer } from '@/navigation-menu-item/common/utils/canMoveBuiltInSectionToContainer';
 import { isNavigationMenuItemBuiltInSection } from '@/navigation-menu-item/common/utils/isNavigationMenuItemBuiltInSection';
+import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { NavigationMenuSectionVisibleItemLimitEditor } from '@/navigation-menu-item/edit/components/NavigationMenuSectionVisibleItemLimitEditor';
 import { useNavigationMenuContainerReorderOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuContainerReorderOptions';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
@@ -20,17 +28,28 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 type NavigationMenuSectionMenuContentProps = {
   section: Pick<
     NavigationMenuItem,
-    'id' | 'name' | 'icon' | 'parentId' | 'type' | 'builtInSectionKey'
+    | 'id'
+    | 'name'
+    | 'icon'
+    | 'parentId'
+    | 'type'
+    | 'builtInSectionKey'
+    | 'visibleItemLimit'
   >;
+  onAddItem?: () => void;
   onClose: () => void;
 };
 
 export const NavigationMenuSectionMenuContent = ({
   section,
+  onAddItem,
   onClose,
 }: NavigationMenuSectionMenuContentProps) => {
   const { t } = useLingui();
-  const { getIcon } = useIcons();
+  const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
+  const { homeNavigationMenuTabLabel, HomeNavigationMenuTabIcon } =
+    useHomeNavigationMenuTab();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const { goToPage } = useDropdownPage();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const { remove, moveToFolder } = useNavigationMenuItemMoveRemove('workspace');
@@ -47,11 +66,18 @@ export const NavigationMenuSectionMenuContent = ({
   });
 
   const isBuiltInSection = isNavigationMenuItemBuiltInSection(section);
+  const isVisibleItemLimitEditable = section.builtInSectionKey !== 'favorites';
+  const visibleItemLimit = section.visibleItemLimit ?? null;
+
+  const getVisibleItemLimitLabel = (limit: number | null) =>
+    isDefined(limit)
+      ? plural(limit, { one: '# item', other: '# items' })
+      : t`All items`;
 
   const canMoveTo = (containerId: string | null) =>
     containerId !== currentContainerId &&
     (!isDefined(section.builtInSectionKey) ||
-      canAddBuiltInSectionToContainer({
+      canMoveBuiltInSectionToContainer({
         builtInSectionKey: section.builtInSectionKey,
         containerId,
         items: workspaceNavigationMenuItems,
@@ -65,15 +91,15 @@ export const NavigationMenuSectionMenuContent = ({
   const tabOptions: NavigationMenuItemOption[] = [
     {
       id: 'home',
-      label: t`Home`,
-      Icon: IconHome,
+      label: homeNavigationMenuTabLabel,
+      Icon: HomeNavigationMenuTabIcon,
       isDisabled: !canMoveTo(null),
       onClick: () => moveTo(null),
     },
     ...tabs.map((tab) => ({
       id: tab.id,
-      label: tab.name,
-      Icon: getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT),
+      label: getNavigationMenuTabLabel(tab),
+      Icon: getNavigationMenuTabDisplay(tab).Icon,
       isDisabled: !canMoveTo(tab.id),
       onClick: () => moveTo(tab.id),
     })),
@@ -92,21 +118,50 @@ export const NavigationMenuSectionMenuContent = ({
             <Dropdown.Separator />
           </>
         )}
+        {(isDefined(onAddItem) || isVisibleItemLimitEditable) && (
+          <>
+            <Dropdown.Section>
+              {isDefined(onAddItem) && (
+                <NavigationMenuItemSelectableItem
+                  item={{
+                    id: 'add-item',
+                    label: t`Add item`,
+                    Icon: IconPlus,
+                    hasSubMenu: true,
+                    onClick: onAddItem,
+                  }}
+                />
+              )}
+              {isVisibleItemLimitEditable && (
+                <NavigationMenuItemSelectableItem
+                  item={{
+                    id: 'visible-item-limit',
+                    label: t`Show`,
+                    Icon: IconEye,
+                    contextualText: getVisibleItemLimitLabel(visibleItemLimit),
+                    hasSubMenu: true,
+                    onClick: () => goToPage('visible-item-limit'),
+                  }}
+                />
+              )}
+            </Dropdown.Section>
+            <Dropdown.Separator />
+          </>
+        )}
         <Dropdown.Section>
           {reorderOptions.map((option) => (
             <NavigationMenuItemSelectableItem key={option.id} item={option} />
           ))}
-          {tabs.length > 0 && (
-            <NavigationMenuItemSelectableItem
-              item={{
-                id: 'move-to-tab',
-                label: t`Move to tab`,
-                Icon: IconFolderSymlink,
-                hasSubMenu: true,
-                onClick: () => goToPage('tabs'),
-              }}
-            />
-          )}
+          <NavigationMenuItemSelectableItem
+            item={{
+              id: 'move-to-tab',
+              label: t`Move to tab`,
+              Icon: IconFolderSymlink,
+              isDisabled: tabOptions.every((option) => option.isDisabled),
+              hasSubMenu: true,
+              onClick: () => goToPage('tabs'),
+            }}
+          />
           <NavigationMenuItemSelectableItem
             item={{
               id: 'remove',
@@ -121,6 +176,16 @@ export const NavigationMenuSectionMenuContent = ({
           />
         </Dropdown.Section>
       </Dropdown.Page>
+      {isVisibleItemLimitEditable && (
+        <Dropdown.Page id="visible-item-limit">
+          <Dropdown.Back>{t`Show`}</Dropdown.Back>
+          <NavigationMenuSectionVisibleItemLimitEditor
+            sectionId={section.id}
+            visibleItemLimit={visibleItemLimit}
+            onSubmit={onClose}
+          />
+        </Dropdown.Page>
+      )}
       <Dropdown.Page id="tabs">
         <Dropdown.Back>{t`Move to tab`}</Dropdown.Back>
         <Dropdown.Section scrollable>

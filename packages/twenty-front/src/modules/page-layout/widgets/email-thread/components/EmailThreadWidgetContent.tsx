@@ -1,15 +1,18 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { CustomResolverFetchMoreLoader } from '@/activities/components/CustomResolverFetchMoreLoader';
 import { EmailThreadMessage } from '@/activities/emails/components/EmailThreadMessage';
 import { useComposerDraft } from '@/activities/emails/hooks/useComposerDraft';
+import { useForwardEmailCommandMenuItem } from '@/activities/emails/hooks/useForwardEmailCommandMenuItem';
 import { useReplyContext } from '@/activities/emails/hooks/useReplyContext';
 import { type EmailDraftPrefill } from '@/activities/emails/types/EmailDraftPrefill';
+import { type EmailReplyMode } from '@/activities/emails/types/EmailReplyMode';
 import { type EmailThreadMessageWithSender } from '@/activities/emails/types/EmailThreadMessageWithSender';
 import { emailComposerDraftFamilyState } from '@/activities/emails/states/emailComposerDraftFamilyState';
 import { getEmailDraftPrefillFromMessage } from '@/activities/emails/utils/getEmailDraftPrefillFromMessage';
 import { WidgetRelationsHeader } from '@/page-layout/widgets/components/WidgetRelationsHeader';
 import { EmailThreadComposer } from '@/page-layout/widgets/email-thread/components/EmailThreadComposer';
+import { EmailThreadComposerCommandMenuItemsEffect } from '@/page-layout/widgets/email-thread/components/EmailThreadComposerCommandMenuItemsEffect';
 import { EmailThreadIntermediaryMessages } from '@/page-layout/widgets/email-thread/components/EmailThreadIntermediaryMessages';
 import { getAppReplyTarget } from '@/activities/emails/utils/getAppReplyTarget';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -47,6 +50,7 @@ export const EmailThreadWidgetContent = ({
   >(null);
   const [clickedDraftPrefill, setClickedDraftPrefill] =
     useState<EmailDraftPrefill | null>(null);
+  const [replyMode, setReplyMode] = useState<EmailReplyMode>('reply');
   const [previousTargetRecordId, setPreviousTargetRecordId] = useState(
     targetRecord.id,
   );
@@ -55,6 +59,7 @@ export const EmailThreadWidgetContent = ({
     setPreviousTargetRecordId(targetRecord.id);
     setComposerIntent(null);
     setClickedDraftPrefill(null);
+    setReplyMode('reply');
   }
 
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -68,12 +73,15 @@ export const EmailThreadWidgetContent = ({
     defaultDraft: null,
   });
 
-  const handleComposerOpenChange = useCallback((open: boolean) => {
-    setComposerIntent(open ? 'opened' : 'closed');
+  const handleComposerOpen = useCallback((nextReplyMode: EmailReplyMode) => {
+    setComposerIntent('opened');
+    setReplyMode(nextReplyMode);
+  }, []);
 
-    if (!open) {
-      setClickedDraftPrefill(null);
-    }
+  const handleComposerClose = useCallback(() => {
+    setComposerIntent('closed');
+    setReplyMode('reply');
+    setClickedDraftPrefill(null);
   }, []);
 
   const handleDraftClick = useCallback(
@@ -85,6 +93,16 @@ export const EmailThreadWidgetContent = ({
   );
 
   const canReply = isDefined(replyContext) && !replyContext.loading;
+
+  const forwardCommandMenuItem = useForwardEmailCommandMenuItem({
+    messages,
+    threadConnectedAccountId: canReply ? replyContext.connectedAccountId : null,
+  });
+
+  const forwardOnlyCommandMenuItems = useMemo(
+    () => (isDefined(forwardCommandMenuItem) ? [forwardCommandMenuItem] : []),
+    [forwardCommandMenuItem],
+  );
 
   const appReplyTarget = getAppReplyTarget({
     replyContext,
@@ -140,17 +158,28 @@ export const EmailThreadWidgetContent = ({
           onLastRowVisible={onFetchMoreMessages}
         />
       </StyledWidgetScrollContainer>
-      {canReply && (
+      {canReply ? (
         <EmailThreadComposer
-          key={draftPrefill?.messageId ?? targetRecord.id}
+          key={`${draftPrefill?.messageId ?? targetRecord.id}-${replyMode}`}
           replyContext={replyContext}
           isInSidePanel={isInSidePanel}
           isComposerOpen={isComposerOpen}
-          setIsComposerOpen={handleComposerOpenChange}
+          shouldAutoFocusBody={composerIntent === 'opened'}
+          onComposerOpen={handleComposerOpen}
+          onComposerClose={handleComposerClose}
+          replyMode={replyMode}
           draftPrefill={draftPrefill}
           draftKey={isDefined(draftPrefill) ? undefined : emailComposerDraftKey}
           appReplyTarget={appReplyTarget}
+          forwardCommandMenuItem={forwardCommandMenuItem}
         />
+      ) : (
+        isDefined(forwardCommandMenuItem) && (
+          <EmailThreadComposerCommandMenuItemsEffect
+            commandMenuItems={forwardOnlyCommandMenuItems}
+            isInSidePanel={isInSidePanel}
+          />
+        )
       )}
     </StyledWidgetContentContainer>
   );

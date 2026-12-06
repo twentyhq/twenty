@@ -1,4 +1,4 @@
-import { Field, HideField, ObjectType } from '@nestjs/graphql';
+import { Field, HideField, Int, ObjectType } from '@nestjs/graphql';
 
 import {
   type BuiltInSectionKey,
@@ -66,6 +66,10 @@ export class NavigationMenuItemDTO {
   builtInSectionKey?: BuiltInSectionKey | null;
 
   @IsOptional()
+  @Field(() => Int, { nullable: true })
+  visibleItemLimit?: number | null;
+
+  @IsOptional()
   @Field(() => String, { nullable: true })
   icon?: string | null;
 
@@ -117,6 +121,9 @@ export class NavigationMenuItemDTO {
 
   @Field(() => UUIDScalarType, { nullable: true })
   applicationId?: string;
+
+  @Field(() => UUIDScalarType, { nullable: true })
+  universalIdentifier?: string;
 
   @Field(() => Boolean, { nullable: false })
   isActive: boolean;

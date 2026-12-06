@@ -1,17 +1,16 @@
 name: CI Docs
 
 on:
-  push:
-    branches:
-      - main
+  workflow_call:
 
   pull_request:
+    branches: [main, 'v[0-9]+.[0-9]+']
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-docs-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:

@@ -138,12 +138,12 @@ describe('Chat participation through the authenticated API', () => {
         .addSelect(`message."${IS_PRIVATE_COLUMN_NAME}"`, 'messageIsPrivate')
         .addSelect('part.id', 'partId')
         .addSelect(`part."${IS_PRIVATE_COLUMN_NAME}"`, 'partIsPrivate')
-        .from(`${context.schema}.agentMessage`, 'message')
+        .from(`${context.schema}.inboxMessage`, 'message')
         .leftJoin(
           (queryBuilder) =>
             queryBuilder
               .select('*')
-              .from(`${context.schema}.agentMessagePart`, 'messagePart'),
+              .from(`${context.schema}.inboxMessagePart`, 'messagePart'),
           'part',
           'part."messageId" = message.id',
         )
@@ -205,7 +205,7 @@ describe('Chat participation through the authenticated API', () => {
     const message = await global.testDataSource
       .createQueryBuilder()
       .select('message."turnId"', 'turnId')
-      .from(`${context.schema}.agentMessage`, 'message')
+      .from(`${context.schema}.inboxMessage`, 'message')
       .where('message.id = :messageId', { messageId })
       .getRawOne<{ turnId: string }>();
 
@@ -304,33 +304,16 @@ describe('Chat participation through the authenticated API', () => {
     {
       threadState: 'new',
       hasExistingThread: false,
-      isRecordSharingEnabled: true,
       recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.SCOTT,
     },
     {
       threadState: 'pre-created empty',
       hasExistingThread: true,
-      isRecordSharingEnabled: true,
       recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.SCOTT,
-    },
-    {
-      threadState: 'new with record sharing disabled',
-      hasExistingThread: false,
-      isRecordSharingEnabled: false,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     },
   ])(
     'refuses a first send without Ada in a $threadState thread when no picked person can reply',
-    async ({
-      hasExistingThread,
-      isRecordSharingEnabled,
-      recipientWorkspaceMemberId,
-    }) => {
-      await context.featureFlagService.upsertWorkspaceFeatureFlag({
-        workspaceId: context.workspaceId,
-        featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-        value: isRecordSharingEnabled,
-      });
+    async ({ hasExistingThread, recipientWorkspaceMemberId }) => {
       const threadId = hasExistingThread
         ? await context.createThread()
         : context.registerThread();
@@ -362,34 +345,12 @@ describe('Chat participation through the authenticated API', () => {
       const hasCreatedThreadEvent = emit.mock.calls.some(
         ([event]) =>
           isDefined(event) &&
-          event.objectMetadataNameSingular === 'agentChatThread' &&
+          event.objectMetadataNameSingular === 'inboxThread' &&
           event.action === DatabaseEventAction.CREATED &&
           event.events.some(({ recordId }) => recordId === threadId),
       );
 
       expect(hasCreatedThreadEvent).toBe(false);
-
-      if (isRecordSharingEnabled) {
-        return;
-      }
-
-      const retried = await sendChatParticipationMessage({
-        threadId,
-        isAssistantParticipant: true,
-        recipientWorkspaceMemberIds: [recipientWorkspaceMemberId],
-      });
-
-      expect(retried.body.errors).toBeUndefined();
-      expect(retried.body.data.sendChatMessage.streamId).toEqual(
-        expect.any(String),
-      );
-      expect(
-        retried.body.data.sendChatMessage
-          .recipientParticipantWorkspaceMemberIds,
-      ).toEqual([]);
-      expect((await context.readThread(threadId)).isAssistantParticipant).toBe(
-        true,
-      );
     },
   );
 
@@ -416,7 +377,7 @@ describe('Chat participation through the authenticated API', () => {
     const participant = await global.testDataSource
       .createQueryBuilder()
       .select('participant.id', 'id')
-      .from(`${context.schema}.agentChatThreadParticipant`, 'participant')
+      .from(`${context.schema}.inboxThreadParticipant`, 'participant')
       .where('participant."threadId" = :threadId', { threadId })
       .andWhere('participant."workspaceMemberId" = :workspaceMemberId', {
         workspaceMemberId,
@@ -428,7 +389,7 @@ describe('Chat participation through the authenticated API', () => {
       .filter(
         ([event]) =>
           isDefined(event) &&
-          event.objectMetadataNameSingular === 'agentChatThreadParticipant' &&
+          event.objectMetadataNameSingular === 'inboxThreadParticipant' &&
           event.events.some(({ recordId }) => recordId === participant.id),
       )
       .map(([event]) => event?.action);

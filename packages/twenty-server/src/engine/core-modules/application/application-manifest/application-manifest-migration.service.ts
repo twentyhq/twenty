@@ -9,11 +9,15 @@ import { buildApplicationWorkflowCronTriggerCacheEntries } from 'src/engine/core
 import { addValidationRuleManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-validation-rule-manifests-to-flat-entity-maps-or-throw.util';
 import { addWorkflowManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-workflow-manifests-to-flat-entity-maps-or-throw.util';
 import { preallocateWorkflowReferenceIds } from 'src/engine/core-modules/application/application-manifest/utils/preallocate-workflow-reference-ids.util';
+import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import { buildAllFlatEntityOperationRecordByMetadataNameFromFromTo } from 'src/engine/core-modules/application/application-manifest/utils/build-all-flat-entity-operation-record-by-metadata-name-from-from-to.util';
 import { buildFromToAllUniversalFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/build-from-to-all-universal-flat-entity-maps.util';
+import { isMarketplaceApplication } from 'src/engine/core-modules/application/application-manifest/utils/is-marketplace-application.util';
+import { restrictMarketplaceApplicationRoleAssignabilityThroughMutation } from 'src/engine/core-modules/application/application-manifest/utils/restrict-marketplace-application-role-assignability-through-mutation.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { assertConnectionProviderLogicFunctionsAreOwn } from 'src/engine/core-modules/application/application-manifest/utils/assert-connection-provider-logic-functions-are-own.util';
 import { resolveApplicationReferenceIdOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-application-reference-id-or-throw.util';
+import { resolveManifestWidgetViewReferencesOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-manifest-widget-view-references-or-throw.util';
 import {
   ApplicationException,
   ApplicationExceptionCode,
@@ -210,9 +214,13 @@ export class ApplicationManifestMigrationService {
       ApplicationManifestMigrationService.name,
     );
 
+    const privateUniversalIdentifiersByMetadataName =
+      getPrivateUniversalIdentifiersByMetadataName(existingAllFlatEntityMaps);
+
     const fromAllFlatEntityMaps = getApplicationSubAllFlatEntityMaps({
       applicationIds: [ownerFlatApplication.id],
       fromAllFlatEntityMaps: existingAllFlatEntityMaps,
+      privateUniversalIdentifiersByMetadataName,
     });
 
     const toAllUniversalFlatEntityMaps =
@@ -238,6 +246,20 @@ export class ApplicationManifestMigrationService {
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
+
+    const isOwnerMarketplaceApplication = isMarketplaceApplication({
+      universalIdentifier: ownerFlatApplication.universalIdentifier,
+      sourceType: ownerFlatApplication.sourceType,
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+    });
+
+    if (isOwnerMarketplaceApplication) {
+      restrictMarketplaceApplicationRoleAssignabilityThroughMutation({
+        manifest,
+        toAllUniversalFlatEntityMapsToMutate: toAllUniversalFlatEntityMaps,
+      });
+    }
 
     const idByUniversalIdentifierByMetadataName = hasWorkflows
       ? preallocateWorkflowReferenceIds({
@@ -334,6 +356,18 @@ export class ApplicationManifestMigrationService {
           ownerFlatApplication.universalIdentifier,
         applicationDefaultRoleUniversalIdentifier:
           manifest.application.defaultRoleUniversalIdentifier,
+        isMarketplaceApplication: isOwnerMarketplaceApplication,
+        excludedViewReferenceUniversalIdentifiers:
+          privateUniversalIdentifiersByMetadataName.view,
+        prepareExpandedOperations: (expandedOperationsToMutate) =>
+          resolveManifestWidgetViewReferencesOrThrow({
+            submittedWidgetOperations:
+              allFlatEntityOperationRecordByMetadataName.pageLayoutWidget,
+            expandedOperationsToMutate,
+            existingFlatViewMaps: existingAllFlatEntityMaps.flatViewMaps,
+            privateViewUniversalIdentifiers:
+              privateUniversalIdentifiersByMetadataName.view,
+          }),
         idByUniversalIdentifierByMetadataName,
         dryRun: isDryRun,
         shouldDeferActions,
@@ -510,9 +544,7 @@ export class ApplicationManifestMigrationService {
                 ?.runOnUserPreferences ?? false,
           }
         : {}),
-      ...(isDefined(requestedRoleId)
-        ? { requestedRoleId, defaultRoleId: requestedRoleId }
-        : {}),
+      ...(isDefined(requestedRoleId) ? { requestedRoleId } : {}),
     });
   }
 }

@@ -46,7 +46,7 @@ export class WorkspaceMigrationRolePermissionFlagActionsBuilderService extends W
       action: {
         type: 'create',
         metadataName: 'rolePermissionFlag',
-        flatEntity: flatRolePermissionFlagToValidate,
+        flatEntities: [flatRolePermissionFlagToValidate],
       },
     };
   }

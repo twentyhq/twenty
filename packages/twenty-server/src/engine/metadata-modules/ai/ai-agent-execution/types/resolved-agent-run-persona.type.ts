@@ -16,7 +16,6 @@ export type ResolvedAgentRunPersona = {
   responseFormat: AgentResponseFormat | null;
   promptCacheKey: string;
   permissions: {
-    agentRoleId: string | null;
     scope: AiRunScope | null;
     // null when the run may use no data tools at all
     explicitObjectGrants: ExplicitObjectGrants | null;

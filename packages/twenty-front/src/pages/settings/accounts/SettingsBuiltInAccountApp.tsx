@@ -13,6 +13,7 @@ import { getBuiltInAccountAppChannelTabsVisibility } from '@/settings/app-prefer
 import { getBuiltInAccountAppLogoUrl } from '@/settings/app-preferences/utils/getBuiltInAccountAppLogoUrl';
 import { SettingsApplicationOverviewCard } from '@/settings/applications/components/SettingsApplicationOverviewCard';
 import { SettingsAccountsMessageChannelsSSEEffect } from '@/settings/accounts/components/SettingsAccountsMessageChannelsSSEEffect';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
@@ -25,7 +26,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import { IconCalendarEvent, IconMail, IconSettings } from 'twenty-ui/icon';
+import { IconCalendarEvent, IconInfoCircle, IconMail } from 'twenty-ui/icon';
 
 export const SettingsBuiltInAccountApp = () => {
   const { t } = useLingui();
@@ -63,7 +64,7 @@ export const SettingsBuiltInAccountApp = () => {
     });
 
   const tabs = [
-    { id: 'general', title: t`General`, Icon: IconSettings },
+    { id: 'general', title: t`Overview`, Icon: IconInfoCircle },
     isEmailsTabVisible
       ? { id: 'emails', title: t`Emails`, Icon: IconMail }
       : undefined,
@@ -187,7 +188,7 @@ export const SettingsBuiltInAccountApp = () => {
           href: getSettingsPath(SettingsPath.ProfilePage),
         },
         {
-          children: t`Apps preferences`,
+          children: t(SETTINGS_APP_PREFERENCES_PAGE.label),
           href: getSettingsPath(SettingsPath.AppPreferences),
         },
         { children: appName },

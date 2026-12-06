@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -30,14 +31,10 @@ class UpdateViewFieldGroupInputUpdates {
   @Field({ nullable: true })
   isVisible?: boolean;
 
-  @IsOptional()
-  @IsString()
-  @Field({
-    nullable: true,
-    deprecationReason:
-      'Ignored: view field groups are no longer soft-deleted. Use destroyViewFieldGroup instead.',
-  })
-  deletedAt?: string;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  @Field({ nullable: true })
+  isCollapsedByDefault?: boolean;
 }
 
 @InputType()

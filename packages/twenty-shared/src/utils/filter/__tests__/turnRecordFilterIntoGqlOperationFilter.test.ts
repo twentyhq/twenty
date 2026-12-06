@@ -307,6 +307,39 @@ describe('turnRecordFilterIntoRecordGqlOperationFilter', () => {
   });
 
   describe('DATE filter', () => {
+    it('should include both days of an IS_BETWEEN range', () => {
+      const result = turnRecordFilterIntoRecordGqlOperationFilter({
+        filterValueDependencies,
+        recordFilter: makeFilter(
+          'f-date',
+          RecordFilterOperand.IS_BETWEEN,
+          '{"start":"2024-03-15","end":"2024-03-31"}',
+        ),
+        fieldMetadataItemById,
+      });
+
+      expect(result).toEqual({
+        and: [
+          { createdAt: { gte: '2024-03-15' } },
+          { createdAt: { lt: '2024-04-01' } },
+        ],
+      });
+    });
+
+    it('should throw on an IS_BETWEEN range that ends before it starts', () => {
+      expect(() =>
+        turnRecordFilterIntoRecordGqlOperationFilter({
+          filterValueDependencies,
+          recordFilter: makeFilter(
+            'f-date',
+            RecordFilterOperand.IS_BETWEEN,
+            '{"start":"2024-03-31","end":"2024-03-15"}',
+          ),
+          fieldMetadataItemById,
+        }),
+      ).toThrow('Cannot parse date range filter');
+    });
+
     it('should handle IS_AFTER operand', () => {
       const result = turnRecordFilterIntoRecordGqlOperationFilter({
         filterValueDependencies,
@@ -399,6 +432,26 @@ describe('turnRecordFilterIntoRecordGqlOperationFilter', () => {
   });
 
   describe('DATE_TIME filter', () => {
+    it('should resolve the days of an IS_BETWEEN range in the filter time zone', () => {
+      const result = turnRecordFilterIntoRecordGqlOperationFilter({
+        filterValueDependencies: { timeZone: 'Europe/Paris' },
+        recordFilter: makeFilter(
+          'f-datetime',
+          RecordFilterOperand.IS_BETWEEN,
+          '{"start":"2024-03-15","end":"2024-03-31"}',
+        ),
+        fieldMetadataItemById,
+      });
+
+      // The range crosses the switch to summer time on March 31st
+      expect(result).toEqual({
+        and: [
+          { updatedAt: { gte: '2024-03-14T23:00:00Z' } },
+          { updatedAt: { lt: '2024-03-31T22:00:00Z' } },
+        ],
+      });
+    });
+
     it('should handle IS_AFTER operand', () => {
       const result = turnRecordFilterIntoRecordGqlOperationFilter({
         filterValueDependencies,
@@ -1175,6 +1228,24 @@ describe('turnRecordFilterIntoRecordGqlOperationFilter', () => {
       });
 
       expect(result).toBeDefined();
+    });
+
+    it('should use ilike on additionalEmails for CONTAINS', () => {
+      const result = turnRecordFilterIntoRecordGqlOperationFilter({
+        filterValueDependencies,
+        recordFilter: makeFilter(
+          'f-emails',
+          RecordFilterOperand.CONTAINS,
+          'Jane.Doe@Example.com',
+          'EMAILS',
+          'additionalEmails',
+        ),
+        fieldMetadataItemById,
+      });
+
+      expect(result).toEqual({
+        email: { additionalEmails: { ilike: '%Jane.Doe@Example.com%' } },
+      });
     });
   });
 

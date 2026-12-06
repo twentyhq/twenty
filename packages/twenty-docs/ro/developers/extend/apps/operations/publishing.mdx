@@ -81,7 +81,7 @@ twenty app publish --private --remote production
 Aplicațiile tarball nu sunt listate în marketplace-ul public, astfel încât alte spații de lucru de pe același server nu le vor descoperi prin navigare. Pentru a partaja o aplicație implementată:
 
 1. Accesează **Settings > Developers > Apps** și deschide aplicația ta din **My apps**
-2. În fila **Distribuție**, fă clic pe **Copiază linkul de partajare**
+2. În fila **Distribuție**, faceți clic pe **Copiază linkul de partajare**
 3. Partajează acest link cu utilizatori din alte spații de lucru — îi duce direct la pagina de instalare a aplicației
 
 Linkul de partajare folosește URL-ul de bază al serverului (fără niciun subdomeniu de spațiu de lucru), astfel încât funcționează pentru orice spațiu de lucru de pe server.
@@ -94,7 +94,7 @@ Pentru a lansa o actualizare:
 
 1. Incrementează câmpul `version` din `package.json` (de ex. `1.2.3` → `1.2.4`, `1.3.0` sau `2.0.0`)
 2. Rulează `twenty app publish --private --remote production`
-3. Spațiile de lucru care au aplicația instalată și au activat actualizarea automată pentru aceasta (în fila General a aplicației) sunt actualizate automat în fundal; celelalte vor vedea actualizarea disponibilă în setările lor
+3. Spațiile de lucru care au aplicația instalată și auto-upgradarea activată pentru ea (în fila Recente aplicație) sunt îmbunătățite automat în fundal; celelalte vor vedea actualizarea disponibilă în setările lor
 
 <Note>
   Etichetele de pre-lansare funcționează conform așteptărilor: incrementarea de la `1.0.0-rc.1` → `1.0.0-rc.2` este
@@ -248,6 +248,8 @@ Publicarea pe npm face ca aplicația ta să fie eligibilă pentru marketplace-ul
 }
 ```
 
+Rolurile dvs. trebuie să respecte și [regulile pentru rolurile din afara aplicației personalizate din spațiul de lucru](/ro/developers/extend/apps/config/roles#roles-outside-the-workspace-custom-application): numai agenții le pot deține și nu declară permisiuni la nivel de câmp sau rând. În caz contrar, `twenty app publish` eșuează cu `INVALID_INPUT` și listează rolurile problematice.
+
 ### Metadate pentru marketplace
 
 Configurația `defineApplication()` acceptă câmpuri opționale care controlează modul în care aplicația ta apare în marketplace. Folosește `logo` și `galleryImages` pentru a face referire la imaginile din folderul `public/`:
@@ -262,7 +264,7 @@ export default defineApplication({
 });
 ```
 
-Vezi [acordeonul defineApplication](/ro/developers/extend/apps/config/application#marketplace-metadata) din pagina Building Apps pentru lista completă de câmpuri ale marketplace-ului (`author`, `category`, `aboutDescription`, `websiteUrl`, `termsUrl`, etc.).
+Vezi [Application Config](/ro/developers/extend/apps/config/application#marketplace-metadata) pentru lista completă a câmpurilor de marketplace (`autor`, `category`, `websiteUrl`, `termsUrl`, etc.).
 
 #### Dimensiuni recomandate pentru imaginile din galerie
 
@@ -299,7 +301,7 @@ CLI-ul independent nu are nicio comandă de sincronizare a catalogului. Așteapt
 Metadatele afișate în marketplace provin din configurația `defineApplication()` — vezi secțiunea [Metadate pentru marketplace](#marketplace-metadata) de mai sus.
 
 <Note>
-Dacă aplicația ta nu definește un `aboutDescription` în `defineApplication()`, piața va folosi automat fișierul `README.md` al pachetului tău de pe npm drept conținut pentru pagina Despre. Acest lucru înseamnă că poți menține un singur README atât pentru npm, cât și pentru piața Twenty. Dacă vrei o descriere diferită în piață, setează explicit `aboutDescription`.
+Piesa de la pagina arată `README.md`: construcția o copiază în manifest ca `aboutDescription`, care nu este o opțiune `defineApplication()`. Aceasta înseamnă că menţineţi un singur README atât pentru piaţa npm cât şi pentru piaţa de douăzeci şi unu.
 
 Fila Despre afișează numai text Markdown. Imaginile nu se afișează, indiferent dacă folosesc sintaxa Markdown sau etichete `<img>`, iar HTML-ul brut, cum ar fi insignele sau blocurile `\<div align="center">`, apare ca text simplu.
 
@@ -386,7 +388,7 @@ Dacă întâmpini probleme la revendicarea aplicației tale, contactează-ne pe 
 
 Fiecare aplicație listată în Marketplace a trecut de evaluarea Twenty privind securitatea și calitatea. O aplicație publicată recent rămâne nelistată până trece de [evaluarea Marketplace](/ro/developers/extend/apps/operations/marketplace-review); revendicarea stabilește proprietatea, dar nu o listează.
 
-O aplicație nelistată poate fi totuși instalată. În **Setări > Aplicații > Marketplace**, deschideți filtrul și activați **Afișează aplicațiile nelistate** sau partajați pagina de instalare directă a aplicației folosind **Aplicațiile mele > aplicația dvs. > Distribuire > Copiere link de partajare**. Spațiile de lucru văd un avertisment că aplicația nu a fost evaluată de Twenty.
+O aplicație nelistată poate fi totuși instalată. În **Setări > Aplicații > bazar**, deschideți filtrul și activați **Arată aplicațiile nenumărate**, sau partajați pagina directă de instalare a aplicației folosind **Aplicațiile mele > aplicația dvs. > Distribuție > Copiere link partajare**. Spațiile de lucru văd un avertisment că aplicația nu a fost evaluată de Twenty.
 
 Dacă aplicația dvs. este listată, dar încă lipsește din Marketplace, confirmați că sincronizarea catalogului s-a finalizat, că toate variabilele de server necesare sunt completate și că orice setare a rutelor de server este finalizată.
 
@@ -394,7 +396,7 @@ Dacă aplicația dvs. este listată, dar încă lipsește din Marketplace, confi
 
 După ce o aplicație este publicată (npm) sau implementată (tarball), spațiile de lucru o pot instala prin interfața utilizatorului (UI).
 
-Mergi la pagina **Setări > Aplicații** din Twenty, unde pot fi parcurse și instalate atât aplicațiile din marketplace, cât și cele implementate prin tarball.
+Mergeți la pagina **Setări > Aplicații** din Twenty, unde atât aplicațiile de bazar cât și cele de pe tarball-deployed pot fi navigate și instalate.
 
 {/* TODO: add screenshot of the UI when the app is registered */}
 

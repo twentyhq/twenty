@@ -25,7 +25,6 @@ Creați canalul o dată pentru fiecare cont conectat, din hook-ul `onConnect` al
 
 ```ts src/logic-functions/handlers/linkedin-register-connection-handler.ts
 import { createMessageChannel, getConnection } from 'twenty-sdk/logic-function';
-import { MessageChannelVisibility } from 'twenty-shared/types';
 
 export const linkedinRegisterConnectionHandler = async (payload: {
   connectedAccountId: string;
@@ -39,7 +38,7 @@ export const linkedinRegisterConnectionHandler = async (payload: {
     displayName: profile.name,
     // LinkedIn DMs are personal, so other members see participants and dates
     // but not subjects or bodies.
-    visibility: MessageChannelVisibility.METADATA,
+    visibility: 'METADATA',
   });
 
   return { channelId: channel.id };
@@ -76,7 +75,6 @@ După ce canalul există, `ingestMessages` scrie conversațiile în acesta. Grup
 
 ```ts src/logic-functions/handlers/linkedin-inbound-handler.ts
 import { ingestMessages } from 'twenty-sdk/logic-function';
-import { MessageParticipantRole } from 'twenty-shared/types';
 
 export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) => {
   const ingested = await ingestMessages({
@@ -88,12 +86,12 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
       receivedAt: new Date(event.createdAt),
       participants: [
         {
-          role: MessageParticipantRole.FROM,
+          role: 'FROM',
           handle: event.sender.memberUrn,
           displayName: event.sender.name,
         },
         ...event.recipients.map((recipient) => ({
-          role: MessageParticipantRole.TO,
+          role: 'TO' as const,
           handle: recipient.memberUrn,
           displayName: recipient.name,
         })),
@@ -165,14 +163,14 @@ Un participant neasociat mută conversația pe pagina fără înregistrare, astf
 Când identificatorii furnizorului sunt valori pe care oamenii le stochează deja într-un contact — un număr de telefon, un URL de profil, un nume de utilizator — specifică acel câmp atunci când creezi canalul:
 
 ```ts
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 
 await createMessageChannel({
   connectedAccountId: connection.id,
   handle: '+33612345678',
-  visibility: MessageChannelVisibility.METADATA,
+  visibility: 'METADATA',
   participantHandleFieldUniversalIdentifier:
-    STANDARD_OBJECTS.person.fields.phones.universalIdentifier,
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.phones.universalIdentifier,
 });
 ```
 
@@ -193,7 +191,7 @@ Fără un câmp declarat, **aplicația dvs. trebuie să specifice cine este un p
 ```ts
 participants: [
   {
-    role: MessageParticipantRole.FROM,
+    role: 'FROM',
     handle: event.sender.memberUrn,
     displayName: event.sender.name,
     personId: await resolvePersonIdFromLinkedinUrn(event.sender.memberUrn),
@@ -226,12 +224,8 @@ export default defineMessagingProvider({
   universalIdentifier: '8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d',
   name: 'linkedin-messaging',
   displayName: 'LinkedIn Messages',
-  connectionProvider: {
-    universalIdentifier: '5b0e6f3a-2c4d-4e8f-9a1b-7c6d5e4f3a2b',
-  },
-  sendMessageLogicFunction: {
-    universalIdentifier: 'f7d4b5e6-9a8c-4d0e-1f2a-3b4c5d6e7f80',
-  },
+  connectionProviderUniversalIdentifier: '5b0e6f3a-2c4d-4e8f-9a1b-7c6d5e4f3a2b',
+  sendMessageLogicFunctionUniversalIdentifier: 'f7d4b5e6-9a8c-4d0e-1f2a-3b4c5d6e7f80',
   conversationStyle: 'chat',
 });
 ```
@@ -297,18 +291,16 @@ Twenty înregistrează apoi răspunsul în fir ca mesaj trimis de la canal, cu a
 
 Funcția rulează în cadrul cererii `sendAppChannelMessage`. Dacă generează o excepție sau nu returnează niciun `externalId`, mutația eșuează și nu se înregistrează nimic.
 
-După ce funcția dvs. returnează, Twenty păstrează livrarea timp de 24 de ore pentru membru, canal, firul de discuție și `idempotencyKey`. Dacă înregistrarea răspunsului eșuează apoi, mutația eșuează, iar reîncercarea cu aceeași cheie înregistrează răspunsul livrat fără a apela din nou funcția dvs.; o reîncercare a unui răspuns deja înregistrat îl returnează. O reîncercare în timp ce primul apel încă trimite așteaptă finalizarea acestuia. O cheie nouă reprezintă un răspuns nou. Funcția dvs. poate fi totuși apelată de două ori pentru un răspuns dacă clientul reîncearcă cu o cheie nouă sau după cele 24 de ore ori dacă funcția dvs. eșuează după ce furnizorul a acceptat mesajul, așadar transmiteți `idempotencyKey` către furnizor atunci când API-ul acestuia acceptă trimiteri idempotente. Un canal cu `isSyncEnabled: false` refuză răspunsurile fără a apela funcția dvs. Un canal fără furnizor de mesagerie sau al cărui furnizor nu are `sendMessageLogicFunction` ori nu mai există nu poate trimite mesaje; conversațiile sale rămân neschimbate. Necesită `"engines": { "twenty": ">=2.52.0" }`.
+După ce funcția dvs. returnează, Twenty păstrează livrarea timp de 24 de ore pentru membru, canal, firul de discuție și `idempotencyKey`. Dacă înregistrarea răspunsului eșuează apoi, mutația eșuează, iar reîncercarea cu aceeași cheie înregistrează răspunsul livrat fără a apela din nou funcția dvs.; o reîncercare a unui răspuns deja înregistrat îl returnează. O reîncercare în timp ce primul apel încă trimite așteaptă finalizarea acestuia. O cheie nouă reprezintă un răspuns nou. Funcția dvs. poate fi totuși apelată de două ori pentru un răspuns dacă clientul reîncearcă cu o cheie nouă sau după cele 24 de ore ori dacă funcția dvs. eșuează după ce furnizorul a acceptat mesajul, așadar transmiteți `idempotencyKey` către furnizor atunci când API-ul acestuia acceptă trimiteri idempotente. Un canal cu `isSyncEnabled: false` refuză răspunsurile fără a apela funcția dvs. Un canal fără furnizor de mesagerie sau al cărui furnizor nu are `sendMessageLogicFunctionUniversalIdentifier` sau nu mai există nu poate trimite mesaje; conversațiile sale rămân neschimbate. Necesită `"engines": { "twenty": ">=2.52.0" }`.
 
 ## Marcarea firelor de discuție ca citite
 
-Twenty nu păstrează nicio stare de citire pentru mesajele aplicației, dar îi poate indica furnizorului dvs. când un membru citește o conversație în Twenty, astfel încât furnizorul să o marcheze ca citită în sursă. Declarați o funcție `markThreadAsReadLogicFunction` pe furnizorul de mesagerie:
+Twenty nu păstrează nicio stare de citire pentru mesajele aplicației, dar îi poate indica furnizorului dvs. când un membru citește o conversație în Twenty, astfel încât furnizorul să o marcheze ca citită în sursă. Declarați un `markThreadAsReadLogicFunctionUniversalIdentifier` la furnizorul de mesagerie:
 
 ```ts src/messaging-providers/linkedin-messaging.ts
 export default defineMessagingProvider({
   // ...
-  markThreadAsReadLogicFunction: {
-    universalIdentifier: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
-  },
+  markThreadAsReadLogicFunctionUniversalIdentifier: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
 });
 ```
 
@@ -326,7 +318,53 @@ export const linkedinMarkThreadAsReadHandler = async ({
 };
 ```
 
-Când proprietarul contului canalului deschide unul dintre firele sale de discuție, Twenty apelează mutația `markAppChannelThreadAsRead`, care rulează funcția dvs. cu `messagingProviderName`, `connectedAccountId`, `messageChannelId` și `threadExternalId` al conversației. Valoarea sa returnată este ignorată. Membrii cu care este partajat doar contul nu îl declanșează niciodată, iar apelurile pentru același membru și același fir sunt omise timp de 30 de secunde, astfel încât redeschiderea unei conversații nu vă apelează din nou furnizorul. Apelul este efectuat cu cele mai bune eforturi: firul se deschide indiferent de ce face funcția dvs. Un furnizor fără `markThreadAsReadLogicFunction` nu este apelat niciodată. Necesită `"engines": { "twenty": ">=2.59.0" }`.
+Când proprietarul contului canalului deschide unul dintre firele sale de discuție, Twenty apelează mutația `markAppChannelThreadAsRead`, care rulează funcția dvs. cu `messagingProviderName`, `connectedAccountId`, `messageChannelId` și `threadExternalId` al conversației. Valoarea sa returnată este ignorată. Membrii cu care este partajat doar contul nu îl declanșează niciodată, iar apelurile pentru același membru și același fir sunt omise timp de 30 de secunde, astfel încât redeschiderea unei conversații nu vă apelează din nou furnizorul. Apelul este efectuat cu cele mai bune eforturi: firul se deschide indiferent de ce face funcția dvs. Un furnizor fără `markThreadAsReadLogicFunctionUniversalIdentifier` nu este apelat niciodată. Necesită `"engines": { "twenty": ">=2.59.0" }`.
+
+## Inițierea conversațiilor
+
+Un furnizor de mesagerie poate declara, de asemenea, un `startConversationLogicFunctionUniversalIdentifier`. Membrii primesc apoi o intrare „Mesaj nou” pentru canal într-o înregistrare Persoană, iar primul mesaj pe care îl scriu acolo începe o conversație nouă cu acea persoană:
+
+```ts src/messaging-providers/linkedin-messaging.ts
+export default defineMessagingProvider({
+  // ...
+  sendMessageLogicFunctionUniversalIdentifier: 'f7d4b5e6-9a8c-4d0e-1f2a-3b4c5d6e7f80',
+  startConversationLogicFunctionUniversalIdentifier: '0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+});
+```
+
+Mutația `startAppChannelConversation` preia canalul, `personId`, textul și o `idempotencyKey` și rulează funcția:
+
+```ts src/logic-functions/handlers/linkedin-start-conversation-handler.ts
+import {
+  type StartAppConversationPayload,
+  type StartAppConversationResult,
+} from 'twenty-sdk/logic-function';
+
+export const linkedinStartConversationHandler = async ({
+  connectedAccountId,
+  recipients: [recipient],
+  text,
+}: StartAppConversationPayload): Promise<StartAppConversationResult> => {
+  const profile = await resolveLinkedinProfile(recipient);
+  const started = await startLinkedinChat({
+    connectedAccountId,
+    profileId: profile.id,
+    text,
+  });
+
+  return {
+    externalId: started.messageId,
+    threadExternalId: started.chatId,
+    recipients: [{ personId: recipient.personId, handle: profile.url }],
+  };
+};
+```
+
+Fiecare destinatar include `personId`, `displayName` și `handle` pe care persoana îl are deja pe acest canal atunci când Twenty cunoaște unul din mesajele anterioare sau `null`. Identificați dvs. persoana la furnizor atunci când este `null`, de exemplu dintr-un câmp al înregistrării Persoană.
+
+Returnați `externalId` al mesajului trimis și `threadExternalId` al noii conversații, folosind același ID de fir pe care îl utilizează ingestia, astfel încât mesajele ulterioare să ajungă în același fir. Returnați `handle` al fiecărui destinatar în `recipients`, cu excepția cazului în care payload-ul îl conținea deja: Twenty înregistrează mesajul ca mesaj trimis de la canal către acel handle, îl asociază cu Persoana și deschide noul fir. Răspunsurile sunt apoi trimise prin funcția dvs. `sendMessageLogicFunctionUniversalIdentifier`, ca de obicei.
+
+Reîncercările, idempotența și eșecurile se comportă la fel ca pentru [răspunsuri](#sending-replies), fiind asociate persoanei în locul firului. Un canal al cărui furnizor nu are `startConversationLogicFunctionUniversalIdentifier` sau care folosește stilul de conversație `'email'` respinge mutația, iar intrarea "Mesaj nou" listează numai canalele care pot iniția conversații. Necesită `"engines": { "twenty": ">=2.66.0" }`.
 
 ## Listarea și actualizarea canalelor
 
@@ -387,9 +425,7 @@ export default defineConnectionProvider({
   oauth: {
     /* ... */
   },
-  onConnectLogicFunction: {
-    universalIdentifier: HELPDESK_ON_CONNECT_UNIVERSAL_IDENTIFIER,
-  },
+  onConnectLogicFunctionUniversalIdentifier: HELPDESK_ON_CONNECT_UNIVERSAL_IDENTIFIER,
 });
 ```
 
@@ -402,7 +438,6 @@ import {
   listMessageChannels,
   syncMessageFolders,
 } from 'twenty-sdk/logic-function';
-import { MessageChannelVisibility } from 'twenty-shared/types';
 
 import {
   HELPDESK_BACKFILL_FOLDER_UNIVERSAL_IDENTIFIER,
@@ -424,7 +459,7 @@ export default defineLogicFunction({
       (await createMessageChannel({
         connectedAccountId,
         handle: connection.handle,
-        visibility: MessageChannelVisibility.SHARE_EVERYTHING,
+        visibility: 'SHARE_EVERYTHING',
       }));
 
     const folders = await syncMessageFolders({
@@ -529,7 +564,7 @@ export const linkedinDisconnectHandler = async (payload: {
 ## Ce nu face un canal
 
 * **Nu este interogat.** Conducta de import a Twenty interoghează furnizorii de căsuțe poștale printr-un cron. Canalele aplicației acceptă doar push: nimic nu preia date în numele dvs., așadar aplicația dvs. este responsabilă pentru introducerea mesajelor, printr-o rută webhook sau o funcție logică cron.
-* **Nu inițiază conversații.** Răspunsurile sunt trimise către un fir de discuție existent printr-un [furnizor de mesagerie](#sending-replies); un prim mesaj către o persoană nouă trebuie inițiat din aplicația dvs.
+* **Nu inițiază conversații de unul singur.** Răspunsurile merg către un fir existent prin intermediul unui [furnizor de mesagerie](#sending-replies); un prim mesaj către o persoană nouă necesită un [`startConversationLogicFunctionUniversalIdentifier`](#starting-conversations) la furnizor.
 * **Rezolvă contacte numai printr-un câmp declarat.** Fără unul, Twenty nu poate determina cui aparține un URN LinkedIn, așadar canalele aplicației [asociază participanții explicit la importare](#resolve-the-person-yourself).
 * **Nu creează contacte.** Crearea automată a Twenty derivă persoane și companii din domenii de e-mail, ceea ce nu are sens pentru majoritatea furnizorilor, astfel încât este dezactivată pentru canalele aplicațiilor. Creați chiar dvs. Persoana, apoi transmiteți `personId`.
 

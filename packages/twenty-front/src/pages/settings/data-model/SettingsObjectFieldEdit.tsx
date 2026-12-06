@@ -6,6 +6,7 @@ import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilte
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { useGetRelationMetadata } from '@/object-metadata/hooks/useGetRelationMetadata';
 import { useUpdateOneFieldMetadataItem } from '@/object-metadata/hooks/useUpdateOneFieldMetadataItem';
+import { getFieldMetadataItemInputKey } from '@/object-metadata/utils/getFieldMetadataItemInputKey';
 import { formatFieldMetadataItemInput } from '@/object-metadata/utils/formatFieldMetadataItemInput';
 import { isLabelIdentifierField } from '@/object-metadata/utils/isLabelIdentifierField';
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
@@ -16,10 +17,14 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
+import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
+import { usePageLayoutWidgetsReadingField } from '@/page-layout/hooks/usePageLayoutWidgetsReadingField';
+import { getFieldRemovalPageLayoutWidgetsWarning } from '@/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning';
 import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
+import { getFieldDeactivationConfirmationSubtitle } from '@/settings/data-model/utils/getFieldDeactivationConfirmationSubtitle';
 import { SettingsTranslationsCard } from '@/settings/translations/components/SettingsTranslationsCard';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -42,7 +47,10 @@ import {
   isDefined,
   isEmptyObject,
   isMorphRelationHead,
+  getFieldMetadataFormulaEvaluation,
+  printFieldMetadataFormula,
 } from 'twenty-shared/utils';
+import { buildFormulaFieldEditorInputs } from '@/settings/data-model/fields/forms/formula/utils/buildFormulaFieldEditorInputs';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { IconArchive, IconArchiveOff, IconTrash } from 'twenty-ui/icon';
@@ -133,6 +141,20 @@ export const SettingsObjectFieldEdit = () => {
     hasFailedToLoad: hasValidationRulesFailedToLoad,
   });
 
+  const { pageLayoutWidgetsReadingField, arePageLayoutWidgetsLoaded } =
+    usePageLayoutWidgetsReadingField({
+      fieldUniversalIdentifier:
+        fieldMetadataItem?.universalIdentifier ?? fieldMetadataItem?.id,
+    });
+  const pageLayoutWidgetsWarning = getFieldRemovalPageLayoutWidgetsWarning({
+    pageLayoutWidgetsReadingField,
+    arePageLayoutWidgetsLoaded,
+  });
+  const deactivationWarning = getFieldDeactivationConfirmationSubtitle({
+    validationRulesWarning,
+    pageLayoutWidgetsWarning,
+  });
+
   const isReverseJunctionRelation =
     resolveJunctionConfig({
       settings: fieldMetadataItem?.settings,
@@ -150,6 +172,17 @@ export const SettingsObjectFieldEdit = () => {
 
   const { settings, defaultValue } =
     getFieldMetadataItemInitialValues(fieldMetadataItem);
+  const { expression: formulaExpression, currencyCodeExpression } =
+    printFieldMetadataFormula({
+      formula: fieldMetadataItem?.formula,
+      fields: isDefined(objectMetadataItem)
+        ? buildFormulaFieldEditorInputs({
+            objectMetadataItem,
+            objectMetadataItems,
+            fieldMetadataId: fieldMetadataItem?.id,
+          }).fields
+        : [],
+    });
 
   const formConfig = useForm<SettingsDataModelFieldEditFormValues>({
     mode: 'onTouched',
@@ -162,6 +195,11 @@ export const SettingsObjectFieldEdit = () => {
       isLabelSyncedWithName: fieldMetadataItem?.isLabelSyncedWithName ?? true,
       settings,
       defaultValue,
+      formula: formulaExpression ?? '',
+      formulaCurrencyCode: currencyCodeExpression ?? '',
+      formulaEvaluation: getFieldMetadataFormulaEvaluation({
+        formula: fieldMetadataItem?.formula,
+      }),
     },
   });
 
@@ -256,9 +294,12 @@ export const SettingsObjectFieldEdit = () => {
     const otherDirtyFields = omit(dirtyFields, 'relation');
 
     if (Object.keys(otherDirtyFields).length > 0) {
+      const dirtyInputKeys = Object.keys(otherDirtyFields).map(
+        getFieldMetadataItemInputKey,
+      );
       const formattedInput = Object.fromEntries(
         Object.entries(formatFieldMetadataItemInput(formValues)).filter(
-          ([key]) => Object.keys(otherDirtyFields).includes(key),
+          ([key]) => dirtyInputKeys.includes(key),
         ),
       );
 
@@ -294,7 +335,10 @@ export const SettingsObjectFieldEdit = () => {
       return;
     }
 
-    if (isDefined(validationRulesWarning)) {
+    if (
+      isDefined(validationRulesWarning) ||
+      isDefined(pageLayoutWidgetsWarning)
+    ) {
       openDialog(deactivateFieldModalId);
 
       return;
@@ -433,6 +477,13 @@ export const SettingsObjectFieldEdit = () => {
                 />
               </Section.Root>
             )}
+            {isCustomField && !isFieldPropertiesReadonly && (
+              <SettingsDataModelFieldFormulaSection
+                objectMetadataItem={objectMetadataItem}
+                fieldType={fieldMetadataItem.type}
+                existingFieldMetadataId={fieldMetadataItem.id}
+              />
+            )}
             <Section.Root>
               <Section.Header
                 title={t`Description`}
@@ -501,7 +552,7 @@ export const SettingsObjectFieldEdit = () => {
       <ConfirmationDialog
         dialogId={deactivateFieldModalId}
         title={t`Deactivate ${fieldLabel} field?`}
-        subtitle={validationRulesWarning ?? ''}
+        subtitle={deactivationWarning}
         confirmButtonText={t`Deactivate`}
         onConfirmClick={confirmDeactivate}
         onClose={() => closeDialog(deactivateFieldModalId)}
@@ -514,6 +565,7 @@ export const SettingsObjectFieldEdit = () => {
             objectLabel,
             validationRulesWarning,
             validationRulesReadingField,
+            pageLayoutWidgetsWarning,
           })}
           confirmButtonText={t`Delete`}
           confirmationValue="yes"

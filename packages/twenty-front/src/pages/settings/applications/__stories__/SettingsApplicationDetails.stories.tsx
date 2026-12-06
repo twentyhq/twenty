@@ -9,7 +9,10 @@ import {
 } from '~/testing/decorators/PageDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedApolloClient } from '~/testing/mockedApolloClient';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
+import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { dispatchMetadataOperationBrowserEvent } from '@/browser-event/utils/dispatchMetadataOperationBrowserEvent';
 import { isGoogleCalendarEnabledState } from '@/client-config/states/isGoogleCalendarEnabledState';
 import { isGoogleMessagingEnabledState } from '@/client-config/states/isGoogleMessagingEnabledState';
@@ -20,6 +23,7 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   ApplicationRegistrationSourceType,
   type FindMarketplaceAppDetailQuery,
+  PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
 import { SettingsApplicationDetails } from '~/pages/settings/applications/SettingsApplicationDetails';
@@ -106,6 +110,22 @@ const USER_SETTINGS_MENU_ITEM = buildSettingsMenuItem({
   scope: 'USER',
 });
 
+const findTabLink = async ({
+  canvasElement,
+  name,
+}: {
+  canvasElement: HTMLElement;
+  name: string;
+}) => {
+  const [tabLink] = await within(canvasElement).findAllByRole(
+    'link',
+    { name },
+    { timeout: 3000 },
+  );
+
+  return tabLink;
+};
+
 const runApplicationHealthCheck = fn();
 
 const HEALTH_CHECK_LOGIC_FUNCTION_ID = '20202020-6a7b-4c3d-8e4f-000000000021';
@@ -137,6 +157,7 @@ const MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarketplaceAppD
     requestedCapabilities: [],
     requestedIframeMediaPermissions: [],
     billsCredits: false,
+    billingPrices: [],
     objects: [],
     roles: [],
   };
@@ -294,12 +315,75 @@ export const MarketplaceListingFillsTheHeaderAndOverview: Story = {
   },
 };
 
+export const AppWithMemberPreferencesOpensAppPreferences: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.query('MyApplicationPreferences', () =>
+          HttpResponse.json({
+            data: {
+              myApplicationPreferences: [
+                {
+                  __typename: 'ApplicationPreferences',
+                  applicationId: APPLICATION_ID,
+                  connectionProviders: [],
+                  settingsMenuItems: [USER_SETTINGS_MENU_ITEM],
+                  variables: [],
+                },
+              ],
+            },
+          }),
+        ),
+        ...buildApplicationHandlers({
+          settingsMenuItems: [USER_SETTINGS_MENU_ITEM],
+        }),
+      ],
+    },
+  },
+  beforeEach: () => {
+    jotaiStore.set(currentWorkspaceState.atom, {
+      ...mockCurrentWorkspace,
+      installedApplications: [
+        ...mockCurrentWorkspace.installedApplications,
+        {
+          id: APPLICATION_ID,
+          universalIdentifier: APPLICATION_ID,
+          name: 'Recorder',
+          description: 'Records meetings',
+          logoUrl: null,
+          createdAt: '2024-01-01T00:00:00.000Z',
+          runHealthCheckOnUserPreferences: false,
+        },
+      ],
+    });
+  },
+  play: async ({ canvasElement }) => {
+    jotaiStore.set(currentUserWorkspaceState.atom, {
+      permissionFlags: [
+        PermissionFlagType.APPLICATIONS,
+        PermissionFlagType.CONNECTED_ACCOUNTS,
+      ],
+      objectRecordsPermissions: [],
+      twoFactorAuthenticationMethodSummary: [],
+      isImpersonating: false,
+    });
+
+    expect(
+      await within(canvasElement).findByRole(
+        'button',
+        { name: 'Open app preferences' },
+        { timeout: 3000 },
+      ),
+    ).toBeVisible();
+  },
+};
+
 export const VariablesTabIgnoresUserScope: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole('link', { name: 'Variables' }, { timeout: 3000 }),
+      await findTabLink({ canvasElement, name: 'Variables' }),
     );
 
     expect(await canvas.findByText('Workspace URL')).toBeVisible();
@@ -326,11 +410,7 @@ export const SettingsTabsIgnoreUserScope: Story = {
     const canvas = within(canvasElement);
 
     expect(
-      await canvas.findByRole(
-        'link',
-        { name: 'Recording rules' },
-        { timeout: 3000 },
-      ),
+      await findTabLink({ canvasElement, name: 'Recording rules' }),
     ).toBeVisible();
     expect(canvas.queryByText('My recordings')).not.toBeInTheDocument();
     expect(
@@ -344,7 +424,7 @@ export const VariablesTabSavesWorkspaceVariable: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole('link', { name: 'Variables' }, { timeout: 3000 }),
+      await findTabLink({ canvasElement, name: 'Variables' }),
     );
 
     const saveButton = await canvas.findByRole('button', {
@@ -403,7 +483,9 @@ export const WorkspaceHealthCheckRunsOnOpenAndAfterSave: Story = {
       [{ applicationId: APPLICATION_ID }],
     ]);
 
-    await userEvent.click(canvas.getByRole('link', { name: 'Variables' }));
+    await userEvent.click(
+      await findTabLink({ canvasElement, name: 'Variables' }),
+    );
 
     const saveButton = await canvas.findByRole('button', {
       name: 'Save settings',
@@ -422,7 +504,9 @@ export const WorkspaceHealthCheckRunsOnOpenAndAfterSave: Story = {
     );
     await waitFor(() => expect(saveButton).toBeDisabled());
 
-    await userEvent.click(canvas.getByRole('link', { name: 'General' }));
+    await userEvent.click(
+      await findTabLink({ canvasElement, name: 'Overview' }),
+    );
 
     expect(
       await canvas.findByText('Your recorder plan is almost used up'),
@@ -448,7 +532,7 @@ export const MemberHealthCheckReturnsNoWorkspaceBanner: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole('link', { name: 'Variables' }, { timeout: 3000 }),
+      await findTabLink({ canvasElement, name: 'Variables' }),
     );
     await waitFor(() =>
       expect(runApplicationHealthCheck).toHaveBeenCalledTimes(1),
@@ -530,7 +614,7 @@ export const BuiltInAccountAppHidesSingleGeneralTab: Story = {
       ),
     ).toBeVisible();
     expect(
-      canvas.queryByRole('link', { name: 'General' }),
+      canvas.queryByRole('link', { name: 'Overview' }),
     ).not.toBeInTheDocument();
   },
 };

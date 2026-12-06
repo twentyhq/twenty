@@ -72,12 +72,12 @@ Key points:
 - `responseFormat` (optional) sets the agent's default output shape. Defaults to `{ type: 'text' }` for free-form text. Use `{ type: 'json', schema }` to force structured JSON output. A `runAgent()` call or a workflow AI step can ask for a different shape, which takes precedence.
 - `roleUniversalIdentifier` (optional) binds the agent to a role your app defines. That role must not grant more than the application role, or the build fails; see [Agent roles](/developers/extend/apps/config/roles#agent-roles).
 - `modelConfiguration` (optional) turns on the model's native tools, as the agent settings page does: `{ webSearch: { enabled: true }, twitterSearch: { enabled: true } }`. Each tool only works on models that support it. Leave it out to keep them off.
-- `triggers` (optional) runs the agent by itself, on a schedule or when records change. See [Agent triggers](#agent-triggers).
+- `triggers` (optional) runs the agent by itself: on a schedule, when records change, or when your app emits one of its [events](/developers/extend/apps/logic/events#triggering-an-agent). See [Agent triggers](#agent-triggers).
 - `isSystem` (optional, defaults to `false`) hides the agent from agent lists, like the agents Twenty creates for workflow AI steps. It only changes what is displayed: an app's agents can only be changed through the app, whatever this flag says.
 
 #### Agent triggers
 
-Each trigger starts a run that shows up in the agent's runs, with the record that triggered it:
+Each trigger starts a run that shows up in the agent's runs, with the record or app event that triggered it:
 
 ```ts src/agents/deal-watcher.ts
 import {
@@ -111,7 +111,7 @@ export default defineAgent({
 });
 ```
 
-An `EVENT` trigger takes the same settings as a [logic function's `eventTriggerSettings`](/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), except that it needs one object and one action. The earlier `DATABASE_EVENT` trigger with an `eventName` is still accepted. `instructions` (optional) are added to the agent's prompt for the runs the trigger starts.
+An `EVENT` trigger takes the same settings as a [logic function's `eventTriggerSettings`](/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), except that it needs one object and one action. With `on: 'appEvent'` and an `eventUniversalIdentifier`, it runs on one of your app's [events](/developers/extend/apps/logic/events#triggering-an-agent) instead, with no object or action, and its run receives the event occurrence rather than a record. The earlier `DATABASE_EVENT` trigger with an `eventName` is still accepted. `instructions` (optional) are added to the agent's prompt for the runs the trigger starts.
 
 By default an agent returns free-form text. To get structured output, set `responseFormat` to `{ type: 'json' }` and provide a `schema`:
 
@@ -163,16 +163,14 @@ export default defineMcpServer({
   name: 'github',
   label: 'GitHub',
   url: 'https://api.githubcopilot.com/mcp/',
-  connectionProvider: {
-    universalIdentifier: GITHUB_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
-  },
+  connectionProviderUniversalIdentifier: GITHUB_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
 });
 ```
 
 Key points:
 - `name` is snake_case (lowercase letters, digits and underscores, starting with a letter, at most 32 characters) and unique in the workspace. It prefixes the server's tool names.
 - `url` must be an HTTP or HTTPS URL.
-- `connectionProvider` (optional) references a [connection provider](/developers/extend/apps/logic/connections) declared by the same app. Calls send that connection's access token as a Bearer token. Omit it for a public server. A server that publishes its own OAuth settings takes an `oauth-discovery` provider whose `resourceUrl` is the server URL (Twenty 2.59.0 or later).
+- `connectionProviderUniversalIdentifier` (optional) references a [connection provider](/developers/extend/apps/logic/connections) declared by the same app. Calls send that connection's access token as a Bearer token. Omit it for a public server. A server that publishes its own OAuth settings takes an `oauth-discovery` provider whose `resourceUrl` is the server URL (Twenty 2.59.0 or later).
 - The URL cannot change in a later version while the same connection provider stays linked. Changing the URL means linking a different provider at the same time, so tokens are never sent to another host.
 - Workspaces can deactivate the server; a later app version keeps that choice.
 - Requires `"engines": { "twenty": ">=2.53.0" }`.

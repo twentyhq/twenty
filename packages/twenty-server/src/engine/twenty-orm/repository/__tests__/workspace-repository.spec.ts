@@ -95,16 +95,18 @@ const buildRepository = ({
   shouldBypassPermissionChecks = true,
   shouldSkipEventEmission,
   statementResultsByKind = {},
+  computedColumnShapes,
 }: {
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
+  computedColumnShapes?: WorkspaceTableShape['computedColumnShapes'];
 }) => {
   const executedStatements: CompiledStatement[] = [];
   const emitDatabaseBatchEvent = jest.fn();
 
   const repository = new WorkspaceRepository({
-    tableShape,
+    tableShape: { ...tableShape, computedColumnShapes },
     flatObjectMetadata,
     internalContext: {
       workspaceId: 'workspace-id',
@@ -128,10 +130,10 @@ const buildRepository = ({
       recordAccessGroupWrite: {
         isWriteTransactionRequired: jest.fn().mockResolvedValue(false),
         isRecordsBeforeWriteRequired: jest.fn().mockResolvedValue(false),
-        findRelatedRecordsBeforeDelete: jest.fn().mockResolvedValue([]),
+        buildPlanBeforeRecordDeleted: jest.fn().mockResolvedValue([]),
+        persistPlan: jest.fn(),
         recomputeAfterWrite: jest.fn().mockResolvedValue([]),
       },
-      recordAccessGroupQueue: { queueRecompute: jest.fn() },
       recordStock: {
         assertRecordStockAvailable: jest.fn(),
         acquireRecordStock: jest.fn(),
@@ -177,7 +179,12 @@ const buildRepository = ({
   const getExecutedStatementKinds = () =>
     executedStatements.map(getStatementKind);
 
-  return { repository, getExecutedStatementKinds, emitDatabaseBatchEvent };
+  return {
+    repository,
+    executedStatements,
+    getExecutedStatementKinds,
+    emitDatabaseBatchEvent,
+  };
 };
 
 describe('WorkspaceRepository mutations', () => {
@@ -222,10 +229,158 @@ describe('WorkspaceRepository mutations', () => {
     });
   });
 
+  describe('updateMany', () => {
+    it('should write records that set the same columns in one statement', async () => {
+      const { repository, getExecutedStatementKinds } = buildRepository({
+        shouldSkipEventEmission: true,
+        statementResultsByKind: {
+          UPDATE: [[{ delivery_id: 'second-id' }, { delivery_id: 'first-id' }]],
+        },
+      });
+
+      const result = await repository.updateMany([
+        { criteria: 'first-id', partialEntity: { state: 'SENT' } },
+        { criteria: 'second-id', partialEntity: { state: 'LOST' } },
+      ]);
+
+      expect(getExecutedStatementKinds()).toEqual(['SELECT', 'UPDATE']);
+      expect(result.generatedMaps).toEqual([
+        { id: 'first-id' },
+        { id: 'second-id' },
+      ]);
+    });
+
+    it('should apply repeated writes to the same UUID in input order', async () => {
+      const { repository, executedStatements } = buildRepository({
+        shouldSkipEventEmission: true,
+      });
+      const id = 'aabbccdd-eeff-4000-8000-0123456789ab';
+
+      await repository.updateMany([
+        { criteria: id, partialEntity: { state: 'SENT' } },
+        { criteria: id, partialEntity: { state: 'LOST' } },
+      ]);
+
+      const updates = executedStatements.filter(
+        (statement) => getStatementKind(statement) === 'UPDATE',
+      );
+
+      expect(updates).toHaveLength(2);
+      expect(updates[0].values).toContain('SENT');
+      expect(updates[1].values).toContain('LOST');
+    });
+
+    it('should write records one by one when they set different columns', async () => {
+      const { repository, getExecutedStatementKinds } = buildRepository({
+        shouldSkipEventEmission: true,
+      });
+
+      await repository.updateMany([
+        { criteria: 'first-id', partialEntity: { state: 'SENT' } },
+        { criteria: 'second-id', partialEntity: { deletedAt: null } },
+      ]);
+
+      expect(getExecutedStatementKinds()).toEqual([
+        'SELECT',
+        'UPDATE',
+        'UPDATE',
+      ]);
+    });
+
+    it('should only write IDs returned by the permission-scoped lookup', async () => {
+      const writableId = 'aabbccdd-eeff-4000-8000-0123456789ab';
+      const deniedId = 'aabbccdd-eeff-4000-8000-0123456789ac';
+      const { repository, executedStatements } = buildRepository({
+        shouldBypassPermissionChecks: false,
+        shouldSkipEventEmission: true,
+        statementResultsByKind: {
+          SELECT: [
+            [{ delivery_id: writableId }],
+            [{ delivery_id: writableId, delivery_state: 'PENDING' }],
+          ],
+          UPDATE: [[{ delivery_id: writableId }]],
+        },
+      });
+
+      const result = await repository.updateMany([
+        {
+          criteria: writableId,
+          partialEntity: { state: 'SENT' },
+        },
+        { criteria: deniedId, partialEntity: { state: 'LOST' } },
+      ]);
+
+      const updates = executedStatements.filter(
+        (statement) => getStatementKind(statement) === 'UPDATE',
+      );
+
+      expect(result.generatedMaps).toEqual([{ id: writableId }]);
+      expect(updates.map(({ values }) => values)).toEqual([
+        ['SENT', [writableId]],
+      ]);
+    });
+
+    it('should emit each record its own update event from one statement', async () => {
+      const { repository, getExecutedStatementKinds, emitDatabaseBatchEvent } =
+        buildRepository({
+          shouldSkipEventEmission: false,
+          statementResultsByKind: {
+            SELECT: [
+              [
+                { delivery_id: 'first-id', delivery_state: 'PENDING' },
+                { delivery_id: 'second-id', delivery_state: 'PENDING' },
+              ],
+              [
+                { delivery_id: 'first-id', delivery_state: 'SENT' },
+                { delivery_id: 'second-id', delivery_state: 'LOST' },
+              ],
+            ],
+            UPDATE: [
+              [{ delivery_id: 'first-id' }, { delivery_id: 'second-id' }],
+            ],
+          },
+        });
+
+      await repository.updateMany([
+        { criteria: 'first-id', partialEntity: { state: 'SENT' } },
+        { criteria: 'second-id', partialEntity: { state: 'LOST' } },
+      ]);
+
+      expect(getExecutedStatementKinds()).toEqual([
+        'SELECT',
+        'UPDATE',
+        'SELECT',
+      ]);
+      expect(emitDatabaseBatchEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          events: [
+            expect.objectContaining({
+              recordId: 'first-id',
+              properties: expect.objectContaining({
+                before: expect.objectContaining({ state: 'PENDING' }),
+                after: expect.objectContaining({ state: 'SENT' }),
+              }),
+            }),
+            expect.objectContaining({
+              recordId: 'second-id',
+              properties: expect.objectContaining({
+                before: expect.objectContaining({ state: 'PENDING' }),
+                after: expect.objectContaining({ state: 'LOST' }),
+              }),
+            }),
+          ],
+        }),
+      );
+    });
+  });
+
   describe('on a repository that emits events', () => {
     it('should read the before- and after-image around an update', async () => {
       const { repository, getExecutedStatementKinds } = buildRepository({
         shouldSkipEventEmission: false,
+        statementResultsByKind: {
+          UPDATE: [[{ delivery_id: 'delivery-id' }]],
+        },
       });
 
       await repository.update({ id: 'delivery-id' }, { state: 'SENT' });
@@ -311,6 +466,28 @@ describe('WorkspaceRepository mutations', () => {
           events: [expect.objectContaining({ recordId: 'written-id' })],
         }),
       );
+    });
+
+    it('should leave computed fields out of event records', async () => {
+      const { repository, emitDatabaseBatchEvent } = buildRepository({
+        shouldSkipEventEmission: false,
+        computedColumnShapes: [
+          { columnName: 'state', sqlType: 'text', dependencies: [] },
+        ],
+        statementResultsByKind: {
+          SELECT: [[{ delivery_id: 'written-id', delivery_state: 'STALE' }]],
+          DELETE: [[{ delivery_id: 'written-id' }]],
+        },
+      });
+
+      await repository.delete({ id: 'written-id' });
+
+      const [[{ events }]] = emitDatabaseBatchEvent.mock.calls;
+
+      expect(events[0].properties.before).toEqual(
+        expect.not.objectContaining({ state: expect.anything() }),
+      );
+      expect(events[0].properties.before).toHaveProperty('id', 'written-id');
     });
 
     it('should emit no event when a soft delete writes no rows', async () => {

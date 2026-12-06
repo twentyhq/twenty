@@ -3,8 +3,8 @@ import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   AgentChatThreadConversationType,
-  getAgentChatPreviewPlainText,
   getAgentChatThreadDisplayLabel,
+  getAgentChatReferencePreviewText,
   getAgentChatWebPushNotificationTag,
 } from 'twenty-shared/ai';
 import { AppPath } from 'twenty-shared/types';
@@ -43,7 +43,7 @@ export const buildAgentChatWebPushNotification = ({
   >;
   isPreviewEnabled: boolean;
   assistantDisplayName: string;
-}): Omit<WebPushNotification, 'renotify'> => {
+}): Omit<WebPushNotification, 'renotify' | 'badgeCount'> => {
   const url = getAppPath(AppPath.AiChatInbox, { threadId: thread.id });
   const tag = getAgentChatWebPushNotificationTag(thread.id);
   const newMessageLabel = i18n._(msg`New message`);
@@ -70,8 +70,8 @@ export const buildAgentChatWebPushNotification = ({
     (isDefined(senderWorkspaceMember)
       ? getWorkspaceMemberNameOrEmail(senderWorkspaceMember)
       : null) ?? formerMemberName;
-  const previewText = getAgentChatPreviewPlainText({
-    markdown: thread.lastMessageText ?? '',
+  const messagePreviewText = getAgentChatReferencePreviewText({
+    text: thread.lastMessageText ?? '',
     assistantDisplayName,
   });
 
@@ -80,7 +80,9 @@ export const buildAgentChatWebPushNotification = ({
       isDirectMessage || !isDefined(senderWorkspaceMemberId)
         ? threadLabel
         : i18n._(msg`${senderName} in ${threadLabel}`),
-    body: isNonEmptyString(previewText) ? previewText : newMessageLabel,
+    body: isNonEmptyString(messagePreviewText)
+      ? messagePreviewText
+      : newMessageLabel,
     url,
     tag,
   };

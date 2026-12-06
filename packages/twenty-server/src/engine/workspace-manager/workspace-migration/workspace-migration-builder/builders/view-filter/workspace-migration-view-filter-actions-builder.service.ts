@@ -43,7 +43,7 @@ export class WorkspaceMigrationViewFilterActionsBuilderService extends Workspace
       action: {
         type: 'create',
         metadataName: 'viewFilter',
-        flatEntity: flatViewFilterToValidate,
+        flatEntities: [flatViewFilterToValidate],
       },
     };
   }

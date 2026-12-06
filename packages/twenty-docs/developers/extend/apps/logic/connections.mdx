@@ -27,8 +27,8 @@ export default defineConnectionProvider({
   name: 'linear',
   displayName: 'Linear',
   icon: 'IconBrandLinear',
-  // Optional: a logo bundled in your app's public/ folder, shown next to the
-  // provider in the app's General tab.
+  // Optional: a logo bundled in your app's public/ folder, shown on the
+  // "Connect with" row.
   logo: 'public/linear-logomark.svg',
   type: 'oauth',
   scope: 'WORKSPACE',
@@ -52,13 +52,16 @@ export default defineConnectionProvider({
   // Optional: a logic function in this app that returns a stable id for the
   // upstream account, run before the tokens are saved. See "Identify the
   // connected account".
-  // identifyAccountLogicFunction: { universalIdentifier: '2f1e0d9c-...-...' },
+  // identifyAccountLogicFunctionUniversalIdentifier: '2f1e0d9c-...-...',
   // Optional: a logic function in this app to run right after a connection is
   // established. See "Run a logic function on connect".
-  // onConnectLogicFunction: { universalIdentifier: '3a2b1c0d-...-...' },
+  // onConnectLogicFunctionUniversalIdentifier: '3a2b1c0d-...-...',
   // Optional: a logic function in this app to run right after a connection is
   // removed. See "Run a logic function on disconnect".
-  // onDisconnectLogicFunction: { universalIdentifier: '4d5e6f70-...-...' },
+  // onDisconnectLogicFunctionUniversalIdentifier: '4d5e6f70-...-...',
+  // Optional: a logic function in this app that checks what a connection can
+  // reach. See "Check what a connection can reach".
+  // checkConnectionLogicFunctionUniversalIdentifier: '5e6f7081-...-...',
 });
 ```
 
@@ -90,12 +93,13 @@ export default defineApplication({
 Key points:
 
 - `name` is the unique identifier string used in `listConnections({ providerName })` (kebab-case, must match `^[a-z][a-z0-9-]*$`).
-- `displayName` shows in the app's General tab and in the AI tool list.
+- `displayName` shows in the app's Overview tab and in the AI tool list.
 - `scope` decides who connects: `'WORKSPACE'` (the default) for connections shared with the whole workspace, `'USER'` for connections each member makes for themselves. See "Workspace or personal connections" below.
-- `logo` is a path to an asset bundled in your app's `public/` folder, served through the app's public assets. When omitted, the General tab falls back to a placeholder built from `displayName`.
+- `logo` is a path to an asset bundled in your app's `public/` folder, served through the app's public assets. It is shown on the "Connect with" row; when omitted, the row shows no logo.
 - `clientIdVariable` / `clientSecretVariable` are **names**, not values — they must match keys declared in `defineApplication.serverVariables`. The actual `client_id` and `client_secret` are entered by the server admin through the app registration UI, never committed to your repo.
+- The client secret is only used by Twenty to exchange and refresh tokens: it is never passed to your logic functions, and `process.env[clientSecretVariable]` is undefined there. The client ID is still available.
 - Use `serverVariables` (not `applicationVariables`) — OAuth credentials are server-wide and one OAuth app per Twenty server.
-- Until both `serverVariables` are filled in, the app's General tab shows a "needs server admin" hint and the "Add connection" button is disabled.
+- Until both `serverVariables` are filled in, the app's Overview tab shows a "needs server admin" hint and the "Add connection" button is disabled.
 - `type` is `'oauth'` (with an `oauth` block), `'oauth-discovery'` (with an `oauthDiscovery` block, see below), `'custom'` (with a `custom` block, see "Custom connection flows") or `'api-key'` (no block, see "API key connections"). The discriminator is forward-compatible: future types will add new sub-config blocks alongside these.
 
 For a service that publishes its OAuth settings, such as a remote MCP server, declare `type: 'oauth-discovery'` with `oauthDiscovery: { resourceUrl }`, an HTTP or HTTPS URL. At connect time Twenty discovers the authorization server from the resource (RFC 9728), identifies itself with its client metadata document when the server supports it, otherwise registers a client dynamically, and refreshes tokens like any OAuth connection. No `serverVariables` are needed. Discovery ships with Twenty 2.59.0: if your app declares an `oauth-discovery` provider, declare `"engines": { "twenty": ">=2.59.0" }` in its `package.json`.
@@ -121,18 +125,14 @@ export default defineConnectionProvider({
   displayName: 'Front',
   type: 'api-key',
   scope: 'WORKSPACE',
-  identifyAccountLogicFunction: {
-    universalIdentifier: '16801854-29d2-4a90-9d56-333210647bcd',
-  },
-  onConnectLogicFunction: {
-    universalIdentifier: '53bc562a-2932-4452-bbda-4de8345a2cef',
-  },
+  identifyAccountLogicFunctionUniversalIdentifier: '16801854-29d2-4a90-9d56-333210647bcd',
+  onConnectLogicFunctionUniversalIdentifier: '53bc562a-2932-4452-bbda-4de8345a2cef',
 });
 ```
 
 **Add connection** and **Reconnect** open a settings page where the member pastes the key. Twenty stores it encrypted on the connection, and `getConnection` returns it as `accessToken`, with `providerType: 'api-key'`. Twenty never refreshes or revokes it: when the service rejects it, call `reportConnectionAuthFailure` so the member is asked to reconnect with a new one.
 
-Declare an `identifyAccountLogicFunction` (see "Identify the connected account"). It runs with the pasted key as `accessToken` before anything is saved, so one call to the service's "who am I" endpoint both checks the key and names the connection. If it throws, the key is rejected and the member sees the error. Without it, any non-empty key is saved and the connection is named after the member's email.
+Declare an `identifyAccountLogicFunctionUniversalIdentifier` (see "Identify the connected account"). It runs with the pasted key as `accessToken` before anything is saved, so one call to the service's "who am I" endpoint both checks the key and names the connection. If it throws, the key is rejected and the member sees the error. Without it, any non-empty key is saved and the connection is named after the member's email.
 
 API key providers ship with Twenty 2.59.0: declare `"engines": { "twenty": ">=2.59.0" }` in your app's `package.json`.
 
@@ -152,20 +152,18 @@ export default defineConnectionProvider({
   type: 'custom',
   scope: 'USER',
   custom: {
-    authorizeLogicFunction: {
-      universalIdentifier: 'c4a1e2b3-6d5f-4a7b-8c9d-0e1f2a3b4c5d',
-    },
-    callbackLogicFunction: {
-      universalIdentifier: 'd5b2f3c4-7e6a-4b8c-9d0e-1f2a3b4c5d6e',
-    },
+    authorizeLogicFunctionUniversalIdentifier: 'c4a1e2b3-6d5f-4a7b-8c9d-0e1f2a3b4c5d',
+    callbackLogicFunctionUniversalIdentifier: 'd5b2f3c4-7e6a-4b8c-9d0e-1f2a3b4c5d6e',
   },
-  onConnectLogicFunction: {
-    universalIdentifier: 'e6c3a4d5-8f7b-4c9d-0e1f-2a3b4c5d6e7f',
-  },
+  onConnectLogicFunctionUniversalIdentifier: 'e6c3a4d5-8f7b-4c9d-0e1f-2a3b4c5d6e7f',
 });
 ```
 
-**Add connection** and **Reconnect** work as for OAuth. Twenty checks the member may connect, signs a short-lived state for the attempt, and runs `authorizeLogicFunction` with a `callbackUrl` that carries it. Return where to send the user:
+<Note>
+References to a logic function or a connection provider are written as `...UniversalIdentifier: '<uuid>'`. The earlier `{ universalIdentifier: '<uuid>' }` object form (for example `onConnectLogicFunction: { universalIdentifier }`) is deprecated: it is still accepted, but will be removed in a future release.
+</Note>
+
+**Add connection** and **Reconnect** work as for OAuth. Twenty checks the member may connect, signs a short-lived state for the attempt, and runs the authorize logic function with a `callbackUrl` that carries it. Return where to send the user:
 
 ```ts src/logic-functions/handlers/linkedin-authorize-handler.ts
 import { type AuthorizeConnectionPayload } from 'twenty-sdk/logic-function';
@@ -200,7 +198,7 @@ export const linkedinAuthorizeHandler = async ({
 };
 ```
 
-Hand `callbackUrl` to the service unchanged. Twenty accepts it as a browser redirect (`GET`) and as a server notification (`POST`), and runs `callbackLogicFunction` for each request with its method, query parameters (without `state`), headers, parsed body and `rawBody` (the exact request bytes, `null` on `GET`). Return the account the request proves, or `null` when it carries none — typically the browser coming back while the account id travels by notification:
+Hand `callbackUrl` to the service unchanged. Twenty accepts it as a browser redirect (`GET`) and as a server notification (`POST`), and runs the callback logic function for each request with its method, query parameters (without `state`), headers, parsed body and `rawBody` (the exact request bytes, `null` on `GET`). Return the account the request proves, or `null` when it carries none — typically the browser coming back while the account id travels by notification:
 
 ```ts src/logic-functions/handlers/linkedin-callback-handler.ts
 import { type ConnectionCallbackPayload } from 'twenty-sdk/logic-function';
@@ -259,11 +257,12 @@ The callback returns:
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `externalAccountId` | The service's id for the account. A later callback for the same id and member updates that connection instead of adding a second one.          |
 | `handle`            | Optional label shown for the connection. Defaults to the member's email.                                                                       |
+| `name`              | Optional name given to the connection when it is created, such as the connected user's full name. Defaults to `<displayName> #<n>`.            |
 | `accessToken`       | Optional per-account token, stored encrypted and returned by `getConnection`. Leave it out when your app calls the service with its own key. |
 
-Both functions run while the member waits on a redirect, so their timeout is capped at 10 seconds. A failure or an invalid return aborts the connection: nothing is saved and `onConnectLogicFunction` does not run. `onConnectLogicFunction` runs when a connection is created, reconnected or restored, not again when the service reports an account that is already connected. The state expires after an hour, so a notification arriving later is refused. Services commonly retry notifications: a repeat for an account already connected updates that connection, so returning the same account again is safe.
+Both functions run while the member waits on a redirect, so their timeout is capped at 10 seconds. A failure or an invalid return aborts the connection: nothing is saved and the on-connect logic function does not run. The on-connect logic function runs when a connection is created, reconnected or restored, not again when the service reports an account that is already connected. The state expires after an hour, so a notification arriving later is refused. Services commonly retry notifications: a repeat for an account already connected updates that connection, so returning the same account again is safe.
 
-Twenty does not refresh or revoke custom connections. Release what the service holds for the account in `onDisconnectLogicFunction`.
+Twenty does not refresh or revoke custom connections. Release what the service holds for the account in the logic function set as `onDisconnectLogicFunctionUniversalIdentifier`.
 
 A provider's `type`, like its `scope`, cannot change once it is synced: to move a service between `oauth`, `oauth-discovery`, `custom` and `api-key`, declare a new provider with a new `universalIdentifier`.
 
@@ -275,7 +274,7 @@ Custom providers ship with Twenty 2.52.0.
 
 When a user clicks **Reconnect**, nothing stops them from authorizing a different upstream account than the one the connection was made with: Slack workspace B instead of workspace A, another GitHub organization, another Google account. Without a way to tell the two apart, Twenty would overwrite A's tokens with B's and everything your app built on that connection would quietly start talking to B.
 
-Set `identifyAccountLogicFunction` to a logic function in the same app that returns a stable id for the account behind the freshly issued token:
+Set `identifyAccountLogicFunctionUniversalIdentifier` to a logic function in the same app that returns a stable id for the account behind the freshly issued token:
 
 ```ts src/connection-providers/slack-connection.ts
 import { defineConnectionProvider } from 'twenty-sdk/define';
@@ -290,9 +289,7 @@ export default defineConnectionProvider({
   oauth: {
     /* ... */
   },
-  identifyAccountLogicFunction: {
-    universalIdentifier: SLACK_IDENTIFY_ACCOUNT_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-  },
+  identifyAccountLogicFunctionUniversalIdentifier: SLACK_IDENTIFY_ACCOUNT_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
 });
 ```
 
@@ -305,8 +302,11 @@ type IdentifyAccountPayload = {
   connectionProviderId: string;
   connectionProviderName: string; // e.g. 'slack'
   accessToken: string;
+  idToken?: string; // OpenID Connect providers only
 };
 ```
+
+`idToken` is the raw `id_token` of an OpenID Connect provider, for providers that identify the account in its claims instead of behind a "who am I" endpoint. Twenty received it straight from the provider's token endpoint over TLS, the case in which OpenID Connect lets a client rely on the connection instead of the signature, so Twenty does not verify the signature and sends no `nonce`. Decode it and check `iss` and `aud` before trusting a claim. It ships with Twenty 2.67.0: if your function reads it, declare `"engines": { "twenty": ">=2.67.0" }` in the app's `package.json`.
 
 **Result.** Return the account's id, and optionally a handle to display:
 
@@ -314,11 +314,13 @@ type IdentifyAccountPayload = {
 type IdentifyAccountResult = {
   externalAccountId: string | null; // non-empty, at most 512 characters; null opts out
   handle?: string; // non-empty when present
+  name?: string; // non-empty when present
 };
 ```
 
 - `externalAccountId` must be stable for the life of the upstream account (a team id, an organization id, a user id), never a name the user can change. Twenty trims it and stores it on the connection on first connect.
 - `handle`, when returned, replaces the handle Twenty would otherwise derive (the OIDC `id_token` email, or the connecting user's email). Return something a user recognizes, such as the Slack workspace name.
+- `name`, when returned, names the connection when it is created, instead of `<displayName> #<n>`. A reconnect keeps the existing name. `name`, here and in the custom callback result, ships with Twenty 2.66.0: if your app returns it, declare `"engines": { "twenty": ">=2.66.0" }` in its `package.json`.
 - Return `{ externalAccountId: null }` when the provider has no stable id to offer. Twenty then behaves as if no identify function were declared: no id is stored, a reconnect clears any id stored earlier, and reconnects are not checked. A bare `null` or a missing return is treated as an error, so a handler that forgets to return cannot silently disable the check.
 - If the function throws, times out, or returns anything else, the connection is **not** saved and the user lands back on the settings page with an error. Throw only when you genuinely cannot identify the account.
 
@@ -365,9 +367,56 @@ Identification ships with Twenty 2.48.0. If your app relies on it, declare `"eng
 
 </Accordion>
 
+<Accordion title="Check what a connection can reach" description="Tell members when a connection needs more access">
+
+A connection can be valid and still reach less than your app needs: a GitHub App the member installed on no account, a Microsoft tenant waiting on admin consent, scopes the member unticked on the consent screen. Only your app can tell, so declare a check:
+
+```ts src/connection-providers/github-user-connection.ts
+export default defineConnectionProvider({
+  universalIdentifier: '...',
+  name: 'github-user',
+  displayName: 'GitHub',
+  type: 'oauth',
+  scope: 'USER',
+  oauth: {
+    /* ... */
+  },
+  checkConnectionLogicFunctionUniversalIdentifier: GITHUB_CHECK_CONNECTION_UNIVERSAL_IDENTIFIER,
+});
+```
+
+**When it runs.** Whenever a member views a page that lists the app's connections, and again when they choose **Check again** after following a result's link to the provider. Twenty checks all of the provider's connections that member can manage in one request, skipping those that already need reconnecting. It runs as that member, so call `getConnection(connectedAccountId)` to get a fresh token. Twenty rate-limits it per member and provider.
+
+```ts
+type CheckConnectionPayload = {
+  connectionProviderId: string;
+  connectionProviderName: string;
+  connectedAccountId: string;
+};
+```
+
+**Result.** The same shape as an app health check:
+
+```ts
+type CheckConnectionResult =
+  | { status: 'OK' }
+  | {
+      status: 'SUCCESS' | 'INFO' | 'WARNING' | 'ERROR' | 'NEUTRAL';
+      title: string;
+      description?: string;
+      action?: { label: string; location?: string };
+    };
+```
+
+A `WARNING` or `ERROR` marks the connection's row as needing action and shows the title, description and action as a banner above the connections. `action.location` may be a path inside Twenty or an https URL on the provider's own hosts (its OAuth endpoints, or its resource URL for `oauth-discovery`), so you can send the member to install your app or grant consent at the provider; any other link is dropped. If the check throws or returns anything else, nothing is shown, so throw rather than guess when the provider cannot answer.
+
+The field ships with Twenty 2.66.0: declare `"engines": { "twenty": ">=2.66.0" }` in your app's `package.json` when you use it.
+
+</Accordion>
+
 <Accordion title="Run a logic function on connect" description="React the moment a connection is established">
 
-Some providers hand you data at connect time that you need to persist before the connection is usable — the classic example is Slack, where the OAuth response identifies the workspace's `team_id` that inbound events will be keyed by. Set `onConnectLogicFunction` to reference a logic function in the same app (by its `universalIdentifier`), and it runs right after the `ConnectedAccount` is created.
+Some providers hand you data at connect time that you need to persist before the connection is usable — the classic example is Slack, where the OAuth response identifies the workspace's `team_id` that inbound events will be keyed by. Set `onConnectLogicFunctionUniversalIdentifier` to reference a logic function in the same app (by its `universalIdentifier`), and it runs right after the `ConnectedAccount` is created.
 
 ```ts src/connection-providers/slack-connection.ts
 export default defineConnectionProvider({
@@ -379,9 +428,7 @@ export default defineConnectionProvider({
     /* ... */
   },
   // Runs claimSlackTeam after every successful Slack connection.
-  onConnectLogicFunction: {
-    universalIdentifier: '3a2b1c0d-1111-4222-8333-444455556666',
-  },
+  onConnectLogicFunctionUniversalIdentifier: '3a2b1c0d-1111-4222-8333-444455556666',
 });
 ```
 
@@ -401,7 +448,7 @@ From there use `getConnection(connectedAccountId)` to read the fresh access toke
 
 <Accordion title="Run a logic function on disconnect" description="Clean up when a connection is disconnected or removed">
 
-Anything an app claims at connect time has to be released when the connection goes away. A Slack integration that claims a `team_id` on connect, for instance, has to release that claim so another workspace can connect the same Slack team. Set `onDisconnectLogicFunction` to reference a logic function in the same app, and it runs when the connection is disconnected and again when it is deleted.
+Anything an app claims at connect time has to be released when the connection goes away. A Slack integration that claims a `team_id` on connect, for instance, has to release that claim so another workspace can connect the same Slack team. Set `onDisconnectLogicFunctionUniversalIdentifier` to reference a logic function in the same app, and it runs when the connection is disconnected and again when it is deleted.
 
 ```ts src/connection-providers/slack-connection.ts
 export default defineConnectionProvider({
@@ -413,9 +460,7 @@ export default defineConnectionProvider({
     /* ... */
   },
   // Runs releaseSlackTeam after every Slack disconnection.
-  onDisconnectLogicFunction: {
-    universalIdentifier: '4470aba8-5ff5-4800-88db-2a427cd8677c',
-  },
+  onDisconnectLogicFunctionUniversalIdentifier: '4470aba8-5ff5-4800-88db-2a427cd8677c',
 });
 ```
 
@@ -550,7 +595,7 @@ The provider's `scope` decides which one its new connections get:
 
 A provider has exactly one scope. If your app needs both a shared credential and one per member for the same service (a bot token and each member's own account, say), declare two providers.
 
-A connection always has its provider's scope, and a provider's scope is part of its identity: a later version cannot change the `scope` of an existing provider, and the upgrade is refused if it tries. To move a service from one scope to the other, declare a new provider with a new `universalIdentifier` and drop the old one. Upgrading then deletes the old provider and every connection made with it through the regular disconnect path (`onDisconnectLogicFunction`, token revocation, channel cleanup), and members connect again through the new provider.
+A connection always has its provider's scope, and a provider's scope is part of its identity: a later version cannot change the `scope` of an existing provider, and the upgrade is refused if it tries. To move a service from one scope to the other, declare a new provider with a new `universalIdentifier` and drop the old one. Upgrading then deletes the old provider and every connection made with it through the regular disconnect path (`onDisconnectLogicFunctionUniversalIdentifier`, token revocation, channel cleanup), and members connect again through the new provider.
 
 Adding or reconnecting a **Just for me** connection requires the User Apps permission, and adding or reconnecting a **Workspace shared** one requires the Workspace Apps permission.
 

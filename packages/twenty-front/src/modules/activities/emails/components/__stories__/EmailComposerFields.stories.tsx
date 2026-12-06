@@ -87,3 +87,17 @@ export const SharedDraft: Story = {
     await waitFor(() => expect(secondBody).toHaveTextContent('Shared reply'));
   },
 };
+
+export const RowLabelFocusesInput: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    for (const label of ['Subject', 'To']) {
+      const [row] = await canvas.findAllByRole('group', { name: label });
+
+      await userEvent.click(within(row).getByText(label));
+
+      await expect(row.querySelector('input')).toHaveFocus();
+    }
+  },
+};

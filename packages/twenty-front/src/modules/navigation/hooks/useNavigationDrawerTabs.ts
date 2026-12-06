@@ -3,12 +3,13 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import {
   IconComment,
   type IconComponent,
-  IconHome,
   IconInbox,
   IconSettings,
 } from 'twenty-ui/icon';
 
+import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { NAVIGATION_DRAWER_MODE_ORDER } from '@/navigation/constants/NavigationDrawerModeOrder';
+import { isNavigationDrawerTabShown } from '@/navigation/utils/isNavigationDrawerTabShown';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import {
   type NavigationDrawerActiveTab,
@@ -34,9 +35,14 @@ export const useNavigationDrawerTabs = (): NavigationDrawerTabOption[] => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
+  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
+  );
   const isWorkspaceSuspended = useIsWorkspaceActivationStatusEqualsTo(
     WorkspaceActivationStatus.SUSPENDED,
   );
+  const { homeNavigationMenuTabLabel, HomeNavigationMenuTabIcon } =
+    useHomeNavigationMenuTab();
 
   // The route guard holds a suspended workspace on billing settings, so other tabs would bounce back.
   if (isWorkspaceSuspended) {
@@ -48,8 +54,8 @@ export const useNavigationDrawerTabs = (): NavigationDrawerTabOption[] => {
     Omit<NavigationDrawerTabOption, 'tab'>
   > = {
     [NAVIGATION_DRAWER_TABS.NAVIGATION_MENU]: {
-      Icon: IconHome,
-      label: t`Home`,
+      Icon: HomeNavigationMenuTabIcon,
+      label: homeNavigationMenuTabLabel,
     },
     [NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY]: isAiChatInboxEnabled
       ? { Icon: IconInbox, label: t`Inbox` }
@@ -60,7 +66,11 @@ export const useNavigationDrawerTabs = (): NavigationDrawerTabOption[] => {
     },
   };
 
-  return NAVIGATION_DRAWER_MODE_ORDER.filter(
-    (tab) => tab !== NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY || hasAiPermission,
+  return NAVIGATION_DRAWER_MODE_ORDER.filter((tab) =>
+    isNavigationDrawerTabShown({
+      tab,
+      hasAiPermission,
+      isCustomizableSidebarEnabled,
+    }),
   ).map((tab) => ({ ...navigationDrawerTabDisplays[tab], tab }));
 };

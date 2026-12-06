@@ -30,6 +30,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   viewField: {
     view: true,
     fieldMetadata: true,
+    fieldMetadataOption: true,
     objectMetadata: true,
     viewFieldGroup: true,
   },
@@ -102,12 +103,25 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   pageLayout: {
     objectMetadata: true,
     pageLayoutTab: true,
+    pageLayoutFilter: true,
   },
   pageLayoutTab: {
     pageLayout: true,
+    fieldMetadata: true,
+  },
+  pageLayoutFilterBinding: {
+    pageLayoutFilter: true,
+    pageLayoutTab: true,
+    pageLayoutWidget: true,
+    fieldMetadata: true,
+  },
+  pageLayoutFilter: {
+    pageLayout: true,
+    fieldMetadata: true,
   },
   pageLayoutWidget: {
     objectMetadata: true,
+    pageLayout: true,
     pageLayoutTab: true,
     frontComponent: true,
     fieldMetadata: true,
@@ -141,6 +155,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   messagingProvider: {
     connectionProvider: true,
     logicFunction: true,
+  },
+  eventMetadata: {
+    objectMetadata: true,
   },
   searchFieldMetadata: {
     objectMetadata: true,

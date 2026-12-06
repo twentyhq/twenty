@@ -14,11 +14,7 @@ const StyledReasoningText = styled.div`
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.regular};
   line-height: ${themeCssVariables.text.lineHeight.lg};
-  padding-left: calc(
-    ${themeCssVariables.icon.size.sm} * 1px + ${themeCssVariables.spacing[2]}
-  );
 
-  // reasoning uses single newlines as line breaks, which markdown would collapse
   ${StyledParagraph} {
     white-space: pre-line;
   }

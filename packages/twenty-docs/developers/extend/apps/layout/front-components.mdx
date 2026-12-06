@@ -144,9 +144,9 @@ export default defineSettingsMenuItem({
 
 The menu item points at the front component rather than the component declaring itself a settings entry. One component can therefore back several menu items, and an item can be repointed at a different component without touching either.
 
-Each item renders as a tab on the app's page under **Settings > Apps**, after **General**, in `position` order.
+Each item renders as a tab on the app's page under **Settings > Apps**, after **Overview**, in `position` order.
 
-Declare as many as you need. Twenty's own **General** item — auto-upgrade, App URL and connections — always comes first and cannot be overridden by an app; App URL only shows when the app has HTTP-triggered functions.
+Declare as many as you need. Twenty's own **Overview** tab — auto-upgrade, App URL and connections — always comes first and cannot be overridden by an app; App URL only shows when the app has HTTP-triggered functions.
 
 ### Fields
 
@@ -154,7 +154,7 @@ Declare as many as you need. Twenty's own **General** item — auto-upgrade, App
 | ----------------------------------- | ------------------------------------------------------------------------ |
 | `universalIdentifier`               | A UUID you generate once and own, stable across syncs                    |
 | `frontComponentUniversalIdentifier` | The `universalIdentifier` of the front component this item renders       |
-| `title`                             | The item's label. `General` is reserved and fails the build              |
+| `title`                             | The item's label. `General` and `Overview` are reserved.                 |
 | `icon` _(optional)_                 | Icon name, resolved client-side; an unknown name falls back to a default |
 | `position` _(optional)_             | Sort order, ascending. Defaults to `0`                                   |
 | `scope` _(optional)_                | `WORKSPACE` (default) or `USER`                                          |
@@ -168,7 +168,7 @@ Each item's tab is addressed by a hash in the page URL, so you can link to it di
 
 A slug is lowercase kebab-case (letters, digits and single hyphens, such as `sync` or `sync-settings`) and at most 64 characters. `general` and `variables` are reserved for the built-in tabs, a UUID-shaped slug is refused because it could shadow another tab's link, and two items of one app cannot share a slug, even across scopes. The build and the sync both refuse a slug that breaks these rules.
 
-After a member connects or reconnects an account in **Settings > App preferences**, they land on the app's first `USER` item tab, in `position` order, or on **General** when the app declares none.
+After a member connects or reconnects an account in **Settings > App preferences**, they land on the app's first `USER` item tab, in `position` order, or on **Overview** when the app declares none.
 
 ### Workspace and user scope
 
@@ -531,19 +531,20 @@ export default defineFrontComponent({
 
 Available hooks:
 
-| Hook                                          | Returns                                          | Description                                                                                                      |
-| --------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `useUserId()`                                 | `string` or `null`                               | The current user's ID                                                                                            |
-| `useSelectedRecordIds()`                      | `string[]`                                       | All selected record IDs (empty array if none selected)                                                           |
-| `useSelectedRecordsFilter()`                  | `RecordGqlOperationFilter` or `null`             | Filter matching exactly the selected records, including under Select all                                         |
-| `useSelectedObjectMetadata()`                 | `FrontComponentSelectedObjectMetadata` or `null` | The object metadata associated with this front component's record context                                        |
-| `useRecordId()`                               | `string` or `null`                               | **Deprecated.** Use `useSelectedRecordIds()` instead                                                             |
-| `useFrontComponentId()`                       | `string`                                         | This component instance's ID                                                                                     |
-| `useTimelineActivityId()`                     | `string` or `null`                               | The current timeline activity ID when rendering a custom timeline row                                            |
-| `useColorScheme()`                            | `'light'` or `'dark'`                            | The host UI's active color scheme (`System` is already resolved)                                                 |
-| `useLocation()`                               | `FrontComponentLocation` or `null`               | The host route's pathname, query string, and hash, plus the host app's origin                                    |
-| `useToolCall()`                               | `FrontComponentToolCall` or `null`               | The AI tool call this component is rendering, when it was surfaced from a logic function's `toolTriggerSettings` |
-| `useFrontComponentExecutionContext(selector)` | varies                                           | Access the full execution context with a selector function                                                       |
+| Hook                                          | Returns                                           | Description                                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `useUserId()`                                 | `string` or `null`                                | The current user's ID                                                                                                        |
+| `useSelectedRecordIds()`                      | `string[]`                                        | All selected record IDs (empty array if none selected)                                                                       |
+| `useSelectedRecordsFilter()`                  | `RecordGqlOperationFilter` or `null`              | Filter matching exactly the selected records, including under Select all                                                     |
+| `useSelectedObjectMetadata()`                 | `FrontComponentSelectedObjectMetadata` or `null`  | The object metadata associated with this front component's record context                                                    |
+| `useRecordId()`                               | `string` or `null`                                | **Deprecated.** Use `useSelectedRecordIds()` instead                                                                         |
+| `useFrontComponentId()`                       | `string`                                          | This component instance's ID                                                                                                 |
+| `useTimelineActivityId()`                     | `string` or `null`                                | The current timeline activity ID when rendering a custom timeline row                                                        |
+| `useColorScheme()`                            | `'light'` or `'dark'`                             | The host UI's active color scheme (`System` is already resolved)                                                             |
+| `useLocation()`                               | `FrontComponentLocation` or `null`                | The host route's pathname, query string, and hash, plus the host app's origin                                                |
+| `useToolCall()`                               | `FrontComponentToolCall` or `null`                | The AI tool call this component is rendering, when it was surfaced from a logic function's `toolTriggerSettings`             |
+| `useToolCallApproval()`                       | `{ approve, reject, canAnswer, pendingDecision }` | Answers the approval that the component's card asks for. See [approval cards](/developers/extend/apps/logic/logic-functions) |
+| `useFrontComponentExecutionContext(selector)` | varies                                            | Access the full execution context with a selector function                                                                   |
 
 ### Object metadata
 
@@ -689,7 +690,7 @@ The following system variables are always available via `process.env`:
 
 Twenty also injects `TWENTY_FUNCTIONS_URL` into front components and logic functions: the base URL your app's HTTP-triggered logic functions are served from.
 
-It exists because that URL is not always the Twenty server itself. On Twenty Cloud, app routes are served on a dedicated per-workspace domain (`https://<your-workspace-subdomain>.withtwenty.com`, or the application's primary public domain when one is configured) so that app-authored responses run on their own origin rather than on the Twenty app origin. Self-hosted and local instances serve app routes under the `/s` prefix on the server itself and may not set the variable at all. Since the base URL varies per workspace and per instance, your code cannot hard-code it — the server injects the right value at runtime.
+It exists because that URL is not always the Twenty server itself. On Twenty Cloud, app routes are served on a dedicated per-workspace domain (`https://<your-workspace-subdomain>.withtwenty.com`, or the application's primary custom domain when it has one, see [where route pages run](/developers/extend/apps/logic/logic-functions#where-route-pages-run)) so that app-authored responses run on their own origin rather than on the Twenty app origin. Self-hosted and local instances serve app routes under the `/s` prefix on the server itself and may not set the variable at all. Since the base URL varies per workspace and per instance, your code cannot hard-code it — the server injects the right value at runtime.
 
 You rarely need to read it directly. Call your routes through `RestApiClient` with a `/s/`-prefixed path and the client resolves the URL for you: it strips the `/s` prefix and targets `TWENTY_FUNCTIONS_URL`, falling back to `<TWENTY_API_URL>/s` when the variable is not set. Use `resolveUrl('/s/<path>')` to get the absolute URL without sending a request, e.g. for a link. Read the variable directly only when building a URL by hand:
 
@@ -710,7 +711,6 @@ Front components can trigger navigation, modals, and notifications using functio
 | `enqueueSnackbar(params)`                          | Show a toast notification                                                                                                                                                                    |
 | `unmountFrontComponent()`                          | Unmount the component                                                                                                                                                                        |
 | `updateProgress(progress)`                         | Update a progress indicator                                                                                                                                                                  |
-| `setToolCallArguments(arguments)`                  | In a tool's approval card, replace the arguments that **Approve** submits. Ignored outside a pending approval                                                                                |
 | `uploadFile(file, { fieldMetadataId, fileName? })` | Upload a `Blob` into a FILES field; resolves to `{ status: 'uploaded', file: { fileId, path, url, size, mimeType } }` or `{ status: 'failed', reason: 'invalid-params' \| 'upload-failed' }` |
 
 Use `openCommandConfirmationModal` from `twenty-sdk/front-component` for dialogs. It accepts structured title, subtitle and button options, and resolves to `'confirm'` or `'cancel'`. Twenty owns the modal, focus management, dismissal and page scrolling. Front components must not render `Dialog`, `AlertDialog`, native `dialog` elements or native browser popovers directly. Supplying a local portal container does not make direct app-owned modality supported.
@@ -912,7 +912,7 @@ See the [public assets section](/developers/extend/apps/config/public-assets) fo
 
 ## Sharing dependencies across front components
 
-By default, every front component bundles its own copy of the libraries it imports, so an app with five components ships React five times. Declare shared dependencies in your app's `package.json` to build those libraries once and have every component of the app load them from a single cached file:
+Without shared dependencies, every front component bundles its own copy of the libraries it imports, so an app with five components ships React five times. Declare shared dependencies in your app's `package.json` to build those libraries once and have every component of the app load them from a single cached file. Apps scaffolded with `twenty app init` already share `react` and `react-dom/client`; add any other package your components import, such as a Twenty UI family:
 
 ```json package.json
 {
@@ -946,7 +946,7 @@ export default defineFrontComponent({
 A few things to know:
 
 - **One shared dependencies bundle per app.** The bundle is built from your app's own dependencies, so you keep full control of the versions you ship.
-- **List the exact specifiers you import.** `twenty-ui/primitives/input` and `twenty-ui/primitives/data-display` are two entries; a package name alone does not cover its subpaths. Listing `react` automatically covers `react/jsx-runtime`.
+- **List the exact specifiers you import.** `twenty-ui/primitives/input` and `twenty-ui/primitives/data-display` are two entries; a package name alone does not cover its subpaths. Listing `react` also shares `react/jsx-runtime`, and listing `react-dom/client` also shares `react-dom`.
 - **Share `react-dom/client` alongside `react`.** Every component renders through `createRoot`, so leaving it out means each component still bundles React DOM.
 - **The bundle is cached.** It is served under a content-hash URL with a long-lived immutable cache, so it is downloaded once and reused across all components of the app until one of its dependencies changes.
 - **Components that import none of the shared packages never download it.**
@@ -1213,7 +1213,7 @@ An orange dot in the workspace header indicates active capture. Hover over or se
 
 ### Embedded websites with media access
 
-To embed a phone or video tool, declare its HTTPS origin in your application's [`requestedIframeMediaPermissions`](/developers/extend/apps/config/application#embedded-website-media-access), with microphone and camera access set separately. Installing the app grants these websites to the workspace. Updates to published apps preserve existing grants and do not automatically grant additional media access. Locally synced development apps automatically receive the websites declared in their manifest. A member who can manage apps can approve new requests from the installed app's **General** tab, under **Embedded website media access** > **Review media access**. This approval uses a native browser confirmation showing the app, website origins, and requested microphone or camera access. Twenty reads the granted websites when a tab loads, so reload open Twenty tabs after installation or approval.
+To embed a phone or video tool, declare its HTTPS origin in your application's [`requestedIframeMediaPermissions`](/developers/extend/apps/config/application#embedded-website-media-access), with microphone and camera access set separately. Installing the app grants these websites to the workspace. Updates to published apps preserve existing grants and do not automatically grant additional media access. Locally synced development apps automatically receive the websites declared in their manifest. A member who can manage apps can approve new requests from the installed app's **Overview** tab, under **Embedded website media access** > **Review media access**. This approval uses a native browser confirmation showing the app, website origins, and requested microphone or camera access. Twenty reads the granted websites when a tab loads, so reload open Twenty tabs after installation or approval.
 
 Request the corresponding features on the iframe:
 

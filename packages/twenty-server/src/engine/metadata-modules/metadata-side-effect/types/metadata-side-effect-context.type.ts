@@ -2,4 +2,5 @@ import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-mana
 
 export type MetadataSideEffectContext = {
   buildOptions: WorkspaceMigrationBuilderOptions;
+  workspaceCustomApplicationUniversalIdentifier: string;
 };

@@ -49,13 +49,12 @@ const StyledTrack = styled.div<{ disabled: boolean }>`
   width: 100%;
 
   &:has(input:focus-visible) {
-    box-shadow: 0 0 0 3px ${themeCssVariables.color.blue3};
+    box-shadow: 0 0 0 3px ${themeCssVariables.accent.accent3};
   }
 `;
 
-// The handle centre sits on a dot, so the fill runs half a handle past it.
 const StyledFill = styled.div`
-  background: ${themeCssVariables.color.blue};
+  background: ${themeCssVariables.accent.accent9};
   border-radius: ${themeCssVariables.border.radius.sm};
   corner-shape: round;
   height: ${TRACK_HEIGHT_PX - 2 * TRACK_INSET_PX}px;
@@ -85,7 +84,7 @@ const StyledDot = styled.span<{ isReached: boolean }>`
   align-self: center;
   background: ${({ isReached }) =>
     isReached
-      ? // oxlint-disable-next-line twenty/no-hardcoded-colors -- Dots must remain translucent white over the blue track in both themes.
+      ? // oxlint-disable-next-line twenty/no-hardcoded-colors -- Dots must remain translucent white over the accent track in both themes.
         'rgba(255, 255, 255, 0.386)'
       : themeCssVariables.border.color.strong};
   border-radius: ${themeCssVariables.border.radius.rounded};
@@ -128,15 +127,12 @@ const StyledInput = styled.input`
 type AiModelTierSliderProps = {
   selectedTier: AiModelTier;
   onTierChange: (tier: AiModelTier) => void;
-  // Shown instead of the tier name, for an agent pinned to a specific model.
-  title?: string;
   disabled?: boolean;
 };
 
 export const AiModelTierSlider = ({
   selectedTier,
   onTierChange,
-  title,
   disabled = false,
 }: AiModelTierSliderProps) => {
   const { t } = useLingui();
@@ -155,7 +151,7 @@ export const AiModelTierSlider = ({
   return (
     <StyledContainer>
       <StyledHeader>
-        <StyledTitle>{title ?? resolvedTier.label}</StyledTitle>
+        <StyledTitle>{resolvedTier.label}</StyledTitle>
         <AiModelTierInformationButton resolvedTier={resolvedTier} />
       </StyledHeader>
       <StyledTrack

@@ -11,6 +11,7 @@ export const computeOrderedMigrationActions = (
 
     ...aggregatedOrchestratorActionsReport.index.delete,
     ...aggregatedOrchestratorActionsReport.fieldMetadataOption.delete,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilterBinding.delete,
     ...aggregatedOrchestratorActionsReport.fieldMetadata.delete,
     ...aggregatedOrchestratorActionsReport.objectMetadata.delete,
     ...aggregatedOrchestratorActionsReport.objectMetadata.create,
@@ -84,10 +85,6 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionRule.create,
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionRule.update,
 
-    ...aggregatedOrchestratorActionsReport.fieldPermission.delete,
-    ...aggregatedOrchestratorActionsReport.fieldPermission.create,
-    ...aggregatedOrchestratorActionsReport.fieldPermission.update,
-
     ...aggregatedOrchestratorActionsReport.rolePermissionFlag.delete,
     ...aggregatedOrchestratorActionsReport.permissionFlag.delete,
     ...aggregatedOrchestratorActionsReport.permissionFlag.create,
@@ -129,9 +126,15 @@ export const computeOrderedMigrationActions = (
 
     ...aggregatedOrchestratorActionsReport.pageLayout.update,
 
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilter.delete,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilter.create,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilter.update,
+
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.delete,
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.create,
     ...aggregatedOrchestratorActionsReport.pageLayoutWidget.update,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilterBinding.create,
+    ...aggregatedOrchestratorActionsReport.pageLayoutFilterBinding.update,
 
     // Widgets CASCADE on their tab, and tabs on their layout, so a widget moved off a dropped tab must be repointed before that tab or layout goes
     ...aggregatedOrchestratorActionsReport.pageLayoutTab.delete,
@@ -146,6 +149,10 @@ export const computeOrderedMigrationActions = (
       .create,
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionPredicateGroup
       .update,
+
+    ...aggregatedOrchestratorActionsReport.fieldPermission.delete,
+    ...aggregatedOrchestratorActionsReport.fieldPermission.create,
+    ...aggregatedOrchestratorActionsReport.fieldPermission.update,
 
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionPredicate.delete,
     ...aggregatedOrchestratorActionsReport.rowLevelPermissionPredicate.create,
@@ -170,6 +177,9 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.messagingProvider.update,
     ...aggregatedOrchestratorActionsReport.mcpServer.create,
     ...aggregatedOrchestratorActionsReport.mcpServer.update,
+    ...aggregatedOrchestratorActionsReport.eventMetadata.delete,
+    ...aggregatedOrchestratorActionsReport.eventMetadata.create,
+    ...aggregatedOrchestratorActionsReport.eventMetadata.update,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.delete,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.create,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.update,

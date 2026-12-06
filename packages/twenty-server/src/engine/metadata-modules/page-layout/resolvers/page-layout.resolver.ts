@@ -19,6 +19,8 @@ import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
+import { PageLayoutFilterDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter.dto';
+import { PageLayoutFilterService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter.service';
 import { PageLayoutTabDTO } from 'src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto';
 import { PageLayoutWidgetDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto';
 import { CreatePageLayoutInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/create-page-layout.input';
@@ -37,6 +39,7 @@ import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filt
 import { PAGE_LAYOUT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/constants/page-layout-read-access-policy.constant';
 import { PAGE_LAYOUT_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/constants/page-layout-write-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 
 @MetadataResolver(() => PageLayoutDTO)
 @UseInterceptors(WorkspaceMigrationGraphqlApiExceptionInterceptor)
@@ -44,6 +47,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 @UsePipes(ResolverValidationPipe)
 export class PageLayoutResolver {
   constructor(
+    private readonly pageLayoutFilterService: PageLayoutFilterService,
     private readonly pageLayoutService: PageLayoutService,
     private readonly pageLayoutUpdateService: PageLayoutUpdateService,
     private readonly pageLayoutResetService: PageLayoutResetService,
@@ -51,6 +55,7 @@ export class PageLayoutResolver {
   ) {}
 
   @ResolveField(() => String)
+  @UseGuards(NoPermissionGuard)
   async name(
     @Parent() pageLayout: PageLayoutDTO,
     @Context() context: { loaders: IDataloaders } & I18nContext,
@@ -73,6 +78,18 @@ export class PageLayoutResolver {
       overrides: undefined,
       property: 'name',
       i18nContext,
+    });
+  }
+
+  @ResolveField(() => [PageLayoutFilterDTO])
+  @UseGuards(NoPermissionGuard)
+  async filters(
+    @Parent() pageLayout: PageLayoutDTO,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<PageLayoutFilterDTO[]> {
+    return this.pageLayoutFilterService.findByPageLayout({
+      pageLayout,
+      workspaceId: workspace.id,
     });
   }
 

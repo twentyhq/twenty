@@ -1,22 +1,32 @@
 import { Injectable } from '@nestjs/common';
 
+import { getApplicationGrantRoleUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined, removeUndefinedFields } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { addRoleIdsToFlatAgentChatChannel } from 'src/engine/metadata-modules/agent-chat-channel/utils/add-role-ids-to-flat-agent-chat-channel.util';
+import { buildAgentChatChannelViewsToCreateForChannels } from 'src/engine/metadata-modules/agent-chat-channel/utils/build-agent-chat-channel-views-to-create-for-channels.util';
+import { buildAgentChatChannelViewsToCreate } from 'src/engine/metadata-modules/agent-chat-channel/utils/build-agent-chat-channel-views-to-create.util';
 import { buildAgentChatChannelRolesToCreate } from 'src/engine/metadata-modules/agent-chat-channel/utils/build-agent-chat-channel-roles-to-create.util';
 import { findAgentChatChannelRoleUniversalIdentifiersOrThrow } from 'src/engine/metadata-modules/agent-chat-channel/utils/find-agent-chat-channel-role-universal-identifiers-or-throw.util';
+import { findAgentChatChannelFlatViews } from 'src/engine/metadata-modules/agent-chat-channel/utils/find-agent-chat-channel-flat-views.util';
 import { findFlatAgentChatChannelOrThrow } from 'src/engine/metadata-modules/agent-chat-channel/utils/find-flat-agent-chat-channel-or-throw.util';
 import { validateAgentChatChannelNameOrThrow } from 'src/engine/metadata-modules/agent-chat-channel/utils/validate-agent-chat-channel-name-or-throw.util';
 import { type FlatAgentChatChannelWithRoleIds } from 'src/engine/metadata-modules/agent-chat-channel/types/flat-agent-chat-channel-with-role-ids.type';
 import { type FlatAgentChatChannelRole } from 'src/engine/metadata-modules/flat-agent-chat-channel-role/types/flat-agent-chat-channel-role.type';
 import { type FlatAgentChatChannel } from 'src/engine/metadata-modules/flat-agent-chat-channel/types/flat-agent-chat-channel.type';
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
+import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
+import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -140,6 +150,11 @@ export class AgentChatChannelMetadataService {
           workspaceCustomFlatApplication.universalIdentifier,
         now,
       }),
+      ...buildAgentChatChannelViewsToCreate({
+        channelId,
+        applicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+      }),
     });
 
     return this.findChannelOrThrow({ workspaceId, channelId });
@@ -181,6 +196,27 @@ export class AgentChatChannelMetadataService {
       flatEntityMaps: channelMaps.flatAgentChatChannelRoleMaps,
     });
 
+    // Grant roles are workspace-owned copies the application sync maintains
+    const grantRoleUniversalIdentifiers = new Set(
+      (
+        await this.applicationService.findManyInstalledFlatApplications(
+          workspaceId,
+        )
+      ).map((flatApplication) =>
+        getApplicationGrantRoleUniversalIdentifier({
+          grantedApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+        }),
+      ),
+    );
+    const workspaceChannelRoles = currentChannelRoles.filter(
+      ({ applicationId, roleUniversalIdentifier }) =>
+        applicationId === workspaceCustomFlatApplication.id &&
+        !grantRoleUniversalIdentifiers.has(roleUniversalIdentifier),
+    );
+
     const requestedRoleUniversalIdentifiers = isDefined(roleIds)
       ? findAgentChatChannelRoleUniversalIdentifiersOrThrow({
           flatRoleMaps: channelMaps.flatRoleMaps,
@@ -189,7 +225,7 @@ export class AgentChatChannelMetadataService {
       : undefined;
 
     const channelRolesToDelete = isDefined(requestedRoleUniversalIdentifiers)
-      ? currentChannelRoles.filter(
+      ? workspaceChannelRoles.filter(
           ({ roleUniversalIdentifier }) =>
             !requestedRoleUniversalIdentifiers.includes(
               roleUniversalIdentifier,
@@ -253,9 +289,16 @@ export class AgentChatChannelMetadataService {
       );
     const { flatAgentChatChannelMaps, flatAgentChatChannelRoleMaps } =
       await this.getChannelMaps(workspaceId);
-    const { flatNavigationMenuItemMaps } =
+    const { flatNavigationMenuItemMaps, flatViewMaps, flatViewFilterMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatNavigationMenuItemMaps'] },
+        {
+          workspaceId,
+          flatMapsKeys: [
+            'flatNavigationMenuItemMaps',
+            'flatViewMaps',
+            'flatViewFilterMaps',
+          ],
+        },
       );
     const channel = findFlatAgentChatChannelOrThrow({
       flatAgentChatChannelMaps,
@@ -275,11 +318,88 @@ export class AgentChatChannelMetadataService {
         flatEntityIds: channel.navigationMenuItemIds,
         flatEntityMaps: flatNavigationMenuItemMaps,
       }),
+      viewsToDelete: findAgentChatChannelFlatViews({
+        channelId,
+        flatViewMaps,
+        flatViewFilterMaps,
+      }),
     });
 
     return addRoleIdsToFlatAgentChatChannel({
       channel,
       flatAgentChatChannelRoleMaps,
+    });
+  }
+
+  // Twenty or the application would bring the channel back on its next sync
+  async assertChannelCanBeDeletedOrThrow({
+    workspaceId,
+    channel,
+  }: {
+    workspaceId: string;
+    channel: FlatAgentChatChannel;
+  }): Promise<void> {
+    if (belongsToTwentyStandardApp(channel)) {
+      throw new AiException(
+        'A standard channel cannot be deleted',
+        AiExceptionCode.CHAT_CHANNEL_IS_STANDARD,
+      );
+    }
+
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
+    if (channel.applicationId !== workspaceCustomFlatApplication.id) {
+      throw new AiException(
+        'A channel an application ships cannot be deleted',
+        AiExceptionCode.CHAT_CHANNEL_IS_FROM_APPLICATION,
+      );
+    }
+  }
+
+  async ensureChannelViewsExist(workspaceId: string): Promise<void> {
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+    const { flatAgentChatChannelMaps, flatViewMaps, flatViewFilterMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: [
+            'flatAgentChatChannelMaps',
+            'flatViewMaps',
+            'flatViewFilterMaps',
+          ],
+        },
+      );
+
+    const { viewsToCreate, viewFiltersToCreate, viewFieldsToCreate } =
+      buildAgentChatChannelViewsToCreateForChannels({
+        channelIds: Object.values(
+          flatAgentChatChannelMaps.byUniversalIdentifier,
+        )
+          .filter(isDefined)
+          .map(({ id }) => id),
+        flatViewMaps,
+        flatViewFilterMaps,
+        applicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+      });
+
+    if (viewsToCreate.length === 0) {
+      return;
+    }
+
+    await this.runMigration({
+      workspaceId,
+      applicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      viewsToCreate,
+      viewFiltersToCreate,
+      viewFieldsToCreate,
     });
   }
 
@@ -305,6 +425,10 @@ export class AgentChatChannelMetadataService {
     channelRolesToCreate = [],
     channelRolesToDelete = [],
     navigationMenuItemsToDelete = [],
+    viewsToCreate = [],
+    viewFiltersToCreate = [],
+    viewFieldsToCreate = [],
+    viewsToDelete = [],
   }: {
     workspaceId: string;
     applicationUniversalIdentifier: string;
@@ -314,6 +438,10 @@ export class AgentChatChannelMetadataService {
     channelRolesToCreate?: FlatEntityToCreateDeleteUpdate<'agentChatChannelRole'>['flatEntityToCreate'];
     channelRolesToDelete?: FlatAgentChatChannelRole[];
     navigationMenuItemsToDelete?: FlatNavigationMenuItem[];
+    viewsToCreate?: FlatEntityToCreateDeleteUpdate<'view'>['flatEntityToCreate'];
+    viewFiltersToCreate?: FlatEntityToCreateDeleteUpdate<'viewFilter'>['flatEntityToCreate'];
+    viewFieldsToCreate?: FlatEntityToCreateDeleteUpdate<'viewField'>['flatEntityToCreate'];
+    viewsToDelete?: FlatView[];
   }): Promise<void> {
     const result =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -333,6 +461,21 @@ export class AgentChatChannelMetadataService {
               flatEntityToCreate: [],
               flatEntityToUpdate: [],
               flatEntityToDelete: navigationMenuItemsToDelete,
+            },
+            view: {
+              flatEntityToCreate: viewsToCreate,
+              flatEntityToUpdate: [],
+              flatEntityToDelete: viewsToDelete,
+            },
+            viewFilter: {
+              flatEntityToCreate: viewFiltersToCreate,
+              flatEntityToUpdate: [],
+              flatEntityToDelete: [],
+            },
+            viewField: {
+              flatEntityToCreate: viewFieldsToCreate,
+              flatEntityToUpdate: [],
+              flatEntityToDelete: [],
             },
           },
           workspaceId,

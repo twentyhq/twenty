@@ -7,12 +7,16 @@ import { v4 as uuid } from 'uuid';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { CalDavInvitationService } from 'src/modules/calendar/calendar-event-creation-manager/drivers/caldav/services/caldav-invitation.service';
+import { pickCalDavEventCreationCalendar } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/pick-caldav-event-creation-calendar.util';
+import { toICalTimeZone } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/to-ical-time-zone.util';
 import {
   CalendarEventCreationException,
   CalendarEventCreationExceptionCode,
 } from 'src/modules/calendar/calendar-event-creation-manager/exceptions/calendar-event-creation.exception';
 import { type CalendarEventCreationDriver } from 'src/modules/calendar/calendar-event-creation-manager/interfaces/calendar-event-creation-driver.interface';
 import { type CalendarEventToCreate } from 'src/modules/calendar/calendar-event-creation-manager/types/calendar-event-to-create.type';
+import { toCalendarEventTemporalDateTime } from 'src/modules/calendar/calendar-event-creation-manager/utils/to-calendar-event-temporal-date-time.util';
+import { toICalRecurrenceRule } from 'src/modules/calendar/calendar-event-creation-manager/utils/to-ical-recurrence-rule.util';
 import { CalDavClientProvider } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/providers/caldav-client.provider';
 import { CalDavFetchEventsService } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/services/caldav-fetch-events.service';
 import { CalendarEventParticipantResponseStatus } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
@@ -41,8 +45,9 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         connectedAccount.id,
       );
 
-      const [targetCalendar] =
-        await this.calDavFetchEventsService.listEventCalendars(client);
+      const targetCalendar = pickCalDavEventCreationCalendar(
+        await this.calDavFetchEventsService.listEventCalendars(client),
+      );
 
       if (!targetCalendar) {
         throw new CalendarEventCreationException(
@@ -66,13 +71,36 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
       );
 
       const uid = uuid();
-      const calendar = ical({ prodId: '//Twenty//Calendar//EN' });
+      const { timeZoneId, vTimezoneBlock } = toICalTimeZone(input.timeZone);
+      const calendar = ical({
+        prodId: '//Twenty//Calendar//EN',
+        timezone: { name: null, generator: () => vTimezoneBlock },
+      });
+      const start = toCalendarEventTemporalDateTime({
+        isoDateTime: input.startsAt,
+        isFullDay: input.isFullDay,
+        timeZone: timeZoneId,
+      });
+      const end = toCalendarEventTemporalDateTime({
+        isoDateTime: input.endsAt,
+        isFullDay: input.isFullDay,
+        timeZone: timeZoneId,
+      });
+      const recurrenceRule = isDefined(input.recurrence)
+        ? toICalRecurrenceRule({
+            recurrence: input.recurrence,
+            isFullDay: input.isFullDay,
+            timeZone: timeZoneId,
+          })
+        : null;
 
       calendar.createEvent({
         id: uid,
-        start: new Date(input.startsAt),
-        end: new Date(input.endsAt),
+        start,
+        end,
         allDay: input.isFullDay,
+        timezone: input.isFullDay ? null : timeZoneId,
+        repeating: recurrenceRule,
         summary: input.title,
         description: input.description,
         location: input.location,
@@ -93,6 +121,13 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         filename,
         iCalString: calendar.toString(),
       });
+
+      if (!createResponse.ok) {
+        throw new CalendarEventCreationException(
+          `CalDAV server rejected event creation in ${targetCalendar.url}: ${createResponse.status} ${createResponse.statusText}`,
+          CalendarEventCreationExceptionCode.PROVIDER_REQUEST_FAILED,
+        );
+      }
 
       // Source the resource href from the server through the same path the
       // import keys on, so a later sync reconciles this event instead of

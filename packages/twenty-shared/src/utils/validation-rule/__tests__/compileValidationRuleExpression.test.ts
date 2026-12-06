@@ -1,10 +1,10 @@
-import { VALIDATION_RULE_EXPRESSION_MAX_LENGTH } from '@/constants/ValidationRuleExpressionMaxLength';
+import { EXPRESSION_MAX_LENGTH } from '@/constants/ExpressionMaxLength';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { compileValidationRuleExpression } from '@/utils/validation-rule/compileValidationRuleExpression';
 
-const COMPANY_FIELDS: ValidationRuleFieldDescriptor[] = [
+const COMPANY_FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'industry',
     type: FieldMetadataType.TEXT,
@@ -18,7 +18,7 @@ const COMPANY_FIELDS: ValidationRuleFieldDescriptor[] = [
   },
 ];
 
-const OPPORTUNITY_FIELDS: ValidationRuleFieldDescriptor[] = [
+const OPPORTUNITY_FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'stage',
     type: FieldMetadataType.SELECT,
@@ -80,8 +80,41 @@ describe('compileValidationRuleExpression', () => {
     });
   });
 
+  it('should accept a property read on any expression, as rules did before trees', () => {
+    expect(compile('(coalesce(amount, "")).currencyCode == "EUR"')).toEqual({
+      isValid: true,
+      bindings: { amount: 'opportunity-amount' },
+    });
+  });
+
   it('should accept now as a value', () => {
     expect(compile('isDefined(now)')).toEqual({ isValid: true, bindings: {} });
+  });
+
+  it.each([
+    ['upper()', 'upper takes 1 argument(s), but got 0'],
+    ['upper(stage, "b") == "A"', 'upper takes 1 argument(s), but got 2'],
+    ['isDefined(if(isQualified, stage))', 'if takes 3 argument(s), but got 2'],
+    [
+      'includes(tags) or isQualified',
+      'includes takes 2 argument(s), but got 1',
+    ],
+  ])(
+    'should reject a wrong argument count in %s',
+    (expression, errorMessage) => {
+      expect(compile(expression)).toMatchObject({
+        isValid: false,
+        errorCode: 'WRONG_ARGUMENT_COUNT',
+        errorMessage,
+      });
+    },
+  );
+
+  it('should accept the argument counts each function takes', () => {
+    expect(
+      compile('isDefined(coalesce(stage, "a", "b")) and roundTo(1, 2) > 0')
+        .isValid,
+    ).toBe(true);
   });
 
   it('should reject an unknown field', () => {
@@ -230,9 +263,9 @@ describe('compileValidationRuleExpression', () => {
   it('should reject an expression over the length cap', () => {
     expect(compile(`stage == "${'x'.repeat(2000)}"`)).toEqual({
       isValid: false,
-      errorMessage: `Expression is longer than ${VALIDATION_RULE_EXPRESSION_MAX_LENGTH} characters`,
+      errorMessage: `Expression is longer than ${EXPRESSION_MAX_LENGTH} characters`,
       errorCode: 'EXPRESSION_TOO_LONG',
-      errorParams: { maxLength: VALIDATION_RULE_EXPRESSION_MAX_LENGTH },
+      errorParams: { maxLength: EXPRESSION_MAX_LENGTH },
     });
   });
 });
@@ -283,5 +316,13 @@ describe('compileValidationRuleExpression with previous values', () => {
       errorCode: 'UNKNOWN_FIELD',
       errorParams: { fieldName: 'closeDate' },
     });
+  });
+  it('should reject an aggregate, which only a formula can compute', () => {
+    expect(
+      compileValidationRuleExpression({
+        expression: 'sum(amount.amountMicros) > 0',
+        fields: OPPORTUNITY_FIELDS,
+      }),
+    ).toMatchObject({ isValid: false, errorCode: 'AGGREGATE_NOT_ALLOWED' });
   });
 });

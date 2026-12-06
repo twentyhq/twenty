@@ -17,7 +17,7 @@ export class AgentChatThreadLifecycleListener {
     private readonly threadLifecycleService: AgentChatThreadLifecycleService,
   ) {}
 
-  @OnDatabaseBatchEvent('agentChatThread', DatabaseEventAction.DESTROYED)
+  @OnDatabaseBatchEvent('inboxThread', DatabaseEventAction.DESTROYED)
   async handleDestroyedThreads(
     payload: WorkspaceEventBatch<
       ObjectRecordDestroyEvent<AgentChatThreadWorkspaceEntity>

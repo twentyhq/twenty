@@ -1,4 +1,5 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { doesFieldMetadataItemMatchFieldMetadataId } from '@/object-metadata/utils/doesFieldMetadataItemMatchFieldMetadataId';
 import { getRelativeDateDisplayValue } from '@/object-record/object-filter-dropdown/utils/getRelativeDateDisplayValue';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { t } from '@lingui/core/macro';
@@ -37,6 +38,7 @@ const getPredicateValueLabel = ({
   field,
   workspaceMemberObjectMetadataItem,
   recordLabelById,
+  dateValueLabel,
 }: {
   predicate: Pick<
     RowLevelPermissionPredicate,
@@ -50,6 +52,7 @@ const getPredicateValueLabel = ({
     fields: Pick<FieldMetadataItem, 'id' | 'name' | 'label'>[];
   };
   recordLabelById?: Map<string, string>;
+  dateValueLabel?: string;
 }) => {
   if (isDefined(predicate.workspaceMemberFieldMetadataId)) {
     const workspaceMemberField = workspaceMemberObjectMetadataItem?.fields.find(
@@ -88,6 +91,10 @@ const getPredicateValueLabel = ({
     return getRelativeDateDisplayValue(relativeDateFilter).toLocaleLowerCase();
   }
 
+  if (isDefined(dateValueLabel)) {
+    return dateValueLabel;
+  }
+
   if (isNonEmptyString(predicate.value) || isNumber(predicate.value)) {
     return String(predicate.value);
   }
@@ -100,15 +107,20 @@ export const getRowLevelPermissionRuleLabel = ({
   objectMetadataItem,
   workspaceMemberObjectMetadataItem,
   recordLabelById,
+  getDateValueLabel,
 }: {
   predicates: RowLevelPermissionPredicate[];
   objectMetadataItem: {
-    fields: Pick<FieldMetadataItem, 'id' | 'label' | 'type'>[];
+    fields: Pick<
+      FieldMetadataItem,
+      'id' | 'label' | 'type' | 'relation' | 'morphRelations'
+    >[];
   };
   workspaceMemberObjectMetadataItem?: {
     fields: Pick<FieldMetadataItem, 'id' | 'name' | 'label'>[];
   };
   recordLabelById?: Map<string, string>;
+  getDateValueLabel?: (predicate: RowLevelPermissionPredicate) => string;
 }) => {
   const [firstPredicate, ...otherPredicates] = predicates;
 
@@ -116,10 +128,18 @@ export const getRowLevelPermissionRuleLabel = ({
     return '';
   }
 
-  const field = objectMetadataItem.fields.find(
-    (objectField) => objectField.id === firstPredicate.fieldMetadataId,
+  const field = objectMetadataItem.fields.find((objectField) =>
+    doesFieldMetadataItemMatchFieldMetadataId({
+      fieldMetadataItem: objectField,
+      fieldMetadataId: firstPredicate.fieldMetadataId,
+    }),
   );
   const fieldLabel = field?.label ?? t`Unknown field`;
+
+  const isDateValue =
+    isNonEmptyString(firstPredicate.value) &&
+    (field?.type === FieldMetadataType.DATE ||
+      field?.type === FieldMetadataType.DATE_TIME);
 
   const operandLabel = getOperandLabel(
     mapRLSOperandToRecordFilterOperand(firstPredicate.operand),
@@ -133,6 +153,9 @@ export const getRowLevelPermissionRuleLabel = ({
       field,
       workspaceMemberObjectMetadataItem,
       recordLabelById,
+      dateValueLabel: isDateValue
+        ? getDateValueLabel?.(firstPredicate)
+        : undefined,
     }),
   ]
     .filter(isNonEmptyString)

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useStore } from 'jotai';
 import {
   PUBLISH_FRONT_COMPONENT_TOOL_NAME,
   type ProposedToolCall,
@@ -7,6 +7,8 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { useRefreshFrontComponents } from '@/ai-chat/tool-calls/hooks/useRefreshFrontComponents';
+import { aiChatToolCallApprovalPendingResponseFamilyState } from '@/ai-chat/tool-calls/states/aiChatToolCallApprovalPendingResponseFamilyState';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 import { buildRejectedToolCallOutput } from '@/ai-chat/tool-calls/utils/buildRejectedToolCallOutput';
 
@@ -19,24 +21,30 @@ export const useAnswerToolCallApproval = ({
 }) => {
   const { refreshFrontComponents } = useRefreshFrontComponents();
   const { answerAiChatToolCall } = useAnswerAiChatToolCall();
-  const [pendingResponse, setPendingResponse] =
-    useState<ToolCallApprovalResponse | null>(null);
-  const [isFeedbackShown, setIsFeedbackShown] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const store = useStore();
+  const aiChatToolCallApprovalPendingResponse = useAtomFamilyStateValue(
+    aiChatToolCallApprovalPendingResponseFamilyState,
+    { toolCallId },
+  );
 
   const answerToolCallApproval = async (response: ToolCallApprovalResponse) => {
-    setPendingResponse(response);
+    const pendingResponseAtom =
+      aiChatToolCallApprovalPendingResponseFamilyState.atomFamily({
+        toolCallId,
+      });
+
+    if (isDefined(store.get(pendingResponseAtom))) {
+      return;
+    }
+
+    store.set(pendingResponseAtom, response);
 
     const isAnswered = await answerAiChatToolCall({
       toolCallId,
       response,
-      // Only a rejection is certain before the server answers: the approved call can still fail.
       optimisticToolOutput:
         response.decision === 'reject'
-          ? buildRejectedToolCallOutput({
-              proposal,
-              feedback: response.feedback,
-            })
+          ? buildRejectedToolCallOutput({ proposal })
           : undefined,
     });
 
@@ -48,16 +56,10 @@ export const useAnswerToolCallApproval = ({
       await refreshFrontComponents();
     }
 
-    // The card goes once its call is closed, so it stays disabled until then.
     if (!isAnswered) {
-      setPendingResponse(null);
+      store.set(pendingResponseAtom, null);
     }
   };
-
-  const trimmedFeedback = feedback.trim();
-  // feedback goes with either answer, so the agent hears it whatever the person decides
-  const feedbackFields =
-    trimmedFeedback.length > 0 ? { feedback: trimmedFeedback } : {};
 
   const approve = (
     approval: Omit<
@@ -65,24 +67,16 @@ export const useAnswerToolCallApproval = ({
       'decision' | 'feedback'
     >,
   ) => {
-    void answerToolCallApproval({
-      decision: 'approve',
-      ...approval,
-      ...feedbackFields,
-    });
+    void answerToolCallApproval({ decision: 'approve', ...approval });
   };
 
   const reject = () => {
-    void answerToolCallApproval({ decision: 'reject', ...feedbackFields });
+    void answerToolCallApproval({ decision: 'reject' });
   };
 
   return {
-    pendingResponse,
-    isAnswering: isDefined(pendingResponse),
-    isFeedbackShown,
-    showFeedback: () => setIsFeedbackShown(true),
-    feedback,
-    setFeedback,
+    pendingResponse: aiChatToolCallApprovalPendingResponse,
+    isAnswering: isDefined(aiChatToolCallApprovalPendingResponse),
     approve,
     reject,
   };

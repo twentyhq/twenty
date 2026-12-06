@@ -27,7 +27,7 @@ Acest flux de lucru folosește un **Manual Trigger** pentru ca utilizatorii să 
 ### Pasul 1: Configurați declanșatorul
 
 1. Accesați **Workflows** și creați un nou flux de lucru
-2. Selectați **Manual Trigger**
+2. Selectați **Lansare manuală** ca declanșator, cu disponibilitatea **Single**
 3. Alegeți obiectul la care doriți să atașați fișiere PDF (de ex., **Companie** sau **Oportunitate**)
 
 <Tip>
@@ -102,11 +102,12 @@ export const main = async (
   const response = await fetch(metadataGraphqlEndpoint, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${authToken}`
+        Authorization: `Bearer ${authToken}`,
+        'Content-Type': 'application/json',
       },
-      body: {
+      body: JSON.stringify({
         query: fieldMetadataIdQuery,
-      }
+      }),
     });
   const result = await response.json();
   const uploadFileFieldMetadataId = result.data.objects.edges.find(object => object.node.nameSingular === 'attachment').node.fieldsList.find(field => field.name === 'file').id;
@@ -279,11 +280,10 @@ export const main = async (
 
 ### Pasul 4: Testați și activați
 
-1. Salvați fluxul de lucru
+1. Activează fluxul de lucru (fluxurile de lucru manuale apar doar în înregistrări odată activate)
 2. Navigați la o înregistrare de tip Company
-3. Faceți clic pe meniul **⋮** și selectați fluxul dvs. de lucru
+3. Rulați fluxul de lucru din meniul de comandă (`Cmd+K`), sau din butonul său din bara de sus în cazul în care **Navbar** al triggerului este setat la fixat
 4. Verificați secțiunea **Attachments** din înregistrare pentru a confirma că PDF-ul a fost atașat
-5. Activați fluxul de lucru
 
 ## Combinare cu servicii de generare PDF
 
@@ -294,7 +294,7 @@ Pentru crearea de oferte sau facturi dinamice:
 | Pas | Acțiune                  | Scop                                                   |
 | --- | ------------------------ | ------------------------------------------------------ |
 | 1   | Manual Trigger (Company) | Utilizatorul inițiază dintr-o înregistrare             |
-| 2   | Căutare înregistrare     | Obțineți detalii despre Opportunity sau despre poziții |
+| 2   | Căutați Înregistrări     | Obțineți detalii despre Opportunity sau despre poziții |
 | 3   | Solicitare HTTP          | Apelați API-ul de generare PDF cu datele înregistrării |
 | 4   | Funcție logică           | Descărcați și atașați PDF-ul generat                   |
 

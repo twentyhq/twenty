@@ -28,6 +28,7 @@ export enum AiExceptionCode {
   CHAT_CHANNEL_NOT_EMPTY = 'CHAT_CHANNEL_NOT_EMPTY',
   CHAT_CHANNEL_BUSY = 'CHAT_CHANNEL_BUSY',
   CHAT_CHANNEL_IS_STANDARD = 'CHAT_CHANNEL_IS_STANDARD',
+  CHAT_CHANNEL_IS_FROM_APPLICATION = 'CHAT_CHANNEL_IS_FROM_APPLICATION',
   INVALID_CHAT_CHANNEL_NAME = 'INVALID_CHAT_CHANNEL_NAME',
   INVALID_CHAT_CHANNEL_ROLE = 'INVALID_CHAT_CHANNEL_ROLE',
   INVALID_CHAT_CHANNEL_DESTINATION = 'INVALID_CHAT_CHANNEL_DESTINATION',
@@ -42,7 +43,6 @@ export enum AiExceptionCode {
   RUN_AS_WORKSPACE_MEMBER_NOT_ALLOWED = 'RUN_AS_WORKSPACE_MEMBER_NOT_ALLOWED',
   RUN_AS_WORKSPACE_MEMBER_NOT_FOUND = 'RUN_AS_WORKSPACE_MEMBER_NOT_FOUND',
   RUN_AGENT_NOT_ALLOWED = 'RUN_AGENT_NOT_ALLOWED',
-  AGENT_PRIVACY_CHANGE_NOT_ALLOWED = 'AGENT_PRIVACY_CHANGE_NOT_ALLOWED',
   NO_FAILED_TURN_TO_RETRY = 'NO_FAILED_TURN_TO_RETRY',
   STREAM_INTERRUPTED = 'STREAM_INTERRUPTED',
   EVALUATION_MODEL_NOT_FOUND = 'EVALUATION_MODEL_NOT_FOUND',
@@ -100,6 +100,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`This channel is being changed. Try again in a moment.`;
     case AiExceptionCode.CHAT_CHANNEL_IS_STANDARD:
       return msg`Standard channels cannot be deleted.`;
+    case AiExceptionCode.CHAT_CHANNEL_IS_FROM_APPLICATION:
+      return msg`This channel comes with an app. Remove it from the app, or uninstall the app, to delete it.`;
     case AiExceptionCode.INVALID_CHAT_CHANNEL_NAME:
       return msg`A channel needs a name.`;
     case AiExceptionCode.INVALID_CHAT_CHANNEL_ROLE:
@@ -128,8 +130,6 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`Workspace member not found.`;
     case AiExceptionCode.RUN_AGENT_NOT_ALLOWED:
       return msg`This action is not available for your request.`;
-    case AiExceptionCode.AGENT_PRIVACY_CHANGE_NOT_ALLOWED:
-      return msg`Only the member who owns an agent can change who sees it.`;
     case AiExceptionCode.NO_FAILED_TURN_TO_RETRY:
       return msg`There is no failed message to retry.`;
     case AiExceptionCode.STREAM_INTERRUPTED:

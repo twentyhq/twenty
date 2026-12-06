@@ -18,7 +18,7 @@ export const useFieldsWidgetHiddenFields = ({
   viewId,
   objectNameSingular,
 }: UseFieldsWidgetHiddenFieldsParams) => {
-  const { view } = useViewById(viewId);
+  const { view, isViewLoading } = useViewById(viewId);
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
@@ -26,7 +26,7 @@ export const useFieldsWidgetHiddenFields = ({
   const visibleFields = useFieldsWidgetFields(objectMetadataItem);
 
   const hiddenFields = useMemo<FieldsWidgetGroupField[]>(() => {
-    if (!isDefined(objectMetadataItem)) {
+    if (!isDefined(objectMetadataItem) || isViewLoading) {
       return [];
     }
 
@@ -58,6 +58,7 @@ export const useFieldsWidgetHiddenFields = ({
           name: group.name,
           position: group.position,
           isVisible: group.isVisible,
+          isCollapsedByDefault: group.isCollapsedByDefault,
           fields,
         };
       });
@@ -91,7 +92,7 @@ export const useFieldsWidgetHiddenFields = ({
     }
 
     return [];
-  }, [objectMetadataItem, view, visibleFields]);
+  }, [objectMetadataItem, view, isViewLoading, visibleFields]);
 
   return { hiddenFields };
 };

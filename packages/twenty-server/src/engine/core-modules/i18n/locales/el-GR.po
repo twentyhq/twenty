@@ -42,6 +42,11 @@ msgstr "Το \"{0}\" δεν είναι έγκυρο υποπεδίο του \"{1
 msgid "\"{fieldName}\" received an invalid value."
 msgstr "\"{fieldName}\" έλαβε μη έγκυρη τιμή."
 
+#. js-lingui-id: fx2IXJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "\"{name}\" cannot be used in this visibility restriction"
+msgstr "Το \"{name}\" δεν μπορεί να χρησιμοποιηθεί σε αυτόν τον περιορισμό ορατότητας"
+
 #. js-lingui-id: SsRDX3
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-non-custom-fields.util.ts
 msgid "\"{payloadKey}\" is not a valid workspace member field."
@@ -50,25 +55,25 @@ msgstr "\"{payloadKey}\" δεν είναι ένα έγκυρο πεδίο μέλ
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} δεν ανήκει στο αντικείμενο στο οποίο παραπέμπει το {1}."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} δεν ανήκει στο αντικείμενο αυτού του γραφικού στοιχείου."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} πρέπει να είναι πεδίο συσχέτισης one-to-many ή many-to-one."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} πρέπει να είναι πεδίο συσχέτισης one-to-many."
 
@@ -111,15 +116,15 @@ msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "Βρέθηκαν {hostnameCount} ονόματα υποδοχής για το domain \"{domainName}\". Αναμένεται 1"
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} του {aggregateFieldLabel}"
 
 #. js-lingui-id: nzKj4z
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "{senderName} in {threadLabel}"
-msgstr ""
+msgstr "{senderName} στο {threadLabel}"
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -144,6 +149,12 @@ msgstr "Ένα στοιχείο μενού πλοήγησης {type} δεν μπ
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 msgid "A {type} navigation menu item cannot be placed inside a built-in section"
 msgstr "Ένα στοιχείο μενού πλοήγησης {type} δεν μπορεί να τοποθετηθεί μέσα σε μια ενσωματωμένη ενότητα"
+
+#. js-lingui-id: JGUR10
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
+msgid "A {type} navigation menu item cannot be placed inside the Home tab"
+msgstr "Ένα στοιχείο μενού πλοήγησης {type} δεν μπορεί να τοποθετηθεί μέσα στην καρτέλα Αρχική"
 
 #. js-lingui-id: OUcoW0
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -171,6 +182,11 @@ msgstr "Μαζική αποστολή email σε ένα κοινό, με στα�
 #: src/engine/core-modules/cache-lock/exceptions/cache-lock.exception.ts
 msgid "A cache lock error occurred."
 msgstr "Παρουσιάστηκε σφάλμα κλειδώματος cache."
+
+#. js-lingui-id: BGPUw0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "A calculation on related records cannot be sorted or limited"
+msgstr "Ένας υπολογισμός σε σχετικές εγγραφές δεν μπορεί να ταξινομηθεί ή να περιοριστεί"
 
 #. js-lingui-id: BdG91f
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -209,6 +225,11 @@ msgstr "Ένα φίλτρο γραφήματος δεν έχει πεδίο"
 msgid "A chart filter of widget \"{widgetTitle}\" has no field metadata universal identifier"
 msgstr "Ένα φίλτρο γραφήματος του γραφικού στοιχείου \"{widgetTitle}\" δεν έχει καθολικό αναγνωριστικό μεταδεδομένων πεδίου"
 
+#. js-lingui-id: pSJj6s
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-label.util.ts
+msgid "A column name cannot be empty"
+msgstr "Το όνομα της στήλης δεν μπορεί να είναι κενό"
+
 #. js-lingui-id: aFbjy7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -231,6 +252,16 @@ msgstr "Υπάρχει ήδη πάροχος σύνδεσης με αυτό το
 msgid "A connection provider with this name already exists for this application."
 msgstr "Υπάρχει ήδη πάροχος σύνδεσης με αυτό το όνομα για αυτήν την εφαρμογή."
 
+#. js-lingui-id: v8qK2D
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "A count of related records cannot have a related record field"
+msgstr "Μια καταμέτρηση σχετικών εγγραφών δεν μπορεί να έχει πεδίο σχετικής εγγραφής"
+
+#. js-lingui-id: J6ov1V
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "A count of related records cannot use a field"
+msgstr "Μια καταμέτρηση σχετικών εγγραφών δεν μπορεί να χρησιμοποιεί πεδίο"
+
 #. js-lingui-id: TjN8GI
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -243,10 +274,22 @@ msgstr "Ένας πίνακας ελέγχου"
 msgid "A database event trigger in this application is invalid."
 msgstr "Ένα έναυσμα συμβάντος βάσης δεδομένων σε αυτή την εφαρμογή δεν είναι έγκυρο."
 
+#. js-lingui-id: ePuBKW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A date filter cannot have a source field"
+msgstr "Ένα φίλτρο ημερομηνίας δεν μπορεί να έχει πεδίο προέλευσης"
+
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
 msgstr "Ένα απενεργοποιημένο πεδίο δεν μπορεί να εμφανιστεί σε μια στήλη"
+
+#. js-lingui-id: ef/Kdg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "A deactivated field cannot be used to filter or sort related records"
+msgstr "Ένα απενεργοποιημένο πεδίο δεν μπορεί να χρησιμοποιηθεί για φιλτράρισμα ή ταξινόμηση σχετικών εγγραφών"
 
 #. js-lingui-id: Fypv4q
 #: src/engine/core-modules/getting-started/constants/getting-started-handover-workflow.constant.ts
@@ -262,6 +305,51 @@ msgstr "Παρουσιάστηκε σφάλμα διαχειριστή DNS."
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
 msgstr "Υπάρχει ήδη πεδίο με αυτό το όνομα."
+
+#. js-lingui-id: wsGP6b
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "A filter binding cannot be moved to another filter or widget"
+msgstr "Μια σύνδεση φίλτρου δεν μπορεί να μετακινηθεί σε άλλο φίλτρο ή γραφικό στοιχείο"
+
+#. js-lingui-id: FEJqdp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter cannot be moved to another page layout"
+msgstr "Ένα φίλτρο δεν μπορεί να μετακινηθεί σε άλλη διάταξη σελίδας"
+
+#. js-lingui-id: lDO6A7
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "A formula cannot read its own value, directly or through other formulas"
+msgstr "Ένας τύπος δεν μπορεί να διαβάσει τη δική του τιμή, άμεσα ή μέσω άλλων τύπων"
+
+#. js-lingui-id: +dWILy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
+msgstr "Ένας τύπος που υπολογίζεται κατά την ανάγνωση δεν μπορεί να ευρετηριοποιηθεί. Υπολογίστε τον πρώτα κατά την αποθήκευση ή στο παρασκήνιο."
+
+#. js-lingui-id: 01ujS8
+#: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
+msgid "A formula field cannot be edited."
+msgstr "Δεν είναι δυνατή η επεξεργασία ενός πεδίου φόρμουλας."
+
+#. js-lingui-id: Mx5uL9
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "A formula field cannot be searched"
+msgstr "Δεν είναι δυνατή η αναζήτηση ενός πεδίου φόρμουλας"
+
+#. js-lingui-id: qD6oq6
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "A formula field cannot be unique"
+msgstr "Ένα πεδίο φόρμουλας δεν μπορεί να είναι μοναδικό"
+
+#. js-lingui-id: Ie62ou
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "A formula needs an expression"
+msgstr "Μια φόρμουλα απαιτεί μια έκφραση"
+
+#. js-lingui-id: yCrWFs
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-name-read-by-formulas.util.ts
+msgid "A formula reads this field, so it cannot be named \"{name}\""
+msgstr "Μια φόρμουλα διαβάζει αυτό το πεδίο, επομένως δεν μπορεί να ονομαστεί \"{name}\""
 
 #. js-lingui-id: L6D4W7
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -304,6 +392,28 @@ msgstr "Ένας σύνδεσμος που παρακολουθείται σε �
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
 msgstr "Ένα email μάρκετινγκ μπορεί να σταλεί μόνο σε έναν παραλήπτη κάθε φορά, ώστε κάθε άτομο να λαμβάνει τον δικό του σύνδεσμο κατάργησης εγγραφής."
+
+#. js-lingui-id: TS5uum
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-restriction-errors.util.ts
+msgid "A marketplace application cannot declare row-level rules or field permissions"
+msgstr "Μια εφαρμογή marketplace δεν μπορεί να δηλώνει κανόνες σε επίπεδο γραμμής ή δικαιώματα πεδίων"
+
+#. js-lingui-id: bH9jpk
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-restriction-errors.util.ts
+msgid "A marketplace application cannot declare row-level rules or field permissions."
+msgstr "Μια εφαρμογή marketplace δεν μπορεί να δηλώνει κανόνες σε επίπεδο γραμμής ή δικαιώματα πεδίων."
+
+#. js-lingui-id: +//ajp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
+msgid "A marketplace application role can only be assigned to agents"
+msgstr "Ένας ρόλος εφαρμογής marketplace μπορεί να εκχωρηθεί μόνο σε πράκτορες"
+
+#. js-lingui-id: BRZH6M
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
+msgid "A marketplace application role can only be assigned to agents."
+msgstr "Ένας ρόλος εφαρμογής marketplace μπορεί να εκχωρηθεί μόνο σε πράκτορες."
 
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
@@ -355,9 +465,21 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "Ένα στοιχείο πλοήγησης δεν μπορεί να περιέχει ταυτόχρονα μια διαδρομή και ένα αντικείμενο στόχου πλοήγησης"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "Ένα γραφικό στοιχείο ένθετης σχέσης πρέπει να χρησιμοποιεί τη διάταξη πίνακα."
+
+#. js-lingui-id: +qTJHH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
+msgid "A nested unreadable field cannot be tied to a row level permission rule"
+msgstr "Ένα ένθετο μη αναγνώσιμο πεδίο δεν μπορεί να συνδεθεί με έναν κανόνα δικαιωμάτων επιπέδου γραμμής"
+
+#. js-lingui-id: +cMY8o
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
+msgid "A nested unreadable field cannot use itself as its source"
+msgstr "Ένα ένθετο μη αναγνώσιμο πεδίο δεν μπορεί να χρησιμοποιεί τον εαυτό του ως πηγή"
 
 #. js-lingui-id: ChJFls
 #: src/modules/calendar/calendar-event-import-manager/drivers/exceptions/calendar-event-import-driver.exception.ts
@@ -381,10 +503,25 @@ msgctxt "objectMetadata.description"
 msgid "A note target"
 msgstr "Ένας στόχος σημειώματος"
 
+#. js-lingui-id: PqP6rg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "A one-to-many morph relation cannot be compared directly, go through the relation to compare a field of its records"
+msgstr "Μια μορφική σχέση ένα-προς-πολλά δεν μπορεί να συγκριθεί απευθείας, περάστε από τη σχέση για να συγκρίνετε ένα πεδίο των εγγραφών της"
+
+#. js-lingui-id: s0zuRf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "A one-to-many relation only supports the IS_EMPTY and IS_NOT_EMPTY operands, go through the relation to compare a field of its records"
+msgstr "Μια σχέση ένα-προς-πολλά υποστηρίζει μόνο τους τελεστές IS_EMPTY και IS_NOT_EMPTY, περάστε από τη σχέση για να συγκρίνετε ένα πεδίο των εγγραφών της"
+
 #. js-lingui-id: IaspUK
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-page-layout-reference-cross-entity.util.ts
 msgid "A page layout navigation menu item can only point to a standalone page"
 msgstr "Ένα στοιχείο μενού πλοήγησης διάταξης σελίδας μπορεί να δείχνει μόνο σε μια αυτόνομη σελίδα"
+
+#. js-lingui-id: VNDAe8
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
+msgstr "Μια διάταξη σελίδας με φίλτρα δεν μπορεί να γίνει διάταξη σελίδας τύπου {pageLayoutType}"
 
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -445,15 +582,35 @@ msgctxt "objectMetadata.description"
 msgid "A recording of a meeting"
 msgstr "Μια ηχογράφηση μιας συνάντησης"
 
-#. js-lingui-id: p5HHUZ
+#. js-lingui-id: l+tyko
+#: src/modules/calendar/calendar-event-creation-manager/utils/normalize-calendar-event-recurrence.util.ts
+msgid "A recurrence ends either on recurrence.endDate or after recurrence.endOccurrenceCount, not both"
+msgstr "Μια επανάληψη λήγει είτε στο recurrence.endDate είτε μετά από recurrence.endOccurrenceCount, όχι και στα δύο"
+
+#. js-lingui-id: TmGFqW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
-msgid "A related record field can only be shown on a many-to-one relation field"
-msgstr "Ένα πεδίο σχετικής εγγραφής μπορεί να εμφανιστεί μόνο σε ένα πεδίο σχέσης πολλά-προς-ένα"
+msgid "A related record field can only be shown on a many-to-one relation field, or on a one-to-many relation field with a relation scope"
+msgstr "Ένα πεδίο σχετικής εγγραφής μπορεί να εμφανιστεί μόνο σε πεδίο σχέσης πολλά-προς-ένα ή σε πεδίο σχέσης ένα-προς-πολλά με πεδίο εφαρμογής σχέσης"
 
 #. js-lingui-id: OWEGoP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A related record's relation cannot be shown in a column"
 msgstr "Η σχέση μιας σχετικής εγγραφής δεν μπορεί να εμφανιστεί σε μια στήλη"
+
+#. js-lingui-id: iBsZzI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "A related record's relation cannot be used to filter or sort"
+msgstr "Η σχέση μιας σχετικής εγγραφής δεν μπορεί να χρησιμοποιηθεί για φιλτράρισμα ή ταξινόμηση"
+
+#. js-lingui-id: OrK1uF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
+msgid "A relation scope can only be set on a one-to-many relation field"
+msgstr "Ένα πεδίο εφαρμογής σχέσης μπορεί να οριστεί μόνο σε πεδίο σχέσης ένα-προς-πολλά"
+
+#. js-lingui-id: +RRVJJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "A relation scope related record field can only be used on a many-to-one relation field"
+msgstr "Ένα πεδίο σχετικής εγγραφής στο πεδίο εφαρμογής σχέσης μπορεί να χρησιμοποιηθεί μόνο σε πεδίο σχέσης πολλά-προς-ένα"
 
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -644,6 +801,16 @@ msgstr "Παρουσιάστηκε σφάλμα πεδίου προβολής."
 msgid "A view field group error occurred."
 msgstr "Παρουσιάστηκε σφάλμα ομάδας πεδίων προβολής."
 
+#. js-lingui-id: Aexevl
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-label.util.ts
+msgid "A view field label cannot be empty, use null to show the default label"
+msgstr "Η ετικέτα πεδίου προβολής δεν μπορεί να είναι κενή, χρησιμοποιήστε null για να εμφανιστεί η προεπιλεγμένη ετικέτα"
+
+#. js-lingui-id: JmypXw
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-label.util.ts
+msgid "A view field label cannot be longer than {IDENTIFIER_MAX_CHAR_LENGTH} characters"
+msgstr "Η ετικέτα πεδίου προβολής δεν μπορεί να έχει περισσότερους από {IDENTIFIER_MAX_CHAR_LENGTH} χαρακτήρες"
+
 #. js-lingui-id: syBxwN
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "A view filter cannot stay in a view filter group that is being removed"
@@ -674,6 +841,18 @@ msgstr "Παρουσιάστηκε σφάλμα ομάδας προβολής."
 msgid "A view sort error occurred."
 msgstr "Παρουσιάστηκε σφάλμα ταξινόμησης προβολής."
 
+#. js-lingui-id: r0+ZZA
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A visibleItemLimit is only allowed on SECTION type"
+msgstr "Ένα visibleItemLimit επιτρέπεται μόνο στον τύπο SECTION"
+
+#. js-lingui-id: +DI2pX
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A visibleItemLimit must be an integer between {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} and {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX}"
+msgstr "Το visibleItemLimit πρέπει να είναι ακέραιος αριθμός μεταξύ των {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} και {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX}"
+
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "A webhook with this configuration already exists."
@@ -695,6 +874,21 @@ msgstr "Μια εκτέλεση ροής εργασίας"
 msgctxt "objectMetadata.description"
 msgid "A workspace member"
 msgstr "Ένα μέλος χώρου εργασίας"
+
+#. js-lingui-id: EAIj51
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "A workspace member relation filter needs a field and at least one value"
+msgstr "Ένα φίλτρο σχέσης μέλους χώρου εργασίας χρειάζεται ένα πεδίο και τουλάχιστον μία τιμή"
+
+#. js-lingui-id: mZ5k8L
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "A workspace member relation filter needs a workspace member relation"
+msgstr "Ένα φίλτρο σχέσης μέλους χώρου εργασίας χρειάζεται μια σχέση μέλους χώρου εργασίας"
+
+#. js-lingui-id: /WlOrK
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "A workspace member relation needs the field to read on its related records"
+msgstr "Μια σχέση μέλους χώρου εργασίας χρειάζεται το πεδίο που θα διαβάζει στις σχετιζόμενες εγγραφές της"
 
 #. js-lingui-id: ysZV7o
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
@@ -747,7 +941,9 @@ msgid "Access token not found."
 msgstr "Το διακριτικό πρόσβασης δεν βρέθηκε."
 
 #. js-lingui-id: 4MiH8E
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Account Owner"
 msgstr "Ιδιοκτήτης Λογαριασμού"
@@ -920,6 +1116,11 @@ msgstr "Ο πράκτορας \"{label}\" είναι αρχειοθετημέν�
 msgid "Agent \"{label}\" is archived."
 msgstr "Ο πράκτορας \"{label}\" είναι αρχειοθετημένος."
 
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr "Το eventUniversalIdentifier ενεργοποίησης συμβάντος της εφαρμογής Agent πρέπει να είναι UUID"
+
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -1081,6 +1282,12 @@ msgstr "Στροφές πράκτορα"
 msgid "Agent with name \"{name}\" already exists"
 msgstr "Υπάρχει ήδη πράκτορας με το όνομα \"{name}\""
 
+#. js-lingui-id: 6KWIu6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Agents"
+msgstr "Πράκτορες"
+
 #. js-lingui-id: wqJIjz
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-base-graph-fields.util.ts
 msgid "Aggregate field is required for graph widget"
@@ -1204,6 +1411,11 @@ msgstr "Υπάρχει ήδη πράκτορας με αυτό το όνομα"
 msgid "An agent with this name already exists."
 msgstr "Υπάρχει ήδη πράκτορας με αυτό το όνομα."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "Μια εφαρμογή μπορεί να δηλώσει έως {MAX_ALLOWED_OUTBOUND_HOSTS} επιτρεπόμενους εξερχόμενους κεντρικούς υπολογιστές"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -1252,6 +1464,21 @@ msgstr "Παρουσιάστηκε σφάλμα με τα δεδομένα τη�
 #: src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service.ts
 msgid "An error occurred."
 msgstr "Παρουσιάστηκε ένα σφάλμα."
+
+#. js-lingui-id: tu7jLy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event property references an object that does not exist"
+msgstr "Μια ιδιότητα συμβάντος αναφέρεται σε ένα αντικείμενο που δεν υπάρχει"
+
+#. js-lingui-id: o/4JpS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event with this name already exists for this application"
+msgstr "Υπάρχει ήδη ένα συμβάν με αυτό το όνομα για αυτήν την εφαρμογή"
+
+#. js-lingui-id: pb8I0K
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "An event with this name already exists for this application."
+msgstr "Υπάρχει ήδη ένα συμβάν με αυτό το όνομα για αυτήν την εφαρμογή."
 
 #. js-lingui-id: CKXJCD
 #: src/engine/core-modules/record-export/__tests__/record-export-exception-filter.spec.ts
@@ -1714,6 +1941,12 @@ msgctxt "fieldMetadata.label"
 msgid "Assigned tasks"
 msgstr "Ανατεθειμένες εργασίες"
 
+#. js-lingui-id: n0weTx
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+msgctxt "view.name"
+msgid "Assigned to me"
+msgstr "Ανατεθειμένο σε εμένα"
+
 #. js-lingui-id: JytrLO
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-task-views.util.ts
 msgctxt "view.name"
@@ -1933,6 +2166,12 @@ msgctxt "fieldMetadata.label"
 msgid "Automatically assigned"
 msgstr "Ανατίθεται αυτόματα"
 
+#. js-lingui-id: J9HcLf
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
+msgctxt "navigationMenuItem.name"
+msgid "Automations"
+msgstr "Αυτοματοποιήσεις"
+
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1962,7 +2201,7 @@ msgid "Avatar URL"
 msgstr "Διεύθυνση URL άβαταρ"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "Μέσος όρος"
 
@@ -2134,7 +2373,7 @@ msgstr "Προσθέστε την ομάδα σας στο Twenty."
 #. js-lingui-id: pYD4lD
 #: src/engine/core-modules/web-push/web-push.exception.ts
 msgid "Browser notifications were set up with an outdated key. Reload the page to set them up again."
-msgstr ""
+msgstr "Οι ειδοποιήσεις του προγράμματος περιήγησης ρυθμίστηκαν με ένα παρωχημένο κλειδί. Επαναφορτώστε τη σελίδα για να τις ρυθμίσετε ξανά."
 
 #. js-lingui-id: 8pSVh1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-front-component-validator.service.ts
@@ -2322,6 +2561,12 @@ msgstr "Γεγονός Ημερολογίου"
 msgctxt "fieldMetadata.label"
 msgid "Calendar Event"
 msgstr "Γεγονός Ημερολογίου"
+
+#. js-lingui-id: r6+1Ni
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Calendar event copies synced from this member's calendars"
+msgstr "Αντίγραφα συμβάντων ημερολογίου που συγχρονίστηκαν από τα ημερολόγια αυτού του μέλους"
 
 #. js-lingui-id: OMhck0
 #: src/modules/calendar/calendar-event-creation-manager/exceptions/calendar-event-creation.exception.ts
@@ -2737,6 +2982,11 @@ msgstr "Δεν είναι δυνατή η χορήγηση δικαιώματο�
 msgid "Cannot have more than one active workflow version"
 msgstr "Δεν μπορεί να υπάρχει περισσότερη από μία ενεργή έκδοση ροής εργασίας"
 
+#. js-lingui-id: JsRMVQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
+msgstr "Δεν είναι δυνατή η ευρετηριοποίηση του πεδίου τύπου {fieldName}: υπολογίζεται κατά την ανάγνωση, επομένως δεν έχει αποθηκευμένη τιμή"
+
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
 msgid "Cannot manage a blocklist entry of another workspace member."
@@ -3026,6 +3276,12 @@ msgctxt "fieldMetadata.label"
 msgid "Chats"
 msgstr "Συνομιλίες"
 
+#. js-lingui-id: bK/UPN
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
+msgctxt "navigationMenuItem.name"
+msgid "Chats"
+msgstr "Συνομιλίες"
+
 #. js-lingui-id: 68T2AN
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
@@ -3055,10 +3311,47 @@ msgctxt "fieldMetadata.description"
 msgid "Chats tied to the opportunity"
 msgstr "Συνομιλίες που συνδέονται με την ευκαιρία"
 
+#. js-lingui-id: DV0ojP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a chart or record table."
+msgstr "Επιλέξτε ένα γράφημα ή έναν πίνακα εγγραφών."
+
+#. js-lingui-id: NvuLLS
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a date or date-time field."
+msgstr "Επιλέξτε ένα πεδίο ημερομηνίας ή ημερομηνίας-ώρας."
+
+#. js-lingui-id: lCaBzt
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a valid part of the field."
+msgstr "Επιλέξτε ένα έγκυρο τμήμα του πεδίου."
+
+#. js-lingui-id: LSi09r
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active field from the widget's object."
+msgstr "Επιλέξτε ένα ενεργό πεδίο από το αντικείμενο του γραφικού στοιχείου."
+
+#. js-lingui-id: it28xQ
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active field on the related record."
+msgstr "Επιλέξτε ένα ενεργό πεδίο στη σχετική εγγραφή."
+
+#. js-lingui-id: pBTyRI
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active filter on this layout."
+msgstr "Επιλέξτε ένα ενεργό φίλτρο σε αυτήν τη διάταξη."
+
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "Choose an active tab and a widget position matching its layout mode."
 msgstr "Επιλέξτε μια ενεργή καρτέλα και μια θέση widget που αντιστοιχεί στη λειτουργία διάταξής της."
+
+#. js-lingui-id: 4fbUaG
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active widget on this layout."
+msgstr "Επιλέξτε ένα ενεργό γραφικό στοιχείο σε αυτήν τη διάταξη."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -3070,10 +3363,36 @@ msgstr "Επιλέξτε έναν υπάρχοντα τύπο δραστηριό
 msgid "Choose one person or one role to share with."
 msgstr "Επιλέξτε ένα άτομο ή έναν ρόλο για κοινή χρήση."
 
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr "Επιλέξτε το συμβάν εφαρμογής που εκκινεί τη ροή εργασίας"
+
+#. js-lingui-id: 3amuX+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Choose the date field on each widget binding"
+msgstr "Επιλέξτε το πεδίο ημερομηνίας σε κάθε σύνδεση widget"
+
+#. js-lingui-id: 8+4T+u
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "Choose the field and the values to keep on the related records"
+msgstr "Επιλέξτε το πεδίο και τις τιμές που θα διατηρηθούν στις συσχετιζόμενες εγγραφές"
+
+#. js-lingui-id: IkeRn2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "Choose the field to read on the related records"
+msgstr "Επιλέξτε το πεδίο προς ανάγνωση στις σχετιζόμενες εγγραφές"
+
 #. js-lingui-id: dRdO/y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the object that emits this timeline activity type"
 msgstr "Επιλέξτε το αντικείμενο που εκπέμπει αυτόν τον τύπο δραστηριότητας χρονολογίου."
+
+#. js-lingui-id: fr9dvq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "Choose the relation of the workspace member to filter"
+msgstr "Επιλέξτε τη σχέση του μέλους του χώρου εργασίας για φιλτράρισμα"
 
 #. js-lingui-id: PDwfT5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -3776,43 +4095,43 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "Δεν ήταν δυνατός ο εντοπισμός του υπάρχοντος αντικειμένου για την τακτοποίηση του πεδίου προβολής του αναγνωριστικού της ετικέτας της σελίδας εγγραφής"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "Καταμέτρηση"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "Καταμέτρηση όλων"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "Καταμέτρηση κενών"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "Καταμέτρηση ψευδών"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "Καταμέτρηση μη κενών"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "Καταμέτρηση αληθών"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "Καταμέτρηση μοναδικών τιμών"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "Δημιουργία"
 
@@ -4066,6 +4385,16 @@ msgstr "Υγιεινή CRM"
 msgid "Cron pattern \"{pattern}\" is invalid"
 msgstr "Το μοτίβο Cron \"{pattern}\" δεν είναι έγκυρο"
 
+#. js-lingui-id: sJbCNC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
+msgid "Cron trigger spread must be between 2 minutes and 24 hours."
+msgstr "Η διασπορά του ενεργοποιητή Cron πρέπει να είναι μεταξύ 2 λεπτών και 24 ωρών."
+
+#. js-lingui-id: GbygrC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
+msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
+msgstr "Το spreadMs του ενεργοποιητή Cron πρέπει να είναι ακέραιος αριθμός μεταξύ των {CRON_TRIGGER_MIN_SPREAD_MS} και {CRON_TRIGGER_MAX_SPREAD_MS}"
+
 #. js-lingui-id: ViG9dm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
@@ -4135,6 +4464,11 @@ msgstr "Πίνακας ελέγχου"
 msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "Δημιουργία πίνακα ελέγχου"
+
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr "Τα φίλτρα του πίνακα ελέγχου είναι απενεργοποιημένα για αυτόν τον χώρο εργασίας."
 
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
@@ -4249,11 +4583,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "Απενεργοποίηση"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "Απενεργοποίηση Workflow"
+msgid "Deactivate Active Version"
+msgstr "Απενεργοποίηση ενεργής έκδοσης"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "Απενεργοποίηση ενεργής έκδοσης"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "Απενεργοποίηση έκδοσης"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -4484,8 +4830,8 @@ msgid "Default Workspace Member Layout"
 msgstr "Προεπιλεγμένη διάταξη μέλους χώρου εργασίας"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -4500,6 +4846,11 @@ msgstr "Διαγραφή"
 msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "Διαγραφή {objectLabel}"
+
+#. js-lingui-id: mEiksW
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Delete the indexes on this formula before computing it on read"
+msgstr "Διαγράψτε τα ευρετήρια αυτού του τύπου προτού τον υπολογίσετε κατά την ανάγνωση"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -4739,6 +5090,12 @@ msgstr "Ολοκληρώθηκε"
 #. js-lingui-id: uyJle/
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
+msgid "Done"
+msgstr "Ολοκληρώθηκε"
+
+#. js-lingui-id: yXCB4Q
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+msgctxt "view.name"
 msgid "Done"
 msgstr "Ολοκληρώθηκε"
 
@@ -5287,6 +5644,31 @@ msgctxt "fieldMetadata.label"
 msgid "Event ID"
 msgstr "ID Συμβάντος"
 
+#. js-lingui-id: zccZhJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event label is required"
+msgstr "Απαιτείται ετικέτα συμβάντος"
+
+#. js-lingui-id: WZZzB6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event name is required"
+msgstr "Απαιτείται όνομα συμβάντος"
+
+#. js-lingui-id: ElR3MZ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event not found"
+msgstr "Το συμβάν δεν βρέθηκε"
+
+#. js-lingui-id: ed1R08
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Event not found."
+msgstr "Το συμβάν δεν βρέθηκε."
+
 #. js-lingui-id: irEsRo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -5298,6 +5680,11 @@ msgstr "Συμμετέχοντες Συμβάντος"
 msgctxt "fieldMetadata.label"
 msgid "Event Participants"
 msgstr "Συμμετέχοντες Συμβάντος"
+
+#. js-lingui-id: h6h6j+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event property \"{propertyName}\" references object \"{objectUniversalIdentifier}\", which was not found"
+msgstr "Η ιδιότητα συμβάντος \"{propertyName}\" αναφέρεται στο αντικείμενο \"{objectUniversalIdentifier}\", το οποίο δεν βρέθηκε"
 
 #. js-lingui-id: lr7Nsq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5319,6 +5706,11 @@ msgstr "Στόχος συμβάντος"
 msgctxt "fieldMetadata.label"
 msgid "Event type"
 msgstr "Τύπος συμβάντος"
+
+#. js-lingui-id: zIUq08
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event with name {name} already exists for this application"
+msgstr "Υπάρχει ήδη συμβάν με το όνομα {name} για αυτήν την εφαρμογή"
 
 #. js-lingui-id: NZy2VR
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5598,6 +5990,16 @@ msgstr "Το πεδίο \"{relationFieldName}\" δεν είναι σχέση"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Field \"{workspaceMemberFieldName}\" is not a field of the workspaceMember object, the predicate would never apply"
 msgstr "Το πεδίο \"{workspaceMemberFieldName}\" δεν είναι πεδίο του αντικειμένου workspaceMember, το κατηγόρημα δεν θα εφαρμοζόταν ποτέ"
+
+#. js-lingui-id: moiE3i
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "Field \"{workspaceMemberRelationFieldName}\" is not a one-to-many relation of the workspaceMember object"
+msgstr "Το πεδίο \"{workspaceMemberRelationFieldName}\" δεν αποτελεί σχέση ένα-προς-πολλά του αντικειμένου workspaceMember"
+
+#. js-lingui-id: yfFA+h
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "Field \"{workspaceMemberRelationFilterFieldName}\" is not a select, text or boolean field of the related records"
+msgstr "Το πεδίο \"{workspaceMemberRelationFilterFieldName}\" δεν είναι πεδίο επιλογής, κειμένου ή Boolean των συσχετιζόμενων εγγραφών"
 
 #. js-lingui-id: CKPTLC
 #. placeholder {0}: query.objectName
@@ -5940,6 +6342,11 @@ msgstr "Αρχείο"
 msgid "File {fileId} is already associated with a permanent files field. Please re-upload the file."
 msgstr "Το αρχείο {fileId} είναι ήδη συσχετισμένο με ένα μόνιμο πεδίο αρχείων. Παρακαλούμε μεταφορτώστε ξανά το αρχείο."
 
+#. js-lingui-id: SsAfxz
+#: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
+msgid "File {fileId} is listed more than once. Please re-upload the file."
+msgstr "Το αρχείο {fileId} εμφανίζεται περισσότερες από μία φορές. Παρακαλούμε μεταφορτώστε ξανά το αρχείο."
+
 #. js-lingui-id: xiXoMW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "File {fileId} upload has not been completed. Please retry the upload."
@@ -6037,6 +6444,17 @@ msgstr "Αρχεία που επισυνάπτονται στο μήνυμα"
 msgid "Files field is not supported for unique fields"
 msgstr "Το πεδίο Files δεν υποστηρίζεται για μοναδικά πεδία"
 
+#. js-lingui-id: dI5BVJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "Filter binding not found"
+msgstr "Η σύνδεση φίλτρου δεν βρέθηκε"
+
+#. js-lingui-id: rhr0z0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filter label is required"
+msgstr "Απαιτείται ετικέτα φίλτρου"
+
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-select-option-error.util.ts
@@ -6047,6 +6465,11 @@ msgstr "Το φίλτρο στο \"{0}\" χρησιμοποιεί επιλογή
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "Ο τελεστής φίλτρου δεν υποστηρίζεται για αυτόν τον τύπο πεδίου"
+
+#. js-lingui-id: twPawb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "Filter the related records on one of their select, text or boolean fields"
+msgstr "Φιλτράρετε τις συσχετιζόμενες εγγραφές βάσει ενός από τα πεδία τους τύπου επιλογής, κειμένου ή Boolean"
 
 #. js-lingui-id: dzteua
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-select-option-error.util.ts
@@ -6063,8 +6486,13 @@ msgstr "Η τιμή του φίλτρου δεν είναι έγκυρη για 
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Δεν υποστηρίζεται φιλτράρισμα ή ταξινόμηση μέσω αυτής της σχέσης."
 
+#. js-lingui-id: cImqt9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filters can only be added to dashboards and standalone pages"
+msgstr "Τα φίλτρα μπορούν να προστεθούν μόνο σε πίνακες εργαλείων και αυτόνομες σελίδες"
+
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Εύρεση"
 
@@ -6087,7 +6515,7 @@ msgstr "Πρώτο φιλικό μήνυμα"
 #. js-lingui-id: 0QhRwZ
 #: src/engine/core-modules/user/utils/get-workspace-member-name-too-long-message.util.ts
 msgid "First name must be at most {WORKSPACE_MEMBER_NAME_MAX_LENGTH} characters."
-msgstr ""
+msgstr "Το όνομα πρέπει να έχει έως {WORKSPACE_MEMBER_NAME_MAX_LENGTH} χαρακτήρες."
 
 #. js-lingui-id: BUBVGN
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
@@ -6142,7 +6570,22 @@ msgstr "Η ενέργεια της φόρμας πρέπει να έχει το�
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Former member"
-msgstr ""
+msgstr "Πρώην μέλος"
+
+#. js-lingui-id: 9g4Ru/
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
+msgstr "Το πεδίο τύπου {fieldName} δεν μπορεί να υπολογίζεται κατά την ανάγνωση ενώ ευρετηριοποιείται από: {indexNamesText}"
+
+#. js-lingui-id: Ngac6o
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Formula fields are not enabled for this workspace"
+msgstr "Τα πεδία φόρμουλας δεν είναι ενεργοποιημένα σε αυτόν τον χώρο εργασίας"
+
+#. js-lingui-id: OXW0/Q
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr "Οι τύποι που υπολογίζονται κατά την αποθήκευση διαβάζουν αυτό το πεδίο, επομένως πρέπει να παραμείνει υπολογιζόμενο κατά την αποθήκευση: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -6393,17 +6836,29 @@ msgctxt "commandMenuItem.label"
 msgid "Go to {objectLabelPlural}"
 msgstr "Μετάβαση σε {objectLabelPlural}"
 
-#. js-lingui-id: tKVJbL
+#. js-lingui-id: RQG1+p
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Admin Panel Settings"
-msgstr "Μετάβαση στις ρυθμίσεις πίνακα διαχείρισης"
+msgid "Go to Admin Panel"
+msgstr "Μετάβαση στον Πίνακα Διαχείρισης"
 
-#. js-lingui-id: iLqs3S
+#. js-lingui-id: zPVvLp
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to AI Settings"
-msgstr "Μετάβαση στις ρυθμίσεις AI"
+msgid "Go to Agents"
+msgstr "Μετάβαση στους Πράκτορες"
+
+#. js-lingui-id: EiL/A6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Go to AI"
+msgstr "Μετάβαση στην ΤΝ"
+
+#. js-lingui-id: OVO+nS
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Go to Apps"
+msgstr "Μετάβαση στις Εφαρμογές"
 
 #. js-lingui-id: TndVqR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6411,71 +6866,65 @@ msgctxt "commandMenuItem.label"
 msgid "Go to Apps preferences"
 msgstr "Μετάβαση στις προτιμήσεις εφαρμογών"
 
-#. js-lingui-id: 60o/+J
+#. js-lingui-id: zsFm1q
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Apps Settings"
-msgstr "Μετάβαση στις ρυθμίσεις εφαρμογών"
+msgid "Go to Billing"
+msgstr "Μετάβαση στη Χρέωση"
 
-#. js-lingui-id: tlIbgN
+#. js-lingui-id: xk8nZG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Billing Settings"
-msgstr "Μετάβαση στις ρυθμίσεις χρέωσης"
+msgid "Go to Community"
+msgstr "Μετάβαση στην Κοινότητα"
 
-#. js-lingui-id: u5u/QJ
+#. js-lingui-id: TMv4vU
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Community Settings"
-msgstr "Μετάβαση στις ρυθμίσεις κοινότητας"
+msgid "Go to Data Model"
+msgstr "Μετάβαση στο Μοντέλο Δεδομένων"
 
-#. js-lingui-id: dZPXqH
+#. js-lingui-id: nvVoDQ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Data Model Settings"
-msgstr "Μετάβαση στις ρυθμίσεις μοντέλου δεδομένων"
+msgid "Go to Developers"
+msgstr "Μετάβαση στους Προγραμματιστές"
 
-#. js-lingui-id: SNbGsK
+#. js-lingui-id: YTMzOA
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Developers Settings"
-msgstr "Μετάβαση στις ρυθμίσεις προγραμματιστών"
+msgid "Go to Domains"
+msgstr "Μετάβαση στους Τομείς"
 
-#. js-lingui-id: OLopIl
+#. js-lingui-id: 8V43iD
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Domains Settings"
-msgstr "Μετάβαση στις ρυθμίσεις τομέων"
+msgid "Go to Experience"
+msgstr "Μετάβαση στην Εμπειρία"
 
-#. js-lingui-id: 46ZD9h
+#. js-lingui-id: YA1mxo
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Experience Settings"
-msgstr "Μετάβαση στις ρυθμίσεις εμπειρίας"
+msgid "Go to General"
+msgstr "Μετάβαση στα Γενικά"
 
-#. js-lingui-id: gfZlPy
+#. js-lingui-id: bSctn/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to General Settings"
-msgstr "Μετάβαση στις γενικές ρυθμίσεις"
+msgid "Go to Members"
+msgstr "Μετάβαση στα Μέλη"
 
-#. js-lingui-id: vPl+B/
+#. js-lingui-id: F15zBM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Members Settings"
-msgstr "Μετάβαση στις ρυθμίσεις μελών"
+msgid "Go to Roles"
+msgstr "Μετάβαση στους Ρόλους"
 
-#. js-lingui-id: qN3wNQ
+#. js-lingui-id: R1fbZB
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Go to Roles Settings"
-msgstr "Μετάβαση στις ρυθμίσεις ρόλων"
-
-#. js-lingui-id: xAAHTC
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Security Settings"
-msgstr "Μετάβαση στις ρυθμίσεις ασφαλείας"
+msgid "Go to Security"
+msgstr "Μετάβαση στην Ασφάλεια"
 
 #. js-lingui-id: Rrvufq
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6483,13 +6932,19 @@ msgctxt "commandMenuItem.label"
 msgid "Go to Settings"
 msgstr "Μετάβαση στις Ρυθμίσεις"
 
+#. js-lingui-id: 7rUSjX
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Go to Workflows"
+msgstr "Μετάβαση στις ροές εργασίας"
+
 #. js-lingui-id: cvJ2e6
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Google API authentication is disabled."
 msgstr "Η ταυτοποίηση μέσω Google API είναι απενεργοποιημένη."
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "Ομάδα"
 
@@ -6524,7 +6979,9 @@ msgstr "Αναγνωριστικό"
 
 #. js-lingui-id: 86G6IW
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Handle"
@@ -6534,6 +6991,18 @@ msgstr "Αναγνωριστικό"
 #: src/modules/calendar/calendar-event-import-manager/drivers/exceptions/calendar-event-import-driver.exception.ts
 msgid "Handle aliases are required."
 msgstr "Απαιτούνται ψευδώνυμα (handle aliases)."
+
+#. js-lingui-id: x9jVPQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Handle of the calendar this event was synced from"
+msgstr "Αναγνωριστικό του ημερολογίου από το οποίο συγχρονίστηκε αυτό το συμβάν"
+
+#. js-lingui-id: fC7TD7
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Handle of the mailbox this message was synced from"
+msgstr "Αναγνωριστικό του γραμματοκιβωτίου από το οποίο συγχρονίστηκε αυτό το μήνυμα"
 
 #. js-lingui-id: icnIAm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -6581,6 +7050,12 @@ msgstr "Απόκρυψη διαγραμμένων"
 msgctxt "commandMenuItem.label"
 msgid "Hide deleted {objectLabelPlural}"
 msgstr "Απόκρυψη διαγραμμένων {objectLabelPlural}"
+
+#. js-lingui-id: d2kfIC
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
+msgctxt "navigationMenuItem.name"
+msgid "Home"
+msgstr "Αρχική"
 
 #. js-lingui-id: 52iQDS
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
@@ -7095,6 +7570,16 @@ msgstr "Μη έγκυρες διευθύνσεις email: {invalidEmailList}"
 msgid "Invalid email or domain."
 msgstr "Μη έγκυρο email ή domain."
 
+#. js-lingui-id: q96eTT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Invalid event definition"
+msgstr "Μη έγκυρος ορισμός συμβάντος"
+
+#. js-lingui-id: VAifIo
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Invalid event definition."
+msgstr "Μη έγκυρος ορισμός συμβάντος."
+
 #. js-lingui-id: 8knMLv
 #: src/engine/core-modules/event-logs/emit/event-log-emitter.exception.ts
 msgid "Invalid event input."
@@ -7233,6 +7718,16 @@ msgstr "Μη έγκυρο φίλτρο: δεν βρέθηκε το πεδίο μ
 #: src/engine/api/common/common-args-processors/filter-arg-processor/filter-arg-processor.service.ts
 msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field"
 msgstr "Μη έγκυρο φίλτρο: χρησιμοποιήστε το \"{joinColumnName}\" για να φιλτράρετε βάσει αυτού του πεδίου σχέσης"
+
+#. js-lingui-id: QgIcr0
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
+msgid "Invalid formula: {errorMessage}"
+msgstr "Μη έγκυρη φόρμουλα: {errorMessage}"
+
+#. js-lingui-id: uJjrgd
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Invalid formula: write it as text"
+msgstr "Μη έγκυρος τύπος: γράψτε τον ως κείμενο"
 
 #. js-lingui-id: rFH0az
 #: src/engine/metadata-modules/front-component/front-component.exception.ts
@@ -7419,6 +7914,11 @@ msgstr "Μη έγκυρο κλειδί Οργανισμού."
 #: src/engine/metadata-modules/page-layout/exceptions/page-layout.exception.ts
 msgid "Invalid page layout data."
 msgstr "Μη έγκυρα δεδομένα διάταξης σελίδας."
+
+#. js-lingui-id: ubOy9D
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Invalid page layout filter data."
+msgstr "Μη έγκυρα δεδομένα φίλτρου διάταξης σελίδας."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -7778,6 +8278,11 @@ msgstr "Μη έγκυρο viewUniversalIdentifier για το widget πεδίω�
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
 msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
 msgstr "Μη έγκυρο viewUniversalIdentifier για το widget πεδίων \"{widgetTitle}\". Αναμενόταν ένα έγκυρο UUID"
+
+#. js-lingui-id: PwvY87
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Invalid visibility restriction: {untranslatedErrorMessage}"
+msgstr "Μη έγκυρος περιορισμός ορατότητας: {untranslatedErrorMessage}"
 
 #. js-lingui-id: z68tnU
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -8157,7 +8662,7 @@ msgstr "Αποστολέας τελευταίου μηνύματος"
 #. js-lingui-id: bMq9eP
 #: src/engine/core-modules/user/utils/get-workspace-member-name-too-long-message.util.ts
 msgid "Last name must be at most {WORKSPACE_MEMBER_NAME_MAX_LENGTH} characters."
-msgstr ""
+msgstr "Το επώνυμο πρέπει να έχει έως {WORKSPACE_MEMBER_NAME_MAX_LENGTH} χαρακτήρες."
 
 #. js-lingui-id: R2LOsP
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
@@ -8264,6 +8769,12 @@ msgstr "Τα όρια που ορίζονται σε επίπεδο κάτω α�
 msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "Θέση συνδέσμου"
+
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "Σύνδεση με εγγραφή"
 
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -8384,6 +8895,22 @@ msgstr "Η λίστα δεν βρέθηκε."
 msgctxt "fieldMetadata.description"
 msgid "List of opportunities for which that person is the point of contact"
 msgstr "Λίστα ευκαιριών για τις οποίες αυτό το άτομο είναι το σημείο επαφής"
+
+#. js-lingui-id: rbXxvc
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-list-pinned-field.util.ts
+msgid "List pinned field metadata not found"
+msgstr "Δεν βρέθηκαν μεταδεδομένα καρφιτσωμένου πεδίου λίστας"
+
+#. js-lingui-id: j3iJjW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-list-pinned-field.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-list-pinned-field.util.ts
+msgid "List pinned field must belong to the view object"
+msgstr "Το καρφιτσωμένο πεδίο λίστας πρέπει να ανήκει στο αντικείμενο προβολής"
+
+#. js-lingui-id: ucNAgC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-list-pinned-field.util.ts
+msgid "List pinned field not found"
+msgstr "Δεν βρέθηκε καρφιτσωμένο πεδίο λίστας"
 
 #. js-lingui-id: Lgr7Gd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-list-standard-flat-field-metadata.util.ts
@@ -8568,7 +9095,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "Η αποστολή marketing έχει τεθεί σε αναμονή μέχρι να επαληθευτεί ο τομέας διαγραφής από τη λίστα (unsubscribe)."
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "Μέγιστο"
 
@@ -8680,6 +9207,12 @@ msgctxt "objectMetadata.description"
 msgid "Members of a role who receive the same evaluated grant"
 msgstr "Μέλη ενός ρόλου που λαμβάνουν την ίδια αξιολογημένη εκχώρηση"
 
+#. js-lingui-id: 3dY3eR
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+msgctxt "view.name"
+msgid "Mentions"
+msgstr "Αναφορές"
+
 #. js-lingui-id: fqpInK
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8693,7 +9226,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "Οι αναφορές έως αυτήν τη στιγμή έχουν επιλυθεί για το μέλος"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "Συγχώνευση"
 
@@ -8829,6 +9362,12 @@ msgstr "Συσχετίσεις μηνύματος καναλιού"
 #: src/engine/metadata-modules/message-channel/message-channel.exception.ts
 msgid "Message channel not found."
 msgstr "Δεν βρέθηκε το κανάλι μηνυμάτων."
+
+#. js-lingui-id: 7lDI1E
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Message copies synced from this member's mailboxes"
+msgstr "Αντίγραφα μηνυμάτων που συγχρονίστηκαν από τα γραμματοκιβώτια αυτού του μέλους"
 
 #. js-lingui-id: TkRloV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -9196,7 +9735,7 @@ msgid "Migration execution failed."
 msgstr "Η εκτέλεση της μετεγκατάστασης απέτυχε."
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "Ελάχιστο"
 
@@ -9264,6 +9803,12 @@ msgstr "Το πεδίο σχέσης morph πρέπει να διαθέτει α
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "Μετακινήστε τις συνομιλίες αυτού του καναλιού σε άλλο κανάλι πριν το διαγράψετε."
 
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "Μετακίνηση σε κανάλι"
+
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
 msgid "Multi-select field default value must be an array"
@@ -9302,6 +9847,11 @@ msgstr "Όνομα"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-name-availability.util.ts
 msgid "Name \"{name}\" is not available"
 msgstr "Το όνομα \"{name}\" δεν είναι διαθέσιμο"
+
+#. js-lingui-id: 2tJW5E
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-composite-flat-field-metadata-column-names-availability.util.ts
+msgid "Name \"{name}\" is not available as \"{columnName}\" is already used by another field"
+msgstr "Το όνομα \"{name}\" δεν είναι διαθέσιμο, καθώς το \"{columnName}\" χρησιμοποιείται ήδη από άλλο πεδίο"
 
 #. js-lingui-id: U8mbyw
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-name-availability.util.ts
@@ -9425,6 +9975,12 @@ msgctxt "fieldMetadata.label"
 msgid "Needs Action"
 msgstr "Απαιτείται ενέργεια"
 
+#. js-lingui-id: xYrVeE
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+msgctxt "view.name"
+msgid "Needs input"
+msgstr "Απαιτείται εισαγωγή"
+
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -9439,7 +9995,7 @@ msgstr "Δημιουργήθηκαν νέοι εφεδρικοί κωδικοί 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "New chat"
-msgstr ""
+msgstr "Νέα συνομιλία"
 
 #. js-lingui-id: y2lV0S
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9461,7 +10017,7 @@ msgstr ""
 #. js-lingui-id: mTBAsF
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "New message"
-msgstr ""
+msgstr "Νέο μήνυμα"
 
 #. js-lingui-id: nXXBKB
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
@@ -10081,10 +10637,15 @@ msgstr "Μία ή περισσότερες διευθύνσεις URI ανακα
 msgid "One or more requested scopes are invalid."
 msgstr "Ένα ή περισσότερα αιτηθέντα πεδία πρόσβασης δεν είναι έγκυρα."
 
-#. js-lingui-id: A69o8a
+#. js-lingui-id: 7bNnyv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
-msgid "Only a column linking to one record can show a field of that record"
-msgstr "Μόνο μια στήλη που συνδέεται με μία εγγραφή μπορεί να εμφανίσει ένα πεδίο αυτής της εγγραφής"
+msgid "Only a column linking to one record, or a filtered column of related records, can show a field of the related records"
+msgstr "Μόνο μια στήλη που συνδέεται με μία εγγραφή ή μια φιλτραρισμένη στήλη σχετικών εγγραφών μπορεί να εμφανίσει ένα πεδίο των σχετικών εγγραφών"
+
+#. js-lingui-id: RryrSe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
+msgid "Only a column listing related records can filter, sort or limit them"
+msgstr "Μόνο μια στήλη που παραθέτει σχετικές εγγραφές μπορεί να τις φιλτράρει, να τις ταξινομεί ή να τις περιορίζει"
 
 #. js-lingui-id: cgnQHj
 #: src/modules/emailing/utils/build-campaign-not-sendable-exceptions.util.ts
@@ -10095,6 +10656,11 @@ msgstr "Μόνο μια πρόχειρη ή προγραμματισμένη κ�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "Only a field linking to one record can be sorted by a field of that record"
 msgstr "Μόνο ένα πεδίο που συνδέεται με μία εγγραφή μπορεί να ταξινομηθεί βάσει ενός πεδίου αυτής της εγγραφής"
+
+#. js-lingui-id: FnGPJ0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "Only a field linking to one record can use a field of that record"
+msgstr "Μόνο ένα πεδίο που συνδέεται με μία εγγραφή μπορεί να χρησιμοποιεί ένα πεδίο αυτής της εγγραφής"
 
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
@@ -10111,15 +10677,15 @@ msgstr "Μόνο μια προγραμματισμένη ή υπό αποστο�
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Μόνο ένας διαχειριστής διακομιστή μπορεί να διαχειριστεί κωδικούς ανάκτησης για αυτό το μέλος."
 
-#. js-lingui-id: NcQgJA
-#: src/engine/metadata-modules/flat-workflow/utils/from-update-core-workflow-input-to-flat-workflow-to-update-or-throw.util.ts
-msgid "Only a workspace member can change who sees a workflow"
-msgstr "Μόνο ένα μέλος του χώρου εργασίας μπορεί να αλλάξει ποιος βλέπει μια ροή εργασίας"
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr "Μόνο ένας επικυρωμένος προσαρμοσμένος τομέας μπορεί να είναι κύριος."
 
-#. js-lingui-id: yT1QOm
-#: src/engine/metadata-modules/ai/ai-agent/utils/from-create-agent-input-to-flat-agent.util.ts
-msgid "Only a workspace member can create a private agent."
-msgstr "Μόνο ένα μέλος του χώρου εργασίας μπορεί να δημιουργήσει έναν ιδιωτικό πράκτορα."
+#. js-lingui-id: VBcVkv
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
+msgid "Only added columns can filter, sort or limit related records"
+msgstr "Μόνο οι προστιθέμενες στήλες μπορούν να φιλτράρουν, να ταξινομούν ή να περιορίζουν σχετικές εγγραφές"
 
 #. js-lingui-id: VrE3y3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -10146,6 +10712,11 @@ msgstr "Μόνο εφαρμογές που έχουν δημοσιευτεί σ�
 msgid "Only applications synced from local source can be exported."
 msgstr "Μόνο οι εφαρμογές που έχουν συγχρονιστεί από τοπική πηγή μπορούν να εξαχθούν."
 
+#. js-lingui-id: 8t36/D
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "Only count, sum, average, min and max can aggregate related records"
+msgstr "Μόνο οι λειτουργίες καταμέτρησης, αθροίσματος, μέσου όρου, ελάχιστου και μέγιστου μπορούν να συγκεντρώσουν σχετικές εγγραφές"
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"
@@ -10155,6 +10726,11 @@ msgstr "Μοναδικό σφάλμα"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Only field restrictions are allowed."
 msgstr "Επιτρέπονται μόνο περιορισμοί πεδίων."
+
+#. js-lingui-id: KmZMUH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
+msgid "Only non-canonical view fields can have a relation scope"
+msgstr "Μόνο μη κανονικά πεδία προβολής μπορούν να έχουν πεδίο εφαρμογής σχέσης"
 
 #. js-lingui-id: Qtc9lt
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -10172,11 +10748,10 @@ msgstr "Επιτρέπεται μόνο ένα widget πλήρους ύψους 
 msgid "Only the application that owns this agent can change its triggers"
 msgstr "Μόνο η εφαρμογή που κατέχει αυτόν τον πράκτορα μπορεί να αλλάξει τις ενεργοποιήσεις του"
 
-#. js-lingui-id: 2ztmK7
-#: src/engine/metadata-modules/ai/ai-agent/utils/compute-agent-privacy-update-or-throw.util.ts
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Only the member who owns an agent can change who sees it."
-msgstr "Μόνο το μέλος που είναι κάτοχος ενός πράκτορα μπορεί να αλλάξει ποιος μπορεί να τον βλέπει."
+#. js-lingui-id: xCGjjr
+#: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
+msgid "Only the person who created this can change who sees it"
+msgstr "Μόνο το άτομο που το δημιούργησε μπορεί να αλλάξει ποιος το βλέπει"
 
 #. js-lingui-id: MPDvEo
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
@@ -10202,6 +10777,12 @@ msgstr "Μόνο ο χώρος εργασίας μπορεί να αναθέτε
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-application-target.util.ts
 msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Μόνο η προσαρμοσμένη εφαρμογή του χώρου εργασίας μπορεί να αναθέτει ρόλους σε εφαρμογές"
+
+#. js-lingui-id: /Ybnwz
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+msgctxt "view.name"
+msgid "Open"
+msgstr "Άνοιξε"
 
 #. js-lingui-id: 9rFxst
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -10352,6 +10933,16 @@ msgstr "Στάδιο Ευκαιρίας"
 msgid "Option \"{optionLabel}\" comes with the field and cannot be removed. Deactivate it instead."
 msgstr "Η επιλογή \"{optionLabel}\" συνοδεύει το πεδίο και δεν μπορεί να αφαιρεθεί. Απενεργοποιήστε την αντί γι' αυτό."
 
+#. js-lingui-id: xTWr3W
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-metadata-option-description.util.ts
+msgid "Option \"{optionLabel}\" description exceeds {OPTION_DESCRIPTION_MAX_CHAR_LENGTH} characters"
+msgstr "Η περιγραφή της επιλογής \"{optionLabel}\" υπερβαίνει τους {OPTION_DESCRIPTION_MAX_CHAR_LENGTH} χαρακτήρες"
+
+#. js-lingui-id: cCRBHe
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-metadata-option-description.util.ts
+msgid "Option \"{optionLabel}\" has an invalid description"
+msgstr "Η επιλογή \"{optionLabel}\" έχει μη έγκυρη περιγραφή"
+
 #. js-lingui-id: znHKeT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-metadata-option-color.util.ts
 msgid "Option \"{optionLabel}\" has an unsupported color"
@@ -10465,6 +11056,11 @@ msgstr "Άλλο"
 msgid "Other error"
 msgstr "Άλλο σφάλμα"
 
+#. js-lingui-id: JbkGnr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
+msgstr "Άλλοι τύποι διαβάζουν αυτόν, επομένως πρέπει να παραμείνει αποθηκευμένος: {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
 msgid "Other workspaces rely on this app's server route, which is served from this workspace. Transfer the app ownership to another workspace where it is installed, or uninstall it from all other workspaces, before uninstalling it here."
@@ -10536,6 +11132,35 @@ msgctxt "fieldMetadata.description"
 msgid "Owner, sharing rule or application that granted the access"
 msgstr "Κάτοχος, κανόνας κοινής χρήσης ή εφαρμογή που παραχώρησε την πρόσβαση"
 
+#. js-lingui-id: WS2BHO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter label is required"
+msgstr "Απαιτείται ετικέτα φίλτρου διάταξης σελίδας"
+
+#. js-lingui-id: UpZAoJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter not found"
+msgstr "Το φίλτρο διάταξης σελίδας δεν βρέθηκε"
+
+#. js-lingui-id: gTF2ou
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Page layout filter not found."
+msgstr "Το φίλτρο διάταξης σελίδας δεν βρέθηκε."
+
+#. js-lingui-id: Lexeir
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter page layout cannot be changed after creation"
+msgstr "Η διάταξη σελίδας του φίλτρου διάταξης σελίδας δεν μπορεί να αλλάξει μετά τη δημιουργία"
+
+#. js-lingui-id: fMwiEQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
+msgstr "Τα φίλτρα διάταξης σελίδας δεν υποστηρίζονται σε διατάξεις σελίδας τύπου {pageLayoutType}"
+
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10543,6 +11168,8 @@ msgid "Page Layout ID"
 msgstr "Αναγνωριστικό Διάταξης Σελίδας"
 
 #. js-lingui-id: ZKtamk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
@@ -10649,6 +11276,12 @@ msgstr "Το γονικό στοιχείο μενού πλοήγησης δεν 
 msgid "Parent row level permission predicate group not found"
 msgstr "Δεν βρέθηκε η γονική ομάδα κατηγορημάτων δικαιωμάτων σε επίπεδο γραμμής"
 
+#. js-lingui-id: kaTZeE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "Parent view filter group must belong to the same view"
+msgstr "Η γονική ομάδα φίλτρων προβολής πρέπει να ανήκει στην ίδια προβολή"
+
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -10661,6 +11294,12 @@ msgstr "Δεν βρέθηκε γονική ομάδα φίλτρων προβο�
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-parent-id-alias.util.ts
 msgid "parentId and folderId must match. folderId is deprecated, use parentId."
 msgstr "Τα parentId και folderId πρέπει να ταιριάζουν. Το folderId είναι παρωχημένο, χρησιμοποιήστε το parentId."
+
+#. js-lingui-id: EBFc2s
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Participants"
+msgstr "Συμμετέχοντες"
 
 #. js-lingui-id: vTA2Ms
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -10690,6 +11329,11 @@ msgstr "Τμήματα"
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "Τμήματα"
+
+#. js-lingui-id: x5aPy7
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Pass either the event name or its universal identifier."
+msgstr "Δώστε είτε το όνομα του συμβάντος είτε το καθολικό αναγνωριστικό του."
 
 #. js-lingui-id: /GJDxy
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -10776,12 +11420,12 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "Δεδομένα παρατηρησιμότητας ανά βήμα (χρήση διακριτικών, κλήσεις εργαλείων, καταχωρήσεις αρχείου καταγραφής)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "Ποσοστό άδειο"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Ποσοστό μη άδειο"
 
@@ -10949,6 +11593,11 @@ msgstr "Θέση εγγραφής Ατόμου"
 msgctxt "fieldMetadata.label"
 msgid "Phones"
 msgstr "Τηλέφωνα"
+
+#. js-lingui-id: WPKlX/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "Pick a field of the related records to calculate on"
+msgstr "Επιλέξτε ένα πεδίο των σχετικών εγγραφών για τον υπολογισμό"
 
 #. js-lingui-id: 99/eie
 #: src/modules/emailing/utils/build-campaign-not-sendable-exceptions.util.ts
@@ -11120,11 +11769,6 @@ msgstr "Λείπει μια τιμή από το κατηγόρημα"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Predicate value is not valid for this operand"
 msgstr "Η τιμή του κατηγορήματος δεν είναι έγκυρη για αυτόν τον τελεστή"
-
-#. js-lingui-id: nSv3rP
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-msgid "Predicates reaching a field through a relation are not enabled for this workspace"
-msgstr "Τα κατηγορήματα που φτάνουν σε ένα πεδίο μέσω μιας σχέσης δεν είναι ενεργοποιημένα για αυτόν τον χώρο εργασίας"
 
 #. js-lingui-id: /h13bI
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -11575,6 +12219,16 @@ msgctxt "fieldMetadata.description"
 msgid "Records this thread is attached to"
 msgstr "Εγγραφές στις οποίες επισυνάπτεται αυτό το νήμα"
 
+#. js-lingui-id: Q/3t6e
+#: src/modules/calendar/calendar-event-creation-manager/utils/normalize-calendar-event-recurrence.util.ts
+msgid "recurrence.endDate must be a YYYY-MM-DD date on or after the event's start date ({firstOccurrenceDate})"
+msgstr "recurrence.endDate πρέπει να είναι ημερομηνία YYYY-MM-DD που είναι ίση ή μεταγενέστερη από την ημερομηνία έναρξης του συμβάντος ({firstOccurrenceDate})"
+
+#. js-lingui-id: wM8dZb
+#: src/modules/calendar/calendar-event-creation-manager/utils/normalize-calendar-event-recurrence.util.ts
+msgid "recurrence.interval and recurrence.endOccurrenceCount must be positive whole numbers"
+msgstr "recurrence.interval και recurrence.endOccurrenceCount πρέπει να είναι θετικοί ακέραιοι αριθμοί"
+
 #. js-lingui-id: TPccfi
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -11691,6 +12345,36 @@ msgstr "Το αντικείμενο διαδρομής σχετικής εγγρ
 msgid "Related record paths require the Organization plan."
 msgstr "Οι διαδρομές σχετικών εγγραφών απαιτούν το πρόγραμμα Organization."
 
+#. js-lingui-id: Kch20t
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "Related records can only be filtered or sorted by their own fields"
+msgstr "Οι σχετικές εγγραφές μπορούν να φιλτραριστούν ή να ταξινομηθούν μόνο βάσει των δικών τους πεδίων"
+
+#. js-lingui-id: GIT0tY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "Related records cannot be filtered or sorted by a list of records"
+msgstr "Οι σχετικές εγγραφές δεν μπορούν να φιλτραριστούν ή να ταξινομηθούν βάσει λίστας εγγραφών"
+
+#. js-lingui-id: IyP1Db
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+msgid "Related records filter groups are invalid"
+msgstr "Οι ομάδες φίλτρων σχετικών εγγραφών δεν είναι έγκυρες"
+
+#. js-lingui-id: HbwlWt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter.util.ts
+msgid "Related records filters are invalid"
+msgstr "Τα φίλτρα σχετικών εγγραφών δεν είναι έγκυρα"
+
+#. js-lingui-id: SV7HLW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-sort.util.ts
+msgid "Related records sort direction should be ascending or descending"
+msgstr "Η κατεύθυνση ταξινόμησης σχετικών εγγραφών πρέπει να είναι αύξουσα ή φθίνουσα"
+
 #. js-lingui-id: Gl4xP9
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/create-standard-morph-relation-head-flat-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -11758,6 +12442,66 @@ msgstr "Τα φίλτρα συσχέτισης μπορούν να διατρέ�
 msgid "Relation is not enabled for this field."
 msgstr "Η σχέση δεν είναι ενεργοποιημένη για αυτό το πεδίο."
 
+#. js-lingui-id: 7ZohXD
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+msgid "Relation scope can only have one root filter group"
+msgstr "Το πεδίο εφαρμογής σχέσης μπορεί να έχει μόνο μία ριζική ομάδα φίλτρων"
+
+#. js-lingui-id: cvmKqs
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "Relation scope fields cannot be one-to-many relations"
+msgstr "Τα πεδία του πεδίου εφαρμογής σχέσης δεν μπορούν να είναι σχέσεις ένα-προς-πολλά"
+
+#. js-lingui-id: 9w3/Xr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "Relation scope fields must be active"
+msgstr "Τα πεδία του πεδίου εφαρμογής σχέσης πρέπει να είναι ενεργά"
+
+#. js-lingui-id: NmTkV8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "Relation scope fields must belong to the relation target object"
+msgstr "Τα πεδία του πεδίου εφαρμογής σχέσης πρέπει να ανήκουν στο αντικείμενο προορισμού της σχέσης"
+
+#. js-lingui-id: ZTDFle
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+msgid "Relation scope filter group has an invalid logical operator"
+msgstr "Η ομάδα φίλτρων του πεδίου εφαρμογής σχέσης έχει μη έγκυρο λογικό τελεστή"
+
+#. js-lingui-id: tY8Auj
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+msgid "Relation scope filter group ids must be unique UUIDs"
+msgstr "Τα αναγνωριστικά της ομάδας φίλτρων του πεδίου εφαρμογής σχέσης πρέπει να είναι μοναδικά UUID"
+
+#. js-lingui-id: /OizQh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter.util.ts
+msgid "Relation scope filter group not found"
+msgstr "Δεν βρέθηκε η ομάδα φίλτρων του πεδίου εφαρμογής σχέσης"
+
+#. js-lingui-id: LHu9vR
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+msgid "Relation scope filter group parent not found"
+msgstr "Δεν βρέθηκε η γονική ομάδα της ομάδας φίλτρων του πεδίου εφαρμογής σχέσης"
+
+#. js-lingui-id: FrK0wr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter-groups.util.ts
+msgid "Relation scope filter groups can only be nested one level deep"
+msgstr "Οι ομάδες φίλτρων του πεδίου εφαρμογής σχέσης μπορούν να είναι ένθετες μόνο σε ένα επίπεδο"
+
+#. js-lingui-id: aNv4KU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-filter.util.ts
+msgid "Relation scope filter ids must be unique UUIDs"
+msgstr "Τα αναγνωριστικά φίλτρων του πεδίου εφαρμογής σχέσης πρέπει να είναι μοναδικά UUID"
+
+#. js-lingui-id: cc0+ro
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
+msgid "Relation scope limit must be an integer between 1 and {QUERY_MAX_RECORDS_FROM_RELATION}"
+msgstr "Το όριο του πεδίου εφαρμογής σχέσης πρέπει να είναι ακέραιος αριθμός μεταξύ 1 και {QUERY_MAX_RECORDS_FROM_RELATION}"
+
+#. js-lingui-id: xeyqWP
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-sort.util.ts
+msgid "Relation scope sort has an invalid direction"
+msgstr "Η ταξινόμηση του πεδίου εφαρμογής σχέσης έχει μη έγκυρη κατεύθυνση"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -11802,6 +12546,11 @@ msgstr "Τα απομακρυσμένα αντικείμενα δεν υποστ
 msgctxt "commandMenuItem.label"
 msgid "Remove from Favorites"
 msgstr "Αφαίρεση από τα αγαπημένα"
+
+#. js-lingui-id: UEx3Vw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "Remove the filters before changing this page to a type that does not support them"
+msgstr "Καταργήστε τα φίλτρα πριν αλλάξετε αυτή τη σελίδα σε τύπο που δεν τα υποστηρίζει"
 
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts
@@ -11883,10 +12632,10 @@ msgstr "Ζητήθηκε"
 msgid "Requested file range cannot be served."
 msgstr "Δεν είναι δυνατή η εξυπηρέτηση του ζητούμενου εύρους αρχείου."
 
-#. js-lingui-id: WIwnbY
+#. js-lingui-id: ke+MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "Required fields and relations cannot be restricted on a row level permission rule."
-msgstr "Τα υποχρεωτικά πεδία και οι συσχετίσεις δεν μπορούν να περιοριστούν σε έναν κανόνα δικαιωμάτων σε επίπεδο γραμμής."
+msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
+msgstr "Τα υποχρεωτικά πεδία και οι σχέσεις morph δεν μπορούν να περιοριστούν σε κανόνα δικαιωμάτων επιπέδου γραμμής."
 
 #. js-lingui-id: pvmev1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-short-link-standard-flat-field-metadata.util.ts
@@ -12350,11 +13099,6 @@ msgctxt "fieldMetadata.label"
 msgid "Rule"
 msgstr "Κανόνας"
 
-#. js-lingui-id: zhLAHJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-msgid "Rules through a relation are not enabled for this workspace"
-msgstr "Οι κανόνες μέσω μιας σχέσης δεν είναι ενεργοποιημένοι για αυτόν τον χώρο εργασίας"
-
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -12440,7 +13184,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "Η αρχειοθήκη του SDK client δεν βρέθηκε. Ενδέχεται ο SDK client να μην έχει δημιουργηθεί για αυτήν την εφαρμογή."
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "Αναζήτηση"
 
@@ -13015,6 +13759,12 @@ msgstr "Αναβολή"
 msgid "Snooze time must be in the future."
 msgstr "Η ώρα αναβολής πρέπει να είναι στο μέλλον."
 
+#. js-lingui-id: dVYfIF
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+msgctxt "view.name"
+msgid "Snoozed"
+msgstr "Σε αναβολή"
+
 #. js-lingui-id: Q/HVbF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13145,6 +13895,16 @@ msgctxt "fieldMetadata.label"
 msgid "Source Document Title"
 msgstr "Τίτλος εγγράφου προέλευσης"
 
+#. js-lingui-id: gAdogO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
+msgid "Source field metadata not found"
+msgstr "Δεν βρέθηκαν μεταδεδομένα πεδίου πηγής"
+
+#. js-lingui-id: 8Fgyo1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
+msgid "Source field not found"
+msgstr "Δεν βρέθηκε πεδίο πηγής"
+
 #. js-lingui-id: o0N9e6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -13256,6 +14016,11 @@ msgstr "Οι τυπικές σημαίες δικαιωμάτων δεν μπο�
 #: src/engine/metadata-modules/skill/skill.exception.ts
 msgid "Standard skills cannot be modified."
 msgstr "Οι τυπικές δεξιότητες δεν μπορούν να τροποποιηθούν."
+
+#. js-lingui-id: w3TWxe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "Start conversation logic function \"{startConversationLogicFunctionUniversalIdentifier}\" was not found in this application"
+msgstr "Δεν βρέθηκε η συνάρτηση λογικής έναρξης συνομιλίας \"{startConversationLogicFunctionUniversalIdentifier}\" σε αυτή την εφαρμογή"
 
 #. js-lingui-id: ndAwoq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -13442,7 +14207,7 @@ msgid "Subscription phase not found."
 msgstr "Η φάση συνδρομής δεν βρέθηκε."
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "Σύνολο"
 
@@ -13468,6 +14233,18 @@ msgstr "Περίληψη"
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
 msgid "Sunday"
 msgstr "Κυριακή"
+
+#. js-lingui-id: uHrdjd
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Synced Calendar Events"
+msgstr "Συγχρονισμένα συμβάντα ημερολογίου"
+
+#. js-lingui-id: ZgRRP1
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Synced Messages"
+msgstr "Συγχρονισμένα μηνύματα"
 
 #. js-lingui-id: D+NlUC
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -13890,6 +14667,11 @@ msgstr "Το μανιφέστο της εφαρμογής δηλώνει μη έ
 msgid "The app source channel does not match the expected type."
 msgstr "Το κανάλι προέλευσης της εφαρμογής δεν αντιστοιχεί στον αναμενόμενο τύπο."
 
+#. js-lingui-id: oEUbkC
+#: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
+msgid "The app that owns this filter binding must change its field."
+msgstr "Η εφαρμογή στην οποία ανήκει αυτή η σύνδεση φίλτρου πρέπει να αλλάξει το πεδίο της."
+
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The application key-value entry could not be saved. Please try again."
@@ -13979,9 +14761,14 @@ msgid "The condition of a database event trigger must be text"
 msgstr "Η συνθήκη ενός εναύσματος συμβάντος βάσης δεδομένων πρέπει να είναι κείμενο"
 
 #. js-lingui-id: kxzWhP
-#: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-bindings-or-throw.util.ts
+#: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
 msgid "The condition of an agent trigger is invalid"
 msgstr "Η συνθήκη ενός εναύσματος πράκτορα δεν είναι έγκυρη"
+
+#. js-lingui-id: 2l+SMV
+#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
+msgid "The condition of the database event trigger is invalid"
+msgstr "Η συνθήκη του εναύσματος συμβάντος της βάσης δεδομένων δεν είναι έγκυρη"
 
 #. js-lingui-id: odbiqA
 #. placeholder {0}: connectedAccount.provider
@@ -14094,6 +14881,11 @@ msgstr "Ο τομέας δεν ταιριάζει με τον τομέα του 
 msgid "The email content is invalid."
 msgstr "Το περιεχόμενο του email δεν είναι έγκυρο."
 
+#. js-lingui-id: JmTVCB
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "The event properties do not match its definition."
+msgstr "Οι ιδιότητες του συμβάντος δεν αντιστοιχούν στον ορισμό του."
+
 #. js-lingui-id: hY1mx5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14107,7 +14899,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "Η εξαγωγή απέτυχε. Δοκιμάστε ξανά ή εξαγάγετε λιγότερες εγγραφές."
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "Το αρχείο εξαγωγής είναι πολύ μεγάλο. Εξαγάγετε λιγότερες εγγραφές."
 
@@ -14115,6 +14907,31 @@ msgstr "Το αρχείο εξαγωγής είναι πολύ μεγάλο. Ε�
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "Λείπουν δεδομένα από την εξαγωγή και δεν ήταν δυνατή η ολοκλήρωσή της."
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr "Το ερώτημα εξαγωγής δεν μπορεί να χρησιμοποιεί τμήματα ή οδηγίες."
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr "Το ερώτημα εξαγωγής πρέπει να είναι ένα μόνο ερώτημα findMany, όπως { companies { edges { node { name } } } }."
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr "Το ερώτημα εξαγωγής χρειάζεται μια τιμή για το {missingVariableName}."
+
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr "Το ερώτημα εξαγωγής επιλέγει πεδία που δεν μπορούν να εξαχθούν."
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr "Το ερώτημα εξαγωγής χρησιμοποιεί το {undeclaredVariableName} χωρίς να το δηλώνει."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -14139,15 +14956,22 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "Το πεδίο \"{field}\" δεν μπορεί να ενημερωθεί. Παρακαλώ επικοινωνήστε με τον διαχειριστή του workspace σας."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "Το πεδίο που έχει ρυθμιστεί για αυτό το γραφικό στοιχείο δεν βρέθηκε."
 
 #. js-lingui-id: 0J6BFZ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "Το πεδίο πρέπει να ανήκει στο σχετικό αντικείμενο"
+
+#. js-lingui-id: YcdJzW
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-flat-object-metadata-identifiers.util.ts
+msgid "The field used as record label cannot be a formula"
+msgstr "Το πεδίο που χρησιμοποιείται ως ετικέτα εγγραφής δεν μπορεί να είναι φόρμουλα"
 
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -14231,6 +15055,11 @@ msgctxt "fieldMetadata.description"
 msgid "The list this campaign was sent to"
 msgstr "Η λίστα στην οποία στάλθηκε αυτή η καμπάνια"
 
+#. js-lingui-id: YCdyu+
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "The logic function that checks the connection was not found."
+msgstr "Η λογική συνάρτηση που ελέγχει τη σύνδεση δεν βρέθηκε."
+
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that completes the connection was not found."
@@ -14255,6 +15084,11 @@ msgstr "Η συνάρτηση λογικής με την οποία αυτός �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "The logic function this messaging provider sends with was not found in its application."
 msgstr "Η λογική συνάρτηση με την οποία στέλνει ο πάροχος μηνυμάτων δεν βρέθηκε στην εφαρμογή του."
+
+#. js-lingui-id: 3Auz53
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "The logic function this messaging provider starts conversations with was not found in its application."
+msgstr "Δεν βρέθηκε στην εφαρμογή της η συνάρτηση λογικής με την οποία αυτός ο πάροχος μηνυμάτων ξεκινά συνομιλίες."
 
 #. js-lingui-id: zIwdvk
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -14300,9 +15134,14 @@ msgid "The members who wrote in the thread"
 msgstr "Τα μέλη που έγραψαν στο νήμα"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "Το πεδίο ένθετης σχέσης που έχει ρυθμιστεί για αυτό το γραφικό στοιχείο δεν βρέθηκε."
+
+#. js-lingui-id: MD4f/q
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
+msgid "The number of related records to show is out of range"
+msgstr "Ο αριθμός των σχετικών εγγραφών προς εμφάνιση είναι εκτός ορίων"
 
 #. js-lingui-id: kdTB4e
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -14418,11 +15257,21 @@ msgstr "Ο πάροχος δεν είναι προσωρινά διαθέσιμ�
 msgid "The received email content is no longer available."
 msgstr "Το περιεχόμενο του ληφθέντος email δεν είναι πλέον διαθέσιμο."
 
+#. js-lingui-id: b84VDO
+#: src/engine/api/common/common-query-runners/common-create-one-query-runner.service.ts
+msgid "The record was created, but you do not have permission to see it."
+msgstr "Η εγγραφή δημιουργήθηκε, αλλά δεν έχετε δικαίωμα να τη δείτε."
+
 #. js-lingui-id: dXHirT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field cannot be a relation"
 msgstr "Το πεδίο σχετικής εγγραφής δεν μπορεί να είναι σχέση"
+
+#. js-lingui-id: MBEG9i
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "The related record field does not support this aggregate operation"
+msgstr "Το πεδίο σχετικής εγγραφής δεν υποστηρίζει αυτήν τη λειτουργία συγκέντρωσης"
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -14440,6 +15289,31 @@ msgstr "Το πεδίο σχετικής εγγραφής πρέπει να αν
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
 msgid "The related record field of a column owned by an application cannot be changed"
 msgstr "Το πεδίο σχετικής εγγραφής μιας στήλης που ανήκει σε μια εφαρμογή δεν μπορεί να αλλάξει"
+
+#. js-lingui-id: uHtomZ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-not-overridden.util.ts
+msgid "The relation scope of a column owned by an application cannot be changed"
+msgstr "Το πεδίο εφαρμογής σχέσης μιας στήλης που ανήκει σε εφαρμογή δεν μπορεί να αλλάξει"
+
+#. js-lingui-id: Tl0b2t
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "The relation scope of an aggregate cannot have sorts or a limit"
+msgstr "Το πεδίο εφαρμογής σχέσης μιας συγκέντρωσης δεν μπορεί να έχει ταξινομήσεις ή όριο"
+
+#. js-lingui-id: c0bu85
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "The relation scope related record field cannot be a relation"
+msgstr "Το πεδίο σχετικής εγγραφής του πεδίου εφαρμογής σχέσης δεν μπορεί να είναι σχέση"
+
+#. js-lingui-id: zJWJeQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "The relation scope related record field must be active"
+msgstr "Το πεδίο σχετικής εγγραφής του πεδίου εφαρμογής σχέσης πρέπει να είναι ενεργό"
+
+#. js-lingui-id: WY2/RN
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
+msgid "The relation scope related record field must belong to the relation target object"
+msgstr "Το πεδίο σχετικής εγγραφής του πεδίου εφαρμογής σχέσης πρέπει να ανήκει στο αντικείμενο προορισμού της σχέσης"
 
 #. js-lingui-id: pv+BoZ
 #: src/engine/core-modules/graphql/hooks/use-validate-graphql-query-complexity.hook.ts
@@ -14736,6 +15610,11 @@ msgstr "Αυτός ο πράκτορας δεν έχει πεδία εξόδου
 msgid "This agent is archived."
 msgstr "Αυτός ο πράκτορας έχει αρχειοθετηθεί."
 
+#. js-lingui-id: IaSvAS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "This aggregate operation requires a related record field"
+msgstr "Αυτή η λειτουργία συγκέντρωσης απαιτεί πεδίο σχετικής εγγραφής"
+
 #. js-lingui-id: Izdz+Y
 #: src/engine/core-modules/api-key/services/api-key.service.ts
 msgid "This API Key has been revoked and can no longer be used."
@@ -14766,6 +15645,11 @@ msgstr "Το κλειδί API έχει λήξει. Παρακαλώ δημιου
 msgid "This API key has no role assigned."
 msgstr "Σε αυτό το κλειδί API δεν έχει ανατεθεί ρόλος."
 
+#. js-lingui-id: 6ap+Sw
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app has no pending permissions to approve."
+msgstr "Αυτή η εφαρμογή δεν έχει εκκρεμείς άδειες προς έγκριση."
+
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -14777,10 +15661,15 @@ msgstr "Αυτή η εφαρμογή απαιτεί νεότερη έκδοση 
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
 msgstr "Αυτή η εφαρμογή απαιτεί νεότερη έκδοση από αυτήν στην οποία έχει ολοκληρωθεί η αναβάθμιση αυτού του χώρου εργασίας. Παρακαλούμε δοκιμάστε ξανά μόλις ολοκληρωθεί η αναβάθμιση του χώρου εργασίας."
 
+#. js-lingui-id: 4GLXWa
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
+msgstr "Αυτή η εφαρμογή αναβαθμίστηκε από τότε που ελέγξατε τις άδειές της. Ελέγξτε τις ξανά πριν την έγκριση."
+
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts
 msgid "This application declares invalid prices"
-msgstr ""
+msgstr "Αυτή η εφαρμογή δηλώνει μη έγκυρες τιμές"
 
 #. js-lingui-id: ecIX3O
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -14830,7 +15719,17 @@ msgstr "Αυτή η ρύθμιση χρέωσης έχει μη έγκυρες �
 #. js-lingui-id: NsbtYx
 #: src/engine/core-modules/web-push/web-push.exception.ts
 msgid "This browser's push service is not supported."
-msgstr ""
+msgstr "Η υπηρεσία push αυτού του προγράμματος περιήγησης δεν υποστηρίζεται."
+
+#. js-lingui-id: ohxYfe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "This calculation is not available for this field"
+msgstr "Αυτός ο υπολογισμός δεν είναι διαθέσιμος για αυτό το πεδίο"
+
+#. js-lingui-id: 4x0ihe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
+msgid "This calculation is not available on related records"
+msgstr "Αυτός ο υπολογισμός δεν είναι διαθέσιμος για σχετικές εγγραφές"
 
 #. js-lingui-id: c18X0M
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
@@ -14889,6 +15788,11 @@ msgstr "Αυτή η αλλαγή θα κατέστρεφε τη ροή εργα�
 msgid "This channel access no longer exists."
 msgstr "Αυτή η πρόσβαση καναλιού δεν υπάρχει πλέον."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Αυτό το κανάλι συνοδεύεται από μια εφαρμογή. Αφαιρέστε το από την εφαρμογή ή απεγκαταστήστε την εφαρμογή για να το διαγράψετε."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."
@@ -14914,10 +15818,20 @@ msgstr "Αυτός ο κώδικας ανήκει σε δημοσιευμένη 
 msgid "This column comes from an application, so the related record field it shows cannot be changed"
 msgstr "Αυτή η στήλη προέρχεται από μια εφαρμογή, επομένως το πεδίο σχετικής εγγραφής που εμφανίζει δεν μπορεί να αλλάξει"
 
+#. js-lingui-id: mY8Iz1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-not-overridden.util.ts
+msgid "This column comes from an application, so the related records it shows cannot be changed"
+msgstr "Αυτή η στήλη προέρχεται από μια εφαρμογή, επομένως οι σχετικές εγγραφές που εμφανίζει δεν μπορούν να αλλάξουν"
+
 #. js-lingui-id: 99gsJ/
 #: src/engine/metadata-modules/index-metadata/utils/validate-no-duplicate-unique-index.util.ts
 msgid "This column is already marked as unique. Toggle the field's \"Unique\" off first if you want to manage the constraint here."
 msgstr "Αυτή η στήλη έχει ήδη επισημανθεί ως μοναδική. Απενεργοποιήστε πρώτα το \"Unique\" του πεδίου αν θέλετε να διαχειριστείτε τον περιορισμό από εδώ."
+
+#. js-lingui-id: tEKss1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-label.util.ts
+msgid "This column name is too long"
+msgstr "Αυτό το όνομα στήλης είναι πολύ μεγάλο"
 
 #. js-lingui-id: /abJpu
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -14949,6 +15863,11 @@ msgstr "Αυτή η συνομιλία είναι υπερβολικά μεγά�
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "Αυτή η συνομιλία αναμένει ένα προηγούμενο αίτημα. Στείλτε το μήνυμά σας μόλις απαντηθεί ή ολοκληρωθεί."
 
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr "Αυτή η λειτουργία εμφάνισης δεν είναι διαθέσιμη για το επιλεγμένο πεδίο."
+
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
 msgid "This domain has already been validated."
@@ -14973,6 +15892,11 @@ msgstr "Αυτός ο τομέας έχει ήδη καταχωρηθεί."
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This domain is already taken."
 msgstr "Αυτός ο τομέας είναι ήδη κατειλημμένος."
+
+#. js-lingui-id: IBjn2S
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "This domain is used by Twenty itself and cannot be a public domain."
+msgstr "Αυτός ο τομέας χρησιμοποιείται από το ίδιο το Twenty και δεν μπορεί να είναι δημόσιος τομέας."
 
 #. js-lingui-id: Ukfndw
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -15044,6 +15968,11 @@ msgstr "Αυτό το πεδίο δεν ανήκει στο αντικείμεν
 msgid "This field has no database column to index."
 msgstr "Αυτό το πεδίο δεν έχει στήλη βάσης δεδομένων για δημιουργία ευρετηρίου."
 
+#. js-lingui-id: /62EJW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "This field is not a one-to-many relation of the workspace member object"
+msgstr "Αυτό το πεδίο δεν είναι σχέση ένα-προς-πολλά του αντικειμένου μέλους χώρου εργασίας"
+
 #. js-lingui-id: AKIPVa
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "This field name is not available."
@@ -15064,6 +15993,11 @@ msgstr "Αυτό το πεδίο αναφέρεται σε αντικείμεν�
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
 msgid "This field type cannot be searched"
 msgstr "Δεν είναι δυνατή η αναζήτηση σε αυτόν τον τύπο πεδίου"
+
+#. js-lingui-id: bVmvpb
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "This field type does not support formulas"
+msgstr "Αυτός ο τύπος πεδίου δεν υποστηρίζει φόρμουλες"
 
 #. js-lingui-id: 5F02zD
 #: src/engine/core-modules/file/file-upload/services/file-upload-completion.service.ts
@@ -15161,11 +16095,6 @@ msgstr "Αυτό το φίλτρο καταγραφών δεν είναι έγκ
 msgid "This log table is not valid."
 msgstr "Αυτός ο πίνακας καταγραφών δεν είναι έγκυρος."
 
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "Αυτή η μέθοδος MCP δεν υποστηρίζεται."
-
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -15195,6 +16124,11 @@ msgstr "Αυτό το μέλος δεν έχει ρυθμίσει έλεγχο �
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
 msgstr "Αυτό το κανάλι μηνυμάτων δεν μπορεί να στείλει μηνύματα."
+
+#. js-lingui-id: yXQyf9
+#: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
+msgid "This message channel cannot start new conversations."
+msgstr "Αυτό το κανάλι μηνυμάτων δεν μπορεί να ξεκινήσει νέες συνομιλίες."
 
 #. js-lingui-id: Rt42MP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -15260,6 +16194,12 @@ msgstr "Αυτό το δικαίωμα αντικειμένου έχει ήδη 
 msgid "This operand is not supported for this field"
 msgstr "Αυτός ο τελεστής δεν υποστηρίζεται για αυτό το πεδίο"
 
+#. js-lingui-id: sf5yLA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "This operand is not supported for this relation"
+msgstr "Αυτός ο τελεστής δεν υποστηρίζεται για αυτήν τη σχέση"
+
 #. js-lingui-id: RZF775
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "This operand is not supported on a relation field"
@@ -15310,6 +16250,11 @@ msgstr "Αυτό το δικαίωμα είναι απενεργοποιημέν
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This plan is not available."
 msgstr "Αυτό το πρόγραμμα δεν είναι διαθέσιμο."
+
+#. js-lingui-id: oGIo+g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-preset-filter.util.ts
+msgid "This preset filter is not available on this object"
+msgstr "Αυτό το προκαθορισμένο φίλτρο δεν είναι διαθέσιμο σε αυτό το αντικείμενο"
 
 #. js-lingui-id: GA6RMi
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -15525,6 +16470,16 @@ msgstr "Αυτή η έκδοση δεν είναι νεότερη από την 
 msgid "This version of the application is already installed in this workspace."
 msgstr "Αυτή η έκδοση της εφαρμογής είναι ήδη εγκατεστημένη σε αυτόν τον χώρο εργασίας."
 
+#. js-lingui-id: QjHLXv
+#: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
+msgid "This view was not found."
+msgstr "Αυτή η προβολή δεν βρέθηκε."
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "Αυτό το γραφικό στοιχείο μπορεί να προστεθεί μόνο σε σελίδες εγγραφών αντικειμένων στα οποία εφαρμόζεται."
+
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 msgid "This workflow already exists"
@@ -15534,6 +16489,11 @@ msgstr "Αυτή η ροή εργασίας υπάρχει ήδη"
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
 msgid "This workflow already exists."
 msgstr "Αυτή η ροή εργασίας υπάρχει ήδη."
+
+#. js-lingui-id: Kd1y55
+#: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
+msgid "This workflow identifier matches more than one workflow."
+msgstr "Αυτό το αναγνωριστικό ροής εργασίας αντιστοιχεί σε περισσότερες από μία ροές εργασίας."
 
 #. js-lingui-id: MuU6yL
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
@@ -15891,6 +16851,11 @@ msgstr "Βρέθηκαν υπερβολικά πολλοί υποψήφιοι δ
 msgid "Too many attendees: {attendeeCount}. Maximum allowed is {MAX_EMAIL_RECIPIENTS}."
 msgstr "Πάρα πολλοί συμμετέχοντες: {attendeeCount}. Το μέγιστο επιτρεπόμενο είναι {MAX_EMAIL_RECIPIENTS}."
 
+#. js-lingui-id: s/8N3l
+#: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
+msgid "Too many domain validation emails sent. Please try again later."
+msgstr "Έχουν σταλεί πάρα πολλά email επικύρωσης τομέα. Δοκιμάστε ξανά αργότερα."
+
 #. js-lingui-id: 4kqJG4
 #: src/engine/core-modules/file/file.exception.ts
 msgid "Too many files are being opened. Please try again in a minute."
@@ -16242,6 +17207,11 @@ msgstr "Άγνωστη ενέργεια δικαιώματος απενεργο�
 msgid "Unknown disabled object permission action"
 msgstr "Άγνωστη απενεργοποιημένη ενέργεια δικαιώματος αντικειμένου"
 
+#. js-lingui-id: RREDdT
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr "Άγνωστη αξιολόγηση τύπου: χρησιμοποιήστε QUERY_TIME, WRITE_TIME ή STORED"
+
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -16361,8 +17331,8 @@ msgid "Untitled Rich Text"
 msgstr "Πλούσιο κείμενο χωρίς τίτλο"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "Ενημέρωση"
 
@@ -16481,7 +17451,7 @@ msgid "Updated field name is not synced with label"
 msgstr "Το όνομα του ενημερωμένου πεδίου δεν είναι συγχρονισμένο με την ετικέτα"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "Εισαγωγή ή ενημέρωση"
 
@@ -16860,6 +17830,18 @@ msgstr "Το πεδίο προβολής ήδη υπάρχει."
 msgid "View field group already exists"
 msgstr "Η ομάδα πεδίων προβολής υπάρχει ήδη"
 
+#. js-lingui-id: fim/Dg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+msgid "View field group cannot move to another view while it has view fields on its current view"
+msgstr "Η ομάδα πεδίων προβολής δεν μπορεί να μετακινηθεί σε άλλη προβολή ενώ έχει πεδία προβολής στην τρέχουσα προβολή της"
+
+#. js-lingui-id: Ar2PA/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+msgid "View field group must belong to the same view"
+msgstr "Η ομάδα πεδίων προβολής πρέπει να ανήκει στην ίδια προβολή"
+
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -16962,11 +17944,25 @@ msgstr "Η ομάδα φίλτρων προβολής υπάρχει ήδη"
 msgid "View filter group cannot be its own parent"
 msgstr "Η ομάδα φίλτρων προβολής δεν μπορεί να είναι γονέας του εαυτού της"
 
+#. js-lingui-id: 2p4If6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
+msgstr "Η ομάδα φίλτρων προβολής δεν μπορεί να μετακινηθεί σε άλλη προβολή ενώ έχει φίλτρα ή θυγατρικές ομάδες στην τρέχουσα προβολή της"
+
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "Η ιεραρχία ομάδας φίλτρων προβολής υπερβαίνει το μέγιστο βάθος {VIEW_FILTER_GROUP_MAX_DEPTH}"
+
+#. js-lingui-id: LDRmbx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter group must belong to the same view"
+msgstr "Η ομάδα φίλτρων προβολής πρέπει να ανήκει στην ίδια προβολή"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17083,6 +18079,11 @@ msgstr "Δεν βρέθηκε η προβολή μετά το upsert"
 msgid "View not found for widget"
 msgstr "Δεν βρέθηκε η προβολή για το widget"
 
+#. js-lingui-id: s4TNbU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-preset-filter.util.ts
+msgid "View preset filter must belong to the view object"
+msgstr "Το προκαθορισμένο φίλτρο της προβολής πρέπει να ανήκει στο αντικείμενο προβολής"
+
 #. js-lingui-id: ipFNcM
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-sort-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-sort-validator.service.ts
@@ -17173,6 +18174,36 @@ msgstr "Το ViewId είναι απαραίτητο για τη δημιουργ
 msgid "ViewId is required to create a view sort."
 msgstr "Το ViewId είναι απαραίτητο για τη δημιουργία ενός είδους παραγγελίας προβολής."
 
+#. js-lingui-id: 6TF7+T
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction cannot be read"
+msgstr "Δεν είναι δυνατή η ανάγνωση του περιορισμού ορατότητας"
+
+#. js-lingui-id: E4dLi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
+msgstr "Δεν είναι δυνατή η πρόσβαση στο πεδίο περιορισμού ορατότητας \"{fieldUniversalIdentifier}\" μέσω της σχέσης \"{relationFieldUniversalIdentifier}\""
+
+#. js-lingui-id: Ds+/mk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
+msgstr "Το πεδίο περιορισμού ορατότητας \"{rootFieldUniversalIdentifier}\" δεν βρέθηκε στο αντικείμενο της διάταξης σελίδας"
+
+#. js-lingui-id: N4v+bf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the page layout's object"
+msgstr "Το πεδίο περιορισμού ορατότητας δεν βρέθηκε στο αντικείμενο της διάταξης σελίδας"
+
+#. js-lingui-id: v7PC6m
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the related object"
+msgstr "Το πεδίο περιορισμού ορατότητας δεν βρέθηκε στο σχετικό αντικείμενο"
+
+#. js-lingui-id: N6vpsk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction has too many conditions"
+msgstr "Ο περιορισμός ορατότητας έχει πάρα πολλές συνθήκες"
+
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
 msgid "Wait for event step must have a valid event"
@@ -17253,6 +18284,16 @@ msgstr "Δεν ήταν δυνατή η έναρξη της σύνδεσης. Δ
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not verify this key. Check it, or try again later if the service is down."
 msgstr "Δεν ήταν δυνατή η επαλήθευση αυτού του κλειδιού. Ελέγξτε το ή δοκιμάστε ξανά αργότερα, αν η υπηρεσία δεν λειτουργεί."
+
+#. js-lingui-id: wyJJ5n
+#: src/engine/core-modules/application/application.exception.ts
+msgid "We couldn't bill this app. Update your payment method and try again."
+msgstr "Δεν ήταν δυνατή η χρέωση αυτής της εφαρμογής. Ενημερώστε τη μέθοδο πληρωμής σας και δοκιμάστε ξανά."
+
+#. js-lingui-id: DDkLji
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "We couldn't bill this connection. Update your payment method and try again."
+msgstr "Δεν ήταν δυνατή η χρέωση αυτής της σύνδεσης. Ενημερώστε τη μέθοδο πληρωμής σας και δοκιμάστε ξανά."
 
 #. js-lingui-id: B3CG/U
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -17599,8 +18640,8 @@ msgstr "Ροή εργασίας που συνδέεται με την εκτέλ
 
 #. js-lingui-id: dNmZ33
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
-#: src/engine/core-modules/workflow/services/core-workflow-id-resolution.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -17756,9 +18797,8 @@ msgstr "Η έκδοση ροής εργασίας δεν πρέπει να ορ�
 
 #. js-lingui-id: zuZGUs
 #: src/engine/core-modules/workflow/resolvers/workflow-builder.resolver.ts
-#: src/engine/core-modules/workflow/services/core-workflow-id-resolution.service.ts
+#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-version-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-version-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-version-validator.service.ts
@@ -17782,9 +18822,9 @@ msgctxt "fieldMetadata.label"
 msgid "WorkflowRun"
 msgstr "ΕκτέλεσηΡοήςΕργασίας"
 
-#. js-lingui-id: zSsbOe
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
-msgctxt "navigationMenuItem.name"
+#. js-lingui-id: RWPUPQ
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
 msgid "Workflows"
 msgstr "Ροές Εργασίας"
 
@@ -17958,6 +18998,18 @@ msgctxt "view.name"
 msgid "Workspace Member Record Page Fields"
 msgstr "Πεδία σελίδας εγγραφής μέλους χώρου εργασίας"
 
+#. js-lingui-id: VWPelK
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "Workspace member relation field metadata not found"
+msgstr "Δεν βρέθηκαν μεταδεδομένα πεδίου σχέσης μέλους χώρου εργασίας"
+
+#. js-lingui-id: L8uUWk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
+msgid "Workspace member relation filter field metadata not found"
+msgstr "Δεν βρέθηκαν μεταδεδομένα για το πεδίο φίλτρου σχέσης μέλους χώρου εργασίας"
+
 #. js-lingui-id: 62xYnj
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -17987,6 +19039,18 @@ msgstr "Μέλος του workspace που αντέδρασε, κενό όταν
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who sent this message"
 msgstr "Μέλος του χώρου εργασίας που έστειλε αυτό το μήνυμα"
+
+#. js-lingui-id: SXhaY/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Workspace member whose calendar this event was synced from"
+msgstr "Μέλος χώρου εργασίας του οποίου το ημερολόγιο χρησιμοποιήθηκε για τον συγχρονισμό αυτού του συμβάντος"
+
+#. js-lingui-id: 6oRXeC
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Workspace member whose mailbox this message was synced from"
+msgstr "Μέλος χώρου εργασίας του οποίου το γραμματοκιβώτιο χρησιμοποιήθηκε για τον συγχρονισμό αυτού του μηνύματος"
 
 #. js-lingui-id: scar7N
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -18270,6 +19334,11 @@ msgstr "Δεν έχετε άδεια για πρόσβαση σε αυτή τη 
 msgid "You do not have permission to access this workflow."
 msgstr "Δεν έχετε δικαίωμα πρόσβασης σε αυτήν τη ροή εργασίας."
 
+#. js-lingui-id: /qkY9j
+#: src/engine/permissions/permissions.exception.ts
+msgid "You do not have permission to change this record."
+msgstr "Δεν έχετε άδεια να αλλάξετε αυτή την εγγραφή."
+
 #. js-lingui-id: Uyi+DQ
 #: src/engine/core-modules/application/connection-provider/app-connection-access.service.ts
 msgid "You do not have permission to connect accounts. Please contact your workspace administrator for access."
@@ -18469,7 +19538,7 @@ msgstr "Ο ρόλος σας σε αυτό το workspace δεν μπορεί ν
 #. js-lingui-id: iug+lj
 #: src/engine/core-modules/web-push/web-push.exception.ts
 msgid "Your session has expired. Sign in again to turn on browser notifications."
-msgstr ""
+msgstr "Η συνεδρία σας έχει λήξει. Συνδεθείτε ξανά για να ενεργοποιήσετε τις ειδοποιήσεις του προγράμματος περιήγησης."
 
 #. js-lingui-id: 9T+AIN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts

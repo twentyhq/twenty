@@ -1,4 +1,4 @@
-import { type ChatReferenceMatch } from 'twenty-shared/ai';
+import { type ChatReferenceIdentity } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode } from 'react';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
@@ -14,14 +14,13 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { useTheme } from 'twenty-ui/theme';
 
 import { CHAT_REFERENCE_PERMISSION_FLAG_BY_KIND } from '@/ai-chat/message-content/constants/ChatReferencePermissionFlagByKind';
-import { useIsAiChatArtifactSurface } from '@/ai-chat/hooks/useIsAiChatArtifactSurface';
+import { useChatReferenceClickHandler } from '@/ai-chat/message-content/hooks/useChatReferenceClickHandler';
+import { isObjectChatReference } from '@/ai-chat/message-content/utils/isObjectChatReference';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
 import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
-import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { DEFAULT_SKILL_ICON } from '@/skill-suggestion/constants/DefaultSkillIcon';
 import { useSkillIcon } from '@/skill-suggestion/hooks/useSkillIcon';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -42,13 +41,11 @@ type ChatReferenceTarget = ChatReferenceDestination & {
 };
 
 export const useChatReferenceTarget = (
-  reference: ChatReferenceMatch,
+  reference: ChatReferenceIdentity & { displayName: string; linkPath?: string },
 ): ChatReferenceTarget | null => {
   const theme = useTheme();
   const { getIcon } = useIcons();
-  const isAiChatArtifactSurface = useIsAiChatArtifactSurface();
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
-  const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
+  const { getChatReferenceClickHandler } = useChatReferenceClickHandler();
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
   const requiredPermissionFlag =
     CHAT_REFERENCE_PERMISSION_FLAG_BY_KIND[reference.kind];
@@ -58,8 +55,9 @@ export const useChatReferenceTarget = (
   const objectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
-      objectName:
-        'objectNameSingular' in reference ? reference.objectNameSingular : '',
+      objectName: isObjectChatReference(reference)
+        ? reference.objectNameSingular
+        : '',
       objectNameType: 'singular',
     },
   );
@@ -126,28 +124,20 @@ export const useChatReferenceTarget = (
           ),
         };
       }
-      case 'object':
+      case 'object': {
+        const ObjectIcon = getIcon(
+          objectMetadataItem?.icon ?? PROPOSED_OBJECT_METADATA_ICON,
+        );
+
         return {
           path: isDefined(objectMetadataItem)
             ? getSettingsPath(SettingsPath.ObjectDetail, {
                 objectNamePlural: objectMetadataItem.namePlural,
               })
             : undefined,
-          leftComponent: (
-            <ObjectMetadataIcon
-              objectMetadataItem={
-                objectMetadataItem ?? {
-                  icon: PROPOSED_OBJECT_METADATA_ICON,
-                  nameSingular: reference.objectNameSingular,
-                  color: null,
-                  isSystem: false,
-                }
-              }
-              size={iconSize}
-              stroke={iconStroke}
-            />
-          ),
+          leftComponent: <ObjectIcon size={iconSize} stroke={iconStroke} />,
         };
+      }
       case 'field': {
         const fieldMetadataItem = objectMetadataItem?.fields.find(
           (field) => field.name === reference.fieldName,
@@ -216,36 +206,22 @@ export const useChatReferenceTarget = (
     }
   };
 
-  const getOpenArtifact = (path: string): (() => void) | undefined => {
-    switch (reference.kind) {
-      case 'record':
-        return () =>
-          openRecordInSidePanel({
-            recordId: reference.recordId,
-            objectNameSingular: reference.objectNameSingular,
-          });
-      // Application settings aren't routed in the side panel, so the chip navigates like a plain link.
-      case 'app':
-        return undefined;
-      default:
-        return () => openRoutedPageInSidePanel({ path });
-    }
-  };
-
   const destination = resolveDestination();
 
   if (!isDefined(destination)) {
     return null;
   }
 
-  const to = hasPermission ? destination.path : undefined;
+  const to =
+    hasPermission && isDefined(destination.path)
+      ? (reference.linkPath ?? destination.path)
+      : undefined;
 
   return {
     ...destination,
     to,
-    onClick:
-      isAiChatArtifactSurface && isNonEmptyString(to)
-        ? getOpenArtifact(to)
-        : undefined,
+    onClick: isNonEmptyString(to)
+      ? getChatReferenceClickHandler({ reference, path: to })
+      : undefined,
   };
 };

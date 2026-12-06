@@ -5,11 +5,14 @@ import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscoveryHeroCard';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import PlaygroundCoverDark from '@/settings/developers/assets/cover-dark.png';
 import PlaygroundCoverLight from '@/settings/developers/assets/cover-light.png';
 import { PlaygroundSetupForm } from '@/settings/developers/components/PlaygroundSetupForm';
 import { SettingsApiKeysTable } from '@/settings/developers/components/SettingsApiKeysTable';
 import { SettingsWebhooksTable } from '@/settings/developers/components/SettingsWebhooksTable';
+import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
+import { SETTINGS_DEVELOPERS_SECTION_IDS } from '@/settings/developers/constants/SettingsDevelopersSectionIds';
 import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/SettingsDevelopersTabs';
 import { TableFooter } from '@/ui/layout/table/components/TableFooter';
 import { styled } from '@linaria/react';
@@ -17,19 +20,13 @@ import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import {
-  IconApi,
-  IconApps,
-  IconPlus,
-  IconSparkle2,
-  IconTerminal2,
-  IconWebhook,
-} from 'twenty-ui/icon';
+import { IconPlus, IconSparkle2 } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 import AppsCoverDark from '~/pages/settings/applications/assets/cover-dark.png';
 import AppsCoverLight from '~/pages/settings/applications/assets/cover-light.png';
 import { SettingsDevelopersClaimErrorTabEffect } from '~/pages/settings/developers/components/SettingsDevelopersClaimErrorTabEffect';
+import { SettingsDevelopersLogsSection } from '~/pages/settings/developers/components/SettingsDevelopersLogsSection';
 import { SettingsDevelopersAppsTab } from '~/pages/settings/developers/tabs/SettingsDevelopersAppsTab';
 import { SettingsDevelopersCliTab } from '~/pages/settings/developers/tabs/SettingsDevelopersCliTab';
 
@@ -37,6 +34,12 @@ type TabKey =
   (typeof SETTINGS_DEVELOPERS_TABS.TABS_IDS)[keyof typeof SETTINGS_DEVELOPERS_TABS.TABS_IDS];
 
 const SETTINGS_DEVELOPERS_HERO_INSTANCE_ID_PREFIX = 'settings-developers-hero';
+
+const API_SECTIONS =
+  SETTINGS_DEVELOPERS_PAGE.tabs[SETTINGS_DEVELOPERS_TABS.TABS_IDS.API].sections;
+
+const WEBHOOKS_TAB =
+  SETTINGS_DEVELOPERS_PAGE.tabs[SETTINGS_DEVELOPERS_TABS.TABS_IDS.WEBHOOKS];
 
 const StyledTabContent = styled.div`
   display: flex;
@@ -55,28 +58,11 @@ export const SettingsDevelopers = () => {
   const isMobile = useIsMobile();
   const { t } = useLingui();
 
-  const tabs = [
-    {
-      id: SETTINGS_DEVELOPERS_TABS.TABS_IDS.API,
-      title: t`API`,
-      Icon: IconApi,
-    },
-    {
-      id: SETTINGS_DEVELOPERS_TABS.TABS_IDS.WEBHOOKS,
-      title: t`Webhooks`,
-      Icon: IconWebhook,
-    },
-    {
-      id: SETTINGS_DEVELOPERS_TABS.TABS_IDS.APPS,
-      title: t`Apps`,
-      Icon: IconApps,
-    },
-    {
-      id: SETTINGS_DEVELOPERS_TABS.TABS_IDS.CLI,
-      title: t`CLI`,
-      Icon: IconTerminal2,
-    },
-  ];
+  const pageLabel = t(SETTINGS_DEVELOPERS_PAGE.label);
+
+  const tabs = Object.entries(SETTINGS_DEVELOPERS_PAGE.tabs).map(
+    ([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }),
+  );
 
   const activeTab: TabKey =
     (useSettingsActiveTabId(
@@ -89,10 +75,10 @@ export const SettingsDevelopers = () => {
 
   return (
     <SettingsPageLayout
-      title={t`Developers`}
+      title={pageLabel}
       secondaryBar={
         <SettingsTabBar
-          aria-label={t`Developers`}
+          aria-label={pageLabel}
           tabs={tabs}
           componentInstanceId={SETTINGS_DEVELOPERS_TABS.COMPONENT_INSTANCE_ID}
         />
@@ -102,7 +88,7 @@ export const SettingsDevelopers = () => {
           children: t`Workspace`,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: t`Developers` },
+        { children: pageLabel },
       ]}
     >
       <SettingsDevelopersClaimErrorTabEffect
@@ -134,31 +120,47 @@ export const SettingsDevelopers = () => {
 
         {activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.API && (
           <StyledTabContent>
-            <Section.Root>
-              <Section.Header
-                title={t`Documentation`}
-                description={t`Try our REST or GraphQL API playgrounds`}
-              />
-              <PlaygroundSetupForm />
-            </Section.Root>
+            <SettingsSectionAnchor
+              sectionId={SETTINGS_DEVELOPERS_SECTION_IDS.DOCUMENTATION}
+            >
+              <Section.Root>
+                <Section.Header
+                  title={t(
+                    API_SECTIONS[SETTINGS_DEVELOPERS_SECTION_IDS.DOCUMENTATION]
+                      .label,
+                  )}
+                  description={t`Try our REST or GraphQL API playgrounds`}
+                />
+                <PlaygroundSetupForm />
+              </Section.Root>
+            </SettingsSectionAnchor>
 
-            <Section.Root>
-              <Section.Header
-                title={t`API Keys`}
-                description={t`Active API keys created by you or your team.`}
-              />
-              <StyledTableContainer isMobile={isMobile}>
-                <SettingsApiKeysTable />
-                <TableFooter>
-                  <NavigationButton
-                    startIcon={<IconPlus />}
-                    size="sm"
-                    to={getSettingsPath(SettingsPath.NewApiKey)}
-                    variant="outline"
-                  >{t`Create API key`}</NavigationButton>
-                </TableFooter>
-              </StyledTableContainer>
-            </Section.Root>
+            <SettingsSectionAnchor
+              sectionId={SETTINGS_DEVELOPERS_SECTION_IDS.API_KEYS}
+            >
+              <Section.Root>
+                <Section.Header
+                  title={t(
+                    API_SECTIONS[SETTINGS_DEVELOPERS_SECTION_IDS.API_KEYS]
+                      .label,
+                  )}
+                  description={t`Active API keys created by you or your team.`}
+                />
+                <StyledTableContainer isMobile={isMobile}>
+                  <SettingsApiKeysTable />
+                  <TableFooter>
+                    <NavigationButton
+                      startIcon={<IconPlus />}
+                      size="sm"
+                      to={getSettingsPath(SettingsPath.NewApiKey)}
+                      variant="outline"
+                    >{t`Create API key`}</NavigationButton>
+                  </TableFooter>
+                </StyledTableContainer>
+              </Section.Root>
+            </SettingsSectionAnchor>
+
+            <SettingsDevelopersLogsSection />
           </StyledTabContent>
         )}
 
@@ -166,7 +168,7 @@ export const SettingsDevelopers = () => {
           <StyledTabContent>
             <Section.Root>
               <Section.Header
-                title={t`Webhooks`}
+                title={t(WEBHOOKS_TAB.label)}
                 description={t`Establish Webhook endpoints for notifications on asynchronous events.`}
               />
               <StyledTableContainer isMobile={isMobile}>

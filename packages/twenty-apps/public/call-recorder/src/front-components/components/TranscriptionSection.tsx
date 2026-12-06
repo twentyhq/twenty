@@ -7,8 +7,9 @@ import { CALL_RECORDER_TRANSCRIPT_PROVIDER_OPTIONS } from 'src/constants/call-re
 import { SettingsOptionCardContentSelect } from 'src/front-components/components/SettingsOptionCardContentSelect';
 import { SettingsOptionCardContentSwitch } from 'src/front-components/components/SettingsOptionCardContentSwitch';
 import { StyledSettingsSectionStack } from 'src/front-components/components/StyledSettingsSectionStack';
-import { TranscriptProviderControl } from 'src/front-components/components/TranscriptProviderControl';
+import { SettingsSelectControl } from 'src/front-components/components/SettingsSelectControl';
 import {
+  CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW,
   CALL_RECORDER_SUMMARY_ENABLED_ROW,
   CALL_RECORDER_SUMMARY_PROMPT_FIELD,
   CALL_RECORDER_TRANSCRIPT_PROVIDER_ROW,
@@ -17,7 +18,9 @@ import { SETTINGS_TEXTAREA_ROWS } from 'src/front-components/constants/settings-
 import { useAutosaveApplicationVariable } from 'src/front-components/hooks/use-autosave-application-variable';
 import { getApplicationVariableValue } from 'src/front-components/utils/get-application-variable-value.util';
 import { serializeRichTextMarkdown } from 'src/front-components/utils/serialize-rich-text-markdown.util';
+import { DEFAULT_CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED } from 'src/logic-functions/constants/default-call-recorder-follow-up-actions-enabled';
 import { extractRichTextMarkdown } from 'src/logic-functions/utils/extract-rich-text-markdown.util';
+import { parseBooleanApplicationVariableValue } from 'src/logic-functions/utils/parse-boolean-application-variable-value.util';
 
 export const TranscriptionSection = () => {
   const providerTitleId = useId();
@@ -31,6 +34,15 @@ export const TranscriptionSection = () => {
       getApplicationVariableValue(
         CALL_RECORDER_SUMMARY_ENABLED_ROW.variableKey,
       ) === 'true',
+  );
+  const [areFollowUpActionsEnabled, setAreFollowUpActionsEnabled] = useState(
+    () =>
+      parseBooleanApplicationVariableValue({
+        rawValue: getApplicationVariableValue(
+          CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.variableKey,
+        ),
+        defaultValue: DEFAULT_CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED,
+      }),
   );
   const [promptMarkdown, setPromptMarkdown] = useState(
     () =>
@@ -49,6 +61,10 @@ export const TranscriptionSection = () => {
     useAutosaveApplicationVariable({
       variableKey: CALL_RECORDER_SUMMARY_ENABLED_ROW.variableKey,
     });
+  const { saveImmediately: saveFollowUpActionsEnabledImmediately } =
+    useAutosaveApplicationVariable({
+      variableKey: CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.variableKey,
+    });
   const { saveDebounced: savePromptDebounced } = useAutosaveApplicationVariable(
     {
       variableKey: CALL_RECORDER_SUMMARY_PROMPT_FIELD.variableKey,
@@ -65,6 +81,11 @@ export const TranscriptionSection = () => {
 
     setIsSummaryEnabled(checked);
     saveSummaryEnabledImmediately(value);
+  };
+
+  const handleFollowUpActionsEnabledChange = (checked: boolean) => {
+    setAreFollowUpActionsEnabled(checked);
+    saveFollowUpActionsEnabledImmediately(checked ? 'true' : 'false');
   };
 
   const handlePromptChange = (value: string) => {
@@ -87,7 +108,7 @@ export const TranscriptionSection = () => {
             description={CALL_RECORDER_TRANSCRIPT_PROVIDER_ROW.description}
             divider
           >
-            <TranscriptProviderControl
+            <SettingsSelectControl
               value={providerValue}
               options={CALL_RECORDER_TRANSCRIPT_PROVIDER_OPTIONS}
               labelledBy={providerTitleId}
@@ -98,8 +119,19 @@ export const TranscriptionSection = () => {
             Icon={CALL_RECORDER_SUMMARY_ENABLED_ROW.Icon}
             title={CALL_RECORDER_SUMMARY_ENABLED_ROW.title}
             description={CALL_RECORDER_SUMMARY_ENABLED_ROW.description}
+            divider
             checked={isSummaryEnabled}
             onChange={handleSummaryEnabledChange}
+          />
+          <SettingsOptionCardContentSwitch
+            Icon={CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.Icon}
+            title={CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.title}
+            description={
+              CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.description
+            }
+            disabled={!isSummaryEnabled}
+            checked={areFollowUpActionsEnabled}
+            onChange={handleFollowUpActionsEnabledChange}
           />
         </Card.Root>
         <Field.Root disabled={!isSummaryEnabled}>

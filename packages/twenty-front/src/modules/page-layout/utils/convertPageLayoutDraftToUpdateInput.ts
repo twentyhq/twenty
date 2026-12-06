@@ -66,6 +66,7 @@ export const convertPageLayoutDraftToUpdateInput = (
           position: tab.position,
           icon: tab.icon ?? null,
           layoutMode: tab.layoutMode,
+          conditionalAvailability: tab.conditionalAvailability ?? null,
           widgets: tab.widgets.map((widget, widgetIndex) => ({
             id: widget.id,
             pageLayoutTabId: widget.pageLayoutTabId,
@@ -78,8 +79,11 @@ export const convertPageLayoutDraftToUpdateInput = (
               tab.layoutMode ?? PageLayoutTabLayoutMode.GRID,
             ),
             configuration: widget.configuration ?? null,
+            // TODO(@neo773): the two legacy rule fields are sent only so a new tree empties them; stop one release after stored rules are converted to trees
             conditionalAvailabilityExpression:
               widget.conditionalAvailabilityExpression ?? null,
+            conditionalDisplay: widget.conditionalDisplay ?? null,
+            conditionalAvailability: widget.conditionalAvailability ?? null,
           })),
         };
       }),

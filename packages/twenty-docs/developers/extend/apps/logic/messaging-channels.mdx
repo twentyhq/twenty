@@ -25,7 +25,6 @@ Create the channel once per connected account, from the connection provider's `o
 
 ```ts src/logic-functions/handlers/linkedin-register-connection-handler.ts
 import { createMessageChannel, getConnection } from 'twenty-sdk/logic-function';
-import { MessageChannelVisibility } from 'twenty-shared/types';
 
 export const linkedinRegisterConnectionHandler = async (payload: {
   connectedAccountId: string;
@@ -39,7 +38,7 @@ export const linkedinRegisterConnectionHandler = async (payload: {
     displayName: profile.name,
     // LinkedIn DMs are personal, so other members see participants and dates
     // but not subjects or bodies.
-    visibility: MessageChannelVisibility.METADATA,
+    visibility: 'METADATA',
   });
 
   return { channelId: channel.id };
@@ -76,7 +75,6 @@ Once the channel exists, `ingestMessages` writes conversations into it. Threadin
 
 ```ts src/logic-functions/handlers/linkedin-inbound-handler.ts
 import { ingestMessages } from 'twenty-sdk/logic-function';
-import { MessageParticipantRole } from 'twenty-shared/types';
 
 export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) => {
   const ingested = await ingestMessages({
@@ -88,12 +86,12 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
       receivedAt: new Date(event.createdAt),
       participants: [
         {
-          role: MessageParticipantRole.FROM,
+          role: 'FROM',
           handle: event.sender.memberUrn,
           displayName: event.sender.name,
         },
         ...event.recipients.map((recipient) => ({
-          role: MessageParticipantRole.TO,
+          role: 'TO' as const,
           handle: recipient.memberUrn,
           displayName: recipient.name,
         })),
@@ -165,14 +163,14 @@ An unlinked participant pulls the conversation onto no record page, so every par
 When the provider's handles are values people already store on a contact — a phone number, a profile URL, a username — declare that field when you create the channel:
 
 ```ts
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 
 await createMessageChannel({
   connectedAccountId: connection.id,
   handle: '+33612345678',
-  visibility: MessageChannelVisibility.METADATA,
+  visibility: 'METADATA',
   participantHandleFieldUniversalIdentifier:
-    STANDARD_OBJECTS.person.fields.phones.universalIdentifier,
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.phones.universalIdentifier,
 });
 ```
 
@@ -193,7 +191,7 @@ Without a declared field, **your app must say who a participant is**. Pass `pers
 ```ts
 participants: [
   {
-    role: MessageParticipantRole.FROM,
+    role: 'FROM',
     handle: event.sender.memberUrn,
     displayName: event.sender.name,
     personId: await resolvePersonIdFromLinkedinUrn(event.sender.memberUrn),
@@ -226,12 +224,8 @@ export default defineMessagingProvider({
   universalIdentifier: '8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d',
   name: 'linkedin-messaging',
   displayName: 'LinkedIn Messages',
-  connectionProvider: {
-    universalIdentifier: '5b0e6f3a-2c4d-4e8f-9a1b-7c6d5e4f3a2b',
-  },
-  sendMessageLogicFunction: {
-    universalIdentifier: 'f7d4b5e6-9a8c-4d0e-1f2a-3b4c5d6e7f80',
-  },
+  connectionProviderUniversalIdentifier: '5b0e6f3a-2c4d-4e8f-9a1b-7c6d5e4f3a2b',
+  sendMessageLogicFunctionUniversalIdentifier: 'f7d4b5e6-9a8c-4d0e-1f2a-3b4c5d6e7f80',
   conversationStyle: 'chat',
 });
 ```
@@ -297,18 +291,16 @@ Twenty then records the reply in the thread as an outgoing message from the chan
 
 The function runs inside the `sendAppChannelMessage` request. If it throws or returns no `externalId`, the mutation fails and nothing is recorded.
 
-Once your function returns, Twenty keeps the delivery for 24 hours under the member, the channel, the thread and the `idempotencyKey`. If recording the reply then fails, the mutation fails, and retrying it with the same key records the delivered reply without calling your function again; a retry of a reply already recorded returns it. A retry while the first call is still sending waits for it. A new key is a new reply. Your function can still be called twice for one reply if the client retries with a new key or after those 24 hours, or if your function itself fails after the provider accepted the message, so forward `idempotencyKey` to the provider when its API supports idempotent sends. A channel with `isSyncEnabled: false` refuses replies without calling your function. A channel with no messaging provider, or whose provider has no `sendMessageLogicFunction` or no longer exists, cannot send; its conversations stay as they are. Requires `"engines": { "twenty": ">=2.52.0" }`.
+Once your function returns, Twenty keeps the delivery for 24 hours under the member, the channel, the thread and the `idempotencyKey`. If recording the reply then fails, the mutation fails, and retrying it with the same key records the delivered reply without calling your function again; a retry of a reply already recorded returns it. A retry while the first call is still sending waits for it. A new key is a new reply. Your function can still be called twice for one reply if the client retries with a new key or after those 24 hours, or if your function itself fails after the provider accepted the message, so forward `idempotencyKey` to the provider when its API supports idempotent sends. A channel with `isSyncEnabled: false` refuses replies without calling your function. A channel with no messaging provider, or whose provider has no `sendMessageLogicFunctionUniversalIdentifier` or no longer exists, cannot send; its conversations stay as they are. Requires `"engines": { "twenty": ">=2.52.0" }`.
 
 ## Marking threads as read
 
-Twenty keeps no read state for app messages, but it can tell your provider when a member reads a conversation in Twenty so the provider marks it as read upstream. Declare a `markThreadAsReadLogicFunction` on the messaging provider:
+Twenty keeps no read state for app messages, but it can tell your provider when a member reads a conversation in Twenty so the provider marks it as read upstream. Declare a `markThreadAsReadLogicFunctionUniversalIdentifier` on the messaging provider:
 
 ```ts src/messaging-providers/linkedin-messaging.ts
 export default defineMessagingProvider({
   // ...
-  markThreadAsReadLogicFunction: {
-    universalIdentifier: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
-  },
+  markThreadAsReadLogicFunctionUniversalIdentifier: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
 });
 ```
 
@@ -326,7 +318,53 @@ export const linkedinMarkThreadAsReadHandler = async ({
 };
 ```
 
-When the owner of the channel's account opens one of its threads, Twenty calls the `markAppChannelThreadAsRead` mutation, which runs your function with the `messagingProviderName`, the `connectedAccountId`, the `messageChannelId` and the conversation's `threadExternalId`. Its return value is ignored. Members the account is only shared with never trigger it, and calls for the same member and thread are skipped for 30 seconds, so reopening a conversation does not call your provider again. The call is best effort: the thread opens whatever your function does. A provider without `markThreadAsReadLogicFunction` is never called. Requires `"engines": { "twenty": ">=2.59.0" }`.
+When the owner of the channel's account opens one of its threads, Twenty calls the `markAppChannelThreadAsRead` mutation, which runs your function with the `messagingProviderName`, the `connectedAccountId`, the `messageChannelId` and the conversation's `threadExternalId`. Its return value is ignored. Members the account is only shared with never trigger it, and calls for the same member and thread are skipped for 30 seconds, so reopening a conversation does not call your provider again. The call is best effort: the thread opens whatever your function does. A provider without `markThreadAsReadLogicFunctionUniversalIdentifier` is never called. Requires `"engines": { "twenty": ">=2.59.0" }`.
+
+## Starting conversations
+
+A messaging provider can also declare a `startConversationLogicFunctionUniversalIdentifier`. Members then get a "New message" entry for the channel on a Person record, and the first message they write there starts a new conversation with that person:
+
+```ts src/messaging-providers/linkedin-messaging.ts
+export default defineMessagingProvider({
+  // ...
+  sendMessageLogicFunctionUniversalIdentifier: 'f7d4b5e6-9a8c-4d0e-1f2a-3b4c5d6e7f80',
+  startConversationLogicFunctionUniversalIdentifier: '0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
+});
+```
+
+The `startAppChannelConversation` mutation takes the channel, the `personId`, the text and an `idempotencyKey`, and runs the function:
+
+```ts src/logic-functions/handlers/linkedin-start-conversation-handler.ts
+import {
+  type StartAppConversationPayload,
+  type StartAppConversationResult,
+} from 'twenty-sdk/logic-function';
+
+export const linkedinStartConversationHandler = async ({
+  connectedAccountId,
+  recipients: [recipient],
+  text,
+}: StartAppConversationPayload): Promise<StartAppConversationResult> => {
+  const profile = await resolveLinkedinProfile(recipient);
+  const started = await startLinkedinChat({
+    connectedAccountId,
+    profileId: profile.id,
+    text,
+  });
+
+  return {
+    externalId: started.messageId,
+    threadExternalId: started.chatId,
+    recipients: [{ personId: recipient.personId, handle: profile.url }],
+  };
+};
+```
+
+Each recipient carries its `personId`, its `displayName`, and the `handle` the person already has on this channel when Twenty knows one from earlier messages, or `null`. Resolve the person on the provider yourself when it is `null`, for example from a field of the Person record.
+
+Return the sent message's `externalId` and the new conversation's `threadExternalId`, using the same thread id your ingestion uses so later messages land in the same thread. Return each recipient's `handle` in `recipients` unless the payload already carried it: Twenty records the message as an outgoing message from the channel to that handle, linked to the Person, and opens the new thread. Replies then go through your `sendMessageLogicFunctionUniversalIdentifier` function as usual.
+
+Retries, idempotency and failures behave as for [replies](#sending-replies), keyed on the person instead of the thread. A channel whose provider has no `startConversationLogicFunctionUniversalIdentifier`, or uses the `'email'` conversation style, refuses the mutation, and the "New message" entry only lists channels that can start conversations. Requires `"engines": { "twenty": ">=2.66.0" }`.
 
 ## Listing and updating channels
 
@@ -387,9 +425,7 @@ export default defineConnectionProvider({
   oauth: {
     /* ... */
   },
-  onConnectLogicFunction: {
-    universalIdentifier: HELPDESK_ON_CONNECT_UNIVERSAL_IDENTIFIER,
-  },
+  onConnectLogicFunctionUniversalIdentifier: HELPDESK_ON_CONNECT_UNIVERSAL_IDENTIFIER,
 });
 ```
 
@@ -402,7 +438,6 @@ import {
   listMessageChannels,
   syncMessageFolders,
 } from 'twenty-sdk/logic-function';
-import { MessageChannelVisibility } from 'twenty-shared/types';
 
 import {
   HELPDESK_BACKFILL_FOLDER_UNIVERSAL_IDENTIFIER,
@@ -424,7 +459,7 @@ export default defineLogicFunction({
       (await createMessageChannel({
         connectedAccountId,
         handle: connection.handle,
-        visibility: MessageChannelVisibility.SHARE_EVERYTHING,
+        visibility: 'SHARE_EVERYTHING',
       }));
 
     const folders = await syncMessageFolders({
@@ -529,7 +564,7 @@ Deleting a channel deletes the messages ingested through it, and any thread left
 ## What a channel does not do
 
 - **It is not polled.** Twenty's import pipeline polls mailbox providers on a cron. App channels are push-only: nothing fetches on your behalf, so your app is responsible for getting messages in, via a webhook route or a cron logic function.
-- **It does not start conversations.** Replies go to an existing thread through a [messaging provider](#sending-replies); a first message to someone new has to be started from your app.
+- **It does not start conversations on its own.** Replies go to an existing thread through a [messaging provider](#sending-replies); a first message to someone new needs a [`startConversationLogicFunctionUniversalIdentifier`](#starting-conversations) on the provider.
 - **It only resolves contacts through a declared field.** Without one, Twenty cannot tell who a LinkedIn URN belongs to, so app channels [link participants explicitly at ingestion](#resolve-the-person-yourself).
 - **It does not create contacts.** Twenty's auto-creation derives people and companies from email domains, which is meaningless for most providers, so it is off for app channels. Create the Person yourself, then pass its `personId`.
 

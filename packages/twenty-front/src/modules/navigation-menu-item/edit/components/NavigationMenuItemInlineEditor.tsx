@@ -33,7 +33,7 @@ const StyledIconPickerTrigger = styled.div`
   display: flex;
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: 1px;
   }
 `;
@@ -47,7 +47,7 @@ const StyledButton = styled.button`
   text-align: left;
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: 1px;
   }
 `;
@@ -61,6 +61,10 @@ const StyledLabelButton = styled(StyledButton)`
   &:focus-visible {
     outline-offset: -2px;
   }
+`;
+const StyledFolderLabelButton = styled(StyledLabelButton)`
+  flex: 0 1 auto;
+  width: auto;
 `;
 const StyledNameInput = styled(TextInput)`
   font-weight: ${themeCssVariables.font.weight.medium};
@@ -121,6 +125,7 @@ export const NavigationMenuItemInlineEditor = ({
     );
   };
   const isFolder = item.type === NavigationMenuItemType.FOLDER;
+  const LabelButton = isFolder ? StyledFolderLabelButton : StyledLabelButton;
   const select = () => setSelectedNavigationMenuItemIdInEditMode(item.id);
   const finishRename = (value: string, clearSelection = true) => {
     void updateItem(item.id, { name: value.trim() || initialName });
@@ -179,7 +184,7 @@ export const NavigationMenuItemInlineEditor = ({
         }
       />
     ) : (
-      <StyledLabelButton
+      <LabelButton
         type="button"
         aria-pressed={isFolder ? isSelected : undefined}
         aria-description={
@@ -199,7 +204,7 @@ export const NavigationMenuItemInlineEditor = ({
         }}
       >
         {isFolder ? item.name : getLinkNavigationMenuItemLabel(item)}
-      </StyledLabelButton>
+      </LabelButton>
     );
   return (
     <NavigationDrawerItemEditingContext.Provider

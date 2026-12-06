@@ -32,7 +32,7 @@ Analogamente, un Progetto (sul lato "uno") potrebbe ricevere collegamenti da pi�
 <img src="/images/user-guide/fields/one-to-many-morph.png" style={{width:'100%'}} />
 
 <Warning>
-**Limitazione di importazione/esportazione**: Le relazioni che puntano a più tipi di oggetto non sono ancora supportate per l'importazione/esportazione CSV. È nella nostra roadmap.
+**Limitazione di importazione/esportazione**: Le relazioni che puntano a più tipi di oggetti non sono ancora supportate per l'importazione di CSV. È nella nostra roadmap.
 </Warning>
 
 ### Molti-a-molti
@@ -55,11 +55,11 @@ Vedi [Come creare molte relazioni](/it/user-guide/data-model/how-tos/create-many
 2. Seleziona l'oggetto in cui vuoi aggiungere la relazione
 3. Clicca su **+ Nuovo campo**
 4. Seleziona **Relazione** come tipo di campo
-5. Scegli l'oggetto o gli oggetti di destinazione a cui collegare
+5. Scegli l'oggetto o gli oggetti di destinazione a cui riferirsi in **Destinazione oggetto**
 6. Configura le impostazioni della relazione:
    * **Nome del campo sull'oggetto di origine**: il nome del campo di relazione sull'oggetto che stai modificando
-   * **Nome del campo sull'oggetto di destinazione**: il nome del campo di relazione che apparirà sull'oggetto di destinazione
-   * Tipo di relazione (uno-a-molti, molti-a-uno)
+   * **Campo sulla destinazione**: Il nome del campo relazione che apparirà sull'oggetto di destinazione
+   * **Tipo di relazione**: **Has many** (one-to-many) o **Appartiene a uno** (multi-to-one)
 7. Clicca su **Salva**
 
 ## Relazioni standard

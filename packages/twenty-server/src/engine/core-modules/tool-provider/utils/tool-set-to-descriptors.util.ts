@@ -1,4 +1,4 @@
-import { type ToolSet } from 'ai';
+import { type Tool } from 'ai';
 import { z } from 'zod';
 
 import { isNonEmptyString } from '@sniptt/guards';
@@ -7,17 +7,10 @@ import { toToolJsonSchema } from 'src/engine/core-modules/record-crud/utils/to-t
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 
-export type ToolSetToDescriptorsOptions = {
+type ToolSetToDescriptorsOptions = {
   includeSchemas?: boolean;
   icon?: string;
 };
-
-// Tool factories may mark themselves destructive or read-only; ToolSet types do not carry the flags
-const isDestructiveTool = (tool: object): boolean =>
-  'isDestructive' in tool && tool.isDestructive === true;
-
-const isReadOnlyTool = (tool: object): boolean =>
-  'isReadOnly' in tool && tool.isReadOnly === true;
 
 export const humanizeToolName = (name: string): string =>
   name
@@ -27,7 +20,10 @@ export const humanizeToolName = (name: string): string =>
     .join(' ');
 
 export const toolSetToDescriptors = (
-  toolSet: ToolSet,
+  toolSet: Record<
+    string,
+    Tool & { isDestructive?: boolean; isReadOnly?: boolean }
+  >,
   category: ToolCategory,
   options?: ToolSetToDescriptorsOptions,
 ): (ToolIndexEntry | ToolDescriptor)[] => {
@@ -42,8 +38,8 @@ export const toolSetToDescriptors = (
       category,
       executionRef: { kind: 'static' as const, toolId: name },
       ...(options?.icon && { icon: options.icon }),
-      ...(isDestructiveTool(tool) && { isDestructive: true }),
-      ...(isReadOnlyTool(tool) && { isReadOnly: true }),
+      ...(tool.isDestructive && { isDestructive: true }),
+      ...(tool.isReadOnly && { isReadOnly: true }),
     };
 
     if (!includeSchemas) {

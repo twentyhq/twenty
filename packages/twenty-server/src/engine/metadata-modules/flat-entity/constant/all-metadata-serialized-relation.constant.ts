@@ -25,7 +25,9 @@ export const ALL_METADATA_SERIALIZED_RELATION = {
   },
   objectMetadata: {},
   view: {},
-  viewField: {},
+  viewField: {
+    fieldMetadata: true,
+  },
   viewFieldGroup: {},
   viewFilter: {},
   viewGroup: {},
@@ -39,6 +41,8 @@ export const ALL_METADATA_SERIALIZED_RELATION = {
   fieldPermission: {},
   pageLayout: {},
   pageLayoutTab: {},
+  pageLayoutFilter: {},
+  pageLayoutFilterBinding: {},
   pageLayoutWidget: {
     fieldMetadata: true,
     view: true,
@@ -58,6 +62,7 @@ export const ALL_METADATA_SERIALIZED_RELATION = {
   applicationVariable: {},
   connectionProvider: {},
   messagingProvider: {},
+  eventMetadata: {},
   timelineActivityType: {},
   fieldMetadataOption: {},
   relatedRecordPath: {},

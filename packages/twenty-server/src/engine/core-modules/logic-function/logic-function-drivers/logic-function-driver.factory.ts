@@ -66,6 +66,12 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           cacheLockService: this.cacheLockService,
           workspaceCacheService: this.workspaceCacheService,
           secureHttpClientService: this.secureHttpClientService,
+          maxConcurrentExecutions: this.twentyConfigService.get(
+            'LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS',
+          ),
+          maxOldSpaceSizeMb: this.twentyConfigService.get(
+            'LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB',
+          ),
         });
 
       case LogicFunctionDriverType.LAMBDA: {

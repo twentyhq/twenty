@@ -1,13 +1,11 @@
-import {
-  FeatureFlagKey,
-  type ObjectRecordsPermissions,
-} from 'twenty-shared/types';
+import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { resolveRecordsAccessSQLConditionStrategy } from 'src/engine/permissions/internal/access-group/utils/resolve-records-access-sql-condition-strategy.util';
 import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 const ROLE_ID = 'role-id';
 const flatObjectMetadata = getFlatObjectMetadataMock({
@@ -48,10 +46,8 @@ const withRlsRule: ObjectRecordsPermissions = {
 
 const buildRequest = ({
   objectRecordsPermissions,
-  isAccessGroupsEnabled = true,
 }: {
   objectRecordsPermissions: ObjectRecordsPermissions;
-  isAccessGroupsEnabled?: boolean;
 }): Pick<
   PermissionsObjectAccessRequest,
   'principals' | 'metadataMaps' | 'flatObjectMetadata'
@@ -65,20 +61,18 @@ const buildRequest = ({
     },
     applicationPrincipal: { type: 'customApplication' },
   },
-  metadataMaps: {
+  metadataMaps: withRlsWorkspaceMemberPredicates({
     flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
     flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
     flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-    featureFlagsMap: {
-      [FeatureFlagKey.IS_ACCESS_GROUPS_ENABLED]: isAccessGroupsEnabled,
-    },
+    featureFlagsMap: {},
     rolesPermissions: {
       [ROLE_ID]: {
         ...NO_ROLE_RECORDS_PERMISSIONS,
         objects: { [flatObjectMetadata.id]: objectRecordsPermissions },
       },
     },
-  },
+  }),
   flatObjectMetadata,
 });
 
@@ -89,17 +83,6 @@ describe('resolveRecordsAccessSQLConditionStrategy', () => {
         buildRequest({ objectRecordsPermissions: withRlsRule }),
       ),
     ).toBe('accessGroups');
-  });
-
-  it('should stay degraded when the flag is off', () => {
-    expect(
-      resolveRecordsAccessSQLConditionStrategy(
-        buildRequest({
-          objectRecordsPermissions: withRlsRule,
-          isAccessGroupsEnabled: false,
-        }),
-      ),
-    ).toBe('degradedRead');
   });
 
   it('should use the condition without RLS when no role has an RLS rule on the object', () => {
@@ -124,7 +107,7 @@ describe('resolveRecordsAccessSQLConditionStrategy', () => {
             applicationId: 'application-id',
           },
         },
-        metadataMaps: {
+        metadataMaps: withRlsWorkspaceMemberPredicates({
           ...request.metadataMaps,
           rolesPermissions: {
             ...request.metadataMaps.rolesPermissions,
@@ -133,7 +116,7 @@ describe('resolveRecordsAccessSQLConditionStrategy', () => {
               objects: { [flatObjectMetadata.id]: withRlsRule },
             },
           },
-        },
+        }),
       }),
     ).toBe('accessGroups');
   });

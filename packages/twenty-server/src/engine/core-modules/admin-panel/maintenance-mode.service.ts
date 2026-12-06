@@ -110,7 +110,7 @@ export class MaintenanceModeService {
       key: MAINTENANCE_MODE_BANNER_DISMISSED_KEY,
     });
 
-    return isDismissed === true;
+    return isDismissed ?? false;
   }
 
   async dismissMaintenanceModeBanner(

@@ -13,9 +13,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Controlați care foldere de e-mail se sincronizează cu Twenty:
 
-1. Mergeți la **Setări → Conturi**
+1. Accesați **Setări → Preferințe aplicații** și deschideți fila **Conturi**
 2. Selectați contul de e-mail conectat
-3. Alegeți ce dosare să sincronizați:
+3. În fila **E-mailuri**, la **Import**, alegeți **Anumite foldere**, apoi alegeți ce foldere să sincronizați:
 
 | Folder                   | Descriere                                |
 | ------------------------ | ---------------------------------------- |
@@ -32,28 +32,33 @@ Controlați care foldere de e-mail se sincronizează cu Twenty:
 
 Controlați când sunt create contactele din e-mailuri:
 
-1. Mergeți la **Setări → Conturi**
+1. Accesați **Setări → Preferințe aplicații** și deschideți fila **Conturi**
 2. Selectați căsuța poștală conectată
-3. Alegeți o opțiune:
-   * **Dezactivat**: Nu se creează contacte, dar e-mailurile se sincronizează în continuare cu contactele existente
+3. La **Creare automată a contactelor**, alegeți o opțiune:
+   * **Niciunul**: Nu se creează contacte, dar e-mailurile se sincronizează în continuare cu contactele existente
    * **Trimise și primite**: Creați contacte din toate e-mailurile externe
-   * **Doar trimise**: Creați contacte numai din e-mailurile pe care le trimiteți
+   * **Trimise**: Creați contacte numai din e-mailurile pe care le trimiteți
 
 ## E-mailuri interne
 
 Mesajele dintre colegi (același domeniu) pot fi sincronizate în Twenty:
 
-1. Accesați **Setări → General → Securitate**
+1. Accesați **Setări → Comunicare**
 2. Comutați **Sincronizează emailurile interne** activat/dezactivat
 
 <Note>În mod implicit, această opțiune este dezactivată.</Note>
 
-## Ce este întotdeauna exclus
+## Listă neagră
 
-Aceste e-mailuri nu sunt niciodată sincronizate, indiferent de setări:
+E-mailurile de la adresele sau domeniile blocate (de exemplu, `@apple.com`) nu sunt importate niciodată:
 
-* **E-mailuri de grup**: Liste de distribuție și mesaje de grup
-* **Spam/Coș de gunoi**: Dosarele de sistem sunt de obicei excluse
+* **Lista dvs. de blocare**: în **Setări → Preferințe aplicații**, deschideți aplicația de e-mail (de exemplu, **Gmail and Calendar**) și adăugați intrări la **Lista de blocare**
+* **Lista de blocare a spațiului de lucru**: în **Setări → Comunicare**, faceți clic pe **Gestionați lista de blocare** pentru a exclude persoane și domenii din sincronizarea e-mailului și calendarului pentru fiecare membru al spațiului de lucru
+
+## Ce este exclus în mod implicit
+
+* **E-mailuri de grup**: Listele de distribuție și mesajele de grup (team@, support@, noreply@) sunt ignorate cât timp **Excludeți e-mailurile de grup** este activată, aceasta fiind setarea implicită
+* **Spam/Gunoi**: Aceste foldere sunt întotdeauna excluse
 
 ## Notă importantă
 

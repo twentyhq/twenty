@@ -1,5 +1,4 @@
 import { type WorkflowManifest } from 'twenty-shared/application';
-import { WorkflowVisibility } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromWorkflowManifestToUniversalFlatWorkflowOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-workflow-manifest-to-universal-flat-workflow-or-throw.util';
@@ -291,7 +290,7 @@ describe('reconstructWorkflowsManifest', () => {
     );
   });
 
-  it('reports every workflow it does not export', () => {
+  it('reports system and unsupported workflows', () => {
     const manifest = (universalIdentifier: string) =>
       createRecordWorkflow({
         universalIdentifier,
@@ -301,10 +300,6 @@ describe('reconstructWorkflowsManifest', () => {
       syncWorkflow({
         manifest: manifest('b0000000-0000-4000-8000-000000000000'),
         workflowOverrides: { isSystem: true },
-      }),
-      syncWorkflow({
-        manifest: manifest('b1000000-0000-4000-8000-000000000000'),
-        workflowOverrides: { visibility: WorkflowVisibility.PRIVATE },
       }),
       syncWorkflow({
         manifest: manifest('b2000000-0000-4000-8000-000000000000'),
@@ -340,12 +335,6 @@ describe('reconstructWorkflowsManifest', () => {
           universalIdentifier: 'b0000000-0000-4000-8000-000000000000',
           status: ApplicationExportCoverageStatus.EXCLUDED,
           reason: 'system workflow',
-        },
-        {
-          metadataName: 'workflow',
-          universalIdentifier: 'b1000000-0000-4000-8000-000000000000',
-          status: ApplicationExportCoverageStatus.EXCLUDED,
-          reason: 'private workflow',
         },
         ...[
           'b2000000-0000-4000-8000-000000000000',
@@ -459,7 +448,6 @@ describe('reconstructWorkflowsManifest', () => {
           id: builderVersionId,
           universalIdentifier: `8${universalIdentifier.slice(1)}`,
           isSystemSideEffect: false,
-          workspaceWorkflowVersionId: 'workspace-workflow-version-id',
           ...versionOverrides,
         },
       });

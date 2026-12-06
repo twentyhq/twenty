@@ -2,12 +2,11 @@ import { isString } from '@sniptt/guards';
 import { getToolName, isToolUIPart } from 'ai';
 import {
   ASK_QUESTION_TOOL_NAME,
-  ASK_QUESTIONS_TOOL_NAME,
   type AskQuestionItem,
   buildFallbackProposedToolCall,
   type ExtendedUIMessagePart,
   PROPOSE_TOOL_CALL_TOOL_NAME,
-  type ProposedToolCall,
+  proposedToolCallSchema,
   REQUEST_FORM_TOOL_NAME,
   type RequestFormField,
 } from 'twenty-shared/ai';
@@ -15,7 +14,6 @@ import { isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { type AiChatPendingToolCall } from '@/ai-chat/tool-calls/types/AiChatPendingToolCall';
 
-// The server validated input against the tool schema, so only each card's needed shape is checked.
 export const parsePendingToolCall = (
   part: ExtendedUIMessagePart,
 ): AiChatPendingToolCall | null => {
@@ -31,6 +29,7 @@ export const parsePendingToolCall = (
 
   const { toolCallId, input } = part;
   const { proposal } = part.output.result;
+  const isPostedByWorkflow = part.output.result.isPostedByWorkflow === true;
 
   switch (getToolName(part)) {
     case ASK_QUESTION_TOOL_NAME:
@@ -43,14 +42,6 @@ export const parsePendingToolCall = (
             question: input as AskQuestionItem,
           }
         : null;
-    case ASK_QUESTIONS_TOOL_NAME:
-      return Array.isArray(input.questions) && isNonEmptyArray(input.questions)
-        ? {
-            toolCallId,
-            kind: 'questions',
-            questions: input.questions as AskQuestionItem[],
-          }
-        : null;
     case REQUEST_FORM_TOOL_NAME:
       return Array.isArray(input.fields) && isNonEmptyArray(input.fields)
         ? {
@@ -60,22 +51,17 @@ export const parsePendingToolCall = (
           }
         : null;
     case PROPOSE_TOOL_CALL_TOOL_NAME: {
-      if (
-        isPlainObject(proposal) &&
-        isString(proposal.toolName) &&
-        isString(proposal.toolLabel) &&
-        isString(proposal.summary) &&
-        isString(proposal.template) &&
-        isPlainObject(proposal.arguments)
-      ) {
+      const parsedProposal = proposedToolCallSchema.safeParse(proposal);
+
+      if (parsedProposal.success) {
         return {
           toolCallId,
           kind: 'toolCallApproval',
-          proposal: proposal as ProposedToolCall,
+          proposal: parsedProposal.data,
+          isPostedByWorkflow,
         };
       }
 
-      // the server answers a call recorded without its proposal as a generic one, so the card does too
       return isString(input.toolName) &&
         isString(input.summary) &&
         isPlainObject(input.arguments)
@@ -87,6 +73,7 @@ export const parsePendingToolCall = (
               summary: input.summary,
               arguments: input.arguments,
             }),
+            isPostedByWorkflow,
           }
         : null;
     }

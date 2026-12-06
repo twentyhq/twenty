@@ -77,6 +77,10 @@ export const transformPageLayoutEntityToFlatPageLayout = ({
     tabUniversalIdentifiers: pageLayoutEntity.tabs.map(
       (tab) => tab.universalIdentifier,
     ),
+    filterIds: pageLayoutEntity.filters.map((filter) => filter.id),
+    filterUniversalIdentifiers: pageLayoutEntity.filters.map(
+      (filter) => filter.universalIdentifier,
+    ),
     navigationMenuItemIds:
       pageLayoutEntity.navigationMenuItems?.map(({ id }) => id) ?? [],
     navigationMenuItemUniversalIdentifiers:

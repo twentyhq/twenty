@@ -1,4 +1,4 @@
-import { getAgentChatPreviewPlainText } from 'twenty-shared/ai';
+import { getAgentChatReferencePreviewText } from 'twenty-shared/ai';
 import { t } from '@lingui/core/macro';
 import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
 
@@ -6,8 +6,6 @@ import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRec
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 
-// Members' messages carry who wrote them; agent replies read as plain text,
-// as they do in the chat itself
 export const getAiChatThreadPreviewText = ({
   thread,
   workspaceMembers,
@@ -22,8 +20,8 @@ export const getAiChatThreadPreviewText = ({
   currentWorkspaceMemberId: string | undefined;
   assistantDisplayName: string;
 }): string | null => {
-  const text = getAgentChatPreviewPlainText({
-    markdown: thread.lastMessageText ?? '',
+  const text = getAgentChatReferencePreviewText({
+    text: thread.lastMessageText ?? '',
     assistantDisplayName,
   });
 

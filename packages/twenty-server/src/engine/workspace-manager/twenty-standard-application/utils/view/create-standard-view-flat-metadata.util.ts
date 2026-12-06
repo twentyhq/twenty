@@ -1,13 +1,16 @@
-import { isDefined } from 'class-validator';
 import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import {
+  STANDARD_OBJECTS,
+  type StandardObjectDefinition,
+} from 'twenty-shared/metadata';
 import {
   type AggregateOperations,
   ViewType,
   ViewKey,
   ViewOpenRecordIn,
-  ViewVisibility,
+  type ViewPresetFilter,
 } from 'twenty-shared/types';
+import { isDefined, isViewCompactByDefault } from 'twenty-shared/utils';
 
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
@@ -30,6 +33,8 @@ export type CreateStandardViewOptions<O extends AllStandardObjectName> = {
   mainGroupByFieldName?: AllStandardObjectFieldName<O>;
   calendarFieldName?: AllStandardObjectFieldName<O>;
   calendarEndFieldName?: AllStandardObjectFieldName<O>;
+  listPinnedFieldName?: AllStandardObjectFieldName<O>;
+  presetFilter?: ViewPresetFilter | null;
 };
 
 export type CreateStandardViewArgs<
@@ -51,25 +56,25 @@ export const createStandardViewFlatMetadata = <
     key,
     position,
     icon,
-    isCompact = false,
+    isCompact = isViewCompactByDefault(type),
     openRecordIn = ViewOpenRecordIn.SIDE_PANEL,
     kanbanAggregateOperation = null,
     kanbanAggregateOperationFieldName,
     mainGroupByFieldName,
     calendarFieldName,
     calendarEndFieldName,
+    listPinnedFieldName,
+    presetFilter = null,
   },
   standardObjectMetadataRelatedEntityIds,
   twentyStandardApplicationId,
   now,
 }: CreateStandardViewArgs<O>): FlatView => {
-  // @ts-expect-error ignore
-  const viewDefinition = STANDARD_OBJECTS[objectName].views[viewName] as {
-    universalIdentifier: string;
-  };
+  const standardObject: StandardObjectDefinition = STANDARD_OBJECTS[objectName];
+  const viewDefinition = standardObject.views?.[viewName];
 
   if (!isDefined(viewDefinition)) {
-    throw new Error(`Invalid configuration ${objectName} ${viewName.toString}`);
+    throw new Error(`Invalid configuration ${objectName} ${String(viewName)}`);
   }
 
   const objectMetadataId =
@@ -102,33 +107,40 @@ export const createStandardViewFlatMetadata = <
       ].id
     : null;
 
+  const listPinnedFieldMetadataId = isDefined(listPinnedFieldName)
+    ? standardObjectMetadataRelatedEntityIds[objectName].fields[
+        listPinnedFieldName
+      ].id
+    : null;
+
   const kanbanAggregateOperationFieldMetadataUniversalIdentifier =
     kanbanAggregateOperationFieldName
-      ? // @ts-expect-error ignore
-        STANDARD_OBJECTS[objectName].fields[kanbanAggregateOperationFieldName]
+      ? standardObject.fields[kanbanAggregateOperationFieldName]
           .universalIdentifier
       : null;
 
   const mainGroupByFieldMetadataUniversalIdentifier = mainGroupByFieldName
-    ? // @ts-expect-error ignore
-      STANDARD_OBJECTS[objectName].fields[mainGroupByFieldName]
-        .universalIdentifier
+    ? standardObject.fields[mainGroupByFieldName].universalIdentifier
     : null;
 
   const calendarFieldMetadataUniversalIdentifier = calendarFieldName
-    ? // @ts-expect-error ignore
-      STANDARD_OBJECTS[objectName].fields[calendarFieldName].universalIdentifier
+    ? standardObject.fields[calendarFieldName].universalIdentifier
     : null;
 
   const calendarEndFieldMetadataUniversalIdentifier = calendarEndFieldName
-    ? // @ts-expect-error ignore
-      STANDARD_OBJECTS[objectName].fields[calendarEndFieldName]
-        .universalIdentifier
+    ? standardObject.fields[calendarEndFieldName].universalIdentifier
+    : null;
+
+  const listPinnedFieldMetadataUniversalIdentifier = isDefined(
+    listPinnedFieldName,
+  )
+    ? standardObject.fields[listPinnedFieldName].universalIdentifier
     : null;
 
   return {
     calendarFieldMetadataUniversalIdentifier,
     calendarEndFieldMetadataUniversalIdentifier,
+    listPinnedFieldMetadataUniversalIdentifier,
     kanbanAggregateOperationFieldMetadataUniversalIdentifier,
     mainGroupByFieldMetadataUniversalIdentifier,
     objectMetadataUniversalIdentifier,
@@ -156,8 +168,10 @@ export const createStandardViewFlatMetadata = <
     calendarLayout: null,
     calendarFieldMetadataId,
     calendarEndFieldMetadataId,
+    listPinnedFieldMetadataId,
     anyFieldFilterValue: null,
-    visibility: ViewVisibility.WORKSPACE,
+    presetFilter,
+    isPrivate: false,
     createdByUserWorkspaceId: null,
     isActive: true,
     isSystemSideEffect:

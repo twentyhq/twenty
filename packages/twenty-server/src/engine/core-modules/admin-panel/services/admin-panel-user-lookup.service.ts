@@ -19,10 +19,10 @@ import { UserService } from 'src/engine/core-modules/user/services/user.service'
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
-import { STANDARD_ROLE } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-role.constant';
 
 @Injectable()
 export class AdminPanelUserLookupService {
@@ -41,7 +41,7 @@ export class AdminPanelUserLookupService {
     private readonly featureFlagRepository: WorkspaceScopedRepository<FeatureFlagEntity>,
   ) {}
 
-  private buildFallbackAvatarUrlsByUserId(
+  private buildFallbackAvatarFileIdsByUserId(
     workspaceUsers: UserWorkspaceEntity[],
   ): Map<string, string | null> {
     return new Map(
@@ -49,7 +49,7 @@ export class AdminPanelUserLookupService {
         .filter((workspaceUser) => isDefined(workspaceUser.user))
         .map((workspaceUser) => [
           workspaceUser.user.id,
-          workspaceUser.defaultAvatarUrl ?? null,
+          workspaceUser.defaultAvatarFileId,
         ]),
     );
   }
@@ -76,8 +76,7 @@ export class AdminPanelUserLookupService {
             .get(workspaceUser.id)
             ?.some(
               (role) =>
-                role.universalIdentifier ===
-                STANDARD_ROLE.admin.universalIdentifier,
+                role.universalIdentifier === ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
             ),
         )
         .map((workspaceUser) => workspaceUser.user.id),
@@ -123,8 +122,8 @@ export class AdminPanelUserLookupService {
         const [avatarUrlsByUserId, adminUserIds] = await Promise.all([
           this.userService.loadSignedAvatarUrlsByUserId({
             workspace: userWorkspace.workspace,
-            fallbackAvatarUrlsByUserId:
-              this.buildFallbackAvatarUrlsByUserId(workspaceUsers),
+            fallbackAvatarFileIdsByUserId:
+              this.buildFallbackAvatarFileIdsByUserId(workspaceUsers),
           }),
           this.getAdminUserIds({
             workspaceId: userWorkspace.workspace.id,
@@ -211,7 +210,7 @@ export class AdminPanelUserLookupService {
     const [avatarUrlsByUserId, adminUserIds] = await Promise.all([
       this.userService.loadSignedAvatarUrlsByUserId({
         workspace,
-        fallbackAvatarUrlsByUserId: this.buildFallbackAvatarUrlsByUserId(
+        fallbackAvatarFileIdsByUserId: this.buildFallbackAvatarFileIdsByUserId(
           definedWorkspaceUsers,
         ),
       }),

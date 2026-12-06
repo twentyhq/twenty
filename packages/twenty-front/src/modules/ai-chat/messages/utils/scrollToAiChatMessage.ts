@@ -8,7 +8,7 @@ const HIGHLIGHT_DURATION_MS = 1500;
 const highlightAiChatMessage = (messageElement: Element) => {
   messageElement.animate(
     [
-      { backgroundColor: themeCssVariables.background.transparent.blue },
+      { backgroundColor: themeCssVariables.accent.transparent },
       { backgroundColor: 'transparent' },
     ],
     { duration: HIGHLIGHT_DURATION_MS, easing: 'ease-out' },
@@ -38,7 +38,6 @@ export const scrollToAiChatMessage = (messageId: string) => {
     return;
   }
 
-  // smooth scrolling reports no end in every browser, so the flash waits until scroll events stop
   let settleTimeout: ReturnType<typeof setTimeout>;
 
   const highlightOnceScrollSettles = () => {

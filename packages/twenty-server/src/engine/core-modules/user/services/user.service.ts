@@ -5,6 +5,7 @@ import assert from 'assert';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
+import { FileFolder } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import {
   isWorkspaceProvisioned,
@@ -19,8 +20,12 @@ import {
 } from 'src/engine/core-modules/auth/auth.exception';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { USER_EMAIL_CHANGED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-email-changed';
+import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
+import { VERIFICATION_EMAIL_SENDING_THROTTLE } from 'src/engine/core-modules/email-verification/constants/verification-email-sending-throttle.constant';
 import { EmailVerificationTrigger } from 'src/engine/core-modules/email-verification/email-verification.constants';
 import { EmailVerificationService } from 'src/engine/core-modules/email-verification/services/email-verification.service';
+import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -59,6 +64,8 @@ export class UserService {
   constructor(
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
+    @InjectRepository(UserWorkspaceEntity)
+    private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     private readonly userWorkspaceSuccessorTransferService: UserWorkspaceSuccessorTransferService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly emailVerificationService: EmailVerificationService,
@@ -70,8 +77,10 @@ export class UserService {
     private readonly workspaceQueueService: MessageQueueService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly workspaceMemberTranspiler: WorkspaceMemberTranspiler,
+    private readonly fileUrlService: FileUrlService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly eventLogEmitterService: EventLogEmitterService,
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly agentChatThreadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
   ) {}
@@ -151,12 +160,12 @@ export class UserService {
 
   async loadSignedAvatarUrlsByUserId({
     workspace,
-    fallbackAvatarUrlsByUserId,
+    fallbackAvatarFileIdsByUserId,
   }: {
     workspace: Pick<WorkspaceEntity, 'id' | 'activationStatus'>;
-    fallbackAvatarUrlsByUserId: Map<string, string | null>;
+    fallbackAvatarFileIdsByUserId: Map<string, string | null>;
   }): Promise<Map<string, string | null>> {
-    const userIds = Array.from(fallbackAvatarUrlsByUserId.keys());
+    const userIds = Array.from(fallbackAvatarFileIdsByUserId.keys());
 
     if (userIds.length === 0) {
       return new Map();
@@ -184,21 +193,19 @@ export class UserService {
           return [userId, memberSigned];
         }
 
-        const fallbackAvatarUrl = fallbackAvatarUrlsByUserId.get(userId);
+        const fallbackAvatarFileId = fallbackAvatarFileIdsByUserId.get(userId);
 
-        if (!isNonEmptyString(fallbackAvatarUrl)) {
+        if (!isDefined(fallbackAvatarFileId)) {
           return [userId, null];
         }
 
-        const fallbackSigned =
-          await this.workspaceMemberTranspiler.generateSignedAvatarUrl({
-            workspaceId: workspace.id,
-            workspaceMember: { avatarUrl: fallbackAvatarUrl, id: userId },
-          });
-
         return [
           userId,
-          isNonEmptyString(fallbackSigned) ? fallbackSigned : fallbackAvatarUrl,
+          await this.fileUrlService.signFileByIdUrl({
+            fileId: fallbackAvatarFileId,
+            workspaceId: workspace.id,
+            fileFolder: FileFolder.CorePicture,
+          }),
         ];
       }),
     );
@@ -511,8 +518,20 @@ export class UserService {
     return savedUser;
   }
 
-  async updateEmailFromVerificationToken(userId: string, email: string) {
+  async updateEmailFromVerificationToken({
+    userId,
+    email,
+  }: {
+    userId: string;
+    email: string;
+  }) {
     const user = await this.findUserByIdOrThrow(userId);
+    const previousEmail = user.email;
+
+    const userWorkspaces = await this.userWorkspaceRepository.find({
+      where: { userId: user.id },
+      select: { workspaceId: true },
+    });
 
     user.email = email;
 
@@ -524,6 +543,15 @@ export class UserService {
       userId: user.id,
       email,
     });
+
+    for (const { workspaceId } of userWorkspaces) {
+      void this.eventLogEmitterService
+        .createContext({ workspaceId, userId: user.id })
+        .insertWorkspaceEvent(USER_EMAIL_CHANGED_EVENT, {
+          previousEmail,
+          newEmail: email,
+        });
+    }
 
     return updatedUser;
   }
@@ -577,7 +605,10 @@ export class UserService {
     }
 
     if (!this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')) {
-      await this.updateEmailFromVerificationToken(user.id, normalizedEmail);
+      await this.updateEmailFromVerificationToken({
+        userId: user.id,
+        email: normalizedEmail,
+      });
 
       return;
     }
@@ -587,9 +618,29 @@ export class UserService {
         workspace,
       );
 
-    await this.emailVerificationService.deleteExistingTokensAfterCooldownOrThrow(
-      { userId: user.id },
+    await this.emailVerificationService.assertVerificationEmailCooldownElapsedOrThrow(
+      {
+        userId: user.id,
+      },
     );
+
+    await this.emailVerificationService.throttleVerificationEmailSendingOrThrow(
+      {
+        key: user.id,
+        limit: VERIFICATION_EMAIL_SENDING_THROTTLE.emailUpdatesByUserLimit,
+      },
+    );
+
+    await this.emailVerificationService.throttleVerificationEmailSendingOrThrow(
+      {
+        key: normalizedEmail,
+        limit: VERIFICATION_EMAIL_SENDING_THROTTLE.byRecipientLimit,
+      },
+    );
+
+    await this.emailVerificationService.deleteExistingVerificationTokens({
+      userId: user.id,
+    });
 
     await this.emailVerificationService.sendVerificationEmail({
       userId: user.id,

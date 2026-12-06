@@ -1,3 +1,5 @@
+import { SelectOptionDescriptionTooltip } from '@/ui/input/components/SelectOptionDescriptionTooltip';
+import { SelectOptionDescriptionTooltipProvider } from '@/ui/input/components/SelectOptionDescriptionTooltipProvider';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { type SelectProps } from '@/ui/input/types/SelectProps';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -7,6 +9,7 @@ import { hasFullFormFieldBorder } from '@/ui/input/utils/hasFullFormFieldBorder'
 import { styled } from '@linaria/react';
 import { useMemo, useRef, useState } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
+import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Tag } from 'twenty-ui/primitives/data-display';
 
 import { type SelectValue } from '@/ui/input/components/internal/select/types';
@@ -51,6 +54,7 @@ export const Select = <TValue extends SelectValue>({
   emptyOption,
   fullWidth,
   label,
+  ariaLabel,
   description,
   onChange,
   onBlur,
@@ -68,6 +72,7 @@ export const Select = <TValue extends SelectValue>({
   renderAsTag = false,
 }: SelectProps<TValue>) => {
   const { t } = useLingui();
+  const accessibleName = [ariaLabel, label].find(isNonEmptyString);
   const dropdownContentRef = useRef<HTMLDivElement>(null);
 
   const [searchInputValue, setSearchInputValue] = useState('');
@@ -204,6 +209,9 @@ export const Select = <TValue extends SelectValue>({
             }
             onBlur={() => setIsTriggerFocused(false)}
           >
+            {isNonEmptyString(ariaLabel) && (
+              <VisuallyHidden>{ariaLabel}</VisuallyHidden>
+            )}
             <SelectControl
               renderAsTag={renderAsTag}
               selectedOption={controlSelectedOption}
@@ -220,7 +228,7 @@ export const Select = <TValue extends SelectValue>({
             width={dropdownWidthAuto ? 'var(--anchor-width)' : dropdownWidth}
             align="start"
             sideOffset={dropdownSideOffset}
-            aria-label={isNonEmptyString(label) ? label : undefined}
+            aria-label={accessibleName}
           >
             {withSearchInput === true && (
               <Dropdown.Search
@@ -234,7 +242,7 @@ export const Select = <TValue extends SelectValue>({
               <Dropdown.Separator />
             )}
             <Dropdown.SelectionGroup
-              aria-label={isNonEmptyString(label) ? label : t`Options`}
+              aria-label={accessibleName ?? t`Options`}
               value={
                 isControlOptionSelected
                   ? getSelectOptionIdentifier(controlSelectedOption.value)
@@ -280,43 +288,51 @@ export const Select = <TValue extends SelectValue>({
                 <Dropdown.Separator />
               )}
               {isNonEmptyArray(filteredOptions) && (
-                <Dropdown.Section scrollable>
-                  {filteredOptions.map((option) => {
-                    const tagColor = renderAsTag ? option.color : undefined;
-                    const isColoredTag = isDefined(tagColor);
+                <SelectOptionDescriptionTooltipProvider>
+                  <Dropdown.Section scrollable>
+                    {filteredOptions.map((option) => {
+                      const tagColor = renderAsTag ? option.color : undefined;
+                      const isColoredTag = isDefined(tagColor);
 
-                    return (
-                      <Dropdown.OptionItem
-                        key={`${option.value}-${option.label}`}
-                        value={getSelectOptionIdentifier(option.value)}
-                        disabled={option.disabled}
-                        indicator={
-                          isColoredTag || needIconCheck ? 'check' : 'none'
-                        }
-                        description={
-                          isColoredTag ? undefined : option.contextualText
-                        }
-                        startIcon={
-                          isColoredTag ? undefined : (
-                            <>
-                              <SelectOptionIcon
-                                Icon={option.Icon}
-                                color={option.iconThemeColor}
-                              />
-                              {option.LeftComponent}
-                            </>
-                          )
-                        }
-                      >
-                        {isColoredTag ? (
-                          <Tag color={tagColor}>{option.label}</Tag>
-                        ) : (
-                          option.label
-                        )}
-                      </Dropdown.OptionItem>
-                    );
-                  })}
-                </Dropdown.Section>
+                      return (
+                        <SelectOptionDescriptionTooltip
+                          key={`${option.value}-${option.label}`}
+                          description={option.description}
+                        >
+                          <Dropdown.OptionItem
+                            value={getSelectOptionIdentifier(option.value)}
+                            disabled={option.disabled}
+                            // React drops mouse events on natively disabled buttons, which blocks the tooltip
+                            focusableWhenDisabled
+                            indicator={
+                              isColoredTag || needIconCheck ? 'check' : 'none'
+                            }
+                            description={
+                              isColoredTag ? undefined : option.contextualText
+                            }
+                            startIcon={
+                              isColoredTag ? undefined : (
+                                <>
+                                  <SelectOptionIcon
+                                    Icon={option.Icon}
+                                    color={option.iconThemeColor}
+                                  />
+                                  {option.LeftComponent}
+                                </>
+                              )
+                            }
+                          >
+                            {isColoredTag ? (
+                              <Tag color={tagColor}>{option.label}</Tag>
+                            ) : (
+                              option.label
+                            )}
+                          </Dropdown.OptionItem>
+                        </SelectOptionDescriptionTooltip>
+                      );
+                    })}
+                  </Dropdown.Section>
+                </SelectOptionDescriptionTooltipProvider>
               )}
             </Dropdown.SelectionGroup>
             {isDefined(callToActionButton) &&

@@ -25,6 +25,7 @@ import { type SelectOption } from 'twenty-ui/primitives/input';
 import { type JsonValue } from 'type-fest';
 import { useDebouncedCallback } from 'use-debounce';
 import { useLingui } from '@lingui/react/macro';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 
 type CreateRecordFormData = RecordActionFormData;
 
@@ -87,7 +88,7 @@ export const WorkflowEditActionCreateRecord = ({
     ...action.settings.input.objectRecord,
   });
 
-  const isFormDisabled = actionOptions.readonly === true;
+  const isFormDisabled = actionOptions.readonly ?? false;
 
   const objectNameSingular = formData.objectName;
 
@@ -167,7 +168,7 @@ export const WorkflowEditActionCreateRecord = ({
 
   const saveAction = useDebouncedCallback(
     async (formData: CreateRecordFormData) => {
-      if (actionOptions.readonly === true) {
+      if (actionOptions.readonly) {
         return;
       }
 
@@ -195,6 +196,9 @@ export const WorkflowEditActionCreateRecord = ({
 
   return (
     <>
+      {isDefined(objectMetadataItem) && (
+        <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
+      )}
       <WorkflowStepBody>
         <Select
           dropdownId="workflow-create-record-object-name"

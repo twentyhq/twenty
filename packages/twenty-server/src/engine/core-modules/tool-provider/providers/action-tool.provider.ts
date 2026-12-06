@@ -12,8 +12,11 @@ import { EMAIL_TOOL_APPROVALS } from 'src/engine/core-modules/tool-provider/cons
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ActionToolLabel } from 'src/engine/core-modules/tool-provider/types/action-tool-label.type';
 import { translateToolLabel } from 'src/engine/core-modules/tool-provider/utils/translate-tool-label.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
@@ -84,12 +87,12 @@ export class ActionToolProvider implements ToolProvider {
     ]);
   }
 
-  async isAvailable(_context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
@@ -125,7 +128,7 @@ export class ActionToolProvider implements ToolProvider {
           this.sendEmailTool,
           includeSchemas,
           context.locale,
-          EMAIL_TOOL_APPROVALS.send_email,
+          { approval: EMAIL_TOOL_APPROVALS.send_email },
         ),
       );
       descriptors.push(
@@ -134,7 +137,7 @@ export class ActionToolProvider implements ToolProvider {
           this.draftEmailTool,
           includeSchemas,
           context.locale,
-          EMAIL_TOOL_APPROVALS.draft_email,
+          { approval: EMAIL_TOOL_APPROVALS.draft_email },
         ),
       );
       descriptors.push(
@@ -229,19 +232,19 @@ export class ActionToolProvider implements ToolProvider {
         this.saveCampaignTool,
         includeSchemas,
         context.locale,
+        { isDestructive: true },
       ),
     );
 
-    if (await this.shareRecordTool.isEnabled(context.workspaceId)) {
-      descriptors.push(
-        this.buildDescriptor(
-          'share_record',
-          this.shareRecordTool,
-          includeSchemas,
-          context.locale,
-        ),
-      );
-    }
+    descriptors.push(
+      this.buildDescriptor(
+        'share_record',
+        this.shareRecordTool,
+        includeSchemas,
+        context.locale,
+        { isDestructive: true },
+      ),
+    );
 
     const hasCodeInterpreterPermission =
       this.codeInterpreterService.isEnabled() &&
@@ -264,11 +267,11 @@ export class ActionToolProvider implements ToolProvider {
     return descriptors;
   }
 
-  async executeStaticTool(
-    toolName: string,
-    args: Record<string, unknown>,
-    context: ToolProviderContext,
-  ): Promise<ToolOutput> {
+  async execute({
+    descriptor: { name: toolName },
+    args,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     const tool = this.toolMap.get(toolName);
 
     if (!tool) {
@@ -298,8 +301,11 @@ export class ActionToolProvider implements ToolProvider {
     toolId: string,
     tool: Tool,
     includeSchemas: boolean,
-    locale?: ToolProviderContext['locale'],
-    approval?: ToolApproval,
+    locale?: ToolContext['locale'],
+    {
+      approval,
+      isDestructive,
+    }: { approval?: ToolApproval; isDestructive?: boolean } = {},
   ): ToolIndexEntry | ToolDescriptor {
     const labels: ActionToolLabel | undefined =
       ACTION_TOOL_LABELS[toolId as ActionToolId];
@@ -311,13 +317,15 @@ export class ActionToolProvider implements ToolProvider {
         : humanizeToolName(toolId),
       description: tool.description,
       category: ToolCategory.ACTION,
-      icon: 'IconPlayerPlay',
+      icon: labels?.icon ?? 'IconPlayerPlay',
       ...(includeSchemas && {
         inputSchema: toToolJsonSchema(tool.inputSchema as z.ZodType),
       }),
       executionRef: { kind: 'static', toolId },
       ...(isDefined(approval) && { approval }),
       ...(tool.isReadOnly && { isReadOnly: true }),
+      ...(tool.isOpenWorld && { isOpenWorld: true }),
+      ...(isDestructive && { isDestructive }),
     };
   }
 }

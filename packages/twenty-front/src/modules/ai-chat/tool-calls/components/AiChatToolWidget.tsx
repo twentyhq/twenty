@@ -2,7 +2,6 @@ import { type DynamicToolUIPart, getToolName, type ToolUIPart } from 'ai';
 
 import { AiChatToolFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolFrontComponent';
 import { ThinkingToolStepRow } from '@/ai-chat/thinking-steps/components/ThinkingToolStepRow';
-import { type ToolInput } from '@/ai/types/ToolInput';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
 import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
@@ -17,9 +16,8 @@ export const AiChatToolWidget = ({
   frontComponentId,
   isStreaming,
 }: AiChatToolWidgetProps) => {
-  // execute_tool wraps the real tool, and the widget belongs to the dispatched one.
   const { toolName, toolInput } = unwrapToolInput({
-    input: toolPart.input as ToolInput,
+    input: toolPart.input,
     toolName: getToolName(toolPart),
   });
 

@@ -5,12 +5,16 @@ import {
   type State,
   waitUntilFunctionActiveV2,
 } from '@aws-sdk/client-lambda';
+import { Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { LambdaDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
+import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
-import { LogicFunctionRuntime } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
+import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -130,6 +134,13 @@ describe('LambdaDriver', () => {
             state = 'Pending';
             return { response: {}, output: { State: state, $metadata: {} } };
           }
+          if (
+            commandName === 'DeleteFunctionCommand' &&
+            'FunctionName' in input
+          ) {
+            functionNames.push(input.FunctionName);
+            return { response: {}, output: { $metadata: {} } };
+          }
           if (commandName === 'InvokeCommand' && 'Payload' in input) {
             expect(state).toBe('Active');
             const payload = JSON.parse(String(input.Payload));
@@ -216,24 +227,83 @@ describe('LambdaDriver', () => {
     client.destroy();
   });
 
-  it.each([LogicFunctionRuntime.NODE18, LogicFunctionRuntime.NODE22])(
-    'selects the Node builder for %s and the browser builder on the same driver',
-    async (targetRuntime) => {
-      const request = {
-        targetRuntime,
-        sourceCode: 'export const handler = () => 1;',
-        sourceFileName: 'handler.ts',
-        builtFileName: 'handler.mjs',
-      };
-      await expect(driver.transpile(request)).resolves.toEqual({
-        builtCode: 'export const handler = () => 1;',
-      });
-      await expect(driver.buildDependencies(REQUEST)).resolves.toEqual(RESULT);
-      expect(payloads[0]).toEqual({ ...request, action: 'transpile' });
-      expect(functionNames[0]).not.toBe('workspace-builder');
-      expect(functionNames[1]).toBe('workspace-builder');
-    },
-  );
+  it('selects the Node builder and the browser builder on the same driver', async () => {
+    const request: LogicFunctionTranspileParams = {
+      targetRuntime: LOGIC_FUNCTION_RUNTIME,
+      sourceCode: 'export const handler = () => 1;',
+      sourceFileName: 'handler.ts',
+      builtFileName: 'handler.mjs',
+    };
+    await expect(driver.transpile(request)).resolves.toEqual({
+      builtCode: 'export const handler = () => 1;',
+    });
+    await expect(driver.buildDependencies(REQUEST)).resolves.toEqual(RESULT);
+    expect(payloads[0]).toEqual({ ...request, action: 'transpile' });
+    expect(functionNames[0]).not.toBe('workspace-builder');
+    expect(functionNames[1]).toBe('workspace-builder');
+  });
+
+  it('deletes an application code step executor under its prefixed name', async () => {
+    jest
+      .spyOn(LambdaLayerManagerService.prototype, 'deleteSdkLayer')
+      .mockResolvedValue();
+    const codeStepExecutorId = getWorkflowCodeStepLogicFunctionId({
+      workspaceId: 'workspace-id',
+      applicationUniversalIdentifier: 'application-universal-identifier',
+    });
+
+    await driver.deleteApplicationResources({
+      workspaceId: 'workspace-id',
+      applicationUniversalIdentifier: 'application-universal-identifier',
+    });
+
+    expect(functionNames).toEqual([`workflow-code-step-${codeStepExecutorId}`]);
+  });
+
+  it('warms up an executor without naming a handler to run', async () => {
+    state = 'Active';
+
+    await driver.warmUp({
+      flatLogicFunction: { id: 'logic-function-id' },
+      env: { MY_VARIABLE: 'value' },
+      secretValues: [],
+    });
+
+    expect(functionNames).toEqual(['logic-function-id']);
+    expect(payloads).toEqual([
+      { isWarmUp: true, env: { MY_VARIABLE: 'value' } },
+    ]);
+  });
+
+  it('redacts secret values from a failed warm-up in the logs', async () => {
+    state = 'Active';
+    client.middlewareStack.add(
+      () => async () => ({
+        response: {},
+        output: {
+          FunctionError: 'Unhandled',
+          Payload: buildInvokePayload(
+            '{"errorMessage":"Invalid key sk_live_secret_value"}',
+          ),
+          $metadata: {},
+        },
+      }),
+      { step: 'initialize', priority: 'high' },
+    );
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+
+    await driver.warmUp({
+      flatLogicFunction: { id: 'logic-function-id' },
+      env: { API_KEY: 'sk_live_secret_value' },
+      secretValues: ['sk_live_secret_value'],
+    });
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('Invalid key [REDACTED]');
+    expect(warn.mock.calls[0][0]).not.toContain('sk_live_secret_value');
+  });
 
   it('rejects oversized browser requests before provisioning or invoking Lambda', async () => {
     await expect(

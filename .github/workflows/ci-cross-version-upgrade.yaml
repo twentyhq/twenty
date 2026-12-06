@@ -273,9 +273,11 @@ jobs:
           OUTPUT=$(printf '%s\n' "$RAW" | sed -E 's/\x1b\[[0-9;]*m//g')
           echo "$OUTPUT"
           echo "$OUTPUT" > upgrade-logs/upgrade-status.log
-          echo "$OUTPUT" | grep -q "Instance: Up to date" \
+          # Here-strings, not `echo | grep -q`: grep -q exits on the first match and
+          # echo then hits a broken pipe on large output, which pipefail turns into a failure.
+          grep -q "Instance: Up to date" <<<"$OUTPUT" \
             || { echo "FAIL: Instance is not up to date"; exit 1; }
-          echo "$OUTPUT" | grep -q "0 behind, 0 failed" \
+          grep -q "0 behind, 0 failed" <<<"$OUTPUT" \
             || { echo "FAIL: Some workspaces are behind or failed"; exit 1; }
 
       - name: Smoke / Query companies
