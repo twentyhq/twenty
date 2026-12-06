@@ -3,10 +3,10 @@
 import { randomUUID } from 'node:crypto';
 
 import {
-  coreWorkflowGraphqlRequest,
   createCoreWorkflow,
   deleteCoreWorkflows,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
 import {
   findWorkflowSharing,
   shareWorkflowWithMember,
@@ -35,15 +35,9 @@ const createWorkflow = async ({ isPrivate }: { isPrivate: boolean }) => {
   });
 
   if (isPrivate) {
-    await coreWorkflowGraphqlRequest({
-      query: `
-        mutation UpdateCoreWorkflow($input: UpdateCoreWorkflowInput!) {
-          updateCoreWorkflow(input: $input) {
-            id
-          }
-        }
-      `,
-      variables: { input: { coreWorkflowId, isPrivate: true } },
+    await updateCoreWorkflowIsPrivate({
+      input: { coreWorkflowId, isPrivate: true },
+      expectToFail: false,
     });
   }
 

@@ -108,6 +108,16 @@ describe('Metadata share cleanup', () => {
         token: leavingMemberAccessToken,
       });
 
+      expect(await findMetadataShareRows()).toEqual(
+        expect.arrayContaining([
+          { entityId: janeWorkflowId, principalId: leavingUserWorkspaceId },
+          {
+            entityId: leavingMemberWorkflowId,
+            principalId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+          },
+        ]),
+      );
+
       await deleteUserFromWorkspace({
         input: {
           workspaceMemberIdToDelete: data.currentUser.workspaceMember.id,
