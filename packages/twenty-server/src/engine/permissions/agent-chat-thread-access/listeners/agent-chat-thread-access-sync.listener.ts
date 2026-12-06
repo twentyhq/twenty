@@ -5,16 +5,11 @@ import { isString } from '@sniptt/guards';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { FEATURE_FLAG_DISABLED_EVENT } from 'src/engine/core-modules/feature-flag/constants/feature-flag-disabled-event.constant';
-import { FEATURE_FLAG_ENABLED_EVENT } from 'src/engine/core-modules/feature-flag/constants/feature-flag-enabled-event.constant';
-import { type FeatureFlagEnabledEvent } from 'src/engine/core-modules/feature-flag/types/feature-flag-enabled-event.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { OnCustomBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-custom-batch-event.decorator';
-import { type CustomWorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/custom-workspace-batch-event.type';
 import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/metadata-event.type';
 
 const ROLE_CHAT_ACCESS_PROPERTIES = [
@@ -46,24 +41,6 @@ export class AgentChatThreadAccessSyncListener {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
   ) {}
-
-  @OnCustomBatchEvent(FEATURE_FLAG_ENABLED_EVENT)
-  @OnCustomBatchEvent(FEATURE_FLAG_DISABLED_EVENT)
-  async handleFeatureFlagToggled({
-    workspaceId,
-    events,
-  }: CustomWorkspaceEventBatch<FeatureFlagEnabledEvent>): Promise<void> {
-    if (
-      isDefined(workspaceId) &&
-      events.some(
-        ({ key }) => key === FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
-      )
-    ) {
-      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
-        workspaceId,
-      );
-    }
-  }
 
   @OnEvent('metadata.roleTarget.created')
   @OnEvent('metadata.roleTarget.updated')
