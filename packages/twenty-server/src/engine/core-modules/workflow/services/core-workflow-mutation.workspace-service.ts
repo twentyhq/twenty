@@ -623,10 +623,12 @@ export class CoreWorkflowMutationWorkspaceService {
     workspaceId: string;
     coreWorkflowIds: string[];
   }): Promise<DeletedCoreWorkflowDTO[]> {
-    await this.coreWorkflowAccessService.assertCoreWorkflowsAreEditableOrThrow({
-      workspaceId,
-      coreWorkflowIds,
-    });
+    await this.coreWorkflowAccessService.assertCoreWorkflowsAreDeletableOrThrow(
+      {
+        workspaceId,
+        coreWorkflowIds,
+      },
+    );
 
     const coreWorkflowsToDelete = await this.coreWorkflowRepository.find(
       workspaceId,

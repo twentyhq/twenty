@@ -2,19 +2,23 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { type PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
 export class MetadataShareReachService {
   constructor(
     private readonly featureFlagService: FeatureFlagService,
+    private readonly settingPermissionsService: SettingPermissionsService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
@@ -47,6 +51,73 @@ export class MetadataShareReachService {
       metadataShareMaps.entityIdsByUserWorkspaceIdAndMetadataName[
         authContext.userWorkspaceId
       ]?.[metadataName] ?? [],
+    );
+  }
+
+  async findEntityIdsSharedWithCallerGrantingPermissionFlag({
+    workspaceId,
+    metadataName,
+    permissionFlag,
+    privatableEntities,
+  }: {
+    workspaceId: string;
+    metadataName: ShareableMetadataName;
+    permissionFlag: PermissionFlagType;
+    privatableEntities: (Pick<PrivatableEntity, 'createdByUserWorkspaceId'> & {
+      id: string;
+    })[];
+  }): Promise<ReadonlySet<string>> {
+    const entityIdsSharedWithCaller = await this.findEntityIdsSharedWithCaller({
+      workspaceId,
+      metadataName,
+    });
+
+    const sharedEntities = privatableEntities.filter(({ id }) =>
+      entityIdsSharedWithCaller.has(id),
+    );
+
+    if (
+      sharedEntities.length === 0 ||
+      !(await this.settingPermissionsService.hasPermissionFlag({
+        authContext: workspaceAuthContextStorage.getStore(),
+        permissionFlag,
+      }))
+    ) {
+      return new Set();
+    }
+
+    const creatorUserWorkspaceIds = [
+      ...new Set(
+        sharedEntities
+          .map(({ createdByUserWorkspaceId }) => createdByUserWorkspaceId)
+          .filter(isDefined),
+      ),
+    ];
+
+    const creatorUserWorkspaceIdsHoldingPermissionFlag = new Set(
+      (
+        await Promise.all(
+          creatorUserWorkspaceIds.map(async (userWorkspaceId) =>
+            (await this.settingPermissionsService.userWorkspaceHasPermissionFlag(
+              { workspaceId, userWorkspaceId, permissionFlag },
+            ))
+              ? userWorkspaceId
+              : undefined,
+          ),
+        )
+      ).filter(isDefined),
+    );
+
+    return new Set(
+      sharedEntities
+        .filter(
+          ({ createdByUserWorkspaceId }) =>
+            isDefined(createdByUserWorkspaceId) &&
+            creatorUserWorkspaceIdsHoldingPermissionFlag.has(
+              createdByUserWorkspaceId,
+            ),
+        )
+        .map(({ id }) => id),
     );
   }
 }
