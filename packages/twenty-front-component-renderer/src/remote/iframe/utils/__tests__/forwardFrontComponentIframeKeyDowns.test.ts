@@ -18,14 +18,17 @@ describe('forwardFrontComponentIframeKeyDowns', () => {
     const input = document.createElement('input');
     document.body.append(input);
 
-    input.dispatchEvent(
-      new KeyboardEvent('keydown', {
-        key: 'Escape',
-        code: 'Escape',
-        bubbles: true,
-      }),
-    );
+    const keyDownEvent = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      code: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
 
+    input.dispatchEvent(keyDownEvent);
+
+    expect(keyDownEvent.defaultPrevented).toBe(true);
+    expect(forwardKeyDown).toHaveBeenCalledTimes(1);
     expect(forwardKeyDown).toHaveBeenCalledWith({
       key: 'Escape',
       code: 'Escape',
@@ -56,11 +59,17 @@ describe('forwardFrontComponentIframeKeyDowns', () => {
     expect(forwardKeyDown).not.toHaveBeenCalled();
   });
 
-  it('should not forward typing', () => {
-    document.body.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', bubbles: true }),
-    );
+  it('should not forward or cancel typing', () => {
+    const keyDownEvent = new KeyboardEvent('keydown', {
+      key: 'k',
+      code: 'KeyK',
+      bubbles: true,
+      cancelable: true,
+    });
 
+    document.body.dispatchEvent(keyDownEvent);
+
+    expect(keyDownEvent.defaultPrevented).toBe(false);
     expect(forwardKeyDown).not.toHaveBeenCalled();
   });
 });

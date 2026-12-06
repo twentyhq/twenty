@@ -27,6 +27,8 @@ export const forwardFrontComponentIframeKeyDowns = ({
       return;
     }
 
+    // Twenty's own hotkeys cancel the key; otherwise the browser also acts on it, as Ctrl+K focusing its search bar
+    event.preventDefault();
     forwardKeyDown(keyDown);
   });
 };
