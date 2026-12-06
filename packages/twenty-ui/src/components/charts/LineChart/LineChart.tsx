@@ -254,6 +254,7 @@ export const LineChart = ({
               onMouseLeave={hideTooltip.schedule}
             >
               <ResponsiveLine
+                role="presentation"
                 data={nivoData}
                 margin={{
                   top: margins.top,

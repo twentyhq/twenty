@@ -67,9 +67,21 @@ export const ChartColor: Story = {
 export const Empty: Story = {
   args: { data: [] },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvasElement.querySelector('svg g path')).toBeInTheDocument(),
+    );
 
-    await expect(await canvas.findByText('No data')).toBeVisible();
+    const ring = canvasElement.querySelector('svg g path');
+
+    if (ring === null) {
+      throw new Error('Expected the empty ring');
+    }
+
+    await userEvent.hover(ring);
+
+    await waitFor(() =>
+      expect(within(document.body).getByText('No data')).toBeVisible(),
+    );
   },
 };
 

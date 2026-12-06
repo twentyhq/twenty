@@ -184,6 +184,7 @@ export const PieChart = ({
                 data-empty={hasNoData ? '' : undefined}
               >
                 <ResponsivePie
+                  role="presentation"
                   data={chartData}
                   margin={showArcLinkLabels ? PIE_CHART_MARGINS : {}}
                   innerRadius={0.8}

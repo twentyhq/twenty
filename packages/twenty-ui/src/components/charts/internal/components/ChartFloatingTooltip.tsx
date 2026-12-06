@@ -89,7 +89,7 @@ export const ChartFloatingTooltip = ({
         zIndex: theme.lastLayerZIndex,
         pointerEvents: disablePointerEvents || !isVisible ? 'none' : 'auto',
       }}
-      role="tooltip"
+      role={items.length > 0 ? 'tooltip' : undefined}
       aria-live="polite"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
