@@ -262,17 +262,20 @@ describe('useOpenRecordInSidePanel', () => {
       },
     ]);
 
-    let openedPageId: string | null = null;
+    const onDestinationPageInitialization = jest.fn();
 
     act(() => {
-      openedPageId = result.current.openRecordInSidePanel({
+      result.current.openRecordInSidePanel({
         recordId,
         objectNameSingular,
         tab: 'tab-emails',
+        onDestinationPageInitialization,
       });
     });
 
-    expect(openedPageId).toBe(existingPageId);
+    expect(onDestinationPageInitialization).toHaveBeenCalledWith(
+      existingPageId,
+    );
     expect(mockNavigateSidePanel).not.toHaveBeenCalled();
     expect(jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)).toEqual(
       expect.objectContaining({
