@@ -12,6 +12,7 @@ import { v4 } from 'uuid';
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
+import { findChannelRecordShapedPredicateGroupIds } from 'src/engine/permissions/channel-visibility/utils/find-channel-record-shaped-predicate-group-ids.util';
 import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -75,13 +76,21 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
   async findChannelRecordPredicateGroupIds(
     workspaceId: string,
   ): Promise<string[]> {
-    const { flatRoleMaps, flatRowLevelPermissionPredicateGroupMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatRoleMaps',
-        'flatRowLevelPermissionPredicateGroupMaps',
-      ]);
+    const {
+      flatRoleMaps,
+      flatRowLevelPermissionPredicateGroupMaps,
+      flatRowLevelPermissionPredicateMaps,
+      flatFieldMetadataMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatRoleMaps',
+      'flatRowLevelPermissionPredicateGroupMaps',
+      'flatRowLevelPermissionPredicateMaps',
+      'flatFieldMetadataMaps',
+    ]);
 
-    return Object.values(flatRoleMaps.byUniversalIdentifier)
+    const seededPredicateGroupIds = Object.values(
+      flatRoleMaps.byUniversalIdentifier,
+    )
       .filter(isDefined)
       .flatMap(({ universalIdentifier: roleUniversalIdentifier }) =>
         CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS.map(
@@ -96,6 +105,27 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
         ),
       )
       .filter(isDefined);
+
+    const recreatedPredicateGroupIds = findChannelRecordShapedPredicateGroupIds(
+      {
+        predicateGroups: Object.values(
+          flatRowLevelPermissionPredicateGroupMaps.byUniversalIdentifier,
+        ).filter(isDefined),
+        predicates: Object.values(
+          flatRowLevelPermissionPredicateMaps.byUniversalIdentifier,
+        ).filter(isDefined),
+        channelRecordFieldMetadataIds: OBJECTS_FOLLOWING_A_CHANNEL_RECORD.map(
+          ({ channelRecordFieldUniversalIdentifier }) =>
+            flatFieldMetadataMaps.byUniversalIdentifier[
+              channelRecordFieldUniversalIdentifier
+            ]?.id,
+        ).filter(isDefined),
+      },
+    );
+
+    return [
+      ...new Set([...seededPredicateGroupIds, ...recreatedPredicateGroupIds]),
+    ];
   }
 
   async revokeRoleWideAccess({
