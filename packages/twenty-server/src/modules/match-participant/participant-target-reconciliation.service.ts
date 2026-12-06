@@ -21,7 +21,6 @@ import {
 } from 'src/modules/match-participant/utils/compute-target-reconciliation-operations.util';
 import { type OpportunityWorkspaceEntity } from 'src/modules/opportunity/standard-objects/opportunity.workspace-entity';
 import { type PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
-import { compareByCodeUnit } from 'src/modules/match-participant/utils/compare-by-code-unit.util';
 
 type TargetParentFieldName = 'calendarEventId' | 'messageThreadId';
 
@@ -124,7 +123,7 @@ export class ParticipantTargetReconciliationService {
     transactionScope?: WorkspaceTransactionScope;
   }): Promise<void> {
     for (const calendarEventIdChunk of chunk(
-      [...new Set(calendarEventIds)].sort(compareByCodeUnit),
+      [...new Set(calendarEventIds)].sort(),
       QUERY_MAX_RECORDS,
     )) {
       const participantRepository =
@@ -209,7 +208,7 @@ export class ParticipantTargetReconciliationService {
     );
 
     for (const messageThreadIdChunk of chunk(
-      [...new Set(messageThreadIds)].sort(compareByCodeUnit),
+      [...new Set(messageThreadIds)].sort(),
       QUERY_MAX_RECORDS,
     )) {
       const threadMessages = await messageRepository.find({

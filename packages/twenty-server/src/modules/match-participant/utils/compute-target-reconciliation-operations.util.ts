@@ -1,7 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { compareByCodeUnit } from 'src/modules/match-participant/utils/compare-by-code-unit.util';
-
 export type TargetIdentity = {
   parentId: string;
   targetPersonId: string | null;
@@ -57,10 +55,9 @@ export const computeTargetReconciliationOperations = ({
       .map(getTargetIdentityKey),
   );
 
-  // Concurrent reconciliations wait on each other's uncommitted unique keys, so insert them in one order
   const targetsToCreate = [...desiredTargetByKey.entries()]
     .filter(([key]) => !liveTargetByKey.has(key) && !tombstoneKeys.has(key))
-    .sort(([firstKey], [secondKey]) => compareByCodeUnit(firstKey, secondKey))
+    .sort(([firstKey], [secondKey]) => (firstKey < secondKey ? -1 : 1))
     .map(([, target]) => target);
 
   const targetsToMarkAutomatic = [...desiredTargetByKey.keys()]

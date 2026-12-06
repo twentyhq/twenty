@@ -15,7 +15,6 @@ import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty
 import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
 import { ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
 import { addPersonEmailFiltersToQueryBuilder } from 'src/modules/match-participant/utils/add-person-email-filters-to-query-builder';
-import { compareByCodeUnit } from 'src/modules/match-participant/utils/compare-by-code-unit.util';
 import { type PersonHandleField } from 'src/modules/match-participant/person-handle-field/types/person-handle-field.type';
 import { addPersonHandleFiltersToQueryBuilder } from 'src/modules/match-participant/person-handle-field/utils/add-person-handle-filters-to-query-builder.util';
 import { findPersonByCanonicalHandle } from 'src/modules/match-participant/person-handle-field/utils/find-person-by-canonical-handle.util';
@@ -179,10 +178,9 @@ export class MatchParticipantService<
       !isDefined(personHandleField);
 
     const chunkSize = 200;
-    // Sorted so every transaction locks participants in the same order, avoiding deadlocks
     const chunkedParticipants = chunk(
       [...participants].sort((first, second) =>
-        compareByCodeUnit(first.id, second.id),
+        first.id < second.id ? -1 : 1,
       ),
       chunkSize,
     );

@@ -47,7 +47,6 @@ describe('MatchParticipantService', () => {
         {} as Repository<MessageChannelEntity>,
       );
 
-    // Interleaved so that the input order spreads low and high ids over both chunks
     const participants = Array.from({ length: 300 }, (_, index) => ({
       id: buildId(index % 2 === 0 ? index : 1000 - index),
       handle: `person-${index}@example.com`,
