@@ -8,6 +8,20 @@ const personTarget = {
 };
 
 describe('computeTargetReconciliationOperations', () => {
+  it('creates targets in one order whatever the desired order, so concurrent inserts cannot deadlock on unique keys', () => {
+    const targets = ['parent-2', 'parent-1', 'parent-3'].map((parentId) => ({
+      ...personTarget,
+      parentId,
+    }));
+
+    expect(
+      computeTargetReconciliationOperations({
+        desiredTargets: targets,
+        existingTargets: [],
+      }).targetsToCreate.map(({ parentId }) => parentId),
+    ).toEqual(['parent-1', 'parent-2', 'parent-3']);
+  });
+
   it('creates missing automatic targets', () => {
     expect(
       computeTargetReconciliationOperations({

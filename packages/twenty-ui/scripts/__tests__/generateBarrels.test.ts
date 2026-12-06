@@ -27,6 +27,7 @@ const createFixture = () => {
     'assets',
     'styles',
     'testing',
+    'components/charts',
     'components/code-editor',
     'icon/provider',
     'primitives/input',
