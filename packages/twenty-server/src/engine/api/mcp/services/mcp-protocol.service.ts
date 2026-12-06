@@ -394,16 +394,51 @@ export class McpProtocolService {
       ...nativeTools
     } = toolSet;
 
-    return this.mcpToolExecutorService.handleToolsListing({
-      ...(await this.listRegistryTools({
+    if (context.toolMode === 'direct') {
+      return this.mcpToolExecutorService.handleToolsListing({
+        ...(await this.listRegistryTools({ toolContext })),
+        ...nativeTools,
+      });
+    }
+
+    const [registryTools, mcpAppTools] = await Promise.all([
+      this.listRegistryTools({
         toolContext,
-        categories:
-          context.toolMode === 'generic'
-            ? MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES
-            : undefined,
-      })),
+        categories: MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES,
+      }),
+      this.listMcpAppTools(toolContext),
+    ]);
+
+    return this.mcpToolExecutorService.handleToolsListing({
+      ...registryTools,
+      ...mcpAppTools,
       ...nativeTools,
     });
+  }
+
+  // Hosts only render a view for a tool they listed, so workspace-specific tools that display one are listed anyway
+  private async listMcpAppTools(toolContext: ToolContext): Promise<McpToolSet> {
+    if (!(await this.mcpAppService.canDisplayViews(toolContext))) {
+      return {};
+    }
+
+    const logicFunctionTools = await this.toolRegistry.getCatalog(toolContext, {
+      includeSchemas: true,
+      categories: [ToolCategory.LOGIC_FUNCTION],
+    });
+
+    const annotatedTools = await this.annotateRegistryTools({
+      descriptors: logicFunctionTools.filter((descriptor) =>
+        isDefined(descriptor.frontComponentId),
+      ),
+      toolContext,
+    });
+
+    return Object.fromEntries(
+      Object.entries(annotatedTools).filter(([, tool]) =>
+        isDefined(tool._meta?.ui.resourceUri),
+      ),
+    );
   }
 
   private async handleToolsCall({
