@@ -13,7 +13,7 @@ import { SdkClientModule } from 'src/engine/core-modules/sdk-client/sdk-client.m
 import { SecretEncryptionModule } from 'src/engine/core-modules/secret-encryption/secret-encryption.module';
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
-import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
+import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -62,6 +62,7 @@ import { WorkflowRunModule } from 'src/modules/workflow/workflow-runner/workflow
     WorkspaceCacheStorageModule,
     RoleModule,
     ChannelVisibilityModule,
+    PermissionsModule,
     RolePermissionFlagModule,
     RoleTargetModule,
     RoleAssignmentModule,
@@ -86,7 +87,6 @@ import { WorkflowRunModule } from 'src/modules/workflow/workflow-runner/workflow
     UpgradeModule,
     WorkflowRunModule,
     WorkflowAgentConversationModule,
-    RecordShareModule,
   ],
   exports: [DevSeederWorkspaceService],
   providers: [
