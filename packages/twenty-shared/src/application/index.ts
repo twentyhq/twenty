@@ -112,6 +112,9 @@ export { EVENT_NAME_PATTERN } from './constants/EventNamePattern';
 export { EVENT_OCCURRENCE_ID_PATTERN } from './constants/EventOccurrenceIdPattern';
 export { EVENT_SCHEMA_PROPERTY_TYPES } from './constants/EventSchemaPropertyTypes';
 export { EVENT_SCHEMA_STRING_FORMATS } from './constants/EventSchemaStringFormats';
+export { FRONT_COMPONENT_MCP_APP_BOOT_CONFIG_ELEMENT_ID } from './constants/FrontComponentMcpAppBootConfigElementId';
+export { FRONT_COMPONENT_MCP_APP_RUNTIME_PATH } from './constants/FrontComponentMcpAppRuntimePath';
+export { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from './constants/FrontComponentMcpAppSessionToolName';
 export { FRONT_COMPONENT_SHARED_DEPENDENCIES_BUILT_PATH } from './constants/FrontComponentSharedDependenciesBuiltPath';
 export { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from './constants/FrontComponentSharedDependenciesImportSpecifier';
 export { FRONT_COMPONENT_WIDGET_PAGE_LAYOUT_TYPES } from './constants/FrontComponentWidgetPageLayoutTypes';
@@ -120,6 +123,7 @@ export { GETTING_STARTED_APP_UNIVERSAL_IDENTIFIERS } from './constants/GettingSt
 export { MARKETPLACE_APP_MCP_SERVER_URL_PLACEHOLDER } from './constants/MarketplaceAppMcpServerUrlPlaceholder';
 export { MAX_APPLICATION_BILLING_PRICE_AMOUNT_CENTS } from './constants/MaxApplicationBillingPriceAmountCents';
 export { MAX_APP_MESSAGE_ATTACHMENTS_PER_MESSAGE } from './constants/MaxAppMessageAttachmentsPerMessage';
+export { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from './constants/McpAppViewOnlyResultMetaKey';
 export { MINIMUM_UNIVERSAL_IDENTIFIER_UUID_VERSION } from './constants/MinimumUniversalIdentifierUuidVersion';
 export { NODE_ESM_CJS_BANNER } from './constants/NodeEsmCjsBanner';
 export { OUTPUT_DIR } from './constants/OutputDirectory';
@@ -224,6 +228,10 @@ export type {
   FrontComponentWidgetAvailabilityManifest,
   FrontComponentManifest,
 } from './frontComponentManifestType';
+export { frontComponentMcpAppBootConfigSchema } from './frontComponentMcpAppBootConfigSchema';
+export type { FrontComponentMcpAppBootConfig } from './frontComponentMcpAppBootConfigType';
+export { frontComponentMcpAppSessionSchema } from './frontComponentMcpAppSessionSchema';
+export type { FrontComponentMcpAppSession } from './frontComponentMcpAppSessionType';
 export type { FrontComponentSharedDependenciesManifest } from './frontComponentSharedDependenciesManifestType';
 export { generateJsonFieldsSchema } from './generateJsonFieldsSchema';
 export type { GenerateResult } from './generateType';
