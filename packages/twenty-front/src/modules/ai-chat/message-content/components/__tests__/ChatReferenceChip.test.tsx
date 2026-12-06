@@ -45,6 +45,12 @@ const ROLE_ID = '55555555-5555-4555-8555-555555555555';
 const APPLICATION_ID = '66666666-6666-4666-8666-666666666666';
 const SKILL_ID = '88888888-8888-4888-8888-888888888888';
 const UNKNOWN_ID = '77777777-7777-4777-8777-777777777777';
+const SETTINGS_REFERENCE_KINDS: ChatReferenceIdentity['kind'][] = [
+  'object',
+  'field',
+  'role',
+  'skill',
+];
 
 const allCompaniesView = {
   id: VIEW_ID,
@@ -226,6 +232,7 @@ const clickChip = (label: string) => {
 describe('ChatReferenceChip', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    openRoutedPageInSidePanelMock.mockReturnValue('side-panel-page-id');
   });
 
   it.each(referenceCases)(
@@ -256,7 +263,7 @@ describe('ChatReferenceChip', () => {
   it.each(
     referenceCases.filter(
       ({ reference }) =>
-        reference.kind !== 'record' && reference.kind !== 'app',
+        reference.kind === 'records' || reference.kind === 'view',
     ),
   )(
     'should open a $reference.kind reference beside the chat instead of navigating',
@@ -273,6 +280,50 @@ describe('ChatReferenceChip', () => {
       expect(screen.getByTestId('location-probe')).toHaveTextContent('/chat');
     },
   );
+
+  it.each(
+    referenceCases.filter(({ reference }) =>
+      SETTINGS_REFERENCE_KINDS.includes(reference.kind),
+    ),
+  )(
+    'should navigate to the $reference.kind settings page from the chat',
+    ({ reference, href }) => {
+      renderWithReferences(<ChatReferenceChip reference={reference} />, {
+        initialPath: '/chat',
+      });
+
+      clickChip(reference.displayName);
+
+      expect(openRoutedPageInSidePanelMock).not.toHaveBeenCalled();
+      expect(screen.getByTestId('location-probe')).toHaveTextContent(href);
+    },
+  );
+
+  it('should navigate when the side panel cannot show the page', () => {
+    openRoutedPageInSidePanelMock.mockReturnValue(null);
+    const { reference, href } = findCase('records');
+
+    renderWithReferences(<ChatReferenceChip reference={reference} />, {
+      initialPath: '/chat',
+    });
+
+    clickChip(reference.displayName);
+
+    expect(screen.getByTestId('location-probe')).toHaveTextContent(href);
+  });
+
+  it('should keep the filters of the link it was written from', () => {
+    const { reference, href } = findCase('records');
+    const linkPath = `${href}?filter[name][eq]=Acme`;
+
+    renderWithReferences(
+      <ChatReferenceChip reference={{ ...reference, linkPath }} />,
+    );
+
+    expect(
+      screen.getByText(reference.displayName).closest('a'),
+    ).toHaveAttribute('href', linkPath);
+  });
 
   it('should open a record only when its reference is clicked', async () => {
     renderWithReferences(
@@ -306,6 +357,25 @@ describe('ChatReferenceChip', () => {
     expect(screen.getByTestId('location-probe')).toHaveTextContent(
       '/inbox/99999999-9999-4999-8999-999999999999',
     );
+  });
+
+  it('should open a record beside the chat on the tab its link names', () => {
+    const { reference, href } = findCase('record');
+
+    renderWithReferences(
+      <ChatReferenceChip
+        reference={{ ...reference, linkPath: `${href}#timeline` }}
+      />,
+      { initialPath: '/inbox/99999999-9999-4999-8999-999999999999' },
+    );
+
+    clickChip('Acme');
+
+    expect(openRecordInSidePanelMock).toHaveBeenCalledWith({
+      recordId: RECORD_ID,
+      objectNameSingular: 'company',
+      tab: 'timeline',
+    });
   });
 
   it('should navigate to the application settings from the chat page since they have no side panel route', () => {
@@ -384,6 +454,28 @@ describe('ChatReferenceChip', () => {
 
     expect(screen.getByText(reference.displayName)).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('should keep the written link when its view no longer exists', () => {
+    const linkPath = `/objects/companies?viewId=${UNKNOWN_ID}`;
+
+    renderWithReferences(
+      <ChatReferenceChip
+        reference={{
+          ...asMatch({
+            kind: 'view',
+            viewId: UNKNOWN_ID,
+            displayName: 'All Companies',
+          }),
+          linkPath,
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'All Companies' })).toHaveAttribute(
+      'href',
+      linkPath,
+    );
   });
 
   it.each([

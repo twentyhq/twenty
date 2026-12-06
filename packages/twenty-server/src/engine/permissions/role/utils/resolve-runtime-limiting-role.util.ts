@@ -146,6 +146,7 @@ export const resolveRuntimeLimitingRole = ({
         scope.canSoftDeleteAllObjectRecords ?? false,
       canDestroyAllObjectRecords: scope.canDestroyAllObjectRecords ?? false,
       isPermissionFlagGranted,
+      isWorkspaceMemberIndividualRole: false,
       areSystemObjectsReadableByDefault: true,
       objectPermissions,
       fieldPermissions: (scope.fieldPermissions ?? []).flatMap(

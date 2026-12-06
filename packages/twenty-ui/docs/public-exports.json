@@ -21,6 +21,25 @@
     "values": {},
     "types": {}
   },
+  "components/charts": {
+    "reExports": [],
+    "values": {
+      "BarChart": "components/charts/BarChart/BarChart",
+      "LineChart": "components/charts/LineChart/LineChart",
+      "PieChart": "components/charts/PieChart/PieChart"
+    },
+    "types": {
+      "BarChartLayout": "components/charts/BarChart/types/BarChartLayout",
+      "BarChartProps": "components/charts/BarChart/types/BarChartProps",
+      "ChartDatum": "components/charts/types/ChartDatum",
+      "ChartSeries": "components/charts/types/ChartSeries",
+      "ChartValueFormatContext": "components/charts/types/ChartValueFormatContext",
+      "ChartValueFormatter": "components/charts/types/ChartValueFormatter",
+      "LineChartProps": "components/charts/LineChart/types/LineChartProps",
+      "PieChartDatum": "components/charts/PieChart/types/PieChartDatum",
+      "PieChartProps": "components/charts/PieChart/types/PieChartProps"
+    }
+  },
   "components/code-editor": {
     "reExports": [],
     "values": {
@@ -36,13 +55,17 @@
     "reExports": [],
     "values": {
       "AssistantAvatar": "components/data-display/AssistantAvatar/AssistantAvatar",
+      "AutoLinkText": "components/data-display/AutoLinkText/AutoLinkText",
       "AvatarGroup": "components/data-display/AvatarGroup/AvatarGroup",
+      "BooleanValue": "components/data-display/BooleanValue/BooleanValue",
+      "ChipLink": "components/data-display/ChipLink/ChipLink",
       "CommandBlock": "components/data-display/CommandBlock/CommandBlock",
       "DetailsRow": "components/data-display/DetailsRow/DetailsRow",
       "getIconTileColorShades": "components/data-display/TintedIconTile/utils/getIconTileColorShades",
       "JsonTree": "components/data-display/JsonTree/JsonTree",
       "MetricRow": "components/data-display/MetricRow/MetricRow",
       "StackIcon": "components/data-display/StackIcon/StackIcon",
+      "TextLink": "components/data-display/TextLink/TextLink",
       "TintedIconTile": "components/data-display/TintedIconTile/TintedIconTile"
     },
     "types": {
@@ -51,7 +74,10 @@
       "AssistantAvatarProps": "components/data-display/AssistantAvatar/types/AssistantAvatarProps",
       "AssistantAvatarShape": "components/data-display/AssistantAvatar/types/AssistantAvatarShape",
       "AssistantAvatarSize": "components/data-display/AssistantAvatar/types/AssistantAvatarSize",
+      "AutoLinkTextProps": "components/data-display/AutoLinkText/types/AutoLinkTextProps",
       "AvatarGroupProps": "components/data-display/AvatarGroup/types/AvatarGroupProps",
+      "BooleanValueProps": "components/data-display/BooleanValue/types/BooleanValueProps",
+      "ChipLinkProps": "components/data-display/ChipLink/types/ChipLinkProps",
       "CommandBlockProps": "components/data-display/CommandBlock/types/CommandBlockProps",
       "DetailsRowProps": "components/data-display/DetailsRow/types/DetailsRowProps",
       "GetJsonNodeHighlighting": "components/data-display/JsonTree/types/GetJsonNodeHighlighting",
@@ -62,6 +88,7 @@
       "MetricRowProps": "components/data-display/MetricRow/types/MetricRowProps",
       "ShouldExpandNodeInitiallyProps": "components/data-display/JsonTree/types/ShouldExpandNodeInitiallyProps",
       "StackIconProps": "components/data-display/StackIcon/types/StackIconProps",
+      "TextLinkProps": "components/data-display/TextLink/types/TextLinkProps",
       "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps"
     }
   },

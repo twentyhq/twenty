@@ -5,7 +5,6 @@ import { format, parseISO } from 'date-fns';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { type CoreAgentRunInsights } from '@/object-core/agents/types/CoreAgentRunInsights';
 import { GraphWidgetBarChart } from '@/page-layout/widgets/graph/graph-widget-bar-chart/components/GraphWidgetBarChart';
-import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledChart = styled.div`
@@ -34,20 +33,16 @@ export const CoreAgentCreditsPerDayChart = ({
 
   return (
     <StyledChart>
-      <WidgetComponentInstanceContext.Provider
-        value={{ instanceId: chartInstanceId }}
-      >
-        <GraphWidgetBarChart
-          id={chartInstanceId}
-          data={data}
-          indexBy="day"
-          keys={['credits']}
-          series={[{ key: 'credits', label: t`Credits`, color: 'blue' }]}
-          colorMode="automaticPalette"
-          groupMode="stacked"
-          showGrid
-        />
-      </WidgetComponentInstanceContext.Provider>
+      <GraphWidgetBarChart
+        id={chartInstanceId}
+        data={data}
+        indexBy="day"
+        keys={['credits']}
+        series={[{ key: 'credits', label: t`Credits`, color: 'blue' }]}
+        colorMode="automaticPalette"
+        groupMode="stacked"
+        showGrid
+      />
     </StyledChart>
   );
 };

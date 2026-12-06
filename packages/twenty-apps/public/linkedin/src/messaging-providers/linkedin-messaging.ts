@@ -10,10 +10,8 @@ export default defineMessagingProvider({
   universalIdentifier: LINKEDIN_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-messaging',
   displayName: 'LinkedIn Messages',
-  connectionProvider: {
-    universalIdentifier: LINKEDIN_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
-  },
-  sendMessageLogicFunction: {
-    universalIdentifier: LINKEDIN_SEND_MESSAGE_UNIVERSAL_IDENTIFIER,
-  },
+  connectionProviderUniversalIdentifier:
+    LINKEDIN_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
+  sendMessageLogicFunctionUniversalIdentifier:
+    LINKEDIN_SEND_MESSAGE_UNIVERSAL_IDENTIFIER,
 });

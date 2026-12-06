@@ -26,32 +26,33 @@ export class CreateSearchFieldMetadataActionHandlerService extends WorkspaceMigr
     workspaceId,
     preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateSearchFieldMetadataAction>): Promise<FlatCreateSearchFieldMetadataAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const { objectMetadataId, fieldMetadataId, tsVectorFieldMetadataId } =
-      resolveUniversalRelationIdentifiersToIds({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: action.metadataName,
-        universalForeignKeyValues: universalFlatEntity,
-        preallocatedIdByUniversalIdentifierByMetadataName,
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          objectMetadataId,
-          fieldMetadataId,
-          tsVectorFieldMetadataId,
-          id:
-            action.createdEntityIdByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
-          applicationId: flatApplication.id,
-          workspaceId,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { objectMetadataId, fieldMetadataId, tsVectorFieldMetadataId } =
+            resolveUniversalRelationIdentifiersToIds({
+              flatEntityMaps: allFlatEntityMaps,
+              metadataName: action.metadataName,
+              universalForeignKeyValues: universalFlatEntity,
+              preallocatedIdByUniversalIdentifierByMetadataName,
+            });
+
+          return {
+            ...universalFlatEntity,
+            objectMetadataId,
+            fieldMetadataId,
+            tsVectorFieldMetadataId,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            applicationId: flatApplication.id,
+            workspaceId,
+          };
         },
-      ],
+      }),
     };
   }
 

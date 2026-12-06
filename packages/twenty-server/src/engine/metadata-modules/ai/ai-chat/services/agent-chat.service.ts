@@ -141,6 +141,36 @@ export class AgentChatService {
     };
   }
 
+  async addAnswerTurn({
+    threadId,
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    threadId: string;
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<string> {
+    const actor = this.getMessageSenderActor({
+      workspaceId,
+      workspaceMemberId,
+    });
+    const applicationId = resolveMessageSenderApplicationId({
+      workspaceId,
+      workspaceMemberId,
+    });
+
+    return this.conversationWriterService.insertTurn({
+      workspaceId,
+      threadId,
+      agentId: null,
+      status: AgentTurnStatus.RUNNING,
+      createdBy:
+        isDefined(actor) && isDefined(applicationId)
+          ? { ...actor, context: { ...actor.context, applicationId } }
+          : actor,
+    });
+  }
+
   // the contexts are the thread owner's, so the turns of other participants run without them
   async getThreadContexts({
     threadId,
