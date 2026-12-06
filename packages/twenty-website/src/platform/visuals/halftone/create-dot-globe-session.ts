@@ -1,0 +1,474 @@
+import * as THREE from 'three';
+import { isDefined } from 'twenty-shared/utils';
+
+import { createVisualRenderer } from '../three-runtime/create-visual-renderer';
+
+const AUTO_SPIN = 0.0008;
+const FEATURE_MS = 2800;
+const DEGREES = Math.PI / 180;
+
+const HALFTONE = {
+  cellPx: 7,
+  power: -1.8,
+  // the fullest cells stretch into a dash the cell's width, so neighbours join
+  dotScale: 1,
+  landBase: 0.5,
+  landLit: 0.38,
+  ocean: 0.47,
+} as const;
+
+// Under the cursor the dots swell, as the site's halftone backdrops do.
+const HOVER = {
+  radiusPx: 140,
+  lift: 0.22,
+  easeIn: 0.12,
+  easeOut: 0.06,
+} as const;
+
+const toVector = (latitude: number, longitude: number, r: number) => {
+  const phi = latitude * DEGREES;
+  const lambda = longitude * DEGREES;
+  return new THREE.Vector3(
+    r * Math.cos(phi) * Math.sin(lambda),
+    r * Math.sin(phi),
+    r * Math.cos(phi) * Math.cos(lambda),
+  );
+};
+
+const TONE_VERTEX = /* glsl */ `
+  varying vec3 vObject; varying vec3 vNormal; varying vec3 vView;
+  void main() {
+    vObject = position;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vView = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
+  }`;
+
+// Lit land bright, ocean faint, the rim falling off to nothing.
+const TONE_FRAGMENT = /* glsl */ `
+  uniform sampler2D uLand; uniform vec3 uLight;
+  uniform float uLandBase; uniform float uLandLit; uniform float uOcean;
+  varying vec3 vObject; varying vec3 vNormal; varying vec3 vView;
+  void main() {
+    vec3 p = normalize(vObject);
+    float latitude = asin(clamp(p.y, -1.0, 1.0));
+    float longitude = atan(p.x, p.z);
+    // the mask's first row is 90°N (flipY off)
+    vec2 uv = vec2(longitude / 6.2831853 + 0.5, 0.5 - latitude / 3.1415927);
+    float land = texture2D(uLand, uv).r;
+    float diffuse = max(dot(vNormal, normalize(uLight)), 0.0);
+    float facing = max(dot(vNormal, vView), 0.0);
+    float lit = uLandBase + uLandLit * diffuse;
+    float tone = mix(uOcean * smoothstep(0.0, 0.5, facing), lit, land)
+      * smoothstep(0.0, 0.25, facing);
+    gl_FragColor = vec4(vec3(tone), 1.0);
+  }`;
+
+const HALFTONE_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+// The site's halftone (halftone-pass-shader.ts): one sample per cell, the
+// tone biased by the power, drawn as a capsule that grows with the tone: a
+// small dot where the globe is faint (the ocean), a fuller dot in between, a
+// horizontal dash where it is lit (the land), so dots and dashes mix in the
+// same rows as the hero's pattern.
+const HALFTONE_FRAGMENT = /* glsl */ `
+  uniform sampler2D tScene; uniform vec2 effectResolution; uniform vec2 logicalResolution;
+  uniform float cell; uniform float power; uniform float dotScale; uniform vec3 dotColor;
+  uniform vec2 pointer; uniform float hover; uniform float hoverRadius; uniform float hoverLift;
+  varying vec2 vUv;
+  void main() {
+    vec2 frag = (gl_FragCoord.xy / max(effectResolution, vec2(1.0))) * logicalResolution;
+    vec2 cellIndex = floor(frag / cell);
+    vec2 sampleUv = clamp((cellIndex + 0.5) * cell / logicalResolution, vec2(0.0), vec2(1.0));
+    vec4 scene = texture2D(tScene, sampleUv);
+    float tone = (scene.r + scene.g + scene.b) / 3.0;
+    vec2 cellCenter = (cellIndex + 0.5) * cell;
+    float near = smoothstep(hoverRadius, 0.0, distance(cellCenter, pointer)) * hover;
+    // only where the sphere is: the lift never draws dots off the globe
+    float onSphere = step(0.001, tone);
+    float level = clamp(tone + power * 0.2357 + near * hoverLift * onSphere, 0.0, 1.0);
+    float alpha = 0.0;
+    if (level > 0.0001) {
+      vec2 f = fract(frag / cell) - 0.5;
+      // one device pixel of smoothing, in cell units: a CSS pixel blurs the
+      // dots on a dense screen
+      float aa = 0.5 * logicalResolution.x / max(effectResolution.x, 1.0) / cell;
+      float roundness = 0.08 + 0.3 * level;
+      // the power leaves the lit land around 0.3-0.5: that range stretches into dashes
+      float stretch = 0.5 * dotScale * smoothstep(0.22, 0.5, level);
+      float d = length(vec2(max(abs(f.x) - stretch, 0.0), f.y));
+      alpha = (1.0 - smoothstep(roundness - aa, roundness + aa, d))
+        * smoothstep(0.02, 0.08, scene.a);
+    }
+    gl_FragColor = vec4(dotColor * alpha, alpha);
+  }`;
+
+// How fast a profile's globe settles on its partner, and how far off it starts.
+const FACING_EASE = 0.03;
+const FACING_START_OFFSET = 40 * DEGREES;
+// A profile opens on the whole globe, then the camera closes in on the
+// partner's region (facingDistance).
+const FACING_ZOOM_EASE = 0.025;
+// The hero lights the globe from the left; a profile lights it nearly from the
+// front, so the region it faces, in the middle, is the lit part.
+const HERO_LIGHT = [-0.7, 0.55, 0.6] as const;
+const FACING_LIGHT = [-0.3, 0.35, 0.9] as const;
+
+type ElementList<T> = { readonly current: readonly (T | null)[] };
+
+export type DotGlobeSessionOptions = {
+  // The land as an equirectangular mask (white on land).
+  landMaskUrl: string;
+  dotColor: number;
+  radius: number;
+  fovDegrees: number;
+  // The globe at rest: its tilt and the longitude in front (radians).
+  pose: { rotationX: number; rotationY: number };
+  // Turns the globe to a place, [longitude, latitude], and holds it there
+  // in place of the slow spin, the camera closing in to facingDistance.
+  facing?: readonly [number, number];
+  facingDistance: number;
+  // The places marked on the globe, and the elements drawn over each: the
+  // session moves them, the caller renders them.
+  places: readonly { latitude: number; longitude: number }[];
+  placedRefs: ElementList<HTMLElement>;
+  tagRefs: ElementList<HTMLElement>;
+  pointRefs: ElementList<HTMLElement>;
+  // The place under the cursor, which holds its tag.
+  hoveredRef: { readonly current: number | null };
+  featuredPointScale: number;
+};
+
+// A globe drawn as a halftone of dots: the land lit from the side, each
+// place at its coordinates, one at a time showing its tag. Returns its
+// teardown, or nothing when no WebGL context could be made.
+export function createDotGlobeSession(
+  frame: HTMLElement,
+  {
+    landMaskUrl,
+    dotColor,
+    radius,
+    fovDegrees,
+    pose,
+    facing,
+    facingDistance,
+    places,
+    placedRefs,
+    tagRefs,
+    pointRefs,
+    hoveredRef,
+    featuredPointScale,
+  }: DotGlobeSessionOptions,
+): (() => void) | undefined {
+  // The sphere's silhouette fills the square box exactly.
+  const restDistance = radius / Math.sin((fovDegrees / 2) * DEGREES);
+  const positions = places.map(({ latitude, longitude }) =>
+    toVector(latitude, longitude, radius * 1.004),
+  );
+  const renderer = createVisualRenderer({ alpha: true, antialias: true });
+  if (!isDefined(renderer)) {
+    return;
+  }
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+  const pixelRatio = Math.min(window.devicePixelRatio, 2);
+  renderer.setPixelRatio(pixelRatio);
+  renderer.autoClear = false;
+  frame.prepend(renderer.domElement);
+
+  const camera = new THREE.PerspectiveCamera(fovDegrees, 1, 0.1, 100);
+  camera.position.set(0, 0, restDistance);
+
+  const toneScene = new THREE.Scene();
+  const tiltGroup = new THREE.Group();
+  // a profile tips its partner's latitude to the front
+  tiltGroup.rotation.x = isDefined(facing)
+    ? facing[1] * DEGREES
+    : pose.rotationX;
+  const globe = new THREE.Group();
+  tiltGroup.add(globe);
+  toneScene.add(tiltGroup);
+
+  const landTexture = new THREE.TextureLoader().load(landMaskUrl);
+  landTexture.flipY = false;
+  landTexture.minFilter = THREE.LinearFilter;
+  landTexture.generateMipmaps = false;
+
+  const sphereGeometry = new THREE.SphereGeometry(radius, 128, 96);
+  const toneMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      uLand: { value: landTexture },
+      uLight: {
+        value: new THREE.Vector3(
+          ...(isDefined(facing) ? FACING_LIGHT : HERO_LIGHT),
+        ),
+      },
+      uLandBase: { value: HALFTONE.landBase },
+      uLandLit: { value: HALFTONE.landLit },
+      uOcean: { value: HALFTONE.ocean },
+    },
+    vertexShader: TONE_VERTEX,
+    fragmentShader: TONE_FRAGMENT,
+  });
+  globe.add(new THREE.Mesh(sphereGeometry, toneMaterial));
+
+  const toneTarget = new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.HalfFloatType,
+  });
+  const halftoneMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      tScene: { value: toneTarget.texture },
+      effectResolution: { value: new THREE.Vector2() },
+      logicalResolution: { value: new THREE.Vector2() },
+      cell: { value: HALFTONE.cellPx },
+      power: { value: HALFTONE.power },
+      dotScale: { value: HALFTONE.dotScale },
+      dotColor: { value: new THREE.Color(dotColor) },
+      pointer: { value: new THREE.Vector2(-9999, -9999) },
+      hover: { value: 0 },
+      hoverRadius: { value: HOVER.radiusPx },
+      hoverLift: { value: HOVER.lift },
+    },
+    vertexShader: HALFTONE_VERTEX,
+    fragmentShader: HALFTONE_FRAGMENT,
+  });
+  const quadGeometry = new THREE.PlaneGeometry(2, 2);
+  const quadScene = new THREE.Scene();
+  quadScene.add(new THREE.Mesh(quadGeometry, halftoneMaterial));
+  const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  // drag to turn, then ease back to the slow spin
+  const facingSpin = isDefined(facing) ? -facing[0] * DEGREES : undefined;
+  let spin = isDefined(facingSpin)
+    ? facingSpin + (reducedMotion ? 0 : FACING_START_OFFSET)
+    : pose.rotationY;
+  let velocity = AUTO_SPIN;
+  let cameraDistance =
+    isDefined(facing) && reducedMotion ? facingDistance : restDistance;
+  let dragging = false;
+  let lastX = 0;
+  const canvas = renderer.domElement;
+  const onDown = (event: PointerEvent) => {
+    dragging = true;
+    lastX = event.clientX;
+    canvas.setPointerCapture(event.pointerId);
+  };
+  const onMove = (event: PointerEvent) => {
+    if (!dragging) return;
+    velocity = (event.clientX - lastX) * 0.004;
+    lastX = event.clientX;
+    spin += velocity;
+  };
+  const onUp = () => {
+    dragging = false;
+  };
+  let hoverTarget = 0;
+  const onHoverMove = (event: PointerEvent) => {
+    const bounds = frame.getBoundingClientRect();
+    // gl_FragCoord runs from the bottom
+    halftoneMaterial.uniforms.pointer.value.set(
+      event.clientX - bounds.left,
+      bounds.bottom - event.clientY,
+    );
+    hoverTarget = 1;
+  };
+  const onHoverLeave = () => {
+    hoverTarget = 0;
+  };
+  canvas.addEventListener('pointermove', onHoverMove);
+  canvas.addEventListener('pointerleave', onHoverLeave);
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+
+  let width = 1;
+  let height = 1;
+  const resize = () => {
+    width = Math.max(frame.clientWidth, 1);
+    height = Math.max(frame.clientHeight, 1);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    toneTarget.setSize(width * pixelRatio, height * pixelRatio);
+    halftoneMaterial.uniforms.effectResolution.value.set(
+      width * pixelRatio,
+      height * pixelRatio,
+    );
+    halftoneMaterial.uniforms.logicalResolution.value.set(width, height);
+  };
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(frame);
+  resize();
+
+  let visible = true;
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    visible = entry?.isIntersecting ?? true;
+  });
+  visibilityObserver.observe(frame);
+
+  const world = new THREE.Vector3();
+  const toCamera = new THREE.Vector3();
+  const surfaceTip = new THREE.Vector3();
+  const shown = positions.map(() => 0);
+  let featured = -1;
+  let featuredAt = -Infinity;
+  let animationFrame = 0;
+
+  const render = (now: number) => {
+    animationFrame = requestAnimationFrame(render);
+    if (!visible) return;
+
+    if (!dragging && isDefined(facingSpin)) {
+      // a profile's globe eases onto its partner and stays there
+      spin += (facingSpin - spin) * (reducedMotion ? 1 : FACING_EASE);
+      cameraDistance += (facingDistance - cameraDistance) * FACING_ZOOM_EASE;
+      camera.position.z = cameraDistance;
+    } else if (!dragging) {
+      // a hovered point stays under the cursor
+      const spinTarget = isDefined(hoveredRef.current) ? 0 : AUTO_SPIN;
+      velocity += (spinTarget - velocity) * 0.08;
+      if (!reducedMotion) spin += velocity;
+    }
+    globe.rotation.y = spin;
+    tiltGroup.updateMatrixWorld(true);
+    const hoverUniform = halftoneMaterial.uniforms.hover;
+    hoverUniform.value +=
+      (hoverTarget - hoverUniform.value) *
+      (hoverTarget > hoverUniform.value ? HOVER.easeIn : HOVER.easeOut);
+
+    // The hero cuts the box: only what shows above its bottom edge counts.
+    const banner = frame.parentElement?.parentElement;
+    const visibleBottom = isDefined(banner)
+      ? banner.getBoundingClientRect().bottom -
+        frame.getBoundingClientRect().top
+      : height;
+
+    const placed = positions.map((position) => {
+      world.copy(position).applyMatrix4(globe.matrixWorld);
+      const towardCamera = world
+        .clone()
+        .normalize()
+        .dot(toCamera.copy(camera.position).sub(world).normalize());
+      // a step out along the sphere's normal, on screen: the way the
+      // surface slopes away at this place
+      surfaceTip
+        .copy(world)
+        .addScaledVector(world.clone().normalize(), 0.05)
+        .project(camera);
+      world.project(camera);
+      const x = (world.x * 0.5 + 0.5) * width;
+      const y = (-world.y * 0.5 + 0.5) * height;
+      const tilt = Math.atan2(
+        (-surfaceTip.y * 0.5 + 0.5) * height - y,
+        (surfaceTip.x * 0.5 + 0.5) * width - x,
+      );
+      const inView = towardCamera > 0.15 && y < visibleBottom - 8;
+      return {
+        tilt,
+        towardCamera,
+        x,
+        y,
+        inView,
+        canFeature: inView && towardCamera > 0.35 && x > 120 && x < width - 120,
+      };
+    });
+
+    const hovered = hoveredRef.current;
+    if (isDefined(hovered) && (placed[hovered]?.inView ?? false)) {
+      featured = hovered;
+      featuredAt = now;
+    } else if (
+      now - featuredAt > FEATURE_MS ||
+      !(placed[featured]?.canFeature ?? false)
+    ) {
+      const pool = placed.flatMap((entry, index) =>
+        entry.canFeature && index !== featured ? [index] : [],
+      );
+      if (pool.length > 0) {
+        featured = reducedMotion
+          ? pool[0]
+          : pool[Math.floor(Math.random() * pool.length)];
+        featuredAt = now;
+      }
+    }
+
+    placed.forEach((entry, index) => {
+      const element = placedRefs.current[index];
+      const tag = tagRefs.current[index];
+      if (!isDefined(element)) return;
+      if (!entry.inView) {
+        element.style.display = 'none';
+        return;
+      }
+      shown[index] +=
+        ((index === featured ? 1 : 0) - shown[index]) *
+        (reducedMotion ? 1 : 0.12);
+      element.style.display = 'block';
+      // the featured partner's tag sits over its neighbours' points
+      element.style.zIndex = index === featured ? '1' : '0';
+      const point = pointRefs.current[index];
+      if (isDefined(point)) {
+        point.toggleAttribute('data-featured', index === featured);
+        point.style.setProperty(
+          '--point-scale',
+          index === featured ? String(featuredPointScale) : '1',
+        );
+        point.style.setProperty(
+          '--tilt',
+          `${THREE.MathUtils.radToDeg(entry.tilt).toFixed(1)}deg`,
+        );
+        point.style.setProperty(
+          '--squash',
+          THREE.MathUtils.clamp(entry.towardCamera, 0.3, 1).toFixed(3),
+        );
+      }
+      element.style.setProperty('--x', `${entry.x.toFixed(1)}px`);
+      element.style.setProperty('--y', `${entry.y.toFixed(1)}px`);
+      element.style.setProperty(
+        '--opacity',
+        THREE.MathUtils.smoothstep(entry.towardCamera, 0.15, 0.4).toFixed(3),
+      );
+      if (isDefined(tag)) {
+        tag.style.opacity = shown[index].toFixed(3);
+        tag.style.visibility = shown[index] < 0.01 ? 'hidden' : 'visible';
+      }
+    });
+
+    renderer.setRenderTarget(toneTarget);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(toneScene, camera);
+    renderer.setRenderTarget(null);
+    renderer.clear();
+    renderer.render(quadScene, quadCamera);
+  };
+  animationFrame = requestAnimationFrame(render);
+
+  return () => {
+    cancelAnimationFrame(animationFrame);
+    resizeObserver.disconnect();
+    visibilityObserver.disconnect();
+    canvas.removeEventListener('pointerdown', onDown);
+    canvas.removeEventListener('pointermove', onMove);
+    canvas.removeEventListener('pointerup', onUp);
+    canvas.removeEventListener('pointercancel', onUp);
+    canvas.removeEventListener('pointermove', onHoverMove);
+    canvas.removeEventListener('pointerleave', onHoverLeave);
+    sphereGeometry.dispose();
+    quadGeometry.dispose();
+    toneMaterial.dispose();
+    halftoneMaterial.dispose();
+    landTexture.dispose();
+    toneTarget.dispose();
+    renderer.dispose();
+    canvas.remove();
+  };
+}
