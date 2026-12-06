@@ -95,6 +95,31 @@ const updateCoreWorkflow = ({
     token,
   });
 
+const testCodeStep = ({
+  coreWorkflowVersionId,
+  token,
+}: {
+  coreWorkflowVersionId: string;
+  token: string;
+}) =>
+  coreWorkflowGraphqlRequest({
+    query: `
+      mutation TestWorkflowCodeStep($input: TestWorkflowCodeStepInput!) {
+        testWorkflowCodeStep(input: $input) {
+          status
+        }
+      }
+    `,
+    variables: {
+      input: {
+        workflowVersionId: coreWorkflowVersionId,
+        code: 'export const main = async () => ({});',
+        payload: {},
+      },
+    },
+    token,
+  });
+
 const listCommandMenuCoreWorkflowVersionIds = async (token: string) => {
   const { data } = await findCommandMenuItems({
     expectToFail: false,
@@ -195,7 +220,7 @@ describe('Editing and running a private workflow shared with a member', () => {
           input: { coreWorkflowId: workflow.coreWorkflowId, isPrivate: false },
           token: granteeToken,
         }),
-      ).rejects.toThrow('can only have its visibility changed by its creator');
+      ).rejects.toThrow('PRIVATABLE_ENTITY_PRIVACY_CHANGE_NOT_ALLOWED');
     });
 
     it('takes the edits away from the grantee while the flag is off', async () => {
@@ -240,12 +265,18 @@ describe('Editing and running a private workflow shared with a member', () => {
       expect(data.coreWorkflowById?.id).toBe(workflow.coreWorkflowId);
     });
 
-    it('does not let the grantee rename or run it', async () => {
+    it('does not let the grantee rename it, run it or test its code', async () => {
       await expect(renameAsGrantee(workflow.coreWorkflowId)).rejects.toThrow(
         PRIVATE_WORKFLOW_REFUSAL,
       );
       await expect(
         runCoreWorkflowVersion({
+          coreWorkflowVersionId: workflow.coreWorkflowVersionId,
+          token: granteeToken,
+        }),
+      ).rejects.toThrow(PRIVATE_WORKFLOW_REFUSAL);
+      await expect(
+        testCodeStep({
           coreWorkflowVersionId: workflow.coreWorkflowVersionId,
           token: granteeToken,
         }),
