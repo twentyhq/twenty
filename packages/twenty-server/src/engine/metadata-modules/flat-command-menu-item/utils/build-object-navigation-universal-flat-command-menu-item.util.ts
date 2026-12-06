@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { getSystemNavigationCommandMenuItemUniversalIdentifier } from 'twenty-shared/application';
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { getMetadataLabelPlaceholder } from 'twenty-shared/i18n';
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -27,6 +28,15 @@ export const buildNavigationConditionalAvailabilityExpression = ({
   universalIdentifier: string;
   nameSingular: string;
 }): string => `targetObjectReadPermissions.${nameSingular}`;
+
+export const buildNavigationConditionalAvailability = (
+  objectMetadata: Parameters<
+    typeof buildNavigationConditionalAvailabilityExpression
+  >[0],
+): ConditionalEvaluationNode => ({
+  type: 'VARIABLE',
+  path: buildNavigationConditionalAvailabilityExpression(objectMetadata),
+});
 
 export const buildObjectNavigationUniversalFlatCommandMenuItem = ({
   objectMetadata,
@@ -69,6 +79,11 @@ export const buildObjectNavigationUniversalFlatCommandMenuItem = ({
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression,
     conditionalPinnedExpression: null,
+    conditionalAvailability: buildNavigationConditionalAvailability({
+      universalIdentifier: objectMetadata.universalIdentifier,
+      nameSingular: objectMetadata.nameSingular,
+    }),
+    conditionalPinned: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NAVIGATION,
     payload: null,
