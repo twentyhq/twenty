@@ -13,7 +13,7 @@ import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/en
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
 import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
-import { WorkspaceMemberIndividualRoleSyncSchedulerService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role-sync-scheduler.service';
+import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -69,7 +69,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
-    private readonly workspaceMemberIndividualRoleSyncSchedulerService: WorkspaceMemberIndividualRoleSyncSchedulerService,
+    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
   ) {}
 
   async findChannelRecordPredicateGroupIds(
@@ -403,7 +403,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
     }
 
     if (!isDryRun) {
-      await this.workspaceMemberIndividualRoleSyncSchedulerService.scheduleSync(
+      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
         workspaceId,
       );
     }

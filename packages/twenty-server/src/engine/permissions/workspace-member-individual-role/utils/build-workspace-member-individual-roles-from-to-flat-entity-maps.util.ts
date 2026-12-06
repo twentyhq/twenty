@@ -155,11 +155,13 @@ const findCreatedAt = ({
   )?.createdAt ?? now;
 
 export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
+  objectUniversalIdentifiers,
   individualRoles,
   flatEntityMaps,
   workspaceCustomApplicationUniversalIdentifier,
   now,
 }: {
+  objectUniversalIdentifiers: string[];
   individualRoles: WorkspaceMemberIndividualRole[];
   flatEntityMaps: Pick<
     AllFlatEntityMaps,
@@ -176,18 +178,31 @@ export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
   const existingRoleUniversalIdentifiers = new Set(
     existingFlatRoles.map(({ universalIdentifier }) => universalIdentifier),
   );
+  const keptRoleUniversalIdentifiers = new Set(
+    individualRoles.map(({ principal }) =>
+      getWorkspaceMemberIndividualRoleUniversalIdentifier({ principal }),
+    ),
+  );
   const findExistingEntities = <
-    TFlatEntity extends { roleUniversalIdentifier: string },
+    TFlatEntity extends {
+      roleUniversalIdentifier: string;
+      objectMetadataUniversalIdentifier: string;
+    },
   >(existingFlatEntityMaps: {
     byUniversalIdentifier: Partial<Record<string, TFlatEntity>>;
   }) =>
     findEntitiesOfRoles({
       flatEntityMaps: existingFlatEntityMaps,
       roleUniversalIdentifiers: existingRoleUniversalIdentifiers,
-    });
-  const existingFlatRoleTargets = findExistingEntities(
-    flatEntityMaps.flatRoleTargetMaps,
-  );
+    }).filter(
+      ({ roleUniversalIdentifier, objectMetadataUniversalIdentifier }) =>
+        !keptRoleUniversalIdentifiers.has(roleUniversalIdentifier) ||
+        objectUniversalIdentifiers.includes(objectMetadataUniversalIdentifier),
+    );
+  const existingFlatRoleTargets = findEntitiesOfRoles({
+    flatEntityMaps: flatEntityMaps.flatRoleTargetMaps,
+    roleUniversalIdentifiers: existingRoleUniversalIdentifiers,
+  });
 
   const from: WorkspaceMemberIndividualRoleUniversalFlatEntityMaps = {
     flatRoleMaps: buildUniversalFlatEntityMaps(existingFlatRoles),

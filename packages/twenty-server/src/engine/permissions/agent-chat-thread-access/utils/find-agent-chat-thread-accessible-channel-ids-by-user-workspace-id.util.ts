@@ -14,7 +14,7 @@ import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
 import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
 
-// TODO(@charlesBochet): read channel access from metadata sharing once available, here and in AgentChatThreadAccessSyncListener
+// TODO(@charlesBochet): read channel access from metadata sharing once available, here and in AgentChatThreadRuleSyncListener
 export const findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId = ({
   userWorkspaceIds,
   flatRoleMaps,

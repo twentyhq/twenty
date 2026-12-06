@@ -17,7 +17,8 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
-import { type WorkspaceMemberIndividualRoleSyncService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role-sync.service';
+import { type AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
+import { type ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -25,7 +26,8 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
-const { agentChatThread, agentChatThreadParticipant } = STANDARD_OBJECTS;
+const { agentChatThread, agentChatThreadParticipant, message } =
+  STANDARD_OBJECTS;
 
 const JONY: WorkspaceMemberIndividualRolePrincipal = {
   type: 'userWorkspace',
@@ -37,15 +39,23 @@ const PHIL: WorkspaceMemberIndividualRolePrincipal = {
 };
 const API_KEYS: WorkspaceMemberIndividualRolePrincipal = { type: 'apiKeys' };
 
+const syncChatRules = () =>
+  getAppProviderByClassName<AgentChatThreadRuleSyncService>(
+    'AgentChatThreadRuleSyncService',
+  ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
+
+const syncMessageRules = () =>
+  getAppProviderByClassName<ChannelVisibilityRuleSyncService>(
+    'ChannelVisibilityRuleSyncService',
+  ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
+
 const setRuleAccess = async (value: boolean) => {
   await updateFeatureFlag({
     featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
     value,
     expectToFail: false,
   });
-  await getAppProviderByClassName<WorkspaceMemberIndividualRoleSyncService>(
-    'WorkspaceMemberIndividualRoleSyncService',
-  ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
+  await syncChatRules();
   await waitForRuleSync();
 };
 
@@ -173,6 +183,29 @@ describe('Chat rules written into individual roles (integration)', () => {
         objectUniversalIdentifier: agentChatThread.universalIdentifier,
       }),
     ).toEqual([]);
+  });
+
+  it('keeps the message rules when syncing chats, and the chat rules when syncing messages', async () => {
+    const findJonyRules = async () => ({
+      chat: await findPrincipalRules({
+        principal: JONY,
+        objectUniversalIdentifier: agentChatThread.universalIdentifier,
+      }),
+      message: await findPrincipalRules({
+        principal: JONY,
+        objectUniversalIdentifier: message.universalIdentifier,
+      }),
+    });
+
+    await syncMessageRules();
+    const rulesAfterMessageSync = await findJonyRules();
+
+    expect(rulesAfterMessageSync.chat).not.toEqual([]);
+    expect(rulesAfterMessageSync.message).not.toEqual([]);
+
+    await syncChatRules();
+
+    expect(await findJonyRules()).toEqual(rulesAfterMessageSync);
   });
 
   it('opens a channel to the members of the roles it is open to', async () => {

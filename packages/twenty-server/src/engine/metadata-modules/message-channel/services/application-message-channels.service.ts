@@ -25,7 +25,7 @@ import {
 } from 'src/engine/metadata-modules/message-channel/message-channel.exception';
 import { type MessageChannelDeletedEvent } from 'src/engine/metadata-modules/message-channel/types/message-channel-deleted.type';
 import { findMessagingProviderOnConnectionProvider } from 'src/engine/metadata-modules/messaging-provider/utils/find-messaging-provider-on-connection-provider.util';
-import { WorkspaceMemberIndividualRoleSyncSchedulerService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role-sync-scheduler.service';
+import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { PersonHandleFieldService } from 'src/modules/match-participant/person-handle-field/person-handle-field.service';
@@ -89,7 +89,7 @@ export class ApplicationMessageChannelsService {
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
     private readonly personHandleFieldService: PersonHandleFieldService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly workspaceMemberIndividualRoleSyncSchedulerService: WorkspaceMemberIndividualRoleSyncSchedulerService,
+    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
   ) {}
 
   async list({
@@ -197,7 +197,7 @@ export class ApplicationMessageChannelsService {
     const savedMessageChannel =
       await this.messageChannelRepository.save(entity);
 
-    await this.workspaceMemberIndividualRoleSyncSchedulerService.scheduleSync(
+    await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
       workspaceId,
     );
 
@@ -297,7 +297,7 @@ export class ApplicationMessageChannelsService {
     await this.messageChannelRepository.update({ id, workspaceId }, data);
 
     if (isDefined(data.visibility)) {
-      await this.workspaceMemberIndividualRoleSyncSchedulerService.scheduleSync(
+      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
         workspaceId,
       );
     }
@@ -322,7 +322,7 @@ export class ApplicationMessageChannelsService {
 
     await this.messageChannelRepository.delete({ id, workspaceId });
 
-    await this.workspaceMemberIndividualRoleSyncSchedulerService.scheduleSync(
+    await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
       workspaceId,
     );
 

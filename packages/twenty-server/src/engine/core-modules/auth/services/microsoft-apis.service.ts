@@ -12,7 +12,7 @@ import {
 import { v4 } from 'uuid';
 import { EntityManager, Repository } from 'typeorm';
 
-import { WorkspaceMemberIndividualRoleSyncSchedulerService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role-sync-scheduler.service';
+import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import {
   AuthException,
   AuthExceptionCode,
@@ -60,7 +60,7 @@ export class MicrosoftAPIsService {
   private readonly logger = new Logger(MicrosoftAPIsService.name);
 
   constructor(
-    private readonly workspaceMemberIndividualRoleSyncSchedulerService: WorkspaceMemberIndividualRoleSyncSchedulerService,
+    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectMessageQueue(MessageQueue.messagingQueue)
     private readonly messageQueueService: MessageQueueService,
@@ -255,7 +255,7 @@ export class MicrosoftAPIsService {
         },
       );
 
-      await this.workspaceMemberIndividualRoleSyncSchedulerService.scheduleSync(
+      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
         workspaceId,
       );
 
