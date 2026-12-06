@@ -1,6 +1,6 @@
 import { useRender } from '@base-ui/react/use-render';
 import {
-  ResponsiveLine,
+  Line,
   type LineCustomSvgLayerProps,
   type LineSeries,
   type Point,
@@ -81,6 +81,7 @@ export const LineChart = ({
     element: plotElement,
     ref: plotRef,
     width: chartWidth,
+    height: chartHeight,
   } = useElementSize<HTMLDivElement>();
 
   const [tooltip, setTooltip] = useState<LineChartTooltipState | null>(null);
@@ -253,57 +254,63 @@ export const LineChart = ({
               className={styles.plotArea}
               onMouseLeave={hideTooltip.schedule}
             >
-              <ResponsiveLine
-                role="presentation"
-                data={nivoData}
-                margin={{
-                  top: margins.top,
-                  right: margins.right,
-                  bottom: margins.bottom,
-                  left: margins.left,
-                }}
-                animate={isAnimated}
-                motionConfig={CHART_MOTION_CONFIG}
-                xScale={{ type: 'point' }}
-                yScale={{
-                  type: 'linear',
-                  min: valueDomain.min,
-                  max: valueDomain.max,
-                  stacked,
-                  clamp: true,
-                }}
-                curve="monotoneX"
-                lineWidth={1}
-                enablePoints
-                pointSize={0}
-                enablePointLabel={false}
-                pointBorderWidth={0}
-                colors={colors}
-                axisTop={null}
-                axisRight={null}
-                axisBottom={axisBottomConfiguration}
-                axisLeft={axisLeftConfiguration}
-                enableGridX={showGrid}
-                enableGridY={showGrid}
-                gridXValues={axisBottomConfiguration.tickValues}
-                gridYValues={valueTickValues}
-                enableSlices="x"
-                sliceTooltip={() => null}
-                tooltip={() => null}
-                layers={[
-                  'grid',
-                  'markers',
-                  'axes',
-                  StackedAreasLayer,
-                  LinesLayer,
-                  CrosshairLayer,
-                  'points',
-                  PointLabelsLayer,
-                  'legends',
-                  NoDataLayerWrapper,
-                ]}
-                theme={chartTheme}
-              />
+              <div className={styles.plotLayer}>
+                {chartWidth > 0 && chartHeight > 0 && (
+                  <Line
+                    width={chartWidth}
+                    height={chartHeight}
+                    role="presentation"
+                    data={nivoData}
+                    margin={{
+                      top: margins.top,
+                      right: margins.right,
+                      bottom: margins.bottom,
+                      left: margins.left,
+                    }}
+                    animate={isAnimated}
+                    motionConfig={CHART_MOTION_CONFIG}
+                    xScale={{ type: 'point' }}
+                    yScale={{
+                      type: 'linear',
+                      min: valueDomain.min,
+                      max: valueDomain.max,
+                      stacked,
+                      clamp: true,
+                    }}
+                    curve="monotoneX"
+                    lineWidth={1}
+                    enablePoints
+                    pointSize={0}
+                    enablePointLabel={false}
+                    pointBorderWidth={0}
+                    colors={colors}
+                    axisTop={null}
+                    axisRight={null}
+                    axisBottom={axisBottomConfiguration}
+                    axisLeft={axisLeftConfiguration}
+                    enableGridX={showGrid}
+                    enableGridY={showGrid}
+                    gridXValues={axisBottomConfiguration.tickValues}
+                    gridYValues={valueTickValues}
+                    enableSlices="x"
+                    sliceTooltip={() => null}
+                    tooltip={() => null}
+                    layers={[
+                      'grid',
+                      'markers',
+                      'axes',
+                      StackedAreasLayer,
+                      LinesLayer,
+                      CrosshairLayer,
+                      'points',
+                      PointLabelsLayer,
+                      'legends',
+                      NoDataLayerWrapper,
+                    ]}
+                    theme={chartTheme}
+                  />
+                )}
+              </div>
             </div>
             <LineChartTooltip
               tooltip={tooltip}

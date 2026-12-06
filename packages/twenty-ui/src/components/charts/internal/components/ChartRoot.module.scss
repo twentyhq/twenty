@@ -18,3 +18,9 @@
     cursor: pointer;
   }
 }
+
+// Keeps the drawn chart out of the plot area's own size, which it is measured from.
+.plotLayer {
+  inset: 0;
+  position: absolute;
+}

@@ -1,10 +1,6 @@
 import { useRender } from '@base-ui/react/use-render';
 import { useStableCallback } from '@base-ui/utils/useStableCallback';
-import {
-  ResponsivePie,
-  type ComputedDatum,
-  type PieCustomLayerProps,
-} from '@nivo/pie';
+import { Pie, type ComputedDatum, type PieCustomLayerProps } from '@nivo/pie';
 import { clsx } from 'clsx';
 import { type MouseEvent, useCallback, useId, useMemo, useState } from 'react';
 
@@ -59,8 +55,12 @@ export const PieChart = ({
   const theme = useTheme();
   const colorRegistry = createGraphColorRegistry(theme.color);
   const chartId = useId();
-  const { element: plotElement, ref: plotRef } =
-    useElementSize<HTMLDivElement>();
+  const {
+    element: plotElement,
+    ref: plotRef,
+    width: plotWidth,
+    height: plotHeight,
+  } = useElementSize<HTMLDivElement>();
 
   const [tooltip, setTooltip] = useState<PieChartTooltipState | null>(null);
 
@@ -183,43 +183,47 @@ export const PieChart = ({
                 className={styles.pie}
                 data-empty={hasNoData ? '' : undefined}
               >
-                <ResponsivePie
-                  role="presentation"
-                  data={chartData}
-                  margin={showArcLinkLabels ? PIE_CHART_MARGINS : {}}
-                  innerRadius={0.8}
-                  colors={chartColors}
-                  animate={isAnimated}
-                  motionConfig={CHART_MOTION_CONFIG}
-                  enableArcLinkLabels={showArcLinkLabels}
-                  enableArcLabels={false}
-                  tooltip={() => null}
-                  layers={[ArcsLayer, 'arcLinkLabels']}
-                  id={(datum: PieChartDataItemWithColor) =>
-                    `${chartId}:${datum.key}`
-                  }
-                  arcLinkLabel={(
-                    datum: ComputedDatum<PieChartDataItemWithColor>,
-                  ) =>
-                    getPieChartFormattedValue({
-                      datum,
-                      enrichedData,
-                      formatValue: formatLabelValue,
-                    }) ?? datum.data.value.toString()
-                  }
-                  arcLinkLabelsDiagonalLength={10}
-                  arcLinkLabelsStraightLength={10}
-                  arcLinkLabelsTextColor={themeCssVariables.font.color.light}
-                  arcLinkLabelsColor={themeCssVariables.font.color.extraLight}
-                  theme={{
-                    labels: {
-                      text: {
-                        fontSize: themeCssVariables.font.size.sm,
-                        fontWeight: themeCssVariables.font.weight.medium,
+                {plotWidth > 0 && plotHeight > 0 && (
+                  <Pie
+                    width={plotWidth}
+                    height={plotHeight}
+                    role="presentation"
+                    data={chartData}
+                    margin={showArcLinkLabels ? PIE_CHART_MARGINS : {}}
+                    innerRadius={0.8}
+                    colors={chartColors}
+                    animate={isAnimated}
+                    motionConfig={CHART_MOTION_CONFIG}
+                    enableArcLinkLabels={showArcLinkLabels}
+                    enableArcLabels={false}
+                    tooltip={() => null}
+                    layers={[ArcsLayer, 'arcLinkLabels']}
+                    id={(datum: PieChartDataItemWithColor) =>
+                      `${chartId}:${datum.key}`
+                    }
+                    arcLinkLabel={(
+                      datum: ComputedDatum<PieChartDataItemWithColor>,
+                    ) =>
+                      getPieChartFormattedValue({
+                        datum,
+                        enrichedData,
+                        formatValue: formatLabelValue,
+                      }) ?? datum.data.value.toString()
+                    }
+                    arcLinkLabelsDiagonalLength={10}
+                    arcLinkLabelsStraightLength={10}
+                    arcLinkLabelsTextColor={themeCssVariables.font.color.light}
+                    arcLinkLabelsColor={themeCssVariables.font.color.extraLight}
+                    theme={{
+                      labels: {
+                        text: {
+                          fontSize: themeCssVariables.font.size.sm,
+                          fontWeight: themeCssVariables.font.weight.medium,
+                        },
                       },
-                    },
-                  }}
-                />
+                    }}
+                  />
+                )}
                 <PieChartCenter
                   value={centerValue}
                   label={centerLabel}
