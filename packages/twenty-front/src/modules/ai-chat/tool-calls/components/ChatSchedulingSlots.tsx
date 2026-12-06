@@ -37,7 +37,7 @@ const StyledMessage = styled.div`
   padding: ${themeCssVariables.spacing[2]};
 `;
 
-type AiChatSchedulingSlotsProps = {
+type ChatSchedulingSlotsProps = {
   availability: AiChatSchedulingAvailability;
   date: string | null;
   slots: readonly AiChatSchedulingSlot[];
@@ -81,7 +81,7 @@ export const ChatSchedulingSlots = ({
   locale,
   timeFormat,
   disabled,
-}: AiChatSchedulingSlotsProps) => {
+}: ChatSchedulingSlotsProps) => {
   const { t } = useLingui();
   const dateLabel = formatDateLabel({ date, locale }) ?? t`Choose a date`;
   const resolvedTimeFormat = resolveTimeFormat(timeFormat);

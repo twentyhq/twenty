@@ -18,7 +18,7 @@ const StyledExample = styled.div`
   width: 100%;
 `;
 
-type AiChatTimePickerExampleProps = {
+type ChatTimePickerExampleProps = {
   initialDate?: string | null;
   initialViewedMonth?: string;
   initialSelectedSlotId?: string | null;
@@ -58,7 +58,7 @@ export const ChatTimePickerExample = ({
   onSendInvite,
   onSkip,
   onRetry,
-}: AiChatTimePickerExampleProps) => {
+}: ChatTimePickerExampleProps) => {
   const [date, setDate] = useState(initialDate);
   const [viewedMonth, setViewedMonth] = useState(initialViewedMonth);
   const [selectedSlotId, setSelectedSlotId] = useState(initialSelectedSlotId);

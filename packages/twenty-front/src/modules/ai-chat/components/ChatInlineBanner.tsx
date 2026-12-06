@@ -3,7 +3,7 @@ import {
   InlineBanner,
 } from 'twenty-ui/components/feedback';
 
-type AiChatInlineBannerProps = Pick<
+type ChatInlineBannerProps = Pick<
   InlineBannerProps,
   'children' | 'action' | 'status'
 >;
@@ -12,7 +12,7 @@ export const ChatInlineBanner = ({
   children,
   action,
   status = 'error',
-}: AiChatInlineBannerProps) => (
+}: ChatInlineBannerProps) => (
   <InlineBanner embedded status={status} action={action}>
     {children}
   </InlineBanner>

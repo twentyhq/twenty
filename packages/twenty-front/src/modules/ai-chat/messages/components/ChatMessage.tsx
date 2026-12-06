@@ -100,19 +100,19 @@ const StyledMessageRow = styled(StyledChatMessageRow)<{
   }
 `;
 
-type AiChatUserMessageTextProps = {
+type ChatUserMessageTextProps = {
   messageId: string;
   children: ReactNode;
   isOtherMember: boolean;
   meta?: ReactNode;
 };
 
-const AiChatUserMessageText = ({
+const ChatUserMessageText = ({
   messageId,
   children,
   isOtherMember,
   meta,
-}: AiChatUserMessageTextProps) => {
+}: ChatUserMessageTextProps) => {
   const sentMessageHandOffRef = useAiChatSentMessageHandOff(messageId);
 
   return (
@@ -130,7 +130,7 @@ const AiChatUserMessageText = ({
   );
 };
 
-type AiChatMessageProps = {
+type ChatMessageProps = {
   messageId: string;
   isLastMessageStreaming?: boolean;
   error?: AiChatError;
@@ -144,7 +144,7 @@ export const ChatMessage = ({
   error,
   onEdit,
   onDelete,
-}: AiChatMessageProps) => {
+}: ChatMessageProps) => {
   const { threadId } = useAiChatInstanceOrThrow();
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -366,13 +366,13 @@ export const ChatMessage = ({
             </ChatToolsOnlyTurn>
           )}
           {!isToolsOnlyTurn && isUser && (
-            <AiChatUserMessageText
+            <ChatUserMessageText
               messageId={messageId}
               isOtherMember={isOtherMemberMessage}
               meta={bubbleTime}
             >
               {messageContent}
-            </AiChatUserMessageText>
+            </ChatUserMessageText>
           )}
           {!isToolsOnlyTurn && !isUser && (
             <StyledChatMessageBubble>{messageContent}</StyledChatMessageBubble>

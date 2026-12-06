@@ -44,7 +44,7 @@ const StyledDescription = styled.div`
   overflow-wrap: anywhere;
 `;
 
-type AiChatApprovalOutcomeProps = {
+type ChatApprovalOutcomeProps = {
   status: AiChatApprovalReviewStatus;
   message?: string;
   progress?: { completed: number; total: number };
@@ -54,7 +54,7 @@ export const ChatApprovalOutcome = ({
   status,
   message,
   progress,
-}: AiChatApprovalOutcomeProps) => {
+}: ChatApprovalOutcomeProps) => {
   const { t } = useLingui();
 
   return (

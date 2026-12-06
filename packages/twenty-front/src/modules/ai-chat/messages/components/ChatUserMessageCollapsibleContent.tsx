@@ -37,13 +37,13 @@ const StyledToggleContainer = styled.div`
   padding-inline-end: ${CHAT_MESSAGE_META_SPACER_WIDTH};
 `;
 
-type AiChatUserMessageCollapsibleContentProps = {
+type ChatUserMessageCollapsibleContentProps = {
   children: ReactNode;
 };
 
 export const ChatUserMessageCollapsibleContent = ({
   children,
-}: AiChatUserMessageCollapsibleContentProps) => {
+}: ChatUserMessageCollapsibleContentProps) => {
   const { t } = useLingui();
   const contentId = useId();
   const [isCollapsible, setIsCollapsible] = useState(false);

@@ -16,7 +16,7 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useToast } from 'twenty-ui/components/feedback';
 
-type AiChatDictationEffectProps = {
+type ChatDictationEffectProps = {
   onInterimText: (text: string) => void;
   onFinalText: (text: string) => void;
 };
@@ -24,7 +24,7 @@ type AiChatDictationEffectProps = {
 export const ChatDictationEffect = ({
   onInterimText,
   onFinalText,
-}: AiChatDictationEffectProps) => {
+}: ChatDictationEffectProps) => {
   const isSupported = useDictationAvailability();
   const store = useStore();
 

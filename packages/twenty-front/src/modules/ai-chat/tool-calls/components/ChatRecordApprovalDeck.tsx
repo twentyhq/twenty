@@ -15,13 +15,13 @@ import { buildRejectedToolCallOutput } from '@/ai-chat/tool-calls/utils/buildRej
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 
-type AiChatRecordApprovalDeckProps = {
+type ChatRecordApprovalDeckProps = {
   recordApprovals: AiChatPendingRecordApproval[];
 };
 
 export const ChatRecordApprovalDeck = ({
   recordApprovals,
-}: AiChatRecordApprovalDeckProps) => {
+}: ChatRecordApprovalDeckProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { getIcon } = useIcons();

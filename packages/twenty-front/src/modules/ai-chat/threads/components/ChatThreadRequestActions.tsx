@@ -12,7 +12,7 @@ const StyledActions = styled.div`
   min-width: 0;
 `;
 
-type AiChatThreadRequestActionsProps = {
+type ChatThreadRequestActionsProps = {
   request: AiChatThreadRequest;
   disabled?: boolean;
   isLoading?: boolean;
@@ -22,7 +22,7 @@ export const ChatThreadRequestActions = ({
   request,
   disabled = false,
   isLoading = false,
-}: AiChatThreadRequestActionsProps) => {
+}: ChatThreadRequestActionsProps) => {
   const { t } = useLingui();
 
   return (

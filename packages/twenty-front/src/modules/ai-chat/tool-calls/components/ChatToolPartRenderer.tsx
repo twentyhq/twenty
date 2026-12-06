@@ -10,7 +10,7 @@ import { ChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/C
 import { ChatToolWidget } from '@/ai-chat/tool-calls/components/ChatToolWidget';
 import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
-type AiChatToolPartRendererProps = {
+type ChatToolPartRendererProps = {
   toolPart: ToolUIPart | DynamicToolUIPart;
   frontComponentIdByToolName: Map<string, string>;
   isStreaming: boolean;
@@ -20,7 +20,7 @@ export const ChatToolPartRenderer = ({
   toolPart,
   frontComponentIdByToolName,
   isStreaming,
-}: AiChatToolPartRendererProps) => {
+}: ChatToolPartRendererProps) => {
   const toolName = getToolName(toolPart);
 
   if (isPausingToolPart(toolPart)) {

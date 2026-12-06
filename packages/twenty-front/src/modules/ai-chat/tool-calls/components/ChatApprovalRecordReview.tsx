@@ -105,7 +105,7 @@ const StyledEmptyCell = styled.td`
   text-align: center;
 `;
 
-type AiChatApprovalRecordReviewProps = {
+type ChatApprovalRecordReviewProps = {
   label: string;
   columns: readonly AiChatApprovalReviewColumn[];
   records: readonly AiChatApprovalReviewRecord[];
@@ -129,7 +129,7 @@ export const ChatApprovalRecordReview = ({
   operation,
   disabled = false,
   renderCell,
-}: AiChatApprovalRecordReviewProps) => {
+}: ChatApprovalRecordReviewProps) => {
   const { t } = useLingui();
   const selectedRecordIdSet = new Set(selectedRecordIds);
   const visibleSelectedRecordIds = records

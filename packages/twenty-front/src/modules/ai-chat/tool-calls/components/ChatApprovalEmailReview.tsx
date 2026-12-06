@@ -22,7 +22,7 @@ const StyledBody = styled.div`
   padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[1]};
 `;
 
-type AiChatApprovalEmailReviewProps = {
+type ChatApprovalEmailReviewProps = {
   draft: AiChatApprovalReviewEmailDraft;
   onDraftChange: (
     update: (
@@ -36,7 +36,7 @@ export const ChatApprovalEmailReview = ({
   draft,
   onDraftChange,
   disabled = false,
-}: AiChatApprovalEmailReviewProps) => {
+}: ChatApprovalEmailReviewProps) => {
   const { t } = useLingui();
   const updateDraft = (changes: Partial<AiChatApprovalReviewEmailDraft>) => {
     if (disabled) {

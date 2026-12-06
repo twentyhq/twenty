@@ -17,7 +17,7 @@ const StyledExample = styled.div`
   min-width: 0;
 `;
 
-type AiChatApprovalEmailReviewExampleProps = {
+type ChatApprovalEmailReviewExampleProps = {
   initialEmails?: readonly AiChatApprovalReviewEmail[];
   initialActiveIndex?: number;
   disabled?: boolean;
@@ -31,7 +31,7 @@ export const ChatApprovalEmailReviewExample = ({
   disabled = false,
   onApprove,
   onSkip,
-}: AiChatApprovalEmailReviewExampleProps) => {
+}: ChatApprovalEmailReviewExampleProps) => {
   const [emails, setEmails] = useState(() => structuredClone(initialEmails));
   const [activeIndex, setActiveIndex] = useState(initialActiveIndex);
   const [confirmation, setConfirmation] =

@@ -5,7 +5,7 @@ import { ChatAttachFileButton } from '@/ai-chat/composer/components/ChatAttachFi
 import { ChatDictationButton } from '@/ai-chat/dictation/components/ChatDictationButton';
 import { ChatContextUsageButton } from '@/ai-chat/usage/components/ChatContextUsageButton';
 
-type AiChatComposerLeftActionsProps = {
+type ChatComposerLeftActionsProps = {
   editor: Editor | null;
   isDirectMessage: boolean;
 };
@@ -13,7 +13,7 @@ type AiChatComposerLeftActionsProps = {
 export const ChatComposerLeftActions = ({
   editor,
   isDirectMessage,
-}: AiChatComposerLeftActionsProps) => {
+}: ChatComposerLeftActionsProps) => {
   if (isDirectMessage) {
     return <ChatAttachFileButton editor={editor} />;
   }

@@ -8,7 +8,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 const MAX_VISIBLE_ACCESS_MEMBERS = 3;
 
-type AiChatThreadShareButtonProps = {
+type ChatThreadShareButtonProps = {
   accessMembers?: {
     id: string;
     name: string;
@@ -30,7 +30,7 @@ export const ChatThreadShareButton = ({
   disabled = false,
   loading = false,
   shortcut,
-}: AiChatThreadShareButtonProps) => {
+}: ChatThreadShareButtonProps) => {
   const { t } = useLingui();
   const getStartIcon = () => {
     if (!isNonEmptyArray(accessMembers)) {

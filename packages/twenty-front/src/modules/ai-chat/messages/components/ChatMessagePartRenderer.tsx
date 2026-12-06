@@ -7,7 +7,7 @@ import { LazyMarkdownContent } from '@/ai-chat/message-content/components/LazyMa
 import { ChatCompactionIndicator } from '@/ai-chat/messages/components/ChatCompactionIndicator';
 import { ChatToolPartRenderer } from '@/ai-chat/tool-calls/components/ChatToolPartRenderer';
 
-type AiChatMessagePartRendererProps = {
+type ChatMessagePartRendererProps = {
   part: ExtendedUIMessagePart;
   frontComponentIdByToolName: Map<string, string>;
   isStreaming: boolean;
@@ -19,7 +19,7 @@ export const ChatMessagePartRenderer = ({
   frontComponentIdByToolName,
   isStreaming,
   isUserMessage,
-}: AiChatMessagePartRendererProps) => {
+}: ChatMessagePartRendererProps) => {
   const displayMode = isUserMessage ? 'bubble' : 'chat';
 
   switch (part.type) {

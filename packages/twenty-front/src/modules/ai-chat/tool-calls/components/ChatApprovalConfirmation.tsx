@@ -24,7 +24,7 @@ const StyledItem = styled.li`
   overflow-wrap: anywhere;
 `;
 
-type AiChatApprovalConfirmationProps = {
+type ChatApprovalConfirmationProps = {
   cards: readonly AiChatApprovalReviewSummary[];
   onConfirm: () => void;
   onCancel: () => void;
@@ -38,7 +38,7 @@ export const ChatApprovalConfirmation = ({
   onCancel,
   disabled = false,
   selectionSummary,
-}: AiChatApprovalConfirmationProps) => {
+}: ChatApprovalConfirmationProps) => {
   const { t } = useLingui();
   const cardCount = cards.length;
   const selectedCount = cards.reduce(

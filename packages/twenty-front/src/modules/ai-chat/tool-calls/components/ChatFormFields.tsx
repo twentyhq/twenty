@@ -20,7 +20,7 @@ const StyledFields = styled.div`
   }
 `;
 
-type AiChatFormFieldsProps = {
+type ChatFormFieldsProps = {
   fields: RequestFormField[];
   values: Record<string, unknown>;
   readonly: boolean;
@@ -34,7 +34,7 @@ export const ChatFormFields = ({
   readonly,
   onFieldChange,
   onError,
-}: AiChatFormFieldsProps) => (
+}: ChatFormFieldsProps) => (
   <StyledFields>
     <WorkflowFormFields
       fields={fields.map((field) => ({

@@ -15,7 +15,7 @@ const StyledActivityTime = styled.div`
   flex-shrink: 0;
 `;
 
-type AiChatThreadActivityTimeProps = {
+type ChatThreadActivityTimeProps = {
   thread: AiChatThreadRecord;
   variant?: AiChatThreadRowVariant;
 };
@@ -23,7 +23,7 @@ type AiChatThreadActivityTimeProps = {
 export const ChatThreadActivityTime = ({
   thread,
   variant = 'default',
-}: AiChatThreadActivityTimeProps) => {
+}: ChatThreadActivityTimeProps) => {
   const { t } = useLingui();
   const isUnread = useIsAiChatThreadShownAsUnread(thread);
   const { event } = useAtomFamilySelectorValue(

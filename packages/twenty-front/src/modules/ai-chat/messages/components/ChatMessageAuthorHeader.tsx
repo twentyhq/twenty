@@ -7,7 +7,7 @@ import { getAiChatMessageAuthor } from '@/ai-chat/messages/utils/getAiChatMessag
 import { ChatMessageHeader } from '@/chat/components/ChatMessageHeader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
-type AiChatMessageAuthorHeaderProps = {
+type ChatMessageAuthorHeaderProps = {
   messageId: string;
   role: ExtendedUIMessage['role'];
   metadata: ExtendedUIMessage['metadata'];
@@ -19,7 +19,7 @@ export const ChatMessageAuthorHeader = ({
   role,
   metadata,
   createdAt,
-}: AiChatMessageAuthorHeaderProps) => {
+}: ChatMessageAuthorHeaderProps) => {
   const aiChatMessageAuthorLookup = useAtomStateValue(
     aiChatMessageAuthorLookupSelector,
   );

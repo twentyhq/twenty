@@ -17,7 +17,7 @@ const StyledPencilIcon = styled.span`
   display: inline-flex;
 `;
 
-type AiChatQuestionOtherOptionProps = {
+type ChatQuestionOtherOptionProps = {
   isMultiSelect: boolean;
   isSelected: boolean;
   value: string;
@@ -33,7 +33,7 @@ export const ChatQuestionOtherOption = ({
   onChange,
   onClick,
   onKeyDown,
-}: AiChatQuestionOtherOptionProps) => {
+}: ChatQuestionOtherOptionProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { handleFieldFocus, handleFieldBlur } = useAiChatAskCardFieldFocus();

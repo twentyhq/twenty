@@ -3,7 +3,7 @@ import { Plural } from '@lingui/react/macro';
 import { ChatApprovalConfirmation } from '@/ai-chat/tool-calls/components/ChatApprovalConfirmation';
 import { type AiChatApprovalReviewEmail } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewEmail';
 
-type AiChatApprovalEmailConfirmationProps = {
+type ChatApprovalEmailConfirmationProps = {
   emails: readonly AiChatApprovalReviewEmail[];
   onConfirm: () => void;
   onCancel: () => void;
@@ -15,7 +15,7 @@ export const ChatApprovalEmailConfirmation = ({
   onConfirm,
   onCancel,
   disabled = false,
-}: AiChatApprovalEmailConfirmationProps) => (
+}: ChatApprovalEmailConfirmationProps) => (
   <ChatApprovalConfirmation
     cards={emails.map((email) => ({
       id: email.id,

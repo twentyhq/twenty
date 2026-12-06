@@ -96,7 +96,7 @@ const StyledActions = styled.div`
   margin-left: auto;
 `;
 
-type AiChatTimePickerCardProps = {
+type ChatTimePickerCardProps = {
   title: string;
   hint: string;
   date: string | null;
@@ -142,7 +142,7 @@ export const ChatTimePickerCard = ({
   reviewFields,
   disabled = false,
   isSending = false,
-}: AiChatTimePickerCardProps) => {
+}: ChatTimePickerCardProps) => {
   const { t } = useLingui();
   const resolvedTimeZone =
     getValidTimeZoneOrUndefined(timeZone) ?? detectTimeZone();

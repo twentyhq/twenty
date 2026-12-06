@@ -4,11 +4,11 @@ import { ChatThreadStreamsEffect } from '@/ai-chat/instance/components/ChatThrea
 import { ChatThreadParticipantsSyncEffect } from '@/ai-chat/instance/components/ChatThreadParticipantsSyncEffect';
 import { AiChatIsRuntimeMountedContext } from '@/ai-chat/contexts/AiChatIsRuntimeMountedContext';
 
-type AiChatProviderProps = {
+type ChatProviderProps = {
   children: ReactNode;
 };
 
-export const ChatProvider = ({ children }: AiChatProviderProps) => (
+export const ChatProvider = ({ children }: ChatProviderProps) => (
   <Suspense fallback={null}>
     <ChatThreadParticipantsSyncEffect />
     <ChatThreadStreamsEffect />

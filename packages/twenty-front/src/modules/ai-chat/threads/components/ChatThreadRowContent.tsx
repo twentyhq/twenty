@@ -19,7 +19,7 @@ const StyledTitle = styled.div`
   min-width: 0;
 `;
 
-type AiChatThreadRowContentProps = {
+type ChatThreadRowContentProps = {
   variant: AiChatThreadRowVariant;
   title: ReactNode;
   subtitle: ReactNode;
@@ -33,7 +33,7 @@ export const ChatThreadRowContent = ({
   subtitle,
   activityTime,
   isStreaming,
-}: AiChatThreadRowContentProps) => {
+}: ChatThreadRowContentProps) => {
   if (variant === 'compact') {
     return (
       <ChatThreadCompactContent

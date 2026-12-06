@@ -33,7 +33,7 @@ const StyledExcerpt = styled.span`
   min-width: 0;
 `;
 
-type AiChatQuotedMessagePreviewProps = {
+type ChatQuotedMessagePreviewProps = {
   source: AiChatQuotedMessageSource;
   label?: string;
 };
@@ -41,7 +41,7 @@ type AiChatQuotedMessagePreviewProps = {
 export const ChatQuotedMessagePreview = ({
   source,
   label,
-}: AiChatQuotedMessagePreviewProps) => {
+}: ChatQuotedMessagePreviewProps) => {
   const { t } = useLingui();
   const theme = useTheme();
 

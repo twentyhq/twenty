@@ -28,7 +28,7 @@ const StyledReason = styled.span<{
   white-space: nowrap;
 `;
 
-type AiChatThreadReasonBadgeProps = {
+type ChatThreadReasonBadgeProps = {
   reason: AiChatThreadReason;
   isUnread?: boolean;
 };
@@ -36,7 +36,7 @@ type AiChatThreadReasonBadgeProps = {
 export const ChatThreadReasonBadge = ({
   reason,
   isUnread = false,
-}: AiChatThreadReasonBadgeProps) => {
+}: ChatThreadReasonBadgeProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { Icon, label } = AI_CHAT_THREAD_REASONS[reason];

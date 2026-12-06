@@ -27,7 +27,7 @@ const StyledShowMoreSuggestionsTrigger = styled.div`
   height: 1px;
 `;
 
-type AiChatNewThreadRecipientPickerProps = {
+type ChatNewThreadRecipientPickerProps = {
   isAssistantSuggested: boolean;
   suggestedWorkspaceMembers: PartialWorkspaceMember[];
   suggestedChannels: AiChatChannel[];
@@ -43,7 +43,7 @@ export const ChatNewThreadRecipientPicker = ({
   hasMoreSuggestions,
   onShowMoreSuggestions,
   onPick,
-}: AiChatNewThreadRecipientPickerProps) => {
+}: ChatNewThreadRecipientPickerProps) => {
   const { t } = useLingui();
   const { displayName: assistantName } = useAiChatAssistantProfile();
   const newAiChatThreadId = useAtomStateValue(newAiChatThreadIdState);

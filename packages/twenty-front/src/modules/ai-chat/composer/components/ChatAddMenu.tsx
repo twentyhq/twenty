@@ -20,11 +20,11 @@ import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 
 const AI_CHAT_ADD_MENU_WIDTH_PX = 280;
 
-type AiChatAddMenuProps = {
+type ChatAddMenuProps = {
   editor: Editor | null;
 };
 
-export const ChatAddMenu = ({ editor }: AiChatAddMenuProps) => {
+export const ChatAddMenu = ({ editor }: ChatAddMenuProps) => {
   const { t } = useLingui();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const instanceId = useId();

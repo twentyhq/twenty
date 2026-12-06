@@ -32,7 +32,7 @@ const mapMergeFixturesById = <TValue,>(
     ]),
   );
 
-type AiChatApprovalMergeReviewExampleProps = {
+type ChatApprovalMergeReviewExampleProps = {
   initialStatus?: AiChatApprovalReviewStatus;
   initialStatuses?: Record<string, AiChatApprovalReviewStatus>;
   initialActiveIndex?: number;
@@ -50,7 +50,7 @@ export const ChatApprovalMergeReviewExample = ({
   initialActiveTab = 'preview',
   onMerge,
   onSkip,
-}: AiChatApprovalMergeReviewExampleProps) => {
+}: ChatApprovalMergeReviewExampleProps) => {
   const { t } = useLingui();
   const [activeIndex, setActiveIndex] = useState(initialActiveIndex);
   const [statuses, setStatuses] = useState(() =>

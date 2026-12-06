@@ -3,12 +3,12 @@ import { getAiChatChannelColor } from '@/ai-chat/threads/utils/getAiChatChannelC
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { type AgentChatChannel } from '~/generated-metadata/graphql';
 
-type AiChatChannelIconProps = {
+type ChatChannelIconProps = {
   channel: Pick<AgentChatChannel, 'id' | 'icon' | 'color'>;
   size?: number;
 };
 
-export const ChatChannelIcon = ({ channel, size }: AiChatChannelIconProps) => {
+export const ChatChannelIcon = ({ channel, size }: ChatChannelIconProps) => {
   const ChannelIcon = useAiChatChannelIcon(channel.icon);
 
   return (

@@ -22,13 +22,13 @@ const StyledReactions = styled.div`
   gap: ${themeCssVariables.spacing[1]};
 `;
 
-type AiChatMessageReactionsProps = {
+type ChatMessageReactionsProps = {
   messageId: string;
 };
 
 export const ChatMessageReactions = ({
   messageId,
-}: AiChatMessageReactionsProps) => {
+}: ChatMessageReactionsProps) => {
   const { t } = useLingui();
   const { displayName: assistantName } = useAiChatAssistantProfile();
   const aiChatMessageReactions = useAtomFamilyStateValue(

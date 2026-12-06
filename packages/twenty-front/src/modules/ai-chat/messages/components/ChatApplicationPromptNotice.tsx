@@ -45,13 +45,13 @@ const StyledAction = styled.div`
   }
 `;
 
-type AiChatApplicationPromptNoticeProps = {
+type ChatApplicationPromptNoticeProps = {
   message: ExtendedUIMessage;
 };
 
 export const ChatApplicationPromptNotice = ({
   message,
-}: AiChatApplicationPromptNoticeProps) => {
+}: ChatApplicationPromptNoticeProps) => {
   const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
   const { openAiChatPromptDetailsInSidePanel } =

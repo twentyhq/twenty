@@ -17,7 +17,7 @@ const StyledSectionTitle = styled.span`
   height: ${themeCssVariables.spacing[5]};
 `;
 
-type AiChatContextCardSectionProps = {
+type ChatContextCardSectionProps = {
   title: string;
   children: ReactNode;
 };
@@ -25,7 +25,7 @@ type AiChatContextCardSectionProps = {
 export const ChatContextCardSection = ({
   title,
   children,
-}: AiChatContextCardSectionProps) => (
+}: ChatContextCardSectionProps) => (
   <StyledSection>
     <StyledSectionTitle>{title}</StyledSectionTitle>
     {children}

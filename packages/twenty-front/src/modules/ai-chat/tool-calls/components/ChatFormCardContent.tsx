@@ -10,7 +10,7 @@ import { useTheme } from 'twenty-ui/theme';
 import { ChatFormFields } from '@/ai-chat/tool-calls/components/ChatFormFields';
 import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
 
-type AiChatFormCardContentProps = {
+type ChatFormCardContentProps = {
   fields: RequestFormField[];
   defaultValues?: Record<string, unknown>;
   values?: Record<string, unknown>;
@@ -34,7 +34,7 @@ export const ChatFormCardContent = ({
   onError,
   onSubmit,
   onSkip,
-}: AiChatFormCardContentProps) => {
+}: ChatFormCardContentProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const prefilledCount = fields.filter(({ name, type }) => {

@@ -3,7 +3,7 @@ import { ApprovalCard } from 'twenty-ui/components/feedback';
 
 import { ChatFormFields } from '@/ai-chat/tool-calls/components/ChatFormFields';
 
-type AiChatFormSubmittedDetailsProps = {
+type ChatFormSubmittedDetailsProps = {
   fields: RequestFormField[];
   values: Record<string, unknown>;
 };
@@ -11,7 +11,7 @@ type AiChatFormSubmittedDetailsProps = {
 export const ChatFormSubmittedDetails = ({
   fields,
   values,
-}: AiChatFormSubmittedDetailsProps) => (
+}: ChatFormSubmittedDetailsProps) => (
   <ApprovalCard contentVariant="plain">
     <ChatFormFields fields={fields} values={values} readonly />
   </ApprovalCard>

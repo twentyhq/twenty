@@ -14,11 +14,11 @@ const StyledTitle = styled.div`
   min-width: 0;
 `;
 
-type AiChatThreadTitleProps = {
+type ChatThreadTitleProps = {
   thread: AiChatThreadRecord;
 };
 
-export const ChatThreadTitle = ({ thread }: AiChatThreadTitleProps) => {
+export const ChatThreadTitle = ({ thread }: ChatThreadTitleProps) => {
   const { t } = useLingui();
   const isUnread = useIsAiChatThreadShownAsUnread(thread);
   const displayLabel = useAiChatThreadDisplayLabel({

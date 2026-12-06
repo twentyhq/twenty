@@ -3,7 +3,7 @@ import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { RecordShowPageContent } from '@/object-record/record-show/components/RecordShowPageContent';
 
-type AiChatThreadPageContentProps = {
+type ChatThreadPageContentProps = {
   threadId: string;
   headerActions?: ReactNode;
   headerTitle?: ReactNode;
@@ -15,7 +15,7 @@ export const ChatThreadPageContent = ({
   headerActions,
   headerTitle,
   headerTitlePrefix,
-}: AiChatThreadPageContentProps) => (
+}: ChatThreadPageContentProps) => (
   <RecordShowPageContent
     parameters={{
       objectNameSingular: StandardObjectNameSingular.AgentChatThread,

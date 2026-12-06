@@ -17,7 +17,7 @@ import { type AiChatApprovalReviewEmailDraft } from '@/ai-chat/tool-calls/types/
 import { getProposedToolCallLabel } from '@/ai-chat/tool-calls/utils/getProposedToolCallLabel';
 import { readEmailDraftFromToolArguments } from '@/ai-chat/tool-calls/utils/readEmailDraftFromToolArguments';
 
-type AiChatToolCallApprovalEmailCardProps = {
+type ChatToolCallApprovalEmailCardProps = {
   toolCallId: string;
   proposal: ProposedToolCall;
 };
@@ -25,7 +25,7 @@ type AiChatToolCallApprovalEmailCardProps = {
 export const ChatToolCallApprovalEmailCard = ({
   toolCallId,
   proposal,
-}: AiChatToolCallApprovalEmailCardProps) => {
+}: ChatToolCallApprovalEmailCardProps) => {
   const { t } = useLingui();
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
   const { pendingResponse, isAnswering, approve, reject } = approval;

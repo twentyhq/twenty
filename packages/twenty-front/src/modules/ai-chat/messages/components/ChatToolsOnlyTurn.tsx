@@ -33,7 +33,7 @@ const StyledContent = styled.div`
   min-width: 0;
 `;
 
-type AiChatToolsOnlyTurnProps = {
+type ChatToolsOnlyTurnProps = {
   message: Pick<ExtendedUIMessage, 'id' | 'role' | 'metadata'>;
   hasTrailingSpace: boolean;
   children: ReactNode;
@@ -43,7 +43,7 @@ export const ChatToolsOnlyTurn = ({
   message,
   hasTrailingSpace,
   children,
-}: AiChatToolsOnlyTurnProps) => {
+}: ChatToolsOnlyTurnProps) => {
   const author = useAiChatMessageAuthor(message);
 
   return (

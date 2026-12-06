@@ -14,7 +14,7 @@ const StyledRows = styled.div`
   gap: ${themeCssVariables.spacing['0.5']};
 `;
 
-type AiChatToolCallApprovalRecordChangesProps = {
+type ChatToolCallApprovalRecordChangesProps = {
   toolCallId: string;
   objectNameSingular: string;
   values: Record<string, unknown>;
@@ -30,7 +30,7 @@ export const ChatToolCallApprovalRecordChanges = ({
   currentValues,
   readonly,
   onChange,
-}: AiChatToolCallApprovalRecordChangesProps) => {
+}: ChatToolCallApprovalRecordChangesProps) => {
   const { fieldDefinitionsByArgumentName } =
     useToolCallApprovalFieldDefinitions(objectNameSingular);
 

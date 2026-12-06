@@ -24,13 +24,13 @@ import {
 } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
-type AiChatAddMenuSkillsPageProps = {
+type ChatAddMenuSkillsPageProps = {
   editor: Editor | null;
 };
 
 export const ChatAddMenuSkillsPage = ({
   editor,
-}: AiChatAddMenuSkillsPageProps) => {
+}: ChatAddMenuSkillsPageProps) => {
   const { t } = useLingui();
   const { isActive } = useDropdownPage();
   const { getIcon } = useIcons();

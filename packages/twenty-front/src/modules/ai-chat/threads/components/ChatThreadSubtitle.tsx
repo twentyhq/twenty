@@ -25,7 +25,7 @@ const StyledPreview = styled.div`
   min-width: 0;
 `;
 
-type AiChatThreadSubtitleProps = {
+type ChatThreadSubtitleProps = {
   thread: AiChatThreadRecord;
   size?: 'sm' | 'md';
 };
@@ -33,7 +33,7 @@ type AiChatThreadSubtitleProps = {
 export const ChatThreadSubtitle = ({
   thread,
   size = 'sm',
-}: AiChatThreadSubtitleProps) => {
+}: ChatThreadSubtitleProps) => {
   const isUnread = useIsAiChatThreadShownAsUnread(thread);
   const { isAwaitingAnswer, hasDraft, previewText } =
     useAiChatThreadSubtitleContent(thread);

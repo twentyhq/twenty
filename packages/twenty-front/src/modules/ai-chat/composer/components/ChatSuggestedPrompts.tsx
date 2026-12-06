@@ -56,13 +56,13 @@ const StyledPromptList = styled.div<{ isCentered: boolean }>`
 const pickRandom = <TItem,>(items: TItem[]): TItem =>
   items[Math.floor(Math.random() * items.length)];
 
-type AiChatSuggestedPromptsProps = {
+type ChatSuggestedPromptsProps = {
   isCentered?: boolean;
 };
 
 export const ChatSuggestedPrompts = ({
   isCentered = false,
-}: AiChatSuggestedPromptsProps) => {
+}: ChatSuggestedPromptsProps) => {
   const { t } = useLingui();
   const { t: resolveMessage } = useLingui();
   const aiChatSuggestedPromptsContext = useAiChatSuggestedPromptsContext();

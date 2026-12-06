@@ -10,7 +10,7 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
-type AiChatContextChatDetailsProps = Omit<
+type ChatContextChatDetailsProps = Omit<
   ComponentProps<typeof ChatContextChatDetailsFields>,
   'thread'
 >;
@@ -18,7 +18,7 @@ type AiChatContextChatDetailsProps = Omit<
 export const ChatContextChatDetails = ({
   onOverflowOpenChange,
   onRecordOpen,
-}: AiChatContextChatDetailsProps) => {
+}: ChatContextChatDetailsProps) => {
   const { threadId } = useAiChatInstanceOrThrow();
   const thread = useAtomFamilySelectorValue(
     aiChatThreadRecordFamilySelector,

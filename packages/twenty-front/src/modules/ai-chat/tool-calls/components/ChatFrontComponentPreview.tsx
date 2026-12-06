@@ -1,21 +1,21 @@
 import { ChatFrontComponentPreviewContent } from '@/ai-chat/tool-calls/components/ChatFrontComponentPreviewContent';
 import { useAiChatFrontComponentPreview } from '@/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview';
 
-type AiChatFrontComponentPreviewProps = {
+type ChatFrontComponentPreviewProps = {
   draftId: string;
 };
 
 export const ChatFrontComponentPreview = ({
   draftId,
-}: AiChatFrontComponentPreviewProps) => {
-  return <AiChatFrontComponentPreviewLoader key={draftId} draftId={draftId} />;
+}: ChatFrontComponentPreviewProps) => {
+  return <ChatFrontComponentPreviewLoader key={draftId} draftId={draftId} />;
 };
 
-type AiChatFrontComponentPreviewLoaderProps = AiChatFrontComponentPreviewProps;
+type ChatFrontComponentPreviewLoaderProps = ChatFrontComponentPreviewProps;
 
-const AiChatFrontComponentPreviewLoader = ({
+const ChatFrontComponentPreviewLoader = ({
   draftId,
-}: AiChatFrontComponentPreviewLoaderProps) => {
+}: ChatFrontComponentPreviewLoaderProps) => {
   const {
     preview,
     error,

@@ -26,7 +26,7 @@ const StyledRightActions = styled.div`
   gap: ${themeCssVariables.spacing[2]};
 `;
 
-type AiChatComposerActionsRowProps = {
+type ChatComposerActionsRowProps = {
   leftActions?: ReactNode;
   modelTierDropdownId: string;
   sendButton: ReactNode;
@@ -38,7 +38,7 @@ export const ChatComposerActionsRow = ({
   modelTierDropdownId,
   sendButton,
   isModelPickerHidden = false,
-}: AiChatComposerActionsRowProps) => {
+}: ChatComposerActionsRowProps) => {
   const aiModels = useAtomStateValue(aiModelsState);
   const [actionsRowElement, setActionsRowElement] =
     useState<HTMLDivElement | null>(null);

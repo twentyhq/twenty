@@ -7,7 +7,7 @@ import { ChatToolCallApprovalArgumentsCard } from '@/ai-chat/tool-calls/componen
 import { ChatToolCallApprovalEmailCard } from '@/ai-chat/tool-calls/components/ChatToolCallApprovalEmailCard';
 import { ChatToolCallApprovalFrontComponentCard } from '@/ai-chat/tool-calls/components/ChatToolCallApprovalFrontComponentCard';
 
-type AiChatToolCallApprovalCardProps = {
+type ChatToolCallApprovalCardProps = {
   toolCallId: string;
   proposal: ProposedToolCall;
   isActive?: boolean;
@@ -17,7 +17,7 @@ export const ChatToolCallApprovalCard = ({
   toolCallId,
   proposal,
   isActive = true,
-}: AiChatToolCallApprovalCardProps) => {
+}: ChatToolCallApprovalCardProps) => {
   if (isFrontComponentProposedToolCall(proposal)) {
     return (
       <ChatToolCallApprovalFrontComponentCard

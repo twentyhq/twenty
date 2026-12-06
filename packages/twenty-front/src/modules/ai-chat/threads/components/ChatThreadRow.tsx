@@ -137,7 +137,7 @@ const StyledRequestActions = styled.div`
   margin-top: ${themeCssVariables.spacing[2]};
 `;
 
-type AiChatThreadRowProps = {
+type ChatThreadRowProps = {
   variant?: AiChatThreadRowVariant;
   id: string;
   label: string;
@@ -178,7 +178,7 @@ export const ChatThreadRow = ({
   onClick,
   onCheckboxClick,
   onContextMenu,
-}: AiChatThreadRowProps) => {
+}: ChatThreadRowProps) => {
   const { t } = useLingui();
   const isCompact = variant === 'compact';
   const time = (

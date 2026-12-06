@@ -11,13 +11,11 @@ const StyledHint = styled.div`
   white-space: nowrap;
 `;
 
-type AiChatDictationHintProps = {
+type ChatDictationHintProps = {
   interimText: string;
 };
 
-export const ChatDictationHint = ({
-  interimText,
-}: AiChatDictationHintProps) => {
+export const ChatDictationHint = ({ interimText }: ChatDictationHintProps) => {
   if (!isNonEmptyString(interimText)) {
     return null;
   }

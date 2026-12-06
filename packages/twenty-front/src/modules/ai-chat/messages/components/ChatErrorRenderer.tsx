@@ -11,11 +11,11 @@ import { isAiChatCreditsExhaustedError } from '@/ai-chat/usage/utils/isAiChatCre
 import { isAiChatUserCreditsExhaustedError } from '@/ai-chat/usage/utils/isAiChatUserCreditsExhaustedError';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 
-type AiChatErrorRendererProps = {
+type ChatErrorRendererProps = {
   error: AiChatError;
 };
 
-export const ChatErrorRenderer = ({ error }: AiChatErrorRendererProps) => {
+export const ChatErrorRenderer = ({ error }: ChatErrorRendererProps) => {
   const { retryChatMessage } = useRetryAiChatMessage();
   const canRetry = useCanRetryCurrentAiChatTurn();
 

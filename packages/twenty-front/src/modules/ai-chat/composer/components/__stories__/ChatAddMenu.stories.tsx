@@ -22,7 +22,7 @@ const StyledComposer = styled.div`
   width: 400px;
 `;
 
-const AiChatAddMenuWithEditor = () => {
+const ChatAddMenuWithEditor = () => {
   const editor = useAdvancedTextEditor({
     profile: AI_CHAT_EDITOR_PROFILE,
     placeholder: 'Ask anything',
@@ -39,9 +39,9 @@ const AiChatAddMenuWithEditor = () => {
   );
 };
 
-const meta: Meta<typeof AiChatAddMenuWithEditor> = {
+const meta: Meta<typeof ChatAddMenuWithEditor> = {
   title: 'Modules/AI/ChatAddMenu',
-  component: AiChatAddMenuWithEditor,
+  component: ChatAddMenuWithEditor,
   decorators: [
     AiChatInstanceDecorator,
     ComponentDecorator,
@@ -85,7 +85,7 @@ const meta: Meta<typeof AiChatAddMenuWithEditor> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof AiChatAddMenuWithEditor>;
+type Story = StoryObj<typeof ChatAddMenuWithEditor>;
 
 const openAddMenu = async (canvasElement: HTMLElement) => {
   await userEvent.click(

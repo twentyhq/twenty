@@ -4,7 +4,7 @@ import { RecordFieldComponentInstanceContext } from '@/object-record/record-fiel
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 
-type AiChatToolCallApprovalFieldDisplayProps = {
+type ChatToolCallApprovalFieldDisplayProps = {
   objectNameSingular: string;
   recordId: string;
   fieldDefinition: FieldDefinition<FieldMetadata>;
@@ -14,7 +14,7 @@ export const ChatToolCallApprovalFieldDisplay = ({
   objectNameSingular,
   recordId,
   fieldDefinition,
-}: AiChatToolCallApprovalFieldDisplayProps) => {
+}: ChatToolCallApprovalFieldDisplayProps) => {
   const { fieldName } = fieldDefinition.metadata;
 
   return (

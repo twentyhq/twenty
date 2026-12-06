@@ -8,7 +8,7 @@ import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChat
 
 const MERGE_REVIEW_ICON_SIZE = 16;
 
-type AiChatApprovalMergeReviewProps = {
+type ChatApprovalMergeReviewProps = {
   pairs: readonly AiChatApprovalMergePair[];
   activeIndex: number;
   onActiveIndexChange: (index: number) => void;
@@ -34,7 +34,7 @@ export const ChatApprovalMergeReview = ({
   onRequestMerge,
   onSkip,
   disabled = false,
-}: AiChatApprovalMergeReviewProps) => {
+}: ChatApprovalMergeReviewProps) => {
   const { t } = useLingui();
   const cards: AiChatApprovalReviewCard[] = pairs.map((pair) => {
     const hasValidPriorityRecord = pair.sources.some(

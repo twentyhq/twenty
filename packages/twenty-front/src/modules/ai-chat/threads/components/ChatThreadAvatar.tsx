@@ -8,7 +8,7 @@ import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRec
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { WorkspaceMemberAvatarStack } from '@/workspace-member/components/WorkspaceMemberAvatarStack';
 
-type AiChatThreadAvatarProps = {
+type ChatThreadAvatarProps = {
   thread: AiChatThreadRecord;
   size?: AvatarSize;
 };
@@ -16,7 +16,7 @@ type AiChatThreadAvatarProps = {
 export const ChatThreadAvatar = ({
   thread,
   size = 'lg',
-}: AiChatThreadAvatarProps) => {
+}: ChatThreadAvatarProps) => {
   const { t } = useLingui();
   const threadMembers = useAiChatThreadMembers(thread);
 

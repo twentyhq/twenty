@@ -5,7 +5,7 @@ import { ChatInstanceEffect } from '@/ai-chat/instance/components/ChatInstanceEf
 import { useIsWorkspaceSetupChat } from '@/ai-chat/hooks/useIsWorkspaceSetupChat';
 import { WorkspaceSetupChatKickoffEffect } from '@/onboarding/effect-components/WorkspaceSetupChatKickoffEffect';
 
-type AiChatInstanceProps = {
+type ChatInstanceProps = {
   instanceId: string;
   threadId: string;
   onThreadChange: (threadId: string) => void;
@@ -17,7 +17,7 @@ export const ChatInstance = ({
   threadId,
   onThreadChange,
   children,
-}: AiChatInstanceProps) => {
+}: ChatInstanceProps) => {
   const isWorkspaceSetupChat = useIsWorkspaceSetupChat();
   const aiChatInstance = useMemo(
     () => ({ instanceId, threadId, onThreadChange }),

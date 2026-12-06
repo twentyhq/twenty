@@ -12,7 +12,7 @@ import { computeUsageLimitProgress } from '@/settings/billing/utils/computeUsage
 import { getUsageLimitRingColor } from '@/settings/billing/utils/getUsageLimitRingColor';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
-type AiChatUsageMetricRowProps = {
+type ChatUsageMetricRowProps = {
   Icon: IconComponent;
   label: string;
   tooltip?: string;
@@ -28,7 +28,7 @@ export const ChatUsageMetricRow = ({
   usage,
   isLoading = false,
   hasError = false,
-}: AiChatUsageMetricRowProps) => {
+}: ChatUsageMetricRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
 

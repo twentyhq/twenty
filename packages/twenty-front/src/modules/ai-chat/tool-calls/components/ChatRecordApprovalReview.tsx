@@ -22,7 +22,7 @@ const StyledRawValue = styled.span`
   text-overflow: ellipsis;
 `;
 
-type AiChatRecordApprovalReviewProps = {
+type ChatRecordApprovalReviewProps = {
   objectNameSingular: string;
   operation: 'create' | 'update' | 'delete';
   label: string;
@@ -40,7 +40,7 @@ export const ChatRecordApprovalReview = ({
   selectedToolCallIds,
   onSelectedToolCallIdsChange,
   disabled,
-}: AiChatRecordApprovalReviewProps) => {
+}: ChatRecordApprovalReviewProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { getIcon } = useIcons();

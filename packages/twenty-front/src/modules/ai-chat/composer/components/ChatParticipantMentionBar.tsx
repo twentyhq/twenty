@@ -31,13 +31,13 @@ const StyledMessage = styled.span`
   white-space: nowrap;
 `;
 
-type AiChatParticipantMentionBarProps = {
+type ChatParticipantMentionBarProps = {
   editor: Editor | null;
 };
 
 export const ChatParticipantMentionBar = ({
   editor,
-}: AiChatParticipantMentionBarProps) => {
+}: ChatParticipantMentionBarProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const pendingParticipantMentions = useAiChatPendingParticipantMentions();

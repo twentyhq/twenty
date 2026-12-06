@@ -14,7 +14,7 @@ import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 
 const AGENT_DETAILS_ERROR_TOAST_DEDUPE_KEY = 'agent-details-query-error';
 
-type AiChatAgentAuthorResolverProps = {
+type ChatAgentAuthorResolverProps = {
   agentId: string;
   children: (author: AiChatMessageAuthor) => ReactNode;
 };
@@ -22,7 +22,7 @@ type AiChatAgentAuthorResolverProps = {
 export const ChatAgentAuthorResolver = ({
   agentId,
   children,
-}: AiChatAgentAuthorResolverProps) => {
+}: ChatAgentAuthorResolverProps) => {
   const { t } = useLingui();
   const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
   const { data, error } = useQuery(FindChatMessageAgentDocument, {

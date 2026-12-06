@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { ChatAgentAuthorResolver } from '@/ai-chat/messages/components/ChatAgentAuthorResolver';
 import { type AiChatMessageAuthor } from '@/ai-chat/messages/types/AiChatMessageAuthor';
 
-type AiChatMessageAuthorResolverProps = {
+type ChatMessageAuthorResolverProps = {
   author: AiChatMessageAuthor;
   children: (author: AiChatMessageAuthor) => ReactNode;
 };
@@ -11,7 +11,7 @@ type AiChatMessageAuthorResolverProps = {
 export const ChatMessageAuthorResolver = ({
   author,
   children,
-}: AiChatMessageAuthorResolverProps) =>
+}: ChatMessageAuthorResolverProps) =>
   author.type === 'agent' ? (
     <ChatAgentAuthorResolver agentId={author.agentId}>
       {children}

@@ -6,13 +6,11 @@ import { IconPaperclip } from 'twenty-ui/icon';
 
 import { ChatFileInput } from '@/ai-chat/composer/components/ChatFileInput';
 
-type AiChatAttachFileButtonProps = {
+type ChatAttachFileButtonProps = {
   editor: Editor | null;
 };
 
-export const ChatAttachFileButton = ({
-  editor,
-}: AiChatAttachFileButtonProps) => {
+export const ChatAttachFileButton = ({ editor }: ChatAttachFileButtonProps) => {
   const { t } = useLingui();
   const fileInputRef = useRef<HTMLInputElement>(null);
 

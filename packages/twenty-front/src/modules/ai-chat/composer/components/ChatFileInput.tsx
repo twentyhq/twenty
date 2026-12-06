@@ -7,11 +7,11 @@ const StyledFileInput = styled.input`
   display: none;
 `;
 
-type AiChatFileInputProps = {
+type ChatFileInputProps = {
   ref: Ref<HTMLInputElement>;
 };
 
-export const ChatFileInput = ({ ref }: AiChatFileInputProps) => {
+export const ChatFileInput = ({ ref }: ChatFileInputProps) => {
   const { uploadFiles } = useAiChatFileUpload();
   const { threadId } = useAiChatInstanceOrThrow();
 

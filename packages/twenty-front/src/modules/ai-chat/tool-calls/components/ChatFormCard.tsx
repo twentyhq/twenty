@@ -8,12 +8,12 @@ import { isDefined } from 'twenty-shared/utils';
 import { ChatFormCardContent } from '@/ai-chat/tool-calls/components/ChatFormCardContent';
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 
-type AiChatFormCardProps = {
+type ChatFormCardProps = {
   toolCallId: string;
   fields: RequestFormField[];
 };
 
-export const ChatFormCard = ({ toolCallId, fields }: AiChatFormCardProps) => {
+export const ChatFormCard = ({ toolCallId, fields }: ChatFormCardProps) => {
   const { answerAiChatToolCall } = useAnswerAiChatToolCall();
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [error, setError] = useState<string | undefined>(undefined);

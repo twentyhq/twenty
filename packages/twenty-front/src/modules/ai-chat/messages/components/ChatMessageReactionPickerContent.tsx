@@ -25,7 +25,7 @@ const StyledDivider = styled.div`
   width: 1px;
 `;
 
-type AiChatMessageReactionPickerContentProps = {
+type ChatMessageReactionPickerContentProps = {
   isEmojiPickerOpen: boolean;
   onEmojiSelect: (emoji: string) => void;
   onShowMore: () => void;
@@ -35,7 +35,7 @@ export const ChatMessageReactionPickerContent = ({
   isEmojiPickerOpen,
   onEmojiSelect,
   onShowMore,
-}: AiChatMessageReactionPickerContentProps) => {
+}: ChatMessageReactionPickerContentProps) => {
   const { t } = useLingui();
 
   if (isEmojiPickerOpen) {

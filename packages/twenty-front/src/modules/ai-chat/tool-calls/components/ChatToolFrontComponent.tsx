@@ -14,7 +14,7 @@ const StyledContainer = styled.div`
   overflow: hidden;
 `;
 
-type AiChatToolFrontComponentProps = {
+type ChatToolFrontComponentProps = {
   frontComponentId: string;
   toolCall: FrontComponentToolCall;
   onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
@@ -30,7 +30,7 @@ export const ChatToolFrontComponent = ({
   unavailableFallback,
   errorFallback,
   isBoxed = true,
-}: AiChatToolFrontComponentProps) => {
+}: ChatToolFrontComponentProps) => {
   const frontComponent = (
     <Suspense fallback={<FrontComponentSkeletonLoader />}>
       <LazyFrontComponentRenderer

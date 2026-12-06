@@ -28,7 +28,7 @@ const StyledDot = styled.span<{ isOnline: boolean }>`
   width: ${themeCssVariables.spacing['1.5']};
 `;
 
-type AiChatMemberPresenceProps = {
+type ChatMemberPresenceProps = {
   workspaceMemberId: string | undefined;
   children: ReactNode;
 };
@@ -36,7 +36,7 @@ type AiChatMemberPresenceProps = {
 export const ChatMemberPresence = ({
   workspaceMemberId,
   children,
-}: AiChatMemberPresenceProps) => {
+}: ChatMemberPresenceProps) => {
   const { t } = useLingui();
   const onlineWorkspaceMemberIds = useAtomStateValue(
     onlineWorkspaceMemberIdsState,

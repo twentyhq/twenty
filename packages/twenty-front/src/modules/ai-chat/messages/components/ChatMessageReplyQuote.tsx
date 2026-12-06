@@ -27,7 +27,7 @@ const StyledReplyLine = styled.div<{ isClickable: boolean }>`
   }
 `;
 
-type AiChatMessageReplyQuoteProps = {
+type ChatMessageReplyQuoteProps = {
   replyMessageId: string;
   quote: AiChatMessageQuote;
 };
@@ -35,7 +35,7 @@ type AiChatMessageReplyQuoteProps = {
 export const ChatMessageReplyQuote = ({
   replyMessageId,
   quote,
-}: AiChatMessageReplyQuoteProps) => {
+}: ChatMessageReplyQuoteProps) => {
   const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
   const quotedMessageId = useAtomFamilySelectorValue(

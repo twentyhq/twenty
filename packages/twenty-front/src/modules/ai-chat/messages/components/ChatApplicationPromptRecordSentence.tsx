@@ -5,7 +5,7 @@ import { type AgentTriggerRecordChange } from 'twenty-shared/ai';
 import { ChatReferenceChip } from '@/ai-chat/message-content/components/ChatReferenceChip';
 import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
 
-type AiChatApplicationPromptRecordSentenceProps = {
+type ChatApplicationPromptRecordSentenceProps = {
   eventName: string;
   records: AgentTriggerRecordChange[];
 };
@@ -13,7 +13,7 @@ type AiChatApplicationPromptRecordSentenceProps = {
 export const ChatApplicationPromptRecordSentence = ({
   eventName,
   records,
-}: AiChatApplicationPromptRecordSentenceProps) => {
+}: ChatApplicationPromptRecordSentenceProps) => {
   const { event } = splitWorkflowTriggerEventName(eventName);
 
   if (records.length === 1) {

@@ -30,7 +30,7 @@ const StyledContent = styled.div`
   width: 100%;
 `;
 
-type AiChatFrontComponentPreviewContentProps = {
+type ChatFrontComponentPreviewContentProps = {
   draftId: string;
 } & Pick<
   ReturnType<typeof useAiChatFrontComponentPreview>,
@@ -50,7 +50,7 @@ export const ChatFrontComponentPreviewContent = ({
   loadPreview,
   reportPreviewError,
   reportPreviewRendered,
-}: AiChatFrontComponentPreviewContentProps) => {
+}: ChatFrontComponentPreviewContentProps) => {
   const { t } = useLingui();
   const colorScheme = useThemeColorScheme();
   const { loadFrontComponentApplicationTokenPair } =

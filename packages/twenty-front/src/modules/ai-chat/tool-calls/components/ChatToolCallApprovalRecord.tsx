@@ -21,7 +21,7 @@ const StyledMissingRecord = styled.span`
   color: ${themeCssVariables.font.color.danger};
 `;
 
-type AiChatToolCallApprovalRecordProps = {
+type ChatToolCallApprovalRecordProps = {
   objectNameSingular: string;
   recordId: string;
   label?: string;
@@ -31,7 +31,7 @@ export const ChatToolCallApprovalRecord = ({
   objectNameSingular,
   recordId,
   label,
-}: AiChatToolCallApprovalRecordProps) => {
+}: ChatToolCallApprovalRecordProps) => {
   const { t } = useLingui();
   const { recordGqlFields } = useGenerateDepthRecordGqlFieldsFromObject({
     objectNameSingular,

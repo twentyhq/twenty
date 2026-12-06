@@ -17,7 +17,7 @@ const StyledReplyBar = styled.div`
     ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
 `;
 
-type AiChatComposerQuotePreviewProps = {
+type ChatComposerQuotePreviewProps = {
   source: AiChatQuotedMessageSource;
   onRemove: () => void;
 };
@@ -25,7 +25,7 @@ type AiChatComposerQuotePreviewProps = {
 export const ChatComposerQuotePreview = ({
   source,
   onRemove,
-}: AiChatComposerQuotePreviewProps) => {
+}: ChatComposerQuotePreviewProps) => {
   const { t } = useLingui();
 
   return (

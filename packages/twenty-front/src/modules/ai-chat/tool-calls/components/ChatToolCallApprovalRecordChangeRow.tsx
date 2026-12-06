@@ -84,7 +84,7 @@ const FOCUSABLE_ELEMENT_SELECTOR = doNotTranslate(
 const focusFirstFocusableElement = (container: HTMLElement | null) =>
   container?.querySelector<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR)?.focus();
 
-type AiChatToolCallApprovalRecordChangeRowProps = {
+type ChatToolCallApprovalRecordChangeRowProps = {
   toolCallId: string;
   objectNameSingular: string;
   fieldName: string;
@@ -106,7 +106,7 @@ export const ChatToolCallApprovalRecordChangeRow = ({
   previousValue,
   readonly,
   onChange,
-}: AiChatToolCallApprovalRecordChangeRowProps) => {
+}: ChatToolCallApprovalRecordChangeRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { getIcon } = useIcons();

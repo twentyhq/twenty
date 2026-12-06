@@ -29,7 +29,7 @@ const StyledExample = styled.div`
   min-width: 0;
 `;
 
-type AiChatApprovalReviewExampleProps = {
+type ChatApprovalReviewExampleProps = {
   initialStatus?: AiChatApprovalReviewStatus;
   initialActiveIndex?: number;
   initialSelectedRecordIds?: Record<string, string[]>;
@@ -43,7 +43,7 @@ export const ChatApprovalReviewExample = ({
   initialSelectedRecordIds,
   onApprove,
   onDeny,
-}: AiChatApprovalReviewExampleProps) => {
+}: ChatApprovalReviewExampleProps) => {
   const [activeIndex, setActiveIndex] = useState(initialActiveIndex);
   const [statuses, setStatuses] = useState<
     Record<string, AiChatApprovalReviewStatus>

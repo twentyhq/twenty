@@ -5,7 +5,7 @@ import { ChatQuestionCard } from '@/ai-chat/tool-calls/components/ChatQuestionCa
 import { ChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/ChatToolCallApprovalCard';
 import { type AiChatPendingToolCall } from '@/ai-chat/tool-calls/types/AiChatPendingToolCall';
 
-type AiChatAskCardProps = {
+type ChatAskCardProps = {
   pendingToolCall: AiChatPendingToolCall;
   isActive?: boolean;
 };
@@ -13,7 +13,7 @@ type AiChatAskCardProps = {
 export const ChatAskCard = ({
   pendingToolCall,
   isActive = true,
-}: AiChatAskCardProps) => {
+}: ChatAskCardProps) => {
   switch (pendingToolCall.kind) {
     case 'question':
       return <ChatQuestionCard pendingQuestion={pendingToolCall} />;

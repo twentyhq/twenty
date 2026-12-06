@@ -10,7 +10,7 @@ import { ChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/
 import { useAiChatFrontComponentPreview } from '@/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
 
-type AiChatToolCallApprovalFrontComponentCardProps = {
+type ChatToolCallApprovalFrontComponentCardProps = {
   toolCallId: string;
   proposal: ProposedToolCall;
   isActive: boolean;
@@ -20,7 +20,7 @@ export const ChatToolCallApprovalFrontComponentCard = ({
   toolCallId,
   proposal,
   isActive,
-}: AiChatToolCallApprovalFrontComponentCardProps) => {
+}: ChatToolCallApprovalFrontComponentCardProps) => {
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
 
   const draftId = isNonEmptyString(proposal.arguments.draftId)
@@ -28,7 +28,7 @@ export const ChatToolCallApprovalFrontComponentCard = ({
     : '';
 
   return isActive ? (
-    <AiChatToolCallApprovalFrontComponentContent
+    <ChatToolCallApprovalFrontComponentContent
       key={draftId}
       draftId={draftId}
       proposal={proposal}
@@ -37,17 +37,17 @@ export const ChatToolCallApprovalFrontComponentCard = ({
   ) : null;
 };
 
-type AiChatToolCallApprovalFrontComponentContentProps = {
+type ChatToolCallApprovalFrontComponentContentProps = {
   draftId: string;
   proposal: ProposedToolCall;
   approval: ReturnType<typeof useAnswerToolCallApproval>;
 };
 
-const AiChatToolCallApprovalFrontComponentContent = ({
+const ChatToolCallApprovalFrontComponentContent = ({
   draftId,
   proposal,
   approval,
-}: AiChatToolCallApprovalFrontComponentContentProps) => {
+}: ChatToolCallApprovalFrontComponentContentProps) => {
   const { t } = useLingui();
   const {
     preview,

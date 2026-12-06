@@ -5,13 +5,13 @@ import { ChatErrorMessage } from '@/ai-chat/components/ChatErrorMessage';
 import { type AiChatError } from '@/ai-chat/types/AiChatError';
 import { useManageUsageLimitsButton } from '@/settings/billing/hooks/useManageUsageLimitsButton';
 
-type AiChatQuotaLimitExhaustedMessageProps = {
+type ChatQuotaLimitExhaustedMessageProps = {
   error: AiChatError;
 };
 
 export const ChatQuotaLimitExhaustedMessage = ({
   error,
-}: AiChatQuotaLimitExhaustedMessageProps) => {
+}: ChatQuotaLimitExhaustedMessageProps) => {
   const { t } = useLingui();
 
   const manageLimitsButton = useManageUsageLimitsButton();

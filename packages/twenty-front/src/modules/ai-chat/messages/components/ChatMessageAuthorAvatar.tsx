@@ -5,13 +5,13 @@ import { type AiChatMessageAuthor } from '@/ai-chat/messages/types/AiChatMessage
 import { AppChip } from '@/applications/components/AppChip';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
-type AiChatMessageAuthorAvatarProps = {
+type ChatMessageAuthorAvatarProps = {
   author: AiChatMessageAuthor;
 };
 
 export const ChatMessageAuthorAvatar = ({
   author,
-}: AiChatMessageAuthorAvatarProps) => {
+}: ChatMessageAuthorAvatarProps) => {
   switch (author.type) {
     case 'builtInAssistant':
       return <ChatAssistantAvatar />;

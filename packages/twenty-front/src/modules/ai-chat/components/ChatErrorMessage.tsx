@@ -45,7 +45,7 @@ const StyledErrorMessage = styled.div`
   word-break: break-word;
 `;
 
-type AiChatErrorMessageProps = {
+type ChatErrorMessageProps = {
   error: AiChatError;
   hint?: string;
   onRetry?: () => void;
@@ -57,7 +57,7 @@ export const ChatErrorMessage = ({
   hint,
   onRetry,
   action,
-}: AiChatErrorMessageProps) => {
+}: ChatErrorMessageProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const errorMessage = CombinedGraphQLErrors.is(error)

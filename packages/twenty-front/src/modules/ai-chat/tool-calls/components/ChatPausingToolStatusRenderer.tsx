@@ -11,7 +11,7 @@ import { ChatQuestionStatusRenderer } from '@/ai-chat/tool-calls/components/Chat
 import { ChatToolCallApprovalStatusRenderer } from '@/ai-chat/tool-calls/components/ChatToolCallApprovalStatusRenderer';
 import { useIsAiChatToolCallInRequestStack } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallInRequestStack';
 
-type AiChatPausingToolStatusRendererProps = {
+type ChatPausingToolStatusRendererProps = {
   toolPart: ToolUIPart | DynamicToolUIPart;
   isStreaming: boolean;
   isInThread?: boolean;
@@ -21,7 +21,7 @@ export const ChatPausingToolStatusRenderer = ({
   toolPart,
   isStreaming,
   isInThread = false,
-}: AiChatPausingToolStatusRendererProps) => {
+}: ChatPausingToolStatusRendererProps) => {
   const isInRequestStack = useIsAiChatToolCallInRequestStack(
     toolPart.toolCallId,
   );

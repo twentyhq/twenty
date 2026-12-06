@@ -4,13 +4,13 @@ import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { ChatApplicationPromptRecordSentence } from '@/ai-chat/messages/components/ChatApplicationPromptRecordSentence';
 
-type AiChatApplicationPromptSentenceProps = {
+type ChatApplicationPromptSentenceProps = {
   triggerDetails: AgentTriggerPromptDetails | undefined;
 };
 
 export const ChatApplicationPromptSentence = ({
   triggerDetails,
-}: AiChatApplicationPromptSentenceProps) => {
+}: ChatApplicationPromptSentenceProps) => {
   if (!isDefined(triggerDetails)) {
     return <Trans>Started automatically</Trans>;
   }

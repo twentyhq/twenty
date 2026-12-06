@@ -8,13 +8,13 @@ import { useCanRetryCurrentAiChatTurn } from '@/ai-chat/messages/hooks/useCanRet
 import { useRetryAiChatMessage } from '@/ai-chat/messages/hooks/useRetryAiChatMessage';
 import { type AiChatError } from '@/ai-chat/types/AiChatError';
 
-type AiChatUserCreditsExhaustedMessageProps = {
+type ChatUserCreditsExhaustedMessageProps = {
   error: AiChatError;
 };
 
 export const ChatUserCreditsExhaustedMessage = ({
   error,
-}: AiChatUserCreditsExhaustedMessageProps) => {
+}: ChatUserCreditsExhaustedMessageProps) => {
   const { t } = useLingui();
 
   const { retryChatMessage } = useRetryAiChatMessage();

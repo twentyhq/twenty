@@ -11,7 +11,7 @@ import { TextWithChatReferences } from '@/ai-chat/message-content/components/Tex
 import { getQuestionOptionNumberIcon } from '@/ai-chat/tool-calls/utils/getQuestionOptionNumberIcon';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
-type AiChatQuestionOptionItemProps = {
+type ChatQuestionOptionItemProps = {
   option: AskQuestionItem['options'][number];
   optionIndex: number;
   isSelected: boolean;
@@ -25,7 +25,7 @@ export const ChatQuestionOptionItem = ({
   isSelected,
   isMultiSelect,
   onSelect,
-}: AiChatQuestionOptionItemProps) => {
+}: ChatQuestionOptionItemProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const NumberIcon = getQuestionOptionNumberIcon(optionIndex);

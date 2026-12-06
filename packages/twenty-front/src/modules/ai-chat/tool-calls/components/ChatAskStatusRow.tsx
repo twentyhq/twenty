@@ -27,7 +27,7 @@ const StyledContent = styled.div`
   min-width: 0;
 `;
 
-type AiChatAskStatusRowProps = {
+type ChatAskStatusRowProps = {
   Icon: IconComponent;
   message: ReactNode;
   isShimmering: boolean;
@@ -39,7 +39,7 @@ export const ChatAskStatusRow = ({
   message,
   isShimmering,
   children,
-}: AiChatAskStatusRowProps) => {
+}: ChatAskStatusRowProps) => {
   const theme = useTheme();
 
   const messageElement = (

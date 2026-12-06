@@ -79,7 +79,7 @@ const StyledError = styled.div`
   padding-block: ${themeCssVariables.spacing[2]};
 `;
 
-type AiChatSchedulingPreferencesProps = {
+type ChatSchedulingPreferencesProps = {
   value: AiChatSchedulingPreferencesValue;
   calendars: AiChatSchedulingCalendar[];
   onChange: (value: AiChatSchedulingPreferencesValue) => void;
@@ -110,7 +110,7 @@ export const ChatSchedulingPreferences = ({
   onChange,
   timeZoneOptions = AVAILABLE_TIMEZONE_OPTIONS,
   isDisabled = false,
-}: AiChatSchedulingPreferencesProps) => {
+}: ChatSchedulingPreferencesProps) => {
   const instanceId = useId();
   const [calendarSearch, setCalendarSearch] = useState('');
   const workingHoursStart = getValidPlainTimeOrUndefined(

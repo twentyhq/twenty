@@ -8,7 +8,7 @@ import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatP
 import { getFrontComponentDraftId } from '@/ai-chat/tool-calls/utils/getFrontComponentDraftId';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
 
-type AiChatFrontComponentToolPreviewProps = {
+type ChatFrontComponentToolPreviewProps = {
   toolPart: ToolUIPart | DynamicToolUIPart;
   isStreaming: boolean;
 };
@@ -16,7 +16,7 @@ type AiChatFrontComponentToolPreviewProps = {
 export const ChatFrontComponentToolPreview = ({
   toolPart,
   isStreaming,
-}: AiChatFrontComponentToolPreviewProps) => {
+}: ChatFrontComponentToolPreviewProps) => {
   const draftId = getFrontComponentDraftId(toolPart);
   const pendingToolCalls = useAiChatPendingToolCalls();
 

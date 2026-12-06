@@ -20,7 +20,7 @@ import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFro
 import { useIsAnyRecordCreateFieldInputInError } from '@/ai-chat/tool-calls/hooks/useIsAnyRecordCreateFieldInputInError';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 
-type AiChatToolCallApprovalArgumentsCardProps = {
+type ChatToolCallApprovalArgumentsCardProps = {
   toolCallId: string;
   proposal: ProposedToolCall;
 };
@@ -28,7 +28,7 @@ type AiChatToolCallApprovalArgumentsCardProps = {
 export const ChatToolCallApprovalArgumentsCard = ({
   toolCallId,
   proposal,
-}: AiChatToolCallApprovalArgumentsCardProps) => {
+}: ChatToolCallApprovalArgumentsCardProps) => {
   const { t, i18n } = useLingui();
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
   const { pendingResponse, isAnswering, approve, reject } = approval;

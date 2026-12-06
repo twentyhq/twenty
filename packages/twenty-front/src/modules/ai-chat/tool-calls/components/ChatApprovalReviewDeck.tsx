@@ -94,7 +94,7 @@ const StyledEmpty = styled.div`
   padding: ${themeCssVariables.spacing[4]};
 `;
 
-type AiChatApprovalReviewDeckProps = {
+type ChatApprovalReviewDeckProps = {
   cards: readonly AiChatApprovalReviewCard[];
   activeIndex: number;
   onActiveIndexChange: (index: number) => void;
@@ -116,7 +116,7 @@ export const ChatApprovalReviewDeck = ({
   previousLabel,
   nextLabel,
   disabled = false,
-}: AiChatApprovalReviewDeckProps) => {
+}: ChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
   const activeCard = cards[activeIndex];
 

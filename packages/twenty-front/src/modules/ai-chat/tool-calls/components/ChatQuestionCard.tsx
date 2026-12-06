@@ -21,7 +21,7 @@ const StyledQuestionText = styled.div`
   line-height: ${themeCssVariables.spacing[6]};
 `;
 
-type AiChatQuestionCardProps = {
+type ChatQuestionCardProps = {
   pendingQuestion: AiChatPendingQuestion;
   onSkip?: () => void;
 };
@@ -29,7 +29,7 @@ type AiChatQuestionCardProps = {
 export const ChatQuestionCard = ({
   pendingQuestion,
   onSkip,
-}: AiChatQuestionCardProps) => {
+}: ChatQuestionCardProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const isTouchDevice = useIsTouchDevice();

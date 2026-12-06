@@ -5,7 +5,7 @@ import { ThinkingToolStepRow } from '@/ai-chat/thinking-steps/components/Thinkin
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
 import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
-type AiChatToolWidgetProps = {
+type ChatToolWidgetProps = {
   toolPart: ToolUIPart | DynamicToolUIPart;
   frontComponentId: string;
   isStreaming: boolean;
@@ -15,7 +15,7 @@ export const ChatToolWidget = ({
   toolPart,
   frontComponentId,
   isStreaming,
-}: AiChatToolWidgetProps) => {
+}: ChatToolWidgetProps) => {
   const { toolName, toolInput } = unwrapToolInput({
     input: toolPart.input,
     toolName: getToolName(toolPart),

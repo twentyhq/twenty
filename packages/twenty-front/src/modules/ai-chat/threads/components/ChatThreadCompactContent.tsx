@@ -35,7 +35,7 @@ const StyledPreview = styled.div`
   white-space: nowrap;
 `;
 
-type AiChatThreadCompactContentProps = {
+type ChatThreadCompactContentProps = {
   title: ReactNode;
   subtitle: ReactNode;
   isStreaming: boolean;
@@ -45,7 +45,7 @@ export const ChatThreadCompactContent = ({
   title,
   subtitle,
   isStreaming,
-}: AiChatThreadCompactContentProps) => (
+}: ChatThreadCompactContentProps) => (
   <StyledContent>
     <StyledTitle>{title}</StyledTitle>
     {isDefined(subtitle) && (

@@ -18,7 +18,7 @@ const StyledChangeIcon = styled.span`
   flex-shrink: 0;
 `;
 
-type AiChatApprovalChangedValueProps = {
+type ChatApprovalChangedValueProps = {
   previousValue?: ReactNode;
   value: ReactNode;
 };
@@ -26,7 +26,7 @@ type AiChatApprovalChangedValueProps = {
 export const ChatApprovalChangedValue = ({
   previousValue,
   value,
-}: AiChatApprovalChangedValueProps) => {
+}: ChatApprovalChangedValueProps) => {
   const { t } = useLingui();
   const theme = useTheme();
 

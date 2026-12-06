@@ -3,7 +3,7 @@ import { ChatInstance } from '@/ai-chat/instance/components/ChatInstance';
 import { ChatTab } from '@/ai-chat/instance/components/ChatTab';
 import { type AiChatSurface } from '@/ai-chat/types/AiChatSurface';
 
-type AiChatSurfaceViewProps = {
+type ChatSurfaceViewProps = {
   surface: AiChatSurface;
   instanceId: string;
   threadId: string;
@@ -15,7 +15,7 @@ export const ChatSurfaceView = ({
   instanceId,
   threadId,
   onThreadChange,
-}: AiChatSurfaceViewProps) => (
+}: ChatSurfaceViewProps) => (
   <AiChatSurfaceContext.Provider value={surface}>
     <ChatInstance
       instanceId={instanceId}

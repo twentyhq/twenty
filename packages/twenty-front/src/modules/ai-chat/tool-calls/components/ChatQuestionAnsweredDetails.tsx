@@ -68,13 +68,13 @@ const StyledDivider = styled.div`
   margin: 0 calc(-1 * ${themeCssVariables.spacing[2]});
 `;
 
-type AiChatQuestionAnsweredDetailsProps = {
+type ChatQuestionAnsweredDetailsProps = {
   entries: { question: AskQuestionItem; answer?: AskQuestionResponse }[];
 };
 
 export const ChatQuestionAnsweredDetails = ({
   entries,
-}: AiChatQuestionAnsweredDetailsProps) => {
+}: ChatQuestionAnsweredDetailsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
 

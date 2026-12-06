@@ -20,7 +20,7 @@ const StyledUnknownField = styled.div`
   overflow-wrap: anywhere;
 `;
 
-type AiChatToolCallApprovalRecordCreateFieldsProps = {
+type ChatToolCallApprovalRecordCreateFieldsProps = {
   formInstanceId: string;
   objectNameSingular: string;
   values: Record<string, unknown>;
@@ -34,7 +34,7 @@ export const ChatToolCallApprovalRecordCreateFields = ({
   values,
   readonly,
   onChange,
-}: AiChatToolCallApprovalRecordCreateFieldsProps) => {
+}: ChatToolCallApprovalRecordCreateFieldsProps) => {
   const { objectMetadataItem } = useObjectMetadataItem({ objectNameSingular });
 
   const fieldMetadataItemsByArgumentName = new Map(

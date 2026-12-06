@@ -24,7 +24,7 @@ const StyledTitle = styled.div`
   white-space: nowrap;
 `;
 
-type AiChatToolCallApprovalCardLayoutProps = {
+type ChatToolCallApprovalCardLayoutProps = {
   title: string;
   record?: AiChatToolCallApprovalCardRecord;
   Icon?: IconComponent;
@@ -42,7 +42,7 @@ export const ChatToolCallApprovalCardLayout = ({
   actions,
   children,
   isContentBoxed = true,
-}: AiChatToolCallApprovalCardLayoutProps) => {
+}: ChatToolCallApprovalCardLayoutProps) => {
   const theme = useTheme();
   const { handleFieldFocus, handleFieldBlur } = useAiChatAskCardFieldFocus();
 

@@ -51,7 +51,7 @@ const StyledSummary = styled.div`
   line-height: ${themeCssVariables.text.lineHeight.md};
 `;
 
-type AiChatToolCallApprovalDecidedDetailsProps = {
+type ChatToolCallApprovalDecidedDetailsProps = {
   toolCallId: string;
   result: ProposeToolCallToolResult;
 };
@@ -59,7 +59,7 @@ type AiChatToolCallApprovalDecidedDetailsProps = {
 export const ChatToolCallApprovalDecidedDetails = ({
   toolCallId,
   result,
-}: AiChatToolCallApprovalDecidedDetailsProps) => {
+}: ChatToolCallApprovalDecidedDetailsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { proposal, status, feedback, error } = result;

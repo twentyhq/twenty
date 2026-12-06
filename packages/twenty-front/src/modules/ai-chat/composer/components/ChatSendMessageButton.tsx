@@ -14,7 +14,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { useSendAiChatComposerMessage } from '@/ai-chat/composer/hooks/useSendAiChatComposerMessage';
 
-type AiChatSendMessageButtonProps = {
+type ChatSendMessageButtonProps = {
   isDisabled?: boolean;
   editor: Editor | null;
 };
@@ -22,7 +22,7 @@ type AiChatSendMessageButtonProps = {
 export const ChatSendMessageButton = ({
   isDisabled = false,
   editor,
-}: AiChatSendMessageButtonProps) => {
+}: ChatSendMessageButtonProps) => {
   const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
   const aiChatInputIsEmpty = useAtomFamilySelectorValue(

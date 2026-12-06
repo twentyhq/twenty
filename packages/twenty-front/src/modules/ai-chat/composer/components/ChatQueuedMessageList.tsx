@@ -80,7 +80,7 @@ const StyledMoreButtonContainer = styled.div`
   justify-content: flex-start;
 `;
 
-type AiChatQueuedMessageListProps = {
+type ChatQueuedMessageListProps = {
   messages: {
     id: string;
     text: string;
@@ -93,7 +93,7 @@ type AiChatQueuedMessageListProps = {
 export const ChatQueuedMessageList = ({
   messages,
   onRemove,
-}: AiChatQueuedMessageListProps) => {
+}: ChatQueuedMessageListProps) => {
   const { t } = useLingui();
   const [isExpanded, setIsExpanded] = useState(false);
   const itemsId = useId();

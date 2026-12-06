@@ -13,13 +13,13 @@ import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 const AI_CHAT_MESSAGE_REACTION_PICKER_WIDTH_PX = 296;
 const AI_CHAT_QUICK_REACTIONS_WIDTH_PX = 249;
 
-type AiChatMessageReactionPickerProps = {
+type ChatMessageReactionPickerProps = {
   messageId: string;
 };
 
 export const ChatMessageReactionPicker = ({
   messageId,
-}: AiChatMessageReactionPickerProps) => {
+}: ChatMessageReactionPickerProps) => {
   const { t } = useLingui();
   const instanceId = useId();
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);

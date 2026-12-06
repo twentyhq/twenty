@@ -6,7 +6,7 @@ import { ChatCloseButton } from '@/ai-chat/components/ChatCloseButton';
 import { ChatNewThreadPageActions } from '@/ai-chat/instance/components/ChatNewThreadPageActions';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 
-type AiChatNewThreadPageHeaderProps = {
+type ChatNewThreadPageHeaderProps = {
   icon: ReactNode;
   actionButton?: ReactNode;
 };
@@ -14,7 +14,7 @@ type AiChatNewThreadPageHeaderProps = {
 export const ChatNewThreadPageHeader = ({
   icon,
   actionButton,
-}: AiChatNewThreadPageHeaderProps) => {
+}: ChatNewThreadPageHeaderProps) => {
   const { t } = useLingui();
   const isMobile = useIsMobile();
 

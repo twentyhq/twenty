@@ -29,7 +29,7 @@ const StyledError = styled.span`
   font-size: ${themeCssVariables.font.size.sm};
 `;
 
-type AiChatToolCallApprovalArgumentsEditorProps = {
+type ChatToolCallApprovalArgumentsEditorProps = {
   defaultArguments: Record<string, unknown>;
   readonly: boolean;
   onChange: (toolArguments: Record<string, unknown> | null) => void;
@@ -39,7 +39,7 @@ export const ChatToolCallApprovalArgumentsEditor = ({
   defaultArguments,
   readonly,
   onChange,
-}: AiChatToolCallApprovalArgumentsEditorProps) => {
+}: ChatToolCallApprovalArgumentsEditorProps) => {
   const { t } = useLingui();
   const [text, setText] = useState(() =>
     JSON.stringify(defaultArguments, null, 2),

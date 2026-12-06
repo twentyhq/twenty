@@ -22,11 +22,11 @@ const StyledBlockingToolInset = styled.div`
   }
 `;
 
-type AiChatPendingAskGateProps = {
+type ChatPendingAskGateProps = {
   children: ReactNode;
 };
 
-export const ChatPendingAskGate = ({ children }: AiChatPendingAskGateProps) => {
+export const ChatPendingAskGate = ({ children }: ChatPendingAskGateProps) => {
   const pendingToolCalls = useAiChatPendingToolCalls();
   const hasPendingToolCalls = pendingToolCalls.length > 0;
   const isComposerShown = pendingToolCalls.every(

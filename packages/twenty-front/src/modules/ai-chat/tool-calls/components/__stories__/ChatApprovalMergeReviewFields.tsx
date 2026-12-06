@@ -42,13 +42,13 @@ const StyledOwner = styled.span`
   min-width: 0;
 `;
 
-type AiChatApprovalMergeReviewFieldsProps = {
+type ChatApprovalMergeReviewFieldsProps = {
   fields: ChatApprovalMergeFixture['sources'][number]['fields'];
 };
 
 export const ChatApprovalMergeReviewFields = ({
   fields,
-}: AiChatApprovalMergeReviewFieldsProps) => (
+}: ChatApprovalMergeReviewFieldsProps) => (
   <StyledFields>
     <DetailsRow
       label="URL"

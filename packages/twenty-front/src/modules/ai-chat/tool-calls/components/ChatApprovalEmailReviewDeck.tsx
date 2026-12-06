@@ -10,7 +10,7 @@ import { type AiChatApprovalReviewEmailDraft } from '@/ai-chat/tool-calls/types/
 
 const EMAIL_REVIEW_ICON_SIZE = 16;
 
-type AiChatApprovalEmailReviewDeckProps = {
+type ChatApprovalEmailReviewDeckProps = {
   emails: readonly AiChatApprovalReviewEmail[];
   activeIndex: number;
   onActiveIndexChange: (index: number) => void;
@@ -33,7 +33,7 @@ export const ChatApprovalEmailReviewDeck = ({
   onRequestApproval,
   onSkip,
   disabled = false,
-}: AiChatApprovalEmailReviewDeckProps) => {
+}: ChatApprovalEmailReviewDeckProps) => {
   const { t } = useLingui();
   const cards: AiChatApprovalReviewCard[] = emails.map((email, index) => {
     const remainingDraftCount = emails

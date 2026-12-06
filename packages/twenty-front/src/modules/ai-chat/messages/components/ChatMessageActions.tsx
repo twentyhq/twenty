@@ -12,7 +12,7 @@ import { ChatMessageFloatingActions } from '@/chat/components/ChatMessageFloatin
 import { StyledChatMessageActions } from '@/chat/components/StyledChatMessageActions';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 
-type AiChatMessageActionsProps = {
+type ChatMessageActionsProps = {
   messageId: string;
   messageText: string;
   isRightAligned: boolean;
@@ -32,7 +32,7 @@ export const ChatMessageActions = ({
   canReply,
   onEdit,
   onDelete,
-}: AiChatMessageActionsProps) => {
+}: ChatMessageActionsProps) => {
   const { t } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
   const setAiChatComposerQuotedMessageId = useSetAtomFamilyState(

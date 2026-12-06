@@ -80,7 +80,7 @@ const StyledFields = styled.div`
   padding: ${themeCssVariables.spacing[1]};
 `;
 
-type AiChatApprovalMergeReviewContentProps = {
+type ChatApprovalMergeReviewContentProps = {
   pair: Pick<
     AiChatApprovalMergePair,
     'id' | 'sources' | 'priorityRecordId' | 'activeTab' | 'preview'
@@ -95,7 +95,7 @@ export const ChatApprovalMergeReviewContent = ({
   onTabChange,
   onPriorityRecordChange,
   disabled = false,
-}: AiChatApprovalMergeReviewContentProps) => {
+}: ChatApprovalMergeReviewContentProps) => {
   const { t } = useLingui();
   const priorityRecordIndex = pair.sources.findIndex(
     ({ id }) => id === pair.priorityRecordId,

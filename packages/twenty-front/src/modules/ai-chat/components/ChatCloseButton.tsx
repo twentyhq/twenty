@@ -4,13 +4,13 @@ import { IconButton } from 'twenty-ui/components/input';
 
 import { useReturnFromExpandedAiChat } from '@/ai-chat/hooks/useReturnFromExpandedAiChat';
 
-type AiChatCloseButtonProps = {
+type ChatCloseButtonProps = {
   destinationPath?: string;
 };
 
 export const ChatCloseButton = ({
   destinationPath,
-}: AiChatCloseButtonProps = {}) => {
+}: ChatCloseButtonProps = {}) => {
   const { t } = useLingui();
   const returnFromExpandedAiChat = useReturnFromExpandedAiChat({
     reopenSidePanel: false,

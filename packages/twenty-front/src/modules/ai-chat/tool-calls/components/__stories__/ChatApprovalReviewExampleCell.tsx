@@ -12,7 +12,7 @@ const StyledNumericEditor = styled.span<{ contentWidth: number }>`
   min-width: 0;
 `;
 
-type AiChatApprovalReviewExampleCellProps = {
+type ChatApprovalReviewExampleCellProps = {
   operation: ChatApprovalReviewFixture['operation'];
   column?: AiChatApprovalReviewColumn;
   recordLabel?: string;
@@ -28,7 +28,7 @@ export const ChatApprovalReviewExampleCell = ({
   value,
   isReadOnly,
   onValueChange,
-}: AiChatApprovalReviewExampleCellProps) => {
+}: ChatApprovalReviewExampleCellProps) => {
   const isEditable = operation !== 'delete';
   const isRecordChip = column?.id === 'name' || column?.id === 'company';
   const isAvatarSquare = column?.id === 'company' || operation === 'update';

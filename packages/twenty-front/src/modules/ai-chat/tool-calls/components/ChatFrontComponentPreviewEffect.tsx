@@ -6,14 +6,14 @@ import { AiChatInstanceContext } from '@/ai-chat/contexts/AiChatInstanceContext'
 import { aiChatThreadFetchedMessagesFamilyState } from '@/ai-chat/states/server/aiChatThreadFetchedMessagesFamilyState';
 import { type useAiChatFrontComponentPreview } from '@/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview';
 
-type AiChatFrontComponentPreviewEffectProps = Pick<
+type ChatFrontComponentPreviewEffectProps = Pick<
   ReturnType<typeof useAiChatFrontComponentPreview>,
   'loadPreview'
 >;
 
 export const ChatFrontComponentPreviewEffect = ({
   loadPreview,
-}: AiChatFrontComponentPreviewEffectProps) => {
+}: ChatFrontComponentPreviewEffectProps) => {
   const store = useStore();
   const threadId = useContext(AiChatInstanceContext)?.threadId;
 

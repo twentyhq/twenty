@@ -13,13 +13,13 @@ import { useObjectRecordSearchRecords } from '@/object-record/hooks/useObjectRec
 import { type SearchRecord } from '~/generated/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
-type AiChatAddMenuRecordsPageProps = {
+type ChatAddMenuRecordsPageProps = {
   editor: Editor | null;
 };
 
 export const ChatAddMenuRecordsPage = ({
   editor,
-}: AiChatAddMenuRecordsPageProps) => {
+}: ChatAddMenuRecordsPageProps) => {
   const { t } = useLingui();
   const [search, setSearch] = useState('');
   const trimmedSearch = search.trim();

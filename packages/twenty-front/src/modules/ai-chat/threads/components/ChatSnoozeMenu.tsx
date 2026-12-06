@@ -15,7 +15,7 @@ import { type AiChatSnoozePreset } from '@/ai-chat/threads/types/AiChatSnoozePre
 
 const SNOOZE_MENU_WIDTH = 240;
 
-type AiChatSnoozeMenuProps = {
+type ChatSnoozeMenuProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   presets: AiChatSnoozePreset[];
@@ -35,7 +35,7 @@ export const ChatSnoozeMenu = ({
   onSomeoneReplies,
   onAssistantFinishes,
   disabled = false,
-}: AiChatSnoozeMenuProps) => {
+}: ChatSnoozeMenuProps) => {
   const { t } = useLingui();
   const { displayName: assistantName } = useAiChatAssistantProfile();
   const hasEventOptions =
