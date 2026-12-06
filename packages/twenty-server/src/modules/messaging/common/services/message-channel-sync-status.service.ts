@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { Any, In, Repository } from 'typeorm';
+import { Any, In, IsNull, LessThanOrEqual, Or, Repository } from 'typeorm';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 import {
@@ -191,6 +191,7 @@ export class MessageChannelSyncStatusService {
         workspaceId,
         isSyncEnabled: true,
         syncStage: MessageChannelSyncStage.MESSAGE_LIST_FETCH_PENDING,
+        throttleRetryAfter: Or(IsNull(), LessThanOrEqual(new Date())),
       })
       .returning('id')
       .execute();
