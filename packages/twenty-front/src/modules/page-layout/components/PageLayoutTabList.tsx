@@ -77,8 +77,8 @@ const StyledContainer = styled.div<{
   justify-content: ${({ centerTabs }) =>
     centerTabs ? 'center' : 'flex-start'};
   padding-left: ${themeCssVariables.spacing[2]};
-  padding-right: ${({ isInIdentifierBar }) =>
-    isInIdentifierBar ? themeCssVariables.spacing[2] : '0'};
+  padding-right: ${({ isInIdentifierBar, centerTabs }) =>
+    isInIdentifierBar || centerTabs ? themeCssVariables.spacing[2] : '0'};
   position: relative;
   user-select: none;
   width: 100%;

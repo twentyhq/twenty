@@ -215,7 +215,11 @@ export const PageLayoutTabsRenderer = () => {
       presentation={
         shouldRenderRecordIdentifierBar ? 'identifier-bar' : 'standalone'
       }
-      centerTabs={shouldRenderRecordIdentifierBar && !isDefined(pinnedLeftTab)}
+      centerTabs={
+        (shouldRenderRecordIdentifierBar ||
+          currentPageLayout.type === PageLayoutType.STANDALONE_PAGE) &&
+        !isDefined(pinnedLeftTab)
+      }
       tabs={sortedTabs}
       behaveAsLinks={behaveAsLinks}
       componentInstanceId={tabListInstanceId}
