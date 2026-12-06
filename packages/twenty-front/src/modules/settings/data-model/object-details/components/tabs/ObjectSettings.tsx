@@ -8,6 +8,7 @@ import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObje
 import { SettingsObjectRelatedRecordPathsSection } from '@/related-record-paths/components/SettingsObjectRelatedRecordPathsSection';
 import { useHasRelatedRecordPathsEntitlement } from '@/related-record-paths/hooks/useHasRelatedRecordPathsEntitlement';
 import { SettingsCard } from '@/settings/components/SettingsCard';
+import { SettingsTextLink } from '@/settings/components/SettingsTextLink';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { SettingsUpdateDataModelObjectAboutForm } from '@/settings/data-model/object-details/components/SettingsUpdateDataModelObjectAboutForm';
 import { SettingsObjectValidationRulesSection } from '@/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection';
@@ -25,7 +26,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useHasValidationRulesEntitlement } from '@/validation-rules/hooks/useHasValidationRulesEntitlement';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isEmptyObject } from 'twenty-shared/utils';
@@ -162,8 +163,19 @@ export const ObjectSettings = ({
       {hasRolesPermission && !objectMetadataItem.isRemote && (
         <Section.Root>
           <Section.Header
-            title={t`Related records`}
-            description={t`Records reached through these relations follow access to ${objectLabel}.`}
+            title={t`Inherited permissions`}
+            description={
+              <Trans>
+                Roles that can't see {objectLabel} can't see these related
+                records either.{' '}
+                <SettingsTextLink
+                  variant="secondary"
+                  to={getSettingsPath(SettingsPath.Roles)}
+                >
+                  Set in Roles
+                </SettingsTextLink>
+              </Trans>
+            }
             actions={
               <OrganizationAdornment
                 tooltipContent={

@@ -21,7 +21,7 @@ import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { IconTrash } from 'twenty-ui/icon';
+import { IconRefresh, IconTrash } from 'twenty-ui/icon';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -47,12 +47,14 @@ type SettingsRolePermissionsObjectOverridePanelProps = {
   roleId: string;
   objectMetadataItem: EnrichedObjectMetadataItem;
   isEditable: boolean;
+  onResetToDefault?: () => void;
 };
 
 export const SettingsRolePermissionsObjectOverridePanel = ({
   roleId,
   objectMetadataItem,
   isEditable,
+  onResetToDefault,
 }: SettingsRolePermissionsObjectOverridePanelProps) => {
   const { t } = useLingui();
 
@@ -132,6 +134,15 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                     align="right"
                     padding={`0 ${themeCssVariables.spacing[1]} 0 0`}
                   >
+                    {isEditable && isDefined(onResetToDefault) && (
+                      <LightIconButton
+                        aria-label={t`Reset to default`}
+                        tooltip={t`Reset to default`}
+                        onClick={onResetToDefault}
+                      >
+                        <IconRefresh />
+                      </LightIconButton>
+                    )}
                     {isEditable && (
                       <LightIconButton
                         aria-label={t`Remove override`}

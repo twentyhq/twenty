@@ -41,8 +41,13 @@ const getLockedReason = ({
 }): MessageDescriptor | undefined => {
   const hasReadRestriction = fieldPermission?.canReadFieldValue === false;
 
-  if (!(field.isUIEditable ?? true)) {
-    return getReadOnlyFieldLockedReason({ field, fieldPermission, mode });
+  const readOnlyFieldLockedReason = getReadOnlyFieldLockedReason({
+    field,
+    mode,
+  });
+
+  if (isDefined(readOnlyFieldLockedReason)) {
+    return readOnlyFieldLockedReason;
   }
 
   // The server rejects these on a record-level permission: an unreadable column reads as null
