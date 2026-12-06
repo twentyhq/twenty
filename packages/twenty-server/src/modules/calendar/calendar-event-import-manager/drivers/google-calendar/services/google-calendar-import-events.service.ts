@@ -46,7 +46,19 @@ export class GoogleCalendarImportEventsService {
               throw parseGaxiosError(error);
             }
 
-            throw parseGoogleCalendarError(error);
+            throw parseGoogleCalendarError(
+              {
+                code: status,
+                reason: error.response?.data?.error?.errors?.[0].reason || '',
+                message:
+                  error.response?.data?.error?.errors?.[0].message ||
+                  error.response?.data?.error_description ||
+                  error.response?.data?.error?.message ||
+                  error.message ||
+                  '',
+              },
+              { cause: error },
+            );
           }),
       ),
     );

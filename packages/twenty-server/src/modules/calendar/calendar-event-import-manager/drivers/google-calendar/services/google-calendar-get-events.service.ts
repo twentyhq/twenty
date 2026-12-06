@@ -205,7 +205,21 @@ export class GoogleCalendarGetEventsService {
         `Calendar event import error for Google Calendar. status: ${error.response?.status}`,
       );
       this.logger.error(error);
-      throw parseGoogleCalendarError(error);
+      const googleCalendarError = {
+        code: error.response?.status,
+        reason:
+          error.response?.data?.error?.errors?.[0].reason ||
+          error.response?.data?.error ||
+          '',
+        message:
+          error.response?.data?.error?.errors?.[0].message ||
+          error.response?.data?.error_description ||
+          error.response?.data?.error?.message ||
+          error.message ||
+          '',
+      };
+
+      throw parseGoogleCalendarError(googleCalendarError, { cause: error });
     }
   }
 }
