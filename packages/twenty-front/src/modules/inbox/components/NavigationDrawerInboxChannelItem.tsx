@@ -6,7 +6,7 @@ import { useLocation } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { parseThemeColor } from 'twenty-ui/utilities';
 
-import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
+import { ChatChannelIcon } from '@/ai-chat/threads/components/ChatChannelIcon';
 import { NavigationDrawerInboxChannelActionsDropdown } from '@/inbox/components/NavigationDrawerInboxChannelActionsDropdown';
 import { NavigationDrawerInboxChannelNavigation } from '@/inbox/components/NavigationDrawerInboxChannelNavigation';
 import { useAiChatChannelIcon } from '@/ai-chat/threads/hooks/useAiChatChannelIcon';
@@ -103,7 +103,7 @@ export const NavigationDrawerInboxChannelItem = ({
     ({ id }) => id === deleteDestinationChannelId,
   )?.name;
   const channelName = channel.name;
-  const coloredIcon = <AiChatChannelIcon channel={channel} />;
+  const coloredIcon = <ChatChannelIcon channel={channel} />;
 
   const icon = canManage ? (
     <StyledIconPickerTrigger

@@ -10,7 +10,7 @@ export const useAiChatInstanceOrThrow = () => {
   if (!isDefined(aiChatInstance)) {
     throw new CustomError(
       doNotTranslate(
-        'useAiChatInstanceOrThrow must be used inside an AiChatInstance',
+        'useAiChatInstanceOrThrow must be used inside a ChatInstance',
       ),
       'AI_CHAT_INSTANCE_NOT_FOUND',
     );

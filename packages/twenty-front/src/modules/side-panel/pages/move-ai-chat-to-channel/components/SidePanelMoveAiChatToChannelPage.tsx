@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconInbox } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
+import { ChatChannelIcon } from '@/ai-chat/threads/components/ChatChannelIcon';
 import { aiChatAccessibleChannelsSelector } from '@/ai-chat/threads/states/selectors/aiChatAccessibleChannelsSelector';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -115,7 +115,7 @@ export const SidePanelMoveAiChatToChannelPage = () => {
                 <SidePanelMoveAiChatToChannelItem
                   id={channel.id}
                   icon={
-                    <AiChatChannelIcon
+                    <ChatChannelIcon
                       channel={channel}
                       size={theme.icon.size.md}
                     />

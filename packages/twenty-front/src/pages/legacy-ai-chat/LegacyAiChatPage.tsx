@@ -2,11 +2,11 @@ import { useParams } from 'react-router-dom';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
 
-import { AiChatCloseButton } from '@/ai-chat/components/AiChatCloseButton';
+import { ChatCloseButton } from '@/ai-chat/components/ChatCloseButton';
 import { NavigatePreservingSearchAndHash } from '@/app/routing/components/NavigatePreservingSearchAndHash';
 import { useLegacyAiChatInboxRedirectPath } from '@/legacy-ai-chat/hooks/useLegacyAiChatInboxRedirectPath';
-import { AiChatNewThreadPageContent } from '@/ai-chat/instance/components/AiChatNewThreadPageContent';
-import { AiChatThreadPageContent } from '@/ai-chat/instance/components/AiChatThreadPageContent';
+import { ChatNewThreadPageContent } from '@/ai-chat/instance/components/ChatNewThreadPageContent';
+import { ChatThreadPageContent } from '@/ai-chat/instance/components/ChatThreadPageContent';
 
 export const LegacyAiChatPage = () => {
   const { threadId } = useParams();
@@ -18,13 +18,13 @@ export const LegacyAiChatPage = () => {
   }
 
   if (!isDefined(threadId) || !isValidUuid(threadId)) {
-    return <AiChatNewThreadPageContent />;
+    return <ChatNewThreadPageContent />;
   }
 
   return (
-    <AiChatThreadPageContent
+    <ChatThreadPageContent
       threadId={threadId}
-      headerActions={isMobile && <AiChatCloseButton />}
+      headerActions={isMobile && <ChatCloseButton />}
     />
   );
 };

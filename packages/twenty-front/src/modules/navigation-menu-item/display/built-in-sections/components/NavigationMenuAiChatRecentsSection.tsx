@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
+import { ChatSkeletonLoader } from '@/ai-chat/components/ChatSkeletonLoader';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { NavigationDrawerInboxThreadItem } from '@/inbox/components/NavigationDrawerInboxThreadItem';
@@ -54,7 +54,7 @@ export const NavigationMenuAiChatRecentsSection = ({
   });
 
   if (isLoading && !isDefined(headerAction)) {
-    return isExpanded ? <AiChatSkeletonLoader /> : null;
+    return isExpanded ? <ChatSkeletonLoader /> : null;
   }
 
   if (recentThreads.length === 0 && !isDefined(headerAction)) {

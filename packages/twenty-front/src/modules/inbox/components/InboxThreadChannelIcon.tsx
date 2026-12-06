@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { useTheme } from 'twenty-ui/theme';
 
-import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
+import { ChatChannelIcon } from '@/ai-chat/threads/components/ChatChannelIcon';
 import { aiChatChannelFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatChannelFamilySelector';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
@@ -44,7 +44,7 @@ export const InboxThreadChannelIcon = ({
 
   return (
     <StyledChannelIcon title={channelName}>
-      <AiChatChannelIcon channel={aiChatChannel} size={theme.icon.size.sm} />
+      <ChatChannelIcon channel={aiChatChannel} size={theme.icon.size.sm} />
       <VisuallyHidden>{t`In ${channelName}`}</VisuallyHidden>
     </StyledChannelIcon>
   );
