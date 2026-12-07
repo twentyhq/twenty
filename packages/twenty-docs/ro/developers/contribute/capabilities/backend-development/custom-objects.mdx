@@ -1,6 +1,6 @@
 ---
 title: Obiecte personalizate
-description: Modul în care obiectele standard și personalizate stochează datele în Twenty.
+description: Modul în care obiectele personalizate sunt stocate și servite de backend.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -9,38 +9,31 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Obiectele sunt structuri care îți permit să stochezi date (înregistrări, atribute și valori) specifice organizației tale. Twenty oferă atât obiecte standard, cât și personalizate.
 
-Obiectele standard sunt obiecte încorporate cu un set de atribute disponibile pentru toți utilizatorii. Exemple de obiecte standard în Twenty includ Companie și Persoană. Obiectele standard au câmpuri standard care sunt disponibile pentru toți utilizatorii Twenty, cum ar fi Company.displayName.
+Obiectele standard sunt obiecte încorporate cu un set de atribute disponibile pentru toți utilizatorii. Exemple de obiecte standard în Twenty includ Companie și Persoană. Obiectele standard au câmpuri standard care sunt disponibile pentru toți utilizatorii Twenty, cum ar fi Company.name.
 
-Obiectele personalizate sunt acelea pe care le poți crea pentru a stoca informații unice pentru organizația ta. Nu sunt încorporate; membrii workspace-ului tău pot crea și personaliza obiecte personalizate pentru a deține informații pentru care obiectele standard nu sunt adecvate.
+Obiectele personalizate sunt acelea pe care le poți crea pentru a stoca informații unice pentru organizația ta. Nu sunt încorporate; membrii workspace-ului tău pot crea și personaliza obiecte personalizate pentru a deține informații pentru care obiectele standard nu sunt adecvate. Aplicațiile își pot defini și propriile obiecte.
 
-## Schema la nivel înalt
+## Metadate și date
 
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/custom-object-schema.png" alt="Schema la nivel înalt" />
-</div>
+Twenty păstrează descrierea obiectelor separată de înregistrările lor:
 
-<br />
+* **Metadatele** se află în schema `core`, partajată de toate spațiile de lucru. Tabelele principale sunt `objectMetadata` și `fieldMetadata`, alături de vizualizări, indexuri, roluri și celelalte entități de metadate. Fiecare rând de metadate aparține unui spațiu de lucru și unei aplicații: aplicația standard, aplicația personalizată a spațiului de lucru sau o aplicație instalată.
+* **Înregistrările** se află într-o schemă Postgres dedicată pentru fiecare spațiu de lucru (`workspace_<id>`). Fiecare obiect are propriul tabel, cu o coloană pentru fiecare câmp (câmpurile compuse, cum ar fi `ADDRESS`, utilizează mai multe coloane). Tabelele obiectelor personalizate au prefixul `_`, de exemplu `_rocket`.
 
-## Cum funcționează
+## Crearea unui obiect
 
-Obiectele personalizate provin din tabele de metadate care determină forma, numele și tipul obiectelor. Toate aceste informații sunt prezente în baza de date de schema de metadate, constând din tabele:
+Când un utilizator creează un obiect în Setări sau apelează mutația `createOneObject` în API-ul `/metadata`:
 
-* **DataSource**: Detalii privind locul unde sunt prezente datele.
-* **Object**: Descrie obiectul și îl leagă de un DataSource.
-* **Field**: Prezintă câmpurile unui Obiect și le conectează la Obiect.
+1. `ObjectMetadataService` transformă intrarea în entități plate: obiectul, câmpurile sale implicite și, pentru obiectele spațiului de lucru, o vizualizare inițială și un element de meniu de navigare.
+2. Sistemul de migrare al spațiului de lucru (`engine/workspace-manager/workspace-migration`) validează aceste modificări în raport cu metadatele existente, construiește acțiuni de migrare și le execută. Aceasta scrie rândurile de metadate și creează tabelul, coloanele și indexurile în schema spațiului de lucru.
+3. Executorul invalidează hărțile din cache ale entităților plate și incrementează versiunea metadatelor spațiului de lucru, astfel încât schema GraphQL să fie regenerată la următoarea solicitare.
 
-Pentru a adăuga un obiect personalizat, membrul workspace-ului va interoga API-ul /metadata. Aceasta actualizează metadatele în consecință și calculează o schemă GraphQL pe baza metadatelor, stocând-o în cache-ul GQL pentru utilizare ulterioară.
+Adăugarea, actualizarea sau ștergerea câmpurilor urmează aceeași cale.
 
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/add-custom-objects.jpeg" alt="Interoghează API-ul /metadata pentru a adăuga obiecte personalizate" />
-</div>
+## Interogarea înregistrărilor
 
-<br />
+Înregistrările sunt citite și scrise prin endpointurile `/graphql` și `/rest`. Schema GraphQL a spațiului de lucru este generată din metadatele din cache, iar fiecare solicitare trece prin executorii comuni de interogări din `engine/api/common`, care utilizează ORM-ul spațiului de lucru (`engine/twenty-orm`) pentru a aplica permisiunile și a executa SQL-ul.
 
-Pentru a prelua datele, procesul implică realizarea de interogări prin endpoint-ul /graphql și transmiterea lor prin Query Resolver.
-
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/custom-object-schema.png" alt="Interoghează endpoint-ul /graphql pentru a prelua date" />
-</div>
+Consultați [Arhitectura folderelor](/ro/developers/contribute/capabilities/backend-development/folder-architecture-server) pentru a vedea unde se află fiecare parte.
 
 <PageBanner illustration="card-page-objects" />
