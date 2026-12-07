@@ -6,10 +6,14 @@ import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
-type NavigationMenuItemSelectableItemProps = { item: NavigationMenuItemOption };
+type NavigationMenuItemSelectableItemProps = {
+  item: NavigationMenuItemOption;
+  isPreviewed?: boolean;
+};
 
 export const NavigationMenuItemSelectableItem = ({
   item,
+  isPreviewed = false,
 }: NavigationMenuItemSelectableItemProps) => {
   const { t } = useLingui();
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
@@ -21,11 +25,14 @@ export const NavigationMenuItemSelectableItem = ({
 
   return (
     <Dropdown.OptionItem
+      data-agent-preview-id={
+        typeof item.icon === 'function' ? item.id : undefined
+      }
       color={item.accent === 'danger' ? 'danger' : 'neutral'}
       startIcon={
         <>
           <SelectOptionIcon Icon={item.Icon} />
-          {item.icon}
+          {typeof item.icon === 'function' ? item.icon(isPreviewed) : item.icon}
         </>
       }
       onSelect={item.onClick}

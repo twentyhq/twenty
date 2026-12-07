@@ -76,9 +76,11 @@ export const NavigationMenuAiAgentsSection = ({
           to={isLayoutCustomizationModeEnabled ? undefined : agentLink}
           Icon={() => (
             <CoreAgentIcon
+              activity="idle-on-row-hover"
               agentId={agent.id}
               avatarColor={agent.avatarColor}
               avatarShape={agent.avatarShape}
+              avatarFace={agent.avatarFace}
               size={16}
             />
           )}

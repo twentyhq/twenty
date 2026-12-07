@@ -9,7 +9,7 @@ export type NavigationMenuItemOption = {
   contextualText?: string;
   contextualTextPlacement?: ListItemDescriptionPlacement;
   Icon?: IconComponent;
-  icon?: ReactNode;
+  icon?: ReactNode | ((isPreviewed: boolean) => ReactNode);
   onClick: () => void;
   isDisabled?: boolean;
   isAlreadyInSidebar?: boolean;

@@ -5,7 +5,11 @@ import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMembe
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsCurrentAiChatThreadReadOnly';
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
+import { getAiChatAvatarActivity } from '@/ai-chat/messages/utils/getAiChatAvatarActivity';
+import { atom, useSetAtom } from 'jotai';
+import { type ReactNode, useMemo, useState } from 'react';
+
+import { AiChatMessageAvatarActivityContext } from '@/ai-chat/contexts/AiChatMessageAvatarActivityContext';
 
 import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
 import { CHAT_GROUPED_MESSAGE_GAP } from '@/chat/constants/ChatGroupedMessageGap';
@@ -141,6 +145,8 @@ export const AiChatMessage = ({
   onEdit,
   onDelete,
 }: AiChatMessageProps) => {
+  const [isHoveredAtom] = useState(() => atom(false));
+  const setIsHovered = useSetAtom(isHoveredAtom);
   const { threadId } = useAiChatInstanceOrThrow();
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -189,6 +195,20 @@ export const AiChatMessage = ({
   const continuationMessages = continuationGroup?.messages ?? [];
   const isActivityStreaming =
     isLastMessageStreaming || continuationGroup?.isStreaming === true;
+  const avatarParts =
+    continuationMessages.at(-1)?.parts ?? aiChatMessage?.parts;
+  const isAvatarStreaming = isActivityStreaming && !isDefined(error);
+  const avatarActivityAtom = useMemo(
+    () =>
+      atom((get) =>
+        getAiChatAvatarActivity({
+          parts: avatarParts ?? [],
+          isStreaming: isAvatarStreaming,
+          isHovered: !isAvatarStreaming && get(isHoveredAtom),
+        }),
+      ),
+    [avatarParts, isAvatarStreaming, isHoveredAtom],
+  );
   const hasFinishedStreamingInView = useHasAiChatMessageFinishedStreamingInView(
     { messageId, isStreaming: isLastMessageStreaming },
   );
@@ -300,7 +320,6 @@ export const AiChatMessage = ({
         status ??
         waitingStatus
       }
-      avatarActivity={isWorking ? 'busy' : 'static'}
     />
   );
 
@@ -373,7 +392,7 @@ export const AiChatMessage = ({
   );
 
   return (
-    <>
+    <AiChatMessageAvatarActivityContext.Provider value={avatarActivityAtom}>
       {separators}
       <StyledMessageRow
         isRightAligned={isRightAligned}
@@ -385,6 +404,12 @@ export const AiChatMessage = ({
         isGroupedWithNext={isGroupedWithNext}
         data-hover-card={hasFloatingActions ? '' : undefined}
         tabIndex={hasFloatingActions && isTouchDevice ? -1 : undefined}
+        onPointerEnter={
+          isAssistant
+            ? (event) => setIsHovered(event.pointerType !== 'touch')
+            : undefined
+        }
+        onPointerLeave={isAssistant ? () => setIsHovered(false) : undefined}
         data-agent-chat-message-id={messageId}
       >
         {hasHeader && isUser && (
@@ -453,6 +478,6 @@ export const AiChatMessage = ({
         )}
         {hasFloatingActions && messageActions}
       </StyledMessageRow>
-    </>
+    </AiChatMessageAvatarActivityContext.Provider>
   );
 };

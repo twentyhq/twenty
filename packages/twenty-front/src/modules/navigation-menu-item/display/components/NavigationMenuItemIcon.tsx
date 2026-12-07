@@ -18,6 +18,7 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { getNavigationMenuItemColor } from '@/navigation-menu-item/common/utils/getNavigationMenuItemColor';
 import { recordIdentifierToObjectRecordIdentifier } from '@/navigation-menu-item/common/utils/recordIdentifierToObjectRecordIdentifier';
 import { NavigationMenuItemAgentIcon } from '@/navigation-menu-item/display/automation/components/NavigationMenuItemAgentIcon';
+import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
 import { NavigationMenuItemWorkflowIcon } from '@/navigation-menu-item/display/automation/components/NavigationMenuItemWorkflowIcon';
 import { LinkIconWithLinkOverlay } from '@/navigation-menu-item/display/link/components/LinkIconWithLinkOverlay';
 import { getNavigationMenuItemObjectNameSingular } from '@/navigation-menu-item/display/object/utils/getNavigationMenuItemObjectNameSingular';
@@ -127,6 +128,19 @@ export const NavigationMenuItemIcon = ({
   }
 
   if (navigationMenuItem.type === NavigationMenuItemType.NATIVE_PAGE) {
+    if (
+      navigationMenuItem.nativePageKey === 'agents' &&
+      !isDefined(navigationMenuItem.icon)
+    ) {
+      return (
+        <CoreAgentIcon
+          activity="idle-on-row-hover"
+          avatarColor={navigationMenuItem.color}
+          size={16}
+        />
+      );
+    }
+
     const nativePageConfig =
       getNativePageNavigationMenuItemConfig(navigationMenuItem);
 
