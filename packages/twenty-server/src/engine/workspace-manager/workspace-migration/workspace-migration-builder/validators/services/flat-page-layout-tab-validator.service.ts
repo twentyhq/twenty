@@ -55,8 +55,8 @@ export class FlatPageLayoutTabValidatorService {
         conditionalAvailability:
           this.getEffectiveTab(flatPageLayoutTab).conditionalAvailability,
         metadataName: 'pageLayoutTab',
-        pageLayoutUniversalIdentifier:
-          flatPageLayoutTab.pageLayoutUniversalIdentifier,
+        objectMetadataUniversalIdentifier:
+          referencedPageLayout?.objectMetadataUniversalIdentifier,
         flatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
       }),
     );
@@ -135,19 +135,21 @@ export class FlatPageLayoutTabValidatorService {
       ...fromFlatPageLayoutTab,
       ...flatEntityUpdate,
     });
+    const objectMetadataUniversalIdentifier =
+      optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatPageLayoutMaps
+        .byUniversalIdentifier[effectiveTab.pageLayoutUniversalIdentifier]
+        ?.objectMetadataUniversalIdentifier;
 
     validationResult.errors.push(
       ...validateUpdatedPageLayoutConditionalAvailability({
         metadataName: 'pageLayoutTab',
         declared: {
           conditionalAvailability: flatEntityUpdate.conditionalAvailability,
-          pageLayoutUniversalIdentifier:
-            effectiveTab.pageLayoutUniversalIdentifier,
+          objectMetadataUniversalIdentifier,
         },
         effective: {
           conditionalAvailability: effectiveTab.conditionalAvailability,
-          pageLayoutUniversalIdentifier:
-            effectiveTab.pageLayoutUniversalIdentifier,
+          objectMetadataUniversalIdentifier,
         },
         previousEffectiveRule: previousEffectiveTab.conditionalAvailability,
         flatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,

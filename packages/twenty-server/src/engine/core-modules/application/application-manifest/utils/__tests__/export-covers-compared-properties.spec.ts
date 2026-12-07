@@ -600,7 +600,10 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: { universalRelationScope: 'relationScope' },
     workspaceLocalProperties: ['isActive', 'universalOverrides'],
-    knownGaps: {},
+    knownGaps: {
+      conditionalAvailability:
+        'no manifest slot; a view field carrying one is written without it',
+    },
   },
   {
     metadataName: 'viewFilter',

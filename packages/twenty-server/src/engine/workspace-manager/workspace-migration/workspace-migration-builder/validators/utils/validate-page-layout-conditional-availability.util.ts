@@ -14,23 +14,29 @@ import {
 import { isRelationUniversalFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-relation-universal-flat-field-metadata-of-type.util';
 import { PageLayoutTabExceptionCode } from 'src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception';
 import { PageLayoutWidgetExceptionCode } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
+import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getConditionalAvailabilityUserFriendlyMessage } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util';
 
 type PageLayoutConditionalEvaluationMetadataName = Extract<
   ConditionalEvaluationMetadataName,
-  'pageLayoutWidget' | 'pageLayoutTab'
+  'pageLayoutWidget' | 'pageLayoutTab' | 'viewField'
 >;
 
 const getInvalidDataExceptionCode = (
   metadataName: PageLayoutConditionalEvaluationMetadataName,
-): PageLayoutWidgetExceptionCode | PageLayoutTabExceptionCode => {
+):
+  | PageLayoutWidgetExceptionCode
+  | PageLayoutTabExceptionCode
+  | ViewExceptionCode => {
   switch (metadataName) {
     case 'pageLayoutWidget':
       return PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA;
     case 'pageLayoutTab':
       return PageLayoutTabExceptionCode.INVALID_PAGE_LAYOUT_TAB_DATA;
+    case 'viewField':
+      return ViewExceptionCode.INVALID_VIEW_DATA;
     default:
       return assertUnreachable(metadataName);
   }
@@ -39,18 +45,15 @@ const getInvalidDataExceptionCode = (
 export const validatePageLayoutConditionalAvailability = ({
   conditionalAvailability,
   metadataName,
-  pageLayoutUniversalIdentifier,
-  flatEntityMaps: { flatFieldMetadataMaps, flatPageLayoutMaps },
+  objectMetadataUniversalIdentifier,
+  flatEntityMaps: { flatFieldMetadataMaps },
 }: {
   conditionalAvailability: unknown;
   metadataName: PageLayoutConditionalEvaluationMetadataName;
-  pageLayoutUniversalIdentifier: string | undefined;
-  flatEntityMaps: Pick<
-    AllUniversalFlatEntityMaps,
-    'flatFieldMetadataMaps' | 'flatPageLayoutMaps'
-  >;
+  objectMetadataUniversalIdentifier: string | null | undefined;
+  flatEntityMaps: Pick<AllUniversalFlatEntityMaps, 'flatFieldMetadataMaps'>;
 }): FlatEntityValidationError<
-  PageLayoutWidgetExceptionCode | PageLayoutTabExceptionCode
+  PageLayoutWidgetExceptionCode | PageLayoutTabExceptionCode | ViewExceptionCode
 >[] => {
   const validationResult = validateConditionalEvaluationNode({
     node: conditionalAvailability,
@@ -77,11 +80,6 @@ export const validatePageLayoutConditionalAvailability = ({
     return [];
   }
 
-  const objectUniversalIdentifier = isDefined(pageLayoutUniversalIdentifier)
-    ? flatPageLayoutMaps.byUniversalIdentifier[pageLayoutUniversalIdentifier]
-        ?.objectMetadataUniversalIdentifier
-    : undefined;
-
   for (const {
     fieldUniversalIdentifier,
     relationFieldUniversalIdentifier,
@@ -93,9 +91,9 @@ export const validatePageLayoutConditionalAvailability = ({
 
     if (
       !isDefined(rootField?.objectMetadataUniversalIdentifier) ||
-      (isDefined(objectUniversalIdentifier) &&
+      (isDefined(objectMetadataUniversalIdentifier) &&
         rootField.objectMetadataUniversalIdentifier !==
-          objectUniversalIdentifier)
+          objectMetadataUniversalIdentifier)
     ) {
       return [
         {
