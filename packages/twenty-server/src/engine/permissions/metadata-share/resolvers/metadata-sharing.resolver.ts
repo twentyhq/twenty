@@ -57,13 +57,13 @@ export class MetadataSharingResolver {
   @Mutation(() => MetadataSharingDTO)
   setMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
-    @Args('sharedToUserWorkspaceId', { type: () => UUIDScalarType })
-    sharedToUserWorkspaceId: string,
+    @Args('sharedWithUserWorkspaceId', { type: () => UUIDScalarType })
+    sharedWithUserWorkspaceId: string,
   ) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.setMetadataShare({
         metadata,
-        sharedToUserWorkspaceId,
+        sharedWithUserWorkspaceId,
         authContext: this.getUserContext(),
       }),
     );
@@ -72,13 +72,13 @@ export class MetadataSharingResolver {
   @Mutation(() => MetadataSharingDTO)
   removeMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
-    @Args('sharedToUserWorkspaceId', { type: () => UUIDScalarType })
-    sharedToUserWorkspaceId: string,
+    @Args('sharedWithUserWorkspaceId', { type: () => UUIDScalarType })
+    sharedWithUserWorkspaceId: string,
   ) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.removeMetadataShare({
         metadata,
-        sharedToUserWorkspaceId,
+        sharedWithUserWorkspaceId,
         authContext: this.getUserContext(),
       }),
     );

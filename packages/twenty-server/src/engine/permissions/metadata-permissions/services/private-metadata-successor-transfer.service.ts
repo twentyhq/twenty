@@ -98,7 +98,7 @@ export class PrivateMetadataSuccessorTransferService {
         ).delete(workspaceId, {
           metadataName,
           metadataId: In(privateEntityIds),
-          sharedToUserWorkspaceId: successorUserWorkspace.id,
+          sharedWithUserWorkspaceId: successorUserWorkspace.id,
         });
       }
     });

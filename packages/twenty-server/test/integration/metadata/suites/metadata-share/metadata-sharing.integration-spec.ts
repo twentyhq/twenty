@@ -18,7 +18,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
 const JONY_SHARE = {
-  sharedToUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+  sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
 };
 
 const setMetadataSharingEnabled = (value: boolean) =>
