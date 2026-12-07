@@ -806,6 +806,11 @@ msgstr "{count, plural, one {Örn. # ondalık için {example}} other {Örn. # on
 msgid "{count} on {objectLabel}"
 msgstr "{objectLabel} üzerinde {count}"
 
+#. js-lingui-id: giedSz
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{count} recipients"
+msgstr ""
+
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
@@ -922,7 +927,7 @@ msgstr "{recordLabel} üzerinde {fieldCount} alan"
 #. js-lingui-id: 0YGlR0
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "{fieldLabel} · Visibility"
-msgstr ""
+msgstr "{fieldLabel} · Görünürlük"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1309,6 +1314,11 @@ msgstr "{remainingCount} tane daha"
 msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
 msgstr "{remainingDraftCount, plural, =0 {Bundan sonra başka taslak yok} one {Bundan sonra # taslak daha var} other {Bundan sonra # taslak daha var}}"
 
+#. js-lingui-id: KhH13M
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{removedChips} removed."
+msgstr ""
+
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
 msgid "{retentionInDays, plural, one {# day} other {# days}}"
@@ -1404,6 +1414,11 @@ msgstr "{seconds, plural, one {# saniye} other {# saniye}}"
 #: src/modules/settings/applications/components/SettingsApplicationContentItemCell.tsx
 msgid "{seconds} s"
 msgstr "{seconds} sn"
+
+#. js-lingui-id: QZl82y
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{selectedChips} selected. Press Backspace to remove."
+msgstr ""
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -2766,7 +2781,7 @@ msgstr "Nesne Ekle"
 #. js-lingui-id: 29u7J1
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Add objects, views or links to this tab."
-msgstr ""
+msgstr "Bu sekmeye nesneler, görünümler veya bağlantılar ekleyin."
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -18428,7 +18443,7 @@ msgstr "{host}'un mikrofonunuzu ve kameranızı kullanmasına izin ver"
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
-msgstr ""
+msgstr "Oluşturucuların özel iş akışlarını diğer üyelerle paylaşmasına izin verin."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19193,7 +19208,7 @@ msgstr "Düşük"
 #. js-lingui-id: fTiISP
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
-msgstr ""
+msgstr "Küçük harfler, rakamlar ve tek tireler; en fazla {SKILL_NAME_MAX_LENGTH} karakter"
 
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -19894,7 +19909,7 @@ msgstr "Metadata dosyası oluşturulamadı"
 #. js-lingui-id: xbtLNg
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Metadata sharing"
-msgstr ""
+msgstr "Meta veri paylaşımı"
 
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -20464,7 +20479,7 @@ msgstr "Listeye eklenmemiş görünümlerim"
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
-msgstr ""
+msgstr "becerim"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25995,7 +26010,7 @@ msgstr "{0} gezinti menüsü öğesi kaldırılsın mı?"
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
-msgstr ""
+msgstr "{fileName} öğesini kaldır"
 
 #. js-lingui-id: HND1q3
 #: src/modules/chat/components/ChatRecipientChip.tsx
@@ -26699,7 +26714,7 @@ msgstr "Başarısız olursa yeniden dene"
 #: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
 #: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
 msgid "Retry or remove the attachments that failed to upload."
-msgstr ""
+msgstr "Yüklenemeyen ekleri yeniden deneyin veya kaldırın."
 
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
@@ -26709,7 +26724,7 @@ msgstr "Aramayı yeniden dene"
 #. js-lingui-id: rVmBkI
 #: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
 msgid "Retry uploading {fileName}"
-msgstr ""
+msgstr "{fileName} dosyasını yeniden yüklemeyi deneyin"
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -30814,7 +30829,7 @@ msgstr "Sekme adı"
 #. js-lingui-id: UXAPev
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Tab not shared"
-msgstr ""
+msgstr "Sekme paylaşılmadı"
 
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -31363,6 +31378,11 @@ msgstr "İlk tarihten ikinci tarihe kadar olan tam birim sayısı; ikinci tarih 
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The number rounded to a number of decimals."
 msgstr "Belirli sayıda ondalık basamağa yuvarlanmış sayı."
+
+#. js-lingui-id: EuJ6FX
+#: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
+msgid "The options could not be loaded"
+msgstr ""
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
@@ -34080,7 +34100,7 @@ msgstr "Dosya veya görsel yükle"
 #. js-lingui-id: b3Thhd
 #: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
 msgid "Upload failed"
-msgstr ""
+msgstr "Yükleme başarısız"
 
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34137,7 +34157,7 @@ msgstr "Yüklenen içerik çok büyük."
 #: src/modules/chat/components/ChatAttachmentTileFooter.tsx
 #: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
 msgid "Uploading {fileName}"
-msgstr ""
+msgstr "{fileName} yükleniyor"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34332,7 +34352,7 @@ msgstr "Sadece harf, rakam ve çizgi kullanın. Harf veya rakamla başlayıp bit
 #. js-lingui-id: RI6tlE
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Use lowercase letters, digits and single hyphens"
-msgstr ""
+msgstr "Küçük harfler, rakamlar ve tek tireler kullanın"
 
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
@@ -34937,7 +34957,7 @@ msgstr "Görünürlük Kısıtlaması"
 #. js-lingui-id: xrIwdi
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Visibility rules hide this tab's content from your role."
-msgstr ""
+msgstr "Görünürlük kuralları, bu sekmenin içeriğini rolünüzden gizler."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -36306,7 +36326,7 @@ msgstr ""
 #. js-lingui-id: hLKKlJ
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
-msgstr ""
+msgstr "Bu sekmede hiçbir şeye erişim yetkiniz yok."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

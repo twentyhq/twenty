@@ -806,6 +806,11 @@ msgstr ""
 msgid "{count} on {objectLabel}"
 msgstr "{count} ב־{objectLabel}"
 
+#. js-lingui-id: giedSz
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{count} recipients"
+msgstr ""
+
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
@@ -922,7 +927,7 @@ msgstr "{fieldCount} שדות ב{recordLabel}"
 #. js-lingui-id: 0YGlR0
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "{fieldLabel} · Visibility"
-msgstr ""
+msgstr "{fieldLabel} · נראות"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1309,6 +1314,11 @@ msgstr "{remainingCount} נוספים"
 msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
 msgstr "{remainingDraftCount, plural, =0 {אין טיוטות נוספות אחרי זו} one {טיוטה נוספת אחת אחרי זו} two {שתי טיוטות נוספות אחרי זו} other {# טיוטות נוספות אחרי זו}}"
 
+#. js-lingui-id: KhH13M
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{removedChips} removed."
+msgstr ""
+
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
 msgid "{retentionInDays, plural, one {# day} other {# days}}"
@@ -1404,6 +1414,11 @@ msgstr "{seconds, plural, one {# שנייה} two {# שניות} other {# שני�
 #: src/modules/settings/applications/components/SettingsApplicationContentItemCell.tsx
 msgid "{seconds} s"
 msgstr "{seconds} שנ׳"
+
+#. js-lingui-id: QZl82y
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{selectedChips} selected. Press Backspace to remove."
+msgstr ""
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -2766,7 +2781,7 @@ msgstr "הוסף אובייקט"
 #. js-lingui-id: 29u7J1
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Add objects, views or links to this tab."
-msgstr ""
+msgstr "הוסף אובייקטים, תצוגות או קישורים ללשונית זו."
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -18428,7 +18443,7 @@ msgstr "לאפשר ל-{host} להשתמש במיקרופון ובמצלמה של
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
-msgstr ""
+msgstr "אפשרו ליוצרים לשתף את תהליכי העבודה הפרטיים שלהם עם חברים אחרים."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19193,7 +19208,7 @@ msgstr "נמוך"
 #. js-lingui-id: fTiISP
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
-msgstr ""
+msgstr "אותיות קטנות, ספרות ומקפים בודדים, עד {SKILL_NAME_MAX_LENGTH} תווים"
 
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -19894,7 +19909,7 @@ msgstr "יצירת קובץ מטא נתונים נכשלה"
 #. js-lingui-id: xbtLNg
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Metadata sharing"
-msgstr ""
+msgstr "שיתוף מטא-נתונים"
 
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -20464,7 +20479,7 @@ msgstr "התצוגות הלא-מפורסמות שלי"
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
-msgstr ""
+msgstr "המיומנות שלי"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25995,7 +26010,7 @@ msgstr "האם להסיר {0} פריטים מתפריט הניווט?"
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
-msgstr ""
+msgstr "הסר {fileName}"
 
 #. js-lingui-id: HND1q3
 #: src/modules/chat/components/ChatRecipientChip.tsx
@@ -26699,7 +26714,7 @@ msgstr "נסה שוב במקרה של כישלון"
 #: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
 #: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
 msgid "Retry or remove the attachments that failed to upload."
-msgstr ""
+msgstr "נסה שוב או הסר את הקבצים המצורפים שהעלאתם נכשלה."
 
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
@@ -26709,7 +26724,7 @@ msgstr "נסה שוב את החיפוש"
 #. js-lingui-id: rVmBkI
 #: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
 msgid "Retry uploading {fileName}"
-msgstr ""
+msgstr "נסה שוב להעלות את {fileName}"
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -30814,7 +30829,7 @@ msgstr "שם הכרטיסייה"
 #. js-lingui-id: UXAPev
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Tab not shared"
-msgstr ""
+msgstr "הלשונית אינה משותפת"
 
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -31363,6 +31378,11 @@ msgstr "מספר היחידות השלמות מהתאריך הראשון לתא�
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The number rounded to a number of decimals."
 msgstr "המספר מעוגל למספר ספרות עשרוניות."
+
+#. js-lingui-id: EuJ6FX
+#: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
+msgid "The options could not be loaded"
+msgstr ""
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
@@ -34080,7 +34100,7 @@ msgstr "העלה קובץ או תמונה"
 #. js-lingui-id: b3Thhd
 #: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
 msgid "Upload failed"
-msgstr ""
+msgstr "העלאה נכשלה"
 
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34137,7 +34157,7 @@ msgstr "התוכן שהועלה גדול מדי."
 #: src/modules/chat/components/ChatAttachmentTileFooter.tsx
 #: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
 msgid "Uploading {fileName}"
-msgstr ""
+msgstr "מעלה את {fileName}"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34332,7 +34352,7 @@ msgstr "השתמש באות, מספר ומקף בלבד. התחל וסיים ב�
 #. js-lingui-id: RI6tlE
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Use lowercase letters, digits and single hyphens"
-msgstr ""
+msgstr "השתמש באותיות קטנות, ספרות ומקפים בודדים"
 
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
@@ -34937,7 +34957,7 @@ msgstr "הגבלת נראות"
 #. js-lingui-id: xrIwdi
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Visibility rules hide this tab's content from your role."
-msgstr ""
+msgstr "כללי הנראות מסתירים את תוכן הלשונית הזו מהתפקיד שלך."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -36306,7 +36326,7 @@ msgstr "אין לך הרשאה לצפות בווידג'ט הזה"
 #. js-lingui-id: hLKKlJ
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
-msgstr ""
+msgstr "אין לך גישה לדבר בלשונית זו."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
