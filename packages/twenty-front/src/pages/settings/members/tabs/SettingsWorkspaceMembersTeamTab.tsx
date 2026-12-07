@@ -28,9 +28,15 @@ import {
   StandardObjectNameSingular,
   SettingsPath,
 } from 'twenty-shared/types';
-import { generateILikeFiltersForCompositeFields } from 'twenty-shared/utils';
+import {
+  generateILikeFiltersForCompositeFields,
+  isDefined,
+} from 'twenty-shared/utils';
 import { SearchInput } from 'twenty-ui/components/input';
 import { Section } from 'twenty-ui/components/layout';
+import { SettingsRow } from 'twenty-ui/components/settings';
+import { useIcons } from 'twenty-ui/icon/provider';
+import { SettingsSearchFilterTrigger } from '@/settings/components/SettingsSearchFilterTrigger';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
   IconArrowUpRight,
@@ -106,6 +112,7 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   const canReadRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
   const roles = useSettingsAllRoles();
   const memberRoleMap = buildRoleMaps(roles).member;
+  const { getIcon } = useIcons();
 
   const [debouncedSearchFilter] = useDebounce(searchFilter, 300);
 
@@ -182,7 +189,17 @@ export const SettingsWorkspaceMembersTeamTab = () => {
     threshold: 0,
   });
 
-  const optimizedWorkspaceMembers = useMemo(() => {
+  const [hiddenRoleIds, setHiddenRoleIds] = useState<string[]>([]);
+
+  const toggleRoleVisibility = (roleId: string) => {
+    setHiddenRoleIds((currentHiddenRoleIds) =>
+      currentHiddenRoleIds.includes(roleId)
+        ? currentHiddenRoleIds.filter((hiddenRoleId) => hiddenRoleId !== roleId)
+        : [...currentHiddenRoleIds, roleId],
+    );
+  };
+
+  const searchedWorkspaceMembers = useMemo(() => {
     if (!searchFilter.trim()) {
       return workspaceMembers;
     }
@@ -210,6 +227,15 @@ export const SettingsWorkspaceMembersTeamTab = () => {
     });
   }, [workspaceMembers, searchFilter, canReadRoles, memberRoleMap]);
 
+  const optimizedWorkspaceMembers =
+    canReadRoles && hiddenRoleIds.length > 0
+      ? searchedWorkspaceMembers.filter((member) => {
+          const roleId = memberRoleMap.get(member.id)?.id;
+
+          return !isDefined(roleId) || !hiddenRoleIds.includes(roleId);
+        })
+      : searchedWorkspaceMembers;
+
   const gridAutoColumns = canReadRoles ? '2fr 2fr 1fr 40px' : '150px 1fr 40px';
   const mobileGridAutoColumns = canReadRoles
     ? '2fr 2fr 1fr 32px'
@@ -233,6 +259,43 @@ export const SettingsWorkspaceMembersTeamTab = () => {
               canReadRoles
                 ? t`Search by name, email or role...`
                 : t`Search a team member...`
+            }
+            actions={
+              canReadRoles ? (
+                <DropdownRoot
+                  dropdownId="workspace-members-role-filter-dropdown"
+                  type="panel"
+                >
+                  <SettingsSearchFilterTrigger />
+                  <DropdownContent
+                    side="bottom"
+                    align="end"
+                    sideOffset={8}
+                    alignOffset={0}
+                  >
+                    <Dropdown.Section>
+                      {roles
+                        .filter((role) => role.canBeAssignedToUsers)
+                        .map((role) => {
+                          const RoleIcon = getIcon(role.icon ?? 'IconUser');
+
+                          return (
+                            <SettingsRow
+                              key={role.id}
+                              startElement={<RoleIcon />}
+                              onCheckedChange={() =>
+                                toggleRoleVisibility(role.id)
+                              }
+                              checked={!hiddenRoleIds.includes(role.id)}
+                            >
+                              {role.label}
+                            </SettingsRow>
+                          );
+                        })}
+                    </Dropdown.Section>
+                  </DropdownContent>
+                </DropdownRoot>
+              ) : undefined
             }
           />
           <DropdownRoot
