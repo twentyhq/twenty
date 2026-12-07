@@ -378,6 +378,8 @@ import { LowercaseWorkspaceCustomDomainSlowInstanceCommand } from 'src/database/
 import { AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-fast-1796568288781-add-conditional-availability-to-navigation-menu-item';
 import { BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-slow-1796591594987-backfill-direct-messages-section-visible-item-limit';
 import { AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796645936619-add-permissions-approval-logic-function-id-to-application';
+import { CreateMetadataShareCoreTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796647921000-create-metadata-share-core-table';
+import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796654420000-add-conditional-availability-to-view-field';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -758,4 +760,6 @@ export const INSTANCE_COMMANDS = [
   AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand,
   BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand,
   AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand,
+  CreateMetadataShareCoreTableFastInstanceCommand,
+  AddConditionalAvailabilityToViewFieldFastInstanceCommand,
 ];

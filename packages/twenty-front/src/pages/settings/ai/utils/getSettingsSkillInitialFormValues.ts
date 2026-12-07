@@ -1,6 +1,6 @@
+import { computeSkillNameFromLabel } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { type FindOneSkillQuery } from '~/generated-metadata/graphql';
-import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 import { type SettingsSkillFormValues } from '~/pages/settings/ai/types/SettingsSkillFormValues';
 
 export const getSettingsSkillInitialFormValues = (
@@ -24,6 +24,6 @@ export const getSettingsSkillInitialFormValues = (
     content: skill.content,
     icon: skill.icon ?? 'IconBook',
     isLabelSyncedWithName:
-      skill.name === computeMetadataNameFromLabel(skill.label),
+      skill.name === computeSkillNameFromLabel(skill.label),
   };
 };

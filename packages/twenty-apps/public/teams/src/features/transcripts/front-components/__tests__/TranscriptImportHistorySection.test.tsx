@@ -112,7 +112,9 @@ describe('TranscriptImportHistorySection', () => {
 
     await advanceTime(5_000);
 
-    expect(screen.getByText('To import: 25')).toBeTruthy();
+    expect(
+      screen.getByText('To import').parentElement?.parentElement?.textContent,
+    ).toBe('To import25');
 
     await user.dblClick(
       screen.getByRole('button', { name: 'Import transcripts' }),
@@ -120,7 +122,7 @@ describe('TranscriptImportHistorySection', () => {
     await advanceTime();
 
     expect(countCalls('/import')).toBe(1);
-    expect(screen.getByText('Imported 0 of 25')).toBeTruthy();
+    expect(screen.getByText('0 of 25')).toBeTruthy();
   });
 
   it('should stop polling and offer Retry when the connection is gone', async () => {
@@ -147,7 +149,9 @@ describe('TranscriptImportHistorySection', () => {
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     await advanceTime();
 
-    expect(screen.getByText('To import: 25')).toBeTruthy();
+    expect(
+      screen.getByText('To import').parentElement?.parentElement?.textContent,
+    ).toBe('To import25');
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 

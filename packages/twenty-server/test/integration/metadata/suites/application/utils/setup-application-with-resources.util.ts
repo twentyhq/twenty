@@ -19,6 +19,7 @@ export type ApplicationWithResources = {
   applicationRegistrationId: string;
   logicFunctionId: string;
   workflowActionLogicFunctionId: string;
+  workflowActionOptionsLogicFunctionId: string;
   frontComponentId: string;
   agentId: string;
   skillId: string;
@@ -81,6 +82,7 @@ export const setupApplicationWithResources = async ({
   const roleUniversalIdentifier = uuidv4();
   const logicFunctionUniversalIdentifier = uuidv4();
   const workflowActionLogicFunctionUniversalIdentifier = uuidv4();
+  const workflowActionOptionsLogicFunctionUniversalIdentifier = uuidv4();
   const frontComponentUniversalIdentifier = uuidv4();
   const agentUniversalIdentifier = uuidv4();
   const skillUniversalIdentifier = uuidv4();
@@ -158,7 +160,31 @@ export const setupApplicationWithResources = async ({
             sourceHandlerPath: 'src/workflow-action.ts',
             builtHandlerPath: 'dist/workflow-action.mjs',
             builtHandlerChecksum: 'workflow-action-checksum',
-            workflowActionTriggerSettings: { label: `${name} action` },
+            workflowActionTriggerSettings: {
+              label: `${name} action`,
+              inputSchema: [
+                {
+                  type: 'object',
+                  properties: {
+                    target: {
+                      type: 'string',
+                      optionsLogicFunctionUniversalIdentifier:
+                        workflowActionOptionsLogicFunctionUniversalIdentifier,
+                    },
+                  },
+                },
+              ],
+            },
+          },
+          {
+            universalIdentifier:
+              workflowActionOptionsLogicFunctionUniversalIdentifier,
+            name: `${slug}-workflow-action-options`,
+            description: 'Lists the options of a workflow step input',
+            handlerName: 'handler',
+            sourceHandlerPath: 'src/workflow-action-options.ts',
+            builtHandlerPath: 'dist/workflow-action-options.mjs',
+            builtHandlerChecksum: 'workflow-action-options-checksum',
           },
         ],
         frontComponents: [
@@ -242,6 +268,7 @@ export const setupApplicationWithResources = async ({
   const [
     logicFunctionId,
     workflowActionLogicFunctionId,
+    workflowActionOptionsLogicFunctionId,
     frontComponentId,
     agentId,
     skillId,
@@ -253,6 +280,11 @@ export const setupApplicationWithResources = async ({
     findIdByUniversalIdentifier({
       table: 'logicFunction',
       universalIdentifier: workflowActionLogicFunctionUniversalIdentifier,
+    }),
+    findIdByUniversalIdentifier({
+      table: 'logicFunction',
+      universalIdentifier:
+        workflowActionOptionsLogicFunctionUniversalIdentifier,
     }),
     findIdByUniversalIdentifier({
       table: 'frontComponent',
@@ -274,6 +306,7 @@ export const setupApplicationWithResources = async ({
     applicationRegistrationId: application.applicationRegistrationId,
     logicFunctionId,
     workflowActionLogicFunctionId,
+    workflowActionOptionsLogicFunctionId,
     frontComponentId,
     agentId,
     skillId,

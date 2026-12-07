@@ -191,6 +191,7 @@ describe('TeamsUserLinksSettings', () => {
       workspaceMemberId: 'member-1',
       teamsUserAadObjectId: 'aad-bob',
       name: 'Bob Builder',
+      email: 'bob@twenty.com',
     });
     expect(enqueueSnackbarMock).toHaveBeenCalledWith({
       message: 'Linked',
