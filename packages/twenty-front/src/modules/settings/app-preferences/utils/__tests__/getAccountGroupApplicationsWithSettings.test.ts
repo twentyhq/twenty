@@ -2,6 +2,19 @@ import { type ApplicationWithPreferences } from '@/settings/app-preferences/type
 import { getAccountGroupApplicationsWithSettings } from '@/settings/app-preferences/utils/getAccountGroupApplicationsWithSettings';
 import { SettingsMenuItemScope } from '~/generated-metadata/graphql';
 
+const AI_SUMMARY_VARIABLE = {
+  __typename: 'UserApplicationVariableValue' as const,
+  key: 'AI_SUMMARY_ENABLED',
+  value: 'true',
+  label: 'AI summaries',
+  description: '',
+  isSecret: false,
+  isDeprecated: false,
+  isRequired: false,
+  type: 'BOOLEAN',
+  options: null,
+};
+
 const buildApplicationWithPreferences = ({
   applicationId,
   hasSettingsMenuItem,
@@ -35,22 +48,7 @@ const buildApplicationWithPreferences = ({
         },
       ]
     : [],
-  variables: hasVariable
-    ? [
-        {
-          __typename: 'UserApplicationVariableValue',
-          key: 'AI_SUMMARY_ENABLED',
-          value: 'true',
-          label: 'AI summaries',
-          description: '',
-          isSecret: false,
-          isDeprecated: false,
-          isRequired: false,
-          type: 'BOOLEAN',
-          options: null,
-        },
-      ]
-    : [],
+  variables: hasVariable ? [AI_SUMMARY_VARIABLE] : [],
   missingRequiredVariables: [],
   connectionProviders: [],
 });
