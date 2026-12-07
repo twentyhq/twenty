@@ -8,6 +8,19 @@ const storyIds = new Set([
 ]);
 
 describe('checkStoryEmbeds', () => {
+  it('reads headings that carry a custom anchor', () => {
+    expect(
+      checkStoryEmbeds({
+        content: `## Variantes {#variants}
+
+<StoryEmbed storyId="ui-input-input--display" title="Input example" />`,
+        storyIds,
+        displayStoryIds: new Set(['ui-input-input--display']),
+        requireDisplay: true,
+      }),
+    ).toEqual([]);
+  });
+
   it('requires a preview on a component guide', () => {
     expect(
       checkStoryEmbeds({ content: '# Input', storyIds, requireDisplay: true }),
