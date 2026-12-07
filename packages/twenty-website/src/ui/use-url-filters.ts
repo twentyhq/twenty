@@ -21,31 +21,39 @@ type UrlFilters<Allowed extends FacetValues> = {
   toggle: (facetKey: string, value: string) => void;
 };
 
+const readSelection = (
+  allowed: FacetValues,
+  params: { get: (key: string) => string | null },
+): Record<string, ReadonlySet<string>> => {
+  const result: Record<string, ReadonlySet<string>> = {};
+  for (const [key, values] of Object.entries(allowed)) {
+    const raw = params.get(key);
+    result[key] = new Set(
+      raw === null
+        ? []
+        : raw
+            .split(',')
+            .map((value) => value.trim())
+            .filter((value) => values.includes(value)),
+    );
+  }
+  return result;
+};
+
 // Pass a module constant: its identity keys the parsing.
 export const useUrlFilters = <Allowed extends FacetValues>(
   allowed: Allowed,
 ): UrlFilters<Allowed> => {
   const params = useSearchParams();
 
-  const selected = useMemo(() => {
-    const result: Record<string, ReadonlySet<string>> = {};
-    for (const [key, values] of Object.entries(allowed)) {
-      const raw = params.get(key);
-      result[key] = new Set(
-        raw === null
-          ? []
-          : raw
-              .split(',')
-              .map((value) => value.trim())
-              .filter((value) => values.includes(value)),
-      );
-    }
-    return result as Selection<Allowed>;
-  }, [allowed, params]);
+  const selected = useMemo(
+    () => readSelection(allowed, params) as Selection<Allowed>,
+    [allowed, params],
+  );
 
   const write = useCallback(
     (next: Record<string, ReadonlySet<string>>) => {
-      const query = new URLSearchParams(params.toString());
+      const query = new URLSearchParams(window.location.search);
       for (const key of Object.keys(allowed)) {
         const values = next[key] ?? new Set<string>();
         if (values.size === 0) {
@@ -61,22 +69,24 @@ export const useUrlFilters = <Allowed extends FacetValues>(
         text ? `?${text}` : window.location.pathname,
       );
     },
-    [allowed, params],
+    [allowed],
   );
 
   const toggle = useCallback(
     (facetKey: string, value: string) => {
-      const current = new Set<string>(
-        (selected as Record<string, ReadonlySet<string>>)[facetKey] ?? [],
+      const latest = readSelection(
+        allowed,
+        new URLSearchParams(window.location.search),
       );
+      const current = new Set<string>(latest[facetKey] ?? []);
       if (current.has(value)) {
         current.delete(value);
       } else {
         current.add(value);
       }
-      write({ ...selected, [facetKey]: current });
+      write({ ...latest, [facetKey]: current });
     },
-    [selected, write],
+    [allowed, write],
   );
 
   const clearAll = useCallback(() => write({}), [write]);
