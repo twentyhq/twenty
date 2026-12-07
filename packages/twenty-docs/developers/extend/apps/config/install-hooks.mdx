@@ -273,7 +273,7 @@ import { backfillCompanyScores } from 'src/backfill-company-scores';
 const handler = async ({
   hasPendingPermissions,
 }: PostInstallPayload): Promise<void> => {
-  if (hasPendingPermissions) return; // the permissions approval hook runs the backfill
+  if (hasPendingPermissions) return;
 
   await backfillCompanyScores();
 };
