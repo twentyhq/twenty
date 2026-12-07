@@ -24,9 +24,12 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { fromFlatApplicationToApplicationDto } from 'src/engine/core-modules/application/utils/from-flat-application-to-application-dto.util';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
+import { getReadableApplications } from 'src/engine/core-modules/application/utils/get-readable-applications.util';
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { BillingEntitlementDTO } from 'src/engine/core-modules/billing/dtos/billing-entitlement.dto';
 import { BillingCustomerEntity } from 'src/engine/core-modules/billing/entities/billing-customer.entity';
@@ -71,6 +74,7 @@ import {
   WorkspaceNotFoundDefaultError,
 } from 'src/engine/core-modules/workspace/workspace.exception';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -419,8 +423,7 @@ export class WorkspaceResolver {
   @UseGuards(NoPermissionGuard)
   async workspaceCustomApplication(
     @Parent() workspace: WorkspaceEntity,
-    @AuthApplication({ allowUndefined: true })
-    callingApplication: FlatApplication | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationDTO | null> {
     try {
       const { workspaceCustomFlatApplication } =
@@ -430,12 +433,14 @@ export class WorkspaceResolver {
           },
         );
 
+      const readableApplications = await this.getCallerReadableApplications({
+        authContext,
+        workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+      });
+
       if (
-        !(await this.canCallerReadApplication({
-          applicationId: workspaceCustomFlatApplication.id,
-          callingApplication,
-          workspace,
-        }))
+        readableApplications.type === 'own' &&
+        readableApplications.applicationId !== workspaceCustomFlatApplication.id
       ) {
         return null;
       }
@@ -453,66 +458,40 @@ export class WorkspaceResolver {
   @UseGuards(NoPermissionGuard)
   async installedApplications(
     @Parent() workspace: WorkspaceEntity,
-    @AuthApplication({ allowUndefined: true })
-    callingApplication: FlatApplication | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationDTO[]> {
-    const flatApplications =
-      await this.applicationService.findManyInstalledFlatApplications(
-        workspace.id,
-      );
-
-    if (
-      await this.canCallerReadEveryApplication({
-        callingApplication,
-        workspace,
-      })
-    ) {
-      return flatApplications.map(fromFlatApplicationToApplicationDto);
-    }
+    const [flatApplications, readableApplications] = await Promise.all([
+      this.applicationService.findManyInstalledFlatApplications(workspace.id),
+      this.getCallerReadableApplications({
+        authContext,
+        workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+      }),
+    ]);
 
     return flatApplications
-      .filter(({ id }) => id === callingApplication?.id)
+      .filter(
+        ({ id }) =>
+          readableApplications.type === 'all' ||
+          readableApplications.applicationId === id,
+      )
       .map(fromFlatApplicationToApplicationDto);
   }
 
-  private async canCallerReadApplication({
-    applicationId,
-    callingApplication,
-    workspace,
+  private getCallerReadableApplications({
+    authContext,
+    workspaceCustomApplicationId,
   }: {
-    applicationId: string;
-    callingApplication: FlatApplication | undefined;
-    workspace: WorkspaceEntity;
-  }): Promise<boolean> {
-    return (
-      applicationId === callingApplication?.id ||
-      (await this.canCallerReadEveryApplication({
-        callingApplication,
-        workspace,
-      }))
-    );
-  }
-
-  private async canCallerReadEveryApplication({
-    callingApplication,
-    workspace,
-  }: {
-    callingApplication: FlatApplication | undefined;
-    workspace: WorkspaceEntity;
-  }): Promise<boolean> {
-    const scopedCallingApplication =
-      getScopedCallingApplication(callingApplication);
-
-    if (
-      !isDefined(scopedCallingApplication) ||
-      scopedCallingApplication.id === workspace.workspaceCustomApplicationId
-    ) {
-      return true;
-    }
-
-    return this.settingPermissionsService.hasPermissionFlag({
-      authContext: workspaceAuthContextStorage.getStore(),
-      permissionFlag: PermissionFlagType.APPLICATIONS,
+    authContext: WorkspaceAuthContext;
+    workspaceCustomApplicationId: string;
+  }) {
+    return getReadableApplications({
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
+      workspaceCustomApplicationId,
+      hasApplicationsPermissionFlag: () =>
+        this.settingPermissionsService.hasPermissionFlag({
+          authContext,
+          permissionFlag: PermissionFlagType.APPLICATIONS,
+        }),
     });
   }
 

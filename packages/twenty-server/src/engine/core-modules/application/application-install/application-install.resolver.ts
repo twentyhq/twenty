@@ -29,6 +29,7 @@ import { ApplicationRegistrationExceptionFilter } from 'src/engine/core-modules/
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { UpdateApplicationInput } from 'src/engine/core-modules/application/dtos/update-application.input';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { resolveTargetApplicationOrThrow } from 'src/engine/core-modules/application/utils/resolve-target-application-or-throw.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -125,7 +126,7 @@ export class ApplicationInstallResolver {
     universalIdentifier?: string,
   ) {
     const callingApplication =
-      'application' in authContext ? authContext.application : undefined;
+      getCallingApplicationFromAuthContext(authContext);
 
     if (
       !isDefined(getScopedCallingApplication(callingApplication)) &&
