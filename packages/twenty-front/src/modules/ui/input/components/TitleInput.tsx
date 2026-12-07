@@ -128,8 +128,7 @@ const Input = ({
       handleLeaveFocus();
       onEscape?.();
     },
-    onClickOutside: (event) => {
-      event.stopImmediatePropagation();
+    onClickOutside: () => {
       handleLeaveFocus();
       onClickOutside?.();
     },

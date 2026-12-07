@@ -24,17 +24,22 @@ const renderIdentifierBar = ({
     },
   });
 
+  const onAddTriggerClick = jest.fn();
+
   render(
-    <CoreObjectIdentifierBar
-      recordId={RECORD_ID}
-      name={name}
-      namePlaceholder="Untitled"
-      onRename={onRename}
-    />,
+    <>
+      <CoreObjectIdentifierBar
+        recordId={RECORD_ID}
+        name={name}
+        namePlaceholder="Untitled"
+        onRename={onRename}
+      />
+      <button onClick={onAddTriggerClick}>Add a Trigger</button>
+    </>,
     { wrapper: Wrapper },
   );
 
-  return { onRename };
+  return { onRename, onAddTriggerClick };
 };
 
 describe('CoreObjectIdentifierBar', () => {
@@ -52,6 +57,25 @@ describe('CoreObjectIdentifierBar', () => {
 
     expect(onRename).toHaveBeenCalledTimes(1);
     expect(onRename).toHaveBeenCalledWith('Lead follow-up');
+  });
+
+  it('saves the new name and acts on the first click outside it', async () => {
+    const { onRename, onAddTriggerClick } = renderIdentifierBar({
+      newRecordTitleCellToOpen: { recordId: RECORD_ID, fieldName: 'name' },
+    });
+
+    const nameInput = await screen.findByRole('textbox');
+
+    await waitFor(() => expect(nameInput).toHaveFocus());
+
+    await userEvent.keyboard('Lead follow-up');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Add a Trigger' }),
+    );
+
+    expect(onRename).toHaveBeenCalledWith('Lead follow-up');
+    expect(onAddTriggerClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
   it('shows the name as text when another record was just created', () => {
