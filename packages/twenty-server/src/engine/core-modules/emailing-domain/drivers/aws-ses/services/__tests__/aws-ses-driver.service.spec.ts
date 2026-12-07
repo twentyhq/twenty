@@ -1,3 +1,4 @@
+import { resolveCname } from 'node:dns/promises';
 import { VerifyDomainDkimCommand } from '@aws-sdk/client-ses';
 import {
   GetEmailIdentityCommand,
@@ -14,6 +15,8 @@ import { EmailingDomainDriverExceptionCode } from 'src/engine/core-modules/email
 import { EmailingDomainDriver } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-driver.type';
 import { EmailingDomainStatus } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-status.type';
 import { type UnsubscribeContentService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-content.service';
+
+jest.mock('node:dns/promises', () => ({ resolveCname: jest.fn() }));
 
 describe('AwsSesDriver.retryVerification', () => {
   const input = { domain: 'example.com', workspaceId: 'workspace-id' };
@@ -46,6 +49,12 @@ describe('AwsSesDriver.retryVerification', () => {
     send.mockReset();
     sendLegacy.mockReset().mockResolvedValue({ DkimTokens: tokens });
     getLegacyClient.mockClear();
+    jest
+      .mocked(resolveCname)
+      .mockReset()
+      .mockImplementation(async (hostname) => [
+        `${hostname.split('.')[0]}.dkim.amazonses.com`,
+      ]);
   });
 
   it('restarts failed Easy DKIM verification without changing signing attributes', async () => {
@@ -69,6 +78,22 @@ describe('AwsSesDriver.retryVerification', () => {
     expect(sendLegacy).toHaveBeenCalledTimes(1);
     expect(sendLegacy.mock.calls[0][0]).toBeInstanceOf(VerifyDomainDkimCommand);
     expect(sendLegacy.mock.calls[0][0].input).toEqual({ Domain: input.domain });
+  });
+
+  it('does not restart failed verification while a DKIM record is missing from DNS', async () => {
+    send.mockResolvedValue({
+      DkimAttributes: { Status: 'FAILED', Tokens: tokens },
+    });
+    jest
+      .mocked(resolveCname)
+      .mockResolvedValueOnce(['first-token.dkim.amazonses.com'])
+      .mockRejectedValueOnce(
+        Object.assign(new Error('queryCname ENODATA'), { code: 'ENODATA' }),
+      );
+
+    await driver.retryVerification(input);
+
+    expect(getLegacyClient).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -123,7 +148,9 @@ describe('AwsSesDriver.retryVerification', () => {
       if (operation === 'read') {
         send.mockRejectedValue(error);
       } else {
-        send.mockResolvedValue({ DkimAttributes: { Status: 'FAILED' } });
+        send.mockResolvedValue({
+          DkimAttributes: { Status: 'FAILED', Tokens: tokens },
+        });
         sendLegacy.mockRejectedValue(error);
       }
 
