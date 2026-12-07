@@ -177,28 +177,36 @@ export class AgentChatRoleWideAccessService {
           flatObjectMetadataMaps.byUniversalIdentifier[universalIdentifier],
         ),
       );
-    const objectPermissions = Object.values(
-      flatObjectPermissionMaps.byUniversalIdentifier,
-    ).filter(isDefined);
 
     return Object.values(flatRoleMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter(({ canBeAssignedToUsers }) => canBeAssignedToUsers)
-      .flatMap((flatRole) =>
-        objectMetadataUniversalIdentifiers.map(
+      .flatMap((flatRole) => {
+        const objectPermissionByObjectUniversalIdentifier = new Map(
+          flatRole.objectPermissionUniversalIdentifiers
+            .map(
+              (universalIdentifier) =>
+                flatObjectPermissionMaps.byUniversalIdentifier[
+                  universalIdentifier
+                ],
+            )
+            .filter(isDefined)
+            .map((objectPermission) => [
+              objectPermission.objectMetadataUniversalIdentifier,
+              objectPermission,
+            ]),
+        );
+
+        return objectMetadataUniversalIdentifiers.map(
           (objectMetadataUniversalIdentifier) => ({
             flatRole,
             objectMetadataUniversalIdentifier,
-            objectPermission: objectPermissions.find(
-              (objectPermission) =>
-                objectPermission.roleUniversalIdentifier ===
-                  flatRole.universalIdentifier &&
-                objectPermission.objectMetadataUniversalIdentifier ===
-                  objectMetadataUniversalIdentifier,
+            objectPermission: objectPermissionByObjectUniversalIdentifier.get(
+              objectMetadataUniversalIdentifier,
             ),
           }),
-        ),
-      );
+        );
+      });
   }
 
   private getOperations({
