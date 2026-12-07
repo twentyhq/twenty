@@ -5,15 +5,10 @@ import { type FrontComponentSandboxMessage } from '@/remote/sandbox/types/FrontC
 import { createSandboxErrorMessageFromWorkerErrorEvent } from '@/remote/sandbox/utils/createSandboxErrorMessageFromWorkerErrorEvent';
 import { createWorkerSpawnErrorSandboxMessage } from '@/remote/sandbox/utils/createWorkerSpawnErrorSandboxMessage';
 import { parseFrontComponentSandboxMessage } from '@/remote/sandbox/utils/parseFrontComponentSandboxMessage';
+import { postSandboxMessageToHostWindow } from '@/remote/sandbox/utils/postSandboxMessageToHostWindow';
 import { createFrontComponentRemoteWorker } from '@/remote/worker/createFrontComponentRemoteWorker';
 
 let worker: Worker | null = null;
-
-const postSandboxMessageToHostWindow = (
-  message: FrontComponentSandboxMessage,
-): void => {
-  window.parent.postMessage(message, '*');
-};
 
 window.addEventListener('message', (event) => {
   const sandboxMessage = parseFrontComponentSandboxMessage(event.data);

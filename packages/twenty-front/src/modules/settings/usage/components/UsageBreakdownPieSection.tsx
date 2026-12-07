@@ -45,7 +45,7 @@ export const UsageBreakdownPieSection = ({
     return <UsageSectionSkeleton />;
   }
 
-  if (!analytics) {
+  if (!isDefined(analytics)) {
     return null;
   }
 

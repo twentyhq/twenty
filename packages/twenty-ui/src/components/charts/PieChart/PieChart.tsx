@@ -21,7 +21,7 @@ import { usePieChartData } from '@ui/components/charts/internal/pie-chart/hooks/
 import { type PieChartDataItemWithColor } from '@ui/components/charts/internal/pie-chart/types/PieChartDataItem';
 import { type PieChartTooltipState } from '@ui/components/charts/internal/pie-chart/types/PieChartTooltipState';
 import { getPieChartArcLinkLabel } from '@ui/components/charts/internal/pie-chart/utils/getPieChartArcLinkLabel';
-import { createGraphColorRegistry } from '@ui/components/charts/internal/utils/createGraphColorRegistry';
+import { createGraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/utils/createGraphColorRegistry';
 import { getChartValueFormatters } from '@ui/components/charts/internal/utils/getChartValueFormatters';
 import { themeCssVariables, useTheme } from '@ui/theme';
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';

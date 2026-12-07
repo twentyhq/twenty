@@ -15301,6 +15301,11 @@ msgstr "Frontendové komponenty"
 msgid "Front Components"
 msgstr "Frontendové komponenty"
 
+#. js-lingui-id: b+XLry
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Front components in iframes"
+msgstr "Komponenty Frontu v iframech"
+
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
@@ -19543,6 +19548,11 @@ msgstr "Maximální počet hodnot"
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
 msgid "MCP"
 msgstr "MCP"
+
+#. js-lingui-id: pSJSrK
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "MCP Apps"
+msgstr "Aplikace MCP"
 
 #. js-lingui-id: KFatQ9
 #: src/modules/settings/mcp/components/SettingsMcpSetup.tsx
@@ -26197,6 +26207,11 @@ msgstr "Přejmenovat pro všechny jazyky"
 msgid "Rename group"
 msgstr "Přejmenovat skupinu"
 
+#. js-lingui-id: CdbMM0
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
+msgstr "Vykreslovat komponenty frontendu aplikace v sandboxovaném iframe namísto workeru. Zachytávání kamery a mikrofonu tam zatím není k dispozici."
+
 #. js-lingui-id: cwObXL
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Rendering preview…"
@@ -29086,6 +29101,11 @@ msgstr "Zobrazit podrobnosti"
 #: src/modules/views/components/ViewFieldsSearchDropdownSection.tsx
 msgid "Show field"
 msgstr "Zobrazit pole"
+
+#. js-lingui-id: USk6gH
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
+msgstr "Zobrazovat komponenty front-endu v klientech AI, které podporují aplikace MCP, jako jsou Claude a ChatGPT, když je nástroj zobrazí."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

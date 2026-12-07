@@ -1,7 +1,8 @@
+import { SDK_CLIENT_IMPORT_SPECIFIERS } from 'twenty-shared/application';
+
 import { fetchComponentSource } from '@/host/component-source/utils/fetchComponentSource';
 import { fetchFrontComponentSources } from '@/host/component-source/utils/fetchFrontComponentSources';
 import { fetchSdkClientSources } from '@/host/component-source/utils/fetchSdkClientSources';
-import { SDK_CLIENT_IMPORT_SPECIFIERS } from '@/constants/SdkClientImportSpecifiers';
 
 jest.mock('@/host/component-source/utils/fetchComponentSource', () => ({
   fetchComponentSource: jest.fn(),
@@ -19,7 +20,7 @@ const SDK_CLIENT_URLS = {
   metadata: 'https://api.twenty.com/rest/sdk-client/metadata',
 };
 const SDK_CLIENT_SOURCES = { core: 'core source', metadata: 'metadata source' };
-const SOURCE_IMPORTING_SDK_CLIENT = `import { CoreApiClient } from '${SDK_CLIENT_IMPORT_SPECIFIERS[0]}';`;
+const SOURCE_IMPORTING_SDK_CLIENT = `import { CoreApiClient } from '${SDK_CLIENT_IMPORT_SPECIFIERS.core}';`;
 const SOURCE_WITHOUT_IMPORTS = 'export default () => {};';
 
 const mockedFetchComponentSource = jest.mocked(fetchComponentSource);
