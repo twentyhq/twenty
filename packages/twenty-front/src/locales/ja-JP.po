@@ -4423,6 +4423,7 @@ msgid "App deleted successfully"
 msgstr "アプリが正常に削除されました"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "アプリイベント"
