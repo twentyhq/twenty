@@ -226,6 +226,8 @@ export class CoreWorkflowMutationWorkspaceService {
       coreWorkflowId: duplicatedCoreWorkflowId,
       trigger,
       steps,
+      requesterUserWorkspaceId: null,
+      isCopyOfSavedSteps: true,
     });
 
     const duplicatedCoreWorkflow =
@@ -277,6 +279,9 @@ export class CoreWorkflowMutationWorkspaceService {
         workspaceId,
         coreWorkflowId: coreWorkflow.id,
         ...content,
+        requesterUserWorkspaceId:
+          getUserWorkspaceIdFromAuthContext(authContext) ?? null,
+        isCopyOfSavedSteps: false,
       });
 
       return { coreWorkflow, coreWorkflowVersionId };
@@ -294,11 +299,15 @@ export class CoreWorkflowMutationWorkspaceService {
     coreWorkflowId,
     trigger,
     steps,
+    requesterUserWorkspaceId,
+    isCopyOfSavedSteps,
   }: {
     workspaceId: string;
     coreWorkflowId: string;
     trigger: WorkflowTrigger | null;
     steps: WorkflowAction[] | null;
+    requesterUserWorkspaceId: string | null;
+    isCopyOfSavedSteps: boolean;
   }): Promise<string> {
     const initialDraft = await this.coreWorkflowVersionRepository.findOne(
       workspaceId,
@@ -326,6 +335,8 @@ export class CoreWorkflowMutationWorkspaceService {
       expectedVersion: initialDraft,
       trigger,
       steps,
+      requesterUserWorkspaceId,
+      isCopyOfSavedSteps,
     });
 
     return initialDraft.id;

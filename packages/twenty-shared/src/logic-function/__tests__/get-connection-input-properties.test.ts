@@ -1,7 +1,7 @@
 import { getConnectionInputProperties } from '@/logic-function/get-connection-input-properties';
 
 describe('getConnectionInputProperties', () => {
-  it('lists the connection inputs with their provider', () => {
+  it('lists the connection inputs with their provider and value', () => {
     expect(
       getConnectionInputProperties({
         inputSchema: [
@@ -17,15 +17,18 @@ describe('getConnectionInputProperties', () => {
             },
           },
         ],
+        input: { sender: 'connection-id', messageText: 'Hello' },
       }),
     ).toEqual([
       {
         propertyPath: ['sender'],
         connectionProviderUniversalIdentifier: 'linkedin',
+        value: 'connection-id',
       },
       {
         propertyPath: ['fallbackSender'],
         connectionProviderUniversalIdentifier: undefined,
+        value: undefined,
       },
     ]);
   });
@@ -44,22 +47,25 @@ describe('getConnectionInputProperties', () => {
             },
           },
         ],
+        input: { options: { sender: 'connection-id' } },
       }),
     ).toEqual([
       {
         propertyPath: ['options', 'sender'],
         connectionProviderUniversalIdentifier: undefined,
+        value: 'connection-id',
       },
     ]);
   });
 
   it('returns nothing without an object input schema', () => {
-    expect(getConnectionInputProperties({ inputSchema: undefined })).toEqual(
-      [],
-    );
+    expect(
+      getConnectionInputProperties({ inputSchema: undefined, input: {} }),
+    ).toEqual([]);
     expect(
       getConnectionInputProperties({
         inputSchema: [{ type: 'string' }],
+        input: {},
       }),
     ).toEqual([]);
   });

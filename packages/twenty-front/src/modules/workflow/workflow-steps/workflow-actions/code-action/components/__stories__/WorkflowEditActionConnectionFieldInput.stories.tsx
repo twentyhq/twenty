@@ -117,6 +117,19 @@ const meta: Meta<typeof WorkflowEditActionConnectionFieldInput> = {
         graphql.query('MyCalendarChannels', () =>
           HttpResponse.json({ data: { myCalendarChannels: [] } }),
         ),
+        graphql.query('WorkflowStepConnectedAccountHandle', () =>
+          HttpResponse.json({
+            data: {
+              workflowStepConnectedAccountHandle: {
+                __typename: 'ConnectedAccountHandleDTO',
+                id: '20202020-0000-4000-8000-00000000a099',
+                handle: 'jane-doe',
+                provider: ConnectedAccountProvider.APP,
+                handleAliases: null,
+              },
+            },
+          }),
+        ),
         graphql.query('ApplicationConnectionProviders', () =>
           HttpResponse.json({
             data: {
@@ -173,6 +186,6 @@ export const AnotherMembersAccount: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText("Another member's account")).toBeVisible();
+    expect(await canvas.findByText('jane-doe')).toBeVisible();
   },
 };

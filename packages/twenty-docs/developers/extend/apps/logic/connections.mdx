@@ -572,7 +572,7 @@ const inputSchema: InputJsonSchema = {
 };
 ```
 
-The workflow builder shows it as a list of this app's connections the member can use: their own and those shared with the workspace. The step stores the chosen connection id, so the handler receives it as the input value:
+The workflow builder shows it as a list of this app's connections the member can use: their own and those shared with the workspace. When the step is saved, Twenty rejects a new value that is another member's personal connection, a connection of another app or provider, or a variable. A connection the step already holds stays, so other members can edit the step, and switch it to their own connection, but not back. Every run, automated ones included, uses the stored connection, so the handler receives its id as the input value:
 
 ```ts
 import { getConnection } from 'twenty-sdk/logic-function';

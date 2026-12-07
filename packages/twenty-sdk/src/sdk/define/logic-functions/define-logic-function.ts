@@ -122,6 +122,7 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
 
   for (const { propertyPath } of getConnectionInputProperties({
     inputSchema: config.workflowActionTriggerSettings?.inputSchema,
+    input: undefined,
   }).filter(
     ({ connectionProviderUniversalIdentifier }) =>
       !isNonEmptyString(connectionProviderUniversalIdentifier),
