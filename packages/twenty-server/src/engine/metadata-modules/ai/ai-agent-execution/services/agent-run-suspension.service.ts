@@ -33,7 +33,6 @@ import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
-import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
 import { buildToolCallStatusCondition } from 'src/engine/metadata-modules/ai/ai-history/utils/build-tool-call-status-condition.util';
 import {
   AiException,
@@ -69,8 +68,6 @@ export class AgentRunSuspensionService {
     private readonly wakeUpRepository: WorkspaceScopedRepository<PendingWakeUpEntity>,
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
-    @InjectAgentHistoryRepository('agentMessage')
-    private readonly messageRepository: AgentHistoryRepository<AgentMessageWorkspaceEntity>,
     @InjectAgentHistoryRepository('agentMessagePart')
     private readonly messagePartRepository: AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
     private readonly threadLifecycleService: AgentChatThreadLifecycleService,
@@ -372,40 +369,37 @@ export class AgentRunSuspensionService {
     threadId: string;
     outcome: Parameters<typeof buildWaitOutcomeToolOutput>[0];
   }): Promise<void> {
-    const messages = await this.messageRepository.find(workspaceId, {
-      where: { threadId },
-      select: ['id'],
-    });
-
-    if (!isNonEmptyArray(messages)) {
-      return;
-    }
-
     const pendingWaitParts = await this.messagePartRepository.find(
       workspaceId,
       {
         where: {
-          messageId: In(messages.map(({ id }) => id)),
+          message: { threadId },
           toolName: In(AGENT_WAIT_TOOL_NAMES),
           toolOutput: buildToolCallStatusCondition('pending'),
         },
         select: ['id', 'messageId'],
       },
     );
-    const waitOutcomeToolOutput = buildWaitOutcomeToolOutput(outcome);
-    const closedWaitMessageIds = new Set<string>();
 
-    for (const { id, messageId } of pendingWaitParts) {
-      const { affected } = await this.messagePartRepository.update(
-        workspaceId,
-        { id, toolOutput: buildToolCallStatusCondition('pending') },
-        { toolOutput: waitOutcomeToolOutput },
-      );
-
-      if (affected > 0) {
-        closedWaitMessageIds.add(messageId);
-      }
+    if (!isNonEmptyArray(pendingWaitParts)) {
+      return;
     }
+
+    const { generatedMaps: closedWaitParts } =
+      await this.messagePartRepository.update(
+        workspaceId,
+        {
+          id: In(pendingWaitParts.map(({ id }) => id)),
+          toolOutput: buildToolCallStatusCondition('pending'),
+        },
+        { toolOutput: buildWaitOutcomeToolOutput(outcome) },
+      );
+    const closedWaitPartIds = new Set(closedWaitParts.map(({ id }) => id));
+    const closedWaitMessageIds = new Set(
+      pendingWaitParts
+        .filter(({ id }) => closedWaitPartIds.has(id))
+        .map(({ messageId }) => messageId),
+    );
 
     for (const messageId of closedWaitMessageIds) {
       // the turn only shows what happened, so failing to end it must not fail the run or its release
