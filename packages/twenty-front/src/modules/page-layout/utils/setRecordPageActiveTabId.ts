@@ -16,7 +16,7 @@ export const setRecordPageActiveTabId = ({
 }: {
   recordId: string;
   objectNameSingular: string;
-  tabId: string;
+  tabId: string | null;
   store: ReturnType<typeof getDefaultStore>;
 }) => {
   // Dashboards resolve their page layout from record data, not object metadata

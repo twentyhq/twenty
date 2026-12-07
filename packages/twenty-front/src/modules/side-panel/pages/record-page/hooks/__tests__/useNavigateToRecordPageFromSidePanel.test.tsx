@@ -30,6 +30,7 @@ const navigateAppMock = jest.fn<
 );
 const closeSidePanelMenuMock = jest.fn();
 const closeDropdownMock = jest.fn();
+const setRecordPageActiveTabIdMock = jest.fn();
 
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => navigateAppMock,
@@ -43,6 +44,11 @@ jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
 
 jest.mock('@/ui/layout/dropdown/hooks/useCloseDropdown', () => ({
   useCloseDropdown: () => ({ closeDropdown: closeDropdownMock }),
+}));
+
+jest.mock('@/page-layout/utils/setRecordPageActiveTabId', () => ({
+  setRecordPageActiveTabId: (params: unknown) =>
+    setRecordPageActiveTabIdMock(params),
 }));
 
 const PAGE_INSTANCE_ID = 'side-panel-page-instance-id';
@@ -157,6 +163,30 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       getSidePanelCommandMenuDropdownIdFromCommandMenuId(
         `${computeRecordShowComponentInstanceId(RECORD_ID)}-${PAGE_INSTANCE_ID}`,
       ),
+    );
+  });
+
+  it('forgets the tab the full page kept from an earlier visit', () => {
+    const { result } = renderNavigateToRecordPage({
+      currentRoutedPath: getAppPath(AppPath.RecordShowPage, {
+        objectNameSingular: StandardObjectNameSingular.Company,
+        objectRecordId: RECORD_ID,
+      }),
+    });
+
+    act(() => {
+      result.current.navigateToRecordPage({
+        objectNameSingular: StandardObjectNameSingular.Company,
+        recordId: RECORD_ID,
+      });
+    });
+
+    expect(setRecordPageActiveTabIdMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recordId: RECORD_ID,
+        objectNameSingular: StandardObjectNameSingular.Company,
+        tabId: null,
+      }),
     );
   });
 

@@ -5,6 +5,7 @@ import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
+import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -57,6 +58,13 @@ export const useNavigateToRecordPageFromSidePanel = () => {
             }),
           )
         : undefined;
+
+      setRecordPageActiveTabId({
+        recordId,
+        objectNameSingular,
+        tabId: null,
+        store,
+      });
 
       navigateApp(
         AppPath.RecordShowPage,
