@@ -366,7 +366,6 @@ export class DatabaseToolProvider implements ToolProvider {
 
     const resolveRelationTargets = this.buildRelationTargetsResolver({
       flatObjects: allFlatObjects,
-      resolveFields,
       principals,
       isReadExplicitlyGranted: (objectMetadataId) =>
         !requireExplicitObjectGrants ||
@@ -559,12 +558,10 @@ export class DatabaseToolProvider implements ToolProvider {
   // Relation filters expose the target's fields, so only targets the role can read are offered
   private buildRelationTargetsResolver({
     flatObjects,
-    resolveFields,
     principals,
     isReadExplicitlyGranted,
   }: {
     flatObjects: FlatObjectMetadata[];
-    resolveFields: (flatObject: FlatObjectMetadata) => FlatFieldMetadata[];
     principals: PermissionsPrincipalsWithRolesContext;
     isReadExplicitlyGranted: (objectMetadataId: string) => boolean;
   }): (
@@ -587,20 +584,12 @@ export class DatabaseToolProvider implements ToolProvider {
 
       const relationTargetEntries = await Promise.all(
         [...targetFlatObjects].map(async (flatObject) => {
-          const objectQuestion = {
-            principals,
-            objectMetadataId: flatObject.id,
-          };
-          const [canReadRecords, unreadableFieldMetadataIds] =
-            await Promise.all([
-              this.recordPermissionsReadService.canAccessSomeRecords({
-                ...objectQuestion,
-                operationType: 'read',
-              }),
-              this.recordFieldPermissionsReadService.findUnreadableFields(
-                objectQuestion,
-              ),
-            ]);
+          const canReadRecords =
+            await this.recordPermissionsReadService.canAccessSomeRecords({
+              principals,
+              objectMetadataId: flatObject.id,
+              operationType: 'read',
+            });
 
           if (!canReadRecords) {
             return undefined;
@@ -610,9 +599,8 @@ export class DatabaseToolProvider implements ToolProvider {
             flatObject.id,
             {
               nameSingular: flatObject.nameSingular,
+              namePlural: flatObject.namePlural,
               isSystem: flatObject.isSystem,
-              fields: resolveFields(flatObject),
-              unreadableFieldMetadataIds,
             },
           ] as const;
         }),

@@ -30,42 +30,36 @@ const getStageFieldMock = (value: string) =>
     options: [{ id: value, value, label: value, color: 'blue', position: 0 }],
   });
 
+const COMPANY_RELATION_FILTER = {
+  description:
+    'Filter by fields of the related company: same field filters as find_many_companies, without its relation filters',
+  type: 'object',
+};
+
 const RELATION_TARGETS: RelationTargetObjectMetadataById = new Map([
   [
     'company-id',
-    {
-      nameSingular: 'company',
-      isSystem: false,
-      fields: [
-        getToolSchemaFieldMock({ name: 'name', type: FieldMetadataType.TEXT }),
-        getToolSchemaFieldMock({
-          name: 'employees',
-          type: FieldMetadataType.NUMBER,
-        }),
-        getRelationFieldMock({
-          name: 'accountOwner',
-          relationType: RelationType.MANY_TO_ONE,
-          relationTargetObjectMetadataId: 'workspace-member-id',
-        }),
-      ],
-      unreadableFieldMetadataIds: new Set(['field-id-employees']),
-    },
+    { nameSingular: 'company', namePlural: 'companies', isSystem: false },
   ],
   [
     'opportunity-id',
     {
       nameSingular: 'opportunity',
+      namePlural: 'opportunities',
       isSystem: false,
-      fields: [getStageFieldMock('PROPOSAL')],
     },
   ],
   [
     'workspace-member-id',
-    { nameSingular: 'workspaceMember', isSystem: true, fields: [] },
+    {
+      nameSingular: 'workspaceMember',
+      namePlural: 'workspaceMembers',
+      isSystem: true,
+    },
   ],
   [
     'task-target-id',
-    { nameSingular: 'taskTarget', isSystem: true, fields: [] },
+    { nameSingular: 'taskTarget', namePlural: 'taskTargets', isSystem: true },
   ],
 ]);
 
@@ -132,30 +126,13 @@ describe('generateRecordFilterJsonSchema', () => {
     expect(properties.company).toBeUndefined();
   });
 
-  it('should filter a many-to-one relation by the readable fields of the related record, one hop deep', () => {
+  it('should point a many-to-one relation filter at the find tool of the related object', () => {
     const { properties, definitions } = generateSchema(RELATION_TARGETS);
 
-    expect(properties.company).toEqual({
-      description: 'Filter by fields of the related company',
-      $ref: '#/$defs/company_RecordFilter',
-    });
-    expect(properties.previousCompany).toMatchObject({
-      $ref: '#/$defs/company_RecordFilter',
-    });
-    expect(properties.targetCompany).toMatchObject({
-      $ref: '#/$defs/company_RecordFilter',
-    });
-    expect(definitions.company_RecordFilter.properties).toEqual({
-      name: { $ref: '#/$defs/TextFilter' },
-      accountOwnerId: { $ref: '#/$defs/UuidFilter' },
-      or: expect.objectContaining({
-        items: { $ref: '#/$defs/company_RecordFilter' },
-      }),
-      and: expect.objectContaining({
-        items: { $ref: '#/$defs/company_RecordFilter' },
-      }),
-      not: expect.objectContaining({ $ref: '#/$defs/company_RecordFilter' }),
-    });
+    expect(properties.company).toEqual(COMPANY_RELATION_FILTER);
+    expect(properties.previousCompany).toEqual(COMPANY_RELATION_FILTER);
+    expect(properties.targetCompany).toEqual(COMPANY_RELATION_FILTER);
+    expect(Object.keys(definitions)).not.toContain('company_RecordFilter');
   });
 
   it('should match one-to-many relations when any related record matches, except to system objects', () => {
@@ -163,24 +140,12 @@ describe('generateRecordFilterJsonSchema', () => {
 
     expect(properties.opportunities).toEqual({
       description:
-        'Filter by fields of related opportunity records (matches if at least one does)',
-      $ref: '#/$defs/opportunity_RecordFilter',
+        'Filter by fields of related opportunity records (matches if at least one does): same field filters as find_many_opportunities, without its relation filters',
+      type: 'object',
     });
     expect(properties.taskTargets).toBeUndefined();
     expect(properties.owner).toMatchObject({
-      $ref: '#/$defs/workspaceMember_RecordFilter',
-    });
-  });
-
-  it('should namespace option filters of the related object', () => {
-    const { properties, definitions } = generateSchema(RELATION_TARGETS);
-
-    expect(properties.stage).toEqual({ $ref: '#/$defs/stageFilter' });
-    expect(definitions.stageFilter.properties?.eq).toMatchObject({
-      enum: ['LEAD'],
-    });
-    expect(definitions.opportunity_stageFilter.properties?.eq).toMatchObject({
-      enum: ['PROPOSAL'],
+      description: expect.stringContaining('find_many_workspace_members'),
     });
   });
 
