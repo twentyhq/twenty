@@ -11,13 +11,20 @@ export const installGrantApprovalApplicationVersion = async ({
   version: string;
 }): Promise<string> => {
   const { applicationUniversalIdentifier } = manifestInput;
+  const manifest = buildGrantApprovalManifest(manifestInput);
 
   const tarball = await createAppTarball({
-    'manifest.json': JSON.stringify(buildGrantApprovalManifest(manifestInput)),
+    'manifest.json': JSON.stringify(manifest),
     'package.json': JSON.stringify({
       name: `test-application-grant-approval-${applicationUniversalIdentifier}`,
       version,
     }),
+    ...Object.fromEntries(
+      manifest.logicFunctions.map(({ builtHandlerPath }) => [
+        builtHandlerPath,
+        'export const handler = async () => {};',
+      ]),
+    ),
   });
 
   const { errors: uploadErrors } = await uploadAppTarball({

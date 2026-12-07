@@ -104,10 +104,10 @@ describe('Calendar import transient database errors (integration)', () => {
     expect(channelState.throttleFailureCount).toBe(0);
   }, 120000);
 
-  it('should reschedule the calendar channel when the import transaction is killed by the idle-in-transaction timeout', async () => {
+  it('should reschedule the calendar channel when the import transaction is killed by the idle-in-transaction timeout, then import the same batch on the next run', async () => {
     await fetchOneEvent();
 
-    jest
+    const writeCalendarEventParticipantsSpy = jest
       .spyOn(calendarEventParticipantService, 'writeCalendarEventParticipants')
       .mockImplementation(async ({ transactionScope }) => {
         await transactionScope.executeRawQuery(
@@ -126,6 +126,17 @@ describe('Calendar import transient database errors (integration)', () => {
       CalendarChannelSyncStage.CALENDAR_EVENTS_IMPORT_PENDING,
     );
     expect(channelState.syncStatus).toBe(CalendarChannelSyncStatus.ONGOING);
+
+    writeCalendarEventParticipantsSpy.mockRestore();
+
+    await runCalendarChannelEventsImport(channel.calendarChannelId);
+
+    const retriedChannelState = await queryCalendarChannel(channel);
+
+    expect(retriedChannelState.throttleFailureCount).toBe(0);
+    expect(retriedChannelState.syncStatus).toBe(
+      CalendarChannelSyncStatus.ACTIVE,
+    );
   }, 120000);
 
   it('should have ended the import transaction before the contact creation job is enqueued and the participants are matched', async () => {

@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { type ToolSet } from 'ai';
 import {
   type AiDataPolicy,
+  EXECUTE_TOOL_TOOL_NAME,
   PROPOSE_TOOL_CALL_TOOL_NAME,
   type ProposeToolCallToolInput,
   type ToolCategory,
@@ -11,10 +12,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { buildRecordToolSurface } from 'src/engine/core-modules/tool-provider/utils/build-record-tool-surface.util';
-import {
-  createExecuteToolTool,
-  EXECUTE_TOOL_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import { createExecuteToolTool } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import {
   createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,

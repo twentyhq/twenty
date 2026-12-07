@@ -7,42 +7,67 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Prezentare generală
 
-Cozile facilitează desfășurarea operațiunilor asincrone. Acestea pot fi folosite pentru a efectua sarcini de fundal precum trimiterea unui e-mail de bun venit la înregistrare.
-Fiecare caz de utilizare va avea propria clasă de coadă extinsă din `MessageQueueServiceBase`.
+Cozile execută activități asincron în procesul worker, de exemplu trimiterea de e-mailuri, sincronizarea calendarelor sau rularea fluxurilor de lucru.
 
-În prezent, acceptăm doar `bull-mq`[bull-mq](https://bullmq.io/) ca driver de coadă.
+Cozile sunt susținute de [BullMQ](https://bullmq.io/) pe Redis. Codul se află în `packages/twenty-server/src/engine/core-modules/message-queue`.
 
-## Pași pentru a crea și utiliza o coadă nouă
+## Adăugarea unei sarcini
 
-1. Adăugați un nume pentru noua coadă sub enum `MESSAGE_QUEUES`.
-2. Furnizează implementarea de tip factory a cozii, folosind numele cozii ca token de dependență.
-3. Injectează coada pe care ai creat-o în modulul/serviciul necesar, folosind numele cozii ca token de dependență.
-4. Adăugați o clasă lucrător cu injectare bazată pe simbol, la fel ca producătorul.
+Majoritatea funcționalităților reutilizează o coadă existentă. Fiecare coadă este listată în enum-ul `MessageQueue` din `message-queue.constants.ts` (`emailQueue`, `workflowQueue`, `calendarQueue`, ...).
 
-### Exemplu de utilizare
+1. Scrieți o clasă de procesor. `@Processor` denumește coada, iar `@Process` denumește sarcina:
 
 ```ts
-class Resolver {
-  constructor(@Inject(MESSAGE_QUEUES.custom) private queue: MessageQueueService) {}
+@Processor(MessageQueue.emailQueue)
+export class SendReminderJob {
+  constructor(private readonly reminderService: ReminderService) {}
 
-  async onSomeAction() {
-    //business logic
-    await this.queue.add(someData);
+  @Process(SendReminderJob.name)
+  async handle(data: SendReminderJobData): Promise<void> {
+    await this.reminderService.send(data);
   }
 }
+```
 
-//async worker
-class CustomWorker {
-  constructor(@Inject(MESSAGE_QUEUES.custom) private queue: MessageQueueService) {
-    this.initWorker();
-  }
+2. Înregistrați procesorul ca provider în `JobsModule` (`message-queue/jobs.module.ts`) sau într-un modul pe care îl importă `JobsModule`.
 
-  async initWorker() {
-    await this.queue.work(async ({ id, data }) => {
-      //worker logic
-    });
+3. Injetați coada acolo unde puneți sarcini în coadă și adăugați o sarcină după nume:
+
+```ts
+@Injectable()
+export class ReminderScheduler {
+  constructor(
+    @InjectMessageQueue(MessageQueue.emailQueue)
+    private readonly messageQueueService: MessageQueueService,
+  ) {}
+
+  async schedule(data: SendReminderJobData) {
+    await this.messageQueueService.add<SendReminderJobData>(
+      SendReminderJob.name,
+      data,
+      { workspaceId: data.workspaceId, isWorkspaceJob: true },
+    );
   }
 }
+```
+
+Fiecare sarcină trebuie să își declare domeniul în opțiuni: `{ workspaceId, isWorkspaceJob: true }` pentru activități care aparțin unui spațiu de lucru sau `{ isSystemJob: true }` pentru activități la nivelul întregii instanțe. Opțiunile acceptă și `id` (pentru a evita sarcinile în așteptare duplicate), `delay`, `priority`, `retryLimit` și `backoff`.
+
+Pentru sarcini recurente, scrieți o comandă cron care apelează `messageQueueService.addCron()` și adăugați-o la `CronRegisterAllCommand` (`database/commands/cron-register-all.command.ts`), astfel încât `cron:register:all` să o preia.
+
+## Adăugarea unei cozi
+
+Adăugați o coadă numai atunci când o sarcină are nevoie de propria concurență sau de propriile limite.
+
+1. Adăugați numele cozii în enum-ul `MessageQueue`.
+2. Adăugați setările worker-ului acesteia (`concurrency`, `lockDuration`, `maxStalledCount`, ...) la `MESSAGE_QUEUE_WORKER_CONFIG` în `message-queue-worker-config.constant.ts`. Compilarea eșuează dacă o coadă lipsește din acesta.
+
+## Rularea worker-ului
+
+Sarcinile rulează numai când un worker este activ:
+
+```bash
+npx nx run twenty-server:worker
 ```
 
 <PageBanner illustration="card-page-background-jobs" />

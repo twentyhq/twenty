@@ -8,175 +8,131 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Quando hai bisogno di ascoltare un tasto di scelta rapida, normalmente useresti l'evento `onKeyDown`.
 
-In `twenty-front`, tuttavia, potresti avere conflitti tra gli stessi tasti di scelta rapida che sono utilizzati in componenti diversi, montati nello stesso momento.
+In `twenty-front`, tuttavia, lo stesso tasto di scelta rapida può essere utilizzato da diversi componenti montati contemporaneamente.
 
-Ad esempio, se hai una pagina che ascolta il tasto Invio, e una modale che ascolta lo stesso tasto, con un componente Select all'interno della modale che ascolta il tasto Invio, potresti avere un conflitto quando tutti sono montati contemporaneamente.
+Ad esempio, una pagina che ascolta Invio, una finestra modale sopra di essa che ascolta Invio e un selettore all'interno di tale finestra modale che ascolta anch'esso Invio. Dovrebbe reagire solo l'elemento con cui l'utente sta interagendo.
 
-## L'hook `useScopedHotkeys`
+Twenty risolve questo problema con uno **stack di focus** e due hook basati su [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app/docs/intro):
 
-Per gestire questo problema, abbiamo un hook personalizzato che rende possibile ascoltare i tasti di scelta rapida senza alcun conflitto.
+* `useHotkeysOnFocusedElement`: si attiva solo quando un determinato elemento di focus si trova in cima allo stack di focus.
+* `useGlobalHotkeys`: si attiva indipendentemente dal focus, a meno che l'elemento attivo non disabiliti i tasti di scelta rapida globali.
 
-Lo posizioni in un componente, e ascolterà i tasti solo quando il componente è montato E quando l'**ambito del tasto di scelta rapida** specificato è attivo.
+## Lo stack di focus
 
-## Come ascoltare i tasti di scelta rapida nella pratica?
+Lo stack di focus è un atomo Jotai (`focusStackState`) che contiene un elenco ordinato di elementi di focus. L'ultimo elemento è quello che ha attualmente il focus.
 
-Sono coinvolti due passaggi nell'impostazione dell'ascolto dei tasti di scelta rapida:
+Ogni elemento ha:
 
-1. Imposta l'[ambito del tasto di scelta rapida](#what-is-a-hotkey-scope) che ascolterà i tasti di scelta rapida
-2. Usa l'hook `useScopedHotkeys` per ascoltare i tasti di scelta rapida
+* un `focusId`, l'identificatore a cui sono associati i tasti di scelta rapida
+* un `component` con un `type` (un `FocusComponentType`, ad esempio `MODAL`, `DROPDOWN` o `SIDE_PANEL`) e un `instanceId`
+* un `globalHotkeysConfig` che decide quali tasti di scelta rapida globali restano attivi mentre questo elemento ha il focus
 
-Configurare gli ambiti dei tasti di scelta rapida è necessario anche in pagine semplici, perché altri elementi dell'interfaccia utente come il menu a sinistra o il menu dei comandi potrebbero anch'essi ascoltare i tasti di scelta rapida.
+Non scrivere mai direttamente nell'atomo. Usa gli hook in `@/ui/utilities/focus/hooks`:
 
-## Casi d'uso per i tasti di scelta rapida
+| Hook                                                  | Usalo per                                                                                    |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `usePushFocusItemToFocusStack`                        | Assegnare il focus a un elemento. L'aggiunta di un `focusId` esistente lo sposta in cima.    |
+| `useRemoveFocusItemFromFocusStackById`                | Rilasciare il focus quando l'elemento si chiude.                                             |
+| `useRemoveFocusItemFromFocusStackOnUnmount`           | Rilasciare automaticamente il focus quando il componente viene smontato.                     |
+| `useRemoveLastFocusItemFromFocusStackByComponentType` | Rilasciare l'ultimo elemento di un determinato tipo di componente.                           |
+| `useResetFocusStackToFocusItem`                       | Sostituire l'intero stack con un singolo elemento, ad esempio quando si naviga a una pagina. |
 
-In generale, avrai due casi d'uso che richiedono tasti di scelta rapida:
+Le pagine utilizzano gli ID dell'enumerazione `PageFocusId` (`RecordIndex`, `RecordShowPage`, `Settings`, ...) come ID di focus.
 
-1. In una pagina o un componente montato in una pagina
-2. In un componente di tipo modale che prende il focus a causa di un'azione dell'utente
+## Ascoltare i tasti di scelta rapida su un elemento attivo
 
-Il secondo caso d'uso può verificarsi in modo ricorsivo: ad esempio, un menu a tendina in una modale.
-
-### Ascoltare i tasti di scelta rapida in una pagina
-
-Esempio:
-
-```tsx
-const PageListeningEnter = () => {
-  const {
-    setHotkeyScopeAndMemorizePreviousScope,
-    goBackToPreviousHotkeyScope,
-  } = usePreviousHotkeyScope();
-
-  // 1. Set the hotkey scope in a useEffect
-  useEffect(() => {
-    setHotkeyScopeAndMemorizePreviousScope(
-      ExampleHotkeyScopes.ExampleEnterPage,
-    );
-
-    // Revert to the previous hotkey scope when the component is unmounted
-    return () => {
-      goBackToPreviousHotkeyScope();
-    };
-  }, [goBackToPreviousHotkeyScope, setHotkeyScopeAndMemorizePreviousScope]);
-
-  // 2. Use the useScopedHotkeys hook
-  useScopedHotkeys(
-    Key.Enter,
-    () => {
-      // Some logic executed on this page when the user presses Enter
-      // ...
-    },
-    ExampleHotkeyScopes.ExampleEnterPage,
-  );
-
-  return <div>My page that listens for Enter</div>;
-};
-```
-
-### Ascoltare i tasti di scelta rapida in un componente di tipo modale
-
-Per questo esempio utilizzeremo un componente modale che ascolta il tasto Esc per segnalare al suo genitore di chiuderlo.
-
-Qui l'interazione dell'utente sta cambiando l'ambito.
+Aggiungi un elemento di focus quando l'elemento si apre, rilascialo quando si chiude e associa i tasti di scelta rapida al suo `focusId`:
 
 ```tsx
+const MY_MODAL_FOCUS_ID = 'my-modal';
+
 const ExamplePageWithModal = () => {
-  const [showModal, setShowModal] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const {
-    setHotkeyScopeAndMemorizePreviousScope,
-    goBackToPreviousHotkeyScope,
-  } = usePreviousHotkeyScope();
+  const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
+  const { removeFocusItemFromFocusStackById } =
+    useRemoveFocusItemFromFocusStackById();
 
   const handleOpenModalClick = () => {
-    // 1. Set the hotkey scope when user opens the modal
-    setShowModal(true);
-    setHotkeyScopeAndMemorizePreviousScope(
-      ExampleHotkeyScopes.ExampleModal,
-    );
+    setIsModalOpen(true);
+    pushFocusItemToFocusStack({
+      focusId: MY_MODAL_FOCUS_ID,
+      component: {
+        type: FocusComponentType.MODAL,
+        instanceId: MY_MODAL_FOCUS_ID,
+      },
+    });
   };
 
   const handleModalClose = () => {
-    // 1. Revert to the previous hotkey scope when the modal is closed
-    setShowModal(false);
-    goBackToPreviousHotkeyScope();
+    setIsModalOpen(false);
+    removeFocusItemFromFocusStackById({ focusId: MY_MODAL_FOCUS_ID });
   };
 
-  return <div>
-    <h1>My page with a modal</h1>
-    <button onClick={handleOpenModalClick}>Open modal</button>
-    {showModal && <MyModalComponent onClose={handleModalClose} />}
-  </div>;
-};
-```
-
-Poi nel componente modale:
-
-```tsx
-const MyDropdownComponent = ({ onClose }: { onClose: () => void }) => {
-  // 2. Use the useScopedHotkeys hook to listen for Escape.
-  // Note that escape is a common hotkey that could be used by many other components
-  // So it's important to use a hotkey scope to avoid conflicts
-  useScopedHotkeys(
-    Key.Escape,
-    () => {
-      onClose()
-    },
-    ExampleHotkeyScopes.ExampleModal,
+  return (
+    <>
+      <button onClick={handleOpenModalClick}>Open modal</button>
+      {isModalOpen && <MyModal onClose={handleModalClose} />}
+    </>
   );
-
-  return <div>My modal component</div>;
 };
 ```
 
-È importante utilizzare questo schema quando non sei sicuro che l'utilizzo di useEffect con mount/unmount sarà sufficiente per evitare conflitti.
-
-Quei conflitti possono essere difficili da debug, e potrebbe accadere più spesso che no con useEffects.
-
-## Che cos'è un ambito del tasto di scelta rapida?
-
-Un ambito del tasto di scelta rapida è una stringa che rappresenta un contesto in cui i tasti di scelta rapida sono attivi. È generalmente codificato come un enum.
-
-Quando cambi l'ambito del tasto di scelta rapida, i tasti di scelta rapida che ascoltano questo ambito saranno abilitati e i tasti che ascoltano altri ambiti saranno disabilitati.
-
-Puoi impostare solo un ambito alla volta.
-
-Ad esempio, gli ambiti dei tasti di scelta rapida per ogni pagina sono definiti nell'enum `PageHotkeyScope`:
+Poi nella finestra modale:
 
 ```tsx
-export enum PageHotkeyScope {
-  Settings = 'settings',
-  CreateWorkspace = 'create-workspace',
-  SignInUp = 'sign-in-up',
-  CreateProfile = 'create-profile',
-  PlanRequired = 'plan-required',
-  ShowPage = 'show-page',
-  PersonShowPage = 'person-show-page',
-  CompanyShowPage = 'company-show-page',
-  CompaniesPage = 'companies-page',
-  PeoplePage = 'people-page',
-  OpportunitiesPage = 'opportunities-page',
-  ProfilePage = 'profile-page',
-  WorkspaceMemberPage = 'workspace-member-page',
-  TaskPage = 'task-page',
-}
+const MyModal = ({ onClose }: { onClose: () => void }) => {
+  useHotkeysOnFocusedElement({
+    keys: [Key.Escape],
+    callback: onClose,
+    focusId: MY_MODAL_FOCUS_ID,
+    dependencies: [onClose],
+  });
+
+  return <div>My modal</div>;
+};
 ```
 
-Internamente, l'ambito selezionato attualmente viene memorizzato in un atomo Jotai condiviso in tutta l'applicazione:
+Se all'interno della finestra modale si apre un menu a discesa, questo aggiunge il proprio elemento di focus in cima. Il gestore di Escape della finestra modale smette di attivarsi finché il menu a discesa non rilascia il focus.
+
+I menu a discesa (`useOpenDropdown`) e le finestre di dialogo (`useDialog`) gestiscono già i propri elementi di focus. Devi aggiungere e rimuovere personalmente gli elementi di focus solo quando crei un nuovo elemento attivabile.
+
+## Tasti di scelta rapida globali
+
+Usa `useGlobalHotkeys` per le scorciatoie che devono funzionare ovunque, ad esempio per aprire il menu dei comandi:
 
 ```tsx
-export const currentHotkeyScopeState = createState<HotkeyScope>({
-  key: 'currentHotkeyScopeState',
-  defaultValue: INITIAL_HOTKEYS_SCOPE,
+useGlobalHotkeys({
+  keys: ['ctrl+k', 'meta+k'],
+  callback: openCommandMenu,
+  containsModifier: true,
+  dependencies: [openCommandMenu],
 });
 ```
 
-Ma questo atomo non dovrebbe mai essere gestito manualmente! Vedremo come usarlo nella sezione successiva.
+Imposta `containsModifier` su `true` quando i tasti includono un modificatore come Ctrl o Cmd. Passa `enableOnSettingsPage: true` per mantenere attivo un tasto di scelta rapida nelle pagine delle impostazioni.
 
-## Come funziona internamente?
+Il `globalHotkeysConfig` dell'elemento attivo controlla quali tasti di scelta rapida globali continuano ad attivarsi:
 
-Abbiamo creato un sottile wrapper su [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app/docs/intro) che lo rende più performante ed evita rendering non necessari.
+* `enableGlobalHotkeysWithModifiers`: mantiene attivi i tasti di scelta rapida come `Cmd+K`. Il valore predefinito è `true`.
+* `enableGlobalHotkeysConflictingWithKeyboard`: mantiene attivi i tasti di scelta rapida senza modificatori. Impostalo su `false` per gli input di testo, in modo che digitare una lettera non attivi una scorciatoia. Il valore predefinito è `true`.
+* `enableGlobalEscapeHotkeysConflictingWithKeyboard`: consente comunque un Escape globale quando l'opzione precedente è `false`.
 
-Creiamo anche un atomo Jotai per gestire lo stato dell'ambito del tasto di scelta rapida e renderlo disponibile ovunque nell'applicazione.
+```tsx
+pushFocusItemToFocusStack({
+  focusId: inputId,
+  component: {
+    type: FocusComponentType.TEXT_INPUT,
+    instanceId: inputId,
+  },
+  globalHotkeysConfig: {
+    enableGlobalHotkeysConflictingWithKeyboard: false,
+  },
+});
+```
+
+## Debug
+
+Imposta `DEBUG_FOCUS_STACK` su `true` in `@/ui/utilities/focus/constants/DebugFocusStack.ts` per registrare ogni modifica dello stack di focus e il motivo per cui ogni tasto di scelta rapida si è attivato o è stato ignorato.
 
 <PageBanner illustration="card-page-command-menu" />

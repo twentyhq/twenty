@@ -1,10 +1,7 @@
-import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { type ContextStorePageType } from 'twenty-shared/types';
-import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
+import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 export const contextStoreCurrentPageTypeComponentState =
-  createAtomComponentState<ContextStorePageType | null>({
+  createContextStoreComponentState({
     key: 'contextStoreCurrentPageTypeComponentState',
-    defaultValue: null,
-    componentInstanceContext: ContextStoreComponentInstanceContext,
+    fieldName: 'currentPageType',
   });
