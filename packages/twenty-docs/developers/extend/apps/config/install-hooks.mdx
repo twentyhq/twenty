@@ -47,6 +47,7 @@ Each app may define **at most one** of each hook (pre-install, post-install, uni
 - The config is a `defineLogicFunction` config minus the trigger settings, plus `shouldRunOnVersionUpgrade`.
 - **When it runs**: fresh installs only, by default. Set `shouldRunOnVersionUpgrade: true` to also run on upgrades. Use `previousVersion` / `newVersion` to branch on the upgrade path.
 - **Idempotency matters**: async post-install may be retried, and either hook re-runs on upgrades when `shouldRunOnVersionUpgrade` is on.
+- **On an upgrade, hooks run before new permissions are approved**: see [Permission changes on upgrade](/developers/extend/apps/config/roles#permission-changes-on-upgrade).
 - The usual logic-function environment (`APPLICATION_ID`, `TWENTY_APP_ACCESS_TOKEN`, `TWENTY_API_URL`) is injected, so you can call the Twenty API with your app's token.
 - The hook is attached to the application manifest automatically at build time (`preInstallLogicFunction` / `postInstallLogicFunction`) — nothing to reference in [`defineApplication()`](/developers/extend/apps/config/application).
 - The default `timeoutSeconds` is 300 to allow longer setup tasks like data seeding.
