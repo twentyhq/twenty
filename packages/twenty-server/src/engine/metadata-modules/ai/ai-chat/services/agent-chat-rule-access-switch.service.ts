@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { AgentChatRecordTargetsPathService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-record-targets-path.service';
 import { AgentChatShareToParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-share-to-participant.service';
 import { AgentChatRoleWideAccessService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-role-wide-access.service';
 import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
@@ -13,6 +14,7 @@ export class AgentChatRuleAccessSwitchService {
 
   constructor(
     private readonly featureFlagService: FeatureFlagService,
+    private readonly recordTargetsPathService: AgentChatRecordTargetsPathService,
     private readonly agentChatThreadRuleSyncService: AgentChatThreadRuleSyncService,
     private readonly agentChatRoleWideAccessService: AgentChatRoleWideAccessService,
     private readonly shareToParticipantService: AgentChatShareToParticipantService,
@@ -25,6 +27,11 @@ export class AgentChatRuleAccessSwitchService {
     workspaceId: string;
     isDryRun: boolean;
   }): Promise<void> {
+    await this.recordTargetsPathService.addMissingPath({
+      workspaceId,
+      isDryRun,
+    });
+
     if (isDryRun) {
       await this.agentChatRoleWideAccessService.revoke({
         workspaceId,

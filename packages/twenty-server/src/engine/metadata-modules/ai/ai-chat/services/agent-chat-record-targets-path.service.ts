@@ -1,4 +1,5 @@
-import { Command } from 'nest-commander';
+import { Injectable, Logger } from '@nestjs/common';
+
 import {
   getRelatedRecordPathUniversalIdentifier,
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -7,13 +8,8 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
-import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
-import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
-import { type FlatRelatedRecordPath } from 'src/engine/metadata-modules/flat-related-record-path/types/flat-related-record-path.type';
 import { getRelatedRecordPathFieldMetadataUniversalIdentifiers } from 'src/engine/metadata-modules/related-record-path/utils/get-related-record-path-field-metadata-universal-identifiers.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
@@ -32,51 +28,29 @@ const CHAT_RECORD_TARGETS_RELATED_RECORD_PATH_UNIVERSAL_IDENTIFIER =
     ],
   });
 
-@RegisteredWorkspaceCommand('2.70.0', 1796640008394)
-@Command({
-  name: 'upgrade:2-70:add-chat-record-targets-related-record-path',
-  description:
-    'Add the related record path from chats to their record targets',
-})
-export class AddChatRecordTargetsRelatedRecordPathCommand extends ProvisionedWorkspaceCommandRunner {
+@Injectable()
+export class AgentChatRecordTargetsPathService {
+  private readonly logger = new Logger(AgentChatRecordTargetsPathService.name);
+
   constructor(
-    protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
-  ) {
-    super(workspaceIteratorService);
-  }
+  ) {}
 
-  private standardFlatRelatedRecordPath: FlatRelatedRecordPath | undefined;
-
-  private getStandardFlatRelatedRecordPathOrThrow(): FlatRelatedRecordPath {
-    this.standardFlatRelatedRecordPath ??=
-      findFlatEntityByUniversalIdentifierOrThrow({
-        universalIdentifier:
-          CHAT_RECORD_TARGETS_RELATED_RECORD_PATH_UNIVERSAL_IDENTIFIER,
-        flatEntityMaps: computeTwentyStandardApplicationAllFlatEntityMaps({
-          now: new Date().toISOString(),
-          workspaceId: v4(),
-          twentyStandardApplicationId: v4(),
-        }).allFlatEntityMaps.flatRelatedRecordPathMaps,
-      });
-
-    return this.standardFlatRelatedRecordPath;
-  }
-
-  override async runOnWorkspace({
+  async addMissingPath({
     workspaceId,
-    options,
-  }: RunOnWorkspaceArgs): Promise<void> {
+    isDryRun,
+  }: {
+    workspaceId: string;
+    isDryRun: boolean;
+  }): Promise<void> {
     const { flatFieldMetadataMaps, flatRelatedRecordPathMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatFieldMetadataMaps',
         'flatRelatedRecordPathMaps',
       ]);
 
-    const standardFlatRelatedRecordPath =
-      this.getStandardFlatRelatedRecordPathOrThrow();
     const isPathExisting = Object.values(
       flatRelatedRecordPathMaps.byUniversalIdentifier,
     )
@@ -97,13 +71,23 @@ export class AddChatRecordTargetsRelatedRecordPathCommand extends ProvisionedWor
     }
 
     this.logger.log(
-      `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: creating the chat record targets related record path`,
+      `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: creating the chat record targets related record path`,
     );
 
-    if (options.dryRun) {
+    if (isDryRun) {
       return;
     }
 
+    const standardFlatRelatedRecordPath =
+      findFlatEntityByUniversalIdentifierOrThrow({
+        universalIdentifier:
+          CHAT_RECORD_TARGETS_RELATED_RECORD_PATH_UNIVERSAL_IDENTIFIER,
+        flatEntityMaps: computeTwentyStandardApplicationAllFlatEntityMaps({
+          now: new Date().toISOString(),
+          workspaceId: v4(),
+          twentyStandardApplicationId: v4(),
+        }).allFlatEntityMaps.flatRelatedRecordPathMaps,
+      });
     const { twentyStandardFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
