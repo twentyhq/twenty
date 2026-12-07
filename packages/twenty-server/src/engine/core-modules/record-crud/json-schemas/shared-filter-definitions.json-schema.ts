@@ -1,32 +1,24 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type JSONSchema7 } from 'json-schema';
 
+import { FILTER_RANGE_HINT } from 'src/engine/core-modules/record-crud/constants/filter-range-hint.constant';
+
 const NULL_CHECK_REFERENCE: JSONSchema7 = { $ref: '#/$defs/NullCheck' };
 
-const stringOperator = ({
-  description,
-  format,
-}: {
-  description: string;
-  format?: string;
-}): JSONSchema7 => ({
+const STRING_OPERATOR: JSONSchema7 = { type: 'string' };
+const NUMBER_OPERATOR: JSONSchema7 = { type: 'number' };
+const DATE_TIME_OPERATOR: JSONSchema7 = { type: 'string', format: 'date-time' };
+const UUID_OPERATOR: JSONSchema7 = { type: 'string', format: 'uuid' };
+
+const describedStringOperator = (description: string): JSONSchema7 => ({
   description,
   type: 'string',
-  ...(isNonEmptyString(format) && { format }),
 });
 
-const numberOperator = (description: string): JSONSchema7 => ({
-  description,
-  type: 'number',
-});
-
-const inOperator = ({
+const inOperator = (items: JSONSchema7): JSONSchema7 => ({
+  type: 'array',
   items,
-  description = 'In array',
-}: {
-  items: JSONSchema7;
-  description?: string;
-}): JSONSchema7 => ({ description, type: 'array', items });
+});
 
 const textFilter = ({
   format,
@@ -36,43 +28,45 @@ const textFilter = ({
   format?: string;
   hasAffixOperators?: boolean;
   hasInOperator?: boolean;
-} = {}): JSONSchema7 => ({
-  type: 'object',
-  properties: {
-    eq: stringOperator({ description: 'Equals', format }),
-    neq: stringOperator({ description: 'Not equals', format }),
-    ...(hasInOperator && { in: inOperator({ items: { type: 'string' } }) }),
-    like: stringOperator({ description: 'LIKE (% wildcard)' }),
-    ilike: stringOperator({
-      description: 'ILIKE (% wildcard, case-insensitive)',
-    }),
-    ...(hasAffixOperators && {
-      startsWith: stringOperator({ description: 'Starts with' }),
-      endsWith: stringOperator({ description: 'Ends with' }),
-    }),
-    is: NULL_CHECK_REFERENCE,
-  },
-});
+} = {}): JSONSchema7 => {
+  const equalityOperator: JSONSchema7 = {
+    type: 'string',
+    ...(isNonEmptyString(format) && { format }),
+  };
+
+  return {
+    type: 'object',
+    properties: {
+      eq: equalityOperator,
+      neq: equalityOperator,
+      ...(hasInOperator && { in: inOperator(STRING_OPERATOR) }),
+      like: describedStringOperator('LIKE (% wildcard)'),
+      ilike: describedStringOperator('ILIKE (% wildcard, case-insensitive)'),
+      ...(hasAffixOperators && {
+        startsWith: STRING_OPERATOR,
+        endsWith: STRING_OPERATOR,
+      }),
+      is: NULL_CHECK_REFERENCE,
+    },
+  };
+};
+
+const RANGE_FILTER_DESCRIPTION = `Exactly ONE operator. ${FILTER_RANGE_HINT}`;
 
 const NUMBER_FILTER: JSONSchema7 = {
+  description: RANGE_FILTER_DESCRIPTION,
   type: 'object',
   properties: {
-    eq: numberOperator('Equals'),
-    neq: numberOperator('Not equals'),
-    gt: numberOperator('>'),
-    gte: numberOperator('>='),
-    lt: numberOperator('<'),
-    lte: numberOperator('<='),
-    in: inOperator({ items: { type: 'number' } }),
+    eq: NUMBER_OPERATOR,
+    neq: NUMBER_OPERATOR,
+    gt: NUMBER_OPERATOR,
+    gte: NUMBER_OPERATOR,
+    lt: NUMBER_OPERATOR,
+    lte: NUMBER_OPERATOR,
+    in: inOperator(NUMBER_OPERATOR),
     is: NULL_CHECK_REFERENCE,
   },
 };
-
-const dateTimeOperator = (description: string): JSONSchema7 =>
-  stringOperator({ description, format: 'date-time' });
-
-const uuidOperator = (description: string): JSONSchema7 =>
-  stringOperator({ description, format: 'uuid' });
 
 export const SHARED_FILTER_JSON_SCHEMAS = {
   NullCheck: {
@@ -83,37 +77,32 @@ export const SHARED_FILTER_JSON_SCHEMAS = {
   TextFilter: textFilter({ hasAffixOperators: true, hasInOperator: true }),
   NumberFilter: NUMBER_FILTER,
   DateFilter: {
+    description: RANGE_FILTER_DESCRIPTION,
     type: 'object',
     properties: {
-      eq: dateTimeOperator('Equals (ISO datetime)'),
-      neq: dateTimeOperator('Not equals (ISO datetime)'),
-      gt: dateTimeOperator('> ISO datetime'),
-      gte: dateTimeOperator('>= ISO datetime'),
-      lt: dateTimeOperator('< ISO datetime'),
-      lte: dateTimeOperator('<= ISO datetime'),
-      in: inOperator({
-        items: { type: 'string', format: 'date-time' },
-        description: 'In array (ISO datetimes)',
-      }),
+      eq: DATE_TIME_OPERATOR,
+      neq: DATE_TIME_OPERATOR,
+      gt: DATE_TIME_OPERATOR,
+      gte: DATE_TIME_OPERATOR,
+      lt: DATE_TIME_OPERATOR,
+      lte: DATE_TIME_OPERATOR,
+      in: inOperator(DATE_TIME_OPERATOR),
       is: NULL_CHECK_REFERENCE,
     },
   },
   BooleanFilter: {
     type: 'object',
     properties: {
-      eq: { description: 'Equals', type: 'boolean' },
+      eq: { type: 'boolean' },
       is: NULL_CHECK_REFERENCE,
     },
   },
   UuidFilter: {
     type: 'object',
     properties: {
-      eq: uuidOperator('Equals'),
-      neq: uuidOperator('Not equals'),
-      in: inOperator({
-        items: { type: 'string', format: 'uuid' },
-        description: 'In array of values',
-      }),
+      eq: UUID_OPERATOR,
+      neq: UUID_OPERATOR,
+      in: inOperator(UUID_OPERATOR),
       is: NULL_CHECK_REFERENCE,
     },
   },
@@ -121,23 +110,21 @@ export const SHARED_FILTER_JSON_SCHEMAS = {
   RawJsonFilter: {
     type: 'object',
     properties: {
-      like: stringOperator({
-        description: 'LIKE on the JSON text (% wildcard)',
-      }),
-      ilike: stringOperator({
-        description: 'ILIKE on the JSON text (% wildcard, case-insensitive)',
-      }),
+      like: describedStringOperator('LIKE on the JSON text (% wildcard)'),
+      ilike: describedStringOperator(
+        'ILIKE on the JSON text (% wildcard, case-insensitive)',
+      ),
       is: NULL_CHECK_REFERENCE,
     },
   },
   ArrayFilter: {
     type: 'object',
     properties: {
-      containsIlike: stringOperator({
-        description: 'Contains case-insensitive substring',
-      }),
+      containsIlike: describedStringOperator(
+        'Contains case-insensitive substring',
+      ),
       is: NULL_CHECK_REFERENCE,
-      isEmptyArray: { description: 'Is empty array', type: 'boolean' },
+      isEmptyArray: { type: 'boolean' },
     },
   },
   LinksFilter: {
@@ -175,16 +162,15 @@ export const SHARED_FILTER_JSON_SCHEMAS = {
     type: 'object',
     properties: {
       amountMicros: {
-        description:
-          'Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.',
         ...NUMBER_FILTER,
+        description: `Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. ${RANGE_FILTER_DESCRIPTION}`,
       },
       currencyCode: {
         type: 'object',
         properties: {
-          eq: stringOperator({ description: 'Equals' }),
-          neq: stringOperator({ description: 'Not equals' }),
-          in: inOperator({ items: { type: 'string' } }),
+          eq: STRING_OPERATOR,
+          neq: STRING_OPERATOR,
+          in: inOperator(STRING_OPERATOR),
           is: NULL_CHECK_REFERENCE,
         },
       },

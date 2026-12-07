@@ -24,6 +24,7 @@ type Metadata = {
   agentId?: string | null;
   isBuiltInAssistant?: boolean;
   turnId?: string | null;
+  isStructuredRequestAnswer?: boolean;
   usage?: AiChatUsageMetadata;
   model?: AiChatModelMetadata;
 };

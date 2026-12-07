@@ -1,9 +1,7 @@
-import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
+import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 export const contextStoreAnyFieldFilterValueComponentState =
-  createAtomComponentState<string>({
+  createContextStoreComponentState({
     key: 'contextStoreAnyFieldFilterValueComponentState',
-    defaultValue: '',
-    componentInstanceContext: ContextStoreComponentInstanceContext,
+    fieldName: 'anyFieldFilterValue',
   });
