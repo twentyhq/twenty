@@ -92,7 +92,7 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   },
   [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
     label: msg`Logic function egress proxy`,
-    description: msg`Send logic function traffic through the egress proxy, which only connects each run to the hosts its app declared.`,
+    description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
   },
   [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
     label: msg`Settings search`,
