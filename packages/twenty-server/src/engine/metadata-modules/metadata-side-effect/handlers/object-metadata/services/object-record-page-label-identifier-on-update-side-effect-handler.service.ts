@@ -100,7 +100,7 @@ export class ObjectRecordPageLabelIdentifierOnUpdateSideEffectHandlerService ext
         (flatViewField) =>
           flatViewField.fieldMetadataUniversalIdentifier ===
             newLabelIdentifierFieldMetadataUniversalIdentifier &&
-          flatViewField.isSystemSideEffect === true,
+          flatViewField.isSystemSideEffect,
       );
 
     const previousLabelIdentifierFlatViewFieldToCreate =

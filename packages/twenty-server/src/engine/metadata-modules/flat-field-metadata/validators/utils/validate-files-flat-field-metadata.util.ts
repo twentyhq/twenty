@@ -12,7 +12,7 @@ export const validateFilesFlatFieldMetadata = ({
 }: FlatFieldMetadataTypeValidationArgs<FieldMetadataType.FILES>): FlatFieldMetadataValidationError[] => {
   const errors: FlatFieldMetadataValidationError[] = [];
 
-  if (flatEntityToValidate.isUnique === true) {
+  if (flatEntityToValidate.isUnique) {
     errors.push({
       code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
       message: 'Files field is not supported for unique fields',

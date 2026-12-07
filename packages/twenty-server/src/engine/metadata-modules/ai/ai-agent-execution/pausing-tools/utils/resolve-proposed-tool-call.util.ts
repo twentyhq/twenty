@@ -131,7 +131,7 @@ export const resolveProposedToolCall = async ({
         };
       }
 
-      if (draft.isCurrent !== true || draft.checksum !== checksum) {
+      if (!draft.isCurrent || draft.checksum !== checksum) {
         return {
           error:
             'This preview changed. Propose the draftId and checksum of the latest revision.',

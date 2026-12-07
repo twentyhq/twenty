@@ -27,7 +27,7 @@ export class ObjectSearchVectorOnUpdateSideEffectHandlerService extends Metadata
     allFlatEntityOperationRecordByMetadataName,
     relatedFlatEntityMaps,
   }: BuildSideEffectsArgs<'objectMetadata'>): MetadataSideEffectResult {
-    if (updatedFlatObjectMetadata.isSearchable !== true) {
+    if (!updatedFlatObjectMetadata.isSearchable) {
       return { status: 'noop' };
     }
 

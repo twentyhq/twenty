@@ -1,4 +1,5 @@
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -42,7 +43,11 @@ export const validateRoleUpdateDoesNotLockOutActorOrThrow = ({
     return;
   }
 
-  if (canUpdateAllSettingsUpdate !== false || !flatRole.canUpdateAllSettings) {
+  if (
+    !isDefined(canUpdateAllSettingsUpdate) ||
+    canUpdateAllSettingsUpdate ||
+    !flatRole.canUpdateAllSettings
+  ) {
     return;
   }
 

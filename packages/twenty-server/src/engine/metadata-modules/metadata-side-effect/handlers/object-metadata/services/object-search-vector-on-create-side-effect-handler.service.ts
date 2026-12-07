@@ -92,7 +92,7 @@ export class ObjectSearchVectorOnCreateSideEffectHandlerService extends Metadata
     allFlatEntityOperationRecordByMetadataName: BuildSideEffectsArgs<'objectMetadata'>['allFlatEntityOperationRecordByMetadataName'];
     relatedFlatEntityMaps: BuildSideEffectsArgs<'objectMetadata'>['relatedFlatEntityMaps'];
   }): UniversalFlatSearchFieldMetadata | undefined {
-    if (flatObjectMetadata.isSearchable !== true) {
+    if (!flatObjectMetadata.isSearchable) {
       return undefined;
     }
 

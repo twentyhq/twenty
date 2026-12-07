@@ -64,10 +64,7 @@ export const recomputeViewGroupsOnEnumFlatFieldMetadataIsNullableUpdate = ({
       (flatViewGroup) => flatViewGroup.fieldValue === '',
     );
 
-    if (
-      toFlatFieldMetadata.isNullable === true &&
-      !isDefined(emptyValueFlatViewGroup)
-    ) {
+    if (toFlatFieldMetadata.isNullable && !isDefined(emptyValueFlatViewGroup)) {
       const highestViewGroupPosition =
         highestViewGroupPositionByViewUniversalIdentifier[
           viewUniversalIdentifier

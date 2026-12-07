@@ -105,7 +105,7 @@ export const recomputeViewFieldIdentifierAfterFlatObjectIdentifierUpdate = ({
       accumulator.flatViewFieldsToCreate.push(flatViewFieldToCreate);
     } else if (
       labelMetadataIdentifierViewField.position > lowestViewFieldPosition ||
-      labelMetadataIdentifierViewField.isVisible === false
+      !labelMetadataIdentifierViewField.isVisible
     ) {
       const updatedFlatViewField = {
         ...labelMetadataIdentifierViewField,

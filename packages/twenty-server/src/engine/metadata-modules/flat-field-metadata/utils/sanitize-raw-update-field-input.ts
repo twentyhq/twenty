@@ -58,7 +58,7 @@ export const sanitizeRawUpdateFieldInput = ({
   );
 
   if (
-    existingFlatFieldMetadata.isSystemSideEffect === true &&
+    existingFlatFieldMetadata.isSystemSideEffect &&
     !isMorphRelationHead(existingFlatFieldMetadata) &&
     !isSystemBuild
   ) {
