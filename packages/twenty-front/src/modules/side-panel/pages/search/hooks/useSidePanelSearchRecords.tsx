@@ -99,6 +99,7 @@ export const useSidePanelSearchRecords = ({
   }, [searchRecordsToDisplay, readableObjectMetadataItems]);
 
   return {
+    debouncedSearchInput: deferredSidePanelSearch,
     error,
     hasNextPage,
     loading,
