@@ -375,7 +375,9 @@ describe('MCP view tools (integration)', () => {
         toolName: 'get_view_query_parameters',
         toolArguments: { viewId },
       }),
-    ).toMatchObject({ orderBy: [{ name: 'DescNullsLast' }] });
+    ).toMatchObject({
+      orderBy: [{ name: 'DescNullsLast' }, { position: 'AscNullsFirst' }],
+    });
 
     const renamedViewName = `${VIEW_NAME_PREFIX} renamed companies`;
 

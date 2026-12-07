@@ -18,7 +18,7 @@ const StyledSectionInnerContainerMinusScrollPadding = styled.div<{
   width: ${({ isMobile, isCollapsed }) =>
     isMobile || isCollapsed
       ? '100%'
-      : `calc(100% - ${themeCssVariables.spacing[2]})`};
+      : `calc(100% - ${themeCssVariables.spacing['1.5']})`};
 
   [data-nested-sections-fill-width] ${StyledSection} & {
     width: 100%;

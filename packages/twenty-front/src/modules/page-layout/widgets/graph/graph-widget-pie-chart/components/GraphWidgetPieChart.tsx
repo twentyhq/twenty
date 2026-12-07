@@ -1,35 +1,12 @@
-import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { GraphWidgetChartContainer } from '@/page-layout/widgets/graph/components/GraphWidgetChartContainer';
-import { GraphWidgetLegend } from '@/page-layout/widgets/graph/components/GraphWidgetLegend';
-import { CHART_MOTION_CONFIG } from '@/page-layout/widgets/graph/constants/ChartMotionConfig';
-import { CustomArcsLayer } from '@/page-layout/widgets/graph/graph-widget-pie-chart/components/CustomArcsLayer';
-import { GraphPieChartTooltip } from '@/page-layout/widgets/graph/graph-widget-pie-chart/components/GraphPieChartTooltip';
-import { PieChartCenterMetric } from '@/page-layout/widgets/graph/graph-widget-pie-chart/components/PieChartCenterMetricLayer';
-import { PIE_CHART_HOVER_BRIGHTNESS } from '@/page-layout/widgets/graph/graph-widget-pie-chart/constants/PieChartHoverBrightness';
-import { PIE_CHART_MARGINS } from '@/page-layout/widgets/graph/graph-widget-pie-chart/constants/PieChartMargins';
-import { usePieChartData } from '@/page-layout/widgets/graph/graph-widget-pie-chart/hooks/usePieChartData';
-import { graphWidgetPieTooltipComponentState } from '@/page-layout/widgets/graph/graph-widget-pie-chart/states/graphWidgetPieTooltipComponentState';
+import { usePieChartCenterMetricData } from '@/page-layout/widgets/graph/graph-widget-pie-chart/hooks/usePieChartCenterMetricData';
 import { type PieChartDataItemWithColor } from '@/page-layout/widgets/graph/graph-widget-pie-chart/types/PieChartDataItem';
-import { getPieChartFormattedValue } from '@/page-layout/widgets/graph/graph-widget-pie-chart/utils/getPieChartFormattedValue';
+import { useGraphWidgetChartLabels } from '@/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels';
+import { useGraphWidgetValueFormatter } from '@/page-layout/widgets/graph/hooks/useGraphWidgetValueFormatter';
 import { type GraphColorMode } from '@/page-layout/widgets/graph/types/GraphColorMode';
-import { createGraphColorRegistry } from '@/page-layout/widgets/graph/utils/createGraphColorRegistry';
+import { getChartColorProps } from '@/page-layout/widgets/graph/utils/getChartColorProps';
 import { type GraphValueFormatOptions } from '@/page-layout/widgets/graph/utils/graphFormatters';
-import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { styled } from '@linaria/react';
-import {
-  ResponsivePie,
-  type ComputedDatum,
-  type PieCustomLayerProps,
-} from '@nivo/pie';
-import {
-  type MouseEvent as ReactMouseEvent,
-  useCallback,
-  useMemo,
-  useRef,
-} from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { doNotTranslate } from 'twenty-shared/i18n';
-import { useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { PieChart } from 'twenty-ui/components/charts';
 import { type PieChartConfiguration } from '~/generated-metadata/graphql';
 
 type GraphWidgetPieChartProps = {
@@ -40,40 +17,11 @@ type GraphWidgetPieChartProps = {
   objectMetadataItemId: string;
   configuration: PieChartConfiguration;
   colorMode: GraphColorMode;
-  onSliceClick?: (datum: PieChartDataItemWithColor) => void;
+  onCategoryClick?: (category: string) => void;
   showDataLabels?: boolean;
   showCenterMetric?: boolean;
   tooltipDisplayType?: GraphValueFormatOptions['displayType'];
-} & GraphValueFormatOptions;
-
-const emptyStateData: PieChartDataItemWithColor[] = [
-  { key: 'empty', value: 1 },
-];
-
-const StyledContainer = styled.div`
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  justify-content: center;
-  width: 100%;
-`;
-
-const StyledPieChartWrapper = styled.div<{ preventHover: boolean }>`
-  container-type: size;
-  height: 100%;
-  position: relative;
-  width: 100%;
-
-  svg g path {
-    transition: filter 0.15s ease-in-out;
-
-    &:hover {
-      filter: ${({ preventHover }) =>
-        preventHover ? 'none' : `brightness(${PIE_CHART_HOVER_BRIGHTNESS})`};
-    }
-  }
-`;
+} & Omit<GraphValueFormatOptions, 'formatNumberFn'>;
 
 export const GraphWidgetPieChart = ({
   data,
@@ -89,172 +37,53 @@ export const GraphWidgetPieChart = ({
   prefix,
   suffix,
   customFormatter,
-  onSliceClick,
+  onCategoryClick,
   showDataLabels = false,
   showCenterMetric = true,
 }: GraphWidgetPieChartProps) => {
-  const theme = useTheme();
-  const colorRegistry = createGraphColorRegistry(theme.color);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const setGraphWidgetPieTooltip = useSetAtomComponentState(
-    graphWidgetPieTooltipComponentState,
-  );
-
-  const { formatNumber } = useNumberFormat();
-
-  const formatOptions: GraphValueFormatOptions = {
+  const { emptyLabel, clickHintLabel, previousLabel, nextLabel } =
+    useGraphWidgetChartLabels();
+  const formatValue = useGraphWidgetValueFormatter({
     displayType,
+    tooltipDisplayType,
     decimals,
     prefix,
     suffix,
     customFormatter,
-    formatNumberFn: formatNumber,
-  };
-
-  const tooltipFormatOptions: GraphValueFormatOptions = {
-    ...formatOptions,
-    displayType: tooltipDisplayType ?? displayType,
-  };
-
-  const { enrichedData, legendItems } = usePieChartData({
-    data,
-    colorRegistry,
-    colorMode,
   });
 
-  const handleSliceMove = useCallback(
-    (
-      datum: ComputedDatum<PieChartDataItemWithColor>,
-      event: ReactMouseEvent<SVGElement>,
-    ) => {
-      if (!isDefined(containerRef.current)) {
-        return;
-      }
+  const { centerMetricValue, centerMetricLabel } = usePieChartCenterMetricData({
+    objectMetadataItemId,
+    configuration,
+    skip: !showCenterMetric,
+  });
 
-      const containerRect = containerRef.current.getBoundingClientRect();
-      setGraphWidgetPieTooltip({
-        datum,
-        offsetLeft: event.clientX - containerRect.left,
-        offsetTop: event.clientY - containerRect.top,
-      });
-    },
-    [setGraphWidgetPieTooltip],
-  );
-
-  const handleSliceLeave = useCallback(() => {
-    setGraphWidgetPieTooltip(null);
-  }, [setGraphWidgetPieTooltip]);
-
-  const hasNoData = useMemo(
-    () =>
-      enrichedData.length === 0 ||
-      enrichedData.every((item) => item.value === 0),
-    [enrichedData],
-  );
-
-  const chartData = hasNoData ? emptyStateData : enrichedData;
-  const chartColors = hasNoData
-    ? [themeCssVariables.background.tertiary]
-    : enrichedData.map((item) => item.colorScheme.solid);
-  const pieChartPadAngle = hasNoData || enrichedData.length <= 1 ? 0 : 0.4;
-
-  const ArcsLayer = useCallback(
-    (props: PieCustomLayerProps<PieChartDataItemWithColor>) => (
-      <CustomArcsLayer
-        dataWithArc={props.dataWithArc}
-        arcGenerator={props.arcGenerator}
-        centerX={props.centerX}
-        centerY={props.centerY}
-        padAngle={pieChartPadAngle}
-        onMouseMove={hasNoData ? undefined : handleSliceMove}
-        onMouseLeave={hasNoData ? undefined : handleSliceLeave}
-        onClick={
-          hasNoData
-            ? undefined
-            : (datum) => {
-                if (isDefined(onSliceClick)) {
-                  onSliceClick(datum.data);
-                }
-              }
-        }
-      />
-    ),
-    [
-      hasNoData,
-      handleSliceMove,
-      handleSliceLeave,
-      onSliceClick,
-      pieChartPadAngle,
-    ],
-  );
+  const { color, items } = getChartColorProps({ colorMode, items: data });
 
   return (
-    <StyledContainer id={id}>
-      <GraphWidgetChartContainer
-        ref={containerRef}
-        $isClickable={!hasNoData && isDefined(onSliceClick)}
-        $cursorSelector={doNotTranslate('svg g path')}
-        onMouseLeave={handleSliceLeave}
-      >
-        <StyledPieChartWrapper preventHover={hasNoData}>
-          <ResponsivePie
-            data={chartData}
-            margin={showDataLabels && !hasNoData ? PIE_CHART_MARGINS : {}}
-            innerRadius={0.8}
-            colors={chartColors}
-            animate
-            motionConfig={CHART_MOTION_CONFIG}
-            enableArcLinkLabels={showDataLabels && !hasNoData}
-            enableArcLabels={false}
-            tooltip={() => null}
-            layers={[ArcsLayer, 'arcLinkLabels']}
-            id={(datum: PieChartDataItemWithColor) =>
-              `${id}:${String(datum.key)}`
-            }
-            arcLinkLabel={(datum: ComputedDatum<PieChartDataItemWithColor>) => {
-              const formattedValue = getPieChartFormattedValue({
-                datum,
-                enrichedData,
-                formatOptions,
-                displayType,
-              });
-              return formattedValue ?? datum.data.value.toString();
-            }}
-            arcLinkLabelsDiagonalLength={10}
-            arcLinkLabelsStraightLength={10}
-            arcLinkLabelsTextColor={themeCssVariables.font.color.light}
-            arcLinkLabelsColor={themeCssVariables.font.color.extraLight}
-            theme={{
-              labels: {
-                text: {
-                  fontSize: themeCssVariables.font.size.sm,
-                  fontWeight: themeCssVariables.font.weight.medium,
-                },
-              },
-            }}
-          />
-          <PieChartCenterMetric
-            objectMetadataItemId={objectMetadataItemId}
-            configuration={configuration}
-            show={showCenterMetric && !hasNoData}
-            hasNoData={hasNoData}
-          />
-        </StyledPieChartWrapper>
-      </GraphWidgetChartContainer>
-      <GraphPieChartTooltip
-        containerRef={containerRef}
-        enrichedData={enrichedData}
-        formatOptions={tooltipFormatOptions}
-        displayType={tooltipDisplayType ?? displayType}
-        onSliceClick={onSliceClick}
-      />
-      {showLegend && data.length > 0 && (
-        <GraphWidgetLegend
-          items={legendItems}
-          show
-          isInteractive={isLegendInteractive}
-        />
-      )}
-    </StyledContainer>
+    <PieChart
+      id={id}
+      data={items.map((item) => ({
+        category: item.key,
+        value: item.value,
+        color: item.color,
+      }))}
+      color={color}
+      centerValue={
+        showCenterMetric && isDefined(centerMetricValue)
+          ? String(centerMetricValue)
+          : undefined
+      }
+      centerLabel={showCenterMetric ? centerMetricLabel : undefined}
+      showLegend={showLegend}
+      showValueLabels={showDataLabels}
+      isLegendInteractive={isLegendInteractive}
+      formatValue={formatValue}
+      onCategoryClick={onCategoryClick}
+      emptyLabel={emptyLabel}
+      clickHintLabel={clickHintLabel}
+      previousLabel={previousLabel}
+      nextLabel={nextLabel}
+    />
   );
 };

@@ -15,6 +15,7 @@ const StyledRecordRow = styled.div`
   flex-wrap: wrap;
   font-size: ${themeCssVariables.font.size.md};
   gap: ${themeCssVariables.spacing[1]};
+  min-width: 0;
 `;
 
 const StyledMissingRecord = styled.span`

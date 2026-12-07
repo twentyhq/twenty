@@ -133,6 +133,60 @@ describe('teamsPostMessageHandler', () => {
     });
   });
 
+  it('should attach one imBack suggested action per filled suggested reply', async () => {
+    await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'New deal: Acme',
+        suggestedReply1: '  Summarize Acme  ',
+        suggestedReply2: ' ',
+        suggestedReply3: 'Who is the main contact at Acme?',
+      },
+      CONTEXT,
+    );
+
+    expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
+      serviceUrl: REFERENCE.serviceUrl,
+      conversationId: REFERENCE.conversationId,
+      text: 'New deal: Acme',
+      textFormat: 'extendedmarkdown',
+      suggestedActions: {
+        actions: [
+          {
+            type: 'imBack',
+            title: 'Summarize Acme',
+            value: 'Summarize Acme',
+          },
+          {
+            type: 'imBack',
+            title: 'Who is the main contact at Acme?',
+            value: 'Who is the main contact at Acme?',
+          },
+        ],
+      },
+    });
+  });
+
+  it('should send no suggested actions when every suggested reply is blank', async () => {
+    await teamsPostMessageHandler(
+      {
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        messageText: 'hello',
+        suggestedReply1: '',
+        suggestedReply2: '  ',
+      },
+      CONTEXT,
+    );
+
+    expect(sendTeamsMessageMock).toHaveBeenCalledExactlyOnceWith({
+      serviceUrl: REFERENCE.serviceUrl,
+      conversationId: REFERENCE.conversationId,
+      text: 'hello',
+      textFormat: 'extendedmarkdown',
+      suggestedActions: undefined,
+    });
+  });
+
   it('should return a failure result when sending to Teams throws', async () => {
     sendTeamsMessageMock.mockRejectedValue(new Error('conversation not found'));
 

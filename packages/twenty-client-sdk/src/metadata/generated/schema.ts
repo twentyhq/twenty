@@ -440,6 +440,7 @@ export interface Application {
     objects: Object[]
     packageJsonChecksum?: Scalars['String']
     packageJsonFileId?: Scalars['UUID']
+    pendingPermissions?: ApplicationPendingPermissions
     primaryPublicDomainId?: Scalars['UUID']
     requestedIframeMediaPermissions: IframeMediaPermission[]
     requestedRoleId?: Scalars['UUID']
@@ -732,6 +733,26 @@ export interface ApplicationMonitoringVersion {
     __typename: 'ApplicationMonitoringVersion'
 }
 
+export interface ApplicationPendingObjectRecordsPermissions {
+    objectMetadataId: Scalars['UUID']
+    objectUniversalIdentifier: Scalars['String']
+    recordsPermissions: ApplicationRecordsPermission[]
+    __typename: 'ApplicationPendingObjectRecordsPermissions'
+}
+
+export interface ApplicationPendingPermissions {
+    permissionFlagUniversalIdentifiers: Scalars['String'][]
+    recordsPermissions: ApplicationPendingRecordsPermissions
+    settings: ApplicationSettingsPermission[]
+    __typename: 'ApplicationPendingPermissions'
+}
+
+export interface ApplicationPendingRecordsPermissions {
+    allRecords: ApplicationRecordsPermission[]
+    objects: ApplicationPendingObjectRecordsPermissions[]
+    __typename: 'ApplicationPendingRecordsPermissions'
+}
+
 export interface ApplicationPreferences {
     applicationId: Scalars['UUID']
     connectionProviders: ApplicationConnectionProvider[]
@@ -739,6 +760,8 @@ export interface ApplicationPreferences {
     variables: UserApplicationVariableValue[]
     __typename: 'ApplicationPreferences'
 }
+
+export type ApplicationRecordsPermission = 'CAN_CREATE_ALL_RECORDS' | 'CAN_DESTROY_ALL_RECORDS' | 'CAN_READ_ALL_RECORDS' | 'CAN_SOFT_DELETE_ALL_RECORDS' | 'CAN_UPDATE_ALL_RECORDS'
 
 export interface ApplicationRegistration {
     createdAt: Scalars['DateTime']
@@ -797,6 +820,8 @@ export interface ApplicationRegistrationVariable {
     value?: Scalars['String']
     __typename: 'ApplicationRegistrationVariable'
 }
+
+export type ApplicationSettingsPermission = 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS' | 'CAN_ACCESS_ALL_TOOLS' | 'CAN_UPDATE_ALL_SETTINGS'
 
 export interface ApplicationTokenPair {
     applicationAccessToken: AuthToken
@@ -972,6 +997,13 @@ export interface Billing {
     stripePublishableKey?: Scalars['String']
     trialPeriods: BillingTrialPeriod[]
     __typename: 'Billing'
+}
+
+export interface BillingApplicationConnectedAccountOwner {
+    billingSubscriptionItemId: Scalars['UUID']
+    connectedAccountCount: Scalars['Int']
+    userWorkspaceId: Scalars['UUID']
+    __typename: 'BillingApplicationConnectedAccountOwner'
 }
 
 export interface BillingCustomer {
@@ -1714,7 +1746,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_WORKSPACE_APPEARANCE_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INBOX_OBJECT_NAMING_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2499,10 +2531,16 @@ export interface MinimalObjectMetadata {
 }
 
 export interface MinimalView {
+    icon: Scalars['String']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
+    isPrivate: Scalars['Boolean']
     key?: ViewKey
+    name: Scalars['String']
     objectMetadataId: Scalars['UUID']
+    position: Scalars['Float']
     type: ViewType
+    universalIdentifier: Scalars['UUID']
     __typename: 'MinimalView'
 }
 
@@ -2515,6 +2553,7 @@ export interface Mutation {
     addAgentChatThreadParticipants: Scalars['UUID'][]
     addQueryToEventStream: Scalars['Boolean']
     approveApplicationIframeMediaPermissions: Application
+    approveApplicationPendingPermissions: Application
     archiveInboxThread: Scalars['Boolean']
     assignAgentChatThread: Scalars['Boolean']
     assignRoleToAgent: Scalars['Boolean']
@@ -2693,6 +2732,7 @@ export interface Mutation {
     resendWorkspaceInvitation: SendInvitations
     resetAiChatAssistantProfile: AiChatAssistantProfile
     resetCommandMenuItem: CommandMenuItem
+    resetNavigationMenuHomeToDefault: NavigationMenuItem[]
     resetPageLayoutTabToDefault: PageLayoutTab
     resetPageLayoutToDefault: PageLayout
     resetPageLayoutWidgetToDefault: PageLayoutWidget
@@ -2848,6 +2888,7 @@ export interface NavigationMenuItem {
     applicationId?: Scalars['UUID']
     builtInSectionKey?: Scalars['String']
     color?: Scalars['String']
+    conditionalAvailability?: Scalars['JSON']
     createdAt: Scalars['DateTime']
     /** @deprecated Use parentId instead. */
     folderId?: Scalars['UUID']
@@ -3355,6 +3396,7 @@ export interface Query {
     applicationRegistrationTarballUrl?: Scalars['String']
     applicationSdkClientChecksums?: SdkClientChecksums
     barChartData: BarChartData
+    billingApplicationConnectedAccountOwners: BillingApplicationConnectedAccountOwner[]
     billingPartnerCode: BillingPartnerCode
     billingPlans: BillingPlan[]
     billingPortalSession: BillingSession
@@ -5204,6 +5246,7 @@ export interface ApplicationGenqlSelection{
     objects?: ObjectGenqlSelection
     packageJsonChecksum?: boolean | number
     packageJsonFileId?: boolean | number
+    pendingPermissions?: ApplicationPendingPermissionsGenqlSelection
     primaryPublicDomainId?: boolean | number
     requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
     requestedRoleId?: boolean | number
@@ -5512,6 +5555,29 @@ export interface ApplicationMonitoringVersionGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ApplicationPendingObjectRecordsPermissionsGenqlSelection{
+    objectMetadataId?: boolean | number
+    objectUniversalIdentifier?: boolean | number
+    recordsPermissions?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationPendingPermissionsGenqlSelection{
+    permissionFlagUniversalIdentifiers?: boolean | number
+    recordsPermissions?: ApplicationPendingRecordsPermissionsGenqlSelection
+    settings?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationPendingRecordsPermissionsGenqlSelection{
+    allRecords?: boolean | number
+    objects?: ApplicationPendingObjectRecordsPermissionsGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ApplicationPreferencesGenqlSelection{
     applicationId?: boolean | number
     connectionProviders?: ApplicationConnectionProviderGenqlSelection
@@ -5760,6 +5826,14 @@ export interface BillingGenqlSelection{
     isBillingEnabled?: boolean | number
     stripePublishableKey?: boolean | number
     trialPeriods?: BillingTrialPeriodGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface BillingApplicationConnectedAccountOwnerGenqlSelection{
+    billingSubscriptionItemId?: boolean | number
+    connectedAccountCount?: boolean | number
+    userWorkspaceId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -6339,7 +6413,7 @@ export interface CreateMcpServerInput {connectionProviderId?: (Scalars['UUID'] |
 
 export interface CreateMessageSuppressionInput {emailAddress: Scalars['String'],unsubscribeTopicId?: (Scalars['UUID'] | null)}
 
-export interface CreateNavigationMenuItemInput {agentChatChannelId?: (Scalars['UUID'] | null),agentId?: (Scalars['UUID'] | null),builtInSectionKey?: (Scalars['String'] | null),color?: (Scalars['String'] | null),folderId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),link?: (Scalars['String'] | null),name?: (Scalars['String'] | null),nativePageKey?: (Scalars['String'] | null),pageLayoutId?: (Scalars['UUID'] | null),parentId?: (Scalars['UUID'] | null),position?: (Scalars['Float'] | null),targetObjectMetadataId?: (Scalars['UUID'] | null),targetRecordId?: (Scalars['UUID'] | null),type: NavigationMenuItemType,userWorkspaceId?: (Scalars['UUID'] | null),viewId?: (Scalars['UUID'] | null),visibleItemLimit?: (Scalars['Int'] | null),workflowId?: (Scalars['UUID'] | null)}
+export interface CreateNavigationMenuItemInput {agentChatChannelId?: (Scalars['UUID'] | null),agentId?: (Scalars['UUID'] | null),builtInSectionKey?: (Scalars['String'] | null),color?: (Scalars['String'] | null),conditionalAvailability?: (Scalars['JSON'] | null),folderId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),link?: (Scalars['String'] | null),name?: (Scalars['String'] | null),nativePageKey?: (Scalars['String'] | null),pageLayoutId?: (Scalars['UUID'] | null),parentId?: (Scalars['UUID'] | null),position?: (Scalars['Float'] | null),targetObjectMetadataId?: (Scalars['UUID'] | null),targetRecordId?: (Scalars['UUID'] | null),type: NavigationMenuItemType,userWorkspaceId?: (Scalars['UUID'] | null),viewId?: (Scalars['UUID'] | null),visibleItemLimit?: (Scalars['Int'] | null),workflowId?: (Scalars['UUID'] | null)}
 
 export interface CreateObjectInput {color?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isLabelSyncedWithName?: (Scalars['Boolean'] | null),isRemote?: (Scalars['Boolean'] | null),labelPlural: Scalars['String'],labelSingular: Scalars['String'],namePlural: Scalars['String'],nameSingular: Scalars['String'],primaryKeyColumnType?: (Scalars['String'] | null),primaryKeyFieldMetadataSettings?: (Scalars['JSON'] | null),shortcut?: (Scalars['String'] | null),skipNameField?: (Scalars['Boolean'] | null)}
 
@@ -7556,10 +7630,16 @@ export interface MinimalObjectMetadataGenqlSelection{
 }
 
 export interface MinimalViewGenqlSelection{
+    icon?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
+    isPrivate?: boolean | number
     key?: boolean | number
+    name?: boolean | number
     objectMetadataId?: boolean | number
+    position?: boolean | number
     type?: boolean | number
+    universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -7571,6 +7651,7 @@ export interface MutationGenqlSelection{
     addAgentChatThreadParticipants?: { __args: {input: AddAgentChatThreadParticipantsInput} }
     addQueryToEventStream?: { __args: {input: AddQuerySubscriptionInput} }
     approveApplicationIframeMediaPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID'], approvedIframeMediaPermissions: IframeMediaPermissionInput[]} })
+    approveApplicationPendingPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID'], applicationVersion: Scalars['String']} })
     archiveInboxThread?: { __args: {input: ArchiveInboxThreadInput} }
     assignAgentChatThread?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
     assignRoleToAgent?: { __args: {agentId: Scalars['UUID'], roleId: Scalars['UUID']} }
@@ -7749,6 +7830,7 @@ export interface MutationGenqlSelection{
     resendWorkspaceInvitation?: (SendInvitationsGenqlSelection & { __args: {appTokenId: Scalars['String']} })
     resetAiChatAssistantProfile?: AiChatAssistantProfileGenqlSelection
     resetCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
+    resetNavigationMenuHomeToDefault?: NavigationMenuItemGenqlSelection
     resetPageLayoutTabToDefault?: (PageLayoutTabGenqlSelection & { __args: {id: Scalars['String']} })
     resetPageLayoutToDefault?: (PageLayoutGenqlSelection & { __args: {id: Scalars['String']} })
     resetPageLayoutWidgetToDefault?: (PageLayoutWidgetGenqlSelection & { __args: {id: Scalars['String']} })
@@ -7906,6 +7988,7 @@ export interface NavigationMenuItemGenqlSelection{
     applicationId?: boolean | number
     builtInSectionKey?: boolean | number
     color?: boolean | number
+    conditionalAvailability?: boolean | number
     createdAt?: boolean | number
     /** @deprecated Use parentId instead. */
     folderId?: boolean | number
@@ -8458,6 +8541,7 @@ export interface QueryGenqlSelection{
     applicationRegistrationTarballUrl?: { __args: {id: Scalars['String']} }
     applicationSdkClientChecksums?: (SdkClientChecksumsGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     barChartData?: (BarChartDataGenqlSelection & { __args: {input: BarChartDataInput} })
+    billingApplicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwnerGenqlSelection
     billingPartnerCode?: BillingPartnerCodeGenqlSelection
     billingPlans?: BillingPlanGenqlSelection
     billingPortalSession?: (BillingSessionGenqlSelection & { __args?: {forPaymentMethodUpdate?: (Scalars['Boolean'] | null), returnUrlPath?: (Scalars['String'] | null)} })
@@ -9364,7 +9448,7 @@ export interface UpdateMessageFolderInputUpdates {isSynced: Scalars['Boolean']}
 
 export interface UpdateMessageFoldersInput {ids: Scalars['UUID'][],update: UpdateMessageFolderInputUpdates}
 
-export interface UpdateNavigationMenuItemInput {color?: (Scalars['String'] | null),folderId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),isActive?: (Scalars['Boolean'] | null),link?: (Scalars['String'] | null),name?: (Scalars['String'] | null),pageLayoutId?: (Scalars['UUID'] | null),parentId?: (Scalars['UUID'] | null),position?: (Scalars['Float'] | null),visibleItemLimit?: (Scalars['Int'] | null)}
+export interface UpdateNavigationMenuItemInput {color?: (Scalars['String'] | null),conditionalAvailability?: (Scalars['JSON'] | null),folderId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),isActive?: (Scalars['Boolean'] | null),link?: (Scalars['String'] | null),name?: (Scalars['String'] | null),pageLayoutId?: (Scalars['UUID'] | null),parentId?: (Scalars['UUID'] | null),position?: (Scalars['Float'] | null),visibleItemLimit?: (Scalars['Int'] | null)}
 
 export interface UpdateObjectPayload {color?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),imageIdentifierFieldMetadataId?: (Scalars['UUID'] | null),isActive?: (Scalars['Boolean'] | null),isLabelSyncedWithName?: (Scalars['Boolean'] | null),isSearchable?: (Scalars['Boolean'] | null),labelIdentifierFieldMetadataId?: (Scalars['UUID'] | null),labelPlural?: (Scalars['String'] | null),labelSingular?: (Scalars['String'] | null),namePlural?: (Scalars['String'] | null),nameSingular?: (Scalars['String'] | null),openRecordIn?: (ObjectOpenRecordIn | null),shortcut?: (Scalars['String'] | null),translations?: (MetadataTranslationOverrideInput[] | null)}
 
@@ -10722,6 +10806,30 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ApplicationPendingObjectRecordsPermissions_possibleTypes: string[] = ['ApplicationPendingObjectRecordsPermissions']
+    export const isApplicationPendingObjectRecordsPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingObjectRecordsPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingObjectRecordsPermissions"')
+      return ApplicationPendingObjectRecordsPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationPendingPermissions_possibleTypes: string[] = ['ApplicationPendingPermissions']
+    export const isApplicationPendingPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingPermissions"')
+      return ApplicationPendingPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationPendingRecordsPermissions_possibleTypes: string[] = ['ApplicationPendingRecordsPermissions']
+    export const isApplicationPendingRecordsPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingRecordsPermissions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingRecordsPermissions"')
+      return ApplicationPendingRecordsPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ApplicationPreferences_possibleTypes: string[] = ['ApplicationPreferences']
     export const isApplicationPreferences = (obj?: { __typename?: any } | null): obj is ApplicationPreferences => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPreferences"')
@@ -10894,6 +11002,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isBilling = (obj?: { __typename?: any } | null): obj is Billing => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isBilling"')
       return Billing_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const BillingApplicationConnectedAccountOwner_possibleTypes: string[] = ['BillingApplicationConnectedAccountOwner']
+    export const isBillingApplicationConnectedAccountOwner = (obj?: { __typename?: any } | null): obj is BillingApplicationConnectedAccountOwner => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingApplicationConnectedAccountOwner"')
+      return BillingApplicationConnectedAccountOwner_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -13513,12 +13629,26 @@ export const enumApplicationHealthStatus = {
    WARNING: 'WARNING' as const
 }
 
+export const enumApplicationRecordsPermission = {
+   CAN_CREATE_ALL_RECORDS: 'CAN_CREATE_ALL_RECORDS' as const,
+   CAN_DESTROY_ALL_RECORDS: 'CAN_DESTROY_ALL_RECORDS' as const,
+   CAN_READ_ALL_RECORDS: 'CAN_READ_ALL_RECORDS' as const,
+   CAN_SOFT_DELETE_ALL_RECORDS: 'CAN_SOFT_DELETE_ALL_RECORDS' as const,
+   CAN_UPDATE_ALL_RECORDS: 'CAN_UPDATE_ALL_RECORDS' as const
+}
+
 export const enumApplicationRegistrationSourceType = {
    BUNDLED: 'BUNDLED' as const,
    LOCAL: 'LOCAL' as const,
    NPM: 'NPM' as const,
    OAUTH_ONLY: 'OAUTH_ONLY' as const,
    TARBALL: 'TARBALL' as const
+}
+
+export const enumApplicationSettingsPermission = {
+   CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS: 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS' as const,
+   CAN_ACCESS_ALL_TOOLS: 'CAN_ACCESS_ALL_TOOLS' as const,
+   CAN_UPDATE_ALL_SETTINGS: 'CAN_UPDATE_ALL_SETTINGS' as const
 }
 
 export const enumApplicationVariableScope = {
@@ -13781,25 +13911,28 @@ export const enumEventLogTable = {
 export const enumFeatureFlagKey = {
    IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED: 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' as const,
    IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED: 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' as const,
+   IS_AGENT_CHAT_RULE_ACCESS_ENABLED: 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' as const,
    IS_AI_CHAT_COMPONENT_BUILDER_ENABLED: 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' as const,
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
+   IS_APPLICATION_GRANT_APPROVAL_ENABLED: 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
    IS_CUSTOMIZABLE_SIDEBAR_ENABLED: 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' as const,
    IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
    IS_FORMULA_FIELD_ENABLED: 'IS_FORMULA_FIELD_ENABLED' as const,
+   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED: 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' as const,
    IS_INBOX_OBJECT_NAMING_ENABLED: 'IS_INBOX_OBJECT_NAMING_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
    IS_LOOKUP_COLUMNS_ENABLED: 'IS_LOOKUP_COLUMNS_ENABLED' as const,
+   IS_MCP_APPS_ENABLED: 'IS_MCP_APPS_ENABLED' as const,
    IS_MCP_SERVERS_ENABLED: 'IS_MCP_SERVERS_ENABLED' as const,
    IS_PRIVATE_RECORDS_ENABLED: 'IS_PRIVATE_RECORDS_ENABLED' as const,
    IS_RECORD_GROUP_TABS_ENABLED: 'IS_RECORD_GROUP_TABS_ENABLED' as const,
    IS_RECORD_LEVEL_SHARING_ENABLED: 'IS_RECORD_LEVEL_SHARING_ENABLED' as const,
    IS_REST_METADATA_API_NEW_FORMAT_DIRECT: 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' as const,
    IS_SETTINGS_SEARCH_ENABLED: 'IS_SETTINGS_SEARCH_ENABLED' as const,
-   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const,
-   IS_WORKSPACE_APPEARANCE_ENABLED: 'IS_WORKSPACE_APPEARANCE_ENABLED' as const
+   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const
 }
 
 export const enumFieldDisplayMode = {

@@ -1,11 +1,18 @@
 import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 
-export type FlatView = Omit<
-  ViewWithRelations,
+type ViewChildren =
   | 'viewFields'
-  | 'viewFieldGroups'
-  | 'viewGroups'
   | 'viewFilters'
-  | 'viewFilterGroups'
   | 'viewSorts'
->;
+  | 'viewGroups'
+  | 'viewFilterGroups'
+  | 'viewFieldGroups';
+
+export type FlatView = Omit<ViewWithRelations, ViewChildren> & {
+  viewFieldsFullyLoaded?: boolean;
+  viewFiltersFullyLoaded?: boolean;
+  viewSortsFullyLoaded?: boolean;
+  viewGroupsFullyLoaded?: boolean;
+  viewFilterGroupsFullyLoaded?: boolean;
+  viewFieldGroupsFullyLoaded?: boolean;
+};

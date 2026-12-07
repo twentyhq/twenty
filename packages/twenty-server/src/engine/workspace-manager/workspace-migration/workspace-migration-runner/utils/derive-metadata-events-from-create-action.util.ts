@@ -110,19 +110,17 @@ const deriveAllMetadataEventsFromCreateAction = (
     case 'relatedRecordPath':
     case 'validationRule':
     case 'searchFieldMetadata': {
-      return [
-        {
-          type: 'created',
-          recordId: flatAction.flatEntities[0].id,
-          metadataName: flatAction.metadataName,
-          properties: {
-            after: flatEntityToScalarFlatEntity({
-              flatEntity: flatAction.flatEntities[0],
-              metadataName: flatAction.metadataName,
-            }),
-          },
+      return flatAction.flatEntities.map((flatEntity) => ({
+        type: 'created',
+        recordId: flatEntity.id,
+        metadataName: flatAction.metadataName,
+        properties: {
+          after: flatEntityToScalarFlatEntity({
+            flatEntity,
+            metadataName: flatAction.metadataName,
+          }),
         },
-      ];
+      }));
     }
     default: {
       assertUnreachable(flatAction);

@@ -57,6 +57,10 @@ type ValidateBuildAndRunWorkspaceMigrationFromRecordArgs = {
   applicationUniversalIdentifier: string;
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
+  excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
+  prepareExpandedOperations?: (
+    expandedOperationsToMutate: AllFlatEntityOperationRecordByMetadataName,
+  ) => void;
   idByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
   dryRun?: boolean;
@@ -77,6 +81,7 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   applicationUniversalIdentifier: string;
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
+  excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   providedIdByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
   dryRun?: boolean;
@@ -360,6 +365,8 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     applicationUniversalIdentifier,
     applicationDefaultRoleUniversalIdentifier,
     isMarketplaceApplication,
+    excludedViewReferenceUniversalIdentifiers,
+    prepareExpandedOperations,
     idByUniversalIdentifierByMetadataName,
     authContext,
     dryRun,
@@ -420,6 +427,10 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         sideEffectExpansionResult.allFlatEntityOperationRecordByMetadataName;
       cascadeDeletionParentByUniversalIdentifier =
         sideEffectExpansionResult.cascadeDeletionParentByUniversalIdentifier;
+
+      prepareExpandedOperations?.(
+        resolvedFlatEntityOperationRecordByMetadataName,
+      );
     }
 
     const result =
@@ -431,6 +442,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         applicationUniversalIdentifier,
         applicationDefaultRoleUniversalIdentifier,
         isMarketplaceApplication,
+        excludedViewReferenceUniversalIdentifiers,
         providedIdByUniversalIdentifierByMetadataName:
           idByUniversalIdentifierByMetadataName,
         authContext,
@@ -456,6 +468,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     applicationUniversalIdentifier,
     applicationDefaultRoleUniversalIdentifier,
     isMarketplaceApplication,
+    excludedViewReferenceUniversalIdentifiers,
     providedIdByUniversalIdentifierByMetadataName,
     authContext,
     dryRun,
@@ -510,6 +523,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         applicationUniversalIdentifier,
         applicationDefaultRoleUniversalIdentifier,
         isMarketplaceApplication,
+        excludedViewReferenceUniversalIdentifiers,
         authContext,
       },
       fromToAllFlatEntityMaps,
