@@ -3,6 +3,7 @@ import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+  EXECUTE_TOOL_TOOL_NAME,
   REACT_TO_MESSAGE_TOOL_NAME,
   SEARCH_RECORDS_TOOL_NAME,
   ToolCategory,
@@ -11,7 +12,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { ACTION_TOOL_STATUS_LABELS } from '@/ai/constants/ActionToolStatusLabels';
-import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
 import { type ToolInput } from '@/ai/types/ToolInput';
 import { buildAttachConversationToRecordsStatusMessage } from '@/ai/utils/tool-display/buildAttachConversationToRecordsStatusMessage';
@@ -182,7 +182,7 @@ export const getToolDisplayMessage = ({
 
       const indexLabel = displayContext.labelByName.get(toolName);
 
-      if (!isDefined(indexLabel) && toolName === EXECUTE_TOOL_NAME) {
+      if (!isDefined(indexLabel) && toolName === EXECUTE_TOOL_TOOL_NAME) {
         return pickStatusLabel({
           isFinished,
           loadingLabel: t`Using a tool`,

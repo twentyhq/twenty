@@ -1,6 +1,6 @@
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
 import { z } from 'zod';
 
-import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { type ToolInput } from '@/ai/types/ToolInput';
 
 const ExecuteToolSchema = z.object({
@@ -20,7 +20,7 @@ export const unwrapToolInput = ({
 } => {
   const normalizedToolName = toolName.replace(/^functions\./, '');
 
-  if (normalizedToolName !== EXECUTE_TOOL_NAME) {
+  if (normalizedToolName !== EXECUTE_TOOL_TOOL_NAME) {
     return { toolInput: input, toolName: normalizedToolName };
   }
 

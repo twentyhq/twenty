@@ -53,6 +53,7 @@ export { DATABASE_CRUD_OPERATIONS } from './constants/database-crud-operation.co
 export { DEFAULT_AI_AGENT_MODEL_TIER } from './constants/default-ai-agent-model-tier.const';
 export { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from './constants/default-ai-chat-assistant-profile.const';
 export { DEFAULT_AI_CHAT_MODEL_TIER } from './constants/default-ai-chat-model-tier.const';
+export { EXECUTE_TOOL_TOOL_NAME } from './constants/execute-tool-tool-name.const';
 export type { GenericRecordToolName } from './constants/generic-record-tool-operation-by-name.const';
 export { GENERIC_RECORD_TOOL_OPERATION_BY_NAME } from './constants/generic-record-tool-operation-by-name.const';
 export { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from './constants/inbox-object-names-by-legacy-name.const';

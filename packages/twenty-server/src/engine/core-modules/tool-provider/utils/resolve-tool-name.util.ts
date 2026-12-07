@@ -1,9 +1,7 @@
 import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
 
-import {
-  EXECUTE_TOOL_TOOL_NAME,
-  type ExecuteToolInput,
-} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import { type ExecuteToolInput } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 
 const hasExecuteToolName = (
   input: unknown,

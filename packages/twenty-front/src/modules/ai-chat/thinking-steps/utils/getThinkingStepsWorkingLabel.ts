@@ -1,11 +1,11 @@
 import { t } from '@lingui/core/macro';
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { THINKING_STEPS_THINKING_LABEL_KEY } from '@/ai-chat/thinking-steps/constants/ThinkingStepsThinkingLabelKey';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 import { getThinkingStepLabel } from '@/ai-chat/thinking-steps/utils/getThinkingStepLabel';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
-import { EXECUTE_TOOL_NAME } from '@/ai/constants/ExecuteToolName';
 import { type ToolDisplayContext } from '@/ai/types/ToolDisplayContext';
 import { getDisplayedToolName } from '@/ai/utils/tool-display/getDisplayedToolName';
 
@@ -33,7 +33,7 @@ export const getThinkingStepsWorkingLabel = ({
       : undefined;
   const isUnresolvedToolCall =
     isDefined(activeToolPart) &&
-    getDisplayedToolName(activeToolPart) === EXECUTE_TOOL_NAME;
+    getDisplayedToolName(activeToolPart) === EXECUTE_TOOL_TOOL_NAME;
   const labelledPart = isUnresolvedToolCall ? undefined : activePart;
 
   return {

@@ -10,8 +10,6 @@ import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-pr
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
-export const EXECUTE_TOOL_TOOL_NAME = 'execute_tool';
-
 const executeToolInputZodSchema = z.object({
   toolName: z.string().describe('Tool name, as confirmed by learn_tools.'),
   arguments: z
