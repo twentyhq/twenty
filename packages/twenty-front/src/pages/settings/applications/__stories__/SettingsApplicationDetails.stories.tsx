@@ -21,10 +21,16 @@ import { isMicrosoftMessagingEnabledState } from '@/client-config/states/isMicro
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { isDefined } from 'twenty-shared/utils';
 import {
+  type ApplicationPendingPermissions,
+  ApplicationRecordsPermission,
   ApplicationRegistrationSourceType,
+  ApplicationSettingsPermission,
+  FeatureFlagKey,
   type FindMarketplaceAppDetailQuery,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
 import { SettingsApplicationDetails } from '~/pages/settings/applications/SettingsApplicationDetails';
 
@@ -167,11 +173,15 @@ const buildApplicationHandlers = ({
   healthCheckLogicFunctionId = null,
   runHealthCheckOnUserPreferences = false,
   marketplaceAppDetail,
+  version = '1.0.0',
+  pendingPermissions = null,
 }: {
   settingsMenuItems: ReturnType<typeof buildSettingsMenuItem>[];
   healthCheckLogicFunctionId?: string | null;
   runHealthCheckOnUserPreferences?: boolean;
   marketplaceAppDetail?: FindMarketplaceAppDetailQuery['findMarketplaceAppDetail'];
+  version?: string;
+  pendingPermissions?: ApplicationPendingPermissions | null;
 }) => [
   graphql.query('FindOneApplication', () =>
     HttpResponse.json({
@@ -182,7 +192,7 @@ const buildApplicationHandlers = ({
           name: 'Recorder',
           description: 'Records meetings',
           logoUrl: null,
-          version: '1.0.0',
+          version,
           universalIdentifier: APPLICATION_ID,
           applicationRegistrationId: null,
           applicationRegistration: null,
@@ -195,7 +205,7 @@ const buildApplicationHandlers = ({
           availablePackages: {},
           requestedIframeMediaPermissions: [],
           grantedIframeMediaPermissions: [],
-          pendingPermissions: null,
+          pendingPermissions,
           applicationVariables: [USER_VARIABLE, buildWorkspaceVariable()],
           agents: [],
           frontComponents: [],
@@ -589,6 +599,69 @@ export const WorkspaceHealthCheckRerunsWhenItsFunctionChanges: Story = {
     await waitFor(() =>
       expect(runApplicationHealthCheck).toHaveBeenCalledTimes(2),
     );
+  },
+};
+
+export const PendingPermissionsAwaitApproval: Story = {
+  parameters: {
+    msw: {
+      handlers: buildApplicationHandlers({
+        settingsMenuItems: [USER_SETTINGS_MENU_ITEM],
+        version: '2.0.0',
+        pendingPermissions: {
+          __typename: 'ApplicationPendingPermissions',
+          recordsPermissions: {
+            __typename: 'ApplicationPendingRecordsPermissions',
+            allRecords: [],
+            objects: [
+              {
+                __typename: 'ApplicationPendingObjectRecordsPermissions',
+                objectMetadataId: '20202020-0000-4000-8000-000000000001',
+                objectUniversalIdentifier:
+                  STANDARD_OBJECTS.company.universalIdentifier,
+                recordsPermissions: [
+                  ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
+                  ApplicationRecordsPermission.CAN_UPDATE_ALL_RECORDS,
+                ],
+              },
+            ],
+          },
+          settings: [ApplicationSettingsPermission.CAN_ACCESS_ALL_TOOLS],
+          permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
+        },
+      }),
+    },
+  },
+  beforeEach: () => {
+    jotaiStore.set(currentWorkspaceState.atom, {
+      ...mockCurrentWorkspace,
+      featureFlags: [
+        ...mockCurrentWorkspace.featureFlags,
+        {
+          key: FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED,
+          value: true,
+        },
+      ],
+    });
+    jotaiStore.set(currentUserWorkspaceState.atom, {
+      permissionFlags: [
+        PermissionFlagType.APPLICATIONS,
+        PermissionFlagType.ROLES,
+      ],
+      objectRecordsPermissions: [],
+      twoFactorAuthenticationMethodSummary: [],
+      isImpersonating: false,
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByText('Version 2.0.0 asks for', undefined, {
+        timeout: 3000,
+      }),
+    ).toBeVisible();
+    expect(canvas.getByRole('button', { name: 'Approve' })).toBeVisible();
   },
 };
 
