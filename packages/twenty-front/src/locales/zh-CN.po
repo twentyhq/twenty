@@ -2758,6 +2758,11 @@ msgstr "添加节点"
 msgid "Add object"
 msgstr "添加对象"
 
+#. js-lingui-id: 29u7J1
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Add objects, views or links to this tab."
+msgstr ""
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
@@ -2873,6 +2878,7 @@ msgid "Add rule group"
 msgstr "添加规则组"
 
 #. js-lingui-id: RxFV0G
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 msgid "Add section"
@@ -9876,8 +9882,8 @@ msgid "Customize sidebar"
 msgstr "自定义侧边栏"
 
 #. js-lingui-id: CZs1kG
-#: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Customize tab"
 msgstr "自定义选项卡"
 
@@ -12412,6 +12418,7 @@ msgid "Empty Object"
 msgstr "空对象"
 
 #. js-lingui-id: 7A0K1Y
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Empty tab"
@@ -16987,7 +16994,6 @@ msgstr "输入"
 #. js-lingui-id: JE2tjr
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "输入内容必须使用驼峰命名法，且不能以数字开头"
 
@@ -18418,6 +18424,11 @@ msgstr "允许 {host} 使用您的麦克风"
 msgid "Let {host} use your microphone and camera"
 msgstr "允许 {host} 使用您的麦克风和摄像头"
 
+#. js-lingui-id: /szIV7
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let creators share their private workflows with other members."
+msgstr ""
+
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
@@ -19178,6 +19189,11 @@ msgstr "爱心"
 msgid "Low"
 msgstr "低"
 
+#. js-lingui-id: fTiISP
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr ""
+
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 msgid "Lowest first"
@@ -19874,6 +19890,11 @@ msgstr "元数据"
 msgid "Metadata file generation failed"
 msgstr "元数据文件生成失败"
 
+#. js-lingui-id: xbtLNg
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Metadata sharing"
+msgstr ""
+
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Method"
@@ -20439,10 +20460,10 @@ msgstr "我的未知字段"
 msgid "My unlisted views"
 msgstr "我的未列出的视图"
 
-#. js-lingui-id: JUrq94
+#. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-msgid "mySkill"
-msgstr "mySkill"
+msgid "my-skill"
+msgstr ""
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -30783,6 +30804,11 @@ msgstr "选项卡操作"
 msgid "Tab name"
 msgstr "选项卡名称"
 
+#. js-lingui-id: UXAPev
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Tab not shared"
+msgstr ""
+
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Tab Settings"
@@ -34290,6 +34316,11 @@ msgstr "谨慎使用索引"
 msgid "Use letter, number and dash only. Start and finish with a letter or a number"
 msgstr "仅使用字母、数字和破折号。以字母或数字开头和结尾"
 
+#. js-lingui-id: RI6tlE
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Use lowercase letters, digits and single hyphens"
+msgstr ""
+
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 msgid "Use lowercase letters, digits and underscores, starting with a letter"
@@ -34888,6 +34919,11 @@ msgstr "可见性限制"
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 msgid "Visibility Restriction"
 msgstr "可见性限制"
+
+#. js-lingui-id: xrIwdi
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Visibility rules hide this tab's content from your role."
+msgstr ""
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -36252,6 +36288,11 @@ msgstr "您没有权限访问工作流。"
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to view this widget"
 msgstr "您没有权限查看此小部件"
+
+#. js-lingui-id: hLKKlJ
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "You don't have access to anything in this tab."
+msgstr ""
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

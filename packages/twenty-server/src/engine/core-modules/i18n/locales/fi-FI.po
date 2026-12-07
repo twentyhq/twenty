@@ -8429,6 +8429,11 @@ msgstr "Onko järjestäjä"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED on palvelimellasi asetettu arvoon false. Lisää ENTERPRISE_KEY manuaalisesti tiedostoon .env."
 
+#. js-lingui-id: mfS1Mr
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "It can only be shared with another member of this workspace."
+msgstr ""
+
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
 msgid "January"
@@ -10194,6 +10199,11 @@ msgstr "Ei oikeutta käyttää tätä OAuth-tarjoajaa."
 msgid "Not found"
 msgstr "Ei löytynyt"
 
+#. js-lingui-id: 5x1WfW
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "Not found."
+msgstr ""
+
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10742,6 +10752,11 @@ msgstr "Vain ei-kanoniset näkymäkentät voivat näyttää liittyvän tietueen 
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-tab-viewport-constraints.util.ts
 msgid "Only one full-height widget is allowed per tab"
 msgstr "Välilehdellä sallitaan vain yksi täyskorkea pienoisohjelma"
+
+#. js-lingui-id: 6Uqlvg
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "Only private items can be shared."
+msgstr ""
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
@@ -13706,6 +13721,16 @@ msgstr "Rekisteröityminen on poistettu käytöstä."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Single sign-on authentication failed."
 msgstr "Kertakirjautumisen todennus epäonnistui."
+
+#. js-lingui-id: wMTmi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util.ts
+msgid "Skill name \"{name}\" must be lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr ""
+
+#. js-lingui-id: Kbl2Eg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util.ts
+msgid "Skill name must be lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr ""
 
 #. js-lingui-id: OhD7+a
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-skill-validator.service.ts
