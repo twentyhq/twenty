@@ -8,7 +8,7 @@ import { Chip } from '@ui/primitives/data-display/Chip/Chip';
 
 import styles from '../ChipInput.module.scss';
 import { type ChipInputChipProps } from '../types/ChipInputChipProps';
-import { useChipInputContext } from './useChipInputContext';
+import { useChipInputContextOrThrow } from './useChipInputContextOrThrow';
 
 const CHIP_INPUT_CHIP_MAX_WIDTH = 240;
 
@@ -32,7 +32,7 @@ export const ChipInputChip = ({
     toggleChipSelection,
     extendChipSelectionTo,
     removeChip,
-  } = useChipInputContext();
+  } = useChipInputContextOrThrow();
 
   const isInteractive = !disabled && !readOnly;
 

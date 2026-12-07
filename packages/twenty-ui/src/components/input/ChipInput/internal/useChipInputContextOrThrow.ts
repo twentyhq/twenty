@@ -5,7 +5,7 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { ChipInputContext } from './ChipInputContext';
 
-export const useChipInputContext = () => {
+export const useChipInputContextOrThrow = () => {
   const context = useContext(ChipInputContext);
 
   if (!isDefined(context)) {
