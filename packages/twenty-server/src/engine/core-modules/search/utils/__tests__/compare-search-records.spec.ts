@@ -40,8 +40,9 @@ describe('compareSearchRecords', () => {
     ]);
   });
 
-  it('keeps the standard priorities and falls back to the company priority', () => {
+  it('ranks custom objects with companies and unlisted standard objects last', () => {
     const records = [
+      buildRecord('workspaceMember', 'workspaceMember', 0.9),
       buildRecord('task', 'task', 0.5),
       buildRecord('note', 'note', 0.5),
       buildRecord('opportunity', 'opportunity', 0.5),
@@ -55,6 +56,7 @@ describe('compareSearchRecords', () => {
       'opportunity',
       'note',
       'task',
+      'workspaceMember',
     ]);
   });
 

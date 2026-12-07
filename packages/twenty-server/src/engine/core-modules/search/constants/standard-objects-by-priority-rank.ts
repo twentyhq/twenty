@@ -7,4 +7,4 @@ export const STANDARD_OBJECTS_BY_PRIORITY_RANK = new Map<string, number>([
   ['task', 1],
 ]);
 
-export const DEFAULT_OBJECT_PRIORITY_RANK = 4;
+export const CUSTOM_OBJECT_PRIORITY_RANK = 4;
