@@ -9,7 +9,6 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.0",
-    "testcontainers": "12.1.0",
     "twenty-shared": "workspace:*",
     "vite": "^8.0.0",
     "vitest": "^4.1.12"
