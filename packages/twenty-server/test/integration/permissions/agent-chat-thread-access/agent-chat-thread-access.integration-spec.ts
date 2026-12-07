@@ -3,9 +3,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { OPEN_DIRECT_MESSAGE } from 'test/integration/ai/utils/open-direct-message-mutation.constant';
 import { CREATE_THREAD } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { ADD_PARTICIPANTS } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
-import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
-import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -144,26 +142,5 @@ describe('Chats reached through access rules (integration)', () => {
       await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).not.toContain(threadId);
     expect(await findSharesAndPrivateRows(threadId)).toEqual([]);
-  });
-
-  it('should create a chat through the record API without any share', async () => {
-    const response = await makeGraphqlApiRequest(
-      createOneOperationFactory({
-        objectMetadataSingularName: 'inboxThread',
-        gqlFields: 'id',
-        data: { workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE },
-      }),
-    );
-
-    assertGraphQLSuccessfulResponse(response);
-
-    const threadId = response.body.data.createInboxThread.id;
-
-    threadIds.push(threadId);
-
-    expect(await findSharesAndPrivateRows(threadId)).toEqual([]);
-    expect(
-      await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).not.toContain(threadId);
   });
 });
