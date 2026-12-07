@@ -20,9 +20,9 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 const DATA_MANIPULATION_SKILL_UNIVERSAL_IDENTIFIER =
   STANDARD_SKILL['data-manipulation'].universalIdentifier;
 
-@RegisteredWorkspaceCommand('2.69.0', 1796569586464)
+@RegisteredWorkspaceCommand('2.70.0', 1796643325341)
 @Command({
-  name: 'upgrade:2-69:update-data-manipulation-skill-confirm-with-question',
+  name: 'upgrade:2-70:update-data-manipulation-skill-confirm-with-question',
   description:
     'Update the standard data-manipulation skill so the import mapping is confirmed through ask_question',
 })
