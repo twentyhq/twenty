@@ -9,6 +9,14 @@ import { isWorkflowDraftEmailAction } from 'src/modules/workflow/workflow-execut
 import { isWorkflowSendEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/guards/is-workflow-send-email-action.guard';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
+const EMAIL_OPERATION_WORDING: Record<
+  EmailOperation,
+  { action: string; preposition: string }
+> = {
+  [EmailOperation.DRAFT]: { action: 'save drafts', preposition: 'in' },
+  [EmailOperation.SEND]: { action: 'send email', preposition: 'from' },
+};
+
 const getSenderProblem = ({
   connectedAccount,
   operation,
@@ -29,9 +37,9 @@ const getSenderProblem = ({
     return null;
   }
 
-  return operation === EmailOperation.DRAFT
-    ? `cannot save drafts in ${connectedAccount.handle}. ${unavailableReason}`
-    : `cannot send email from ${connectedAccount.handle}. ${unavailableReason}`;
+  const { action, preposition } = EMAIL_OPERATION_WORDING[operation];
+
+  return `cannot ${action} ${preposition} ${connectedAccount.handle}. ${unavailableReason}`;
 };
 
 export const getWorkflowEmailStepSenderIssues = ({
@@ -69,7 +77,7 @@ export const getWorkflowEmailStepSenderIssues = ({
         ? []
         : [
             buildIssue(
-              `has no sender, and no mailbox connected to this workspace can ${operation === EmailOperation.DRAFT ? 'save drafts' : 'send email'}: connect one under Settings, Apps preferences, or reauthorize a connected one, then choose it in the step.`,
+              `has no sender, and no mailbox connected to this workspace can ${EMAIL_OPERATION_WORDING[operation].action}: connect one under Settings, Apps preferences, or reauthorize a connected one, then choose it in the step.`,
             ),
           ];
     }
