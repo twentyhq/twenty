@@ -28,6 +28,35 @@ describe('generateFieldFilterJsonSchema', () => {
     ).toEqual(expect.arrayContaining(['eq', 'ilike', 'startsWith', 'is']));
   });
 
+  it.each([FieldMetadataType.DATE_TIME, FieldMetadataType.NUMBER])(
+    'should tell %s filters to write a range as one condition per bound',
+    (type) => {
+      expect(
+        generateResolvedFilter(
+          getToolSchemaFieldMock({ name: 'closeAt', type }),
+        )?.description,
+      ).toContain('and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }]');
+    },
+  );
+
+  it('should keep the micros conversion next to the range form on currency amounts', () => {
+    const amountMicrosFilter = generateResolvedFilter(
+      getToolSchemaFieldMock({
+        name: 'amount',
+        type: FieldMetadataType.CURRENCY,
+      }),
+    )?.properties?.amountMicros;
+
+    expect(amountMicrosFilter).toMatchObject({
+      description: expect.stringContaining('1,000,000'),
+    });
+    expect(amountMicrosFilter).toMatchObject({
+      description: expect.stringContaining(
+        'and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }]',
+      ),
+    });
+  });
+
   it('should filter rich text through its markdown sub-field', () => {
     expect(
       Object.keys(
@@ -92,7 +121,7 @@ describe('generateFieldFilterJsonSchema', () => {
           ],
         }),
       )?.properties?.eq,
-    ).toEqual({ description: 'Equals', type: 'string', enum: ['NEW', 'WON'] });
+    ).toEqual({ type: 'string', enum: ['NEW', 'WON'] });
   });
 
   it('should not filter select fields without options', () => {
