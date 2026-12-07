@@ -306,10 +306,8 @@ export class CoreWorkflowAccessService {
       ],
     });
 
-    const isOperableByCaller = await this.buildIsCoreWorkflowOperableByCaller({
-      workspaceId,
-      coreWorkflows,
-    });
+    const isOperableByCaller =
+      await this.buildIsCoreWorkflowOperableByCaller(workspaceId);
 
     const inaccessibleCoreWorkflowIds = new Set(
       coreWorkflows
@@ -392,25 +390,18 @@ export class CoreWorkflowAccessService {
   }): Promise<void> {
     this.assertLoadedCoreWorkflowsAreVisibleOrThrow({
       coreWorkflows,
-      isVisibleToCaller: await this.buildIsCoreWorkflowOperableByCaller({
-        workspaceId,
-        coreWorkflows,
-      }),
+      isVisibleToCaller:
+        await this.buildIsCoreWorkflowOperableByCaller(workspaceId),
     });
   }
 
-  private buildIsCoreWorkflowOperableByCaller({
-    workspaceId,
-    coreWorkflows,
-  }: {
-    workspaceId: string;
-    coreWorkflows: Pick<WorkflowEntity, 'id' | 'createdByUserWorkspaceId'>[];
-  }): Promise<PrivatableEntityVisibilityPredicate> {
+  private buildIsCoreWorkflowOperableByCaller(
+    workspaceId: string,
+  ): Promise<PrivatableEntityVisibilityPredicate> {
     return this.metadataShareReachService.buildIsOperableByCaller({
       workspaceId,
       metadataName: ShareableMetadataName.WORKFLOW,
       permissionFlag: PermissionFlagType.WORKFLOWS,
-      privatableEntities: coreWorkflows,
     });
   }
 
