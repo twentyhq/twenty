@@ -15679,9 +15679,6 @@ export default {
             ]
         },
         "UpdateInboxNotificationSettingsInput": {
-            "inboxNotificationLevel": [
-                4
-            ],
             "isInboxNotificationPreviewEnabled": [
                 1
             ],
@@ -17511,9 +17508,6 @@ export default {
             ],
             "inboxAttentionPreferences": [
                 351
-            ],
-            "inboxNotificationLevel": [
-                4
             ],
             "isImpersonating": [
                 1

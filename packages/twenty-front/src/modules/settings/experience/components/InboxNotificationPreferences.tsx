@@ -1,130 +1,67 @@
-import { useMutation } from '@apollo/client/react';
-import { msg } from '@lingui/core/macro';
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { AGENT_CHAT_INBOX_NOTIFICATION_LEVEL } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
-import { IconAt, IconBell, IconBellOff, IconEye } from 'twenty-ui/icon';
-import { Card } from 'twenty-ui/primitives/surfaces';
-
-import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
-import { SettingsRadioSettingsCard } from '@/settings/components/SettingsRadioSettingsCard';
-import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { SettingsOptionIconCustomizer } from '@/settings/components/SettingsOptions/SettingsOptionIconCustomizer';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
-import { UPDATE_INBOX_NOTIFICATION_SETTINGS } from '@/web-push/graphql/mutations/updateInboxNotificationSettings';
 import {
-  type UpdateInboxNotificationSettingsInput,
-  type UserWorkspace,
-} from '~/generated-metadata/graphql';
+  getEffectiveInboxPreferences,
+  INBOX_PREFERENCE_DEFINITIONS,
+  INBOX_PREFERENCE_KEYS,
+} from 'twenty-shared/ai';
+import { IconRestore } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+import { themeCssVariables } from 'twenty-ui/theme';
 
-type InboxNotificationSettings = Pick<
-  UserWorkspace,
-  'inboxNotificationLevel' | 'isInboxNotificationPreviewEnabled'
->;
+import { InboxNotificationPreferenceTable } from '@/settings/experience/components/InboxNotificationPreferenceTable';
+import { useInboxMemberPreferences } from '@/settings/experience/hooks/useInboxMemberPreferences';
+import { buildInboxPreferenceScopeWithChange } from '@/settings/experience/utils/buildInboxPreferenceScopeWithChange';
+import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
-const inboxNotificationLevelOptions = [
-  {
-    value: AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.ALL_FOLLOWED,
-    title: msg`All chats you follow`,
-    description: msg`Every new message in a chat you take part in or follow`,
-    cardMedia: <SettingsOptionIconCustomizer Icon={IconBell} />,
-  },
-  {
-    value: AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.DIRECT_MENTIONS_AND_ASSIGNED,
-    title: msg`Direct messages and mentions`,
-    description: msg`Direct messages, mentions and chats assigned to you`,
-    cardMedia: <SettingsOptionIconCustomizer Icon={IconAt} />,
-  },
-  {
-    value: AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.NONE,
-    title: msg`Off`,
-    description: msg`No notification for new messages`,
-    cardMedia: <SettingsOptionIconCustomizer Icon={IconBellOff} />,
-  },
-];
+const StyledTableActions = styled.div`
+  display: flex;
+  margin-top: ${themeCssVariables.spacing[3]};
+`;
 
 export const InboxNotificationPreferences = () => {
   const { t } = useLingui();
-  const [currentUserWorkspace, setCurrentUserWorkspace] = useAtomState(
-    currentUserWorkspaceState,
+  const { memberPreferences, saveMemberPreferences } =
+    useInboxMemberPreferences();
+
+  const effectivePreferences = getEffectiveInboxPreferences({
+    preferences: { member: memberPreferences },
+    channelId: null,
+  });
+  const changedKeys = INBOX_PREFERENCE_KEYS.filter(
+    (key) =>
+      !isDeeplyEqual(
+        effectivePreferences[key],
+        INBOX_PREFERENCE_DEFINITIONS[key].defaultPreference,
+      ),
   );
-  const [updateInboxNotificationSettings] = useMutation<
-    { updateInboxNotificationSettings: InboxNotificationSettings },
-    { input: UpdateInboxNotificationSettingsInput }
-  >(UPDATE_INBOX_NOTIFICATION_SETTINGS);
-
-  if (!isDefined(currentUserWorkspace)) {
-    return null;
-  }
-
-  const inboxNotificationLevel =
-    inboxNotificationLevelOptions.find(
-      ({ value }) => value === currentUserWorkspace.inboxNotificationLevel,
-    )?.value ?? AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.ALL_FOLLOWED;
-  const isInboxNotificationPreviewEnabled =
-    currentUserWorkspace.isInboxNotificationPreviewEnabled ?? true;
-
-  const saveInboxNotificationSettings = async (
-    update: Partial<UpdateInboxNotificationSettingsInput>,
-  ) => {
-    const { data } = await updateInboxNotificationSettings({
-      variables: {
-        input: {
-          inboxNotificationLevel,
-          isInboxNotificationPreviewEnabled,
-          ...update,
-        },
-      },
-    });
-
-    const savedSettings = data?.updateInboxNotificationSettings;
-
-    if (!isDefined(savedSettings)) {
-      return;
-    }
-
-    setCurrentUserWorkspace((previousUserWorkspace) => {
-      if (!isDefined(previousUserWorkspace)) {
-        return previousUserWorkspace;
-      }
-
-      return {
-        ...previousUserWorkspace,
-        inboxNotificationLevel: savedSettings.inboxNotificationLevel,
-        isInboxNotificationPreviewEnabled:
-          savedSettings.isInboxNotificationPreviewEnabled,
-      };
-    });
-  };
 
   return (
-    <>
-      <SettingsRadioSettingsCard
-        name="inbox-notification-level"
-        onChange={(selectedInboxNotificationLevel) =>
-          void saveInboxNotificationSettings({
-            inboxNotificationLevel: selectedInboxNotificationLevel,
-          })
+    <div>
+      <InboxNotificationPreferenceTable
+        preferences={effectivePreferences}
+        changedKeys={changedKeys}
+        onChange={(key, change) =>
+          void saveMemberPreferences(
+            buildInboxPreferenceScopeWithChange({
+              scope: memberPreferences,
+              key,
+              change,
+            }),
+          )
         }
-        options={inboxNotificationLevelOptions}
-        value={inboxNotificationLevel}
       />
-      <Card.Root fullWidth>
-        <SettingsOptionCardContentSwitch
-          Icon={IconEye}
-          title={t`Show message preview`}
-          description={t`Show the sender, the chat and the message text in notifications. Leave it off on shared screens and devices`}
-          checked={isInboxNotificationPreviewEnabled}
-          disabled={
-            inboxNotificationLevel === AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.NONE
-          }
-          onChange={(isChecked) =>
-            void saveInboxNotificationSettings({
-              isInboxNotificationPreviewEnabled: isChecked,
-            })
-          }
-        />
-      </Card.Root>
-    </>
+      {changedKeys.length > 0 && (
+        <StyledTableActions>
+          <Button
+            size="sm"
+            startIcon={<IconRestore />}
+            onClick={() => void saveMemberPreferences({})}
+          >
+            {t`Reset to defaults`}
+          </Button>
+        </StyledTableActions>
+      )}
+    </div>
   );
 };
