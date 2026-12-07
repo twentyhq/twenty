@@ -79,8 +79,7 @@ export const SettingsSkillFormContent = ({
 
   // Skills named before the name rule existed must stay editable until renamed
   const isNameValid =
-    formValues.name === initialFormValues.name ||
-    isValidSkillName(formValues.name);
+    formValues.name === skill?.name || isValidSkillName(formValues.name);
 
   const validateForm = (): boolean => {
     return (
