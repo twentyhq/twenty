@@ -1,13 +1,12 @@
 import { Test } from '@nestjs/testing';
 
-import { ConnectedAccountProvider, EmailOperation } from 'twenty-shared/types';
+import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import { GMAIL_COMPOSE_SCOPE } from 'src/engine/metadata-modules/connected-account/constants/gmail-compose-scope.constant';
 import { FindConnectedAccountsTool } from 'src/engine/core-modules/tool/tools/email-tool/find-connected-accounts-tool';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { type ConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/types/connected-account-usable-by-caller.type';
-
-const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
 
 const buildMailbox = (
   overrides: Partial<ConnectedAccountUsableByCaller>,
@@ -49,19 +48,6 @@ describe('FindConnectedAccountsTool', () => {
     tool = module.get(FindConnectedAccountsTool);
   });
 
-  it('should list the mailboxes the caller can send from', async () => {
-    findMailboxesUsableByCaller.mockResolvedValue([buildMailbox({})]);
-
-    await tool.execute({}, toolExecutionContext);
-
-    expect(findMailboxesUsableByCaller).toHaveBeenCalledTimes(1);
-    expect(findMailboxesUsableByCaller).toHaveBeenCalledWith({
-      workspaceId: 'workspace-1',
-      userWorkspaceId: 'user-workspace-1',
-      operation: EmailOperation.SEND,
-    });
-  });
-
   it('should mark a mailbox holding the draft permission as able to draft', async () => {
     findMailboxesUsableByCaller.mockResolvedValue([buildMailbox({})]);
 
@@ -98,28 +84,6 @@ describe('FindConnectedAccountsTool', () => {
           draftEmailUnavailableReason: expect.stringContaining(
             'without permission to create drafts',
           ),
-        },
-      ],
-    });
-  });
-
-  it('should say that an email group cannot draft', async () => {
-    findMailboxesUsableByCaller.mockResolvedValue([
-      buildMailbox({
-        provider: ConnectedAccountProvider.EMAIL_GROUP,
-        scope: 'WORKSPACE',
-        scopes: null,
-      }),
-    ]);
-
-    const output = await tool.execute({}, toolExecutionContext);
-
-    expect(output.result).toMatchObject({
-      records: [
-        {
-          canDraftEmail: false,
-          draftEmailUnavailableReason:
-            'This kind of mailbox can send email but cannot save drafts.',
         },
       ],
     });

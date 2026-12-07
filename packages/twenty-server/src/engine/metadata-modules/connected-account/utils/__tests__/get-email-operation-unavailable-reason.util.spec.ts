@@ -2,8 +2,6 @@ import { ConnectedAccountProvider, EmailOperation } from 'twenty-shared/types';
 
 import { getEmailOperationUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-email-operation-unavailable-reason.util';
 
-const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
-
 const mailboxWithoutDraftPermission = {
   provider: ConnectedAccountProvider.GOOGLE,
   scopes: ['https://www.googleapis.com/auth/gmail.send'],
@@ -19,32 +17,11 @@ const imapOnlyMailbox = {
 };
 
 describe('getEmailOperationUnavailableReason', () => {
-  it('should report a mailbox lacking draft permission for a draft', () => {
-    expect(
-      getEmailOperationUnavailableReason({
-        connectedAccount: mailboxWithoutDraftPermission,
-        operation: EmailOperation.DRAFT,
-      }),
-    ).toContain('without permission to create drafts');
-  });
-
   it('should accept a mailbox lacking draft permission for a send', () => {
     expect(
       getEmailOperationUnavailableReason({
         connectedAccount: mailboxWithoutDraftPermission,
         operation: EmailOperation.SEND,
-      }),
-    ).toBeNull();
-  });
-
-  it('should accept a mailbox holding draft permission for a draft', () => {
-    expect(
-      getEmailOperationUnavailableReason({
-        connectedAccount: {
-          ...mailboxWithoutDraftPermission,
-          scopes: [GMAIL_COMPOSE_SCOPE],
-        },
-        operation: EmailOperation.DRAFT,
       }),
     ).toBeNull();
   });

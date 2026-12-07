@@ -157,7 +157,6 @@ export class EmailComposerService {
           ),
       );
 
-      // Falls back to a mailbox that cannot run the operation so the step fails with its reason, not "no mailbox"
       const connectedAccountId =
         selectConnectedAccountIdForCaller({
           connectedAccounts: operationReadyMailboxes,

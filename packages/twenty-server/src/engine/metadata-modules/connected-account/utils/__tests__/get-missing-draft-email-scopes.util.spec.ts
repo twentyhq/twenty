@@ -1,8 +1,8 @@
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import { GMAIL_COMPOSE_SCOPE } from 'src/engine/metadata-modules/connected-account/constants/gmail-compose-scope.constant';
 import { getMissingDraftEmailScopes } from 'src/engine/metadata-modules/connected-account/utils/get-missing-draft-email-scopes.util';
 
-const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
 const MICROSOFT_SEND_SCOPE = 'Mail.Send';
 
 describe('getMissingDraftEmailScopes', () => {

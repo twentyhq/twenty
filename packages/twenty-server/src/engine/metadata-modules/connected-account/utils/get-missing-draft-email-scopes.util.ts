@@ -1,7 +1,8 @@
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
-const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
+import { GMAIL_COMPOSE_SCOPE } from 'src/engine/metadata-modules/connected-account/constants/gmail-compose-scope.constant';
+
 const MICROSOFT_SEND_SCOPE = 'Mail.Send';
 
 export const getMissingDraftEmailScopes = (connectedAccount: {
@@ -23,7 +24,6 @@ export const getMissingDraftEmailScopes = (connectedAccount: {
 
       return hasScope ? [] : [MICROSOFT_SEND_SCOPE];
     }
-    // Non-OAuth providers do not rely on OAuth scopes to draft emails.
     case ConnectedAccountProvider.IMAP_SMTP_CALDAV:
     case ConnectedAccountProvider.EMAIL_GROUP:
     case ConnectedAccountProvider.APP:

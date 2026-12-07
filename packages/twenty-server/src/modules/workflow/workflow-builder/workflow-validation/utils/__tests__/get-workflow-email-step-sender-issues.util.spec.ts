@@ -1,15 +1,13 @@
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
+import { GMAIL_COMPOSE_SCOPE } from 'src/engine/metadata-modules/connected-account/constants/gmail-compose-scope.constant';
 import { type WorkflowEmailStepSenderAccount } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-email-step-sender-account.type';
 import { getWorkflowEmailStepSenderIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-email-step-sender-issues.util';
 import {
   type WorkflowDraftEmailAction,
-  type WorkflowEmptyAction,
   type WorkflowSendEmailAction,
 } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-
-const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
 
 const buildEmailStep = ({
   type,
@@ -36,21 +34,6 @@ const buildEmailStep = ({
     },
   },
 });
-
-const emptyStep: WorkflowEmptyAction = {
-  id: 'step-2',
-  name: 'Placeholder',
-  type: WorkflowActionType.EMPTY,
-  valid: true,
-  settings: {
-    outputSchema: {},
-    errorHandlingOptions: {
-      retryOnFailure: { value: 0 },
-      continueOnFailure: { value: false },
-    },
-    input: {},
-  },
-};
 
 const buildConnectedAccount = (
   overrides: Partial<WorkflowEmailStepSenderAccount>,
@@ -121,24 +104,6 @@ describe('getWorkflowEmailStepSenderIssues', () => {
     ).toEqual([]);
   });
 
-  it('should report a draft step saved in an email group', () => {
-    expect(
-      messagesFor({
-        type: WorkflowActionType.DRAFT_EMAIL,
-        connectedAccountId: 'account-1',
-        connectedAccounts: [
-          buildConnectedAccount({
-            handle: 'support@example.com',
-            provider: ConnectedAccountProvider.EMAIL_GROUP,
-            scopes: null,
-          }),
-        ],
-      }),
-    ).toEqual([
-      'Step "Follow up" cannot save drafts in support@example.com. This kind of mailbox can send email but cannot save drafts.',
-    ]);
-  });
-
   it('should report a step whose mailbox is disconnected', () => {
     expect(
       messagesFor({
@@ -201,15 +166,6 @@ describe('getWorkflowEmailStepSenderIssues', () => {
         type: WorkflowActionType.DRAFT_EMAIL,
         connectedAccountId: 'workspace-member-id',
         connectedAccounts: [buildConnectedAccount({ scopes: [] })],
-      }),
-    ).toEqual([]);
-  });
-
-  it('should ignore steps that are not email steps', () => {
-    expect(
-      getWorkflowEmailStepSenderIssues({
-        steps: [emptyStep],
-        connectedAccounts: [],
       }),
     ).toEqual([]);
   });

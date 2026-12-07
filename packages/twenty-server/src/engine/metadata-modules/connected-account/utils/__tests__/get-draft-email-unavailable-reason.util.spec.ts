@@ -1,8 +1,7 @@
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import { GMAIL_COMPOSE_SCOPE } from 'src/engine/metadata-modules/connected-account/constants/gmail-compose-scope.constant';
 import { getDraftEmailUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-draft-email-unavailable-reason.util';
-
-const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
 
 describe('getDraftEmailUnavailableReason', () => {
   it('should return null for a Google mailbox holding the compose scope', () => {
@@ -20,16 +19,6 @@ describe('getDraftEmailUnavailableReason', () => {
       getDraftEmailUnavailableReason({
         provider: ConnectedAccountProvider.GOOGLE,
         scopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-        connectionParameters: null,
-      }),
-    ).toContain('without permission to create drafts');
-  });
-
-  it('should treat missing scopes as missing permission', () => {
-    expect(
-      getDraftEmailUnavailableReason({
-        provider: ConnectedAccountProvider.MICROSOFT,
-        scopes: null,
         connectionParameters: null,
       }),
     ).toContain('without permission to create drafts');

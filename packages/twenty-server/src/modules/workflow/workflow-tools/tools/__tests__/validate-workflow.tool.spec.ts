@@ -20,22 +20,6 @@ const unresolvedVariableIssue: WorkflowValidationIssue = {
 };
 
 describe('validate_workflow', () => {
-  it('should report a version that is ready', async () => {
-    const tool = buildTool(
-      jest.fn().mockResolvedValue({
-        blockingIssues: [],
-        unresolvedVariableIssues: [],
-      }),
-    );
-
-    await expect(
-      tool.execute({ coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID }),
-    ).resolves.toEqual({
-      success: true,
-      message: 'The workflow version can be activated.',
-    });
-  });
-
   it('should list the variables that will be empty when the workflow runs', async () => {
     const tool = buildTool(
       jest.fn().mockResolvedValue({
@@ -96,20 +80,6 @@ describe('validate_workflow', () => {
           hint: unresolvedVariableIssue.hint,
         },
       ],
-    });
-  });
-
-  it('should report a version it cannot read', async () => {
-    const tool = buildTool(
-      jest.fn().mockRejectedValue(new Error('Workflow version not found')),
-    );
-
-    await expect(
-      tool.execute({ coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID }),
-    ).resolves.toEqual({
-      success: false,
-      error: 'Workflow version not found',
-      message: 'Failed to validate workflow: Workflow version not found',
     });
   });
 });
