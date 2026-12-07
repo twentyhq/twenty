@@ -5,12 +5,13 @@ import { useReadableNavigationMenuItems } from '@/navigation-menu-item/display/h
 export const useNavigationMenuContainerItems = (containerId: string | null) => {
   const items = useNavigationMenuItemSectionItems({ containerId });
 
-  const { displayTopLevelItems, displayFolderChildrenById } =
+  const { isItemReadable, displayTopLevelItems, displayFolderChildrenById } =
     useReadableNavigationMenuItems(
       groupNavigationMenuItemsByContainer({ items, containerId }),
     );
 
   return {
+    isItemReadable,
     topLevelItems: displayTopLevelItems,
     folderChildrenById: displayFolderChildrenById,
   };

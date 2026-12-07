@@ -15108,7 +15108,7 @@ msgstr "Podaci obrasca"
 #. js-lingui-id: FJ4LM/
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Form filled in by {teammateDeciderName}"
-msgstr ""
+msgstr "Obrazac je popunio/la {teammateDeciderName}"
 
 #. js-lingui-id: oiy48l
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
@@ -25013,22 +25013,22 @@ msgstr "Pitanje"
 #. js-lingui-id: KGhaYq
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered"
-msgstr ""
+msgstr "Na pitanje je odgovoreno"
 
 #. js-lingui-id: fvQ3br
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered by {teammateDeciderName}"
-msgstr ""
+msgstr "Na pitanje je odgovorio/la {teammateDeciderName}"
 
 #. js-lingui-id: x4W/P2
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered by {teammateDeciderName}:"
-msgstr ""
+msgstr "Na pitanje je odgovorio/la {teammateDeciderName}:"
 
 #. js-lingui-id: ufMLKO
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered:"
-msgstr ""
+msgstr "Odgovoreno pitanje:"
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25043,22 +25043,22 @@ msgstr "Pitanja"
 #. js-lingui-id: uH9Vwp
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered"
-msgstr ""
+msgstr "Odgovorena pitanja"
 
 #. js-lingui-id: hJ39XN
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered by {teammateDeciderName}"
-msgstr ""
+msgstr "Pitanja na koja je odgovorio/la {teammateDeciderName}"
 
 #. js-lingui-id: 4jWbaS
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered by {teammateDeciderName}:"
-msgstr ""
+msgstr "Pitanja na koja je odgovorio/la {teammateDeciderName}:"
 
 #. js-lingui-id: caP6ai
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered:"
-msgstr ""
+msgstr "Odgovorena pitanja:"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -32264,7 +32264,7 @@ msgstr "Misao"
 #. js-lingui-id: 21AypO
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
 msgid "Thought for {duration}"
-msgstr ""
+msgstr "Razmišljao/la je {duration}"
 
 #. js-lingui-id: pAlfed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -34356,7 +34356,7 @@ msgstr "Iskorišćeno"
 #. js-lingui-id: l8HZ3E
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Used a tool"
-msgstr ""
+msgstr "Koristio/la je alat"
 
 #. js-lingui-id: bWCdIw
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -34478,7 +34478,7 @@ msgstr "Koristi SDK klijenta"
 #. js-lingui-id: RBcmtQ
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Using a tool"
-msgstr ""
+msgstr "Koristi alat"
 
 #. js-lingui-id: vUr1/5
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -34972,7 +34972,7 @@ msgstr "Čeka se dozvola"
 #. js-lingui-id: oEVtpW
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
 msgid "Waiting for your answer"
-msgstr ""
+msgstr "Čeka vaš odgovor"
 
 #. js-lingui-id: /gO/m8
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
@@ -35621,7 +35621,7 @@ msgstr "bez kreditne kartice"
 #. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
 msgid "Worked for {duration}"
-msgstr ""
+msgstr "Radio/la je {duration}"
 
 #. js-lingui-id: 3J7l5w
 #: src/pages/settings/admin-panel/SettingsAdminQueueDetail.tsx

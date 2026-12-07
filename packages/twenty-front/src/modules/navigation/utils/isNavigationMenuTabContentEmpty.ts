@@ -8,40 +8,34 @@ type TabContentItem = Pick<
   'id' | 'type' | 'userWorkspaceId' | 'parentId'
 >;
 
-type IsNavigationMenuTabContentEmptyArgs<TItem extends TabContentItem> = {
-  topLevelItems: Pick<NavigationMenuItem, 'id'>[];
+export const isNavigationMenuTabContentEmpty = <TItem extends TabContentItem>({
+  tabId,
+  sections,
+  navigationMenuItems,
+  isItemReadable,
+  isBuiltInSectionAvailable,
+}: {
+  tabId: string | null;
   sections: Pick<NavigationMenuItem, 'id' | 'type' | 'builtInSectionKey'>[];
   navigationMenuItems: TItem[];
   isItemReadable: (item: TItem) => boolean;
   isBuiltInSectionAvailable: (
     builtInSectionKey: string | null | undefined,
   ) => boolean;
-};
-
-export const isNavigationMenuTabContentEmpty = <TItem extends TabContentItem>({
-  topLevelItems,
-  sections,
-  navigationMenuItems,
-  isItemReadable,
-  isBuiltInSectionAvailable,
-}: IsNavigationMenuTabContentEmptyArgs<TItem>) => {
-  const isSectionEmpty = (
-    section: IsNavigationMenuTabContentEmptyArgs<TItem>['sections'][number],
-  ) => {
-    if (isNavigationMenuItemBuiltInSection(section)) {
-      return !isBuiltInSectionAvailable(section.builtInSectionKey);
-    }
-
-    const { filteredTopLevelItems } = filterReadableNavigationMenuItems({
+}) => {
+  const isContainerEmpty = (containerId: string | null) =>
+    filterReadableNavigationMenuItems({
       ...groupNavigationMenuItemsByContainer({
         items: navigationMenuItems,
-        containerId: section.id,
+        containerId,
       }),
       isItemReadable,
-    });
+    }).filteredTopLevelItems.length === 0;
 
-    return filteredTopLevelItems.length === 0;
-  };
+  const isSectionEmpty = (section: (typeof sections)[number]) =>
+    isNavigationMenuItemBuiltInSection(section)
+      ? !isBuiltInSectionAvailable(section.builtInSectionKey)
+      : isContainerEmpty(section.id);
 
-  return topLevelItems.length === 0 && sections.every(isSectionEmpty);
+  return isContainerEmpty(tabId) && sections.every(isSectionEmpty);
 };
