@@ -18230,6 +18230,16 @@ msgstr "O campo de restrição de visibilidade não foi encontrado no objeto rel
 msgid "Visibility restriction has too many conditions"
 msgstr "A restrição de visibilidade tem condições demais"
 
+#. js-lingui-id: pQzRq7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
+msgid "Visibility restrictions are not supported here"
+msgstr ""
+
+#. js-lingui-id: fJdSQd
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
+msgid "Visibility restrictions are only supported on view fields of a fields widget"
+msgstr ""
+
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
 msgid "Wait for event step must have a valid event"
