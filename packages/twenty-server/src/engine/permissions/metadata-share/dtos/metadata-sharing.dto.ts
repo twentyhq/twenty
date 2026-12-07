@@ -27,7 +27,7 @@ export class MetadataShareDTO {
   id: string;
 
   @Field(() => UUIDScalarType)
-  sharedToUserWorkspaceId: string;
+  sharedWithUserWorkspaceId: string;
 
   @Field(() => Date)
   createdAt: Date;
