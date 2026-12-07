@@ -13990,10 +13990,10 @@
       },
       {
         "name": "tone",
-        "type": "\"danger\" | \"neutral\"",
+        "type": "\"accent\" | \"danger\" | \"neutral\"",
         "required": false,
         "defaultValue": "neutral",
-        "description": "Neutral divider or red marker with a thicker rule."
+        "description": "Neutral divider, accent marker, or red marker with a thicker rule."
       }
     ]
   },

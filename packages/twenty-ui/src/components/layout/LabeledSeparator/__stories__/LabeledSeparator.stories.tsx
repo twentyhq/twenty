@@ -46,6 +46,14 @@ export const UnreadMarker: Story = {
   },
 };
 
+export const AccentUnreadMarker: Story = {
+  args: {
+    children: 'New',
+    tone: 'accent',
+    style: { width: 488, maxWidth: '100%' },
+  },
+};
+
 export const DarkTheme: Story = {
   globals: { colorScheme: 'dark' },
 };
