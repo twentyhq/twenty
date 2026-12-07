@@ -86,6 +86,7 @@ describe('WorkflowVersionValidationWorkspaceService', () => {
     findConnectedAccounts.mockResolvedValue([draftCapableConnectedAccount]);
 
     await expect(assertActivable()).resolves.toBeUndefined();
+    expect(findConnectedAccounts).toHaveBeenCalledTimes(1);
     expect(findConnectedAccounts).toHaveBeenCalledWith(
       expect.objectContaining({ where: { workspaceId: 'workspace-1' } }),
     );

@@ -43,6 +43,7 @@ describe('FindConnectedAccountsTool', () => {
 
     await tool.execute({}, toolExecutionContext);
 
+    expect(findMailboxesUsableByCaller).toHaveBeenCalledTimes(1);
     expect(findMailboxesUsableByCaller).toHaveBeenCalledWith({
       workspaceId: 'workspace-1',
       userWorkspaceId: 'user-workspace-1',
