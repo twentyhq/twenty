@@ -1,23 +1,24 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { FieldMetadataType } from 'twenty-shared/types';
 
 import {
   buildCallFieldCollisionRenameUpdates,
   buildCallObjectCollisionRenameUpdates,
 } from 'src/database/commands/upgrade-version-command/2-71/utils/build-call-metadata-collision-renames.util';
-import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 
 const NOW = '2026-12-07T00:00:00.000Z';
 
 describe('call metadata collision renames', () => {
   it('renames a custom object occupying the call name', () => {
-    const collidingObject = {
+    const collidingObject = getFlatObjectMetadataMock({
       universalIdentifier: 'custom-object',
       nameSingular: 'call',
       namePlural: 'calls',
       labelSingular: 'Call',
       labelPlural: 'Calls',
-    } as FlatObjectMetadata;
+    });
 
     expect(
       buildCallObjectCollisionRenameUpdates({
@@ -40,20 +41,20 @@ describe('call metadata collision renames', () => {
   });
 
   it('skips old names that are already taken', () => {
-    const collidingObject = {
+    const collidingObject = getFlatObjectMetadataMock({
       universalIdentifier: 'custom-object',
       nameSingular: 'callTarget',
       namePlural: 'callTargets',
       labelSingular: 'Call target',
       labelPlural: 'Call targets',
-    } as FlatObjectMetadata;
-    const previousObject = {
+    });
+    const previousObject = getFlatObjectMetadataMock({
       universalIdentifier: 'previous-object',
       nameSingular: 'callTargetOld',
       namePlural: 'callTargetsOld',
       labelSingular: 'Previous',
       labelPlural: 'Previous',
-    } as FlatObjectMetadata;
+    });
 
     expect(
       buildCallObjectCollisionRenameUpdates({
@@ -75,16 +76,16 @@ describe('call metadata collision renames', () => {
   });
 
   it('does not rename the standard call objects or unrelated objects', () => {
-    const standardCall = {
+    const standardCall = getFlatObjectMetadataMock({
       universalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,
       nameSingular: 'call',
       namePlural: 'calls',
-    } as FlatObjectMetadata;
-    const unrelatedObject = {
+    });
+    const unrelatedObject = getFlatObjectMetadataMock({
       universalIdentifier: 'unrelated-object',
       nameSingular: 'callback',
       namePlural: 'callbacks',
-    } as FlatObjectMetadata;
+    });
 
     expect(
       buildCallObjectCollisionRenameUpdates({
@@ -100,20 +101,24 @@ describe('call metadata collision renames', () => {
   });
 
   it('renames only a conflicting field on the same parent object', () => {
-    const collidingField = {
+    const collidingField = getFlatFieldMetadataMock({
       universalIdentifier: 'custom-field',
       objectMetadataUniversalIdentifier:
         STANDARD_OBJECTS.person.universalIdentifier,
       name: 'callParticipants',
       label: 'Call log',
-    } as FlatFieldMetadata;
-    const sameNameOnAnotherObject = {
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.TEXT,
+    });
+    const sameNameOnAnotherObject = getFlatFieldMetadataMock({
       universalIdentifier: 'other-object-field',
       objectMetadataUniversalIdentifier:
         STANDARD_OBJECTS.company.universalIdentifier,
       name: 'callParticipants',
       label: 'Unrelated',
-    } as FlatFieldMetadata;
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.TEXT,
+    });
 
     expect(
       buildCallFieldCollisionRenameUpdates({
@@ -137,13 +142,15 @@ describe('call metadata collision renames', () => {
   });
 
   it('renames a custom call field on call recordings', () => {
-    const collidingField = {
+    const collidingField = getFlatFieldMetadataMock({
       universalIdentifier: 'custom-field',
       objectMetadataUniversalIdentifier:
         STANDARD_OBJECTS.callRecording.universalIdentifier,
       name: 'call',
       label: 'Call',
-    } as FlatFieldMetadata;
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.TEXT,
+    });
 
     expect(
       buildCallFieldCollisionRenameUpdates({
@@ -158,20 +165,24 @@ describe('call metadata collision renames', () => {
   });
 
   it('renames a custom field occupying the call join column on call recordings', () => {
-    const collidingField = {
+    const collidingField = getFlatFieldMetadataMock({
       universalIdentifier: 'custom-field',
       objectMetadataUniversalIdentifier:
         STANDARD_OBJECTS.callRecording.universalIdentifier,
       name: 'callId',
       label: 'Call ID',
-    } as FlatFieldMetadata;
-    const sameNameOnAnotherObject = {
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.TEXT,
+    });
+    const sameNameOnAnotherObject = getFlatFieldMetadataMock({
       universalIdentifier: 'other-object-field',
       objectMetadataUniversalIdentifier:
         STANDARD_OBJECTS.person.universalIdentifier,
       name: 'callId',
       label: 'Call ID',
-    } as FlatFieldMetadata;
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.TEXT,
+    });
 
     expect(
       buildCallFieldCollisionRenameUpdates({
@@ -193,13 +204,15 @@ describe('call metadata collision renames', () => {
   });
 
   it('does not rename the standard call fields themselves', () => {
-    const standardField = {
+    const standardField = getFlatFieldMetadataMock({
       universalIdentifier:
         STANDARD_OBJECTS.person.fields.callTargets.universalIdentifier,
       objectMetadataUniversalIdentifier:
         STANDARD_OBJECTS.person.universalIdentifier,
       name: 'callTargets',
-    } as FlatFieldMetadata;
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.TEXT,
+    });
 
     expect(
       buildCallFieldCollisionRenameUpdates({
