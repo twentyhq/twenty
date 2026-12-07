@@ -116,28 +116,7 @@ export class AgentConversationReaderService {
     });
   }
 
-  findRecentMessageSenders({
-    workspaceId,
-    threadId,
-    limit,
-    excludedMessageId,
-  }: {
-    workspaceId: string;
-    threadId: string;
-    limit: number;
-    excludedMessageId?: string;
-  }): Promise<
-    Pick<AgentMessageWorkspaceEntity, 'role' | 'senderWorkspaceMemberId'>[]
-  > {
-    return this.findRecentSentMessages({
-      workspaceId,
-      threadId,
-      limit,
-      excludedMessageId,
-    });
-  }
-
-  private async findRecentSentMessages({
+  async findRecentSentMessages({
     workspaceId,
     threadId,
     limit,

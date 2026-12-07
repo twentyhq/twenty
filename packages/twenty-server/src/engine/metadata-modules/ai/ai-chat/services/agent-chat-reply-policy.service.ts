@@ -196,7 +196,7 @@ export class AgentChatReplyPolicyService {
 
     return isFollowUpToAssistantAnswer({
       recentMessagesNewestFirst:
-        await this.conversationReaderService.findRecentMessageSenders({
+        await this.conversationReaderService.findRecentSentMessages({
           workspaceId,
           threadId: thread.id,
           limit: ASSISTANT_FOLLOW_UP_MESSAGE_LIMIT,
