@@ -570,6 +570,7 @@ type Application {
   objects: [Object!]!
   packageJsonChecksum: String
   packageJsonFileId: UUID
+  pendingPermissions: ApplicationPendingPermissions
   primaryPublicDomainId: UUID
   requestedIframeMediaPermissions: [IframeMediaPermission!]!
   requestedRoleId: UUID
@@ -865,11 +866,36 @@ type ApplicationMonitoringVersion {
   version: String!
 }
 
+type ApplicationPendingObjectRecordsPermissions {
+  objectMetadataId: UUID!
+  objectUniversalIdentifier: String!
+  recordsPermissions: [ApplicationRecordsPermission!]!
+}
+
+type ApplicationPendingPermissions {
+  permissionFlagUniversalIdentifiers: [String!]!
+  recordsPermissions: ApplicationPendingRecordsPermissions!
+  settings: [ApplicationSettingsPermission!]!
+}
+
+type ApplicationPendingRecordsPermissions {
+  allRecords: [ApplicationRecordsPermission!]!
+  objects: [ApplicationPendingObjectRecordsPermissions!]!
+}
+
 type ApplicationPreferences {
   applicationId: UUID!
   connectionProviders: [ApplicationConnectionProvider!]!
   settingsMenuItems: [SettingsMenuItem!]!
   variables: [UserApplicationVariableValue!]!
+}
+
+enum ApplicationRecordsPermission {
+  CAN_CREATE_ALL_RECORDS
+  CAN_DESTROY_ALL_RECORDS
+  CAN_READ_ALL_RECORDS
+  CAN_SOFT_DELETE_ALL_RECORDS
+  CAN_UPDATE_ALL_RECORDS
 }
 
 type ApplicationRegistration {
@@ -930,6 +956,12 @@ type ApplicationRegistrationVariable {
   type: String!
   updatedAt: DateTime!
   value: String
+}
+
+enum ApplicationSettingsPermission {
+  CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS
+  CAN_ACCESS_ALL_TOOLS
+  CAN_UPDATE_ALL_SETTINGS
 }
 
 type ApplicationTokenPair {
@@ -1113,6 +1145,12 @@ type Billing {
   isBillingEnabled: Boolean!
   stripePublishableKey: String
   trialPeriods: [BillingTrialPeriod!]!
+}
+
+type BillingApplicationConnectedAccountOwner {
+  billingSubscriptionItemId: UUID!
+  connectedAccountCount: Int!
+  userWorkspaceId: UUID!
 }
 
 type BillingCustomer {
@@ -1871,6 +1909,7 @@ input CreateNavigationMenuItemInput {
   agentId: UUID
   builtInSectionKey: String
   color: String
+  conditionalAvailability: JSON
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
   id: UUID
@@ -2611,18 +2650,21 @@ type FeatureFlag {
 enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
   IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED
+  IS_AGENT_CHAT_RULE_ACCESS_ENABLED
   IS_AI_CHAT_COMPONENT_BUILDER_ENABLED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
+  IS_APPLICATION_GRANT_APPROVAL_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FORMULA_FIELD_ENABLED
-  IS_INBOX_OBJECT_NAMING_ENABLED
+  IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
   IS_LOOKUP_COLUMNS_ENABLED
+  IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
   IS_PRIVATE_RECORDS_ENABLED
   IS_RECORD_GROUP_TABS_ENABLED
@@ -2630,7 +2672,6 @@ enum FeatureFlagKey {
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_SETTINGS_SEARCH_ENABLED
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
-  IS_WORKSPACE_APPEARANCE_ENABLED
 }
 
 type Field {
@@ -3635,10 +3676,16 @@ type MinimalObjectMetadata {
 }
 
 type MinimalView {
+  icon: String!
   id: UUID!
+  isActive: Boolean!
+  isPrivate: Boolean!
   key: ViewKey
+  name: String!
   objectMetadataId: UUID!
+  position: Float!
   type: ViewType!
+  universalIdentifier: UUID!
 }
 
 enum ModelFamily {
@@ -3656,6 +3703,7 @@ type Mutation {
   addAgentChatThreadParticipants(input: AddAgentChatThreadParticipantsInput!): [UUID!]!
   addQueryToEventStream(input: AddQuerySubscriptionInput!): Boolean!
   approveApplicationIframeMediaPermissions(applicationId: UUID!, approvedIframeMediaPermissions: [IframeMediaPermissionInput!]!): Application!
+  approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
@@ -3831,6 +3879,7 @@ type Mutation {
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
   resetAiChatAssistantProfile: AiChatAssistantProfile!
   resetCommandMenuItem(id: UUID!): CommandMenuItem!
+  resetNavigationMenuHomeToDefault: [NavigationMenuItem!]!
   resetPageLayoutTabToDefault(id: String!): PageLayoutTab!
   resetPageLayoutToDefault(id: String!): PageLayout!
   resetPageLayoutWidgetToDefault(id: String!): PageLayoutWidget!
@@ -3848,7 +3897,7 @@ type Mutation {
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
-  sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
+  sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, quotedMessageId: UUID, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
   sendEmail(input: SendEmailInput!): SendEmailOutput!
   sendInboxMessage(input: SendInboxMessageInput!): SendInboxMessageResult!
   sendInvitations(emails: [String!]!, roleId: UUID): SendInvitations!
@@ -3976,6 +4025,7 @@ type NavigationMenuItem {
   applicationId: UUID
   builtInSectionKey: String
   color: String
+  conditionalAvailability: JSON
   createdAt: DateTime!
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
@@ -4580,6 +4630,7 @@ type Query {
   applicationRegistrationTarballUrl(id: String!): String
   applicationSdkClientChecksums(applicationId: UUID!): SdkClientChecksums
   barChartData(input: BarChartDataInput!): BarChartData!
+  billingApplicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]!
   billingPartnerCode: BillingPartnerCode!
   billingPlans: [BillingPlan!]!
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!
@@ -5795,6 +5846,7 @@ input UpdateMessageFoldersInput {
 
 input UpdateNavigationMenuItemInput {
   color: String
+  conditionalAvailability: JSON
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
   isActive: Boolean

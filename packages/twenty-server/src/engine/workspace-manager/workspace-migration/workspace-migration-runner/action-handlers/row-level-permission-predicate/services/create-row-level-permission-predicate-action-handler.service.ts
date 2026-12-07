@@ -28,49 +28,53 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRowLevelPermissionPredicateAction>): Promise<FlatCreateRowLevelPermissionPredicateAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const {
-      roleId,
-      fieldMetadataId,
-      relationFieldMetadataId,
-      workspaceMemberFieldMetadataId,
-      workspaceMemberRelationFieldMetadataId,
-      workspaceMemberRelationFilterFieldMetadataId,
-      objectMetadataId,
-      rowLevelPermissionPredicateGroupId,
-      rowLevelPermissionRuleId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: universalFlatEntity,
-    });
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'rowLevelPermissionPredicate',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          roleId,
-          fieldMetadataId,
-          relationFieldMetadataId,
-          workspaceMemberFieldMetadataId,
-          workspaceMemberRelationFieldMetadataId,
-          workspaceMemberRelationFilterFieldMetadataId,
-          objectMetadataId,
-          rowLevelPermissionPredicateGroupId,
-          rowLevelPermissionRuleId,
-          applicationId: flatApplication.id,
-          id: action.id ?? v4(),
-          workspaceId,
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            roleId,
+            fieldMetadataId,
+            relationFieldMetadataId,
+            workspaceMemberFieldMetadataId,
+            workspaceMemberRelationFieldMetadataId,
+            workspaceMemberRelationFilterFieldMetadataId,
+            objectMetadataId,
+            rowLevelPermissionPredicateGroupId,
+            rowLevelPermissionRuleId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'rowLevelPermissionPredicate',
+            });
+
+          return {
+            ...universalFlatEntity,
+            roleId,
+            fieldMetadataId,
+            relationFieldMetadataId,
+            workspaceMemberFieldMetadataId,
+            workspaceMemberRelationFieldMetadataId,
+            workspaceMemberRelationFilterFieldMetadataId,
+            objectMetadataId,
+            rowLevelPermissionPredicateGroupId,
+            rowLevelPermissionRuleId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

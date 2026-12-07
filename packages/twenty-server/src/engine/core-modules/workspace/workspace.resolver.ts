@@ -27,6 +27,7 @@ import { fromFlatApplicationToApplicationDto } from 'src/engine/core-modules/app
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { BillingEntitlementDTO } from 'src/engine/core-modules/billing/dtos/billing-entitlement.dto';
 import { BillingCustomerEntity } from 'src/engine/core-modules/billing/entities/billing-customer.entity';
@@ -71,6 +72,7 @@ import {
   WorkspaceNotFoundDefaultError,
 } from 'src/engine/core-modules/workspace/workspace.exception';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -323,38 +325,14 @@ export class WorkspaceResolver {
 
   @ResolveField(() => String)
   @UseGuards(NoPermissionGuard)
-  async accentColor(
-    @Parent() workspace: WorkspaceEntity,
-  ): Promise<WorkspaceAccentColor> {
-    const { accentColor } = await this.getWorkspaceAppearance(workspace);
-
-    return accentColor;
+  accentColor(@Parent() workspace: WorkspaceEntity): WorkspaceAccentColor {
+    return resolveWorkspaceAppearance(workspace).accentColor;
   }
 
   @ResolveField(() => String)
   @UseGuards(NoPermissionGuard)
-  async uiScale(
-    @Parent() workspace: WorkspaceEntity,
-  ): Promise<WorkspaceUiScale> {
-    const { uiScale } = await this.getWorkspaceAppearance(workspace);
-
-    return uiScale;
-  }
-
-  private async getWorkspaceAppearance(
-    workspace: Pick<WorkspaceEntity, 'id'> &
-      Partial<Pick<WorkspaceEntity, 'accentColor' | 'uiScale'>>,
-  ) {
-    const isWorkspaceAppearanceEnabled =
-      await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
-        workspace.id,
-      );
-
-    return resolveWorkspaceAppearance({
-      workspace,
-      isWorkspaceAppearanceEnabled,
-    });
+  uiScale(@Parent() workspace: WorkspaceEntity): WorkspaceUiScale {
+    return resolveWorkspaceAppearance(workspace).uiScale;
   }
 
   @Mutation(() => WorkspaceEntity)
@@ -443,6 +421,7 @@ export class WorkspaceResolver {
   @UseGuards(NoPermissionGuard)
   async workspaceCustomApplication(
     @Parent() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationDTO | null> {
     try {
       const { workspaceCustomFlatApplication } =
@@ -451,6 +430,15 @@ export class WorkspaceResolver {
             workspace,
           },
         );
+
+      if (
+        !(await this.applicationService.isApplicationVisibleToCaller({
+          authContext,
+          applicationId: workspaceCustomFlatApplication.id,
+        }))
+      ) {
+        return null;
+      }
 
       return fromFlatApplicationToApplicationDto(
         workspaceCustomFlatApplication,
@@ -464,11 +452,11 @@ export class WorkspaceResolver {
   @ResolveField(() => [ApplicationDTO])
   @UseGuards(NoPermissionGuard)
   async installedApplications(
-    @Parent() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationDTO[]> {
     const flatApplications =
-      await this.applicationService.findManyInstalledFlatApplications(
-        workspace.id,
+      await this.applicationService.findManyInstalledFlatApplicationsVisibleToCaller(
+        authContext,
       );
 
     return flatApplications.map(fromFlatApplicationToApplicationDto);
@@ -653,8 +641,7 @@ export class WorkspaceResolver {
         });
       }
 
-      const { accentColor, uiScale } =
-        await this.getWorkspaceAppearance(workspace);
+      const { accentColor, uiScale } = resolveWorkspaceAppearance(workspace);
 
       return {
         id: workspace.id,

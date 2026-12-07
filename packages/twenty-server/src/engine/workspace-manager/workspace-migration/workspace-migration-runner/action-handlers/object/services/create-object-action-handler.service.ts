@@ -53,7 +53,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     const { action, allFlatEntityMaps } = context;
     const {
       fieldIdByUniversalIdentifier,
-      id: providedObjectId,
+      createdEntityIdByUniversalIdentifier,
       flatEntities: [universalFlatObjectMetadata],
     } = action;
 
@@ -79,7 +79,10 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
         allFlatEntityMaps,
         context,
-        generatedId: providedObjectId ?? v4(),
+        generatedId:
+          createdEntityIdByUniversalIdentifier?.[
+            universalFlatObjectMetadata.universalIdentifier
+          ] ?? v4(),
         universalFlatObjectMetadata,
       });
 
@@ -226,7 +229,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     }
   }
 
-  protected override getDeferredOperation({
+  protected override getDeferredOperations({
     flatAction: {
       flatEntities: [flatObjectMetadata],
     },
@@ -238,12 +241,14 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         }),
       )
     ) {
-      return undefined;
+      return [];
     }
 
-    return {
-      name: 'build_recordPermissionIndexes' as const,
-      payload: { objectMetadataId: flatObjectMetadata.id },
-    };
+    return [
+      {
+        name: 'build_recordPermissionIndexes' as const,
+        payload: { objectMetadataId: flatObjectMetadata.id },
+      },
+    ];
   }
 }

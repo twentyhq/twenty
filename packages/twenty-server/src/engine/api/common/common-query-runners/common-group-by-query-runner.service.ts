@@ -1,19 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { turnViewPresetFilterIntoRecordGqlOperationFilter } from 'twenty-shared/ai';
-import {
-  CompositeFieldSubFieldName,
-  type ObjectRecord,
-  PartialFieldMetadataItemOption,
-  RecordFilterGroupLogicalOperator,
-} from 'twenty-shared/types';
-import {
-  assertIsDefinedOrThrow,
-  combineFilters,
-  convertViewFilterValueToString,
-  isDefined,
-  turnAnyFieldFilterIntoRecordGqlFilter,
-} from 'twenty-shared/utils';
+import { type ObjectRecord } from 'twenty-shared/types';
+import { combineFilters, isDefined } from 'twenty-shared/utils';
 import { ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
 import { CommonBaseQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-base-query-runner.service';
@@ -41,6 +29,7 @@ import {
 import { CommonSelectedFieldsResult } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
 import { formatResultWithGroupByDimensionValues } from 'src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util';
+import { ViewRecordQueryService } from 'src/engine/api/common/common-query-runners/view/services/view-record-query.service';
 import { GroupByWithRecordsService } from 'src/engine/api/common/common-query-runners/group-by/services/group-by-with-records.service';
 import {
   RECORDS_PER_GROUP_LIMIT,
@@ -48,22 +37,14 @@ import {
 } from 'src/engine/api/common/common-query-runners/group-by/services/group-by-with-records.constants';
 import { getGroupLimit } from 'src/engine/api/common/common-query-runners/group-by/utils/get-group-limit.util';
 import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
-import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option-maps.type';
-import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { ViewFilterGroupService } from 'src/engine/metadata-modules/view-filter-group/services/view-filter-group.service';
-import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
-import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
 import { formatColumnNameForRelationField } from 'src/engine/twenty-orm/utils/format-column-name-for-relation-field.util';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
-import { computeRecordGqlOperationFilterFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-filter-from-flat-maps.util';
 import { type CommonQueryResultProcessingArgs } from 'src/engine/api/common/types/common-query-result-processing-args.type';
 
 @Injectable()
@@ -72,9 +53,7 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
   CommonGroupByOutputItem[]
 > {
   constructor(
-    private readonly viewFilterService: ViewFilterService,
-    private readonly viewFilterGroupService: ViewFilterGroupService,
-    private readonly viewService: ViewService,
+    private readonly viewRecordQueryService: ViewRecordQueryService,
     private readonly groupByWithRecordsService: GroupByWithRecordsService,
   ) {
     super();
@@ -208,134 +187,6 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
     return queryResult;
   }
 
-  private async addFiltersFromView({
-    args,
-    flatObjectMetadata,
-    flatObjectMetadataMaps,
-    flatFieldMetadataMaps,
-    flatFieldMetadataOptionMaps,
-    unreadableFieldMetadataIds,
-    appliedFilters,
-    workspaceId,
-    currentWorkspaceMemberId,
-  }: {
-    args: GroupByQueryArgs;
-    flatObjectMetadata: FlatObjectMetadata;
-    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
-    flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMaps;
-    unreadableFieldMetadataIds: Set<string>;
-    appliedFilters: ObjectRecordFilter;
-    workspaceId: string;
-    currentWorkspaceMemberId: string | undefined;
-  }): Promise<ObjectRecordFilter> {
-    assertIsDefinedOrThrow(args.viewId);
-
-    const viewFilters = await this.viewFilterService.findByViewId({
-      workspaceId,
-      viewId: args.viewId,
-    });
-
-    const viewFilterGroups = await this.viewFilterGroupService.findByViewId({
-      workspaceId,
-      viewId: args.viewId,
-    });
-
-    const recordFilters = viewFilters.map((viewFilter) => {
-      const fieldMetadata = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: viewFilter.fieldMetadataId,
-        flatEntityMaps: flatFieldMetadataMaps,
-      });
-
-      if (!fieldMetadata) {
-        throw new CommonQueryRunnerException(
-          `Field metadata not found for field ${viewFilter.fieldMetadataId}`,
-          CommonQueryRunnerExceptionCode.INTERNAL_SERVER_ERROR,
-          { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
-        );
-      }
-
-      return {
-        id: viewFilter.id,
-        fieldMetadataId: viewFilter.fieldMetadataId,
-        value: convertViewFilterValueToString(viewFilter.value),
-        operand: viewFilter.operand,
-        recordFilterGroupId: viewFilter.viewFilterGroupId,
-        positionInRecordFilterGroup: viewFilter.positionInViewFilterGroup,
-        subFieldName: viewFilter.subFieldName as CompositeFieldSubFieldName,
-        relationTargetFieldMetadataId:
-          viewFilter.relationTargetFieldMetadataId ?? null,
-      };
-    });
-
-    const recordFilterGroups = viewFilterGroups.map((viewFilterGroup) => {
-      return {
-        id: viewFilterGroup.id,
-        logicalOperator:
-          viewFilterGroup.logicalOperator as unknown as RecordFilterGroupLogicalOperator, // TODO - https://github.com/twentyhq/twenty/issues/14746
-        parentRecordFilterGroupId: viewFilterGroup.parentViewFilterGroupId,
-      };
-    });
-
-    const fields = getFlatFieldsFromFlatObjectMetadata(
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-    )
-      .filter((field) => !unreadableFieldMetadataIds.has(field.id))
-      .map((field) => ({
-        id: field.id,
-        name: field.name,
-        type: field.type,
-        label: field.label,
-        options: resolveFlatFieldMetadataOptions({
-          flatFieldMetadata: field,
-          flatFieldMetadataOptionMaps,
-        }) as PartialFieldMetadataItemOption[],
-      }));
-
-    const view = await this.viewService.findById(args.viewId, workspaceId);
-    const visibleView =
-      isDefined(view) && isViewVisibleToCaller({ view }) ? view : null;
-
-    const filtersFromView = this.filterArgProcessor.process({
-      filter: combineFilters([
-        computeRecordGqlOperationFilterFromFlatMaps({
-          recordFilters,
-          recordFilterGroups: recordFilterGroups,
-          flatFieldMetadataMaps,
-          flatObjectMetadataMaps,
-          filterValueDependencies: {
-            currentWorkspaceMemberId,
-            timeZone: 'UTC', // TODO: see if we use workspace member timezone here
-          },
-        }),
-        turnViewPresetFilterIntoRecordGqlOperationFilter({
-          presetFilter: visibleView?.presetFilter,
-          currentWorkspaceMemberId,
-        }),
-      ]),
-      flatObjectMetadata,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
-
-    const viewAnyFieldFilterValue = visibleView?.anyFieldFilterValue ?? null;
-
-    const { recordGqlOperationFilter: anyFieldFilter } =
-      turnAnyFieldFilterIntoRecordGqlFilter({
-        fields,
-        filterValue: viewAnyFieldFilterValue ?? '',
-      });
-
-    appliedFilters = combineFilters([
-      appliedFilters,
-      filtersFromView,
-      anyFieldFilter,
-    ]);
-
-    return appliedFilters;
-  }
-
   private async addFiltersToQueryBuilder({
     args,
     appliedFilters,
@@ -363,22 +214,20 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
   }): Promise<void> {
     const objectAlias = getObjectAlias(flatObjectMetadata);
 
-    if (args.viewId) {
-      appliedFilters = await this.addFiltersFromView({
-        args,
-        flatObjectMetadata,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        flatFieldMetadataOptionMaps,
-        unreadableFieldMetadataIds:
-          await this.recordFieldPermissionsReadService.findUnreadableFields({
-            principals: permissionsPrincipals,
-            objectMetadataId: flatObjectMetadata.id,
-          }),
+    if (isDefined(args.viewId)) {
+      appliedFilters = combineFilters([
         appliedFilters,
-        workspaceId,
-        currentWorkspaceMemberId,
-      });
+        await this.viewRecordQueryService.buildRecordFilter({
+          viewId: args.viewId,
+          workspaceId,
+          currentWorkspaceMemberId,
+          flatObjectMetadata,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps,
+          permissionsPrincipals,
+        }),
+      ]);
     }
 
     commonQueryParser.applyFilterToBuilder({

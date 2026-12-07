@@ -643,28 +643,26 @@ describe('MCP tool execution (integration)', () => {
 
     const toIds = ({ records }: FoundRecords) => records.map(({ id }) => id);
 
+    const COMPANY_RELATION_FILTER = {
+      type: 'object',
+      description: expect.stringContaining('find_many_companies'),
+    };
+
     it('should advertise a filter on the related company in the find_many_people schema', async () => {
       expect(await learnToolSchema(TOOL_NAMES.findPeople)).toMatchObject({
-        properties: { company: { $ref: '#/$defs/company_RecordFilter' } },
-        $defs: {
-          company_RecordFilter: {
-            properties: { name: { $ref: '#/$defs/TextFilter' } },
-          },
-        },
+        properties: { company: COMPANY_RELATION_FILTER },
       });
     });
 
     it('should advertise relation filters on system objects but not on bulk mutation tools', async () => {
       expect(await learnToolSchema('find_many_note_targets')).toMatchObject({
-        properties: {
-          targetCompany: { $ref: '#/$defs/company_RecordFilter' },
-        },
+        properties: { targetCompany: COMPANY_RELATION_FILTER },
       });
 
       const deleteManySchema = await learnToolSchema('delete_many_people');
 
       expect(JSON.stringify(deleteManySchema)).not.toContain(
-        'company_RecordFilter',
+        'find_many_companies',
       );
     });
 

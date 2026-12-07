@@ -83,7 +83,9 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedAction.id).toEqual(expect.any(String));
+    expect(enrichedAction.createdEntityIdByUniversalIdentifier).toEqual({
+      a: expect.any(String),
+    });
   });
 
   it('should stamp a field id and a related field id consistently', () => {
@@ -100,13 +102,13 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedAction.id).toEqual(expect.any(String));
-    expect(enrichedAction.fieldIdByUniversalIdentifier?.target).toEqual(
-      expect.any(String),
-    );
-    expect(enrichedAction.id).not.toBe(
-      enrichedAction.fieldIdByUniversalIdentifier?.target,
-    );
+    expect(enrichedAction.createdEntityIdByUniversalIdentifier).toEqual({
+      source: expect.any(String),
+      target: expect.any(String),
+    });
+    expect(
+      enrichedAction.createdEntityIdByUniversalIdentifier?.source,
+    ).not.toBe(enrichedAction.createdEntityIdByUniversalIdentifier?.target);
   });
 
   it('should resolve a junction target field id to the same id the target action is created with', () => {
@@ -130,11 +132,11 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
     expect(enrichedJunctionAction.fieldIdByUniversalIdentifier?.target).toBe(
-      enrichedTargetAction.id,
+      enrichedTargetAction.createdEntityIdByUniversalIdentifier?.target,
     );
   });
 
-  it('should give a related field the id already minted for it by an earlier action', () => {
+  it('should reuse the id already minted for a field by an earlier action', () => {
     const targetAction = buildCreateFieldAction({
       fieldUniversalIdentifier: 'target',
     });
@@ -154,9 +156,9 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedTargetAction, enrichedJunctionAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedJunctionAction.fieldIdByUniversalIdentifier?.target).toBe(
-      enrichedTargetAction.id,
-    );
+    expect(
+      enrichedJunctionAction.createdEntityIdByUniversalIdentifier?.target,
+    ).toBe(enrichedTargetAction.createdEntityIdByUniversalIdentifier?.target);
   });
 
   it('should use the provided external id over a generated one', () => {
@@ -172,7 +174,9 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedAction.id).toBe('external-id');
+    expect(enrichedAction.createdEntityIdByUniversalIdentifier?.a).toBe(
+      'external-id',
+    );
   });
 
   it('should mint an id for any create action so same-migration references can be preallocated', () => {
@@ -189,7 +193,9 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
 
-    expect(enrichedAction.id).toEqual(expect.any(String));
+    expect(enrichedAction.createdEntityIdByUniversalIdentifier).toEqual({
+      tab: expect.any(String),
+    });
   });
 
   it('should use the provided id over a generated one for any create action', () => {
@@ -208,6 +214,8 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreatePageLayoutTabAction[];
 
-    expect(enrichedAction.id).toBe('external-tab-id');
+    expect(enrichedAction.createdEntityIdByUniversalIdentifier?.tab).toBe(
+      'external-tab-id',
+    );
   });
 });

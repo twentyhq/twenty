@@ -6,29 +6,45 @@ import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-
 export const fromWorkspaceMigrationActionsToSingleEntityActions = (
   actions: AllUniversalWorkspaceMigrationAction[],
 ) =>
-  actions.map((action) => {
-    if (action.type !== 'create') {
-      return action;
-    }
+  actions
+    .map((action) => {
+      if (action.type !== 'create') {
+        return [action];
+      }
 
-    if (action.metadataName !== 'fieldMetadata') {
-      const { flatEntities, ...actionWithoutFlatEntities } = action;
+      const {
+        flatEntities,
+        createdEntityIdByUniversalIdentifier,
+        ...actionWithoutFlatEntities
+      } = action;
 
-      return { ...actionWithoutFlatEntities, flatEntity: flatEntities[0] };
-    }
+      if (action.metadataName === 'fieldMetadata') {
+        const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
 
-    const { flatEntities, ...actionWithoutFlatEntities } = action;
-    const [flatEntity, relatedUniversalFlatFieldMetadata] = flatEntities;
+        return [
+          {
+            ...actionWithoutFlatEntities,
+            flatEntity,
+            id: createdEntityIdByUniversalIdentifier?.[
+              flatEntity.universalIdentifier
+            ],
+            ...(isDefined(relatedUniversalFlatFieldMetadata) && {
+              relatedUniversalFlatFieldMetadata,
+              relatedFieldId:
+                createdEntityIdByUniversalIdentifier?.[
+                  relatedUniversalFlatFieldMetadata.universalIdentifier
+                ],
+            }),
+          },
+        ];
+      }
 
-    return {
-      ...actionWithoutFlatEntities,
-      flatEntity,
-      ...(isDefined(relatedUniversalFlatFieldMetadata) && {
-        relatedUniversalFlatFieldMetadata,
-        relatedFieldId:
-          action.fieldIdByUniversalIdentifier?.[
-            relatedUniversalFlatFieldMetadata.universalIdentifier
-          ],
-      }),
-    };
-  });
+      return flatEntities.map((flatEntity) => ({
+        ...actionWithoutFlatEntities,
+        flatEntity,
+        id: createdEntityIdByUniversalIdentifier?.[
+          flatEntity.universalIdentifier
+        ],
+      }));
+    })
+    .flat();

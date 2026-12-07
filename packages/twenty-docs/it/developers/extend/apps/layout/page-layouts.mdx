@@ -158,7 +158,8 @@ Per incorporare una vista che non è limitata al record corrente, usa un [widget
 ```
 
 * `fieldMetadataId` accetta l'identificatore universale di un campo sull'oggetto del layout.
-* `fieldDisplayMode` può essere uno tra `'FIELD'`, `'CARD'`, `'EDITOR'`, `'VIEW'` o `'TABLE'`. `TABLE` incorpora una vista che elenca i record di un campo di relazione uno-a-molti.
+* Per un singolo campo, imposta `fieldDisplayMode` su `FIELD` per qualsiasi tipo di campo. `TEXT` e `RICH_TEXT` supportano anche `EDITOR`. `FILES`, `RELATION` e `MORPH_RELATION` supportano anche `CARD`. Una `RELATION` uno-a-molti supporta anche `TABLE`, che incorpora una visualizzazione dei record correlati.
+* Il salvataggio di widget e layout convalida la modalità di visualizzazione quando selezioni un nuovo campo o una nuova modalità. I widget esistenti a campo singolo possono mantenere una modalità salvata in precedenza, inclusa la precedente `VIEW`.
 * `isUIEditable` si applica ai campi di relazione in modalità di visualizzazione `TABLE`. Per impostazione predefinita è `true`; impostalo su `false` per impedire la modifica dei record dalla tabella incorporata o dal kanban.
 * `nestedRelationFieldMetadataId` è facoltativo e accetta l'identificatore universale di un campo di relazione uno-a-molti sull'oggetto di destinazione della relazione, per elencare i record a due salti di relazione di distanza (ad es. una pagina Company che elenca le opportunità delle persone dell'azienda, o una pagina Person che elenca le opportunità dell'azienda della persona). Il primo salto può essere un campo di relazione uno-a-molti o molti-a-uno, il secondo deve essere uno-a-molti (le relazioni di giunzione non sono supportate) e richiede `fieldDisplayMode: 'TABLE'` — combinarlo con qualsiasi altra modalità di visualizzazione genera un errore di convalida, poiché un widget annidato viene sempre renderizzato come una vista incorporata.
 

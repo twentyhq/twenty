@@ -25,28 +25,32 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewSortAction>): Promise<FlatCreateViewSortAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const { fieldMetadataId, viewId, relationTargetFieldMetadataId } =
-      resolveUniversalRelationIdentifiersToIds({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: action.metadataName,
-        universalForeignKeyValues: universalFlatEntity,
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          fieldMetadataId,
-          viewId,
-          relationTargetFieldMetadataId,
-          id: action.id ?? v4(),
-          applicationId: flatApplication.id,
-          workspaceId,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { fieldMetadataId, viewId, relationTargetFieldMetadataId } =
+            resolveUniversalRelationIdentifiersToIds({
+              flatEntityMaps: allFlatEntityMaps,
+              metadataName: action.metadataName,
+              universalForeignKeyValues: universalFlatEntity,
+            });
+
+          return {
+            ...universalFlatEntity,
+            fieldMetadataId,
+            viewId,
+            relationTargetFieldMetadataId,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            applicationId: flatApplication.id,
+            workspaceId,
+          };
         },
-      ],
+      }),
     };
   }
 
