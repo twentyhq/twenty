@@ -13,10 +13,13 @@ type TimelineActivityAuthor = {
   createdBy?: TimelineActivity['createdBy'];
 };
 
-export const getTimelineActivityAuthorFullName = (
-  event: TimelineActivityAuthor,
-  currentWorkspaceMember: Pick<CurrentWorkspaceMember, 'id'>,
-) => {
+export const getTimelineActivityAuthorFullName = ({
+  event,
+  currentWorkspaceMember,
+}: {
+  event: TimelineActivityAuthor;
+  currentWorkspaceMember: Pick<CurrentWorkspaceMember, 'id'>;
+}) => {
   if (isDefined(event.workspaceMember)) {
     return currentWorkspaceMember.id === event.workspaceMember.id
       ? t`You`
