@@ -37,6 +37,65 @@ describe('isFrontComponentForwardedKeyDown', () => {
     ).toBe(true);
   });
 
+  it('should forward Cmd+J and Ctrl+J', () => {
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: 'j',
+        code: 'KeyJ',
+        ...NO_MODIFIERS,
+        metaKey: true,
+      }),
+    ).toBe(true);
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: 'j',
+        code: 'KeyJ',
+        ...NO_MODIFIERS,
+        ctrlKey: true,
+      }),
+    ).toBe(true);
+  });
+
+  it('should forward Cmd+? with or without Shift', () => {
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: '?',
+        code: 'Slash',
+        ...NO_MODIFIERS,
+        metaKey: true,
+        shiftKey: true,
+      }),
+    ).toBe(true);
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: '?',
+        code: 'Comma',
+        ...NO_MODIFIERS,
+        metaKey: true,
+      }),
+    ).toBe(true);
+  });
+
+  it('should not forward ? typed without Cmd', () => {
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: '?',
+        code: 'Slash',
+        ...NO_MODIFIERS,
+        shiftKey: true,
+      }),
+    ).toBe(false);
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: '?',
+        code: 'Slash',
+        ...NO_MODIFIERS,
+        ctrlKey: true,
+        shiftKey: true,
+      }),
+    ).toBe(false);
+  });
+
   it('should not forward K typed without a modifier', () => {
     expect(
       isFrontComponentForwardedKeyDown({
@@ -63,6 +122,15 @@ describe('isFrontComponentForwardedKeyDown', () => {
         ...NO_MODIFIERS,
         metaKey: true,
         shiftKey: true,
+      }),
+    ).toBe(false);
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: 'j',
+        code: 'KeyJ',
+        ...NO_MODIFIERS,
+        metaKey: true,
+        altKey: true,
       }),
     ).toBe(false);
   });
