@@ -16191,7 +16191,7 @@ msgid "Hide fields"
 msgstr "Απόκρυψη πεδίων"
 
 #. js-lingui-id: 3CeQ1O
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 msgid "Hide for good"
 msgstr "Απόκρυψη οριστικά"
 
@@ -29509,7 +29509,7 @@ msgstr "απόσπασμα"
 
 #. js-lingui-id: 7+i6oV
 #: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
@@ -29530,12 +29530,6 @@ msgstr "Η αναβολή έληξε"
 #: src/modules/ai-chat/threads/components/AiChatThreadStatusNotice.tsx
 msgid "Snooze ended {eventTime}"
 msgstr "Η αναβολή έληξε {eventTime}"
-
-#. js-lingui-id: oIDreL
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-msgid "Snooze Getting started"
-msgstr "Αναβολή του Ξεκινώντας"
 
 #. js-lingui-id: VkkXmS
 #: src/modules/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker.tsx
