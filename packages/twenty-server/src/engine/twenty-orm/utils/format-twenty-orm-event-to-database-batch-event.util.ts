@@ -52,8 +52,10 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
   recordsBefore?: T[];
 }): DatabaseBatchEventInput<T, DatabaseEventAction> | undefined => {
   const objectMetadataNameSingular = objectMetadataItem.nameSingular;
-  const rawAuthContext: RawAuthContext | undefined = authContext;
-  const actor = findActorMetadataFromAuthContext(authContext);
+  const eventAuthor = {
+    ...buildEventAuthorIds(authContext),
+    actor: findActorMetadataFromAuthContext(authContext),
+  };
 
   let events: (
     | ObjectRecordDeleteEvent<T>
@@ -80,10 +82,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
         recordsAfter?.map((recordAfter) => {
           const event = new ObjectRecordCreateEvent<T>();
 
-          event.userId = rawAuthContext?.user?.id;
-          event.userWorkspaceId = rawAuthContext?.userWorkspaceId;
-          event.workspaceMemberId = rawAuthContext?.workspaceMemberId;
-          event.actor = actor;
+          Object.assign(event, eventAuthor);
           event.recordId = recordAfter.id;
           event.properties = { after: recordAfter };
 
@@ -147,10 +146,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
           }
 
           const eventPayload = {
-            userId: rawAuthContext?.user?.id,
-            userWorkspaceId: rawAuthContext?.userWorkspaceId,
-            workspaceMemberId: rawAuthContext?.workspaceMemberId,
-            actor,
+            ...eventAuthor,
             recordId: recordAfter.id,
             properties: {
               before: correspondingRecordBefore,
@@ -198,10 +194,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
       events = recordsBefore.map((recordBefore) => {
         const event = new ObjectRecordDestroyEvent<T>();
 
-        event.userId = rawAuthContext?.user?.id;
-        event.userWorkspaceId = rawAuthContext?.userWorkspaceId;
-        event.workspaceMemberId = rawAuthContext?.workspaceMemberId;
-        event.actor = actor;
+        Object.assign(event, eventAuthor);
         event.recordId = recordBefore.id;
         event.properties = {
           before: recordBefore,
@@ -223,10 +216,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
       events = recordsAfter.map((recordAfter) => {
         const event = new ObjectRecordUpsertEvent<T>();
 
-        event.userId = rawAuthContext?.user?.id;
-        event.userWorkspaceId = rawAuthContext?.userWorkspaceId;
-        event.workspaceMemberId = rawAuthContext?.workspaceMemberId;
-        event.actor = actor;
+        Object.assign(event, eventAuthor);
         event.recordId = recordAfter.id;
 
         const correspondingRecordBefore = recordsBefore?.find(
@@ -276,3 +266,9 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
     workspaceId,
   };
 };
+
+const buildEventAuthorIds = (authContext: RawAuthContext | undefined) => ({
+  userId: authContext?.user?.id,
+  userWorkspaceId: authContext?.userWorkspaceId,
+  workspaceMemberId: authContext?.workspaceMemberId,
+});
