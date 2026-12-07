@@ -4,6 +4,7 @@ import {
   getConnection,
   listMessageChannels,
   type LogicFunctionExecutionContext,
+  type LogicFunctionJobFailure,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -22,6 +23,7 @@ import { resolveWhatsappChatPersons } from 'src/logic-functions/utils/resolve-wh
 import { setWhatsappChatPersonAvatars } from 'src/logic-functions/utils/set-whatsapp-chat-person-avatars.util';
 import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-chat-selected.util';
 import { isWhatsappGroupChat } from 'src/logic-functions/utils/is-whatsapp-group-chat.util';
+import { recordWhatsappHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-whatsapp-history-import-chat-job-failure.util';
 import { scheduleWhatsappHistoryImportChatJob } from 'src/logic-functions/utils/schedule-whatsapp-history-import-chat-job.util';
 import { scheduleNextWhatsappHistoryImportContacts } from 'src/logic-functions/utils/schedule-next-whatsapp-history-import-contacts.util';
 import { toWhatsappCounterparts } from 'src/logic-functions/utils/to-whatsapp-counterparts.util';
@@ -190,4 +192,12 @@ export default defineLogicFunction({
     'Matches or creates the people of one past WhatsApp conversation, queues the import of its messages when it has at least one person, then moves on to the next conversation.',
   timeoutSeconds: WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS,
   handler: whatsappImportChatContactsHandler,
+  onJobFailure: ({
+    payload,
+    error,
+  }: LogicFunctionJobFailure<WhatsappImportChatContactsJobPayload>) =>
+    recordWhatsappHistoryImportChatJobFailure({
+      job: { kind: 'CONTACTS', payload },
+      message: error.message,
+    }),
 });
