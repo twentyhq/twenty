@@ -17,8 +17,7 @@ const isInstallableDependency = ([packageName, versionRange]: [
 
 // twenty-sdk is build-time only and twenty-client-sdk is injected at runtime,
 // so neither is resolved by the layer install; lifecycle scripts are not needed
-// to populate node_modules. Local-protocol dependencies point outside the
-// uploaded files and are already inlined in the function bundle.
+// to populate node_modules. Both are dropped from the app-supplied manifest.
 export const sanitizeApplicationPackageJson = (
   packageJsonRaw: string,
 ): string => {
