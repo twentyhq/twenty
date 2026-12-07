@@ -23,8 +23,8 @@ export const getAccountGroupApplicationsWithSettings = ({
   );
 
   return applicationsWithPreferences.filter(
-    ({ application, settingsMenuItems }) =>
+    ({ application, settingsMenuItems, variables }) =>
       connectedApplicationIds.has(application.id) &&
-      isNonEmptyArray(settingsMenuItems),
+      (isNonEmptyArray(settingsMenuItems) || isNonEmptyArray(variables)),
   );
 };

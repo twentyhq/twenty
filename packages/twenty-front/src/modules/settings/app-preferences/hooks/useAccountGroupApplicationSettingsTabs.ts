@@ -1,12 +1,22 @@
 import { getApplicationDisplayName } from '@/applications/utils/getApplicationDisplayName';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useApplicationsWithPreferences } from '@/settings/app-preferences/hooks/useApplicationsWithPreferences';
+import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { type ConnectedAccountGroup } from '@/settings/app-preferences/types/ConnectedAccountGroup';
 import { getAccountGroupApplicationsWithSettings } from '@/settings/app-preferences/utils/getAccountGroupApplicationsWithSettings';
+import { type SingleTabProps } from '@/ui/layout/tab-list/types/SingleTabProps';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { IconAdjustments } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
+
+type AccountGroupApplicationSettingsTab = {
+  tab: SingleTabProps;
+  applicationWithPreferences: ApplicationWithPreferences;
+  // Null for an app without a settings page, whose tab lists its variables.
+  frontComponentId: string | null;
+};
 
 export const useAccountGroupApplicationSettingsTabs = (
   group: ConnectedAccountGroup | undefined,
@@ -14,7 +24,7 @@ export const useAccountGroupApplicationSettingsTabs = (
   const { t } = useLingui();
   const { getIcon } = useIcons();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const { applicationsWithPreferences, loading } =
+  const { applicationsWithPreferences, loading, refetch } =
     useApplicationsWithPreferences();
 
   const applicationsWithSettings = isDefined(group)
@@ -25,16 +35,32 @@ export const useAccountGroupApplicationSettingsTabs = (
     : [];
 
   const applicationSettingsTabs = applicationsWithSettings.flatMap(
-    ({ application, settingsMenuItems }) => {
+    (applicationWithPreferences): AccountGroupApplicationSettingsTab[] => {
+      const { application, settingsMenuItems } = applicationWithPreferences;
       const applicationName = getApplicationDisplayName({
         application,
         currentWorkspace,
       });
 
+      if (!isNonEmptyArray(settingsMenuItems)) {
+        return [
+          {
+            applicationWithPreferences,
+            frontComponentId: null,
+            tab: {
+              id: application.universalIdentifier,
+              title: applicationName,
+              Icon: IconAdjustments,
+            },
+          },
+        ];
+      }
+
       return settingsMenuItems.map((settingsMenuItem) => {
         const settingsMenuItemTitle = settingsMenuItem.title;
 
         return {
+          applicationWithPreferences,
           frontComponentId: settingsMenuItem.frontComponentId,
           tab: {
             id: settingsMenuItem.universalIdentifier,
@@ -49,5 +75,9 @@ export const useAccountGroupApplicationSettingsTabs = (
     },
   );
 
-  return { applicationSettingsTabs, loading };
+  return {
+    applicationSettingsTabs,
+    loading,
+    refetchApplicationsWithPreferences: refetch,
+  };
 };

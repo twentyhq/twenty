@@ -1,4 +1,6 @@
 import { SettingsAccountsCalendarChannelDetails } from '@/settings/accounts/components/SettingsAccountsCalendarChannelDetails';
+import { SettingsMyApplicationVariablesSaveButton } from '@/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton';
+import { SettingsMyApplicationVariablesTab } from '@/settings/app-preferences/components/SettingsMyApplicationVariablesTab';
 import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
 import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsAccountGroupTabListComponentId';
@@ -29,8 +31,11 @@ export const SettingsAccountDetail = () => {
   const group = groups.find((candidate) => candidate.id === connectedAccountId);
   const { messageChannel, calendarChannel } =
     getConnectedAccountSettingsChannels(group?.builtInAccount);
-  const { applicationSettingsTabs, loading: applicationSettingsTabsLoading } =
-    useAccountGroupApplicationSettingsTabs(group);
+  const {
+    applicationSettingsTabs,
+    loading: applicationSettingsTabsLoading,
+    refetchApplicationsWithPreferences,
+  } = useAccountGroupApplicationSettingsTabs(group);
 
   const tabs = [
     isDefined(messageChannel)
@@ -78,10 +83,23 @@ export const SettingsAccountDetail = () => {
       );
     }
 
-    if (isDefined(activeApplicationSettingsTab)) {
+    if (isDefined(activeApplicationSettingsTab?.frontComponentId)) {
       return (
         <SettingsApplicationCustomSettingsSection
           frontComponentId={activeApplicationSettingsTab.frontComponentId}
+        />
+      );
+    }
+
+    if (isDefined(activeApplicationSettingsTab)) {
+      return (
+        <SettingsMyApplicationVariablesTab
+          applicationWithPreferences={
+            activeApplicationSettingsTab.applicationWithPreferences
+          }
+          refetchApplicationsWithPreferences={
+            refetchApplicationsWithPreferences
+          }
         />
       );
     }
@@ -114,6 +132,19 @@ export const SettingsAccountDetail = () => {
         },
         { children: group.handle },
       ]}
+      actionButton={
+        isDefined(activeApplicationSettingsTab) &&
+        !isDefined(activeApplicationSettingsTab.frontComponentId) ? (
+          <SettingsMyApplicationVariablesSaveButton
+            applicationWithPreferences={
+              activeApplicationSettingsTab.applicationWithPreferences
+            }
+            refetchApplicationsWithPreferences={
+              refetchApplicationsWithPreferences
+            }
+          />
+        ) : undefined
+      }
       secondaryBar={
         tabs.length > 0 ? (
           <SettingsTabBar
