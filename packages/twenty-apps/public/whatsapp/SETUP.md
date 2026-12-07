@@ -37,6 +37,7 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 | On connect | `whatsapp-on-connect` | Creates a private message channel on the member's phone number, matched on the Person **Phones** field and bound to the `whatsapp-messaging` provider, and routes the Unipile account's webhooks to this workspace |
 | Webhook | `whatsapp-webhook-resolver` | Checks the `unipile-signature` header and dispatches the event to the workspace that connected the account |
 | New message | `whatsapp-handle-webhook-event` | Ingests the message into the member's channel; flags the connection when the device is unlinked from the phone |
+| Connection check | `whatsapp-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `whatsapp-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Upgrade | `whatsapp-post-install` | Keeps connections that never saved an import policy on the default they had: **All chats** before 0.2.0, **Contacts only** before 1.2.0 |
 | Disconnect, uninstall | `whatsapp-on-disconnect`, `whatsapp-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
