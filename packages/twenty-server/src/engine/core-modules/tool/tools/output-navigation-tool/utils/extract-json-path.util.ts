@@ -1,6 +1,7 @@
 import { isNull, isObject, isString } from '@sniptt/guards';
 import { EXTRACT_JSON_PATHS_MAX_LEAF_STRING_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-leaf-string-length.constant';
 import { EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-listed-keys-length.constant';
+import { listItemsWithinLength } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/list-items-within-length.util';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export class JsonPathError extends Error {}
@@ -39,21 +40,11 @@ const describeAvailableKeys = (record: Record<string, unknown>): string => {
     return 'The object has no keys.';
   }
 
-  const listedKeys: string[] = [];
-  let listedKeysLength = 0;
-
-  for (const key of keys) {
-    if (
-      listedKeys.length > 0 &&
-      listedKeysLength + key.length > EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH
-    ) {
-      break;
-    }
-
-    listedKeys.push(key);
-    listedKeysLength += key.length;
-  }
-
+  const listedKeys = listItemsWithinLength({
+    items: keys,
+    separator: ', ',
+    maxLength: EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH,
+  });
   const omittedKeyCount = keys.length - listedKeys.length;
 
   return omittedKeyCount > 0
