@@ -964,6 +964,43 @@ export default defineLogicFunction({
 
 Once the app is installed, **Enrich Company** appears in the workflow builder's action picker. The builder renders `companyName` and `domain` as input fields (each able to pull values from previous steps), and downstream steps can reference the step's `taskId` and `enriched` outputs.
 
+##### Loading select options from a logic function
+
+A string input with an `enum` renders as a select with fixed options. When the options are only known at runtime (the channels of a chat workspace, the pipelines of an external tool), set `optionsLogicFunctionUniversalIdentifier` instead: the builder runs that logic function when the step is opened and lists what it returns.
+
+```ts src/logic-functions/list-channels.logic-function.ts
+export default defineLogicFunction({
+  universalIdentifier: '3f0c6a52-7b1e-4d8a-9c35-6e2f1a4b8d07',
+  name: 'list-channels',
+  timeoutSeconds: 10,
+  handler: async () => [
+    { value: 'C123', label: 'Sales' },
+    { value: 'C456', label: 'Support' },
+  ],
+});
+```
+
+```ts
+workflowActionTriggerSettings: {
+  label: 'Post to channel',
+  inputSchema: [
+    {
+      type: 'object',
+      properties: {
+        channelId: {
+          type: 'string',
+          label: 'Channel',
+          optionsLogicFunctionUniversalIdentifier:
+            '3f0c6a52-7b1e-4d8a-9c35-6e2f1a4b8d07',
+        },
+      },
+    },
+  ],
+},
+```
+
+The options function returns an array of `{ value, label }` objects, or of plain strings when the value is its own label. It receives an empty payload and [acts as the person](#whose-access-a-call-uses) who opened the step. Put the property on the `items` of an `array` input to get a multi-select. The function must belong to the same app as the workflow action; it needs no trigger of its own, and anyone who can edit workflows can run it.
+
 <Note>
   **Write a good `description`.** AI agents rely on the function's `description`
   field to decide when to use the tool. Be specific about what the tool does and

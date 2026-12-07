@@ -13,6 +13,14 @@ describe('getWorkflowCodeFieldsEnumSelectOptions', () => {
     ]);
   });
 
+  it('should append the options returned by the options logic function', () => {
+    expect(
+      getWorkflowCodeFieldsEnumSelectOptions({ type: 'string' }, [
+        { value: 'C123', label: 'Sales' },
+      ]),
+    ).toEqual([{ value: 'C123', label: 'Sales' }]);
+  });
+
   it('should return empty array when property has no enum', () => {
     expect(getWorkflowCodeFieldsEnumSelectOptions({ type: 'string' })).toEqual(
       [],

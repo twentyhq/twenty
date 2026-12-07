@@ -17,6 +17,8 @@ export type InputSchemaProperty = {
   multiline?: boolean;
   label?: string;
   objectUniversalIdentifier?: string;
+  // Logic function run by the workflow builder to list the select options
+  optionsLogicFunctionUniversalIdentifier?: string;
 };
 
 type Properties = {

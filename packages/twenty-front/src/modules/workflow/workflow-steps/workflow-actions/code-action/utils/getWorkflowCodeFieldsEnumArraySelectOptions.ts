@@ -6,12 +6,16 @@ import { type SelectOption } from 'twenty-ui/primitives/input';
 export const getWorkflowCodeFieldsEnumArraySelectOptions = ({
   itemsProperty,
   selectedValues,
+  dynamicEnumOptions,
 }: {
   itemsProperty: InputSchemaProperty | undefined;
   selectedValues: unknown;
+  dynamicEnumOptions?: SelectOption[];
 }): SelectOption[] => {
-  const enumSelectOptions =
-    getWorkflowCodeFieldsEnumSelectOptions(itemsProperty);
+  const enumSelectOptions = getWorkflowCodeFieldsEnumSelectOptions(
+    itemsProperty,
+    dynamicEnumOptions,
+  );
 
   if (!isArray(selectedValues)) {
     return enumSelectOptions;

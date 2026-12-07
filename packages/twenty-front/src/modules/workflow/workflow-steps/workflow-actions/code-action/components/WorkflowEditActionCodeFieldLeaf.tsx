@@ -9,12 +9,12 @@ import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-typ
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { useWorkflowCodeFieldsDynamicEnumOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/hooks/useWorkflowCodeFieldsDynamicEnumOptions';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
 import { getWorkflowCodeFieldsEnumSelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumSelectOptions';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
 import {
   isBoolean,
-  isNonEmptyArray,
   isNonEmptyString,
   isNull,
   isNumber,
@@ -48,6 +48,11 @@ export const WorkflowEditActionCodeFieldLeaf = ({
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const leafKind = getWorkflowCodeFieldsLeafKind(schemaProperty);
+
+  const dynamicEnumOptions = useWorkflowCodeFieldsDynamicEnumOptions(
+    (leafKind === 'enum-array' ? schemaProperty?.items : schemaProperty)
+      ?.optionsLogicFunctionUniversalIdentifier,
+  );
 
   if (leafKind === 'record' || leafKind === 'record-array') {
     const objectUniversalIdentifier =
@@ -108,6 +113,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
         options={getWorkflowCodeFieldsEnumArraySelectOptions({
           itemsProperty: schemaProperty?.items,
           selectedValues: inputValue,
+          dynamicEnumOptions,
         })}
         onChange={onChange}
         readonly={readonly}
@@ -162,27 +168,26 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     );
   }
 
-  if (leafKind === 'enum' && isDefined(schemaProperty)) {
-    const enumOptions = getWorkflowCodeFieldsEnumSelectOptions(schemaProperty);
-
-    if (isNonEmptyArray(enumOptions)) {
-      return (
-        <FormSelectFieldInput
-          label={label}
-          defaultValue={
-            !isDefined(inputValue)
-              ? undefined
-              : isString(inputValue)
-                ? inputValue
-                : String(inputValue)
-          }
-          readonly={readonly}
-          onChange={onChange}
-          VariablePicker={VariablePicker}
-          options={enumOptions}
-        />
-      );
-    }
+  if (leafKind === 'enum') {
+    return (
+      <FormSelectFieldInput
+        label={label}
+        defaultValue={
+          !isDefined(inputValue)
+            ? undefined
+            : isString(inputValue)
+              ? inputValue
+              : String(inputValue)
+        }
+        readonly={readonly}
+        onChange={onChange}
+        VariablePicker={VariablePicker}
+        options={getWorkflowCodeFieldsEnumSelectOptions(
+          schemaProperty,
+          dynamicEnumOptions,
+        )}
+      />
+    );
   }
 
   return (
