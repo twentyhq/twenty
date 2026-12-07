@@ -17,11 +17,15 @@ const byPosition = (
   (left.positionInRowLevelPermissionPredicateGroup ?? 0) -
   (right.positionInRowLevelPermissionPredicateGroup ?? 0);
 
-const withFieldName = (
-  key: string,
-  fieldMetadataId: string | null | undefined,
-  findFieldName: MetadataNameResolvers['findFieldName'],
-) =>
+const withFieldName = ({
+  key,
+  fieldMetadataId,
+  findFieldName,
+}: {
+  key: string;
+  fieldMetadataId: string | null | undefined;
+  findFieldName: MetadataNameResolvers['findFieldName'];
+}) =>
   isDefined(fieldMetadataId)
     ? {
         [`${key}MetadataId`]: fieldMetadataId,
@@ -29,40 +33,47 @@ const withFieldName = (
       }
     : {};
 
-const toPredicateNode = (
-  predicate: RowLevelPermissionPredicateDTO,
-  findFieldName: MetadataNameResolvers['findFieldName'],
-) => ({
+const toPredicateNode = ({
+  predicate,
+  findFieldName,
+}: {
+  predicate: RowLevelPermissionPredicateDTO;
+  findFieldName: MetadataNameResolvers['findFieldName'];
+}) => ({
   id: predicate.id,
-  ...withFieldName('field', predicate.fieldMetadataId, findFieldName),
-  ...withFieldName(
-    'relationField',
-    predicate.relationFieldMetadataId,
+  ...withFieldName({
+    key: 'field',
+    fieldMetadataId: predicate.fieldMetadataId,
     findFieldName,
-  ),
+  }),
+  ...withFieldName({
+    key: 'relationField',
+    fieldMetadataId: predicate.relationFieldMetadataId,
+    findFieldName,
+  }),
   operand: predicate.operand,
   ...(isDefined(predicate.value) ? { value: predicate.value } : {}),
   ...(isDefined(predicate.subFieldName)
     ? { subFieldName: predicate.subFieldName }
     : {}),
-  ...withFieldName(
-    'workspaceMemberField',
-    predicate.workspaceMemberFieldMetadataId,
+  ...withFieldName({
+    key: 'workspaceMemberField',
+    fieldMetadataId: predicate.workspaceMemberFieldMetadataId,
     findFieldName,
-  ),
+  }),
   ...(isDefined(predicate.workspaceMemberSubFieldName)
     ? { workspaceMemberSubFieldName: predicate.workspaceMemberSubFieldName }
     : {}),
-  ...withFieldName(
-    'workspaceMemberRelationField',
-    predicate.workspaceMemberRelationFieldMetadataId,
+  ...withFieldName({
+    key: 'workspaceMemberRelationField',
+    fieldMetadataId: predicate.workspaceMemberRelationFieldMetadataId,
     findFieldName,
-  ),
-  ...withFieldName(
-    'workspaceMemberRelationFilterField',
-    predicate.workspaceMemberRelationFilterFieldMetadataId,
+  }),
+  ...withFieldName({
+    key: 'workspaceMemberRelationFilterField',
+    fieldMetadataId: predicate.workspaceMemberRelationFilterFieldMetadataId,
     findFieldName,
-  ),
+  }),
   ...(isDefined(predicate.workspaceMemberRelationFilterValues)
     ? {
         workspaceMemberRelationFilterValues:
@@ -116,7 +127,7 @@ export const toRowLevelPermissionRuleTrees = ({
             parentPredicateGroupId,
       )
       .sort(byPosition)
-      .map((predicate) => toPredicateNode(predicate, findFieldName)),
+      .map((predicate) => toPredicateNode({ predicate, findFieldName })),
     predicateGroups: predicateGroups
       .filter(
         (predicateGroup) =>

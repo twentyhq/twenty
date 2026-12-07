@@ -11,11 +11,11 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { type FieldPermissionDTO } from 'src/engine/metadata-modules/object-permission/dtos/field-permission.dto';
 import { ROLE_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-read-access-policy.constant';
 import { RoleService } from 'src/engine/metadata-modules/role/role.service';
+import { toRoleAssignments } from 'src/engine/metadata-modules/role/tools/utils/to-role-assignments.util';
 import { toRoleSummary } from 'src/engine/metadata-modules/role/tools/utils/to-role-summary.util';
 import { toRowLevelPermissionRuleTrees } from 'src/engine/metadata-modules/role/tools/utils/to-row-level-permission-rule-trees.util';
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 
 const listRolesInputSchema = z.object({
   roleId: z
@@ -137,35 +137,11 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
             : {}),
           ...(input.includeAssignments
             ? {
-                assignments: {
-                  workspaceMembers: (workspaceMembers ?? []).map(
-                    (workspaceMember) => ({
-                      id: workspaceMember.id,
-                      name: [
-                        workspaceMember.name?.firstName,
-                        workspaceMember.name?.lastName,
-                      ]
-                        .filter(isDefined)
-                        .join(' '),
-                      userEmail: workspaceMember.userEmail,
-                    }),
-                  ),
-                  agents: (agents ?? [])
-                    .filter((agent) =>
-                      isPrivatableEntityVisibleToCaller({
-                        privatableEntity: agent,
-                      }),
-                    )
-                    .map((agent) => ({
-                      id: agent.id,
-                      name: agent.name,
-                      label: agent.label,
-                    })),
-                  apiKeys: (apiKeys ?? []).map((apiKey) => ({
-                    id: apiKey.id,
-                    name: apiKey.name,
-                  })),
-                },
+                assignments: toRoleAssignments({
+                  workspaceMembers: workspaceMembers ?? [],
+                  agents: agents ?? [],
+                  apiKeys: apiKeys ?? [],
+                }),
               }
             : {}),
         };
