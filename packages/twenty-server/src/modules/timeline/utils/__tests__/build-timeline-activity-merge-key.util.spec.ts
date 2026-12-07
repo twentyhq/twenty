@@ -1,4 +1,5 @@
 import { type TimelineActivityTypeSnapshot } from 'twenty-shared/timeline';
+import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 
 import {
   buildTimelineActivityMergeKey,
@@ -19,16 +20,26 @@ const buildSnapshot = (
   ...overrides,
 });
 
+const buildWorkflowActor = (workflowId: string): ActorMetadata => ({
+  source: FieldActorSource.WORKFLOW,
+  name: 'Enrich new companies',
+  workspaceMemberId: null,
+  context: { workflowId },
+});
+
 const buildKey = ({
   workspaceMemberId = '20202020-0000-4000-8000-000000000003',
+  actor,
   snapshot = buildSnapshot(),
 }: {
   workspaceMemberId?: string | null;
+  actor?: ActorMetadata;
   snapshot?: TimelineActivityTypeSnapshot;
 } = {}) =>
   buildTimelineActivityMergeKey({
     recordId: '20202020-0000-4000-8000-000000000004',
     workspaceMemberId,
+    actor,
     timelineActivityTypeId: '20202020-0000-4000-8000-000000000001',
     timelineActivityTypeSnapshot: snapshot,
   });
@@ -74,6 +85,63 @@ describe('buildTimelineActivityMergeKey', () => {
         timelineActivityTypeSnapshot: buildSnapshot(),
       }),
     );
+  });
+
+  it('keeps activities of different memberless actors apart', () => {
+    expect(
+      buildKey({
+        workspaceMemberId: null,
+        actor: buildWorkflowActor('20202020-0000-4000-8000-000000000008'),
+      }),
+    ).not.toBe(
+      buildKey({
+        workspaceMemberId: null,
+        actor: buildWorkflowActor('20202020-0000-4000-8000-000000000009'),
+      }),
+    );
+  });
+
+  it('keeps activities of same-named API keys apart', () => {
+    const buildApiKeyActor = (apiKeyId: string): ActorMetadata => ({
+      source: FieldActorSource.API,
+      name: 'Zapier',
+      workspaceMemberId: null,
+      context: { apiKeyId },
+    });
+
+    expect(
+      buildKey({
+        workspaceMemberId: null,
+        actor: buildApiKeyActor('20202020-0000-4000-8000-000000000010'),
+      }),
+    ).not.toBe(
+      buildKey({
+        workspaceMemberId: null,
+        actor: buildApiKeyActor('20202020-0000-4000-8000-000000000011'),
+      }),
+    );
+  });
+
+  it('merges a memberless default actor with activities stored without one', () => {
+    expect(
+      buildKey({
+        workspaceMemberId: null,
+        actor: {
+          source: FieldActorSource.MANUAL,
+          name: 'System',
+          workspaceMemberId: null,
+          context: {},
+        },
+      }),
+    ).toBe(buildKey({ workspaceMemberId: null }));
+  });
+
+  it('ignores the actor when a workspace member is the author', () => {
+    expect(
+      buildKey({
+        actor: buildWorkflowActor('20202020-0000-4000-8000-000000000008'),
+      }),
+    ).toBe(buildKey());
   });
 
   it('falls back to the pre-snapshot identity during rolling upgrades', () => {

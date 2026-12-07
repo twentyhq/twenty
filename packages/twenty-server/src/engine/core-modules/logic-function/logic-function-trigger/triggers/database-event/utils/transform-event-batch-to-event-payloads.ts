@@ -63,7 +63,7 @@ export const transformEventBatchToEventPayloads = async ({
           workspaceId: logicFunction.workspaceId,
           payload: {
             ...batchEventInfo,
-            ...event,
+            ...omitInternalEventFields(event),
           },
           ...buildAuthContext(event),
         });
@@ -85,7 +85,7 @@ export const transformEventBatchToEventPayloads = async ({
           workspaceId: logicFunction.workspaceId,
           payload: {
             ...batchEventInfo,
-            events: eventsChunk,
+            events: eventsChunk.map(omitInternalEventFields),
           },
           ...buildAuthContext(eventsChunk[0]),
         });
@@ -95,6 +95,12 @@ export const transformEventBatchToEventPayloads = async ({
 
   return result;
 };
+
+// The actor feeds the timeline only; keep it out of the app event contract
+const omitInternalEventFields = ({
+  actor: _actor,
+  ...event
+}: ObjectRecordEvent): ObjectRecordEvent => event;
 
 const buildAuthContext = (event: ObjectRecordEvent) => ({
   ...(isDefined(event.userId) ? { userId: event.userId } : {}),
