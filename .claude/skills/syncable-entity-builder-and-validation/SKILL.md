@@ -389,5 +389,3 @@ Before moving to Step 4:
 
 Once builder and validation are complete, proceed to:
 **[Syncable Entity: Runner & Actions (Step 4/6)](../syncable-entity-runner-and-actions/SKILL.md)**
-
-For complete workflow, see `@creating-syncable-entity` rule.

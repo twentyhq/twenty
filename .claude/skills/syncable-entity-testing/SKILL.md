@@ -490,5 +490,3 @@ Your integration tests are complete when:
 ✅ **Step 6 Complete!** → Your syncable entity is fully tested and production-ready!
 
 **Congratulations!** You've successfully created a new syncable entity in Twenty's workspace migration system.
-
-For complete workflow, see `@creating-syncable-entity` rule.

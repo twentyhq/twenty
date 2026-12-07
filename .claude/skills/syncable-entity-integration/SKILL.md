@@ -322,5 +322,3 @@ Before moving to Step 6 (Testing):
 
 Once integration is complete, proceed to (**MANDATORY**):
 **[Syncable Entity: Integration Testing (Step 6/6)](../syncable-entity-testing/SKILL.md)**
-
-For complete workflow, see `@creating-syncable-entity` rule.

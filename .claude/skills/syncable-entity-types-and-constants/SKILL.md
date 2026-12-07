@@ -282,11 +282,11 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       metadataName: 'parentEntity',
       foreignKey: 'parentEntityId',
       inverseOneToManyProperty: 'myEntities',  // key in ALL_ONE_TO_MANY_METADATA_RELATIONS['parentEntity'], or null if no inverse
-      isNullable: false,
+      isNullable: true,
       universalForeignKey: 'parentEntityUniversalIdentifier',
     },
   },
-} as const;
+} as const satisfies ManyToOneMetadataRelationsProperties;
 ```
 
 **Derivation dependency graph**:
@@ -307,6 +307,7 @@ ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY     ALL_ONE_TO_MANY_METADATA_RELATIONS
 **Rules**:
 - `workspace: null`, `application: null` — always present, always null (non-syncable relations)
 - `inverseOneToManyProperty` — must be a key in `ALL_ONE_TO_MANY_METADATA_RELATIONS[targetMetadataName]`, or `null` if the target entity doesn't expose an inverse one-to-many relation
+- `isNullable` — `true` when the entity's foreign key column type includes `null` (e.g. `parentEntityId: string | null`), otherwise `false`; enforced by `satisfies ManyToOneMetadataRelationsProperties`
 - `universalForeignKey` — derived from `foreignKey` by replacing the `Id` suffix with `UniversalIdentifier`
 - Optimistic utils resolve `flatEntityForeignKeyAggregator` / `universalFlatEntityForeignKeyAggregator` at runtime by looking up `inverseOneToManyProperty` in `ALL_ONE_TO_MANY_METADATA_RELATIONS`
 
@@ -336,5 +337,3 @@ Before moving to Step 2:
 
 Once all types and constants are defined, proceed to:
 **[Syncable Entity: Cache & Transform (Step 2/6)](../syncable-entity-cache-and-transform/SKILL.md)**
-
-For complete workflow, see `@creating-syncable-entity` rule.

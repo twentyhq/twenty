@@ -299,5 +299,3 @@ Before moving to Step 3:
 
 Once cache and transform utilities are complete, proceed to:
 **[Syncable Entity: Builder & Validation (Step 3/6)](../syncable-entity-builder-and-validation/SKILL.md)**
-
-For complete workflow, see `@creating-syncable-entity` rule.

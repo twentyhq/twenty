@@ -351,5 +351,3 @@ Before moving to Step 5:
 
 Once action handlers are complete, proceed to:
 **[Syncable Entity: Integration (Step 5/6)](../syncable-entity-integration/SKILL.md)**
-
-For complete workflow, see `@creating-syncable-entity` rule.
