@@ -77,6 +77,7 @@ export const ChatRecipientChip = ({
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     if (isDefined(getSelectionHandler(event))) {
       event.preventDefault();
+      event.stopPropagation();
     }
   };
 
