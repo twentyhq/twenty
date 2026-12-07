@@ -132,7 +132,6 @@ export type AgentTurnFinish = {
   isAwaitingAnswer: boolean;
   // the thread as it was before this turn, absent when no reply was saved to it
   threadBefore: AgentChatThreadWorkspaceEntity | null;
-  // a newer stream owns the thread: the reply is saved, but the thread totals are not updated
   isSuperseded: boolean;
 };
 

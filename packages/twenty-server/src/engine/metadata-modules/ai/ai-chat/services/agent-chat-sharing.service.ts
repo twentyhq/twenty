@@ -335,7 +335,6 @@ export class AgentChatSharingService {
       }
     }
 
-    // recipients are checked with their own access, not the caller's application
     return this.filterMemberIds(chatMemberIds, (memberId) =>
       this.getThreadWithAccess({
         ...args,
