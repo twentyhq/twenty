@@ -7619,8 +7619,6 @@ export interface MetadataShareDTOGenqlSelection{
 
 export interface MetadataSharePrincipalInput {principalId: Scalars['UUID'],principalType: MetadataSharePrincipalType}
 
-export interface MetadataShareTargetInput {entityId: Scalars['UUID'],metadataName: ShareableMetadataName}
-
 export interface MetadataSharingDTOGenqlSelection{
     shares?: MetadataShareDTOGenqlSelection
     __typename?: boolean | number
@@ -7857,7 +7855,7 @@ export interface MutationGenqlSelection{
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
-    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {principal: MetadataSharePrincipalInput, target: MetadataShareTargetInput} })
+    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, principal: MetadataSharePrincipalInput} })
     removeQueryFromEventStream?: { __args: {input: RemoveQueryFromEventStreamInput} }
     removeRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     removeRoleFromAgent?: { __args: {agentId: Scalars['UUID']} }
@@ -7898,7 +7896,7 @@ export interface MutationGenqlSelection{
     setApplicationPrimaryPublicDomain?: (PublicDomainGenqlSelection & { __args: {applicationId: Scalars['String'], publicDomainId: Scalars['String']} })
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
-    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {principal: MetadataSharePrincipalInput, target: MetadataShareTargetInput} })
+    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, principal: MetadataSharePrincipalInput} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     setResourceCreditSubscriptionPrice?: (BillingUpdateGenqlSelection & { __args: {priceId: Scalars['String']} })
@@ -8693,7 +8691,7 @@ export interface QueryGenqlSelection{
     mcpServer?: (McpServerGenqlSelection & { __args: {id: Scalars['UUID']} })
     mcpServers?: McpServerGenqlSelection
     messageSuppressions?: (MessageSuppressionListGenqlSelection & { __args: {input: FindMessageSuppressionsInput} })
-    metadataSharing?: (MetadataSharingDTOGenqlSelection & { __args: {target: MetadataShareTargetInput} })
+    metadataSharing?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput} })
     metadataTranslations?: (MetadataTranslationGenqlSelection & { __args: {input: MetadataTranslationsInput} })
     minimalMetadata?: MinimalMetadataGenqlSelection
     mostlyEmptyFieldMetadataIds?: { __args: {objectMetadataId: Scalars['UUID']} }
@@ -9168,6 +9166,8 @@ export interface SetupSsoGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
+
+export interface ShareableMetadataInput {metadataId: Scalars['UUID'],metadataName: ShareableMetadataName}
 
 export interface SignUpGenqlSelection{
     loginToken?: AuthTokenGenqlSelection

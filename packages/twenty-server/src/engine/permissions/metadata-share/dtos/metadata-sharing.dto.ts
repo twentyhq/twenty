@@ -17,12 +17,12 @@ registerEnumType(MetadataSharePrincipalType, {
 });
 
 @InputType()
-export class MetadataShareTargetInput {
+export class ShareableMetadataInput {
   @Field(() => ShareableMetadataName)
   metadataName: ShareableMetadataName;
 
   @Field(() => UUIDScalarType)
-  entityId: string;
+  metadataId: string;
 }
 
 @InputType()

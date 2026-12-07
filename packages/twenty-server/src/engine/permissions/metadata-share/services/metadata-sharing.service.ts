@@ -12,7 +12,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import {
   type MetadataSharePrincipalInput,
-  type MetadataShareTargetInput,
+  type ShareableMetadataInput,
   type MetadataSharingDTO,
 } from 'src/engine/permissions/metadata-share/dtos/metadata-sharing.dto';
 import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
@@ -25,7 +25,7 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type MetadataSharingArgs = {
-  target: MetadataShareTargetInput;
+  metadata: ShareableMetadataInput;
   authContext: UserWorkspaceAuthContext;
 };
 
@@ -44,32 +44,32 @@ export class MetadataSharingService {
   ) {}
 
   async findMetadataSharing({
-    target,
+    metadata,
     authContext,
   }: MetadataSharingArgs): Promise<MetadataSharingDTO> {
-    await this.findManageableTargetOrThrow({ target, authContext });
+    await this.findManageableMetadataOrThrow({ metadata, authContext });
 
-    return this.findSharesOfTarget({
-      target,
+    return this.findSharesOfMetadata({
+      metadata,
       workspaceId: authContext.workspace.id,
     });
   }
 
   async setMetadataShare({
-    target,
+    metadata,
     principal,
     authContext,
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
-    const manageableTarget = await this.findManageableTargetOrThrow({
-      target,
+    const manageableMetadata = await this.findManageableMetadataOrThrow({
+      metadata,
       authContext,
     });
 
-    if (!manageableTarget.isPrivate) {
+    if (!manageableMetadata.isPrivate) {
       throw new MetadataShareException(
-        `${target.metadataName} ${target.entityId} is not private`,
-        MetadataShareExceptionCode.TARGET_NOT_PRIVATE,
+        `${metadata.metadataName} ${metadata.metadataId} is not private`,
+        MetadataShareExceptionCode.METADATA_NOT_PRIVATE,
       );
     }
 
@@ -81,8 +81,8 @@ export class MetadataSharingService {
     await this.metadataShareRepository.upsert(
       workspaceId,
       {
-        metadataName: target.metadataName,
-        entityId: target.entityId,
+        metadataName: metadata.metadataName,
+        metadataId: metadata.metadataId,
         principalType: principal.principalType,
         principalId: principal.principalId,
         createdByUserWorkspaceId: authContext.userWorkspaceId,
@@ -91,7 +91,7 @@ export class MetadataSharingService {
         conflictPaths: [
           'workspaceId',
           'metadataName',
-          'entityId',
+          'metadataId',
           'principalType',
           'principalId',
         ],
@@ -99,58 +99,58 @@ export class MetadataSharingService {
       },
     );
 
-    return this.findSharesOfTarget({ target, workspaceId });
+    return this.findSharesOfMetadata({ metadata, workspaceId });
   }
 
   async removeMetadataShare({
-    target,
+    metadata,
     principal,
     authContext,
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
 
-    await this.findManageableTargetOrThrow({ target, authContext });
+    await this.findManageableMetadataOrThrow({ metadata, authContext });
 
     await this.metadataShareRepository.delete(workspaceId, {
-      metadataName: target.metadataName,
-      entityId: target.entityId,
+      metadataName: metadata.metadataName,
+      metadataId: metadata.metadataId,
       principalType: principal.principalType,
       principalId: principal.principalId,
     });
 
-    return this.findSharesOfTarget({ target, workspaceId });
+    return this.findSharesOfMetadata({ metadata, workspaceId });
   }
 
-  private async findManageableTargetOrThrow({
-    target,
+  private async findManageableMetadataOrThrow({
+    metadata,
     authContext,
   }: MetadataSharingArgs): Promise<PrivatableEntity> {
-    const shareableEntity = await this.findShareableEntity({
-      target,
+    const shareableMetadata = await this.findShareableMetadata({
+      metadata,
       workspaceId: authContext.workspace.id,
     });
 
     if (
-      !isDefined(shareableEntity) ||
-      shareableEntity.createdByUserWorkspaceId !== authContext.userWorkspaceId
+      !isDefined(shareableMetadata) ||
+      shareableMetadata.createdByUserWorkspaceId !== authContext.userWorkspaceId
     ) {
       throw new MetadataShareException(
-        `${target.metadataName} ${target.entityId} not found`,
-        MetadataShareExceptionCode.TARGET_NOT_FOUND,
+        `${metadata.metadataName} ${metadata.metadataId} not found`,
+        MetadataShareExceptionCode.METADATA_NOT_FOUND,
       );
     }
 
-    return shareableEntity;
+    return shareableMetadata;
   }
 
-  private async findShareableEntity({
-    target,
+  private async findShareableMetadata({
+    metadata,
     workspaceId,
   }: {
-    target: MetadataShareTargetInput;
+    metadata: ShareableMetadataInput;
     workspaceId: string;
   }): Promise<PrivatableEntity | undefined> {
-    switch (target.metadataName) {
+    switch (metadata.metadataName) {
       case ShareableMetadataName.WORKFLOW: {
         const { flatWorkflowMaps } =
           await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -158,19 +158,19 @@ export class MetadataSharingService {
           ]);
 
         return findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: target.entityId,
+          flatEntityId: metadata.metadataId,
           flatEntityMaps: flatWorkflowMaps,
         });
       }
       default:
-        return assertUnreachable(target.metadataName);
+        return assertUnreachable(metadata.metadataName);
     }
   }
 
   private async assertPrincipalIsAnotherMemberOrThrow({
     principal,
     authContext,
-  }: Omit<MetadataShareArgs, 'target'>): Promise<void> {
+  }: Omit<MetadataShareArgs, 'metadata'>): Promise<void> {
     switch (principal.principalType) {
       case MetadataSharePrincipalType.USER_WORKSPACE: {
         const isAnotherMember =
@@ -194,19 +194,19 @@ export class MetadataSharingService {
     }
   }
 
-  private async findSharesOfTarget({
-    target,
+  private async findSharesOfMetadata({
+    metadata,
     workspaceId,
   }: {
-    target: MetadataShareTargetInput;
+    metadata: ShareableMetadataInput;
     workspaceId: string;
   }): Promise<MetadataSharingDTO> {
     const metadataShares = await this.metadataShareRepository.find(
       workspaceId,
       {
         where: {
-          metadataName: target.metadataName,
-          entityId: target.entityId,
+          metadataName: metadata.metadataName,
+          metadataId: metadata.metadataId,
         },
         order: { createdAt: 'ASC' },
       },
