@@ -344,6 +344,7 @@ export class StreamAgentChatJob {
               threadId: data.threadId,
               workspaceMemberId:
                 authorizedConversation.authContext.workspaceMemberId,
+              applicationId: sender.applicationId,
               workspaceMemberIds: mentionedWorkspaceMemberIds,
               reason: AgentChatInboxDeliveryReason.MENTION,
             })
