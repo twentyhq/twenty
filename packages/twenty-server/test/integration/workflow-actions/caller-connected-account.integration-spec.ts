@@ -157,7 +157,20 @@ describe('Email workflow actions with no sender configured (integration)', () =>
   it('keeps the account pinned on the step even when another member owns it', async () => {
     const subject = `Pinned sender send ${randomUUID()}`;
 
+    // Only the owner may pin their account, so the step is saved before the account changes hands
+    await setAccountOwnership({
+      connectedAccountId: oldestAccount.connectedAccountId,
+      userWorkspaceId: CALLER_USER_WORKSPACE_ID,
+      scope: 'USER',
+    });
+
     const workflowRun = await runWorkflowActionStep({
+      beforeRun: () =>
+        setAccountOwnership({
+          connectedAccountId: oldestAccount.connectedAccountId,
+          userWorkspaceId: OTHER_MEMBER_USER_WORKSPACE_ID,
+          scope: 'USER',
+        }),
       name: 'Pinned sender send email workflow',
       stepType: 'SEND_EMAIL',
       input: {

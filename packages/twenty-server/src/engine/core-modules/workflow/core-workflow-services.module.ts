@@ -21,7 +21,7 @@ import { CoreWorkflowVersionWriteService } from 'src/engine/core-modules/workflo
 import { WorkflowCoreModule } from 'src/engine/core-modules/workflow/workflow-core.module';
 import { WorkflowVersionCoreModule } from 'src/engine/core-modules/workflow/workflow-version-core.module';
 import { CommandMenuItemModule } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.module';
-import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { ConnectedAccountMetadataModule } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -37,7 +37,8 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
   imports: [
     ApplicationModule,
     CoreWorkflowAccessModule,
-    TypeOrmModule.forFeature([WorkflowVersionEntity, ConnectedAccountEntity]),
+    TypeOrmModule.forFeature([WorkflowVersionEntity]),
+    ConnectedAccountMetadataModule,
     TypeORMModule,
     AutomatedTriggerModule,
     CacheLockModule,

@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
-import { Repository } from 'typeorm';
 
-import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
 import {
   WorkflowVersionStepException,
@@ -23,11 +22,31 @@ const getEmailSenderId = (step: WorkflowAction | undefined) =>
     ? step.settings.input.connectedAccountId
     : undefined;
 
+const isSenderUsableByRequester = ({
+  connectedAccount,
+  requesterUserWorkspaceId,
+}: {
+  connectedAccount: ConnectedAccountEntity | undefined;
+  requesterUserWorkspaceId: string | null;
+}): boolean => {
+  if (!isDefined(connectedAccount) || isDefined(connectedAccount.archivedAt)) {
+    return false;
+  }
+
+  if (!isDefined(requesterUserWorkspaceId)) {
+    return connectedAccount.scope === 'WORKSPACE';
+  }
+
+  return isConnectedAccountUsableByCaller({
+    connectedAccount,
+    userWorkspaceId: requesterUserWorkspaceId,
+  });
+};
+
 @Injectable()
 export class CoreWorkflowStepEmailSenderService {
   constructor(
-    @InjectRepository(ConnectedAccountEntity)
-    private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
+    private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
   ) {}
 
   async assertEmailSendersAreUsableOrThrow({
@@ -41,10 +60,11 @@ export class CoreWorkflowStepEmailSenderService {
     steps: WorkflowAction[] | null;
     requesterUserWorkspaceId: string | null;
   }): Promise<void> {
+    const changedSenderIds = new Set<string>();
+
     for (const step of steps ?? []) {
       const senderId = getEmailSenderId(step);
 
-      // A variable resolves at run time to a workspace member's own account
       if (!isNonEmptyString(senderId) || isStandaloneVariableString(senderId)) {
         continue;
       }
@@ -54,50 +74,42 @@ export class CoreWorkflowStepEmailSenderService {
       );
 
       // A sender the step already holds stays, so other members can edit the rest of the step
-      if (previousSenderId === senderId) {
-        continue;
+      if (previousSenderId !== senderId) {
+        changedSenderIds.add(senderId);
       }
-
-      await this.assertSenderIsUsableOrThrow({
-        workspaceId,
-        senderId,
-        requesterUserWorkspaceId,
-      });
     }
-  }
 
-  private async assertSenderIsUsableOrThrow({
-    workspaceId,
-    senderId,
-    requesterUserWorkspaceId,
-  }: {
-    workspaceId: string;
-    senderId: string;
-    requesterUserWorkspaceId: string | null;
-  }): Promise<void> {
-    const connectedAccount = isValidUuid(senderId)
-      ? await this.connectedAccountRepository.findOne({
-          where: { id: senderId, workspaceId },
+    if (changedSenderIds.size === 0) {
+      return;
+    }
+
+    const connectedAccounts =
+      await this.connectedAccountMetadataService.findByIds({
+        ids: [...changedSenderIds].filter((senderId) => isValidUuid(senderId)),
+        workspaceId,
+      });
+    const connectedAccountById = new Map(
+      connectedAccounts.map((connectedAccount) => [
+        connectedAccount.id,
+        connectedAccount,
+      ]),
+    );
+
+    for (const senderId of changedSenderIds) {
+      if (
+        !isSenderUsableByRequester({
+          connectedAccount: connectedAccountById.get(senderId),
+          requesterUserWorkspaceId,
         })
-      : null;
-
-    const isUsableByRequester =
-      isDefined(connectedAccount) &&
-      (isDefined(requesterUserWorkspaceId)
-        ? isConnectedAccountUsableByCaller({
-            connectedAccount,
-            userWorkspaceId: requesterUserWorkspaceId,
-          })
-        : connectedAccount.scope === 'WORKSPACE');
-
-    if (!isUsableByRequester) {
-      throw new WorkflowVersionStepException(
-        `Connected account ${senderId} cannot be used as this step's sender`,
-        WorkflowVersionStepExceptionCode.INVALID_REQUEST,
-        {
-          userFriendlyMessage: msg`Pick one of your own connected accounts as the sender.`,
-        },
-      );
+      ) {
+        throw new WorkflowVersionStepException(
+          `Connected account ${senderId} cannot be used as this step's sender`,
+          WorkflowVersionStepExceptionCode.INVALID_REQUEST,
+          {
+            userFriendlyMessage: msg`Pick one of your own connected accounts as the sender.`,
+          },
+        );
+      }
     }
   }
 }
