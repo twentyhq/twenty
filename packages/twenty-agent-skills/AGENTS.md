@@ -1,7 +1,5 @@
 # Twenty Codex Plugin — Agent Guidance
 
-When editing `packages/twenty-agent-skills` in the twentyhq/twenty repository, follow that package's `CONTRIBUTING.md` instead.
-
 This file is the canonical entry point for any agent (Codex, ChatGPT Developer Mode, or compatible) running with the Twenty plugin loaded. It encodes the boundaries, conventions, and operating rules that apply across all five bundled skills.
 
 Per-skill SKILL.md files own task-specific guidance. This file owns the cross-skill expectations.
