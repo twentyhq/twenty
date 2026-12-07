@@ -89,7 +89,7 @@ export class AgentChatMemberMessageSenderService {
     const isAssistantMentioned =
       assistant.isMentioned ||
       (isDefined(message.quotedMessageId) &&
-        (await this.agentChatService.isAssistantMessageInThread({
+        (await this.agentChatService.isBuiltInAssistantMessageInThread({
           workspaceId: actor.workspaceId,
           threadId: target.threadId,
           messageId: message.quotedMessageId,

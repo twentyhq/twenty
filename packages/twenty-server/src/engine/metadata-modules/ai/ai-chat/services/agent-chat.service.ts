@@ -299,7 +299,7 @@ export class AgentChatService {
     });
   }
 
-  async isAssistantMessageInThread({
+  async isBuiltInAssistantMessageInThread({
     messageId,
     threadId,
     workspaceId,
@@ -308,11 +308,19 @@ export class AgentChatService {
     threadId: string;
     workspaceId: string;
   }): Promise<boolean> {
-    return this.messageRepository.existsBy(workspaceId, {
-      id: messageId,
-      threadId,
-      role: AgentMessageRole.ASSISTANT,
+    const message = await this.messageRepository.findOne(workspaceId, {
+      where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
     });
+
+    if (!isDefined(message?.turnId)) {
+      return false;
+    }
+
+    const turn = await this.turnRepository.findOne(workspaceId, {
+      where: { id: message.turnId, threadId },
+    });
+
+    return isBuiltInAssistantMessage({ message, turn });
   }
 
   async deleteAssistantMessagesForTurn({

@@ -20,6 +20,7 @@ import { AgentChatReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/e
 import { AgentChatMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-member-message-placement.enum';
 import { buildAskQuestionPendingOutput } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/ask-question.pausing-tool';
 import { type AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
+import { type AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-status.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -138,16 +139,56 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     return { messageId: savedMessage.id };
   };
-  const addAdaMessage = (threadId: string) =>
-    context.chatService.addMessage({
-      threadId,
+  const addAssistantMessage = async ({
+    threadId,
+    isBuiltInAssistant,
+    agentId = null,
+    senderApplicationId = null,
+  }: {
+    threadId: string;
+    isBuiltInAssistant: boolean;
+    agentId?: string | null;
+    senderApplicationId?: string | null;
+  }) => {
+    const conversationWriterService =
+      getAppProviderByClassName<AgentConversationWriterService>(
+        'AgentConversationWriterService',
+      );
+    const turnRecorderService =
+      getAppProviderByClassName<AgentTurnRecorderService>(
+        'AgentTurnRecorderService',
+      );
+    const turnId = await conversationWriterService.insertTurn({
       workspaceId: context.workspaceId,
-      turnStatus: AgentTurnStatus.COMPLETED,
-      uiMessage: {
-        role: AgentMessageRole.ASSISTANT,
-        parts: [{ type: 'text', text: 'Three deals are at risk.' }],
-      },
+      threadId,
+      agentId,
+      status: AgentTurnStatus.RUNNING,
     });
+
+    await turnRecorderService.markRunning({
+      workspaceId: context.workspaceId,
+      turnId,
+      isBuiltInAssistant,
+    });
+    await turnRecorderService.finish({
+      workspaceId: context.workspaceId,
+      turnId,
+      status: AgentTurnStatus.COMPLETED,
+    });
+
+    return conversationWriterService.insertMessage({
+      workspaceId: context.workspaceId,
+      threadId,
+      turnId,
+      role: AgentMessageRole.ASSISTANT,
+      agentId,
+      senderWorkspaceMemberId: null,
+      senderApplicationId,
+      parts: [{ type: 'text', text: 'Three deals are at risk.' }],
+    });
+  };
+  const addAdaMessage = (threadId: string) =>
+    addAssistantMessage({ threadId, isBuiltInAssistant: true });
   const sendReply = async ({
     threadId,
     quotedMessageId,
@@ -173,7 +214,7 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     return {
       isAssistantReplying,
-      messageId: response.body.data.sendChatMessage.messageId as string,
+      messageId: response.body.data.sendChatMessage.messageId,
     };
   };
   const shouldExecute = ({
@@ -448,13 +489,13 @@ describe('Assistant reply selection with stored conversation participants', () =
         models.setReplyProbability(0);
       }
       const threadId = await createGroup();
-      const adaMessage = await addAdaMessage(threadId);
+      const adaMessageId = await addAdaMessage(threadId);
 
       await context.setAssistantModes({ aiChatInboxAssistantMode: mode });
 
       const { isAssistantReplying, messageId } = await sendReply({
         threadId,
-        quotedMessageId: adaMessage.id,
+        quotedMessageId: adaMessageId,
       });
 
       expect(isAssistantReplying).toBe(true);
@@ -470,21 +511,31 @@ describe('Assistant reply selection with stored conversation participants', () =
   it('blocks a reply to Ada when the inbox mode is Never', async () => {
     models.enableEvaluation();
     const threadId = await createGroup();
-    const adaMessage = await addAdaMessage(threadId);
+    const adaMessageId = await addAdaMessage(threadId);
 
     await context.setAssistantModes({
       aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
     });
 
     await expect(
-      sendReply({ threadId, quotedMessageId: adaMessage.id }),
+      sendReply({ threadId, quotedMessageId: adaMessageId }),
     ).resolves.toMatchObject({ isAssistantReplying: false });
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
   it('ignores a quoted message that is not an Ada message of the chat', async () => {
     const threadId = await createGroup();
-    const otherThreadAdaMessage = await addAdaMessage(await createGroup());
+    const otherThreadAdaMessageId = await addAdaMessage(await createGroup());
+    const appMessageId = await addAssistantMessage({
+      threadId,
+      isBuiltInAssistant: false,
+      senderApplicationId: randomUUID(),
+    });
+    const otherAgentMessageId = await addAssistantMessage({
+      threadId,
+      isBuiltInAssistant: false,
+      agentId: randomUUID(),
+    });
     const memberMessage = await context.chatService.addMessage({
       threadId,
       workspaceId: context.workspaceId,
@@ -501,7 +552,9 @@ describe('Assistant reply selection with stored conversation participants', () =
     });
 
     for (const quotedMessageId of [
-      otherThreadAdaMessage.id,
+      otherThreadAdaMessageId,
+      appMessageId,
+      otherAgentMessageId,
       memberMessage.id,
       randomUUID(),
     ]) {

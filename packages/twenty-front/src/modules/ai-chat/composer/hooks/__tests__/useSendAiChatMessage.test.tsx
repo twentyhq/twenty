@@ -1139,6 +1139,7 @@ describe('useSendAiChatMessage', () => {
 
     await send(result);
 
+    expect(sentMessageVariables).toHaveBeenCalledTimes(1);
     expect(sentMessageVariables).toHaveBeenLastCalledWith(
       expect.objectContaining({
         quotedMessageId: 'assistant-message',
