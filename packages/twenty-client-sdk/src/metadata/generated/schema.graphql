@@ -3626,17 +3626,7 @@ enum MetadataEventAction {
 type MetadataShareDTO {
   createdAt: DateTime!
   id: UUID!
-  principalId: UUID!
-  principalType: MetadataSharePrincipalType!
-}
-
-input MetadataSharePrincipalInput {
-  principalId: UUID!
-  principalType: MetadataSharePrincipalType!
-}
-
-enum MetadataSharePrincipalType {
-  USER_WORKSPACE
+  sharedToUserWorkspaceId: UUID!
 }
 
 type MetadataSharingDTO {
@@ -3888,7 +3878,7 @@ type Mutation {
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
-  removeMetadataShare(metadata: ShareableMetadataInput!, principal: MetadataSharePrincipalInput!): MetadataSharingDTO!
+  removeMetadataShare(metadata: ShareableMetadataInput!, sharedToUserWorkspaceId: UUID!): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
   removeRecordShare(principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   removeRoleFromAgent(agentId: UUID!): Boolean!
@@ -3928,7 +3918,7 @@ type Mutation {
   setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
-  setMetadataShare(metadata: ShareableMetadataInput!, principal: MetadataSharePrincipalInput!): MetadataSharingDTO!
+  setMetadataShare(metadata: ShareableMetadataInput!, sharedToUserWorkspaceId: UUID!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!

@@ -5,13 +5,11 @@ import { Injectable } from '@nestjs/common';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { MetadataSharePrincipalType } from 'src/engine/core-modules/metadata-share/enums/metadata-share-principal-type.enum';
 import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import {
-  type MetadataSharePrincipalInput,
   type ShareableMetadataInput,
   type MetadataSharingDTO,
 } from 'src/engine/permissions/metadata-share/dtos/metadata-sharing.dto';
@@ -30,7 +28,7 @@ type MetadataSharingArgs = {
 };
 
 type MetadataShareArgs = MetadataSharingArgs & {
-  principal: MetadataSharePrincipalInput;
+  sharedToUserWorkspaceId: string;
 };
 
 @Injectable()
@@ -57,7 +55,7 @@ export class MetadataSharingService {
 
   async setMetadataShare({
     metadata,
-    principal,
+    sharedToUserWorkspaceId,
     authContext,
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
@@ -73,8 +71,8 @@ export class MetadataSharingService {
       );
     }
 
-    await this.assertPrincipalIsAnotherMemberOrThrow({
-      principal,
+    await this.assertIsAnotherMemberOrThrow({
+      sharedToUserWorkspaceId,
       authContext,
     });
 
@@ -83,8 +81,7 @@ export class MetadataSharingService {
       {
         metadataName: metadata.metadataName,
         metadataId: metadata.metadataId,
-        principalType: principal.principalType,
-        principalId: principal.principalId,
+        sharedToUserWorkspaceId,
         createdByUserWorkspaceId: authContext.userWorkspaceId,
       },
       {
@@ -92,8 +89,7 @@ export class MetadataSharingService {
           'workspaceId',
           'metadataName',
           'metadataId',
-          'principalType',
-          'principalId',
+          'sharedToUserWorkspaceId',
         ],
         skipUpdateIfNoValuesChanged: true,
       },
@@ -108,7 +104,7 @@ export class MetadataSharingService {
 
   async removeMetadataShare({
     metadata,
-    principal,
+    sharedToUserWorkspaceId,
     authContext,
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
@@ -118,8 +114,7 @@ export class MetadataSharingService {
     await this.metadataShareRepository.delete(workspaceId, {
       metadataName: metadata.metadataName,
       metadataId: metadata.metadataId,
-      principalType: principal.principalType,
-      principalId: principal.principalId,
+      sharedToUserWorkspaceId,
     });
 
     await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
@@ -175,30 +170,21 @@ export class MetadataSharingService {
     }
   }
 
-  private async assertPrincipalIsAnotherMemberOrThrow({
-    principal,
+  private async assertIsAnotherMemberOrThrow({
+    sharedToUserWorkspaceId,
     authContext,
   }: Omit<MetadataShareArgs, 'metadata'>): Promise<void> {
-    switch (principal.principalType) {
-      case MetadataSharePrincipalType.USER_WORKSPACE: {
-        const isAnotherMember =
-          principal.principalId !== authContext.userWorkspaceId &&
-          (await this.userWorkspaceRepository.existsBy(
-            authContext.workspace.id,
-            { id: principal.principalId },
-          ));
+    const isAnotherMember =
+      sharedToUserWorkspaceId !== authContext.userWorkspaceId &&
+      (await this.userWorkspaceRepository.existsBy(authContext.workspace.id, {
+        id: sharedToUserWorkspaceId,
+      }));
 
-        if (!isAnotherMember) {
-          throw new MetadataShareException(
-            `User workspace ${principal.principalId} is not another member of the workspace`,
-            MetadataShareExceptionCode.INVALID_PRINCIPAL,
-          );
-        }
-
-        return;
-      }
-      default:
-        return assertUnreachable(principal.principalType);
+    if (!isAnotherMember) {
+      throw new MetadataShareException(
+        `User workspace ${sharedToUserWorkspaceId} is not another member of the workspace`,
+        MetadataShareExceptionCode.INVALID_SHARED_TO_USER_WORKSPACE,
+      );
     }
   }
 
@@ -222,10 +208,9 @@ export class MetadataSharingService {
 
     return {
       shares: metadataShares.map(
-        ({ id, principalType, principalId, createdAt }) => ({
+        ({ id, sharedToUserWorkspaceId, createdAt }) => ({
           id,
-          principalType,
-          principalId,
+          sharedToUserWorkspaceId,
           createdAt,
         }),
       ),
