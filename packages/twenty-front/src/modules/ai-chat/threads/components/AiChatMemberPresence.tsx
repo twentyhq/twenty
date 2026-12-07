@@ -36,6 +36,21 @@ const StyledDot = styled.span<{ isOnline: boolean; size: PresenceDotSize }>`
   bottom: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].offset};
   box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
     ${themeCssVariables.background.primary};
+
+  .navigation-drawer-item & {
+    box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
+      ${themeCssVariables.grayScale.gray3};
+  }
+
+  .navigation-drawer-item:hover &,
+  .navigation-drawer-item:has([aria-current]) &,
+  .navigation-drawer-item[aria-current] & {
+    box-shadow:
+      0 0 0 ${themeCssVariables.spacing['0.5']}
+        ${themeCssVariables.background.transparent.light},
+      0 0 0 ${themeCssVariables.spacing['0.5']}
+        ${themeCssVariables.grayScale.gray3};
+  }
   corner-shape: round;
   height: ${({ size }) => PRESENCE_DOT_GEOMETRY_BY_SIZE[size].diameter};
   position: absolute;
