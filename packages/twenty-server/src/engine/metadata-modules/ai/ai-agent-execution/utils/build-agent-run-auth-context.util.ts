@@ -16,8 +16,8 @@ export const buildAgentRunAuthContext = ({
   runtimeLimitingRole,
 }: {
   authContext: WorkspaceAuthContext;
-  agentId?: string;
-  application?: FlatApplication;
+  agentId: string | undefined;
+  application: FlatApplication | undefined;
   runtimeLimitingRole?: RuntimeLimitingRole;
 }): WorkspaceAuthContext => {
   const narrowing = {
