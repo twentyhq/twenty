@@ -1,4 +1,4 @@
-import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldActorSource, FieldMetadataType } from 'twenty-shared/types';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
@@ -97,6 +97,48 @@ describe('transformEventBatchToEventPayloads', () => {
 
       expect(jobData).not.toHaveProperty('userId');
       expect(jobData).not.toHaveProperty('userWorkspaceId');
+    });
+  });
+
+  describe('event actor', () => {
+    const WORKFLOW_ACTOR = {
+      source: FieldActorSource.WORKFLOW,
+      name: 'Enrich new companies',
+      workspaceMemberId: null,
+      context: { workflowId: 'workflow-1' },
+    };
+
+    it('should keep the actor out of a single-event payload', async () => {
+      const [jobData] = await transformEventBatchToEventPayloads({
+        filterMatchingEvents,
+        workspaceEventBatch: createMockWorkspaceEventBatch({
+          events: [createMockEvent({ actor: WORKFLOW_ACTOR })],
+        }),
+        logicFunctions: [createMockLogicFunction()],
+      });
+
+      expect(jobData.payload).not.toHaveProperty('actor');
+    });
+
+    it('should keep the actor out of batched events', async () => {
+      const [jobData] = await transformEventBatchToEventPayloads({
+        filterMatchingEvents,
+        workspaceEventBatch: createMockWorkspaceEventBatch({
+          events: [createMockEvent({ actor: WORKFLOW_ACTOR })],
+        }),
+        logicFunctions: [
+          createMockLogicFunction({
+            databaseEventTriggerSettings: {
+              eventName: 'company.updated',
+              batchMode: true,
+            },
+          }),
+        ],
+      });
+
+      expect(jobData.payload).toMatchObject({
+        events: [expect.not.objectContaining({ actor: expect.anything() })],
+      });
     });
   });
 
