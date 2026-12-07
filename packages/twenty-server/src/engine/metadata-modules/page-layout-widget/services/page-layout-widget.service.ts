@@ -3,8 +3,12 @@ import { Injectable } from '@nestjs/common';
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type ApplicationCallerOperation } from 'src/engine/core-modules/application/types/application-caller-operation.type';
+import { buildRelatedRecordsWidgetView } from 'src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view.util';
+import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { transformRichTextValue } from 'src/engine/core-modules/record-transformer/utils/transform-rich-text.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -93,9 +97,14 @@ export class PageLayoutWidgetService {
     workspaceId,
     operations,
     errorMessage,
+    relatedViewOperations,
   }: {
     workspaceId: string;
     operations: WidgetMigrationOperations;
+    relatedViewOperations?: Pick<
+      AllFlatEntityOperationByMetadataName,
+      'view' | 'viewField' | 'viewFilter'
+    >;
     errorMessage: string;
   }): Promise<void> {
     const { workspaceCustomFlatApplication } =
@@ -107,6 +116,7 @@ export class PageLayoutWidgetService {
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
+            ...relatedViewOperations,
             pageLayoutWidget: operations,
           },
           workspaceId,
@@ -413,10 +423,14 @@ export class PageLayoutWidgetService {
     id,
     workspaceId,
     updateData,
+    relatedRecordsSourceObjectMetadataId,
+    authContext,
   }: {
     id: string;
     workspaceId: string;
     updateData: UpdatePageLayoutWidgetInput;
+    relatedRecordsSourceObjectMetadataId?: string;
+    authContext?: WorkspaceAuthContext;
   }): Promise<PageLayoutWidgetDTO> {
     const existingFlatPageLayoutWidgetMaps =
       await this.getFlatPageLayoutWidgetMaps(workspaceId);
@@ -455,6 +469,37 @@ export class PageLayoutWidgetService {
       ),
     ]);
 
+    const fieldConfiguration =
+      updateData.configuration?.configurationType ===
+      WidgetConfigurationType.FIELD
+        ? updateData.configuration
+        : undefined;
+    const relatedView =
+      isDefined(relatedRecordsSourceObjectMetadataId) &&
+      isDefined(fieldConfiguration)
+        ? buildRelatedRecordsWidgetView({
+            widgetId: id,
+            sourceObjectMetadataId: relatedRecordsSourceObjectMetadataId,
+            createdByUserWorkspaceId:
+              getUserWorkspaceIdFromAuthContext(authContext),
+            configuration: fieldConfiguration,
+            flatApplication: workspaceCustomFlatApplication,
+            flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+            flatObjectMetadataMaps: existingFlatObjectMetadataMaps,
+            flatViewMaps: existingFlatViewMaps,
+            flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
+            ...(await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+              {
+                workspaceId,
+                flatMapsKeys: [
+                  'flatFieldMetadataOptionMaps',
+                  'flatViewFilterGroupMaps',
+                ],
+              },
+            )),
+          })
+        : undefined;
+
     const isConfigurationBeingUpdated = Object.prototype.hasOwnProperty.call(
       updateData,
       'configuration',
@@ -465,7 +510,9 @@ export class PageLayoutWidgetService {
         ? {
             ...updateData,
             configuration: this.enrichRichTextConfigurationBody(
-              updateData.configuration,
+              isDefined(relatedView) && isDefined(fieldConfiguration)
+                ? { ...fieldConfiguration, viewId: relatedView.id }
+                : updateData.configuration,
             ),
           }
         : updateData;
@@ -485,7 +532,7 @@ export class PageLayoutWidgetService {
         flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
         flatFrontComponentMaps: existingFlatFrontComponentMaps,
         flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
-        flatViewMaps: existingFlatViewMaps,
+        flatViewMaps: relatedView?.flatViewMaps ?? existingFlatViewMaps,
         flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
         callerApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
@@ -526,6 +573,7 @@ export class PageLayoutWidgetService {
 
     await this.validateAndRunWidgetMigration({
       workspaceId,
+      relatedViewOperations: relatedView?.operations,
       operations: {
         flatEntityToCreate: [],
         flatEntityToUpdate: [flatPageLayoutWidgetToUpdate],

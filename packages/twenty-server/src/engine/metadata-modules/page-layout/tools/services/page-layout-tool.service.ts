@@ -24,6 +24,8 @@ import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-mod
 import { isWidgetCurrentRecordFilter } from 'src/engine/metadata-modules/page-layout/tools/utils/is-widget-current-record-filter.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FieldConfigurationDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/field-configuration.dto';
+import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
+import { type ViewAccessContext } from 'src/engine/metadata-modules/view/types/view-permissions.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { buildFieldByObjectIdAndNameKey } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-by-object-id-and-name-key.util';
@@ -52,6 +54,7 @@ const buildInvalidDisplaySettingsException = (message: string) =>
 @Injectable()
 export class PageLayoutToolService {
   constructor(
+    private readonly viewAccessService: ViewAccessService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly pageLayoutService: PageLayoutService,
     private readonly widgetService: PageLayoutWidgetService,
@@ -130,19 +133,23 @@ export class PageLayoutToolService {
     return isDefined(view) ? configuration : omit(configuration, 'viewId');
   }
 
-  async getWidgetDisplayConfigurationOrThrow({
+  async getWidgetDisplayUpdateOrThrow({
     widgetId,
-    workspaceId,
+    accessContext,
     configuration: updatedConfiguration,
     fieldDisplayMode,
     isUIEditable,
   }: {
     widgetId: string;
-    workspaceId: string;
+    accessContext: ViewAccessContext;
     configuration?: AllPageLayoutWidgetConfiguration;
     fieldDisplayMode?: FieldDisplayMode;
     isUIEditable?: boolean;
-  }): Promise<AllPageLayoutWidgetConfiguration> {
+  }): Promise<{
+    configuration: AllPageLayoutWidgetConfiguration;
+    relatedRecordsSourceObjectMetadataId?: string;
+  }> {
+    const { workspaceId } = accessContext;
     const activeWidget = await this.findActiveWidgetWithPageLayout({
       widgetId,
       workspaceId,
@@ -174,6 +181,23 @@ export class PageLayoutToolService {
     });
 
     if (
+      fieldDisplayMode === FieldDisplayMode.TABLE &&
+      configuration.configurationType === WidgetConfigurationType.FIELD &&
+      !isDefined(configuration.viewId) &&
+      pageLayout.type === PageLayoutType.RECORD_PAGE &&
+      isDefined(pageLayout.objectMetadataId)
+    ) {
+      await this.viewAccessService.canUserCreateView({
+        isPrivate: false,
+        accessContext,
+      });
+      return {
+        configuration: nextConfiguration,
+        relatedRecordsSourceObjectMetadataId: pageLayout.objectMetadataId,
+      };
+    }
+
+    if (
       isDefined(isUIEditable) &&
       !isDefined(
         getPageLayoutWidgetInlineEditingSetting({
@@ -198,7 +222,7 @@ export class PageLayoutToolService {
         workspaceId,
       });
     }
-    return nextConfiguration;
+    return { configuration: nextConfiguration };
   }
 
   async computePageLayoutIdentifierMaps({
@@ -265,7 +289,7 @@ export class PageLayoutToolService {
   }): Promise<void> {
     if (!isDefined(view)) {
       throw buildInvalidDisplaySettingsException(
-        'Choose a Table layout in Edit Layout first to create a related-records view.',
+        'No related-records view is available for this widget. Choose a Table layout in Edit Layout.',
       );
     }
     if (fieldConfiguration.fieldDisplayMode === FieldDisplayMode.TABLE) {

@@ -8,7 +8,7 @@ import {
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
+import { findReverseJunctionTargetField } from 'src/engine/metadata-modules/page-layout-widget/utils/find-reverse-junction-target-field.util';
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
 
@@ -62,35 +62,28 @@ export const isWidgetCurrentRecordFilter = ({
     !isDefined(secondHopId) &&
     isDefined(filter.relationTargetFieldMetadataId)
   ) {
-    const owner = findField(filter.fieldMetadataId);
-    if (
-      !isDefined(owner) ||
-      !isFlatFieldMetadataOfType(owner, FieldMetadataType.RELATION) ||
-      !isDefined(owner.settings.junctionTargetFieldId)
-    ) {
+    const target = findReverseJunctionTargetField({
+      ownerFieldId: filter.fieldMetadataId,
+      inverseFieldId: sourceInverseId,
+      flatFieldMetadataMaps,
+    });
+    if (!isDefined(target)) {
       return false;
     }
 
-    const inverse = findField(sourceInverseId);
-    if (
-      owner.settings.junctionTargetFieldId !== sourceInverseId &&
-      (!isDefined(inverse?.morphId) ||
-        findField(owner.settings.junctionTargetFieldId)?.morphId !==
-          inverse.morphId)
-    ) {
-      return false;
-    }
+    secondHopId = target.id;
+  }
 
+  if (isDefined(secondHopId) && !isDefined(nestedFieldMetadataId)) {
     // Edit Layout can save the morph head while the relation points to a physical member.
     const filterSource = findField(filter.relationTargetFieldMetadataId);
     if (
       isDefined(filterSource) &&
       isMorphRelationHead(filterSource) &&
-      filterSource.morphId === inverse?.morphId
+      filterSource.morphId === findField(sourceInverseId)?.morphId
     ) {
       sourceInverseId = filterSource.id;
     }
-    secondHopId = owner.relationTargetFieldMetadataId;
   }
 
   const secondHop = findField(secondHopId);
