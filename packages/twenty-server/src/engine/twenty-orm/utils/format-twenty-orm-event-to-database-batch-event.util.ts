@@ -17,7 +17,6 @@ import type { ObjectLiteral } from 'typeorm';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { findActorMetadataFromAuthContext } from 'src/engine/core-modules/actor/utils/find-actor-metadata-from-auth-context.util';
-import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import {
   computeUpdatedFieldsFromDiff,
@@ -267,8 +266,19 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
   };
 };
 
-const buildEventAuthorIds = (authContext: RawAuthContext | undefined) => ({
-  userId: authContext?.user?.id,
-  userWorkspaceId: authContext?.userWorkspaceId,
-  workspaceMemberId: authContext?.workspaceMemberId,
+const buildEventAuthorIds = (
+  authContext: WorkspaceAuthContext | undefined,
+) => ({
+  userId:
+    isDefined(authContext) && 'user' in authContext
+      ? authContext.user?.id
+      : undefined,
+  userWorkspaceId:
+    isDefined(authContext) && 'userWorkspaceId' in authContext
+      ? authContext.userWorkspaceId
+      : undefined,
+  workspaceMemberId:
+    isDefined(authContext) && 'workspaceMemberId' in authContext
+      ? authContext.workspaceMemberId
+      : undefined,
 });
