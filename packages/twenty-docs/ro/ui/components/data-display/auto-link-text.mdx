@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AutoLinkTextReference from '/snippets/ui/generated/components/data-display/auto-link-text.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `AutoLinkText` afișează text introdus de utilizator și transformă fiecare URL `http` sau `https` din acesta într-un link. Folosește-l pentru descrieri, note și alt text liber.
 
 <StoryEmbed storyId="ui-data-display-autolinktext--display" title="Exemplu de text cu linkuri automate" height={100} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { AutoLinkText } from 'twenty-ui/components/data-display';
@@ -29,7 +29,7 @@ export const MeetingDescription = () => (
 
 Transmite textul ca șir de caractere. Textul gol nu redă nimic.
 
-## Comportament
+## Comportament {#behavior}
 
 Semnele de punctuație de la final, cum ar fi un punct sau o paranteză de închidere, rămân în afara linkului, iar URL-urile încadrate între paranteze unghiulare sunt recunoscute. Textul nu este niciodată analizat ca HTML.
 
@@ -37,7 +37,7 @@ Linkurile se deschid într-o filă nouă cu `rel="noopener noreferrer"` și folo
 
 Elementul rădăcină este un `span` inline, astfel încât textul urmează tipografia, încadrarea și trunchierea din jur. Atributele native, `className`, `style` și `ref` îl vizează.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <AutoLinkTextReference />
 

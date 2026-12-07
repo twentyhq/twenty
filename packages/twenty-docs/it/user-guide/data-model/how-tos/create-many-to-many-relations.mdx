@@ -5,7 +5,7 @@ description: Collega record in cui molti elementi su entrambi i lati possono ess
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Le relazioni molti-a-molti ti consentono di collegare più record su entrambi i lati. Ad esempio: molte Persone possono lavorare su molti Progetti, e ogni Progetto può avere molte Persone.
 
@@ -13,7 +13,7 @@ Le relazioni molti-a-molti ti consentono di collegare più record su entrambi i 
 L'interruttore **This is a relation to a Junction Object** appare in un campo di relazione uno-a-molti con un singolo oggetto di destinazione, quando tale destinazione sembra un oggetto di giunzione (le sue relazioni, ignorando quelle di sistema, sono tutte molti-a-uno) e dispone di un'altra relazione attraverso cui puntare.
 </Note>
 
-## Quando usare le relazioni molti-a-molti
+## Quando usare le relazioni molti-a-molti {#when-to-use-many-to-many}
 
 Usa le relazioni molti-a-molti quando entrambi i lati di una relazione possono avere più collegamenti:
 
@@ -23,7 +23,7 @@ Usa le relazioni molti-a-molti quando entrambi i lati di una relazione possono a
 | Aziende ↔ Tag      | Un'azienda può avere più tag; un tag può essere applicato a più aziende        |
 | Prodotti ↔ Ordini  | Un prodotto può essere presente in più ordini; un ordine contiene più prodotti |
 
-## Come Funziona
+## Come Funziona {#how-it-works}
 
 Twenty utilizza un modello di **oggetto di giunzione** per le relazioni molti-a-molti. Un oggetto di giunzione si trova tra due oggetti e contiene i collegamenti:
 
@@ -38,14 +38,14 @@ L'oggetto **Assegnazioni ai progetti** (di giunzione) ha:
 
 Quando abiliti l'interruttore della relazione di giunzione, Twenty mostra direttamente i record collegati invece di visualizzare i record intermedi di giunzione.
 
-## Prerequisiti
+## Prerequisiti {#prerequisites}
 
 Pianifica il tuo modello di dati:
 
 * Quali due oggetti stai collegando?
 * Come dovrebbe chiamarsi l'oggetto di giunzione?
 
-## Passaggio 1: Crea l'oggetto di giunzione
+## Passaggio 1: Crea l'oggetto di giunzione {#step-1-create-the-junction-object}
 
 Per prima cosa, crea l'oggetto intermedio che conterrà i collegamenti.
 
@@ -62,11 +62,11 @@ Per prima cosa, crea l'oggetto intermedio che conterrà i collegamenti.
 **Convenzione di denominazione**: Usa un nome che descriva la relazione, come "Assegnazione al progetto" o "Appartenenza al team". Questo rende il modello di dati più facile da comprendere.
 </Tip>
 
-## Passaggio 2: Crea relazioni tra gli oggetti e l'oggetto di giunzione
+## Passaggio 2: Crea relazioni tra gli oggetti e l'oggetto di giunzione {#step-2-create-relations-between-objects-and-the-junction}
 
 Aggiungi campi di relazione da ciascuno dei due oggetti all'oggetto di giunzione.
 
-### Prima relazione (Oggetto A → Oggetto di giunzione)
+### Prima relazione (Oggetto A → Oggetto di giunzione) {#first-relation-object-a-→-junction}
 
 1. Seleziona il tuo primo oggetto in **Impostazioni → Modello dati**
 2. Clicca su **+ Aggiungi relazione**
@@ -77,7 +77,7 @@ Aggiungi campi di relazione da ciascuno dei due oggetti all'oggetto di giunzione
    * Campo sull'oggetto di giunzione: ad es., "Persona"
 6. Clicca su **Salva**
 
-### Seconda relazione (Oggetto B → Oggetto di giunzione)
+### Seconda relazione (Oggetto B → Oggetto di giunzione) {#second-relation-object-b-→-junction}
 
 1. Seleziona il tuo secondo oggetto in **Impostazioni → Modello dati**
 2. Clicca su **+ Aggiungi relazione**
@@ -92,7 +92,7 @@ Aggiungi campi di relazione da ciascuno dei due oggetti all'oggetto di giunzione
    * Campo su Progetti: ad es., "Membri del team"
 7. Clicca su **Salva**
 
-## Passaggio 3: Configura la visualizzazione della relazione di giunzione
+## Passaggio 3: Configura la visualizzazione della relazione di giunzione {#step-3-configure-the-junction-relation-display}
 
 Ora configura gli oggetti sorgente per visualizzare direttamente i record collegati, saltando l'oggetto di giunzione intermedio.
 
@@ -104,7 +104,7 @@ Ora configura gli oggetti sorgente per visualizzare direttamente i record colleg
 6. Seleziona la **Relazione di destinazione su Oggetto di Giunzione** (ad esempio, "Progetto" — il campo sulla giunzione che punta all'altro lato)
 7. Clicca su **Salva**
 
-## Risultato
+## Risultato {#result}
 
 Dopo la configurazione:
 
@@ -113,16 +113,16 @@ Dopo la configurazione:
 
 L'oggetto di giunzione esiste ancora e memorizza i collegamenti, ma l'interfaccia utente presenta una vista molti-a-molti più pulita.
 
-## Esempio: Persone ↔ Progetti
+## Esempio: Persone ↔ Progetti {#example-people--projects}
 
 Ecco una procedura completa:
 
-### Crea l'oggetto di giunzione
+### Crea l'oggetto di giunzione {#create-the-junction-object}
 
 * Nome: **Assegnazione al progetto**
 * Descrizione: "Collega le persone ai progetti su cui lavorano"
 
-### Aggiungi relazioni
+### Aggiungi relazioni {#add-relations}
 
 1. **Persone → Assegnazione al progetto**
    * Tipo: Uno-a-molti
@@ -134,7 +134,7 @@ Ecco una procedura completa:
    * Campo su Progetti: "Membri del team"
    * Campo su Assegnazione: "Progetto"
 
-### Configura la visualizzazione della giunzione
+### Configura la visualizzazione della giunzione {#configure-junction-display}
 
 1. Sull'oggetto **Persone**:
    * Modifica il campo "Assegnazioni ai progetti"
@@ -146,13 +146,13 @@ Ecco una procedura completa:
    * Abilita l'interruttore di giunzione
    * Destinazione: "Persona"
 
-### Usalo
+### Usalo {#use-it}
 
 * Apri un record Persona → vedi direttamente i relativi Progetti
 * Apri un record Progetto → vedi direttamente i membri del team
 * Crea nuove connessioni da entrambi i lati
 
-## Aggiungere dati alle connessioni
+## Aggiungere dati alle connessioni {#adding-extra-data-to-connections}
 
 Poiché l'oggetto di giunzione è un vero oggetto, puoi aggiungere campi personalizzati per memorizzare informazioni sulla relazione:
 
@@ -162,12 +162,12 @@ Poiché l'oggetto di giunzione è un vero oggetto, puoi aggiungere campi persona
 
 Per accedere a questi dati, vai direttamente all'oggetto di giunzione oppure interrogalo tramite l'API.
 
-## Limitazioni
+## Limitazioni {#limitations}
 
 * **Importazione/Esportazione CSV**: L'importazione diretta di relazioni molti-a-molti non è supportata. Importa invece i record nell'oggetto di giunzione.
 * **Filtri**: Il filtraggio in base a relazioni molti-a-molti potrebbe avere opzioni limitate.
 
-## Correlati
+## Correlati {#related}
 
 * [Campi di relazione](/it/user-guide/data-model/capabilities/relation-fields) — tipi di relazione spiegati
 * [Crea oggetti personalizzati](/it/user-guide/data-model/how-tos/create-custom-objects) — come creare oggetti

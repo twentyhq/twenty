@@ -5,7 +5,7 @@ description: Distribuye archivos estáticos — imágenes, íconos, fuentes — 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 La carpeta `public/` en la raíz de tu aplicación contiene archivos estáticos: imágenes, íconos, fuentes o cualquier otro recurso que tu aplicación necesite en tiempo de ejecución. Estos archivos se incluyen automáticamente en las compilaciones, se sincronizan durante el modo de desarrollo y se suben al servidor.
 
@@ -18,7 +18,7 @@ Los archivos ubicados en `public/` son:
 * **Sincronizados automáticamente en modo de desarrollo** — cuando agregas, actualizas o eliminas un archivo en `public/`, se sincroniza automáticamente con el servidor. No se necesita reiniciar.
 * **Incluidos en las compilaciones** — `twenty app build` agrupa todos los recursos públicos en la salida de distribución.
 
-## Acceder a recursos públicos con `getPublicAssetUrl`
+## Acceder a recursos públicos con `getPublicAssetUrl` {#accessing-public-assets-with-getpublicasseturl}
 
 Usa el helper `getPublicAssetUrl` de `twenty-sdk` para obtener la URL completa de un archivo en tu directorio `public/`. Funciona tanto en **funciones de lógica** como en **componentes de frontend**.
 

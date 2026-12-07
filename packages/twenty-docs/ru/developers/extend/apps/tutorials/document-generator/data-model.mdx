@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 Нашему приложению нужны два пользовательских объекта: **шаблоны документов** (что записывать) и
 **документы** (сгенерированный результат). Давайте определим их.
@@ -27,7 +27,7 @@ twenty app add object
   фрагментах эти импорты опущены для краткости — сохраните их в своих файлах.
 </Note>
 
-## Объект шаблона
+## Объект шаблона {#the-template-object}
 
 Шаблон имеет `name`, `body` с `{{placeholders}}` и `target`, который
 указывает, предназначен ли он для Person или Company. `body` — это поле
@@ -95,13 +95,13 @@ export default defineObject({
   что видят пользователи.
 </Warning>
 
-## Объект документа
+## Объект документа {#the-document-object}
 
 Генерируемый документ хранит отображенный `content` и `status`. Определите
 так же с параметром `status` из `DRAFT` / `GENERATED`. Полный файл:
 [`document.object.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/objects/document.object.ts).
 
-## Связать их с отношением
+## Связать их с отношением {#linking-them-with-a-relation}
 
 Каждый документ должен ссылаться на шаблон, из которого он вышел. Отношения
 **двусторонний** — вы определяете обе стороны в своём собственном файле полей.
@@ -137,7 +137,7 @@ export default defineField({
 `RelationType.ONE_TO_MANY` с именем `documents`, которое указывает на противоположный путь.
 Смотрите раздел [Relations](/ru/developers/extend/apps/data/relations) для полного шаблона.
 
-## Смотрите в двадцать
+## Смотрите в двадцать {#see-it-in-twenty}
 
 Когда запущен `twenty app dev`, откройте **Настройки → Модель данных**. Оба объекта
 появляются, помеченные вашим приложением.

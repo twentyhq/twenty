@@ -9,7 +9,7 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import StackIconReference from '/snippets/ui/generated/components/data-display/stack-icon.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Transmiteți pictograma principală prin slotul de nod `icon` și elementul suprapus prin `stackedIcon`. Containerul are 16 px lățime și înălțime; elementul suprapus este poziționat absolut la 8 px de la stânga și la 7 px de sus, astfel încât depășește colțul din dreapta jos. Un avatar pătrat de 12 px este dimensiunea prevăzută pentru sigla unei aplicații. Ambele noduri sunt decorative, așadar păstrați o etichetă vizibilă lângă pictogramă.
 
@@ -17,7 +17,7 @@ Lăsați spațiu pentru depășirea elementului stivuit atunci când poziționa�
 
 <StoryEmbed storyId="ui-components-data-display-stackicon--display" title="Pictogramă de companie cu un logo stivuit" height={100} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { StackIcon } from 'twenty-ui/components/data-display';
@@ -40,7 +40,7 @@ export const CompanyFieldLabel = () => (
 
 Atributele native, evenimentele, `className`, `style` și `ref` vizează div-ul exterior. `render` înlocuiește acea țintă prin compoziția Base UI, păstrând ambele noduri de pictogramă.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <StackIconReference />
 

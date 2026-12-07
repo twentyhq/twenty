@@ -6,7 +6,7 @@ description: Crea la tua prima app Twenty con il CLI standalone.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Prima di iniziare
+## Prima di iniziare {#before-you-start}
 
 Usa Node.js 24 (24.5+) o 26 (26.5.1+) e Yarn 4 (tramite Corepack: `corepack enable`; su Node 26, installalo prima con `npm install -g corepack`). Installa il CLI a livello globale; la tua app mantiene le proprie dipendenze SDK.
 
@@ -14,7 +14,7 @@ Usa Node.js 24 (24.5+) o 26 (26.5.1+) e Yarn 4 (tramite Corepack: `corepack enab
 La compilazione delle app Twenty è supportata ufficialmente solo sui sistemi Unix (macOS e Linux). Su Windows, lavora all'interno di WSL 2.
 </Note>
 
-## Crea il progetto
+## Crea il progetto {#create-the-project}
 
 ```bash
 npm install -g twenty
@@ -25,7 +25,7 @@ yarn install
 
 `app init` scrive solo il modello. Non installa dipendenze, non inizializza Git, non avvia Docker, non esegue l'autenticazione e non sincronizza. Personalizza il nome visualizzato e la descrizione con `--display-name` e `--description`; usa `--path` per una destinazione diversa.
 
-## Accedi a Twenty
+## Accedi a Twenty {#connect-to-twenty}
 
 Utilizza uno spazio di lavoro esistente oppure avvia un [server locale](/it/developers/extend/apps/getting-started/local-server), quindi accedi:
 
@@ -36,7 +36,7 @@ twenty auth status --remote dev
 
 `--name dev` salva la connessione come `dev`; `--use` la imposta come predefinita per i comandi seguenti. Per selezionarla esplicitamente, aggiungi `--remote dev`. Le variabili d'ambiente possono sovrascrivere l'impostazione predefinita; consulta la [selezione dell'area di lavoro](/it/developers/extend/apps/operations/cli#connecting-to-a-workspace).
 
-## Sincronizza le modifiche
+## Sincronizza le modifiche {#sync-your-changes}
 
 Per la prima sincronizzazione, consenti esplicitamente la registrazione e l'installazione:
 
@@ -61,7 +61,7 @@ twenty app apply
 
 `plan` mostra un'anteprima delle modifiche. `apply` carica e sincronizza una volta. Usa `--no-prune` per mantenere le entità remote mancanti dall'origine, oppure `--yes` per consentire l'eliminazione di oggetti e campi senza una richiesta di conferma. Tutti e tre i comandi richiedono un ambiente remoto autenticato e la proprietà della registrazione.
 
-## Cosa puoi creare
+## Cosa puoi creare {#what-you-can-build}
 
 Le app sono composte da **entità** — ciascuna definita come un file TypeScript con un singolo `export default`:
 
@@ -76,7 +76,7 @@ Le app sono composte da **entità** — ciascuna definita come un file TypeScrip
 
 Riferimento completo: [Concetti](/it/developers/extend/apps/getting-started/concepts).
 
-## Sviluppa con le skill degli agenti IA
+## Sviluppa con le skill degli agenti IA {#build-with-ai-agent-skills}
 
 Le [Agent Skills](https://skills.sh/) ufficiali di Twenty insegnano agli agenti di coding l'intero flusso di lavoro dell'app: scaffolding, sviluppo delle entità, operazioni di sincronizzazione e distribuzione e pubblicazione sul marketplace. Si installano in Claude Code, Codex, Cursor, Pi e qualsiasi altro harness supportato dalla CLI `skills` e funzionano con qualsiasi istanza di Twenty, inclusi domini personalizzati self-hosted e localhost.
 
@@ -91,7 +91,7 @@ npx skills add https://github.com/twentyhq/twenty/tree/agent-skills --skill deve
 
 Ogni skill viene installata con la propria documentazione di riferimento. Il branch `agent-skills` diventa disponibile dopo la prima pubblicazione riuscita da `main`; prima di allora, segui le [istruzioni per la build locale](https://github.com/twentyhq/twenty/tree/main/packages/twenty-agent-skills#local-development).
 
-## Prossimi passaggi
+## Prossimi passaggi {#next-steps}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/it/developers/extend/apps/config/overview" img="/images/documentation/section-overview-icons-v1/apps-config.svg">

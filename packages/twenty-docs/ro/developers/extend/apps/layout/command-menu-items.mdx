@@ -5,7 +5,7 @@ description: Expune componente front-end ca acțiuni rapide și intrări în men
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Un element din meniul de comenzi este puntea dintre utilizator și un [front component](/ro/developers/extend/apps/layout/front-components). Acesta înregistrează componenta în meniul de comenzi Twenty (Cmd+K) și, opțional, ca buton fixat de acțiune rapidă în colțul din dreapta sus al paginii.
 
@@ -22,7 +22,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Câmpuri de configurare
+## Câmpuri de configurare {#configuration-fields}
 
 | Câmp                                    | Obligatoriu | Descriere                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@ export default defineCommandMenuItem({
 | `conditionalAvailabilityExpression`     | Nu          | O expresie booleană care controlează dinamic vizibilitatea (vezi mai jos)                                                                                                                                                                                                                                                                                                                                                  |
 | `conditionalPinnedExpression`           | Nu          | O expresie booleană care restrânge `isPinned`: comanda apare ca buton de acțiune rapidă numai cât timp este îndeplinită și, în caz contrar, rămâne în meniul de comenzi. Aceleași variabile ca `conditionalAvailabilityExpression`, dar scrise ca un șir (cum ar fi `numberOfSelectedRecords >= 2'`): ajutătoarele tastate din `douăzeci de caractere/define` sunt compilate numai în `conditionalDisponibilityExpression` |
 
-## Comenzi headless
+## Comenzi headless {#headless-commands}
 
 Un element din meniul de comenzi asociat cu un [headless front component](/ro/developers/extend/apps/layout/front-components#headless-vs-non-headless) este modalitatea standard de a oferi o acțiune cu un singur clic — de a rula cod, de a naviga sau de a confirma și executa. Pagina Front Components acoperă [SDK Command components](/ro/developers/extend/apps/layout/front-components#sdk-command-components) (`Command`, `CommandLink`, `CommandModal`, `CommandOpenSidePanelPage`) care gestionează modelul acțiune-și-demontare.
 
@@ -54,7 +54,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Expresii de disponibilitate condițională
+## Expresii de disponibilitate condițională {#conditional-availability-expressions}
 
 Câmpul `conditionalAvailabilityExpression` vă permite să controlați când este vizibilă o comandă în funcție de contextul paginii curente. Importați variabile tipizate și operatori din `twenty-sdk` pentru a construi expresii:
 
@@ -82,7 +82,7 @@ export default defineCommandMenuItem({
   `RECORD_SELECTION` implică deja o selecție care nu este goală — folosește `numberOfSelectedRecords` doar pentru valori specifice (de ex. `>= 2`).
 </Note>
 
-### Variabile de context
+### Variabile de context {#context-variables}
 
 Acestea reprezintă starea curentă a paginii:
 
@@ -103,7 +103,7 @@ Acestea reprezintă starea curentă a paginii:
 | `currentView`                  | `object \| null` | Vizualizarea afișată pe o pagină de index, ca `{ id, universalIdentifier }`, în caz contrar `null`                                                                                                                                           |
 | `hasAnySoftDeleteFilterOnView` | `boolean`        | Dacă vizualizarea curentă are un filtru soft-delete                                                                                                                                                                                          |
 
-### Operatori
+### Operatori {#operators}
 
 Combinați variabilele în expresii booleene:
 

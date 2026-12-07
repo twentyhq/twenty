@@ -5,7 +5,7 @@ description: Crea il tuo elenco, scrivi l'email, testala, quindi inviala o progr
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Inizia con un elenco di persone che si aspettano di ricevere tue notizie. Scrivi l'email, inviati un test, quindi inviala subito o programmala per più tardi.
 
@@ -15,7 +15,7 @@ Inizia con un elenco di persone che si aspettano di ricevere tue notizie. Scrivi
   l'IA.
 </Tip>
 
-## Prima di iniziare
+## Prima di iniziare {#before-you-start}
 
 Prima di iniziare, assicurati di avere:
 
@@ -24,7 +24,7 @@ Prima di iniziare, assicurati di avere:
 * **Un piano a pagamento** se usi Twenty Cloud. I workspace ancora in una prova gratuita non possono inviare campagne.
 * **Crediti email** se usi Twenty Cloud. Ogni email inviata utilizza crediti. Consulta [Crediti](/it/user-guide/billing/capabilities/credits).
 
-## Parte 1: Crea un elenco
+## Parte 1: Crea un elenco {#part-1-build-a-list}
 
 Crea un elenco delle persone che devono ricevere questa email.
 
@@ -41,7 +41,7 @@ Puoi anche aggiungere una persona dal suo record usando il campo **Lists**.
   un indirizzo e quelle che hanno annullato l'iscrizione, per cui si è verificato un bounce o che hanno segnalato spam.
 </Note>
 
-## Parte 2: Crea la campagna
+## Parte 2: Crea la campagna {#part-2-create-the-campaign}
 
 1. Premi `Cmd+K` e scegli **Componi Campagna**, oppure apri **Campagne** e fai clic su **Crea**.
 2. Assegna un nome alla campagna. Solo il tuo team può vedere questo nome.
@@ -53,14 +53,14 @@ Puoi anche aggiungere una persona dal suo record usando il campo **Lists**.
 
 <img src="/images/user-guide/email-campaigns/campaign-composer.png" style={{ width: '100%' }} />
 
-## Parte 3: Scrivi l'email
+## Parte 3: Scrivi l'email {#part-3-write-the-email}
 
 Scrivi la tua email nell'editor sotto l'oggetto. Twenty salva la bozza mentre procedi.
 
 * Digita `/` per visualizzare i comandi oppure usa la barra laterale sinistra per aggiungere **Text**, **Image**, **Blocks** e **Variables**.
 * I **Blocks** includono **Section**, **2 Columns**, **3 Columns**, **Button**, **Divider**, **Image** e **HTML**, per incollare il tuo HTML.
 
-### Personalizza con le variabili
+### Personalizza con le variabili {#personalize-with-variables}
 
 Le variabili vengono sostituite con i dettagli di ogni persona al momento dell'invio della campagna. Inseriscine una da **Variables**, oppure digitala tra doppie parentesi graffe:
 
@@ -85,7 +85,7 @@ Ad esempio, `Hi {{name.firstName}},` diventa `Hi Ana,` per Ana.
 
 Twenty non aggiunge l'indirizzo postale della tua azienda. Aggiungilo in fondo all'email; la legge statunitense lo richiede nelle email di marketing.
 
-## Parte 4: Invia un test
+## Parte 4: Invia un test {#part-4-send-a-test}
 
 1. Fai clic su **Test** nella parte superiore della campagna oppure premi `Cmd+K` e scegli **Send Test Email**.
 2. In **Recipient**, inserisci il tuo indirizzo.
@@ -100,7 +100,7 @@ Controlla il layout, i link e il mittente nella tua posta in arrivo, sul desktop
   specifica. Il tuo spazio di lavoro può inviare tre email di prova al giorno.
 </Note>
 
-## Parte 5: Invia o programma
+## Parte 5: Invia o programma {#part-5-send-or-schedule}
 
 1. Fai clic su **Send** nella parte superiore della campagna oppure premi `Cmd+K` e scegli **Send Campaign**.
 2. Controlla il riepilogo. **Recipients** mostra quante persone riceveranno l'email e perché altre vengono saltate, ad esempio perché non hanno un indirizzo email o hanno annullato l'iscrizione.
@@ -123,7 +123,7 @@ Il tuo spazio di lavoro può inviare fino a 1.000 email di campagne al giorno. H
   **Bozza** invece di essere inviata.
 </Note>
 
-## Dopo l'invio
+## Dopo l'invio {#after-you-send}
 
 Lo **Stato** della campagna indica a che punto è:
 
@@ -144,14 +144,14 @@ La scheda **Home** mostra i conteggi di email inviate, consegnate, respinte, con
 
 Per inviare una campagna simile in seguito, fai clic su **Duplicate**. Twenty copia l'email, l'elenco e le impostazioni in una nuova bozza.
 
-### Annullare una campagna
+### Annullare una campagna {#cancel-a-campaign}
 
 Fai clic su **Cancel** nella parte superiore della campagna oppure premi `Cmd+K` e scegli **Cancel Campaign**:
 
 * **Programmato**: non è stato ancora inviato nulla. Conferma con **Unschedule Campaign**. La campagna torna alle bozze e puoi modificarla o programmarla di nuovo.
 * **Invio in corso**: le email ancora in attesa vengono interrotte. Non puoi richiamare le email già inviate.
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 <Accordion title="Il campo Da non contiene indirizzi">
   **From** elenca i tuoi canali email. Crea prima un canale email, quindi verifica

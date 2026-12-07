@@ -5,7 +5,7 @@ description: Dichiara quali oggetti e campi le funzioni di logica e i componenti
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Un **ruolo** è un insieme di permessi: quali oggetti un’app può leggere o scrivere, quali campi può vedere e quali funzionalità a livello di piattaforma può usare. Tutte le funzioni di logica e i componenti front-end di ogni app ereditano i permessi del ruolo contrassegnato con `defineApplicationRole()` (vedi [The default function role](#the-default-function-role) di seguito).
 
@@ -54,7 +54,7 @@ export default defineRole({
   `unreadableFields` e `uneditableFields` (identificatori universali dei campi; un campo che non può essere
   letto non può nemmeno essere modificato), e le sue [autorizzazioni sui record a livello di riga](#row-level-security).
 
-## Ruoli al di fuori dell'applicazione personalizzata dello spazio di lavoro
+## Ruoli al di fuori dell'applicazione personalizzata dello spazio di lavoro {#roles-outside-the-workspace-custom-application}
 
 Un'app installata dal marketplace, da un tarball o con `twenty app dev` viene eseguita negli spazi di lavoro di altre
 persone, quindi i suoi ruoli descrivono solo ciò che l'app e i suoi agenti possono fare:
@@ -90,7 +90,7 @@ descritti di seguito.
   `currentUserWorkspace.permissionFlags`.
 </Note>
 
-## Sicurezza a livello di riga
+## Sicurezza a livello di riga {#row-level-security}
 
 <Note>
   Solo l'applicazione personalizzata dello spazio di lavoro può dichiarare permessi a livello di riga e campo. Vedi
@@ -177,7 +177,7 @@ Un oggetto può dichiarare più regole. Un record è accessibile per un'operazio
 che concede tale operazione vi corrisponde, quindi una regola può consentire a un partner di leggere gli account della propria regione
 mentre un'altra gli consente di aggiornare solo gli account di cui è proprietario.
 
-### Lettura dei valori dei membri tramite una relazione
+### Lettura dei valori dei membri tramite una relazione {#reading-member-values-through-a-relation}
 
 Per impostazione predefinita, `workspaceMemberFieldUniversalIdentifier` denomina un campo del membro dello spazio di lavoro corrente.
 Per confrontare invece con i record correlati al membro, aggiungi
@@ -213,7 +213,7 @@ solo quelle confermate:
   `engines.twenty` come `>=2.68.0` in `package.json` quando l'app si basa su di esse.
 </Note>
 
-### Combinare i predicati con i gruppi
+### Combinare i predicati con i gruppi {#combining-predicates-with-groups}
 
 I predicati di una regola sono combinati con `AND`. Per combinarne alcuni con `OR` (o per annidare la
 logica), aggiungi `predicateGroups` alla regola: un gruppo ha un `logicalOperator`, i propri `predicates`,
@@ -281,7 +281,7 @@ export default defineRole({
   `>=2.59.0` in `package.json` quando la tua app non deve essere installata su di essi.
 </Note>
 
-### Proprietà deprecate
+### Proprietà deprecate {#deprecated-properties}
 
 Prima di `recordsPermissions`, un ruolo dichiarava le stesse autorizzazioni con proprietà separate. Continuano
 ad funzionare e `defineRole` stampa un avviso di deprecazione che indica quelle usate da un ruolo. La build
@@ -314,7 +314,7 @@ Note:
   se il campo `rowLevelPermissionPredicates` è presente nel tipo `Role` quando si esegue l'introspezione
   dello schema.
 
-## Ruolo funzione predefinito
+## Ruolo funzione predefinito {#the-default-function-role}
 
 Quando esegui lo scaffolding di una nuova app, la CLI crea un file di ruolo predefinito dichiarato con `defineApplicationRole()`:
 
@@ -350,11 +350,11 @@ Note:
 * Usa `defineRole()` (non `defineApplicationRole()`) per qualsiasi ruolo **aggiuntivo** fornito dalla tua app.
 * L’impostazione esplicita di `defaultRoleUniversalIdentifier` in `defineApplication()` è ancora supportata per retrocompatibilità, ma è deprecata a favore di `defineApplicationRole()`. Può anche indicare un ruolo che la tua app non definisce, come il ruolo predefinito integrato dell'applicazione personalizzata dello spazio di lavoro mantenuto da `twenty app pull`; la compilazione non può quindi verificare quel ruolo, perciò deve esistere nello spazio di lavoro di destinazione.
 
-### Ruoli agente
+### Ruoli agente {#agent-roles}
 
 Il ruolo dell'applicazione è ciò che un workspace esamina quando installa la tua app, quindi deve coprire tutto ciò che l'app stessa può fare. Qualsiasi ruolo assegnato a un agente tramite `roleUniversalIdentifier` in `defineAgent()` non deve concedere più del ruolo dell'applicazione: nessuna azione su oggetti, accesso ai campi, flag di autorizzazione o ambito a livello di riga che il ruolo dell'applicazione non possiede. In caso contrario, la compilazione non riesce e viene visualizzato un errore che elenca le concessioni in eccesso. I ruoli che l'applicazione personalizzata dello spazio di lavoro fornisce per i membri dello spazio di lavoro o le chiavi API non sono soggetti a questa regola, poiché l'app non viene mai eseguita con essi. Il controllo richiede il ruolo dell'applicazione nel codice sorgente della tua app, quindi viene ignorato quando il ruolo predefinito è definito altrove.
 
-## Modifiche alle autorizzazioni durante l'aggiornamento
+## Modifiche alle autorizzazioni durante l'aggiornamento {#permission-changes-on-upgrade}
 
 Quando uno spazio di lavoro aggiorna un'app installata dal marketplace, la nuova versione non ottiene subito tutto ciò che richiede il suo [ruolo funzione predefinito](#the-default-function-role):
 
@@ -363,7 +363,7 @@ Quando uno spazio di lavoro aggiorna un'app installata dal marketplace, la nuova
 
 L'aggiornamento stesso non viene mai bloccato, inclusi gli aggiornamenti automatici, e non viene approvato nulla automaticamente. Finché nessuno approva, l'app continua a funzionare con l'accesso che aveva già. Una prima installazione e un'app sincronizzata con `twenty app dev` ottengono ciò che richiede il loro ruolo.
 
-### Verificare prima di usare il nuovo accesso
+### Verificare prima di usare il nuovo accesso {#checking-before-you-use-new-access}
 
 Un'app legge ciò che è ancora in attesa con il proprio token, tramite `findOneApplication`. `pendingPermissions` elenca ciò che un'approvazione aggiungerebbe ed è `null` quando viene concesso tutto ciò che richiede il ruolo:
 
@@ -409,11 +409,11 @@ export const isOpportunityAccessPending = async (): Promise<boolean> => {
 
 Quando restituisce `true`, ignora la funzionalità e comunica all'utente che un amministratore dello spazio di lavoro deve approvare le nuove autorizzazioni dell'app. Una chiamata che richiede un accesso che non è ancora stato concesso all'app non riesce e restituisce un errore `FORBIDDEN`: gestiscila allo stesso modo.
 
-### Hook di installazione
+### Hook di installazione {#install-hooks}
 
 Durante un aggiornamento, un [hook post-installazione](/it/developers/extend/apps/config/install-hooks) che imposta `shouldRunOnVersionUpgrade: true` viene eseguito prima che chiunque possa approvare. Non deve dipendere dall'accesso richiesto dalla nuova versione: sposta quel lavoro a un'esecuzione successiva, quando `pendingPermissions` è `null`.
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
 * Iniziare dal ruolo impalcato, poi progressivamente limitarlo — le sovvenzioni di default leggere, aggiorna e cancella l'accesso su ogni oggetto, che raramente è quello che vuoi in produzione.
 * Elenca in `recordsPermissions.objects` solo gli oggetti di cui le tue funzioni hanno effettivamente bisogno.

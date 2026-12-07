@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import InputGroupReference from '/snippets/ui/generated/input/input-group.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يمنح `InputGroup` [الإدخال](/ar/ui/primitives/input/input) حدًا مشتركًا ومحتوى بادئًا أو لاحقًا اختياريًا. اضبط `size` على المجموعة لتحديد حجم الحاوية وتوفير قيمة افتراضية لإدخالها. يكون لحجم العنصر الفرعي المحدد صراحةً الأولوية على تلك القيمة الافتراضية؛ وتظل المجموعة تتحكم في ارتفاع التخطيط المشترك.
 
 <StoryEmbed storyId="ui-input-inputgroup--display" title="مثال InputGroup" height={140} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Field, Input, InputGroup } from 'twenty-ui/primitives/input';
@@ -39,13 +39,13 @@ export const WebsiteField = () => (
 
 يقبل `startElement` و`endElement` عُقد React. البادئات واللاحقات هي محتوى مرئي؛ تحتوي القيمة المُرسلة لعنصر الإدخال على ما يُدخله المستخدم فقط.
 
-## خيارات مرئية
+## خيارات مرئية {#visual-choices}
 
 قارن ملحقات البادئة واللاحقة والملحقات المدمجة في كلا حجمي الإدخال. تتشارك المجموعة حجمها مع الإدخال.
 
 <StoryEmbed storyId="ui-input-inputgroup--catalog" title="خيارات مرئية لمجموعة الإدخال" height={300} />
 
-## البنية التشريحية
+## البنية التشريحية {#anatomy}
 
 ضع حقل الإدخال داخل `InputGroup` وأبقِ تسميات الحقول والرسائل خارج الحدود المشتركة.
 
@@ -67,7 +67,7 @@ Field.Root
 
 `startElement` و`endElement` هما خصائص عقد React، وليسا مكونات منفصلة. لا يوفر `InputGroup` تسمية ولا يدير التحقق. امنح الإدخال اسمًا يمكن الوصول إليه، إما عبر `Field.Label` أو عبر سمات التسمية الخاصة به.
 
-## إجراء لاحق
+## إجراء لاحق {#trailing-action}
 
 ```tsx
 import { useState } from 'react';
@@ -104,13 +104,13 @@ export const PasswordField = () => {
 
 ضع التسميات والتحقق ومعالجة القيمة على الحقل أو عنصر الإدخال. امنح أزرار الزخرفة أسماء يمكن الوصول إليها خاصة بها، واستخدم `type="button"` عندما لا ينبغي لها إرسال النموذج. تدعم المجموعة المقاسين `sm` و`md`، وتستخدم `md` افتراضيًا.
 
-## تخصيص التخطيط
+## تخصيص التخطيط {#customize-the-layout}
 
 تستهدف الخصائص الأصلية و`className` و`style` و`render` و`ref` عنصر div الخاص بالتخطيط. يتلقى عنصر `render` مخصص خصائص التخطيط والعناصر الفرعية. أبقِ المرجع supplied على عنصر التخطيط هذا.
 
 ضع `value` و`defaultValue` و`onValueChange` و`name` و`required` و`readOnly` و`disabled` ومرجع عنصر التحكم الأصلي على `Input`. لا تدير المجموعة حالة الإدخال ولا تستبدل ارتباط تسمية Field.
 
-## الخصائص
+## الخصائص {#props}
 
 يُنشأ المرجع من أنواع المكونات العامة. تُقبل أيضًا السمات الأصلية، بما في ذلك الأسماء التي يمكن الوصول إليها ومعالجات الأحداث، على الأجزاء التي تعرض عناصر.
 

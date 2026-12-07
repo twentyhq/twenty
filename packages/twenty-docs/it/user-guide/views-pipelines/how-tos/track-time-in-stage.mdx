@@ -5,7 +5,7 @@ description: Monitora la velocità delle trattative tenendo traccia di quando le
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 <Tip>
 Questo è un esempio di creazione di [Campi formula](/it/user-guide/workflows/how-tos/crm-automations/formula-fields) utilizzando i workflow — in particolare calcoli di date.
@@ -15,7 +15,7 @@ Tenere traccia di quando le opportunità entrano in ogni fase ti aiuta a identif
 
 Questa guida ti accompagna nella configurazione di campi personalizzati e di un workflow per registrare automaticamente quando un'opportunità passa a ciascuna fase e calcolare quanti giorni ha trascorso nella fase precedente.
 
-## Passaggio 1: Crea campi personalizzati
+## Passaggio 1: Crea campi personalizzati {#step-1-create-custom-fields}
 
 Per ogni fase servono due tipi di campi:
 
@@ -61,7 +61,7 @@ Crea questi campi:
 Non servono campi "Giorni in" per Chiuso vinto e Chiuso perso, poiché sono fasi finali.
 </Note>
 
-### Opzionale: rendi i campi di sola lettura
+### Opzionale: rendi i campi di sola lettura {#optional-make-fields-read-only}
 
 Se non vuoi che gli utenti modifichino manualmente questi campi calcolati:
 
@@ -70,26 +70,26 @@ Se non vuoi che gli utenti modifichino manualmente questi campi calcolati:
 3. Trova l'oggetto Opportunità
 4. Imposta i campi "Ultimo ingresso" e "Giorni in" come di sola lettura
 
-## Passaggio 2: Crea il workflow
+## Passaggio 2: Crea il workflow {#step-2-create-the-workflow}
 
 Questo singolo workflow gestisce entrambe le attività:
 
 * Registra il timestamp quando si entra in una nuova fase
 * Calcola i giorni trascorsi nella fase precedente
 
-### Crea il workflow
+### Crea il workflow {#create-the-workflow}
 
 1. Vai a **Workflows**
 2. Fai clic su **+ Nuovo workflow**
 3. Assegnagli il nome "Traccia tempo per fase"
 
-### Configura il trigger
+### Configura il trigger {#configure-the-trigger}
 
 1. Aggiungi un trigger **Record aggiornato**
 2. Seleziona **Opportunità** come oggetto
 3. Filtro su: il campo **Fase** viene aggiornato
 
-### Aggiungi rami per ogni fase
+### Aggiungi rami per ogni fase {#add-branches-for-each-stage}
 
 <Note>
 Per creare un nuovo ramo, fai clic con il pulsante destro del mouse sull'area di disegno del workflow e fai clic su **Aggiungi nodo**. Quindi, collega questo nodo a quello precedente trascinando la freccia dal nodo precedente a quello nuovo.
@@ -196,7 +196,7 @@ export const main = async (params: {
 
 I rami non devono ricongiungersi—ognuno viene eseguito in modo indipendente quando la relativa condizione di fase è soddisfatta.
 
-## Passaggio 3: Analizza il tempo per fase
+## Passaggio 3: Analizza il tempo per fase {#step-3-analyze-time-in-stage}
 
 Con timestamp e conteggi dei giorni registrati, ora puoi analizzare la velocità delle trattative.
 
@@ -209,7 +209,7 @@ Con timestamp e conteggi dei giorni registrati, ora puoi analizzare la velocità
 
 Le trattative in cima hanno trascorso più tempo nella fase precedente.
 
-### Usa le aggregazioni
+### Usa le aggregazioni {#use-aggregations}
 
 Nella vista Kanban della pipeline:
 
@@ -219,7 +219,7 @@ Nella vista Kanban della pipeline:
 
 Questo mostra il tempo medio che le trattative trascorrono in ciascuna fase.
 
-## Sommario
+## Sommario {#summary}
 
 | Componente                  | Scopo                                                                  |
 | --------------------------- | ---------------------------------------------------------------------- |
@@ -228,7 +228,7 @@ Questo mostra il tempo medio che le trattative trascorrono in ciascuna fase.
 | **Workflow**                | Registra il timestamp E calcola i giorni in un unico passaggio         |
 | **Viste e aggregazioni**    | Analizza la velocità delle trattative e individua i colli di bottiglia |
 
-## Correlati
+## Correlati {#related}
 
 * [Workflows](/it/user-guide/workflows/overview) — nozioni di base sull'automazione
 * [Come creare campi personalizzati](/it/user-guide/data-model/how-tos/create-custom-fields) — configurazione dei campi

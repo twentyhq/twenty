@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SelectReference from '/snippets/ui/generated/input/select.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Use `Select` para un valor de formulario elegido de una lista. [Dropdown](/es/ui/components/navigation/dropdown) sigue siendo la API principal de nivel superior para menús, selectores, paneles y páginas que combinan esos Workflows.
 
 <StoryEmbed storyId="ui-input-select--display" title="Ejemplo de Select" height={240} />
 
-## "Uso"
+## "Uso" {#usage}
 
-### Estado no controlado.
+### Estado no controlado. {#uncontrolled-state}
 
 Usa `defaultValue` para establecer la prioridad inicial. El selector gestiona los cambios de selección posteriores.
 
@@ -57,7 +57,7 @@ export const PrioritySelect = () => (
 
 Proporcione `items` en `Root` para que `Value` muestre la etiqueta del elemento seleccionado; sin ellos, el activador muestra el valor sin procesar. El valor seleccionado puede ser `null` cuando no hay nada seleccionado.
 
-## Anatomía
+## Anatomía {#anatomy}
 
 Compón las partes públicas dentro de `Select.Root`. `Trigger` e `Item` procesan únicamente sus elementos secundarios. Añade `Icon`, `ItemText` e `ItemIndicator` explícitamente cuando quieras el chevrón, la etiqueta y la marca de verificación predeterminados.
 
@@ -105,7 +105,7 @@ Select.Root
 
 `Portal`, `List`, `Backdrop`, las flechas y los indicadores son opcionales. Usa `Positioner` alrededor de `Popup` para el posicionamiento, incluso cuando representes la ventana emergente en línea sin un portal.
 
-## Estado controlado
+## Estado controlado {#controlled-state}
 
 Pasa `value` y actualízalo con `onValueChange` para gestionar la misma prioridad en el estado de React. La devolución de llamada recibe el siguiente valor y los detalles del evento.
 
@@ -154,7 +154,7 @@ export const PrioritySelect = () => {
 };
 ```
 
-## Selección múltiple
+## Selección múltiple {#multiple-selection}
 
 ```tsx
 import { useState } from 'react';
@@ -203,7 +203,7 @@ export const LanguageSelect = () => {
 
 Con `multiple`, el valor es una matriz. Usa `defaultValue={['en']}` en lugar de `value` y `onValueChange` para una selección múltiple no controlada. Los tipos genéricos de raíz representan el valor de la opción y si la selección múltiple está habilitada.
 
-## Estado abierto
+## Estado abierto {#open-state}
 
 La selección y la visibilidad de la ventana emergente son independientes. Los ejemplos anteriores dejan la visibilidad de la ventana emergente sin controlar. Seleccionar un único valor cierra la ventana emergente; la selección múltiple la mantiene abierta. Usa `defaultOpen` para establecer su visibilidad inicial; su valor predeterminado es `false`.
 
@@ -255,7 +255,7 @@ export const PrioritySelect = () => {
 };
 ```
 
-## Combinar con un campo
+## Combinar con un campo {#compose-with-a-field}
 
 Envuelve el selector en `Field.Root` para asociar su activador con una etiqueta visible y texto de ayuda. El campo gestiona el etiquetado y la validación; el selector mantiene su propio estado de selección y ventana emergente.
 
@@ -300,7 +300,7 @@ export const PriorityField = () => (
 );
 ```
 
-## Composición de elementos
+## Composición de elementos {#item-composition}
 
 Compón contenido arbitrario dentro de `Item`. Coloca la etiqueta buscable en `ItemText`; el contenido adicional no se convierte en su etiqueta de búsqueda anticipada. Proporciona elementos secundarios a `Icon` o `ItemIndicator` para reemplazar sus iconos predeterminados, u omite esas partes por completo.
 
@@ -334,7 +334,7 @@ export const PrioritySelect = () => (
 
 Todas las partes que representan elementos aceptan atributos nativos, referencias y las API de composición `render`, `className` y `style` de Base UI. Por ejemplo, usa `render={<Button />}` en `Trigger` para componerlo con un botón de Twenty UI. Para un elemento de representación que no sea un botón, establece también `nativeButton={false}`.
 
-## Ubicación
+## Ubicación {#placement}
 
 Establece `size="sm"` o `size="md"` en `Trigger`. La ubicación pertenece a `Positioner`; el destino del portal pertenece a `Portal`.
 
@@ -403,7 +403,7 @@ export const PositionedPrioritySelect = () => {
 
 <StoryEmbed storyId="ui-input-select-portals--positioning-documentation" title="Select con un ancla personalizada y una lista desplazable" height={480} />
 
-## Formularios nativos y detalles de las devoluciones de llamada
+## Formularios nativos y detalles de las devoluciones de llamada {#native-forms-and-callback-details}
 
 Establece `name` en `Root` para incluir el valor seleccionado en `FormData`. La selección múltiple envía una entrada por cada valor seleccionado. `form` asocia la entrada oculta con un formulario externo, y `inputRef` proporciona acceso a esa entrada. `required`, `disabled` y `autoComplete` conservan el comportamiento de formulario nativo de Base UI.
 
@@ -462,7 +462,7 @@ export const PrioritySelect = ({ canSetHighPriority }: PrioritySelectProps) => {
 
 Los tipos genéricos de raíz representan el valor de la opción y si la selección múltiple está habilitada. Los valores de objeto admiten `itemToStringLabel`, `itemToStringValue` e `isItemEqualToValue`. Usa `null` para una selección única vacía y un arreglo vacío para una selección múltiple vacía.
 
-## Teclado
+## Teclado {#keyboard}
 
 Los usuarios de teclado pueden abrir la lista desde el activador, navegar por las opciones con las teclas de flecha y escribir para encontrar una opción. Inicio y Fin saltan a la primera y la última opción. Intro selecciona una opción; Escape descarta la ventana emergente y restaura el foco del disparador. La selección múltiple mantiene abierta la ventana emergente mientras se alternan las opciones.
 
