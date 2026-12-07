@@ -2,7 +2,6 @@ import { Inject, SetMetadata } from '@nestjs/common';
 
 import chunk from 'lodash.chunk';
 import { AllMetadataName } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
 import { QueryRunner } from 'typeorm';
 
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
@@ -184,10 +183,10 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
     return Promise.resolve();
   }
 
-  protected getDeferredOperation(
+  protected getDeferredOperations(
     _context: WorkspaceMigrationActionRunnerContext<TFlatAction>,
-  ): DeferredWorkspaceOperation | undefined {
-    return undefined;
+  ): DeferredWorkspaceOperation[] {
+    return [];
   }
 
   private optimisticallyApplyActionOnAllFlatEntityMaps({
@@ -353,16 +352,10 @@ export abstract class BaseWorkspaceMigrationRunnerActionHandlerService<
       allFlatEntityMaps: context.allFlatEntityMaps,
     });
 
-    const deferredOperation = this.getDeferredOperation({
+    const deferredOperations = this.getDeferredOperations({
       ...context,
       flatAction,
     });
-
-    const deferredOperations: DeferredWorkspaceOperation[] = isDefined(
-      deferredOperation,
-    )
-      ? [deferredOperation]
-      : [];
 
     const partialOptimisticCache =
       this.optimisticallyApplyActionOnAllFlatEntityMaps({

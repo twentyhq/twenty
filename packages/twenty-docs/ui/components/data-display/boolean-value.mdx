@@ -1,0 +1,45 @@
+---
+title: BooleanValue
+description: Display a true or false value with an icon and a label.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import BooleanValueReference from '/snippets/ui/generated/components/data-display/boolean-value.mdx';
+
+## Overview
+
+`BooleanValue` shows a check or cross icon next to a label. Use it to display a yes-or-no value in tables, cards, and record rows.
+
+<StoryEmbed
+  storyId="ui-data-display-booleanvalue--display"
+  title="Boolean value example"
+  height={80}
+/>
+
+## Usage
+
+```tsx
+import { BooleanValue } from 'twenty-ui/components/data-display';
+
+export const SubscriptionStatus = ({ isActive }: { isActive: boolean }) => (
+  <BooleanValue value={isActive} trueLabel="Active" falseLabel="Inactive" />
+);
+```
+
+Labels default to `True` and `False` in English. Pass translated labels in a localized application.
+
+## Missing values
+
+`null` and `undefined` render an empty element with the same height, so rows stay aligned. Supply your own placeholder if the absence of a value needs to be visible.
+
+## Accessibility
+
+The icon is decorative; the label carries the meaning. Native attributes, `className`, `style`, and `ref` target the root `span`. `render` can replace it.
+
+## Props
+
+<BooleanValueReference />
+
+<PageBanner illustration="dashboards" />

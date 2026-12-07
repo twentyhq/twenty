@@ -1,8 +1,6 @@
-import { type MessageDescriptor } from '@lingui/core';
 import { msg, t } from '@lingui/core/macro';
 import {
   type ConditionalEvaluationMetadataName,
-  type ConditionalEvaluationValidationResult,
   validateConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -18,9 +16,15 @@ import { PageLayoutTabExceptionCode } from 'src/engine/metadata-modules/page-lay
 import { PageLayoutWidgetExceptionCode } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
+import { getConditionalAvailabilityUserFriendlyMessage } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util';
+
+type PageLayoutConditionalEvaluationMetadataName = Extract<
+  ConditionalEvaluationMetadataName,
+  'pageLayoutWidget' | 'pageLayoutTab'
+>;
 
 const getInvalidDataExceptionCode = (
-  metadataName: ConditionalEvaluationMetadataName,
+  metadataName: PageLayoutConditionalEvaluationMetadataName,
 ): PageLayoutWidgetExceptionCode | PageLayoutTabExceptionCode => {
   switch (metadataName) {
     case 'pageLayoutWidget':
@@ -32,27 +36,6 @@ const getInvalidDataExceptionCode = (
   }
 };
 
-const getConditionalAvailabilityUserFriendlyMessage = (
-  failedValidationResult: Extract<
-    ConditionalEvaluationValidationResult,
-    { isValid: false }
-  >,
-): MessageDescriptor => {
-  switch (failedValidationResult.errorCode) {
-    case 'RULE_TOO_LARGE':
-      return msg`Visibility restriction has too many conditions`;
-    case 'UNKNOWN_NAME': {
-      const { name } = failedValidationResult.errorParams;
-
-      return msg`"${name}" cannot be used in this visibility restriction`;
-    }
-    case 'INVALID_NODE':
-      return msg`Visibility restriction cannot be read`;
-    default:
-      return assertUnreachable(failedValidationResult);
-  }
-};
-
 export const validatePageLayoutConditionalAvailability = ({
   conditionalAvailability,
   metadataName,
@@ -60,7 +43,7 @@ export const validatePageLayoutConditionalAvailability = ({
   flatEntityMaps: { flatFieldMetadataMaps, flatPageLayoutMaps },
 }: {
   conditionalAvailability: unknown;
-  metadataName: ConditionalEvaluationMetadataName;
+  metadataName: PageLayoutConditionalEvaluationMetadataName;
   pageLayoutUniversalIdentifier: string | undefined;
   flatEntityMaps: Pick<
     AllUniversalFlatEntityMaps,
