@@ -1,6 +1,6 @@
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
-import { getDraftEmailUnavailableReason } from 'src/engine/core-modules/tool/tools/email-tool/utils/get-draft-email-unavailable-reason.util';
+import { getDraftEmailUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-draft-email-unavailable-reason.util';
 
 const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
 
@@ -51,7 +51,7 @@ describe('getDraftEmailUnavailableReason', () => {
         provider: ConnectedAccountProvider.IMAP_SMTP_CALDAV,
         scopes: null,
         connectionParameters: { SMTP: {} },
-      } as Parameters<typeof getDraftEmailUnavailableReason>[0]),
+      }),
     ).toContain('no IMAP connection');
   });
 
@@ -61,7 +61,7 @@ describe('getDraftEmailUnavailableReason', () => {
         provider: ConnectedAccountProvider.IMAP_SMTP_CALDAV,
         scopes: null,
         connectionParameters: { IMAP: {} },
-      } as Parameters<typeof getDraftEmailUnavailableReason>[0]),
+      }),
     ).toBeNull();
   });
 });

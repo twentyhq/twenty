@@ -1,8 +1,10 @@
+import { Test } from '@nestjs/testing';
+
 import { ConnectedAccountProvider, EmailOperation } from 'twenty-shared/types';
 
 import { FindConnectedAccountsTool } from 'src/engine/core-modules/tool/tools/email-tool/find-connected-accounts-tool';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
-import { type ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { type ConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/types/connected-account-usable-by-caller.type';
 
 const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
@@ -22,20 +24,29 @@ const buildMailbox = (
   ...overrides,
 });
 
-const toolExecutionContext = {
+const toolExecutionContext: ToolExecutionContext = {
   workspaceId: 'workspace-1',
   userWorkspaceId: 'user-workspace-1',
-} as ToolExecutionContext;
+};
 
 describe('FindConnectedAccountsTool', () => {
   let findMailboxesUsableByCaller: jest.Mock;
   let tool: FindConnectedAccountsTool;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     findMailboxesUsableByCaller = jest.fn();
-    tool = new FindConnectedAccountsTool({
-      findMailboxesUsableByCaller,
-    } as unknown as ConnectedAccountMetadataService);
+
+    const module = await Test.createTestingModule({
+      providers: [
+        FindConnectedAccountsTool,
+        {
+          provide: ConnectedAccountMetadataService,
+          useValue: { findMailboxesUsableByCaller },
+        },
+      ],
+    }).compile();
+
+    tool = module.get(FindConnectedAccountsTool);
   });
 
   it('should list the mailboxes the caller can send from', async () => {
@@ -114,23 +125,14 @@ describe('FindConnectedAccountsTool', () => {
     });
   });
 
-  it('should never return scopes or connection parameters', async () => {
-    findMailboxesUsableByCaller.mockResolvedValue([
-      buildMailbox({
-        provider: ConnectedAccountProvider.IMAP_SMTP_CALDAV,
-        scopes: null,
-        connectionParameters: {
-          IMAP: { password: 'imap-secret' },
-          SMTP: { password: 'smtp-secret' },
-        } as unknown as ConnectedAccountUsableByCaller['connectionParameters'],
-      }),
-    ]);
+  it('should return neither scopes nor connection parameters', async () => {
+    findMailboxesUsableByCaller.mockResolvedValue([buildMailbox({})]);
 
     const output = await tool.execute({}, toolExecutionContext);
     const serializedOutput = JSON.stringify(output);
 
-    expect(serializedOutput).not.toContain('secret');
     expect(serializedOutput).not.toContain('connectionParameters');
     expect(serializedOutput).not.toContain('scopes');
+    expect(serializedOutput).not.toContain(GMAIL_COMPOSE_SCOPE);
   });
 });

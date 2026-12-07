@@ -1,14 +1,14 @@
-import { ConnectedAccountProvider, EmailOperation } from 'twenty-shared/types';
+import {
+  type ConnectedAccountEmailFields,
+  ConnectedAccountProvider,
+  EmailOperation,
+} from 'twenty-shared/types';
 import { canConnectedAccountPerformEmailOperation } from 'twenty-shared/utils';
 
-import { getMissingDraftEmailScopes } from 'src/engine/core-modules/tool/tools/email-tool/utils/get-missing-draft-email-scopes.util';
-import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { getMissingDraftEmailScopes } from 'src/engine/metadata-modules/connected-account/utils/get-missing-draft-email-scopes.util';
 
 export const getDraftEmailUnavailableReason = (
-  connectedAccount: Pick<
-    ConnectedAccountEntity,
-    'provider' | 'scopes' | 'connectionParameters'
-  >,
+  connectedAccount: ConnectedAccountEmailFields & { scopes: string[] | null },
 ): string | null => {
   if (
     !canConnectedAccountPerformEmailOperation({

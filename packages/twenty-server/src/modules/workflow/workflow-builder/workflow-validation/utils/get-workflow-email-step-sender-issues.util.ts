@@ -6,7 +6,7 @@ import {
 } from 'twenty-shared/utils';
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
-import { getDraftEmailUnavailableReason } from 'src/engine/core-modules/tool/tools/email-tool/utils/get-draft-email-unavailable-reason.util';
+import { getDraftEmailUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-draft-email-unavailable-reason.util';
 import { type WorkflowEmailStepSenderAccount } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-email-step-sender-account.type';
 import { isWorkflowDraftEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/guards/is-workflow-draft-email-action.guard';
 import { isWorkflowSendEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/guards/is-workflow-send-email-action.guard';

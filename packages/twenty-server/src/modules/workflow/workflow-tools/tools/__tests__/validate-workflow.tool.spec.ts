@@ -1,22 +1,13 @@
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
 import { createValidateWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/validate-workflow.tool';
-import {
-  type WorkflowToolContext,
-  type WorkflowToolDependencies,
-} from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
 
 const CORE_WORKFLOW_VERSION_ID = '5d9f3c0e-52e6-4a55-9d0a-3f0a0d0d6a01';
 
 const buildTool = (validateCoreWorkflowVersion: jest.Mock) =>
   createValidateWorkflowTool(
-    {
-      coreWorkflowLifecycleService: { validateCoreWorkflowVersion },
-    } as unknown as Pick<
-      WorkflowToolDependencies,
-      'coreWorkflowLifecycleService'
-    >,
-    { workspaceId: 'workspace-1' } as WorkflowToolContext,
+    { coreWorkflowLifecycleService: { validateCoreWorkflowVersion } },
+    { workspaceId: 'workspace-1' },
   );
 
 const unresolvedVariableIssue: WorkflowValidationIssue = {

@@ -1,14 +1,15 @@
+import { Test } from '@nestjs/testing';
+
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { WorkflowActionType } from 'twenty-shared/workflow';
-import { type Repository } from 'typeorm';
 
-import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
-import { type WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
+import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowVersionValidationException } from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
 import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import { type WorkflowDraftEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import {
-  type WorkflowTrigger,
+  type WorkflowCronTrigger,
   WorkflowTriggerType,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
@@ -20,37 +21,37 @@ const buildTrigger = ({
   outputSchema = {},
   nextStepIds = [DRAFT_STEP_ID],
 }: {
-  outputSchema?: Record<string, unknown>;
+  outputSchema?: WorkflowCronTrigger['settings']['outputSchema'];
   nextStepIds?: string[];
-} = {}) =>
-  ({
-    name: 'Every Monday',
-    type: WorkflowTriggerType.CRON,
-    settings: { type: 'CUSTOM', pattern: '0 9 * * 1', outputSchema },
-    nextStepIds,
-  }) as WorkflowTrigger;
+} = {}): WorkflowCronTrigger => ({
+  name: 'Every Monday',
+  type: WorkflowTriggerType.CRON,
+  settings: { type: 'CUSTOM', pattern: '0 9 * * 1', outputSchema },
+  nextStepIds,
+});
 
-const buildDraftStep = (recipient = 'tomas@example.com') =>
-  ({
-    id: DRAFT_STEP_ID,
-    name: 'Draft follow-up',
-    type: WorkflowActionType.DRAFT_EMAIL,
-    valid: true,
-    nextStepIds: [],
-    settings: {
-      outputSchema: {},
-      errorHandlingOptions: {
-        retryOnFailure: { value: 0 },
-        continueOnFailure: { value: false },
-      },
-      input: {
-        connectedAccountId: CONNECTED_ACCOUNT_ID,
-        recipients: { to: recipient },
-        subject: 'Following up',
-        body: '',
-      },
+const buildDraftStep = (
+  recipient = 'tomas@example.com',
+): WorkflowDraftEmailAction => ({
+  id: DRAFT_STEP_ID,
+  name: 'Draft follow-up',
+  type: WorkflowActionType.DRAFT_EMAIL,
+  valid: true,
+  nextStepIds: [],
+  settings: {
+    outputSchema: {},
+    errorHandlingOptions: {
+      retryOnFailure: { value: 0 },
+      continueOnFailure: { value: false },
     },
-  }) as WorkflowAction;
+    input: {
+      connectedAccountId: CONNECTED_ACCOUNT_ID,
+      recipients: { to: recipient },
+      subject: 'Following up',
+      body: '',
+    },
+  },
+});
 
 const draftCapableConnectedAccount = {
   id: CONNECTED_ACCOUNT_ID,
@@ -62,7 +63,7 @@ const draftCapableConnectedAccount = {
 };
 
 describe('WorkflowVersionValidationWorkspaceService', () => {
-  let findConnectedAccounts: jest.Mock;
+  let findAllForWorkflowStepResolution: jest.Mock;
   let service: WorkflowVersionValidationWorkspaceService;
 
   const assertActivable = () =>
@@ -72,28 +73,37 @@ describe('WorkflowVersionValidationWorkspaceService', () => {
       steps: [buildDraftStep()],
     });
 
-  beforeEach(() => {
-    findConnectedAccounts = jest.fn();
-    service = new WorkflowVersionValidationWorkspaceService(
-      {} as WorkflowMetadataReadService,
-      {
-        find: findConnectedAccounts,
-      } as unknown as Repository<ConnectedAccountEntity>,
-    );
+  beforeEach(async () => {
+    findAllForWorkflowStepResolution = jest.fn();
+
+    const module = await Test.createTestingModule({
+      providers: [
+        WorkflowVersionValidationWorkspaceService,
+        { provide: WorkflowMetadataReadService, useValue: {} },
+        {
+          provide: ConnectedAccountMetadataService,
+          useValue: { findAllForWorkflowStepResolution },
+        },
+      ],
+    }).compile();
+
+    service = module.get(WorkflowVersionValidationWorkspaceService);
   });
 
   it('should let a draft email workflow activate when its mailbox can save drafts', async () => {
-    findConnectedAccounts.mockResolvedValue([draftCapableConnectedAccount]);
+    findAllForWorkflowStepResolution.mockResolvedValue([
+      draftCapableConnectedAccount,
+    ]);
 
     await expect(assertActivable()).resolves.toBeUndefined();
-    expect(findConnectedAccounts).toHaveBeenCalledTimes(1);
-    expect(findConnectedAccounts).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { workspaceId: 'workspace-1' } }),
-    );
+    expect(findAllForWorkflowStepResolution).toHaveBeenCalledTimes(1);
+    expect(findAllForWorkflowStepResolution).toHaveBeenCalledWith({
+      workspaceId: 'workspace-1',
+    });
   });
 
   it('should refuse to activate a draft email workflow whose mailbox lacks draft permission', async () => {
-    findConnectedAccounts.mockResolvedValue([
+    findAllForWorkflowStepResolution.mockResolvedValue([
       {
         id: CONNECTED_ACCOUNT_ID,
         handle: 'jane@example.com',
@@ -104,22 +114,28 @@ describe('WorkflowVersionValidationWorkspaceService', () => {
       },
     ]);
 
-    const error = await assertActivable().catch((caught: unknown) => caught);
+    const activation = assertActivable();
 
-    expect(error).toBeInstanceOf(WorkflowVersionValidationException);
-    expect((error as WorkflowVersionValidationException).issues).toEqual([
-      expect.objectContaining({
-        code: 'EMAIL_STEP_SENDER_UNAVAILABLE',
-        stepId: DRAFT_STEP_ID,
-        message: expect.stringContaining(
-          'cannot save drafts in jane@example.com',
-        ),
-      }),
-    ]);
+    await expect(activation).rejects.toBeInstanceOf(
+      WorkflowVersionValidationException,
+    );
+    await expect(activation).rejects.toMatchObject({
+      issues: [
+        {
+          code: 'EMAIL_STEP_SENDER_UNAVAILABLE',
+          stepId: DRAFT_STEP_ID,
+          message: expect.stringContaining(
+            'cannot save drafts in jane@example.com',
+          ),
+        },
+      ],
+    });
   });
 
   it('should report a variable pointing at a value its step does not output without refusing activation', async () => {
-    findConnectedAccounts.mockResolvedValue([draftCapableConnectedAccount]);
+    findAllForWorkflowStepResolution.mockResolvedValue([
+      draftCapableConnectedAccount,
+    ]);
 
     const { blockingIssues, unresolvedVariableIssues } =
       await service.findActivationIssues({
@@ -156,6 +172,6 @@ describe('WorkflowVersionValidationWorkspaceService', () => {
       })
       .catch(() => undefined);
 
-    expect(findConnectedAccounts).not.toHaveBeenCalled();
+    expect(findAllForWorkflowStepResolution).not.toHaveBeenCalled();
   });
 });

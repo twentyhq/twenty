@@ -3,7 +3,11 @@ import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { type WorkflowEmailStepSenderAccount } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-email-step-sender-account.type';
 import { getWorkflowEmailStepSenderIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-email-step-sender-issues.util';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowDraftEmailAction,
+  type WorkflowEmptyAction,
+  type WorkflowSendEmailAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
 
@@ -13,26 +17,40 @@ const buildEmailStep = ({
 }: {
   type: WorkflowActionType.SEND_EMAIL | WorkflowActionType.DRAFT_EMAIL;
   connectedAccountId: string;
-}): WorkflowAction =>
-  ({
-    id: 'step-1',
-    name: 'Follow up',
-    type,
-    valid: true,
-    settings: {
-      outputSchema: {},
-      errorHandlingOptions: {
-        retryOnFailure: { value: 0 },
-        continueOnFailure: { value: false },
-      },
-      input: {
-        connectedAccountId,
-        recipients: { to: 'tomas@example.com' },
-        subject: 'Following up',
-        body: '',
-      },
+}): WorkflowSendEmailAction | WorkflowDraftEmailAction => ({
+  id: 'step-1',
+  name: 'Follow up',
+  type,
+  valid: true,
+  settings: {
+    outputSchema: {},
+    errorHandlingOptions: {
+      retryOnFailure: { value: 0 },
+      continueOnFailure: { value: false },
     },
-  }) as WorkflowAction;
+    input: {
+      connectedAccountId,
+      recipients: { to: 'tomas@example.com' },
+      subject: 'Following up',
+      body: '',
+    },
+  },
+});
+
+const emptyStep: WorkflowEmptyAction = {
+  id: 'step-2',
+  name: 'Placeholder',
+  type: WorkflowActionType.EMPTY,
+  valid: true,
+  settings: {
+    outputSchema: {},
+    errorHandlingOptions: {
+      retryOnFailure: { value: 0 },
+      continueOnFailure: { value: false },
+    },
+    input: {},
+  },
+};
 
 const buildConnectedAccount = (
   overrides: Partial<WorkflowEmailStepSenderAccount>,
@@ -190,13 +208,7 @@ describe('getWorkflowEmailStepSenderIssues', () => {
   it('should ignore steps that are not email steps', () => {
     expect(
       getWorkflowEmailStepSenderIssues({
-        steps: [
-          {
-            id: 'step-2',
-            name: 'Create note',
-            type: WorkflowActionType.CREATE_RECORD,
-          } as WorkflowAction,
-        ],
+        steps: [emptyStep],
         connectedAccounts: [],
       }),
     ).toEqual([]);

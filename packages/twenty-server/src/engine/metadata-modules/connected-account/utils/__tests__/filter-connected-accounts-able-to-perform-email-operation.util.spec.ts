@@ -1,6 +1,6 @@
 import { ConnectedAccountProvider, EmailOperation } from 'twenty-shared/types';
 
-import { filterConnectedAccountsAbleToPerformEmailOperation } from 'src/engine/core-modules/tool/tools/email-tool/utils/filter-connected-accounts-able-to-perform-email-operation.util';
+import { filterConnectedAccountsAbleToPerformEmailOperation } from 'src/engine/metadata-modules/connected-account/utils/filter-connected-accounts-able-to-perform-email-operation.util';
 
 const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
 

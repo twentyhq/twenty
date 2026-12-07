@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 
 import {
   MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES,
@@ -8,9 +7,8 @@ import {
   WorkflowActionType,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
-import { Repository } from 'typeorm';
 
-import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { OBJECT_TARGETING_ACTION_TYPES } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/object-targeting-action-types.constant';
 import {
@@ -36,8 +34,7 @@ const isBlockingActivation = (issue: WorkflowValidationIssue): boolean =>
 export class WorkflowVersionValidationWorkspaceService {
   constructor(
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
-    @InjectRepository(ConnectedAccountEntity)
-    private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
+    private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
   ) {}
 
   // Legacy versions written before the write-time gate can still hold malformed content, so both malformed and
@@ -155,17 +152,10 @@ export class WorkflowVersionValidationWorkspaceService {
       return [];
     }
 
-    const connectedAccounts = await this.connectedAccountRepository.find({
-      where: { workspaceId },
-      select: {
-        id: true,
-        handle: true,
-        provider: true,
-        scopes: true,
-        connectionParameters: true,
-        archivedAt: true,
-      },
-    });
+    const connectedAccounts =
+      await this.connectedAccountMetadataService.findAllForWorkflowStepResolution(
+        { workspaceId },
+      );
 
     return getWorkflowEmailStepSenderIssues({ steps, connectedAccounts });
   }

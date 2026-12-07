@@ -19,9 +19,16 @@ const validateWorkflowSchema = z.object({
 
 type ValidateWorkflowInput = z.infer<typeof validateWorkflowSchema>;
 
+type ValidateWorkflowToolDependencies = {
+  coreWorkflowLifecycleService: Pick<
+    WorkflowToolDependencies['coreWorkflowLifecycleService'],
+    'validateCoreWorkflowVersion'
+  >;
+};
+
 export const createValidateWorkflowTool = (
-  deps: Pick<WorkflowToolDependencies, 'coreWorkflowLifecycleService'>,
-  context: WorkflowToolContext,
+  deps: ValidateWorkflowToolDependencies,
+  context: Pick<WorkflowToolContext, 'workspaceId'>,
 ) =>
   ({
     name: 'validate_workflow' as const,

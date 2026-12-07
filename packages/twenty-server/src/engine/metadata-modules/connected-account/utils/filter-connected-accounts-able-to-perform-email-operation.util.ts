@@ -1,17 +1,18 @@
-import { EmailOperation } from 'twenty-shared/types';
+import {
+  type ConnectedAccountEmailFields,
+  EmailOperation,
+} from 'twenty-shared/types';
 import {
   canConnectedAccountPerformEmailOperation,
   isDefined,
 } from 'twenty-shared/utils';
 
-import { getDraftEmailUnavailableReason } from 'src/engine/core-modules/tool/tools/email-tool/utils/get-draft-email-unavailable-reason.util';
-import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { getDraftEmailUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-draft-email-unavailable-reason.util';
 
 export const filterConnectedAccountsAbleToPerformEmailOperation = <
-  ConnectedAccount extends Pick<
-    ConnectedAccountEntity,
-    'provider' | 'scopes' | 'connectionParameters'
-  >,
+  ConnectedAccount extends ConnectedAccountEmailFields & {
+    scopes: string[] | null;
+  },
 >({
   connectedAccounts,
   operation,
