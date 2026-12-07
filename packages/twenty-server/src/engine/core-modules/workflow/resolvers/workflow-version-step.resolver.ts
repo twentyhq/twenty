@@ -24,6 +24,7 @@ import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/c
 import { WorkflowVersionStepGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-step-graphql-api-exception.filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
@@ -116,6 +117,7 @@ export class WorkflowVersionStepResolver {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly codeStepRunnerService: CodeStepRunnerService,
     private readonly mcpToolStepTestService: McpToolStepTestService,
+    private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
   ) {}
 
   // Related to https://github.com/twentyhq/private-issues/issues/478
@@ -322,6 +324,10 @@ export class WorkflowVersionStepResolver {
     workspace: Pick<WorkspaceEntity, 'id'>;
     workflowVersionId: string;
   }): Promise<{ flatApplication: FlatApplication; workflowId: string }> {
+    await this.coreWorkflowAccessService.assertCoreWorkflowVersionsAreAccessibleOrThrow(
+      { workspaceId, coreWorkflowVersionIds: [workflowVersionId] },
+    );
+
     const coreWorkflowVersion =
       await this.coreWorkflowVersionListService.findOneByCoreWorkflowVersionId({
         workspaceId,

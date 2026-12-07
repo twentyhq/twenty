@@ -8,7 +8,6 @@ import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/serv
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
 import { buildCoreWorkflowVersionLabel } from 'src/engine/core-modules/workflow/utils/build-core-workflow-version-label.util';
 import { buildCoreWorkflowVersionSummaries } from 'src/engine/core-modules/workflow/utils/build-core-workflow-version-summaries.util';
-import { isFlatWorkflowVisibleToCaller } from 'src/engine/core-modules/workflow/utils/is-flat-workflow-visible-to-caller.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUuidPropertyInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-uuid-property-in-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -43,11 +42,12 @@ export class CoreWorkflowVersionListService {
 
     if (
       !isDefined(parentFlatWorkflow) ||
-      !isFlatWorkflowVisibleToCaller({
+      !(await this.coreWorkflowAccessService.isFlatWorkflowVisibleToCaller({
+        workspaceId,
         flatWorkflow: parentFlatWorkflow,
         callerApplication,
         workspaceCustomApplicationId,
-      })
+      }))
     ) {
       return [];
     }
@@ -93,9 +93,9 @@ export class CoreWorkflowVersionListService {
       return [];
     }
 
-    this.coreWorkflowAccessService.assertLoadedCoreWorkflowsAreVisibleOrThrow({
-      coreWorkflows: [flatWorkflow],
-    });
+    await this.coreWorkflowAccessService.assertLoadedCoreWorkflowsAreReadableOrThrow(
+      { workspaceId, coreWorkflows: [flatWorkflow] },
+    );
 
     return buildCoreWorkflowVersionSummaries({
       flatWorkflowVersionsInCreationOrder:
@@ -156,9 +156,9 @@ export class CoreWorkflowVersionListService {
       return null;
     }
 
-    this.coreWorkflowAccessService.assertLoadedCoreWorkflowsAreVisibleOrThrow({
-      coreWorkflows: [flatWorkflow],
-    });
+    await this.coreWorkflowAccessService.assertLoadedCoreWorkflowsAreReadableOrThrow(
+      { workspaceId, coreWorkflows: [flatWorkflow] },
+    );
 
     const flatWorkflowVersionsInCreationOrder =
       coreWorkflowVersionsByCoreWorkflowId[coreWorkflowId]
