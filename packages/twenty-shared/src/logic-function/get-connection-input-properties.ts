@@ -29,7 +29,8 @@ const collectConnectionInputProperties = ({
 }): ConnectionInputProperty[] =>
   Object.entries(properties).flatMap(([propertyName, property]) => {
     const propertyPath = [...parentPath, propertyName];
-    const value = isPlainObject(input) ? input[propertyName] : undefined;
+    // A variable on an enclosing object stands for the whole subtree, so it is reported as the value
+    const value = isPlainObject(input) ? input[propertyName] : input;
 
     if (property.type === 'connection') {
       return [

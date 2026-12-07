@@ -32,6 +32,10 @@ const LOGIC_FUNCTION = {
                 type: 'connection',
                 connectionProviderUniversalIdentifier: 'linkedin',
               },
+              fallbackSender: {
+                type: 'connection',
+                connectionProviderUniversalIdentifier: 'whatsapp',
+              },
             },
           },
         },
@@ -270,6 +274,66 @@ describe('CoreWorkflowStepConnectionInputService', () => {
 
     expect(getApprovedConnectionIds(steps)).toEqual([CONNECTION_ID]);
     expect(connectedAccountRepository.findOne).not.toHaveBeenCalled();
+  });
+
+  it('re-checks an approved connection moved to a field of another provider', async () => {
+    const { service } = buildService({ connectedAccount: USER_ACCOUNT });
+    const step = buildStep({ sender: CONNECTION_ID });
+
+    await expect(
+      service.approveConnectionInputsOrThrow({
+        workspaceId: WORKSPACE_ID,
+        previousSteps: [
+          buildStep({
+            sender: CONNECTION_ID,
+            approvedConnectionIds: [CONNECTION_ID],
+          }),
+        ],
+        steps: [
+          {
+            ...step,
+            settings: {
+              ...step.settings,
+              input: {
+                ...step.settings.input,
+                logicFunctionInput: {
+                  options: {
+                    sender: CONNECTION_ID,
+                    fallbackSender: CONNECTION_ID,
+                  },
+                },
+              },
+            },
+          },
+        ],
+        requesterUserWorkspaceId: REQUESTER_ID,
+      }),
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
+  });
+
+  it('rejects a variable on an object enclosing a connection input', async () => {
+    const { service } = buildService({ connectedAccount: USER_ACCOUNT });
+    const step = buildStep({ sender: CONNECTION_ID });
+
+    await expect(
+      service.approveConnectionInputsOrThrow({
+        workspaceId: WORKSPACE_ID,
+        previousSteps: null,
+        steps: [
+          {
+            ...step,
+            settings: {
+              ...step.settings,
+              input: {
+                ...step.settings.input,
+                logicFunctionInput: { options: '{{trigger.options}}' },
+              },
+            },
+          },
+        ],
+        requesterUserWorkspaceId: REQUESTER_ID,
+      }),
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
   });
 
   it('does not check or approve an unapproved value of a step left as is', async () => {

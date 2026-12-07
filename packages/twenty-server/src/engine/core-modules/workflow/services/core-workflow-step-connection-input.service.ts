@@ -137,9 +137,19 @@ export class CoreWorkflowStepConnectionInputService {
           ? (previousSettings?.approvedConnectionIds ?? [])
           : [],
       );
+      const previousConnectionIdByPath = new Map(
+        isSameLogicFunction && isDefined(previousSettings)
+          ? getConnectionInputProperties({
+              inputSchema:
+                logicFunction.workflowActionTriggerSettings?.inputSchema,
+              input: previousSettings.input.logicFunctionInput,
+            }).map(({ propertyPath, value }) => [propertyPath.join('.'), value])
+          : [],
+      );
       const approvedConnectionIds: string[] = [];
 
       for (const {
+        propertyPath,
         connectionProviderUniversalIdentifier,
         value: connectionId,
       } of getConnectionInputProperties({
@@ -150,7 +160,12 @@ export class CoreWorkflowStepConnectionInputService {
           continue;
         }
 
-        if (previouslyApprovedConnectionIds.has(connectionId)) {
+        // An approval holds only in the field it was given for, whose provider was checked
+        if (
+          previouslyApprovedConnectionIds.has(connectionId) &&
+          previousConnectionIdByPath.get(propertyPath.join('.')) ===
+            connectionId
+        ) {
           approvedConnectionIds.push(connectionId);
           continue;
         }
