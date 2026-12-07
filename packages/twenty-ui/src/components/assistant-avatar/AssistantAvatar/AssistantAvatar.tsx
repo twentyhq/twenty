@@ -52,12 +52,12 @@ export const AssistantAvatar = ({
   );
   const [loadedPoseSheet, setLoadedPoseSheet] =
     useState<AssistantAvatarLoadedPoseSheet>();
-  const allowsMotion = useMediaQuery(
+  const isMotionAllowed = useMediaQuery(
     doNotTranslate('(prefers-reduced-motion: no-preference)'),
   );
   const isDark = useThemeColorScheme() === 'dark';
 
-  const isMotionEnabled = allowsMotion && hasBeenActive;
+  const isMotionEnabled = isMotionAllowed && hasBeenActive;
   const isIdling = isMotionEnabled && activity === 'idle';
   const isTrackingPointer = isMotionEnabled && followsPointer;
   const isSmall = size <= 16;
@@ -128,7 +128,7 @@ export const AssistantAvatar = ({
           isSmall={isSmall}
           idleFace={activeIdlePose.expression ?? face}
           isBlinking={activeIdlePose.isBlinking}
-          isPulsing={allowsMotion && isPulsing}
+          isPulsing={isMotionAllowed && isPulsing}
         />
       )}
       {isMotionEnabled && !isDefined(poseImage) && (
