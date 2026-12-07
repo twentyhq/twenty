@@ -1,4 +1,4 @@
-import { ContactLink } from '@/ui/field/display/components/internal/ContactLink/ContactLink';
+import { TextLink } from 'twenty-ui/components/data-display';
 import { parsePhoneNumber, type PhoneNumber } from 'libphonenumber-js';
 import { type MouseEvent } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -15,7 +15,11 @@ export const PhoneDisplay = ({
   value: { number, callingCode },
 }: PhoneDisplayProps) => {
   if (!isDefined(number)) {
-    return <ContactLink href="#">{number}</ContactLink>;
+    return (
+      <TextLink dir="ltr" href="#">
+        {number}
+      </TextLink>
+    );
   }
 
   const callingCodeSanitized = callingCode?.replace('+', '');
@@ -28,24 +32,35 @@ export const PhoneDisplay = ({
     });
   } catch (error) {
     if (!(error instanceof Error)) {
-      return <ContactLink href="#">{number}</ContactLink>;
+      return (
+        <TextLink dir="ltr" href="#">
+          {number}
+        </TextLink>
+      );
     }
     if (error.message === 'NOT_A_NUMBER') {
-      return <ContactLink href="#">{`+${callingCodeSanitized}`}</ContactLink>;
+      return (
+        <TextLink dir="ltr" href="#">{`+${callingCodeSanitized}`}</TextLink>
+      );
     }
-    return <ContactLink href="#">{number}</ContactLink>;
+    return (
+      <TextLink dir="ltr" href="#">
+        {number}
+      </TextLink>
+    );
   }
 
   const URI = parsedPhoneNumber.getURI();
   const formatedPhoneNumber = parsedPhoneNumber.formatInternational();
   return (
-    <ContactLink
+    <TextLink
+      dir="ltr"
       href={URI}
       onClick={(event: MouseEvent<HTMLElement>) => {
         event.stopPropagation();
       }}
     >
       {formatedPhoneNumber || number}
-    </ContactLink>
+    </TextLink>
   );
 };

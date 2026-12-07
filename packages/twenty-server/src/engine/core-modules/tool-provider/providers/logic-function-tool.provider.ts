@@ -8,6 +8,7 @@ import {
 
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/utils/is-role-limited-oauth-client.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import {
   type ToolProvider,
@@ -32,8 +33,9 @@ export class LogicFunctionToolProvider implements ToolProvider {
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
   ) {}
 
-  async isAvailable(_context: ToolContext): Promise<boolean> {
-    return true;
+  // A logic function runs with its application's role and the user's access, which a client's own narrower role does not bound
+  async isAvailable(context: ToolContext): Promise<boolean> {
+    return !isRoleLimitedOAuthClient(context.application);
   }
 
   async execute({

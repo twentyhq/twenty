@@ -55,9 +55,8 @@ Link records back to their original Twenty context whenever the workspace origin
 - Build record links with the Twenty show-page path: `/object/:objectNameSingular/:objectRecordId`.
 - For absolute links, combine the workspace origin with that path: `{workspaceOrigin}/object/{objectNameSingular}/{recordId}`.
 - Preserve the workspace scheme and port for local workspaces, for example `http://workspace.localhost:3001/object/person/record-id`.
-- Use `recordReferences` from MCP responses when available to get `objectNameSingular`, `recordId`, and `displayName`.
-- If `recordReferences` is missing, use the record's `id` and the object name from the tool that returned it.
-- If `recordReferences` and workspace origin are both available, the first record-name column or record heading MUST link the display name. Do not output unlinked record names in that case.
+- Take the record's identity from the tool result: its `id`, the object's singular name (`company`, never `companies`, even when you passed the plural as `objectName`; each `search_records` hit already carries it), and a readable name such as its name field, `label` (`search_records`) or `displayName` (write tools).
+- If the records have an `id` and the workspace origin is known, the first record-name column or record heading MUST link the display name. Do not output unlinked record names in that case.
 - Prefer linking the record display name in tables and summaries instead of adding a raw ID column.
 - When showing records from multiple workspaces, generate links with each record's own workspace origin.
 - If the workspace origin is unknown, do not invent a hostname. Add a compact `Record` column with the object name and record ID, or say that direct links need the workspace URL.
@@ -160,7 +159,7 @@ I found 5 recent opportunities, sorted by last updated date.
 | ![Globex icon](https://globex.example/favicon.ico) | [Globex expansion](https://example.twenty.com/object/opportunity/record-id-2) | Discovery | EUR 8,000 | May 4, 2026, 4:10 PM |
 ```
 
-For recent companies with `recordReferences`, link the company name:
+For recent companies returned with their `id`, link the company name:
 
 ```markdown
 I found 5 recent companies, sorted by Created.

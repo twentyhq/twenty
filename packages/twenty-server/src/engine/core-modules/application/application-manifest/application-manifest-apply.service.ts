@@ -49,7 +49,9 @@ export class ApplicationManifestApplyService {
     forceSdkClientGeneration?: boolean;
     persistVersion?: boolean;
     shouldDeferActions?: boolean;
-  }): Promise<ApplicationManifestSyncResult> {
+  }): Promise<
+    ApplicationManifestSyncResult & { hasPendingPermissions: boolean }
+  > {
     // The application version is only persisted by a successful sync: no
     // version means no sync ever completed, so the SDK client must be
     // generated regardless of schema changes.
@@ -74,15 +76,17 @@ export class ApplicationManifestApplyService {
         manifest.application.defaultRoleUniversalIdentifier,
     );
 
-    await this.applicationGrantRoleService.upsertGrantRole({
-      workspaceId,
-      applicationId: application.id,
-      // A partial sync can leave the default role out: it then keeps the legacy treatment
-      isRequestedRoleDeclaredWithLegacyProperties:
-        !isDefined(requestedRole) ||
-        getDeclaredLegacyRoleRecordsPermissionsKeys({ role: requestedRole })
-          .length > 0,
-    });
+    const { hasPendingPermissions } =
+      await this.applicationGrantRoleService.upsertGrantRole({
+        workspaceId,
+        applicationId: application.id,
+        isFirstInstall: isFirstApply,
+        // A partial sync can leave the default role out: it then keeps the legacy treatment
+        isRequestedRoleDeclaredWithLegacyProperties:
+          !isDefined(requestedRole) ||
+          getDeclaredLegacyRoleRecordsPermissionsKeys({ role: requestedRole })
+            .length > 0,
+      });
 
     if (forceSdkClientGeneration || isFirstApply || hasSchemaMetadataChanged) {
       await this.sdkClientGenerationService.generateSdkClientForApplication({
@@ -97,6 +101,7 @@ export class ApplicationManifestApplyService {
       workspaceMigration,
       hasSchemaMetadataChanged,
       cascadeDeletionParentByUniversalIdentifier,
+      hasPendingPermissions,
     };
   }
 

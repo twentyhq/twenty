@@ -1,10 +1,10 @@
 import { COMPANY_GQL_FIELDS } from 'test/integration/constants/company-gql-fields.constants';
 import { OBJECT_MODEL_COMMON_FIELDS } from 'test/integration/constants/object-model-common-fields';
-import { PERSON_GQL_FIELDS } from 'test/integration/constants/person-gql-fields.constants';
+import { PERSON_GQL_FIELDS } from 'test/integration/constants/person-gql-fields.constant';
 import {
   TEST_COMPANY_1_ID,
   TEST_COMPANY_2_ID,
-} from 'test/integration/constants/test-company-ids.constants';
+} from 'test/integration/constants/test-company-ids.constant';
 import {
   TEST_PERSON_1_ID,
   TEST_PERSON_2_ID,
@@ -15,14 +15,14 @@ import {
   TEST_PERSON_7_ID,
   TEST_PERSON_8_ID,
   TEST_PERSON_9_ID,
-} from 'test/integration/constants/test-person-ids.constants';
+} from 'test/integration/constants/test-person-ids.constant';
 import {
   TEST_PET_ID_1,
   TEST_PET_ID_2,
   TEST_PET_ID_3,
   TEST_PET_ID_4,
   TEST_PET_ID_5,
-} from 'test/integration/constants/test-pet-ids.constants';
+} from 'test/integration/constants/test-pet-ids.constant';
 import { createManyOperation } from 'test/integration/graphql/utils/create-many-operation.util';
 import { search } from 'test/integration/graphql/utils/search.util';
 import { deleteAllRecords } from 'test/integration/utils/delete-all-records';
