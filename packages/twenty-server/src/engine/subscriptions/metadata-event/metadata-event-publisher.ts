@@ -6,9 +6,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
-import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { VIEW_CHILD_METADATA_NAMES } from 'src/engine/metadata-modules/view/constants/view-child-metadata-names.constant';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { computeRecipientsWhoLostAccess } from 'src/engine/subscriptions/metadata-event/utils/compute-recipients-who-lost-access.util';
@@ -25,8 +23,6 @@ type BroadcastEventRecord = {
   createdByUserWorkspaceId?: string | null;
   coreWorkflowId?: string | null;
   viewId?: string | null;
-  overrides?: FlatView['overrides'];
-  applicationUniversalIdentifier?: string;
 };
 
 type RecipientParentFlatEntityMaps = Partial<
@@ -66,25 +62,14 @@ const getAgentRecipientUserWorkspaceIds = (
 };
 
 const getViewRecipientUserWorkspaceIds = (
-  view: Pick<
-    BroadcastEventRecord,
-    | 'isPrivate'
-    | 'createdByUserWorkspaceId'
-    | 'overrides'
-    | 'applicationUniversalIdentifier'
-  >,
+  view: Pick<BroadcastEventRecord, 'isPrivate' | 'createdByUserWorkspaceId'>,
 ): string[] | undefined => {
-  const isPrivate = resolveEffectiveFlatEntityProperty({
-    metadataName: 'view',
-    flatEntity: view,
-    property: 'isPrivate',
-  });
-
-  if (isPrivate === false) {
+  if (view.isPrivate === false) {
     return undefined;
   }
 
-  return isPrivate === true && isNonEmptyString(view.createdByUserWorkspaceId)
+  return view.isPrivate === true &&
+    isNonEmptyString(view.createdByUserWorkspaceId)
     ? [view.createdByUserWorkspaceId]
     : [];
 };

@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
+import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 
 export const findFlatViewVisibleToCaller = ({
   viewId,
@@ -17,7 +17,8 @@ export const findFlatViewVisibleToCaller = ({
     flatEntityMaps: flatViewMaps,
   });
 
-  return isDefined(flatView) && isViewVisibleToCaller({ view: flatView })
+  return isDefined(flatView) &&
+    isPrivatableEntityVisibleToCaller({ privatableEntity: flatView })
     ? flatView
     : undefined;
 };
