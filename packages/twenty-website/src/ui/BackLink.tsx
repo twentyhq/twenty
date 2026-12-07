@@ -4,7 +4,7 @@ import { styled } from '@linaria/react';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
 import { type MouseEvent, type ReactNode } from 'react';
-import { isNonEmptyString } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
 
 import { LocalizedLink } from '@/platform/i18n/LocalizedLink';
 import {
@@ -35,30 +35,27 @@ const StyledBackLink = styled(LocalizedLink)`
   }
 `;
 
-type NavigationWithBack = { canGoBack?: boolean };
+type NavigationWithEntries = {
+  currentEntry?: { index: number } | null;
+  entries?: () => { url?: string | null }[];
+};
 
-// Whether the previous entry is a page of this site: the Navigation API
-// says so where it exists; elsewhere, a same-origin referrer does.
-const cameFromThisSite = (): boolean => {
-  const navigation = (window as Window & { navigation?: NavigationWithBack })
+const isPreviousEntry = (pathname: string): boolean => {
+  const navigation = (window as Window & { navigation?: NavigationWithEntries })
     .navigation;
-  if (typeof navigation?.canGoBack === 'boolean') {
-    return navigation.canGoBack;
-  }
-  try {
-    return (
-      window.history.length > 1 &&
-      isNonEmptyString(document.referrer) &&
-      new URL(document.referrer).origin === window.location.origin
-    );
-  } catch {
+  const currentIndex = navigation?.currentEntry?.index;
+  if (!isDefined(currentIndex) || !isDefined(navigation?.entries)) {
     return false;
   }
+  const previousUrl = navigation.entries()[currentIndex - 1]?.url;
+
+  return (
+    isNonEmptyString(previousUrl) && new URL(previousUrl).pathname === pathname
+  );
 };
 
 type BackLinkProps = {
-  // Where to go when there is no page of this site to go back to (a shared
-  // link, a new tab).
+  // The list. Followed as a link unless the previous page is this list.
   href: string;
   children: ReactNode;
 };
@@ -75,7 +72,7 @@ export function BackLink({ href, children }: BackLinkProps) {
       !event.ctrlKey &&
       !event.shiftKey &&
       !event.altKey;
-    if (isPlainClick && cameFromThisSite()) {
+    if (isPlainClick && isPreviousEntry(event.currentTarget.pathname)) {
       event.preventDefault();
       router.back();
     }
