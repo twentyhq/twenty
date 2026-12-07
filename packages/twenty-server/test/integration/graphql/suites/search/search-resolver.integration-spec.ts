@@ -238,8 +238,6 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
-            naiveCorp.id,
-            cafeCorp.id,
             searchInput1Person.id,
             searchInput2Person.id,
             searchInput3Person.id,
@@ -249,6 +247,8 @@ describe('SearchResolver', () => {
             francoisPersonNoAccent.id,
             multiEmailPerson.id,
             multiPhonePerson.id,
+            naiveCorp.id,
+            cafeCorp.id,
             searchInput1Pet.id,
             searchInput2Pet.id,
             cjkPet.id,
@@ -400,17 +400,17 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
-            naiveCorp.id,
-            cafeCorp.id,
             searchInput1Person.id,
             searchInput2Person.id,
+            searchInput3Person.id,
+            josePerson.id,
           ],
           pageInfo: {
             hasNextPage: true,
             decodedEndCursor: {
               lastScore: EMPTY_SEARCH_SCORE,
               lastObjectNameSingular: 'person',
-              lastRecordId: searchInput2Person.id,
+              lastRecordId: josePerson.id,
             },
           },
         },
@@ -429,13 +429,13 @@ describe('SearchResolver', () => {
           limit: 2,
         },
         eval: {
-          orderedRecordIds: [naiveCorp.id, cafeCorp.id],
+          orderedRecordIds: [searchInput1Person.id, searchInput2Person.id],
           pageInfo: {
             hasNextPage: true,
             decodedEndCursor: {
               lastScore: EMPTY_SEARCH_SCORE,
-              lastObjectNameSingular: 'company',
-              lastRecordId: cafeCorp.id,
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput2Person.id,
             },
           },
         },

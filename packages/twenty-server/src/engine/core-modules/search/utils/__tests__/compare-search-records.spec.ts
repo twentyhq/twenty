@@ -1,7 +1,18 @@
 import {
-  compareSearchRecords,
+  buildCompareSearchRecords,
   type SearchRecordPosition,
 } from 'src/engine/core-modules/search/utils/compare-search-records';
+
+const compareSearchRecords = buildCompareSearchRecords(
+  new Map([
+    ['person', { weight: 1, priorityRank: 5 }],
+    ['company', { weight: 1, priorityRank: 4 }],
+    ['account', { weight: 1, priorityRank: 4 }],
+    ['opportunity', { weight: 1, priorityRank: 3 }],
+    ['note', { weight: 0.7, priorityRank: 2 }],
+    ['task', { weight: 0.7, priorityRank: 1 }],
+  ]),
+);
 
 const buildRecord = (
   objectNameSingular: string,
@@ -29,11 +40,31 @@ describe('compareSearchRecords', () => {
     ]);
   });
 
-  it('breaks score ties by object name, then record id', () => {
+  it('breaks score ties by object priority', () => {
     const records = [
-      buildRecord('person', 'b', 1),
-      buildRecord('person', 'a', 1),
-      buildRecord('company', 'c', 1),
+      buildRecord('workspaceMember', 'workspaceMember', 1),
+      buildRecord('task', 'task', 1),
+      buildRecord('note', 'note', 1),
+      buildRecord('opportunity', 'opportunity', 1),
+      buildRecord('account', 'account', 1),
+      buildRecord('person', 'person', 1),
+    ];
+
+    expect(sortRecordIds(records)).toEqual([
+      'person',
+      'account',
+      'opportunity',
+      'note',
+      'task',
+      'workspaceMember',
+    ]);
+  });
+
+  it('breaks priority ties by object name, then record id', () => {
+    const records = [
+      buildRecord('company', 'b', 1),
+      buildRecord('company', 'a', 1),
+      buildRecord('account', 'c', 1),
     ];
 
     expect(sortRecordIds(records)).toEqual(['c', 'a', 'b']);

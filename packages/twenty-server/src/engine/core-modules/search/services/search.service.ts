@@ -24,6 +24,7 @@ import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/co
 import { encodeCursorData } from 'src/engine/api/common/utils/cursors.util';
 import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
+import { OTHER_STANDARD_OBJECT_SEARCH_RANK } from 'src/engine/core-modules/search/constants/standard-objects-search-rank.constant';
 import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
 import { type ObjectRecordFilterInput } from 'src/engine/core-modules/search/dtos/object-record-filter-input';
 import { type SearchArgs } from 'src/engine/core-modules/search/dtos/search-args';
@@ -36,11 +37,12 @@ import {
 } from 'src/engine/core-modules/search/exceptions/search.exception';
 import { type RecordsWithObjectMetadataItem } from 'src/engine/core-modules/search/types/records-with-object-metadata-item.type';
 import { type SearchCursor } from 'src/engine/core-modules/search/types/search-cursor.type';
+import { type SearchObjectRank } from 'src/engine/core-modules/search/types/search-object-rank.type';
 import { buildSearchScoreExpression } from 'src/engine/core-modules/search/utils/build-search-score-expression';
-import { compareSearchRecords } from 'src/engine/core-modules/search/utils/compare-search-records';
+import { buildCompareSearchRecords } from 'src/engine/core-modules/search/utils/compare-search-records';
 import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/decode-search-cursor-or-throw';
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
-import { getObjectSearchWeight } from 'src/engine/core-modules/search/utils/get-object-search-weight';
+import { getSearchObjectRank } from 'src/engine/core-modules/search/utils/get-search-object-rank';
 import { hasCjkCharacters } from 'src/engine/core-modules/search/utils/has-cjk-characters';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -100,6 +102,13 @@ export class SearchService {
       flatObjectMetadataMaps.byUniversalIdentifier,
     ).filter(isDefined);
 
+    const searchObjectRankByNameSingular = new Map<string, SearchObjectRank>(
+      flatObjectMetadatas.map((flatObjectMetadata) => [
+        flatObjectMetadata.nameSingular,
+        getSearchObjectRank(flatObjectMetadata),
+      ]),
+    );
+
     const filteredObjectMetadataItems = this.filterObjectMetadataItems({
       flatObjectMetadatas,
       includedObjectNameSingulars: includedObjectNameSingulars ?? [],
@@ -110,6 +119,7 @@ export class SearchService {
       await this.getAllRecordsWithObjectMetadataItems({
         flatObjectMetadatas: filteredObjectMetadataItems,
         flatFieldMetadataMaps,
+        searchObjectRankByNameSingular,
         searchInput,
         limit,
         filter,
@@ -120,6 +130,7 @@ export class SearchService {
 
     return await this.computeSearchObjectResults({
       recordsWithObjectMetadataItems: allRecordsWithObjectMetadataItems,
+      searchObjectRankByNameSingular,
       flatFieldMetadataMaps,
       workspaceId,
       limit,
@@ -131,6 +142,7 @@ export class SearchService {
   async getAllRecordsWithObjectMetadataItems({
     flatObjectMetadatas,
     flatFieldMetadataMaps,
+    searchObjectRankByNameSingular,
     includedObjectNameSingulars,
     excludedObjectNameSingulars,
     searchInput,
@@ -140,6 +152,7 @@ export class SearchService {
   }: {
     flatObjectMetadatas: FlatObjectMetadata[];
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
   } & SearchArgs) {
     const filteredObjectMetadataItems = this.filterObjectMetadataItems({
       flatObjectMetadatas,
@@ -172,6 +185,7 @@ export class SearchService {
                   entityManager: repository,
                   flatObjectMetadata,
                   flatFieldMetadataMaps,
+                  searchObjectRankByNameSingular,
                   searchInput,
                   searchTerms: formatSearchTerms(searchInput, 'and'),
                   searchTermsOr: formatSearchTerms(searchInput, 'or'),
@@ -249,6 +263,7 @@ export class SearchService {
     entityManager,
     flatObjectMetadata,
     flatFieldMetadataMaps,
+    searchObjectRankByNameSingular,
     searchInput,
     searchTerms,
     searchTermsOr,
@@ -259,6 +274,7 @@ export class SearchService {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
     searchInput: string;
     searchTerms: string;
     searchTermsOr: string;
@@ -270,6 +286,7 @@ export class SearchService {
       entityManager,
       flatObjectMetadata,
       flatFieldMetadataMaps,
+      searchObjectRankByNameSingular,
       searchInput,
       searchTerms,
       searchTermsOr,
@@ -302,6 +319,7 @@ export class SearchService {
     entityManager,
     flatObjectMetadata,
     flatFieldMetadataMaps,
+    searchObjectRankByNameSingular,
     searchInput,
     searchTerms,
     searchTermsOr,
@@ -312,6 +330,7 @@ export class SearchService {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
     searchInput: string;
     searchTerms: string;
     searchTermsOr: string;
@@ -363,11 +382,13 @@ export class SearchService {
 
     const tsRankExpr = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
 
+    const objectRank = getSearchObjectRank(flatObjectMetadata);
+
     const {
       expression: searchScoreExpression,
       parameters: searchScoreParameters,
     } = buildSearchScoreExpression({
-      objectSearchWeight: getObjectSearchWeight(flatObjectMetadata),
+      objectSearchWeight: objectRank.weight,
       labelIdentifierColumnExpressions: labelIdentifierColumns.map(
         (column) => `"${flatObjectMetadata.nameSingular}"."${column}"`,
       ),
@@ -378,6 +399,11 @@ export class SearchService {
       ? this.computeCursorWhereCondition({
           cursor,
           objectNameSingular: flatObjectMetadata.nameSingular,
+          objectPriorityRank: objectRank.priorityRank,
+          cursorObjectPriorityRank: (
+            searchObjectRankByNameSingular.get(cursor.lastObjectNameSingular) ??
+            OTHER_STANDARD_OBJECT_SEARCH_RANK
+          ).priorityRank,
           searchScoreExpression,
         })
       : undefined;
@@ -567,33 +593,41 @@ export class SearchService {
   computeCursorWhereCondition({
     cursor,
     objectNameSingular,
+    objectPriorityRank,
+    cursorObjectPriorityRank,
     searchScoreExpression,
   }: {
     cursor: SearchCursor;
     objectNameSingular: string;
+    objectPriorityRank: number;
+    cursorObjectPriorityRank: number;
     searchScoreExpression: string;
   }) {
     const { lastScore, lastObjectNameSingular, lastRecordId } = cursor;
 
-    if (objectNameSingular < lastObjectNameSingular) {
+    if (objectNameSingular === lastObjectNameSingular) {
       return new Brackets((qb) => {
-        qb.where(`${searchScoreExpression} < :lastScore`, { lastScore });
+        qb.where(`${searchScoreExpression} < :lastScore`, {
+          lastScore,
+        }).orWhere(
+          new Brackets((inner) => {
+            inner
+              .where(`${searchScoreExpression} = :lastScore`, { lastScore })
+              .andWhere('id > :lastRecordId', { lastRecordId });
+          }),
+        );
       });
     }
 
-    if (objectNameSingular > lastObjectNameSingular) {
-      return new Brackets((qb) => {
-        qb.where(`${searchScoreExpression} <= :lastScore`, { lastScore });
-      });
-    }
+    const shouldIncludeScoreTies =
+      objectPriorityRank < cursorObjectPriorityRank ||
+      (objectPriorityRank === cursorObjectPriorityRank &&
+        objectNameSingular > lastObjectNameSingular);
 
     return new Brackets((qb) => {
-      qb.where(`${searchScoreExpression} < :lastScore`, { lastScore }).orWhere(
-        new Brackets((inner) => {
-          inner
-            .where(`${searchScoreExpression} = :lastScore`, { lastScore })
-            .andWhere('id > :lastRecordId', { lastRecordId });
-        }),
+      qb.where(
+        `${searchScoreExpression} ${shouldIncludeScoreTies ? '<=' : '<'} :lastScore`,
+        { lastScore },
       );
     });
   }
@@ -805,6 +839,7 @@ export class SearchService {
 
   async computeSearchObjectResults({
     recordsWithObjectMetadataItems,
+    searchObjectRankByNameSingular,
     flatFieldMetadataMaps,
     workspaceId,
     limit,
@@ -812,6 +847,7 @@ export class SearchService {
     locale,
   }: {
     recordsWithObjectMetadataItems: RecordsWithObjectMetadataItem[];
+    searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     workspaceId: string;
     limit: number;
@@ -876,7 +912,7 @@ export class SearchService {
     const searchRecords = await Promise.all(recordPromises);
 
     const sortedRecords = searchRecords
-      .sort(compareSearchRecords)
+      .sort(buildCompareSearchRecords(searchObjectRankByNameSingular))
       .slice(0, limit);
 
     const hasNextPage = searchRecords.length > limit;
