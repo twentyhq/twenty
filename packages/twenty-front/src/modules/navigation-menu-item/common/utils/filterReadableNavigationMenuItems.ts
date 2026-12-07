@@ -20,12 +20,19 @@ export const filterReadableNavigationMenuItems = <
     filteredFolderChildrenById.set(folderId, children.filter(isItemReadable));
   }
 
-  const filteredTopLevelItems = topLevelItems.filter((item) =>
-    isNavigationMenuItemFolder(item)
-      ? isDefined(item.userWorkspaceId) ||
-        (filteredFolderChildrenById.get(item.id) ?? []).length > 0
-      : isItemReadable(item),
-  );
+  const isTopLevelItemShown = (item: TItem) => {
+    if (!isNavigationMenuItemFolder(item)) {
+      return isItemReadable(item);
+    }
+
+    if (isDefined(item.userWorkspaceId)) {
+      return true;
+    }
+
+    return (filteredFolderChildrenById.get(item.id) ?? []).length > 0;
+  };
+
+  const filteredTopLevelItems = topLevelItems.filter(isTopLevelItemShown);
 
   return { filteredTopLevelItems, filteredFolderChildrenById };
 };

@@ -4,6 +4,7 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { filterAndSortNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterAndSortNavigationMenuItems';
+import { useHasFavorites } from '@/navigation-menu-item/display/sections/favorites/hooks/useHasFavorites';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
@@ -44,6 +45,7 @@ export const useMainNavigationDrawerEmptyState = () => {
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
   const { isBuiltInSectionAvailable } =
     useNavigationMenuBuiltInSectionAvailability();
+  const hasFavorites = useHasFavorites();
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
@@ -71,7 +73,9 @@ export const useMainNavigationDrawerEmptyState = () => {
         views,
         objectPermissionsByObjectMetadataId,
       }),
-    isBuiltInSectionAvailable,
+    isBuiltInSectionAvailable: (builtInSectionKey) =>
+      isBuiltInSectionAvailable(builtInSectionKey) &&
+      (builtInSectionKey !== 'favorites' || hasFavorites),
   });
 
   const shouldShowEmptyState =
@@ -84,7 +88,11 @@ export const useMainNavigationDrawerEmptyState = () => {
     ? getMainNavigationDrawerEmptyStateReason({
         activeNavigationMenuTabId,
         workspaceNavigationMenuItemsBeforeRules:
-          filterWorkspaceNavigationMenuItems(navigationMenuItems),
+          filterWorkspaceNavigationMenuItems(navigationMenuItems).filter(
+            (navigationMenuItem) =>
+              hasFavorites ||
+              navigationMenuItem.builtInSectionKey !== 'favorites',
+          ),
       })
     : null;
 
