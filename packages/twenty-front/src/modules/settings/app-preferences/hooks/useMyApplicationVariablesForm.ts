@@ -2,22 +2,18 @@ import { MY_APPLICATION_HEALTH_CHECK_RUNNER } from '@/settings/app-preferences/c
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { useApplicationVariablesDraft } from '@/settings/applications/hooks/useApplicationVariablesDraft';
 import { useSaveApplicationVariablesAndRecheckHealth } from '@/settings/applications/hooks/useSaveApplicationVariablesAndRecheckHealth';
-import { useMutation } from '@apollo/client/react';
+import { useApolloClient, useMutation } from '@apollo/client/react';
 import {
   ApplicationVariableScope,
+  MyApplicationPreferencesDocument,
   UpdateMyUserApplicationVariableDocument,
 } from '~/generated-metadata/graphql';
 
 export const useMyApplicationVariablesForm = ({
-  applicationWithPreferences: { application, variables },
-  refetchApplicationsWithPreferences,
-}: {
-  applicationWithPreferences: Pick<
-    ApplicationWithPreferences,
-    'application' | 'variables'
-  >;
-  refetchApplicationsWithPreferences: () => Promise<unknown>;
-}) => {
+  application,
+  variables,
+}: Pick<ApplicationWithPreferences, 'application' | 'variables'>) => {
+  const apolloClient = useApolloClient();
   const [updateMyUserApplicationVariable] = useMutation(
     UpdateMyUserApplicationVariableDocument,
   );
@@ -34,7 +30,10 @@ export const useMyApplicationVariablesForm = ({
           value,
         },
       }),
-    refetchApplicationVariables: refetchApplicationsWithPreferences,
+    refetchApplicationVariables: () =>
+      apolloClient.refetchQueries({
+        include: [MyApplicationPreferencesDocument],
+      }),
   });
 
   const { saveApplicationVariablesAndRecheckHealth } =

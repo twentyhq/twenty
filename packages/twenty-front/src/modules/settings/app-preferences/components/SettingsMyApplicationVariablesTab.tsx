@@ -7,21 +7,16 @@ type SettingsMyApplicationVariablesTabProps = {
     ApplicationWithPreferences,
     'application' | 'variables'
   >;
-  refetchApplicationsWithPreferences: () => Promise<unknown>;
 };
 
 export const SettingsMyApplicationVariablesTab = ({
   applicationWithPreferences,
-  refetchApplicationsWithPreferences,
 }: SettingsMyApplicationVariablesTabProps) => {
   const {
     draftApplicationVariables,
     setApplicationVariableValue,
     clearApplicationVariableValue,
-  } = useMyApplicationVariablesForm({
-    applicationWithPreferences,
-    refetchApplicationsWithPreferences,
-  });
+  } = useMyApplicationVariablesForm(applicationWithPreferences);
 
   return (
     <SettingsApplicationDetailVariablesTab

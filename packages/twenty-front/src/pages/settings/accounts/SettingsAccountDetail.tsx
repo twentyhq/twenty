@@ -34,11 +34,8 @@ export const SettingsAccountDetail = () => {
   const group = groups.find((candidate) => candidate.id === connectedAccountId);
   const { messageChannel, calendarChannel } =
     getConnectedAccountSettingsChannels(group?.builtInAccount);
-  const {
-    applicationSettingsTabs,
-    loading: applicationSettingsTabsLoading,
-    refetchApplicationsWithPreferences,
-  } = useAccountGroupApplicationSettingsTabs(group);
+  const { applicationSettingsTabs, loading: applicationSettingsTabsLoading } =
+    useAccountGroupApplicationSettingsTabs(group);
 
   const tabs = [
     isDefined(messageChannel)
@@ -120,9 +117,6 @@ export const SettingsAccountDetail = () => {
           />
           <SettingsMyApplicationVariablesTab
             applicationWithPreferences={applicationWithPreferences}
-            refetchApplicationsWithPreferences={
-              refetchApplicationsWithPreferences
-            }
           />
         </>
       );
@@ -161,9 +155,6 @@ export const SettingsAccountDetail = () => {
           <SettingsMyApplicationVariablesSaveButton
             applicationWithPreferences={
               activeVariablesTab.applicationWithPreferences
-            }
-            refetchApplicationsWithPreferences={
-              refetchApplicationsWithPreferences
             }
           />
         ) : undefined

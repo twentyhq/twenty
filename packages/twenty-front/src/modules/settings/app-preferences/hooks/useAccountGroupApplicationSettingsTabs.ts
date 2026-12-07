@@ -4,10 +4,11 @@ import { useApplicationsWithPreferences } from '@/settings/app-preferences/hooks
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { type ConnectedAccountGroup } from '@/settings/app-preferences/types/ConnectedAccountGroup';
 import { getAccountGroupApplicationsWithSettings } from '@/settings/app-preferences/utils/getAccountGroupApplicationsWithSettings';
+import { hasApplicationVariablesTab } from '@/settings/applications/utils/hasApplicationVariablesTab';
 import { type SingleTabProps } from '@/ui/layout/tab-list/types/SingleTabProps';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { IconAdjustments } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 
@@ -24,7 +25,7 @@ export const useAccountGroupApplicationSettingsTabs = (
   const { t } = useLingui();
   const { getIcon } = useIcons();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const { applicationsWithPreferences, loading, refetch } =
+  const { applicationsWithPreferences, loading } =
     useApplicationsWithPreferences();
 
   const applicationsWithSettings = isDefined(group)
@@ -36,13 +37,19 @@ export const useAccountGroupApplicationSettingsTabs = (
 
   const applicationSettingsTabs = applicationsWithSettings.flatMap(
     (applicationWithPreferences): AccountGroupApplicationSettingsTab[] => {
-      const { application, settingsMenuItems } = applicationWithPreferences;
+      const { application, settingsMenuItems, variables } =
+        applicationWithPreferences;
       const applicationName = getApplicationDisplayName({
         application,
         currentWorkspace,
       });
 
-      if (!isNonEmptyArray(settingsMenuItems)) {
+      if (
+        hasApplicationVariablesTab({
+          settingsMenuItems,
+          displayedApplicationVariables: variables,
+        })
+      ) {
         return [
           {
             applicationWithPreferences,
@@ -75,9 +82,5 @@ export const useAccountGroupApplicationSettingsTabs = (
     },
   );
 
-  return {
-    applicationSettingsTabs,
-    loading,
-    refetchApplicationsWithPreferences: refetch,
-  };
+  return { applicationSettingsTabs, loading };
 };

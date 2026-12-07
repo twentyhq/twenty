@@ -9,22 +9,17 @@ type SettingsMyApplicationVariablesSaveButtonProps = {
     ApplicationWithPreferences,
     'application' | 'variables'
   >;
-  refetchApplicationsWithPreferences: () => Promise<unknown>;
 };
 
 export const SettingsMyApplicationVariablesSaveButton = ({
   applicationWithPreferences,
-  refetchApplicationsWithPreferences,
 }: SettingsMyApplicationVariablesSaveButtonProps) => {
   const { t } = useLingui();
   const {
     hasUnsavedApplicationVariables,
     isSavingApplicationVariables,
     saveApplicationVariablesAndRecheckHealth,
-  } = useMyApplicationVariablesForm({
-    applicationWithPreferences,
-    refetchApplicationsWithPreferences,
-  });
+  } = useMyApplicationVariablesForm(applicationWithPreferences);
 
   return (
     <Button

@@ -38,7 +38,6 @@ import { parseTabRouteHash } from '@/ui/layout/tab-list/utils/parseTabRouteHash'
 
 type SettingsApplicationPreferencesDetailProps = {
   applicationWithPreferences: ApplicationWithPreferences;
-  refetchApplicationsWithPreferences: () => Promise<unknown>;
 };
 
 export const SettingsApplicationPreferencesDetail = ({
@@ -49,7 +48,6 @@ export const SettingsApplicationPreferencesDetail = ({
     missingRequiredVariables,
     connectionProviders,
   },
-  refetchApplicationsWithPreferences,
 }: SettingsApplicationPreferencesDetailProps) => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
@@ -160,9 +158,6 @@ export const SettingsApplicationPreferencesDetail = ({
         activeTabId === SETTINGS_VARIABLES_TAB_ID ? (
           <SettingsMyApplicationVariablesSaveButton
             applicationWithPreferences={{ application, variables }}
-            refetchApplicationsWithPreferences={
-              refetchApplicationsWithPreferences
-            }
           />
         ) : undefined
       }
@@ -206,9 +201,6 @@ export const SettingsApplicationPreferencesDetail = ({
       {activeTabId === SETTINGS_VARIABLES_TAB_ID && (
         <SettingsMyApplicationVariablesTab
           applicationWithPreferences={{ application, variables }}
-          refetchApplicationsWithPreferences={
-            refetchApplicationsWithPreferences
-          }
         />
       )}
       {isDefined(activeSettingsMenuItem) && (
