@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
@@ -15,6 +14,7 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { AGENT_CHAT_THREAD_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-thread-child-object-universal-identifiers.constant';
 import { buildAgentChatThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-principal-object-records-permissions.util';
 import { findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-user-workspace-id.util';
+import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
 import { WorkspaceMemberIndividualRoleService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role.service';
 import { buildIndividualRoleObjectsRecordsPermissions } from 'src/engine/permissions/workspace-member-individual-role/utils/build-individual-role-objects-records-permissions.util';
 import { getWorkspaceMemberIndividualRolePrincipals } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-principals.util';
@@ -54,9 +54,6 @@ export class AgentChatThreadRuleSyncService {
     }
 
     await this.writeOrRemoveRules(workspaceId);
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'rolesPermissions',
-    ]);
   }
 
   private async writeOrRemoveRules(workspaceId: string): Promise<void> {
@@ -80,8 +77,9 @@ export class AgentChatThreadRuleSyncService {
       'flatAgentChatChannelRoleMaps',
     ]);
 
-    const isRuleAccessEnabled =
-      featureFlagsMap[FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED];
+    const isRuleAccessEnabled = isAgentChatRuleAccessEnabled({
+      featureFlagsMap,
+    });
     const agentChatChannelIdsByUserWorkspaceId =
       findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId({
         userWorkspaceIds: Object.keys(
