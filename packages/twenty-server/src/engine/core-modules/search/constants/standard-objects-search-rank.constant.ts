@@ -12,7 +12,7 @@ export const STANDARD_OBJECTS_SEARCH_RANK = new Map<string, SearchObjectRank>([
 
 export const CUSTOM_OBJECT_SEARCH_RANK: SearchObjectRank = {
   groupRank: 1,
-  priorityRank: 4,
+  priorityRank: 2,
 };
 
 export const OTHER_STANDARD_OBJECT_SEARCH_RANK: SearchObjectRank = {

@@ -62,11 +62,11 @@ describe('getSearchObjectRank', () => {
     });
   });
 
-  it('gives custom objects the company rank whatever their name', () => {
+  it('puts custom objects in the top group below opportunities whatever their name', () => {
     for (const nameSingular of ['account', 'agentChatThread', 'constructor']) {
       expect(getSearchObjectRank(buildCustomObject(nameSingular))).toEqual({
         groupRank: 1,
-        priorityRank: 4,
+        priorityRank: 2,
       });
     }
   });

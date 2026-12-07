@@ -7,8 +7,9 @@ const compareSearchRecords = buildCompareSearchRecords(
   new Map([
     ['person', { groupRank: 1, priorityRank: 5 }],
     ['company', { groupRank: 1, priorityRank: 4 }],
-    ['account', { groupRank: 1, priorityRank: 4 }],
     ['opportunity', { groupRank: 1, priorityRank: 3 }],
+    ['account', { groupRank: 1, priorityRank: 2 }],
+    ['pet', { groupRank: 1, priorityRank: 2 }],
     ['note', { groupRank: 0, priorityRank: 2 }],
     ['task', { groupRank: 0, priorityRank: 1 }],
     ['workspaceMember', { groupRank: 0, priorityRank: 0 }],
@@ -98,8 +99,8 @@ describe('compareSearchRecords', () => {
 
     expect(sortRecordIds(records)).toEqual([
       'person',
-      'account',
       'opportunity',
+      'account',
       'note',
       'task',
       'workspaceMember',
@@ -126,8 +127,8 @@ describe('compareSearchRecords', () => {
 
   it('breaks exact ties by object name, then record id', () => {
     const records = [
-      buildRecord('company', 'b', 0.1),
-      buildRecord('company', 'a', 0.1),
+      buildRecord('pet', 'b', 0.1),
+      buildRecord('pet', 'a', 0.1),
       buildRecord('account', 'c', 0.1),
     ];
 
