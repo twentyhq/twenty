@@ -44,7 +44,6 @@ export interface ApplicationWorkspaceAuthContext extends BaseWorkspaceAuthContex
   application: NonNullable<RawAuthContext['application']>;
   // Set when one of the application's agents runs on its own, so its writes are attributed to it
   actingAgent?: ActingAgent;
-  // Set when a workflow runs on its own, so its writes are attributed to it
   actingWorkflow?: ActingWorkflow;
   // The agent named in the token only narrows its roles; unlike actingAgent, writes are not attributed to it
   agentId?: string;
