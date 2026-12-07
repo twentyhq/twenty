@@ -48,14 +48,26 @@ const CALL_RECORDING_OBJECT_METADATA_UNIVERSAL_IDENTIFIERS = [
   STANDARD_OBJECTS.callRecording.universalIdentifier,
 ];
 
+// The call relation targets the call object, which only a later command
+// creates along with this field and its index.
+const CALL_RELATION_UNIVERSAL_IDENTIFIERS_ADDED_AFTER_2_10: string[] = [
+  STANDARD_OBJECTS.callRecording.fields.call.universalIdentifier,
+  STANDARD_OBJECTS.callRecording.indexes.callIdIndex.universalIdentifier,
+];
+
+const isAvailableIn210 = (universalIdentifier: string): boolean =>
+  !CALL_RELATION_UNIVERSAL_IDENTIFIERS_ADDED_AFTER_2_10.includes(
+    universalIdentifier,
+  );
+
 const CALL_RECORDING_FIELD_METADATA_UNIVERSAL_IDENTIFIERS = [
   ...getUniversalIdentifiers(STANDARD_OBJECTS.callRecording.fields),
   STANDARD_OBJECTS.calendarEvent.fields.callRecordings.universalIdentifier,
-];
+].filter(isAvailableIn210);
 
 const CALL_RECORDING_INDEX_UNIVERSAL_IDENTIFIERS = getUniversalIdentifiers(
   STANDARD_OBJECTS.callRecording.indexes,
-);
+).filter(isAvailableIn210);
 
 const CALL_RECORDING_VIEW_UNIVERSAL_IDENTIFIERS = [
   STANDARD_OBJECTS.callRecording.views.allCallRecordings.universalIdentifier,
