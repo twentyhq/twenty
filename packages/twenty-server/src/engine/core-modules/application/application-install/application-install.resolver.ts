@@ -32,7 +32,7 @@ import { UpdateApplicationInput } from 'src/engine/core-modules/application/dtos
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { resolveTargetApplicationOrThrow } from 'src/engine/core-modules/application/utils/resolve-target-application-or-throw.util';
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { JobStatusDTO } from 'src/engine/core-modules/message-queue/dtos/job-status.dto';
@@ -40,6 +40,7 @@ import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspac
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { ApplicationTargetArgs } from 'src/engine/decorators/auth/application-target-args.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
@@ -117,9 +118,7 @@ export class ApplicationInstallResolver {
   @Query(() => ApplicationDTO)
   @UseGuards(AccessPolicyGuard(APPLICATION_INSTALL_READ_ONE_ACCESS_POLICY))
   async findOneApplication(
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthApplication({ allowUndefined: true })
-    callingApplication: FlatApplication | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('id', { type: () => UUIDScalarType, nullable: true }) id?: string,
     @Args('universalIdentifier', {
       type: () => UUIDScalarType,
@@ -127,10 +126,13 @@ export class ApplicationInstallResolver {
     })
     universalIdentifier?: string,
   ) {
+    const callingApplication =
+      'application' in authContext ? authContext.application : undefined;
+
     if (
       !isDefined(getScopedCallingApplication(callingApplication)) &&
       !(await this.settingPermissionsService.hasPermissionFlag({
-        authContext: workspaceAuthContextStorage.getStore(),
+        authContext,
         permissionFlag: PermissionFlagType.APPLICATIONS,
       }))
     ) {
@@ -147,7 +149,7 @@ export class ApplicationInstallResolver {
     return await this.applicationService.findOneApplicationOrThrow({
       id: targetApplicationId,
       universalIdentifier: targetApplicationUniversalIdentifier,
-      workspaceId,
+      workspaceId: authContext.workspace.id,
     });
   }
 
