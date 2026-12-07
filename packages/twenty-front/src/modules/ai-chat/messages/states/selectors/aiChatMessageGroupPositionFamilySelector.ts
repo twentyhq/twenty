@@ -16,6 +16,14 @@ export const aiChatMessageGroupPositionFamilySelector =
           messageId,
         ) ?? AI_CHAT_UNGROUPED_MESSAGE_POSITION,
     areEqual: (previous, next) =>
+      previous.continuationGroup?.isStreaming ===
+        next.continuationGroup?.isStreaming &&
+      previous.continuationGroup?.messages.length ===
+        next.continuationGroup?.messages.length &&
+      (previous.continuationGroup?.messages.every(
+        (message, index) => message === next.continuationGroup?.messages[index],
+      ) ??
+        true) &&
       previous.isGroupedWithPrevious === next.isGroupedWithPrevious &&
       previous.isGroupedWithNext === next.isGroupedWithNext &&
       previous.isTimeSharedWithNext === next.isTimeSharedWithNext &&

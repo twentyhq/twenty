@@ -1,3 +1,4 @@
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
 import { z } from 'zod';
 
 import { type ToolInput } from '@/ai/types/ToolInput';
@@ -21,8 +22,10 @@ export const unwrapToolInput = ({
   toolInput: ToolInput;
   toolName: string;
 } => {
-  if (toolName !== 'execute_tool') {
-    return { toolInput: input, toolName };
+  const normalizedToolName = toolName.replace(/^functions\./, '');
+
+  if (normalizedToolName !== EXECUTE_TOOL_TOOL_NAME) {
+    return { toolInput: input, toolName: normalizedToolName };
   }
 
   const parsed = ExecuteToolSchema.safeParse(input);
@@ -37,7 +40,7 @@ export const unwrapToolInput = ({
   const parsedNested = NestedExecuteToolSchema.safeParse(input);
 
   if (!parsedNested.success) {
-    return { toolInput: input, toolName };
+    return { toolInput: input, toolName: normalizedToolName };
   }
 
   return {

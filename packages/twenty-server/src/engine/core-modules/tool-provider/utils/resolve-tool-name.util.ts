@@ -1,7 +1,6 @@
-import {
-  EXECUTE_TOOL_TOOL_NAME,
-  unwrapNestedExecuteToolInput,
-} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
+
+import { unwrapNestedExecuteToolInput } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 
 export const resolveToolName = (part: {
   toolName: string;
