@@ -5,6 +5,7 @@ import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-universal-identifier-in-universal-flat-entity-maps.util';
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
 import { FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
@@ -110,18 +111,21 @@ export class FlatObjectPermissionValidatorService {
       }),
     );
 
-    const duplicateForSameRoleAndObject = Object.values(
-      optimisticFlatObjectPermissionMaps.byUniversalIdentifier,
-    ).filter(
-      (op) =>
-        isDefined(op) &&
-        op.roleUniversalIdentifier ===
-          flatObjectPermissionToValidate.roleUniversalIdentifier &&
-        op.objectMetadataUniversalIdentifier ===
-          flatObjectPermissionToValidate.objectMetadataUniversalIdentifier &&
-        op.universalIdentifier !==
-          flatObjectPermissionToValidate.universalIdentifier,
-    );
+    const duplicateForSameRoleAndObject =
+      findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMaps({
+        flatEntityMaps: optimisticFlatObjectPermissionMaps,
+        universalIdentifiers:
+          referencedRole?.objectPermissionUniversalIdentifiers ?? [],
+      }).filter(
+        (op) =>
+          isDefined(op) &&
+          op.roleUniversalIdentifier ===
+            flatObjectPermissionToValidate.roleUniversalIdentifier &&
+          op.objectMetadataUniversalIdentifier ===
+            flatObjectPermissionToValidate.objectMetadataUniversalIdentifier &&
+          op.universalIdentifier !==
+            flatObjectPermissionToValidate.universalIdentifier,
+      );
 
     if (duplicateForSameRoleAndObject.length > 0) {
       validationResult.errors.push({
@@ -237,17 +241,20 @@ export class FlatObjectPermissionValidatorService {
       }),
     );
 
-    const duplicateForSameRoleAndObject = Object.values(
-      optimisticFlatObjectPermissionMaps.byUniversalIdentifier,
-    ).filter(
-      (op) =>
-        isDefined(op) &&
-        op.roleUniversalIdentifier ===
-          updatedFlatObjectPermission.roleUniversalIdentifier &&
-        op.objectMetadataUniversalIdentifier ===
-          updatedFlatObjectPermission.objectMetadataUniversalIdentifier &&
-        op.universalIdentifier !== universalIdentifier,
-    );
+    const duplicateForSameRoleAndObject =
+      findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMaps({
+        flatEntityMaps: optimisticFlatObjectPermissionMaps,
+        universalIdentifiers:
+          referencedRole?.objectPermissionUniversalIdentifiers ?? [],
+      }).filter(
+        (op) =>
+          isDefined(op) &&
+          op.roleUniversalIdentifier ===
+            updatedFlatObjectPermission.roleUniversalIdentifier &&
+          op.objectMetadataUniversalIdentifier ===
+            updatedFlatObjectPermission.objectMetadataUniversalIdentifier &&
+          op.universalIdentifier !== universalIdentifier,
+      );
 
     if (duplicateForSameRoleAndObject.length > 0) {
       validationResult.errors.push({
