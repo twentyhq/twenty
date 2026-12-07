@@ -244,25 +244,29 @@ export class FlatObjectPermissionValidatorService {
     const isRoleOrObjectChanged =
       isDefined(flatEntityUpdate.roleUniversalIdentifier) ||
       isDefined(flatEntityUpdate.objectMetadataUniversalIdentifier);
-    const duplicateForSameRoleAndObject = (
-      isRoleOrObjectChanged
-        ? Object.values(
-            optimisticFlatObjectPermissionMaps.byUniversalIdentifier,
-          )
-        : findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMaps({
-            flatEntityMaps: optimisticFlatObjectPermissionMaps,
-            universalIdentifiers:
-              referencedRole?.objectPermissionUniversalIdentifiers ?? [],
-          })
-    ).filter(
-      (existingObjectPermission) =>
-        isDefined(existingObjectPermission) &&
-        existingObjectPermission.roleUniversalIdentifier ===
-          updatedFlatObjectPermission.roleUniversalIdentifier &&
-        existingObjectPermission.objectMetadataUniversalIdentifier ===
-          updatedFlatObjectPermission.objectMetadataUniversalIdentifier &&
-        existingObjectPermission.universalIdentifier !== universalIdentifier,
-    );
+    const findObjectPermissionsToCompare = () => {
+      if (isRoleOrObjectChanged) {
+        return Object.values(
+          optimisticFlatObjectPermissionMaps.byUniversalIdentifier,
+        );
+      }
+
+      return findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMaps({
+        flatEntityMaps: optimisticFlatObjectPermissionMaps,
+        universalIdentifiers:
+          referencedRole?.objectPermissionUniversalIdentifiers ?? [],
+      });
+    };
+    const duplicateForSameRoleAndObject =
+      findObjectPermissionsToCompare().filter(
+        (existingObjectPermission) =>
+          isDefined(existingObjectPermission) &&
+          existingObjectPermission.roleUniversalIdentifier ===
+            updatedFlatObjectPermission.roleUniversalIdentifier &&
+          existingObjectPermission.objectMetadataUniversalIdentifier ===
+            updatedFlatObjectPermission.objectMetadataUniversalIdentifier &&
+          existingObjectPermission.universalIdentifier !== universalIdentifier,
+      );
 
     if (duplicateForSameRoleAndObject.length > 0) {
       validationResult.errors.push({
