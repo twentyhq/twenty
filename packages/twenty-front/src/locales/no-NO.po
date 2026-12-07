@@ -16847,11 +16847,6 @@ msgstr "Alternativer for inaktiv ferdighet"
 msgid "Inbox"
 msgstr "Innboks"
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr "Navn på innboksobjekter"
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -34261,11 +34256,6 @@ msgstr "Bruk vår API eller legg til din første {objectLabel} manuelt"
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
 msgstr "Bruk piltastene for å forankre den til en kant, eller Home for å plassere den øverst igjen"
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
-msgstr "Bruk innboksnavnene for chat-tråd- og meldingsobjektene. Slås på av arbeidsområdeoppgraderingen som gir dem nye navn, så ikke slå det på manuelt."
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts

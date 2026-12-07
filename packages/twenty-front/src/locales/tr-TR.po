@@ -16847,11 +16847,6 @@ msgstr "Etkin olmayan beceri seçenekleri"
 msgid "Inbox"
 msgstr "Gelen Kutusu"
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr "Gelen kutusu nesne adları"
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -34261,11 +34256,6 @@ msgstr "API'mızı kullanın veya ilk {objectLabel} kaydınızı manuel olarak e
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
 msgstr "Bir kenara sabitlemek için ok tuşlarını, en üste geri koymak için ise Home tuşunu kullanın"
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
-msgstr "Sohbet dizisi ve mesaj nesneleri için gelen kutusu adlarını kullanın. Bu adları yeniden adlandıran çalışma alanı yükseltmesi tarafından etkinleştirilir; bu nedenle manuel olarak açıp kapatmayın."
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
