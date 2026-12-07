@@ -11,15 +11,13 @@ import {
 } from '@/tokens';
 import { cssVariableStyle } from '@/ui/css-variable-style';
 
-// One light card centred in the stepper's frame. With data-scrub, every
-// animation inside is paused and its playhead set by the scroll (see scrub
-// below).
 const Stage = styled.div`
-  align-items: center;
+  align-items: flex-end;
+  container-type: inline-size;
   display: flex;
   font-family: ${fontFamily('sans')};
   height: 100%;
-  justify-content: center;
+  justify-content: flex-end;
   opacity: 0.7;
   transition: opacity ${DURATION.md};
   width: 100%;
@@ -56,46 +54,52 @@ const scrub = (progress: number | undefined, timelineMs: number) =>
         }),
       };
 
-// The home stepper's dark panels: a black panel titled with an icon, rows on
-// charcoal with their bottom-right corner cut, labels in mono capitals.
-const ROW_CUT_PX = 10;
-
 const Panel = styled.div`
+  --panel-padding: clamp(${spacing(2)}, 3cqw, ${spacing(5)});
+  --panel-inset: ${spacing(2)};
+  --panel-icon-width: ${spacing(5)};
+  --panel-column-gap: ${spacing(2)};
+  --panel-text-inset: calc(
+    var(--panel-inset) + var(--panel-icon-width) + var(--panel-column-gap)
+  );
+
   background: ${color('black')};
-  border-radius: ${radius(5)};
+  border-radius: ${radius(5)} 0 0 0;
   display: flex;
   flex-direction: column;
   gap: ${spacing(2)};
-  max-width: 440px;
-  padding: ${spacing(2)};
-  width: 86%;
+  min-height: 81%;
+  padding: var(--panel-padding);
+  width: 77%;
+
+  @container (max-width: 380px) {
+    width: calc(100% - ${spacing(4)});
+  }
 `;
 
 const PanelHeader = styled.div`
   align-items: center;
   color: ${color('white')};
-  display: flex;
+  column-gap: var(--panel-column-gap);
+  display: grid;
   font-family: ${fontFamily('sans')};
   font-size: ${fontSize(4.5)};
   font-weight: ${FONT_WEIGHT.medium};
-  gap: ${spacing(2.5)};
-  padding: ${spacing(2.5)} ${spacing(2)} ${spacing(2)};
+  grid-template-columns: var(--panel-icon-width) minmax(0, 1fr) auto;
+  padding: ${spacing(2.5)} var(--panel-inset) ${spacing(2)};
+
+  > :first-child {
+    justify-self: center;
+  }
 `;
 
 const Row = styled.div`
   align-items: center;
   background: ${color('charcoal')};
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - ${ROW_CUT_PX}px),
-    calc(100% - ${ROW_CUT_PX}px) 100%,
-    0 100%
-  );
   display: grid;
-  gap: ${spacing(3.5)};
-  grid-template-columns: auto minmax(0, 1fr);
-  padding: ${spacing(3.5)} ${spacing(4)};
+  gap: var(--panel-column-gap);
+  grid-template-columns: var(--panel-icon-width) minmax(0, 1fr);
+  padding: ${spacing(3.5)} var(--panel-inset);
 `;
 
 const RowLabel = styled.span`

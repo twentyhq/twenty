@@ -11,7 +11,11 @@ import { HomeStepper } from './HomeStepper';
 export type StepperVisualStep = StepperStep & {
   // progress: how far the reader is through this step (0 to 1), only while
   // the stepper scrolls; visuals may ignore it.
-  Visual: ComponentType<{ active: boolean; progress?: number }>;
+  Visual: ComponentType<{
+    active: boolean;
+    progress?: number;
+    stepOffset?: number;
+  }>;
 };
 
 // One visual per step, cross-fading as the steps change.
@@ -76,24 +80,40 @@ export function StepperWithVisuals({
     <LightBackdrop>
       <HomeStepper
         anchorId={anchorId}
-        renderVisual={({ activeStepIndex, localProgress }) =>
-          steps.map(({ heading, Visual }, stepIndex) => {
-            const isActive = stepIndex === activeStepIndex;
+        renderVisual={({ activeStepIndex, localProgress }) => {
+          // Consecutive steps sharing a visual keep its DOM mounted across the transition.
+          let activeVisualIndex = activeStepIndex;
+          while (
+            activeVisualIndex > 0 &&
+            steps[activeVisualIndex - 1].Visual ===
+              steps[activeStepIndex].Visual
+          ) {
+            activeVisualIndex -= 1;
+          }
+
+          return steps.map(({ heading, Visual }, stepIndex) => {
+            if (Visual === steps[stepIndex - 1]?.Visual) return null;
+            const isActive = stepIndex === activeVisualIndex;
 
             return (
               <Slide data-active={isActive ? '' : undefined} key={heading.id}>
                 <Visual
                   active={isActive}
+                  stepOffset={Math.max(0, activeStepIndex - stepIndex)}
                   progress={
                     localProgress === undefined
                       ? undefined
-                      : stepProgress(stepIndex, activeStepIndex, localProgress)
+                      : stepProgress(
+                          stepIndex,
+                          activeVisualIndex,
+                          localProgress,
+                        )
                   }
                 />
               </Slide>
             );
-          })
-        }
+          });
+        }}
         steps={steps}
       />
     </LightBackdrop>

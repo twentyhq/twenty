@@ -3,194 +3,149 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconCheck, IconClock, IconLink, IconShare } from '@tabler/icons-react';
+import { IconSend } from '@tabler/icons-react';
+import { color, FONT_WEIGHT, fontSize, radius, spacing } from '@/tokens';
 
-import {
-  color,
-  DURATION,
-  EASING,
-  fontFamily,
-  REDUCED_MOTION,
-  fontSize,
-} from '@/tokens';
+const CREATOR_LINK = 'twenty.com/?via=opsletter';
 
-import { STEP_CARD_CHROME } from '../integrator-step-visuals/step-card-chrome';
+const Message = styled.div`
+  --gutter: clamp(${spacing(3)}, 4cqw, ${spacing(7)});
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  min-height: 0;
+  min-width: 0;
+  opacity: var(--mail-opacity);
+  color: ${color('black')};
+  padding-bottom: var(--gutter);
 
-const {
-  Panel,
-  PanelHeader,
-  Row,
-  RowLabel,
-  RowValue,
-  Stage,
-  scrub,
-  timelineDelay,
-} = STEP_CARD_CHROME;
-
-// Fictional link: the real format comes from the program, not this page.
-const CREATOR_LINK = 'twenty.com/?via=yourname';
-
-// PartnerCodeStepVisual's sequence: the link types out one character at a
-// time, it is copied, then the 30-day window shows. On scroll it follows the
-// reader; when the stepper swipes it plays each time the step becomes
-// active; reduced motion shows the panel done.
-const LINK_DELAY_MS = 300;
-const LINK_DURATION_MS = 1100;
-const COPY_DELAY_MS = LINK_DELAY_MS + LINK_DURATION_MS + 300;
-const WINDOW_DELAY_MS = COPY_DELAY_MS + 400;
-const TIMELINE_MS = WINDOW_DELAY_MS + 400;
-
-// Icon, value, then an action or a figure at the end of the row.
-const TrailingRow = styled(Row)`
-  grid-template-columns: auto minmax(0, 1fr) auto;
-`;
-
-// Monospace, so each step of the reveal uncovers exactly one character.
-const LinkText = styled.span`
-  color: ${color('white')};
-  font-family: ${fontFamily('mono')};
-  font-size: ${fontSize(3.75)};
-  overflow: hidden;
-  white-space: nowrap;
-
-  --d: ${LINK_DELAY_MS}ms;
-
-  [data-active] & {
-    animation: creatorLinkType ${LINK_DURATION_MS}ms
-      steps(${CREATOR_LINK.length}, end) both;
-    animation-delay: ${timelineDelay};
-  }
-
-  @keyframes creatorLinkType {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
+  @container (max-width: 330px) {
+    --gutter: ${spacing(2.5)};
   }
 `;
 
-// Both share one cell; Copy gives way to a check once the link is copied.
-const CopyAction = styled.span`
-  --d: ${COPY_DELAY_MS}ms;
+const Folder = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${spacing(2)};
+  padding: ${spacing(3)} var(--gutter);
+  margin-bottom: var(--gutter);
+  border-top-left-radius: ${radius(5)};
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  font-size: ${fontSize(3.25)};
+  @container (max-width: 380px) {
+    padding-block: ${spacing(1.5)};
+    margin-bottom: ${spacing(1.5)};
+  }
+`;
+
+const MailHeader = styled.div`
   display: grid;
-  justify-items: end;
+  gap: clamp(${spacing(2)}, 2cqw, ${spacing(4)});
+  margin-inline: var(--gutter);
+  padding-bottom: var(--gutter);
+  border-bottom: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 18%, transparent);
+`;
 
-  & > span {
-    align-self: center;
-    grid-area: 1 / 1;
-    text-align: right;
+const Subject = styled.strong`
+  font-size: clamp(${fontSize(4.5)}, 4.4cqw, ${fontSize(7)});
+  font-weight: ${FONT_WEIGHT.medium};
+  line-height: 1.15;
+  text-wrap: balance;
+`;
+
+const Sender = styled.div`
+  display: grid;
+  font-size: ${fontSize(3.5)};
+  line-height: 1.35;
+  strong {
+    font-weight: ${FONT_WEIGHT.medium};
+  }
+  small {
+    font-size: ${fontSize(3)};
+    opacity: 0.72;
   }
 `;
 
-const CopyLabel = styled(RowLabel)`
-  [data-active] & {
-    animation: creatorLinkHide ${DURATION.xs} ${EASING.gentle} both;
-    animation-delay: ${timelineDelay};
+const Letter = styled.div`
+  display: grid;
+  align-content: start;
+  gap: clamp(${spacing(2)}, 2cqw, ${spacing(4)});
+  margin: var(--gutter) var(--gutter) 0;
+  font-size: ${fontSize(3.75)};
+  line-height: 1.45;
+
+  p {
+    margin: 0;
   }
 
-  @keyframes creatorLinkHide {
-    to {
-      opacity: 0;
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
-    opacity: 0;
-  }
-`;
-
-const CopiedCheck = styled.span`
-  color: ${color('green')};
-  display: inline-flex;
-  opacity: 0;
-  transform: scale(0.85);
-
-  [data-active] & {
-    animation: creatorLinkShow ${DURATION.xs} ${EASING.gentle} both;
-    animation-delay: ${timelineDelay};
-  }
-
-  @keyframes creatorLinkShow {
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
-    opacity: 1;
-    transform: none;
+  @container (max-width: 380px) {
+    font-size: ${fontSize(3.5)};
+    line-height: 1.3;
   }
 `;
 
-const WindowRow = styled(TrailingRow)`
-  --d: ${WINDOW_DELAY_MS}ms;
+const IllustrationBanner = styled.div`
+  align-items: flex-end;
+  background: ${color('chalk')};
+  border: 1px solid ${color('black-10')};
+  border-radius: ${radius(2)};
+  display: flex;
+  height: clamp(${spacing(10)}, 13cqw, ${spacing(22)});
+  justify-content: center;
+  margin-bottom: ${spacing(2)};
+  overflow: clip;
 
-  [data-active] & {
-    animation: creatorLinkRow ${DURATION.lg} ${EASING.standard} both;
-    animation-delay: ${timelineDelay};
-  }
-
-  @keyframes creatorLinkRow {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
+  img {
+    display: block;
+    height: auto;
+    opacity: 0.6;
+    transform: translateY(40%);
+    width: 72%;
   }
 `;
 
-export function CreatorLinkStepVisual({
-  active,
-  progress,
-}: {
-  active: boolean;
-  progress?: number;
-}) {
+const ReferralLink = styled.span`
+  color: ${color('blue')};
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+`;
+
+export function CreatorLinkStepVisual() {
   const { i18n } = useLingui();
-
   return (
-    <Stage
-      aria-hidden
-      data-active={active ? '' : undefined}
-      {...scrub(progress, TIMELINE_MS)}
-    >
-      <Panel>
-        <PanelHeader>
-          <IconShare size={20} stroke={1.5} />
-          {i18n._(msg`Your creator link`)}
-        </PanelHeader>
-        <TrailingRow>
-          <IconLink color={color('green')} size={20} stroke={1.5} />
-          <LinkText>{CREATOR_LINK}</LinkText>
-          <CopyAction>
-            <CopyLabel>{i18n._(msg`Copy`)}</CopyLabel>
-            <CopiedCheck>
-              <IconCheck size={20} stroke={2} />
-            </CopiedCheck>
-          </CopyAction>
-        </TrailingRow>
-        <WindowRow>
-          <IconClock color={color('pink')} size={20} stroke={1.5} />
-          <RowLabel>{i18n._(msg`Signups credited after a click`)}</RowLabel>
-          <RowValue>{i18n._(msg`30 days`)}</RowValue>
-        </WindowRow>
-      </Panel>
-    </Stage>
+    <Message>
+      <Folder>
+        <IconSend size={15} />
+        {i18n._(msg`Sent`)}
+      </Folder>
+      <MailHeader>
+        <Subject>{i18n._(msg`Reader pitches in Twenty`)}</Subject>
+        <Sender>
+          <strong>The Ops Letter</strong>
+          <small>{i18n._(msg`To: Newsletter subscribers`)}</small>
+        </Sender>
+      </MailHeader>
+      <Letter>
+        <IllustrationBanner aria-hidden>
+          <img
+            src="/images/partners/creator-referrals/referral-links.webp"
+            width={1040}
+            height={346}
+            alt=""
+          />
+        </IllustrationBanner>
+        <p>{i18n._(msg`Hi readers,`)}</p>
+        <p>
+          {i18n._(
+            msg`We keep reader pitches in Twenty. When it’s time to plan an issue, our shortlist is already there.`,
+          )}
+        </p>
+        <ReferralLink>{CREATOR_LINK}</ReferralLink>
+        <p>{i18n._(msg`— The Ops Letter`)}</p>
+      </Letter>
+    </Message>
   );
 }

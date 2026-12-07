@@ -4,226 +4,194 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
 import {
-  IconBrandYoutube,
-  IconCheck,
   IconForms,
-  IconSend,
-  IconSpeakerphone,
+  IconLink,
   IconUsers,
+  IconSpeakerphone,
+  IconSend,
 } from '@tabler/icons-react';
-
-import { color, DURATION, EASING, REDUCED_MOTION, spacing } from '@/tokens';
-
+import { clampProgress } from '@/platform/motion';
+import { color, fontSize, radius, spacing } from '@/tokens';
 import { STEP_CARD_CHROME } from '../integrator-step-visuals/step-card-chrome';
 
-const {
-  Panel,
-  PanelHeader,
-  Row,
-  RowLabel,
-  RowValue,
-  Stage,
-  scrub,
-  timelineDelay,
-} = STEP_CARD_CHROME;
+const { Panel, PanelHeader, RowValue, RowLabel } = STEP_CARD_CHROME;
 
-// ApplyStepVisual's sequence: each value types in after the previous one,
-// then the form is sent. On scroll the sequence follows the reader; when the
-// stepper swipes it plays each time the step becomes active; reduced motion
-// shows the filled form.
-const TYPE_STAGGER_MS = 550;
-const TYPE_DURATION_MS = 500;
-const SEND_DELAY_MS = 3 * TYPE_STAGGER_MS + 300;
-const TIMELINE_MS = SEND_DELAY_MS + 300;
+const Form = styled(Panel)`
+  align-self: end;
+  background: ${color('white')};
+  grid-area: 1 / 1;
+  justify-self: end;
+  min-height: auto;
+  opacity: var(--form-opacity);
+  overflow: clip;
+  width: var(--form-width);
+`;
 
-// The row being typed in lights up, like the home panels' hovered row.
-const FieldRow = styled(Row)`
-  &[data-index='1'] {
-    --d: ${TYPE_STAGGER_MS}ms;
-  }
+const Cover = styled.div`
+  background: ${color('blue')}
+    url('/images/partners/creator-referrals/creator-desk-duotone.webp') center
+    top / 92% auto no-repeat;
+  height: clamp(${spacing(14)}, 19cqw, ${spacing(30)});
+  margin: calc(-1 * var(--panel-padding)) calc(-1 * var(--panel-padding)) 0;
+`;
 
-  &[data-index='2'] {
-    --d: ${2 * TYPE_STAGGER_MS}ms;
-  }
+const FormHeader = styled(PanelHeader)`
+  color: ${color('black')};
 
-  [data-active] & {
-    animation: creatorApplyFocus ${TYPE_DURATION_MS}ms step-end forwards;
-    animation-delay: ${timelineDelay};
-  }
-
-  @keyframes creatorApplyFocus {
-    0% {
-      background: ${color('graphite')};
-    }
-    100% {
-      background: ${color('charcoal')};
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
+  > svg {
+    color: ${color('blue')};
   }
 `;
 
-const Field = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${spacing(1)};
-  min-width: 0;
-`;
-
-// Typed in: the value is uncovered left to right in steps, like keystrokes.
-const Typed = styled.span`
-  display: inline-block;
-
-  [data-active] & {
-    animation: creatorApplyType ${TYPE_DURATION_MS}ms steps(16, end) both;
-    animation-delay: ${timelineDelay};
-  }
-
-  @keyframes creatorApplyType {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
-  }
-`;
-
-// The send row stays blue once sent, as the site's buttons keep their
-// colour when done; the send arrow gives way to a check in the same place
-// and the label fades out.
-const SubmitRow = styled(Row)`
-  background: ${color('blue')};
-  color: ${color('white')};
-
-  --d: ${SEND_DELAY_MS}ms;
-`;
-
-const SubmitLabels = styled.span`
-  align-items: center;
+const FormFields = styled.div`
   display: grid;
+  gap: ${spacing(3)};
+  padding-block: ${spacing(2)} ${spacing(3)};
 
-  & > span {
+  @container (max-width: 330px) {
+    gap: ${spacing(1.5)};
+    padding-block: 0 ${spacing(1)};
+  }
+`;
+
+const FormField = styled.div`
+  display: grid;
+  gap: ${spacing(1)} var(--panel-column-gap);
+  grid-template-columns: var(--panel-icon-width) minmax(0, 1fr);
+  padding-inline-start: var(--panel-inset);
+
+  > svg {
+    color: ${color('blue')};
+    grid-area: 2 / 1;
+    place-self: center;
+  }
+`;
+
+const FieldLabel = styled.span`
+  color: ${color('graphite')};
+  font-size: ${fontSize(3.25)};
+  line-height: 1.25;
+  grid-column: 2;
+`;
+
+const InputFrame = styled.div`
+  align-items: center;
+  background: ${color('neutral')};
+  border: 1px solid ${color('silver')};
+  border-radius: ${radius(3)};
+  display: grid;
+  grid-area: 2 / 2;
+  min-height: clamp(${spacing(8)}, 8.5cqw, ${spacing(11)});
+  min-width: 0;
+  padding: ${spacing(1.5)} ${spacing(3)};
+
+  &[data-typing] {
+    background: ${color('white')};
+    border-color: ${color('blue')};
+  }
+`;
+
+const FieldValue = styled(RowValue)`
+  color: ${color('black')};
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+
+  [data-typing] &::after {
+    background: ${color('blue')};
+    content: '';
+    display: inline-block;
+    height: 1em;
+    margin-inline-end: -1px;
+    vertical-align: -0.12em;
+    width: 1px;
+  }
+`;
+
+const Submit = styled(RowLabel)`
+  align-items: center;
+  background: ${color('neutral')};
+  color: ${color('graphite')};
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%
+  );
+  display: flex;
+  gap: ${spacing(2)};
+  height: var(--submit-height);
+  justify-content: center;
+
+  &[data-ready] {
+    background: ${color('blue')};
     color: ${color('white')};
-    grid-area: 1 / 1;
   }
 `;
 
-const SubmitLabel = styled(RowLabel)`
-  [data-active] & {
-    animation: creatorApplyFadeOut ${DURATION.xs} ${EASING.gentle} both;
-    animation-delay: ${timelineDelay};
-  }
-
-  @keyframes creatorApplyFadeOut {
-    to {
-      opacity: 0;
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
-    opacity: 0;
-  }
-`;
-
-const SentCheck = styled.span`
-  display: inline-flex;
-  opacity: 0;
-  transform: scale(0.85);
-
-  [data-active] & {
-    animation: creatorApplyFadeIn ${DURATION.xs} ${EASING.gentle} both;
-    animation-delay: ${timelineDelay};
-  }
-
-  @keyframes creatorApplyFadeIn {
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  ${REDUCED_MOTION} {
-    animation: none !important;
-    opacity: 1;
-    transform: none;
-  }
-`;
-
-// The creator form's own labels (affiliate-application-copy), filled in, each
-// with its icon in one of the site's accents.
 const FIELDS = [
   {
-    Icon: IconBrandYoutube,
-    tint: color('green'),
+    Icon: IconLink,
     label: msg`Main channel (URL)`,
-    value: msg`youtube.com/@yourname`,
+    value: msg`theopsletter.example`,
   },
   {
     Icon: IconUsers,
-    tint: color('pink'),
-    label: msg`Audience size or clients`,
+    label: msg`Audience size`,
     value: msg`12k newsletter subscribers`,
   },
   {
     Icon: IconSpeakerphone,
-    tint: color('yellow'),
-    label: msg`How you plan to promote Twenty`,
-    value: msg`Reviews, tutorials, migration guides`,
+    label: msg`Promotion plan`,
+    value: msg`Hands-on CRM guides`,
   },
 ];
 
-export function CreatorApplyStepVisual({
-  active,
-  progress,
-}: {
-  active: boolean;
-  progress?: number;
-}) {
-  const { i18n } = useLingui();
+const FIELD_STAGGER = 0.21;
+const TYPING_DURATION = 0.18;
 
+export function CreatorApplyStepVisual({ position }: { position: number }) {
+  const { i18n } = useLingui();
   return (
-    <Stage
-      aria-hidden
-      data-active={active ? '' : undefined}
-      {...scrub(progress, TIMELINE_MS)}
-    >
-      <Panel>
-        <PanelHeader>
-          <IconForms size={20} stroke={1.5} />
-          {i18n._(msg`Creator application`)}
-        </PanelHeader>
-        {FIELDS.map(({ Icon, label, tint, value }, index) => (
-          <FieldRow data-index={index} key={label.id}>
-            <Icon color={tint} size={20} stroke={1.5} />
-            <Field>
-              <RowLabel>{i18n._(label)}</RowLabel>
-              <RowValue>
-                <Typed>{i18n._(value)}</Typed>
-              </RowValue>
-            </Field>
-          </FieldRow>
-        ))}
-        <SubmitRow>
-          {/* one icon slot: the send arrow gives way to the check */}
-          <SubmitLabels>
-            <SubmitLabel>
-              <IconSend size={20} stroke={1.5} />
-            </SubmitLabel>
-            <SentCheck>
-              <IconCheck size={20} stroke={2} />
-            </SentCheck>
-          </SubmitLabels>
-          <SubmitLabel>{i18n._(msg`Submit application`)}</SubmitLabel>
-        </SubmitRow>
-      </Panel>
-    </Stage>
+    <Form>
+      <Cover aria-hidden />
+      <FormHeader>
+        <IconForms size={20} stroke={1.5} />
+        {i18n._(msg`Creator application`)}
+      </FormHeader>
+      <FormFields>
+        {FIELDS.map(({ Icon, label, value }, index) => {
+          const elapsed = position - index * FIELD_STAGGER;
+          const characters = Array.from(i18n._(value));
+          const length = Math.floor(
+            clampProgress(elapsed / TYPING_DURATION) * characters.length,
+          );
+          return (
+            <FormField key={label.id}>
+              <FieldLabel>{i18n._(label)}</FieldLabel>
+              <Icon size={20} stroke={1.5} />
+              <InputFrame
+                data-typing={
+                  elapsed >= 0 && elapsed < TYPING_DURATION ? '' : undefined
+                }
+              >
+                <FieldValue>{characters.slice(0, length).join('')}</FieldValue>
+              </InputFrame>
+            </FormField>
+          );
+        })}
+      </FormFields>
+      <Submit
+        data-ready={
+          position >= (FIELDS.length - 1) * FIELD_STAGGER + TYPING_DURATION
+            ? ''
+            : undefined
+        }
+      >
+        <IconSend size={16} />
+        {i18n._(msg`Submit application`)}
+      </Submit>
+    </Form>
   );
 }
