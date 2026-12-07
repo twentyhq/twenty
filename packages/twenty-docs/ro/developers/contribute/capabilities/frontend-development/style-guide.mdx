@@ -183,14 +183,15 @@ Este de asemenea mai bine să folosești un enum atunci când utilizezi o biblio
 Exemplu:
 
 ```TSX
-const {
-  setHotkeyScopeAndMemorizePreviousScope,
-  goBackToPreviousHotkeyScope,
-} = usePreviousHotkeyScope();
+const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
 
-setHotkeyScopeAndMemorizePreviousScope(
-  RelationPickerHotkeyScope.RelationPicker,
-);
+pushFocusItemToFocusStack({
+  focusId: dropdownId,
+  component: {
+    type: FocusComponentType.DROPDOWN,
+    instanceId: dropdownId,
+  },
+});
 ```
 
 ## Stilizare
