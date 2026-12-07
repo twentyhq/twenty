@@ -380,7 +380,7 @@ import { BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand } from
 import { AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796645936619-add-permissions-approval-logic-function-id-to-application';
 import { CreateMetadataShareCoreTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796647921000-create-metadata-share-core-table';
 import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796654420000-add-conditional-availability-to-view-field';
-import { AddConditionalRulesToCommandMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796656592866-add-conditional-rules-to-command-menu-item';
+import { AddConditionalRulesToCommandMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796656592866-add-conditional-rules-to-command-menu-item';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,

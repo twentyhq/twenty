@@ -6,7 +6,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { computeCommandMenuItemWithCopiedConditionalRules } from 'src/database/commands/upgrade-version-command/2-70/utils/compute-command-menu-item-with-copied-conditional-rules.util';
+import { computeCommandMenuItemWithCopiedConditionalRules } from 'src/database/commands/upgrade-version-command/2-71/utils/compute-command-menu-item-with-copied-conditional-rules.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
@@ -15,9 +15,9 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 // Nothing is emptied: a workspace whose flag is turned off again reads its legacy expressions as before
-@RegisteredWorkspaceCommand('2.70.0', 1796656600000)
+@RegisteredWorkspaceCommand('2.71.0', 1796656600000)
 @Command({
-  name: 'upgrade:2-70:copy-command-menu-item-rules-to-trees',
+  name: 'upgrade:2-71:copy-command-menu-item-rules-to-trees',
   description:
     'Copy the availability and pinning rules of command menu items from their text form into their tree form, then make the workspace read the trees only',
 })

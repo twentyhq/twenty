@@ -1,4 +1,4 @@
-import { computeCommandMenuItemWithCopiedConditionalRules } from 'src/database/commands/upgrade-version-command/2-70/utils/compute-command-menu-item-with-copied-conditional-rules.util';
+import { computeCommandMenuItemWithCopiedConditionalRules } from 'src/database/commands/upgrade-version-command/2-71/utils/compute-command-menu-item-with-copied-conditional-rules.util';
 
 const NOW = '2026-12-04T00:00:00.000Z';
 

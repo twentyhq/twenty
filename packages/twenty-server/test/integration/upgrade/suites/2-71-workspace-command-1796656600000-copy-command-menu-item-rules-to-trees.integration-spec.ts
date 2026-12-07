@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { type CopyCommandMenuItemRulesToTreesCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-workspace-command-1796656600000-copy-command-menu-item-rules-to-trees.command';
+import { type CopyCommandMenuItemRulesToTreesCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-workspace-command-1796656600000-copy-command-menu-item-rules-to-trees.command';
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -100,7 +100,7 @@ const readPlantedRules = async (): Promise<
   );
 };
 
-describe('2-70 workspace command - copy command menu item rules to trees (integration)', () => {
+describe('2-71 workspace command - copy command menu item rules to trees (integration)', () => {
   let command: CopyCommandMenuItemRulesToTreesCommand;
   let workspaceCacheService: WorkspaceCacheService;
   let featureFlagService: FeatureFlagService;
