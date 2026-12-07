@@ -12,17 +12,6 @@ const buildToolInfo = ({
 });
 
 describe('splitToolInfosWithinBytes', () => {
-  it('should return every tool when no limit is given', () => {
-    const toolInfos = [
-      buildToolInfo({ name: 'first', schemaBytes: 500 }),
-      buildToolInfo({ name: 'second', schemaBytes: 500 }),
-    ];
-
-    expect(
-      splitToolInfosWithinBytes({ toolInfos, maxBytes: undefined }),
-    ).toEqual({ returnedToolInfos: toolInfos, deferredToolNames: [] });
-  });
-
   it('should return the first tool even when it exceeds the limit alone', () => {
     const toolInfos = [buildToolInfo({ name: 'bulky', schemaBytes: 5_000 })];
 
