@@ -2,6 +2,7 @@ export type TeamsDirectoryMatchCandidate = {
   teamsUserAadObjectId: string;
   workspaceMemberId: string;
   displayName: string | undefined;
+  email: string | undefined;
 };
 
 export type TeamsDirectoryMatchPlan = {
