@@ -4,9 +4,9 @@ import { useMemo } from 'react';
 import { type ChartLegendItem } from '@ui/components/charts/internal/components/ChartLegend';
 import { type LineChartEnrichedSeries } from '@ui/components/charts/internal/line-chart/types/LineChartEnrichedSeries';
 import { type LineChartSeriesWithColor } from '@ui/components/charts/internal/line-chart/types/LineChartSeriesWithColor';
-import { type GraphColorRegistry } from '@ui/components/charts/internal/types/GraphColorRegistry';
+import { type GraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/types/GraphColorRegistry';
 import { buildAlphabeticalRankByKey } from '@ui/components/charts/internal/utils/buildAlphabeticalRankByKey';
-import { getColorScheme } from '@ui/components/charts/internal/utils/getColorScheme';
+import { getColorScheme } from '@ui/utilities/color/internal/chart-palette/utils/getColorScheme';
 import { type ThemeColor } from '@ui/theme';
 
 type UseLineChartDataProps = {

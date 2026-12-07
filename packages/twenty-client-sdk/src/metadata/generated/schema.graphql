@@ -1909,6 +1909,7 @@ input CreateNavigationMenuItemInput {
   agentId: UUID
   builtInSectionKey: String
   color: String
+  conditionalAvailability: JSON
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
   id: UUID
@@ -2659,9 +2660,10 @@ enum FeatureFlagKey {
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FORMULA_FIELD_ENABLED
-  IS_INBOX_OBJECT_NAMING_ENABLED
+  IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_LOOKUP_COLUMNS_ENABLED
+  IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
   IS_PRIVATE_RECORDS_ENABLED
   IS_RECORD_GROUP_TABS_ENABLED
@@ -3894,7 +3896,7 @@ type Mutation {
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
-  sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
+  sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, quotedMessageId: UUID, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
   sendEmail(input: SendEmailInput!): SendEmailOutput!
   sendInboxMessage(input: SendInboxMessageInput!): SendInboxMessageResult!
   sendInvitations(emails: [String!]!, roleId: UUID): SendInvitations!
@@ -4022,6 +4024,7 @@ type NavigationMenuItem {
   applicationId: UUID
   builtInSectionKey: String
   color: String
+  conditionalAvailability: JSON
   createdAt: DateTime!
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
@@ -5842,6 +5845,7 @@ input UpdateMessageFoldersInput {
 
 input UpdateNavigationMenuItemInput {
   color: String
+  conditionalAvailability: JSON
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
   isActive: Boolean

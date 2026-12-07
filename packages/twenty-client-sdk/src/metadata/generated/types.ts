@@ -4143,6 +4143,9 @@ export default {
             "color": [
                 4
             ],
+            "conditionalAvailability": [
+                362
+            ],
             "folderId": [
                 592
             ],
@@ -9474,6 +9477,9 @@ export default {
                     "modelId": [
                         4
                     ],
+                    "quotedMessageId": [
+                        592
+                    ],
                     "recipientWorkspaceMemberIds": [
                         592,
                         "[UUID!]"
@@ -10727,6 +10733,9 @@ export default {
             ],
             "color": [
                 4
+            ],
+            "conditionalAvailability": [
+                362
             ],
             "createdAt": [
                 241
@@ -15483,6 +15492,9 @@ export default {
         "UpdateNavigationMenuItemInput": {
             "color": [
                 4
+            ],
+            "conditionalAvailability": [
+                362
             ],
             "folderId": [
                 592

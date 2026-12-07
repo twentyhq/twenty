@@ -20,7 +20,8 @@ import { ClientConfigProvider } from '@/client-config/components/ClientConfigPro
 import { MockedMetadataLoadEffect } from '~/testing/decorators/MockedMetadataLoadEffect';
 import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
+import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
@@ -115,7 +116,7 @@ const Providers = () => {
                         </HelmetProvider>
                       </FullHeightStorybookLayout>
                     </PreComputedChipGeneratorsProvider>
-                    <RouteContextStoreProvider />
+                    <RouteContextStoreEffects />
                   </ContextStoreComponentInstanceContext.Provider>
                 </ApolloCoreClientMockedProvider>
               </UserContextProvider>
@@ -192,6 +193,7 @@ export const PageDecorator: Decorator<{
 
   return (
     <AppNavigatorProvider router={router}>
+      <PanePageHistoryEffect router={router} />
       <RouterProvider useTransitions={false} router={router} />
     </AppNavigatorProvider>
   );
