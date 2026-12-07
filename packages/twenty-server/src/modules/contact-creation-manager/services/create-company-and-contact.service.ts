@@ -221,19 +221,18 @@ export class CreateCompanyAndPersonService {
           return { hasHitDuplicateEntry: true };
         }
 
-        if (
+        const isValidationRuleViolation =
           error instanceof RecordValidationRuleException &&
           error.code ===
-            RecordValidationRuleExceptionCode.VALIDATION_RULE_VIOLATION
-        ) {
-          return { hasHitDuplicateEntry: false };
-        }
+            RecordValidationRuleExceptionCode.VALIDATION_RULE_VIOLATION;
 
-        this.exceptionHandlerService.captureExceptions([error], {
-          workspace: {
-            id: workspaceId,
-          },
-        });
+        if (!isValidationRuleViolation) {
+          this.exceptionHandlerService.captureExceptions([error], {
+            workspace: {
+              id: workspaceId,
+            },
+          });
+        }
       }
 
       return { hasHitDuplicateEntry: false };
