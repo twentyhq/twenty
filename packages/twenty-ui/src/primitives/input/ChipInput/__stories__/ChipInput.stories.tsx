@@ -11,7 +11,7 @@ const SUGGESTIONS = ['Tim Apple', 'Craig Federighi', 'Eddy Cue'];
 
 const meta: Meta<typeof ChipInputExample> = {
   id: 'ui-input-chipinput',
-  title: 'UI/Components/Input/ChipInput',
+  title: 'UI/Input/ChipInput',
   component: ChipInputExample,
   decorators: [ComponentDecorator],
   parameters: {

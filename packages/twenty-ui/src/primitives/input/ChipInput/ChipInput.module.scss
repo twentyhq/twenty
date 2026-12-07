@@ -31,7 +31,23 @@
 }
 
 .remove {
+  @include square-button;
+
+  --tw-button-color: var(--t-font-color-tertiary);
+  --tw-button-size: var(--t-spacing-5);
+
   margin-inline-end: calc(-1 * var(--t-spacing-1));
+
+  &[data-disabled] {
+    --tw-button-color: var(--t-font-color-extra-light);
+
+    opacity: 1;
+  }
+
+  & svg {
+    block-size: calc(var(--t-icon-size-sm) * 1px);
+    inline-size: calc(var(--t-icon-size-sm) * 1px);
+  }
 
   @include hover-capable {
     position: absolute;

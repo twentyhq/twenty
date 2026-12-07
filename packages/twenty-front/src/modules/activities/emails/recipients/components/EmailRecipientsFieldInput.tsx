@@ -17,10 +17,10 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { isDefined } from 'twenty-shared/utils';
-import { ChipInput } from 'twenty-ui/components/input';
 import {
-  type AutocompleteInputProps,
   Autocomplete,
+  type AutocompleteInputProps,
+  ChipInput,
 } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';

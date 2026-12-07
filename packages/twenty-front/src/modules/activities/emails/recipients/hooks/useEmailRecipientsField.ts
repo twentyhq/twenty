@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { type ChipInputSelection } from 'twenty-ui/components/input';
+import { type ChipInputSelection } from 'twenty-ui/primitives/input';
 
 import { type EmailRecipient } from '@/activities/emails/recipients/types/EmailRecipient';
 import { formatEmailRecipient } from '@/activities/emails/recipients/utils/formatEmailRecipient';

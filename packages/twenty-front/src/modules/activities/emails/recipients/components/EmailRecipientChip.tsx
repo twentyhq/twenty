@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { ChipInput } from 'twenty-ui/components/input';
+import { ChipInput } from 'twenty-ui/primitives/input';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 
 import { type EmailRecipientResolution } from '@/activities/emails/recipients/hooks/useEmailRecipientsResolution';

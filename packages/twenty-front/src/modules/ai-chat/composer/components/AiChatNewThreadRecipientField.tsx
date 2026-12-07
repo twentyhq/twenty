@@ -3,9 +3,9 @@ import { useLingui } from '@lingui/react/macro';
 import { type MouseEvent, useId, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
-import { ChipInput, FormFieldRow } from 'twenty-ui/components/input';
+import { FormFieldRow } from 'twenty-ui/components/input';
 import { Avatar } from 'twenty-ui/primitives/data-display';
-import { Autocomplete } from 'twenty-ui/primitives/input';
+import { Autocomplete, ChipInput } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
