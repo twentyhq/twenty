@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { FeatureFlagKey } from 'twenty-shared/types';
+
 import { OPEN_DIRECT_MESSAGE } from 'test/integration/ai/utils/open-direct-message-mutation.constant';
 import {
   CREATE_CHANNEL,
@@ -11,13 +13,15 @@ import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/
 import { setObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/set-object-records-permissions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
-import { type SwitchAgentChatAccessCommand } from 'src/engine/metadata-modules/ai/ai-chat/commands/switch-agent-chat-access.command';
+import { type SwitchAgentChatToRulesCommand } from 'src/engine/metadata-modules/ai/ai-chat/commands/switch-agent-chat-to-rules.command';
+import { AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-object-universal-identifiers.constant';
+import { type AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -26,16 +30,75 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const { JONY, TIM } = WORKSPACE_MEMBER_DATA_SEED_IDS;
 
-const switchAccess = async (to: 'rules' | 'shares') => {
-  await getAppProviderByClassName<SwitchAgentChatAccessCommand>(
-    'SwitchAgentChatAccessCommand',
+const CHAT_TABLE_NAMES = [
+  'inboxThread',
+  'inboxThreadParticipant',
+  'agentTurn',
+  'inboxMessage',
+  'inboxMessagePart',
+];
+
+const CHAT_OBJECT_IDS_QUERY = `SELECT id FROM core."objectMetadata" WHERE "workspaceId" = $1 AND "universalIdentifier" = ANY($2)`;
+
+const switchToRules = async () => {
+  await getAppProviderByClassName<SwitchAgentChatToRulesCommand>(
+    'SwitchAgentChatToRulesCommand',
   ).runOnWorkspace({
     workspaceId: SEED_APPLE_WORKSPACE_ID,
-    options: { to },
+    options: {},
     index: 0,
     total: 1,
   });
   await waitForAllJobsToFinish();
+};
+
+const chatObjectParameters = [
+  SEED_APPLE_WORKSPACE_ID,
+  AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
+];
+
+const saveSeededChatShares = async () => {
+  const shares = await global.testDataSource.query(
+    `SELECT * FROM ${SCHEMA}."recordShare" WHERE "objectMetadataId" IN (${CHAT_OBJECT_IDS_QUERY})`,
+    chatObjectParameters,
+  );
+  const privateRecordIdsByTableName = new Map<string, string[]>();
+
+  for (const tableName of CHAT_TABLE_NAMES) {
+    const records = await global.testDataSource.query(
+      `SELECT id FROM ${SCHEMA}."${tableName}" WHERE "_isPrivate"`,
+    );
+
+    privateRecordIdsByTableName.set(
+      tableName,
+      records.map(({ id }: { id: string }) => id),
+    );
+  }
+
+  return async () => {
+    for (const [tableName, recordIds] of privateRecordIdsByTableName) {
+      await global.testDataSource.query(
+        `UPDATE ${SCHEMA}."${tableName}" SET "_isPrivate" = true WHERE id = ANY($1)`,
+        [recordIds],
+      );
+    }
+
+    await global.testDataSource.query(
+      `INSERT INTO ${SCHEMA}."recordShare" SELECT * FROM json_populate_recordset(null::${SCHEMA}."recordShare", $1) ON CONFLICT DO NOTHING`,
+      [JSON.stringify(shares)],
+    );
+  };
+};
+
+const turnRuleAccessOff = async () => {
+  await updateFeatureFlag({
+    featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
+    value: false,
+    expectToFail: false,
+  });
+  await getAppProviderByClassName<AgentChatThreadRuleSyncService>(
+    'AgentChatThreadRuleSyncService',
+  ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
 };
 
 const requestMetadata = async (
@@ -72,8 +135,8 @@ const findPrivateAndSharedRecordIds = async (recordIds: string[]) => {
 
 const deleteRoleChatPermissions = async () => {
   await global.testDataSource.query(
-    `DELETE FROM core."objectPermission" WHERE "objectMetadataId" = $1`,
-    [await findObjectMetadataIdByName('inboxThread')],
+    `DELETE FROM core."objectPermission" WHERE "objectMetadataId" IN (${CHAT_OBJECT_IDS_QUERY})`,
+    chatObjectParameters,
   );
   await getAppProviderByClassName<WorkspaceCacheService>(
     'WorkspaceCacheService',
@@ -110,7 +173,7 @@ const findRoleLabelsWithoutChatAccess = async (): Promise<string[]> => {
   return roles.map(({ label }: { label: string }) => label);
 };
 
-describe('Switch chat access command (integration)', () => {
+describe('Switch chats to access rules command (integration)', () => {
   const threadIds: string[] = [];
   let channelId: string;
   let sharedThreadId: string;
@@ -118,6 +181,7 @@ describe('Switch chat access command (integration)', () => {
   let channelThreadId: string;
   let directMessageThreadId: string;
   let directMessageId: string;
+  let restoreSeededChatShares: () => Promise<void>;
 
   const createThread = async (variables?: { channelId: string }) => {
     const { createChatThread } = await requestMetadata({
@@ -131,6 +195,7 @@ describe('Switch chat access command (integration)', () => {
   };
 
   beforeAll(async () => {
+    restoreSeededChatShares = await saveSeededChatShares();
     await deleteRoleChatPermissions();
     await revokeGuestRoleChatAccess();
 
@@ -139,7 +204,7 @@ describe('Switch chat access command (integration)', () => {
       query: CREATE_CHANNEL,
       variables: {
         input: {
-          name: `Switch access ${randomUUID()}`,
+          name: `Switch to rules ${randomUUID()}`,
           roleIds: [memberRoleId],
         },
       },
@@ -170,31 +235,22 @@ describe('Switch chat access command (integration)', () => {
   });
 
   afterAll(async () => {
-    await switchAccess('shares');
+    await global.testDataSource.query(
+      `DELETE FROM ${SCHEMA}."inboxThread" WHERE id = ANY($1)`,
+      [[...threadIds, directMessageThreadId]],
+    );
+    await restoreSeededChatShares();
+    await turnRuleAccessOff();
     await deleteRoleChatPermissions();
-
-    for (const threadId of threadIds) {
-      await destroyAgentChatThread({ threadId });
-    }
-
-    await global.testDataSource.query(
-      `DELETE FROM ${SCHEMA}."recordShare" WHERE "recordId" = ANY($1)`,
-      [[directMessageThreadId, directMessageId]],
-    );
-    await global.testDataSource.query(
-      `DELETE FROM ${SCHEMA}."inboxThread" WHERE id = $1`,
-      [directMessageThreadId],
-    );
-
     await makeMetadataApiRequest({
       query: DELETE_CHANNEL,
       variables: { channelId },
     });
   });
 
-  it('should keep who reaches each chat when switching to rules', async () => {
-    await switchAccess('rules');
-    await switchAccess('rules');
+  it('should keep who reaches each chat ', async () => {
+    await switchToRules();
+    await switchToRules();
 
     const jonyThreadIds = await listInboxThreadIds(
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -214,34 +270,5 @@ describe('Switch chat access command (integration)', () => {
         directMessageId,
       ]),
     ).toEqual([[], []]);
-  });
-
-  it('should share the chats again when switching back', async () => {
-    const ruleThreadId = await createThread();
-
-    await addJony(ruleThreadId);
-    await switchAccess('shares');
-
-    const jonyThreadIds = await listInboxThreadIds(
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-
-    expect(jonyThreadIds).toEqual(
-      expect.arrayContaining([sharedThreadId, channelThreadId, ruleThreadId]),
-    );
-    expect(jonyThreadIds).not.toContain(unsharedThreadId);
-
-    expect(await findRoleLabelsWithoutChatAccess()).toEqual(['Guest']);
-
-    const recordIds = [
-      ...threadIds,
-      directMessageThreadId,
-      directMessageId,
-    ].sort();
-
-    expect(await findPrivateAndSharedRecordIds(recordIds)).toEqual([
-      recordIds,
-      recordIds,
-    ]);
   });
 });

@@ -1,8 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import {
+  getObjectPermissionUniversalIdentifier,
+  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4, v5 } from 'uuid';
+import { v4 } from 'uuid';
 
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -15,7 +18,7 @@ import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager
 type ObjectPermissionOperations = {
   flatEntityToCreate: (UniversalFlatObjectPermission & { id: string })[];
   flatEntityToUpdate: UniversalFlatObjectPermission[];
-  flatEntityToDelete: UniversalFlatObjectPermission[];
+  flatEntityToDelete: [];
 };
 
 type RoleChatObject = {
@@ -30,18 +33,6 @@ const REVOKED_RECORDS_PERMISSIONS = {
   canSoftDeleteObjectRecords: false,
   canDestroyObjectRecords: false,
 };
-
-const getRevokedObjectPermissionUniversalIdentifier = ({
-  roleUniversalIdentifier,
-  objectMetadataUniversalIdentifier,
-}: {
-  roleUniversalIdentifier: string;
-  objectMetadataUniversalIdentifier: string;
-}): string =>
-  v5(
-    `agentChatRoleWideAccess:${objectMetadataUniversalIdentifier}`,
-    roleUniversalIdentifier,
-  );
 
 const isRevoked = (objectPermission: FlatObjectPermission): boolean =>
   objectPermission.canReadObjectRecords === false &&
@@ -80,14 +71,15 @@ export class AgentChatRoleWideAccessService {
       if (!isDefined(objectPermission)) {
         const { applicationUniversalIdentifier } = flatRole;
 
-        this.getOperations({
+        this.getOrCreateOperations({
           operationsByApplication,
           applicationUniversalIdentifier,
         }).flatEntityToCreate.push({
           id: v4(),
-          universalIdentifier: getRevokedObjectPermissionUniversalIdentifier({
+          universalIdentifier: getObjectPermissionUniversalIdentifier({
+            applicationUniversalIdentifier,
             roleUniversalIdentifier: flatRole.universalIdentifier,
-            objectMetadataUniversalIdentifier,
+            objectUniversalIdentifier: objectMetadataUniversalIdentifier,
           }),
           applicationUniversalIdentifier,
           roleUniversalIdentifier: flatRole.universalIdentifier,
@@ -106,9 +98,9 @@ export class AgentChatRoleWideAccessService {
       }
 
       this.logger.warn(
-        `Workspace ${workspaceId}: role ${flatRole.label} has its own permissions on chat object ${objectMetadataUniversalIdentifier}, switching back will leave them revoked`,
+        `Workspace ${workspaceId}: role ${flatRole.label} has its own permissions on chat object ${objectMetadataUniversalIdentifier}, which are replaced`,
       );
-      this.getOperations({
+      this.getOrCreateOperations({
         operationsByApplication,
         applicationUniversalIdentifier:
           objectPermission.applicationUniversalIdentifier,
@@ -117,42 +109,6 @@ export class AgentChatRoleWideAccessService {
         ...REVOKED_RECORDS_PERMISSIONS,
         updatedAt: now,
       });
-    }
-
-    await this.runOperations({
-      workspaceId,
-      operationsByApplication,
-      isDryRun,
-    });
-  }
-
-  async restore({
-    workspaceId,
-    isDryRun,
-  }: {
-    workspaceId: string;
-    isDryRun: boolean;
-  }): Promise<void> {
-    const operationsByApplication = new Map<
-      string,
-      ObjectPermissionOperations
-    >();
-
-    for (const { objectPermission } of await this.findUserRoleChatObjects(
-      workspaceId,
-    )) {
-      if (
-        isDefined(objectPermission) &&
-        isRevoked(objectPermission) &&
-        objectPermission.universalIdentifier ===
-          getRevokedObjectPermissionUniversalIdentifier(objectPermission)
-      ) {
-        this.getOperations({
-          operationsByApplication,
-          applicationUniversalIdentifier:
-            objectPermission.applicationUniversalIdentifier,
-        }).flatEntityToDelete.push(objectPermission);
-      }
     }
 
     await this.runOperations({
@@ -209,7 +165,7 @@ export class AgentChatRoleWideAccessService {
       });
   }
 
-  private getOperations({
+  private getOrCreateOperations({
     operationsByApplication,
     applicationUniversalIdentifier,
   }: {
@@ -243,7 +199,7 @@ export class AgentChatRoleWideAccessService {
       operations,
     ] of operationsByApplication) {
       this.logger.log(
-        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: chat object permissions of application ${applicationUniversalIdentifier}: ${operations.flatEntityToCreate.length} to create, ${operations.flatEntityToUpdate.length} to update, ${operations.flatEntityToDelete.length} to delete`,
+        `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: chat object permissions of application ${applicationUniversalIdentifier}: ${operations.flatEntityToCreate.length} to create, ${operations.flatEntityToUpdate.length} to update`,
       );
 
       if (isDryRun) {
@@ -261,7 +217,7 @@ export class AgentChatRoleWideAccessService {
       if (result.status === 'fail') {
         throw new WorkspaceMigrationBuilderException(
           result,
-          `Failed to change role wide access to chats for workspace ${workspaceId}`,
+          `Failed to revoke role wide access to chats for workspace ${workspaceId}`,
         );
       }
     }

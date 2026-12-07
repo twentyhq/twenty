@@ -6,7 +6,6 @@ import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { AGENT_CHAT_ACCESS_SWITCH_BATCH_SIZE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-access-switch-batch-size.constant';
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { findAgentChatRecordIdsByPrivacy } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-record-ids-by-privacy.util';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
@@ -18,6 +17,8 @@ import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/work
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+const THREAD_BATCH_SIZE = 100;
 
 const SHARED_CHAT_OBJECT_NAMES = [
   'agentChatThread',
@@ -88,6 +89,12 @@ export class AgentChatShareToParticipantService {
           STANDARD_OBJECTS.agentChatThread.universalIdentifier,
         flatEntityMaps: flatObjectMetadataMaps,
       });
+    const { id: participantObjectMetadataId } =
+      findFlatEntityByUniversalIdentifierOrThrow({
+        universalIdentifier:
+          STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
+        flatEntityMaps: flatObjectMetadataMaps,
+      });
     const tables = buildTables(workspaceId);
     const threads = await transactionScope.executeRawQuery(
       `SELECT thread.id FROM ${tables.thread} thread
@@ -97,7 +104,7 @@ export class AgentChatShareToParticipantService {
            WHERE share."objectMetadataId" = $1 AND share."recordId" = thread.id
          )
        ORDER BY thread.id
-       LIMIT ${AGENT_CHAT_ACCESS_SWITCH_BATCH_SIZE}
+       LIMIT ${THREAD_BATCH_SIZE}
        FOR UPDATE OF thread`,
       [threadObjectMetadataId],
     );
@@ -111,6 +118,7 @@ export class AgentChatShareToParticipantService {
       workspaceId,
       threadIds,
       threadObjectMetadataId,
+      participantObjectMetadataId,
       transactionScope,
     });
     await transactionScope.executeRawQuery(
@@ -189,17 +197,20 @@ export class AgentChatShareToParticipantService {
     workspaceId,
     threadIds,
     threadObjectMetadataId,
+    participantObjectMetadataId,
     transactionScope,
   }: {
     workspaceId: string;
     threadIds: string[];
     threadObjectMetadataId: string;
+    participantObjectMetadataId: string;
     transactionScope: WorkspaceTransactionScope;
   }): Promise<void> {
     const tables = buildTables(workspaceId);
 
-    await transactionScope.executeRawQuery(
-      `DELETE FROM ${tables.participant} participant
+    const deletedParticipants = await transactionScope.executeRawQuery(
+      `WITH deleted_participant AS (
+       DELETE FROM ${tables.participant} participant
        USING ${tables.thread} thread
        WHERE thread.id = participant."threadId"
          AND thread.id = ANY($1::uuid[])
@@ -225,8 +236,18 @@ export class AgentChatShareToParticipantService {
                  WHERE member.id = participant."workspaceMemberId"
                )
              )
-         )`,
+         )
+       RETURNING participant.id
+       )
+       SELECT id FROM deleted_participant`,
       [threadIds, threadObjectMetadataId, workspaceId],
     );
+
+    await this.recordShareSystemWriteService.deleteRecordSharesByRecordIds({
+      workspaceId,
+      objectMetadataId: participantObjectMetadataId,
+      recordIds: deletedParticipants.map(({ id }) => String(id)),
+      transactionScope,
+    });
   }
 }
