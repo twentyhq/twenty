@@ -12,11 +12,10 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { validatePageLayoutFilterBindingTarget } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util';
 import { PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS } from 'src/engine/metadata-modules/flat-page-layout-filter/constants/page-layout-types-supporting-filters.constant';
 import { validatePageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
-import { getPageLayoutFilterBindings } from 'src/engine/metadata-modules/page-layout-filter/utils/get-page-layout-filter-bindings.util';
+import { getActivePageLayoutFilterBindingsWithValidTarget } from 'src/engine/metadata-modules/page-layout-filter/utils/get-active-page-layout-filter-bindings-with-valid-target.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type ChartDataInput } from 'src/modules/dashboard/chart-data/dtos/inputs/chart-data.input';
 import {
@@ -136,27 +135,11 @@ export class ChartPageFilterService {
         { operand, value },
       ]),
     );
-    const bindings = getPageLayoutFilterBindings({
+    const bindings = getActivePageLayoutFilterBindingsWithValidTarget({
       filterIds: [...valueByFilterId.keys()],
       flatPageLayoutFilterBindingMaps: maps.flatPageLayoutFilterBindingMaps,
-    })
-      .filter(({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id)
-      .map((flatEntity) =>
-        resolveEffectiveFlatEntity({
-          metadataName: 'pageLayoutFilterBinding',
-          flatEntity,
-        }),
-      )
-      .filter(
-        (binding) =>
-          binding.isActive &&
-          !isDefined(
-            validatePageLayoutFilterBindingTarget({
-              binding,
-              flatEntityMaps: { ...maps, flatFieldMetadataMaps },
-            }),
-          ),
-      );
+      flatEntityMaps: { ...maps, flatFieldMetadataMaps },
+    }).filter(({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id);
     const hasUnsupportedBinding = bindings.some(
       ({ relationTargetFieldMetadataId, subFieldName }) =>
         isDefined(relationTargetFieldMetadataId) || isDefined(subFieldName),
