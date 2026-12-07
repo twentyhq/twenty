@@ -12,6 +12,7 @@ import {
 } from '@modelcontextprotocol/server';
 import * as Sentry from '@sentry/node';
 import {
+  EXECUTE_TOOL_TOOL_NAME,
   GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
@@ -64,10 +65,7 @@ import {
   createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
-import {
-  createExecuteToolTool,
-  EXECUTE_TOOL_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import { createExecuteToolTool } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import {
   createGetToolCatalogTool,
   GET_TOOL_CATALOG_TOOL_NAME,
