@@ -601,7 +601,7 @@ export class SearchService {
 
     const isCursorObject = objectNameSingular === lastObjectNameSingular;
 
-    const rankTiesSortAfterCursor =
+    const shouldIncludeRankTies =
       isCursorObject ||
       objectPriorityRank < cursorObjectPriorityRank ||
       (objectPriorityRank === cursorObjectPriorityRank &&
@@ -621,7 +621,7 @@ export class SearchService {
         }),
       );
 
-      if (!rankTiesSortAfterCursor) {
+      if (!shouldIncludeRankTies) {
         return;
       }
 
