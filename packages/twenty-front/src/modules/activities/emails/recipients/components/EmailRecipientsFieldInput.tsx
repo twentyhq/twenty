@@ -508,6 +508,7 @@ export const EmailRecipientsFieldInput = ({
         const chipSelectionKeyDownResult = handleChipSelectionKeyDown({
           key: event.key,
           isShiftPressed: event.shiftKey,
+          isRepeat: event.repeat,
           isInputEmpty: bufferIsEmpty,
           isCaretAtStart: caretAtStart,
         });
@@ -549,6 +550,7 @@ export const EmailRecipientsFieldInput = ({
           handleChipSelectionKeyDown({
             key: event.key,
             isShiftPressed: event.shiftKey,
+            isRepeat: event.repeat,
             isInputEmpty: bufferIsEmpty,
             isCaretAtStart: caretAtStart,
           }).isHandled

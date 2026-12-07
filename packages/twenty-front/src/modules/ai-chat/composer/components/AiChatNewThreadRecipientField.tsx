@@ -107,6 +107,7 @@ export const AiChatNewThreadRecipientField = () => {
   const {
     selectedChipIndices,
     clearChipSelection,
+    selectChipAtIndex,
     toggleChipSelectionAtIndex,
     extendChipSelectionToIndex,
     handleChipSelectionKeyDown,
@@ -136,6 +137,9 @@ export const AiChatNewThreadRecipientField = () => {
     selectedChipIndices.map((chipIndex) => chipKeys[chipIndex]),
   );
   const isChipSelected = (chipKey: string) => selectedChipKeys.has(chipKey);
+
+  const selectChip = (chipKey: string) =>
+    selectChipAtIndex(chipKeys.indexOf(chipKey));
 
   const toggleChipSelection = (chipKey: string) =>
     toggleChipSelectionAtIndex(chipKeys.indexOf(chipKey));
@@ -217,6 +221,7 @@ export const AiChatNewThreadRecipientField = () => {
     const chipSelectionKeyDownResult = handleChipSelectionKeyDown({
       key: event.key,
       isShiftPressed: event.shiftKey,
+      isRepeat: event.repeat,
       isInputEmpty: !isNonEmptyString(inputElement.value),
       isCaretAtStart:
         inputElement.selectionStart === 0 && inputElement.selectionEnd === 0,
@@ -264,6 +269,9 @@ export const AiChatNewThreadRecipientField = () => {
               isSelected={isChipSelected(
                 AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID,
               )}
+              onSelect={() =>
+                selectChip(AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID)
+              }
               onToggleSelection={() =>
                 toggleChipSelection(AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID)
               }
@@ -287,6 +295,7 @@ export const AiChatNewThreadRecipientField = () => {
                 key={workspaceMember.id}
                 label={label}
                 isSelected={isChipSelected(workspaceMember.id)}
+                onSelect={() => selectChip(workspaceMember.id)}
                 onToggleSelection={() =>
                   toggleChipSelection(workspaceMember.id)
                 }
@@ -319,6 +328,7 @@ export const AiChatNewThreadRecipientField = () => {
             <ChatRecipientChip
               label={aiChatChannel.name}
               isSelected={isChipSelected(aiChatChannel.id)}
+              onSelect={() => selectChip(aiChatChannel.id)}
               onToggleSelection={() => toggleChipSelection(aiChatChannel.id)}
               onExtendSelectionTo={() =>
                 extendChipSelectionTo(aiChatChannel.id)

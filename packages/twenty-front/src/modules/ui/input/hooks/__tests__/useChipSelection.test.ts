@@ -16,10 +16,12 @@ const setup = (initialChipKeys: string[]) => {
     key: string,
     {
       isShiftPressed = false,
+      isRepeat = false,
       isInputEmpty = true,
       isCaretAtStart = true,
     }: {
       isShiftPressed?: boolean;
+      isRepeat?: boolean;
       isInputEmpty?: boolean;
       isCaretAtStart?: boolean;
     } = {},
@@ -30,6 +32,7 @@ const setup = (initialChipKeys: string[]) => {
       result = view.result.current.handleChipSelectionKeyDown({
         key,
         isShiftPressed,
+        isRepeat,
         isInputEmpty,
         isCaretAtStart,
       });
@@ -52,6 +55,22 @@ describe('useChipSelection', () => {
     pressKey('Backspace');
 
     expect(onRemoveChipIndices).toHaveBeenCalledWith([1]);
+  });
+
+  it('should ignore a held Backspace so it never reaches the chips', () => {
+    const { view, onRemoveChipIndices, pressKey } = setup(['a', 'b']);
+
+    expect(pressKey('Backspace', { isRepeat: true })).toEqual({
+      isHandled: false,
+    });
+    expect(view.result.current.selectedChipIndices).toEqual([]);
+
+    pressKey('Backspace');
+    pressKey('Backspace', { isRepeat: true });
+    pressKey('Delete', { isRepeat: true });
+
+    expect(view.result.current.selectedChipIndices).toEqual([1]);
+    expect(onRemoveChipIndices).not.toHaveBeenCalled();
   });
 
   it('should leave Backspace to the input while it has text', () => {

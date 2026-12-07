@@ -51,6 +51,7 @@ type ChatRecipientChipProps = {
   onRemove: () => void;
   disabled?: boolean;
   isSelected?: boolean;
+  onSelect?: () => void;
   onToggleSelection?: () => void;
   onExtendSelectionTo?: () => void;
 };
@@ -61,30 +62,38 @@ export const ChatRecipientChip = ({
   onRemove,
   disabled = false,
   isSelected = false,
+  onSelect,
   onToggleSelection,
   onExtendSelectionTo,
 }: ChatRecipientChipProps) => {
   const { t } = useLingui();
+
+  const isSelectable = isDefined(onSelect);
 
   const getSelectionHandler = (event: MouseEvent<HTMLDivElement>) => {
     if (event.shiftKey) {
       return onExtendSelectionTo;
     }
 
-    return event.metaKey || event.ctrlKey ? onToggleSelection : undefined;
+    return event.metaKey || event.ctrlKey ? onToggleSelection : onSelect;
   };
 
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    if (isDefined(getSelectionHandler(event))) {
-      event.preventDefault();
-      event.stopPropagation();
+    if (!isSelectable) {
+      return;
     }
+
+    event.preventDefault();
+    event.stopPropagation();
   };
 
   const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+    const isOnRemoveButton =
+      event.target instanceof Element &&
+      isDefined(event.target.closest('button'));
     const selectionHandler = getSelectionHandler(event);
 
-    if (!isDefined(selectionHandler)) {
+    if (isOnRemoveButton || !isDefined(selectionHandler)) {
       return;
     }
 

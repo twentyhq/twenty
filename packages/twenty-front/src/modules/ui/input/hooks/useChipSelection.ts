@@ -11,6 +11,7 @@ type UseChipSelectionArgs = {
 type HandleChipSelectionKeyDownArgs = {
   key: string;
   isShiftPressed: boolean;
+  isRepeat: boolean;
   isInputEmpty: boolean;
   isCaretAtStart: boolean;
 };
@@ -209,10 +210,16 @@ export const useChipSelection = ({
   const handleChipSelectionKeyDown = ({
     key,
     isShiftPressed,
+    isRepeat,
     isInputEmpty,
     isCaretAtStart,
   }: HandleChipSelectionKeyDownArgs): ChipSelectionKeyDownResult => {
     const hasSelection = selectedChipIndices.length > 0;
+    const isDeletionKey = key === 'Backspace' || key === 'Delete';
+
+    if (isDeletionKey && isRepeat) {
+      return NOT_HANDLED;
+    }
 
     switch (key) {
       case 'Backspace': {
