@@ -11,7 +11,6 @@ import { TokenModule } from 'src/engine/core-modules/auth/token/token.module';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { FileModule } from 'src/engine/core-modules/file/file.module';
-import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { OnboardingModule } from 'src/engine/core-modules/onboarding/onboarding.module';
 import { UserWorkspaceEntityCacheProviderService } from 'src/engine/core-modules/user-workspace/services/user-workspace-entity-cache-provider.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -29,7 +28,6 @@ import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/rol
       UserWorkspaceEntity,
       UserEntity,
       RoleTargetEntity,
-      MetadataShareEntity,
     ]),
     ApprovedAccessDomainModule,
     WorkspaceInvitationModule,
@@ -49,7 +47,6 @@ import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/rol
     UserWorkspaceService,
     UserWorkspaceEntityCacheProviderService,
     provideWorkspaceScopedRepository(RoleTargetEntity),
-    provideWorkspaceScopedRepository(MetadataShareEntity),
   ],
 })
 export class UserWorkspaceModule {}
