@@ -4,7 +4,7 @@ import { mergeClassNames } from '@ui/utilities/internal/mergeClassNames';
 
 import styles from '../ChipInput.module.scss';
 import { type ChipInputInputProps } from '../types/ChipInputInputProps';
-import { useChipInputContext } from './useChipInputContext';
+import { useChipInputContextOrThrow } from './useChipInputContextOrThrow';
 
 export const ChipInputInput = ({
   ref,
@@ -23,7 +23,7 @@ export const ChipInputInput = ({
     readOnly: isRootReadOnly,
     clearChipSelection,
     handleInputKeyDown,
-  } = useChipInputContext();
+  } = useChipInputContextOrThrow();
   const mergedRef = useMergedRefs(inputRef, ref);
 
   return (
