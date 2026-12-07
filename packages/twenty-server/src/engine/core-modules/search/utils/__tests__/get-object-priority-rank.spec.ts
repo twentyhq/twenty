@@ -31,10 +31,7 @@ const buildCustomObject = (nameSingular: string) =>
 
 describe('getObjectPriorityRank', () => {
   it('uses the priority map for standard objects', () => {
-    expect(getObjectPriorityRank(buildStandardObject('person'))).toBe(2);
-    expect(getObjectPriorityRank(buildStandardObject('company'))).toBe(2);
-    expect(getObjectPriorityRank(buildStandardObject('opportunity'))).toBe(2);
-    expect(getObjectPriorityRank(buildStandardObject('note'))).toBe(1);
+    expect(getObjectPriorityRank(buildStandardObject('person'))).toBe(5);
     expect(getObjectPriorityRank(buildStandardObject('task'))).toBe(1);
   });
 
@@ -45,9 +42,9 @@ describe('getObjectPriorityRank', () => {
     expect(getObjectPriorityRank(buildStandardObject('inboxThread'))).toBe(0);
   });
 
-  it('gives custom objects the people and companies priority whatever their name', () => {
-    expect(getObjectPriorityRank(buildCustomObject('account'))).toBe(2);
-    expect(getObjectPriorityRank(buildCustomObject('agentChatThread'))).toBe(2);
-    expect(getObjectPriorityRank(buildCustomObject('constructor'))).toBe(2);
+  it('gives custom objects the company priority whatever their name', () => {
+    expect(getObjectPriorityRank(buildCustomObject('account'))).toBe(4);
+    expect(getObjectPriorityRank(buildCustomObject('agentChatThread'))).toBe(4);
+    expect(getObjectPriorityRank(buildCustomObject('constructor'))).toBe(4);
   });
 });

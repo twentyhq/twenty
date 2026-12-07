@@ -25,6 +25,7 @@ import { encodeCursorData } from 'src/engine/api/common/utils/cursors.util';
 import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
+import { STANDARD_OBJECTS_RANKED_LAST } from 'src/engine/core-modules/search/constants/standard-objects-by-priority-rank';
 import { type ObjectRecordFilterInput } from 'src/engine/core-modules/search/dtos/object-record-filter-input';
 import { type SearchArgs } from 'src/engine/core-modules/search/dtos/search-args';
 import { type SearchRecordDTO } from 'src/engine/core-modules/search/dtos/search-record.dto';
@@ -336,16 +337,15 @@ export class SearchService {
       ? decodeSearchCursorOrThrow(after)
       : undefined;
 
-    const priorityRankDifferenceWithCursor = isDefined(cursor)
-      ? getObjectPriorityRank(flatObjectMetadata) -
-        (objectPriorityRankByNameSingular.get(cursor.lastObjectNameSingular) ??
-          0)
-      : undefined;
+    const isRankedLast = STANDARD_OBJECTS_RANKED_LAST.has(
+      flatObjectMetadata.nameSingular,
+    );
 
-    if (
-      isDefined(priorityRankDifferenceWithCursor) &&
-      priorityRankDifferenceWithCursor > 0
-    ) {
+    const isCursorRankedLast =
+      isDefined(cursor) &&
+      STANDARD_OBJECTS_RANKED_LAST.has(cursor.lastObjectNameSingular);
+
+    if (isCursorRankedLast && !isRankedLast) {
       return [];
     }
 
@@ -388,10 +388,15 @@ export class SearchService {
     const tsRankExpr = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
 
     const cursorWhereCondition =
-      isDefined(cursor) && priorityRankDifferenceWithCursor === 0
+      isDefined(cursor) && isRankedLast === isCursorRankedLast
         ? this.computeCursorWhereCondition({
             cursor,
             objectNameSingular: flatObjectMetadata.nameSingular,
+            objectPriorityRank: getObjectPriorityRank(flatObjectMetadata),
+            cursorObjectPriorityRank:
+              objectPriorityRankByNameSingular.get(
+                cursor.lastObjectNameSingular,
+              ) ?? 0,
             tsRankExpr,
             tsRankCDExpr,
           })
@@ -578,15 +583,27 @@ export class SearchService {
   computeCursorWhereCondition({
     cursor,
     objectNameSingular,
+    objectPriorityRank,
+    cursorObjectPriorityRank,
     tsRankExpr,
     tsRankCDExpr,
   }: {
     cursor: SearchCursor;
     objectNameSingular: string;
+    objectPriorityRank: number;
+    cursorObjectPriorityRank: number;
     tsRankExpr: string;
     tsRankCDExpr: string;
   }) {
     const { lastRanks, lastObjectNameSingular, lastRecordId } = cursor;
+
+    const isCursorObject = objectNameSingular === lastObjectNameSingular;
+
+    const rankTiesSortAfterCursor =
+      isCursorObject ||
+      objectPriorityRank < cursorObjectPriorityRank ||
+      (objectPriorityRank === cursorObjectPriorityRank &&
+        objectNameSingular > lastObjectNameSingular);
 
     return new Brackets((qb) => {
       qb.where(`${tsRankCDExpr} < :tsRankCDLt`, {
@@ -602,7 +619,7 @@ export class SearchService {
         }),
       );
 
-      if (objectNameSingular < lastObjectNameSingular) {
+      if (!rankTiesSortAfterCursor) {
         return;
       }
 
@@ -615,7 +632,7 @@ export class SearchService {
             tsRankEq: lastRanks.tsRank,
           });
 
-          if (objectNameSingular === lastObjectNameSingular) {
+          if (isCursorObject) {
             inner.andWhere('id > :lastRecordId', { lastRecordId });
           }
         }),
