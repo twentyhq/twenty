@@ -14,7 +14,7 @@ const isInboxPreferenceKeyApplyingToPush = ({
   attention,
 }: {
   key: InboxPreferenceKey;
-  attention: InboxThreadAttention;
+  attention: Pick<InboxThreadAttention, 'need' | 'reasons'>;
 }): boolean => {
   switch (key) {
     case 'ASSIGNED_INPUT':
@@ -31,7 +31,7 @@ export const getInboxPushPreferenceKey = ({
   news,
   effectivePreferences,
 }: {
-  attention: InboxThreadAttention;
+  attention: Pick<InboxThreadAttention, 'need' | 'reasons'>;
   news: InboxPushNews[];
   effectivePreferences: InboxEffectivePreferences;
 }): InboxPreferenceKey | null => {
