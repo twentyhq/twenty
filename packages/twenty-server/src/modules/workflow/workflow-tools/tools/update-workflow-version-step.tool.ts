@@ -7,6 +7,7 @@ import {
   type WorkflowToolDependencies,
 } from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
 import { type WorkflowTool } from 'src/modules/workflow/workflow-tools/types/workflow-tool.type';
+import { assertIfElseStepsEndWithElseBranchOrThrow } from 'src/modules/workflow/workflow-tools/utils/assert-if-else-steps-end-with-else-branch-or-throw.util';
 
 const updateWorkflowVersionStepSchema = z.object({
   coreWorkflowVersionId: z
@@ -33,6 +34,8 @@ export const createUpdateWorkflowVersionStepTool = (
       step: WorkflowAction;
     }) => {
       try {
+        assertIfElseStepsEndWithElseBranchOrThrow([parameters.step]);
+
         return await deps.coreWorkflowVersionMutationService.updateStep({
           workspaceId: context.workspaceId,
           coreWorkflowVersionId: parameters.coreWorkflowVersionId,

@@ -5,6 +5,7 @@ import { enqueueSnackbar, useTranslate } from 'twenty-sdk/front-component';
 import { isDefined } from 'twenty-sdk/utils';
 import { Callout, Section } from 'twenty-ui/components';
 import { Button } from 'twenty-ui/primitives/input';
+import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { TeamsUserLinkForm } from 'src/features/chat/front-components/TeamsUserLinkForm';
@@ -30,22 +31,8 @@ const StyledMatchAction = styled.div`
   padding-top: ${() => themeCssVariables.spacing[2]};
 `;
 
-const StyledMatchSummary = styled.span`
-  color: ${() => themeCssVariables.font.color.secondary};
-  font-family: ${() => themeCssVariables.font.family};
-  font-size: ${() => themeCssVariables.font.size.xs};
-`;
-
 const StyledDisclosure = styled.div`
   align-self: flex-start;
-`;
-
-const StyledCenteredState = styled.div`
-  box-sizing: border-box;
-  color: ${() => themeCssVariables.font.color.tertiary};
-  font-family: ${() => themeCssVariables.font.family};
-  font-size: ${() => themeCssVariables.font.size.sm};
-  padding: ${() => themeCssVariables.spacing[4]};
 `;
 
 export const TeamsUserLinksSettings = () => {
@@ -101,14 +88,16 @@ export const TeamsUserLinksSettings = () => {
   const renderUnlinkedTeamsUsers = () => {
     if (isUnlinkedTeamsUsersLoading && unlinkedTeamsUsers.length === 0) {
       return (
-        <StyledCenteredState>
+        <Text size="sm" color="tertiary">
           {t('Loading unlinked Teams users…')}
-        </StyledCenteredState>
+        </Text>
       );
     }
 
     if (isDefined(unlinkedErrorMessage)) {
-      return <StyledCenteredState>{unlinkedErrorMessage}</StyledCenteredState>;
+      return (
+        <Callout role="alert" status="error" title={unlinkedErrorMessage} />
+      );
     }
 
     return (
@@ -146,7 +135,7 @@ export const TeamsUserLinksSettings = () => {
     <StyledContainer>
       {!isPermissionLoading && !canManage && (
         <Callout
-          variant="warning"
+          status="warning"
           title={t('You need the roles permission')}
           description={t(
             'Only members with the roles permission can create or change Teams user links. You can review the existing links below.',
@@ -155,7 +144,7 @@ export const TeamsUserLinksSettings = () => {
       )}
       {shouldWarnAboutAutoMatch && (
         <Callout
-          variant="warning"
+          status="warning"
           title={t('Email auto-link did not finish')}
           description={t(
             'The last automatic email match failed before linking everyone. Press Auto-link by email below to run it again.',
@@ -173,7 +162,9 @@ export const TeamsUserLinksSettings = () => {
           {renderUnlinkedTeamsUsers()}
           <StyledMatchAction>
             {isDefined(matchSummary) && (
-              <StyledMatchSummary>{matchSummary}</StyledMatchSummary>
+              <Text size="xs" color="secondary">
+                {matchSummary}
+              </Text>
             )}
             <Button
               type="button"

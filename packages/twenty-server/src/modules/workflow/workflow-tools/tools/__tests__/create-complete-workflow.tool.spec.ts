@@ -5,6 +5,7 @@ import {
   WorkflowVersionStepException,
   WorkflowVersionStepExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
+import { createMockIfElseStep } from 'src/modules/workflow/workflow-executor/utils/create-mock-workflow-steps.util';
 import { type WorkflowAiAgentActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/types/workflow-ai-agent-action-input.type';
 import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
@@ -197,6 +198,31 @@ describe('createCreateCompleteWorkflowTool', () => {
     );
 
     expect(result.success).toBe(false);
+    expect(
+      coreWorkflowMutationService.createWorkflowWithContent,
+    ).not.toHaveBeenCalled();
+  });
+
+  it('refuses an If/Else step without an else branch, creating nothing', async () => {
+    const { tool, coreWorkflowMutationService } = buildTool();
+
+    const result = await tool.execute(
+      buildInput({
+        steps: [
+          createMockIfElseStep(STEP_ID, [
+            { id: 'if', filterGroupId: 'group-a', nextStepIds: [] },
+            { id: 'else-if', filterGroupId: 'group-b', nextStepIds: [] },
+          ]),
+        ],
+      }),
+    );
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: false,
+        message: expect.stringContaining('must end with an else branch'),
+      }),
+    );
     expect(
       coreWorkflowMutationService.createWorkflowWithContent,
     ).not.toHaveBeenCalled();

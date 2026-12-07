@@ -25,6 +25,7 @@ describe('planTeamsDirectoryMatch', () => {
           teamsUserAadObjectId: 'aad-ada',
           workspaceMemberId: 'member-ada',
           displayName: 'Ada',
+          email: 'Ada@twenty.com',
         },
       ],
       alreadyLinkedCount: 1,

@@ -62,6 +62,7 @@ import { V2_66_UpgradeVersionCommandModule } from 'src/database/commands/upgrade
 import { V2_67_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-67/2-67-upgrade-version-command.module';
 import { V2_68_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-68/2-68-upgrade-version-command.module';
 import { V2_70_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-70/2-70-upgrade-version-command.module';
+import { V2_71_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-71/2-71-upgrade-version-command.module';
 import { V2_4_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-4/2-4-upgrade-version-command.module';
 import { V2_5_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-5/2-5-upgrade-version-command.module';
 import { V2_7_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-version-command/2-7/2-7-upgrade-version-command.module';
@@ -137,6 +138,7 @@ import { V2_9_UpgradeVersionCommandModule } from 'src/database/commands/upgrade-
     V2_67_UpgradeVersionCommandModule,
     V2_68_UpgradeVersionCommandModule,
     V2_70_UpgradeVersionCommandModule,
+    V2_71_UpgradeVersionCommandModule,
   ],
 })
 export class WorkspaceCommandProviderModule {}
