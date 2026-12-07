@@ -157,14 +157,20 @@ export const AiChatNewThreadRecipientField = () => {
   );
   const isChipSelected = (chipKey: string) => selectedChipKeys.has(chipKey);
 
-  const selectChip = (chipKey: string) =>
+  const selectChip = (chipKey: string) => {
+    addRecipientsInputRef.current?.focus();
     selectChipAtIndex(chipKeys.indexOf(chipKey));
+  };
 
-  const toggleChipSelection = (chipKey: string) =>
+  const toggleChipSelection = (chipKey: string) => {
+    addRecipientsInputRef.current?.focus();
     toggleChipSelectionAtIndex(chipKeys.indexOf(chipKey));
+  };
 
-  const extendChipSelectionTo = (chipKey: string) =>
+  const extendChipSelectionTo = (chipKey: string) => {
+    addRecipientsInputRef.current?.focus();
     extendChipSelectionToIndex(chipKeys.indexOf(chipKey));
+  };
 
   const {
     isAssistantSuggested,
