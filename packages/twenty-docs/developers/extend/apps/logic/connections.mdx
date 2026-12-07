@@ -572,7 +572,7 @@ const inputSchema: InputJsonSchema = {
 };
 ```
 
-The workflow builder shows it as a list of this app's connections the member can use: their own and those shared with the workspace. Twenty checks the chosen id when the step is saved and rejects another member's personal connection, a connection of another app or provider, and variables. The step then keeps that account in every run, scheduled and record-triggered runs included.
+The workflow builder shows it as a list of this app's connections the member can use: their own and those shared with the workspace. When the step is saved, Twenty rejects a new value that is another member's personal connection, a connection of another app or provider, or a variable. A connection the step already holds stays, so other members can edit the step, and switch it to their own connection, but not back. The step then keeps that account in every run, scheduled and record-triggered runs included.
 
 In the handler, read it with `getAuthorizedConnection` rather than `getConnection`. `getConnection` returns any connection of the app, while `getAuthorizedConnection` only returns one the step was saved with, one shared with the workspace, or one owned by the member running the function, and throws `AppConnectionNotAuthorizedError` otherwise:
 
@@ -594,6 +594,8 @@ const handler = async (
   // Use connection.accessToken to send the message.
 };
 ```
+
+Connection inputs ship with Twenty 2.70.0: declare `"engines": { "twenty": ">=2.70.0" }` in your app's `package.json`.
 
 </Accordion>
 

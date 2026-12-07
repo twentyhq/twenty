@@ -26,6 +26,7 @@ type NavigationMenuSectionMenuProps = {
     | 'type'
     | 'builtInSectionKey'
     | 'visibleItemLimit'
+    | 'conditionalAvailability'
   >;
 };
 

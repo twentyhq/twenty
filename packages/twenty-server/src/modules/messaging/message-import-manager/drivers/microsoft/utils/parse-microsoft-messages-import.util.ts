@@ -10,6 +10,7 @@ export const parseMicrosoftMessagesImportError = (
     statusCode: number;
     message?: string;
     code?: string;
+    retryAfter?: string;
   },
   options?: { cause?: Error },
 ): MessageImportDriverException => {
@@ -48,9 +49,17 @@ export const parseMicrosoftMessagesImportError = (
     );
   }
 
+  const retryAfterSeconds = Number(error.retryAfter);
+
   return new MessageImportDriverException(
     `Microsoft Graph API ${error.code} ${error.statusCode} error: ${error.message}`,
     MessageImportDriverExceptionCode.TEMPORARY_ERROR,
-    { cause: options?.cause },
+    {
+      cause: options?.cause,
+      throttleRetryAfter:
+        error.statusCode === 429 && retryAfterSeconds > 0
+          ? new Date(Date.now() + retryAfterSeconds * 1000)
+          : undefined,
+    },
   );
 };

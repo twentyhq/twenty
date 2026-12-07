@@ -1,3 +1,4 @@
+import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -36,12 +37,14 @@ export const useOpenRecordInSidePanel = () => {
       tab,
       isNewRecord = false,
       resetNavigationStack = false,
+      onDestinationPageInitialization,
     }: {
       recordId: string;
       objectNameSingular: string;
       tab?: string;
       isNewRecord?: boolean;
       resetNavigationStack?: boolean;
+      onDestinationPageInitialization?: OnDestinationPageInitialization;
     }) => {
       if (isMobile) {
         // Mobile escapes the panel router and cannot hand its hash to the main navigator, so seed the main tab
@@ -82,10 +85,10 @@ export const useOpenRecordInSidePanel = () => {
             objectRecordId: recordId,
           },
           undefined,
-          { surface: 'main' },
+          { surface: 'main', onDestinationPageInitialization },
         );
 
-        return null;
+        return;
       }
 
       const navigationStack = store.get(sidePanelNavigationStackState.atom);
@@ -113,7 +116,9 @@ export const useOpenRecordInSidePanel = () => {
           });
         }
 
-        return currentNavigationStackItem.pageId;
+        onDestinationPageInitialization?.(currentNavigationStackItem.pageId);
+
+        return;
       }
 
       const objectMetadataItem = store.get(
@@ -140,7 +145,7 @@ export const useOpenRecordInSidePanel = () => {
       });
 
       if (!isDefined(pageComponentInstanceId)) {
-        return null;
+        return;
       }
 
       if (objectNameSingular === StandardObjectNameSingular.WorkflowRun) {
@@ -162,8 +167,7 @@ export const useOpenRecordInSidePanel = () => {
         }
       }
 
-      // Callers seeding state for the record need the panel page's own context store instance
-      return pageComponentInstanceId;
+      onDestinationPageInitialization?.(pageComponentInstanceId);
     },
     [
       closeSidePanelMenu,

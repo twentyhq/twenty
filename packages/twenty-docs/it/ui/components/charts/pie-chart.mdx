@@ -1,0 +1,39 @@
+---
+title: Grafico a torta
+description: Mostra come un totale è suddiviso tra le categorie in un grafico ad anello.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import PieChartReference from '/snippets/ui/generated/components/charts/pie-chart.mdx';
+
+## Panoramica
+
+`PieChart` disegna un grafico a ciambella con una fetta per categoria, una legenda e un tooltip con la quota di ciascuna fetta. Riempie il proprio contenitore, quindi assegna un'altezza al genitore. I colori e `formatValue` funzionano come in [BarChart](/it/ui/components/charts/bar-chart).
+
+<StoryEmbed storyId="ui-components-charts-piechart--display" title="Esempio di grafico a torta" height={340} />
+
+## Utilizzo
+
+```tsx
+import { PieChart } from 'twenty-ui/components/charts';
+
+const DEALS_BY_STAGE = [
+  { category: 'Qualification', value: 18 },
+  { category: 'Proposal', value: 11 },
+  { category: 'Won', value: 5, color: 'green' as const },
+];
+
+export const DealsChart = () => (
+  <div style={{ height: 320 }}>
+    <PieChart data={DEALS_BY_STAGE} centerValue="34" centerLabel="Deals" />
+  </div>
+);
+```
+
+## Metrica centrale
+
+`centerValue` e `centerLabel` mostrano un riepilogo al centro del grafico a ciambella, ad esempio il totale. Formatta `centerValue` autonomamente; il grafico lo mostra così com'è.
+
+<PieChartReference />
