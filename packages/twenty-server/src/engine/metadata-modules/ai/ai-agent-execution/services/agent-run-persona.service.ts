@@ -43,12 +43,13 @@ export class AgentRunPersonaService {
     spec: AgentRunPersonaSpec;
   }): Promise<ResolvedAgentRunPersona> {
     if (spec.agentId === null) {
-      await this.findApplicationOrThrow({
-        workspaceId,
-        applicationId: spec.inlineConfig.applicationId,
+      return resolveAgentRunPersonaFromInlineConfig({
+        inlineConfig: spec.inlineConfig,
+        application: await this.findApplicationOrThrow({
+          workspaceId,
+          applicationId: spec.inlineConfig.applicationId,
+        }),
       });
-
-      return resolveAgentRunPersonaFromInlineConfig(spec.inlineConfig);
     }
 
     const agent = await this.agentRepository.findOne(workspaceId, {
@@ -74,13 +75,12 @@ export class AgentRunPersonaService {
       );
     }
 
-    await this.findApplicationOrThrow({
-      workspaceId,
-      applicationId: effectiveAgent.applicationId,
-    });
-
     return resolveAgentRunPersonaFromAgent({
       agent: effectiveAgent,
+      application: await this.findApplicationOrThrow({
+        workspaceId,
+        applicationId: effectiveAgent.applicationId,
+      }),
       ...(await this.resolveAgentRoleGrants({
         workspaceId,
         agentId: effectiveAgent.id,
@@ -93,7 +93,7 @@ export class AgentRunPersonaService {
     workspaceId,
     persona: {
       agentId,
-      applicationId,
+      application,
       permissions: { scope, explicitObjectGrants },
     },
     authContext,
@@ -101,7 +101,7 @@ export class AgentRunPersonaService {
     workspaceId: string;
     persona: Pick<
       ResolvedAgentRunPersona,
-      'agentId' | 'applicationId' | 'permissions'
+      'agentId' | 'application' | 'permissions'
     >;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<WorkspaceAuthContext | undefined> {
@@ -116,10 +116,7 @@ export class AgentRunPersonaService {
     const narrowing = {
       authContext,
       agentId: agentId ?? undefined,
-      application:
-        isDefined(agentId) && isDefined(applicationId)
-          ? await this.findApplicationOrThrow({ workspaceId, applicationId })
-          : undefined,
+      application: isDefined(agentId) ? application : undefined,
     };
 
     if (!isDefined(scope)) {

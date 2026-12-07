@@ -138,7 +138,7 @@ export class AiAgentWorkflowAction implements WorkflowAction {
     this.workflowExecutionContextService.assertRunApplicationCanTriggerStepTargetOrThrow(
       {
         executionContext,
-        targetApplicationId: persona.applicationId,
+        targetApplicationId: persona.application.id,
         targetLabel: `The agent of step "${step.name}"`,
       },
     );
