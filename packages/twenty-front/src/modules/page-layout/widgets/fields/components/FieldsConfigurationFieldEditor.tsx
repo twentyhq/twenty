@@ -7,6 +7,7 @@ import { LightIconButton } from 'twenty-ui/components/input';
 import { IconEye, IconEyeOff, IconEyeX } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useLingui } from '@lingui/react/macro';
+import { type MouseEvent } from 'react';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type FieldsConfigurationFieldEditorProps = {
@@ -31,7 +32,20 @@ export const FieldsConfigurationFieldEditor = ({
   );
   const isVisible = field.isVisible ?? true;
   const VisibilityIcon = isVisible ? IconEye : IconEyeOff;
+  const toggleVisibilityLabel = isVisible ? t`Hide field` : t`Show field`;
   const FieldIcon = getIcon(fieldMetadata.icon);
+
+  const handleVisibilityClick = (event: MouseEvent) => {
+    event.stopPropagation();
+
+    if (isConditionalAvailabilityEnabled) {
+      onOpenVisibility();
+
+      return;
+    }
+
+    onToggleVisibility();
+  };
 
   return (
     <DraggableListRow
@@ -45,27 +59,16 @@ export const FieldsConfigurationFieldEditor = ({
       hasIconBackground
       actionsVisibility="always"
       actions={
-        isConditionalAvailabilityEnabled ? (
-          <LightIconButton
-            aria-label={t`Visibility`}
-            onClick={(event) => {
-              event.stopPropagation();
-              onOpenVisibility();
-            }}
-          >
-            {hasConditionalAvailability ? <IconEyeX /> : <VisibilityIcon />}
-          </LightIconButton>
-        ) : (
-          <LightIconButton
-            aria-label={isVisible ? t`Hide field` : t`Show field`}
-            onClick={(event) => {
-              event.stopPropagation();
-              onToggleVisibility();
-            }}
-          >
-            <VisibilityIcon />
-          </LightIconButton>
-        )
+        <LightIconButton
+          aria-label={
+            isConditionalAvailabilityEnabled
+              ? t`Visibility`
+              : toggleVisibilityLabel
+          }
+          onClick={handleVisibilityClick}
+        >
+          {hasConditionalAvailability ? <IconEyeX /> : <VisibilityIcon />}
+        </LightIconButton>
       }
     >
       {fieldMetadata.label}

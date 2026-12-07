@@ -1,8 +1,20 @@
 import { EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT } from '@/conditional-availability/conditional-availability-user-context/constants/EmptyConditionalAvailabilityCurrentUserContext';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { type FieldsWidgetGroup } from '@/page-layout/widgets/fields/types/FieldsWidgetGroup';
+import {
+  type FieldsWidgetGroup,
+  type FieldsWidgetGroupField,
+} from '@/page-layout/widgets/fields/types/FieldsWidgetGroup';
 import { filterFieldsWidgetGroupsByConditionalAvailability } from '@/page-layout/widgets/fields/utils/filterFieldsWidgetGroupsByConditionalAvailability';
-import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import {
+  type ConditionalEvaluationNode,
+  buildDeviceConditionalEvaluationNode,
+} from 'twenty-shared/conditional-evaluation';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
+
+const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow(
+  StandardObjectNameSingular.Company,
+);
 
 const context = {
   ...EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
@@ -10,21 +22,32 @@ const context = {
   selectedRecords: [],
 };
 
-const makeField = (
-  id: string,
-  overrides: Partial<FieldsWidgetGroup['fields'][number]> = {},
-): FieldsWidgetGroup['fields'][number] => ({
-  fieldMetadataItem: { id } as FieldMetadataItem,
+const makeField = ({
+  fieldName,
+  conditionalAvailability,
+  globalIndex = 0,
+}: {
+  fieldName: string;
+  conditionalAvailability?: ConditionalEvaluationNode;
+  globalIndex?: number;
+}): FieldsWidgetGroupField => ({
+  fieldMetadataItem: getMockFieldMetadataItemOrThrow({
+    objectMetadataItem: companyObjectMetadataItem,
+    fieldName,
+  }),
   position: 0,
   isVisible: true,
-  globalIndex: 0,
-  ...overrides,
+  globalIndex,
+  conditionalAvailability,
 });
 
-const makeGroup = (
-  id: string,
-  fields: FieldsWidgetGroup['fields'],
-): FieldsWidgetGroup => ({
+const makeGroup = ({
+  id,
+  fields,
+}: {
+  id: string;
+  fields: FieldsWidgetGroupField[];
+}): FieldsWidgetGroup => ({
   id,
   name: id,
   position: 0,
@@ -39,14 +62,26 @@ describe('filterFieldsWidgetGroupsByConditionalAvailability', () => {
 
     const result = filterFieldsWidgetGroupsByConditionalAvailability({
       groups: [
-        makeGroup('general', [
-          makeField('name'),
-          makeField('phone', { conditionalAvailability: mobileOnly }),
-          makeField('email', { globalIndex: 2 }),
-        ]),
-        makeGroup('mobile', [
-          makeField('address', { conditionalAvailability: mobileOnly }),
-        ]),
+        makeGroup({
+          id: 'general',
+          fields: [
+            makeField({ fieldName: 'name' }),
+            makeField({
+              fieldName: 'domainName',
+              conditionalAvailability: mobileOnly,
+            }),
+            makeField({ fieldName: 'employees', globalIndex: 2 }),
+          ],
+        }),
+        makeGroup({
+          id: 'mobile',
+          fields: [
+            makeField({
+              fieldName: 'address',
+              conditionalAvailability: mobileOnly,
+            }),
+          ],
+        }),
       ],
       context,
       fields: [],
@@ -56,7 +91,7 @@ describe('filterFieldsWidgetGroupsByConditionalAvailability', () => {
       result.map((group) => ({
         id: group.id,
         fields: group.fields.map((field) => [
-          field.fieldMetadataItem.id,
+          field.fieldMetadataItem.name,
           field.globalIndex,
         ]),
       })),
@@ -65,7 +100,7 @@ describe('filterFieldsWidgetGroupsByConditionalAvailability', () => {
         id: 'general',
         fields: [
           ['name', 0],
-          ['email', 1],
+          ['employees', 1],
         ],
       },
     ]);

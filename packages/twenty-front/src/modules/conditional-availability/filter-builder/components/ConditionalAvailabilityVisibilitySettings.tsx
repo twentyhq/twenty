@@ -60,14 +60,19 @@ export const ConditionalAvailabilityVisibilitySettings = ({
         : null,
     );
 
-  const hasCustomRule =
-    isDefined(defaultFilterGroup) || isDefined(conditionalAvailability);
+  const getVisibility = (): Visibility => {
+    if (isHidden) {
+      return 'HIDDEN';
+    }
 
-  const visibility: Visibility = isHidden
-    ? 'HIDDEN'
-    : hasCustomRule
-      ? 'CUSTOM_RULE'
-      : 'EVERYONE';
+    if (isDefined(defaultFilterGroup) || isDefined(conditionalAvailability)) {
+      return 'CUSTOM_RULE';
+    }
+
+    return 'EVERYONE';
+  };
+
+  const visibility = getVisibility();
 
   const handleVisibilityChange = (nextVisibility: Visibility) => {
     switch (nextVisibility) {

@@ -17,7 +17,6 @@ export const getSidePanelSubPageTitle = (
     case SidePanelSubPages.PageLayoutFieldRelationTableFields:
       return t`Fields`;
     case SidePanelSubPages.PageLayoutWidgetVisibility:
-      return t`Visibility`;
     case SidePanelSubPages.PageLayoutFieldVisibility:
       return t`Visibility`;
     default:
