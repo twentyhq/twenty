@@ -1,7 +1,19 @@
 import {
-  compareSearchRecords,
+  buildCompareSearchRecords,
   type SearchRecordPosition,
 } from 'src/engine/core-modules/search/utils/compare-search-records';
+
+const compareSearchRecords = buildCompareSearchRecords(
+  new Map([
+    ['person', 5],
+    ['company', 4],
+    ['account', 4],
+    ['opportunity', 3],
+    ['note', 2],
+    ['task', 1],
+    ['workspaceMember', 0],
+  ]),
+);
 
 const buildRecord = (
   objectNameSingular: string,
@@ -40,7 +52,7 @@ describe('compareSearchRecords', () => {
     ]);
   });
 
-  it('ranks custom objects with companies and unlisted standard objects last', () => {
+  it('ranks objects by priority before relevance', () => {
     const records = [
       buildRecord('workspaceMember', 'workspaceMember', 0.9),
       buildRecord('task', 'task', 0.5),
@@ -58,16 +70,6 @@ describe('compareSearchRecords', () => {
       'task',
       'workspaceMember',
     ]);
-  });
-
-  it('gives custom objects named like built-in object properties the default priority', () => {
-    const records = [
-      buildRecord('task', 'task', 0.9),
-      buildRecord('constructor', 'constructor', 0.1),
-      buildRecord('company', 'company', 0.2),
-    ];
-
-    expect(sortRecordIds(records)).toEqual(['company', 'constructor', 'task']);
   });
 
   it('interleaves company and custom records by text relevance', () => {

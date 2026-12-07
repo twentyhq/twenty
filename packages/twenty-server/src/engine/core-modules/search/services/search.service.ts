@@ -36,7 +36,7 @@ import {
 } from 'src/engine/core-modules/search/exceptions/search.exception';
 import { type RecordsWithObjectMetadataItem } from 'src/engine/core-modules/search/types/records-with-object-metadata-item.type';
 import { type SearchCursor } from 'src/engine/core-modules/search/types/search-cursor.type';
-import { compareSearchRecords } from 'src/engine/core-modules/search/utils/compare-search-records';
+import { buildCompareSearchRecords } from 'src/engine/core-modules/search/utils/compare-search-records';
 import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/decode-search-cursor-or-throw';
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
 import { getObjectPriorityRank } from 'src/engine/core-modules/search/utils/get-object-priority-rank';
@@ -99,6 +99,13 @@ export class SearchService {
       flatObjectMetadataMaps.byUniversalIdentifier,
     ).filter(isDefined);
 
+    const objectPriorityRankByNameSingular = new Map<string, number>(
+      flatObjectMetadatas.map((flatObjectMetadata) => [
+        flatObjectMetadata.nameSingular,
+        getObjectPriorityRank(flatObjectMetadata),
+      ]),
+    );
+
     const filteredObjectMetadataItems = this.filterObjectMetadataItems({
       flatObjectMetadatas,
       includedObjectNameSingulars: includedObjectNameSingulars ?? [],
@@ -109,6 +116,7 @@ export class SearchService {
       await this.getAllRecordsWithObjectMetadataItems({
         flatObjectMetadatas: filteredObjectMetadataItems,
         flatFieldMetadataMaps,
+        objectPriorityRankByNameSingular,
         searchInput,
         limit,
         filter,
@@ -119,6 +127,7 @@ export class SearchService {
 
     return await this.computeSearchObjectResults({
       recordsWithObjectMetadataItems: allRecordsWithObjectMetadataItems,
+      objectPriorityRankByNameSingular,
       flatFieldMetadataMaps,
       workspaceId,
       limit,
@@ -130,6 +139,7 @@ export class SearchService {
   async getAllRecordsWithObjectMetadataItems({
     flatObjectMetadatas,
     flatFieldMetadataMaps,
+    objectPriorityRankByNameSingular,
     includedObjectNameSingulars,
     excludedObjectNameSingulars,
     searchInput,
@@ -139,6 +149,7 @@ export class SearchService {
   }: {
     flatObjectMetadatas: FlatObjectMetadata[];
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    objectPriorityRankByNameSingular: Map<string, number>;
   } & SearchArgs) {
     const filteredObjectMetadataItems = this.filterObjectMetadataItems({
       flatObjectMetadatas,
@@ -171,6 +182,7 @@ export class SearchService {
                   entityManager: repository,
                   flatObjectMetadata,
                   flatFieldMetadataMaps,
+                  objectPriorityRankByNameSingular,
                   searchInput,
                   searchTerms: formatSearchTerms(searchInput, 'and'),
                   searchTermsOr: formatSearchTerms(searchInput, 'or'),
@@ -248,6 +260,7 @@ export class SearchService {
     entityManager,
     flatObjectMetadata,
     flatFieldMetadataMaps,
+    objectPriorityRankByNameSingular,
     searchInput,
     searchTerms,
     searchTermsOr,
@@ -258,6 +271,7 @@ export class SearchService {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    objectPriorityRankByNameSingular: Map<string, number>;
     searchInput: string;
     searchTerms: string;
     searchTermsOr: string;
@@ -269,6 +283,7 @@ export class SearchService {
       entityManager,
       flatObjectMetadata,
       flatFieldMetadataMaps,
+      objectPriorityRankByNameSingular,
       searchTerms,
       searchTermsOr,
       limit,
@@ -300,6 +315,7 @@ export class SearchService {
     entityManager,
     flatObjectMetadata,
     flatFieldMetadataMaps,
+    objectPriorityRankByNameSingular,
     searchTerms,
     searchTermsOr,
     limit,
@@ -309,6 +325,7 @@ export class SearchService {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    objectPriorityRankByNameSingular: Map<string, number>;
     searchTerms: string;
     searchTermsOr: string;
     limit: number;
@@ -319,10 +336,15 @@ export class SearchService {
       ? decodeSearchCursorOrThrow(after)
       : undefined;
 
+    const priorityRankDifferenceWithCursor = isDefined(cursor)
+      ? getObjectPriorityRank(flatObjectMetadata) -
+        (objectPriorityRankByNameSingular.get(cursor.lastObjectNameSingular) ??
+          0)
+      : undefined;
+
     if (
-      isDefined(cursor) &&
-      getObjectPriorityRank(flatObjectMetadata.nameSingular) >
-        getObjectPriorityRank(cursor.lastObjectNameSingular)
+      isDefined(priorityRankDifferenceWithCursor) &&
+      priorityRankDifferenceWithCursor > 0
     ) {
       return [];
     }
@@ -365,12 +387,15 @@ export class SearchService {
 
     const tsRankExpr = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
 
-    const cursorWhereCondition = this.computeCursorWhereCondition({
-      cursor,
-      objectNameSingular: flatObjectMetadata.nameSingular,
-      tsRankExpr,
-      tsRankCDExpr,
-    });
+    const cursorWhereCondition =
+      isDefined(cursor) && priorityRankDifferenceWithCursor === 0
+        ? this.computeCursorWhereCondition({
+            cursor,
+            objectNameSingular: flatObjectMetadata.nameSingular,
+            tsRankExpr,
+            tsRankCDExpr,
+          })
+        : undefined;
 
     const [firstField, ...remainingFields] = fieldsToSelect;
 
@@ -556,19 +581,11 @@ export class SearchService {
     tsRankExpr,
     tsRankCDExpr,
   }: {
-    cursor?: SearchCursor;
+    cursor: SearchCursor;
     objectNameSingular: string;
     tsRankExpr: string;
     tsRankCDExpr: string;
   }) {
-    if (
-      !isDefined(cursor) ||
-      getObjectPriorityRank(objectNameSingular) <
-        getObjectPriorityRank(cursor.lastObjectNameSingular)
-    ) {
-      return undefined;
-    }
-
     const { lastRanks, lastObjectNameSingular, lastRecordId } = cursor;
 
     return new Brackets((qb) => {
@@ -811,6 +828,7 @@ export class SearchService {
 
   async computeSearchObjectResults({
     recordsWithObjectMetadataItems,
+    objectPriorityRankByNameSingular,
     flatFieldMetadataMaps,
     workspaceId,
     limit,
@@ -818,6 +836,7 @@ export class SearchService {
     locale,
   }: {
     recordsWithObjectMetadataItems: RecordsWithObjectMetadataItem[];
+    objectPriorityRankByNameSingular: Map<string, number>;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     workspaceId: string;
     limit: number;
@@ -881,7 +900,7 @@ export class SearchService {
     const searchRecords = await Promise.all(recordPromises);
 
     const sortedRecords = searchRecords
-      .sort(compareSearchRecords)
+      .sort(buildCompareSearchRecords(objectPriorityRankByNameSingular))
       .slice(0, limit);
 
     const hasNextPage = searchRecords.length > limit;
