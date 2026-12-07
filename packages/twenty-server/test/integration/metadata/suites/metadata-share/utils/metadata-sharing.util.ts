@@ -17,11 +17,6 @@ const buildWorkflowMetadata = (coreWorkflowId: string) => ({
   metadataId: coreWorkflowId,
 });
 
-const buildMemberPrincipal = (userWorkspaceId: string) => ({
-  principalType: 'USER_WORKSPACE',
-  principalId: userWorkspaceId,
-});
-
 export const findWorkflowSharing = ({
   coreWorkflowId,
   token,
@@ -32,8 +27,7 @@ export const findWorkflowSharing = ({
         query MetadataSharing($metadata: ShareableMetadataInput!) {
           metadataSharing(metadata: $metadata) {
             shares {
-              principalType
-              principalId
+              sharedToUserWorkspaceId
             }
           }
         }
@@ -53,19 +47,21 @@ export const shareWorkflowWithMember = ({
       query: gql`
         mutation SetMetadataShare(
           $metadata: ShareableMetadataInput!
-          $principal: MetadataSharePrincipalInput!
+          $sharedToUserWorkspaceId: UUID!
         ) {
-          setMetadataShare(metadata: $metadata, principal: $principal) {
+          setMetadataShare(
+            metadata: $metadata
+            sharedToUserWorkspaceId: $sharedToUserWorkspaceId
+          ) {
             shares {
-              principalType
-              principalId
+              sharedToUserWorkspaceId
             }
           }
         }
       `,
       variables: {
         metadata: buildWorkflowMetadata(coreWorkflowId),
-        principal: buildMemberPrincipal(userWorkspaceId),
+        sharedToUserWorkspaceId: userWorkspaceId,
       },
     },
     token,
@@ -81,19 +77,21 @@ export const unshareWorkflowWithMember = ({
       query: gql`
         mutation RemoveMetadataShare(
           $metadata: ShareableMetadataInput!
-          $principal: MetadataSharePrincipalInput!
+          $sharedToUserWorkspaceId: UUID!
         ) {
-          removeMetadataShare(metadata: $metadata, principal: $principal) {
+          removeMetadataShare(
+            metadata: $metadata
+            sharedToUserWorkspaceId: $sharedToUserWorkspaceId
+          ) {
             shares {
-              principalType
-              principalId
+              sharedToUserWorkspaceId
             }
           }
         }
       `,
       variables: {
         metadata: buildWorkflowMetadata(coreWorkflowId),
-        principal: buildMemberPrincipal(userWorkspaceId),
+        sharedToUserWorkspaceId: userWorkspaceId,
       },
     },
     token,

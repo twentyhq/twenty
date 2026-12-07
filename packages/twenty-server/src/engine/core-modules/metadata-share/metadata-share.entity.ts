@@ -3,17 +3,20 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
+  Relation,
   UpdateDateColumn,
 } from 'typeorm';
 
-import { MetadataSharePrincipalType } from 'src/engine/core-modules/metadata-share/enums/metadata-share-principal-type.enum';
+import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/workspace-related-entity.type';
 
 @Entity({ name: 'metadataShare', schema: 'core' })
 @Index(
   'IDX_METADATA_SHARE_UNIQUE',
-  ['workspaceId', 'metadataName', 'metadataId', 'principalType', 'principalId'],
+  ['workspaceId', 'metadataName', 'metadataId', 'sharedToUserWorkspaceId'],
   { unique: true },
 )
 export class MetadataShareEntity extends WorkspaceRelatedEntity {
@@ -26,11 +29,16 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
   @Column({ type: 'uuid' })
   metadataId: string;
 
-  @Column({ type: 'varchar' })
-  principalType: MetadataSharePrincipalType;
-
+  @Index('IDX_METADATA_SHARE_SHARED_TO_USER_WORKSPACE_ID')
   @Column({ type: 'uuid' })
-  principalId: string;
+  sharedToUserWorkspaceId: string;
+
+  @ManyToOne(() => UserWorkspaceEntity, { onDelete: 'CASCADE' })
+  @JoinColumn({
+    name: 'sharedToUserWorkspaceId',
+    foreignKeyConstraintName: 'FK_METADATA_SHARE_SHARED_TO_USER_WORKSPACE_ID',
+  })
+  sharedToUserWorkspace: Relation<UserWorkspaceEntity>;
 
   @Column({ type: 'uuid' })
   createdByUserWorkspaceId: string;

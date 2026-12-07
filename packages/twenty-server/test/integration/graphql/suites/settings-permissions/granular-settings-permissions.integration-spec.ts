@@ -12,6 +12,7 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
+import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const client = request(`http://localhost:${APP_PORT}`);
@@ -282,7 +283,7 @@ describe('Granular settings permissions', () => {
       const findOneApplicationQuery = {
         query: `
           query FindOneApplication {
-            findOneApplication(id: "20202020-1c25-4d02-bf25-6aeccf7ea419") {
+            findOneApplication(universalIdentifier: "${TWENTY_STANDARD_APPLICATION.universalIdentifier}") {
               applicationVariables {
                 key
                 value

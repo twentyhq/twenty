@@ -2,9 +2,6 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { assertUnreachable } from 'twenty-shared/utils';
-
-import { MetadataSharePrincipalType } from 'src/engine/core-modules/metadata-share/enums/metadata-share-principal-type.enum';
 import { type MetadataShareMaps } from 'src/engine/core-modules/metadata-share/types/metadata-share-maps.type';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
@@ -12,7 +9,7 @@ import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/t
 import { type WorkspaceCacheRowsRequirement } from 'src/engine/workspace-cache/types/workspace-cache-rows-requirement.type';
 
 const METADATA_SHARE_ROWS_REQUIREMENT = {
-  metadataShare: ['metadataName', 'metadataId', 'principalType', 'principalId'],
+  metadataShare: ['metadataName', 'metadataId', 'sharedToUserWorkspaceId'],
 } as const satisfies WorkspaceCacheRowsRequirement;
 
 @Injectable()
@@ -31,20 +28,14 @@ export class WorkspaceMetadataShareMapCacheService extends WorkspaceCacheProvide
     for (const {
       metadataName,
       metadataId,
-      principalType,
-      principalId,
+      sharedToUserWorkspaceId,
     } of rows.metadataShare) {
-      switch (principalType) {
-        case MetadataSharePrincipalType.USER_WORKSPACE: {
-          const metadataIdsByMetadataName =
-            (metadataIdsByUserWorkspaceIdAndMetadataName[principalId] ??= {});
+      const metadataIdsByMetadataName =
+        (metadataIdsByUserWorkspaceIdAndMetadataName[
+          sharedToUserWorkspaceId
+        ] ??= {});
 
-          (metadataIdsByMetadataName[metadataName] ??= []).push(metadataId);
-          break;
-        }
-        default:
-          assertUnreachable(principalType);
-      }
+      (metadataIdsByMetadataName[metadataName] ??= []).push(metadataId);
     }
 
     return { metadataIdsByUserWorkspaceIdAndMetadataName };

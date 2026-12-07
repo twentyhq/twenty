@@ -18,8 +18,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
 const JONY_SHARE = {
-  principalType: 'USER_WORKSPACE',
-  principalId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+  sharedToUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
 };
 
 const setMetadataSharingEnabled = (value: boolean) =>
@@ -166,14 +165,14 @@ describe('Metadata sharing', () => {
 
   it.each([
     {
-      principal: 'the creator',
+      recipient: 'the creator',
       userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
     },
     {
-      principal: 'a member of another workspace',
+      recipient: 'a member of another workspace',
       userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE_ACME,
     },
-  ])('refuses to share with $principal', async ({ userWorkspaceId }) => {
+  ])('refuses to share with $recipient', async ({ userWorkspaceId }) => {
     const response = await shareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
       userWorkspaceId,
