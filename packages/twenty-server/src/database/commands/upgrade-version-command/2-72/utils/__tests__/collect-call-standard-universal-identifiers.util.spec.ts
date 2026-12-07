@@ -1,6 +1,6 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
-import { collectCallStandardUniversalIdentifiers } from 'src/database/commands/upgrade-version-command/2-71/utils/collect-call-standard-universal-identifiers.util';
+import { collectCallStandardUniversalIdentifiers } from 'src/database/commands/upgrade-version-command/2-72/utils/collect-call-standard-universal-identifiers.util';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 
 const getUniversalIdentifiers = (

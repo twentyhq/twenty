@@ -8,8 +8,8 @@ import { getStandardFlatEntitiesToCreateOrThrow } from 'src/database/commands/up
 import {
   buildCallFieldCollisionRenameUpdates,
   buildCallObjectCollisionRenameUpdates,
-} from 'src/database/commands/upgrade-version-command/2-71/utils/build-call-metadata-collision-renames.util';
-import { collectCallStandardUniversalIdentifiers } from 'src/database/commands/upgrade-version-command/2-71/utils/collect-call-standard-universal-identifiers.util';
+} from 'src/database/commands/upgrade-version-command/2-72/utils/build-call-metadata-collision-renames.util';
+import { collectCallStandardUniversalIdentifiers } from 'src/database/commands/upgrade-version-command/2-72/utils/collect-call-standard-universal-identifiers.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
@@ -34,9 +34,9 @@ const REQUIRED_OBJECT_NAMES = [
   'workspaceMember',
 ] as const;
 
-@RegisteredWorkspaceCommand('2.71.0', 1796667948866)
+@RegisteredWorkspaceCommand('2.72.0', 1796673776601)
 @Command({
-  name: 'upgrade:2-71:sync-call-standard-objects',
+  name: 'upgrade:2-72:sync-call-standard-objects',
   description:
     'Create the call, callParticipant and callTarget standard objects in existing workspaces',
 })

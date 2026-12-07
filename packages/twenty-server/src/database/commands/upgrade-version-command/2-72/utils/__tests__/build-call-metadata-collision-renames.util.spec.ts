@@ -4,7 +4,7 @@ import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
   buildCallFieldCollisionRenameUpdates,
   buildCallObjectCollisionRenameUpdates,
-} from 'src/database/commands/upgrade-version-command/2-71/utils/build-call-metadata-collision-renames.util';
+} from 'src/database/commands/upgrade-version-command/2-72/utils/build-call-metadata-collision-renames.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
-import { SyncCallStandardObjectsCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-workspace-command-1796667948866-sync-call-standard-objects.command';
+import { SyncCallStandardObjectsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796673776601-sync-call-standard-objects.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
@@ -15,4 +15,4 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
   ],
   providers: [SyncCallStandardObjectsCommand],
 })
-export class V2_71_UpgradeVersionCommandModule {}
+export class V2_72_UpgradeVersionCommandModule {}
