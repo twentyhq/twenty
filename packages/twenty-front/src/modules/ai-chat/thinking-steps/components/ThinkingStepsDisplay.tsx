@@ -2,6 +2,7 @@ import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useReducedMotion } from 'framer-motion';
+import { type ReactNode } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -99,6 +100,22 @@ export const ThinkingStepsDisplay = ({
   const hasChevron = isNonEmptyArray(parts);
   const latestStepsStartIndex = parts.length - latestThinkingSteps.length;
 
+  const renderDurationTimeSlot = (timestamp: ReactNode) => {
+    if (!isDefined(durationLabel)) {
+      return timestamp;
+    }
+
+    return (
+      <ThinkingStepsDurationTimeSlot
+        isExpanded={isExpanded}
+        durationLabel={durationLabel}
+        shouldReduceMotion={shouldReduceMotion}
+      >
+        {timestamp}
+      </ThinkingStepsDurationTimeSlot>
+    );
+  };
+
   return (
     <Collapsible.Root
       open={isExpanded}
@@ -121,15 +138,7 @@ export const ThinkingStepsDisplay = ({
               />
             ) : undefined,
             renderTimestamp: isDefined(durationLabel)
-              ? (timestamp) => (
-                  <ThinkingStepsDurationTimeSlot
-                    isExpanded={isExpanded}
-                    durationLabel={durationLabel}
-                    shouldReduceMotion={shouldReduceMotion}
-                  >
-                    {timestamp}
-                  </ThinkingStepsDurationTimeSlot>
-                )
+              ? renderDurationTimeSlot
               : undefined,
           })}
         </ThinkingStepsHeaderTrigger>
