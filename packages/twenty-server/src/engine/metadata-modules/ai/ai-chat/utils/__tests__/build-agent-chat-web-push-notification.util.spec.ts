@@ -34,6 +34,12 @@ const channelThread = {
   deletedAt: null,
 };
 
+const MESSAGE_EVENT = {
+  kind: 'MESSAGE' as const,
+  lastActivityAt: '2026-11-16T10:00:00.000Z',
+  questionMessageId: null,
+};
+
 const build = (
   overrides: Partial<Parameters<typeof buildAgentChatWebPushNotification>[0]>,
 ) =>
@@ -44,6 +50,8 @@ const build = (
     workspaceMemberById,
     isPreviewEnabled: true,
     assistantDisplayName: 'Scout',
+    preferenceKey: 'FOLLOWED',
+    event: MESSAGE_EVENT,
     ...overrides,
   });
 
@@ -113,5 +121,76 @@ describe('buildAgentChatWebPushNotification', () => {
       url: '/inbox/thread-1',
       tag: 'inbox-thread-1',
     });
+  });
+
+  it('should ask for input with the question as the body', () => {
+    expect(build({ preferenceKey: 'ASSIGNED_INPUT' })).toEqual({
+      title: 'Needs your input',
+      body: 'Ship it on Friday',
+      url: '/inbox/thread-1',
+      tag: 'inbox-thread-1',
+    });
+  });
+
+  it('should keep asking for input but hide the question when the preview is off', () => {
+    expect(
+      build({ preferenceKey: 'ASSIGNED_INPUT', isPreviewEnabled: false }),
+    ).toEqual({
+      title: 'Needs your input',
+      body: '',
+      url: '/inbox/thread-1',
+      tag: 'inbox-thread-1',
+    });
+  });
+
+  it('should name the member who assigned the chat', () => {
+    expect(
+      build({
+        preferenceKey: 'ASSIGNED',
+        event: {
+          kind: 'ASSIGNMENT',
+          assigneeWorkspaceMemberId: ME,
+          assignerWorkspaceMemberId: FELIX,
+          assignedAt: '2026-11-16T10:05:00.000Z',
+        },
+      }),
+    ).toEqual({
+      title: 'Felix Martin assigned you',
+      body: 'Roadmap',
+      url: '/inbox/thread-1',
+      tag: 'inbox-thread-1',
+    });
+  });
+
+  it('should say the chat was assigned without naming anyone when the preview is off', () => {
+    expect(
+      build({
+        preferenceKey: 'ASSIGNED',
+        event: {
+          kind: 'ASSIGNMENT',
+          assigneeWorkspaceMemberId: ME,
+          assignerWorkspaceMemberId: FELIX,
+          assignedAt: '2026-11-16T10:05:00.000Z',
+        },
+        isPreviewEnabled: false,
+      }),
+    ).toEqual({
+      title: 'Assigned to you',
+      body: '',
+      url: '/inbox/thread-1',
+      tag: 'inbox-thread-1',
+    });
+  });
+
+  it('should name the sender and the chat for a message in a chat assigned to me', () => {
+    expect(build({ preferenceKey: 'ASSIGNED' }).title).toBe(
+      'Felix Martin in Roadmap',
+    );
+  });
+
+  it('should name the member who mentioned me', () => {
+    expect(build({ preferenceKey: 'MENTION' }).title).toBe(
+      'Felix Martin mentioned you',
+    );
   });
 });

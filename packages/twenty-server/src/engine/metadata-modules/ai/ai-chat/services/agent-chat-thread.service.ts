@@ -572,6 +572,7 @@ export class AgentChatThreadService {
     await this.threadRecordEventService.emitThreadUpdated({
       workspaceId: args.workspaceId,
       threadBefore: thread,
+      workspaceMemberId: args.workspaceMemberId,
     });
   }
 

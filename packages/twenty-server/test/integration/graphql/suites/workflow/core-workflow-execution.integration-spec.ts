@@ -29,6 +29,7 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { answerToolCall } from 'test/integration/graphql/suites/workflow/utils/answer-tool-call.util';
+import { captureAgentChatWebPushNotifications } from 'test/integration/graphql/suites/web-push/utils/capture-agent-chat-web-push-notifications.util';
 import {
   activateCoreWorkflowVersion,
   coreWorkflowGraphqlRequest,
@@ -1382,19 +1383,36 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     it('emits the thread update that opens the question, so the inbox hears of it', async () => {
       mockAgent();
       const getThreadUpdates = spyOnThreadUpdates();
-      const { runId, threadId } = await startAskingRun();
-
-      await expectEventually(async () => {
-        expect(getThreadUpdates(threadId)).toContainEqual(
-          expect.arrayContaining([
-            'lastActivityAt',
-            'pendingQuestionMessageId',
-          ]),
-        );
+      const webPush = await captureAgentChatWebPushNotifications({
+        members: ['JANE'],
       });
 
-      expect((await answer({ threadId })).body.errors).toBeUndefined();
-      await waitForRun(runId, 'COMPLETED');
+      try {
+        const { runId, threadId } = await startAskingRun();
+
+        await expectEventually(async () => {
+          expect(getThreadUpdates(threadId)).toContainEqual(
+            expect.arrayContaining([
+              'lastActivityAt',
+              'pendingQuestionMessageId',
+            ]),
+          );
+        });
+        await expectEventually(async () => {
+          expect(webPush.findNotifications(threadId)).toEqual([
+            expect.objectContaining({
+              userId: USER_DATA_SEED_IDS.JANE,
+              title: 'Needs your input',
+              renotify: true,
+            }),
+          ]);
+        });
+
+        expect((await answer({ threadId })).body.errors).toBeUndefined();
+        await waitForRun(runId, 'COMPLETED');
+      } finally {
+        await webPush.removeSubscriptions();
+      }
     });
 
     it('pauses the run on the question and lets the engine continue the agent, without running the step again', async () => {
