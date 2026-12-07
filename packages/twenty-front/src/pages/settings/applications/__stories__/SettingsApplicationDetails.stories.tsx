@@ -657,7 +657,7 @@ export const PendingPermissionsAwaitApproval: Story = {
     const canvas = within(canvasElement);
 
     expect(
-      await canvas.findByText('Version 2.0.0 asks for', undefined, {
+      await canvas.findByText('Version 2.0.0 asks for more access', undefined, {
         timeout: 3000,
       }),
     ).toBeVisible();

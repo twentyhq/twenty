@@ -64,7 +64,9 @@ export const ApprovableByAdmin: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('Version 2.0.0 asks for')).toBeVisible();
+    expect(
+      await canvas.findByText('Version 2.0.0 asks for more access'),
+    ).toBeVisible();
     expect(canvas.getByRole('button', { name: 'Approve' })).toBeVisible();
   },
 };

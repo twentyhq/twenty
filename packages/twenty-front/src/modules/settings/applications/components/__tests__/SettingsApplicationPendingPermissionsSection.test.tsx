@@ -137,7 +137,7 @@ describe('SettingsApplicationPendingPermissionsSection', () => {
     renderSection([PermissionFlagType.APPLICATIONS, PermissionFlagType.ROLES]);
 
     expect(
-      await screen.findByText('Version 2.0.0 asks for'),
+      await screen.findByText('Version 2.0.0 asks for more access'),
     ).toBeInTheDocument();
     expect(screen.getByText('Read 1 object')).toBeInTheDocument();
     expect(screen.getByText('Use all tools')).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe('SettingsApplicationPendingPermissionsSection', () => {
 
     await waitFor(() =>
       expect(
-        screen.queryByText('Version 2.0.0 asks for'),
+        screen.queryByText('Version 2.0.0 asks for more access'),
       ).not.toBeInTheDocument(),
     );
   });
