@@ -33,6 +33,23 @@ describe('dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides', () 
     ).toEqual(overrides);
   });
 
+  it('should drop an entry the legacy key leaves empty', () => {
+    expect(
+      dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides({
+        [AUTHOR]: { availabilityCoreObjectName: null },
+        [OTHER_AUTHOR]: { label: 'Run' },
+      }),
+    ).toEqual({ [OTHER_AUTHOR]: { label: 'Run' } });
+  });
+
+  it('should return null when no entry is left', () => {
+    expect(
+      dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides({
+        [AUTHOR]: { availabilityCoreObjectName: 'workflow' },
+      }),
+    ).toBeNull();
+  });
+
   it('should keep null overrides', () => {
     expect(
       dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides(null),

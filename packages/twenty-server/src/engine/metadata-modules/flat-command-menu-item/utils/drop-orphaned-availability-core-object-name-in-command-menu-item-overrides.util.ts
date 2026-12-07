@@ -1,4 +1,4 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { type CommandMenuItemOverrides } from 'src/engine/metadata-modules/command-menu-item/entities/command-menu-item.entity';
 import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
@@ -25,15 +25,27 @@ const dropOrphanedLegacyAvailability = (
   return rest;
 };
 
+const isEmptyEntry = (entry: unknown): boolean =>
+  isPlainObject(entry) && Object.keys(entry).length === 0;
+
 // TODO(@thomtrp): remove with the availabilityCoreObjectName column and its sync trigger
 export const dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides =
   (
     overrides: AuthoredOverrides<CommandMenuItemOverridesWithLegacyAvailability> | null,
-  ): AuthoredOverrides<CommandMenuItemOverrides> | null =>
-    isDefined(overrides)
-      ? mapAuthoredOverrideEntries({
-          metadataName: 'commandMenuItem',
-          overrides,
-          mapEntry: dropOrphanedLegacyAvailability,
-        })
-      : overrides;
+  ): AuthoredOverrides<CommandMenuItemOverrides> | null => {
+    if (!isDefined(overrides)) {
+      return overrides;
+    }
+
+    const nonEmptyEntries = Object.entries(
+      mapAuthoredOverrideEntries({
+        metadataName: 'commandMenuItem',
+        overrides,
+        mapEntry: dropOrphanedLegacyAvailability,
+      }),
+    ).filter(([, entry]) => !isEmptyEntry(entry));
+
+    return nonEmptyEntries.length > 0
+      ? Object.fromEntries(nonEmptyEntries)
+      : null;
+  };

@@ -12,6 +12,7 @@ import { FLAT_COMMAND_MENU_ITEM_EDITABLE_PROPERTIES } from 'src/engine/metadata-
 import { type FlatCommandMenuItemMaps } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item-maps.type';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides } from 'src/engine/metadata-modules/flat-command-menu-item/utils/drop-orphaned-availability-core-object-name-in-command-menu-item-overrides.util';
+import { fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/utils/fill-availability-native-page-key-of-cached-flat-command-menu-item.util';
 import { fromCommandMenuItemOverridesToUniversalOverrides } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-overrides-to-universal-overrides.util';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
 import { sanitizeOverridableEntityInput } from 'src/engine/metadata-modules/overrides/utils/sanitize-overridable-entity-input.util';
@@ -34,17 +35,22 @@ export const fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow 
     AllFlatEntityMaps,
     'flatObjectMetadataMaps' | 'flatPageLayoutMaps'
   >): FlatCommandMenuItem => {
-    const existingFlatCommandMenuItem = findFlatEntityByIdInFlatEntityMaps({
+    const cachedFlatCommandMenuItem = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: updateCommandMenuItemInput.id,
       flatEntityMaps: flatCommandMenuItemMaps,
     });
 
-    if (!isDefined(existingFlatCommandMenuItem)) {
+    if (!isDefined(cachedFlatCommandMenuItem)) {
       throw new CommandMenuItemException(
         'Command menu item not found',
         CommandMenuItemExceptionCode.COMMAND_MENU_ITEM_NOT_FOUND,
       );
     }
+
+    const existingFlatCommandMenuItem =
+      fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem(
+        cachedFlatCommandMenuItem,
+      );
 
     const {
       id: _id,
