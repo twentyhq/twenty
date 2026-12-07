@@ -16,7 +16,7 @@ import {
 import type { ObjectLiteral } from 'typeorm';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
-import { findActorMetadataFromAuthContext } from 'src/engine/core-modules/actor/utils/find-actor-metadata-from-auth-context.util';
+import { findEventActorFromAuthContext } from 'src/engine/core-modules/actor/utils/find-event-actor-from-auth-context.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import {
   computeUpdatedFieldsFromDiff,
@@ -53,7 +53,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
   const objectMetadataNameSingular = objectMetadataItem.nameSingular;
   const eventAuthor = {
     ...buildEventAuthorIds(authContext),
-    actor: findActorMetadataFromAuthContext(authContext),
+    actor: findEventActorFromAuthContext(authContext),
   };
 
   let events: (

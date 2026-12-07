@@ -1,4 +1,4 @@
-import { type ActorMetadata } from 'twenty-shared/types';
+import { type ObjectRecordBaseEvent } from 'twenty-shared/database-events';
 import { isDefined } from 'twenty-shared/utils';
 
 import { buildActorMetadataFromAuthContext } from 'src/engine/core-modules/actor/utils/build-actor-metadata-from-auth-context.util';
@@ -7,9 +7,9 @@ import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
-export const findActorMetadataFromAuthContext = (
+export const findEventActorFromAuthContext = (
   authContext: WorkspaceAuthContext | undefined,
-): ActorMetadata | undefined => {
+): ObjectRecordBaseEvent['actor'] => {
   if (
     !isDefined(authContext) ||
     !(
@@ -21,5 +21,7 @@ export const findActorMetadataFromAuthContext = (
     return undefined;
   }
 
-  return buildActorMetadataFromAuthContext(authContext);
+  const { source, context } = buildActorMetadataFromAuthContext(authContext);
+
+  return { source, context };
 };

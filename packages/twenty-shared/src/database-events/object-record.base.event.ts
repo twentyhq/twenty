@@ -15,6 +15,6 @@ export class ObjectRecordBaseEvent<T = object> {
   userId?: string;
   userWorkspaceId?: string;
   workspaceMemberId?: string;
-  actor?: ActorMetadata;
+  actor?: Pick<ActorMetadata, 'source' | 'context'>;
   properties: Properties<T>;
 }
