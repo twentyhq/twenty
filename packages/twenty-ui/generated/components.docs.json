@@ -15207,9 +15207,16 @@
   },
   {
     "name": "AssistantAvatar",
-    "entryPoint": "twenty-ui/components/data-display",
-    "slug": "components/data-display/assistant-avatar",
+    "entryPoint": "twenty-ui/components/assistant-avatar",
+    "slug": "components/assistant-avatar/assistant-avatar",
     "props": [
+      {
+        "name": "activity",
+        "type": "\"busy\" | \"idle\" | \"static\"",
+        "required": false,
+        "defaultValue": "static",
+        "description": "Visual state of the avatar. Idle adds occasional gestures. Busy pulses the eyes and turns the head."
+      },
       {
         "name": "aria-hidden",
         "type": "Booleanish",
@@ -15247,17 +15254,24 @@
       },
       {
         "name": "face",
-        "type": "\"default\" | \"happy\" | \"love\" | \"sleepy\" | \"surprised\" | \"wink\"",
+        "type": "\"curious\" | \"default\" | \"happy\" | \"love\" | \"playful\" | \"sleepy\" | \"surprised\" | \"wink\"",
         "required": false,
         "defaultValue": "default",
         "description": "Expression displayed over the body."
+      },
+      {
+        "name": "followsPointer",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Lets the eyes lead as the head follows the mouse."
       },
       {
         "name": "isAnimated",
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Plays the selected expression's idle loop. Displays the static expression when the browser prefers reduced motion."
+        "description": "Compatibility alias. True selects idle and false selects static when activity is omitted."
       },
       {
         "name": "shape",

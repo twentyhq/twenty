@@ -144,13 +144,13 @@ export const DOCUMENTATION_PATHS = {
   GETTING_STARTED_KEY_FEATURES: '/getting-started/key-features',
   GETTING_STARTED_QUICKSTART: '/getting-started/quickstart',
   UI_ACCESSIBILITY: '/ui/accessibility',
+  UI_COMPONENTS_ASSISTANT_AVATAR_ASSISTANT_AVATAR:
+    '/ui/components/assistant-avatar/assistant-avatar',
   UI_COMPONENTS_CHARTS_BAR_CHART: '/ui/components/charts/bar-chart',
   UI_COMPONENTS_CHARTS_LINE_CHART: '/ui/components/charts/line-chart',
   UI_COMPONENTS_CHARTS_PIE_CHART: '/ui/components/charts/pie-chart',
   UI_COMPONENTS_CODE_EDITOR_CODE_EDITOR:
     '/ui/components/code-editor/code-editor',
-  UI_COMPONENTS_DATA_DISPLAY_ASSISTANT_AVATAR:
-    '/ui/components/data-display/assistant-avatar',
   UI_COMPONENTS_DATA_DISPLAY_AUTO_LINK_TEXT:
     '/ui/components/data-display/auto-link-text',
   UI_COMPONENTS_DATA_DISPLAY_AVATAR_GROUP:
