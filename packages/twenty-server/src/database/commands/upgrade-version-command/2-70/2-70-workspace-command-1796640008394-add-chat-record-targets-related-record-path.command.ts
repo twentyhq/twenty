@@ -12,6 +12,7 @@ import { WorkspaceIteratorService } from 'src/database/commands/command-runners/
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
+import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatRelatedRecordPath } from 'src/engine/metadata-modules/flat-related-record-path/types/flat-related-record-path.type';
 import { getRelatedRecordPathFieldMetadataUniversalIdentifiers } from 'src/engine/metadata-modules/related-record-path/utils/get-related-record-path-field-metadata-universal-identifiers.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -19,20 +20,17 @@ import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/wo
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
+const RECORD_TARGETS_FIELD_UNIVERSAL_IDENTIFIER =
+  STANDARD_OBJECTS.agentChatThread.fields.recordTargets.universalIdentifier;
+
 const CHAT_RECORD_TARGETS_RELATED_RECORD_PATH_UNIVERSAL_IDENTIFIER =
   getRelatedRecordPathUniversalIdentifier({
     applicationUniversalIdentifier:
       TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
     fieldMetadataUniversalIdentifiers: [
-      STANDARD_OBJECTS.agentChatThread.fields.recordTargets.universalIdentifier,
+      RECORD_TARGETS_FIELD_UNIVERSAL_IDENTIFIER,
     ],
   });
-
-const getHopsKey = (
-  hops: Parameters<
-    typeof getRelatedRecordPathFieldMetadataUniversalIdentifiers
-  >[0],
-) => getRelatedRecordPathFieldMetadataUniversalIdentifiers(hops).join(':');
 
 @RegisteredWorkspaceCommand('2.70.0', 1796640008394)
 @Command({
@@ -50,27 +48,21 @@ export class AddChatRecordTargetsRelatedRecordPathCommand extends ProvisionedWor
     super(workspaceIteratorService);
   }
 
-  private standardFlatRelatedRecordPaths: FlatRelatedRecordPath[] | undefined;
+  private standardFlatRelatedRecordPath: FlatRelatedRecordPath | undefined;
 
-  private getStandardFlatRelatedRecordPaths(): FlatRelatedRecordPath[] {
-    if (isDefined(this.standardFlatRelatedRecordPaths)) {
-      return this.standardFlatRelatedRecordPaths;
-    }
+  private getStandardFlatRelatedRecordPathOrThrow(): FlatRelatedRecordPath {
+    this.standardFlatRelatedRecordPath ??=
+      findFlatEntityByUniversalIdentifierOrThrow({
+        universalIdentifier:
+          CHAT_RECORD_TARGETS_RELATED_RECORD_PATH_UNIVERSAL_IDENTIFIER,
+        flatEntityMaps: computeTwentyStandardApplicationAllFlatEntityMaps({
+          now: new Date().toISOString(),
+          workspaceId: v4(),
+          twentyStandardApplicationId: v4(),
+        }).allFlatEntityMaps.flatRelatedRecordPathMaps,
+      });
 
-    const standardFlatRelatedRecordPathByUniversalIdentifier =
-      computeTwentyStandardApplicationAllFlatEntityMaps({
-        now: new Date().toISOString(),
-        workspaceId: v4(),
-        twentyStandardApplicationId: v4(),
-      }).allFlatEntityMaps.flatRelatedRecordPathMaps.byUniversalIdentifier;
-
-    this.standardFlatRelatedRecordPaths = [
-      standardFlatRelatedRecordPathByUniversalIdentifier[
-        CHAT_RECORD_TARGETS_RELATED_RECORD_PATH_UNIVERSAL_IDENTIFIER
-      ],
-    ].filter(isDefined);
-
-    return this.standardFlatRelatedRecordPaths;
+    return this.standardFlatRelatedRecordPath;
   }
 
   override async runOnWorkspace({
@@ -83,32 +75,29 @@ export class AddChatRecordTargetsRelatedRecordPathCommand extends ProvisionedWor
         'flatRelatedRecordPathMaps',
       ]);
 
-    const existingHopsKeys = new Set(
-      Object.values(flatRelatedRecordPathMaps.byUniversalIdentifier)
-        .filter(isDefined)
-        .map(getHopsKey),
-    );
-
-    const missingStandardFlatRelatedRecordPaths =
-      this.getStandardFlatRelatedRecordPaths().filter(
-        (standardFlatRelatedRecordPath) =>
-          !existingHopsKeys.has(getHopsKey(standardFlatRelatedRecordPath)) &&
+    const standardFlatRelatedRecordPath =
+      this.getStandardFlatRelatedRecordPathOrThrow();
+    const isPathExisting = Object.values(
+      flatRelatedRecordPathMaps.byUniversalIdentifier,
+    )
+      .filter(isDefined)
+      .some(
+        (flatRelatedRecordPath) =>
           getRelatedRecordPathFieldMetadataUniversalIdentifiers(
-            standardFlatRelatedRecordPath,
-          ).every(
-            (fieldMetadataUniversalIdentifier) =>
-              flatFieldMetadataMaps.byUniversalIdentifier[
-                fieldMetadataUniversalIdentifier
-              ]?.isActive ?? false,
-          ),
+            flatRelatedRecordPath,
+          ).join(':') === RECORD_TARGETS_FIELD_UNIVERSAL_IDENTIFIER,
       );
+    const isRecordTargetsFieldActive =
+      flatFieldMetadataMaps.byUniversalIdentifier[
+        RECORD_TARGETS_FIELD_UNIVERSAL_IDENTIFIER
+      ]?.isActive ?? false;
 
-    if (missingStandardFlatRelatedRecordPaths.length === 0) {
+    if (isPathExisting || !isRecordTargetsFieldActive) {
       return;
     }
 
     this.logger.log(
-      `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: creating ${missingStandardFlatRelatedRecordPaths.length} standard related record path(s)`,
+      `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: creating the chat record targets related record path`,
     );
 
     if (options.dryRun) {
@@ -119,6 +108,12 @@ export class AddChatRecordTargetsRelatedRecordPathCommand extends ProvisionedWor
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
+    const flatRelatedRecordPathToCreate = {
+      ...standardFlatRelatedRecordPath,
+      id: v4(),
+      workspaceId,
+      applicationId: twentyStandardFlatApplication.id,
+    };
 
     const result =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
@@ -129,14 +124,7 @@ export class AddChatRecordTargetsRelatedRecordPathCommand extends ProvisionedWor
             TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
           allFlatEntityOperationByMetadataName: {
             relatedRecordPath: {
-              flatEntityToCreate: missingStandardFlatRelatedRecordPaths.map(
-                (standardFlatRelatedRecordPath) => ({
-                  ...standardFlatRelatedRecordPath,
-                  id: v4(),
-                  workspaceId,
-                  applicationId: twentyStandardFlatApplication.id,
-                }),
-              ),
+              flatEntityToCreate: [flatRelatedRecordPathToCreate],
               flatEntityToDelete: [],
               flatEntityToUpdate: [],
             },
