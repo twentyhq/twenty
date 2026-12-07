@@ -1,5 +1,5 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import {
   buildCallFieldCollisionRenameUpdates,
@@ -199,6 +199,44 @@ describe('call metadata collision renames', () => {
         universalIdentifier: 'custom-field',
         name: 'callIdOld',
         label: 'Call ID (Old)',
+      }),
+    ]);
+  });
+
+  it('skips an old name whose join column is taken when renaming a relation', () => {
+    const collidingRelation = getFlatFieldMetadataMock({
+      universalIdentifier: 'custom-relation',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.callRecording.universalIdentifier,
+      name: 'call',
+      label: 'Call',
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.RELATION,
+      settings: { relationType: RelationType.MANY_TO_ONE },
+    });
+    const fieldOnTheOldJoinColumn = getFlatFieldMetadataMock({
+      universalIdentifier: 'custom-text-field',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.callRecording.universalIdentifier,
+      name: 'callOldId',
+      objectMetadataId: 'object-metadata-id',
+      type: FieldMetadataType.TEXT,
+    });
+
+    expect(
+      buildCallFieldCollisionRenameUpdates({
+        flatFieldMetadataMaps: {
+          byUniversalIdentifier: {
+            'custom-relation': collidingRelation,
+            'custom-text-field': fieldOnTheOldJoinColumn,
+          },
+        },
+        now: NOW,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        universalIdentifier: 'custom-relation',
+        name: 'callOld2',
       }),
     ]);
   });
