@@ -8,7 +8,6 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { type AgentRunPersonaSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { buildAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-auth-context.util';
-import { findAgentRunConfiningApplication } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/find-agent-run-confining-application.util';
 import { buildRoleExplicitObjectGrants } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-role-explicit-object-grants.util';
 import { resolveAgentRunPersonaFromAgent } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-agent.util';
 import { resolveAgentRunPersonaFromInlineConfig } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-inline-config.util';
@@ -113,12 +112,7 @@ export class AgentRunPersonaService {
       authContext,
       agentId: agentId ?? undefined,
       application: isDefined(agentId)
-        ? await this.findConfiningApplication({
-            workspaceId,
-            applicationId,
-            workspaceCustomApplicationId:
-              authContext.workspace.workspaceCustomApplicationId,
-          })
+        ? await this.findApplication({ workspaceId, applicationId })
         : undefined,
     };
 
@@ -144,28 +138,23 @@ export class AgentRunPersonaService {
     });
   }
 
-  private async findConfiningApplication({
+  private async findApplication({
     workspaceId,
     applicationId,
-    workspaceCustomApplicationId,
   }: {
     workspaceId: string;
     applicationId: string | null;
-    workspaceCustomApplicationId: string;
   }): Promise<FlatApplication | undefined> {
-    const { flatApplicationMaps, flatRoleTargetByApplicationIdMaps } =
+    if (!isDefined(applicationId)) {
+      return undefined;
+    }
+
+    const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
-        'flatRoleTargetByApplicationIdMaps',
       ]);
 
-    return findAgentRunConfiningApplication({
-      applicationId,
-      workspaceId,
-      workspaceCustomApplicationId,
-      flatApplicationMaps,
-      flatRoleTargetByApplicationIdMaps,
-    });
+    return flatApplicationMaps.byId[applicationId];
   }
 
   // like a deleted agent, a deleted application fails the run rather than letting it act for the workspace

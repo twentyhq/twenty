@@ -21,7 +21,6 @@ const buildService = (flatApplicationsById: Record<string, object>) =>
     {
       getOrRecompute: jest.fn().mockResolvedValue({
         flatApplicationMaps: { byId: flatApplicationsById },
-        flatRoleTargetByApplicationIdMaps: {},
       }),
     } as never,
     {} as never,
@@ -108,12 +107,7 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
       workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
     };
     const workspaceCustomApplication = { id: WORKSPACE_CUSTOM_APPLICATION_ID };
-    const installedApplication = {
-      id: 'installed-application-id',
-      universalIdentifier: 'installed-application-universal-identifier',
-      requestedRoleId: 'requested-role-id',
-      deletedAt: null,
-    };
+    const installedApplication = { id: 'installed-application-id' };
     const serviceWithApplications = buildService({
       [WORKSPACE_CUSTOM_APPLICATION_ID]: workspaceCustomApplication,
       [installedApplication.id]: installedApplication,
