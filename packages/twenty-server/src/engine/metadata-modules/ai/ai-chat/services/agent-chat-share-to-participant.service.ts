@@ -41,7 +41,7 @@ const buildTables = (workspaceId: string) => {
   };
 };
 
-// TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
+// TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
 @Injectable()
 export class AgentChatShareToParticipantService {
   constructor(

@@ -33,6 +33,7 @@ const CHAT_RECORD_TARGETS_RELATED_RECORD_PATH_UNIVERSAL_IDENTIFIER =
     ],
   });
 
+// TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
 @Injectable()
 export class AgentChatRecordTargetsPathService {
   private readonly logger = new Logger(AgentChatRecordTargetsPathService.name);

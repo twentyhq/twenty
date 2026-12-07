@@ -17,9 +17,11 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     WorkspaceCacheModule,
     CacheLockModule,
     WorkspaceMemberIndividualRoleModule,
+    // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
     WorkspaceMigrationModule,
   ],
   providers: [
+    // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
     AgentChatRoleWideAccessService,
     AgentChatThreadRuleSyncService,
     AgentChatThreadRuleSyncListener,

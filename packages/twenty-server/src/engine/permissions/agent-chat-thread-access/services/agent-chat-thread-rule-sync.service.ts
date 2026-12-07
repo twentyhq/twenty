@@ -21,6 +21,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 type SyncRulesArgs = {
   workspaceId: string;
+  // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
   isSwitchingToRules: boolean;
 };
 
@@ -38,6 +39,7 @@ export class AgentChatThreadRuleSyncService {
     await this.syncWithLock({ workspaceId, isSwitchingToRules: false });
   }
 
+  // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
   async writeRulesBeforeSwitch(workspaceId: string): Promise<void> {
     await this.syncWithLock({ workspaceId, isSwitchingToRules: true });
   }

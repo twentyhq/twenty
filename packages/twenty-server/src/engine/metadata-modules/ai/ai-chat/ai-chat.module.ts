@@ -70,6 +70,7 @@ import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules
   imports: [
     ApplicationGrantRoleLookupModule,
     CoreEntityCacheModule,
+    // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
     AgentChatAccessSwitchModule,
     AgentChatStreamStateModule,
     AgentChatThreadLifecycleModule,

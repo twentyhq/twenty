@@ -189,6 +189,7 @@ const findRoleLabelsWithoutChatAccess = async (): Promise<string[]> => {
   return roles.map(({ label }: { label: string }) => label);
 };
 
+// TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
 describe('Switch chats to access rules command (integration)', () => {
   const threadIds: string[] = [];
   let channelId: string;

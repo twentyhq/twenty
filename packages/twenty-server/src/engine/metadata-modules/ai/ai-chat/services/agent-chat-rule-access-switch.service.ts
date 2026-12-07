@@ -9,6 +9,7 @@ import { AgentChatShareToParticipantService } from 'src/engine/metadata-modules/
 import { AgentChatRoleWideAccessService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-role-wide-access.service';
 import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 
+// TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
 @Injectable()
 export class AgentChatRuleAccessSwitchService {
   private readonly logger = new Logger(AgentChatRuleAccessSwitchService.name);

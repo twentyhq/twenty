@@ -10,6 +10,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 const FORMER_EXPRESSION =
   'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
+// TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
 @Injectable()
 export class AgentChatShareCommandVisibilityService {
   private readonly logger = new Logger(

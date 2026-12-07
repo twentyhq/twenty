@@ -40,6 +40,7 @@ const isRevoked = (objectPermission: FlatObjectPermission): boolean =>
   objectPermission.canSoftDeleteObjectRecords === false &&
   objectPermission.canDestroyObjectRecords === false;
 
+// TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
 @Injectable()
 export class AgentChatRoleWideAccessService {
   private readonly logger = new Logger(AgentChatRoleWideAccessService.name);

@@ -15,6 +15,7 @@ import { RecordShareModule } from 'src/engine/permissions/record-share/record-sh
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 
+// TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
 @Module({
   imports: [
     AgentChatThreadAccessModule,
