@@ -133,7 +133,7 @@ services:
     restart: always
 
   redis:
-    image: redis
+    image: redis:8
     restart: always
     command: ["--maxmemory-policy", "noeviction"]
     healthcheck:
