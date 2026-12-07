@@ -6,7 +6,7 @@ export const getNavigatedPanePageId = ({
   currentPanePageIds,
   destinationPanePageIds: { first, second },
 }: {
-  currentPanePageIds: PanePageIds | undefined;
+  currentPanePageIds: Pick<PanePageIds, 'second'> | undefined;
   destinationPanePageIds: PanePageIds;
 }) => {
   if (!isDefined(second) || second === currentPanePageIds?.second) {
