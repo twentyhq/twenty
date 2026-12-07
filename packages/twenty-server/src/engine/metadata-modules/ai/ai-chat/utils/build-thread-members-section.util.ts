@@ -15,18 +15,14 @@ export const buildThreadMembersSection = ({
 }): string => {
   const listedMembers = members
     .slice(0, AGENT_CHAT_THREAD_MEMBERS_PROMPT_LIMIT)
-    .map((member) =>
-      canMention
-        ? {
-            ...member,
-            reference: formatRecordReference({
-              objectNameSingular: 'workspaceMember',
-              recordId: member.workspaceMemberId,
-              displayName: member.name,
-            }),
-          }
-        : member,
-    );
+    .map((member) => ({
+      ...member,
+      reference: formatRecordReference({
+        objectNameSingular: 'workspaceMember',
+        recordId: member.workspaceMemberId,
+        displayName: member.name,
+      }),
+    }));
   const unlistedCount = members.length - listedMembers.length;
 
   return `

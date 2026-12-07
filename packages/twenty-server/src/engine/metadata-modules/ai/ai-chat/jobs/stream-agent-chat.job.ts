@@ -37,6 +37,7 @@ import { type AgentChatTurnOutcome } from 'src/engine/metadata-modules/ai/ai-cha
 import { type AgentChatStreamClaim } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { findAgentChatReplyMentionedWorkspaceMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-reply-mentioned-workspace-member-ids.util';
 import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
+import { getAgentChatThreadMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-thread-member-ids.util';
 import { tagAiChatStreamScope } from 'src/engine/metadata-modules/ai/ai-chat/utils/tag-ai-chat-stream-scope.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -325,9 +326,7 @@ export class StreamAgentChatJob {
         const mentionedWorkspaceMemberIds =
           findAgentChatReplyMentionedWorkspaceMemberIds({
             replyParts: streamed.replyParts,
-            thread: finish.threadBefore,
-            senderWorkspaceMemberId:
-              authorizedConversation.authContext.workspaceMemberId,
+            threadMemberIds: getAgentChatThreadMemberIds(finish.threadBefore),
           });
 
         // the activity event below starts the web push, which reads the mentions written here

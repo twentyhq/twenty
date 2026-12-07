@@ -27,7 +27,7 @@ export const buildSystemPromptSections = ({
   uploadedFilesContext,
   workspaceInstructions,
   userContext,
-  threadMembers,
+  threadMembers = [],
   canMentionThreadMembers = false,
   userWorkspaceId,
   workspaceId,
@@ -102,14 +102,13 @@ export const buildSystemPromptSections = ({
       title: 'Participants',
       content: CHAT_SYSTEM_PROMPTS.MULTIPLE_PARTICIPANTS(userWorkspaceId),
     },
-    isDefined(threadMembers) &&
-      threadMembers.length > 1 && {
-        title: 'Thread Members',
-        content: buildThreadMembersSection({
-          members: threadMembers,
-          canMention: canMentionThreadMembers,
-        }),
-      },
+    threadMembers.length > 1 && {
+      title: 'Thread Members',
+      content: buildThreadMembersSection({
+        members: threadMembers,
+        canMention: canMentionThreadMembers,
+      }),
+    },
   ];
 
   return sections.filter((section) => section !== false);

@@ -39,7 +39,6 @@ import { AgentChatMessageReactionService } from 'src/engine/metadata-modules/ai/
 import { MessagePruningService } from 'src/engine/metadata-modules/ai/ai-chat/services/message-pruning.service';
 import { createReactToMessageTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/react-to-message.tool';
 import { createCompleteWorkspaceSetupTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/complete-workspace-setup.tool';
-import { type AgentChatThreadMember } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-member.type';
 import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-sender.type';
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
@@ -51,6 +50,7 @@ import { collectUploadedFileReferences } from 'src/engine/metadata-modules/ai/ai
 import { createTurnAuthorizer } from 'src/engine/metadata-modules/ai/ai-chat/utils/create-turn-authorizer.util';
 import { extractCodeInterpreterFiles } from 'src/engine/metadata-modules/ai/ai-chat/utils/extract-code-interpreter-files.util';
 import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
+import { getAgentChatThreadMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-thread-member-ids.util';
 import { hasNoAssistantMessage } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-no-assistant-message.util';
 import { hasSucceededWorkspaceSetupCompletion } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-succeeded-workspace-setup-completion.util';
 import { injectChatMessageSenders } from 'src/engine/metadata-modules/ai/ai-chat/utils/inject-chat-message-senders.util';
@@ -109,6 +109,7 @@ type ChatExecutionProfile = {
   >;
   isWorkspaceSetupKickoffTurn: boolean;
   canAttachConversationToRecords: boolean;
+  canMentionThreadMembers: boolean;
   hasFileTools: boolean;
 };
 
@@ -194,7 +195,7 @@ export class ChatExecutionService {
         'flatWorkspaceMemberMaps',
       ]);
     const threadMembers = buildAgentChatThreadMembers({
-      thread,
+      workspaceMemberIds: getAgentChatThreadMemberIds(thread),
       workspaceMemberById: flatWorkspaceMemberMaps.byId,
     });
     const executionProfile = await this.buildExecutionProfile({
@@ -227,7 +228,6 @@ export class ChatExecutionService {
             modelConfig,
             browsingContext: executionProfile.browsingContext,
             workspaceMemberId: authContext.workspaceMemberId,
-            threadMembers,
             timezone: userContext.timezone,
             hasFileTools: executionProfile.hasFileTools,
           },
@@ -277,9 +277,7 @@ export class ChatExecutionService {
               workspace.aiAdditionalInstructions ?? undefined,
             userContext,
             threadMembers,
-            canMentionThreadMembers:
-              thread.conversationType !==
-              AgentChatThreadConversationType.DIRECT_MESSAGE,
+            canMentionThreadMembers: executionProfile.canMentionThreadMembers,
             userWorkspaceId,
             workspaceId: workspace.id,
             isWorkspaceSetupThread,
@@ -367,6 +365,7 @@ export class ChatExecutionService {
           Promise.resolve({ skillCatalog: [], referencedSkills: [] }),
         isWorkspaceSetupKickoffTurn: false,
         canAttachConversationToRecords: false,
+        canMentionThreadMembers: false,
         hasFileTools: false,
       };
     }
@@ -433,6 +432,7 @@ export class ChatExecutionService {
       }),
       isWorkspaceSetupKickoffTurn,
       canAttachConversationToRecords,
+      canMentionThreadMembers: isAiChatInboxEnabled,
       hasFileTools: true,
     };
   }
@@ -443,7 +443,6 @@ export class ChatExecutionService {
     modelConfig,
     browsingContext,
     workspaceMemberId,
-    threadMembers,
     timezone,
     hasFileTools,
   }: {
@@ -452,7 +451,6 @@ export class ChatExecutionService {
     modelConfig: AiModelConfig;
     browsingContext: BrowsingContextType | null;
     workspaceMemberId: string;
-    threadMembers: AgentChatThreadMember[];
     timezone: string | null;
     hasFileTools: boolean;
   }): {
@@ -490,12 +488,6 @@ export class ChatExecutionService {
         injectChatMessageSenders({
           messages: processedMessages,
           currentWorkspaceMemberId: workspaceMemberId,
-          workspaceMemberNameById: new Map(
-            threadMembers.map((member) => [
-              member.workspaceMemberId,
-              member.name,
-            ]),
-          ),
         }),
         timezone,
       ),

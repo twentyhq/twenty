@@ -32,14 +32,13 @@ describe('buildThreadMembersSection', () => {
     expect(section).toContain('7 more are not listed.');
   });
 
-  it('lists members without references or mention instructions when mentions are off', () => {
+  it('leaves out the mention instructions when mentions are off', () => {
     const section = buildThreadMembersSection({
       members: buildMembers(2),
       canMention: false,
     });
 
     expect(section).toContain('"name":"Member 1"');
-    expect(section).not.toContain('"reference"');
     expect(section).not.toContain('To mention someone');
   });
 });
