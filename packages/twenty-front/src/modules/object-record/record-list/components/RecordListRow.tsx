@@ -6,6 +6,7 @@ import { useRecordIndexContextOrThrow } from '@/object-record/record-index/conte
 import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
+import { RecordListRowAvatarOrCheckbox } from '@/object-record/record-list/components/RecordListRowAvatarOrCheckbox';
 import { RecordListRowField } from '@/object-record/record-list/components/RecordListRowField';
 import { RecordListRowSecondLineFields } from '@/object-record/record-list/components/RecordListRowSecondLineFields';
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
@@ -47,6 +48,19 @@ const StyledRowContainer = styled.div<{ $isCompact: boolean }>`
   &[data-selected='true'] > div {
     background: ${themeCssVariables.accent.quaternary};
   }
+
+  &:hover,
+  &[data-selected='true'],
+  &:has(.record-list-row-checkbox :focus-visible) {
+    .record-list-row-avatar {
+      visibility: hidden;
+    }
+
+    .record-list-row-checkbox {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
 `;
 
 const StyledRow = styled.div`
@@ -59,9 +73,17 @@ const StyledRow = styled.div`
   padding: 0 6px;
 `;
 
-const StyledRecordChipContainer = styled.div`
+const StyledTitleContainer = styled.div`
+  align-items: center;
   display: flex;
   flex: 1 1 ${RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH}px;
+  gap: ${themeCssVariables.spacing[1]};
+  min-width: 0;
+`;
+
+const StyledRecordChipContainer = styled.div`
+  display: flex;
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
 `;
@@ -259,16 +281,22 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
   const hasSecondLine =
     displayedRecordFields.length > 0 || hiddenFieldCount > 0;
 
-  const recordChip = (
-    <RecordChip
-      objectNameSingular={objectNameSingular}
-      record={recordStore}
-      to={linkToRecord}
-      variant="ghost"
-      isBold
-      onClick={openRecord}
-      triggerEvent={'CLICK'}
-    />
+  const title = (
+    <StyledTitleContainer>
+      <RecordListRowAvatarOrCheckbox record={recordStore} />
+      <StyledRecordChipContainer>
+        <RecordChip
+          objectNameSingular={objectNameSingular}
+          record={recordStore}
+          to={linkToRecord}
+          variant="ghost"
+          isBold
+          isIconHidden
+          onClick={openRecord}
+          triggerEvent={'CLICK'}
+        />
+      </StyledRecordChipContainer>
+    </StyledTitleContainer>
   );
 
   const overflowChip = isNonEmptyString(linkToRecord) ? (
@@ -333,7 +361,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     >
       {recordIndexIsCompact ? (
         <StyledRow>
-          <StyledRecordChipContainer>{recordChip}</StyledRecordChipContainer>
+          {title}
           <StyledFieldsContainer>
             {displayedRecordFields.map(({ recordField, fieldDefinition }) => (
               <RecordListRowField
@@ -354,7 +382,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
         </StyledRow>
       ) : (
         <StyledTwoLineRow $hasPinnedField={isListPinnedFieldDisplayedAtRowEnd}>
-          <StyledRecordChipContainer>{recordChip}</StyledRecordChipContainer>
+          {title}
           {pinnedField}
           {hasSecondLine && (
             <StyledSecondLine>

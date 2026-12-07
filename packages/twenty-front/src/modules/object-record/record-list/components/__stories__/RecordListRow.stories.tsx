@@ -138,6 +138,66 @@ export const SelectsRecordsWithModifierClicks: Story = {
   },
 };
 
+const expectRowCheckboxToToggleSelectionWithoutMovingTitle = async (
+  canvasElement: HTMLElement,
+) => {
+  const [firstRow] = within(canvasElement).getAllByRole('button', {
+    name: 'Open record',
+  });
+  const checkbox = within(firstRow).getByRole('checkbox', {
+    name: 'Select row',
+  });
+  const getTitleLeft = () =>
+    within(firstRow)
+      .getByText(mockedCompanyRecords[0].name)
+      .getBoundingClientRect().left;
+  const titleLeftWithAvatar = getTitleLeft();
+
+  await expect(checkbox).not.toBeVisible();
+
+  fireEvent.click(checkbox);
+
+  await waitFor(() =>
+    expect(firstRow).toHaveAttribute('data-selected', 'true'),
+  );
+  await expect(checkbox).toBeVisible();
+  await expect(checkbox).toBeChecked();
+  await expect(getTitleLeft()).toBe(titleLeftWithAvatar);
+
+  fireEvent.click(checkbox);
+
+  await waitFor(() =>
+    expect(firstRow).toHaveAttribute('data-selected', 'false'),
+  );
+  await expect(checkbox).not.toBeVisible();
+};
+
+export const SelectsRecordWithRowCheckbox: Story = {
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    await expectRowCheckboxToToggleSelectionWithoutMovingTitle(canvasElement);
+
+    setRecordListIsCompact(true);
+
+    const [firstRow] = within(canvasElement).getAllByRole('button', {
+      name: 'Open record',
+    });
+
+    await waitFor(() =>
+      expect(firstRow.getBoundingClientRect().height).toBeLessThan(
+        TWO_LINE_ROW_HEIGHT,
+      ),
+    );
+
+    await expectRowCheckboxToToggleSelectionWithoutMovingTitle(canvasElement);
+  },
+};
+
 const RELATIVE_DATE_TEXT = /^in | ago$/;
 const ROW_ENDING_WITH_OVERFLOW_CHIP = /\+\d+$/;
 const ROW_ENDING_WITH_RELATIVE_DATE_AFTER_OVERFLOW_CHIP =
