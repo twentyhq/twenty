@@ -1,0 +1,55 @@
+/* @license Enterprise */
+
+import { ToolCategory } from 'twenty-shared/ai';
+import { z } from 'zod';
+
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { RELATED_RECORD_PATH_ACCESS_POLICY } from 'src/engine/metadata-modules/related-record-path/constants/related-record-path-access-policy.constant';
+import { RelatedRecordPathService } from 'src/engine/metadata-modules/related-record-path/related-record-path.service';
+import { RELATED_RECORD_PATH_TOOL_DESCRIPTION } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tool-description.constant';
+
+const deleteRelatedRecordPathInputSchema = z.object({
+  id: z.uuid().describe('Id of the path, from list_related_record_paths'),
+});
+
+@DefineTool({
+  name: 'delete_related_record_path',
+  isDestructive: true,
+  category: ToolCategory.ROLE,
+  accessPolicy: RELATED_RECORD_PATH_ACCESS_POLICY,
+  description: `Delete a related-record path (enterprise feature). To keep it but stop it from granting access, use update_related_record_path with isActive false.
+
+${RELATED_RECORD_PATH_TOOL_DESCRIPTION}`,
+})
+export class DeleteRelatedRecordPathTool extends BaseTool<
+  typeof deleteRelatedRecordPathInputSchema
+> {
+  readonly inputSchema = deleteRelatedRecordPathInputSchema;
+
+  constructor(
+    private readonly relatedRecordPathService: RelatedRecordPathService,
+  ) {
+    super();
+  }
+
+  async execute({
+    input,
+    context: { workspaceId },
+  }: ToolExecuteArgs<
+    typeof deleteRelatedRecordPathInputSchema
+  >): Promise<ToolOutput> {
+    const relatedRecordPath = await this.relatedRecordPathService.delete({
+      id: input.id,
+      workspaceId,
+    });
+
+    return {
+      success: true,
+      message: 'Related-record path deleted',
+      result: { relatedRecordPath },
+    };
+  }
+}

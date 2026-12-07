@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
+import { DataloaderModule } from 'src/engine/dataloaders/dataloader.module';
 import { ObjectPermissionModule } from 'src/engine/metadata-modules/object-permission/object-permission.module';
 import { RoleModule } from 'src/engine/metadata-modules/role/role.module';
+import { CheckRecordAccessTool } from 'src/engine/metadata-modules/role/tools/check-record-access.tool';
 import { AssignRoleToWorkspaceMemberTool } from 'src/engine/metadata-modules/role/tools/assign-role-to-workspace-member.tool';
 import { CreateRoleTool } from 'src/engine/metadata-modules/role/tools/create-role.tool';
 import { DeleteRoleTool } from 'src/engine/metadata-modules/role/tools/delete-role.tool';
@@ -13,6 +15,7 @@ import { UpsertRowLevelPermissionRulesTool } from 'src/engine/metadata-modules/r
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/role-assignment.module';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
   imports: [
@@ -22,6 +25,8 @@ import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/rol
     RowLevelPermissionModule,
     ApplicationModule,
     PermissionsModule,
+    DataloaderModule,
+    WorkspaceCacheModule,
   ],
   providers: [
     ListRolesTool,
@@ -31,6 +36,7 @@ import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/rol
     AssignRoleToWorkspaceMemberTool,
     UpsertObjectPermissionsTool,
     UpsertRowLevelPermissionRulesTool,
+    CheckRecordAccessTool,
   ],
 })
 export class RoleToolsModule {}

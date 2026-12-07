@@ -29,6 +29,7 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { SearchToolsModule } from 'src/engine/core-modules/search/tools/search-tools.module';
+import { RelatedRecordPathToolsModule } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tools.module';
 import { RoleToolsModule } from 'src/engine/metadata-modules/role/tools/role-tools.module';
 import { ViewToolsModule } from 'src/engine/metadata-modules/view/tools/view-tools.module';
 import { WebhookToolsModule } from 'src/engine/metadata-modules/webhook/tools/webhook-tools.module';
@@ -59,6 +60,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     NavigationMenuItemToolsModule,
     WebhookToolsModule,
     RoleToolsModule,
+    RelatedRecordPathToolsModule,
     AgentToolsModule,
     AgentChatToolsModule,
     MetadataToolsModule,

@@ -21,6 +21,7 @@ import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
+import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type ObjectQuestion } from 'src/engine/permissions/types/record-permissions-question.type';
@@ -36,7 +37,63 @@ export class RecordFieldPermissionsReadService {
   constructor(
     private readonly permissionsMetadataMapsService: PermissionsMetadataMapsService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
   ) {}
+
+  async findRecordUnreadableFieldMetadataIdsByRecordId({
+    principals,
+    objectMetadataId,
+    recordIds,
+  }: ObjectQuestion & { recordIds: string[] }): Promise<
+    Map<string, Set<string>>
+  > {
+    const unreadableFieldMetadataIdsByRecordId = new Map(
+      recordIds.map((recordId) => [recordId, new Set<string>()]),
+    );
+
+    if (!isDefined(principals) || !isNonEmptyArray(recordIds)) {
+      return unreadableFieldMetadataIdsByRecordId;
+    }
+
+    const { flatObjectMetadata } = await this.findObjectMetadataOrThrow({
+      principals,
+      objectMetadataId,
+    });
+    const unreadableFieldsSQLConditions =
+      await this.buildUnreadableFieldsSQLConditions({
+        principals,
+        objectMetadataId,
+        tableAlias: flatObjectMetadata.nameSingular,
+      });
+
+    if (!isNonEmptyArray(unreadableFieldsSQLConditions)) {
+      return unreadableFieldMetadataIdsByRecordId;
+    }
+
+    const matchingRecordIdsByCondition =
+      await this.recordPermissionReadRepository.findRecordIdsMatchingSQLConditions(
+        {
+          workspaceId: principals.workspaceId,
+          flatObjectMetadata,
+          recordIds,
+          sqlConditions: unreadableFieldsSQLConditions.map(
+            ({ sqlCondition }) => sqlCondition,
+          ),
+        },
+      );
+
+    unreadableFieldsSQLConditions.forEach(({ fieldMetadataIds }, index) => {
+      for (const recordId of matchingRecordIdsByCondition[index]) {
+        for (const fieldMetadataId of fieldMetadataIds) {
+          unreadableFieldMetadataIdsByRecordId
+            .get(recordId)
+            ?.add(fieldMetadataId);
+        }
+      }
+    });
+
+    return unreadableFieldMetadataIdsByRecordId;
+  }
 
   findUnreadableFields(question: ObjectQuestion): Promise<Set<string>> {
     return this.findObjectInaccessibleFieldMetadataIds({
