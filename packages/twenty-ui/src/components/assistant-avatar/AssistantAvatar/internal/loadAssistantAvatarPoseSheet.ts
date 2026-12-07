@@ -9,7 +9,7 @@ const loadedUrlByPath = new Map<string, string>();
 const pendingByPath = new Map<string, Promise<string | undefined>>();
 const reportedPaths = new Set<string>();
 
-const decodePoseSheet = async (path: string) => {
+const decodePoseSheetOrThrow = async (path: string) => {
   const url = await loadAssistantAvatarPoseUrl(path);
   if (!isNonEmptyString(url)) {
     throw new Error(doNotTranslate(`Missing avatar pose sheet at ${path}`));
@@ -54,7 +54,7 @@ export const loadAssistantAvatarPoseSheet = (
     return pending;
   }
 
-  const promise = decodePoseSheet(path)
+  const promise = decodePoseSheetOrThrow(path)
     .catch((error) => {
       reportFailureOnce({ path, error });
       return undefined;
