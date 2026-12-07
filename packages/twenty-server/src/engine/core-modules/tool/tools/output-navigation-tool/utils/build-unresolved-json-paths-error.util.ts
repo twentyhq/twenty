@@ -1,11 +1,9 @@
 import { EXTRACT_JSON_PATHS_MAX_ERROR_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-error-length.constant';
 
-const ERROR_PREFIX = 'Could not resolve any path.';
-
 export const buildUnresolvedJsonPathsError = (
   unresolvedPaths: { path: string; error: string }[],
 ): string => {
-  let unresolvedPathsError = ERROR_PREFIX;
+  let unresolvedPathsError = 'Could not resolve any path.';
 
   for (const [index, { path, error }] of unresolvedPaths.entries()) {
     const pathError = ` ${path}: ${error}`;

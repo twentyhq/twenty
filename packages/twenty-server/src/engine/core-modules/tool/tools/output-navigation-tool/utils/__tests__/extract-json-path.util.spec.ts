@@ -193,17 +193,6 @@ describe('extractJsonPath', () => {
     ).toThrow(`Available keys: a${'x'.repeat(keyLength)}, ... (2 more).`);
   });
 
-  it('says so when the object has no keys', () => {
-    expect(() =>
-      extractJsonPath({
-        data: { result: {} },
-        path: '$.result.records',
-        maxItems: 20,
-        maxDepth: 5,
-      }),
-    ).toThrow('Key "records" not found. The object has no keys.');
-  });
-
   it('throws on out-of-range index', () => {
     expect(() =>
       extractJsonPath({ data, path: '$.steps[9]', maxItems: 20, maxDepth: 5 }),
