@@ -235,7 +235,7 @@ const LIST_EMOJI_PATTERN =
   /^([^\S\r\n]*(?:[-*+]|\d+\.)[^\S\r\n]+)(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+[^\S\r\n]*)+/gmu;
 // A list of names only (Google Meet, Zoom…) reads better as chips.
 const CHIP_ITEM_MAX_LENGTH = 28;
-const BOLD_WRAPPER_PATTERN = /^\*\*(.+)\*\*$/;
+const BOLD_WRAPPER_PATTERN = /^\*\*((?:(?!\*\*).)+)\*\*$/;
 
 const splitLede = (markdown: string) => {
   const body = stripLeadingMarkdownTitle(markdown)
