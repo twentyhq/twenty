@@ -4,6 +4,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type CoreWorkflowVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-version.dto';
+import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
+import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
 import { buildCoreWorkflowVersionLabel } from 'src/engine/core-modules/workflow/utils/build-core-workflow-version-label.util';
@@ -11,11 +13,17 @@ import { buildCoreWorkflowVersionSummaries } from 'src/engine/core-modules/workf
 import { isFlatWorkflowVisibleToCaller } from 'src/engine/core-modules/workflow/utils/is-flat-workflow-visible-to-caller.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUuidPropertyInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-uuid-property-in-flat-entity-maps.util';
+import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
+import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
 export class CoreWorkflowVersionListService {
   constructor(
+    @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
+    private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
+    @InjectWorkspaceScopedRepository(WorkflowEntity)
+    private readonly coreWorkflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
   ) {}
@@ -113,36 +121,30 @@ export class CoreWorkflowVersionListService {
     workspaceId: string;
     coreWorkflowVersionId: string;
   }): Promise<CoreWorkflowVersionDTO | null> {
-    const {
-      flatWorkflowMaps,
-      flatWorkflowVersionMaps,
-      coreWorkflowVersionsByCoreWorkflowId,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatWorkflowMaps',
-      'flatWorkflowVersionMaps',
-      'coreWorkflowVersionsByCoreWorkflowId',
-    ]);
+    // The editor applies write diffs onto this read, and the flat maps can trail a write by seconds on other instances
+    const coreWorkflowVersion =
+      await this.coreWorkflowVersionRepository.findOne(workspaceId, {
+        where: { id: coreWorkflowVersionId },
+      });
 
-    const flatWorkflowVersion = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: coreWorkflowVersionId,
-      flatEntityMaps: flatWorkflowVersionMaps,
-    });
+    const coreWorkflowId = coreWorkflowVersion?.coreWorkflowId;
 
-    const coreWorkflowId = flatWorkflowVersion?.coreWorkflowId;
-
-    if (!isDefined(flatWorkflowVersion) || !isDefined(coreWorkflowId)) {
+    if (!isDefined(coreWorkflowVersion) || !isDefined(coreWorkflowId)) {
       return null;
     }
 
-    const flatWorkflow = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: coreWorkflowId,
-      flatEntityMaps: flatWorkflowMaps,
-    });
+    const coreWorkflow = await this.coreWorkflowRepository.findOne(
+      workspaceId,
+      {
+        where: { id: coreWorkflowId },
+        select: { id: true, workspaceWorkflowId: true, applicationId: true },
+      },
+    );
 
     if (
       !canCallerReachApplication({
         callingApplication: callerApplication,
-        applicationId: flatWorkflow?.applicationId,
+        applicationId: coreWorkflow?.applicationId,
         operation: 'read',
         workspaceCustomApplicationId,
       })
@@ -154,25 +156,28 @@ export class CoreWorkflowVersionListService {
       { workspaceId, coreWorkflowIds: [coreWorkflowId] },
     );
 
-    const flatWorkflowVersionsInCreationOrder =
-      coreWorkflowVersionsByCoreWorkflowId[coreWorkflowId]
-        ?.flatWorkflowVersionsInCreationOrder ?? [];
+    const coreWorkflowVersionsInCreationOrder =
+      await this.coreWorkflowVersionRepository.find(workspaceId, {
+        where: { coreWorkflowId },
+        order: { createdAt: 'ASC', id: 'ASC' },
+        select: { id: true },
+      });
 
     const versionRank =
-      flatWorkflowVersionsInCreationOrder.findIndex(
-        ({ id }) => id === flatWorkflowVersion.id,
+      coreWorkflowVersionsInCreationOrder.findIndex(
+        ({ id }) => id === coreWorkflowVersion.id,
       ) + 1;
 
     return {
-      id: flatWorkflowVersion.id,
+      id: coreWorkflowVersion.id,
       coreWorkflowId,
       label: buildCoreWorkflowVersionLabel(versionRank),
-      status: flatWorkflowVersion.status,
-      workspaceWorkflowId: flatWorkflow?.workspaceWorkflowId ?? null,
-      trigger: flatWorkflowVersion.triggers?.[0] ?? null,
-      steps: flatWorkflowVersion.steps ?? null,
-      createdAt: flatWorkflowVersion.createdAt,
-      updatedAt: flatWorkflowVersion.updatedAt,
+      status: coreWorkflowVersion.status,
+      workspaceWorkflowId: coreWorkflow?.workspaceWorkflowId ?? null,
+      trigger: coreWorkflowVersion.triggers?.[0] ?? null,
+      steps: coreWorkflowVersion.steps ?? null,
+      createdAt: coreWorkflowVersion.createdAt.toISOString(),
+      updatedAt: coreWorkflowVersion.updatedAt.toISOString(),
     };
   }
 }

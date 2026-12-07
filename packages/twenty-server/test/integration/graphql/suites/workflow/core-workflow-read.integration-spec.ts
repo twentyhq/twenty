@@ -76,6 +76,7 @@ type CoreWorkflowVersionResult = {
 
 describe('coreWorkflow (e2e)', () => {
   let coreWorkflowId: string;
+  let coreWorkflowVersionId: string;
   let workspaceWorkflowId: string | null;
 
   beforeAll(async () => {
@@ -84,6 +85,7 @@ describe('coreWorkflow (e2e)', () => {
     });
 
     coreWorkflowId = createdCoreWorkflow.coreWorkflowId;
+    coreWorkflowVersionId = createdCoreWorkflow.coreWorkflowVersionId;
     ({ workspaceWorkflowId } = await linkCoreWorkflowToLegacyWorkspaceIds({
       coreWorkflowId,
     }));
@@ -193,6 +195,42 @@ describe('coreWorkflow (e2e)', () => {
         status: 'DRAFT',
         updatedAt: expect.any(String),
       }),
+    );
+  });
+
+  it('should read version content written since the workflow maps were cached', async () => {
+    const cachedVersionResponse = await workflowGraphqlRequest(
+      CORE_WORKFLOW_VERSION_BY_ID_QUERY,
+      { coreWorkflowVersionId },
+    );
+
+    expect(cachedVersionResponse.body.errors).toBeUndefined();
+    expect(
+      cachedVersionResponse.body.data.coreWorkflowVersionById.trigger,
+    ).toBeNull();
+
+    const trigger = {
+      name: 'Manual Trigger',
+      type: 'MANUAL',
+      settings: { outputSchema: {} },
+      nextStepIds: [],
+      position: { x: 0, y: 0 },
+    };
+
+    // Skips the cache invalidation, like a write another instance made
+    await global.testDataSource.query(
+      `UPDATE core."workflowVersion" SET "triggers" = $2::jsonb WHERE id = $1`,
+      [coreWorkflowVersionId, JSON.stringify([trigger])],
+    );
+
+    const versionResponse = await workflowGraphqlRequest(
+      CORE_WORKFLOW_VERSION_BY_ID_QUERY,
+      { coreWorkflowVersionId },
+    );
+
+    expect(versionResponse.body.errors).toBeUndefined();
+    expect(versionResponse.body.data.coreWorkflowVersionById.trigger).toEqual(
+      trigger,
     );
   });
 });
