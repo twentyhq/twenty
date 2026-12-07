@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  extractAnchorLinks,
-  extractHeadingAnchors,
-  toEnglishPage,
-} from '../heading-anchors';
+import { extractHeadingAnchors } from '../heading-anchors';
 
 const getAnchors = (content: string) =>
   extractHeadingAnchors(content).map((heading) => heading.anchor);
@@ -49,41 +45,6 @@ describe('extractHeadingAnchors', () => {
   it('ignores headings inside code blocks', () => {
     expect(getAnchors(['```bash', '# a comment', '```'].join('\n'))).toEqual(
       [],
-    );
-  });
-});
-
-describe('extractAnchorLinks', () => {
-  it('collects markdown and href anchors without the language prefix', () => {
-    const content = [
-      'See [roles](#row-level-security) and [API keys](/fr/developers/extend/api#create-an-api-key).',
-      '<Card href="/user-guide/billing/overview?ref=docs#plans">Plans</Card>',
-      '[No anchor](/developers/extend/api)',
-    ].join('\n');
-
-    expect(
-      extractAnchorLinks({
-        content,
-        currentPage: 'developers/extend/apps/config/roles',
-      }).map(({ page, anchor }) => ({ page, anchor })),
-    ).toEqual([
-      {
-        page: 'developers/extend/apps/config/roles',
-        anchor: 'row-level-security',
-      },
-      { page: 'developers/extend/api', anchor: 'create-an-api-key' },
-      { page: 'user-guide/billing/overview', anchor: 'plans' },
-    ]);
-  });
-});
-
-describe('toEnglishPage', () => {
-  it('drops the language prefix and the extension', () => {
-    expect(toEnglishPage('ja/developers/extend/api.mdx')).toBe(
-      'developers/extend/api',
-    );
-    expect(toEnglishPage('developers/extend/api.mdx')).toBe(
-      'developers/extend/api',
     );
   });
 });

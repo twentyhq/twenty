@@ -87,7 +87,7 @@ describe('alignHeadingAnchors', () => {
     '## State management',
   ].join('\n');
 
-  it('gives linked translated headings their English anchor', () => {
+  it('gives translated headings their English anchor', () => {
     const translatedContent = [
       '## Aperçu',
       '',
@@ -100,11 +100,10 @@ describe('alignHeadingAnchors', () => {
       alignHeadingAnchors({
         translatedContent,
         englishContent,
-        linkedAnchors: new Set(['what-is-a-scope', 'state-management']),
       }),
     ).toBe(
       [
-        '## Aperçu',
+        '## Aperçu {#overview}',
         '',
         "### Qu'est-ce qu'un périmètre ? {#what-is-a-scope}",
         '',
@@ -126,11 +125,6 @@ describe('alignHeadingAnchors', () => {
       alignHeadingAnchors({
         translatedContent,
         englishContent,
-        linkedAnchors: new Set([
-          'overview',
-          'what-is-a-scope',
-          'state-management',
-        ]),
       }),
     ).toBe(
       [
@@ -152,7 +146,6 @@ describe('alignHeadingAnchors', () => {
       alignHeadingAnchors({
         translatedContent,
         englishContent,
-        linkedAnchors: new Set(['state-management']),
       }),
     ).toBe(translatedContent);
   });

@@ -1,13 +1,8 @@
 import slugify from '@sindresorhus/slugify';
-import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 import { type Heading, type Nodes } from 'mdast';
 import { visit } from 'unist-util-visit';
 
-import { isDefined } from '../../twenty-shared/src/utils/validation/isDefined';
-import {
-  DEFAULT_LANGUAGE,
-  SUPPORTED_LANGUAGES,
-} from '../navigation/supported-languages';
 import { CUSTOM_ID_PATTERN } from './heading-custom-id.mjs';
 import { mdxParser } from './mdx-parser';
 
@@ -16,16 +11,6 @@ export type HeadingAnchor = {
   anchor: string;
   line: number;
 };
-
-export type AnchorLink = {
-  page: string;
-  anchor: string;
-  line: number;
-};
-
-const TRANSLATED_LANGUAGES: string[] = SUPPORTED_LANGUAGES.filter(
-  (language) => language !== DEFAULT_LANGUAGE,
-);
 
 // Mirrors `slugify` in @mintlify/common: titles that encode to percent escapes keep them.
 const slugifyHeadingTitle = (title: string): string => {
@@ -118,63 +103,3 @@ export const setHeadingCustomId = ({
   headingLine: string;
   anchor: string;
 }) => `${headingLine.replace(CUSTOM_ID_PATTERN, '')} {#${anchor}}`;
-
-export const toEnglishPage = (relativePath: string): string => {
-  const [firstSegment, ...otherSegments] = relativePath
-    .replace(/\.mdx$/, '')
-    .split('/');
-
-  return TRANSLATED_LANGUAGES.includes(firstSegment)
-    ? otherSegments.join('/')
-    : [firstSegment, ...otherSegments].join('/');
-};
-
-const getLinkUrl = (node: Nodes) => {
-  if (node.type === 'link') {
-    return node.url;
-  }
-
-  if (node.type !== 'mdxJsxFlowElement' && node.type !== 'mdxJsxTextElement') {
-    return undefined;
-  }
-
-  const href = node.attributes.find(
-    (attribute) =>
-      attribute.type === 'mdxJsxAttribute' && attribute.name === 'href',
-  )?.value;
-
-  return isString(href) ? href : undefined;
-};
-
-const ANCHOR_URL_PATTERN = /^(\/[^?#]*)?(?:\?[^#]*)?#(.+)$/;
-
-export const extractAnchorLinks = ({
-  content,
-  currentPage,
-}: {
-  content: string;
-  currentPage: string;
-}): AnchorLink[] => {
-  const links: AnchorLink[] = [];
-
-  visit(mdxParser.parse(content), (node) => {
-    const url = getLinkUrl(node);
-    const match = isDefined(url) ? ANCHOR_URL_PATTERN.exec(url) : null;
-
-    if (!isDefined(match)) {
-      return;
-    }
-
-    const [, linkedPath, anchor] = match;
-
-    links.push({
-      page: isString(linkedPath)
-        ? toEnglishPage(linkedPath.replace(/^\/|\/$/g, ''))
-        : currentPage,
-      anchor,
-      line: node.position?.start.line ?? 0,
-    });
-  });
-
-  return links;
-};

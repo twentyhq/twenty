@@ -5,12 +5,7 @@ import {
   DEFAULT_LANGUAGE,
   SUPPORTED_LANGUAGES,
 } from '../navigation/supported-languages';
-import {
-  extractAnchorLinks,
-  extractHeadingAnchors,
-  setHeadingCustomId,
-  toEnglishPage,
-} from './heading-anchors';
+import { extractHeadingAnchors, setHeadingCustomId } from './heading-anchors';
 import { walkMdxFiles } from './walk-mdx-files';
 
 // Crowdin hands translated pages back with the English link targets, so every
@@ -38,15 +33,13 @@ export const localizeLinks = (content: string, language: string): string =>
     content,
   );
 
-// Mintlify slugs translated heading text, so translated links' English anchors need a custom heading id.
+// Mintlify slugs translated heading text, so a translated heading needs a custom id to keep its English anchor.
 export const alignHeadingAnchors = ({
   translatedContent,
   englishContent,
-  linkedAnchors,
 }: {
   translatedContent: string;
   englishContent: string;
-  linkedAnchors: Set<string>;
 }): string => {
   const englishHeadings = extractHeadingAnchors(englishContent);
   const translatedHeadings = extractHeadingAnchors(translatedContent);
@@ -66,10 +59,7 @@ export const alignHeadingAnchors = ({
   englishHeadings.forEach((englishHeading, index) => {
     const translatedHeading = translatedHeadings[index];
 
-    if (
-      linkedAnchors.has(englishHeading.anchor) &&
-      translatedHeading.anchor !== englishHeading.anchor
-    ) {
+    if (translatedHeading.anchor !== englishHeading.anchor) {
       lines[translatedHeading.line - 1] = setHeadingCustomId({
         headingLine: lines[translatedHeading.line - 1],
         anchor: englishHeading.anchor,
@@ -80,37 +70,7 @@ export const alignHeadingAnchors = ({
   return lines.join('\n');
 };
 
-const toRelativePath = (file: string) =>
-  path.relative(DOCS_ROOT, file).split(path.sep).join('/');
-
-const collectLinkedAnchorsByPage = (files: string[]) => {
-  const linkedAnchorsByPage = new Map<string, Set<string>>();
-
-  for (const file of files) {
-    const links = extractAnchorLinks({
-      content: fs.readFileSync(file, 'utf8'),
-      currentPage: toEnglishPage(toRelativePath(file)),
-    });
-
-    for (const { page, anchor } of links) {
-      linkedAnchorsByPage.set(
-        page,
-        (linkedAnchorsByPage.get(page) ?? new Set()).add(anchor),
-      );
-    }
-  }
-
-  return linkedAnchorsByPage;
-};
-
 const main = (): void => {
-  const linkedAnchorsByPage = collectLinkedAnchorsByPage(
-    [...LINKED_SECTIONS, ...SUPPORTED_LANGUAGES]
-      .map((directory) => path.join(DOCS_ROOT, directory))
-      .filter((directory) => fs.existsSync(directory))
-      .flatMap((directory) => walkMdxFiles(directory)),
-  );
-
   for (const language of SUPPORTED_LANGUAGES) {
     const languageDirectory = path.join(DOCS_ROOT, language);
 
@@ -132,9 +92,6 @@ const main = (): void => {
         ? alignHeadingAnchors({
             translatedContent: contentWithLocalizedLinks,
             englishContent: fs.readFileSync(englishFile, 'utf8'),
-            linkedAnchors:
-              linkedAnchorsByPage.get(toEnglishPage(toRelativePath(file))) ??
-              new Set(),
           })
         : contentWithLocalizedLinks;
 
