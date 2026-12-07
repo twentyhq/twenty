@@ -3832,11 +3832,6 @@ export enum MetadataSharePrincipalType {
   USER_WORKSPACE = 'USER_WORKSPACE'
 }
 
-export type MetadataShareTargetInput = {
-  entityId: Scalars['UUID']['input'];
-  metadataName: ShareableMetadataName;
-};
-
 export type MetadataSharingDto = {
   __typename?: 'MetadataSharingDTO';
   shares: Array<MetadataShareDto>;
@@ -5088,8 +5083,8 @@ export type MutationRemoveAgentChatMessageReactionArgs = {
 
 
 export type MutationRemoveMetadataShareArgs = {
+  metadata: ShareableMetadataInput;
   principal: MetadataSharePrincipalInput;
-  target: MetadataShareTargetInput;
 };
 
 
@@ -5293,8 +5288,8 @@ export type MutationSetEnterpriseKeyArgs = {
 
 
 export type MutationSetMetadataShareArgs = {
+  metadata: ShareableMetadataInput;
   principal: MetadataSharePrincipalInput;
-  target: MetadataShareTargetInput;
 };
 
 
@@ -7123,7 +7118,7 @@ export type QueryMessageSuppressionsArgs = {
 
 
 export type QueryMetadataSharingArgs = {
-  target: MetadataShareTargetInput;
+  metadata: ShareableMetadataInput;
 };
 
 
@@ -7818,6 +7813,11 @@ export type SetupSso = {
   name: Scalars['String']['output'];
   status: SsoIdentityProviderStatus;
   type: IdentityProviderType;
+};
+
+export type ShareableMetadataInput = {
+  metadataId: Scalars['UUID']['input'];
+  metadataName: ShareableMetadataName;
 };
 
 export enum ShareableMetadataName {

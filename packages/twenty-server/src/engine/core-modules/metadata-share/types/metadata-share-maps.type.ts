@@ -1,5 +1,5 @@
 export type MetadataShareMaps = {
-  entityIdsByUserWorkspaceIdAndMetadataName: Partial<
+  metadataIdsByUserWorkspaceIdAndMetadataName: Partial<
     Record<string, Partial<Record<string, string[]>>>
   >;
 };

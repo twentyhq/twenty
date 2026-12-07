@@ -12,9 +12,9 @@ type WorkflowShareArgs = WorkflowSharingArgs & {
   userWorkspaceId: string;
 };
 
-const buildWorkflowTarget = (coreWorkflowId: string) => ({
+const buildWorkflowMetadata = (coreWorkflowId: string) => ({
   metadataName: 'WORKFLOW',
-  entityId: coreWorkflowId,
+  metadataId: coreWorkflowId,
 });
 
 const buildMemberPrincipal = (userWorkspaceId: string) => ({
@@ -29,8 +29,8 @@ export const findWorkflowSharing = ({
   makeMetadataApiRequest(
     {
       query: gql`
-        query MetadataSharing($target: MetadataShareTargetInput!) {
-          metadataSharing(target: $target) {
+        query MetadataSharing($metadata: ShareableMetadataInput!) {
+          metadataSharing(metadata: $metadata) {
             shares {
               principalType
               principalId
@@ -38,7 +38,7 @@ export const findWorkflowSharing = ({
           }
         }
       `,
-      variables: { target: buildWorkflowTarget(coreWorkflowId) },
+      variables: { metadata: buildWorkflowMetadata(coreWorkflowId) },
     },
     token,
   );
@@ -52,10 +52,10 @@ export const shareWorkflowWithMember = ({
     {
       query: gql`
         mutation SetMetadataShare(
-          $target: MetadataShareTargetInput!
+          $metadata: ShareableMetadataInput!
           $principal: MetadataSharePrincipalInput!
         ) {
-          setMetadataShare(target: $target, principal: $principal) {
+          setMetadataShare(metadata: $metadata, principal: $principal) {
             shares {
               principalType
               principalId
@@ -64,7 +64,7 @@ export const shareWorkflowWithMember = ({
         }
       `,
       variables: {
-        target: buildWorkflowTarget(coreWorkflowId),
+        metadata: buildWorkflowMetadata(coreWorkflowId),
         principal: buildMemberPrincipal(userWorkspaceId),
       },
     },
@@ -80,10 +80,10 @@ export const unshareWorkflowWithMember = ({
     {
       query: gql`
         mutation RemoveMetadataShare(
-          $target: MetadataShareTargetInput!
+          $metadata: ShareableMetadataInput!
           $principal: MetadataSharePrincipalInput!
         ) {
-          removeMetadataShare(target: $target, principal: $principal) {
+          removeMetadataShare(metadata: $metadata, principal: $principal) {
             shares {
               principalType
               principalId
@@ -92,7 +92,7 @@ export const unshareWorkflowWithMember = ({
         }
       `,
       variables: {
-        target: buildWorkflowTarget(coreWorkflowId),
+        metadata: buildWorkflowMetadata(coreWorkflowId),
         principal: buildMemberPrincipal(userWorkspaceId),
       },
     },

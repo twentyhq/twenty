@@ -98,7 +98,7 @@ export class PrivateMetadataSuccessorTransferService {
           transactionManager.getRepository(MetadataShareEntity),
         ).delete(workspaceId, {
           metadataName,
-          entityId: In(privateEntityIds),
+          metadataId: In(privateEntityIds),
           principalType: MetadataSharePrincipalType.USER_WORKSPACE,
           principalId: successorUserWorkspace.id,
         });
