@@ -11,6 +11,7 @@ import { IconDotsVertical } from 'twenty-ui/icon';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { type setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
 import { useNavigateToRecordPageFromSidePanel } from '@/side-panel/pages/record-page/hooks/useNavigateToRecordPageFromSidePanel';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -47,8 +48,9 @@ jest.mock('@/ui/layout/dropdown/hooks/useCloseDropdown', () => ({
 }));
 
 jest.mock('@/page-layout/utils/setRecordPageActiveTabId', () => ({
-  setRecordPageActiveTabId: (params: unknown) =>
-    setRecordPageActiveTabIdMock(params),
+  setRecordPageActiveTabId: (
+    params: Parameters<typeof setRecordPageActiveTabId>[0],
+  ) => setRecordPageActiveTabIdMock(params),
 }));
 
 const PAGE_INSTANCE_ID = 'side-panel-page-instance-id';

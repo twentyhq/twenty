@@ -65,7 +65,7 @@ export const PageLayoutTabListEffect = ({
 
     store.set(activeTabIdAtom, nextActiveTabId);
     onChangeTab?.(nextActiveTabId ?? '');
-  }, [componentInstanceId, nextActiveTabId, onChangeTab, store]);
+  }, [activeTabId, componentInstanceId, nextActiveTabId, onChangeTab, store]);
 
   useEffect(() => {
     // Cancelling customization can re-pin the active tab; replace its stale hash
