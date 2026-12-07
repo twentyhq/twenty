@@ -320,35 +320,28 @@ export class FlatFieldPermissionValidatorService {
       isDefined(flatEntityUpdate.fieldMetadataUniversalIdentifier) ||
       flatEntityUpdate.rowLevelPermissionPredicateGroupUniversalIdentifier !==
         undefined;
-    const findFieldPermissionsToCompare = () => {
-      if (isRoleObjectFieldOrPredicateGroupChanged) {
-        return Object.values(
-          optimisticFlatFieldPermissionMaps.byUniversalIdentifier,
-        );
-      }
 
-      return findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMaps({
-        flatEntityMaps: optimisticFlatFieldPermissionMaps,
-        universalIdentifiers:
-          referencedRole?.fieldPermissionUniversalIdentifiers ?? [],
-      });
-    };
-    const duplicateForSameRoleObjectField =
-      findFieldPermissionsToCompare().filter(
-        (existingFieldPermission) =>
-          isDefined(existingFieldPermission) &&
-          existingFieldPermission.roleUniversalIdentifier ===
-            updatedFlatFieldPermission.roleUniversalIdentifier &&
-          existingFieldPermission.objectMetadataUniversalIdentifier ===
-            updatedFlatFieldPermission.objectMetadataUniversalIdentifier &&
-          existingFieldPermission.fieldMetadataUniversalIdentifier ===
-            updatedFlatFieldPermission.fieldMetadataUniversalIdentifier &&
-          isSameRowLevelPermissionPredicateGroup({
-            fieldPermission: existingFieldPermission,
-            otherFieldPermission: updatedFlatFieldPermission,
-          }) &&
-          existingFieldPermission.universalIdentifier !== universalIdentifier,
-      );
+    if (!isRoleObjectFieldOrPredicateGroupChanged) {
+      return validationResult;
+    }
+
+    const duplicateForSameRoleObjectField = Object.values(
+      optimisticFlatFieldPermissionMaps.byUniversalIdentifier,
+    ).filter(
+      (existingFieldPermission) =>
+        isDefined(existingFieldPermission) &&
+        existingFieldPermission.roleUniversalIdentifier ===
+          updatedFlatFieldPermission.roleUniversalIdentifier &&
+        existingFieldPermission.objectMetadataUniversalIdentifier ===
+          updatedFlatFieldPermission.objectMetadataUniversalIdentifier &&
+        existingFieldPermission.fieldMetadataUniversalIdentifier ===
+          updatedFlatFieldPermission.fieldMetadataUniversalIdentifier &&
+        isSameRowLevelPermissionPredicateGroup({
+          fieldPermission: existingFieldPermission,
+          otherFieldPermission: updatedFlatFieldPermission,
+        }) &&
+        existingFieldPermission.universalIdentifier !== universalIdentifier,
+    );
 
     if (duplicateForSameRoleObjectField.length > 0) {
       validationResult.errors.push({
