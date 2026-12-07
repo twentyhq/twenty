@@ -261,6 +261,9 @@
                 "uiComponentsSettings": {
                   "label": "Settings"
                 },
+                "uiComponentsAssistantAvatar": {
+                  "label": "Assistant avatar"
+                },
                 "uiComponentsCodeEditor": {
                   "label": "Code editor"
                 },
