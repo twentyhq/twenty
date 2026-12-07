@@ -1,31 +1,11 @@
-export type ApprovedRecordsPermission =
-  | 'CAN_READ_ALL_RECORDS'
-  | 'CAN_CREATE_ALL_RECORDS'
-  | 'CAN_UPDATE_ALL_RECORDS'
-  | 'CAN_SOFT_DELETE_ALL_RECORDS'
-  | 'CAN_DESTROY_ALL_RECORDS';
+import { type PermissionsApprovalPayload } from 'twenty-shared/application';
 
-export type ApprovedSettingsPermission =
-  | 'CAN_UPDATE_ALL_SETTINGS'
-  | 'CAN_ACCESS_ALL_TOOLS'
-  | 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS';
-
-export type ApprovedPermissions = {
-  recordsPermissions: {
-    allRecords: ApprovedRecordsPermission[];
-    objects: {
-      objectUniversalIdentifier: string;
-      recordsPermissions: ApprovedRecordsPermission[];
-    }[];
-  };
-  settings: ApprovedSettingsPermission[];
-  permissionFlagUniversalIdentifiers: string[];
-};
-
-export type PermissionsApprovalPayload = {
-  approvedVersion: string;
-  approvedPermissions: ApprovedPermissions;
-};
+export type {
+  ApprovedPermissions,
+  ApprovedRecordsPermission,
+  ApprovedSettingsPermission,
+  PermissionsApprovalPayload,
+} from 'twenty-shared/application';
 
 export type PermissionsApprovalHandler = (
   payload: PermissionsApprovalPayload,

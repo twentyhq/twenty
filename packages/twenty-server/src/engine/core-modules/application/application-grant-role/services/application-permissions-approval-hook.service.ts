@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { type PermissionsApprovalPayload } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-pending-permissions.type';
@@ -48,7 +49,10 @@ export class ApplicationPermissionsApprovalHookService {
         {
           logicFunctionId: flatApplication.permissionsApprovalLogicFunctionId,
           workspaceId,
-          payload: { approvedVersion, approvedPermissions },
+          payload: {
+            approvedVersion,
+            approvedPermissions,
+          } satisfies PermissionsApprovalPayload,
         },
         {
           workspaceId,
