@@ -32,27 +32,27 @@ const buildCustomObject = (nameSingular: string) =>
 describe('getSearchObjectRank', () => {
   it('puts person, company and opportunity in the top group with their priority', () => {
     expect(getSearchObjectRank(buildStandardObject('person'))).toEqual({
-      groupRank: 2,
+      groupRank: 1,
       priorityRank: 5,
     });
     expect(getSearchObjectRank(buildStandardObject('opportunity'))).toEqual({
-      groupRank: 2,
+      groupRank: 1,
       priorityRank: 3,
     });
   });
 
-  it('puts notes and tasks in the middle group', () => {
+  it('puts notes and tasks in the bottom group with their priority', () => {
     expect(getSearchObjectRank(buildStandardObject('note'))).toEqual({
-      groupRank: 1,
+      groupRank: 0,
       priorityRank: 2,
     });
     expect(getSearchObjectRank(buildStandardObject('task'))).toEqual({
-      groupRank: 1,
+      groupRank: 0,
       priorityRank: 1,
     });
   });
 
-  it('ranks other standard objects last', () => {
+  it('puts other standard objects in the bottom group with no priority', () => {
     expect(getSearchObjectRank(buildStandardObject('workspaceMember'))).toEqual(
       { groupRank: 0, priorityRank: 0 },
     );
@@ -65,7 +65,7 @@ describe('getSearchObjectRank', () => {
   it('gives custom objects the company rank whatever their name', () => {
     for (const nameSingular of ['account', 'agentChatThread', 'constructor']) {
       expect(getSearchObjectRank(buildCustomObject(nameSingular))).toEqual({
-        groupRank: 2,
+        groupRank: 1,
         priorityRank: 4,
       });
     }

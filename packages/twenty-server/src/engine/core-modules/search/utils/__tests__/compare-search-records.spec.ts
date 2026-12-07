@@ -5,12 +5,12 @@ import {
 
 const compareSearchRecords = buildCompareSearchRecords(
   new Map([
-    ['person', { groupRank: 2, priorityRank: 5 }],
-    ['company', { groupRank: 2, priorityRank: 4 }],
-    ['account', { groupRank: 2, priorityRank: 4 }],
-    ['opportunity', { groupRank: 2, priorityRank: 3 }],
-    ['note', { groupRank: 1, priorityRank: 2 }],
-    ['task', { groupRank: 1, priorityRank: 1 }],
+    ['person', { groupRank: 1, priorityRank: 5 }],
+    ['company', { groupRank: 1, priorityRank: 4 }],
+    ['account', { groupRank: 1, priorityRank: 4 }],
+    ['opportunity', { groupRank: 1, priorityRank: 3 }],
+    ['note', { groupRank: 0, priorityRank: 2 }],
+    ['task', { groupRank: 0, priorityRank: 1 }],
     ['workspaceMember', { groupRank: 0, priorityRank: 0 }],
   ]),
 );
@@ -80,9 +80,9 @@ describe('compareSearchRecords', () => {
       'person',
       'account',
       'opportunity',
+      'workspaceMember',
       'task',
       'note',
-      'workspaceMember',
     ]);
   });
 
