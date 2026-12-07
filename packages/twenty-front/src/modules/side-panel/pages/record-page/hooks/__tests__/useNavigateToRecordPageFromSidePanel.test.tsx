@@ -204,6 +204,30 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
     },
   );
 
+  it('keeps the full page tab when the full page already shows the record', () => {
+    const recordPath = `/object/${StandardObjectNameSingular.Company}/${RECORD_ID}`;
+    const { result, getStore } = renderNavigateToRecordPage({
+      currentRoutedPath: recordPath,
+    });
+    const fullPageTabAtom = activeTabIdComponentState.atomFamily({
+      instanceId: 'record-page-tabs',
+    });
+
+    window.history.pushState({}, '', recordPath);
+    getStore().set(fullPageTabAtom, 'tasks');
+
+    act(() => {
+      result.current.navigateToRecordPage({
+        objectNameSingular: StandardObjectNameSingular.Company,
+        recordId: RECORD_ID,
+      });
+    });
+
+    window.history.pushState({}, '', '/');
+
+    expect(getStore().get(fullPageTabAtom)).toBe('tasks');
+  });
+
   it('uses the canonical timeline hash for a legacy record panel', () => {
     const { result } = renderNavigateToRecordPage({});
 

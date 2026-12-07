@@ -16,6 +16,7 @@ import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useComponentInstanceStateContext } from '@/ui/utilities/state/component-state/hooks/useComponentInstanceStateContext';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 type NavigateToRecordPageParams = {
   objectNameSingular: string;
@@ -70,18 +71,22 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           })
         : undefined;
 
-      setRecordPageActiveTabId({
-        recordId,
-        objectNameSingular,
-        tabId: isDefined(sidePanelTabListInstanceId)
-          ? store.get(
-              activeTabIdComponentState.atomFamily({
-                instanceId: sidePanelTabListInstanceId,
-              }),
-            )
-          : null,
-        store,
-      });
+      // A full page already on this record shows its current tab, so there is
+      // no earlier visit to forget and the URL carries any tab change over.
+      if (!isMatchingPathname(window.location.pathname, recordPath)) {
+        setRecordPageActiveTabId({
+          recordId,
+          objectNameSingular,
+          tabId: isDefined(sidePanelTabListInstanceId)
+            ? store.get(
+                activeTabIdComponentState.atomFamily({
+                  instanceId: sidePanelTabListInstanceId,
+                }),
+              )
+            : null,
+          store,
+        });
+      }
 
       navigateApp(
         AppPath.RecordShowPage,
