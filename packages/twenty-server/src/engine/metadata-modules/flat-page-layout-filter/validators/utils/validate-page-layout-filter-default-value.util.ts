@@ -1,3 +1,4 @@
+import { msg, t } from '@lingui/core/macro';
 import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
 import { instantFilterValueSchema, isDefined } from 'twenty-shared/utils';
 
@@ -28,8 +29,16 @@ export const validatePageLayoutFilterDefaultValue = (
   };
 
   const error =
-    getIncompatibleViewFilterOperandError(filter) ??
-    getInvalidViewFilterValueError({ ...filter, value: defaultValue.value });
+    defaultValue.operand === ViewFilterOperand.IS_RELATIVE
+      ? {
+          message: t`Relative dates are not supported on page layout filters.`,
+          userFriendlyMessage: msg`Relative dates are not supported on dashboard filters`,
+        }
+      : (getIncompatibleViewFilterOperandError(filter) ??
+        getInvalidViewFilterValueError({
+          ...filter,
+          value: defaultValue.value,
+        }));
 
   if (!isDefined(error)) {
     return [];

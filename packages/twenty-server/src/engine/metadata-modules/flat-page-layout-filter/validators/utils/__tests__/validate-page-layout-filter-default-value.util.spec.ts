@@ -48,6 +48,19 @@ describe('validatePageLayoutFilterDefaultValue', () => {
     ]);
   });
 
+  it('rejects a relative date', () => {
+    expect(
+      validatePageLayoutFilterDefaultValue({
+        operand: ViewFilterOperand.IS_RELATIVE,
+        value: 'PAST_7_DAY',
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      }),
+    ]);
+  });
+
   it('rejects reversed date bounds', () => {
     expect(
       validatePageLayoutFilterDefaultValue({
