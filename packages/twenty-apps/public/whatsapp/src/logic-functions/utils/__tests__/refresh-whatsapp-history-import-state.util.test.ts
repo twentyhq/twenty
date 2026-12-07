@@ -348,6 +348,33 @@ describe('refreshWhatsappHistoryImportState', () => {
     );
   });
 
+  it('leaves a conversation to the failure handler of its job until that has run', async () => {
+    const jobId = `whatsapp-history-contacts-run-1-${getWhatsappChatJobIdSegment('chat-1')}-0`;
+    const progress: WhatsappHistoryImportChatProgress = {
+      status: 'IMPORTING',
+      job: buildContactsJob({ chatId: 'chat-1' }),
+    };
+
+    mockJobStates({ [jobId]: 'COMPLETED', [`${jobId}.on-failure`]: 'WAITING' });
+    setChats({ 'chat-1': progress });
+
+    await refreshWhatsappHistoryImportState('connection-id');
+
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(progress);
+
+    mockJobStates({
+      [jobId]: 'COMPLETED',
+      [`${jobId}.on-failure`]: 'COMPLETED',
+    });
+
+    await refreshWhatsappHistoryImportState('connection-id');
+
+    expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(
+      expect.objectContaining({ status: 'IMPORTING', recoveryCount: 1 }),
+    );
+  });
+
   it('gives up on a conversation after three recoveries', async () => {
     mockJobStates({});
     setChats({
