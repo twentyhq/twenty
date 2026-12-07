@@ -956,7 +956,7 @@ export const DOCUMENTED_COMPONENTS = [
         'Text naming the separator. Supplied and localized by the caller.',
       labelPosition:
         'Place the label between two lines or at the end of one line.',
-      tone: 'Neutral divider or red marker with a thicker rule.',
+      tone: 'Neutral divider, accent marker, or red marker with a thicker rule.',
       hasStartMarker: 'Show a decorative cap at the beginning of the rule.',
     },
     propDefaults: {
