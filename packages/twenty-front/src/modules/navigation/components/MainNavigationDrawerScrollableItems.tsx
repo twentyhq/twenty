@@ -1,5 +1,6 @@
 import { GettingStartedOpenedSection } from '@/getting-started/components/GettingStartedOpenedSection';
-import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
+import { MainNavigationDrawerEmptyState } from '@/navigation/components/MainNavigationDrawerEmptyState';
+import { useMainNavigationDrawerEmptyState } from '@/navigation/hooks/useMainNavigationDrawerEmptyState';
 import { NavigationDrawerOpenedSection } from '@/navigation-menu-item/display/sections/components/NavigationDrawerOpenedSection';
 import { NavigationDrawerWorkspaceSectionSkeletonLoader } from '@/object-metadata/components/NavigationDrawerWorkspaceSectionSkeletonLoader';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -41,15 +42,44 @@ const StyledScrollableItemsContainer = styled.div`
   gap: ${themeCssVariables.spacing[3]};
 `;
 
+const StyledEmptyStateContainer = styled(StyledScrollableItemsContainer)`
+  height: 100%;
+`;
+
 export const MainNavigationDrawerScrollableItems = () => {
-  const activeNavigationMenuTab = useActiveNavigationMenuTab();
+  const { activeNavigationMenuTab, emptyStateReason, isEditingEmptyTab } =
+    useMainNavigationDrawerEmptyState();
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
+  );
+  const activeNavigationMenuTabId = activeNavigationMenuTab?.id ?? null;
+
+  if (isDefined(emptyStateReason)) {
+    return (
+      <StyledEmptyStateContainer>
+        <NavigationDrawerOpenedSection />
+        <GettingStartedOpenedSection />
+        <MainNavigationDrawerEmptyState
+          reason={emptyStateReason}
+          containerId={activeNavigationMenuTabId}
+        />
+      </StyledEmptyStateContainer>
+    );
+  }
+
+  const ContentContainer = isEditingEmptyTab
+    ? StyledEmptyStateContainer
+    : StyledScrollableItemsContainer;
+  const emptyTabStateInEditMode = isEditingEmptyTab && (
+    <MainNavigationDrawerEmptyState
+      reason="empty-tab"
+      containerId={activeNavigationMenuTabId}
+    />
   );
 
   if (isDefined(activeNavigationMenuTab)) {
     return (
-      <StyledScrollableItemsContainer>
+      <ContentContainer>
         <NavigationDrawerOpenedSection />
         <GettingStartedOpenedSection />
         <Suspense fallback={<NavigationDrawerWorkspaceSectionSkeletonLoader />}>
@@ -58,12 +88,13 @@ export const MainNavigationDrawerScrollableItems = () => {
             containerId={activeNavigationMenuTab.id}
           />
         </Suspense>
-      </StyledScrollableItemsContainer>
+        {emptyTabStateInEditMode}
+      </ContentContainer>
     );
   }
 
   return (
-    <StyledScrollableItemsContainer>
+    <ContentContainer>
       <NavigationDrawerOpenedSection />
       <GettingStartedOpenedSection />
       <Suspense fallback={<NavigationDrawerWorkspaceSectionSkeletonLoader />}>
@@ -74,6 +105,7 @@ export const MainNavigationDrawerScrollableItems = () => {
           <WorkspaceSectionDispatcher />
         )}
       </Suspense>
-    </StyledScrollableItemsContainer>
+      {emptyTabStateInEditMode}
+    </ContentContainer>
   );
 };
