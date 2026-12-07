@@ -60,7 +60,7 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
   @Column({ type: 'uuid', nullable: true })
   @WasIntroducedInUpgrade({
     upgradeCommandName:
-      '2.70.0_AddRoleToMetadataShareFastInstanceCommand_1796652592000',
+      '2.71.0_AddRoleToMetadataShareFastInstanceCommand_1796656369606',
   })
   sharedWithRoleId: string | null;
 
