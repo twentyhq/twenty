@@ -499,9 +499,9 @@ export class FlatViewFieldValidatorService {
     effectiveConditionalAvailability,
     flatView,
   }: {
-    flatViewField: UniversalFlatViewField;
+    flatViewField: Pick<UniversalFlatViewField, 'conditionalAvailability'>;
     effectiveConditionalAvailability: UniversalFlatViewField['conditionalAvailability'];
-    flatView: UniversalFlatView;
+    flatView: Pick<UniversalFlatView, 'type'>;
   }): FlatEntityValidationError<ViewExceptionCode>[] {
     if (
       flatView.type === ViewType.FIELDS_WIDGET ||

@@ -342,8 +342,13 @@ export class FlatPageLayoutWidgetValidatorService {
     pageLayoutTab,
     flatPageLayoutMaps,
   }: {
-    pageLayoutTab: UniversalFlatPageLayoutTab | undefined;
-    flatPageLayoutMaps: AllUniversalFlatEntityMaps['flatPageLayoutMaps'];
+    pageLayoutTab:
+      | Pick<UniversalFlatPageLayoutTab, 'pageLayoutUniversalIdentifier'>
+      | undefined;
+    flatPageLayoutMaps: Pick<
+      AllUniversalFlatEntityMaps['flatPageLayoutMaps'],
+      'byUniversalIdentifier'
+    >;
   }): string | null | undefined {
     if (!isDefined(pageLayoutTab)) {
       return undefined;
