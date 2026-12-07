@@ -101,7 +101,7 @@ export const StandalonePageCommandMenu = () => {
         evaluateCommandMenuItemRule({
           conditionalRule: item.conditionalAvailability,
           conditionalExpression: item.conditionalAvailabilityExpression,
-          commandMenuContextApi: commandMenuContextApi,
+          commandMenuContextApi,
         }),
       )
       .map((item) => resolveCommandMenuItemPinning(item, commandMenuContextApi))

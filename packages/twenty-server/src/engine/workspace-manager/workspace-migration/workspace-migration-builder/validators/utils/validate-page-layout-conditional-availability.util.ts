@@ -23,11 +23,6 @@ type PageLayoutConditionalEvaluationMetadataName = Extract<
   'pageLayoutWidget' | 'pageLayoutTab'
 >;
 
-type PageLayoutConditionalEvaluationMetadataName = Extract<
-  ConditionalEvaluationMetadataName,
-  'pageLayoutWidget' | 'pageLayoutTab'
->;
-
 const getInvalidDataExceptionCode = (
   metadataName: PageLayoutConditionalEvaluationMetadataName,
 ): PageLayoutWidgetExceptionCode | PageLayoutTabExceptionCode => {
