@@ -9,7 +9,7 @@ type AssistantAvatarIdleEyesProps = {
   isSmall: boolean;
 };
 
-const getEyePaths = (face: AssistantAvatarFace, isSmall: boolean) => {
+const getEyePaths = ({ face, isSmall }: AssistantAvatarIdleEyesProps) => {
   const paths = ASSISTANT_AVATAR_EYE_PATHS;
   const surprised = isSmall ? paths.surprisedSmall : paths.surprised;
   const love = isSmall ? paths.loveSmall : paths.love;
@@ -35,7 +35,7 @@ export const AssistantAvatarIdleEyes = ({
   isSmall,
 }: AssistantAvatarIdleEyesProps) => {
   const gradientId = useId();
-  const { left, right } = getEyePaths(face, isSmall);
+  const { left, right } = getEyePaths({ face, isSmall });
 
   return (
     <svg

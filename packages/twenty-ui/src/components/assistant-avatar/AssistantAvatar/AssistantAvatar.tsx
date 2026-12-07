@@ -81,7 +81,7 @@ export const AssistantAvatar = ({
       themeCssVariables.color[`${color}${isDark ? 5 : 4}`],
     '--assistant-avatar-shade-color':
       themeCssVariables.color[`${color}${isDark ? 3 : 8}`],
-    ...(poseImage && {
+    ...(isDefined(poseImage) && {
       '--assistant-avatar-eye-depth': String(
         ASSISTANT_AVATAR_EYE_DEPTH_BY_SHAPE[shape],
       ),
@@ -99,7 +99,11 @@ export const AssistantAvatar = ({
       // oxlint-disable-next-line react/jsx-props-no-spreading
       {...props}
       ref={mergedRef}
-      className={clsx(styles.root, poseImage && styles.turns, className)}
+      className={clsx(
+        styles.root,
+        isDefined(poseImage) && styles.turns,
+        className,
+      )}
       style={avatarStyle}
       data-shape={shape}
       data-color={color}

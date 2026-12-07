@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { type CSSProperties } from 'react';
 
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
+import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { type AssistantAvatarFace } from '../../types/AssistantAvatarFace';
 import styles from './AssistantAvatarLayer.module.scss';
@@ -33,15 +34,19 @@ export const AssistantAvatarLayer = ({
   face,
   isSmall,
 }: AssistantAvatarLayerProps) => {
-  const renderLayer = (
-    asset: AssistantAvatarFaceAsset,
-    row: keyof typeof POSE_ROW,
-    eye?: 'left' | 'right',
-  ) => {
+  const renderLayer = ({
+    asset,
+    row,
+    eye,
+  }: {
+    asset: AssistantAvatarFaceAsset;
+    row: keyof typeof POSE_ROW;
+    eye?: 'left' | 'right';
+  }) => {
     const hasSmallAsset = asset === 'love' || asset === 'surprised';
     const style: CSSProperties & Record<'--expression-row', string> = {
       '--expression-row': POSE_ROW[row],
-      ...(eye && {
+      ...(isDefined(eye) && {
         clipPath: doNotTranslate(
           eye === 'left'
             ? 'inset(0 calc(100% - var(--pose-midline, 50%)) 0 0)'
@@ -62,21 +67,21 @@ export const AssistantAvatarLayer = ({
   if (face === 'curious') {
     return (
       <>
-        {renderLayer('default', 'default', 'left')}
-        {renderLayer('surprised', 'surprised', 'right')}
+        {renderLayer({ asset: 'default', row: 'default', eye: 'left' })}
+        {renderLayer({ asset: 'surprised', row: 'surprised', eye: 'right' })}
       </>
     );
   }
   if (face === 'playful') {
     return (
       <>
-        {renderLayer('happy', 'happy', 'left')}
-        {renderLayer('love', 'love', 'right')}
+        {renderLayer({ asset: 'happy', row: 'happy', eye: 'left' })}
+        {renderLayer({ asset: 'love', row: 'love', eye: 'right' })}
       </>
     );
   }
   if (face === 'left' || face === 'right') {
-    return renderLayer('default', face);
+    return renderLayer({ asset: 'default', row: face });
   }
-  return renderLayer(face, face);
+  return renderLayer({ asset: face, row: face });
 };

@@ -8559,6 +8559,26 @@
       "destination": "/ui/primitives/input/radio#card-options"
     },
     {
+      "source": "/ui/components/data-display/assistant-avatar",
+      "destination": "/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/ar/ui/components/data-display/assistant-avatar",
+      "destination": "/ar/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/es/ui/components/data-display/assistant-avatar",
+      "destination": "/es/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/it/ui/components/data-display/assistant-avatar",
+      "destination": "/it/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/ro/ui/components/data-display/assistant-avatar",
+      "destination": "/ro/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
       "source": "/user-guide/functions/api-webhooks",
       "destination": "/developers/extend/api"
     },
