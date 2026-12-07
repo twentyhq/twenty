@@ -655,7 +655,7 @@ describe('field permissions on person', () => {
     });
 
     it('allows grouping by a readable field', async () => {
-      const response = await groupPeopleBy({ city: true });
+      const response = await groupPeopleBy({ jobTitle: true });
 
       expectPermissionGrantedResponse({ api: 'graphql', response });
     });
