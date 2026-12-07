@@ -171,6 +171,13 @@ export class AgentChatShareToParticipantService {
     await this.threadAccessService.recomputeThreadsAccess({
       workspaceId,
       threadIds,
+      participantIds: await findAgentChatRecordIdsByPrivacy({
+        workspaceId,
+        threadIds,
+        objectName: 'agentChatThreadParticipant',
+        isPrivate: false,
+        transactionScope,
+      }),
       transactionScope,
     });
 
