@@ -59,6 +59,12 @@ export const SettingsAccountDetail = () => {
     ({ tab }) => tab.id === activeTabId,
   );
 
+  const activeVariablesTab = isDefined(
+    activeApplicationSettingsTab?.frontComponentId,
+  )
+    ? undefined
+    : activeApplicationSettingsTab;
+
   if (!loading && !applicationSettingsTabsLoading && tabs.length === 0) {
     return (
       <Navigate to={getSettingsPath(SettingsPath.AppPreferences)} replace />
@@ -94,8 +100,8 @@ export const SettingsAccountDetail = () => {
       );
     }
 
-    if (isDefined(activeApplicationSettingsTab)) {
-      const { applicationWithPreferences } = activeApplicationSettingsTab;
+    if (isDefined(activeVariablesTab)) {
+      const { applicationWithPreferences } = activeVariablesTab;
       const applicationId = applicationWithPreferences.application.id;
 
       return (
@@ -151,11 +157,10 @@ export const SettingsAccountDetail = () => {
         { children: group.handle },
       ]}
       actionButton={
-        isDefined(activeApplicationSettingsTab) &&
-        !isDefined(activeApplicationSettingsTab.frontComponentId) ? (
+        isDefined(activeVariablesTab) ? (
           <SettingsMyApplicationVariablesSaveButton
             applicationWithPreferences={
-              activeApplicationSettingsTab.applicationWithPreferences
+              activeVariablesTab.applicationWithPreferences
             }
             refetchApplicationsWithPreferences={
               refetchApplicationsWithPreferences
