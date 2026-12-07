@@ -298,6 +298,31 @@ describe('shouldSkipStepExecution', () => {
     expect(result).toBe(true);
   });
 
+  it('should return true for every branch child when IF-ELSE parent stopped because no branch matched', () => {
+    const ifElseStep = createMockIfElseStep('if-else', [
+      { id: 'if-branch', filterGroupId: 'group-a', nextStepIds: ['step-a'] },
+      {
+        id: 'else-if-branch',
+        filterGroupId: 'group-b',
+        nextStepIds: ['step-b'],
+      },
+    ]);
+    const stepA = createMockCodeStep('step-a');
+    const stepB = createMockCodeStep('step-b');
+    const steps: WorkflowAction[] = [ifElseStep, stepA, stepB];
+    const stepInfos = {
+      'if-else': { status: StepStatus.STOPPED, result: {} },
+      'step-a': { status: StepStatus.NOT_STARTED },
+      'step-b': { status: StepStatus.NOT_STARTED },
+    };
+
+    expect(
+      [stepA, stepB].map((step) =>
+        shouldSkipStepExecution({ step, steps, stepInfos }),
+      ),
+    ).toEqual([true, true]);
+  });
+
   it('should return false when IF-ELSE parent succeeded and step is a branch child', () => {
     const ifElseStep = createMockIfElseStep('if-else', [
       { id: 'true-branch', nextStepIds: ['step-a'] },

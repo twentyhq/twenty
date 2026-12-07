@@ -45,7 +45,7 @@ export const findMatchingBranch = ({
   branches: StepIfElseBranch[];
   stepFilterGroups: StepFilterGroup[];
   resolvedFilters: ResolvedFilter[];
-}): StepIfElseBranch => {
+}): StepIfElseBranch | undefined => {
   for (const branch of branches) {
     if (
       isDefined(branch.filterGroupId) &&
@@ -58,7 +58,7 @@ export const findMatchingBranch = ({
     }
   }
 
-  const matchingBranch = branches.find((branch) => {
+  return branches.find((branch) => {
     if (!isDefined(branch.filterGroupId)) {
       return true;
     }
@@ -77,13 +77,4 @@ export const findMatchingBranch = ({
       filters: branchFilters,
     });
   });
-
-  if (!isDefined(matchingBranch)) {
-    throw new WorkflowStepExecutorException(
-      'No matching branch found in if-else action',
-      WorkflowStepExecutorExceptionCode.INTERNAL_ERROR,
-    );
-  }
-
-  return matchingBranch;
 };

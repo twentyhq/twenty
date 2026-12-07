@@ -1,10 +1,7 @@
 import { StepLogicalOperator, type StepFilterGroup } from 'twenty-shared/types';
 import { type StepIfElseBranch } from 'twenty-shared/workflow';
 
-import {
-  WorkflowStepExecutorException,
-  WorkflowStepExecutorExceptionCode,
-} from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
+import { WorkflowStepExecutorExceptionCode } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import {
   findMatchingBranch,
   type ResolvedFilter,
@@ -104,17 +101,17 @@ describe('findMatchingBranch', () => {
     );
   });
 
-  it('should throw when no branch matches and there is no else branch', () => {
+  it('should return undefined when no branch matches and there is no else branch', () => {
     const branches: StepIfElseBranch[] = [
       { id: 'branch-a', filterGroupId: 'real-group', nextStepIds: [] },
     ];
 
-    expect(() =>
-      findMatchingBranch({
-        branches,
-        stepFilterGroups: [realGroup],
-        resolvedFilters: [matchingFilter('real-group', false)],
-      }),
-    ).toThrow(WorkflowStepExecutorException);
+    const matched = findMatchingBranch({
+      branches,
+      stepFilterGroups: [realGroup],
+      resolvedFilters: [matchingFilter('real-group', false)],
+    });
+
+    expect(matched).toBeUndefined();
   });
 });

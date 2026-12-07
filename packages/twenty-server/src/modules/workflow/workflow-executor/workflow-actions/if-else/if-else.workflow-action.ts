@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
 import {
@@ -53,6 +55,13 @@ export class IfElseWorkflowAction implements WorkflowAction {
       stepFilterGroups,
       resolvedFilters,
     });
+
+    if (!isDefined(matchingBranch)) {
+      return {
+        result: {},
+        shouldEndWorkflowRun: true,
+      };
+    }
 
     return {
       result: {
