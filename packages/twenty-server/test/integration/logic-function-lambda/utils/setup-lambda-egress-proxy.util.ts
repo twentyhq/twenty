@@ -14,8 +14,8 @@ import { updateConfigVariable } from 'test/integration/twenty-config/utils/updat
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import {
   type EgressProxyLogEvent,
-  startEgressProxyContainer,
-} from 'test/integration/utils/start-egress-proxy-container.util';
+  startEgressProxyProcess,
+} from 'test/integration/utils/start-egress-proxy-process.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
@@ -79,14 +79,14 @@ const setEgressProxyFlag = async (value: boolean) => {
   });
 };
 
-// Builds the proxy image, runs it next to Floci's Lambdas, and points the server and one logic function at it.
+// Starts the proxy where Floci's Lambdas can reach it, and points the server and one logic function at it.
 export const setupLambdaEgressProxy = async (): Promise<LambdaEgressProxy> => {
   const { privateKey, publicKey } = await crypto.subtle.generateKey(
     'Ed25519',
     true,
     ['sign', 'verify'],
   );
-  const egressProxy = await startEgressProxyContainer({
+  const egressProxy = await startEgressProxyProcess({
     tokenPublicKey: await exportKeyAsBase64({ key: publicKey, format: 'spki' }),
   });
   const flociLambdaDriver = await switchToFlociLambdaDriver();
