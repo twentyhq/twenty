@@ -1,6 +1,12 @@
 import { splitToolInfosWithinBytes } from 'src/engine/core-modules/tool-provider/utils/split-tool-infos-within-bytes.util';
 
-const buildToolInfo = (name: string, schemaBytes: number) => ({
+const buildToolInfo = ({
+  name,
+  schemaBytes,
+}: {
+  name: string;
+  schemaBytes: number;
+}) => ({
   name,
   inputSchema: { description: 'x'.repeat(schemaBytes) },
 });
@@ -8,8 +14,8 @@ const buildToolInfo = (name: string, schemaBytes: number) => ({
 describe('splitToolInfosWithinBytes', () => {
   it('should return every tool when no limit is given', () => {
     const toolInfos = [
-      buildToolInfo('first', 500),
-      buildToolInfo('second', 500),
+      buildToolInfo({ name: 'first', schemaBytes: 500 }),
+      buildToolInfo({ name: 'second', schemaBytes: 500 }),
     ];
 
     expect(
@@ -18,7 +24,7 @@ describe('splitToolInfosWithinBytes', () => {
   });
 
   it('should return the first tool even when it exceeds the limit alone', () => {
-    const toolInfos = [buildToolInfo('bulky', 5_000)];
+    const toolInfos = [buildToolInfo({ name: 'bulky', schemaBytes: 5_000 })];
 
     expect(splitToolInfosWithinBytes({ toolInfos, maxBytes: 1_000 })).toEqual({
       returnedToolInfos: toolInfos,
@@ -27,9 +33,9 @@ describe('splitToolInfosWithinBytes', () => {
   });
 
   it('should defer the tools that do not fit with the ones already returned', () => {
-    const first = buildToolInfo('first', 600);
-    const bulky = buildToolInfo('bulky', 600);
-    const small = buildToolInfo('small', 100);
+    const first = buildToolInfo({ name: 'first', schemaBytes: 600 });
+    const bulky = buildToolInfo({ name: 'bulky', schemaBytes: 600 });
+    const small = buildToolInfo({ name: 'small', schemaBytes: 100 });
 
     expect(
       splitToolInfosWithinBytes({
