@@ -22,7 +22,7 @@ Workflows created at runtime go through the core workflow API (`createCoreWorkfl
 
 ## Code Steps
 
-- A `LOGIC_FUNCTION` step's `connection` inputs take a connected account id. Leave them empty in `defineWorkflow()`: ids are local to each workspace, and the member configuring the step picks one in the builder (see Connection Providers in `logic.md`).
+- A `LOGIC_FUNCTION` step's `connection` inputs take a connected account id, not a variable. Leave them empty in `defineWorkflow()`: ids are local to each workspace, and the member configuring the step picks one in the builder (see Connection Providers in `logic.md`).
 - `CODE` carries its TypeScript source in `input.code`: a module exporting `main`, called with `input.logicFunctionInput`. Use `LOGIC_FUNCTION` for code other workflows or triggers reuse.
 - `twenty app pull` writes each code step's source to `<workflow-file-name>/<step-name>.code.ts` beside the workflow file, which reads it back with `readFileSync(join(__dirname, ...), 'utf8')`. Edit that file; keep it exporting `main`.
 - A builder Code step created before inline code is reported as unsupported until it is edited once in the builder or upgraded.

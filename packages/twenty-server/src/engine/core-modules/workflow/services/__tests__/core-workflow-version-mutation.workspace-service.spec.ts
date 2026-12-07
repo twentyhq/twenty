@@ -112,6 +112,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
       workspaceId: WORKSPACE_ID,
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step,
+      requesterUserWorkspaceId: null,
     });
 
     expect(
@@ -149,6 +150,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
       workspaceId: WORKSPACE_ID,
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step,
+      requesterUserWorkspaceId: 'user-workspace-id',
     });
 
     expect(updatedStep).toEqual(step);
@@ -158,6 +160,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
       expectedVersion: { id: CORE_WORKFLOW_VERSION_ID },
       trigger: null,
       steps: [step],
+      requesterUserWorkspaceId: 'user-workspace-id',
     });
     expect(
       workflowVersionStepOperationsWorkspaceService.runStepCreationSideEffectsAndBuildStep,

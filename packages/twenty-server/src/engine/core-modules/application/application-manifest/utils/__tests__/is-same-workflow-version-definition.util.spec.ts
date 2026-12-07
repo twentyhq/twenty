@@ -88,6 +88,26 @@ describe('isSameWorkflowVersionDefinition', () => {
     ).toBe(true);
   });
 
+  it('ignores the connection ids the server approved on save', () => {
+    const logicFunctionStep = (settings: Record<string, unknown>) => ({
+      type: 'LOGIC_FUNCTION',
+      settings: {
+        outputSchema: {},
+        input: { logicFunctionId: 'function-id', logicFunctionInput: {} },
+        ...settings,
+      },
+    });
+
+    expect(
+      isSameWorkflowVersionDefinition({
+        left: buildDefinition({ step: logicFunctionStep({}) }),
+        right: buildDefinition({
+          step: logicFunctionStep({ approvedConnectionIds: ['connection-id'] }),
+        }),
+      }),
+    ).toBe(true);
+  });
+
   it('ignores the logic function of a code step that holds inline code', () => {
     const codeStep = (input: Record<string, unknown>) => ({
       type: 'CODE',

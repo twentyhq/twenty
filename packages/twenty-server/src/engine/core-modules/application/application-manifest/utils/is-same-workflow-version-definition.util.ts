@@ -19,10 +19,16 @@ const normalizeCodeStepInput = (input: unknown): unknown => {
   return inlineInput;
 };
 
-// Only state no run reads is normalized, so a manifest edit is never compared away
+// Only state no run reads is normalized, so a manifest edit is never compared away;
+// approvedConnectionIds is derived by the server on save and never comes from a manifest
 const normalizeSettings = ({
   type,
-  settings: { objectType, errorHandlingOptions, ...rest },
+  settings: {
+    objectType,
+    errorHandlingOptions,
+    approvedConnectionIds: _approvedConnectionIds,
+    ...rest
+  },
 }: Pick<StoredWorkflowNode, 'type'> &
   Required<Pick<StoredWorkflowNode, 'settings'>>) => ({
   ...rest,
