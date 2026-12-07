@@ -1103,7 +1103,49 @@ describe('useSendAiChatMessage', () => {
     expect(sentMessageVariables.mock.calls[1][0].text).toContain(
       'Can you take Stripe?',
     );
+    expect(sentMessageVariables.mock.calls[1][0].quotedMessageId).toBe(
+      'quoted-message',
+    );
     expect(jotaiStore.get(quotedMessageIdAtom)).toBeNull();
+  });
+
+  it('tells the server which assistant message a reply quotes', async () => {
+    const result = renderAiChat({
+      persistedDrafts: {
+        [THREAD_ID]:
+          serializePlainTextAsAdvancedTextEditorDocument('Do the same for Q4'),
+      },
+      sendChatMessageOutcomes: ['replying'],
+      isAiChatInboxEnabled: true,
+    });
+    jotaiStore.set(
+      aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+        threadId: THREAD_ID,
+      }),
+      [
+        {
+          id: 'assistant-message',
+          role: 'assistant',
+          parts: [{ type: 'text', text: 'Q3 revenue grew 12%.' }],
+        },
+      ],
+    );
+    jotaiStore.set(
+      aiChatComposerQuotedMessageIdFamilyState.atomFamily({
+        threadId: THREAD_ID,
+      }),
+      'assistant-message',
+    );
+
+    await send(result);
+
+    expect(sentMessageVariables).toHaveBeenCalledTimes(1);
+    expect(sentMessageVariables).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        quotedMessageId: 'assistant-message',
+        text: expect.stringContaining('Q3 revenue grew 12%.'),
+      }),
+    );
   });
 
   it('keeps a quote picked while a failed send was in flight', async () => {

@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { useDropdownPage } from 'twenty-ui/components/navigation';
 import { IconEye, IconEyeX } from 'twenty-ui/icon';
 
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
+import { useNavigationMenuItemVisibilitySidePanel } from '@/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
   FeatureFlagKey,
@@ -11,10 +11,11 @@ import {
 } from '~/generated-metadata/graphql';
 
 export const useNavigationMenuItemVisibilityOption = (
-  item: Pick<NavigationMenuItem, 'conditionalAvailability'>,
+  item: Pick<NavigationMenuItem, 'id' | 'conditionalAvailability'>,
 ): NavigationMenuItemOption | null => {
   const { t } = useLingui();
-  const { goToPage } = useDropdownPage();
+  const { openNavigationMenuItemVisibilityInSidePanel } =
+    useNavigationMenuItemVisibilitySidePanel();
   const isVisibilityRuleEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
   );
@@ -31,7 +32,6 @@ export const useNavigationMenuItemVisibilityOption = (
     Icon: hasVisibilityRule ? IconEyeX : IconEye,
     contextualText: hasVisibilityRule ? t`Custom rule` : t`Everyone`,
     contextualTextPlacement: 'end',
-    hasSubMenu: true,
-    onClick: () => goToPage('visibility'),
+    onClick: () => openNavigationMenuItemVisibilityInSidePanel(item.id),
   };
 };
