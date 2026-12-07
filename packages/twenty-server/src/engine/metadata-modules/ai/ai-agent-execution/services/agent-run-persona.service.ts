@@ -109,16 +109,23 @@ export class AgentRunPersonaService {
       return authContext;
     }
 
+    const isApplicationAgent = isDefined(agentId) && isDefined(applicationId);
+    const application = isApplicationAgent
+      ? await this.applicationService.findInstalledFlatApplication({
+          applicationId,
+          workspaceId,
+        })
+      : undefined;
+
+    // without its application the agent would act under the caller's one
+    if (isApplicationAgent && !isDefined(application)) {
+      return undefined;
+    }
+
     const narrowing = {
       authContext,
       agentId: agentId ?? undefined,
-      application:
-        isDefined(agentId) && isDefined(applicationId)
-          ? await this.applicationService.findInstalledFlatApplication({
-              applicationId,
-              workspaceId,
-            })
-          : undefined,
+      application,
     };
 
     if (!isDefined(scope)) {
