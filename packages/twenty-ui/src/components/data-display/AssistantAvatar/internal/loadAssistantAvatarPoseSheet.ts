@@ -22,7 +22,13 @@ const decodePoseSheet = async (path: string) => {
   return url;
 };
 
-const reportFailureOnce = (path: string, error: unknown) => {
+const reportFailureOnce = ({
+  path,
+  error,
+}: {
+  path: string;
+  error: unknown;
+}) => {
   if (reportedPaths.has(path)) {
     return;
   }
@@ -50,7 +56,7 @@ export const loadAssistantAvatarPoseSheet = (
 
   const promise = decodePoseSheet(path)
     .catch((error) => {
-      reportFailureOnce(path, error);
+      reportFailureOnce({ path, error });
       return undefined;
     })
     .finally(() => pendingByPath.delete(path));

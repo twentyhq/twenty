@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
+const FOLLOWING_POINTER_ATTRIBUTE = 'data-following-pointer';
+
 type AssistantAvatarPointerTrackingEffectProps = {
   avatar: HTMLSpanElement;
 };
@@ -18,7 +20,7 @@ export const AssistantAvatarPointerTrackingEffect = ({
     let pointer: { x: number; y: number } | undefined;
     let frame: number | undefined;
     let previousTime: number | undefined;
-    let measureTarget = false;
+    let shouldMeasureTarget = false;
     let targetTurn = 0;
     let targetPitch = 0;
     let turn = 0;
@@ -31,17 +33,17 @@ export const AssistantAvatarPointerTrackingEffect = ({
       if (!isDefined(pointer)) {
         return;
       }
-      if (measureTarget) {
+      if (shouldMeasureTarget) {
         const bounds = avatar.getBoundingClientRect();
-        const dx = pointer.x - (bounds.left + bounds.width / 2);
-        const dy = pointer.y - (bounds.top + bounds.height / 2);
-        const distance = Math.hypot(dx, dy, bounds.width * 3) || 1;
-        targetTurn = (5 * dx) / distance;
-        targetPitch = (-18 * dy) / distance;
-        measureTarget = false;
+        const deltaX = pointer.x - (bounds.left + bounds.width / 2);
+        const deltaY = pointer.y - (bounds.top + bounds.height / 2);
+        const distance = Math.hypot(deltaX, deltaY, bounds.width * 3) || 1;
+        targetTurn = (5 * deltaX) / distance;
+        targetPitch = (-18 * deltaY) / distance;
+        shouldMeasureTarget = false;
       }
 
-      const elapsed = previousTime === undefined ? 16 : time - previousTime;
+      const elapsed = isDefined(previousTime) ? time - previousTime : 16;
       previousTime = time;
       const headStep = -Math.expm1(-elapsed / 65);
       const gazeStep = -Math.expm1(-elapsed / 32);
@@ -50,10 +52,10 @@ export const AssistantAvatarPointerTrackingEffect = ({
       gazeTurn += (targetTurn - gazeTurn) * gazeStep;
       gazePitch += (targetPitch - gazePitch) * gazeStep;
 
-      const settled =
+      const isSettled =
         Math.abs(turn - targetTurn) < 0.003 &&
         Math.abs(pitch - targetPitch) < 0.01;
-      if (settled) {
+      if (isSettled) {
         turn = gazeTurn = targetTurn;
         pitch = gazePitch = targetPitch;
         previousTime = undefined;
@@ -74,12 +76,12 @@ export const AssistantAvatarPointerTrackingEffect = ({
         '--assistant-avatar-gaze-pitch',
         `${gazePitch - pitch}deg`,
       );
-      avatar.dataset.followingPointer = '';
+      avatar.setAttribute(FOLLOWING_POINTER_ATTRIBUTE, '');
     };
 
     const schedulePose = () => {
-      measureTarget = true;
-      if (pointer && frame === undefined) {
+      shouldMeasureTarget = true;
+      if (isDefined(pointer) && !isDefined(frame)) {
         frame = view.requestAnimationFrame(updatePose);
       }
     };
@@ -90,11 +92,11 @@ export const AssistantAvatarPointerTrackingEffect = ({
       targetTurn = targetPitch = 0;
       turn = pitch = 0;
       gazeTurn = gazePitch = 0;
-      if (frame !== undefined) {
+      if (isDefined(frame)) {
         view.cancelAnimationFrame(frame);
         frame = undefined;
       }
-      delete avatar.dataset.followingPointer;
+      avatar.removeAttribute(FOLLOWING_POINTER_ATTRIBUTE);
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -107,7 +109,7 @@ export const AssistantAvatarPointerTrackingEffect = ({
     };
 
     const onPointerOut = (event: PointerEvent) => {
-      if (!event.relatedTarget) {
+      if (!isDefined(event.relatedTarget)) {
         resetPose();
       }
     };

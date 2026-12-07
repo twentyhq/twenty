@@ -10,14 +10,14 @@ import styles from './AssistantAvatarActivityFace.module.scss';
 
 type AssistantAvatarActivityFaceProps = {
   idleFace: AssistantAvatarFace;
-  eyesClosed?: boolean;
+  isBlinking?: boolean;
   isPulsing: boolean;
   isSmall: boolean;
 };
 
 export const AssistantAvatarActivityFace = ({
   idleFace,
-  eyesClosed,
+  isBlinking,
   isPulsing,
   isSmall,
 }: AssistantAvatarActivityFaceProps) => {
@@ -29,7 +29,7 @@ export const AssistantAvatarActivityFace = ({
 
   return (
     <span aria-hidden="true" className={styles.root}>
-      <span className={styles.idle} data-eyes-closed={eyesClosed || undefined}>
+      <span className={styles.idle} data-blinking={isBlinking || undefined}>
         <AssistantAvatarIdleEyes face={idleFace} isSmall={isSmall} />
       </span>
       {hasPulsed && (

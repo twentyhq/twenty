@@ -123,7 +123,7 @@ export const AssistantAvatar = ({
         <AssistantAvatarActivityFace
           isSmall={isSmall}
           idleFace={activeIdlePose.expression ?? face}
-          eyesClosed={activeIdlePose.eyesClosed}
+          isBlinking={activeIdlePose.isBlinking}
           isPulsing={allowsMotion && isPulsing}
         />
       )}

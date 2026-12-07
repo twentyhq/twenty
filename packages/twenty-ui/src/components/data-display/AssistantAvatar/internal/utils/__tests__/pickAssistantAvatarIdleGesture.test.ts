@@ -25,6 +25,6 @@ it('adds a blink to some gestures and turns the head either way', () => {
   expect(pickAssistantAvatarIdleGesture('default')).toEqual([
     { pose: { turn: -2.65, pitch: -9 }, duration: 580 },
     { pose: { expression: 'happy' }, duration: 685 },
-    { pose: { expression: 'happy', eyesClosed: true }, duration: 85 },
+    { pose: { expression: 'happy', isBlinking: true }, duration: 85 },
   ]);
 });

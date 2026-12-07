@@ -32,7 +32,7 @@ export const pickAssistantAvatarIdleGesture = (
     { pose: { expression }, duration: 650 + Math.random() * 350 },
   ];
   if (Math.random() < 0.15) {
-    steps.push({ pose: { expression, eyesClosed: true }, duration: 85 });
+    steps.push({ pose: { expression, isBlinking: true }, duration: 85 });
   }
   return steps;
 };

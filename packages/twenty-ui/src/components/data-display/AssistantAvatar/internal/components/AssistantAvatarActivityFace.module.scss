@@ -42,7 +42,7 @@
       opacity 140ms ease-out,
       visibility 0s 140ms;
 
-    &[data-eyes-closed] {
+    &[data-blinking] {
       transform: scaleY(0.18);
       transition-duration: 75ms, 140ms, 0s;
     }
