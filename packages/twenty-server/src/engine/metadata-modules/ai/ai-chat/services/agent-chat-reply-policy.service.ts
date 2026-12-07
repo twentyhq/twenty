@@ -156,7 +156,6 @@ export class AgentChatReplyPolicyService {
     }
   }
 
-  // without the evaluator, reply only where the message cannot be meant for someone else
   private async shouldReplyWithoutEvaluation({
     workspaceId,
     thread,
