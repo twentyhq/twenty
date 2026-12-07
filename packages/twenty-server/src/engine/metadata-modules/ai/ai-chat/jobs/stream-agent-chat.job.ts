@@ -359,12 +359,14 @@ export class StreamAgentChatJob {
             );
         }
 
-        await this.agentChatService.notifyThreadUsageUpdated({
-          threadBefore: finish.threadBefore,
-          workspaceMemberId:
-            authorizedConversation.authContext.workspaceMemberId,
-          workspaceId: data.workspaceId,
-        });
+        if (!finish.isSuperseded) {
+          await this.agentChatService.notifyThreadUsageUpdated({
+            threadBefore: finish.threadBefore,
+            workspaceMemberId:
+              authorizedConversation.authContext.workspaceMemberId,
+            workspaceId: data.workspaceId,
+          });
+        }
       }
     }
   }
