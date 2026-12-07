@@ -4,7 +4,7 @@ import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-m
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 
-import { type ReachChatThreadsThroughParticipantRulesCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-workspace-command-1796644722591-reach-chat-threads-through-participant-rules.command';
+import { type ReachChatThreadsThroughParticipantRulesCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-workspace-command-1796647374462-reach-chat-threads-through-participant-rules.command';
 import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';

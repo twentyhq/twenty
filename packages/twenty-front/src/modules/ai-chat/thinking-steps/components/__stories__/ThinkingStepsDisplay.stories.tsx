@@ -30,7 +30,6 @@ const meta: Meta<typeof ThinkingStepsDisplay> = {
   },
   args: {
     messageId: 'thinking-steps-story-message',
-    renderItemIndex: 0,
     isLastMessageStreaming: false,
     parts: [
       { type: 'reasoning', state: 'done', text: 'Reviewed the request.' },

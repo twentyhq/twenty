@@ -95,12 +95,13 @@ export class AgentChatThreadService {
     const createdThread = await this.sharingService.createThread({
       ...args,
       validateThread: shouldValidateRecipients
-        ? async ({ thread }) => {
+        ? async ({ thread, transactionScope }) => {
             participation =
               await this.assistantParticipationService.resolveAssistantParticipation(
                 {
                   ...assistantParticipationInput,
                   thread,
+                  transactionScope,
                   isInitialMessage: true,
                   isUncommittedThread: true,
                 },

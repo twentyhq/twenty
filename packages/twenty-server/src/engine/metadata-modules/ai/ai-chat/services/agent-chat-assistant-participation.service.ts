@@ -1,3 +1,4 @@
+import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { Injectable } from '@nestjs/common';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -33,6 +34,7 @@ export class AgentChatAssistantParticipationService {
     thread,
     isInitialMessage: providedIsInitialMessage,
     isUncommittedThread = false,
+    transactionScope,
     isAssistantMentioned = false,
     isInitialAssistantParticipant,
     isReplyRequested = true,
@@ -45,6 +47,7 @@ export class AgentChatAssistantParticipationService {
     isInitialMessage?: boolean;
     isReplyRequested?: boolean;
     isUncommittedThread?: boolean;
+    transactionScope?: WorkspaceTransactionScope;
   }): Promise<AgentChatAssistantParticipation> {
     await this.sharingService.assertHasMentionResolutionOrThrow(workspaceId);
 
@@ -59,6 +62,7 @@ export class AgentChatAssistantParticipationService {
         workspaceId,
         workspaceMemberId,
         threadId: thread.id,
+        transactionScope,
         memberIds: [
           ...mentionedWorkspaceMemberIds,
           ...(isInitialMessage ? recipientWorkspaceMemberIds : []),

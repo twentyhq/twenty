@@ -74,11 +74,15 @@ Non è necessario attivare/disattivare i campi. Nel piano organizzazione, aggiun
 </Accordion>
 
 <Accordion title="Posso creare campi di formula?">
-I campi di formula sono in arrivo in **H2 2026**. Nel frattempo, puoi utilizzare i Workflows per calcolare e aggiornare automaticamente i valori dei campi.
+Sì. I campi formula sono una funzionalità ad accesso anticipato: attiva **Campi formula** in **Impostazioni → Community → Funzionalità** (vedi [Impostazioni della community](/it/user-guide/settings/capabilities/community-settings)). Quindi apri le impostazioni di un campo Testo, Numero, Vero/Falso, Data, Data e ora, Selezione, Valutazione o Valuta e scrivi un'espressione nella relativa sezione **Formula**. Il campo calcola il proprio valore a partire da altri campi del record e dai relativi record correlati.
+
+Per logiche che una formula non può esprimere, puoi comunque [utilizzare i workflow](/it/user-guide/workflows/how-tos/crm-automations/formula-fields) per calcolare e aggiornare i valori dei campi.
 </Accordion>
 
 <Accordion title="Posso avere campi nidificati nei miei oggetti?">
-I campi annidati stanno arrivando in **H2 2026**. Attualmente, puoi utilizzare i Workflows per importare i valori dei campi da oggetti correlati. Ad esempio, per visualizzare il settore di un'azienda sul record di una Persona, crea un campo personalizzato su Persone e utilizza un Workflow per sincronizzare il valore.
+Per mostrare un valore da un record correlato, utilizza le **colonne di riepilogo**, una funzionalità ad accesso anticipato che puoi attivare in **Impostazioni → Community → Funzionalità** (vedi [Impostazioni della community](/it/user-guide/settings/capabilities/community-settings)). Le colonne di riepilogo aggiungono colonne alla tabella che mostrano un campo di un record correlato oppure contano, totalizzano o elencano i record correlati. Un campo formula può anche leggere i campi dei record correlati.
+
+Per memorizzare il valore nel record stesso, crea un campo personalizzato e utilizza un workflow per sincronizzarlo. Ad esempio, per mantenere il settore di un'azienda in un record Persona, crea un campo personalizzato in Persone e copia il valore con un workflow.
 </Accordion>
 
 <Accordion title="Posso riordinare i campi negli oggetti?">
