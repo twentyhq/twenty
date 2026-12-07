@@ -3818,18 +3818,8 @@ export type MetadataShareDto = {
   __typename?: 'MetadataShareDTO';
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['UUID']['output'];
-  principalId: Scalars['UUID']['output'];
-  principalType: MetadataSharePrincipalType;
+  sharedToUserWorkspaceId: Scalars['UUID']['output'];
 };
-
-export type MetadataSharePrincipalInput = {
-  principalId: Scalars['UUID']['input'];
-  principalType: MetadataSharePrincipalType;
-};
-
-export enum MetadataSharePrincipalType {
-  USER_WORKSPACE = 'USER_WORKSPACE'
-}
 
 export type MetadataSharingDto = {
   __typename?: 'MetadataSharingDTO';
@@ -5083,7 +5073,7 @@ export type MutationRemoveAgentChatMessageReactionArgs = {
 
 export type MutationRemoveMetadataShareArgs = {
   metadata: ShareableMetadataInput;
-  principal: MetadataSharePrincipalInput;
+  sharedToUserWorkspaceId: Scalars['UUID']['input'];
 };
 
 
@@ -5289,7 +5279,7 @@ export type MutationSetEnterpriseKeyArgs = {
 
 export type MutationSetMetadataShareArgs = {
   metadata: ShareableMetadataInput;
-  principal: MetadataSharePrincipalInput;
+  sharedToUserWorkspaceId: Scalars['UUID']['input'];
 };
 
 

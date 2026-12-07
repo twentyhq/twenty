@@ -6,13 +6,13 @@ import { Args, Mutation, Query } from '@nestjs/graphql';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
+import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { AuthenticationError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
 import {
-  MetadataSharePrincipalInput,
   ShareableMetadataInput,
   MetadataSharingDTO,
 } from 'src/engine/permissions/metadata-share/dtos/metadata-sharing.dto';
@@ -57,12 +57,13 @@ export class MetadataSharingResolver {
   @Mutation(() => MetadataSharingDTO)
   setMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
-    @Args('principal') principal: MetadataSharePrincipalInput,
+    @Args('sharedToUserWorkspaceId', { type: () => UUIDScalarType })
+    sharedToUserWorkspaceId: string,
   ) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.setMetadataShare({
         metadata,
-        principal,
+        sharedToUserWorkspaceId,
         authContext: this.getUserContext(),
       }),
     );
@@ -71,12 +72,13 @@ export class MetadataSharingResolver {
   @Mutation(() => MetadataSharingDTO)
   removeMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
-    @Args('principal') principal: MetadataSharePrincipalInput,
+    @Args('sharedToUserWorkspaceId', { type: () => UUIDScalarType })
+    sharedToUserWorkspaceId: string,
   ) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.removeMetadataShare({
         metadata,
-        principal,
+        sharedToUserWorkspaceId,
         authContext: this.getUserContext(),
       }),
     );

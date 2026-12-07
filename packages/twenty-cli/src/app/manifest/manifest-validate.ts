@@ -69,6 +69,7 @@ const findUniversalIdentifiers = (obj: object): string[] => {
       key === 'postInstallLogicFunction' ||
       key === 'preInstallLogicFunction' ||
       key === 'uninstallLogicFunction' ||
+      key === 'permissionsApprovalLogicFunction' ||
       key === 'healthCheckLogicFunction' ||
       key === 'identifyAccountLogicFunction' ||
       key === 'authorizeLogicFunction' ||

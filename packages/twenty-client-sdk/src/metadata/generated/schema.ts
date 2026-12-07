@@ -2495,12 +2495,9 @@ export type MetadataEventAction = 'CREATED' | 'DELETED' | 'UPDATED'
 export interface MetadataShareDTO {
     createdAt: Scalars['DateTime']
     id: Scalars['UUID']
-    principalId: Scalars['UUID']
-    principalType: MetadataSharePrincipalType
+    sharedToUserWorkspaceId: Scalars['UUID']
     __typename: 'MetadataShareDTO'
 }
-
-export type MetadataSharePrincipalType = 'USER_WORKSPACE'
 
 export interface MetadataSharingDTO {
     shares: MetadataShareDTO[]
@@ -7611,13 +7608,10 @@ export interface MetadataEventGenqlSelection{
 export interface MetadataShareDTOGenqlSelection{
     createdAt?: boolean | number
     id?: boolean | number
-    principalId?: boolean | number
-    principalType?: boolean | number
+    sharedToUserWorkspaceId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
-
-export interface MetadataSharePrincipalInput {principalId: Scalars['UUID'],principalType: MetadataSharePrincipalType}
 
 export interface MetadataSharingDTOGenqlSelection{
     shares?: MetadataShareDTOGenqlSelection
@@ -7855,7 +7849,7 @@ export interface MutationGenqlSelection{
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
-    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, principal: MetadataSharePrincipalInput} })
+    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedToUserWorkspaceId: Scalars['UUID']} })
     removeQueryFromEventStream?: { __args: {input: RemoveQueryFromEventStreamInput} }
     removeRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     removeRoleFromAgent?: { __args: {agentId: Scalars['UUID']} }
@@ -7896,7 +7890,7 @@ export interface MutationGenqlSelection{
     setApplicationPrimaryPublicDomain?: (PublicDomainGenqlSelection & { __args: {applicationId: Scalars['String'], publicDomainId: Scalars['String']} })
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
-    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, principal: MetadataSharePrincipalInput} })
+    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedToUserWorkspaceId: Scalars['UUID']} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     setResourceCreditSubscriptionPrice?: (BillingUpdateGenqlSelection & { __args: {priceId: Scalars['String']} })
@@ -14185,10 +14179,6 @@ export const enumMetadataEventAction = {
    CREATED: 'CREATED' as const,
    DELETED: 'DELETED' as const,
    UPDATED: 'UPDATED' as const
-}
-
-export const enumMetadataSharePrincipalType = {
-   USER_WORKSPACE: 'USER_WORKSPACE' as const
 }
 
 export const enumMetadataTranslationProvenance = {
