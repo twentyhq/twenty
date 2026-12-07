@@ -4423,6 +4423,7 @@ msgid "App deleted successfully"
 msgstr "应用删除成功"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "应用事件"
