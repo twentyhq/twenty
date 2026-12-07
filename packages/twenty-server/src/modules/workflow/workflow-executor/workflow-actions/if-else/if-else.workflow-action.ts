@@ -57,10 +57,7 @@ export class IfElseWorkflowAction implements WorkflowAction {
     });
 
     if (!isDefined(matchingBranch)) {
-      return {
-        result: {},
-        shouldEndWorkflowRun: true,
-      };
+      return { shouldEndWorkflowRun: true };
     }
 
     return {
