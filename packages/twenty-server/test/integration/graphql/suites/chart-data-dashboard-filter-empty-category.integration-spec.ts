@@ -232,7 +232,7 @@ describe('Dashboard date filters on pie charts that hide empty categories', () =
         variables: {
           input: {
             objectMetadataId: object.id,
-            configuration: { ...configuration, filter: undefined },
+            configuration,
             widgetId: widget.id,
             pageFilterValues: [
               {

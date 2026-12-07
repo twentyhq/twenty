@@ -76,8 +76,8 @@ export class ChartDataQueryService {
       ? authContext.workspaceMemberId
       : undefined;
 
-    const pageFilters =
-      await this.chartPageFilterService.resolvePageFiltersOrThrow({
+    const pageFilterRecordFilters =
+      await this.chartPageFilterService.resolvePageFilterRecordFiltersOrThrow({
         workspaceId: authContext.workspace.id,
         objectMetadataId: flatObjectMetadata.id,
         configurationType,
@@ -87,8 +87,8 @@ export class ChartDataQueryService {
         flatFieldMetadataMaps,
       });
     const gqlOperationFilter = buildChartGqlOperationFilterOrThrow({
-      chartFilter: isDefined(pageFilters) ? pageFilters.chartFilter : filter,
-      pageFilterRecordFilters: pageFilters?.recordFilters ?? [],
+      chartFilter: filter,
+      pageFilterRecordFilters: pageFilterRecordFilters ?? [],
       flatFieldMetadataMaps,
       flatObjectMetadataMaps,
       userTimezone,
@@ -247,7 +247,7 @@ export class ChartDataQueryService {
     };
 
     const shouldQueryUngroupedAggregate =
-      shouldIncludeUngroupedAggregate && isDefined(pageFilters);
+      shouldIncludeUngroupedAggregate && isDefined(pageFilterRecordFilters);
     const ungroupedFilter =
       shouldQueryUngroupedAggregate && shouldHideEmptyCategory
         ? combineFilters([

@@ -30,7 +30,7 @@ export class ChartPageFilterService {
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
 
-  async resolvePageFiltersOrThrow({
+  async resolvePageFilterRecordFiltersOrThrow({
     workspaceId,
     objectMetadataId,
     configurationType,
@@ -110,7 +110,6 @@ export class ChartPageFilterService {
       );
     }
 
-    const chartFilter = configuration.filter;
     const tab = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: widget.pageLayoutTabId,
       flatEntityMaps: maps.flatPageLayoutTabMaps,
@@ -126,7 +125,7 @@ export class ChartPageFilterService {
       isDefined(layout.deletedAt) ||
       !PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS.includes(layout.type)
     ) {
-      return { chartFilter, recordFilters: [] };
+      return [];
     }
 
     const valueByFilterId = new Map(
@@ -167,7 +166,7 @@ export class ChartPageFilterService {
       );
     }
 
-    const recordFilters = buildPageFilterRecordFilters({
+    return buildPageFilterRecordFilters({
       bindings: bindings.flatMap(({ pageLayoutFilterId, fieldMetadataId }) => {
         const field = findFlatEntityByIdInFlatEntityMaps({
           flatEntityId: fieldMetadataId,
@@ -184,7 +183,5 @@ export class ChartPageFilterService {
       })),
       timeZone: userTimezone,
     });
-
-    return { chartFilter, recordFilters };
   }
 }

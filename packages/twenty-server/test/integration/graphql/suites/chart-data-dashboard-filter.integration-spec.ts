@@ -163,7 +163,7 @@ describe('Dashboard date filters on chart data', () => {
         variables: {
           input: {
             objectMetadataId: fixture.opportunity.objectMetadataId,
-            configuration: { ...configuration, filter: undefined },
+            configuration,
             widgetId: widget.id,
             pageFilterValues: [
               {
