@@ -14,10 +14,8 @@ import { findCoreWorkflowVersionsByCoreWorkflowId } from 'test/integration/graph
 import { findCoreWorkflowVersionsByWorkspaceWorkflowId } from 'test/integration/graphql/suites/workflow/utils/find-core-workflow-versions-by-workspace-workflow-id.util';
 import { findCoreWorkflows } from 'test/integration/graphql/suites/workflow/utils/find-core-workflows.util';
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
-import {
-  shareWorkflowWithMember,
-  unshareWorkflowWithMember,
-} from 'test/integration/metadata/suites/metadata-share/utils/metadata-sharing.util';
+import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
+import { unshareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow-with-member.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
