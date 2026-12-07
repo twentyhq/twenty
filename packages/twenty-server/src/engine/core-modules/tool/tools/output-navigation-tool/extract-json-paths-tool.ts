@@ -108,7 +108,8 @@ export class ExtractJsonPathsTool implements Tool {
     });
 
     const unresolvedResults = results.filter(
-      (result): result is { path: string; error: string } => 'error' in result,
+      (result): result is Extract<ExtractedPathResult, { error: string }> =>
+        'error' in result,
     );
     const resolvedCount = results.length - unresolvedResults.length;
 

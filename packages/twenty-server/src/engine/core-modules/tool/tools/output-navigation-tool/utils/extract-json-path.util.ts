@@ -47,9 +47,10 @@ const describeAvailableKeys = (record: Record<string, unknown>): string => {
   });
   const omittedKeyCount = keys.length - listedKeys.length;
 
-  return omittedKeyCount > 0
-    ? `Available keys: ${listedKeys.join(', ')}, ... (${omittedKeyCount} more).`
-    : `Available keys: ${listedKeys.join(', ')}.`;
+  const omittedKeysSuffix =
+    omittedKeyCount > 0 ? `, ... (${omittedKeyCount} more)` : '';
+
+  return `Available keys: ${listedKeys.join(', ')}${omittedKeysSuffix}.`;
 };
 
 export const parseJsonPath = (path: string): Accessor[] => {
