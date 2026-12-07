@@ -433,9 +433,14 @@ export class WorkspaceResolver {
           },
         );
 
-      const readableApplications = await this.getCallerReadableApplications({
-        authContext,
+      const readableApplications = await getReadableApplications({
+        callingApplication: getCallingApplicationFromAuthContext(authContext),
         workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+        hasApplicationsPermissionFlag: () =>
+          this.settingPermissionsService.hasPermissionFlag({
+            authContext,
+            permissionFlag: PermissionFlagType.APPLICATIONS,
+          }),
       });
 
       if (
@@ -462,9 +467,14 @@ export class WorkspaceResolver {
   ): Promise<ApplicationDTO[]> {
     const [flatApplications, readableApplications] = await Promise.all([
       this.applicationService.findManyInstalledFlatApplications(workspace.id),
-      this.getCallerReadableApplications({
-        authContext,
+      getReadableApplications({
+        callingApplication: getCallingApplicationFromAuthContext(authContext),
         workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+        hasApplicationsPermissionFlag: () =>
+          this.settingPermissionsService.hasPermissionFlag({
+            authContext,
+            permissionFlag: PermissionFlagType.APPLICATIONS,
+          }),
       }),
     ]);
 
@@ -475,24 +485,6 @@ export class WorkspaceResolver {
           readableApplications.applicationId === id,
       )
       .map(fromFlatApplicationToApplicationDto);
-  }
-
-  private getCallerReadableApplications({
-    authContext,
-    workspaceCustomApplicationId,
-  }: {
-    authContext: WorkspaceAuthContext;
-    workspaceCustomApplicationId: string;
-  }) {
-    return getReadableApplications({
-      callingApplication: getCallingApplicationFromAuthContext(authContext),
-      workspaceCustomApplicationId,
-      hasApplicationsPermissionFlag: () =>
-        this.settingPermissionsService.hasPermissionFlag({
-          authContext,
-          permissionFlag: PermissionFlagType.APPLICATIONS,
-        }),
-    });
   }
 
   @ResolveField(() => BillingSubscriptionEntity, { nullable: true })
