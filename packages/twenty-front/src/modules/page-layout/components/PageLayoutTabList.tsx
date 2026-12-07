@@ -200,7 +200,11 @@ export const PageLayoutTabList = ({
             state: location.state,
           },
         );
+
+        // The URL owns the active tab here; PageLayoutTabListEffect applies it
+        return;
       }
+
       setActiveTabId(tabId);
       onChangeTab?.(tabId);
     },
