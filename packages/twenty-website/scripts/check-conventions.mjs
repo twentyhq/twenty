@@ -83,6 +83,17 @@ const PUBLIC_SVG_BRAND_FILES = new Set([
   // The halftone studio's default image input: fetched at runtime as an
   // <img> and fed through the halftone shader, not rendered as an icon glyph.
   'public/images/shared/halftone/twenty-logo.svg',
+  // The creator payout visual's made-up referred teams: mock brand marks in
+  // their own colours, loaded as <img> like real company logos.
+  'public/images/partners/creator-referrals/aperture.svg',
+  'public/images/partners/creator-referrals/archway.svg',
+  'public/images/partners/creator-referrals/daybreak.svg',
+  'public/images/partners/creator-referrals/fieldwork.svg',
+  'public/images/partners/creator-referrals/folio.svg',
+  'public/images/partners/creator-referrals/margin-press.svg',
+  'public/images/partners/creator-referrals/northline.svg',
+  'public/images/partners/creator-referrals/parcel-studio.svg',
+  'public/images/partners/creator-referrals/switchyard.svg',
 ]);
 // Root README documentation assets: the repo's top-level README.md embeds
 // these SVGs by URL. They are not site UI (so not src/icons components) nor

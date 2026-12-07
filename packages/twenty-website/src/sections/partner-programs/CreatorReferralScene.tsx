@@ -109,7 +109,9 @@ export function CreatorReferralScene() {
     const update = () => {
       const opaque = Math.min(Math.max(window.scrollY / MENU_HEIGHT_PX, 0), 1);
       setMenuBackground(
-        `color-mix(in srgb, ${surface} ${Math.round(opaque * 100)}%, transparent)`,
+        opaque === 1
+          ? null
+          : `color-mix(in srgb, ${surface} ${Math.round(opaque * 100)}%, transparent)`,
       );
     };
     update();

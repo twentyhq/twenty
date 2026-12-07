@@ -76,10 +76,6 @@ const Letter = styled.div`
   font-size: ${fontSize(3.75)};
   line-height: 1.45;
 
-  p {
-    margin: 0;
-  }
-
   @container (max-width: 380px) {
     font-size: ${fontSize(3.5)};
     line-height: 1.3;

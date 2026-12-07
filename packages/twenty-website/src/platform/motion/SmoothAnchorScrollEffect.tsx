@@ -22,7 +22,7 @@ export function SmoothAnchorScrollEffect() {
       }
 
       const hash = event.target
-        .closest('a[href^="#"]')
+        .closest('a[href^="#"]:not([target]):not([download])')
         ?.getAttribute('href')
         ?.slice(1);
       const target = !isNonEmptyString(hash)
@@ -38,7 +38,12 @@ export function SmoothAnchorScrollEffect() {
         behavior: getReducedMotionSnapshot() ? 'auto' : 'smooth',
         block: 'start',
       });
-      window.history.pushState(null, '', `#${hash}`);
+      if (target instanceof HTMLElement) {
+        target.focus({ preventScroll: true });
+      }
+      if (window.location.hash !== `#${hash}`) {
+        window.history.pushState(null, '', `#${hash}`);
+      }
     };
 
     document.addEventListener('click', handleClick);

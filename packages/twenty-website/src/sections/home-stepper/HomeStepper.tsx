@@ -2,6 +2,7 @@
 
 import { styled } from '@linaria/react';
 import { type ReactNode, useRef, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import {
   ScrollProgressEffect,
@@ -18,6 +19,10 @@ import { STEPPER_STEPS, type StepperStep } from './data/stepper.data';
 
 const ScrollStage = styled.div`
   scroll-margin-top: ${MENU_HEIGHT_PX}px;
+
+  &:focus {
+    outline: none;
+  }
   display: grid;
   grid-template-columns: 1fr;
   min-width: 0;
@@ -103,7 +108,11 @@ export function HomeStepper({
         onScrollProgress={setScrollProgress}
         scrollContainerRef={scrollContainerRef}
       />
-      <ScrollStage id={anchorId} ref={scrollContainerRef}>
+      <ScrollStage
+        id={anchorId}
+        ref={scrollContainerRef}
+        tabIndex={isDefined(anchorId) ? -1 : undefined}
+      >
         <HomeStepperSteps
           activeStepIndex={activeStepIndex}
           layoutMode={isMdUp ? 'scroll' : 'swipe'}

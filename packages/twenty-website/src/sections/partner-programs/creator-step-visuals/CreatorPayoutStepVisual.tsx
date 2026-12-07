@@ -75,8 +75,11 @@ const Ledger = styled.div`
 
 const Balance = styled.div`
   display: grid;
-  row-gap: ${spacing(3)};
   margin: ${spacing(3)} calc(-1 * var(--panel-padding)) 0 var(--panel-inset);
+
+  & > * + * {
+    margin-top: ${spacing(3)};
+  }
 `;
 
 const BalanceTitle = styled.div`
@@ -157,10 +160,12 @@ const Referral = styled.div`
 
 export function CreatorPayoutStepVisual({ position }: { position: number }) {
   const { i18n } = useLingui();
-  const clients = REFERRALS.map((client) => ({
-    ...client,
-    reveal: revealBetween(position, client.paidAt - 0.1, client.paidAt),
-    paid: position >= client.paidAt,
+  const clients = REFERRALS.map(({ team, favicon, seats, paidAt }) => ({
+    team,
+    favicon,
+    seats,
+    reveal: revealBetween(position, paidAt - 0.1, paidAt),
+    paid: position >= paidAt,
   }));
   const roll = clients
     .slice(VISIBLE_REFERRALS)
