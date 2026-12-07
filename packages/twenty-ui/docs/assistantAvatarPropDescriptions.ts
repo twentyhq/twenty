@@ -1,4 +1,4 @@
-import { type AssistantAvatarProps } from '../src/components/data-display/AssistantAvatar/types/AssistantAvatarProps';
+import { type AssistantAvatarProps } from '../src/components/assistant-avatar/AssistantAvatar/types/AssistantAvatarProps';
 
 export const ASSISTANT_AVATAR_PROP_DESCRIPTIONS = {
   shape: 'Body shape of the assistant character.',

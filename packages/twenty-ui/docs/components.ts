@@ -1054,9 +1054,9 @@ export const DOCUMENTED_COMPONENTS = [
   {
     name: 'AssistantAvatar',
     nativeProps: 'span',
-    source: 'components/data-display/AssistantAvatar/AssistantAvatar.tsx',
-    entryPoint: 'twenty-ui/components/data-display',
-    slug: 'components/data-display/assistant-avatar',
+    source: 'components/assistant-avatar/AssistantAvatar/AssistantAvatar.tsx',
+    entryPoint: 'twenty-ui/components/assistant-avatar',
+    slug: 'components/assistant-avatar/assistant-avatar',
     propDescriptions: ASSISTANT_AVATAR_PROP_DESCRIPTIONS,
     propDefaults: {
       shape: 'circle',

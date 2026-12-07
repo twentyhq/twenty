@@ -32,7 +32,7 @@ export default defineConfig(() => {
       alias: {
         './loadAssistantAvatarPoseUrl': path.resolve(
           __dirname,
-          'src/components/data-display/AssistantAvatar/internal/loadStandaloneAssistantAvatarPoseUrl.ts',
+          'src/components/assistant-avatar/AssistantAvatar/internal/loadStandaloneAssistantAvatarPoseUrl.ts',
         ),
         '@ui/': path.resolve(__dirname, 'src') + '/',
         '@assets/': path.resolve(__dirname, 'src/assets') + '/',

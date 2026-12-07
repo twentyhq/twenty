@@ -650,7 +650,6 @@
                   "key": "uiComponentsDataDisplay",
                   "label": "Data display",
                   "pages": [
-                    "ui/components/data-display/assistant-avatar",
                     "ui/components/data-display/auto-link-text",
                     "ui/components/data-display/avatar-group",
                     "ui/components/data-display/boolean-value",
@@ -715,6 +714,11 @@
                   "key": "uiComponentsSettings",
                   "label": "Settings",
                   "pages": ["ui/components/settings/settings-row"]
+                },
+                {
+                  "key": "uiComponentsAssistantAvatar",
+                  "label": "Assistant avatar",
+                  "pages": ["ui/components/assistant-avatar/assistant-avatar"]
                 },
                 {
                   "key": "uiComponentsCodeEditor",

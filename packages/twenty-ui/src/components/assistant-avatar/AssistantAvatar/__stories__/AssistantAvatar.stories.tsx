@@ -22,7 +22,7 @@ import { type AssistantAvatarShape } from '../types/AssistantAvatarShape';
 import { type AssistantAvatarSize } from '../types/AssistantAvatarSize';
 
 const meta = {
-  title: 'UI/Components/Data display/AssistantAvatar',
+  title: 'UI/Components/Assistant avatar/AssistantAvatar',
   component: AssistantAvatar,
   args: {
     shape: 'circle',

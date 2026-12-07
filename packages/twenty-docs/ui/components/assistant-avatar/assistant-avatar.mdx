@@ -7,14 +7,14 @@ import { PageBanner } from '/snippets/page-banner.mdx';
 
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
-import AssistantAvatarReference from '/snippets/ui/generated/components/data-display/assistant-avatar.mdx';
+import AssistantAvatarReference from '/snippets/ui/generated/components/assistant-avatar/assistant-avatar.mdx';
 
 ## Overview
 
 Render an assistant character from a body shape, face, palette color, and size. The component displays the supplied values; your application owns selection and persistence.
 
 <StoryEmbed
-  storyId="ui-components-data-display-assistantavatar--display"
+  storyId="ui-components-assistant-avatar-assistantavatar--display"
   title="Assistant character beside its name"
   height={100}
 />
@@ -22,7 +22,7 @@ Render an assistant character from a body shape, face, palette color, and size. 
 ## Usage
 
 ```tsx
-import { AssistantAvatar } from 'twenty-ui/components/data-display';
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
 import { Text } from 'twenty-ui/primitives/typography';
 
 export const AssistantLabel = () => (
@@ -49,7 +49,7 @@ Choose shapes independently from expressions and colors.
 The body and face use the selected palette's theme tokens and follow the surrounding light or dark theme. Set `size` for a square character. Native attributes, events, `className`, `style`, and `ref` target the outer span; explicit styles override its dimensions and palette defaults.
 
 ```tsx
-import { AssistantAvatar } from 'twenty-ui/components/data-display';
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
 
 export const CustomAssistant = () => (
   <AssistantAvatar
@@ -67,7 +67,7 @@ export const CustomAssistant = () => (
 With `activity="idle"`, the avatar holds its chosen face between occasional blinks, glances, and brief expressions. Use `activity="busy"` for both thinking and tool calls. The eyes pulse alternately as the head turns.
 
 ```tsx
-import { AssistantAvatar } from 'twenty-ui/components/data-display';
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
 
 export const AnimatedAssistant = () => (
   <AssistantAvatar
@@ -79,7 +79,7 @@ export const AnimatedAssistant = () => (
 ```
 
 <StoryEmbed
-  storyId="ui-components-data-display-assistantavatar--idle-faces"
+  storyId="ui-components-assistant-avatar-assistantavatar--idle-faces"
   title="Idle animations for each expression"
   height={180}
 />

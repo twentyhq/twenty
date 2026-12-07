@@ -1,6 +1,12 @@
 {
   ".": {
-    "reExports": ["components", "icon", "primitives", "theme", "utilities"],
+    "reExports": [
+      "components",
+      "icon",
+      "primitives",
+      "theme",
+      "utilities"
+    ],
     "values": {},
     "types": {}
   },
@@ -20,6 +26,19 @@
     ],
     "values": {},
     "types": {}
+  },
+  "components/assistant-avatar": {
+    "reExports": [],
+    "values": {
+      "AssistantAvatar": "components/assistant-avatar/AssistantAvatar/AssistantAvatar"
+    },
+    "types": {
+      "AssistantAvatarColor": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarColor",
+      "AssistantAvatarFace": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarFace",
+      "AssistantAvatarProps": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarProps",
+      "AssistantAvatarShape": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarShape",
+      "AssistantAvatarSize": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarSize"
+    }
   },
   "components/charts": {
     "reExports": [],
@@ -54,7 +73,6 @@
   "components/data-display": {
     "reExports": [],
     "values": {
-      "AssistantAvatar": "components/data-display/AssistantAvatar/AssistantAvatar",
       "AutoLinkText": "components/data-display/AutoLinkText/AutoLinkText",
       "AvatarGroup": "components/data-display/AvatarGroup/AvatarGroup",
       "BooleanValue": "components/data-display/BooleanValue/BooleanValue",
@@ -69,11 +87,6 @@
       "TintedIconTile": "components/data-display/TintedIconTile/TintedIconTile"
     },
     "types": {
-      "AssistantAvatarColor": "components/data-display/AssistantAvatar/types/AssistantAvatarColor",
-      "AssistantAvatarFace": "components/data-display/AssistantAvatar/types/AssistantAvatarFace",
-      "AssistantAvatarProps": "components/data-display/AssistantAvatar/types/AssistantAvatarProps",
-      "AssistantAvatarShape": "components/data-display/AssistantAvatar/types/AssistantAvatarShape",
-      "AssistantAvatarSize": "components/data-display/AssistantAvatar/types/AssistantAvatarSize",
       "AutoLinkTextProps": "components/data-display/AutoLinkText/types/AutoLinkTextProps",
       "AvatarGroupProps": "components/data-display/AvatarGroup/types/AvatarGroupProps",
       "BooleanValueProps": "components/data-display/BooleanValue/types/BooleanValueProps",

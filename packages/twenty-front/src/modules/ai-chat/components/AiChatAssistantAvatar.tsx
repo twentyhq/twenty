@@ -1,7 +1,7 @@
 import {
   AssistantAvatar,
   type AssistantAvatarProps,
-} from 'twenty-ui/components/data-display';
+} from 'twenty-ui/components/assistant-avatar';
 
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 

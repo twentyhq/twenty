@@ -1,4 +1,4 @@
-import { type AssistantAvatarProps } from 'twenty-ui/components/data-display';
+import { type AssistantAvatarProps } from 'twenty-ui/components/assistant-avatar';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';

@@ -1,5 +1,5 @@
 import { type AiChatAssistantProfile } from 'twenty-shared/ai';
-import { AssistantAvatar } from 'twenty-ui/components/data-display';
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 
 type SettingsAiAssistantAvatarOptionPreviewProps = {

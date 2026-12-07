@@ -7,7 +7,7 @@ import {
   getAiChatAssistantProfileSchema,
   type AiChatAssistantProfile,
 } from 'twenty-shared/ai';
-import { AssistantAvatar } from 'twenty-ui/components/data-display';
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
 import { Input } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';

@@ -14925,8 +14925,8 @@
   },
   {
     "name": "AssistantAvatar",
-    "entryPoint": "twenty-ui/components/data-display",
-    "slug": "components/data-display/assistant-avatar",
+    "entryPoint": "twenty-ui/components/assistant-avatar",
+    "slug": "components/assistant-avatar/assistant-avatar",
     "props": [
       {
         "name": "activity",

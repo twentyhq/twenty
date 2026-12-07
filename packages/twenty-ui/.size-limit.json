@@ -16,6 +16,11 @@
     "limit": "256 kB"
   },
   {
+    "name": "components/assistant-avatar",
+    "path": "dist/components/assistant-avatar.mjs",
+    "limit": "15 kB"
+  },
+  {
     "name": "components/charts",
     "path": "dist/components/charts.mjs",
     "limit": "170 kB"

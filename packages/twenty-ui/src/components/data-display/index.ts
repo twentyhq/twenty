@@ -7,12 +7,6 @@
  *                              |___/
  */
 
-export { AssistantAvatar } from './AssistantAvatar/AssistantAvatar';
-export type { AssistantAvatarColor } from './AssistantAvatar/types/AssistantAvatarColor';
-export type { AssistantAvatarFace } from './AssistantAvatar/types/AssistantAvatarFace';
-export type { AssistantAvatarProps } from './AssistantAvatar/types/AssistantAvatarProps';
-export type { AssistantAvatarShape } from './AssistantAvatar/types/AssistantAvatarShape';
-export type { AssistantAvatarSize } from './AssistantAvatar/types/AssistantAvatarSize';
 export { AutoLinkText } from './AutoLinkText/AutoLinkText';
 export type { AutoLinkTextProps } from './AutoLinkText/types/AutoLinkTextProps';
 export { AvatarGroup } from './AvatarGroup/AvatarGroup';

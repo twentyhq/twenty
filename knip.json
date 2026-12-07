@@ -90,7 +90,7 @@
       "entry": [
         "scripts/**/*.ts",
         "docs/**/*.ts",
-        "src/components/data-display/AssistantAvatar/internal/loadStandaloneAssistantAvatarPoseUrl.ts"
+        "src/components/assistant-avatar/AssistantAvatar/internal/loadStandaloneAssistantAvatarPoseUrl.ts"
       ],
       "ignore": ["src/styles/abstracts/**"],
       "ignoreDependencies": ["@storybook/addon-coverage", "@swc/core"]

@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
-import { type AssistantAvatarProps } from 'twenty-ui/components/data-display';
+import { type AssistantAvatarProps } from 'twenty-ui/components/assistant-avatar';
 
 import { AiChatMessageAuthorAvatar } from '@/ai-chat/messages/components/AiChatMessageAuthorAvatar';
 import { AiChatMessageAuthorResolver } from '@/ai-chat/messages/components/AiChatMessageAuthorResolver';
