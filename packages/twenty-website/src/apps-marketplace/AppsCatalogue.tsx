@@ -4,6 +4,7 @@ import { msg, plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
 import { useMemo } from 'react';
+import { isNonEmptyString } from 'twenty-shared/utils';
 
 import { MENU_HEIGHT_PX, radius, semanticColor, spacing } from '@/tokens';
 import {
@@ -80,7 +81,7 @@ export function AppsCatalogue({ apps, isUnavailable }: AppsCatalogueProps) {
   const categories = useMemo(
     () =>
       [...new Set(apps.map((app) => app.category))]
-        .filter((category) => category.length > 0)
+        .filter(isNonEmptyString)
         .toSorted((left, right) => left.localeCompare(right)),
     [apps],
   );

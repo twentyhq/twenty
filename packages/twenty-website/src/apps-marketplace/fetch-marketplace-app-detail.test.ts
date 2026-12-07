@@ -42,12 +42,28 @@ describe('fetchMarketplaceAppDetailBySlug', () => {
   });
 
   it('falls back to the catalog entry when only the detail request fails', async () => {
-    mockedRequest
-      .mockResolvedValueOnce(listPayload)
-      .mockRejectedValueOnce(new Error('Twenty marketplace API 500'));
+    mockedRequest.mockImplementation(async (query) => {
+      if (query.includes('PublicMarketplaceApps ')) {
+        return listPayload;
+      }
+      if (query.includes('PublicMarketplaceAppCover')) {
+        return {
+          publicMarketplaceAppDetail: { galleryImages: ['https://x/a.png'] },
+        };
+      }
+      throw new Error('Twenty marketplace API 500');
+    });
 
     await expect(fetchMarketplaceAppDetailBySlug('slack')).resolves.toEqual(
-      expect.objectContaining({ name: 'Slack', screenshots: [] }),
+      expect.objectContaining({
+        name: 'Slack',
+        coverUrl: 'https://x/a.png',
+        screenshots: [],
+      }),
+    );
+    expect(console.error).toHaveBeenCalledWith(
+      '[apps-marketplace] detail fetch failed:',
+      expect.objectContaining({ message: 'Twenty marketplace API 500' }),
     );
   });
 });

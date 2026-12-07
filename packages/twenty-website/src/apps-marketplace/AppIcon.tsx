@@ -2,7 +2,7 @@
 
 import { styled } from '@linaria/react';
 import { useMemo } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyString } from 'twenty-shared/utils';
 
 import { color, radius, semanticColor } from '@/tokens';
 import { cssVariableStyle } from '@/ui';
@@ -60,7 +60,7 @@ export function AppIcon({ app, sizePx }: AppIconProps) {
       data-kind={inks[app.slug]?.kind ?? 'unknown'}
       style={cssVariableStyle({ '--apps-icon-size': `${sizePx}px` })}
     >
-      {isDefined(app.logoUrl) && <Logo alt="" src={app.logoUrl} />}
+      {isNonEmptyString(app.logoUrl) && <Logo alt="" src={app.logoUrl} />}
     </Tile>
   );
 }

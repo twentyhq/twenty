@@ -110,7 +110,11 @@ export function createHalftoneDotStage(
   const lineResolution = new THREE.Vector2();
 
   const target = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType,
+    type:
+      renderer.extensions.has('EXT_color_buffer_float') ||
+      renderer.extensions.has('EXT_color_buffer_half_float')
+        ? THREE.HalfFloatType
+        : THREE.UnsignedByteType,
   });
   const halftone = new THREE.ShaderMaterial({
     transparent: true,

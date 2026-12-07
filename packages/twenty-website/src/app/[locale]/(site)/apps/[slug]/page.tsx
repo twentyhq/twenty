@@ -75,7 +75,7 @@ export default async function AppDetailPage({
 
     return (
       <>
-        <Menu communityStats={communityStats} scheme="dark" />
+        <Menu communityStats={communityStats} scheme="muted" />
         <main>
           <AppsHero apps={[]} />
           <AppsCatalogue apps={[]} isUnavailable />

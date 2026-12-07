@@ -349,7 +349,7 @@ export function AppDetail({ app, apps, locale }: AppDetailProps) {
     </>
   );
 
-  const cover = app.screenshots[0];
+  const cover = app.screenshots[0] ?? app.coverUrl;
   const names = (labels: readonly string[] = []) =>
     labels.filter(isReadableLabel);
   const fieldCount = content.fields?.length ?? 0;

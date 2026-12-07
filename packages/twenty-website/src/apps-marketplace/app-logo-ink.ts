@@ -94,8 +94,11 @@ const read = async (logoUrl: string): Promise<AppLogoInk> => {
     const image = new Image();
 
     image.crossOrigin = 'anonymous';
-    image.src = logoUrl;
-    await image.decode();
+    await new Promise((resolve, reject) => {
+      image.addEventListener('load', resolve, { once: true });
+      image.addEventListener('error', reject, { once: true });
+      image.src = logoUrl;
+    });
 
     const canvas = document.createElement('canvas');
 
@@ -129,6 +132,11 @@ export const readAppLogoInk = (logoUrl: string): Promise<AppLogoInk> => {
   const pending = read(logoUrl);
 
   cache.set(logoUrl, pending);
+  void pending.then((ink) => {
+    if (ink === UNREADABLE) {
+      cache.delete(logoUrl);
+    }
+  });
 
   return pending;
 };

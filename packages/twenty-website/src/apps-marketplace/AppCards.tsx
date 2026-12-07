@@ -144,7 +144,7 @@ export function AppCards({ apps }: AppCardsProps) {
             <Card href={`/apps/${app.slug}`}>
               <Banner>
                 {isDefined(app.coverUrl) ? (
-                  <BannerImage alt="" src={app.coverUrl} />
+                  <BannerImage alt="" loading="lazy" src={app.coverUrl} />
                 ) : (
                   <AppDefaultCover app={app} tilePx={40} />
                 )}

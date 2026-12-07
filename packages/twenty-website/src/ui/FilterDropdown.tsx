@@ -146,7 +146,7 @@ export function FilterDropdown({ facet, onToggle }: FilterDropdownProps) {
       </Trigger>
       <Popover.Portal>
         <Positioner align="start" side="bottom" sideOffset={6}>
-          <Popup>
+          <Popup aria-label={label}>
             <OptionList aria-label={label} role="group">
               {options.map((option) => (
                 <OptionRow key={option.value}>

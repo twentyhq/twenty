@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { isNonEmptyString } from 'twenty-shared/utils';
 
 import { type AppLogoInk, readAppLogoInk } from './app-logo-ink';
 import { type MarketplaceApp } from './marketplace-app';
@@ -16,10 +17,9 @@ export const useAppLogoInks = (
 
     void Promise.all(
       apps.map(async (app) => {
-        const ink: AppLogoInk =
-          app.logoUrl === undefined || app.logoUrl.length === 0
-            ? { kind: 'glyph', tint: '' }
-            : await readAppLogoInk(app.logoUrl);
+        const ink: AppLogoInk = isNonEmptyString(app.logoUrl)
+          ? await readAppLogoInk(app.logoUrl)
+          : { kind: 'glyph', tint: '' };
 
         return [app.slug, ink] as const;
       }),

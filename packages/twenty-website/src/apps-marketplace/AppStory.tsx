@@ -119,6 +119,12 @@ const Story = styled.div`
     margin-top: ${spacing(2)};
   }
 
+  overflow-wrap: anywhere;
+
+  & pre {
+    overflow-x: auto;
+  }
+
   & table {
     border-collapse: collapse;
     width: 100%;
@@ -135,6 +141,10 @@ const Story = styled.div`
     color: ${semanticColor.ink};
     font-weight: ${FONT_WEIGHT.medium};
   }
+`;
+
+const TableScroll = styled.div`
+  overflow-x: auto;
 `;
 
 const Chips = styled.ul`
@@ -198,6 +208,11 @@ const isNameList = (node: HastNode | undefined): boolean => {
 
 const COMPONENTS: Components = {
   h1: ({ children }) => <h2>{children}</h2>,
+  table: ({ children }) => (
+    <TableScroll>
+      <table>{children}</table>
+    </TableScroll>
+  ),
   ul: ({ children, node }) =>
     isNameList(node) ? (
       <Chips data-apps-chips="">{children}</Chips>
@@ -215,9 +230,9 @@ const COMPONENTS: Components = {
 // Emoji opening a heading or a list item read as decoration here: the
 // eyebrow marker and the check chips do that job.
 const HEADING_EMOJI_PATTERN =
-  /^(#{1,6}\s+)(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+\s*)+/gmu;
+  /^(#{1,6}[^\S\r\n]+)(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+[^\S\r\n]*)+/gmu;
 const LIST_EMOJI_PATTERN =
-  /^(\s*(?:[-*+]|\d+\.)\s+)(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+\s*)+/gmu;
+  /^([^\S\r\n]*(?:[-*+]|\d+\.)[^\S\r\n]+)(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+[^\S\r\n]*)+/gmu;
 // A list of names only (Google Meet, Zoom…) reads better as chips.
 const CHIP_ITEM_MAX_LENGTH = 28;
 const BOLD_WRAPPER_PATTERN = /^\*\*(.+)\*\*$/;

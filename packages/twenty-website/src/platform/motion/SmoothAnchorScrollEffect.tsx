@@ -22,7 +22,7 @@ export function SmoothAnchorScrollEffect() {
       }
 
       const hash = event.target
-        .closest('a[href^="#"]')
+        .closest('a[href^="#"]:not([target]):not([download])')
         ?.getAttribute('href')
         ?.slice(1);
       const target = !isNonEmptyString(hash)
