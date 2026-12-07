@@ -45,8 +45,8 @@ export class CoreWorkflowVersionListService {
       !isDefined(parentFlatWorkflow) ||
       !isFlatWorkflowVisibleToCaller({
         flatWorkflow: parentFlatWorkflow,
-        coreWorkflowIdsSharedWithCaller:
-          await this.coreWorkflowAccessService.findCoreWorkflowIdsSharedWithCaller(
+        isVisibleToCaller:
+          await this.coreWorkflowAccessService.buildIsCoreWorkflowVisibleToCaller(
             workspaceId,
           ),
         callerApplication,

@@ -17,7 +17,7 @@ import { toErrorMessage } from 'src/utils/to-error-message';
 export const teamsSetUserLinkHandler = async (
   payload: TeamsSetUserLinkPayload,
 ): Promise<TeamsUserLinkActionResult> => {
-  const { workspaceMemberId, teamsUserAadObjectId, name } =
+  const { workspaceMemberId, teamsUserAadObjectId, name, email } =
     extractTeamsSetUserLinkInput(payload);
 
   if (
@@ -98,6 +98,7 @@ export const teamsSetUserLinkHandler = async (
       teamsUserAadObjectId,
       workspaceMemberId,
       name,
+      email,
     });
   } catch (error) {
     return {
