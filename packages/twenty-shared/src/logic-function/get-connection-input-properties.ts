@@ -5,7 +5,7 @@ import { type InputSchemaProperty } from '@/workflow/types/InputSchema';
 // Only the keys read here, so the SDK's manifest-typed schemas are accepted too
 type ConnectionInputSchemaProperty = Pick<
   InputSchemaProperty,
-  'connectionProviderName'
+  'connectionProviderUniversalIdentifier'
 > & {
   type: string;
   properties?: Record<string, ConnectionInputSchemaProperty>;
@@ -13,7 +13,7 @@ type ConnectionInputSchemaProperty = Pick<
 
 export type ConnectionInputProperty = {
   propertyPath: string[];
-  connectionProviderName: string | undefined;
+  connectionProviderUniversalIdentifier: string | undefined;
 };
 
 const collectConnectionInputProperties = ({
@@ -30,7 +30,8 @@ const collectConnectionInputProperties = ({
       return [
         {
           propertyPath,
-          connectionProviderName: property.connectionProviderName,
+          connectionProviderUniversalIdentifier:
+            property.connectionProviderUniversalIdentifier,
         },
       ];
     }

@@ -555,7 +555,7 @@ Key points:
 
 <Accordion title="Connection inputs" description="Let the person building a workflow pick the account a step uses">
 
-A workflow action can take a connection as an input. Declare a property of type `connection` and name the provider it comes from with `connectionProviderName`, which is required:
+A workflow action can take a connection as an input. Declare a property of type `connection` and set `connectionProviderUniversalIdentifier` (required) to the `universalIdentifier` of a connection provider the same app declares:
 
 ```ts
 const inputSchema: InputJsonSchema = {
@@ -564,7 +564,8 @@ const inputSchema: InputJsonSchema = {
     sender: {
       type: 'connection',
       label: 'Send from',
-      connectionProviderName: 'linkedin',
+      connectionProviderUniversalIdentifier:
+        LINKEDIN_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
     },
     message: { type: 'string', label: 'Message' },
   },

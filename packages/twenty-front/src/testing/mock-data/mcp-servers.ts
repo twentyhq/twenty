@@ -40,6 +40,7 @@ export const mockedMcpServerSignInConnectionProvider: ApplicationConnectionProvi
   {
     __typename: 'ApplicationConnectionProvider',
     id: '20202020-6d63-4070-8000-000000000003',
+    universalIdentifier: '20202020-6d63-4070-8000-000000000099',
     applicationId: mockedMcpServer.applicationId,
     type: 'oauth-discovery',
     name: 'mcp-server-linear-sign-in',

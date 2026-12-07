@@ -156,7 +156,7 @@ describe('buildToolInputJsonSchema', () => {
     expect(
       buildToolInputJsonSchema({
         type: 'connection',
-        connectionProviderName: 'linkedin',
+        connectionProviderUniversalIdentifier: 'linkedin',
       }),
     ).toEqual({ type: 'string', description: 'Id of a connected account' });
   });

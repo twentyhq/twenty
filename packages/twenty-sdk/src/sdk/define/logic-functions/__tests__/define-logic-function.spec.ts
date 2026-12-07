@@ -542,7 +542,7 @@ describe('defineLogicFunction', () => {
               },
               backup: {
                 type: 'connection',
-                connectionProviderName: 'linkedin',
+                connectionProviderUniversalIdentifier: 'linkedin',
               },
             },
           },
@@ -553,7 +553,7 @@ describe('defineLogicFunction', () => {
     const result = defineLogicFunction(config);
 
     expect(result.errors).toEqual([
-      'Connection input "options.sender" must set connectionProviderName',
+      'Connection input "options.sender" must set connectionProviderUniversalIdentifier',
     ]);
   });
 });

@@ -715,6 +715,7 @@ export type ApplicationConnectionProvider = {
   oauth?: Maybe<ApplicationConnectionProviderOAuthConfig>;
   scope: ConnectionProviderScope;
   type: Scalars['String']['output'];
+  universalIdentifier: Scalars['String']['output'];
 };
 
 export type ApplicationConnectionProviderOAuthConfig = {

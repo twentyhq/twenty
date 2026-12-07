@@ -26,6 +26,9 @@ export class ApplicationConnectionProviderDTO {
   id: string;
 
   @Field()
+  universalIdentifier: string;
+
+  @Field()
   applicationId: string;
 
   // Explicit String type because @nestjs/graphql can't infer GraphQL types

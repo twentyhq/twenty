@@ -58,7 +58,9 @@ export const WorkflowEditActionCodeFieldLeaf = ({
         label={label}
         connectionId={isNonEmptyString(inputValue) ? inputValue : undefined}
         applicationId={applicationId}
-        connectionProviderName={schemaProperty?.connectionProviderName}
+        connectionProviderUniversalIdentifier={
+          schemaProperty?.connectionProviderUniversalIdentifier
+        }
         readonly={readonly}
         onChange={onChange}
       />

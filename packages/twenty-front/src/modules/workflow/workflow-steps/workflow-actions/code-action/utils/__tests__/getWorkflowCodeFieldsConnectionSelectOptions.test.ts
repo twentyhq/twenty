@@ -27,8 +27,11 @@ const ACCOUNTS = [
 ];
 
 const PROVIDERS = [
-  { id: 'linkedin-provider', name: 'linkedin' },
-  { id: 'other-provider', name: 'other' },
+  {
+    id: 'linkedin-provider',
+    universalIdentifier: 'linkedin-universal-identifier',
+  },
+  { id: 'other-provider', universalIdentifier: 'other-universal-identifier' },
 ];
 
 describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
@@ -37,7 +40,7 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
         applicationId: APPLICATION_ID,
-        connectionProviderName: 'other',
+        connectionProviderUniversalIdentifier: 'other-universal-identifier',
         connectionProviders: PROVIDERS,
         selectedConnectionId: undefined,
         otherMemberConnectionLabel: 'Another member',
@@ -50,7 +53,7 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
         applicationId: APPLICATION_ID,
-        connectionProviderName: undefined,
+        connectionProviderUniversalIdentifier: undefined,
         connectionProviders: PROVIDERS,
         selectedConnectionId: undefined,
         otherMemberConnectionLabel: 'Another member',
@@ -63,7 +66,7 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
         applicationId: APPLICATION_ID,
-        connectionProviderName: 'linkedin',
+        connectionProviderUniversalIdentifier: 'linkedin-universal-identifier',
         connectionProviders: PROVIDERS,
         selectedConnectionId: 'linkedin-account',
         otherMemberConnectionLabel: 'Another member',
@@ -76,7 +79,7 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
         applicationId: APPLICATION_ID,
-        connectionProviderName: 'linkedin',
+        connectionProviderUniversalIdentifier: 'linkedin-universal-identifier',
         connectionProviders: PROVIDERS,
         selectedConnectionId: 'someone-else-account',
         otherMemberConnectionLabel: 'Another member',
@@ -92,7 +95,7 @@ describe('getWorkflowCodeFieldsConnectionSelectOptions', () => {
       getWorkflowCodeFieldsConnectionSelectOptions({
         accounts: ACCOUNTS,
         applicationId: APPLICATION_ID,
-        connectionProviderName: 'linkedin',
+        connectionProviderUniversalIdentifier: 'linkedin-universal-identifier',
         connectionProviders: [],
         selectedConnectionId: undefined,
         otherMemberConnectionLabel: 'Another member',

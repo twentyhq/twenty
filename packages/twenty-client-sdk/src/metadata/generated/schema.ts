@@ -536,6 +536,7 @@ export interface ApplicationConnectionProvider {
     oauth?: ApplicationConnectionProviderOAuthConfig
     scope: ConnectionProviderScope
     type: Scalars['String']
+    universalIdentifier: Scalars['String']
     __typename: 'ApplicationConnectionProvider'
 }
 
@@ -5313,6 +5314,7 @@ export interface ApplicationConnectionProviderGenqlSelection{
     oauth?: ApplicationConnectionProviderOAuthConfigGenqlSelection
     scope?: boolean | number
     type?: boolean | number
+    universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }

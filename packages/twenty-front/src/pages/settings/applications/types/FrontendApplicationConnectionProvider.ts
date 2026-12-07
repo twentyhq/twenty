@@ -13,6 +13,7 @@ export type FrontendApplicationConnectionProviderOAuthConfig = {
 
 export type FrontendApplicationConnectionProvider = {
   id: string;
+  universalIdentifier: string;
   applicationId: string;
   type: ConnectionProviderType;
   name: string;

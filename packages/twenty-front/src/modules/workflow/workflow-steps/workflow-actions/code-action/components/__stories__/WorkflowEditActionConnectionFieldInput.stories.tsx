@@ -11,6 +11,10 @@ import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 const APPLICATION_ID = mockCurrentWorkspace.installedApplications[0].id;
 const LINKEDIN_PROVIDER_ID = '20202020-0000-4000-8000-00000000c001';
 const WHATSAPP_PROVIDER_ID = '20202020-0000-4000-8000-00000000c002';
+const LINKEDIN_PROVIDER_UNIVERSAL_IDENTIFIER =
+  '20202020-0000-4000-8000-00000000c011';
+const WHATSAPP_PROVIDER_UNIVERSAL_IDENTIFIER =
+  '20202020-0000-4000-8000-00000000c012';
 
 const buildConnectedAccount = ({
   id,
@@ -46,13 +50,16 @@ const buildConnectedAccount = ({
 
 const buildConnectionProvider = ({
   id,
+  universalIdentifier,
   name,
 }: {
   id: string;
+  universalIdentifier: string;
   name: string;
 }) => ({
   __typename: 'ApplicationConnectionProvider',
   id,
+  universalIdentifier,
   applicationId: APPLICATION_ID,
   type: 'custom',
   name,
@@ -70,7 +77,8 @@ const meta: Meta<typeof WorkflowEditActionConnectionFieldInput> = {
   args: {
     label: 'Send from',
     applicationId: APPLICATION_ID,
-    connectionProviderName: 'linkedin',
+    connectionProviderUniversalIdentifier:
+      LINKEDIN_PROVIDER_UNIVERSAL_IDENTIFIER,
     connectionId: undefined,
     onChange: fn(),
   },
@@ -115,10 +123,12 @@ const meta: Meta<typeof WorkflowEditActionConnectionFieldInput> = {
               applicationConnectionProviders: [
                 buildConnectionProvider({
                   id: LINKEDIN_PROVIDER_ID,
+                  universalIdentifier: LINKEDIN_PROVIDER_UNIVERSAL_IDENTIFIER,
                   name: 'linkedin',
                 }),
                 buildConnectionProvider({
                   id: WHATSAPP_PROVIDER_ID,
+                  universalIdentifier: WHATSAPP_PROVIDER_UNIVERSAL_IDENTIFIER,
                   name: 'whatsapp',
                 }),
               ],
