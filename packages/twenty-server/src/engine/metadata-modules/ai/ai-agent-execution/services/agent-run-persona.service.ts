@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
+import { type AiRunScope } from 'twenty-shared/ai';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -20,6 +21,7 @@ import {
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -112,35 +114,45 @@ export class AgentRunPersonaService {
           agentId: persona.agentId,
           application: persona.application,
         });
-      case 'inline': {
-        const { scope } = persona.permissions;
-
-        if (!isDefined(scope)) {
-          return authContext;
-        }
-
-        const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-          await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-            {
-              workspaceId,
-              flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
-            },
-          );
-
+      case 'inline':
         return buildAgentRunAuthContext({
           authContext,
           agentId: undefined,
-          application: undefined,
-          runtimeLimitingRole: resolveRuntimeLimitingRole({
-            scope,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
+          application: persona.application,
+          runtimeLimitingRole: await this.resolveScopeLimitingRole({
+            workspaceId,
+            scope: persona.permissions.scope,
           }),
         });
-      }
       default:
         return assertUnreachable(persona);
     }
+  }
+
+  private async resolveScopeLimitingRole({
+    workspaceId,
+    scope,
+  }: {
+    workspaceId: string;
+    scope: AiRunScope | null;
+  }): Promise<RuntimeLimitingRole | undefined> {
+    if (!isDefined(scope)) {
+      return undefined;
+    }
+
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+        },
+      );
+
+    return resolveRuntimeLimitingRole({
+      scope,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
   }
 
   // like a deleted agent, a deleted application fails the run rather than letting it act for the workspace

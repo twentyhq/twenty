@@ -17,6 +17,12 @@ const INLINE_CONFIG: AgentRunInlineConfig = {
   applicationId: 'application-id',
 };
 
+const EMPTY_FLAT_ENTITY_MAPS = {
+  byUniversalIdentifier: {},
+  universalIdentifierById: {},
+  universalIdentifiersByApplicationId: {},
+};
+
 const buildAgentPersona = (
   application: FlatApplication,
 ): ResolvedAgentRunPersona => ({
@@ -51,7 +57,12 @@ const buildService = ({
       { findOne: jest.fn().mockResolvedValue(agent) } as never,
       { findAgentRoleId: jest.fn().mockResolvedValue(undefined) } as never,
       { getOrRecompute } as never,
-      {} as never,
+      {
+        getOrRecomputeManyOrAllFlatEntityMaps: jest.fn().mockResolvedValue({
+          flatObjectMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
+          flatFieldMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
+        }),
+      } as never,
     ),
   };
 };
@@ -176,6 +187,26 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
       application: { id: 'application-id' },
     });
     expect(getOrRecompute).not.toHaveBeenCalled();
+  });
+
+  it('narrows an inline run to its scope under its application', async () => {
+    const { service } = buildService({ flatApplicationsById: {} });
+
+    const runAuthContext = await service.resolveRunAuthContext({
+      workspaceId: WORKSPACE_ID,
+      persona: resolveAgentRunPersonaFromInlineConfig({
+        inlineConfig: INLINE_CONFIG,
+        application: { id: 'application-id' } as FlatApplication,
+      }),
+      authContext,
+    });
+
+    expect(runAuthContext).toMatchObject({
+      type: 'apiKey',
+      application: { id: 'application-id' },
+    });
+    expect(runAuthContext).toHaveProperty('runtimeLimitingRole');
+    expect(runAuthContext).not.toHaveProperty('agentId');
   });
 
   it('reads nothing for a run handed no data access', async () => {
