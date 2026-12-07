@@ -919,6 +919,11 @@ msgstr "{fieldCount, plural, one {{allowedFieldCount} av # fält} other {{allowe
 msgid "{fieldCount} fields on {recordLabel}"
 msgstr "{fieldCount} fält på {recordLabel}"
 
+#. js-lingui-id: 0YGlR0
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
+msgid "{fieldLabel} · Visibility"
+msgstr "{fieldLabel} · Synlighet"
+
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "{fileName} upload rejected"
@@ -2761,7 +2766,7 @@ msgstr "Lägg till objekt"
 #. js-lingui-id: 29u7J1
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Add objects, views or links to this tab."
-msgstr ""
+msgstr "Lägg till objekt, vyer eller länkar på den här fliken."
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -14379,11 +14384,6 @@ msgstr "Kunde inte ladda upp \"{fileNameForError}\""
 msgid "Failed to upload file \"{fileNameForError}\": {errorMessage}"
 msgstr "Kunde inte ladda upp filen \"{fileNameForError}\": {errorMessage}"
 
-#. js-lingui-id: cQPyHI
-#: src/modules/ai-chat/composer/hooks/useAiChatFileUpload.ts
-msgid "Failed to upload file: {fileName}"
-msgstr "Kunde inte ladda upp filen: {fileName}"
-
 #. js-lingui-id: Lx8/KQ
 #: src/modules/onboarding/components/OnboardingProfilePictureUploader.tsx
 #: src/modules/settings/workspace-member/components/WorkspaceMemberPictureUploader.tsx
@@ -16124,6 +16124,7 @@ msgid "Hexagon"
 msgstr "Hexagon"
 
 #. js-lingui-id: D+zLDD
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
@@ -18427,7 +18428,7 @@ msgstr "Låt {host} använda din mikrofon och kamera"
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
-msgstr ""
+msgstr "Låt skapare dela sina privata arbetsflöden med andra medlemmar."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19192,7 +19193,7 @@ msgstr "Låg"
 #. js-lingui-id: fTiISP
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
-msgstr ""
+msgstr "Små bokstäver, siffror och enkla bindestreck, upp till {SKILL_NAME_MAX_LENGTH} tecken"
 
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -19893,7 +19894,7 @@ msgstr "Generering av metadatafilen misslyckades"
 #. js-lingui-id: xbtLNg
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Metadata sharing"
-msgstr ""
+msgstr "Delning av metadata"
 
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -20465,7 +20466,7 @@ msgstr "Mina olistade vyer"
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
-msgstr ""
+msgstr "min-färdighet"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25993,10 +25994,10 @@ msgstr "Ta bort {0} navigationsmenyalternativ?"
 msgid "Remove {0} navigation menu items?"
 msgstr "Ta bort {0} navigationsmenyalternativ?"
 
-#. js-lingui-id: boQErO
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Remove {displayName}"
-msgstr "Ta bort {displayName}"
+#. js-lingui-id: 9iDzU8
+#: src/modules/chat/components/ChatAttachmentTile.tsx
+msgid "Remove {fileName}"
+msgstr "Ta bort {fileName}"
 
 #. js-lingui-id: HND1q3
 #: src/modules/chat/components/ChatRecipientChip.tsx
@@ -26696,10 +26697,21 @@ msgstr "Försök igen alla misslyckade"
 msgid "Retry on failure"
 msgstr "Försök igen vid fel"
 
+#. js-lingui-id: g+ZRib
+#: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
+#: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
+msgid "Retry or remove the attachments that failed to upload."
+msgstr ""
+
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Retry search"
 msgstr "Försök söka igen"
+
+#. js-lingui-id: rVmBkI
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Retry uploading {fileName}"
+msgstr ""
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -29102,11 +29114,6 @@ msgstr "Visa"
 msgid "Show {0}"
 msgstr "Visa {0}"
 
-#. js-lingui-id: TsjNI1
-#: src/modules/chat/components/ChatMessageImageGridTile.tsx
-msgid "Show {hiddenImageCount} more images"
-msgstr "Visa {hiddenImageCount} fler bilder"
-
 #. js-lingui-id: gmYDKt
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
@@ -30813,7 +30820,7 @@ msgstr "Fliknamn"
 #. js-lingui-id: UXAPev
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Tab not shared"
-msgstr ""
+msgstr "Fliken delas inte"
 
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -33451,11 +33458,6 @@ msgstr "Okänt fält \"{fieldName}\""
 msgid "Unknown field \"{fieldName}\" on \"{relationFieldName}\""
 msgstr "Okänt fält \"{fieldName}\" på \"{relationFieldName}\""
 
-#. js-lingui-id: +K1Lj4
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Unknown file"
-msgstr "Okänd fil"
-
 #. js-lingui-id: rIOkYf
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Unknown member"
@@ -34083,6 +34085,11 @@ msgstr "Ladda upp .xlsx, .xls eller .csv fil"
 msgid "Upload a file or an image"
 msgstr "Ladda upp en fil eller en bild"
 
+#. js-lingui-id: b3Thhd
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Upload failed"
+msgstr "Uppladdningen misslyckades"
+
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
@@ -34133,6 +34140,12 @@ msgstr "Ladda upp din CRM-export"
 #: src/modules/apollo/services/ApolloFactory.ts
 msgid "Uploaded content is too large."
 msgstr "Uppladdat innehåll är för stort."
+
+#. js-lingui-id: KDuPiY
+#: src/modules/chat/components/ChatAttachmentTileFooter.tsx
+#: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
+msgid "Uploading {fileName}"
+msgstr ""
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34327,7 +34340,7 @@ msgstr "Använd bokstäver, siffror och bindestreck endast. Börja och avsluta m
 #. js-lingui-id: RI6tlE
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Use lowercase letters, digits and single hyphens"
-msgstr ""
+msgstr "Använd små bokstäver, siffror och enkla bindestreck"
 
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
@@ -34906,6 +34919,7 @@ msgstr "Violett"
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
@@ -34931,7 +34945,7 @@ msgstr "Synlighetsbegränsning"
 #. js-lingui-id: xrIwdi
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Visibility rules hide this tab's content from your role."
-msgstr ""
+msgstr "Synlighetsregler döljer innehållet på den här fliken för din roll."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -36300,7 +36314,7 @@ msgstr "Du har inte behörighet att visa denna widget"
 #. js-lingui-id: hLKKlJ
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
-msgstr ""
+msgstr "Du har inte åtkomst till något på den här fliken."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
