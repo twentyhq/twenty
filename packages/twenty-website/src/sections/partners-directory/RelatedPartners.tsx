@@ -44,7 +44,6 @@ export async function RelatedPartners({ partner }: RelatedPartnersProps) {
   const others = partners.filter(
     (candidate) => candidate.slug !== partner.slug,
   );
-  // Same base region first, then whoever serves it.
   const related = [
     ...others.filter(
       (candidate) => partnerBaseRegion(candidate) === baseRegion,

@@ -3,10 +3,6 @@ import { paletteColorNumber } from '@/tokens';
 
 import { GLOBE_VIEW } from './globe-view';
 
-// The hero globe through the site's halftone engine: the land raised on the
-// sphere, lit from the side so the density runs from full blue on the lit
-// land to sparse dots on the far edge. It turns slowly on its pole from the
-// view set in globe-view.ts, and can be dragged round.
 export const GLOBE_MODEL_SETTINGS = {
   previewDistance: GLOBE_VIEW.previewDistance,
   lighting: {

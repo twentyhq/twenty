@@ -29,9 +29,6 @@ import { PLACE_POINT_FEATURED_SCALE } from './place-point-featured-scale';
 import { PartnerMark } from './PartnerMark';
 import { resolvePartnerCoordinates } from './resolve-partner-coordinates';
 
-// The partners hero globe: the land of Natural Earth (land-mask.png, 0.25°,
-// equirectangular) lit from the side, drawn as a halftone of dots, with each
-// partner at its city. One partner at a time shows its name.
 const LAND_MASK_URL = '/images/partners/hero/land-mask.png';
 
 const Frame = styled.div`
@@ -58,7 +55,6 @@ const Overlay = styled.div`
   position: absolute;
 `;
 
-// Placed each frame from the globe: the point's centre at --x / --y.
 const Placed = styled.div`
   display: none;
   left: 0;
@@ -68,13 +64,6 @@ const Placed = styled.div`
   transform: translate(var(--x), var(--y));
 `;
 
-// A partner's place: a small blue dot ringed in white, with a wider hit
-// area. The one showing its tag sends out a slow ring.
-// Positioned and hit-tested here; its look is the shared place point. It
-// lies on the sphere as the halftone does: towards the rim it flattens along
-// the surface's slope (--tilt, the screen direction of the sphere's normal;
-// --squash, how far it faces the camera), so it rides the curve instead of
-// sliding over it.
 const GlobePoint = styled.span`
   cursor: pointer;
   left: 0;
@@ -99,9 +88,6 @@ const GlobePoint = styled.span`
   }
 `;
 
-// The directory card's mark, name and mono place line, above the point.
-// A light island: on a profile the globe sits in a dark band, where the
-// section's ink turns white; the tag keeps its own light scheme.
 const Tag = styled.div`
   ${buildSchemeDeclarations('light')}
   align-items: center;
@@ -143,12 +129,8 @@ type GlobePartner = {
 };
 
 type PartnersGlobeProps = {
-  // The dots' colour: blue on the partners hero, the region's on a profile.
   accent?: PaletteToken;
-  // A profile turns the globe to its partner's place, [longitude, latitude],
-  // and holds it there in place of the hero's slow spin.
   facing?: readonly [number, number];
-  // How close a facing globe ends, in globe heights per frame height.
   facingZoom?: number;
   partners: readonly MarketplacePartner[];
 };
@@ -163,17 +145,15 @@ export function PartnersGlobe({
   const placedRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tagRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pointRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  // a hovered point holds its tag
   const hoveredRef = useRef<number | null>(null);
 
-  // Only a known city or country gets a point, as on the directory cards.
   const globePartners = useMemo<GlobePartner[]>(
     () =>
       partners.flatMap((partner) => {
-        const coordinates = resolvePartnerCoordinates(
-          partner.city ?? '',
-          partner.country ?? '',
-        );
+        const coordinates = resolvePartnerCoordinates({
+          city: partner.city ?? '',
+          country: partner.country ?? '',
+        });
         if (!isDefined(coordinates)) {
           return [];
         }
@@ -197,8 +177,6 @@ export function PartnersGlobe({
     if (!isDefined(frame)) {
       return;
     }
-    // three stays out of the page's bundle: the globe's drawing loads once
-    // the frame is there.
     let isCancelled = false;
     let dispose: (() => void) | undefined;
     void import('@/platform/visuals/halftone/create-dot-globe-session').then(

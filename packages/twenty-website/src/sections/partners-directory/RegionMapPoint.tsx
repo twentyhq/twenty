@@ -12,16 +12,9 @@ import { projectOnGlobeCard } from './project-on-globe-card';
 import { REGION_CARD_VIEW } from './region-card-view.data';
 import { resolvePartnerCoordinates } from './resolve-partner-coordinates';
 
-// The cover still's own frame (1952 × 640, twice the card's size so a zoomed
-// cover stays sharp).
 const COVER_ASPECT = 1952 / 640;
-// How far a card closes in on its partner's place.
 const PLACE_ZOOM = 1.9;
 
-// The still's frame, centred and covering its box as an object-fit: cover
-// image would: a narrower box loses the map's sides, a wider one its top and
-// bottom. With a known place, the frame is drawn in around it, the place at
-// the centre; whatever runs past the still is the cover's own black.
 const MapFrame = styled.div`
   aspect-ratio: ${COVER_ASPECT};
   left: 50%;
@@ -40,8 +33,6 @@ const MapFrame = styled.div`
   }
 `;
 
-// The place point, as the profile's globe shows its partner: featured, a
-// quarter larger, its ring pulsing; kept at its size inside a zoomed frame.
 const Point = styled.span`
   left: var(--place-left);
   position: absolute;
@@ -54,30 +45,26 @@ type RegionMapPointProps = {
   partner: MarketplacePartner;
 };
 
-// Where the partner is based: a still of the profile's globe in its region's
-// card view (region-card-view.data.ts, rendered to
-// public/images/partners/regions/<region>-card.webp, 1952 × 640), drawn in on
-// the partner's place with the place at the centre. Only a known city or
-// country gets a point and the zoom: a region's centre is not a place, so
-// the card then shows the whole region.
+const isInsideFrame = (point: { left: number; top: number }): boolean =>
+  point.left >= 0 && point.left <= 100 && point.top >= 0 && point.top <= 100;
+
 export function RegionMapPoint({ partner }: RegionMapPointProps) {
   const region = partnerBaseRegion(partner);
   const view = REGION_CARD_VIEW[region];
-  const coordinates = resolvePartnerCoordinates(
-    partner.city ?? '',
-    partner.country ?? '',
-  );
+  const coordinates = resolvePartnerCoordinates({
+    city: partner.city ?? '',
+    country: partner.country ?? '',
+  });
   const projected = isDefined(coordinates)
-    ? projectOnGlobeCard(coordinates, view.center, view.zoom, COVER_ASPECT)
+    ? projectOnGlobeCard({
+        place: coordinates,
+        center: view.center,
+        zoom: view.zoom,
+        aspect: COVER_ASPECT,
+      })
     : null;
   const place =
-    isDefined(projected) &&
-    projected.left >= 0 &&
-    projected.left <= 100 &&
-    projected.top >= 0 &&
-    projected.top <= 100
-      ? projected
-      : null;
+    isDefined(projected) && isInsideFrame(projected) ? projected : null;
 
   return (
     <MapFrame
@@ -85,16 +72,12 @@ export function RegionMapPoint({ partner }: RegionMapPointProps) {
       style={
         isDefined(place)
           ? cssVariableStyle({
-              // rounded: the server and the browser disagree in the last
-              // digits of the projection
               '--place-left': `${place.left.toFixed(2)}%`,
               '--place-top': `${place.top.toFixed(2)}%`,
             })
           : undefined
       }
     >
-      {/* unoptimized, as the site's other halftone stills: re-encoding
-          blurs the dots */}
       <NextImage
         alt=""
         fill

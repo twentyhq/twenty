@@ -12,9 +12,6 @@ import { Body, Heading, HeadingPair, SectionShell } from '@/ui';
 
 import { PartnersGlobe } from './PartnersGlobe';
 
-// A banner: the top of a large globe, cut by the hero's bottom edge and, on
-// narrow screens, by the screen's sides. Its height follows the globe, so the
-// hero ends where the visual does.
 const GlobeBanner = styled.div`
   --partners-globe-size: clamp(560px, 100vw, 1100px);
   height: ${HERO_COMPOSITION.visualBannerHeight};
@@ -36,14 +33,11 @@ const GlobeBox = styled.div`
   aspect-ratio: 1;
   left: 50%;
   position: absolute;
-  /* Part of the empty cap above 70°N stays above; the land starts below. */
   top: calc(var(--partners-globe-size) * -0.03);
   transform: translateX(-50%);
   width: var(--partners-globe-size);
 `;
 
-// The home hero's text block: HeadingPair, the same measures, 32px to the
-// actions.
 const Copy = styled.div`
   align-items: center;
   display: flex;

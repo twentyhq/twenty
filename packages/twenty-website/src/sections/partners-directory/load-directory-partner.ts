@@ -6,7 +6,6 @@ import { getMarketplacePartnerBySlug } from '@/partners-marketplace/marketplace-
 import { isPartnersApiConfigured } from './is-partners-api-configured';
 import { PARTNERS_SNAPSHOT } from './partners-snapshot.data';
 
-// Same source as load-directory-partners.
 export const loadDirectoryPartner = cache(
   async (slug: string): Promise<MarketplacePartner | undefined> =>
     isPartnersApiConfigured()

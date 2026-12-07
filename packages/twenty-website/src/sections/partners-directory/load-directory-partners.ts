@@ -6,8 +6,6 @@ import { getMarketplacePartners } from '@/partners-marketplace/marketplace-partn
 import { isPartnersApiConfigured } from './is-partners-api-configured';
 import { PARTNERS_SNAPSHOT } from './partners-snapshot.data';
 
-// The API's partners; the snapshot of the live ones where the API is not
-// configured (local runs, previews).
 export const loadDirectoryPartners = cache(
   async (): Promise<readonly MarketplacePartner[]> =>
     isPartnersApiConfigured()

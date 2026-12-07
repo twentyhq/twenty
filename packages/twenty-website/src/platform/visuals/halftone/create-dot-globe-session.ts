@@ -10,14 +10,12 @@ const DEGREES = Math.PI / 180;
 const HALFTONE = {
   cellPx: 7,
   power: -1.8,
-  // the fullest cells stretch into a dash the cell's width, so neighbours join
   dotScale: 1,
   landBase: 0.5,
   landLit: 0.38,
   ocean: 0.47,
 } as const;
 
-// Under the cursor the dots swell, as the site's halftone backdrops do.
 const HOVER = {
   radiusPx: 140,
   lift: 0.22,
@@ -25,13 +23,19 @@ const HOVER = {
   easeOut: 0.06,
 } as const;
 
-const toVector = (latitude: number, longitude: number, r: number) => {
+type ToVectorArgs = {
+  latitude: number;
+  longitude: number;
+  radius: number;
+};
+
+const toVector = ({ latitude, longitude, radius }: ToVectorArgs) => {
   const phi = latitude * DEGREES;
   const lambda = longitude * DEGREES;
   return new THREE.Vector3(
-    r * Math.cos(phi) * Math.sin(lambda),
-    r * Math.sin(phi),
-    r * Math.cos(phi) * Math.cos(lambda),
+    radius * Math.cos(phi) * Math.sin(lambda),
+    radius * Math.sin(phi),
+    radius * Math.cos(phi) * Math.cos(lambda),
   );
 };
 
@@ -39,13 +43,12 @@ const TONE_VERTEX = /* glsl */ `
   varying vec3 vObject; varying vec3 vNormal; varying vec3 vView;
   void main() {
     vObject = position;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec4 modelView = modelViewMatrix * vec4(position, 1.0);
     vNormal = normalize(normalMatrix * normal);
-    vView = normalize(-mv.xyz);
-    gl_Position = projectionMatrix * mv;
+    vView = normalize(-modelView.xyz);
+    gl_Position = projectionMatrix * modelView;
   }`;
 
-// Lit land bright, ocean faint, the rim falling off to nothing.
 const TONE_FRAGMENT = /* glsl */ `
   uniform sampler2D uLand; uniform vec3 uLight;
   uniform float uLandBase; uniform float uLandLit; uniform float uOcean;
@@ -54,7 +57,6 @@ const TONE_FRAGMENT = /* glsl */ `
     vec3 p = normalize(vObject);
     float latitude = asin(clamp(p.y, -1.0, 1.0));
     float longitude = atan(p.x, p.z);
-    // the mask's first row is 90°N (flipY off)
     vec2 uv = vec2(longitude / 6.2831853 + 0.5, 0.5 - latitude / 3.1415927);
     float land = texture2D(uLand, uv).r;
     float diffuse = max(dot(vNormal, normalize(uLight)), 0.0);
@@ -69,11 +71,6 @@ const HALFTONE_VERTEX = /* glsl */ `
   varying vec2 vUv;
   void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-// The site's halftone (halftone-pass-shader.ts): one sample per cell, the
-// tone biased by the power, drawn as a capsule that grows with the tone: a
-// small dot where the globe is faint (the ocean), a fuller dot in between, a
-// horizontal dash where it is lit (the land), so dots and dashes mix in the
-// same rows as the hero's pattern.
 const HALFTONE_FRAGMENT = /* glsl */ `
   uniform sampler2D tScene; uniform vec2 effectResolution; uniform vec2 logicalResolution;
   uniform float cell; uniform float power; uniform float dotScale; uniform vec3 dotColor;
@@ -87,17 +84,13 @@ const HALFTONE_FRAGMENT = /* glsl */ `
     float tone = (scene.r + scene.g + scene.b) / 3.0;
     vec2 cellCenter = (cellIndex + 0.5) * cell;
     float near = smoothstep(hoverRadius, 0.0, distance(cellCenter, pointer)) * hover;
-    // only where the sphere is: the lift never draws dots off the globe
     float onSphere = step(0.001, tone);
     float level = clamp(tone + power * 0.2357 + near * hoverLift * onSphere, 0.0, 1.0);
     float alpha = 0.0;
     if (level > 0.0001) {
       vec2 f = fract(frag / cell) - 0.5;
-      // one device pixel of smoothing, in cell units: a CSS pixel blurs the
-      // dots on a dense screen
       float aa = 0.5 * logicalResolution.x / max(effectResolution.x, 1.0) / cell;
       float roundness = 0.08 + 0.3 * level;
-      // the power leaves the lit land around 0.3-0.5: that range stretches into dashes
       float stretch = 0.5 * dotScale * smoothstep(0.22, 0.5, level);
       float d = length(vec2(max(abs(f.x) - stretch, 0.0), f.y));
       alpha = (1.0 - smoothstep(roundness - aa, roundness + aa, d))
@@ -106,45 +99,30 @@ const HALFTONE_FRAGMENT = /* glsl */ `
     gl_FragColor = vec4(dotColor * alpha, alpha);
   }`;
 
-// How fast a profile's globe settles on its partner, and how far off it starts.
 const FACING_EASE = 0.03;
 const FACING_START_OFFSET = 40 * DEGREES;
-// A profile opens on the whole globe, then the camera closes in on the
-// partner's region (facingDistance).
 const FACING_ZOOM_EASE = 0.025;
-// The hero lights the globe from the left; a profile lights it nearly from the
-// front, so the region it faces, in the middle, is the lit part.
 const HERO_LIGHT = [-0.7, 0.55, 0.6] as const;
 const FACING_LIGHT = [-0.3, 0.35, 0.9] as const;
 
 type ElementList<T> = { readonly current: readonly (T | null)[] };
 
 export type DotGlobeSessionOptions = {
-  // The land as an equirectangular mask (white on land).
   landMaskUrl: string;
   dotColor: number;
   radius: number;
   fovDegrees: number;
-  // The globe at rest: its tilt and the longitude in front (radians).
   pose: { rotationX: number; rotationY: number };
-  // Turns the globe to a place, [longitude, latitude], and holds it there
-  // in place of the slow spin, the camera closing in to facingDistance.
   facing?: readonly [number, number];
   facingDistance: number;
-  // The places marked on the globe, and the elements drawn over each: the
-  // session moves them, the caller renders them.
   places: readonly { latitude: number; longitude: number }[];
   placedRefs: ElementList<HTMLElement>;
   tagRefs: ElementList<HTMLElement>;
   pointRefs: ElementList<HTMLElement>;
-  // The place under the cursor, which holds its tag.
   hoveredRef: { readonly current: number | null };
   featuredPointScale: number;
 };
 
-// A globe drawn as a halftone of dots: the land lit from the side, each
-// place at its coordinates, one at a time showing its tag. Returns its
-// teardown, or nothing when no WebGL context could be made.
 export function createDotGlobeSession(
   frame: HTMLElement,
   {
@@ -163,16 +141,15 @@ export function createDotGlobeSession(
     featuredPointScale,
   }: DotGlobeSessionOptions,
 ): (() => void) | undefined {
-  // The sphere's silhouette fills the square box exactly.
   const restDistance = radius / Math.sin((fovDegrees / 2) * DEGREES);
   const positions = places.map(({ latitude, longitude }) =>
-    toVector(latitude, longitude, radius * 1.004),
+    toVector({ latitude, longitude, radius: radius * 1.004 }),
   );
   const renderer = createVisualRenderer({ alpha: true, antialias: true });
   if (!isDefined(renderer)) {
     return;
   }
-  const reducedMotion = window.matchMedia(
+  const prefersReducedMotion = window.matchMedia(
     '(prefers-reduced-motion: reduce)',
   ).matches;
   const pixelRatio = Math.min(window.devicePixelRatio, 2);
@@ -185,7 +162,6 @@ export function createDotGlobeSession(
 
   const toneScene = new THREE.Scene();
   const tiltGroup = new THREE.Group();
-  // a profile tips its partner's latitude to the front
   tiltGroup.rotation.x = isDefined(facing)
     ? facing[1] * DEGREES
     : pose.rotationX;
@@ -244,14 +220,13 @@ export function createDotGlobeSession(
   quadScene.add(new THREE.Mesh(quadGeometry, halftoneMaterial));
   const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  // drag to turn, then ease back to the slow spin
   const facingSpin = isDefined(facing) ? -facing[0] * DEGREES : undefined;
   let spin = isDefined(facingSpin)
-    ? facingSpin + (reducedMotion ? 0 : FACING_START_OFFSET)
+    ? facingSpin + (prefersReducedMotion ? 0 : FACING_START_OFFSET)
     : pose.rotationY;
   let velocity = AUTO_SPIN;
   let cameraDistance =
-    isDefined(facing) && reducedMotion ? facingDistance : restDistance;
+    isDefined(facing) && prefersReducedMotion ? facingDistance : restDistance;
   let dragging = false;
   let lastX = 0;
   const canvas = renderer.domElement;
@@ -261,7 +236,9 @@ export function createDotGlobeSession(
     canvas.setPointerCapture(event.pointerId);
   };
   const onMove = (event: PointerEvent) => {
-    if (!dragging) return;
+    if (!dragging) {
+      return;
+    }
     velocity = (event.clientX - lastX) * 0.004;
     lastX = event.clientX;
     spin += velocity;
@@ -272,7 +249,6 @@ export function createDotGlobeSession(
   let hoverTarget = 0;
   const onHoverMove = (event: PointerEvent) => {
     const bounds = frame.getBoundingClientRect();
-    // gl_FragCoord runs from the bottom
     halftoneMaterial.uniforms.pointer.value.set(
       event.clientX - bounds.left,
       bounds.bottom - event.clientY,
@@ -310,7 +286,7 @@ export function createDotGlobeSession(
 
   let visible = true;
   const visibilityObserver = new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? true;
+    visible = entry.isIntersecting;
   });
   visibilityObserver.observe(frame);
 
@@ -324,18 +300,20 @@ export function createDotGlobeSession(
 
   const render = (now: number) => {
     animationFrame = requestAnimationFrame(render);
-    if (!visible) return;
+    if (!visible) {
+      return;
+    }
 
     if (!dragging && isDefined(facingSpin)) {
-      // a profile's globe eases onto its partner and stays there
-      spin += (facingSpin - spin) * (reducedMotion ? 1 : FACING_EASE);
+      spin += (facingSpin - spin) * (prefersReducedMotion ? 1 : FACING_EASE);
       cameraDistance += (facingDistance - cameraDistance) * FACING_ZOOM_EASE;
       camera.position.z = cameraDistance;
     } else if (!dragging) {
-      // a hovered point stays under the cursor
       const spinTarget = isDefined(hoveredRef.current) ? 0 : AUTO_SPIN;
       velocity += (spinTarget - velocity) * 0.08;
-      if (!reducedMotion) spin += velocity;
+      if (!prefersReducedMotion) {
+        spin += velocity;
+      }
     }
     globe.rotation.y = spin;
     tiltGroup.updateMatrixWorld(true);
@@ -344,7 +322,6 @@ export function createDotGlobeSession(
       (hoverTarget - hoverUniform.value) *
       (hoverTarget > hoverUniform.value ? HOVER.easeIn : HOVER.easeOut);
 
-    // The hero cuts the box: only what shows above its bottom edge counts.
     const banner = frame.parentElement?.parentElement;
     const visibleBottom = isDefined(banner)
       ? banner.getBoundingClientRect().bottom -
@@ -357,8 +334,6 @@ export function createDotGlobeSession(
         .clone()
         .normalize()
         .dot(toCamera.copy(camera.position).sub(world).normalize());
-      // a step out along the sphere's normal, on screen: the way the
-      // surface slopes away at this place
       surfaceTip
         .copy(world)
         .addScaledVector(world.clone().normalize(), 0.05)
@@ -393,7 +368,7 @@ export function createDotGlobeSession(
         entry.canFeature && index !== featured ? [index] : [],
       );
       if (pool.length > 0) {
-        featured = reducedMotion
+        featured = prefersReducedMotion
           ? pool[0]
           : pool[Math.floor(Math.random() * pool.length)];
         featuredAt = now;
@@ -403,7 +378,9 @@ export function createDotGlobeSession(
     placed.forEach((entry, index) => {
       const element = placedRefs.current[index];
       const tag = tagRefs.current[index];
-      if (!isDefined(element)) return;
+      if (!isDefined(element)) {
+        return;
+      }
       if (!entry.inView) {
         shown[index] = 0;
         element.style.display = 'none';
@@ -411,9 +388,8 @@ export function createDotGlobeSession(
       }
       shown[index] +=
         ((index === featured ? 1 : 0) - shown[index]) *
-        (reducedMotion ? 1 : 0.12);
+        (prefersReducedMotion ? 1 : 0.12);
       element.style.display = 'block';
-      // the featured partner's tag sits over its neighbours' points
       element.style.zIndex = index === featured ? '1' : '0';
       const point = pointRefs.current[index];
       if (isDefined(point)) {

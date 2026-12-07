@@ -1,8 +1,5 @@
 import { type ServedGeo } from '@/partners-marketplace/served-geos';
 
-// The US / Mexico line, coarse: the land border west of the Rio Grande, the
-// river down to the Gulf, then the Florida Straits. A box here once put
-// Austin and Houston in LATAM.
 const mexicoBorderLatitude = (longitude: number): number => {
   if (longitude < -114.8) {
     return 32.5;
@@ -19,11 +16,15 @@ const mexicoBorderLatitude = (longitude: number): number => {
   return 24;
 };
 
-// Coarse boxes in the CRM's vocabulary (US means North America); null for unnamed land.
-export const worldRegionOfCell = (
-  longitude: number,
-  latitude: number,
-): ServedGeo | null => {
+type WorldRegionOfCellArgs = {
+  longitude: number;
+  latitude: number;
+};
+
+export const worldRegionOfCell = ({
+  longitude,
+  latitude,
+}: WorldRegionOfCellArgs): ServedGeo | null => {
   if (longitude < -10 && longitude > -75 && latitude > 59) {
     return null;
   }
@@ -42,7 +43,6 @@ export const worldRegionOfCell = (
   if (longitude < 63 && latitude >= 15 && latitude < 42) {
     return 'MENA';
   }
-  // Out to 60°E so Mauritius, Réunion and the Seychelles stay with Africa.
   if (longitude < 60 && latitude < 15) {
     return 'AFRICA';
   }

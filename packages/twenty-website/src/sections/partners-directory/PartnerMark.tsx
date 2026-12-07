@@ -26,7 +26,6 @@ const MarkFrame = styled.span`
   overflow: hidden;
   width: var(--partners-mark-size);
 
-  /* Initials, without a picture, follow the section's scheme. */
   &[data-initials] {
     background-color: color-mix(in srgb, ${semanticColor.ink} 8%, transparent);
     color: ${semanticColor.ink};
@@ -42,12 +41,15 @@ const MarkImage = styled.img`
 
 const pickInitials = (name: string): string => {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '?';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  if (words.length === 0) {
+    return '?';
+  }
+  if (words.length === 1) {
+    return words[0].slice(0, 2).toUpperCase();
+  }
   return (words[0][0] + words[1][0]).toUpperCase();
 };
 
-// The sample directory inlines its marks; live ones are signed https URLs.
 const isRenderableMark = (url: string): boolean =>
   isSafeHttpUrl(url) || url.startsWith('data:image/');
 

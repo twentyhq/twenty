@@ -32,8 +32,6 @@ const List = styled.ul`
   }
 `;
 
-// The home cards' recipe (ThreeCards): the object on a stage at the top,
-// the text under it; outlined like the partner cards below on white.
 const Item = styled.li`
   border: 1px solid ${semanticColor.line};
   border-radius: ${radius(2)};

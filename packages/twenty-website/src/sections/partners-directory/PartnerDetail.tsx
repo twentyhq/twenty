@@ -12,7 +12,11 @@ import {
   IconWorldWww,
 } from '@tabler/icons-react';
 import { type ReactNode } from 'react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isNonEmptyArray,
+  isNonEmptyString,
+} from 'twenty-shared/utils';
 
 import { AppStory } from '@/apps-marketplace/AppStory';
 import { ArrowUpRight } from '@/icons';
@@ -62,8 +66,6 @@ import { resolvePartnerCoordinates } from './resolve-partner-coordinates';
 
 const MARK_SIZE_PX = 72;
 
-// Each region's colour, as on its directory card still
-// (public/images/partners/regions).
 const REGION_ACCENT: Record<ServedGeo, PaletteToken> = {
   AFRICA: 'yellow',
   APAC: 'pink',
@@ -73,9 +75,6 @@ const REGION_ACCENT: Record<ServedGeo, PaletteToken> = {
   US: 'pink',
 };
 
-// The partners hero's globe, edge to edge on black as the band's full-bleed
-// background, in the region's colour and turned to the partner's city. The
-// band is a dark surface, so the menu turns dark over it, as on Product.
 const MapFill = styled.div`
   background-color: ${color('black')};
   inset: 0;
@@ -83,8 +82,6 @@ const MapFill = styled.div`
   position: absolute;
 `;
 
-// Gives the band its height and holds the mark on its lower edge, as on the
-// app page.
 const BandRoom = styled.div`
   height: ${spacing(50)};
   position: relative;
@@ -94,8 +91,6 @@ const BandRoom = styled.div`
   }
 `;
 
-// On the band's lower edge at the content's left edge, half over the map. A white ring, the
-// mark's own radius, keeps a dark logo apart from the dark map.
 const BandMark = styled.div`
   border-radius: ${radius(1.5)};
   box-shadow: 0 0 0 ${spacing(1)} ${color('white')};
@@ -106,8 +101,6 @@ const BandMark = styled.div`
   transform: translateY(50%);
 `;
 
-// Under the band, the title sits a fixed step below the mark at every width:
-// the section's own top padding minus the mark's half that hangs into it.
 const Header = styled.div`
   margin-top: calc(
     ${MARK_SIZE_PX / 2}px + ${spacing(6)} - ${spacing(RHYTHM.section.top.base)}
@@ -125,8 +118,6 @@ const Header = styled.div`
   }
 `;
 
-// Below md the side column comes after the content, so the header keeps the
-// call; from md it heads the side column.
 const HeaderAction = styled.div`
   && {
     margin-top: ${spacing(6)};
@@ -164,8 +155,6 @@ const Main = styled.div`
   }
 `;
 
-// A part of the profile, set like the app page's story: a small sans title,
-// then its content, at the story's reading width.
 const Part = styled.div`
   max-width: ${HERO_COMPOSITION.bodyMeasurePx}px;
 
@@ -174,8 +163,6 @@ const Part = styled.div`
   }
 `;
 
-// Items apart by space alone, no rules between them: the app story's steps,
-// 8px between list items, 16px between items that carry a title and a line.
 const Rows = styled.ul`
   list-style: none;
   padding: 0;
@@ -189,7 +176,6 @@ const Rows = styled.ul`
   }
 `;
 
-// Groups apart by space alone, no rules between them.
 const Side = styled.aside`
   & > * + * {
     margin-top: ${spacing(8)};
@@ -201,14 +187,11 @@ const Side = styled.aside`
   }
 `;
 
-// A fact told by its icon, as the case studies' reading time: the icon
-// stands for the label, which stays for screen readers.
 const FactRow = styled.div`
   column-gap: ${spacing(3)};
   display: grid;
   grid-template-columns: ${spacing(4)} minmax(0, 1fr);
 
-  /* centred on the text's first line (bodySm) */
   & > svg {
     color: ${color('blue')};
     margin-top: ${spacing(1)};
@@ -230,15 +213,26 @@ const Fact = ({
   </FactRow>
 );
 
-const isOnDomain = (host: string, domain: string): boolean =>
+type IsOnDomainArgs = {
+  host: string;
+  domain: string;
+};
+
+const isOnDomain = ({ host, domain }: IsOnDomainArgs): boolean =>
   host === domain || host.endsWith(`.${domain}`);
 
-// Each link's own mark: the site, or the network it points to.
 const linkIcon = (href: string): Icon => {
   const host = new URL(href).hostname;
-  if (isOnDomain(host, 'linkedin.com')) return IconBrandLinkedin;
-  if (isOnDomain(host, 'github.com')) return IconBrandGithub;
-  if (isOnDomain(host, 'x.com') || isOnDomain(host, 'twitter.com')) {
+  if (isOnDomain({ host, domain: 'linkedin.com' })) {
+    return IconBrandLinkedin;
+  }
+  if (isOnDomain({ host, domain: 'github.com' })) {
+    return IconBrandGithub;
+  }
+  if (
+    isOnDomain({ host, domain: 'x.com' }) ||
+    isOnDomain({ host, domain: 'twitter.com' })
+  ) {
     return IconBrandX;
   }
   return IconWorldWww;
@@ -250,7 +244,6 @@ const SideGroup = styled.div`
   }
 `;
 
-// Quiet links, as on the app page: muted, with the brand's thin arrow.
 const SideLink = styled(ExternalLink)`
   ${typeRampDeclarations('bodySm')}
   align-items: center;
@@ -296,15 +289,15 @@ export function PartnerDetail({
 }: PartnerDetailProps) {
   const i18n = getServerI18n();
   const baseRegion = partnerBaseRegion(partner);
-  const coordinates = resolvePartnerCoordinates(
-    partner.city ?? '',
-    partner.country ?? '',
-  );
+  const coordinates = resolvePartnerCoordinates({
+    city: partner.city ?? '',
+    country: partner.country ?? '',
+  });
   const place = [
     partner.city,
-    partner.country ? titleCaseFallback(partner.country) : '',
+    isNonEmptyString(partner.country) ? titleCaseFallback(partner.country) : '',
   ]
-    .filter(Boolean)
+    .filter(isNonEmptyString)
     .join(', ');
   const regions = partner.region
     .map((served) => i18n._(SERVED_GEO_LABELS[served]))
@@ -327,7 +320,6 @@ export function PartnerDetail({
       : titleCaseFallback(scope),
   );
   const hasCall = isSafeHttpUrl(partner.calendarLink);
-  // One primary per screen: the partner's own call when they have one.
   const primary = hasCall ? (
     <Button
       href={partner.calendarLink}

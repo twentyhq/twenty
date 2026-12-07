@@ -26,8 +26,6 @@ import { describePartner } from './describe-partner';
 import { PartnerMark } from './PartnerMark';
 import { RegionMapPoint } from './RegionMapPoint';
 
-// The case-study cards' white card on a muted section, and their hover
-// (case-study-catalog/CaseStudyCard).
 const Card = styled.article`
   background-color: ${color('white')};
   border: 1px solid ${semanticColor.line};
@@ -53,9 +51,6 @@ const Card = styled.article`
   }
 `;
 
-// The partner's region: a still of the profile's globe in the region's card
-// view (region-card-view.data.ts), in the region's colour, with the
-// partner's place on it.
 const Cover = styled.div`
   background-color: ${color('black')};
   border-bottom: 1px solid ${semanticColor.line};
@@ -73,8 +68,6 @@ const Content = styled.div`
   padding: ${spacing(6)};
 `;
 
-// Half of the 40px logo sits on the band, as on the app cards. A white ring,
-// the mark's own radius, keeps a dark logo apart from the dark map.
 const Logo = styled.div`
   align-self: flex-start;
   border-radius: ${radius(1.5)};
@@ -90,7 +83,6 @@ const Text = styled.div`
   }
 `;
 
-// The home cards' heading (three-cards): headingXs, sans, medium.
 const Name = styled.h3`
   ${typeRampDeclarations('headingXs')}
   color: ${semanticColor.ink};
@@ -98,7 +90,6 @@ const Name = styled.h3`
   font-weight: ${FONT_WEIGHT.medium};
 `;
 
-// The whole card is the profile link's hit area.
 const NameLink = styled(LocalizedLink)`
   color: inherit;
   text-decoration: none;
@@ -124,7 +115,6 @@ const pitchClampClassName = css`
   overflow-wrap: anywhere;
 `;
 
-// Pinned to the bottom so the rules line up across a row.
 const Facts = styled.div`
   align-items: baseline;
   border-top: 1px solid ${semanticColor.line};
@@ -159,10 +149,10 @@ type PartnerCardProps = {
 export function PartnerCard({ partner }: PartnerCardProps) {
   const { i18n } = useLingui();
   const headingId = `partners-cell-${partner.slug}`;
-  const { languageNames, languageValue, price } = describePartner(
+  const { languageNames, languageValue, price } = describePartner({
     partner,
     i18n,
-  );
+  });
 
   return (
     <Card

@@ -1,7 +1,5 @@
 import { type ServedGeo } from '@/partners-marketplace/served-geos';
 
-// [longitude, latitude] a card cover centres on
-// when the partner's base is not on the map.
 export const REGION_CENTER: Record<ServedGeo, readonly [number, number]> = {
   EUROPE: [10, 50],
   US: [-98, 39],

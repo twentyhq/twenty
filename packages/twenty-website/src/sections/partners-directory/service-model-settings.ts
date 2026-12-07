@@ -1,9 +1,6 @@
 import { type HalftoneModelProps } from '@/platform/visuals/rigs/HalftoneModel';
 import { paletteColorNumber } from '@/tokens';
 
-// The services objects, read like the home cards (three-cards/
-// card-model-configs.ts): the same camera, light and halftone, one blue,
-// slowly turning.
 export const SERVICE_MODEL_SETTINGS = {
   previewDistance: 4.5,
   lighting: {

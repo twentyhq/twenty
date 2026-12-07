@@ -3,17 +3,19 @@ import { GLOBE_VIEW } from './globe-view';
 
 const DEGREES = Math.PI / 180;
 
-// Where a place falls, in percent of the frame, on a card cover: a still of
-// the profile's globe turned to `center` ([longitude, latitude]), closed in
-// to `zoom` and framed at `aspect` (width / height). The same turn as the
-// globe (spin about the pole, then the tilt), the same camera. Null when the
-// place is round the back.
-export const projectOnGlobeCard = (
-  place: readonly [number, number],
-  center: readonly [number, number],
-  zoom: number,
-  aspect: number,
-): { left: number; top: number } | null => {
+type ProjectOnGlobeCardArgs = {
+  place: readonly [number, number];
+  center: readonly [number, number];
+  zoom: number;
+  aspect: number;
+};
+
+export const projectOnGlobeCard = ({
+  place,
+  center,
+  zoom,
+  aspect,
+}: ProjectOnGlobeCardArgs): { left: number; top: number } | null => {
   const [longitude, latitude] = place;
   const phi = latitude * DEGREES;
   const lambda = longitude * DEGREES;
