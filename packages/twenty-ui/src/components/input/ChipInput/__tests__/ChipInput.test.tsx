@@ -197,6 +197,25 @@ describe('ChipInput', () => {
     expect(status).toHaveTextContent('Bob, Cat selected');
   });
 
+  it('clears the selection when the input is clicked, so Backspace edits the text again', async () => {
+    const { user, onRemoveChips, input, status } = setup();
+
+    await user.click(input);
+    await user.keyboard('xy');
+    await user.click(screen.getByText('Ada'));
+
+    expect(status).toHaveTextContent('Ada selected');
+
+    await user.click(input);
+
+    expect(status).toBeEmptyDOMElement();
+
+    await user.keyboard('{Backspace}');
+
+    expect(input).toHaveValue('x');
+    expect(onRemoveChips).not.toHaveBeenCalled();
+  });
+
   it('removes one chip from its button and returns focus to the input', async () => {
     const { user, onRemoveChips, input, status } = setup();
 

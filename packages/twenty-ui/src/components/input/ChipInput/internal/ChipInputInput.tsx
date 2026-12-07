@@ -12,6 +12,7 @@ export const ChipInputInput = ({
   disabled,
   readOnly,
   onKeyDown,
+  onMouseDown,
   onChange,
   onBlur,
   ...props
@@ -39,6 +40,10 @@ export const ChipInputInput = ({
         if (!event.defaultPrevented) {
           onKeyDown?.(event);
         }
+      }}
+      onMouseDown={(event) => {
+        clearChipSelection();
+        onMouseDown?.(event);
       }}
       onChange={(event) => {
         clearChipSelection();

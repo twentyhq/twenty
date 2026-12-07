@@ -91,17 +91,16 @@ export const ChipInputChip = ({
       endElement={
         !readOnly &&
         isNonEmptyString(removeLabel) && (
-          <span className={styles.remove}>
-            <LightIconButton
-              size="xs"
-              emphasis="subtle"
-              aria-label={removeLabel}
-              disabled={disabled}
-              onClick={handleRemoveClick}
-            >
-              <IconX />
-            </LightIconButton>
-          </span>
+          <LightIconButton
+            size="xs"
+            emphasis="subtle"
+            className={styles.remove}
+            aria-label={removeLabel}
+            disabled={disabled}
+            onClick={handleRemoveClick}
+          >
+            <IconX />
+          </LightIconButton>
         )
       }
     >
