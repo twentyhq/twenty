@@ -1,4 +1,5 @@
 import { type ActingAgent } from 'src/engine/core-modules/auth/types/acting-agent.type';
+import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { type UserSessionVariant } from 'src/engine/core-modules/auth/types/user-session-variant.type';
@@ -43,6 +44,8 @@ export interface ApplicationWorkspaceAuthContext extends BaseWorkspaceAuthContex
   application: NonNullable<RawAuthContext['application']>;
   // Set when one of the application's agents runs on its own, so its writes are attributed to it
   actingAgent?: ActingAgent;
+  // Set when a workflow runs on its own, so its writes are attributed to it
+  actingWorkflow?: ActingWorkflow;
   // The agent named in the token only narrows its roles; unlike actingAgent, writes are not attributed to it
   agentId?: string;
   runtimeLimitingRole?: RuntimeLimitingRole;

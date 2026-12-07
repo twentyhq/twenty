@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { type ObjectRecordBaseEvent } from 'twenty-shared/database-events';
-import { type ObjectRecord } from 'twenty-shared/types';
+import { type ActorMetadata, type ObjectRecord } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
 import { fromArrayToValuesByKeyRecord, isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
@@ -76,6 +76,7 @@ const buildLinkedPayload = ({
   timelineActivityType,
   target,
   workspaceMemberId,
+  actor,
   linkedRecordId,
   linkedRecordCachedName,
   happensAt,
@@ -85,6 +86,7 @@ const buildLinkedPayload = ({
   timelineActivityType: ResolvedTimelineActivityType;
   target: ResolvedTimelineActivityTarget;
   workspaceMemberId: string | undefined;
+  actor: ActorMetadata | undefined;
   linkedRecordId: string;
   linkedRecordCachedName: string | undefined;
   happensAt: Date;
@@ -96,6 +98,7 @@ const buildLinkedPayload = ({
   objectSingularName: target.targetObjectNameSingular,
   recordId: target.targetRecordId,
   workspaceMemberId,
+  actor,
   linkedRecordId,
   linkedObjectMetadataId: rule.sourceFlatObjectMetadata.id,
   linkedRecordCachedName,
@@ -303,6 +306,7 @@ export class TimelineActivityService {
           objectSingularName: nameSingular,
           recordId: event.recordId,
           workspaceMemberId: event.workspaceMemberId,
+          actor: event.actor,
           properties,
         };
       });
@@ -331,6 +335,7 @@ export class TimelineActivityService {
             timelineActivityType,
             target,
             workspaceMemberId: event.workspaceMemberId,
+            actor: event.actor,
             linkedRecordId: event.recordId,
             linkedRecordCachedName: resolveLinkedRecordCachedName({
               rule,
@@ -364,6 +369,7 @@ export class TimelineActivityService {
           timelineActivityType,
           target,
           workspaceMemberId: event.workspaceMemberId,
+          actor: event.actor,
           linkedRecordId: event.recordId,
           linkedRecordCachedName: resolveLinkedRecordCachedName({
             rule,
@@ -474,6 +480,7 @@ export class TimelineActivityService {
         timelineActivityType,
         target,
         workspaceMemberId: event.workspaceMemberId,
+        actor: event.actor,
         linkedRecordId: sourceRecordId,
         linkedRecordCachedName: resolveLinkedRecordCachedName({
           rule,

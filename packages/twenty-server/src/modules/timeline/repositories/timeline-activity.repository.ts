@@ -225,6 +225,7 @@ export class TimelineActivityRepository {
           const mergeKey = buildTimelineActivityMergeKey({
             recordId: timelineActivity[timelineActivityPropertyName],
             workspaceMemberId: timelineActivity.workspaceMemberId,
+            actor: timelineActivity.createdBy,
             timelineActivityTypeId: timelineActivity.timelineActivityTypeId,
             timelineActivityTypeSnapshot:
               timelineActivity.timelineActivityTypeSnapshot,
@@ -246,6 +247,7 @@ export class TimelineActivityRepository {
             buildTimelineActivityMergeKeyCandidates({
               recordId: payload.recordId,
               workspaceMemberId: payload.workspaceMemberId,
+              actor: payload.actor,
               timelineActivityTypeId: payload.timelineActivityTypeId,
               timelineActivityTypeSnapshot:
                 payload.timelineActivityTypeSnapshot,
@@ -435,6 +437,7 @@ export class TimelineActivityRepository {
         timelineActivityTypeSnapshot: payload.timelineActivityTypeSnapshot,
         properties: payload.properties,
         workspaceMemberId: payload.workspaceMemberId,
+        ...(isDefined(payload.actor) && { createdBy: payload.actor }),
         [timelineActivityPropertyName]: payload.recordId,
         linkedRecordCachedName: payload.linkedRecordCachedName ?? '',
         linkedRecordId: payload.linkedRecordId,

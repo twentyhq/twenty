@@ -1,4 +1,5 @@
 import { type ObjectRecordDiff } from '@/database-events/object-record-diff';
+import { type ActorMetadata } from '@/types/composite-types/actor.composite-type';
 
 type Properties<T> = {
   updatedFields?: string[];
@@ -14,5 +15,6 @@ export class ObjectRecordBaseEvent<T = object> {
   userId?: string;
   userWorkspaceId?: string;
   workspaceMemberId?: string;
+  actor?: ActorMetadata;
   properties: Properties<T>;
 }
