@@ -147,6 +147,7 @@
       "ChipInputChipProps": "components/input/ChipInput/types/ChipInputChipProps",
       "ChipInputInputProps": "components/input/ChipInput/types/ChipInputInputProps",
       "ChipInputRootProps": "components/input/ChipInput/types/ChipInputRootProps",
+      "ChipInputSelection": "components/input/ChipInput/types/ChipInputSelection",
       "CountryChoice": "components/input/CountrySelect/types/CountryChoice",
       "CountrySelectOptionsProps": "components/input/CountrySelect/types/CountrySelectOptionsProps",
       "CountrySelectOptionsState": "components/input/CountrySelect/types/CountrySelectOptionsState",

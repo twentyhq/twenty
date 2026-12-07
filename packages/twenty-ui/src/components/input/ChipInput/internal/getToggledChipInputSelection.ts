@@ -1,6 +1,6 @@
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
-import { type ChipInputSelection } from './ChipInputSelection';
+import { type ChipInputSelection } from '../types/ChipInputSelection';
 
 export const getToggledChipInputSelection = ({
   selection,

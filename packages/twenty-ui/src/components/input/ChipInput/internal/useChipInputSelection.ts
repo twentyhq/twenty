@@ -5,12 +5,14 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { buildChipInputRange } from './buildChipInputRange';
 import { type ChipInputKeyDownResult } from './ChipInputKeyDownResult';
-import { type ChipInputSelection } from './ChipInputSelection';
+import { type ChipInputSelection } from '../types/ChipInputSelection';
 import { getToggledChipInputSelection } from './getToggledChipInputSelection';
 
 type UseChipInputSelectionArgs = {
   chipKeys: string[];
-  onRemoveChips: (chipKeys: string[]) => void;
+  onRemoveChips?: (chipKeys: string[]) => void;
+  controlledSelection?: ChipInputSelection | null;
+  onSelectionChange?: (selection: ChipInputSelection | null) => void;
   getSelectionAnnouncement?: (selectedChipKeys: string[]) => string;
   getRemovalAnnouncement?: (removedChipKeys: string[]) => string;
 };
@@ -28,10 +30,23 @@ const NOT_HANDLED: ChipInputKeyDownResult = { isHandled: false };
 export const useChipInputSelection = ({
   chipKeys,
   onRemoveChips,
+  controlledSelection,
+  onSelectionChange,
   getSelectionAnnouncement,
   getRemovalAnnouncement,
 }: UseChipInputSelectionArgs) => {
-  const [selection, setSelection] = useState<ChipInputSelection | null>(null);
+  const [uncontrolledSelection, setUncontrolledSelection] =
+    useState<ChipInputSelection | null>(null);
+  const isControlled = controlledSelection !== undefined;
+  const selection = isControlled ? controlledSelection : uncontrolledSelection;
+
+  const setSelection = (nextSelection: ChipInputSelection | null) => {
+    if (!isControlled) {
+      setUncontrolledSelection(nextSelection);
+    }
+
+    onSelectionChange?.(nextSelection);
+  };
   const [announcement, setAnnouncement] = useState('');
 
   const selectedChipKeys = isDefined(selection)
@@ -100,7 +115,7 @@ export const useChipInputSelection = ({
   };
 
   const removeChips = (removedChipKeys: string[]) => {
-    onRemoveChips(removedChipKeys);
+    onRemoveChips?.(removedChipKeys);
     setSelection(null);
     setAnnouncement(getRemovalAnnouncement?.(removedChipKeys) ?? '');
   };
@@ -112,7 +127,7 @@ export const useChipInputSelection = ({
       return;
     }
 
-    onRemoveChips(selectedChipKeys);
+    onRemoveChips?.(selectedChipKeys);
 
     const nextSelection = buildChipInputRange({
       chipKeys,

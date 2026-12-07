@@ -10,4 +10,5 @@ export type ChipInputChipProps = Omit<
     chipKey: string;
     removeLabel?: string;
     isInvalid?: boolean;
+    selectOnClick?: boolean;
   };

@@ -16,6 +16,7 @@ export const ChipInputChip = ({
   chipKey,
   removeLabel,
   isInvalid = false,
+  selectOnClick = true,
   maxWidth = CHIP_INPUT_CHIP_MAX_WIDTH,
   className,
   children,
@@ -36,10 +37,13 @@ export const ChipInputChip = ({
 
   const isInteractive = !disabled && !readOnly;
 
+  const isSelectionClick = (event: MouseEvent<HTMLDivElement>) =>
+    selectOnClick || event.shiftKey || event.metaKey || event.ctrlKey;
+
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     onMouseDown?.(event);
 
-    if (!isInteractive) {
+    if (!isInteractive || !isSelectionClick(event)) {
       return;
     }
 
@@ -50,10 +54,11 @@ export const ChipInputChip = ({
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     onClick?.(event);
 
-    if (!isInteractive) {
+    if (!isInteractive || !isSelectionClick(event)) {
       return;
     }
 
+    event.stopPropagation();
     inputRef.current?.focus();
 
     if (event.shiftKey) {
@@ -80,7 +85,7 @@ export const ChipInputChip = ({
       {...props}
       size="sm"
       variant="soft"
-      clickable={isInteractive}
+      clickable={isInteractive && selectOnClick}
       maxWidth={maxWidth}
       className={clsx(styles.chip, className)}
       data-chip-key={chipKey}

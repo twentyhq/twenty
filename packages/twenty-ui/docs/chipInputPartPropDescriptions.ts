@@ -9,6 +9,10 @@ export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {
       'Keys of the rendered chips, in visual order. Each `ChipInput.Chip` uses one of these keys.',
     onRemoveChips:
       'Called with the keys to remove, from the keyboard or a chip remove button. The caller owns the chip list.',
+    selection:
+      'Controlled selection. Pass `null` for no selection; omit to let the component own it.',
+    onSelectionChange:
+      'Called with the next selection, or `null` when it is cleared.',
     getSelectionAnnouncement:
       'Returns the text announced to screen readers when the selection changes. Omit to stay silent.',
     getRemovalAnnouncement:
@@ -29,6 +33,8 @@ export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {
     removeLabel:
       'Accessible name of the remove button. The button is rendered only when this is set.',
     isInvalid: 'Shows the chip in the danger style.',
+    selectOnClick:
+      'Selects the chip on a plain click. Set false when the click belongs to the caller, such as opening a menu; Cmd, Ctrl and Shift clicks still select.',
     startElement: 'Content before the label, such as an avatar.',
     maxWidth: 'Maximum chip width in pixels; longer labels are truncated.',
     children: 'Chip label.',

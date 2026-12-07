@@ -21,6 +21,8 @@ const RIGHT_TO_LEFT_KEY_BY_KEY: Record<string, string | undefined> = {
 export const ChipInputRoot = ({
   chipKeys,
   onRemoveChips,
+  selection,
+  onSelectionChange,
   getSelectionAnnouncement,
   getRemovalAnnouncement,
   disabled = false,
@@ -48,6 +50,8 @@ export const ChipInputRoot = ({
   } = useChipInputSelection({
     chipKeys,
     onRemoveChips,
+    controlledSelection: selection,
+    onSelectionChange,
     getSelectionAnnouncement,
     getRemovalAnnouncement,
   });

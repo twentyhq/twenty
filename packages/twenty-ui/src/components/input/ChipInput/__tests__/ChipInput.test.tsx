@@ -230,6 +230,66 @@ describe('ChipInput', () => {
     expect(onRemoveChips).not.toHaveBeenCalled();
   });
 
+  it('lets the caller own the selection', async () => {
+    const user = userEvent.setup();
+    const onRemoveChips = vi.fn();
+    const onSelectionChange = vi.fn();
+
+    render(
+      <ChipInput.Root
+        aria-label="Recipients"
+        chipKeys={['a', 'b']}
+        selection={{ anchorKey: 'a', focusKey: 'a', keys: ['a'] }}
+        onSelectionChange={onSelectionChange}
+        onRemoveChips={onRemoveChips}
+      >
+        <ChipInput.Chip chipKey="a">Ada</ChipInput.Chip>
+        <ChipInput.Chip chipKey="b">Bob</ChipInput.Chip>
+        <ChipInput.Input aria-label="Add people" />
+      </ChipInput.Root>,
+    );
+
+    await user.click(screen.getByRole('textbox', { name: 'Add people' }));
+    await user.keyboard('{Backspace}');
+
+    expect(onRemoveChips).toHaveBeenCalledExactlyOnceWith(['a']);
+    expect(onSelectionChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('leaves plain clicks to the caller when selectOnClick is false', async () => {
+    const user = userEvent.setup();
+    const onChipClick = vi.fn();
+    const onSelectionChange = vi.fn();
+
+    render(
+      <ChipInput.Root
+        aria-label="Recipients"
+        chipKeys={['a']}
+        onSelectionChange={onSelectionChange}
+      >
+        <ChipInput.Chip chipKey="a" selectOnClick={false} onClick={onChipClick}>
+          Ada
+        </ChipInput.Chip>
+        <ChipInput.Input aria-label="Add people" />
+      </ChipInput.Root>,
+    );
+
+    await user.click(screen.getByText('Ada'));
+
+    expect(onChipClick).toHaveBeenCalledOnce();
+    expect(onSelectionChange).not.toHaveBeenCalled();
+
+    await user.keyboard('{Meta>}');
+    await user.click(screen.getByText('Ada'));
+    await user.keyboard('{/Meta}');
+
+    expect(onSelectionChange).toHaveBeenLastCalledWith({
+      anchorKey: 'a',
+      focusKey: 'a',
+      keys: ['a'],
+    });
+  });
+
   it('shows inert chips without remove buttons while read-only', async () => {
     const { user, input, status } = setup({ readOnly: true });
 

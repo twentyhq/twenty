@@ -123,7 +123,7 @@ export const DOCUMENTED_COMPONENTS = [
     partPropDescriptions: CHIP_INPUT_PART_PROP_DESCRIPTIONS,
     partPropDefaults: {
       Root: { disabled: 'false', readOnly: 'false' },
-      Chip: { isInvalid: 'false', maxWidth: '240' },
+      Chip: { isInvalid: 'false', selectOnClick: 'true', maxWidth: '240' },
     },
   },
   {

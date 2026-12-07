@@ -52,10 +52,17 @@
           },
           {
             "name": "onRemoveChips",
-            "type": "(chipKeys: string[]) => void",
-            "required": true,
+            "type": "((chipKeys: string[]) => void)",
+            "required": false,
             "defaultValue": null,
             "description": "Called with the keys to remove, from the keyboard or a chip remove button. The caller owns the chip list."
+          },
+          {
+            "name": "onSelectionChange",
+            "type": "((selection: ChipInputSelection | null) => void)",
+            "required": false,
+            "defaultValue": null,
+            "description": "Called with the next selection, or `null` when it is cleared."
           },
           {
             "name": "readOnly",
@@ -77,6 +84,13 @@
             "required": false,
             "defaultValue": null,
             "description": "Customizes the group root, for example an Autocomplete input group. Forward its props and ref."
+          },
+          {
+            "name": "selection",
+            "type": "ChipInputSelection | null",
+            "required": false,
+            "defaultValue": null,
+            "description": "Controlled selection. Pass `null` for no selection; omit to let the component own it."
           },
           {
             "name": "style",
@@ -145,6 +159,13 @@
             "required": false,
             "defaultValue": null,
             "description": "Customizes the chip element. Forward its props and ref."
+          },
+          {
+            "name": "selectOnClick",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "true",
+            "description": "Selects the chip on a plain click. Set false when the click belongs to the caller, such as opening a menu; Cmd, Ctrl and Shift clicks still select."
           },
           {
             "name": "startElement",

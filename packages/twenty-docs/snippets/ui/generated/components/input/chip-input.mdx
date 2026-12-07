@@ -37,8 +37,12 @@
   Returns the text announced to screen readers when the selection changes. Omit to stay silent.
 </ParamField>
 
-<ParamField body="Root.onRemoveChips" type="(chipKeys: string[]) =&gt; void" required>
+<ParamField body="Root.onRemoveChips" type="((chipKeys: string[]) =&gt; void)">
   Called with the keys to remove, from the keyboard or a chip remove button. The caller owns the chip list.
+</ParamField>
+
+<ParamField body="Root.onSelectionChange" type="((selection: ChipInputSelection | null) =&gt; void)">
+  Called with the next selection, or `null` when it is cleared.
 </ParamField>
 
 <ParamField body="Root.readOnly" type="boolean" default="false">
@@ -51,6 +55,10 @@
 
 <ParamField body="Root.render" type="ReactElement&lt;unknown, string | JSXElementConstructor&lt;any&gt;&gt; | ComponentRenderFn&lt;HTMLProps, {}&gt;">
   Customizes the group root, for example an Autocomplete input group. Forward its props and ref.
+</ParamField>
+
+<ParamField body="Root.selection" type="ChipInputSelection | null">
+  Controlled selection. Pass `null` for no selection; omit to let the component own it.
 </ParamField>
 
 <ParamField body="Root.style" type="CSSProperties">
@@ -89,6 +97,10 @@
 
 <ParamField body="Chip.render" type="ReactElement&lt;unknown, string | JSXElementConstructor&lt;any&gt;&gt; | ComponentRenderFn&lt;HTMLProps, {}&gt;">
   Customizes the chip element. Forward its props and ref.
+</ParamField>
+
+<ParamField body="Chip.selectOnClick" type="boolean" default="true">
+  Selects the chip on a plain click. Set false when the click belongs to the caller, such as opening a menu; Cmd, Ctrl and Shift clicks still select.
 </ParamField>
 
 <ParamField body="Chip.startElement" type="ReactNode">
