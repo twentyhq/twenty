@@ -56,7 +56,6 @@ const matchesCursorFilter = (
   }
 };
 
-// Each object is queried on its own with limit + 1, then merged and cut to limit.
 const fetchPage = ({
   records,
   limit,
@@ -173,6 +172,7 @@ describe('computeSearchCursorFilter', () => {
       buildRecord('account', 'c1', 0.3, 0.2),
       buildRecord('account', 'c2', 0.9),
       buildRecord('account', 'c3', 0.05),
+      buildRecord('constructor', '9a', 0.5),
       buildRecord('opportunity', 'd1', 0.7),
       buildRecord('note', 'e1', 0.6),
       buildRecord('note', 'e2', 0.6),
@@ -192,6 +192,7 @@ describe('computeSearchCursorFilter', () => {
         'a2',
         'c2',
         'b2',
+        '9a',
         'c1',
         'b3',
         'b4',

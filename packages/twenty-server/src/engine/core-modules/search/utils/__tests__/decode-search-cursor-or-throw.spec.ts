@@ -1,7 +1,7 @@
 import { encodeCursorData } from 'src/engine/api/common/utils/cursors.util';
-import { decodeSearchCursor } from 'src/engine/core-modules/search/utils/decode-search-cursor';
+import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/decode-search-cursor-or-throw';
 
-describe('decodeSearchCursor', () => {
+describe('decodeSearchCursorOrThrow', () => {
   it('decodes a search cursor', () => {
     const cursor = {
       lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
@@ -9,7 +9,7 @@ describe('decodeSearchCursor', () => {
       lastRecordId: '00000000-0000-4000-8000-000000000001',
     };
 
-    expect(decodeSearchCursor(encodeCursorData(cursor))).toEqual(cursor);
+    expect(decodeSearchCursorOrThrow(encodeCursorData(cursor))).toEqual(cursor);
   });
 
   it('rejects a cursor issued before object priority ranking', () => {
@@ -20,6 +20,8 @@ describe('decodeSearchCursor', () => {
       },
     });
 
-    expect(() => decodeSearchCursor(legacyCursor)).toThrow('Invalid cursor');
+    expect(() => decodeSearchCursorOrThrow(legacyCursor)).toThrow(
+      'Invalid cursor',
+    );
   });
 });

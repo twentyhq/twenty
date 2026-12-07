@@ -8,7 +8,7 @@ import { decodeCursor } from 'src/engine/api/common/utils/cursors.util';
 import { type SearchCursor } from 'src/engine/core-modules/search/types/search-cursor.type';
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 
-export const decodeSearchCursor = (after: string): SearchCursor => {
+export const decodeSearchCursorOrThrow = (after: string): SearchCursor => {
   const { lastRanks, lastObjectNameSingular, lastRecordId } =
     decodeCursor<Partial<SearchCursor>>(after);
 

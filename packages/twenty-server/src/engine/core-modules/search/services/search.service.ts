@@ -41,7 +41,7 @@ import {
   computeSearchCursorFilter,
   type SearchCursorFilter,
 } from 'src/engine/core-modules/search/utils/compute-search-cursor-filter';
-import { decodeSearchCursor } from 'src/engine/core-modules/search/utils/decode-search-cursor';
+import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/decode-search-cursor-or-throw';
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
 import { hasCjkCharacters } from 'src/engine/core-modules/search/utils/has-cjk-characters';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -320,7 +320,7 @@ export class SearchService {
   }) {
     const cursorFilter = isNonEmptyString(after)
       ? computeSearchCursorFilter({
-          cursor: decodeSearchCursor(after),
+          cursor: decodeSearchCursorOrThrow(after),
           objectNameSingular: flatObjectMetadata.nameSingular,
         })
       : undefined;

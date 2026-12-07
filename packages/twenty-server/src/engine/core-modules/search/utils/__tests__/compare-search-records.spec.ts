@@ -58,6 +58,16 @@ describe('compareSearchRecords', () => {
     ]);
   });
 
+  it('gives custom objects named like built-in object properties the default priority', () => {
+    const records = [
+      buildRecord('task', 'task', 0.9),
+      buildRecord('constructor', 'constructor', 0.1),
+      buildRecord('company', 'company', 0.2),
+    ];
+
+    expect(sortRecordIds(records)).toEqual(['company', 'constructor', 'task']);
+  });
+
   it('interleaves company and custom records by text relevance', () => {
     const records = [
       buildRecord('company', 'company-low', 0.1),
