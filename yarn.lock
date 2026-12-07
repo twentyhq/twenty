@@ -45169,6 +45169,7 @@ __metadata:
   resolution: "twenty-egress-proxy@workspace:packages/twenty-egress-proxy"
   dependencies:
     "@types/node": "npm:^24.10.0"
+    testcontainers: "npm:12.1.0"
     twenty-shared: "workspace:*"
     vite: "npm:^8.0.0"
     vitest: "npm:^4.1.12"
