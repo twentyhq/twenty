@@ -253,6 +253,16 @@ describe('ChipInput', () => {
     expect(status).toHaveTextContent('Cat selected');
   });
 
+  it('leaves keys to an input method while it composes', () => {
+    const { input, status } = setup();
+
+    input.focus();
+    fireEvent.keyDown(input, { key: 'Backspace', isComposing: true });
+    fireEvent.keyDown(input, { key: 'Backspace', keyCode: 229 });
+
+    expect(status).toBeEmptyDOMElement();
+  });
+
   it('ignores chip keys and clicks while disabled', async () => {
     const { user, onRemoveChips, input, status } = setup({ disabled: true });
 
