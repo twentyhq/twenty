@@ -59,7 +59,7 @@ const StyledAddRecipientsContainer = styled.div`
   flex: 1 0 ${ADD_RECIPIENTS_INPUT_MIN_WIDTH_PX}px;
   min-height: ${themeCssVariables.spacing[8]};
   min-width: 0;
-  padding-inline: ${themeCssVariables.spacing[2]};
+  padding-inline-end: ${themeCssVariables.spacing[2]};
 `;
 
 export const AiChatNewThreadRecipientField = () => {
