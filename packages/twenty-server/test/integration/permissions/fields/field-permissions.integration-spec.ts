@@ -607,3 +607,47 @@ describe('field permissions on person.intro', () => {
     },
   );
 });
+
+describe('read-restricted relation field person.company', () => {
+  let readRestricted: ApiKeyWithObjectRecordGrants;
+
+  const groupPeopleBy = (groupBy: object) =>
+    makeGraphqlApiRequest(
+      groupByOperationFactory({
+        objectMetadataSingularName: 'person',
+        objectMetadataPluralName: 'people',
+        groupBy: [groupBy],
+      }),
+      readRestricted.token,
+    );
+
+  beforeAll(async () => {
+    readRestricted = await createApiKeyWithFieldPermission({
+      objectNameSingular: 'person',
+      fieldName: 'company',
+      canReadFieldValue: false,
+    });
+  });
+
+  afterAll(async () => {
+    await deleteApiKeysWithObjectRecordGrants([readRestricted]);
+  });
+
+  it('denies grouping by its join column', async () => {
+    const response = await groupPeopleBy({ companyId: true });
+
+    expectPermissionDenied(response.body.errors);
+  });
+
+  it('denies grouping by a field of the related record', async () => {
+    const response = await groupPeopleBy({ company: { name: true } });
+
+    expectPermissionDenied(response.body.errors);
+  });
+
+  it('allows grouping by a readable field', async () => {
+    const response = await groupPeopleBy({ city: true });
+
+    expectPermissionGrantedResponse({ api: 'graphql', response });
+  });
+});
