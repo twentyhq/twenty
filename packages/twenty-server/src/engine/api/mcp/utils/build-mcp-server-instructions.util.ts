@@ -1,3 +1,4 @@
+import { READ_FILE_TOOL_NAME } from 'src/engine/api/mcp/tools/read-file.tool';
 import { settings } from 'src/engine/constants/settings';
 
 export const buildMcpServerInstructions = ({
@@ -115,9 +116,10 @@ export const buildMcpServerInstructions = ({
     `  A default OBJECT navigation item is auto-created with create_object_metadata — do not add another.`,
     ...(actionToolNames.includes('create_file_upload')
       ? [
-          `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*) or in code_interpreter.files. update_many does not copy FILES values; update_one replaces the whole FILES list.`,
+          `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*). update_many does not copy FILES values; update_one replaces the whole FILES list.`,
         ]
       : []),
+    `  To read a file of a record (a FILES field or an attachment), pass its signed url to ${READ_FILE_TOOL_NAME}. For long files, call it again with the offset it gives.`,
     ``,
     `On tool failure: read the error message, do not retry silently, report to user.`,
     `Present results as readable summaries, not raw JSON.`,

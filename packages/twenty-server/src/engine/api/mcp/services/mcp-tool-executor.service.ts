@@ -27,6 +27,7 @@ import {
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
+import { buildMcpContentFromModelOutput } from 'src/engine/api/mcp/utils/build-mcp-content-from-model-output.util';
 
 const VIEW_ONLY_TOOL_RESULT_TEXT = 'Result delivered to the view';
 
@@ -104,6 +105,22 @@ export class McpToolExecutorService {
         !(uiMeta?.visibility?.includes('model') ?? true) &&
         succeeded &&
         isDefined(viewContent);
+
+      const modelOutput =
+        succeeded && !isViewOnly
+          ? await tool.toModelOutput?.({
+              toolCallId: '1',
+              input: toolArguments,
+              output: result,
+            })
+          : undefined;
+
+      if (modelOutput?.type === 'content') {
+        return {
+          content: buildMcpContentFromModelOutput(modelOutput.value),
+          isError: false,
+        };
+      }
 
       return {
         content: [

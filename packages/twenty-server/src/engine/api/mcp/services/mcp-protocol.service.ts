@@ -31,6 +31,7 @@ import {
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
 import { McpAppService } from 'src/engine/api/mcp/services/mcp-app.service';
+import { McpFileReaderService } from 'src/engine/api/mcp/services/mcp-file-reader.service';
 import { McpInstructionBuilderService } from 'src/engine/api/mcp/services/mcp-instruction-builder.service';
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
 import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
@@ -46,6 +47,10 @@ import {
   createListSkillsTool,
   LIST_SKILLS_TOOL_NAME,
 } from 'src/engine/api/mcp/tools/list-skills.tool';
+import {
+  createReadFileTool,
+  READ_FILE_TOOL_NAME,
+} from 'src/engine/api/mcp/tools/read-file.tool';
 import { type McpAnnotatedTool } from 'src/engine/api/mcp/types/mcp-annotated-tool.type';
 import { type McpCoreQueryContext } from 'src/engine/api/mcp/types/mcp-core-query-context.type';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
@@ -96,6 +101,7 @@ export class McpProtocolService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly mcpAppService: McpAppService,
+    private readonly mcpFileReaderService: McpFileReaderService,
   ) {}
 
   private async buildActorMetadata(
@@ -225,6 +231,16 @@ export class McpProtocolService {
       },
       [LIST_SKILLS_TOOL_NAME]: {
         ...createListSkillsTool(this.skillService, workspace.id),
+        annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      },
+      [READ_FILE_TOOL_NAME]: {
+        ...createReadFileTool(({ url, offset }) =>
+          this.mcpFileReaderService.readFile({
+            url,
+            offset,
+            workspaceId: workspace.id,
+          }),
+        ),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LEARN_TOOLS_TOOL_NAME]: {
