@@ -2,7 +2,11 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { type ExtendedUIMessage } from 'twenty-shared/ai';
+import {
+  ASK_QUESTION_TOOL_NAME,
+  type ExtendedUIMessage,
+  type ExtendedUIMessagePart,
+} from 'twenty-shared/ai';
 
 import { aiChatMessageGroupPositionFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatMessageGroupPositionFamilySelector';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
@@ -15,20 +19,33 @@ import {
 
 const THREAD_ID = 'thread';
 
+const ANSWERED_QUESTION_PART: ExtendedUIMessagePart = {
+  type: `tool-${ASK_QUESTION_TOOL_NAME}`,
+  toolCallId: 'question-call',
+  state: 'output-available',
+  input: {},
+  output: { result: { status: 'answered' } },
+};
+
 const buildMessage = ({
   id,
   senderWorkspaceMemberId,
   createdAt,
   role = 'user',
+  hasPaused = false,
 }: {
   id: string;
   senderWorkspaceMemberId?: string;
   createdAt: string;
   role?: ExtendedUIMessage['role'];
+  hasPaused?: boolean;
 }): ExtendedUIMessage => ({
   id,
   role,
-  parts: [{ type: 'text', text: id }],
+  parts: [
+    { type: 'text', text: id },
+    ...(hasPaused ? [ANSWERED_QUESTION_PART] : []),
+  ],
   metadata: { senderWorkspaceMemberId, createdAt },
 });
 
@@ -143,37 +160,38 @@ describe('aiChatMessageGroupPositionFamilySelector', () => {
     expect(renderGroupPosition(messageId)).toEqual(expected);
   });
 
-  it('gives an assistant reply the replies grouped after it, up to the next sender', () => {
-    const replies = ['head', 'first-resumed', 'second-resumed'].map(
-      (id, index) =>
-        buildMessage({
-          id,
-          role: 'assistant',
-          createdAt: `2026-11-20T10:0${index}:00.000Z`,
-        }),
+  it('gives a paused assistant reply the parts resumed after it, and nothing more', () => {
+    const replies = [
+      { id: 'head', hasPaused: true },
+      { id: 'first-resumed', hasPaused: true },
+      { id: 'second-resumed', hasPaused: false },
+      { id: 'separate-post', hasPaused: false },
+    ].map(({ id, hasPaused }, index) =>
+      buildMessage({
+        id,
+        role: 'assistant',
+        createdAt: `2026-11-20T10:0${index}:00.000Z`,
+        hasPaused,
+      }),
     );
     jotaiStore.set(
       aiChatThreadDisplayedMessagesFamilyState.atomFamily({
         threadId: THREAD_ID,
       }),
-      [
-        ...replies,
-        buildMessage({
-          id: 'teammate',
-          senderWorkspaceMemberId: 'teammate',
-          createdAt: '2026-11-20T10:03:00.000Z',
-        }),
-      ],
+      replies,
     );
 
     expect(renderGroupPosition('head').continuationGroup).toEqual({
-      messages: replies.slice(1),
+      messages: replies.slice(1, 3),
       isStreaming: false,
     });
     expect(
       renderGroupPosition('first-resumed').continuationGroup,
     ).toBeUndefined();
-    expect(renderGroupPosition('teammate').continuationGroup).toBeUndefined();
+    expect(renderGroupPosition('separate-post')).toMatchObject({
+      continuationGroup: undefined,
+      isGroupedWithPrevious: false,
+    });
   });
 
   it('groups read messages from the same teammate', () => {

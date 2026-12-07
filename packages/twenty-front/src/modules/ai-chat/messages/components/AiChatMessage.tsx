@@ -270,7 +270,6 @@ export const AiChatMessage = ({
     isDefined(error) && aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
   const isToolsOnlyTurn =
     isAiChatInboxEnabled &&
-    !isDefined(continuationGroup) &&
     !isLastMessageStreaming &&
     !shouldShowError &&
     isToolsOnlyAiChatMessage(aiChatMessage);

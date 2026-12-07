@@ -1,6 +1,20 @@
-import { type ExtendedUIMessage } from 'twenty-shared/ai';
+import {
+  ASK_QUESTION_TOOL_NAME,
+  type ExtendedUIMessage,
+  type ExtendedUIMessagePart,
+} from 'twenty-shared/ai';
 
 import { areAiChatMessagesGrouped } from '@/ai-chat/messages/utils/areAiChatMessagesGrouped';
+
+type GroupableMessage = Pick<ExtendedUIMessage, 'role' | 'metadata' | 'parts'>;
+
+const ANSWERED_QUESTION_PART: ExtendedUIMessagePart = {
+  type: `tool-${ASK_QUESTION_TOOL_NAME}`,
+  toolCallId: 'question-call',
+  state: 'output-available',
+  input: {},
+  output: { result: { status: 'answered' } },
+};
 
 const buildMessage = ({
   role = 'user',
@@ -10,9 +24,22 @@ const buildMessage = ({
   role?: ExtendedUIMessage['role'];
   senderWorkspaceMemberId?: string;
   createdAt?: string;
-}): Pick<ExtendedUIMessage, 'role' | 'metadata'> => ({
+}): GroupableMessage => ({
   role,
+  parts: [],
   metadata: { senderWorkspaceMemberId, createdAt },
+});
+
+const buildReply = ({
+  metadata,
+  hasPaused = false,
+}: {
+  metadata: ExtendedUIMessage['metadata'];
+  hasPaused?: boolean;
+}): GroupableMessage => ({
+  role: 'assistant',
+  parts: hasPaused ? [ANSWERED_QUESTION_PART] : [],
+  metadata,
 });
 
 describe('areAiChatMessagesGrouped', () => {
@@ -33,7 +60,7 @@ describe('areAiChatMessagesGrouped', () => {
       expected: true,
     },
     {
-      description: 'never groups assistant replies',
+      description: 'splits an assistant reply from a member message',
       message: buildMessage({ role: 'assistant' }),
       expected: false,
     },
@@ -43,23 +70,53 @@ describe('areAiChatMessagesGrouped', () => {
     ).toBe(expected);
   });
 
-  it.each([
+  it.each<{
+    description: string;
+    previousMessage: GroupableMessage;
+    message: GroupableMessage;
+    expected: boolean;
+  }>([
     {
-      description: 'groups replies from the same agent in a row',
-      agentId: 'agent',
+      description: 'continues a reply that paused for the member',
+      previousMessage: buildReply({
+        metadata: { agentId: 'agent' },
+        hasPaused: true,
+      }),
+      message: buildReply({ metadata: { agentId: 'agent' } }),
       expected: true,
     },
     {
-      description: 'splits replies from different agents',
-      agentId: 'other-agent',
+      description: 'splits two posts in a row when the first did not pause',
+      previousMessage: buildReply({
+        metadata: { senderApplicationId: 'application' },
+      }),
+      message: buildReply({
+        metadata: { senderApplicationId: 'application' },
+      }),
       expected: false,
     },
-  ])('$description', ({ agentId, expected }) => {
-    expect(
-      areAiChatMessagesGrouped({
-        previousMessage: { role: 'assistant', metadata: { agentId: 'agent' } },
-        message: { role: 'assistant', metadata: { agentId } },
+    {
+      description: 'splits a reply from another agent after a pause',
+      previousMessage: buildReply({
+        metadata: { agentId: 'agent' },
+        hasPaused: true,
       }),
-    ).toBe(expected);
+      message: buildReply({ metadata: { agentId: 'other-agent' } }),
+      expected: false,
+    },
+    {
+      description:
+        'splits a post without sender from a paused built-in assistant reply',
+      previousMessage: buildReply({
+        metadata: { isBuiltInAssistant: true },
+        hasPaused: true,
+      }),
+      message: buildReply({ metadata: {} }),
+      expected: false,
+    },
+  ])('$description', ({ previousMessage, message, expected }) => {
+    expect(areAiChatMessagesGrouped({ previousMessage, message })).toBe(
+      expected,
+    );
   });
 });
