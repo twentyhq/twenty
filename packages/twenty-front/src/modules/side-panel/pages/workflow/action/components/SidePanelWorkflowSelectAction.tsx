@@ -1,4 +1,4 @@
-import { isJevAvailableInWorkspaceSelector } from '@/ai/states/selectors/isJevAvailableInWorkspaceSelector';
+import { jevAvailabilitySelector } from '@/ai/states/selectors/jevAvailabilitySelector';
 import { isWorkspaceCustomApplication } from '@/applications/utils/isWorkspaceCustomApplication';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { logicFunctionsSelector } from '@/logic-functions/states/logicFunctionsSelector';
@@ -43,16 +43,19 @@ export const SidePanelWorkflowSelectAction = ({
 }) => {
   const { t } = useLingui();
 
-  const isJevAvailableInWorkspace = useAtomStateValue(
-    isJevAvailableInWorkspaceSelector,
-  );
+  const jevAvailability = useAtomStateValue(jevAvailabilitySelector);
+
+  const classifyUnavailableReason =
+    jevAvailability === 'NOT_CONFIGURED'
+      ? t`Jev API key not configured`
+      : t`Jev not allowed by privacy settings`;
 
   const aiActions = AI_ACTIONS.map((action) =>
-    action.type === 'CLASSIFY' && !isJevAvailableInWorkspace
+    action.type === 'CLASSIFY' && jevAvailability !== 'AVAILABLE'
       ? {
           ...action,
           disabled: true,
-          contextualText: t`Jev isn't available in this workspace`,
+          contextualText: classifyUnavailableReason,
         }
       : action,
   );

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Callout } from 'twenty-ui/components/feedback';
 
-import { isJevAvailableInWorkspaceSelector } from '@/ai/states/selectors/isJevAvailableInWorkspaceSelector';
+import { jevAvailabilitySelector } from '@/ai/states/selectors/jevAvailabilitySelector';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { isAiChatMentionOnlyRepliesCalloutDismissedState } from '@/ai-chat/states/isAiChatMentionOnlyRepliesCalloutDismissedState';
@@ -26,9 +26,7 @@ export const AiChatMentionOnlyRepliesCallout = () => {
   );
   const threadMembers = useAiChatThreadMembers(thread);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const isJevAvailableInWorkspace = useAtomStateValue(
-    isJevAvailableInWorkspaceSelector,
-  );
+  const jevAvailability = useAtomStateValue(jevAvailabilitySelector);
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
@@ -40,7 +38,7 @@ export const AiChatMentionOnlyRepliesCallout = () => {
 
   if (
     isAiChatMentionOnlyRepliesCalloutDismissed ||
-    isJevAvailableInWorkspace ||
+    jevAvailability === 'AVAILABLE' ||
     !isAiChatInboxEnabled ||
     threadMembers.length < 2 ||
     currentWorkspace?.aiChatInboxAssistantMode !== AiChatAssistantMode.AUTOMATIC
