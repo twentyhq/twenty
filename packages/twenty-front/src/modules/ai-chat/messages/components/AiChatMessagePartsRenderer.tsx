@@ -20,6 +20,11 @@ const StyledMessagePartsContainer = styled.div`
   gap: ${themeCssVariables.spacing[2]};
 `;
 
+const StyledAuthorHeaderContainer = styled.div`
+  margin-bottom: calc(-1 * ${themeCssVariables.spacing[2]});
+  min-width: 0;
+`;
+
 export const AiChatMessagePartsRenderer = ({
   messageId,
   parts,
@@ -92,6 +97,15 @@ export const AiChatMessagePartsRenderer = ({
     );
   }
 
+  const renderAuthorHeaderInParts: RenderAiChatAuthorHeader | undefined =
+    isDefined(renderAuthorHeader)
+      ? (authorHeaderOptions) => (
+          <StyledAuthorHeaderContainer>
+            {renderAuthorHeader(authorHeaderOptions)}
+          </StyledAuthorHeaderContainer>
+        )
+      : undefined;
+
   return (
     <div>
       <StyledMessagePartsContainer data-replay-ignore-mutations="true">
@@ -113,10 +127,10 @@ export const AiChatMessagePartsRenderer = ({
               (isAwaitingFirstStep || endsWithThinkingStep)
             }
             workDurationMs={workDurationMs}
-            renderAuthorHeader={renderAuthorHeader}
+            renderAuthorHeader={renderAuthorHeaderInParts}
           />
         ) : (
-          renderAuthorHeader?.({ isWorking: false })
+          renderAuthorHeaderInParts?.({ isWorking: false })
         )}
         {bodyParts.map((part, index) => (
           <AiChatFadeIn
