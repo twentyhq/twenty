@@ -27,7 +27,7 @@ export const findWorkflowSharing = ({
         query MetadataSharing($metadata: ShareableMetadataInput!) {
           metadataSharing(metadata: $metadata) {
             shares {
-              sharedToUserWorkspaceId
+              sharedWithUserWorkspaceId
             }
           }
         }
@@ -47,21 +47,21 @@ export const shareWorkflowWithMember = ({
       query: gql`
         mutation SetMetadataShare(
           $metadata: ShareableMetadataInput!
-          $sharedToUserWorkspaceId: UUID!
+          $sharedWithUserWorkspaceId: UUID!
         ) {
           setMetadataShare(
             metadata: $metadata
-            sharedToUserWorkspaceId: $sharedToUserWorkspaceId
+            sharedWithUserWorkspaceId: $sharedWithUserWorkspaceId
           ) {
             shares {
-              sharedToUserWorkspaceId
+              sharedWithUserWorkspaceId
             }
           }
         }
       `,
       variables: {
         metadata: buildWorkflowMetadata(coreWorkflowId),
-        sharedToUserWorkspaceId: userWorkspaceId,
+        sharedWithUserWorkspaceId: userWorkspaceId,
       },
     },
     token,
@@ -77,21 +77,21 @@ export const unshareWorkflowWithMember = ({
       query: gql`
         mutation RemoveMetadataShare(
           $metadata: ShareableMetadataInput!
-          $sharedToUserWorkspaceId: UUID!
+          $sharedWithUserWorkspaceId: UUID!
         ) {
           removeMetadataShare(
             metadata: $metadata
-            sharedToUserWorkspaceId: $sharedToUserWorkspaceId
+            sharedWithUserWorkspaceId: $sharedWithUserWorkspaceId
           ) {
             shares {
-              sharedToUserWorkspaceId
+              sharedWithUserWorkspaceId
             }
           }
         }
       `,
       variables: {
         metadata: buildWorkflowMetadata(coreWorkflowId),
-        sharedToUserWorkspaceId: userWorkspaceId,
+        sharedWithUserWorkspaceId: userWorkspaceId,
       },
     },
     token,
