@@ -11,12 +11,12 @@ import { IconDotsVertical } from 'twenty-ui/icon';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
-import { type setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
 import { useNavigateToRecordPageFromSidePanel } from '@/side-panel/pages/record-page/hooks/useNavigateToRecordPageFromSidePanel';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
+import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
 import { type useNavigateApp } from '~/hooks/useNavigateApp';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -31,7 +31,6 @@ const navigateAppMock = jest.fn<
 );
 const closeSidePanelMenuMock = jest.fn();
 const closeDropdownMock = jest.fn();
-const setRecordPageActiveTabIdMock = jest.fn();
 
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => navigateAppMock,
@@ -47,10 +46,15 @@ jest.mock('@/ui/layout/dropdown/hooks/useCloseDropdown', () => ({
   useCloseDropdown: () => ({ closeDropdown: closeDropdownMock }),
 }));
 
-jest.mock('@/page-layout/utils/setRecordPageActiveTabId', () => ({
-  setRecordPageActiveTabId: (
-    params: Parameters<typeof setRecordPageActiveTabId>[0],
-  ) => setRecordPageActiveTabIdMock(params),
+jest.mock('@/page-layout/utils/getRecordPageTabListInstanceId', () => ({
+  getRecordPageTabListInstanceId: ({
+    sidePanelPageInstanceId,
+  }: {
+    sidePanelPageInstanceId?: string;
+  }) =>
+    sidePanelPageInstanceId === undefined
+      ? 'record-page-tabs'
+      : `record-page-tabs-${sidePanelPageInstanceId}`,
 }));
 
 const PAGE_INSTANCE_ID = 'side-panel-page-instance-id';
@@ -168,27 +172,37 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
     );
   });
 
-  it('forgets the tab the full page kept from an earlier visit', () => {
-    const { result } = renderNavigateToRecordPage({
-      currentRoutedPath: `/object/${StandardObjectNameSingular.Company}/${RECORD_ID}`,
-    });
-
-    act(() => {
-      result.current.navigateToRecordPage({
-        objectNameSingular: StandardObjectNameSingular.Company,
-        recordId: RECORD_ID,
+  it.each([
+    { panelTabId: 'files', expectedTabId: 'files' },
+    { panelTabId: null, expectedTabId: null },
+  ])(
+    'opens the full page on the panel tab $panelTabId instead of its remembered tab',
+    ({ panelTabId, expectedTabId }) => {
+      const { result, getStore } = renderNavigateToRecordPage({
+        currentRoutedPath: `/object/${StandardObjectNameSingular.Company}/${RECORD_ID}`,
       });
-    });
+      const fullPageTabAtom = activeTabIdComponentState.atomFamily({
+        instanceId: 'record-page-tabs',
+      });
 
-    expect(setRecordPageActiveTabIdMock).toHaveBeenCalledTimes(1);
-    expect(setRecordPageActiveTabIdMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        recordId: RECORD_ID,
-        objectNameSingular: StandardObjectNameSingular.Company,
-        tabId: null,
-      }),
-    );
-  });
+      getStore().set(fullPageTabAtom, 'tasks');
+      getStore().set(
+        activeTabIdComponentState.atomFamily({
+          instanceId: `record-page-tabs-${PAGE_INSTANCE_ID}`,
+        }),
+        panelTabId,
+      );
+
+      act(() => {
+        result.current.navigateToRecordPage({
+          objectNameSingular: StandardObjectNameSingular.Company,
+          recordId: RECORD_ID,
+        });
+      });
+
+      expect(getStore().get(fullPageTabAtom)).toBe(expectedTabId);
+    },
+  );
 
   it('uses the canonical timeline hash for a legacy record panel', () => {
     const { result } = renderNavigateToRecordPage({});

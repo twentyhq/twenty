@@ -5,6 +5,7 @@ import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
+import { getRecordPageTabListInstanceId } from '@/page-layout/utils/getRecordPageTabListInstanceId';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -12,6 +13,7 @@ import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/conte
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useComponentInstanceStateContext } from '@/ui/utilities/state/component-state/hooks/useComponentInstanceStateContext';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
@@ -59,10 +61,25 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           )
         : undefined;
 
+      const sidePanelTabListInstanceId = isDefined(sidePanelPageInstanceId)
+        ? getRecordPageTabListInstanceId({
+            recordId,
+            objectNameSingular,
+            sidePanelPageInstanceId,
+            store,
+          })
+        : undefined;
+
       setRecordPageActiveTabId({
         recordId,
         objectNameSingular,
-        tabId: null,
+        tabId: isDefined(sidePanelTabListInstanceId)
+          ? store.get(
+              activeTabIdComponentState.atomFamily({
+                instanceId: sidePanelTabListInstanceId,
+              }),
+            )
+          : null,
         store,
       });
 
