@@ -54,7 +54,7 @@ export class MetadataShareReachService {
     );
   }
 
-  async findEntityIdsSharedWithCallerGrantingPermissionFlag({
+  async findMetadataIdsSharedWithCallerGrantingPermissionFlag({
     workspaceId,
     metadataName,
     permissionFlag,
@@ -67,13 +67,14 @@ export class MetadataShareReachService {
       id: string;
     })[];
   }): Promise<ReadonlySet<string>> {
-    const entityIdsSharedWithCaller = await this.findEntityIdsSharedWithCaller({
-      workspaceId,
-      metadataName,
-    });
+    const metadataIdsSharedWithCaller =
+      await this.findMetadataIdsSharedWithCaller({
+        workspaceId,
+        metadataName,
+      });
 
     const sharedEntities = privatableEntities.filter(({ id }) =>
-      entityIdsSharedWithCaller.has(id),
+      metadataIdsSharedWithCaller.has(id),
     );
 
     if (

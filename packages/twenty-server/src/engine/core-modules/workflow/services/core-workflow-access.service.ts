@@ -402,7 +402,7 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     coreWorkflows: Pick<WorkflowEntity, 'id' | 'createdByUserWorkspaceId'>[];
   }): Promise<ReadonlySet<string>> {
-    return this.metadataShareReachService.findEntityIdsSharedWithCallerGrantingPermissionFlag(
+    return this.metadataShareReachService.findMetadataIdsSharedWithCallerGrantingPermissionFlag(
       {
         workspaceId,
         metadataName: ShareableMetadataName.WORKFLOW,
