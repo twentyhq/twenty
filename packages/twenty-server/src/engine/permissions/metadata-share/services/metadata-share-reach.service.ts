@@ -8,6 +8,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { type PrivatableEntityVisibilityPredicate } from 'src/engine/permissions/metadata-permissions/types/privatable-entity-visibility-predicate.type';
+import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -18,7 +20,22 @@ export class MetadataShareReachService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  async findMetadataIdsSharedWithCaller({
+  async buildIsVisibleToCaller({
+    workspaceId,
+    metadataName,
+  }: {
+    workspaceId: string;
+    metadataName: ShareableMetadataName;
+  }): Promise<PrivatableEntityVisibilityPredicate> {
+    const metadataIdsSharedWithCaller =
+      await this.findMetadataIdsSharedWithCaller({ workspaceId, metadataName });
+
+    return (privatableEntity) =>
+      isPrivatableEntityVisibleToCaller({ privatableEntity }) ||
+      metadataIdsSharedWithCaller.has(privatableEntity.id);
+  }
+
+  private async findMetadataIdsSharedWithCaller({
     workspaceId,
     metadataName,
   }: {
