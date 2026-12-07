@@ -152,7 +152,7 @@ const upsertCompleteViewInputSchema = z.object({
     .array(upsertCompleteViewFilterSchema)
     .optional()
     .describe(
-      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched.',
+      'Replaces editable filters. An empty array clears them. Omit to keep existing filters. Widget current-record filters are preserved.',
     ),
   sorts: z
     .array(upsertCompleteViewSortSchema)
@@ -174,8 +174,8 @@ IDENTITY: Omit "id" to CREATE a new view (requires objectNameSingular). Provide 
 FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
 
 DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
-- A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
-- An empty array [] CLEARS all entries of that kind.
+- A provided array replaces the editable entries of that kind in the supplied order.
+- An empty array [] clears all editable entries of that kind. Widget filters that scope the view to the open record are always preserved.
 - Omitting the key leaves existing entries untouched.
 This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
 

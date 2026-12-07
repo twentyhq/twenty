@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isCurrentRecordViewFilter,
+  isDefined,
+  isRecordTableWidgetViewType,
+} from 'twenty-shared/utils';
 
+import { type ViewType } from 'twenty-shared/types';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -342,6 +347,27 @@ export class ViewFilterService {
         viewId,
       }),
     );
+  }
+
+  async assertFilterEditableByTool({
+    id,
+    workspaceId,
+    viewType,
+  }: {
+    id: string;
+    workspaceId: string;
+    viewType?: ViewType;
+  }) {
+    if (!isDefined(viewType) || !isRecordTableWidgetViewType(viewType)) {
+      return;
+    }
+    const filter = await this.findByIdOrThrow({ id, workspaceId });
+    if (isCurrentRecordViewFilter(filter)) {
+      throw new ViewFilterException(
+        'The widget filter that scopes records to the current record cannot be edited.',
+        ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
+      );
+    }
   }
 
   async findByIdOrThrow({

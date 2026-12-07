@@ -2,8 +2,14 @@ import {
   type ViewFilterOperand,
   type ViewSortDirection,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isCurrentRecordViewFilter,
+  isDefined,
+  isRecordTableWidgetViewType,
+} from 'twenty-shared/utils';
 
+import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
@@ -101,31 +107,52 @@ export const buildCompleteViewChildrenFlatOperations = ({
   }
 
   if (isDefined(filters)) {
-    const existingFlatViewFilters = Object.values(
-      flatViewFilterMaps.byUniversalIdentifier,
-    )
-      .filter(isDefined)
-      .filter((flatViewFilter) => flatViewFilter.viewId === viewId);
-
-    const flatViewFiltersToCreate = filters.map((filter) =>
-      fromCreateViewFilterInputToFlatViewFilterToCreate({
-        createViewFilterInput: {
-          viewId,
-          fieldMetadataId: filter.fieldMetadataId,
-          operand: filter.operand,
-          value: filter.value,
-          subFieldName: filter.subFieldName,
-        },
-        flatApplication,
-        flatFieldMetadataMaps,
-        flatViewMaps,
-        flatViewFilterGroupMaps,
-      }),
+    const view = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: viewId,
+      flatEntityMaps: flatViewMaps,
+    });
+    const isWidgetView =
+      isDefined(view) && isRecordTableWidgetViewType(view.type);
+    const existingFlatViewFilters = findManyFlatEntityByIdInFlatEntityMaps({
+      flatEntityMaps: flatViewFilterMaps,
+      flatEntityIds: view?.viewFilterIds ?? [],
+    });
+    const protectedFields = new Set(
+      isWidgetView
+        ? existingFlatViewFilters
+            .filter(isCurrentRecordViewFilter)
+            .map((filter) => filter.fieldMetadataId)
+        : [],
     );
+    const isProtectedFilter = (
+      filter: Pick<CompleteViewFilterSpec, 'fieldMetadataId' | 'value'>,
+    ) =>
+      protectedFields.has(filter.fieldMetadataId) &&
+      isCurrentRecordViewFilter(filter);
+
+    const flatViewFiltersToCreate = filters
+      .filter((filter) => !isProtectedFilter(filter))
+      .map((filter) =>
+        fromCreateViewFilterInputToFlatViewFilterToCreate({
+          createViewFilterInput: {
+            viewId,
+            fieldMetadataId: filter.fieldMetadataId,
+            operand: filter.operand,
+            value: filter.value,
+            subFieldName: filter.subFieldName,
+          },
+          flatApplication,
+          flatFieldMetadataMaps,
+          flatViewMaps,
+          flatViewFilterGroupMaps,
+        }),
+      );
 
     operations.viewFilter = {
       flatEntityToCreate: flatViewFiltersToCreate,
-      flatEntityToDelete: existingFlatViewFilters,
+      flatEntityToDelete: existingFlatViewFilters.filter(
+        (filter) => !isProtectedFilter(filter),
+      ),
       flatEntityToUpdate: [],
     };
   }

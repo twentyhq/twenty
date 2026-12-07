@@ -37,10 +37,16 @@ export class DeleteViewFilterTool extends BaseTool<
     input,
     context: { workspaceId, userWorkspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteViewFilterInputSchema>): Promise<ToolOutput> {
-    await this.viewAccessService.findModifiableParentViewOrThrow({
+    const view = await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewFilter',
       entityId: input.id,
       accessContext: { workspaceId, userWorkspaceId, authContext },
+    });
+
+    await this.viewFilterService.assertFilterEditableByTool({
+      id: input.id,
+      workspaceId,
+      viewType: view?.type,
     });
 
     const filter = await this.viewFilterService.deleteOne({
