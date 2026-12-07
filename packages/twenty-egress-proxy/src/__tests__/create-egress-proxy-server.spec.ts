@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createEgressProxyServer } from '../create-egress-proxy-server';
 import { type EgressProxyOptions } from '../open-egress-tunnel';
 import { type EgressProxyLogEvent } from '../types/egress-proxy-log-event.type';
+import { drainEgressProxyServer } from '../utils/drain-egress-proxy-server';
 import { listenOnRandomPort } from './utils/listen-on-random-port';
 
 const ALLOWED_HOST = 'api.example.test';
@@ -305,6 +306,34 @@ describe('createEgressProxyServer', () => {
     expect(logEvents).toEqual([
       expect.objectContaining({ reason: 'server-name-mismatch' }),
     ]);
+  });
+
+  it('stops accepting connections on drain but lets open tunnels finish', async () => {
+    isUpstreamKeptOpen = true;
+
+    const { socket } = await sendConnect({ token: await signToken() });
+    const tlsSocket = connectTls({ socket, servername: ALLOWED_HOST });
+
+    tlsSocket.on('error', () => tlsSocket.destroy());
+
+    let isDrained = false;
+    const drained = drainEgressProxyServer({
+      server: proxyServer,
+      gracePeriodMs: 60_000,
+    }).then(() => {
+      isDrained = true;
+    });
+
+    const newConnection = connect({ host: '127.0.0.1', port: proxyPort });
+    const [newConnectionError] = await once(newConnection, 'error');
+
+    expect(newConnectionError).toMatchObject({ code: 'ECONNREFUSED' });
+    expect(isDrained).toBe(false);
+
+    socket.destroy();
+    await drained;
+
+    expect(isDrained).toBe(true);
   });
 
   it('answers health checks', async () => {

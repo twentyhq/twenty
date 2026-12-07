@@ -17,11 +17,9 @@ jobs:
     if: github.event_name != 'merge_group'
     uses: ./.github/workflows/changed-files.yaml
     with:
-      # The end-to-end spec runs the logic function bootstrap from twenty-server through the proxy.
       files: |
         packages/twenty-egress-proxy/**
         packages/twenty-shared/**
-        packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/constants/executor/**
         packages/twenty-oxlint-rules/**
         .github/actions/yarn-install/**
         .github/workflows/ci-egress-proxy.yaml
