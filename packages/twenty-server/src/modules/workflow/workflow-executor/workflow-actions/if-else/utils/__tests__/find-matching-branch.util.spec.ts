@@ -37,7 +37,7 @@ describe('findMatchingBranch', () => {
       resolvedFilters: [matchingFilter('real-group', true)],
     });
 
-    expect(matched.id).toBe('branch-a');
+    expect(matched?.id).toBe('branch-a');
   });
 
   it('should return the trailing else branch when no conditional branch matches', () => {
@@ -52,7 +52,7 @@ describe('findMatchingBranch', () => {
       resolvedFilters: [matchingFilter('real-group', false)],
     });
 
-    expect(matched.id).toBe('branch-else');
+    expect(matched?.id).toBe('branch-else');
   });
 
   it('should throw INVALID_STEP_INPUT instead of silently matching a branch whose filterGroupId does not resolve to any stepFilterGroup', () => {
