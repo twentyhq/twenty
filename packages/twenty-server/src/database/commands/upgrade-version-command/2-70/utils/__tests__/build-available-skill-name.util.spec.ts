@@ -1,7 +1,5 @@
-import {
-  buildAvailableSkillName,
-  isValidSkillName,
-} from 'src/database/commands/upgrade-version-command/2-70/utils/build-available-skill-name.util';
+import { buildAvailableSkillName } from 'src/database/commands/upgrade-version-command/2-70/utils/build-available-skill-name.util';
+import { isValidSkillName } from 'src/database/commands/upgrade-version-command/2-70/utils/is-valid-skill-name.util';
 
 const NO_TAKEN_NAMES = new Set<string>();
 

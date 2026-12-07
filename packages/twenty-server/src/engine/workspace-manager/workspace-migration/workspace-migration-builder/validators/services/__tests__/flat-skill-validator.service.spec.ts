@@ -77,10 +77,13 @@ const buildValidationContext = () => {
   };
 };
 
-const validateWorkspaceUpdate = (
-  flatEntityUpdate: FlatEntityUpdateValidationArgs<'skill'>['flatEntityUpdate'],
+const validateWorkspaceUpdate = ({
+  flatEntityUpdate,
   universalIdentifier = standardSkill.universalIdentifier,
-) =>
+}: {
+  flatEntityUpdate: FlatEntityUpdateValidationArgs<'skill'>['flatEntityUpdate'];
+  universalIdentifier?: string;
+}) =>
   new FlatSkillValidatorService().validateFlatSkillUpdate({
     ...buildValidationContext(),
     flatEntityUpdate,
@@ -104,10 +107,12 @@ const errorCodes = (result: { errors: { code: string }[] }) =>
 describe('FlatSkillValidatorService', () => {
   it('accepts workspace overrides on a standard skill', () => {
     const result = validateWorkspaceUpdate({
-      overrides: {
-        [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
-          label: 'Workspace label',
-          isActive: false,
+      flatEntityUpdate: {
+        overrides: {
+          [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
+            label: 'Workspace label',
+            isActive: false,
+          },
         },
       },
     });
@@ -116,15 +121,19 @@ describe('FlatSkillValidatorService', () => {
   });
 
   it('refuses a direct edit of a standard skill', () => {
-    const result = validateWorkspaceUpdate({ label: 'Workspace label' });
+    const result = validateWorkspaceUpdate({
+      flatEntityUpdate: { label: 'Workspace label' },
+    });
 
     expect(errorCodes(result)).toEqual(['SKILL_IS_STANDARD']);
   });
 
   it('refuses an override that empties the skill content', () => {
     const result = validateWorkspaceUpdate({
-      overrides: {
-        [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: { content: '' },
+      flatEntityUpdate: {
+        overrides: {
+          [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: { content: '' },
+        },
       },
     });
 
@@ -145,28 +154,30 @@ describe('FlatSkillValidatorService', () => {
   );
 
   it('keeps accepting edits to a skill whose existing name is invalid', () => {
-    const result = validateWorkspaceUpdate(
-      { content: 'Prepare meetings with the account history' },
-      customSkillWithLegacyName.universalIdentifier,
-    );
+    const result = validateWorkspaceUpdate({
+      flatEntityUpdate: {
+        content: 'Prepare meetings with the account history',
+      },
+      universalIdentifier: customSkillWithLegacyName.universalIdentifier,
+    });
 
     expect(errorCodes(result)).toEqual([]);
   });
 
   it('accepts a rename to a valid name', () => {
-    const result = validateWorkspaceUpdate(
-      { name: 'meeting-prep' },
-      customSkillWithLegacyName.universalIdentifier,
-    );
+    const result = validateWorkspaceUpdate({
+      flatEntityUpdate: { name: 'meeting-prep' },
+      universalIdentifier: customSkillWithLegacyName.universalIdentifier,
+    });
 
     expect(errorCodes(result)).toEqual([]);
   });
 
   it('refuses a rename to an invalid name', () => {
-    const result = validateWorkspaceUpdate(
-      { name: 'MeetingPrep' },
-      customSkillWithLegacyName.universalIdentifier,
-    );
+    const result = validateWorkspaceUpdate({
+      flatEntityUpdate: { name: 'MeetingPrep' },
+      universalIdentifier: customSkillWithLegacyName.universalIdentifier,
+    });
 
     expect(errorCodes(result)).toEqual(['INVALID_SKILL_INPUT']);
   });

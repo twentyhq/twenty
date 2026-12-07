@@ -1,9 +1,6 @@
-const SKILL_NAME_MAX_LENGTH = 64;
-const SKILL_NAME_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const FALLBACK_SKILL_NAME = 'skill';
+import { SKILL_NAME_MAX_LENGTH } from 'src/database/commands/upgrade-version-command/2-70/constants/skill-name-max-length.constant';
 
-export const isValidSkillName = (name: string): boolean =>
-  name.length <= SKILL_NAME_MAX_LENGTH && SKILL_NAME_REGEX.test(name);
+const FALLBACK_SKILL_NAME = 'skill';
 
 const toSkillName = (text: string): string =>
   text
@@ -16,7 +13,7 @@ const toSkillName = (text: string): string =>
     .slice(0, SKILL_NAME_MAX_LENGTH)
     .replace(/-$/, '');
 
-const withSuffix = (name: string, suffix: string): string =>
+const withSuffix = ({ name, suffix }: { name: string; suffix: string }) =>
   `${name.slice(0, SKILL_NAME_MAX_LENGTH - suffix.length).replace(/-$/, '')}${suffix}`;
 
 export const buildAvailableSkillName = ({
@@ -36,9 +33,9 @@ export const buildAvailableSkillName = ({
 
   let suffixNumber = 2;
 
-  while (takenNames.has(withSuffix(baseName, `-${suffixNumber}`))) {
+  while (takenNames.has(withSuffix({ name: baseName, suffix: `-${suffixNumber}` }))) {
     suffixNumber++;
   }
 
-  return withSuffix(baseName, `-${suffixNumber}`);
+  return withSuffix({ name: baseName, suffix: `-${suffixNumber}` });
 };
