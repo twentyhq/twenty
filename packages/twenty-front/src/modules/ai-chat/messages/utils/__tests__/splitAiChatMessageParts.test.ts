@@ -60,7 +60,7 @@ describe('splitAiChatMessageParts', () => {
       }) as ExtendedUIMessagePart,
     ];
 
-    expect(splitAiChatMessageParts(parts)).toEqual({
+    expect(splitAiChatMessageParts({ parts })).toEqual({
       thinkingSteps: [parts[2], parts[3], parts[4], parts[7]],
       bodyParts: [parts[0], parts[6]],
       endsWithThinkingStep: true,
@@ -78,7 +78,10 @@ describe('splitAiChatMessageParts', () => {
     ];
 
     expect(
-      splitAiChatMessageParts(parts, (part) => part === standalonePart),
+      splitAiChatMessageParts({
+        parts,
+        shouldRenderStandalone: (part) => part === standalonePart,
+      }),
     ).toEqual({
       thinkingSteps: [stepPart],
       bodyParts: [pausingPart, standalonePart],
@@ -92,7 +95,7 @@ describe('splitAiChatMessageParts', () => {
       { type: 'step-start' } as ExtendedUIMessagePart,
     ];
 
-    expect(splitAiChatMessageParts(parts).endsWithThinkingStep).toBe(true);
+    expect(splitAiChatMessageParts({ parts }).endsWithThinkingStep).toBe(true);
   });
 
   it('ends on body content once text follows the new step', () => {
@@ -101,6 +104,6 @@ describe('splitAiChatMessageParts', () => {
       { type: 'text', text: 'final answer' } as ExtendedUIMessagePart,
     ];
 
-    expect(splitAiChatMessageParts(parts).endsWithThinkingStep).toBe(false);
+    expect(splitAiChatMessageParts({ parts }).endsWithThinkingStep).toBe(false);
   });
 });

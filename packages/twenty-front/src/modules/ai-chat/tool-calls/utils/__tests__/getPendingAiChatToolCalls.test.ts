@@ -7,10 +7,13 @@ const QUESTION = {
   options: [{ label: 'Pro' }, { label: 'Team' }],
 };
 
-const askQuestionPart = (
-  toolCallId: string,
+const askQuestionPart = ({
+  toolCallId,
   status = 'pending',
-): ExtendedUIMessagePart => ({
+}: {
+  toolCallId: string;
+  status?: string;
+}): ExtendedUIMessagePart => ({
   type: 'tool-ask_question',
   toolCallId,
   state: 'output-available',
@@ -26,14 +29,14 @@ describe('getPendingAiChatToolCalls', () => {
           id: 'head',
           role: 'assistant',
           parts: [
-            askQuestionPart('answered', 'answered'),
-            askQuestionPart('first'),
+            askQuestionPart({ toolCallId: 'answered', status: 'answered' }),
+            askQuestionPart({ toolCallId: 'first' }),
           ],
         },
         {
           id: 'resumed',
           role: 'assistant',
-          parts: [askQuestionPart('second')],
+          parts: [askQuestionPart({ toolCallId: 'second' })],
         },
       ]).map(({ toolCallId }) => toolCallId),
     ).toEqual(['first', 'second']);

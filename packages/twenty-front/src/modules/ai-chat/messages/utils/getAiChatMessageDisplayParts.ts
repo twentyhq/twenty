@@ -40,9 +40,9 @@ export const getAiChatMessageDisplayParts = ({
       ),
   );
   const { thinkingSteps, bodyParts, endsWithThinkingStep } =
-    splitAiChatMessageParts(
-      filteredParts,
-      (part) =>
+    splitAiChatMessageParts({
+      parts: filteredParts,
+      shouldRenderStandalone: (part) =>
         isToolUIPart(part) &&
         shouldToolPartRenderStandalone({
           toolPart: part,
@@ -51,7 +51,7 @@ export const getAiChatMessageDisplayParts = ({
           ),
           isFrontComponentPreviewEnabled,
         }),
-    );
+    });
   return {
     thinkingSteps,
     bodyParts,

@@ -7,11 +7,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { isThinkingStepPart } from '@/ai-chat/thinking-steps/utils/isThinkingStepPart';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 
-export const splitAiChatMessageParts = (
-  parts: ExtendedUIMessagePart[],
-  shouldRenderStandalone: (part: ExtendedUIMessagePart) => boolean = () =>
-    false,
-) => {
+export const splitAiChatMessageParts = ({
+  parts,
+  shouldRenderStandalone = () => false,
+}: {
+  parts: ExtendedUIMessagePart[];
+  shouldRenderStandalone?: (part: ExtendedUIMessagePart) => boolean;
+}) => {
   const isThinkingStep = (
     part: ExtendedUIMessagePart,
   ): part is ThinkingStepPart =>

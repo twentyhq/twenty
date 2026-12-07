@@ -1,15 +1,23 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { getAiChatReplyWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatReplyWorkDurationMs';
 
-const buildMessage = (
-  startedAt?: string,
-  finishedAt?: string,
-): Pick<ExtendedUIMessage, 'metadata'> => ({
+const buildMessage = ({
+  startedAt,
+  finishedAt,
+}: {
+  startedAt?: string;
+  finishedAt?: string;
+} = {}): Pick<ExtendedUIMessage, 'metadata'> => ({
   metadata: {
     createdAt: '2026-01-01T10:00:00.000Z',
-    startedAt: startedAt && `2026-01-01T10:00:${startedAt}Z`,
-    finishedAt: finishedAt && `2026-01-01T10:00:${finishedAt}Z`,
+    startedAt: isDefined(startedAt)
+      ? `2026-01-01T10:00:${startedAt}Z`
+      : undefined,
+    finishedAt: isDefined(finishedAt)
+      ? `2026-01-01T10:00:${finishedAt}Z`
+      : undefined,
   },
 });
 
@@ -30,15 +38,15 @@ describe('getAiChatReplyWorkDurationMs', () => {
   }>([
     {
       description: 'measures a streaming reply up to now',
-      messages: [buildMessage('00.000')],
+      messages: [buildMessage({ startedAt: '00.000' })],
       isStreaming: true,
       expected: 30_000,
     },
     {
       description: 'adds the durations of the message and its continuation',
       messages: [
-        buildMessage('00.000', '03.000'),
-        buildMessage('10.000', '14.000'),
+        buildMessage({ startedAt: '00.000', finishedAt: '03.000' }),
+        buildMessage({ startedAt: '10.000', finishedAt: '14.000' }),
       ],
       isStreaming: false,
       expected: 7_000,
@@ -46,31 +54,37 @@ describe('getAiChatReplyWorkDurationMs', () => {
     {
       description: 'drops a piece under one second before adding the others',
       messages: [
-        buildMessage('00.000', '00.500'),
-        buildMessage('10.000', '14.000'),
+        buildMessage({ startedAt: '00.000', finishedAt: '00.500' }),
+        buildMessage({ startedAt: '10.000', finishedAt: '14.000' }),
       ],
       isStreaming: false,
       expected: 4_000,
     },
     {
       description: 'returns null when no piece has a duration',
-      messages: [buildMessage(), buildMessage('10.000', '10.040')],
+      messages: [
+        buildMessage(),
+        buildMessage({ startedAt: '10.000', finishedAt: '10.040' }),
+      ],
       isStreaming: false,
       expected: null,
     },
     {
       description:
         'counts only the finished pieces when the last one stopped without an end time',
-      messages: [buildMessage('00.000', '03.000'), buildMessage('10.000')],
+      messages: [
+        buildMessage({ startedAt: '00.000', finishedAt: '03.000' }),
+        buildMessage({ startedAt: '10.000' }),
+      ],
       isStreaming: false,
       expected: 3_000,
     },
     {
       description: 'measures only the last piece up to now while it streams',
       messages: [
-        buildMessage('00.000'),
-        buildMessage('10.000'),
-        buildMessage('20.000'),
+        buildMessage({ startedAt: '00.000' }),
+        buildMessage({ startedAt: '10.000' }),
+        buildMessage({ startedAt: '20.000' }),
       ],
       isStreaming: true,
       expected: 10_000,
