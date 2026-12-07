@@ -136,11 +136,12 @@ export class EmailComposerService {
         order: { createdAt: 'ASC', id: 'ASC' },
       });
 
-      const usableMailboxes =
-        filterConnectedAccountsAbleToPerformEmailOperation({
-          connectedAccounts: mailboxes,
+      const usableMailboxes = mailboxes.filter((connectedAccount) =>
+        canConnectedAccountPerformEmailOperation({
+          connectedAccount,
           operation,
-        });
+        }),
+      );
 
       if (!isNonEmptyArray(usableMailboxes)) {
         throw new EmailToolException(
@@ -149,14 +150,23 @@ export class EmailComposerService {
         );
       }
 
-      if (!isDefined(userWorkspaceId)) {
-        return usableMailboxes[0].id;
-      }
+      const selectDefaultConnectedAccountId = (
+        connectedAccounts: ConnectedAccountEntity[],
+      ): string | undefined =>
+        isDefined(userWorkspaceId)
+          ? selectConnectedAccountIdForCaller({
+              connectedAccounts,
+              userWorkspaceId,
+            })
+          : connectedAccounts[0]?.id;
 
-      const connectedAccountId = selectConnectedAccountIdForCaller({
-        connectedAccounts: usableMailboxes,
-        userWorkspaceId,
-      });
+      const connectedAccountId =
+        selectDefaultConnectedAccountId(
+          filterConnectedAccountsAbleToPerformEmailOperation({
+            connectedAccounts: usableMailboxes,
+            operation,
+          }),
+        ) ?? selectDefaultConnectedAccountId(usableMailboxes);
 
       if (!isDefined(connectedAccountId)) {
         throw new EmailToolException(
