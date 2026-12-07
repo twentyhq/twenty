@@ -1,0 +1,49 @@
+---
+title: TextLink
+description: Show a single-line underlined link that truncates to its container.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextLinkReference from '/snippets/ui/generated/components/data-display/text-link.mdx';
+
+## Overview
+
+`TextLink` renders inline, underlined link text that inherits the surrounding color. Use it for a single email, phone number, or URL in a dense layout where a [ChipLink](/ui/components/data-display/chip-link) would be too heavy.
+
+<StoryEmbed
+  storyId="ui-data-display-textlink--display"
+  title="Text link example"
+  height={80}
+/>
+
+## Usage
+
+```tsx
+import { TextLink } from 'twenty-ui/components/data-display';
+
+export const ContactPhone = () => (
+  <TextLink href="tel:+33123456789" dir="ltr">
+    +33 1 23 45 67 89
+  </TextLink>
+);
+```
+
+The application builds the destination and formats the content.
+
+## Behavior
+
+Links open in a new tab with `rel="noopener noreferrer"`. Destinations without a scheme get `https://`. Unsafe protocols render the content without an `href`.
+
+Content stays on one line, flows inline with surrounding text, and is ellipsized when it is wider than its container.
+
+Unlike `ChipLink`, clicks propagate. Stop propagation in `onClick` when the link sits inside a clickable row.
+
+Native anchor attributes, `className`, `style`, and `ref` target the link. `render` can replace it, for example with a router link.
+
+## Props
+
+<TextLinkReference />
+
+<PageBanner illustration="dashboards" />

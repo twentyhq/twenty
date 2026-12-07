@@ -57,9 +57,12 @@ export const buildSettingsSearchEntries = ({
           tab,
           tabLabel,
           isTabLabelSameAsPage: isSameLabel(tabLabel, pageLabel),
-          repeatedSectionKeywords: sections
-            .filter(({ label }) => isSameLabel(label, tabLabel))
-            .flatMap(({ section }) => section.keywords ?? []),
+          tabKeywords: [
+            ...(tab.keywords ?? []),
+            ...sections
+              .filter(({ label }) => isSameLabel(label, tabLabel))
+              .flatMap(({ section }) => section.keywords ?? []),
+          ],
           distinctSections: sections.filter(
             ({ label }) => !isSameLabel(label, tabLabel),
           ),
@@ -71,7 +74,7 @@ export const buildSettingsSearchEntries = ({
       label: pageLabel,
       keywords: tabs
         .filter(({ isTabLabelSameAsPage }) => isTabLabelSameAsPage)
-        .flatMap(({ repeatedSectionKeywords }) => repeatedSectionKeywords),
+        .flatMap(({ tabKeywords }) => tabKeywords),
       breadcrumb: [],
     });
 
@@ -81,7 +84,7 @@ export const buildSettingsSearchEntries = ({
         tab,
         tabLabel,
         isTabLabelSameAsPage,
-        repeatedSectionKeywords,
+        tabKeywords,
         distinctSections,
       }) => [
         ...(isTabLabelSameAsPage
@@ -89,7 +92,7 @@ export const buildSettingsSearchEntries = ({
           : [
               buildEntry({
                 label: tabLabel,
-                keywords: repeatedSectionKeywords,
+                keywords: tabKeywords,
                 breadcrumb: [pageLabel],
                 Icon: tab.Icon,
                 hash: tabId,
