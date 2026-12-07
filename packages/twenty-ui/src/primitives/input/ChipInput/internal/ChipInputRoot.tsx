@@ -13,6 +13,7 @@ import { type ChipInputRootProps } from '../types/ChipInputRootProps';
 import { ChipInputContext } from './ChipInputContext';
 import { useChipInputSelection } from './useChipInputSelection';
 
+const IME_PROCESS_KEY_CODE = 229;
 const RIGHT_TO_LEFT_KEY_BY_KEY: Record<string, string | undefined> = {
   ArrowLeft: doNotTranslate('ArrowRight'),
   ArrowRight: doNotTranslate('ArrowLeft'),
@@ -72,6 +73,7 @@ export const ChipInputRoot = ({
       readOnly ||
       isPopupEscape ||
       event.nativeEvent.isComposing ||
+      event.nativeEvent.keyCode === IME_PROCESS_KEY_CODE ||
       event.ctrlKey ||
       event.metaKey
     ) {
