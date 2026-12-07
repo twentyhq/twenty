@@ -1,20 +1,22 @@
 import { useRecordChipData } from '@/object-record/hooks/useRecordChipData';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { useToggleRecordSelection } from '@/object-record/record-selection/hooks/useToggleRecordSelection';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Checkbox } from 'twenty-ui/primitives/input';
+import { themeCssVariables } from 'twenty-ui/theme';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledContainer = styled.div`
   align-items: center;
   display: flex;
   flex-shrink: 0;
-  height: 14px;
+  height: calc(${themeCssVariables.icon.size.sm} * 1px);
   justify-content: center;
   position: relative;
-  width: 14px;
+  width: calc(${themeCssVariables.icon.size.sm} * 1px);
 `;
 
 const StyledCheckboxContainer = styled.div`
@@ -27,22 +29,17 @@ const StyledCheckboxContainer = styled.div`
 type RecordListRowAvatarOrCheckboxProps = {
   record: ObjectRecord;
   isSelected: boolean;
-  onSelectionToggle: ({
-    shouldSelectRange,
-  }: {
-    shouldSelectRange: boolean;
-  }) => void;
 };
 
 export const RecordListRowAvatarOrCheckbox = ({
   record,
   isSelected,
-  onSelectionToggle,
 }: RecordListRowAvatarOrCheckboxProps) => {
   const { t } = useLingui();
   const { objectNameSingular } = useRecordIndexContextOrThrow();
 
   const { recordChipData } = useRecordChipData({ objectNameSingular, record });
+  const { toggleRecordSelection } = useToggleRecordSelection();
 
   return (
     <StyledContainer className="record-list-row-avatar-or-checkbox">
@@ -61,7 +58,10 @@ export const RecordListRowAvatarOrCheckbox = ({
           checked={isSelected}
           aria-label={t`Select row`}
           onClick={(event) =>
-            onSelectionToggle({ shouldSelectRange: event.shiftKey })
+            toggleRecordSelection({
+              recordId: record.id,
+              shouldSelectRange: event.shiftKey,
+            })
           }
         />
       </StyledCheckboxContainer>
