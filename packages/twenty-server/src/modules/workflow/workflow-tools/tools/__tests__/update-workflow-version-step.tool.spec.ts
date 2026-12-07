@@ -71,16 +71,20 @@ describe('createUpdateWorkflowVersionStepTool', () => {
   it('refuses an If/Else step without an else branch, updating nothing', async () => {
     const { tool, coreWorkflowVersionMutationService } = buildTool();
 
-    const result = (await tool.execute({
+    const result = await tool.execute({
       ...baseInput,
       step: createMockIfElseStep('a1b2c3d4-0000-4000-8000-000000000002', [
         { id: 'if', filterGroupId: 'group-a', nextStepIds: [] },
         { id: 'else-if', filterGroupId: 'group-b', nextStepIds: [] },
       ]),
-    })) as Record<string, unknown>;
+    });
 
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('must end with an else branch');
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: false,
+        error: expect.stringContaining('must end with an else branch'),
+      }),
+    );
     expect(
       coreWorkflowVersionMutationService.updateStep,
     ).not.toHaveBeenCalled();
