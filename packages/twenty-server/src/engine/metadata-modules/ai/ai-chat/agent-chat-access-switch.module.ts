@@ -7,6 +7,7 @@ import { AgentChatThreadModule } from 'src/engine/metadata-modules/ai/ai-chat/ag
 import { SwitchAgentChatToRulesCommand } from 'src/engine/metadata-modules/ai/ai-chat/commands/switch-agent-chat-to-rules.command';
 import { AgentChatRecordTargetsPathService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-record-targets-path.service';
 import { AgentChatRuleAccessSwitchService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-rule-access-switch.service';
+import { AgentChatShareCommandVisibilityService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-share-command-visibility.service';
 import { AgentChatShareToParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-share-to-participant.service';
 import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-thread-access/agent-chat-thread-access.module';
 import { PrivateRecordModule } from 'src/engine/permissions/private-record/private-record.module';
@@ -29,6 +30,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
   providers: [
     AgentChatRecordTargetsPathService,
     AgentChatRuleAccessSwitchService,
+    AgentChatShareCommandVisibilityService,
     AgentChatShareToParticipantService,
     SwitchAgentChatToRulesCommand,
   ],
