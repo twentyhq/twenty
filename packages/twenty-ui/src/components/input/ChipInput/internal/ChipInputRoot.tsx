@@ -67,7 +67,7 @@ export const ChipInputRoot = ({
       event.ctrlKey ||
       event.metaKey
     ) {
-      return false;
+      return;
     }
 
     const keyDownResult = handleKeyDown({
@@ -80,12 +80,11 @@ export const ChipInputRoot = ({
     });
 
     if (!keyDownResult.isHandled) {
-      return false;
+      return;
     }
 
+    event.preventDefault();
     scrollChipIntoView(keyDownResult.focusChipKey);
-
-    return true;
   };
 
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {

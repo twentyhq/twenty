@@ -36,12 +36,11 @@ export const ChipInputInput = ({
       readOnly={readOnly ?? isRootReadOnly}
       className={clsx(styles.input, className)}
       onKeyDown={(event) => {
-        if (handleInputKeyDown(event)) {
-          event.preventDefault();
-          return;
-        }
+        handleInputKeyDown(event);
 
-        onKeyDown?.(event);
+        if (!event.defaultPrevented) {
+          onKeyDown?.(event);
+        }
       }}
       onChange={(event) => {
         clearChipSelection();

@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
+import { buildChipInputRange } from './buildChipInputRange';
 import { type ChipInputKeyDownResult } from './ChipInputKeyDownResult';
 import { type ChipInputSelection } from './ChipInputSelection';
 import { getToggledChipInputSelection } from './getToggledChipInputSelection';
@@ -46,26 +47,12 @@ export const useChipInputSelection = ({
   const focusIndex = findChipIndex(selection?.focusKey);
   const anchorIndex = findChipIndex(selection?.anchorKey);
 
-  const buildRange = (
-    rangeAnchorIndex: number,
-    rangeFocusIndex: number,
-  ): ChipInputSelection | null => {
-    const anchorKey = chipKeys[rangeAnchorIndex];
-    const focusKey = chipKeys[rangeFocusIndex];
-
-    if (!isDefined(anchorKey) || !isDefined(focusKey)) {
-      return null;
-    }
-
-    return {
-      anchorKey,
-      focusKey,
-      keys: chipKeys.slice(
-        Math.min(rangeAnchorIndex, rangeFocusIndex),
-        Math.max(rangeAnchorIndex, rangeFocusIndex) + 1,
-      ),
-    };
-  };
+  const buildRange = (rangeAnchorIndex: number, rangeFocusIndex: number) =>
+    buildChipInputRange({
+      chipKeys,
+      anchorIndex: rangeAnchorIndex,
+      focusIndex: rangeFocusIndex,
+    });
 
   const describeSelection = (nextSelection: ChipInputSelection | null) =>
     isDefined(nextSelection)

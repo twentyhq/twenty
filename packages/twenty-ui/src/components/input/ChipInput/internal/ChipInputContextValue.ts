@@ -10,5 +10,5 @@ export type ChipInputContextValue = {
   extendChipSelectionTo: (chipKey: string) => void;
   clearChipSelection: () => void;
   removeChip: (chipKey: string) => void;
-  handleInputKeyDown: (event: KeyboardEvent<HTMLInputElement>) => boolean;
+  handleInputKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
 };
