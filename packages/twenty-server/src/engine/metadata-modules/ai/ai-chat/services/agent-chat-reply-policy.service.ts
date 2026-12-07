@@ -212,7 +212,6 @@ export class AgentChatReplyPolicyService {
       return false;
     }
 
-    // a silent or tools-only turn leaves an assistant row the sender never saw
     return this.conversationReaderService.hasVisibleText({
       workspaceId,
       messageId: newestMessage.id,

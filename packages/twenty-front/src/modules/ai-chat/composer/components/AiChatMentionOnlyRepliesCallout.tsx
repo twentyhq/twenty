@@ -44,7 +44,6 @@ export const AiChatMentionOnlyRepliesCallout = () => {
     setIsAiChatMentionOnlyRepliesCalloutDismissed,
   ] = useAtomState(isAiChatMentionOnlyRepliesCalloutDismissedState);
   const { displayName: assistantName } = useAiChatAssistantProfile();
-  // saved members include the sender, the draft's recipients do not
   const hasOtherMembers = isOnNewAiChatSlot
     ? draftRecipients.length > 0
     : threadMembers.length > 1;

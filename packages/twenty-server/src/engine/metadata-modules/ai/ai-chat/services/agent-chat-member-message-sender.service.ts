@@ -195,7 +195,6 @@ export class AgentChatMemberMessageSenderService {
           messageAddressing.initialRecipientWorkspaceMemberIds,
         isReplyRequested: assistant.isReplyRequested,
       }));
-    // the composer sends a quote as Markdown, so its author is only known by message id
     const quotedWorkspaceMemberId = isDefined(message.quotedMessageId)
       ? await this.agentChatService.findMessageSenderWorkspaceMemberId({
           workspaceId: actor.workspaceId,

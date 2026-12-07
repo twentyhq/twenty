@@ -140,7 +140,6 @@ describe('Assistant reply selection with stored conversation participants', () =
     author === 'sender'
       ? context.workspaceMemberId
       : WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
-  // an answer is written into the turn of the message it answers, as the stream does
   const writeConversation = async ({
     threadId,
     entries,
