@@ -1,18 +1,16 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from '@ui/utilities/utils/isDefined';
 
-import { type ChipSelection } from '@/ui/input/types/ChipSelection';
+import { type ChipsComboboxSelection } from '../types/ChipsComboboxSelection';
 
-type GetChipSelectionRangeArgs = {
-  chipKeys: string[];
-  anchorIndex: number;
-  focusIndex: number;
-};
-
-export const getChipSelectionRange = ({
+export const buildChipsComboboxRange = ({
   chipKeys,
   anchorIndex,
   focusIndex,
-}: GetChipSelectionRangeArgs): ChipSelection | null => {
+}: {
+  chipKeys: string[];
+  anchorIndex: number;
+  focusIndex: number;
+}): ChipsComboboxSelection | null => {
   const anchorKey = chipKeys[anchorIndex];
   const focusKey = chipKeys[focusIndex];
 

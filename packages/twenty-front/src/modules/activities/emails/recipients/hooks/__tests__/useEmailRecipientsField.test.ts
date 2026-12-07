@@ -119,212 +119,6 @@ describe('useEmailRecipientsField', () => {
     expect(view.result.current.inputValue).toBe('');
   });
 
-  it('should select the last chip and keep selection on the previous chip after keyboard removal', () => {
-    const { view, onChange } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.moveChipSelection(-1);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([1]);
-
-    act(() => {
-      view.result.current.removeSelectedRecipients();
-    });
-
-    expect(onChange).toHaveBeenCalledWith([{ address: 'a@example.com' }]);
-    expect(view.result.current.selectedChipIndices).toEqual([0]);
-  });
-
-  it('should clear the selection when moving right past the last chip', () => {
-    const { view } = setup([{ address: 'a@example.com' }]);
-
-    act(() => {
-      view.result.current.moveChipSelection(-1);
-    });
-    act(() => {
-      view.result.current.moveChipSelection(1);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([]);
-    expect(view.result.current.selectionFocusIndex).toBeNull();
-  });
-
-  it('should extend the selection leftwards with shift+arrow', () => {
-    const { view } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-      { address: 'c@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.extendChipSelection(-1);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([2]);
-
-    act(() => {
-      view.result.current.extendChipSelection(-1);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([1, 2]);
-
-    act(() => {
-      view.result.current.extendChipSelection(-1);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([0, 1, 2]);
-  });
-
-  it('should shrink the extended selection when reversing direction', () => {
-    const { view } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-      { address: 'c@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.extendChipSelection(-1);
-    });
-    act(() => {
-      view.result.current.extendChipSelection(-1);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([1, 2]);
-
-    act(() => {
-      view.result.current.extendChipSelection(1);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([2]);
-  });
-
-  it('should keep the selection when extending past the last chip', () => {
-    const { view } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.extendChipSelection(-1);
-    });
-    act(() => {
-      view.result.current.extendChipSelection(1);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([1]);
-  });
-
-  it('should select a range when shift clicking away from the anchor', () => {
-    const { view } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-      { address: 'c@example.com' },
-      { address: 'd@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.selectChipAtIndex(1);
-    });
-    act(() => {
-      view.result.current.extendChipSelectionToIndex(3);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([1, 2, 3]);
-  });
-
-  it('should select a backwards range when shift clicking before the anchor', () => {
-    const { view } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-      { address: 'c@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.selectChipAtIndex(2);
-    });
-    act(() => {
-      view.result.current.extendChipSelectionToIndex(0);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([0, 1, 2]);
-  });
-
-  it('should add and remove single chips when toggling the selection', () => {
-    const { view } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-      { address: 'c@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.selectChipAtIndex(0);
-    });
-    act(() => {
-      view.result.current.toggleChipSelectionAtIndex(2);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([0, 2]);
-
-    act(() => {
-      view.result.current.toggleChipSelectionAtIndex(0);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([2]);
-  });
-
-  it('should move the cursor off a chip that was toggled out of the selection', () => {
-    const { view } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-      { address: 'c@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.selectChipAtIndex(1);
-    });
-    act(() => {
-      view.result.current.extendChipSelectionToIndex(2);
-    });
-
-    expect(view.result.current.selectionFocusIndex).toBe(2);
-
-    act(() => {
-      view.result.current.toggleChipSelectionAtIndex(2);
-    });
-
-    expect(view.result.current.selectedChipIndices).toEqual([1]);
-    expect(view.result.current.selectionFocusIndex).toBe(1);
-  });
-
-  it('should remove every selected chip at once', () => {
-    const { view, onChange } = setup([
-      { address: 'a@example.com' },
-      { address: 'b@example.com' },
-      { address: 'c@example.com' },
-      { address: 'd@example.com' },
-    ]);
-
-    act(() => {
-      view.result.current.selectChipAtIndex(1);
-    });
-    act(() => {
-      view.result.current.extendChipSelectionToIndex(2);
-    });
-    act(() => {
-      view.result.current.removeSelectedRecipients();
-    });
-
-    expect(onChange).toHaveBeenCalledWith([
-      { address: 'a@example.com' },
-      { address: 'd@example.com' },
-    ]);
-    expect(view.result.current.selectedChipIndices).toEqual([0]);
-  });
-
   it('should keep the selection on the same recipients after a reorder', () => {
     const { view } = setup([
       { address: 'a@example.com' },
@@ -333,15 +127,16 @@ describe('useEmailRecipientsField', () => {
     ]);
 
     act(() => {
-      view.result.current.selectChipAtIndex(0);
-    });
-    act(() => {
-      view.result.current.extendChipSelectionToIndex(1);
+      view.result.current.setChipSelection({
+        anchorKey: 'a@example.com',
+        focusKey: 'b@example.com',
+        keys: ['a@example.com', 'b@example.com'],
+      });
     });
 
     expect(view.result.current.selectedChipIndices).toEqual([0, 1]);
+    expect(view.result.current.selectionFocusIndex).toBe(1);
 
-    // A drag moved a@example.com to the end; the selection must follow the addresses.
     view.rerender({
       recipients: [
         { address: 'b@example.com' },
@@ -351,9 +146,30 @@ describe('useEmailRecipientsField', () => {
     });
 
     expect(view.result.current.selectedChipIndices).toEqual([0, 2]);
+    expect(view.result.current.selectionFocusIndex).toBe(0);
   });
 
-  it('should remove the originally selected recipients after a reorder', () => {
+  it('should drop selected indices that no longer exist after recipients shrink', () => {
+    const { view } = setup([
+      { address: 'a@example.com' },
+      { address: 'b@example.com' },
+    ]);
+
+    act(() => {
+      view.result.current.setChipSelection({
+        anchorKey: 'a@example.com',
+        focusKey: 'b@example.com',
+        keys: ['a@example.com', 'b@example.com'],
+      });
+    });
+
+    view.rerender({ recipients: [{ address: 'a@example.com' }] });
+
+    expect(view.result.current.selectedChipIndices).toEqual([0]);
+    expect(view.result.current.selectionFocusIndex).toBeNull();
+  });
+
+  it('should remove recipients by key', () => {
     const { view, onChange } = setup([
       { address: 'a@example.com' },
       { address: 'b@example.com' },
@@ -361,46 +177,47 @@ describe('useEmailRecipientsField', () => {
     ]);
 
     act(() => {
-      view.result.current.selectChipAtIndex(0);
+      view.result.current.removeRecipientsByKeys([
+        'a@example.com',
+        'c@example.com',
+      ]);
     });
 
-    view.rerender({
-      recipients: [
-        { address: 'b@example.com' },
-        { address: 'c@example.com' },
-        { address: 'a@example.com' },
-      ],
-    });
-
-    act(() => {
-      view.result.current.removeSelectedRecipients();
-    });
-
-    expect(onChange).toHaveBeenCalledWith([
-      { address: 'b@example.com' },
-      { address: 'c@example.com' },
-    ]);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith([{ address: 'b@example.com' }]);
   });
 
-  it('should drop selected indices that no longer exist after recipients shrink', () => {
+  it('should keep editing the same chip when an earlier one is removed', () => {
     const { view } = setup([
       { address: 'a@example.com' },
       { address: 'b@example.com' },
-      { address: 'c@example.com' },
     ]);
 
     act(() => {
-      view.result.current.selectChipAtIndex(0);
+      view.result.current.beginEditingChip(1);
     });
     act(() => {
-      view.result.current.extendChipSelectionToIndex(2);
+      view.result.current.removeRecipientsByKeys(['a@example.com']);
     });
 
-    expect(view.result.current.selectedChipIndices).toEqual([0, 1, 2]);
+    expect(view.result.current.editingIndex).toBe(0);
+  });
 
-    view.rerender({ recipients: [{ address: 'a@example.com' }] });
+  it('should clear the selection when a chip starts being edited', () => {
+    const { view } = setup([{ address: 'a@example.com' }]);
 
-    expect(view.result.current.selectedChipIndices).toEqual([0]);
+    act(() => {
+      view.result.current.setChipSelection({
+        anchorKey: 'a@example.com',
+        focusKey: 'a@example.com',
+        keys: ['a@example.com'],
+      });
+    });
+    act(() => {
+      view.result.current.beginEditingChip(0);
+    });
+
+    expect(view.result.current.chipSelection).toBeNull();
   });
 
   it('should add a picked suggestion as a recipient', () => {

@@ -589,6 +589,7 @@
                     "ui/primitives/input/field",
                     "ui/primitives/input/input",
                     "ui/primitives/input/input-group",
+                    "ui/primitives/input/chips-combobox",
                     "ui/primitives/input/number-field",
                     "ui/primitives/input/textarea",
                     "ui/primitives/input/checkbox",
