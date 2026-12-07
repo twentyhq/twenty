@@ -3,7 +3,7 @@ import { type InputSchemaProperty } from 'twenty-shared/workflow';
 
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 
-const isOptionsLogicFunctionOfProperty = ({
+const isInputOptionsLogicFunctionOfProperty = ({
   property,
   universalIdentifier,
 }: {
@@ -12,18 +12,18 @@ const isOptionsLogicFunctionOfProperty = ({
 }): boolean =>
   property.optionsLogicFunctionUniversalIdentifier === universalIdentifier ||
   (isDefined(property.items) &&
-    isOptionsLogicFunctionOfProperty({
+    isInputOptionsLogicFunctionOfProperty({
       property: property.items,
       universalIdentifier,
     })) ||
   Object.values(property.properties ?? {}).some((nestedProperty) =>
-    isOptionsLogicFunctionOfProperty({
+    isInputOptionsLogicFunctionOfProperty({
       property: nestedProperty,
       universalIdentifier,
     }),
   );
 
-export const isWorkflowActionOptionsLogicFunction = ({
+export const isWorkflowActionInputOptionsLogicFunction = ({
   flatLogicFunction,
   workflowActionCandidates,
 }: {
@@ -44,7 +44,7 @@ export const isWorkflowActionOptionsLogicFunction = ({
       (
         workflowActionCandidate.workflowActionTriggerSettings?.inputSchema ?? []
       ).some((property) =>
-        isOptionsLogicFunctionOfProperty({
+        isInputOptionsLogicFunctionOfProperty({
           property,
           universalIdentifier: flatLogicFunction.universalIdentifier,
         }),

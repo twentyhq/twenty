@@ -28,6 +28,7 @@ import {
   isStandaloneVariableString,
 } from 'twenty-shared/workflow';
 import { useLingui } from '@lingui/react/macro';
+import { useId } from 'react';
 
 type WorkflowEditActionCodeFieldLeafProps = {
   label: string;
@@ -57,15 +58,18 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     leafKind === 'enum-array' ? schemaProperty?.items : schemaProperty
   )?.optionsLogicFunctionUniversalIdentifier;
 
+  const instanceId = useId();
+
   const workflowCodeFieldsDynamicEnumOptions = useAtomFamilyStateValue(
     workflowCodeFieldsDynamicEnumOptionsFamilyState,
-    optionsLogicFunctionUniversalIdentifier ?? '',
+    instanceId,
   );
 
   const dynamicEnumOptionsEffect = isNonEmptyString(
     optionsLogicFunctionUniversalIdentifier,
   ) ? (
     <WorkflowCodeFieldsDynamicEnumOptionsEffect
+      instanceId={instanceId}
       optionsLogicFunctionUniversalIdentifier={
         optionsLogicFunctionUniversalIdentifier
       }
@@ -210,11 +214,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
           isNullable={isNonEmptyString(optionsLogicFunctionUniversalIdentifier)}
           options={getWorkflowCodeFieldsEnumArraySelectOptions({
             itemsProperty: schemaProperty,
-            selectedValues:
-              isNonEmptyString(inputValue) &&
-              !isStandaloneVariableString(inputValue)
-                ? [inputValue]
-                : [],
+            selectedValues: [inputValue],
             dynamicEnumOptions: workflowCodeFieldsDynamicEnumOptions,
           })}
         />

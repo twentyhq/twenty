@@ -1,4 +1,4 @@
-import { isWorkflowActionOptionsLogicFunction } from 'src/engine/metadata-modules/logic-function/utils/is-workflow-action-options-logic-function.util';
+import { isWorkflowActionInputOptionsLogicFunction } from 'src/engine/metadata-modules/logic-function/utils/is-workflow-action-input-options-logic-function.util';
 
 const OPTIONS_FUNCTION = {
   applicationId: 'application-1',
@@ -26,10 +26,10 @@ const POST_MESSAGE_ACTION = {
   },
 };
 
-describe('isWorkflowActionOptionsLogicFunction', () => {
+describe('isWorkflowActionInputOptionsLogicFunction', () => {
   it('should be true when a workflow action of the same application references the function', () => {
     expect(
-      isWorkflowActionOptionsLogicFunction({
+      isWorkflowActionInputOptionsLogicFunction({
         flatLogicFunction: OPTIONS_FUNCTION,
         workflowActionCandidates: [POST_MESSAGE_ACTION],
       }),
@@ -38,7 +38,7 @@ describe('isWorkflowActionOptionsLogicFunction', () => {
 
   it('should be false when the function is not referenced', () => {
     expect(
-      isWorkflowActionOptionsLogicFunction({
+      isWorkflowActionInputOptionsLogicFunction({
         flatLogicFunction: {
           ...OPTIONS_FUNCTION,
           universalIdentifier: 'read-secrets',
@@ -50,7 +50,7 @@ describe('isWorkflowActionOptionsLogicFunction', () => {
 
   it('should be false when the reference comes from another application or a deleted action', () => {
     expect(
-      isWorkflowActionOptionsLogicFunction({
+      isWorkflowActionInputOptionsLogicFunction({
         flatLogicFunction: OPTIONS_FUNCTION,
         workflowActionCandidates: [
           { ...POST_MESSAGE_ACTION, applicationId: 'application-2' },

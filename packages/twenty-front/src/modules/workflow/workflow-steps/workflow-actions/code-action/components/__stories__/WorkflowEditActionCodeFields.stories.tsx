@@ -135,3 +135,74 @@ export const DynamicEnumWithSingleOption: Story = {
     });
   },
 };
+
+export const DynamicEnumOptionsPerField: Story = {
+  args: DynamicEnumWithSingleOption.args,
+  render: (args) => (
+    <>
+      <WorkflowEditActionCodeFields
+        {...args}
+        functionInput={{ team: 'Sales', channelId: null }}
+      />
+      <WorkflowEditActionCodeFields
+        {...args}
+        functionInput={{ team: 'Support', channelId: null }}
+      />
+    </>
+  ),
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.mutation('ExecuteOneLogicFunction', ({ variables }) =>
+          HttpResponse.json({
+            data: {
+              executeOneLogicFunction: {
+                __typename: 'LogicFunctionExecutionResult',
+                data: [`${variables.input.payload.team} channel`],
+                logs: '',
+                duration: 1,
+                status: 'SUCCESS',
+                error: null,
+              },
+            },
+          }),
+        ),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findAllByText('No Channel');
+
+    jotaiStore.set(metadataStoreState.atomFamily('logicFunctions'), {
+      current: [
+        { id: 'list-channels-id', universalIdentifier: 'list-channels' },
+      ],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    await waitFor(() => {
+      expect(
+        canvas.getAllByRole('button', { name: 'No Channel' }),
+      ).toHaveLength(2);
+    });
+
+    const [salesChannelSelect, supportChannelSelect] = canvas.getAllByRole(
+      'button',
+      { name: 'No Channel' },
+    );
+
+    await userEvent.click(salesChannelSelect);
+    expect(await body.findByText('Sales channel')).toBeVisible();
+    expect(body.queryByText('Support channel')).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(supportChannelSelect);
+    expect(await body.findByText('Support channel')).toBeVisible();
+    expect(body.queryByText('Sales channel')).not.toBeInTheDocument();
+  },
+};

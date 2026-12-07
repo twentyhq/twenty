@@ -33,6 +33,18 @@ describe('getWorkflowCodeFieldsEnumArraySelectOptions', () => {
     ]);
   });
 
+  it('should not add an option for an empty selected value', () => {
+    expect(
+      getWorkflowCodeFieldsEnumArraySelectOptions({
+        itemsProperty: ITEMS_PROPERTY,
+        selectedValues: ['', null],
+      }),
+    ).toEqual([
+      { value: 'email', label: 'email' },
+      { value: 'sms', label: 'sms' },
+    ]);
+  });
+
   it('should only return the enum options for a variable', () => {
     expect(
       getWorkflowCodeFieldsEnumArraySelectOptions({

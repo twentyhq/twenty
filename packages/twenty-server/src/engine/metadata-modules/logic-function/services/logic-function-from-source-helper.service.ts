@@ -22,7 +22,7 @@ import {
 import { type FlatLogicFunctionMaps } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function-maps.type';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { findFlatLogicFunctionOrThrow } from 'src/engine/metadata-modules/logic-function/utils/find-flat-logic-function-or-throw.util';
-import { isWorkflowActionOptionsLogicFunction } from 'src/engine/metadata-modules/logic-function/utils/is-workflow-action-options-logic-function.util';
+import { isWorkflowActionInputOptionsLogicFunction } from 'src/engine/metadata-modules/logic-function/utils/is-workflow-action-input-options-logic-function.util';
 import { getLogicFunctionSubfolderForFromSource } from 'src/engine/metadata-modules/logic-function/utils/get-logic-function-subfolder-for-from-source';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -167,7 +167,7 @@ export class LogicFunctionFromSourceHelperService {
     workspaceId,
   }: {
     flatLogicFunction: FlatLogicFunction;
-    flatLogicFunctionMaps: FlatLogicFunctionMaps;
+    flatLogicFunctionMaps: Pick<FlatLogicFunctionMaps, 'byUniversalIdentifier'>;
     ownerFlatApplication: FlatApplication;
     workspaceCustomFlatApplication: FlatApplication;
     workspaceId: string;
@@ -175,7 +175,7 @@ export class LogicFunctionFromSourceHelperService {
     if (
       ownerFlatApplication.id === workspaceCustomFlatApplication.id ||
       isDefined(flatLogicFunction.workflowActionTriggerSettings) ||
-      isWorkflowActionOptionsLogicFunction({
+      isWorkflowActionInputOptionsLogicFunction({
         flatLogicFunction,
         workflowActionCandidates: Object.values(
           flatLogicFunctionMaps.byUniversalIdentifier,

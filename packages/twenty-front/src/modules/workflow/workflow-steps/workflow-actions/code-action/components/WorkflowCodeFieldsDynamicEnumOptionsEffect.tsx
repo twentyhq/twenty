@@ -19,11 +19,13 @@ import {
 } from '~/generated-metadata/graphql';
 
 type WorkflowCodeFieldsDynamicEnumOptionsEffectProps = {
+  instanceId: string;
   optionsLogicFunctionUniversalIdentifier: string;
   stepInput: FunctionInput | undefined;
 };
 
 export const WorkflowCodeFieldsDynamicEnumOptionsEffect = ({
+  instanceId,
   optionsLogicFunctionUniversalIdentifier,
   stepInput,
 }: WorkflowCodeFieldsDynamicEnumOptionsEffectProps) => {
@@ -35,7 +37,7 @@ export const WorkflowCodeFieldsDynamicEnumOptionsEffect = ({
 
   const setWorkflowCodeFieldsDynamicEnumOptions = useSetAtomFamilyState(
     workflowCodeFieldsDynamicEnumOptionsFamilyState,
-    optionsLogicFunctionUniversalIdentifier,
+    instanceId,
   );
 
   const [executeOneLogicFunction] = useMutation<
