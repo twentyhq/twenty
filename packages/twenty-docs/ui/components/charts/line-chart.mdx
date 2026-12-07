@@ -1,0 +1,51 @@
+---
+title: LineChart
+description: Show how values change across ordered categories such as dates.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import LineChartReference from '/snippets/ui/generated/components/charts/line-chart.mdx';
+
+## Overview
+
+`LineChart` draws one line per series over ordered categories, with an optional gradient area, a legend, and a tooltip that follows the pointer. It fills its container, so give the parent a height. It takes the same rows, series, colors, and `formatValue` as [BarChart](/ui/components/charts/bar-chart).
+
+<StoryEmbed
+  storyId="ui-components-charts-linechart--display"
+  title="Line chart example"
+  height={340}
+/>
+
+## Usage
+
+```tsx
+import { LineChart } from 'twenty-ui/components/charts';
+
+const SIGNUPS_BY_MONTH = [
+  { month: 'Jan', organic: 120, paid: 80 },
+  { month: 'Feb', organic: 150, paid: 95 },
+  { month: 'Mar', organic: 140, paid: 130 },
+];
+
+export const SignupsChart = () => (
+  <div style={{ height: 320 }}>
+    <LineChart
+      data={SIGNUPS_BY_MONTH}
+      categoryKey="month"
+      series={[
+        { key: 'organic', label: 'Organic' },
+        { key: 'paid', label: 'Paid' },
+      ]}
+      valueAxisLabel="Signups"
+    />
+  </div>
+);
+```
+
+## Missing values
+
+Leave a key out of a row to skip that point, so the line joins its neighbors. Set it to `null` to break the line and show a gap.
+
+<LineChartReference />

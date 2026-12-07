@@ -8,6 +8,7 @@ import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delet
 import { findRoleAccessGroupCompactIds } from 'test/integration/permissions/utils/find-role-access-group-compact-ids.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { restoreWorkspaceAccessGroups } from 'test/integration/permissions/utils/restore-workspace-access-groups.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
@@ -70,9 +71,11 @@ describe('access group ids on records (integration)', () => {
   };
 
   const syncAndRecompute = async () => {
+    await waitForAllJobsToFinish();
     await accessGroupSyncService.syncAccessGroups({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
     });
+    await waitForAllJobsToFinish();
     await recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfAllObjectRecords(
       {
         workspaceId: SEED_APPLE_WORKSPACE_ID,

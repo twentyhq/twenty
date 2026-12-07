@@ -58,7 +58,7 @@ export const computeGqlOperationFilterForEmails = ({
             return {
               [correspondingFieldMetadataItem.name]: {
                 additionalEmails: {
-                  like: `%${recordFilter.value}%`,
+                  ilike: `%${recordFilter.value}%`,
                 },
               } satisfies EmailsFilter,
             };
@@ -69,7 +69,7 @@ export const computeGqlOperationFilterForEmails = ({
                   not: {
                     [correspondingFieldMetadataItem.name]: {
                       additionalEmails: {
-                        like: `%${recordFilter.value}%`,
+                        ilike: `%${recordFilter.value}%`,
                       },
                     } satisfies EmailsFilter,
                   },
@@ -113,7 +113,7 @@ export const computeGqlOperationFilterForEmails = ({
           {
             [correspondingFieldMetadataItem.name]: {
               additionalEmails: {
-                like: `%${recordFilter.value}%`,
+                ilike: `%${recordFilter.value}%`,
               },
             } satisfies EmailsFilter,
           },
@@ -137,7 +137,7 @@ export const computeGqlOperationFilterForEmails = ({
                 not: {
                   [correspondingFieldMetadataItem.name]: {
                     additionalEmails: {
-                      like: `%${recordFilter.value}%`,
+                      ilike: `%${recordFilter.value}%`,
                     },
                   } satisfies EmailsFilter,
                 },

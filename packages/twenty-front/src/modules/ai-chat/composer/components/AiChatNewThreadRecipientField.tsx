@@ -11,6 +11,7 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
 import { ChatRecipientChip } from '@/chat/components/ChatRecipientChip';
+import { AiChatNewThreadRecipientFieldFocusEffect } from '@/ai-chat/composer/components/AiChatNewThreadRecipientFieldFocusEffect';
 import { AiChatNewThreadRecipientPicker } from '@/ai-chat/composer/components/AiChatNewThreadRecipientPicker';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { useAiChatNewThreadRecipientSuggestions } from '@/ai-chat/composer/hooks/useAiChatNewThreadRecipientSuggestions';
@@ -163,6 +164,10 @@ export const AiChatNewThreadRecipientField = () => {
       onValueChange={handleSearchChange}
       onClose={handleSuggestionsClose}
     >
+      <AiChatNewThreadRecipientFieldFocusEffect
+        inputRef={addRecipientsInputRef}
+        suggestionsDropdownId={suggestionsDropdownId}
+      />
       <FormFieldRow aria-label={t`Recipients`} contentPaddingInline={0}>
         <Autocomplete.InputGroup
           render={<StyledRecipients onMouseDown={handleRecipientsMouseDown} />}

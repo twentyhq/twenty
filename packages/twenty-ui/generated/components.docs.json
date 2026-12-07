@@ -1105,6 +1105,223 @@
     ]
   },
   {
+    "name": "ChipLink",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/chip-link",
+    "props": [
+      {
+        "name": "children",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Visible label, also the accessible name. An empty or missing label renders nothing."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the link root."
+      },
+      {
+        "name": "color",
+        "type": "\"primary\" | \"secondary\"",
+        "required": false,
+        "defaultValue": "primary",
+        "description": "Chip text color."
+      },
+      {
+        "name": "dir",
+        "type": "string",
+        "required": false,
+        "defaultValue": "auto",
+        "description": "Direction of the chip and its label. Use ltr for phone numbers and other values that must not be mirrored."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "required": true,
+        "defaultValue": null,
+        "description": "Link destination. Values without a scheme get https; unsafe protocols render the chip without an href."
+      },
+      {
+        "name": "onClick",
+        "type": "MouseEventHandler<HTMLAnchorElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called on click after propagation stops, so surrounding rows and cells do not also react. Call preventDefault to handle the destination yourself."
+      },
+      {
+        "name": "rel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "noopener noreferrer",
+        "description": "Link relationship."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replaces the link root element, for example with a router link."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the link root."
+      },
+      {
+        "name": "target",
+        "type": "HTMLAttributeAnchorTarget",
+        "required": false,
+        "defaultValue": "_blank",
+        "description": "Browsing context for the link."
+      }
+    ]
+  },
+  {
+    "name": "TextLink",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/text-link",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Link content, also the accessible name."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the link root."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "required": true,
+        "defaultValue": null,
+        "description": "Link destination. Values without a scheme get https; unsafe protocols render the text without an href."
+      },
+      {
+        "name": "rel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "noopener noreferrer",
+        "description": "Link relationship."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replaces the link root element, for example with a router link."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the link root."
+      },
+      {
+        "name": "target",
+        "type": "HTMLAttributeAnchorTarget",
+        "required": false,
+        "defaultValue": "_blank",
+        "description": "Browsing context for the link."
+      }
+    ]
+  },
+  {
+    "name": "AutoLinkText",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/auto-link-text",
+    "props": [
+      {
+        "name": "children",
+        "type": "string",
+        "required": true,
+        "defaultValue": null,
+        "description": "Plain text. http and https URLs become links that open in a new tab; empty text renders nothing."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the text root."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replaces the span root element while preserving its contents."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the text root."
+      }
+    ]
+  },
+  {
+    "name": "BooleanValue",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/boolean-value",
+    "props": [
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the root."
+      },
+      {
+        "name": "falseLabel",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": "False",
+        "description": "Label shown next to the cross icon. Pass a translated string."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replaces the root element while preserving its contents."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the root."
+      },
+      {
+        "name": "trueLabel",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": "True",
+        "description": "Label shown next to the check icon. Pass a translated string."
+      },
+      {
+        "name": "value",
+        "type": "boolean | null | undefined",
+        "required": true,
+        "defaultValue": null,
+        "description": "Value to display. null and undefined keep the row height but show nothing."
+      }
+    ]
+  },
+  {
     "name": "Shortcut",
     "entryPoint": "twenty-ui/primitives/typography",
     "slug": "typography/shortcut",
@@ -13884,6 +14101,517 @@
         "required": false,
         "defaultValue": null,
         "description": "Content shown after `startElement`. This is visible header content, not the native HTML title attribute."
+      }
+    ]
+  },
+  {
+    "name": "BarChart",
+    "entryPoint": "twenty-ui/components/charts",
+    "slug": "components/charts/bar-chart",
+    "props": [
+      {
+        "name": "categoryAxisLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Title of the category axis."
+      },
+      {
+        "name": "categoryKey",
+        "type": "string",
+        "required": true,
+        "defaultValue": null,
+        "description": "Row key holding the category label."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Additional CSS class applied to the root element."
+      },
+      {
+        "name": "clickHintLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Click to see data",
+        "description": "Tooltip hint shown when `onCategoryClick` is set."
+      },
+      {
+        "name": "color",
+        "type": "\"amber\" | \"blue\" | \"bronze\" | \"brown\" | \"crimson\" | \"cyan\" | \"gold\" | \"grass\" | \"gray\" | \"green\" | \"iris\" | \"jade\" | \"lime\" | \"mint\" | \"orange\" | \"pink\" | \"plum\" | \"purple\" | \"red\" | \"ruby\" | \"sky\" | \"tomato\" | \"turquoise\" | \"violet\" | \"yellow\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors do not depend on series order or on which series the legend hides."
+      },
+      {
+        "name": "data",
+        "type": "ChartDatum[]",
+        "required": true,
+        "defaultValue": null,
+        "description": "Rows to plot, one per category. Each row holds the category under `categoryKey` and one number per series key. A missing key skips the value; `null` leaves a gap in a line."
+      },
+      {
+        "name": "emptyLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "No data",
+        "description": "Text shown when there is nothing to plot."
+      },
+      {
+        "name": "formatValue",
+        "type": "ChartValueFormatter",
+        "required": false,
+        "defaultValue": null,
+        "description": "Formats numbers. The second argument says where the value is shown: `axis` ticks, value `label`s or the `tooltip`. Defaults to compact numbers on axes and two decimals elsewhere."
+      },
+      {
+        "name": "hideZeroValueLabels",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Skips value labels for zero values."
+      },
+      {
+        "name": "isAnimated",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Animates data changes. Turn it off while the container is being resized or moved."
+      },
+      {
+        "name": "isLegendInteractive",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Lets legend items toggle their series and highlight it on hover. At least one series always stays visible."
+      },
+      {
+        "name": "layout",
+        "type": "\"horizontal\" | \"vertical\"",
+        "required": false,
+        "defaultValue": "vertical",
+        "description": "`vertical` draws columns with categories along the bottom; `horizontal` draws bars with categories along the left."
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Next",
+        "description": "Accessible label of the next legend page button."
+      },
+      {
+        "name": "onCategoryClick",
+        "type": "((category: string) => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called with the category of the clicked bar, point or slice. Also adds a click hint to the tooltip."
+      },
+      {
+        "name": "previousLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Previous",
+        "description": "Accessible label of the previous legend page button."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Ref forwarded to the rendered root element, a div by default."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replace the root div or compose it with another component. Native props and refs target the rendered root."
+      },
+      {
+        "name": "series",
+        "type": "ChartSeries[]",
+        "required": true,
+        "defaultValue": null,
+        "description": "Series to plot, in order. `label` defaults to the key; `color` is a theme color that overrides the chart color."
+      },
+      {
+        "name": "showGrid",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Draws grid lines along the value axis."
+      },
+      {
+        "name": "showLegend",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Shows the legend below the plot when there are several items."
+      },
+      {
+        "name": "showValueLabels",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Draws each value next to its bar, point or slice."
+      },
+      {
+        "name": "stacked",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Stacks series on top of each other instead of side by side."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the root element."
+      },
+      {
+        "name": "valueAxisLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Title of the value axis."
+      },
+      {
+        "name": "valueAxisMax",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Upper bound of the value axis. Defaults to the data maximum plus some headroom."
+      },
+      {
+        "name": "valueAxisMin",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Lower bound of the value axis. Defaults to zero, or to the data minimum when values go negative."
+      }
+    ]
+  },
+  {
+    "name": "LineChart",
+    "entryPoint": "twenty-ui/components/charts",
+    "slug": "components/charts/line-chart",
+    "props": [
+      {
+        "name": "categoryAxisLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Title of the category axis."
+      },
+      {
+        "name": "categoryKey",
+        "type": "string",
+        "required": true,
+        "defaultValue": null,
+        "description": "Row key holding the category label."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Additional CSS class applied to the root element."
+      },
+      {
+        "name": "clickHintLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Click to see data",
+        "description": "Tooltip hint shown when `onCategoryClick` is set."
+      },
+      {
+        "name": "color",
+        "type": "\"amber\" | \"blue\" | \"bronze\" | \"brown\" | \"crimson\" | \"cyan\" | \"gold\" | \"grass\" | \"gray\" | \"green\" | \"iris\" | \"jade\" | \"lime\" | \"mint\" | \"orange\" | \"pink\" | \"plum\" | \"purple\" | \"red\" | \"ruby\" | \"sky\" | \"tomato\" | \"turquoise\" | \"violet\" | \"yellow\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors do not depend on series order or on which series the legend hides."
+      },
+      {
+        "name": "data",
+        "type": "ChartDatum[]",
+        "required": true,
+        "defaultValue": null,
+        "description": "Rows to plot, one per category. Each row holds the category under `categoryKey` and one number per series key. A missing key skips the value; `null` leaves a gap in a line."
+      },
+      {
+        "name": "emptyLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "No data",
+        "description": "Text shown when there is nothing to plot."
+      },
+      {
+        "name": "formatValue",
+        "type": "ChartValueFormatter",
+        "required": false,
+        "defaultValue": null,
+        "description": "Formats numbers. The second argument says where the value is shown: `axis` ticks, value `label`s or the `tooltip`. Defaults to compact numbers on axes and two decimals elsewhere."
+      },
+      {
+        "name": "hideZeroValueLabels",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Skips value labels for zero values."
+      },
+      {
+        "name": "isAnimated",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Animates data changes. Turn it off while the container is being resized or moved."
+      },
+      {
+        "name": "isLegendInteractive",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Lets legend items toggle their series and highlight it on hover. At least one series always stays visible."
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Next",
+        "description": "Accessible label of the next legend page button."
+      },
+      {
+        "name": "onCategoryClick",
+        "type": "((category: string) => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called with the category of the clicked bar, point or slice. Also adds a click hint to the tooltip."
+      },
+      {
+        "name": "previousLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Previous",
+        "description": "Accessible label of the previous legend page button."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Ref forwarded to the rendered root element, a div by default."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replace the root div or compose it with another component. Native props and refs target the rendered root."
+      },
+      {
+        "name": "series",
+        "type": "ChartSeries[]",
+        "required": true,
+        "defaultValue": null,
+        "description": "Series to plot, in order. `label` defaults to the key; `color` is a theme color that overrides the chart color."
+      },
+      {
+        "name": "showArea",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Fills the area under each line with a gradient."
+      },
+      {
+        "name": "showGrid",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Draws grid lines along the value axis."
+      },
+      {
+        "name": "showLegend",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Shows the legend below the plot when there are several items."
+      },
+      {
+        "name": "showValueLabels",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Draws each value next to its bar, point or slice."
+      },
+      {
+        "name": "stacked",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Stacks series on top of each other instead of side by side."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the root element."
+      },
+      {
+        "name": "valueAxisLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Title of the value axis."
+      },
+      {
+        "name": "valueAxisMax",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Upper bound of the value axis. Defaults to the data maximum plus some headroom."
+      },
+      {
+        "name": "valueAxisMin",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Lower bound of the value axis. Defaults to zero, or to the data minimum when values go negative."
+      }
+    ]
+  },
+  {
+    "name": "PieChart",
+    "entryPoint": "twenty-ui/components/charts",
+    "slug": "components/charts/pie-chart",
+    "props": [
+      {
+        "name": "centerLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Caption shown under `centerValue`."
+      },
+      {
+        "name": "centerValue",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Metric shown in the middle of the donut, already formatted."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Additional CSS class applied to the root element."
+      },
+      {
+        "name": "clickHintLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Click to see data",
+        "description": "Tooltip hint shown when `onCategoryClick` is set."
+      },
+      {
+        "name": "color",
+        "type": "\"amber\" | \"blue\" | \"bronze\" | \"brown\" | \"crimson\" | \"cyan\" | \"gold\" | \"grass\" | \"gray\" | \"green\" | \"iris\" | \"jade\" | \"lime\" | \"mint\" | \"orange\" | \"pink\" | \"plum\" | \"purple\" | \"red\" | \"ruby\" | \"sky\" | \"tomato\" | \"turquoise\" | \"violet\" | \"yellow\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Theme color shaded across series or slices that have no color of their own. Without it, the chart palette is assigned in alphabetical order of keys, so colors do not depend on series order or on which series the legend hides."
+      },
+      {
+        "name": "data",
+        "type": "PieChartDatum[]",
+        "required": true,
+        "defaultValue": null,
+        "description": "Slices to draw, one per category. `color` is a theme color that overrides the chart color."
+      },
+      {
+        "name": "emptyLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "No data",
+        "description": "Text shown when there is nothing to plot."
+      },
+      {
+        "name": "formatValue",
+        "type": "ChartValueFormatter",
+        "required": false,
+        "defaultValue": null,
+        "description": "Formats numbers. The second argument says where the value is shown: `axis` ticks, value `label`s or the `tooltip`. Defaults to compact numbers on axes and two decimals elsewhere."
+      },
+      {
+        "name": "isAnimated",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Animates data changes. Turn it off while the container is being resized or moved."
+      },
+      {
+        "name": "isLegendInteractive",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Lets legend items toggle their series and highlight it on hover. At least one series always stays visible."
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Next",
+        "description": "Accessible label of the next legend page button."
+      },
+      {
+        "name": "onCategoryClick",
+        "type": "((category: string) => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called with the category of the clicked bar, point or slice. Also adds a click hint to the tooltip."
+      },
+      {
+        "name": "previousLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Previous",
+        "description": "Accessible label of the previous legend page button."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLDivElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Ref forwarded to the rendered root element, a div by default."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Replace the root div or compose it with another component. Native props and refs target the rendered root."
+      },
+      {
+        "name": "showLegend",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Shows the legend below the plot when there are several items."
+      },
+      {
+        "name": "showValueLabels",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Draws each value next to its bar, point or slice."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "required": false,
+        "defaultValue": null,
+        "description": "Inline styles applied to the root element."
       }
     ]
   },
