@@ -50,7 +50,42 @@ export default defineNavigationMenuItem({
 
 * `parentUniversalIdentifier` este de asemenea disponibil pe orice element pentru a-l plasa într-un părinte de tip `FOLDER`. Numele anterior, `folderUniversalIdentifier`, este depreciat, dar încă acceptat.
 
+* `conditionalAvailability` este opțional și ascunde elementul, dosarul, secțiunea sau fila, cu excepția cazului în care regula se potrivește. Consultați mai jos.
+
 * `twenty app pull` scrie elementele meniului de navigare înapoi ca fișiere `defineNavigationMenuItem()`. Un element pe care un membru al spațiului de lucru l-a adăugat la propria bară laterală și unul fixat la o înregistrare aparțin acelui spațiu de lucru, nu aplicației dvs., și sunt raportate în schimb; consultați [ce nu scrie pull](/ro/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
+
+## Vizibilitate
+
+Setați `conditionalAvailability` pentru a afișa o intrare numai atunci când o regulă corespunde. Acest element se afișează numai pe desktop:
+
+```ts
+import {
+  type ConditionalEvaluationNode,
+  defineNavigationMenuItem,
+  NavigationMenuItemType,
+} from 'twenty-sdk/define';
+
+const desktopOnly: ConditionalEvaluationNode = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: { type: 'VARIABLE', path: 'device' },
+  right: { type: 'LITERAL', value: 'DESKTOP' },
+};
+
+export default defineNavigationMenuItem({
+  universalIdentifier: 'b6f0c5d2-2f43-4a8e-9a57-1c2d0e7f4b31',
+  name: 'reports',
+  icon: 'IconChartBar',
+  position: 1,
+  type: NavigationMenuItemType.LINK,
+  link: 'https://example.com/reports',
+  conditionalAvailability: desktopOnly,
+});
+```
+
+Regulile folosesc aceeași sintaxă ca [vizibilitatea filelor și widgeturilor](/ro/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility). Acestea pot citi `device`, `currentRole` (de exemplu, `currentRole.universalIdentifier`), `currentWorkspaceMember`, `featureFlags` și `permissionFlags`. O regulă care citește `currentRecord` este respinsă, deoarece bara laterală nu are nicio înregistrare curentă.
+
+Regulile de vizibilitate ascund doar intrările din bara laterală. Membrii pot deschide în continuare pagina prin URL; utilizați [roluri](/ro/developers/extend/apps/config/roles) pentru a controla accesul. Regulile necesită indicatorul de funcționalitate al spațiului de lucru `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`.
 
 <Note>
   **Capcană frecventă:** crearea unui obiect fără un element de meniu de navigare asociat face ca acel obiect să fie inaccesibil din bara laterală. Dacă nu este un obiect tehnic/intern, fiecare obiect personalizat ar trebui să aibă o intrare în bara laterală care să indice către acesta.
