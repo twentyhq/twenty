@@ -13,6 +13,8 @@
 }
 
 .root .chip {
+  position: relative;
+
   &[data-selected] {
     background: var(--t-accent-transparent);
     box-shadow: 0 0 0 1px var(--t-accent-accent9);
@@ -30,6 +32,22 @@
 
 .remove {
   margin-inline-end: calc(-1 * var(--t-spacing-1));
+
+  @include hover-capable {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    margin-inline-end: 0;
+    opacity: 0;
+    backdrop-filter: var(--t-blur-light);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+}
+
+.chip:hover .remove,
+.chip:focus-within .remove {
+  opacity: 1;
 }
 
 .input {
