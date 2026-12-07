@@ -197,7 +197,7 @@ describe('Application lifecycle hooks around a grant approval', () => {
     ).toEqual([]);
   });
 
-  it('enqueues the post-permissions-approval hook with the approved version', async () => {
+  it('enqueues the post-permissions-approval hook with the approved version and permissions', async () => {
     const { errors } = await approveApplicationPendingPermissions({
       applicationId,
       applicationVersion: '2.0.0',
@@ -208,7 +208,25 @@ describe('Application lifecycle hooks around a grant approval', () => {
       await findEnqueuedHookPayload(
         POST_PERMISSIONS_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
       ),
-    ).toEqual([{ approvedVersion: '2.0.0' }]);
+    ).toEqual([
+      {
+        approvedVersion: '2.0.0',
+        approvedPermissions: {
+          recordsPermissions: {
+            allRecords: [],
+            objects: [
+              {
+                objectUniversalIdentifier:
+                  STANDARD_OBJECTS.company.universalIdentifier,
+                recordsPermissions: ['CAN_READ_ALL_RECORDS'],
+              },
+            ],
+          },
+          settings: [],
+          permissionFlagUniversalIdentifiers: [],
+        },
+      },
+    ]);
   });
 
   it('tells the post-install hook of an upgrade with nothing pending that its access is in place', async () => {

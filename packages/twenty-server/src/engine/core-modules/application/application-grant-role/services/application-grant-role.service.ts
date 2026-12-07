@@ -237,6 +237,7 @@ export class ApplicationGrantRoleService {
         workspaceId,
         flatApplication,
         approvedVersion: applicationVersion,
+        approvedPermissions: pendingPermissions,
       },
     );
   }

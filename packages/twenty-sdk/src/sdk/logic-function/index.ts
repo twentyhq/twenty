@@ -17,6 +17,9 @@ export type {
 } from '@/sdk/define/logic-functions/install-payload-type';
 
 export type {
+  ApprovedPermissions,
+  ApprovedRecordsPermission,
+  ApprovedSettingsPermission,
   PostPermissionsApprovalHandler,
   PostPermissionsApprovalPayload,
 } from '@/sdk/define/logic-functions/post-permissions-approval-payload-type';

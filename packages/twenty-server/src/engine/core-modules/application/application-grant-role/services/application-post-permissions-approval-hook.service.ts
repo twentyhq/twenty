@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { type ApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-pending-permissions.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LOGIC_FUNCTION_QUEUE_RETRY_BACKOFF } from 'src/engine/core-modules/logic-function/logic-function-trigger/constants/logic-function-queue-retry-backoff.constant';
 import {
@@ -28,6 +29,7 @@ export class ApplicationPostPermissionsApprovalHookService {
     workspaceId,
     flatApplication,
     approvedVersion,
+    approvedPermissions,
   }: {
     workspaceId: string;
     flatApplication: Pick<
@@ -35,6 +37,7 @@ export class ApplicationPostPermissionsApprovalHookService {
       'universalIdentifier' | 'postPermissionsApprovalLogicFunctionId'
     >;
     approvedVersion: string;
+    approvedPermissions: ApplicationGrantRolePendingPermissions;
   }): Promise<void> {
     if (!isDefined(flatApplication.postPermissionsApprovalLogicFunctionId)) {
       return;
@@ -47,7 +50,7 @@ export class ApplicationPostPermissionsApprovalHookService {
           logicFunctionId:
             flatApplication.postPermissionsApprovalLogicFunctionId,
           workspaceId,
-          payload: { approvedVersion },
+          payload: { approvedVersion, approvedPermissions },
         },
         {
           workspaceId,
