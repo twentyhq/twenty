@@ -7,7 +7,7 @@
 # What it does:
 #   1. Starts Postgres + Redis (local services or Docker, auto-detected)
 #   2. Creates 'default' and 'test' databases
-#   3. Copies .env.example -> .env for front and server
+#   3. Copies .env.example -> .env for front and server when .env is missing
 #   4. Initializes database schema (runs migrations) when not already present
 #
 # Usage (from repo root):
@@ -233,24 +233,21 @@ run_psql 'CREATE DATABASE "test";'
 ok "Databases 'default' and 'test' ready"
 
 # =============================================================================
-# 3. Environment files (via Nx when available, fallback to cp)
+# 3. Environment files (created when missing, existing ones are kept)
 # =============================================================================
 info "Setting up .env files..."
 cd "$REPO_ROOT"
 
-if command -v npx &>/dev/null && [ -d node_modules ]; then
-  npx nx reset:env twenty-front
-  npx nx reset:env twenty-server
-else
-  for pkg in twenty-front twenty-server; do
-    src="packages/$pkg/.env.example"
-    dst="packages/$pkg/.env"
-    if [ -f "$src" ] && [ ! -f "$dst" ]; then
-      cp "$src" "$dst"
-      ok "$pkg/.env created"
-    fi
-  done
-fi
+for pkg in twenty-front twenty-server; do
+  src="packages/$pkg/.env.example"
+  dst="packages/$pkg/.env"
+  if [ -f "$dst" ]; then
+    ok "$pkg/.env already exists, kept as is"
+  elif [ -f "$src" ]; then
+    cp "$src" "$dst"
+    ok "$pkg/.env created"
+  fi
+done
 
 # =============================================================================
 # 4. Initialize database schema
