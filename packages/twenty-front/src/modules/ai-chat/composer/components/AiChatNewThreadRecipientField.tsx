@@ -28,6 +28,8 @@ import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState'
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AutocompleteRoot } from '@/ui/input/components/AutocompleteRoot';
 import { useChipSelection } from '@/ui/input/hooks/useChipSelection';
+import { useChipSelectionKeyDown } from '@/ui/input/hooks/useChipSelectionKeyDown';
+import { useChipSelectionNavigation } from '@/ui/input/hooks/useChipSelectionNavigation';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -108,11 +110,14 @@ export const AiChatNewThreadRecipientField = () => {
   const {
     chipSelectionAnnouncement,
     selectedChipIndices,
+    selectionFocusIndex,
+    selectionAnchorIndex,
     clearChipSelection,
+    selectChipRange,
     selectChipAtIndex,
     toggleChipSelectionAtIndex,
     extendChipSelectionToIndex,
-    handleChipSelectionKeyDown,
+    removeSelectedChips,
   } = useChipSelection({
     chipKeys,
     getChipLabel: (chipKey) => {
@@ -151,6 +156,24 @@ export const AiChatNewThreadRecipientField = () => {
             : current.channelId,
       }));
     },
+  });
+  const { moveChipSelection, extendChipSelection } = useChipSelectionNavigation(
+    {
+      chipKeys,
+      selectionFocusIndex,
+      selectionAnchorIndex,
+      selectChipRange,
+      clearChipSelection,
+    },
+  );
+  const { handleChipSelectionKeyDown } = useChipSelectionKeyDown({
+    chipKeys,
+    selectedChipIndices,
+    selectionFocusIndex,
+    clearChipSelection,
+    removeSelectedChips,
+    moveChipSelection,
+    extendChipSelection,
   });
   const selectedChipKeys = new Set(
     selectedChipIndices.map((chipIndex) => chipKeys[chipIndex]),

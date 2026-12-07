@@ -6,6 +6,8 @@ import { getEmailRecipientKey } from '@/activities/emails/recipients/utils/getEm
 import { mergeEmailRecipients } from '@/activities/emails/recipients/utils/mergeEmailRecipients';
 import { parseEmailRecipients } from '@/activities/emails/recipients/utils/parseEmailRecipients';
 import { useChipSelection } from '@/ui/input/hooks/useChipSelection';
+import { useChipSelectionKeyDown } from '@/ui/input/hooks/useChipSelectionKeyDown';
+import { useChipSelectionNavigation } from '@/ui/input/hooks/useChipSelectionNavigation';
 import { toSpliced } from '~/utils/array/toSpliced';
 
 type UseEmailRecipientsFieldArgs = {
@@ -38,14 +40,13 @@ export const useEmailRecipientsField = ({
     chipSelectionAnnouncement,
     selectedChipIndices,
     selectionFocusIndex,
+    selectionAnchorIndex,
     clearChipSelection,
+    selectChipRange,
     selectChipAtIndex,
     extendChipSelectionToIndex,
     toggleChipSelectionAtIndex,
     removeSelectedChips,
-    moveChipSelection,
-    extendChipSelection,
-    handleChipSelectionKeyDown,
   } = useChipSelection({
     chipKeys: recipientKeys,
     getChipLabel: (chipKey) => {
@@ -60,6 +61,26 @@ export const useEmailRecipientsField = ({
         recipients.filter((_recipient, index) => !removedIndices.has(index)),
       );
     },
+  });
+
+  const { moveChipSelection, extendChipSelection } = useChipSelectionNavigation(
+    {
+      chipKeys: recipientKeys,
+      selectionFocusIndex,
+      selectionAnchorIndex,
+      selectChipRange,
+      clearChipSelection,
+    },
+  );
+
+  const { handleChipSelectionKeyDown } = useChipSelectionKeyDown({
+    chipKeys: recipientKeys,
+    selectedChipIndices,
+    selectionFocusIndex,
+    clearChipSelection,
+    removeSelectedChips,
+    moveChipSelection,
+    extendChipSelection,
   });
 
   const flashChip = (chipKey: string) => {
