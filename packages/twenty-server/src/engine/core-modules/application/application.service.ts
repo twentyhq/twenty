@@ -4,6 +4,7 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { FileFolder, type IframeMediaPermission } from 'twenty-shared/types';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type DataSource,
@@ -53,6 +54,11 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
+import { type ReachableApplications } from 'src/engine/core-modules/application/types/reachable-applications.type';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
+import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 @Injectable()
 export class ApplicationService {
@@ -86,6 +92,7 @@ export class ApplicationService {
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
     private readonly applicationLookupService: ApplicationLookupService,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async findApplicationRoleId(
@@ -216,6 +223,29 @@ export class ApplicationService {
     }
 
     return flatApplication;
+  }
+
+  async getReadableApplications(
+    authContext: WorkspaceAuthContext,
+  ): Promise<ReachableApplications> {
+    const reachableApplications = getReachableApplications({
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
+      operation: 'read',
+      workspaceCustomApplicationId:
+        authContext.workspace.workspaceCustomApplicationId,
+    });
+
+    if (
+      reachableApplications.type === 'all' ||
+      (await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.APPLICATIONS,
+      }))
+    ) {
+      return { type: 'all' };
+    }
+
+    return reachableApplications;
   }
 
   async findReadableInstalledFlatApplication({

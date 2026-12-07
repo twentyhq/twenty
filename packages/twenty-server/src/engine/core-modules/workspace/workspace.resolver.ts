@@ -24,8 +24,6 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { fromFlatApplicationToApplicationDto } from 'src/engine/core-modules/application/utils/from-flat-application-to-application-dto.util';
-import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
-import { getReadableApplications } from 'src/engine/core-modules/application/utils/get-readable-applications.util';
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -433,15 +431,8 @@ export class WorkspaceResolver {
           },
         );
 
-      const readableApplications = await getReadableApplications({
-        callingApplication: getCallingApplicationFromAuthContext(authContext),
-        workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
-        hasApplicationsPermissionFlag: () =>
-          this.settingPermissionsService.hasPermissionFlag({
-            authContext,
-            permissionFlag: PermissionFlagType.APPLICATIONS,
-          }),
-      });
+      const readableApplications =
+        await this.applicationService.getReadableApplications(authContext);
 
       if (
         readableApplications.type === 'own' &&
@@ -467,15 +458,7 @@ export class WorkspaceResolver {
   ): Promise<ApplicationDTO[]> {
     const [flatApplications, readableApplications] = await Promise.all([
       this.applicationService.findManyInstalledFlatApplications(workspace.id),
-      getReadableApplications({
-        callingApplication: getCallingApplicationFromAuthContext(authContext),
-        workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
-        hasApplicationsPermissionFlag: () =>
-          this.settingPermissionsService.hasPermissionFlag({
-            authContext,
-            permissionFlag: PermissionFlagType.APPLICATIONS,
-          }),
-      }),
+      this.applicationService.getReadableApplications(authContext),
     ]);
 
     return flatApplications
