@@ -117,13 +117,13 @@ export class FlatObjectPermissionValidatorService {
         universalIdentifiers:
           referencedRole?.objectPermissionUniversalIdentifiers ?? [],
       }).filter(
-        (op) =>
-          isDefined(op) &&
-          op.roleUniversalIdentifier ===
+        (existingObjectPermission) =>
+          isDefined(existingObjectPermission) &&
+          existingObjectPermission.roleUniversalIdentifier ===
             flatObjectPermissionToValidate.roleUniversalIdentifier &&
-          op.objectMetadataUniversalIdentifier ===
+          existingObjectPermission.objectMetadataUniversalIdentifier ===
             flatObjectPermissionToValidate.objectMetadataUniversalIdentifier &&
-          op.universalIdentifier !==
+          existingObjectPermission.universalIdentifier !==
             flatObjectPermissionToValidate.universalIdentifier,
       );
 
@@ -255,13 +255,13 @@ export class FlatObjectPermissionValidatorService {
               referencedRole?.objectPermissionUniversalIdentifiers ?? [],
           })
     ).filter(
-      (op) =>
-        isDefined(op) &&
-        op.roleUniversalIdentifier ===
+      (existingObjectPermission) =>
+        isDefined(existingObjectPermission) &&
+        existingObjectPermission.roleUniversalIdentifier ===
           updatedFlatObjectPermission.roleUniversalIdentifier &&
-        op.objectMetadataUniversalIdentifier ===
+        existingObjectPermission.objectMetadataUniversalIdentifier ===
           updatedFlatObjectPermission.objectMetadataUniversalIdentifier &&
-        op.universalIdentifier !== universalIdentifier,
+        existingObjectPermission.universalIdentifier !== universalIdentifier,
     );
 
     if (duplicateForSameRoleAndObject.length > 0) {
