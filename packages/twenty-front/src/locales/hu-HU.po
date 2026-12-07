@@ -15301,6 +15301,11 @@ msgstr "Front komponensek"
 msgid "Front Components"
 msgstr "Front komponensek"
 
+#. js-lingui-id: b+XLry
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Front components in iframes"
+msgstr "Front-komponensek iframe-ekben"
+
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
@@ -19543,6 +19548,11 @@ msgstr "Maximális értékek"
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
 msgid "MCP"
 msgstr "MCP"
+
+#. js-lingui-id: pSJSrK
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "MCP Apps"
+msgstr "MCP-alkalmazások"
 
 #. js-lingui-id: KFatQ9
 #: src/modules/settings/mcp/components/SettingsMcpSetup.tsx
@@ -26197,6 +26207,11 @@ msgstr "Átnevezés minden nyelven"
 msgid "Rename group"
 msgstr "Csoport átnevezése"
 
+#. js-lingui-id: CdbMM0
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
+msgstr "Az alkalmazás Front-komponenseinek megjelenítése sandboxolt iframe-ben worker helyett. A kamera- és mikrofonrögzítés ott még nem érhető el."
+
 #. js-lingui-id: cwObXL
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Rendering preview…"
@@ -29086,6 +29101,11 @@ msgstr "Részletek megjelenítése"
 #: src/modules/views/components/ViewFieldsSearchDropdownSection.tsx
 msgid "Show field"
 msgstr "Mező megjelenítése"
+
+#. js-lingui-id: USk6gH
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
+msgstr "Az MCP-alkalmazásokat támogató MI-ügyfelekben, például a Claude-ban és a ChatGPT-ben, előtérbeli összetevőket jelenít meg, amikor egy eszköz ilyet jelenít meg."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
