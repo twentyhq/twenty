@@ -24,7 +24,7 @@ export const useFieldsWidgetGroups = ({
   viewId,
   objectNameSingular,
 }: UseFieldsWidgetGroupsParams) => {
-  const { view } = useViewById(viewId);
+  const { view, isViewLoading } = useViewById(viewId);
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
@@ -44,7 +44,7 @@ export const useFieldsWidgetGroups = ({
     groups: FieldsWidgetGroup[];
     displayMode: FieldsWidgetDisplayMode;
   }>(() => {
-    if (!isDefined(objectMetadataItem)) {
+    if (!isDefined(objectMetadataItem) || isViewLoading) {
       return { groups: [], displayMode: 'grouped' };
     }
 
@@ -91,6 +91,7 @@ export const useFieldsWidgetGroups = ({
             name: group.name,
             position: group.position,
             isVisible: group.isVisible,
+            isCollapsedByDefault: group.isCollapsedByDefault,
             fields,
           };
         })
@@ -132,6 +133,7 @@ export const useFieldsWidgetGroups = ({
                   name: '',
                   position: 0,
                   isVisible: true,
+                  isCollapsedByDefault: false,
                   fields,
                 },
               ]
@@ -156,6 +158,7 @@ export const useFieldsWidgetGroups = ({
     visibleFields,
     labelIdentifierFieldMetadataItem,
     view,
+    isViewLoading,
     viewId,
     workspaceCustomApplicationId,
     // oxlint-disable-next-line react-hooks/exhaustive-deps

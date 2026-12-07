@@ -1,3 +1,5 @@
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
@@ -45,7 +47,6 @@ import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/a
 import { AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
-import { InboxObjectNamesResolverService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-object-names-resolver.service';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -85,13 +86,13 @@ export class AgentChatSharingService {
     private readonly rolePermissionsService: RolePermissionsService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly channelGrantService: AgentChatChannelGrantService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
     private readonly channelRepository: WorkspaceScopedRepository<AgentChatChannelEntity>,
     @InjectRepository(UserWorkspaceEntity)
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     @InjectAgentHistoryRepository('agentMessage')
     private readonly agentMessageRepository: AgentHistoryRepository<AgentMessageWorkspaceEntity>,
-    private readonly inboxObjectNamesResolverService: InboxObjectNamesResolverService,
   ) {}
 
   // TODO(@FelixMalfait): remove once 2.51 leaves the cross-upgrade window. Until
@@ -278,6 +279,13 @@ export class AgentChatSharingService {
   }: AgentChatThreadAccessArgs & {
     memberIds: string[];
   }): Promise<string[]> {
+    if (await this.threadAccessService.isRuleAccessEnabled(args.workspaceId)) {
+      return this.findEligibleParticipantWorkspaceMemberIds({
+        ...args,
+        memberIds,
+      });
+    }
+
     const chatMemberIds = await this.filterMemberIds(memberIds, (memberId) =>
       this.getAuthContextOrThrow({
         workspaceId: args.workspaceId,
@@ -367,6 +375,21 @@ export class AgentChatSharingService {
       return [];
     }
 
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      const directMessageMemberIds = await this.findDirectMessageMemberIds({
+        workspaceId,
+        threadId,
+        transactionScope,
+      });
+
+      return candidateMemberIds.filter(
+        (memberId) =>
+          memberIdsWithAiAccess.has(memberId) &&
+          (!isDefined(directMessageMemberIds) ||
+            directMessageMemberIds.includes(memberId)),
+      );
+    }
+
     const threadFlatObjectMetadata =
       await this.getThreadObjectMetadata(workspaceId);
     const canManageSharing =
@@ -424,6 +447,38 @@ export class AgentChatSharingService {
     );
   }
 
+  private async findDirectMessageMemberIds({
+    workspaceId,
+    threadId,
+    transactionScope,
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    transactionScope?: WorkspaceTransactionScope;
+  }): Promise<(string | null | undefined)[] | undefined> {
+    const where = { id: threadId };
+    const thread = isDefined(transactionScope)
+      ? await transactionScope
+          .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+            'inboxThread',
+          )
+          .findOne({ where })
+      : await this.threadRepository.findOne(workspaceId, { where });
+
+    if (!isDefined(thread)) {
+      return throwAgentChatThreadNotFound();
+    }
+
+    if (
+      thread.conversationType !== AgentChatThreadConversationType.DIRECT_MESSAGE
+    ) {
+      return undefined;
+    }
+
+    return [
+      thread.directMessageFirstWorkspaceMemberId,
+      thread.directMessageSecondWorkspaceMemberId,
+    ];
+  }
+
   async createThread(args: {
     workspaceId: string;
     workspaceMemberId: string;
@@ -440,18 +495,16 @@ export class AgentChatSharingService {
     }) => Promise<void>;
   }): Promise<AgentChatThreadWorkspaceEntity> {
     const authContext = await this.getAuthContextOrThrow(args);
-    const objectMetadata = await this.getThreadObjectMetadata(args.workspaceId);
     const participantObjectMetadata = await this.getParticipantObjectMetadata(
       args.workspaceId,
     );
+    const isRuleAccessEnabled =
+      await this.threadAccessService.isRuleAccessEnabled(args.workspaceId);
 
     await this.validateThreadCreationIsPermitted({
       authContext,
       updatedColumns: isDefined(args.title) ? ['title'] : [],
     });
-
-    const { agentChatThread: threadObjectName } =
-      await this.inboxObjectNamesResolverService.resolve(args.workspaceId);
 
     return this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
@@ -470,7 +523,7 @@ export class AgentChatSharingService {
         });
         const threadRepository =
           transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-            threadObjectName,
+            'inboxThread',
             { shouldSkipEventEmission: true },
           );
         const threadId = args.id ?? randomUUID();
@@ -481,39 +534,13 @@ export class AgentChatSharingService {
           workspaceMemberId: authContext.workspaceMemberId,
           ...(isDefined(args.channelId) ? { channelId: args.channelId } : {}),
         });
-        await this.privateRecordSystemWriteService.setRecordsPrivacy({
-          workspaceId: args.workspaceId,
-          objectMetadataId: objectMetadata.id,
-          recordIds: [threadId],
-          isPrivate: true,
-          transactionScope,
-        });
-        await this.recordShareSystemWriteService.deleteRecordSharesByRecordIds({
-          workspaceId: args.workspaceId,
-          objectMetadataId: objectMetadata.id,
-          recordIds: [threadId],
-          transactionScope,
-        });
-        await this.recordShareSystemWriteService.insertRecordShares({
-          workspaceId: args.workspaceId,
-          recordShares: [
-            {
-              objectMetadataId: objectMetadata.id,
-              recordId: threadId,
-              principalId: authContext.workspaceMemberId,
-              principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-              accessLevel: RecordShareAccessLevel.FULL,
-              rowCause: RecordShareRowCause.OWNER,
-              sourceId: threadId,
-            },
-          ],
-          transactionScope,
-        });
-        if (isDefined(args.channelId)) {
-          await this.channelGrantService.replaceRuleGrantsInTransaction({
+        if (!isRuleAccessEnabled) {
+          await this.shareCreatedThreadWithOwner({
             transactionScope,
             workspaceId: args.workspaceId,
-            scope: { threadIds: [threadId] },
+            workspaceMemberId: authContext.workspaceMemberId,
+            threadId,
+            channelId: args.channelId,
           });
         }
         await this.setUpCreatedThreadsInboxState({
@@ -543,22 +570,68 @@ export class AgentChatSharingService {
     );
   }
 
-  private async validateThreadCreationIsPermitted({
+  // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
+  private async shareCreatedThreadWithOwner({
+    transactionScope,
+    workspaceId,
+    workspaceMemberId,
+    threadId,
+    channelId,
+  }: AgentChatThreadAccessArgs & {
+    transactionScope: WorkspaceTransactionScope;
+    channelId?: string;
+  }): Promise<void> {
+    const objectMetadata = await this.getThreadObjectMetadata(workspaceId);
+
+    await this.privateRecordSystemWriteService.setRecordsPrivacy({
+      workspaceId,
+      objectMetadataId: objectMetadata.id,
+      recordIds: [threadId],
+      isPrivate: true,
+      transactionScope,
+    });
+    await this.recordShareSystemWriteService.deleteRecordSharesByRecordIds({
+      workspaceId,
+      objectMetadataId: objectMetadata.id,
+      recordIds: [threadId],
+      transactionScope,
+    });
+    await this.recordShareSystemWriteService.insertRecordShares({
+      workspaceId,
+      recordShares: [
+        {
+          objectMetadataId: objectMetadata.id,
+          recordId: threadId,
+          principalId: workspaceMemberId,
+          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
+          accessLevel: RecordShareAccessLevel.FULL,
+          rowCause: RecordShareRowCause.OWNER,
+          sourceId: threadId,
+        },
+      ],
+      transactionScope,
+    });
+
+    if (isDefined(channelId)) {
+      await this.channelGrantService.replaceRuleGrantsInTransaction({
+        transactionScope,
+        workspaceId,
+        scope: { threadIds: [threadId] },
+      });
+    }
+  }
+
+  private validateThreadCreationIsPermitted({
     authContext,
     updatedColumns,
   }: {
     authContext: UserWorkspaceAuthContext;
     updatedColumns: string[];
   }): Promise<void> {
-    const { agentChatThread: threadObjectName } =
-      await this.inboxObjectNamesResolverService.resolve(
-        authContext.workspace.id,
-      );
-
     return this.workspaceOrmManager.executeInWorkspaceContext(
       () =>
         this.workspaceOrmManager
-          .getRepository(threadObjectName)
+          .getRepository('inboxThread')
           .validateWriteIsPermitted({
             operationType: 'create',
             columnsToReturn: ['id'],
@@ -580,6 +653,8 @@ export class AgentChatSharingService {
 
     const participantObjectMetadataId =
       await this.getParticipantObjectMetadataId(args.workspaceId);
+    const isRuleAccessEnabled =
+      await this.threadAccessService.isRuleAccessEnabled(args.workspaceId);
 
     return this.threadRepository.query(
       args.workspaceId,
@@ -607,6 +682,29 @@ export class AgentChatSharingService {
           return null;
         }
 
+        if (isRuleAccessEnabled) {
+          const insertedParticipants = await manager.query<{ id: string }[]>(
+            `INSERT INTO ${table('agentChatThreadParticipant')} ("threadId", "workspaceMemberId", "lastReadAt", "isSubscribed")
+             VALUES ($1, $2, clock_timestamp(), false)
+             ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING
+             RETURNING id`,
+            [thread.id, authContext.workspaceMemberId],
+          );
+          await this.threadAccessService.recomputeThreadsAccess({
+            workspaceId: args.workspaceId,
+            threadIds: [thread.id],
+            participantIds: insertedParticipants.map(({ id }) => id),
+            transactionScope: {
+              workspaceId: args.workspaceId,
+              executeRawQuery: (sql, parameters = []) =>
+                manager.query(sql, parameters),
+            },
+          });
+
+          return thread;
+        }
+
+        // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
         const ownerGrantCount = await backfillWorkspaceChatThreadOwnerGrants({
           manager,
           workspaceId: args.workspaceId,
@@ -666,16 +764,14 @@ export class AgentChatSharingService {
     isArchived?: boolean;
     isSubscribed?: boolean;
   }): Promise<string[]> {
-    const inboxObjectNamesByLegacyName =
-      await this.inboxObjectNamesResolverService.resolve(workspaceId);
     const threadRepository =
       transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-        inboxObjectNamesByLegacyName.agentChatThread,
+        'inboxThread',
         { shouldSkipEventEmission: true },
       );
     const participantRepository =
       transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
-        inboxObjectNamesByLegacyName.agentChatThreadParticipant,
+        'inboxThreadParticipant',
         { shouldSkipEventEmission: true },
       );
     const setUpAt = new Date().toISOString();
@@ -701,10 +797,23 @@ export class AgentChatSharingService {
         })),
         { onConflictDoNothing: true },
       );
+
     const insertedParticipantIds: string[] = insertedParticipants.map(
       ({ id }) => id,
     );
 
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      await this.threadAccessService.recomputeThreadsAccess({
+        workspaceId,
+        threadIds: setUpThreadIds,
+        participantIds: insertedParticipantIds,
+        transactionScope,
+      });
+
+      return setUpThreadIds;
+    }
+
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     await this.privateRecordSystemWriteService.setRecordsPrivacy({
       workspaceId,
       objectMetadataId: participantObjectMetadata.id,
@@ -823,23 +932,19 @@ export class AgentChatSharingService {
   }
 
   // must run inside the caller's workspace context, whose principals are already preloaded
-  private async findThreadIdsGrantedForOperation({
+  private findThreadIdsGrantedForOperation({
     threadIds,
     operationType,
   }: {
     threadIds: string[];
     operationType: ObjectRecordsOperationType;
   }): Promise<Set<string>> {
-    const { authContext, permissionsPrincipals, objectIdByNameSingular } =
+    const { permissionsPrincipals, objectIdByNameSingular } =
       getWorkspaceContext();
-    const { agentChatThread: threadObjectName } =
-      await this.inboxObjectNamesResolverService.resolve(
-        authContext.workspace.id,
-      );
 
     return this.recordPermissionsReadService.filterGrantedRecordIds({
       principals: permissionsPrincipals,
-      objectMetadataId: objectIdByNameSingular[threadObjectName],
+      objectMetadataId: objectIdByNameSingular.inboxThread,
       recordIds: threadIds,
       operationType,
     });

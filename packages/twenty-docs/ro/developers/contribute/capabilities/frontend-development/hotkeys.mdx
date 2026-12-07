@@ -8,175 +8,131 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Atunci când aveți nevoie să ascultați o comandă rapidă, în mod normal ați folosi evenimentul `onKeyDown`.
 
-În `twenty-front` totuși, s-ar putea să aveți conflicte între aceleași comenzi rapide folosite în componente diferite, montate simultan.
+Totuși, în `twenty-front`, aceeași comandă rapidă poate fi utilizată de mai multe componente montate în același timp.
 
-De exemplu, dacă aveți o pagină care ascultă tasta Enter, și un modal care ascultă aceeași tastă, cu o componentă Select în interiorul acelui modal care ascultă și ea tasta Enter, s-ar putea să apară un conflict când toate sunt montate simultan.
+De exemplu, o pagină care ascultă Enter, un modal deasupra ei care ascultă Enter și un selector din acel modal care ascultă, de asemenea, Enter. Ar trebui să reacționeze doar elementul cu care interacționează utilizatorul.
 
-## Hook-ul `useScopedHotkeys`
+Twenty rezolvă acest lucru cu o **stivă de focus** și două hook-uri bazate pe [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app/docs/intro):
 
-Pentru a gestiona această problemă, avem un hook personalizat care face posibilă ascultarea comenzilor rapide fără niciun conflict.
+* `useHotkeysOnFocusedElement`: se declanșează numai când un anumit element de focus se află în vârful stivei de focus.
+* `useGlobalHotkeys`: se declanșează indiferent de focus, cu excepția cazului în care elementul focalizat dezactivează comenzile rapide globale.
 
-Îl așezați într-o componentă și va asculta comenzile rapide doar când componenta este montată ȘI când **domeniul comenzii rapide** specificat este activ.
+## Stiva de focus
 
-## Cum detectezi scurtăturile de la tastatură în practică?
+Stiva de focus este un atom Jotai (`focusStackState`) care conține o listă ordonată de elemente de focus. Ultimul element este cel care are focus în prezent.
 
-Sunt două etape implicate în configurarea ascultării comenzilor rapide:
+Fiecare element are:
 
-1. Setați [domeniul comenzii rapide](#what-is-a-hotkey-scope-) care va asculta comenzi rapide
-2. Folosiți `useScopedHotkeys` pentru a asculta comenzile rapide
+* un `focusId`, identificatorul de care sunt asociate comenzile rapide
+* o `component` cu un `type` (un `FocusComponentType`, precum `MODAL`, `DROPDOWN` sau `SIDE_PANEL`) și un `instanceId`
+* o `globalHotkeysConfig` care decide ce comenzi rapide globale rămân active cât timp acest element are focus
 
-Setarea domeniilor comenzilor rapide este necesară chiar și în paginile simple, deoarece alte elemente ale UI, cum ar fi meniul din stânga sau meniul de comandă, s-ar putea să asculte și ele comenzi rapide.
+Nu scrieți niciodată direct în atom. Utilizați hook-urile din `@/ui/utilities/focus/hooks`:
 
-## Cazuri de utilizare pentru comenzi rapide
+| Hook                                                  | Utilizați-l pentru a                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `usePushFocusItemToFocusStack`                        | Oferi focus unui element. Adăugarea unui `focusId` existent îl mută în vârf.            |
+| `useRemoveFocusItemFromFocusStackById`                | Eliberați focusul când elementul se închide.                                            |
+| `useRemoveFocusItemFromFocusStackOnUnmount`           | Eliberați automat focusul când componenta este demontată.                               |
+| `useRemoveLastFocusItemFromFocusStackByComponentType` | Eliberați ultimul element al unui anumit tip de componentă.                             |
+| `useResetFocusStackToFocusItem`                       | Înlocuiți întreaga stivă cu un singur element, de exemplu când navigați către o pagină. |
 
-În general, veți avea două cazuri de utilizare care necesită comenzi rapide:
+Paginile folosesc ID-urile din enum-ul `PageFocusId` (`RecordIndex`, `RecordShowPage`, `Settings`, ...) ca ID de focalizare.
 
-1. Într-o pagină sau componentă montată într-o pagină
-2. Într-o componentă de tip modal care preia focusul datorită unei acțiuni a utilizatorului
+## Ascultarea comenzilor rapide pe un element focalizat
 
-Al doilea caz de utilizare poate apărea recursiv: un dropdown într-un modal, de exemplu.
-
-### Ascultarea comenzilor rapide într-o pagină
-
-Exemplu:
-
-```tsx
-const PageListeningEnter = () => {
-  const {
-    setHotkeyScopeAndMemorizePreviousScope,
-    goBackToPreviousHotkeyScope,
-  } = usePreviousHotkeyScope();
-
-  // 1. Set the hotkey scope in a useEffect
-  useEffect(() => {
-    setHotkeyScopeAndMemorizePreviousScope(
-      ExampleHotkeyScopes.ExampleEnterPage,
-    );
-
-    // Revert to the previous hotkey scope when the component is unmounted
-    return () => {
-      goBackToPreviousHotkeyScope();
-    };
-  }, [goBackToPreviousHotkeyScope, setHotkeyScopeAndMemorizePreviousScope]);
-
-  // 2. Use the useScopedHotkeys hook
-  useScopedHotkeys(
-    Key.Enter,
-    () => {
-      // Some logic executed on this page when the user presses Enter
-      // ...
-    },
-    ExampleHotkeyScopes.ExampleEnterPage,
-  );
-
-  return <div>My page that listens for Enter</div>;
-};
-```
-
-### Ascultarea comenzilor rapide într-o componentă de tip modal
-
-În acest exemplu vom folosi o componentă modal care ascultă tasta Escape pentru a-i spune părintelui să o închidă.
-
-Aici interacțiunea utilizatorului modifică domeniul.
+Adăugați un element de focus când elementul se deschide, eliberați-l când se închide și asociați comenzile rapide cu `focusId`-ul său:
 
 ```tsx
+const MY_MODAL_FOCUS_ID = 'my-modal';
+
 const ExamplePageWithModal = () => {
-  const [showModal, setShowModal] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const {
-    setHotkeyScopeAndMemorizePreviousScope,
-    goBackToPreviousHotkeyScope,
-  } = usePreviousHotkeyScope();
+  const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
+  const { removeFocusItemFromFocusStackById } =
+    useRemoveFocusItemFromFocusStackById();
 
   const handleOpenModalClick = () => {
-    // 1. Set the hotkey scope when user opens the modal
-    setShowModal(true);
-    setHotkeyScopeAndMemorizePreviousScope(
-      ExampleHotkeyScopes.ExampleModal,
-    );
+    setIsModalOpen(true);
+    pushFocusItemToFocusStack({
+      focusId: MY_MODAL_FOCUS_ID,
+      component: {
+        type: FocusComponentType.MODAL,
+        instanceId: MY_MODAL_FOCUS_ID,
+      },
+    });
   };
 
   const handleModalClose = () => {
-    // 1. Revert to the previous hotkey scope when the modal is closed
-    setShowModal(false);
-    goBackToPreviousHotkeyScope();
+    setIsModalOpen(false);
+    removeFocusItemFromFocusStackById({ focusId: MY_MODAL_FOCUS_ID });
   };
 
-  return <div>
-    <h1>My page with a modal</h1>
-    <button onClick={handleOpenModalClick}>Open modal</button>
-    {showModal && <MyModalComponent onClose={handleModalClose} />}
-  </div>;
-};
-```
-
-Apoi în componenta modal:
-
-```tsx
-const MyDropdownComponent = ({ onClose }: { onClose: () => void }) => {
-  // 2. Use the useScopedHotkeys hook to listen for Escape.
-  // Note that escape is a common hotkey that could be used by many other components
-  // So it's important to use a hotkey scope to avoid conflicts
-  useScopedHotkeys(
-    Key.Escape,
-    () => {
-      onClose()
-    },
-    ExampleHotkeyScopes.ExampleModal,
+  return (
+    <>
+      <button onClick={handleOpenModalClick}>Open modal</button>
+      {isModalOpen && <MyModal onClose={handleModalClose} />}
+    </>
   );
-
-  return <div>My modal component</div>;
 };
 ```
 
-Este important să folosiți acest tipar când nu sunteți sigur că doar utilizând un useEffect la montare/demontare va fi suficient pentru a evita conflictele.
-
-Aceste conflicte pot fi greu de depanat și s-ar putea să apară mai des decât credeți cu useEffects.
-
-## Ce este un domeniu al comenzilor rapide?
-
-Un domeniu al comenzilor rapide este un șir de caractere care reprezintă un context în care comenzile rapide sunt active. Este în general codificat sub forma unui enum.
-
-Când schimbați domeniul comenzii rapide, comenzile rapide care ascultă acest domeniu vor fi activate, iar cele care ascultă alte domenii vor fi dezactivate.
-
-Puteți seta doar un singur domeniu la un moment dat.
-
-Ca exemplu, domeniile comenzilor rapide pentru fiecare pagină sunt definite în enumul `PageHotkeyScope`:
+Apoi, în modal:
 
 ```tsx
-export enum PageHotkeyScope {
-  Settings = 'settings',
-  CreateWorkspace = 'create-workspace',
-  SignInUp = 'sign-in-up',
-  CreateProfile = 'create-profile',
-  PlanRequired = 'plan-required',
-  ShowPage = 'show-page',
-  PersonShowPage = 'person-show-page',
-  CompanyShowPage = 'company-show-page',
-  CompaniesPage = 'companies-page',
-  PeoplePage = 'people-page',
-  OpportunitiesPage = 'opportunities-page',
-  ProfilePage = 'profile-page',
-  WorkspaceMemberPage = 'workspace-member-page',
-  TaskPage = 'task-page',
-}
+const MyModal = ({ onClose }: { onClose: () => void }) => {
+  useHotkeysOnFocusedElement({
+    keys: [Key.Escape],
+    callback: onClose,
+    focusId: MY_MODAL_FOCUS_ID,
+    dependencies: [onClose],
+  });
+
+  return <div>My modal</div>;
+};
 ```
 
-Intern, domeniul selectat în prezent este stocat într-un atom Jotai care este partajat în toată aplicația:
+Dacă se deschide un meniu derulant în modal, acesta adaugă propriul element de focus în vârf. Handlerul Escape al modalului nu se mai declanșează până când meniul derulant eliberează focusul.
+
+Meniurile derulante (`useOpenDropdown`) și dialogurile (`useDialog`) își gestionează deja elementele de focus. Trebuie să adăugați și să eliminați singur elemente de focus numai când construiți un nou element focusabil.
+
+## Comenzi rapide globale
+
+Utilizați `useGlobalHotkeys` pentru comenzile rapide care ar trebui să funcționeze oriunde, cum ar fi deschiderea meniului de comenzi:
 
 ```tsx
-export const currentHotkeyScopeState = createState<HotkeyScope>({
-  key: 'currentHotkeyScopeState',
-  defaultValue: INITIAL_HOTKEYS_SCOPE,
+useGlobalHotkeys({
+  keys: ['ctrl+k', 'meta+k'],
+  callback: openCommandMenu,
+  containsModifier: true,
+  dependencies: [openCommandMenu],
 });
 ```
 
-Însă acest atom nu ar trebui niciodată să fie gestionat manual! Vom vedea cum să o folosim în secțiunea următoare.
+Setați `containsModifier` la `true` când tastele includ un modificator precum Ctrl sau Cmd. Transmiteți `enableOnSettingsPage: true` pentru a menține o comandă rapidă activă pe paginile de setări.
 
-## Cum funcționează intern?
+`globalHotkeysConfig` al elementului focalizat controlează ce comenzi rapide globale se mai declanșează:
 
-Am făcut un wrapper subțire peste [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app/docs/intro) care îl face mai performant și evită re-rendările inutile.
+* `enableGlobalHotkeysWithModifiers`: menține active comenzile rapide precum `Cmd+K`. Valoarea implicită este `true`.
+* `enableGlobalHotkeysConflictingWithKeyboard`: menține active comenzile rapide fără modificatori. Setați-o la `false` pentru câmpurile de text, astfel încât tastarea unei litere să nu declanșeze o comandă rapidă. Valoarea implicită este `true`.
+* `enableGlobalEscapeHotkeysConflictingWithKeyboard`: permiteți în continuare un Escape global când opțiunea anterioară este `false`.
 
-De asemenea, creăm un atom Jotai pentru a gestiona starea domeniului comenzilor rapide și pentru a o face disponibilă oriunde în aplicație.
+```tsx
+pushFocusItemToFocusStack({
+  focusId: inputId,
+  component: {
+    type: FocusComponentType.TEXT_INPUT,
+    instanceId: inputId,
+  },
+  globalHotkeysConfig: {
+    enableGlobalHotkeysConflictingWithKeyboard: false,
+  },
+});
+```
+
+## Depanare
+
+Setați `DEBUG_FOCUS_STACK` la `true` în `@/ui/utilities/focus/constants/DebugFocusStack.ts` pentru a înregistra fiecare modificare a stivei de focus și motivul pentru care fiecare comandă rapidă s-a declanșat sau a fost ignorată.
 
 <PageBanner illustration="card-page-command-menu" />

@@ -9,6 +9,7 @@ import { hasFullFormFieldBorder } from '@/ui/input/utils/hasFullFormFieldBorder'
 import { styled } from '@linaria/react';
 import { useMemo, useRef, useState } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
+import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Tag } from 'twenty-ui/primitives/data-display';
 
 import { type SelectValue } from '@/ui/input/components/internal/select/types';
@@ -53,6 +54,7 @@ export const Select = <TValue extends SelectValue>({
   emptyOption,
   fullWidth,
   label,
+  ariaLabel,
   description,
   onChange,
   onBlur,
@@ -70,6 +72,7 @@ export const Select = <TValue extends SelectValue>({
   renderAsTag = false,
 }: SelectProps<TValue>) => {
   const { t } = useLingui();
+  const accessibleName = [ariaLabel, label].find(isNonEmptyString);
   const dropdownContentRef = useRef<HTMLDivElement>(null);
 
   const [searchInputValue, setSearchInputValue] = useState('');
@@ -206,6 +209,9 @@ export const Select = <TValue extends SelectValue>({
             }
             onBlur={() => setIsTriggerFocused(false)}
           >
+            {isNonEmptyString(ariaLabel) && (
+              <VisuallyHidden>{ariaLabel}</VisuallyHidden>
+            )}
             <SelectControl
               renderAsTag={renderAsTag}
               selectedOption={controlSelectedOption}
@@ -222,7 +228,7 @@ export const Select = <TValue extends SelectValue>({
             width={dropdownWidthAuto ? 'var(--anchor-width)' : dropdownWidth}
             align="start"
             sideOffset={dropdownSideOffset}
-            aria-label={isNonEmptyString(label) ? label : undefined}
+            aria-label={accessibleName}
           >
             {withSearchInput === true && (
               <Dropdown.Search
@@ -236,7 +242,7 @@ export const Select = <TValue extends SelectValue>({
               <Dropdown.Separator />
             )}
             <Dropdown.SelectionGroup
-              aria-label={isNonEmptyString(label) ? label : t`Options`}
+              aria-label={accessibleName ?? t`Options`}
               value={
                 isControlOptionSelected
                   ? getSelectOptionIdentifier(controlSelectedOption.value)
@@ -296,6 +302,8 @@ export const Select = <TValue extends SelectValue>({
                           <Dropdown.OptionItem
                             value={getSelectOptionIdentifier(option.value)}
                             disabled={option.disabled}
+                            // React drops mouse events on natively disabled buttons, which blocks the tooltip
+                            focusableWhenDisabled
                             indicator={
                               isColoredTag || needIconCheck ? 'check' : 'none'
                             }

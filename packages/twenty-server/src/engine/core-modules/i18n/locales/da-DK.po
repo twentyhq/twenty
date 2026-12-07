@@ -43,7 +43,7 @@ msgid "\"{fieldName}\" received an invalid value."
 msgstr "\"{fieldName}\" modtog en ugyldig værdi."
 
 #. js-lingui-id: fx2IXJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "\"{name}\" cannot be used in this visibility restriction"
 msgstr "\"{name}\" kan ikke bruges i denne synlighedsbegrænsning"
 
@@ -55,25 +55,25 @@ msgstr "\"{payloadKey}\" er ikke et gyldigt felt for et arbejdsområdemedlem."
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} hører ikke til det objekt, som {1} peger på."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} hører ikke til objektet for denne widget."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} skal være et 1-til-mange- eller mange-til-1-relationsfelt."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} skal være et 1-til-mange-relationsfelt."
 
@@ -116,8 +116,8 @@ msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "{hostnameCount} værtsnavne fundet for domænet \"{domainName}\". Forvent 1."
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} af {aggregateFieldLabel}"
 
@@ -149,6 +149,12 @@ msgstr "Et navigationsmenupunkt af typen {type} kan ikke placeres i en {parentTy
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 msgid "A {type} navigation menu item cannot be placed inside a built-in section"
 msgstr "Et {type}-navigationsmenupunkt kan ikke placeres i et indbygget afsnit"
+
+#. js-lingui-id: JGUR10
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
+msgid "A {type} navigation menu item cannot be placed inside the Home tab"
+msgstr "Et navigationselement af typen {type} kan ikke placeres i fanen Hjem"
 
 #. js-lingui-id: OUcoW0
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -268,6 +274,12 @@ msgstr "Et dashboard"
 msgid "A database event trigger in this application is invalid."
 msgstr "En databasehændelsesudløser i denne applikation er ugyldig."
 
+#. js-lingui-id: ePuBKW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A date filter cannot have a source field"
+msgstr "Et datofilter kan ikke have et kildefelt"
+
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -294,10 +306,25 @@ msgstr "Der opstod en fejl i DNS-manageren."
 msgid "A field with this name already exists."
 msgstr "Et felt med dette navn findes allerede."
 
+#. js-lingui-id: wsGP6b
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "A filter binding cannot be moved to another filter or widget"
+msgstr "En filterbinding kan ikke flyttes til et andet filter eller widget"
+
+#. js-lingui-id: FEJqdp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter cannot be moved to another page layout"
+msgstr "Et filter kan ikke flyttes til et andet sidelayout"
+
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "A formula cannot read its own value, directly or through other formulas"
 msgstr "En formel kan ikke læse sin egen værdi, hverken direkte eller via andre formler"
+
+#. js-lingui-id: +dWILy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
+msgstr "En formel, der beregnes ved læsning, kan ikke indekseres. Beregn den ved lagring eller i baggrunden først."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -438,7 +465,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "Et navigationspunkt kan ikke have både en sti og et navigationsmålobjekt"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "En indlejret relationswidget skal bruge tabel-layoutet."
 
@@ -490,6 +517,11 @@ msgstr "En en-til-mange-relation understøtter kun operanderne IS_EMPTY og IS_NO
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-page-layout-reference-cross-entity.util.ts
 msgid "A page layout navigation menu item can only point to a standalone page"
 msgstr "Et navigationsmenupunkt for sidelayout kan kun pege på en selvstændig side"
+
+#. js-lingui-id: VNDAe8
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
+msgstr "Et sidelayout med filtre kan ikke blive et {pageLayoutType}-sidelayout"
 
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -1084,6 +1116,11 @@ msgstr "Agenten \"{label}\" er arkiveret eller tilhører et andet workflowtrin, 
 msgid "Agent \"{label}\" is archived."
 msgstr "Agenten \"{label}\" er arkiveret."
 
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr "Agentappens hændelsesudløser eventUniversalIdentifier skal være en UUID"
+
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -1374,6 +1411,11 @@ msgstr "En agent med dette navn findes allerede"
 msgid "An agent with this name already exists."
 msgstr "En agent med dette navn findes allerede."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "En applikation kan angive op til {MAX_ALLOWED_OUTBOUND_HOSTS} tilladte udgående værter"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -1422,6 +1464,21 @@ msgstr "Der opstod en fejl med data for to-faktor-godkendelse."
 #: src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service.ts
 msgid "An error occurred."
 msgstr "Der opstod en fejl."
+
+#. js-lingui-id: tu7jLy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event property references an object that does not exist"
+msgstr "En hændelsesegenskab refererer til et objekt, der ikke findes"
+
+#. js-lingui-id: o/4JpS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event with this name already exists for this application"
+msgstr "En hændelse med dette navn findes allerede i denne applikation"
+
+#. js-lingui-id: pb8I0K
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "An event with this name already exists for this application."
+msgstr "En hændelse med dette navn findes allerede i denne applikation."
 
 #. js-lingui-id: CKXJCD
 #: src/engine/core-modules/record-export/__tests__/record-export-exception-filter.spec.ts
@@ -2144,7 +2201,7 @@ msgid "Avatar URL"
 msgstr "Avatar-URL"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "Gennemsnit"
 
@@ -2925,6 +2982,11 @@ msgstr "Kan ikke give skrivetilladelse uden læsetilladelse."
 msgid "Cannot have more than one active workflow version"
 msgstr "Kan ikke have mere end én aktiv arbejdsprocesversion"
 
+#. js-lingui-id: JsRMVQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
+msgstr "Kan ikke indeksere formelfeltet {fieldName}: det beregnes ved læsning og har derfor ingen lagret værdi"
+
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
 msgid "Cannot manage a blocklist entry of another workspace member."
@@ -3249,10 +3311,47 @@ msgctxt "fieldMetadata.description"
 msgid "Chats tied to the opportunity"
 msgstr "Chats knyttet til muligheden"
 
+#. js-lingui-id: DV0ojP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a chart or record table."
+msgstr "Vælg et diagram eller en posttabel."
+
+#. js-lingui-id: NvuLLS
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a date or date-time field."
+msgstr "Vælg et dato- eller datotidsfelt."
+
+#. js-lingui-id: lCaBzt
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a valid part of the field."
+msgstr "Vælg en gyldig del af feltet."
+
+#. js-lingui-id: LSi09r
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active field from the widget's object."
+msgstr "Vælg et aktivt felt fra widgettens objekt."
+
+#. js-lingui-id: it28xQ
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active field on the related record."
+msgstr "Vælg et aktivt felt på den relaterede post."
+
+#. js-lingui-id: pBTyRI
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active filter on this layout."
+msgstr "Vælg et aktivt filter på dette layout."
+
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "Choose an active tab and a widget position matching its layout mode."
 msgstr "Vælg en aktiv fane og en widgetposition, der passer til dens layouttilstand."
+
+#. js-lingui-id: 4fbUaG
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active widget on this layout."
+msgstr "Vælg en aktiv widget på dette layout."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -3263,6 +3362,17 @@ msgstr "Vælg en eksisterende tidslinjeaktivitetstype, der skal tilsidesættes"
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Vælg én person eller én rolle at dele med."
+
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr "Vælg den apphændelse, der starter workflowet"
+
+#. js-lingui-id: 3amuX+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Choose the date field on each widget binding"
+msgstr "Vælg datofeltet på hver widgetbinding"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3985,43 +4095,43 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "Kunne ikke løse det eksisterende objekt for at afstemme postsidevisningens etiketidentifikatorfelt"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "Antal"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "Tæl alle"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "Tæl tomme"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "Tæl falsk"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "Tæl ikke-tomme"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "Tæl sand"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "Tæl unikke værdier"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "Opret"
 
@@ -4355,6 +4465,11 @@ msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "Opbygning af dashboard"
 
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr "Dashboardfiltre er deaktiveret for dette arbejdsområde."
+
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Dashboard not found."
@@ -4468,11 +4583,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "Deaktiver"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "Deaktiver arbejdsgang"
+msgid "Deactivate Active Version"
+msgstr "Deaktiver aktiv version"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "Deaktiver aktiv version"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "Deaktiver version"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -4703,8 +4830,8 @@ msgid "Default Workspace Member Layout"
 msgstr "Standardlayout for arbejdsområdemedlem"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "Slet"
 
@@ -4719,6 +4846,11 @@ msgstr "Slet"
 msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "Slet {objectLabel}"
+
+#. js-lingui-id: mEiksW
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Delete the indexes on this formula before computing it on read"
+msgstr "Slet indekserne på denne formel, før den beregnes ved læsning"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -5512,6 +5644,31 @@ msgctxt "fieldMetadata.label"
 msgid "Event ID"
 msgstr "Begivenheds-ID"
 
+#. js-lingui-id: zccZhJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event label is required"
+msgstr "Hændelsesetiket er påkrævet"
+
+#. js-lingui-id: WZZzB6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event name is required"
+msgstr "Hændelsesnavn er påkrævet"
+
+#. js-lingui-id: ElR3MZ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event not found"
+msgstr "Hændelse ikke fundet"
+
+#. js-lingui-id: ed1R08
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Event not found."
+msgstr "Hændelse ikke fundet."
+
 #. js-lingui-id: irEsRo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -5523,6 +5680,11 @@ msgstr "Begivenhedsdeltagere"
 msgctxt "fieldMetadata.label"
 msgid "Event Participants"
 msgstr "Begivenhedsdeltagere"
+
+#. js-lingui-id: h6h6j+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event property \"{propertyName}\" references object \"{objectUniversalIdentifier}\", which was not found"
+msgstr "Hændelsesegenskaben \"{propertyName}\" refererer til objektet \"{objectUniversalIdentifier}\", som ikke blev fundet"
 
 #. js-lingui-id: lr7Nsq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5544,6 +5706,11 @@ msgstr "Begivenhedsmål"
 msgctxt "fieldMetadata.label"
 msgid "Event type"
 msgstr "Hændelsestype"
+
+#. js-lingui-id: zIUq08
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event with name {name} already exists for this application"
+msgstr "En hændelse med navnet {name} findes allerede i denne applikation"
 
 #. js-lingui-id: NZy2VR
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -6175,6 +6342,11 @@ msgstr "Fil"
 msgid "File {fileId} is already associated with a permanent files field. Please re-upload the file."
 msgstr "Filen {fileId} er allerede tilknyttet et permanent felt til filer. Upload venligst filen igen."
 
+#. js-lingui-id: SsAfxz
+#: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
+msgid "File {fileId} is listed more than once. Please re-upload the file."
+msgstr "Filen {fileId} er angivet mere end én gang. Upload venligst filen igen."
+
 #. js-lingui-id: xiXoMW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "File {fileId} upload has not been completed. Please retry the upload."
@@ -6272,6 +6444,17 @@ msgstr "Filer vedhæftet beskeden"
 msgid "Files field is not supported for unique fields"
 msgstr "Files-feltet understøttes ikke for unikke felter"
 
+#. js-lingui-id: dI5BVJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "Filter binding not found"
+msgstr "Filterbinding blev ikke fundet"
+
+#. js-lingui-id: rhr0z0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filter label is required"
+msgstr "Filteretiket er påkrævet"
+
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-select-option-error.util.ts
@@ -6303,8 +6486,13 @@ msgstr "Filterværdien er ikke gyldig for denne operand"
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Filtrering eller sortering gennem denne relation er ikke understøttet."
 
+#. js-lingui-id: cImqt9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filters can only be added to dashboards and standalone pages"
+msgstr "Filtre kan kun føjes til dashboards og enkeltstående sider"
+
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Find"
 
@@ -6384,10 +6572,20 @@ msgstr "Formularhandling skal have mindst ét felt"
 msgid "Former member"
 msgstr "Tidligere medlem"
 
+#. js-lingui-id: 9g4Ru/
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
+msgstr "Formelfeltet {fieldName} kan ikke beregnes ved læsning, mens det indekseres af: {indexNamesText}"
+
 #. js-lingui-id: Ngac6o
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formula fields are not enabled for this workspace"
 msgstr "Formelfelter er ikke aktiveret for dette arbejdsområde"
+
+#. js-lingui-id: OXW0/Q
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr "Formler, der beregnes ved lagring, læser denne, så den skal fortsat beregnes ved lagring: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -6746,7 +6944,7 @@ msgid "Google API authentication is disabled."
 msgstr "Google API-godkendelse er deaktiveret."
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "Gruppe"
 
@@ -6852,6 +7050,12 @@ msgstr "Skjul slettede"
 msgctxt "commandMenuItem.label"
 msgid "Hide deleted {objectLabelPlural}"
 msgstr "Skjul slettede {objectLabelPlural}"
+
+#. js-lingui-id: d2kfIC
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
+msgctxt "navigationMenuItem.name"
+msgid "Home"
+msgstr "Hjem"
 
 #. js-lingui-id: 52iQDS
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
@@ -7366,6 +7570,16 @@ msgstr "Ugyldige e-mailadresser: {invalidEmailList}"
 msgid "Invalid email or domain."
 msgstr "Ugyldig e-mail eller domæne."
 
+#. js-lingui-id: q96eTT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Invalid event definition"
+msgstr "Ugyldig hændelsesdefinition"
+
+#. js-lingui-id: VAifIo
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Invalid event definition."
+msgstr "Ugyldig hændelsesdefinition."
+
 #. js-lingui-id: 8knMLv
 #: src/engine/core-modules/event-logs/emit/event-log-emitter.exception.ts
 msgid "Invalid event input."
@@ -7506,7 +7720,7 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "Ugyldigt filter: brug \"{joinColumnName}\" til at filtrere efter dette relationsfelt"
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Ugyldig formel: {errorMessage}"
 
@@ -7700,6 +7914,11 @@ msgstr "Ugyldig Organization-nøgle."
 #: src/engine/metadata-modules/page-layout/exceptions/page-layout.exception.ts
 msgid "Invalid page layout data."
 msgstr "Ugyldige sidelayoutdata."
+
+#. js-lingui-id: ubOy9D
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Invalid page layout filter data."
+msgstr "Ugyldige data for sidelayoutfilter."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -8061,7 +8280,8 @@ msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expe
 msgstr "Ugyldig viewUniversalIdentifier for feltwidgetten \"{widgetTitle}\". Forventet en gyldig UUID"
 
 #. js-lingui-id: PwvY87
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Invalid visibility restriction: {untranslatedErrorMessage}"
 msgstr "Ugyldig synlighedsbegrænsning: {untranslatedErrorMessage}"
 
@@ -8551,6 +8771,12 @@ msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "Linkposition"
 
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "Link til post"
+
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -8870,7 +9096,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "Markedsføringsudsendelse er sat i bero, indtil afmeldingsdomænet er bekræftet."
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "Maks"
 
@@ -9001,7 +9227,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "Omtaler frem til dette tidspunkt er løst for medlemmet"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "Flet"
 
@@ -9510,7 +9736,7 @@ msgid "Migration execution failed."
 msgstr "Udførelse af migreringen mislykkedes."
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "Min."
 
@@ -9577,6 +9803,12 @@ msgstr "Morph-relationsfeltet skal have et morph id"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "Flyt denne kanals chats til en anden kanal, før du sletter den."
+
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "Flyt til kanal"
 
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
@@ -10446,6 +10678,11 @@ msgstr "Kun en planlagt eller igangværende kampagne kan annulleres."
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Kun en serveradministrator kan administrere gendannelseskoder for dette medlem."
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr "Kun et valideret brugerdefineret domæne kan være primært."
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -10820,6 +11057,11 @@ msgstr "Andet"
 msgid "Other error"
 msgstr "Anden fejl"
 
+#. js-lingui-id: JbkGnr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
+msgstr "Andre formler læser denne, så den skal forblive gemt: {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
 msgid "Other workspaces rely on this app's server route, which is served from this workspace. Transfer the app ownership to another workspace where it is installed, or uninstall it from all other workspaces, before uninstalling it here."
@@ -10891,6 +11133,35 @@ msgctxt "fieldMetadata.description"
 msgid "Owner, sharing rule or application that granted the access"
 msgstr "Ejer, delingsregel eller applikation, der gav adgangen"
 
+#. js-lingui-id: WS2BHO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter label is required"
+msgstr "Etiketten for sidelayoutfilter er påkrævet"
+
+#. js-lingui-id: UpZAoJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter not found"
+msgstr "Sidelayoutfilter ikke fundet"
+
+#. js-lingui-id: gTF2ou
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Page layout filter not found."
+msgstr "Sidelayoutfilter ikke fundet."
+
+#. js-lingui-id: Lexeir
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter page layout cannot be changed after creation"
+msgstr "Sidelayoutet for sidelayoutfilter kan ikke ændres efter oprettelse"
+
+#. js-lingui-id: fMwiEQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
+msgstr "Sidelayoutfiltre understøttes ikke på {pageLayoutType}-sidelayouts"
+
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10898,6 +11169,8 @@ msgid "Page Layout ID"
 msgstr "Side Layout ID"
 
 #. js-lingui-id: ZKtamk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
@@ -11004,6 +11277,12 @@ msgstr "Overordnet menupunkt i navigationsmenuen ikke fundet"
 msgid "Parent row level permission predicate group not found"
 msgstr "Overordnet gruppe af tilladelsesprædikater på rækkeniveau ikke fundet"
 
+#. js-lingui-id: kaTZeE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "Parent view filter group must belong to the same view"
+msgstr "Overordnet filtergruppe for visning skal tilhøre den samme visning"
+
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -11051,6 +11330,11 @@ msgstr "Dele"
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "Dele"
+
+#. js-lingui-id: x5aPy7
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Pass either the event name or its universal identifier."
+msgstr "Angiv enten hændelsesnavnet eller dets universelle identifikator."
 
 #. js-lingui-id: /GJDxy
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -11137,12 +11421,12 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "Observabilitetspayload pr. trin (tokenforbrug, værktøjskald, logposter)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "Procent tom"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Procent ikke tom"
 
@@ -12264,6 +12548,11 @@ msgctxt "commandMenuItem.label"
 msgid "Remove from Favorites"
 msgstr "Fjern fra favoritter"
 
+#. js-lingui-id: UEx3Vw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "Remove the filters before changing this page to a type that does not support them"
+msgstr "Fjern filtrene, før du ændrer denne side til en type, der ikke understøtter dem"
+
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts
 msgid "Remove the row-level permission rules that use this field before deleting it"
@@ -12896,7 +13185,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "SDK-klientarkivet blev ikke fundet. SDK-klienten er muligvis ikke blevet genereret for denne applikation."
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "Søg"
 
@@ -13729,6 +14018,11 @@ msgstr "Standardtilladelsesflag kan ikke ændres."
 msgid "Standard skills cannot be modified."
 msgstr "Standardfærdigheder kan ikke ændres."
 
+#. js-lingui-id: w3TWxe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "Start conversation logic function \"{startConversationLogicFunctionUniversalIdentifier}\" was not found in this application"
+msgstr "Startsamtalelogikfunktionen \"{startConversationLogicFunctionUniversalIdentifier}\" blev ikke fundet i denne applikation"
+
 #. js-lingui-id: ndAwoq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -13914,7 +14208,7 @@ msgid "Subscription phase not found."
 msgstr "Abonnementsfase ikke fundet."
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "Sum"
 
@@ -14374,6 +14668,11 @@ msgstr "App-manifestet angiver et ugyldigt krav til serverversionen."
 msgid "The app source channel does not match the expected type."
 msgstr "Applikationens kildekanal matcher ikke den forventede type."
 
+#. js-lingui-id: oEUbkC
+#: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
+msgid "The app that owns this filter binding must change its field."
+msgstr "Appen, der ejer denne filterbinding, skal ændre sit felt."
+
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The application key-value entry could not be saved. Please try again."
@@ -14583,6 +14882,11 @@ msgstr "Domænet stemmer ikke overens med dit e-mail-domæne."
 msgid "The email content is invalid."
 msgstr "E-mailindholdet er ugyldigt."
 
+#. js-lingui-id: JmTVCB
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "The event properties do not match its definition."
+msgstr "Hændelsesegenskaberne matcher ikke dens definition."
+
 #. js-lingui-id: hY1mx5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14596,7 +14900,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "Eksporten mislykkedes. Prøv igen, eller eksporter færre poster."
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "Eksportfilen er for stor. Eksporter færre poster."
 
@@ -14604,6 +14908,31 @@ msgstr "Eksportfilen er for stor. Eksporter færre poster."
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "Eksporten mangler data og kunne ikke fuldføres."
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr "Eksportforespørgslen kan ikke bruge fragmenter eller direktiver."
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr "Eksportforespørgslen skal være en enkelt findMany-forespørgsel, såsom { companies { edges { node { name } } } }."
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr "Eksportforespørgslen kræver en værdi for {missingVariableName}."
+
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr "Eksportforespørgslen vælger felter, der ikke kan eksporteres."
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr "Eksportforespørgslen bruger {undeclaredVariableName} uden at erklære den."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -14628,7 +14957,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "Feltet \"{field}\" kan ikke opdateres. Kontakt venligst din workspace administrator."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "Det felt, der er konfigureret til denne widget, blev ikke fundet."
 
@@ -14727,6 +15056,11 @@ msgctxt "fieldMetadata.description"
 msgid "The list this campaign was sent to"
 msgstr "Listen, som denne kampagne blev sendt til"
 
+#. js-lingui-id: YCdyu+
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "The logic function that checks the connection was not found."
+msgstr "Logikfunktionen, der kontrollerer forbindelsen, blev ikke fundet."
+
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that completes the connection was not found."
@@ -14751,6 +15085,11 @@ msgstr "Logikfunktionen, som denne beskedudbyder bruger til at markere tråde so
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "The logic function this messaging provider sends with was not found in its application."
 msgstr "Logikfunktionen, som denne meddelelsesudbyder sender med, blev ikke fundet i dens applikation."
+
+#. js-lingui-id: 3Auz53
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "The logic function this messaging provider starts conversations with was not found in its application."
+msgstr "Den logikfunktion, som denne beskedudbyder starter samtaler med, blev ikke fundet i dens applikation."
 
 #. js-lingui-id: zIwdvk
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -14796,7 +15135,7 @@ msgid "The members who wrote in the thread"
 msgstr "Medlemmerne, der skrev i tråden"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "Det indlejrede relationsfelt, der er konfigureret til denne widget, blev ikke fundet."
 
@@ -14918,6 +15257,11 @@ msgstr "Udbyderen er midlertidigt utilgængelig. Prøv venligst igen senere."
 #: src/modules/messaging/message-import-manager/drivers/inbound-email/sources/resend-inbound-email-message-source.service.ts
 msgid "The received email content is no longer available."
 msgstr "Det modtagne e-mailindhold er ikke længere tilgængeligt."
+
+#. js-lingui-id: b84VDO
+#: src/engine/api/common/common-query-runners/common-create-one-query-runner.service.ts
+msgid "The record was created, but you do not have permission to see it."
+msgstr "Posten blev oprettet, men du har ikke tilladelse til at se den."
 
 #. js-lingui-id: dXHirT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -15302,6 +15646,11 @@ msgstr "Denne API-nøgle er udløbet. Opret venligst en ny."
 msgid "This API key has no role assigned."
 msgstr "Denne API-nøgle har ingen rolle tildelt."
 
+#. js-lingui-id: 6ap+Sw
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app has no pending permissions to approve."
+msgstr "Denne app har ingen afventende tilladelser, der skal godkendes."
+
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -15312,6 +15661,11 @@ msgstr "Denne app kræver en nyere version af Twenty-serveren. Opgrader venligst
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
 msgstr "Denne app kræver en nyere version, end dette arbejdsområde er færdig med at opgradere til. Prøv igen, når opgraderingen af arbejdsområdet er fuldført."
+
+#. js-lingui-id: 4GLXWa
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
+msgstr "Denne app blev opgraderet, siden du gennemgik dens tilladelser. Gennemgå dem igen, før du godkender."
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts
@@ -15435,6 +15789,11 @@ msgstr "Denne ændring ville ødelægge arbejdsgangen og blev ikke gemt"
 msgid "This channel access no longer exists."
 msgstr "Denne kanaladgang findes ikke længere."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Denne kanal følger med en app. Fjern den fra appen, eller afinstaller appen, for at slette den."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."
@@ -15505,6 +15864,11 @@ msgstr "Denne samtale er for lang til modellen. Start en ny tråd for at fortsæ
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "Denne samtale afventer en tidligere anmodning. Send din besked, når den er blevet besvaret eller afsluttet."
 
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr "Denne visningstilstand er ikke tilgængelig for det valgte felt."
+
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
 msgid "This domain has already been validated."
@@ -15529,6 +15893,11 @@ msgstr "Dette domæne er allerede registreret."
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "This domain is already taken."
 msgstr "Dette domæne er allerede taget."
+
+#. js-lingui-id: IBjn2S
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "This domain is used by Twenty itself and cannot be a public domain."
+msgstr "Dette domæne bruges af Twenty selv og kan ikke være et offentligt domæne."
 
 #. js-lingui-id: Ukfndw
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -15727,11 +16096,6 @@ msgstr "Dette logfilter er ikke gyldigt."
 msgid "This log table is not valid."
 msgstr "Denne logtabel er ikke gyldig."
 
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "Denne MCP-metode understøttes ikke."
-
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -15761,6 +16125,11 @@ msgstr "Dette medlem har ikke konfigureret tofaktorgodkendelse, så der er intet
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
 msgstr "Denne beskedkanal kan ikke sende beskeder."
+
+#. js-lingui-id: yXQyf9
+#: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
+msgid "This message channel cannot start new conversations."
+msgstr "Denne beskedkanal kan ikke starte nye samtaler."
 
 #. js-lingui-id: Rt42MP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -16102,10 +16471,15 @@ msgstr "Denne version er ikke nyere end den aktuelt udrullede version. Hæv vers
 msgid "This version of the application is already installed in this workspace."
 msgstr "Denne version af applikationen er allerede installeret i dette arbejdsområde."
 
-#. js-lingui-id: lJw5/K
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
-msgid "This view type is not available on this object"
-msgstr "Denne visningstype er ikke tilgængelig for dette objekt"
+#. js-lingui-id: QjHLXv
+#: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
+msgid "This view was not found."
+msgstr "Denne visning blev ikke fundet."
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "Denne widget kan kun tilføjes til postsider for objekter, den gælder for."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -16834,6 +17208,11 @@ msgstr "Ukendt handling for tilladelse til deaktiveret felt"
 msgid "Unknown disabled object permission action"
 msgstr "Ukendt deaktiveret handling for objektets tilladelse"
 
+#. js-lingui-id: RREDdT
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr "Ukendt evaluering af formel: brug QUERY_TIME, WRITE_TIME eller STORED"
+
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -16953,8 +17332,8 @@ msgid "Untitled Rich Text"
 msgstr "Unavngivet formateret tekst"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "Opdater"
 
@@ -17073,7 +17452,7 @@ msgid "Updated field name is not synced with label"
 msgstr "Opdateret feltnavn er ikke synkroniseret med etiket"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "Upsert"
 
@@ -17452,6 +17831,18 @@ msgstr "Visningsfelt eksisterer allerede."
 msgid "View field group already exists"
 msgstr "Visningsfeltgruppe eksisterer allerede"
 
+#. js-lingui-id: fim/Dg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+msgid "View field group cannot move to another view while it has view fields on its current view"
+msgstr "Visningsfeltgruppe kan ikke flyttes til en anden visning, mens den har visningsfelter i sin nuværende visning"
+
+#. js-lingui-id: Ar2PA/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+msgid "View field group must belong to the same view"
+msgstr "Visningsfeltgruppe skal tilhøre den samme visning"
+
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17554,11 +17945,25 @@ msgstr "Visningsfiltergruppe eksisterer allerede"
 msgid "View filter group cannot be its own parent"
 msgstr "Vis filtergruppe kan ikke være sin egen overordnede"
 
+#. js-lingui-id: 2p4If6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
+msgstr "Visningsfiltergruppe kan ikke flyttes til en anden visning, mens den har filtre eller underordnede grupper i sin nuværende visning"
+
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "Hierarkiet for vis filtergrupper overskrider den maksimale dybde på {VIEW_FILTER_GROUP_MAX_DEPTH}"
+
+#. js-lingui-id: LDRmbx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter group must belong to the same view"
+msgstr "Visningsfiltergruppe skal tilhøre den samme visning"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17740,11 +18145,6 @@ msgstr "Visning som skal destrueres ikke fundet"
 msgid "View to update not found"
 msgstr "Visning som skal opdateres ikke fundet"
 
-#. js-lingui-id: OZdSbV
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
-msgid "View type is not available on the view object"
-msgstr "Visningstype er ikke tilgængelig for visningsobjektet"
-
 #. js-lingui-id: RvdHYC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 msgid "View with same universal identifier already exists"
@@ -17776,12 +18176,32 @@ msgid "ViewId is required to create a view sort."
 msgstr "ViewId er påkrævet for at oprette en sortering af visning."
 
 #. js-lingui-id: 6TF7+T
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "Synlighedsbegrænsning kan ikke læses"
 
+#. js-lingui-id: E4dLi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
+msgstr "Feltet med synlighedsbegrænsning \"{fieldUniversalIdentifier}\" kan ikke nås via relationen \"{relationFieldUniversalIdentifier}\""
+
+#. js-lingui-id: Ds+/mk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
+msgstr "Feltet med synlighedsbegrænsning \"{rootFieldUniversalIdentifier}\" blev ikke fundet på sideopsætningens objekt"
+
+#. js-lingui-id: N4v+bf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the page layout's object"
+msgstr "Feltet med synlighedsbegrænsning blev ikke fundet på sideopsætningens objekt"
+
+#. js-lingui-id: v7PC6m
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the related object"
+msgstr "Feltet for synlighedsbegrænsning blev ikke fundet på det relaterede objekt"
+
 #. js-lingui-id: N6vpsk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction has too many conditions"
 msgstr "Synlighedsbegrænsning har for mange betingelser"
 

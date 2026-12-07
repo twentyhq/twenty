@@ -11,6 +11,7 @@ export enum WorkflowTriggerType {
   MANUAL = 'MANUAL',
   CRON = 'CRON',
   WEBHOOK = 'WEBHOOK',
+  APP_EVENT = 'APP_EVENT',
 }
 
 type BaseWorkflowTriggerSettings = {
@@ -88,8 +89,16 @@ export type WorkflowWebhookTrigger = BaseTrigger & {
     );
 };
 
+export type WorkflowAppEventTrigger = BaseTrigger & {
+  type: WorkflowTriggerType.APP_EVENT;
+  settings: BaseWorkflowTriggerSettings & {
+    eventUniversalIdentifier: string;
+  };
+};
+
 export type WorkflowTrigger =
   | WorkflowDatabaseEventTrigger
   | WorkflowManualTrigger
   | WorkflowCronTrigger
-  | WorkflowWebhookTrigger;
+  | WorkflowWebhookTrigger
+  | WorkflowAppEventTrigger;

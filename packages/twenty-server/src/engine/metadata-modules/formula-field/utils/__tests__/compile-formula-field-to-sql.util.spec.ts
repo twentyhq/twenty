@@ -2,7 +2,7 @@ import {
   FieldMetadataType,
   type FormulaFieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 
 import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-reference-resolver-from-descriptors.util';
@@ -14,13 +14,13 @@ const toDescriptor = ({
 }: {
   name: string;
   type: FieldMetadataType;
-}): ValidationRuleFieldDescriptor => ({
+}): ExpressionFieldDescriptor => ({
   name,
   type,
   universalIdentifier: `${name}-uid`,
 });
 
-const FIELDS: ValidationRuleFieldDescriptor[] = [
+const FIELDS: ExpressionFieldDescriptor[] = [
   toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
   toDescriptor({ name: 'price', type: FieldMetadataType.NUMBER }),
   toDescriptor({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
@@ -41,6 +41,7 @@ const FIELDS: ValidationRuleFieldDescriptor[] = [
     ...toDescriptor({ name: 'lines', type: FieldMetadataType.RELATION }),
     relationType: RelationType.ONE_TO_MANY,
     relationTargetFields: [
+      toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
       toDescriptor({ name: 'price', type: FieldMetadataType.NUMBER }),
       toDescriptor({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
       toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
@@ -151,6 +152,73 @@ describe('compileFormulaFieldToSql', () => {
     },
   );
 
+  it('should join the related values oldest first, skipping empty ones and counting those past the cap', () => {
+    expect(
+      compile({
+        type: FieldMetadataType.TEXT,
+        expression: 'join(lines.name, lines.isActive)',
+      }),
+    ).toEqual({
+      isValid: true,
+      expressions: [
+        {
+          expression: `NULLIF(CONCAT_WS(', ', array_to_string(ARRAY(SELECT "aggregate_lines"."name" ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE)) AND NULLIF("aggregate_lines"."name", '') IS NOT NULL ORDER BY "aggregate_lines"."createdAt" ASC, "aggregate_lines"."id" ASC LIMIT 50), ', '), (SELECT '+' || (COUNT(*) - 50)::text ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE)) AND NULLIF("aggregate_lines"."name", '') IS NOT NULL HAVING COUNT(*) > 50)), '')`,
+        },
+      ],
+    });
+  });
+
+  it('should count the different related values, leaving out empty ones', () => {
+    const compilation = compile({
+      type: FieldMetadataType.NUMBER,
+      expression: 'countUnique(lines.name, lines.isActive)',
+    });
+
+    expect(
+      compilation.isValid && compilation.expressions[0].expression,
+    ).toContain(
+      `(SELECT COUNT(DISTINCT "aggregate_lines"."name")::numeric ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE)) AND NULLIF("aggregate_lines"."name", '') IS NOT NULL)`,
+    );
+  });
+
+  it.each([
+    { functionName: 'first', direction: 'ASC' },
+    { functionName: 'last', direction: 'DESC' },
+  ])(
+    'should read the $functionName related value that is not empty',
+    ({ functionName, direction }) => {
+      expect(
+        compile({
+          type: FieldMetadataType.TEXT,
+          expression: `${functionName}(lines.name, lines.isActive)`,
+        }),
+      ).toEqual({
+        isValid: true,
+        expressions: [
+          {
+            expression: `(SELECT "aggregate_lines"."name" ${LINES_FROM_SQL} AND (COALESCE("aggregate_lines"."isActive", FALSE)) AND NULLIF("aggregate_lines"."name", '') IS NOT NULL ORDER BY "aggregate_lines"."createdAt" ${direction}, "aggregate_lines"."id" ${direction} LIMIT 1)`,
+          },
+        ],
+      });
+    },
+  );
+
+  it('should read false from last() of a boolean when no related record has one', () => {
+    expect(
+      compile({
+        type: FieldMetadataType.BOOLEAN,
+        expression: 'last(lines.isActive)',
+      }),
+    ).toEqual({
+      isValid: true,
+      expressions: [
+        {
+          expression: `COALESCE((SELECT COALESCE("aggregate_lines"."isActive", FALSE) ${LINES_FROM_SQL} AND NULLIF((CASE WHEN COALESCE("aggregate_lines"."isActive", FALSE) THEN 'true' ELSE 'false' END), '') IS NOT NULL ORDER BY "aggregate_lines"."createdAt" DESC, "aggregate_lines"."id" DESC LIMIT 1), FALSE)`,
+        },
+      ],
+    });
+  });
+
   it('should keep max of plain values a scalar function', () => {
     const compilation = compile({
       type: FieldMetadataType.NUMBER,
@@ -177,6 +245,39 @@ describe('compileFormulaFieldToSql', () => {
       expression: 'count(supplier)',
       errorMessage:
         'count() needs a relation, for example count(tasks) or sum(deals.amount)',
+    },
+    {
+      type: FieldMetadataType.TEXT,
+      expression: 'join(lines)',
+      errorMessage:
+        'join() needs a relation, for example count(tasks) or sum(deals.amount)',
+    },
+    {
+      type: FieldMetadataType.NUMBER,
+      expression: 'join(lines.price)',
+      errorMessage: 'This field needs a number, but got text',
+    },
+    {
+      type: FieldMetadataType.NUMBER,
+      expression: 'countUnique(lines)',
+      errorMessage:
+        'countUnique() needs a relation, for example count(tasks) or sum(deals.amount)',
+    },
+    {
+      type: FieldMetadataType.BOOLEAN,
+      expression: 'countUnique(lines.name)',
+      errorMessage: 'This field needs true or false, but got a number',
+    },
+    {
+      type: FieldMetadataType.TEXT,
+      expression: 'first(lines)',
+      errorMessage:
+        'first() needs a relation, for example count(tasks) or sum(deals.amount)',
+    },
+    {
+      type: FieldMetadataType.NUMBER,
+      expression: 'last(lines.name)',
+      errorMessage: 'This field needs a number, but got text',
     },
     {
       type: FieldMetadataType.NUMBER,

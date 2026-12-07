@@ -16,7 +16,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./mcp-app-runtime": "./dist/mcp-app/front-component-mcp-app-runtime.js"
   },
   "license": "AGPL-3.0",
   "dependencies": {
@@ -35,6 +36,10 @@
     "@chakra-ui/react": "^3.33.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@fontsource/inter": "^5.2.8",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/core": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@monaco-editor/react": "^4.7.0",
     "@mui/material": "^7.3.8",
     "@storybook/addon-vitest": "^10.6.3",
@@ -44,6 +49,7 @@
     "@types/react-dom": "^19.2.0",
     "@typescript/native-preview": "^7.0.0-dev.20260116.1",
     "@vitest/browser-playwright": "^4.1.0",
+    "esbuild": "^0.28.1",
     "monaco-editor": "0.52.2",
     "playwright": "^1.65.0",
     "prettier": "^3.1.1",
@@ -53,6 +59,7 @@
     "ts-morph": "^25.0.0",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.7.0",
+    "twenty-client-sdk": "workspace:*",
     "twenty-sdk": "workspace:*",
     "twenty-shared": "workspace:*",
     "twenty-ui": "workspace:*"

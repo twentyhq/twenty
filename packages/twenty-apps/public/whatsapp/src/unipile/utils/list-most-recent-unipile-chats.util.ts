@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+import { UNIPILE_CHATS_PAGE_SIZE } from 'src/constants/unipile-chats-page-size.constant';
 import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
 import { listUnipileChats } from 'src/unipile/utils/list-unipile-chats.util';
 import { sortUnipileChatsByLastMessage } from 'src/unipile/utils/sort-unipile-chats-by-last-message.util';
@@ -21,7 +22,7 @@ export const listMostRecentUnipileChats = async ({
     const page = await listUnipileChats({
       accountId,
       cursor,
-      limit: limit - chatById.size,
+      limit: Math.min(limit - chatById.size, UNIPILE_CHATS_PAGE_SIZE),
       deadlineAtMs,
     });
 

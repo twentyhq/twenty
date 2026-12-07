@@ -5,26 +5,26 @@ exports[`Sync application should fail on universalIdentifier conflicts should fa
   "extensions": {
     "code": "METADATA_VALIDATION_FAILED",
     "errors": {
-      "role": [
+      "skill": [
         {
           "errors": [
             {
               "code": "ENTITY_ALREADY_EXISTS",
-              "message": "Cannot create role: universalIdentifier "20202020-02c2-43f2-b94d-cab1f2b532eb" already exists in role maps from application "20202020-64aa-4b6f-b003-9c74b97cee20"",
+              "message": "Cannot create skill: universalIdentifier "20202020-297a-4721-a1f3-c79a30b5420e" already exists in skill maps from application "20202020-64aa-4b6f-b003-9c74b97cee20"",
             },
           ],
           "flatEntityMinimalInformation": {
             "universalIdentifier": Any<String>,
           },
-          "metadataName": "role",
+          "metadataName": "skill",
           "status": "fail",
           "type": "create",
         },
       ],
     },
-    "message": "Validation failed for 1 role",
+    "message": "Validation failed for 1 skill",
     "summary": {
-      "role": 1,
+      "skill": 1,
       "totalErrors": 1,
     },
     "userFriendlyMessage": "Metadata validation failed",

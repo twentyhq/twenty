@@ -29,7 +29,7 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentQuery } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-query.type';
 import { buildFrontComponentPreviewContext } from 'src/engine/metadata-modules/ai/ai-front-component/utils/build-front-component-preview-context.util';
 import { PUBLISH_FRONT_COMPONENT_TOOL } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool.constant';
@@ -196,7 +196,7 @@ export class AiFrontComponentService {
   }: {
     draftInput: FrontComponentDraftInput;
     context: Pick<
-      ToolProviderContext,
+      ToolContext,
       'workspaceId' | 'userWorkspaceId' | 'threadId' | 'authContext'
     >;
   }) {
@@ -404,7 +404,7 @@ export class AiFrontComponentService {
     draftId: string;
     checksum: string;
     context: Pick<
-      ToolProviderContext,
+      ToolContext,
       | 'workspaceId'
       | 'userWorkspaceId'
       | 'authContext'

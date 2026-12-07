@@ -97,11 +97,24 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "identifyAccountLogicFunctionUniversalIdentifier",
       "onConnectLogicFunctionUniversalIdentifier",
       "onDisconnectLogicFunctionUniversalIdentifier",
+      "checkConnectionLogicFunctionUniversalIdentifier",
     ],
     "propertiesToStringify": [
       "oauthConfig",
       "customConfig",
       "oauthDiscoveryConfig",
+    ],
+  },
+  "eventMetadata": {
+    "propertiesToCompare": [
+      "name",
+      "label",
+      "description",
+      "icon",
+      "schema",
+    ],
+    "propertiesToStringify": [
+      "schema",
     ],
   },
   "fieldMetadata": {
@@ -207,6 +220,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "serverRouteTriggerSettings",
       "toolTriggerSettings",
       "workflowActionTriggerSettings",
+      "appEventTriggerSettings",
       "builtHandlerPath",
     ],
     "propertiesToStringify": [
@@ -216,6 +230,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "serverRouteTriggerSettings",
       "toolTriggerSettings",
       "workflowActionTriggerSettings",
+      "appEventTriggerSettings",
     ],
   },
   "mcpServer": {
@@ -237,6 +252,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "connectionProviderUniversalIdentifier",
       "sendMessageLogicFunctionUniversalIdentifier",
       "markThreadAsReadLogicFunctionUniversalIdentifier",
+      "startConversationLogicFunctionUniversalIdentifier",
       "conversationStyle",
     ],
     "propertiesToStringify": [],
@@ -251,12 +267,14 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "nativePageKey",
       "builtInSectionKey",
       "visibleItemLimit",
+      "conditionalAvailability",
       "icon",
       "color",
       "isActive",
       "overrides",
     ],
     "propertiesToStringify": [
+      "conditionalAvailability",
       "overrides",
     ],
   },
@@ -309,6 +327,39 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
     ],
     "propertiesToStringify": [],
   },
+  "pageLayoutFilter": {
+    "propertiesToCompare": [
+      "type",
+      "label",
+      "icon",
+      "position",
+      "defaultValue",
+      "pageLayoutUniversalIdentifier",
+      "fieldMetadataUniversalIdentifier",
+      "deletedAt",
+      "isActive",
+      "overrides",
+    ],
+    "propertiesToStringify": [
+      "defaultValue",
+      "overrides",
+    ],
+  },
+  "pageLayoutFilterBinding": {
+    "propertiesToCompare": [
+      "pageLayoutFilterUniversalIdentifier",
+      "pageLayoutWidgetUniversalIdentifier",
+      "fieldMetadataUniversalIdentifier",
+      "relationTargetFieldMetadataUniversalIdentifier",
+      "subFieldName",
+      "isActive",
+      "overrides",
+      "deletedAt",
+    ],
+    "propertiesToStringify": [
+      "overrides",
+    ],
+  },
   "pageLayoutTab": {
     "propertiesToCompare": [
       "title",
@@ -316,10 +367,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "deletedAt",
       "icon",
       "layoutMode",
+      "conditionalAvailability",
       "isActive",
       "overrides",
     ],
     "propertiesToStringify": [
+      "conditionalAvailability",
       "overrides",
     ],
   },
@@ -573,6 +626,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "name",
       "position",
       "isVisible",
+      "isCollapsedByDefault",
       "isActive",
       "viewUniversalIdentifier",
       "overrides",

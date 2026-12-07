@@ -1,13 +1,9 @@
 import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
-import { type MouseEvent, useRef } from 'react';
+import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { Dropdown } from 'twenty-ui/components/navigation';
-import { useIcons } from 'twenty-ui/icon/provider';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
-import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
@@ -15,17 +11,14 @@ import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hoo
 import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel';
 import { NavigationMenuCustomizeSidebarMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent';
 import { NavigationMenuTabMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuTabMenuContent';
-import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
+import { MainNavigationDrawerTabMenu } from '@/navigation/components/MainNavigationDrawerTabMenu';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { useCanCustomizeSidebar } from '@/navigation/hooks/useCanCustomizeSidebar';
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
-import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
-import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { DragDropItemSortableHandleRefContext } from '@/ui/utilities/drag-and-drop/context/DragDropItemSortableHandleRefContext';
 
 const StyledAnchor = styled.span`
   display: flex;
@@ -49,8 +42,7 @@ export const MainNavigationDrawerSidebarTab = ({
   isLabelHidden,
   attention,
 }: MainNavigationDrawerSidebarTabProps) => {
-  const { t } = useLingui();
-  const { getIcon } = useIcons();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
@@ -58,22 +50,16 @@ export const MainNavigationDrawerSidebarTab = ({
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
-  const [navigationMenuItemIdToRename, setNavigationMenuItemIdToRename] =
-    useAtomState(navigationMenuItemIdToRenameState);
   const [
     selectedNavigationMenuItemIdInEditMode,
     setSelectedNavigationMenuItemIdInEditMode,
   ] = useAtomState(selectedNavigationMenuItemIdInEditModeState);
   const canCustomizeSidebar = useCanCustomizeSidebar();
   const { switchToNavigationMenuTab } = useSwitchNavigationDrawerTab();
-  const { openDropdown } = useOpenDropdown();
-  const anchorRef = useRef<HTMLSpanElement>(null);
+  const sortableHandleRef = useContext(DragDropItemSortableHandleRefContext);
   const dropdownId = `navigation-menu-tab-menu-${tab.id}`;
   const isTabMenuAvailable =
     isLayoutCustomizationModeEnabled || canCustomizeSidebar;
-
-  const openTabMenu = () =>
-    openDropdown({ dropdownComponentInstanceIdFromProps: dropdownId });
 
   const selectTab = () => {
     setSelectedNavigationMenuItemIdInEditMode((selectedId) =>
@@ -96,19 +82,11 @@ export const MainNavigationDrawerSidebarTab = ({
     }
   };
 
-  const handleContextMenu = (event: MouseEvent<HTMLSpanElement>) => {
-    event.preventDefault();
-
-    if (!isActive) {
-      selectTab();
-    }
-
-    openTabMenu();
-  };
-
   const tabButton = (
     <MainNavigationDrawerTab
-      Icon={getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT)}
+      ref={sortableHandleRef}
+      data-navigation-drawer-tab-key={tab.id}
+      Icon={getNavigationMenuTabDisplay(tab).Icon}
       label={tabLabel}
       isActive={isActive}
       isExpanded={isExpanded}
@@ -142,38 +120,20 @@ export const MainNavigationDrawerSidebarTab = ({
   }
 
   return (
-    <DropdownRoot
+    <MainNavigationDrawerTabMenu
       dropdownId={dropdownId}
-      type="menu"
+      tabId={tab.id}
+      tabButton={tabButton}
+      isActive={isActive}
+      isTabButtonTrigger={isActive}
+      onSelect={selectTab}
       onOpenChange={handleTabMenuOpenChange}
     >
-      {navigationMenuItemIdToRename === tab.id && (
-        <NavigationMenuItemDropdownOpenEffect
-          dropdownId={dropdownId}
-          onOpen={() => setNavigationMenuItemIdToRename(null)}
-        />
+      {isLayoutCustomizationModeEnabled ? (
+        <NavigationMenuTabMenuContent tab={tab} />
+      ) : (
+        <NavigationMenuCustomizeSidebarMenuContent tabId={tab.id} />
       )}
-      <StyledAnchor
-        ref={anchorRef}
-        onContextMenu={
-          isLayoutCustomizationModeEnabled ? handleContextMenu : undefined
-        }
-      >
-        {isActive ? <Dropdown.Trigger render={tabButton} /> : tabButton}
-      </StyledAnchor>
-      <DropdownContent
-        anchor={anchorRef}
-        side="bottom"
-        align="start"
-        width={GenericDropdownContentWidth.Large}
-        aria-label={t`Tab actions`}
-      >
-        {isLayoutCustomizationModeEnabled ? (
-          <NavigationMenuTabMenuContent tab={tab} />
-        ) : (
-          <NavigationMenuCustomizeSidebarMenuContent />
-        )}
-      </DropdownContent>
-    </DropdownRoot>
+    </MainNavigationDrawerTabMenu>
   );
 };

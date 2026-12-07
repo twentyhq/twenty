@@ -57,6 +57,9 @@ describe('whatsappUpdateSettingsHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    mocks.kvStore.set('whatsapp-settings:connection-id', {
+      importPolicy: 'CONTACTS_ONLY',
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'other-connection-id',
@@ -82,7 +85,7 @@ describe('whatsappUpdateSettingsHandler', () => {
   it('saves the valid fields of the member connection and ignores the others', async () => {
     const view = await updateSettings({
       contactAutoCreationPolicy: 'NONE',
-      areChatsMarkedAsRead: 'yes',
+      visibility: 'EVERYONE',
       importPolicy: 'SOME',
     });
 
@@ -93,7 +96,6 @@ describe('whatsappUpdateSettingsHandler', () => {
           importPolicy: 'CONTACTS_ONLY',
           selectedChats: [],
           contactAutoCreationPolicy: 'NONE',
-          areChatsMarkedAsRead: false,
           visibility: 'METADATA',
         },
       }),
@@ -102,19 +104,6 @@ describe('whatsappUpdateSettingsHandler', () => {
       false,
     );
     expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
-  });
-
-  it('saves whether chats opened in Twenty are marked as read on WhatsApp', async () => {
-    const view = await updateSettings({ areChatsMarkedAsRead: true });
-
-    expect(view).toEqual(
-      expect.objectContaining({
-        settings: expect.objectContaining({ areChatsMarkedAsRead: true }),
-      }),
-    );
-    expect(mocks.kvStore.get('whatsapp-settings:connection-id')).toEqual(
-      expect.objectContaining({ areChatsMarkedAsRead: true }),
-    );
   });
 
   it('applies the visibility to the message channel instead of the kv settings', async () => {
@@ -153,7 +142,6 @@ describe('whatsappUpdateSettingsHandler', () => {
   it.each([
     [{ importPolicy: 'CONTACTS_ONLY' }],
     [{ visibility: 'SHARE_EVERYTHING' }],
-    [{ areChatsMarkedAsRead: true }],
   ])('leaves the past conversations alone when saving %o', async (update) => {
     await updateSettings(update);
 

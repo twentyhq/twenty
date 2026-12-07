@@ -32,6 +32,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "isActive",
   ],
   "connectionProvider": [],
+  "eventMetadata": [],
   "fieldMetadata": [
     "description",
     "icon",
@@ -52,6 +53,7 @@ exports[`registry-derived override property maps derives the overridable propert
   "mcpServer": [],
   "messagingProvider": [],
   "navigationMenuItem": [
+    "conditionalAvailability",
     "isActive",
   ],
   "objectMetadata": [
@@ -66,10 +68,20 @@ exports[`registry-derived override property maps derives the overridable propert
   ],
   "objectPermission": [],
   "pageLayout": [],
+  "pageLayoutFilter": [
+    "label",
+    "icon",
+    "position",
+    "isActive",
+  ],
+  "pageLayoutFilterBinding": [
+    "isActive",
+  ],
   "pageLayoutTab": [
     "title",
     "position",
     "icon",
+    "conditionalAvailability",
     "isActive",
   ],
   "pageLayoutWidget": [
@@ -142,6 +154,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "name",
     "position",
     "isVisible",
+    "isCollapsedByDefault",
     "isActive",
   ],
   "viewFilter": [],

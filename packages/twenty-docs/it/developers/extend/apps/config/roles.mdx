@@ -177,6 +177,42 @@ Un oggetto può dichiarare più regole. Un record è accessibile per un'operazio
 che concede tale operazione vi corrisponde, quindi una regola può consentire a un partner di leggere gli account della propria regione
 mentre un'altra gli consente di aggiornare solo gli account di cui è proprietario.
 
+### Lettura dei valori dei membri tramite una relazione
+
+Per impostazione predefinita, `workspaceMemberFieldUniversalIdentifier` denomina un campo del membro dello spazio di lavoro corrente.
+Per confrontare invece con i record correlati al membro, aggiungi
+`workspaceMemberRelationFieldUniversalIdentifier`: un campo di relazione uno-a-molti dell'oggetto
+workspaceMember. `workspaceMemberFieldUniversalIdentifier` denomina quindi un campo dei record
+correlati e il predicato trova corrispondenza quando il campo del record è uguale al valore di uno qualsiasi di essi.
+
+Per mantenere solo alcuni dei record correlati, aggiungi `workspaceMemberRelationFilterFieldUniversalIdentifier`,
+un campo di selezione, di testo o booleano dei record correlati, insieme a
+`workspaceMemberRelationFilterValues`, i valori da mantenere.
+
+Questo predicato consente a un membro di raggiungere le aziende delle relazioni dell'account che possiede, conteggiando
+solo quelle confermate:
+
+```ts
+{
+  universalIdentifier: 'a7b6c5d4-3e2f-4a1b-8c9d-777777777777',
+  fieldUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.fields.id.universalIdentifier,
+  operand: RowLevelPermissionPredicateOperand.IS,
+  workspaceMemberRelationFieldUniversalIdentifier:
+    MEMBER_ACCOUNT_RELATIONSHIPS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_REVIEW_STATUS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterValues: ['CONFIRMED'],
+}
+```
+
+<Note>
+  I server precedenti a Twenty 2.68 ignorano queste tre proprietà in un manifesto: dichiara
+  `engines.twenty` come `>=2.68.0` in `package.json` quando l'app si basa su di esse.
+</Note>
+
 ### Combinare i predicati con i gruppi
 
 I predicati di una regola sono combinati con `AND`. Per combinarne alcuni con `OR` (o per annidare la
@@ -282,7 +318,7 @@ Note:
 
 Quando esegui lo scaffolding di una nuova app, la CLI crea un file di ruolo predefinito dichiarato con `defineApplicationRole()`:
 
-```ts src/roles/default-role.ts
+```ts src/default-role.ts
 import { defineApplicationRole } from 'twenty-sdk/define';
 
 export const DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
@@ -298,8 +334,8 @@ export default defineApplicationRole({
   canBeAssignedToApiKeys: false,
   recordsPermissions: {
     canReadAllRecords: true,
-    canUpdateAllRecords: false,
-    canSoftDeleteAllRecords: false,
+    canUpdateAllRecords: true,
+    canSoftDeleteAllRecords: true,
     canDestroyAllRecords: false,
   },
   permissionFlagUniversalIdentifiers: [],
@@ -320,7 +356,7 @@ Il ruolo dell'applicazione è ciò che un workspace esamina quando installa la t
 
 ## Migliori Pratiche
 
-* Parti dal ruolo generato dallo scaffold, poi restringilo progressivamente: il ruolo predefinito concede un ampio accesso in lettura, che raramente è ciò che vuoi in produzione.
+* Iniziare dal ruolo impalcato, poi progressivamente limitarlo — le sovvenzioni di default leggere, aggiorna e cancella l'accesso su ogni oggetto, che raramente è quello che vuoi in produzione.
 * Elenca in `recordsPermissions.objects` solo gli oggetti di cui le tue funzioni hanno effettivamente bisogno.
 * `permissionFlagUniversalIdentifiers` controllano l'accesso alle funzionalità a livello di piattaforma. Mantienili al minimo.
 * Un flag di autorizzazione dichiarato dalla tua app con `definePermissionFlag()` ha un `permissionType`: `'tool'` (il valore predefinito) per una funzionalità che può essere concessa a un agente o a un utente, `'settings'` per un flag che sblocca un'area delle impostazioni.

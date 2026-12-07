@@ -1,4 +1,4 @@
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -265,7 +265,7 @@ const computeKeywordExamples = ({
 
       return isDefined(field) ? [doNotTranslate(`${field.path} >= now`)] : [];
     }
-    case VALIDATION_RULE_PREVIOUS_VARIABLE_NAME: {
+    case EXPRESSION_PREVIOUS_VARIABLE_NAME: {
       const field = findField(
         rootFields,
         (candidate) =>
@@ -278,7 +278,7 @@ const computeKeywordExamples = ({
         return [];
       }
 
-      const previousPath = `${VALIDATION_RULE_PREVIOUS_VARIABLE_NAME}.${field.path}`;
+      const previousPath = `${EXPRESSION_PREVIOUS_VARIABLE_NAME}.${field.path}`;
 
       return [
         doNotTranslate(

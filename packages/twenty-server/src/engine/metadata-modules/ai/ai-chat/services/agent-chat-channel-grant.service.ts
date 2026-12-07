@@ -1,3 +1,5 @@
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { Injectable } from '@nestjs/common';
 
 import {
@@ -21,7 +23,6 @@ import { acquireAgentChatChannelGrantLocksForThreadWriteOrThrow } from 'src/engi
 import { acquireAgentChatChannelGrantLocks } from 'src/engine/metadata-modules/ai/ai-chat/utils/acquire-agent-chat-channel-grant-locks.util';
 import { buildAgentChatChannelRuleGrants } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-channel-rule-grants.util';
 import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
-import { InboxObjectNamesResolverService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-object-names-resolver.service';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
@@ -38,6 +39,8 @@ export class AgentChatChannelGrantService {
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
+    private readonly agentChatThreadRuleSyncService: AgentChatThreadRuleSyncService,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
     private readonly channelRepository: WorkspaceScopedRepository<AgentChatChannelEntity>,
     @InjectWorkspaceScopedRepository(AgentChatChannelRoleEntity)
@@ -46,12 +49,15 @@ export class AgentChatChannelGrantService {
     private readonly roleRepository: WorkspaceScopedRepository<RoleEntity>,
     @InjectMessageQueue(MessageQueue.workspaceQueue)
     private readonly workspaceQueueService: MessageQueueService,
-    private readonly inboxObjectNamesResolverService: InboxObjectNamesResolverService,
   ) {}
 
   async enqueueChannelGrantsRewrite(
     data: RewriteAgentChatChannelGrantsJobData,
   ): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(data.workspaceId)) {
+      return;
+    }
+
     await this.workspaceQueueService.add<RewriteAgentChatChannelGrantsJobData>(
       REWRITE_AGENT_CHAT_CHANNEL_GRANTS_JOB_NAME,
       data,
@@ -78,6 +84,17 @@ export class AgentChatChannelGrantService {
       return;
     }
 
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      await this.threadAccessService.recomputeThreadsAccess({
+        workspaceId,
+        threadIds,
+        participantIds: [],
+        transactionScope,
+      });
+
+      return;
+    }
+
     await acquireAgentChatChannelGrantLocksForThreadWriteOrThrow({
       transactionScope,
       workspaceId,
@@ -98,6 +115,12 @@ export class AgentChatChannelGrantService {
     workspaceId: string;
     channelId: string;
   }): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      await this.agentChatThreadRuleSyncService.syncWorkspace(workspaceId);
+
+      return;
+    }
+
     await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
         await acquireAgentChatChannelGrantLocks({
@@ -123,6 +146,10 @@ export class AgentChatChannelGrantService {
   }: {
     workspaceId: string;
   }): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      return;
+    }
+
     const channels = await this.channelRepository.find(workspaceId, {
       select: { id: true },
       order: { id: 'ASC' },
@@ -159,11 +186,9 @@ export class AgentChatChannelGrantService {
       return;
     }
 
-    const { agentChatThread: threadObjectName } =
-      await this.inboxObjectNamesResolverService.resolve(workspaceId);
     const threadRepository =
       transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-        threadObjectName,
+        'inboxThread',
         { shouldSkipEventEmission: true },
       );
 

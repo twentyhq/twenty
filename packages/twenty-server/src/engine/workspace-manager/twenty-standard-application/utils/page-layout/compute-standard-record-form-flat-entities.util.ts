@@ -192,6 +192,7 @@ export const computeStandardRecordFormFlatEntities = ({
       deletedAt: null,
       icon: RECORD_FORM_TAB_PROPS.icon,
       layoutMode: RECORD_FORM_TAB_PROPS.layoutMode,
+      conditionalAvailability: null,
       overrides: null,
     });
 
@@ -209,8 +210,10 @@ export const computeStandardRecordFormFlatEntities = ({
       isSystemSideEffect: true,
       navigationMenuItemIds: [],
       tabIds: [pageLayoutTabId],
+      filterIds: [],
       navigationMenuItemUniversalIdentifiers: [],
       tabUniversalIdentifiers: [pageLayoutTabUniversalIdentifier],
+      filterUniversalIdentifiers: [],
       createdAt: now,
       updatedAt: now,
       deletedAt: null,

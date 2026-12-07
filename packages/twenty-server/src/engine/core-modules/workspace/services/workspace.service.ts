@@ -155,6 +155,8 @@ export class WorkspaceService {
     customDomain: PermissionFlagType.WORKSPACE,
     displayName: PermissionFlagType.WORKSPACE,
     logo: PermissionFlagType.WORKSPACE,
+    accentColor: PermissionFlagType.WORKSPACE,
+    uiScale: PermissionFlagType.WORKSPACE,
     trashRetentionDays: PermissionFlagType.WORKSPACE,
     eventLogRetentionDays: PermissionFlagType.SECURITY,
     inviteHash: PermissionFlagType.WORKSPACE_MEMBERS,
@@ -658,7 +660,7 @@ export class WorkspaceService {
             storedAiDataPolicy: workspace.aiDataPolicy,
           }),
         }),
-        ...(payload.customDomain === null
+        ...(payload.customDomain === null || customDomainRegistered
           ? { isCustomDomainEnabled: false }
           : {}),
         ...(payload.logo === null ? { logoFileId: null } : {}),
@@ -1569,7 +1571,9 @@ export class WorkspaceService {
     workspaceId: string,
   ): Promise<void> {
     try {
-      await this.preInstalledAppsService.enqueueInstallOnWorkspace(workspaceId);
+      await this.preInstalledAppsService.enqueueInstallOnWorkspace({
+        workspaceId,
+      });
     } catch (error) {
       this.logger.error(
         `Non-critical: failed to enqueue pre-installed apps installation for workspace ${workspaceId}`,

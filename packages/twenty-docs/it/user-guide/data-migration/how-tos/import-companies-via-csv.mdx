@@ -37,26 +37,22 @@ Hai bisogno di importare più di 10.000 aziende? Suddividi in più file oppure u
 
 ### Campi obbligatori e consigliati
 
-| Campo                    | Obbligatorio? | Formato              | Note                           |
-| ------------------------ | ------------- | -------------------- | ------------------------------ |
-| **Name**                 | Consigliato   | Testo                | Nome visualizzato dell'azienda |
-| **Dominio**              | Consigliato   | `https://domain.com` | Identificatore univoco         |
-| **Indirizzo**            | Facoltativo   | Più colonne          | Vedi sotto                     |
-| **Dipendenti**           | Facoltativo   | Numero               | Numero di dipendenti           |
-| **Campi personalizzati** | Facoltativo   | Varia                | Deve esistere nel Modello dati |
+| Campo                    | Obbligatorio? | Formato      | Note                           |
+| ------------------------ | ------------- | ------------ | ------------------------------ |
+| **Name**                 | Consigliato   | Testo        | Nome visualizzato dell'azienda |
+| **Dominio**              | Consigliato   | `domain.com` | Identificatore univoco         |
+| **Indirizzo**            | Facoltativo   | Più colonne  | Vedi sotto                     |
+| **Dipendenti**           | Facoltativo   | Numero       | Numero di dipendenti           |
+| **Campi personalizzati** | Facoltativo   | Varia        | Deve esistere nel Modello dati |
 
 ### Formato del dominio
 
-<Warning>
-**Usa il formato `https://domain.com` per i domini.**
-
-Questo corrisponde al formato usato quando le Aziende vengono create automaticamente dalla sincronizzazione di email/calendario, evitando duplicati in seguito.
-</Warning>
+Il campo **Nome Dominio** memorizza solo il dominio: `https://www.acme.com` viene importato come `acme.com`.
 
 **Colonne del dominio:**
 
-* **Domain / Domain Label**: `acme.com`
-* **Domain / Domain URL**: `https://acme.com`
+* **Domain Name / Link URL**: `acme.com`
+* **Nome Dominio / Etichetta Collegamento** (opzionale)
 
 ### Formato dell'indirizzo
 
@@ -70,13 +66,13 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 ### Esempio di struttura CSV
 
 ```csv
-name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
-Acme Corp,https://acme.com,acme.com,San Francisco,USA,250
-Widget Co,https://widgets.co,widgets.co,New York,USA,50
+name,Domain Name / Link URL,Address / City,Address / Country,employees
+Acme Corp,acme.com,San Francisco,USA,250
+Widget Co,widgets.co,New York,USA,50
 ```
 
 <Note>
-**Suggerimento avanzato:** Fai clic su **Scarica file di esempio** durante l'importazione per vedere i nomi di colonna esatti che Twenty si aspetta.
+**Suggerimento Pro:** Clicca **Scarica esempio** durante l'importazione per vedere i nomi esattamente delle colonne Venti aspettative.
 </Note>
 
 ## Passo 2: Accedi alla funzione di importazione
@@ -85,14 +81,13 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 
 1. Vai su **Aziende** nella barra laterale sinistra
 2. Fai clic sull'icona **⋮** in alto a destra
-3. Seleziona **Importa record**
+3. Seleziona **Importa Aziende**
 
 **Opzione 2: tramite Menu Comandi**
 
 1. Premi `Cmd + K` (Mac) o `Ctrl + K` (Windows)
 2. Digita "import"
-3. Seleziona **Importa record**
-4. Scegli **Aziende**
+3. Seleziona **Importa Aziende** (disponibile dalla pagina Aziende)
 
 ## Passo 3: Carica il tuo file
 
@@ -106,11 +101,11 @@ Twenty tenta automaticamente di associare le tue colonne ai campi. Verifica e re
 
 1. **Controlla le mappature automatiche** — verifica che siano corrette
 2. **Correggi le mappature errate** — fai clic sul menu a discesa per selezionare il campo corretto
-3. **Salta colonne** — seleziona **Non mappare** per le colonne che non vuoi importare
+3. **Salta colonne** — seleziona **Non importare** per le colonne che non vuoi importare
 
 ### Regole importanti di mappatura
 
-* **Dominio**: mappa a **Domain / Domain URL** (non Domain Label)
+* **Dominio**: Mappa di **Domain Name / Link URL** (non Link Label)
 * **Indirizzo**: mappa ogni parte alla sua colonna specifica (Città, Stato, ecc.)
 * **Campi Selezione**: i valori devono corrispondere alle opzioni esistenti (oppure li mapperai nel passaggio successivo)
 
@@ -122,10 +117,9 @@ Se hai campi Selezione o Multiselezione:
 
 1. Twenty mostra i tuoi valori insieme alle opzioni esistenti
 2. Abbina ogni valore nel tuo file a un'opzione di Twenty
-3. Oppure crea nuove opzioni se necessario
 
 <Note>
-Le opzioni dei campi Selezione usano i **nomi API**, non le etichette visualizzate. Per visualizzarli, apri il campo in **Impostazioni → Modello dati**, quindi scegli **Mostra valori API** dal menu **⋮** accanto a **Opzioni**.
+I valori che corrispondono al **nome API di un'opzione** o all'esatta etichetta di visualizzazione sono abbinati automaticamente. Per visualizzarli, apri il campo in **Impostazioni → Modello dati**, quindi scegli **Mostra valori API** dal menu **⋮** accanto a **Opzioni**.
 </Note>
 
 ## Passo 6: Rivedi e correggi gli errori
@@ -139,11 +133,11 @@ Prima di completare l'importazione, Twenty convalida i tuoi dati:
 
 ### Errori comuni di importazione delle aziende
 
-| Errore                             | Causa                           | Soluzione                                            |
-| ---------------------------------- | ------------------------------- | ---------------------------------------------------- |
-| **Dominio duplicato**              | Il dominio esiste già in Twenty | Rimuovi dal file oppure aggiorna il record esistente |
-| **Formato del dominio non valido** | Formato errato                  | Usa `https://domain.com`                             |
-| **Campo obbligatorio mancante**    | Il campo obbligatorio è vuoto   | Compila il valore oppure rimuovi la riga             |
+| Errore                             | Causa                                    | Soluzione                                                                               |
+| ---------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Dominio duplicato**              | Il dominio appare due volte nel tuo file | Rimuove una delle righe. Un dominio che esiste già in Venti aggiornamenti che l'azienda |
+| **Formato del dominio non valido** | Non è un dominio valido                  | Usa un dominio come `domain.com`                                                        |
+| **Campo obbligatorio mancante**    | Il campo obbligatorio è vuoto            | Compila il valore oppure rimuovi la riga                                                |
 
 ## Passo 7: Completa l'importazione
 

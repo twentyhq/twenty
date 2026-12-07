@@ -74,7 +74,7 @@ Dacă clientul tău MCP nu suportă OAuth sau preferi acreditări statice, furni
 Cheia ta API oferă acces la datele spațiului de lucru. Ține-o în afara controlului versiunilor și a dotfiles partajate.
 </Warning>
 
-Pentru a crea o cheie API, mergi la **Settings → Developers → API → + Create key**. Vezi [API-uri](/ro/developers/extend/api#create-an-api-key) pentru detalii.
+Pentru a crea o cheie API, mergi la **Settings → Developers → API → Create API key**. Vezi [API-uri](/ro/developers/extend/api#create-an-api-key) pentru detalii.
 
 ## Pornire rapidă
 
@@ -105,8 +105,8 @@ Roagă-ți asistentul AI să interacționeze cu CRM-ul tău:
 
 Odată conectat, serverul MCP listează aceleași instrumente în fiecare spațiu de lucru:
 
-* **Instrumentele pentru înregistrări** primesc obiectul ca argument: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records` și `merge_records`. De exemplu, `find_records({ objectName: "company", select: ["name"] })`.
-* **Instrumentele de descoperire** îi indică asistentului ce conține spațiul dvs. de lucru: `list_object_metadata_names` pentru obiecte și `get_field_metadata` pentru câmpurile unui obiect.
+* **Instrumentele pentru înregistrări** primesc obiectul ca argument: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records` și `merge_records`. De exemplu, `find_records({ objectName: "company", select: ["name"] })`. Pentru a găsi o înregistrare după nume, `search_records` caută simultan în fiecare obiect pe care îl puteți citi, la fel ca bara de căutare: `search_records({ query: "acme" })`.
+* **Instrumentele de descoperire** îi indică asistentului ce conține spațiul dvs. de lucru: `get_workspace_schema` descrie într-un singur apel fiecare obiect pe care îl puteți citi, cu câmpurile, relațiile și valorile sale de selecție. `list_object_metadata_names` enumeră obiectele, iar `get_field_metadata`, câmpurile unui obiect.
 * **Instrumente de metadate** pentru citirea și modificarea modelului de date, cum ar fi `get_object_metadata` sau `create_field_metadata`.
 * **Toate celelalte instrumente integrate**, fiecare enumerat cu schema sa de intrare: fluxuri de lucru, panouri de control, vizualizări, navigare, webhookuri, roluri, agenți, componente front-end și instrumente pentru e-mail, calendar și fișiere.
 * **Competențe și ajutor**: `list_skills`, `load_skills` și `search_help_center`.
@@ -129,6 +129,8 @@ Conectați-vă la `/mcp?mode=meta` pentru a lista doar câteva meta-instrumente,
 
 1. **`learn_tools`** — obține schema de intrare pentru instrumente specifice
 2. **`execute_tool`** — rulează un instrument
+
+Modul Meta enumeră, de asemenea, direct `get_workspace_schema`, `search_records`, precum și instrumentele de competențe și ajutor.
 
 Numele operațiunilor de înregistrare respectă o gramatică, astfel încât un asistent le poate construi fără un apel de descoperire: `find_many_companies`, `find_one_person`, `update_one_opportunity`. Dacă un nume este greșit, `learn_tools` îl raportează în `notFound` împreună cu numele care se potrivesc cel mai bine.
 

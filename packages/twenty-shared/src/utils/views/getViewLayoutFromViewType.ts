@@ -2,21 +2,18 @@ import { ViewType } from '@/types';
 
 type ViewTypeValue = `${ViewType}`;
 
-const VIEW_TYPE_TO_LAYOUT_MAPPING: Record<ViewTypeValue, ViewTypeValue> = {
-  [ViewType.TABLE]: ViewType.TABLE,
-  [ViewType.KANBAN]: ViewType.KANBAN,
-  [ViewType.CALENDAR]: ViewType.CALENDAR,
-  [ViewType.LIST]: ViewType.LIST,
-  [ViewType.INBOX]: ViewType.INBOX,
-  [ViewType.FIELDS_WIDGET]: ViewType.FIELDS_WIDGET,
-  [ViewType.TABLE_WIDGET]: ViewType.TABLE,
-  [ViewType.KANBAN_WIDGET]: ViewType.KANBAN,
-  [ViewType.LIST_WIDGET]: ViewType.LIST,
-  [ViewType.CALENDAR_WIDGET]: ViewType.CALENDAR,
-};
+const VIEW_TYPE_TO_LAYOUT_MAPPING = {
+  TABLE: ViewType.TABLE,
+  KANBAN: ViewType.KANBAN,
+  CALENDAR: ViewType.CALENDAR,
+  LIST: ViewType.LIST,
+  FIELDS_WIDGET: ViewType.FIELDS_WIDGET,
+  TABLE_WIDGET: ViewType.TABLE,
+  KANBAN_WIDGET: ViewType.KANBAN,
+  LIST_WIDGET: ViewType.LIST,
+  CALENDAR_WIDGET: ViewType.CALENDAR,
+} as const satisfies Record<ViewTypeValue, ViewTypeValue>;
 
-export const getViewLayoutFromViewType = (
-  viewType: ViewTypeValue,
-): ViewTypeValue => {
-  return VIEW_TYPE_TO_LAYOUT_MAPPING[viewType];
-};
+export const getViewLayoutFromViewType = <TViewType extends ViewTypeValue>(
+  viewType: TViewType,
+) => VIEW_TYPE_TO_LAYOUT_MAPPING[viewType];

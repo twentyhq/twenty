@@ -787,7 +787,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
           "isUnique": false,
           "label": "Chats",
           "morphId": null,
-          "name": "agentChatThreadTargets",
+          "name": "inboxThreadTargets",
           "objectMetadataUniversalIdentifier": Any<String>,
           "options": null,
           "overrides": null,
@@ -807,7 +807,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
-          "description": "AgentChatThreadTargets Ticket",
+          "description": "InboxThreadTargets Ticket",
           "disabledFieldPermissionActions": null,
           "formula": null,
           "icon": "IconMessage",
@@ -955,7 +955,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
           "indexWhereClause": null,
           "isSystemSideEffect": true,
           "isUnique": false,
-          "name": "IDX_974911afcc7d3f9bbfedee071cf",
+          "name": "IDX_b67bd9da08a607ed8806a63bfda",
           "objectMetadataUniversalIdentifier": Any<String>,
           "universalFlatIndexFieldMetadatas": [
             {
@@ -1432,6 +1432,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconHome",
@@ -1452,6 +1453,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconTimelineEvent",
@@ -1472,6 +1474,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconCheckbox",
@@ -1492,6 +1495,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconNotes",
@@ -1512,6 +1516,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconFiles",
@@ -1532,6 +1537,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconList",
@@ -2633,7 +2639,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
           "isUnique": false,
           "label": "Chats",
           "morphId": null,
-          "name": "agentChatThreadTargets",
+          "name": "inboxThreadTargets",
           "objectMetadataUniversalIdentifier": Any<String>,
           "options": null,
           "overrides": null,
@@ -2653,7 +2659,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
           "applicationUniversalIdentifier": Any<String>,
           "createdAt": Any<String>,
           "defaultValue": null,
-          "description": "AgentChatThreadTargets Ticket",
+          "description": "InboxThreadTargets Ticket",
           "disabledFieldPermissionActions": null,
           "formula": null,
           "icon": "IconMessage",
@@ -2801,7 +2807,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
           "indexWhereClause": null,
           "isSystemSideEffect": true,
           "isUnique": false,
-          "name": "IDX_974911afcc7d3f9bbfedee071cf",
+          "name": "IDX_b67bd9da08a607ed8806a63bfda",
           "objectMetadataUniversalIdentifier": Any<String>,
           "universalFlatIndexFieldMetadatas": [
             {
@@ -3299,6 +3305,7 @@ This is a test skill.",
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconHome",
@@ -3319,6 +3326,7 @@ This is a test skill.",
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconTimelineEvent",
@@ -3339,6 +3347,7 @@ This is a test skill.",
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconCheckbox",
@@ -3359,6 +3368,7 @@ This is a test skill.",
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconNotes",
@@ -3379,6 +3389,7 @@ This is a test skill.",
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconFiles",
@@ -3399,6 +3410,7 @@ This is a test skill.",
       {
         "flatEntity": {
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "icon": "IconList",

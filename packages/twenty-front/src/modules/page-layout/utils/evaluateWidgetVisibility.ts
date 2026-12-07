@@ -8,6 +8,7 @@ import {
   evaluateConditionalEvaluationExpression,
   evaluateConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WidgetVisibilityContext } from '@/page-layout/types/WidgetVisibilityContext';
@@ -17,6 +18,7 @@ type EvaluateWidgetVisibilityParams = {
   conditionalDisplay: RulesLogic<AdditionalOperation> | undefined;
   conditionalAvailability?: ConditionalEvaluationNode | null;
   context: WidgetVisibilityContext;
+  fields?: ExpressionFieldDescriptor[];
 };
 
 export const evaluateWidgetVisibility = ({
@@ -24,6 +26,7 @@ export const evaluateWidgetVisibility = ({
   conditionalDisplay,
   conditionalAvailability,
   context,
+  fields,
 }: EvaluateWidgetVisibilityParams): boolean => {
   if (isDefined(conditionalAvailabilityExpression)) {
     return evaluateConditionalEvaluationExpression(
@@ -36,6 +39,7 @@ export const evaluateWidgetVisibility = ({
     return evaluateConditionalEvaluationNode({
       node: conditionalAvailability,
       context,
+      fields,
     });
   }
 

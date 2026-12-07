@@ -1,7 +1,13 @@
 import { v4 } from 'uuid';
 import { ToolCategory } from 'twenty-shared/ai';
-import { FORMULA_FIELD_METADATA_TYPES } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import {
+  FIELD_METADATA_FORMULA_EVALUATIONS,
+  FORMULA_FIELD_METADATA_TYPES,
+} from 'twenty-shared/constants';
+import {
+  FeatureFlagKey,
+  type FieldMetadataFormulaEvaluation,
+} from 'twenty-shared/types';
 import {
   getFieldMetadataFormulaEvaluation,
   isDefined,
@@ -19,6 +25,7 @@ import {
 } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
 import {
   FORMULA_CURRENCY_CODE_EXPRESSION_DESCRIPTION,
+  FORMULA_EVALUATION_DESCRIPTION,
   FORMULA_EXPRESSION_DESCRIPTION,
 } from 'src/engine/metadata-modules/field-metadata/tools/constants/formula-description.constant';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -27,6 +34,17 @@ import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules
 import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 import { MetadataToolIdentifierService } from 'src/engine/metadata-modules/object-metadata/tools/services/metadata-tool-identifier.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+const FORMULA_EVALUATION_MESSAGES: Record<
+  FieldMetadataFormulaEvaluation,
+  string
+> = {
+  QUERY_TIME: 'The formula is valid. It is computed on every read.',
+  WRITE_TIME:
+    'The formula is valid. It is computed by the write of its record, and reads null on existing records until its backfill reaches them.',
+  STORED:
+    'The formula is valid. It is stored: computed in the background, it reads null until its backfill reaches each record.',
+};
 
 const validateFormulaExpressionInputSchema = z.object({
   objectName: z
@@ -42,6 +60,10 @@ const validateFormulaExpressionInputSchema = z.object({
     .string()
     .optional()
     .describe(FORMULA_CURRENCY_CODE_EXPRESSION_DESCRIPTION),
+  evaluation: z
+    .enum(FIELD_METADATA_FORMULA_EVALUATIONS)
+    .optional()
+    .describe(FORMULA_EVALUATION_DESCRIPTION),
   fieldName: z
     .string()
     .optional()
@@ -60,7 +82,7 @@ const validateFormulaExpressionInputSchema = z.object({
   },
   icon: 'IconSettings',
   description:
-    'Check a formula field expression against an object without saving anything, with the same checks as create_field_metadata. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, STORED (any formula that aggregates related records) is computed in the background and reads null until its backfill reaches each record.',
+    'Check a formula field expression against an object without saving anything, with the same checks as create_field_metadata. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, WRITE_TIME by the write of its record, STORED (any formula that aggregates related records) in the background; the last two read null until their backfill reaches each record.',
 })
 export class ValidateFormulaExpressionTool extends BaseTool<
   typeof validateFormulaExpressionInputSchema
@@ -75,7 +97,14 @@ export class ValidateFormulaExpressionTool extends BaseTool<
   }
 
   async execute({
-    input: { objectName, type, expression, currencyCodeExpression, fieldName },
+    input: {
+      objectName,
+      type,
+      expression,
+      currencyCodeExpression,
+      evaluation,
+      fieldName,
+    },
     context: { workspaceId },
   }: ToolExecuteArgs<
     typeof validateFormulaExpressionInputSchema
@@ -112,7 +141,7 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       );
     }
 
-    const candidateFlatFieldMetadata = setFormulaFieldTrees({
+    const formulaTranspilationResult = setFormulaFieldTrees({
       universalFlatFieldMetadata: {
         name: existingFlatFieldMetadata?.name ?? 'formulaExpressionPreview',
         type,
@@ -124,6 +153,7 @@ export class ValidateFormulaExpressionTool extends BaseTool<
           ...(isDefined(currencyCodeExpression)
             ? { currencyCodeExpression }
             : {}),
+          ...(isDefined(evaluation) ? { evaluation } : {}),
         },
         objectMetadataUniversalIdentifier:
           flatObjectMetadata.universalIdentifier,
@@ -131,11 +161,22 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       },
       universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
       universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
+      existingFormula: existingFlatFieldMetadata?.formula,
     });
 
-    const errors = validateFlatFieldMetadataFormula({
+    const buildInvalidFormulaException = (errors: { message: string }[]) =>
+      new FieldMetadataException(
+        errors.map((error) => error.message).join('. '),
+        FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+      );
+
+    if (formulaTranspilationResult.status === 'fail') {
+      throw buildInvalidFormulaException(formulaTranspilationResult.errors);
+    }
+
+    const validationErrors = validateFlatFieldMetadataFormula({
       flatFieldMetadataToValidate: {
-        ...candidateFlatFieldMetadata,
+        ...formulaTranspilationResult.result,
         isUnique: false,
         isSearchable: false,
       },
@@ -146,24 +187,18 @@ export class ValidateFormulaExpressionTool extends BaseTool<
         featureFlagsMap[FeatureFlagKey.IS_FORMULA_FIELD_ENABLED] ?? false,
     });
 
-    if (errors.length > 0) {
-      throw new FieldMetadataException(
-        errors.map((error) => error.message).join('. '),
-        FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-      );
+    if (validationErrors.length > 0) {
+      throw buildInvalidFormulaException(validationErrors);
     }
 
-    const evaluation = getFieldMetadataFormulaEvaluation(
-      candidateFlatFieldMetadata,
+    const candidateEvaluation = getFieldMetadataFormulaEvaluation(
+      formulaTranspilationResult.result,
     );
 
     return {
       success: true,
-      message:
-        evaluation === 'STORED'
-          ? 'The formula is valid. It is stored: computed in the background, it reads null until its backfill reaches each record.'
-          : 'The formula is valid. It is computed on every read.',
-      result: { evaluation },
+      message: FORMULA_EVALUATION_MESSAGES[candidateEvaluation ?? 'QUERY_TIME'],
+      result: { evaluation: candidateEvaluation },
     };
   }
 }

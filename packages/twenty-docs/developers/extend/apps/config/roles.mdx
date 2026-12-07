@@ -177,6 +177,42 @@ An object can declare several rules. A record is reachable for an operation as s
 granting that operation matches it, so one rule can let a partner read the accounts of its region
 while another lets it update only the accounts it owns.
 
+### Reading member values through a relation
+
+By default, `workspaceMemberFieldUniversalIdentifier` names a field of the current workspace member.
+To compare against records related to the member instead, add
+`workspaceMemberRelationFieldUniversalIdentifier`: a one-to-many relation field of the
+workspaceMember object. `workspaceMemberFieldUniversalIdentifier` then names a field of the related
+records, and the predicate matches when the record's field equals the value of any of them.
+
+To keep only some of the related records, add `workspaceMemberRelationFilterFieldUniversalIdentifier`,
+a select, text or boolean field of the related records, together with
+`workspaceMemberRelationFilterValues`, the values to keep.
+
+This predicate lets a member reach the companies of the account relationships it holds, counting
+only the confirmed ones:
+
+```ts
+{
+  universalIdentifier: 'a7b6c5d4-3e2f-4a1b-8c9d-777777777777',
+  fieldUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.fields.id.universalIdentifier,
+  operand: RowLevelPermissionPredicateOperand.IS,
+  workspaceMemberRelationFieldUniversalIdentifier:
+    MEMBER_ACCOUNT_RELATIONSHIPS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_REVIEW_STATUS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterValues: ['CONFIRMED'],
+}
+```
+
+<Note>
+  Servers older than Twenty 2.68 ignore these three properties in a manifest: declare
+  `engines.twenty` as `>=2.68.0` in `package.json` when your app relies on them.
+</Note>
+
 ### Combining predicates with groups
 
 The predicates of a rule are combined with `AND`. To combine some of them with `OR` (or to nest
@@ -282,7 +318,7 @@ Notes:
 
 When you scaffold a new app, the CLI creates a default role file declared with `defineApplicationRole()`:
 
-```ts src/roles/default-role.ts
+```ts src/default-role.ts
 import { defineApplicationRole } from 'twenty-sdk/define';
 
 export const DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
@@ -298,8 +334,8 @@ export default defineApplicationRole({
   canBeAssignedToApiKeys: false,
   recordsPermissions: {
     canReadAllRecords: true,
-    canUpdateAllRecords: false,
-    canSoftDeleteAllRecords: false,
+    canUpdateAllRecords: true,
+    canSoftDeleteAllRecords: true,
     canDestroyAllRecords: false,
   },
   permissionFlagUniversalIdentifiers: [],
@@ -320,7 +356,7 @@ The application role is what a workspace reviews when it installs your app, so i
 
 ## Best practices
 
-- Start from the scaffolded role, then progressively restrict it — the default grants broad read access, which is rarely what you want in production.
+- Start from the scaffolded role, then progressively restrict it — the default grants read, update and soft-delete access on every object, which is rarely what you want in production.
 - List in `recordsPermissions.objects` only the objects your functions actually need.
 - `permissionFlagUniversalIdentifiers` control access to platform-level capabilities. Keep them minimal.
 - A permission flag your app declares with `definePermissionFlag()` carries a `permissionType`: `'tool'` (the default) for a capability an agent or a user can be granted, `'settings'` for a flag that unlocks a settings area.

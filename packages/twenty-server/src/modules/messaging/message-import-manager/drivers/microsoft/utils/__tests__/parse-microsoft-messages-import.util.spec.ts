@@ -165,4 +165,33 @@ describe('parseMicrosoftMessagesImportError', () => {
       MessageImportDriverExceptionCode.TEMPORARY_ERROR,
     );
   });
+
+  it('should back off until the Retry-After of a throttled request, however long it is', () => {
+    const exception = parseMicrosoftMessagesImportError({
+      statusCode: 429,
+      code: 'ApplicationThrottled',
+      message: 'Application is over its MailboxConcurrency limit.',
+      retryAfter: '3600',
+    });
+
+    expect(exception.code).toBe(
+      MessageImportDriverExceptionCode.TEMPORARY_ERROR,
+    );
+    expect(exception.throttleRetryAfter?.getTime()).toBeGreaterThan(
+      Date.now() + 3599 * 1000,
+    );
+  });
+
+  it('should leave the backoff to the exponential throttle when a 429 has no Retry-After', () => {
+    const exception = parseMicrosoftMessagesImportError({
+      statusCode: 429,
+      code: 'ApplicationThrottled',
+      message: 'Application is over its MailboxConcurrency limit.',
+    });
+
+    expect(exception.code).toBe(
+      MessageImportDriverExceptionCode.TEMPORARY_ERROR,
+    );
+    expect(exception.throttleRetryAfter).toBeUndefined();
+  });
 });

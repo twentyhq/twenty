@@ -17,6 +17,7 @@ import { useHasAiChatPageContentInset } from '@/ai-chat/hooks/useHasAiChatPageCo
 import { useIsWorkspaceSetupChat } from '@/ai-chat/hooks/useIsWorkspaceSetupChat';
 import { getAiChatScrollWrapperInstanceId } from '@/ai-chat/messages/utils/getAiChatScrollWrapperInstanceId';
 import { pinAiChatScrollToBottom } from '@/ai-chat/messages/utils/pinAiChatScrollToBottom';
+import { THINKING_STEPS_DATA_ATTRIBUTE } from '@/ai-chat/thinking-steps/constants/ThinkingStepsDataAttribute';
 import { useScrollWrapperHTMLElement } from '@/ui/utilities/scroll/hooks/useScrollWrapperHTMLElement';
 import { scrollWrapperScrollBottomComponentState } from '@/ui/utilities/scroll/states/scrollWrapperScrollBottomComponentState';
 import { getScrollBottomInPx } from '@/ui/utilities/scroll/utils/getScrollBottomInPx';
@@ -26,6 +27,7 @@ import { WorkspaceSetupChatPreamble } from '@/ai-chat/workspace-setup/components
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { ScrollWrapperComponentInstanceContext } from '@/ui/utilities/scroll/states/contexts/ScrollWrapperComponentInstanceContext';
 import { styled } from '@linaria/react';
+import { useReducedMotion } from 'framer-motion';
 import { Suspense, useCallback, useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -56,7 +58,7 @@ const StyledMessageListContent = styled(StyledAiChatContentContainer)<{
   gap: ${CHAT_MESSAGE_LIST_GAP};
   padding: ${({ hasPageContentInset }) =>
     hasPageContentInset
-      ? `${themeCssVariables.spacing[4]} ${AI_CHAT_PAGE_CONTENT_INLINE_PADDING} 0`
+      ? `${themeCssVariables.spacing[4]} ${AI_CHAT_PAGE_CONTENT_INLINE_PADDING}`
       : themeCssVariables.spacing[4]};
 `;
 
@@ -80,6 +82,7 @@ export const AiChatTabMessageList = () => {
     scrollWrapperScrollBottomComponentState,
     scrollWrapperInstanceId,
   );
+  const shouldReduceMotion = useReducedMotion();
 
   const stickMessageListToBottom = useCallback(
     (messageListContentElement: HTMLDivElement | null) => {
@@ -102,6 +105,8 @@ export const AiChatTabMessageList = () => {
       const stopSticking = watchStickToBottomScroll({
         scrollContainerElement: scrollWrapperElement,
         scrollContentElement: messageListContentElement,
+        scrollBehavior: shouldReduceMotion ? 'instant' : 'smooth',
+        manualResizeSelector: `[${THINKING_STEPS_DATA_ATTRIBUTE}]`,
       });
 
       return () => {
@@ -109,7 +114,7 @@ export const AiChatTabMessageList = () => {
         stopSticking();
       };
     },
-    [getScrollWrapperElement, setScrollWrapperScrollBottom],
+    [getScrollWrapperElement, setScrollWrapperScrollBottom, shouldReduceMotion],
   );
 
   if (!aiChatHasMessage) {

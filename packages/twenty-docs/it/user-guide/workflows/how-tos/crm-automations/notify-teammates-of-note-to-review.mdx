@@ -9,7 +9,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 ## La sfida
 
 <Note>
-**Menzionare direttamente i colleghi nelle note non è ancora supportato.** Questa funzionalità è prevista per la seconda metà del 2026. Nel frattempo, questo flusso di lavoro fornisce una soluzione alternativa pratica.
+**Menzionare direttamente i colleghi nelle note non è ancora supportato.** Questa funzionalità è prevista per il primo trimestre del 2027. Nel frattempo, questo flusso di lavoro fornisce una soluzione alternativa pratica.
 </Note>
 
 Vuoi menzionare un collega in una nota affinché riceva una notifica per rivederla. Al momento, Twenty non supporta le @menzioni nelle note o nelle attività.
@@ -32,7 +32,7 @@ Invece di menzionare nel testo della nota, puoi:
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
-1. Vai a **Impostazioni → Modello dati → Note**
+1. Vai a **Impostazioni → Modello di dati → Note**
 2. Fai clic su **Aggiungi campo**
 3. Configura:
 
@@ -81,11 +81,11 @@ Questo recupera il record completo del membro dello spazio di lavoro, inclusi l'
 1. Aggiungi un'azione **Send Email**
 2. Configura:
 
-| Campo       | Valore                                              |
-| ----------- | --------------------------------------------------- |
-| **A**       | Search Record → First Workspace Member → User Email |
-| **Oggetto** | Una nota richiede la tua revisione                  |
-| **Corpo**   | Vedi l'esempio sotto                                |
+| Campo       | Valore                                               |
+| ----------- | ---------------------------------------------------- |
+| **A**       | Cerca Record → Primo Membro Workspace → Email Utente |
+| **Oggetto** | Una nota richiede la tua revisione                   |
+| **Corpo**   | Vedi l'esempio sotto                                 |
 
 **Esempio di corpo dell'email:**
 
@@ -107,10 +107,9 @@ Sostituisci `yourSubDomain` con il tuo effettivo sottodominio dello spazio di la
 
 #### Esegui il test e attiva
 
-1. Fai clic su **Test** per eseguire manualmente il flusso di lavoro
+1. Attivare il flusso di lavoro (il pulsante **Test** non è disponibile per i trigger di record)
 2. Crea o modifica una nota e assegna un revisore
 3. Controlla la casella di posta del revisore per l'email di notifica
-4. Attiva il flusso di lavoro
 
 ## Utilizzo
 

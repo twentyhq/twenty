@@ -6,7 +6,7 @@ import {
   VIEW_CHILD_RELATION_NAMES,
   VIEW_CHILD_REST_READS,
   VIEW_WITH_CHILD_IDS_GQL_FIELDS,
-} from 'test/integration/constants/view-child-reads.constants';
+} from 'test/integration/constants/view-child-reads.constant';
 import { getViewNonCreatorCallers } from 'test/integration/metadata/suites/view-permissions/utils/get-view-non-creator-callers.util';
 import { createViewWithChildren } from 'test/integration/metadata/suites/view/utils/create-view-with-children.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';

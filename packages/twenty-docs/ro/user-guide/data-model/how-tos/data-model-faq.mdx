@@ -53,7 +53,7 @@ Aceasta creează limitări atunci când formele singular și plural sunt acelea�
 </Accordion>
 
 <Accordion title="De ce sunt unele nume de câmpuri protejate?">
-Anumite nume de câmpuri, precum `Type` sau `Application`, sunt rezervate pentru utilizarea sistemului. Alege nume alternative precum `Category` sau `Classification`.
+Anumite nume de câmpuri precum `type` sau `flow` sunt rezervate pentru utilizarea sistemului. Alege nume alternative precum `Category` sau `Classification`.
 </Accordion>
 
 <Accordion title="Ce se întâmplă când dezactivez un câmp?">
@@ -65,24 +65,28 @@ Anumite nume de câmpuri, precum `Type` sau `Application`, sunt rezervate pentru
 </Accordion>
 
 <Accordion title="Pot să fac un câmp obligatoriu?">
-În prezent, nu poți face câmpurile personalizate obligatorii. Toate câmpurile acceptă valori goale. Poți folosi fluxuri de lucru pentru a impune câmpuri obligatorii, trimițând alerte sau blocând acțiuni atunci când câmpurile sunt goale.
+Nu există comutator obligatoriu pe câmpuri. În planul organizației, adăugați o [regulă de validare](/ro/user-guide/data-model/capabilities/validation-rules) cum ar fi `not isEmpty(fieldName)` pentru a bloca salvări atunci când un câmp este gol.
 </Accordion>
 
 <Accordion title="Care este diferența dintre unic și obligatoriu?">
 * **Unic**: Nu pot exista două înregistrări cu aceeași valoare în acest câmp
-* **Obligatoriu**: Câmpul trebuie să aibă o valoare (în prezent nu este acceptat pentru câmpurile personalizate)
+* **Necesare**: Câmpul trebuie să aibă o valoare (setat cu o [regulă de validare](/ro/user-guide/data-model/capabilities/validation-rules))
 </Accordion>
 
 <Accordion title="Pot să creez câmpuri cu formule?">
-Câmpurile de formulă vin în **H2 2026**. Între timp, poți folosi fluxuri de lucru pentru a calcula și actualiza automat valorile câmpurilor.
+Da. Câmpurile de formulă sunt o funcționalitate cu Acces timpuriu: activează **Câmpuri de formulă** în **Setări → Comunitate → Funcționalități** (consultă [Setări comunitate](/ro/user-guide/settings/capabilities/community-settings)). Apoi, deschide setările unui câmp Text, Număr, Adevărat/Fals, Dată, Dată și oră, Selectare, Evaluare sau Monedă și scrie o expresie în secțiunea sa **Formulă**. Câmpul își calculează valoarea din alte câmpuri din înregistrare și din înregistrările asociate acesteia.
+
+Pentru logică pe care o formulă nu o poate exprima, poți în continuare să [folosești fluxuri de lucru](/ro/user-guide/workflows/how-tos/crm-automations/formula-fields) pentru a calcula și actualiza valorile câmpurilor.
 </Accordion>
 
 <Accordion title="Pot să am câmpuri imbricate în obiectele mele?">
-Câmpurile imbricate vin în **H2 2026**. În prezent, poți folosi fluxuri de lucru pentru a prelua valorile câmpurilor din obiectele înrudite. De exemplu, pentru a afișa industria unei companii pe un document despre o Persoană, creează un câmp personalizat la Persoane și folosește un flux de lucru pentru a sincroniza valoarea.
+Pentru a afișa o valoare dintr-o înregistrare asociată, folosește **Coloane rezumat**, o funcționalitate cu Acces timpuriu pe care o poți activa în **Setări → Comunitate → Funcționalități** (consultă [Setări comunitate](/ro/user-guide/settings/capabilities/community-settings)). Coloanele rezumat adaugă coloane în tabel care afișează un câmp dintr-o înregistrare asociată sau numără, însumează ori listează înregistrările asociate. Un câmp de formulă poate citi și câmpurile înregistrărilor asociate.
+
+Pentru a stoca valoarea în înregistrarea însăși, creează un câmp personalizat și folosește un flux de lucru pentru a o sincroniza. De exemplu, pentru a păstra industria unei companii într-o înregistrare Persoană, creează un câmp personalizat în Persoane și copiază valoarea cu un flux de lucru.
 </Accordion>
 
 <Accordion title="Pot să rearanjez câmpurile din obiecte?">
-Da, mergi la Setări → Modelul de date → obiect la alegere → Layout şi apasă **Personalizează pagina înregistrării**. Dacă acest buton este dezactivat, trebuie să creaţi o înregistrare.
+Da, mergi la Setări → Model de date → obiect la alegere → Layout şi apasă **Personalizează** pe cardul **Personalizează pagina înregistrării**. Dacă acest buton este dezactivat, trebuie să creați o înregistrare sau aveți nevoie de permisiunea **Layouts**.
 </Accordion>
 </AccordionGroup>
 
@@ -94,7 +98,7 @@ Da! Relațiile auto-referențiale sunt acceptate și recomandate pentru cazuri p
 </Accordion>
 
 <Accordion title="Pot să creez relații de tip mulți-la-mulți?">
-O mulțime de relații vin în **H2 2026**. În prezent, creează un obiect intermediar cu două relații de tip unu-la-mulți ca soluție temporară.
+Da, cu un obiect de joncţionare: un obiect intermediar cu două relaţii. Douăzeci de persoane pot afișa apoi direct înregistrările conectate. Vezi [Cum să creezi multe relaţii](/ro/user-guide/data-model/how-tos/create-many-to-many-relations).
 
 De exemplu, pentru a lega Persoane și Proiecte (mulți-la-mulți), creează un obiect "Atribuiri de proiect" cu:
 * O relație către Persoane (multe atribuiri → o persoană)
@@ -130,7 +134,7 @@ Accesează **Setări → Model de date** pentru a vizualiza și edita toate obie
 </Accordion>
 
 <Accordion title="De ce nu pot să văd Modelul de Date sub Setări?">
-Contactează-ți administratorul de spațiu de lucru. Accesul la modelul de date este de obicei restricționat doar la administratori.
+Necesită permisiunea **Modelului de date** pe rolul tău. Contactează-ți administratorul de spațiu de lucru.
 </Accordion>
 </AccordionGroup>
 

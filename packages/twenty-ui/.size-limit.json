@@ -16,6 +16,11 @@
     "limit": "256 kB"
   },
   {
+    "name": "components/charts",
+    "path": "dist/components/charts.mjs",
+    "limit": "170 kB"
+  },
+  {
     "name": "components/code-editor",
     "path": "dist/components/code-editor.mjs",
     "limit": "15 kB"
@@ -33,7 +38,7 @@
   {
     "name": "primitives/data-display",
     "path": "dist/primitives/data-display.mjs",
-    "limit": "170 kB"
+    "limit": "60 kB"
   },
   {
     "name": "primitives/feedback",

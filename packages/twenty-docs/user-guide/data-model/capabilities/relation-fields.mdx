@@ -30,7 +30,7 @@ Similarly, a Project (on the "one" side) could receive links from multiple Peopl
 <img src="/images/user-guide/fields/one-to-many-morph.png" style={{width:'100%'}}/>
 
 <Warning>
-**Import/Export limitation**: Relations pointing to multiple object types are not yet supported for CSV import/export. This is on our roadmap.
+**Import/Export limitation**: Relations pointing to multiple object types are not yet supported for CSV import. This is on our roadmap.
 </Warning>
 
 ### Many-to-Many
@@ -53,11 +53,11 @@ See [How to Create Many-to-Many Relations](/user-guide/data-model/how-tos/create
 2. Select the object where you want to add the relation
 3. Click **+ New field**
 4. Select **Relation** as the field type
-5. Choose the target object(s) to relate to
+5. Choose the target object(s) to relate to in **Object destination**
 6. Configure the relation settings:
    - **Field name on source object**: The name of the relation field on the object you're editing
-   - **Field name on destination object**: The name of the relation field that will appear on the target object
-   - Relation type (one-to-many, many-to-one)
+   - **Field on destination**: The name of the relation field that will appear on the target object
+   - **Relation type**: **Has many** (one-to-many) or **Belongs to one** (many-to-one)
 7. Click **Save**
 
 ## Standard Relations

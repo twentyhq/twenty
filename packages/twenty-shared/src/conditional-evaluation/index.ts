@@ -7,12 +7,16 @@
  *                              |___/
  */
 
+export { CONDITIONAL_EVALUATION_CONFIGURATION_BY_METADATA_NAME } from './common/constants/ConditionalEvaluationConfigurationByMetadataName';
 export { CONDITIONAL_EVALUATION_DEVICES } from './common/constants/ConditionalEvaluationDevices';
 export { CONDITIONAL_EVALUATION_FUNCTIONS } from './common/constants/ConditionalEvaluationFunctions';
-export { CONDITIONAL_EVALUATION_VARIABLES } from './common/constants/ConditionalEvaluationVariables';
-export type { ConditionalAvailabilityMetadataName } from './common/types/ConditionalAvailabilityMetadataName';
+export { NAVIGATION_MENU_ITEM_CONDITIONAL_EVALUATION_CONFIGURATION } from './common/constants/NavigationMenuItemConditionalEvaluationConfiguration';
+export { PAGE_LAYOUT_CONDITIONAL_EVALUATION_CONFIGURATION } from './common/constants/PageLayoutConditionalEvaluationConfiguration';
+export type { ConditionalEvaluationConfiguration } from './common/types/ConditionalEvaluationConfiguration';
 export type { ConditionalEvaluationDevice } from './common/types/ConditionalEvaluationDevice';
+export type { ConditionalEvaluationMetadataName } from './common/types/ConditionalEvaluationMetadataName';
 export type { ConditionalEvaluationNode } from './common/types/ConditionalEvaluationNode';
+export type { ConditionalEvaluationVariableName } from './common/types/ConditionalEvaluationVariableName';
 export { buildDeviceConditionalEvaluationNode } from './common/utils/buildDeviceConditionalEvaluationNode';
 export { createArrayPropertyCheck } from './common/utils/createArrayPropertyCheck';
 export { joinConditionalEvaluationNodes } from './common/utils/joinConditionalEvaluationNodes';

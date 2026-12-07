@@ -1,3 +1,4 @@
+import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { Injectable } from '@nestjs/common';
@@ -16,7 +17,6 @@ import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 import { AgentHistoryStorageException } from 'src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception';
-import { InboxObjectNamesResolverService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-object-names-resolver.service';
 import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
 import { PrivateRecordSystemWriteService } from 'src/engine/permissions/private-record/services/private-record-system-write.service';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
@@ -30,7 +30,6 @@ export class AgentChatDirectMessageConversationPrivacyService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
     private readonly privateRecordSystemWriteService: PrivateRecordSystemWriteService,
-    private readonly inboxObjectNamesResolverService: InboxObjectNamesResolverService,
   ) {}
 
   async isDirectMessageIdentityEnabled(workspaceId: string): Promise<boolean> {
@@ -57,15 +56,21 @@ export class AgentChatDirectMessageConversationPrivacyService {
     conversationObjectName: AgentHistoryObjectName;
     conversationRecordIds: string[];
   }): Promise<void> {
+    const { featureFlagsMap, flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'featureFlagsMap',
+        'flatWorkspaceMemberMaps',
+      ]);
+
+    if (isAgentChatRuleAccessEnabled({ featureFlagsMap })) {
+      return;
+    }
+
     const conversationObjectMetadata =
       await this.getHistoryObjectMetadataOrThrow({
         workspaceId,
         conversationObjectName,
       });
-    const { flatWorkspaceMemberMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatWorkspaceMemberMaps',
-      ]);
 
     const activePairWorkspaceMemberIds = pair.filter((workspaceMemberId) => {
       const member = flatWorkspaceMemberMaps.byId[workspaceMemberId];
@@ -73,6 +78,7 @@ export class AgentChatDirectMessageConversationPrivacyService {
       return isDefined(member) && !isDefined(member.deletedAt);
     });
 
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     await this.privateRecordSystemWriteService.setRecordsPrivacy({
       workspaceId,
       objectMetadataId: conversationObjectMetadata.id,
@@ -138,12 +144,9 @@ export class AgentChatDirectMessageConversationPrivacyService {
     const isDirectMessageIdentityEnabled =
       await this.isDirectMessageIdentityEnabled(workspaceId);
 
-    const { agentChatThread: threadObjectName } =
-      await this.inboxObjectNamesResolverService.resolve(workspaceId);
-
     const thread = await transactionScope
       .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-        threadObjectName,
+        'inboxThread',
       )
       .findOne({
         where: { id: threadId },

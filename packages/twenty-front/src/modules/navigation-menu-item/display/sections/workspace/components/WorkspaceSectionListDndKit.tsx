@@ -29,14 +29,12 @@ type WorkspaceSectionListDndKitProps =
 const StyledList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.betweenSiblingsGap};
-  padding-top: ${themeCssVariables.betweenSiblingsGap};
 `;
 
-const StyledListItemRow = styled.div`
+const StyledListItemRow = styled.div<{ topSpacing: string }>`
   display: flex;
   flex-direction: column;
-  gap: 0;
+  padding-top: ${({ topSpacing }) => topSpacing};
 `;
 
 export const WorkspaceSectionListDndKit = ({
@@ -65,6 +63,9 @@ export const WorkspaceSectionListDndKit = ({
     parentId: containerId,
     navigationMenuItemSection: 'workspace',
   });
+  const isRenderedAsSection = (item: NavigationMenuItem) =>
+    item.type === NavigationMenuItemType.SECTION && isDefined(renderSection);
+
   const renderListEntry = ({
     item,
     index,
@@ -72,11 +73,8 @@ export const WorkspaceSectionListDndKit = ({
     item: NavigationMenuItem;
     index: number;
   }) => {
-    if (
-      item.type === NavigationMenuItemType.SECTION &&
-      isDefined(renderSection)
-    ) {
-      return renderSection(item);
+    if (isRenderedAsSection(item)) {
+      return renderSection?.(item);
     }
 
     return (
@@ -93,56 +91,84 @@ export const WorkspaceSectionListDndKit = ({
     );
   };
 
+  const getRowTopSpacing = (index: number) => {
+    if (index === 0) {
+      return isRenderedAsSection(filteredItems[index])
+        ? '0'
+        : themeCssVariables.betweenSiblingsGap;
+    }
+
+    if (isRenderedAsSection(filteredItems[index])) {
+      return themeCssVariables.spacing[3];
+    }
+
+    return isRenderedAsSection(filteredItems[index - 1])
+      ? `calc(${themeCssVariables.spacing[3]} + ${themeCssVariables.betweenSiblingsGap})`
+      : themeCssVariables.betweenSiblingsGap;
+  };
+
   return (
-    <StyledList>
-      {filteredItems.map((item, index) => (
-        <StyledListItemRow key={item.id}>
+    <StyledList data-navigation-menu-row-list>
+      {filteredItems.map((item, index) => {
+        const row = (
+          <StyledListItemRow key={item.id} topSpacing={getRowTopSpacing(index)}>
+            <NavigationMenuItemOrphanDropTarget
+              index={index}
+              compact
+              droppableId={listDroppableId}
+              parentId={containerId ?? null}
+            />
+            <NavigationMenuItemSortableItem
+              id={item.id}
+              index={index}
+              group={listDroppableId}
+              disabled={
+                !isLayoutCustomizationModeEnabled || workspaceDropDisabled
+              }
+            >
+              {renderListEntry({ item, index })}
+            </NavigationMenuItemSortableItem>
+          </StyledListItemRow>
+        );
+
+        return isRenderedAsSection(item) ? (
+          <div key={item.id} data-navigation-menu-section-row>
+            {row}
+          </div>
+        ) : (
+          row
+        );
+      })}
+      <StyledListItemRow topSpacing={themeCssVariables.betweenSiblingsGap}>
+        <NavigationMenuItemDroppableSlot
+          droppableId={listDroppableId}
+          index={orphanAppendDndIndex}
+          disabled={workspaceDropDisabled}
+          collisionPriority={FOLDER_HEADER_SLOT_COLLISION_PRIORITY}
+        >
           <NavigationMenuItemOrphanDropTarget
-            index={index}
+            index={orphanAppendDndIndex}
             compact
+            highlightPosition="top"
             droppableId={listDroppableId}
             parentId={containerId ?? null}
           />
-          <NavigationMenuItemSortableItem
-            id={item.id}
-            index={index}
-            group={listDroppableId}
-            disabled={
-              !isLayoutCustomizationModeEnabled || workspaceDropDisabled
-            }
-          >
-            {renderListEntry({ item, index })}
-          </NavigationMenuItemSortableItem>
-        </StyledListItemRow>
-      ))}
-      <NavigationMenuItemDroppableSlot
-        droppableId={listDroppableId}
-        index={orphanAppendDndIndex}
-        disabled={workspaceDropDisabled}
-        collisionPriority={FOLDER_HEADER_SLOT_COLLISION_PRIORITY}
-      >
-        <NavigationMenuItemOrphanDropTarget
-          index={orphanAppendDndIndex}
-          compact
-          highlightPosition="top"
-          droppableId={listDroppableId}
-          parentId={containerId ?? null}
-        />
-        {isAddMenuItemButtonVisible && (
-          <WorkspaceSectionAddMenuItemButton
-            container={
-              isDefined(containerId)
-                ? {
-                    id: containerId,
-                    itemCount: workspaceNavigationMenuItems.filter(
-                      (item) => item.parentId === containerId,
-                    ).length,
-                  }
-                : undefined
-            }
-          />
-        )}
-      </NavigationMenuItemDroppableSlot>
+          {isAddMenuItemButtonVisible && (
+            <WorkspaceSectionAddMenuItemButton
+              container={
+                isDefined(containerId)
+                  ? {
+                      id: containerId,
+                      itemCount: workspaceNavigationMenuItems.filter(
+                        (item) => item.parentId === containerId,
+                      ).length,
+                    }
+                  : undefined
+              }
+            />
+          )}
+        </NavigationMenuItemDroppableSlot>
+      </StyledListItemRow>
     </StyledList>
   );
 };

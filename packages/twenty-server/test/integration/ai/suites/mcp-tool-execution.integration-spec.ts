@@ -12,6 +12,8 @@ const TOOL_NAMES = {
   createNote: 'create_one_note',
   createNoteTarget: 'create_one_note_target',
   createPerson: 'create_one_person',
+  findCompanies: 'find_many_companies',
+  findPeople: 'find_many_people',
   mergeCompanies: 'merge_many_companies',
   groupByNoteTargets: 'group_by_note_targets',
   groupByCompanies: 'group_by_companies',
@@ -41,6 +43,8 @@ type LearnToolsPayload = {
 };
 
 type CreatedRecord = { id: string };
+
+type FoundRecords = { records: CreatedRecord[] };
 
 const baseUrl = `http://localhost:${APP_PORT}`;
 const endpoint = '/mcp';
@@ -602,6 +606,102 @@ describe('MCP tool execution (integration)', () => {
       });
       expect(await findCompanyIds()).toEqual([keptCompanyId]);
       expect(await findRelatedPersonCompanyId()).toBe(keptCompanyId);
+    });
+  });
+
+  describe('relation filters', () => {
+    const companyName = `mcp-relation-filter-${randomUUID()}`;
+    let companyId: string;
+    let linkedPersonId: string;
+    let unlinkedPersonId: string;
+
+    beforeAll(async () => {
+      companyId = (
+        await executeWorkspaceTool<CreatedRecord>(TOOL_NAMES.createCompany, {
+          name: companyName,
+        })
+      ).id;
+
+      linkedPersonId = (
+        await executeWorkspaceTool<CreatedRecord>(TOOL_NAMES.createPerson, {
+          name: { firstName: 'Relation', lastName: 'Linked' },
+          companyId,
+        })
+      ).id;
+
+      unlinkedPersonId = (
+        await executeWorkspaceTool<CreatedRecord>(TOOL_NAMES.createPerson, {
+          name: { firstName: 'Relation', lastName: 'Unlinked' },
+        })
+      ).id;
+    });
+
+    afterAll(async () => {
+      await deleteRecordsByIds('person', [linkedPersonId, unlinkedPersonId]);
+      await deleteRecordsByIds('company', [companyId]);
+    });
+
+    const toIds = ({ records }: FoundRecords) => records.map(({ id }) => id);
+
+    const COMPANY_RELATION_FILTER = {
+      type: 'object',
+      description: expect.stringContaining('find_many_companies'),
+    };
+
+    it('should advertise a filter on the related company in the find_many_people schema', async () => {
+      expect(await learnToolSchema(TOOL_NAMES.findPeople)).toMatchObject({
+        properties: { company: COMPANY_RELATION_FILTER },
+      });
+    });
+
+    it('should advertise relation filters on system objects but not on bulk mutation tools', async () => {
+      expect(await learnToolSchema('find_many_note_targets')).toMatchObject({
+        properties: { targetCompany: COMPANY_RELATION_FILTER },
+      });
+
+      const deleteManySchema = await learnToolSchema('delete_many_people');
+
+      expect(JSON.stringify(deleteManySchema)).not.toContain(
+        'find_many_companies',
+      );
+    });
+
+    it('should filter people by a field of their company with find_many_people', async () => {
+      const result = await executeWorkspaceTool<FoundRecords>(
+        TOOL_NAMES.findPeople,
+        { select: ['id'], company: { name: { ilike: `%${companyName}%` } } },
+      );
+
+      expect(toIds(result)).toEqual([linkedPersonId]);
+    });
+
+    it('should filter people by a field of their company with find_records', async () => {
+      const payload = parseToolPayload<DatabaseToolPayload<FoundRecords>>(
+        await callMcpTool('find_records', {
+          objectName: 'person',
+          select: ['id'],
+          filter: { company: { name: { ilike: `%${companyName}%` } } },
+        }),
+      );
+
+      expect(payload.success).toBe(true);
+      expect(toIds(payload.result)).toEqual([linkedPersonId]);
+    });
+
+    it('should match companies when any of their people matches', async () => {
+      const findCompanyIdsByPersonLastName = async (lastName: string) =>
+        toIds(
+          await executeWorkspaceTool<FoundRecords>(TOOL_NAMES.findCompanies, {
+            select: ['id'],
+            name: { eq: companyName },
+            people: { name: { lastName: { eq: lastName } } },
+          }),
+        );
+
+      expect(await findCompanyIdsByPersonLastName('Linked')).toEqual([
+        companyId,
+      ]);
+      expect(await findCompanyIdsByPersonLastName('Unlinked')).toEqual([]);
     });
   });
 });

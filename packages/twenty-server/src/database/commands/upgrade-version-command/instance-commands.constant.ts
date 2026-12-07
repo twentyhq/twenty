@@ -353,6 +353,30 @@ import { AddValidationRuleTreeFastInstanceCommand } from 'src/database/commands/
 import { PurgeExpiredRefreshTokensSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-slow-1795731384123-purge-expired-refresh-tokens';
 import { AddNavigationMenuItemVisibleItemLimitFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-fast-1795772817031-add-navigation-menu-item-visible-item-limit';
 import { BackfillRecentChatsSectionVisibleItemLimitSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-65/2-65-instance-command-slow-1795772818031-backfill-recent-chats-section-visible-item-limit';
+import { AddEventMetadataFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795792442166-add-event-metadata';
+import { AddStartConversationLogicFunctionToMessagingProviderFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795809856924-add-start-conversation-logic-function-to-messaging-provider';
+import { DropValidationRuleExpressionAndBindingsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795859275327-drop-validation-rule-expression-and-bindings';
+import { AddCheckConnectionLogicFunctionToConnectionProviderFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1795859320621-add-check-connection-logic-function-to-connection-provider';
+import { AddIsBetweenFilterOperandFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796036542205-add-is-between-filter-operand';
+import { DropViewDeletedAtFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796044455693-drop-view-deleted-at';
+import { DropAgentChatChannelViewsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796044785368-drop-agent-chat-channel-views';
+import { AddApplicationAllowedOutboundHostsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796050306510-add-application-allowed-outbound-hosts';
+import { AddSplitViewObjectOpenRecordInFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796051028339-add-split-view-object-open-record-in';
+import { SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796055516864-set-logic-function-runtime-default-to-nodejs26';
+import { AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-66/2-66-instance-command-fast-1796070784495-add-app-event-trigger-settings-to-logic-function';
+import { AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796128625635-add-command-menu-item-availability-native-page-key';
+import { BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796128626635-backfill-command-menu-item-availability-native-page-key';
+import { ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796145143000-convert-record-access-group-plan-rows-to-steps';
+import { AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796215130356-add-accent-color-and-ui-scale-to-workspace';
+import { RelaxLogicFunctionRuntimeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796215820355-relax-logic-function-runtime';
+import { AddPageLayoutFilterFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796236839707-add-page-layout-filter';
+import { AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796241784506-add-is-collapsed-by-default-to-view-field-group';
+import { AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796244922739-add-conditional-availability-to-page-layout-tab';
+import { AddPageLayoutFilterBindingFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796296689874-add-page-layout-filter-binding';
+import { DropInboxViewTypeSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796305559042-drop-inbox-view-type';
+import { LowercaseWorkspaceCustomDomainSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796317041355-lowercase-workspace-custom-domain';
+import { AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-fast-1796568288781-add-conditional-availability-to-navigation-menu-item';
+import { BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-slow-1796591594987-backfill-direct-messages-section-visible-item-limit';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -708,4 +732,28 @@ export const INSTANCE_COMMANDS = [
   PurgeExpiredRefreshTokensSlowInstanceCommand,
   AddNavigationMenuItemVisibleItemLimitFastInstanceCommand,
   BackfillRecentChatsSectionVisibleItemLimitSlowInstanceCommand,
+  AddEventMetadataFastInstanceCommand,
+  AddStartConversationLogicFunctionToMessagingProviderFastInstanceCommand,
+  DropValidationRuleExpressionAndBindingsFastInstanceCommand,
+  AddCheckConnectionLogicFunctionToConnectionProviderFastInstanceCommand,
+  AddIsBetweenFilterOperandFastInstanceCommand,
+  DropViewDeletedAtFastInstanceCommand,
+  DropAgentChatChannelViewsFastInstanceCommand,
+  AddApplicationAllowedOutboundHostsFastInstanceCommand,
+  AddSplitViewObjectOpenRecordInFastInstanceCommand,
+  SetLogicFunctionRuntimeDefaultToNodejs26FastInstanceCommand,
+  AddAppEventTriggerSettingsToLogicFunctionFastInstanceCommand,
+  AddCommandMenuItemAvailabilityNativePageKeyFastInstanceCommand,
+  BackfillCommandMenuItemAvailabilityNativePageKeySlowInstanceCommand,
+  ConvertRecordAccessGroupPlanRowsToStepsSlowInstanceCommand,
+  AddAccentColorAndUiScaleToWorkspaceSlowInstanceCommand,
+  RelaxLogicFunctionRuntimeFastInstanceCommand,
+  AddPageLayoutFilterFastInstanceCommand,
+  AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand,
+  AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand,
+  AddPageLayoutFilterBindingFastInstanceCommand,
+  DropInboxViewTypeSlowInstanceCommand,
+  LowercaseWorkspaceCustomDomainSlowInstanceCommand,
+  AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand,
+  BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand,
 ];

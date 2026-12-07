@@ -1,0 +1,26 @@
+.root {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+}
+
+.plotArea {
+  flex: 1;
+  position: relative;
+  width: 100%;
+
+  &[data-clickable-target='canvas'] canvas,
+  &[data-clickable-target='arcs'] svg g path {
+    cursor: pointer;
+  }
+}
+
+// Keeps the drawn chart out of the plot area's own size, which it is measured from.
+.plotLayer {
+  inset: 0;
+  position: absolute;
+}

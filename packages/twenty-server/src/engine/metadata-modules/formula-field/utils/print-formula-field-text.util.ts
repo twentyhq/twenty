@@ -1,15 +1,17 @@
 import {
   type FieldMetadataFormula,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { isDefined, printFieldMetadataFormula } from 'twenty-shared/utils';
+
+import { keepStoredFormulaEvaluation } from 'src/engine/metadata-modules/formula-field/utils/keep-stored-formula-evaluation.util';
 
 export const printFormulaFieldText = ({
   formula,
   fields,
 }: {
   formula: FieldMetadataFormula | null;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): FieldMetadataFormula | null => {
   const { expression, currencyCodeExpression } = printFieldMetadataFormula({
     formula,
@@ -23,5 +25,6 @@ export const printFormulaFieldText = ({
   return {
     expression,
     ...(isDefined(currencyCodeExpression) ? { currencyCodeExpression } : {}),
+    ...keepStoredFormulaEvaluation(formula?.evaluation),
   };
 };

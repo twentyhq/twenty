@@ -10,20 +10,24 @@ import { NavigationDrawerHeader } from '@/navigation/components/NavigationDrawer
 import { NavigationDrawerModeTransition } from '@/navigation/components/NavigationDrawerModeTransition';
 import { SettingsNavigationDrawerContent } from '@/navigation/components/SettingsNavigationDrawerContent';
 import { NavigationDrawer } from '@/ui/navigation/navigation-drawer/components/NavigationDrawer';
+import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
 import { NavigationDrawerFixedContent } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerFixedContent';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
-const StyledBottomTabs = styled.div`
+const StyledBottomTabs = styled.div<{ isExpanded: boolean }>`
   align-items: center;
   border-top: 1px solid ${themeCssVariables.border.color.light};
   box-sizing: border-box;
   display: flex;
   flex-shrink: 0;
   margin-bottom: calc(-1 * ${themeCssVariables.spacing[4]});
-  margin-left: calc(-1 * ${themeCssVariables.spacing[2]});
+  margin-left: ${({ isExpanded }) =>
+    isExpanded
+      ? `calc(-1 * ${themeCssVariables.spacing['1.5']})`
+      : `calc(-1 * ${themeCssVariables.spacing[2]})`};
   margin-top: calc(-1 * ${themeCssVariables.spacing[2]});
   min-height: ${themeCssVariables.spacing[12]};
   padding: ${themeCssVariables.spacing[2]};
@@ -49,6 +53,7 @@ export const AppNavigationDrawer = ({
   className,
 }: AppNavigationDrawerProps) => {
   const isMobile = useIsMobile();
+  const isExpanded = useNavigationDrawerExpanded();
   const isSettingsDrawer = useIsSettingsDrawer();
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
@@ -84,12 +89,12 @@ export const AppNavigationDrawer = ({
           )}
         </NavigationDrawerModeTransition>
 
-        {shouldPinTabsToBottom && !isSettingsDrawer && (
+        {shouldPinTabsToBottom && (
           <>
             <StyledGettingStartedCardContainer>
               {gettingStartedCard}
             </StyledGettingStartedCardContainer>
-            <StyledBottomTabs>
+            <StyledBottomTabs isExpanded={isExpanded}>
               <MainNavigationDrawerTabSwitcher isPinnedToBottom />
             </StyledBottomTabs>
           </>

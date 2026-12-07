@@ -21,10 +21,17 @@ const EXTRA_AFFECTED_METADATA_NAMES: Partial<
   fieldMetadataOption: ['fieldMetadata'],
 };
 
-// Their deletion cascades row-level permission predicates in the database, which fields aggregate
 const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   Record<AllMetadataName, AllMetadataName[]>
 > = {
+  // Database cascades also invalidate bindings when their parents disappear.
+  fieldMetadata: ['pageLayoutFilterBinding'],
+  objectMetadata: ['pageLayoutFilterBinding'],
+  pageLayout: ['pageLayoutFilterBinding'],
+  pageLayoutFilter: ['pageLayoutFilterBinding'],
+  pageLayoutTab: ['pageLayoutFilterBinding'],
+  pageLayoutWidget: ['pageLayoutFilterBinding'],
+  // Fields aggregate row-level permission predicates that these deletes cascade.
   role: ['fieldMetadata'],
   rowLevelPermissionPredicateGroup: ['fieldMetadata'],
   rowLevelPermissionRule: ['fieldMetadata'],

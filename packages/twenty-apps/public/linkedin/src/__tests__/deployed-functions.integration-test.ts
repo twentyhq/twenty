@@ -12,7 +12,7 @@ describe('LinkedIn app deployed functions', () => {
     expect(execution.data).toMatchObject({
       status: 'INFO',
       action: {
-        location: `/settings/accounts/applications/${execution.applicationId}`,
+        location: `/settings/app-preferences/${execution.applicationId}`,
       },
     });
   });
@@ -23,7 +23,10 @@ describe('LinkedIn app deployed functions', () => {
     });
 
     expect(execution.status).toBe('SUCCESS');
-    expect(execution.data).toEqual({ boundChannelCount: 0 });
+    expect(execution.data).toEqual({
+      boundChannelCount: 0,
+      keptOnAllChatsConnectionCount: 0,
+    });
   });
 
   it('uninstalls cleanly when no LinkedIn account is connected', async () => {

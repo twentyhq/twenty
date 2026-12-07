@@ -1,12 +1,11 @@
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
+
 import { LIST_OBJECT_METADATA_NAMES_TOOL_NAME } from 'src/engine/api/mcp/tools/list-object-metadata-names.tool';
 import { LIST_SKILLS_TOOL_NAME } from 'src/engine/api/mcp/tools/list-skills.tool';
 import { buildMcpServerInstructions } from 'src/engine/api/mcp/utils/build-mcp-server-instructions.util';
-import {
-  EXECUTE_TOOL_TOOL_NAME,
-  LEARN_TOOLS_TOOL_NAME,
-  LOAD_SKILL_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools';
-import { GET_TOOL_CATALOG_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/get-tool-catalog.tool';
+import { LEARN_TOOLS_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
+import { LOAD_SKILL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
+import { GET_TOOL_CATALOG_TOOL_NAME } from 'src/engine/api/mcp/tools/get-tool-catalog.tool';
 
 const getActionLine = (instructions: string): string =>
   instructions.split('\n').find((line) => line.includes('ACTION:')) ?? '';
@@ -44,24 +43,6 @@ describe('buildMcpServerInstructions', () => {
     expect(withoutUpload).not.toContain('To attach a file');
   });
 
-  it('should add the http_request guidance only when http_request is reachable', () => {
-    const withHttp = buildMcpServerInstructions({
-      objectNames: 'companies',
-      actionToolNames: ['http_request'],
-      isDirectMode: false,
-    });
-
-    expect(withHttp).toContain('http_request is ONLY for external');
-
-    const withoutHttp = buildMcpServerInstructions({
-      objectNames: 'companies',
-      actionToolNames: ['send_email'],
-      isDirectMode: false,
-    });
-
-    expect(withoutHttp).not.toContain('http_request is ONLY for external');
-  });
-
   it('should document every meta-tool the MCP server exposes', () => {
     const instructions = buildMcpServerInstructions({
       objectNames: 'companies',
@@ -79,6 +60,23 @@ describe('buildMcpServerInstructions', () => {
     ]) {
       expect(instructions).toContain(toolName);
     }
+  });
+
+  it('should name list tools by their plural names', () => {
+    const instructions = buildMcpServerInstructions({
+      objectNames: 'companies',
+      actionToolNames: [],
+      isDirectMode: false,
+    });
+
+    for (const toolName of [
+      'list_webhooks',
+      'list_navigation_menu_items',
+      'list_inbox_channels',
+    ]) {
+      expect(instructions).toContain(toolName);
+    }
+    expect(instructions).not.toContain('list/');
   });
 
   it('should route an unverified tool name to learn_tools, not to the catalog', () => {

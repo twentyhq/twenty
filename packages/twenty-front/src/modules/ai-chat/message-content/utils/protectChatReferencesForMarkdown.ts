@@ -9,6 +9,11 @@ import { getMarkdownTextChatReferences } from 'twenty-shared/markdown';
 const escapeChatReferenceBrackets = (reference: string): string =>
   `\\[\\[${reference.slice(2, -2)}\\]\\]`;
 
+const preventMarkdownAutolinks = (escapedDisplayName: string): string =>
+  escapedDisplayName
+    .replaceAll('\\.', `${PROTECTED_CHAT_REFERENCE_MARKER}\\.`)
+    .replaceAll('://', `:${PROTECTED_CHAT_REFERENCE_MARKER}//`);
+
 export const protectChatReferencesForMarkdown = (text: string): string => {
   const unmarkedText = text.replaceAll(PROTECTED_CHAT_REFERENCE_MARKER, '');
   const segments = getChatReferenceSegments(unmarkedText);
@@ -34,7 +39,9 @@ export const protectChatReferencesForMarkdown = (text: string): string => {
       return `${PROTECTED_CHAT_REFERENCE_MARKER}${escapeChatReferenceBrackets(
         formatChatReference({
           ...segment,
-          displayName: escapeMarkdownForChatReference(segment.displayName),
+          displayName: preventMarkdownAutolinks(
+            escapeMarkdownForChatReference(segment.displayName),
+          ),
         }),
       )}`;
     })

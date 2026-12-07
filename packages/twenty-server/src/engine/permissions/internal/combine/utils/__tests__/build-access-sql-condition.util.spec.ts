@@ -21,6 +21,8 @@ import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissio
 import { renderRlsRecordFilterToSql } from 'src/engine/permissions/internal/rls/utils/render-rls-record-filter-to-sql.util';
 import { resolveRlsRuleRecordFilter } from 'src/engine/permissions/internal/rls/utils/resolve-rls-rule-record-filter.util';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
+import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
+import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 jest.mock(
   'src/engine/permissions/internal/rls/utils/render-rls-record-filter-to-sql.util',
@@ -92,7 +94,7 @@ const fullAccessByObjectId = {
   ),
 };
 
-const metadataMaps: PermissionsMetadataMaps = {
+const metadataMaps: PermissionsMetadataMaps = withRlsWorkspaceMemberPredicates({
   flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
   flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
   flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
@@ -110,15 +112,15 @@ const metadataMaps: PermissionsMetadataMaps = {
     },
   },
   featureFlagsMap: { [FeatureFlagKey.IS_PRIVATE_RECORDS_ENABLED]: true },
-};
+});
 const buildSQLCondition = (
   request: Omit<
     Parameters<typeof buildAccessSQLCondition>[0],
-    'recordShareTableExpression'
+    'recordShareTableExpression' | 'computedRecordPermissions'
   >,
 ) =>
   buildAccessSQLCondition({
-    ...request,
+    ...withComputedRecordPermissions(request),
     recordShareTableExpression: '"workspace"."recordShare"',
   });
 

@@ -12,7 +12,7 @@ describe('WhatsApp app deployed functions', () => {
     expect(execution.data).toMatchObject({
       status: 'INFO',
       action: {
-        location: `/settings/accounts/applications/${execution.applicationId}`,
+        location: `/settings/app-preferences/${execution.applicationId}`,
       },
     });
   });

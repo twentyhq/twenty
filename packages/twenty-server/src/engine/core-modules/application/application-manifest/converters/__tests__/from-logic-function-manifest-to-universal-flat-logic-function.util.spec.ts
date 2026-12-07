@@ -162,7 +162,7 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
   });
 
   it.each([['empty', ''] as const, ['undefined', undefined] as const])(
-    'should demote an already synced PREBUILT function to LIVE when the manifest has an %s checksum',
+    'should keep an already synced function PREBUILT when the manifest has an %s checksum',
     (_label, builtHandlerChecksum) => {
       const result = convert({
         logicFunctionManifest: buildLogicFunctionManifest({
@@ -174,7 +174,7 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
         ),
       });
 
-      expect(result.executionMode).toBe(LogicFunctionExecutionMode.LIVE);
+      expect(result.executionMode).toBe(LogicFunctionExecutionMode.PREBUILT);
     },
   );
 
@@ -188,5 +188,49 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
     });
 
     expect(result.name).toBe('myHandler');
+  });
+
+  it('stores an app event trigger and no database event trigger', () => {
+    const result = convert({
+      logicFunctionManifest: buildLogicFunctionManifest({
+        eventTriggerSettings: {
+          on: 'appEvent',
+          eventUniversalIdentifier: '9b2c1d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e',
+        },
+      }),
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+    });
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        appEventTriggerSettings: {
+          eventUniversalIdentifier: '9b2c1d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e',
+        },
+        databaseEventTriggerSettings: null,
+      }),
+    );
+  });
+
+  it('stores a database event trigger and no app event trigger', () => {
+    const result = convert({
+      logicFunctionManifest: buildLogicFunctionManifest({
+        databaseEventTriggerSettings: { eventName: 'company.created' },
+      }),
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+    });
+
+    expect(result.appEventTriggerSettings).toBeNull();
+    expect(result.databaseEventTriggerSettings).toEqual(
+      expect.objectContaining({ eventName: 'company.created' }),
+    );
+  });
+
+  it('stores no event trigger when the manifest declares none', () => {
+    const result = convert({
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+    });
+
+    expect(result.appEventTriggerSettings).toBeNull();
+    expect(result.databaseEventTriggerSettings).toBeNull();
   });
 });

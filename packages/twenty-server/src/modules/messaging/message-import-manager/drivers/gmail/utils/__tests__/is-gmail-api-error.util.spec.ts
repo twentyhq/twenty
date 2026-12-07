@@ -1,6 +1,7 @@
 import { GaxiosError } from 'gaxios';
 
 import { createMockGaxiosError } from 'src/modules/messaging/message-import-manager/drivers/gmail/mocks/create-mock-gaxios-error.util';
+import { GOOGLE_502_HTML_ERROR_PAGE } from 'src/modules/messaging/message-import-manager/drivers/gmail/mocks/google-502-html-error-page.mock';
 import { isGmailApiError } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/is-gmail-api-error.util';
 
 describe('isGmailApiError', () => {
@@ -32,6 +33,17 @@ describe('isGmailApiError', () => {
           error: 'userRateLimitExceeded',
           error_description: 'User Rate Limit Exceeded',
         },
+      },
+    };
+
+    expect(isGmailApiError(error)).toBe(true);
+  });
+
+  it('should detect error when data is an HTML error page', () => {
+    const error = {
+      response: {
+        status: 502,
+        data: GOOGLE_502_HTML_ERROR_PAGE,
       },
     };
 

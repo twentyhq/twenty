@@ -65,6 +65,7 @@ Per richiamare, da un componente front-end (headless), una funzione logica attiv
 </Note>
 * **cron**: Esegue la tua funzione secondo una pianificazione utilizzando un'espressione CRON. Imposta `spreadMs` per evitare che ogni workspace lo esegua nello stesso minuto. Vedi [Distribuire un cron tra i workspace](#spread-a-cron-across-workspaces).
 * **databaseEvent**: viene eseguito quando i record di un oggetto vengono creati, aggiornati, eliminati, distrutti, ripristinati o sottoposti a upsert. Puoi limitarlo agli aggiornamenti di alcuni campi e ai record che soddisfano una condizione. Vedi [Payload degli eventi del database](#database-event-trigger-payload).
+* **appEvent**: Viene eseguita quando la tua app emette uno degli eventi che dichiara. La funzione riceve il verificarsi dell'evento. Consulta [L'attivazione di una funzione di logica](/it/developers/extend/apps/logic/events#triggering-a-logic-function).
 * **serverRoute**: espone una singola route HTTP con ambito di registrazione. Una funzione di **resolver** (dichiarata con `serverRouteTriggerSettings`) viene eseguita nel workspace proprietario e restituisce una `Response` sincrona, oppure il workspace di destinazione e la funzione logica di destinazione da mettere in coda; nel percorso di messa in coda la piattaforma conferma con `202` ed esegue tale **destinazione** nella coda dei worker. Vedi [Trigger route del server](#server-route-trigger).
 
 <Note>
@@ -83,6 +84,8 @@ Puoi osservare i log con:
 ```bash filename="Terminal"
 twenty app logs
 ```
+
+Twenty sostituisce il valore di ogni variabile segreta, così come scritto o con escape JSON, e qualsiasi elemento con la forma di un JSON Web Token (che include i token di accesso che inserisce, compresi quelli di esecuzioni precedenti), con `[REDACTED]` nei log e negli errori di una funzione. Un valore di variabile più breve di 8 caratteri viene lasciato così come scritto. Altre codifiche, come base64, non vengono rilevate, quindi non registrare un segreto in un'altra forma. I dati restituiti da una funzione non vengono modificati.
 
 </Note>
 
@@ -173,7 +176,7 @@ const handler = async (event: RoutePayload) => {
 };
 ```
 
-Per motivi di sicurezza, le intestazioni di risposta sono limitate a un elenco consentito. Qualsiasi intestazione che non è presente nell'elenco (ad esempio `Set-Cookie`, intestazioni CORS come `Access-Control-Allow-Origin` o intestazioni personalizzate `X-*`) viene ignorata senza segnalazione prima che la risposta venga inviata. Le intestazioni di risposta consentite sono:
+Sull'host dell'area di lavoro (`/s/`) e sulle route del server, le intestazioni di risposta sono limitate a un elenco consentito per motivi di sicurezza. Qualsiasi intestazione che non è presente nell'elenco (ad esempio `Set-Cookie`, intestazioni CORS come `Access-Control-Allow-Origin` o intestazioni personalizzate `X-*`) viene ignorata senza segnalazione prima che la risposta venga inviata. Su un [dominio pubblico](#where-route-pages-run), tutte le intestazioni vengono mantenute. Le intestazioni di risposta consentite sono:
 
 * `content-type`
 * `content-language`
@@ -184,6 +187,32 @@ Per motivi di sicurezza, le intestazioni di risposta sono limitate a un elenco c
 <Note>
   Il codice di stato deve essere un codice di stato HTTP valido (compreso tra 100 e 599).
   I nomi delle intestazioni di risposta vengono confrontati senza distinzione tra maiuscole e minuscole.
+</Note>
+
+#### Dove vengono eseguite le pagine delle route
+
+Ogni risposta della route include `X-Content-Type-Options: nosniff`, pertanto una route caricata come script o foglio di stile deve dichiarare un tipo di contenuto JavaScript o CSS. La maggior parte include anche una policy sandbox, che isola le pagine restituite dalle tue route dall'app Twenty e da altre applicazioni:
+
+```
+Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads
+```
+
+Una pagina in sandbox mantiene script, moduli, popup, modali e download, ma viene eseguita con un'origine opaca: `document.cookie`, `localStorage` e `sessionStorage` generano un errore e le relative richieste, anche alle tue route, sono cross-origin. Le librerie del browser che necessitano di un'origine reale, come Stripe.js, non funzionano in questo ambiente.
+
+| Dove viene servita la route                                                                                            | Intestazioni di risposta | Ambiente isolato |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------- |
+| `/s/` sull'host dell'area di lavoro e route del server                                                                 | Elenco consentito sopra  | Sì               |
+| Il dominio delle funzioni dell'area di lavoro (`https://\<workspace>.withtwenty.com` su Twenty Cloud) | Tutti                    | Sì               |
+| Un dominio personalizzato convalidato della tua applicazione                                                           | Tutti                    | No               |
+
+Un dominio personalizzato appartiene a una sola applicazione. Registralo in **Impostazioni → Applicazioni → la tua applicazione → Dominio personalizzato**, aggiungi i record DNS mostrati e attendi che venga convalidato. Da quel momento, `TWENTY_FUNCTIONS_URL` punta a tale dominio, quindi i link creati con `RestApiClient` o `resolveUrl` utilizzano quel dominio.
+
+Un'applicazione può avere diversi domini personalizzati, e tutti servono le relative route. `TWENTY_FUNCTIONS_URL` utilizza quello contrassegnato come **Primario**: selezionalo con **Imposta come primario** nel menu del dominio. Finché non ne selezioni uno, viene utilizzato il dominio convalidato meno recente.
+
+<Note>
+  I domini personalizzati vengono convalidati tramite Cloudflare. In un'istanza senza
+  Cloudflare configurato, un dominio personalizzato serve le route non appena esiste la relativa
+  riga `core.publicDomain`.
 </Note>
 
 #### Risposte di errore della piattaforma
@@ -810,18 +839,47 @@ export default defineFrontComponent({
 });
 ```
 
-Il componente viene montato non appena l'agente ha terminato lo streaming dei suoi argomenti, quindi gestisce l'intera chiamata, non solo il risultato. `toolCall.status` passa attraverso `input-available`, gli stati di approvazione quando lo strumento ne richiede una, e quindi `output-available`, `output-denied` o `output-error`; `input` è ciò che l'agente ha proposto, `output` ciò che il tuo gestore ha restituito. Esegui il rendering di ogni stato che ti interessa, poiché la riga del passaggio non è più presente per gestirli.
+Il componente viene montato non appena l'agente ha terminato lo streaming dei suoi argomenti, quindi gestisce l'intera chiamata, non solo il risultato. Quando la chiamata non richiede approvazione, `toolCall.status` passa da `input-available` a `output-available`, `output-denied` o `output-error`; `input` è ciò che l'agente ha proposto, `output` ciò che il gestore ha restituito. Esegui il rendering di ogni stato che ti interessa, poiché la riga del passaggio non è più presente per gestirli.
 
-Quando l'agente propone una chiamata che attende l'approvazione di una persona, la scheda di approvazione mostra lo stesso componente al posto degli argomenti JSON non elaborati. La scheda mantiene l'intestazione, **Rifiuta** e **Approva**. Mentre `toolCall.status` è `approval-requested`, `input` contiene gli argomenti che **Approva** invierà e il componente può modificarli con `setToolCallArguments`:
+Quando l'agente propone una chiamata in attesa dell'approvazione di una persona, il componente disegna l'intera scheda di approvazione, pulsanti inclusi, mentre `toolCall.status` è `approval-requested`, quindi `approval-responded` durante l'invio della risposta. Una volta che la persona decide, la chat mostra la decisione, gli argomenti e qualsiasi feedback nella propria scheda e non esegue più il rendering del componente per quella chiamata. Usa [`ApprovalCard`](/it/ui/components/feedback/approval-card) per corrispondere alle schede integrate e rispondi con `useToolCallApproval()`:
 
 ```tsx
-import { setToolCallArguments, useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const toolCall = useToolCall();
+const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
-// Approve now runs the tool with decision DECLINE and the reason.
-setToolCallArguments({ ...toolCall?.input, decision: 'DECLINE', reason });
+<ApprovalCard
+  title="Decline booking"
+  actions={
+    <>
+      <Button
+        size="sm"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'reject'}
+        onClick={() => reject()}
+      >
+        Keep it
+      </Button>
+      <Button
+        size="sm"
+        variant="solid"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'approve'}
+        onClick={() => approve({ ...toolCall?.input, decision: 'DECLINE' })}
+      >
+        Decline
+      </Button>
+    </>
+  }
+>
+  Intro call with Ada, Tuesday 10:00
+</ApprovalCard>;
 ```
+
+`approve(arguments?)` esegue lo strumento con gli argomenti passati oppure con quelli proposti dall'agente se non ne passi alcuno. `reject()` ignora la chiamata. Se il componente non riesce a caricarsi o si blocca, la chat mostra invece la scheda standard. La chat aggancia al suo compositore ogni scheda di primo livello visualizzata dal componente, una `ApprovalCard` o qualsiasi `Card`, quindi visualizza una singola scheda al livello superiore.
 
 Sia `input` sia `output` sono tipizzati come `Record\<string, unknown>`, quindi restringi ogni campo prima di utilizzarlo anziché eseguire un cast. Ciò è particolarmente importante per tutto ciò che passi al DOM: un valore che inserisci in un `href` senza verificare che sia una stringa è un link controllato dall'output dello strumento.
 
@@ -1038,7 +1096,7 @@ export default defineHealthCheck({
 });
 ```
 
-Un controllo del membro viene eseguito quando un membro apre l'app nella propria pagina **preferenze delle app**, e solo quel membro ne vede il banner. Viene eseguito come quel membro: il gestore riceve `{ userWorkspaceId }` dalla sessione autenticata e le variabili con ambito utente mantengono i propri valori. L'oggetto parametro e l'ID sono obbligatori per questa modalità. Non viene eseguito nelle impostazioni dell'app dello spazio di lavoro. Passa `userWorkspaceId` a `listConnections()` affinché restituisca solo le connessioni di quel membro. Una connessione il cui aggiornamento del token non riesce viene esclusa dall'elenco, quindi "nessuna connessione" include anche "riconnetti". Un pulsante senza `location` porta alla scheda Generale dell'app in quella pagina.
+Un controllo del membro viene eseguito quando un membro apre l'app nella propria pagina **preferenze delle app**, e solo quel membro ne vede il banner. Viene eseguito come quel membro: il gestore riceve `{ userWorkspaceId }` dalla sessione autenticata e le variabili con ambito utente mantengono i propri valori. L'oggetto parametro e l'ID sono obbligatori per questa modalità. Non viene eseguito nelle impostazioni dell'app dello spazio di lavoro. Passa `userWorkspaceId` a `listConnections()` affinché restituisca solo le connessioni di quel membro. Una connessione il cui aggiornamento del token non riesce viene esclusa dall'elenco, quindi "nessuna connessione" include anche "riconnetti". Un pulsante senza `location` apre la scheda Panoramica dell'app in quella pagina.
 
 <Note>
   I controlli del membro richiedono Twenty 2.55.0 o versioni successive. **Preferenze delle app** non è ancora abilitato
@@ -1068,9 +1126,9 @@ await createTimelineActivity({
 
 Twenty risolve gli identificatori universali negli ID dei metadati specifici dell'installazione, verifica che il tipo di attività della cronologia appartenga all'app chiamante e acquisisce un'istantanea dei relativi metadati di presentazione nella nuova attività.
 
-Gli input obbligatori sono `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier` e `targetRecordId`. Puoi anche fornire `happensAt`, `properties` e `workspaceMemberId`. `happensAt` controlla la posizione e l'ora visualizzata dell'evento nella cronologia; per impostazione predefinita corrisponde all'ora di creazione.
+Gli input obbligatori sono `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier` e `targetRecordId`. Puoi anche fornire `happensAt` e `properties`. `happensAt` controlla la posizione e l'ora visualizzata dell'evento nella cronologia; per impostazione predefinita corrisponde all'ora di creazione.
 
-Per associare un altro record all'evento, fornisci insieme `linkedRecordId` e `linkedObjectMetadataUniversalIdentifier`. Puoi inoltre fornire `linkedRecordCachedName` come alternativa di visualizzazione storica:
+Per associare un altro record all'evento, fornisci `linkedRecordId` e `linkedObjectMetadataUniversalIdentifier` insieme:
 
 ```ts
 await createTimelineActivity({
@@ -1080,7 +1138,6 @@ await createTimelineActivity({
   targetRecordId: postCardId,
   linkedObjectMetadataUniversalIdentifier: RECIPIENT_UNIVERSAL_IDENTIFIER,
   linkedRecordId: recipientId,
-  linkedRecordCachedName: recipientName,
 });
 ```
 
@@ -1090,10 +1147,10 @@ Il ruolo della funzione logica deve disporre dell'autorizzazione di scrittura su
 
 Il pacchetto `twenty-client-sdk` fornisce due client GraphQL tipizzati per interagire con l'API di Twenty dalle tue funzioni logiche e dai componenti front-end.
 
-| Client              | Importa                      | Endpoint                                                                 | Generato?                  |
-| ------------------- | ---------------------------- | ------------------------------------------------------------------------ | -------------------------- |
-| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — dati dello spazio di lavoro (record, oggetti)               | Sì, in fase di dev/build   |
-| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — configurazione dello spazio di lavoro, caricamenti di file | No, fornito pronto all'uso |
+| Client              | Importa                      | Endpoint                                                                 | Generato?                                  |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------------ | ------------------------------------------ |
+| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — dati dello spazio di lavoro (record, oggetti)               | Sì, per `generate-client`, `apply` o `dev` |
+| `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — configurazione dello spazio di lavoro, caricamenti di file | No, fornito pronto all'uso                 |
 
 <AccordionGroup>
 <Accordion title="CoreApiClient" description="Esegui query e modifica i dati dello spazio di lavoro (record, oggetti)">

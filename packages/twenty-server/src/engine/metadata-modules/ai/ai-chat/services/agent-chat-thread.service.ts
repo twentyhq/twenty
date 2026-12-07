@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -34,7 +35,6 @@ import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { InboxObjectNamesResolverService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-object-names-resolver.service';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import {
   AiException,
@@ -53,15 +53,11 @@ export class AgentChatThreadService {
     private readonly participantService: AgentChatThreadParticipantService,
     private readonly channelAccessService: AgentChatChannelAccessService,
     private readonly channelGrantService: AgentChatChannelGrantService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
     private readonly assistantParticipationService: AgentChatAssistantParticipationService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
     private readonly channelRepository: WorkspaceScopedRepository<AgentChatChannelEntity>,
-    @Inject(InboxObjectNamesResolverService)
-    private readonly inboxObjectNamesResolverService: Pick<
-      InboxObjectNamesResolverService,
-      'resolve'
-    >,
   ) {}
 
   async createThread(
@@ -316,8 +312,16 @@ export class AgentChatThreadService {
     const { workspaceMemberId } = authContext;
     const unassignedThreadCriteria = { workspaceMemberId: IsNull() };
 
+    const isRuleAccessEnabled =
+      await this.threadAccessService.isRuleAccessEnabled(workspaceId);
+
     const threadsBefore = await this.threadRepository.find(workspaceId, {
-      where: { id: In(threadIds), ...unassignedThreadCriteria },
+      where: [
+        { id: In(threadIds), ...unassignedThreadCriteria },
+        ...(isRuleAccessEnabled
+          ? [{ id: In(threadIds), workspaceMemberId, lastActivityAt: IsNull() }]
+          : []),
+      ],
     });
 
     if (!isNonEmptyArray(threadsBefore)) {
@@ -337,11 +341,16 @@ export class AgentChatThreadService {
         { workspaceMemberId },
       );
 
-    if (!isNonEmptyArray(assignedThreads)) {
+    const assignedThreadIds: string[] = [
+      ...threadsBefore
+        .filter((thread) => thread.workspaceMemberId === workspaceMemberId)
+        .map(({ id }) => id),
+      ...assignedThreads.map(({ id }) => id),
+    ];
+
+    if (!isNonEmptyArray(assignedThreadIds)) {
       return;
     }
-
-    const assignedThreadIds = assignedThreads.map(({ id }) => id);
 
     const setUpThreadIds =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
@@ -433,7 +442,7 @@ export class AgentChatThreadService {
     threadId: string;
     workspaceMemberId: string;
     workspaceId: string;
-    text: string;
+    text: string | null;
   }): Promise<void> {
     const thread = await this.getWritableThread({
       threadId,
@@ -595,9 +604,6 @@ export class AgentChatThreadService {
       return;
     }
 
-    const { agentChatThread: threadObjectName } =
-      await this.inboxObjectNamesResolverService.resolve(workspaceId);
-
     // Owner re-checked in the UPDATE: removing a member clears it on their channel chats
     const movedThreadIds =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
@@ -613,7 +619,7 @@ export class AgentChatThreadService {
 
           const threadRepository =
             transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
-              threadObjectName,
+              'inboxThread',
               { shouldSkipEventEmission: true },
             );
           const currentThread = await threadRepository.findOne({

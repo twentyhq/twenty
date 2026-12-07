@@ -13,6 +13,7 @@ import { FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspa
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { validateFlatViewFieldGroupBelongsToView } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util';
 import { validateFlatViewFieldLabel } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-label.util';
 import { validateFlatViewFieldRelationAggregate } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util';
 import { validateFlatViewFieldRelationScope } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util';
@@ -34,6 +35,7 @@ export class FlatViewFieldValidatorService {
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps,
+      flatViewFieldGroupMaps,
     },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
@@ -97,6 +99,12 @@ export class FlatViewFieldValidatorService {
         flatViewField: updatedFlatViewField,
         buildOptions,
       }),
+      ...validateFlatViewFieldGroupBelongsToView({
+        flatViewField: updatedFlatViewField,
+        existingFlatViewField,
+        flatViewFieldGroupMaps,
+        buildOptions,
+      }),
     );
 
     const flatFieldMetadata = findFlatEntityByUniversalIdentifier({
@@ -133,6 +141,8 @@ export class FlatViewFieldValidatorService {
     const flatView = findFlatEntityByUniversalIdentifier({
       universalIdentifier: updatedFlatViewField.viewUniversalIdentifier,
       flatEntityMaps: flatViewMaps,
+      excludedUniversalIdentifiers:
+        buildOptions.excludedViewReferenceUniversalIdentifiers,
     });
 
     if (!isDefined(flatView)) {
@@ -231,6 +241,7 @@ export class FlatViewFieldValidatorService {
       flatFieldMetadataOptionMaps,
       flatViewMaps,
       flatObjectMetadataMaps,
+      flatViewFieldGroupMaps,
     },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
@@ -264,6 +275,11 @@ export class FlatViewFieldValidatorService {
     validationResult.errors.push(
       ...validateFlatViewFieldLabel({
         flatViewField: flatViewFieldToValidate,
+        buildOptions,
+      }),
+      ...validateFlatViewFieldGroupBelongsToView({
+        flatViewField: flatViewFieldToValidate,
+        flatViewFieldGroupMaps,
         buildOptions,
       }),
     );
@@ -303,6 +319,8 @@ export class FlatViewFieldValidatorService {
     const flatView = findFlatEntityByUniversalIdentifier({
       universalIdentifier: flatViewFieldToValidate.viewUniversalIdentifier,
       flatEntityMaps: flatViewMaps,
+      excludedUniversalIdentifiers:
+        buildOptions.excludedViewReferenceUniversalIdentifiers,
     });
 
     if (!isDefined(flatView)) {

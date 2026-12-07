@@ -134,11 +134,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
         "markdown": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -158,11 +156,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -202,6 +198,15 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "bodyV2": {
             "additionalProperties": false,
             "properties": {
+              "files": {
+                "enum": [
+                  "AscNullsFirst",
+                  "AscNullsLast",
+                  "DescNullsFirst",
+                  "DescNullsLast",
+                ],
+                "type": "string",
+              },
               "markdown": {
                 "enum": [
                   "AscNullsFirst",
@@ -326,11 +331,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
     "title": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -338,7 +341,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -357,11 +359,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -439,11 +439,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
         "markdown": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -463,11 +461,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -794,11 +790,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
     "title": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -806,7 +800,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -825,11 +818,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -858,11 +849,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
         "markdown": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -882,11 +871,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -909,11 +896,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
     "title": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -921,7 +906,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -940,11 +924,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -970,11 +952,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
         "markdown": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -994,11 +974,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -1021,11 +999,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
     "title": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -1033,7 +1009,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -1052,11 +1027,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -1728,21 +1701,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -1757,15 +1727,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -1781,22 +1748,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "number",
             },
             "gt": {
-              "description": ">",
               "type": "number",
             },
             "gte": {
-              "description": ">=",
               "type": "number",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "number",
               },
@@ -1811,15 +1774,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "lt": {
-              "description": "<",
               "type": "number",
             },
             "lte": {
-              "description": "<=",
               "type": "number",
             },
             "neq": {
-              "description": "Not equals",
               "type": "number",
             },
           },
@@ -1828,11 +1788,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "currencyCode": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "string",
               },
@@ -1847,7 +1805,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -1859,11 +1816,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "bio": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -1871,7 +1826,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -1890,35 +1844,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
         "gt": {
-          "description": "> ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "gte": {
-          "description": ">= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "in": {
-          "description": "In array (ISO datetimes)",
           "items": {
             "format": "date-time",
             "type": "string",
@@ -1934,31 +1883,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "< ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "lte": {
-          "description": "<= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "neq": {
-          "description": "Not equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
       },
       "type": "object",
     },
+    "caretakers": {
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does): same field filters as find_many_pet_care_agreements, without its relation filters",
+      "type": "object",
+    },
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -1966,7 +1914,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -1985,11 +1932,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -2031,7 +1976,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -2040,7 +1984,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "isGoodWithKids": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "boolean",
         },
         "is": {
@@ -2065,7 +2008,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCity": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -2085,7 +2027,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -2094,7 +2035,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCountry": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -2114,7 +2054,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -2123,7 +2062,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressStreet1": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -2143,7 +2081,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -2157,11 +2094,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "firstName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -2181,11 +2116,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -2194,11 +2127,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "lastName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -2218,11 +2149,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -2234,11 +2163,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -2246,7 +2173,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -2265,11 +2191,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -2727,7 +2651,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryLinkUrl": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "uri",
               "type": "string",
             },
@@ -2748,7 +2671,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "uri",
               "type": "string",
             },
@@ -2758,15 +2680,17 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "description": "Filter by fields of the related rocket: same field filters as find_many_rockets, without its relation filters",
+      "type": "object",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -2782,22 +2706,23 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
       },
       "type": "object",
     },
+    "polymorphicOwnerSurveyResult": {
+      "description": "Filter by fields of the related surveyResult: same field filters as find_many_survey_results, without its relation filters",
+      "type": "object",
+    },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -2813,7 +2738,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -2831,7 +2755,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "soundSwag": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "RATING_1",
             "RATING_2",
@@ -2842,7 +2765,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "RATING_1",
@@ -2869,7 +2791,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "species": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "DOG",
             "CAT",
@@ -2881,7 +2802,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "DOG",
@@ -2904,7 +2824,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "enum": [
             "DOG",
             "CAT",
@@ -2944,7 +2863,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -2955,7 +2873,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryEmail": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "email",
               "type": "string",
             },
@@ -2976,7 +2893,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "email",
               "type": "string",
             },
@@ -2991,7 +2907,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryPhoneNumber": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -3011,7 +2926,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -3058,21 +2972,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
   "additionalProperties": false,
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -3087,15 +2998,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -3134,22 +3042,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "number",
             },
             "gt": {
-              "description": ">",
               "type": "number",
             },
             "gte": {
-              "description": ">=",
               "type": "number",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "number",
               },
@@ -3164,15 +3068,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "lt": {
-              "description": "<",
               "type": "number",
             },
             "lte": {
-              "description": "<=",
               "type": "number",
             },
             "neq": {
-              "description": "Not equals",
               "type": "number",
             },
           },
@@ -3181,11 +3082,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "currencyCode": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "string",
               },
@@ -3200,7 +3099,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -3212,11 +3110,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "bio": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -3224,7 +3120,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -3243,35 +3138,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
         "gt": {
-          "description": "> ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "gte": {
-          "description": ">= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "in": {
-          "description": "In array (ISO datetimes)",
           "items": {
             "format": "date-time",
             "type": "string",
@@ -3287,31 +3177,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "< ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "lte": {
-          "description": "<= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "neq": {
-          "description": "Not equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
       },
       "type": "object",
     },
+    "caretakers": {
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does): same field filters as find_many_pet_care_agreements, without its relation filters",
+      "type": "object",
+    },
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -3319,7 +3208,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -3338,11 +3226,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -4234,7 +4120,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -4243,7 +4128,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "isGoodWithKids": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "boolean",
         },
         "is": {
@@ -4268,7 +4152,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCity": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -4288,7 +4171,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -4297,7 +4179,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCountry": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -4317,7 +4198,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -4326,7 +4206,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressStreet1": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -4346,7 +4225,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -4360,11 +4238,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "firstName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -4384,11 +4260,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -4397,11 +4271,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "lastName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -4421,11 +4293,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -4437,11 +4307,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -4449,7 +4317,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -4468,11 +4335,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -4503,7 +4368,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryLinkUrl": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "uri",
               "type": "string",
             },
@@ -4524,7 +4388,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "uri",
               "type": "string",
             },
@@ -4534,15 +4397,17 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "description": "Filter by fields of the related rocket: same field filters as find_many_rockets, without its relation filters",
+      "type": "object",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -4558,22 +4423,23 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
       },
       "type": "object",
     },
+    "polymorphicOwnerSurveyResult": {
+      "description": "Filter by fields of the related surveyResult: same field filters as find_many_survey_results, without its relation filters",
+      "type": "object",
+    },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -4589,7 +4455,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -4599,7 +4464,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "soundSwag": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "RATING_1",
             "RATING_2",
@@ -4610,7 +4474,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "RATING_1",
@@ -4637,7 +4500,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "species": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "DOG",
             "CAT",
@@ -4649,7 +4511,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "DOG",
@@ -4672,7 +4533,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "enum": [
             "DOG",
             "CAT",
@@ -4712,7 +4572,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -4723,7 +4582,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryEmail": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "email",
               "type": "string",
             },
@@ -4744,7 +4602,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "email",
               "type": "string",
             },
@@ -4759,7 +4616,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryPhoneNumber": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -4779,7 +4635,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -4800,21 +4655,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -4829,15 +4681,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -4853,22 +4702,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "number",
             },
             "gt": {
-              "description": ">",
               "type": "number",
             },
             "gte": {
-              "description": ">=",
               "type": "number",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "number",
               },
@@ -4883,15 +4728,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "lt": {
-              "description": "<",
               "type": "number",
             },
             "lte": {
-              "description": "<=",
               "type": "number",
             },
             "neq": {
-              "description": "Not equals",
               "type": "number",
             },
           },
@@ -4900,11 +4742,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "currencyCode": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "string",
               },
@@ -4919,7 +4759,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -4931,11 +4770,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "bio": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -4943,7 +4780,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -4962,35 +4798,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
         "gt": {
-          "description": "> ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "gte": {
-          "description": ">= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "in": {
-          "description": "In array (ISO datetimes)",
           "items": {
             "format": "date-time",
             "type": "string",
@@ -5006,31 +4837,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "< ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "lte": {
-          "description": "<= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "neq": {
-          "description": "Not equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
       },
       "type": "object",
     },
+    "caretakers": {
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does): same field filters as find_many_pet_care_agreements, without its relation filters",
+      "type": "object",
+    },
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -5038,7 +4868,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -5057,11 +4886,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -5103,7 +4930,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -5112,7 +4938,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "isGoodWithKids": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "boolean",
         },
         "is": {
@@ -5131,7 +4956,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCity": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5151,7 +4975,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5160,7 +4983,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCountry": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5180,7 +5002,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5189,7 +5010,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressStreet1": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5209,7 +5029,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5223,11 +5042,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "firstName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5247,11 +5064,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5260,11 +5075,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "lastName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5284,11 +5097,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5300,11 +5111,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -5312,7 +5121,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -5331,11 +5139,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -5357,7 +5163,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryLinkUrl": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "uri",
               "type": "string",
             },
@@ -5378,7 +5183,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "uri",
               "type": "string",
             },
@@ -5388,15 +5192,17 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "object",
     },
+    "polymorphicOwnerRocket": {
+      "description": "Filter by fields of the related rocket: same field filters as find_many_rockets, without its relation filters",
+      "type": "object",
+    },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -5412,22 +5218,23 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
       },
       "type": "object",
     },
+    "polymorphicOwnerSurveyResult": {
+      "description": "Filter by fields of the related surveyResult: same field filters as find_many_survey_results, without its relation filters",
+      "type": "object",
+    },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -5443,7 +5250,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -5453,7 +5259,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "soundSwag": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "RATING_1",
             "RATING_2",
@@ -5464,7 +5269,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "RATING_1",
@@ -5491,7 +5295,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "species": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "DOG",
             "CAT",
@@ -5503,7 +5306,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "DOG",
@@ -5526,7 +5328,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "enum": [
             "DOG",
             "CAT",
@@ -5566,7 +5367,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -5577,7 +5377,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryEmail": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "email",
               "type": "string",
             },
@@ -5598,7 +5397,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "email",
               "type": "string",
             },
@@ -5613,7 +5411,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryPhoneNumber": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5633,7 +5430,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5651,21 +5447,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -5680,15 +5473,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -5704,22 +5494,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "number",
             },
             "gt": {
-              "description": ">",
               "type": "number",
             },
             "gte": {
-              "description": ">=",
               "type": "number",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "number",
               },
@@ -5734,15 +5520,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "lt": {
-              "description": "<",
               "type": "number",
             },
             "lte": {
-              "description": "<=",
               "type": "number",
             },
             "neq": {
-              "description": "Not equals",
               "type": "number",
             },
           },
@@ -5751,11 +5534,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "currencyCode": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "string",
               },
@@ -5770,7 +5551,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5782,11 +5562,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "bio": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -5794,7 +5572,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -5813,35 +5590,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
         "gt": {
-          "description": "> ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "gte": {
-          "description": ">= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "in": {
-          "description": "In array (ISO datetimes)",
           "items": {
             "format": "date-time",
             "type": "string",
@@ -5857,17 +5629,14 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "< ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "lte": {
-          "description": "<= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "neq": {
-          "description": "Not equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
@@ -5877,11 +5646,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -5889,7 +5656,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -5908,11 +5674,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -5954,7 +5718,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -5963,7 +5726,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "isGoodWithKids": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "boolean",
         },
         "is": {
@@ -5982,7 +5744,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCity": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6002,7 +5763,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -6011,7 +5771,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCountry": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6031,7 +5790,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -6040,7 +5798,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressStreet1": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6060,7 +5817,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -6074,11 +5830,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "firstName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6098,11 +5852,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6111,11 +5863,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "lastName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6135,11 +5885,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6151,11 +5899,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -6163,7 +5909,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -6182,11 +5927,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -6208,7 +5951,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryLinkUrl": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "uri",
               "type": "string",
             },
@@ -6229,7 +5971,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "uri",
               "type": "string",
             },
@@ -6242,12 +5983,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -6263,7 +6002,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -6273,12 +6011,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "polymorphicOwnerSurveyResultId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -6294,7 +6030,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -6304,7 +6039,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "soundSwag": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "RATING_1",
             "RATING_2",
@@ -6315,7 +6049,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "RATING_1",
@@ -6342,7 +6075,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "species": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "DOG",
             "CAT",
@@ -6354,7 +6086,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "DOG",
@@ -6377,7 +6108,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "enum": [
             "DOG",
             "CAT",
@@ -6417,7 +6147,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -6428,7 +6157,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryEmail": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "email",
               "type": "string",
             },
@@ -6449,7 +6177,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "email",
               "type": "string",
             },
@@ -6464,7 +6191,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryPhoneNumber": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6484,7 +6210,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -7428,21 +7153,18 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -7457,15 +7179,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -7474,11 +7193,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -7486,7 +7203,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -7505,11 +7221,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -7536,15 +7250,17 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "object",
     },
+    "helpedPets": {
+      "description": "Filter by fields of the related pet: same field filters as find_many_pets, without its relation filters",
+      "type": "object",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -7560,7 +7276,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -7576,11 +7291,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -7588,7 +7301,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -7607,11 +7319,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -7803,22 +7513,23 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "array",
     },
+    "ownedPets": {
+      "description": "Filter by fields of related pet records (matches if at least one does): same field filters as find_many_pets, without its relation filters",
+      "type": "object",
+    },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -7833,36 +7544,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -7877,36 +7582,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -7921,15 +7620,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -7946,11 +7642,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "shortNotes": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -7958,7 +7652,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -7977,11 +7670,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -8055,21 +7746,18 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -8084,15 +7772,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -8101,11 +7786,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -8113,7 +7796,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -8132,11 +7814,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -8499,15 +8179,17 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "minItems": 1,
       "type": "array",
     },
+    "helpedPets": {
+      "description": "Filter by fields of the related pet: same field filters as find_many_pets, without its relation filters",
+      "type": "object",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -8523,7 +8205,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -8539,11 +8220,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -8551,7 +8230,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -8570,11 +8248,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -8600,22 +8276,23 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       ],
       "type": "string",
     },
+    "ownedPets": {
+      "description": "Filter by fields of related pet records (matches if at least one does): same field filters as find_many_pets, without its relation filters",
+      "type": "object",
+    },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -8630,36 +8307,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -8674,36 +8345,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -8718,15 +8383,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -8735,11 +8397,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "shortNotes": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -8747,7 +8407,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -8766,11 +8425,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -8795,21 +8452,18 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -8824,15 +8478,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -8841,11 +8492,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -8853,7 +8502,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -8872,11 +8520,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -8903,15 +8549,17 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "object",
     },
+    "helpedPets": {
+      "description": "Filter by fields of the related pet: same field filters as find_many_pets, without its relation filters",
+      "type": "object",
+    },
     "helpedPetsId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -8927,7 +8575,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -8937,11 +8584,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -8949,7 +8594,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -8968,11 +8612,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -8989,22 +8631,23 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "array",
     },
+    "ownedPets": {
+      "description": "Filter by fields of related pet records (matches if at least one does): same field filters as find_many_pets, without its relation filters",
+      "type": "object",
+    },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9019,36 +8662,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9063,36 +8700,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9107,15 +8738,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -9124,11 +8752,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "shortNotes": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9136,7 +8762,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9155,11 +8780,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -9181,21 +8804,18 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9210,15 +8830,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -9227,11 +8844,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9239,7 +8854,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9258,11 +8872,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -9292,12 +8904,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "helpedPetsId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -9313,7 +8923,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -9323,11 +8932,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9335,7 +8942,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9354,11 +8960,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -9376,21 +8980,18 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9405,36 +9006,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9449,36 +9044,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9493,15 +9082,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -9510,11 +9096,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "shortNotes": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9522,7 +9106,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9541,11 +9124,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },

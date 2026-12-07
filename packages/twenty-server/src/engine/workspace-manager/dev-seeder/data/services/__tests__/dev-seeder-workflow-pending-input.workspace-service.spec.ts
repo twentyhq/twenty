@@ -84,6 +84,9 @@ describe('seeded workflow pending input', () => {
         {} as never,
         writer,
         {} as never,
+        {} as never,
+        {} as never,
+        {} as never,
       );
       const seeder = new DevSeederWorkflowPendingInputWorkspaceService(
         {
@@ -123,6 +126,7 @@ describe('seeded workflow pending input', () => {
             ) ?? null,
         } as never,
         {} as never,
+        { findOne: async () => null } as never,
         {} as never,
         userAuthContextService as never,
         {} as never,

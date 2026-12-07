@@ -1,13 +1,17 @@
 ---
 title: Câmpuri de formulă
-description: Creează câmpuri de formulă folosind fluxuri de lucru până când va fi disponibil suportul nativ.
+description: Calculează valorile câmpurilor cu fluxuri de lucru atunci când un câmp de formulă nativ nu este suficient.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Prezentare generală
 
-Douăzeci de domenii nu acceptă încă formulă nativă (vin în 2026), dar puteți obține același rezultat folosind fluxuri de lucru. Această soluție temporară îți permite să calculezi și să completezi automat valorile câmpurilor — de la concatenări simple la logică de business complexă.
+<Tip>
+Twenty are acum câmpuri de formulă native, disponibile în Acces timpuriu. Activează **Câmpuri de formulă** în **Setări → Comunitate → Funcționalități** (consultă [Setări comunitate](/ro/user-guide/settings/capabilities/community-settings)), apoi adaugă o formulă în secțiunea **Formulă** din setările unui câmp. Folosește formule native când poți: acestea rămân actualizate fără un flux de lucru.
+</Tip>
+
+Fluxurile de lucru rămân utile atunci când un calcul necesită mai mult decât poate face o formulă, cum ar fi apelarea unui API extern, scrierea într-o altă înregistrare sau rularea de cod personalizat. Această pagină arată cum să calculezi și să completezi valorile câmpurilor cu fluxuri de lucru, de la concatenări simple la logică de business complexă.
 
 ## Cazuri de Utilizare Comune
 
@@ -31,7 +35,7 @@ Pentru un exemplu complet de urmărire a timpului în stadiile din pipeline, vez
 
 ### Configurare
 
-1. **Declanșator**: Înregistrarea este actualizată sau creată (Persoane)
+1. **Declanșator**: Înregistrarea este creată sau actualizată (People)
 
 2. **Filtru**: Verifică dacă prenumele sau numele s-a schimbat
 
@@ -85,7 +89,7 @@ export const main = async (params) => {
 
 ### Configurare
 
-1. **Declanșator**: Înregistrarea este actualizată sau creată (Sarcini, câmp Data scadenței)
+1. **Declanșator**: Înregistrarea este creată sau actualizată (Câmp cu data scadentă)
 
 2. **Acțiune de cod**:
 

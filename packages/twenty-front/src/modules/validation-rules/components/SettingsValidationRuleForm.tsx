@@ -1,13 +1,13 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { Section } from 'twenty-ui/components/layout';
 import { IconAddressBook } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SettingsDataModelPreviewFormCard } from '@/settings/data-model/components/SettingsDataModelPreviewFormCard';
+import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { Select } from '@/ui/input/components/Select';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
@@ -27,7 +27,7 @@ const StyledRow = styled.div`
 
 type SettingsValidationRuleFormProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   values: ValidationRuleFormValues;
   onChange: (values: ValidationRuleFormValues) => void;
@@ -77,7 +77,7 @@ export const SettingsValidationRuleForm = ({
           title={t`Condition`}
           description={t`Must be true to save. A write that makes it false is rejected.`}
         />
-        <SettingsDataModelPreviewFormCard
+        <SettingsPreviewCard
           isPreviewTitleVisible={false}
           preview={
             <SettingsValidationRulePreview
@@ -88,7 +88,7 @@ export const SettingsValidationRuleForm = ({
               message={values.message}
             />
           }
-          form={
+          content={
             <ValidationRuleExpressionEditor
               value={values.expression}
               fields={fields}

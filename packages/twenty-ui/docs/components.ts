@@ -12,6 +12,10 @@ import { CURRENCY_PICKER_PROP_DESCRIPTIONS } from './currencyPickerPropDescripti
 import { COUNT_PAGER_PROP_DESCRIPTIONS } from './countPagerPropDescriptions';
 import { OVERFLOWING_LIST_PROP_DESCRIPTIONS } from './overflowingListPropDescriptions';
 import { METRIC_ROW_PROP_DESCRIPTIONS } from './metricRowPropDescriptions';
+import { CHIP_LINK_PROP_DESCRIPTIONS } from './chipLinkPropDescriptions';
+import { TEXT_LINK_PROP_DESCRIPTIONS } from './textLinkPropDescriptions';
+import { AUTO_LINK_TEXT_PROP_DESCRIPTIONS } from './autoLinkTextPropDescriptions';
+import { BOOLEAN_VALUE_PROP_DESCRIPTIONS } from './booleanValuePropDescriptions';
 import { DETAILS_ROW_PROP_DESCRIPTIONS } from './detailsRowPropDescriptions';
 import { PROGRESS_PART_PROP_DESCRIPTIONS } from './progressPartPropDescriptions';
 import { PROGRESS_RING_PROP_DESCRIPTIONS } from './progressRingPropDescriptions';
@@ -21,6 +25,7 @@ import { COMMAND_BLOCK_PROP_DESCRIPTIONS } from './commandBlockPropDescriptions'
 import { JSON_TREE_PROP_DESCRIPTIONS } from './jsonTreePropDescriptions';
 import { STACK_ICON_PROP_DESCRIPTIONS } from './stackIconPropDescriptions';
 import { TINTED_ICON_TILE_PROP_DESCRIPTIONS } from './tintedIconTilePropDescriptions';
+import { APPROVAL_CARD_PROP_DESCRIPTIONS } from './approvalCardPropDescriptions';
 import { CALLOUT_PROP_DESCRIPTIONS } from './calloutPropDescriptions';
 import { INLINE_BANNER_PROP_DESCRIPTIONS } from './inlineBannerPropDescriptions';
 import { TOAST_PROP_DESCRIPTIONS } from './toastPropDescriptions';
@@ -57,6 +62,11 @@ import { CARD_FOOTER_PROP_DESCRIPTIONS } from './cardFooterPropDescriptions';
 import { CARD_HEADER_PROP_DESCRIPTIONS } from './cardHeaderPropDescriptions';
 import { CARD_PROP_DESCRIPTIONS } from './cardPropDescriptions';
 import { CHIP_PROP_DESCRIPTIONS } from './chipPropDescriptions';
+import {
+  BAR_CHART_PROP_DESCRIPTIONS,
+  LINE_CHART_PROP_DESCRIPTIONS,
+  PIE_CHART_PROP_DESCRIPTIONS,
+} from './chartPropDescriptions';
 import { CODE_EDITOR_HEADER_PROP_DESCRIPTIONS } from './codeEditorHeaderPropDescriptions';
 import { CODE_EDITOR_PROP_DESCRIPTIONS } from './codeEditorPropDescriptions';
 import { COLOR_SAMPLE_PROP_DESCRIPTIONS } from './colorSamplePropDescriptions';
@@ -155,6 +165,42 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/data-display',
     slug: 'components/data-display/metric-row',
     propDescriptions: METRIC_ROW_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'ChipLink',
+    source: 'components/data-display/ChipLink/ChipLink.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/chip-link',
+    propDescriptions: CHIP_LINK_PROP_DESCRIPTIONS,
+    propDefaults: {
+      color: 'primary',
+      dir: 'auto',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    },
+  },
+  {
+    name: 'TextLink',
+    source: 'components/data-display/TextLink/TextLink.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/text-link',
+    propDescriptions: TEXT_LINK_PROP_DESCRIPTIONS,
+    propDefaults: { target: '_blank', rel: 'noopener noreferrer' },
+  },
+  {
+    name: 'AutoLinkText',
+    source: 'components/data-display/AutoLinkText/AutoLinkText.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/auto-link-text',
+    propDescriptions: AUTO_LINK_TEXT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'BooleanValue',
+    source: 'components/data-display/BooleanValue/BooleanValue.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/boolean-value',
+    propDescriptions: BOOLEAN_VALUE_PROP_DESCRIPTIONS,
+    propDefaults: { trueLabel: 'True', falseLabel: 'False' },
   },
   {
     name: 'Shortcut',
@@ -932,6 +978,27 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: CODE_EDITOR_HEADER_PROP_DESCRIPTIONS,
   },
   {
+    name: 'BarChart',
+    source: 'components/charts/BarChart/BarChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/bar-chart',
+    propDescriptions: BAR_CHART_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'LineChart',
+    source: 'components/charts/LineChart/LineChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/line-chart',
+    propDescriptions: LINE_CHART_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'PieChart',
+    source: 'components/charts/PieChart/PieChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/pie-chart',
+    propDescriptions: PIE_CHART_PROP_DESCRIPTIONS,
+  },
+  {
     name: 'ListItemButton',
     source: 'components/navigation/ListItemButton/ListItemButton.tsx',
     entryPoint: 'twenty-ui/components/navigation',
@@ -1033,6 +1100,17 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/data-display',
     slug: 'components/data-display/stack-icon',
     propDescriptions: STACK_ICON_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'ApprovalCard',
+    nativeProps: 'div',
+    source: 'components/feedback/ApprovalCard/ApprovalCard.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/approval-card',
+    propDescriptions: APPROVAL_CARD_PROP_DESCRIPTIONS,
+    propDefaults: {
+      contentVariant: 'boxed',
+    },
   },
   {
     name: 'Callout',

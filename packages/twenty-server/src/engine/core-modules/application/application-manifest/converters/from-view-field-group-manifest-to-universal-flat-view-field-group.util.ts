@@ -20,6 +20,7 @@ export const fromViewFieldGroupManifestToUniversalFlatViewFieldGroup = ({
     name: viewFieldGroupManifest.name ?? '',
     position: viewFieldGroupManifest.position,
     isVisible: viewFieldGroupManifest.isVisible ?? true,
+    isCollapsedByDefault: viewFieldGroupManifest.isCollapsedByDefault ?? false,
     isActive: true,
     isSystemSideEffect: false,
     overrides: null,

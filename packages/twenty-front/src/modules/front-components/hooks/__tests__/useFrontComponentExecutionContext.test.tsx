@@ -5,10 +5,11 @@ import { getDefaultStore } from 'jotai';
 import { type AppLocale } from 'twenty-shared/translations';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
+import { type useNavigateApp } from '~/hooks/useNavigateApp';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -34,7 +35,15 @@ jest.mock('@/object-metadata/utils/getFieldMetadataItemById', () => ({
   }),
 }));
 
-const mockNavigateApp = jest.fn();
+const CURRENT_PAGE_INSTANCE_ID = 'current-page-instance-id';
+const DESTINATION_PAGE_ID = 'destination-page-id';
+
+const mockNavigateApp = jest.fn<
+  void,
+  Parameters<ReturnType<typeof useNavigateApp>>
+>((_to, _params, _queryParams, options) =>
+  options?.onDestinationPageInitialization?.(DESTINATION_PAGE_ID),
+);
 const mockRequestApplicationAccessTokenRefresh = jest.fn();
 const mockOpenConfirmationModal = jest.fn();
 const mockNavigateSidePanel = jest.fn();
@@ -231,7 +240,13 @@ const renderUseFrontComponentExecutionContext = (
       }),
     {
       initialProps: params,
-      wrapper: ({ children }) => I18nProvider({ i18n, children }),
+      wrapper: ({ children }) => (
+        <ContextStoreComponentInstanceContext.Provider
+          value={{ instanceId: CURRENT_PAGE_INSTANCE_ID }}
+        >
+          <I18nProvider i18n={i18n}>{children}</I18nProvider>
+        </ContextStoreComponentInstanceContext.Provider>
+      ),
     },
   );
 
@@ -240,24 +255,11 @@ const APPLICATION_ID = 'application-test-id';
 const STORAGE_NAMESPACE = `frontComponentStorage:${APPLICATION_ID}:user-123:`;
 const COMMAND_MENU_ITEM_ID = 'cmd-item-1';
 
-const parentViewAtom =
-  contextStoreRecordShowParentViewComponentState.atomFamily({
-    instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-  });
-
 const setOpenRecordInPreference = (openRecordIn: OpenRecordIn) =>
   getDefaultStore().set(currentWorkspaceMemberState.atom, {
     ...mockedWorkspaceMemberData,
     openRecordIn,
   });
-
-const createParentView = (parentViewObjectNameSingular: string) => ({
-  parentViewComponentId: 'parent-view-component-id',
-  parentViewObjectNameSingular,
-  parentViewFilterGroups: [],
-  parentViewFilters: [],
-  parentViewSorts: [],
-});
 
 describe('useFrontComponentExecutionContext', () => {
   beforeAll(() => {
@@ -274,7 +276,6 @@ describe('useFrontComponentExecutionContext', () => {
     mockLocationSearch = '';
     mockLocationPathname = '/';
     mockLocationHash = '';
-    getDefaultStore().set(parentViewAtom, undefined);
     getDefaultStore().set(currentWorkspaceMemberState.atom, null);
   });
 
@@ -525,66 +526,52 @@ describe('useFrontComponentExecutionContext', () => {
       );
     });
 
-    it('should clear stale parent-view state when navigating to a record of a different object', async () => {
-      const store = getDefaultStore();
-      store.set(parentViewAtom, createParentView('company'));
+    it.each([
+      { destinationObjectNameSingular: 'company', isParentViewCarried: true },
+      { destinationObjectNameSingular: 'person', isParentViewCarried: false },
+    ])(
+      'should carry the parent view to a $destinationObjectNameSingular record: $isParentViewCarried',
+      async ({ destinationObjectNameSingular, isParentViewCarried }) => {
+        const store = getDefaultStore();
+        const parentView = {
+          parentViewComponentId: 'parent-view-component-id',
+          parentViewObjectNameSingular: 'company',
+          parentViewFilterGroups: [],
+          parentViewFilters: [],
+          parentViewSorts: [],
+        };
+        const destinationParentViewState =
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: DESTINATION_PAGE_ID,
+          });
 
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'person', objectRecordId: 'record-1' },
+        store.set(destinationParentViewState, undefined);
+        store.set(
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: CURRENT_PAGE_INSTANCE_ID,
+          }),
+          parentView,
         );
-      });
 
-      expect(store.get(parentViewAtom)).toBeUndefined();
-      expect(mockNavigateApp).toHaveBeenCalledWith(
-        AppPath.RecordShowPage,
-        { objectNameSingular: 'person', objectRecordId: 'record-1' },
-        undefined,
-        undefined,
-      );
-    });
+        const { result } = renderUseFrontComponentExecutionContext({
+          frontComponentId: FRONT_COMPONENT_ID,
+        });
 
-    it('should keep parent-view state when navigating to a record of the same object', async () => {
-      const store = getDefaultStore();
-      const parentView = createParentView('company');
-      store.set(parentViewAtom, parentView);
+        await act(async () => {
+          await result.current.frontComponentHostCommunicationApi.navigate(
+            AppPath.RecordShowPage,
+            {
+              objectNameSingular: destinationObjectNameSingular,
+              objectRecordId: 'record-2',
+            },
+          );
+        });
 
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'company', objectRecordId: 'record-2' },
+        expect(store.get(destinationParentViewState)).toEqual(
+          isParentViewCarried ? parentView : undefined,
         );
-      });
-
-      expect(store.get(parentViewAtom)).toEqual(parentView);
-    });
-
-    it('should keep parent-view state when navigating to a non-record page', async () => {
-      const store = getDefaultStore();
-      const parentView = createParentView('company');
-      store.set(parentViewAtom, parentView);
-
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.SettingsCatchAll,
-        );
-      });
-
-      expect(store.get(parentViewAtom)).toEqual(parentView);
-    });
+      },
+    );
   });
 
   describe('openSidePanelPage', () => {
@@ -1508,7 +1495,7 @@ describe('useFrontComponentExecutionContext', () => {
     });
   });
 
-  describe('setToolCallArguments', () => {
+  describe('answerToolCallApproval', () => {
     const PENDING_TOOL_CALL = {
       toolCallId: 'call-1',
       toolName: 'app_tool_decide_cal_booking',
@@ -1516,42 +1503,68 @@ describe('useFrontComponentExecutionContext', () => {
       input: { bookingId: 'booking-1', decision: 'APPROVE' },
     };
 
-    it('hands the new arguments to the approval card while the call awaits approval', async () => {
-      const onToolCallArgumentsChange = jest.fn();
+    it('hands the answer to the approval card while the call awaits approval', async () => {
+      const onToolCallApprovalAnswer = jest.fn();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
         toolCall: PENDING_TOOL_CALL,
-        onToolCallArgumentsChange,
+        onToolCallApprovalAnswer,
       });
 
       await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.setToolCallArguments(
-          { bookingId: 'booking-1', decision: 'DECLINE' },
+        await result.current.frontComponentHostCommunicationApi.answerToolCallApproval(
+          {
+            decision: 'approve',
+            arguments: { bookingId: 'booking-1', decision: 'DECLINE' },
+          },
         );
       });
 
-      expect(onToolCallArgumentsChange).toHaveBeenCalledTimes(1);
-      expect(onToolCallArgumentsChange).toHaveBeenCalledWith({
-        bookingId: 'booking-1',
-        decision: 'DECLINE',
+      expect(onToolCallApprovalAnswer).toHaveBeenCalledTimes(1);
+      expect(onToolCallApprovalAnswer).toHaveBeenCalledWith({
+        decision: 'approve',
+        arguments: { bookingId: 'booking-1', decision: 'DECLINE' },
       });
     });
 
-    it('ignores new arguments once the call has been answered', async () => {
-      const onToolCallArgumentsChange = jest.fn();
+    it('ignores an answer once the call has been answered', async () => {
+      const onToolCallApprovalAnswer = jest.fn();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
         toolCall: { ...PENDING_TOOL_CALL, status: 'approval-responded' },
-        onToolCallArgumentsChange,
+        onToolCallApprovalAnswer,
       });
 
       await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.setToolCallArguments(
-          { decision: 'DECLINE' },
+        await result.current.frontComponentHostCommunicationApi.answerToolCallApproval(
+          { decision: 'reject' },
         );
       });
 
-      expect(onToolCallArgumentsChange).not.toHaveBeenCalled();
+      expect(onToolCallApprovalAnswer).not.toHaveBeenCalled();
+    });
+
+    it('ignores a malformed answer', async () => {
+      const onToolCallApprovalAnswer = jest.fn();
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        toolCall: PENDING_TOOL_CALL,
+        onToolCallApprovalAnswer,
+      });
+      const { answerToolCallApproval } =
+        result.current.frontComponentHostCommunicationApi;
+
+      await act(async () => {
+        // @ts-expect-error the worker can send any payload
+        await answerToolCallApproval({ decision: 'maybe' });
+        await answerToolCallApproval({
+          decision: 'approve',
+          // @ts-expect-error the worker can send any payload
+          arguments: ['DECLINE'],
+        });
+      });
+
+      expect(onToolCallApprovalAnswer).not.toHaveBeenCalled();
     });
   });
 

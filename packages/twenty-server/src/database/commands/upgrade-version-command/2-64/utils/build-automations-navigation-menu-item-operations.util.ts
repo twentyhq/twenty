@@ -136,6 +136,7 @@ export const buildAutomationsNavigationMenuItemOperations = ({
     link: null,
     builtInSectionKey: null,
     visibleItemLimit: null,
+    conditionalAvailability: null,
     isActive: true,
     overrides: null,
     userWorkspaceId: null,

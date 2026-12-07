@@ -1,3 +1,4 @@
+import { StyledChatReferenceChipContainer } from '@/ai-chat/message-content/components/StyledChatReferenceChipContainer';
 import { type MarkdownDisplayMode } from '@/ai-chat/message-content/types/MarkdownDisplayMode';
 import { CHAT_MESSAGE_META_SPACER_HEIGHT } from '@/chat/constants/ChatMessageMetaSpacerHeight';
 import { CHAT_MESSAGE_META_SPACER_WIDTH } from '@/chat/constants/ChatMessageMetaSpacerWidth';
@@ -33,18 +34,17 @@ export const StyledMarkdownContainer = styled.div<{
     padding-bottom: ${CHAT_MESSAGE_META_SPACER_HEIGHT};
   }
 
-  .markdown-link {
-    -webkit-text-decoration: none;
-    color: ${themeCssVariables.accent.accent11};
-    text-decoration: none;
-  }
-
+  .markdown-link,
   .markdown-link:visited {
     color: ${themeCssVariables.accent.accent11};
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   .markdown-link:hover {
-    text-decoration: underline;
+    text-decoration-line: underline;
+    text-decoration-color: ${themeCssVariables.accent.accent7};
   }
 
   strong,
@@ -109,7 +109,6 @@ export const StyledMarkdownContainer = styled.div<{
 
   ol,
   ul {
-    line-height: 1.4em;
     margin: ${themeCssVariables.spacing[1]} 0;
     padding-left: ${themeCssVariables.spacing[4]};
   }
@@ -119,9 +118,17 @@ export const StyledMarkdownContainer = styled.div<{
   }
 
   li {
-    line-height: 1.4em;
     margin: ${themeCssVariables.spacing['0.5']} 0;
     padding: ${themeCssVariables.spacing['0.5']} 0;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    &:has(${StyledChatReferenceChipContainer}) {
+      line-height: ${themeCssVariables.spacing[6]};
+    }
   }
 
   :not(pre) > code {
@@ -173,6 +180,7 @@ export const StyledTableScrollContainer = styled.div`
   table {
     border-collapse: collapse;
     margin-block: ${themeCssVariables.spacing[2]};
+    width: 100%;
   }
 
   th,
@@ -181,8 +189,13 @@ export const StyledTableScrollContainer = styled.div`
     padding: ${themeCssVariables.spacing[2]};
   }
 
+  td {
+    background-color: ${themeCssVariables.background.primary};
+  }
+
   th {
     background-color: ${themeCssVariables.background.secondary};
     font-weight: ${themeCssVariables.font.weight.medium};
+    text-align: left;
   }
 `;

@@ -33,7 +33,7 @@ export const useFieldsWidgetEditorGroupsData = ({
   viewId,
   objectNameSingular,
 }: UseFieldsWidgetEditorGroupsDataParams) => {
-  const { view } = useViewById(viewId);
+  const { view, isViewLoading } = useViewById(viewId);
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
@@ -53,7 +53,7 @@ export const useFieldsWidgetEditorGroupsData = ({
       'groups' | 'ungroupedFields' | 'editorMode'
     >
   >(() => {
-    if (!isDefined(objectMetadataItem)) {
+    if (!isDefined(objectMetadataItem) || isViewLoading) {
       return { groups: [], ungroupedFields: [], editorMode: 'ungrouped' };
     }
 
@@ -142,6 +142,7 @@ export const useFieldsWidgetEditorGroupsData = ({
           name: group.name,
           position: group.position,
           isVisible: group.isVisible,
+          isCollapsedByDefault: group.isCollapsedByDefault,
           fields,
         };
       });
@@ -225,6 +226,7 @@ export const useFieldsWidgetEditorGroupsData = ({
   }, [
     objectMetadataItem,
     view,
+    isViewLoading,
     labelIdentifierFieldMetadataItem,
     workspaceCustomApplicationId,
     // oxlint-disable-next-line react-hooks/exhaustive-deps

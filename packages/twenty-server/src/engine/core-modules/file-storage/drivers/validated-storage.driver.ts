@@ -137,6 +137,10 @@ export class ValidatedStorageDriver implements StorageDriver {
     return this.delegate.getPresignedUploadUrl(params);
   }
 
+  async getPresignedUrlHostname(): Promise<string | null> {
+    return this.delegate.getPresignedUrlHostname();
+  }
+
   async checkFileExists(params: { filePath: string }): Promise<boolean> {
     assertStoragePathIsSafe(params.filePath);
 

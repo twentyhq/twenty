@@ -176,6 +176,42 @@ Un obiect poate declara mai multe reguli. O înregistrare este accesibilă pentr
 care acordă acea operațiune îi corespunde, astfel încât o regulă poate permite unui partener să citească conturile din regiunea sa
 în timp ce alta îi permite să actualizeze doar conturile pe care le deține.
 
+### Citirea valorilor membrilor printr-o relație
+
+În mod implicit, `workspaceMemberFieldUniversalIdentifier` denumește un câmp al membrului curent al spațiului de lucru.
+Pentru a compara în schimb cu înregistrările asociate membrului, adăugați
+`workspaceMemberRelationFieldUniversalIdentifier`: un câmp de relație unu-la-mulți al obiectului
+workspaceMember. `workspaceMemberFieldUniversalIdentifier` denumește apoi un câmp al înregistrărilor
+asociate, iar predicatul se potrivește când câmpul înregistrării este egal cu valoarea oricăreia dintre acestea.
+
+Pentru a păstra doar unele dintre înregistrările asociate, adăugați `workspaceMemberRelationFilterFieldUniversalIdentifier`,
+un câmp de selecție, text sau boolean al înregistrărilor asociate, împreună cu
+`workspaceMemberRelationFilterValues`, valorile de păstrat.
+
+Acest predicat permite unui membru să acceseze companiile din relațiile de cont pe care le deține, luând în considerare
+numai pe cele confirmate:
+
+```ts
+{
+  universalIdentifier: 'a7b6c5d4-3e2f-4a1b-8c9d-777777777777',
+  fieldUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.fields.id.universalIdentifier,
+  operand: RowLevelPermissionPredicateOperand.IS,
+  workspaceMemberRelationFieldUniversalIdentifier:
+    MEMBER_ACCOUNT_RELATIONSHIPS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_REVIEW_STATUS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterValues: ['CONFIRMED'],
+}
+```
+
+<Note>
+  Serverele mai vechi decât Twenty 2.68 ignoră aceste trei proprietăți dintr-un manifest: declarați
+  `engines.twenty` ca `>=2.68.0` în `package.json` atunci când aplicația dvs. se bazează pe ele.
+</Note>
+
 ### Combinarea predicatelor cu grupuri
 
 Predicatele unei reguli sunt combinate cu `AND`. Pentru a combina unele dintre ele cu `OR` (sau pentru a imbrica
@@ -281,7 +317,7 @@ Notițe:
 
 Când generați o aplicație nouă, CLI creează un fișier de rol implicit declarat cu `defineApplicationRole()`:
 
-```ts src/roles/default-role.ts
+```ts src/default-role.ts
 import { defineApplicationRole } from 'twenty-sdk/define';
 
 export const DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
@@ -297,8 +333,8 @@ export default defineApplicationRole({
   canBeAssignedToApiKeys: false,
   recordsPermissions: {
     canReadAllRecords: true,
-    canUpdateAllRecords: false,
-    canSoftDeleteAllRecords: false,
+    canUpdateAllRecords: true,
+    canSoftDeleteAllRecords: true,
     canDestroyAllRecords: false,
   },
   permissionFlagUniversalIdentifiers: [],
@@ -319,7 +355,7 @@ Rolul aplicației este cel pe care un spațiu de lucru îl examinează atunci c�
 
 ## Cele mai bune practici
 
-* Porniți de la rolul generat de scaffolding, apoi restrângeți-l progresiv — rolul implicit acordă acces larg la citire, ceea ce rareori este de dorit în producție.
+* Începe de la rolul schele și apoi restricționează progresiv - granturile implicite citesc, actualizează și șterge accesul pentru fiecare obiect, care rareori este ceea ce doriți în producție.
 * Enumerați în `recordsPermissions.objects` doar obiectele de care funcțiile dvs. au nevoie efectiv.
 * `permissionFlagUniversalIdentifiers` controlează accesul la capabilități la nivelul platformei. Mențineți-le la minimum.
 * Un indicator de permisiune pe care aplicația dvs. îl declară cu `definePermissionFlag()` are un `permissionType`: `'tool'` (implicit) pentru o capabilitate care poate fi acordată unui agent sau unui utilizator și `'settings'` pentru un indicator care deblochează o zonă de setări.

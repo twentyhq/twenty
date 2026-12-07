@@ -2,16 +2,41 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
+  getChatReferencePlainText,
   type ProposeToolCallToolResult,
   type ProposeToolCallToolStatus,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { IconMail, IconTool } from 'twenty-ui/icon';
+import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
+import { themeCssVariables } from 'twenty-ui/theme';
 
+import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
+import { AiChatToolCallApprovalDecidedDetails } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails';
 import { StyledAiChatAskStatusDetail } from '@/ai-chat/tool-calls/components/StyledAiChatAskStatusDetail';
-import { useIsAiChatToolCallAskedInComposer } from '@/ai-chat/tool-calls/hooks/useIsAiChatToolCallAskedInComposer';
+import { useAiChatTeammateDeciderName } from '@/ai-chat/tool-calls/hooks/useAiChatTeammateDeciderName';
+import { getProposedToolCallLabel } from '@/ai-chat/tool-calls/utils/getProposedToolCallLabel';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
+import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
+import { getToolIcon } from '@/ai/utils/getToolIcon';
+
+const IS_FAILURE_BY_DECIDED_APPROVAL_STATUS = {
+  queued: false,
+  running: false,
+  skipped: false,
+  approved: false,
+  rejected: false,
+  failed: true,
+  conflict: true,
+} as const satisfies Partial<Record<ProposeToolCallToolStatus, boolean>>;
+
+type DecidedApprovalStatus = keyof typeof IS_FAILURE_BY_DECIDED_APPROVAL_STATUS;
+
+const isDecidedApprovalStatus = (
+  status: ProposeToolCallToolStatus,
+): status is DecidedApprovalStatus =>
+  status in IS_FAILURE_BY_DECIDED_APPROVAL_STATUS;
 
 export const AiChatToolCallApprovalStatusRenderer = ({
   toolPart,
@@ -21,66 +46,123 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   isStreaming: boolean;
 }) => {
   const { t } = useLingui();
-  const isAskedInComposer = useIsAiChatToolCallAskedInComposer(
-    toolPart.toolCallId,
-  );
+  const { indexByName } = useToolDisplayContext();
+  const { getIcons } = useIcons();
 
   const output = toolPart.output as
     | { result?: ProposeToolCallToolResult; error?: string }
     | null
     | undefined;
   const result = output?.result;
-  const status: ProposeToolCallToolStatus = result?.status ?? 'pending';
-  const hasFailedToPropose =
-    toolPart.state === 'output-error' ||
-    (isDefined(output) && !isDefined(result));
-  const proposeErrorText =
-    toolPart.state === 'output-error' ? toolPart.errorText : output?.error;
+  const teammateDeciderName = useAiChatTeammateDeciderName(
+    result?.decidedByWorkspaceMemberId,
+  );
 
-  const messageByStatus: Record<ProposeToolCallToolStatus, string> = {
-    pending: isDefined(result)
-      ? t`Waiting for your approval`
-      : t`Preparing an action to approve...`,
-    running: t`Running...`,
-    approved: t`Approved`,
-    rejected: t`Rejected`,
-    failed: t`Approved but it failed`,
-    conflict: t`Not run: the record changed since it was proposed`,
-    skipped: t`Cancelled`,
-  };
-  const message = hasFailedToPropose
-    ? t`Could not be proposed`
-    : messageByStatus[status];
+  if (!isDefined(result)) {
+    const hasFailedToPropose =
+      toolPart.state === 'output-error' || isDefined(output);
 
-  const summary = result?.proposal.summary;
-  const detailByStatus: Record<ProposeToolCallToolStatus, string | undefined> =
-    {
-      pending: summary,
-      running: summary,
-      approved: summary,
-      rejected: result?.feedback ?? summary,
-      failed: result?.error,
-      conflict: summary,
-      skipped: summary,
-    };
-  const detail = hasFailedToPropose ? proposeErrorText : detailByStatus[status];
+    if (!hasFailedToPropose) {
+      return (
+        <AiChatAskStatusRow
+          Icon={IconTool}
+          message={t`Preparing an action to approve...`}
+          isShimmering={isStreaming}
+        />
+      );
+    }
 
-  if (isAskedInComposer) {
-    return null;
+    const proposeErrorText =
+      toolPart.state === 'output-error' ? toolPart.errorText : output?.error;
+
+    return (
+      <AiChatAskStatusRow
+        Icon={IconTool}
+        message={t`Could not be proposed`}
+        isShimmering={false}
+      >
+        {isNonEmptyString(proposeErrorText) && (
+          <StyledAiChatAskStatusDetail>
+            <TextWithChatReferences text={proposeErrorText} />
+          </StyledAiChatAskStatusDetail>
+        )}
+      </AiChatAskStatusRow>
+    );
+  }
+
+  const { status, proposal } = result;
+
+  if (isDecidedApprovalStatus(status)) {
+    const hasFailed = IS_FAILURE_BY_DECIDED_APPROVAL_STATUS[status];
+    const decidedDetailByStatus: Record<
+      DecidedApprovalStatus,
+      string | undefined
+    > = isDefined(teammateDeciderName)
+      ? {
+          queued: t`Approved by ${teammateDeciderName}, runs once every request is answered`,
+          running: t`Running...`,
+          skipped: t`Cancelled`,
+          approved: t`Approved by ${teammateDeciderName}`,
+          rejected: t`Rejected by ${teammateDeciderName}`,
+          failed: t`Failed, approved by ${teammateDeciderName}`,
+          conflict: t`Not run: the record changed after ${teammateDeciderName} approved`,
+        }
+      : {
+          queued: t`Approved, runs once every request is answered`,
+          running: t`Running...`,
+          skipped: t`Cancelled`,
+          approved: undefined,
+          rejected: t`Rejected`,
+          failed: t`Failed`,
+          conflict: t`Not run: the record changed`,
+        };
+    const ToolIcon = getToolIcon({
+      input: proposal.arguments,
+      toolName: proposal.toolName,
+      indexByName,
+      icons: getIcons(),
+    });
+
+    return (
+      <ThinkingStepRowLayout
+        shouldAlignWithAvatar
+        icon={
+          hasFailed ? (
+            <IconAlertTriangle
+              size={14}
+              color={themeCssVariables.font.color.danger}
+            />
+          ) : (
+            <ToolIcon size={14} />
+          )
+        }
+        label={
+          proposal.template === 'email'
+            ? getProposedToolCallLabel(proposal)
+            : getChatReferencePlainText(proposal.summary)
+        }
+        detail={decidedDetailByStatus[status]}
+        isActive={status === 'running'}
+        isError={hasFailed}
+        details={
+          <AiChatToolCallApprovalDecidedDetails
+            toolCallId={toolPart.toolCallId}
+            result={result}
+          />
+        }
+      />
+    );
   }
 
   return (
     <AiChatAskStatusRow
-      Icon={result?.proposal.template === 'email' ? IconMail : IconTool}
-      message={message}
-      isShimmering={
-        ((isStreaming && status === 'pending') || status === 'running') &&
-        !hasFailedToPropose
-      }
+      Icon={proposal.template === 'email' ? IconMail : IconTool}
+      message={t`Waiting for your approval`}
+      isShimmering={isStreaming}
     >
-      {isNonEmptyString(detail) && (
+      {isNonEmptyString(proposal.summary) && (
         <StyledAiChatAskStatusDetail>
-          <TextWithChatReferences text={detail} />
+          <TextWithChatReferences text={proposal.summary} />
         </StyledAiChatAskStatusDetail>
       )}
     </AiChatAskStatusRow>

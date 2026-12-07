@@ -53,7 +53,7 @@ Questo crea limitazioni quando le forme singolari e plurali sono le stesse, ma m
 </Accordion>
 
 <Accordion title="Perché alcuni nomi di campi sono protetti?">
-Certi nomi di campi come `Tipo` o `Applicazione` sono riservati per uso di sistema. Scegli nomi alternativi come `Categoria` o `Classificazione`.
+Alcuni nomi di campi come `type` o `workflow` sono riservati per l'uso del sistema. Scegli nomi alternativi come `Categoria` o `Classificazione`.
 </Accordion>
 
 <Accordion title="Cosa succede quando disattivo un campo?">
@@ -65,24 +65,28 @@ Certi nomi di campi come `Tipo` o `Applicazione` sono riservati per uso di siste
 </Accordion>
 
 <Accordion title="Posso rendere obbligatorio un campo?">
-Attualmente non puoi rendere obbligatori i campi personalizzati. Tutti i campi accettano valori vuoti. Puoi utilizzare i flussi di lavoro per imporre i campi obbligatori inviando avvisi o bloccando le azioni quando i campi sono vuoti.
+Non è necessario attivare/disattivare i campi. Nel piano organizzazione, aggiungi una [regola di convalida](/it/user-guide/data-model/capabilities/validation-rules) come `not isEmpty(fieldName)` per bloccare i salvataggi quando un campo è vuoto.
 </Accordion>
 
 <Accordion title="Qual è la differenza tra univoco e obbligatorio?">
 * **Univoco**: non possono esserci due record con lo stesso valore in questo campo
-* **Obbligatorio**: il campo deve avere un valore (attualmente non supportato per i campi personalizzati)
+* **Richiesto**: Il campo deve avere un valore (impostato con una [regola di validazione](/it/user-guide/data-model/capabilities/validation-rules))
 </Accordion>
 
 <Accordion title="Posso creare campi di formula?">
-I campi di formula sono in arrivo in **H2 2026**. Nel frattempo, puoi utilizzare i Workflows per calcolare e aggiornare automaticamente i valori dei campi.
+Sì. I campi formula sono una funzionalità ad accesso anticipato: attiva **Campi formula** in **Impostazioni → Community → Funzionalità** (vedi [Impostazioni della community](/it/user-guide/settings/capabilities/community-settings)). Quindi apri le impostazioni di un campo Testo, Numero, Vero/Falso, Data, Data e ora, Selezione, Valutazione o Valuta e scrivi un'espressione nella relativa sezione **Formula**. Il campo calcola il proprio valore a partire da altri campi del record e dai relativi record correlati.
+
+Per logiche che una formula non può esprimere, puoi comunque [utilizzare i workflow](/it/user-guide/workflows/how-tos/crm-automations/formula-fields) per calcolare e aggiornare i valori dei campi.
 </Accordion>
 
 <Accordion title="Posso avere campi nidificati nei miei oggetti?">
-I campi annidati stanno arrivando in **H2 2026**. Attualmente, puoi utilizzare i Workflows per importare i valori dei campi da oggetti correlati. Ad esempio, per visualizzare il settore di un'azienda sul record di una Persona, crea un campo personalizzato su Persone e utilizza un Workflow per sincronizzare il valore.
+Per mostrare un valore da un record correlato, utilizza le **colonne di riepilogo**, una funzionalità ad accesso anticipato che puoi attivare in **Impostazioni → Community → Funzionalità** (vedi [Impostazioni della community](/it/user-guide/settings/capabilities/community-settings)). Le colonne di riepilogo aggiungono colonne alla tabella che mostrano un campo di un record correlato oppure contano, totalizzano o elencano i record correlati. Un campo formula può anche leggere i campi dei record correlati.
+
+Per memorizzare il valore nel record stesso, crea un campo personalizzato e utilizza un workflow per sincronizzarlo. Ad esempio, per mantenere il settore di un'azienda in un record Persona, crea un campo personalizzato in Persone e copia il valore con un workflow.
 </Accordion>
 
 <Accordion title="Posso riordinare i campi negli oggetti?">
-Sì, vai a Impostazioni → Modello di dati → oggetto a tua scelta → Layout e clicca su **Personalizza la pagina di record**. Se questo pulsante è disabilitato, è necessario creare un record.
+Sì, vai su Impostazioni → Modello di dati → oggetto a tua scelta → Layout e clicca su **Personalizza** nella scheda **Personalizza record** . Se questo pulsante è disabilitato, devi creare un record, oppure hai bisogno del permesso **Layouts**.
 </Accordion>
 </AccordionGroup>
 
@@ -94,7 +98,7 @@ Sì! Le relazioni auto-referenziali sono supportate e consigliate per casi d'uso
 </Accordion>
 
 <Accordion title="Posso creare relazioni molti-a-molti?">
-Molte relazioni tra molti sono in arrivo nel **H2 2026**. Attualmente, crea un oggetto intermedio con due relazioni uno-a-molti come soluzione alternativa.
+Sì, con un oggetto di giunzione: un oggetto intermedio con due relazioni uno-a-molto. Venti possono quindi mostrare direttamente i record collegati. Vedi [Come creare molti-to-many Relations](/it/user-guide/data-model/how-tos/create-many-to-many-relations).
 
 Ad esempio, per collegare Persone e Progetti (molti-a-molti), crea un oggetto "Assegnazioni ai progetti" con:
 * Una relazione con Persone (molte assegnazioni → una persona)
@@ -130,7 +134,7 @@ Vai a **Settings → Data Model** per visualizzare e modificare tutti i tuoi ogg
 </Accordion>
 
 <Accordion title="Perché non riesco a vedere il Modello Dati in Impostazioni?">
-Contatta l'amministratore del tuo workspace. L'accesso al modello dati è solitamente riservato solo agli amministratori.
+Richiede il permesso **Data Model** sul tuo ruolo. Contatta l'amministratore del tuo workspace.
 </Accordion>
 </AccordionGroup>
 

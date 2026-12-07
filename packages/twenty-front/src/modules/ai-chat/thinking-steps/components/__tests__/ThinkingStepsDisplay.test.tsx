@@ -1,15 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createStore, Provider as JotaiProvider } from 'jotai';
 import { ThemeProvider } from 'twenty-ui/theme';
 
+import { AiChatInstanceContext } from '@/ai-chat/contexts/AiChatInstanceContext';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
-
-jest.mock('~/hooks/useCopyToClipboard', () => ({
-  useCopyToClipboard: () => ({
-    copyToClipboard: jest.fn(),
-  }),
-}));
 
 jest.mock('@/ai/hooks/useGetToolIndex', () => ({
   useGetToolIndex: () => ({
@@ -19,38 +16,18 @@ jest.mock('@/ai/hooks/useGetToolIndex', () => ({
   }),
 }));
 
-jest.mock('@/ui/layout/tab-list/components/TabList', () => ({
-  TabList: ({ tabs }: { tabs: Array<{ id: string; title: string }> }) => (
-    <div>
-      {tabs.map((tab) => (
-        <button key={tab.id} type="button">
-          {tab.title}
-        </button>
-      ))}
-    </div>
-  ),
-}));
-
 jest.mock('@/ai-chat/message-content/components/LazyMarkdownRenderer', () => ({
   LazyMarkdownRenderer: ({ text }: { text: string }) => (
     <div data-testid="markdown-renderer">{text}</div>
   ),
 }));
 
-jest.mock('@/ai-chat/thinking-steps/components/ToolRecordsWidget', () => ({
-  ToolRecordsWidget: ({
-    recordReferences,
+jest.mock('@/ai-chat/message-content/components/ChatReferenceChip', () => ({
+  ChatReferenceChip: ({
+    reference,
   }: {
-    recordReferences: Array<{ displayName: string }>;
-  }) => (
-    <div>
-      {recordReferences.map((recordReference) => (
-        <span key={recordReference.displayName}>
-          {recordReference.displayName}
-        </span>
-      ))}
-    </div>
-  ),
+    reference: { displayName: string };
+  }) => <span>{reference.displayName}</span>,
 }));
 
 const createReasoningPart = ({
@@ -88,27 +65,62 @@ const createToolPart = ({
     errorText,
   }) as ThinkingStepPart;
 
-const renderThinkingStepsDisplay = ({
-  isLastMessageStreaming,
-  parts,
-  isTrailingWhileStreaming = false,
-  workDurationMs,
-}: {
+const AI_CHAT_INSTANCE = {
+  instanceId: 'thinking-steps-test-instance',
+  threadId: 'thinking-steps-test-thread',
+  onThreadChange: () => {},
+};
+
+type ThinkingStepsDisplayTestProps = {
   parts: ThinkingStepPart[];
+  hasToolStep?: boolean;
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
-}) => {
-  return render(
+  renderAuthorHeader?: RenderAiChatAuthorHeader;
+};
+
+const buildThinkingStepsDisplay = ({
+  store,
+  isLastMessageStreaming,
+  parts,
+  hasToolStep,
+  isTrailingWhileStreaming = false,
+  workDurationMs,
+  renderAuthorHeader,
+}: ThinkingStepsDisplayTestProps & {
+  store: ReturnType<typeof createStore>;
+}) => (
+  <JotaiProvider store={store}>
     <ThemeProvider colorScheme="light">
-      <ThinkingStepsDisplay
-        parts={parts}
-        isLastMessageStreaming={isLastMessageStreaming}
-        isTrailingWhileStreaming={isTrailingWhileStreaming}
-        workDurationMs={workDurationMs}
-      />
-    </ThemeProvider>,
-  );
+      <AiChatInstanceContext.Provider value={AI_CHAT_INSTANCE}>
+        <ThinkingStepsDisplay
+          messageId="thinking-steps-test-message"
+          parts={parts}
+          hasToolStep={hasToolStep}
+          isLastMessageStreaming={isLastMessageStreaming}
+          isTrailingWhileStreaming={isTrailingWhileStreaming}
+          workDurationMs={workDurationMs}
+          renderAuthorHeader={renderAuthorHeader}
+        />
+      </AiChatInstanceContext.Provider>
+    </ThemeProvider>
+  </JotaiProvider>
+);
+
+const renderThinkingStepsDisplay = ({
+  store = createStore(),
+  ...props
+}: ThinkingStepsDisplayTestProps & {
+  store?: ReturnType<typeof createStore>;
+}) => {
+  const renderResult = render(buildThinkingStepsDisplay({ store, ...props }));
+
+  return {
+    ...renderResult,
+    rerenderThinkingStepsDisplay: (nextProps: ThinkingStepsDisplayTestProps) =>
+      renderResult.rerender(buildThinkingStepsDisplay({ store, ...nextProps })),
+  };
 };
 
 describe('ThinkingStepsDisplay', () => {
@@ -124,9 +136,10 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    expect(
-      screen.getByRole('button', { name: /Thinking.*2 steps/ }),
-    ).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Thinking' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     expect(screen.queryByText('Searched the web for crm software')).toBeNull();
     expect(screen.queryByText('Active reasoning content')).toBeNull();
   });
@@ -152,6 +165,23 @@ describe('ThinkingStepsDisplay', () => {
     expect(screen.getByText('Thinking')).toBeInTheDocument();
   });
 
+  it('should keep thinking while a wrapped tool call is still being written', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: true,
+      parts: [
+        createToolPart({
+          type: 'tool-execute_tool',
+          input: {},
+          output: null,
+          state: 'input-streaming',
+        }),
+      ],
+    });
+
+    expect(screen.getByText('Thinking')).toBeInTheDocument();
+    expect(screen.queryByText(/execute_tool/)).toBeNull();
+  });
+
   it('should label the line with the running tool rather than thinking', () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: true,
@@ -165,14 +195,16 @@ describe('ThinkingStepsDisplay', () => {
     ).toBeInTheDocument();
   });
 
-  it('should count the steps while the answer streams', () => {
+  it('should show the work time while the answer streams', () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: true,
       workDurationMs: 4_000,
       parts: [createToolPart()],
     });
 
-    expect(screen.getByRole('button', { name: '1 step' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Worked for 4s' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Thinking')).toBeNull();
   });
 
@@ -184,22 +216,18 @@ describe('ThinkingStepsDisplay', () => {
         text: 'Completed reasoning content',
       }),
     ];
-    const { rerender } = renderThinkingStepsDisplay({
+    const { rerenderThinkingStepsDisplay } = renderThinkingStepsDisplay({
       isLastMessageStreaming: true,
       parts,
     });
 
     const line = screen.getByRole('button', { name: '2 steps' });
 
-    rerender(
-      <ThemeProvider colorScheme="light">
-        <ThinkingStepsDisplay
-          parts={parts}
-          isLastMessageStreaming={false}
-          workDurationMs={83_000}
-        />
-      </ThemeProvider>,
-    );
+    rerenderThinkingStepsDisplay({
+      parts,
+      isLastMessageStreaming: false,
+      workDurationMs: 83_000,
+    });
 
     expect(screen.getByRole('button', { name: 'Worked for 1m 23s' })).toBe(
       line,
@@ -254,6 +282,54 @@ describe('ThinkingStepsDisplay', () => {
     expect(screen.queryByText(/steps/i)).toBeNull();
   });
 
+  it('should say worked when a tool ran outside the listed steps', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createReasoningPart()],
+      hasToolStep: true,
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Worked for 4s' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should say thought rather than worked when no tool ran', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createReasoningPart()],
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Thought for 4s' }),
+    ).toBeInTheDocument();
+  });
+
+  it('collapses the steps and restores the timestamp when the duration is clicked', async () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createToolPart()],
+      renderAuthorHeader: ({ renderTimestamp }) => (
+        <>Ada {renderTimestamp?.('2:51 PM') ?? '2:51 PM'}</>
+      ),
+    });
+
+    const header = screen.getByRole('button', { name: 'Ada 2:51 PM' });
+
+    expect(screen.queryByText('Worked for 4s')).toBeNull();
+    await userEvent.click(header);
+    await waitFor(() => expect(header).toHaveTextContent('Worked for 4s'));
+    await waitFor(() => expect(header).not.toHaveTextContent('2:51 PM'));
+    await userEvent.click(screen.getByText('Worked for 4s'));
+
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(header).toHaveTextContent('2:51 PM'));
+    await waitFor(() => expect(screen.queryByText('Worked for 4s')).toBeNull());
+  });
+
   it('should render rows, then reasoning content once its row is expanded', async () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: false,
@@ -281,62 +357,56 @@ describe('ThinkingStepsDisplay', () => {
     ).toBeInTheDocument();
   });
 
-  it('should toggle tool details and display output/input tabs', async () => {
+  it('should offer the details of a tool step from its row', async () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: false,
-      parts: [
-        createToolPart(),
-        createReasoningPart({
-          state: 'done',
-          text: 'Completed reasoning content',
-        }),
-      ],
+      parts: [createToolPart()],
     });
 
-    const summaryButton = screen.getByRole('button', { name: /2 steps/i });
-    await userEvent.click(summaryButton);
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
 
-    const toolButton = screen.getByRole('button', {
-      name: /searched the web for crm software/i,
-    });
-
-    expect(toolButton).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      screen.getByRole('button', { name: 'Show details' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Output' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Input' })).toBeNull();
-
-    await userEvent.click(toolButton);
-
-    expect(toolButton).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: 'Output' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Input' })).toBeInTheDocument();
-
-    await userEvent.click(toolButton);
-
-    expect(toolButton).toHaveAttribute('aria-expanded', 'false');
-    await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Output' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Input' })).toBeNull();
-    });
   });
 
-  it('should display output/input tabs for a tool step loaded from history', async () => {
+  it('should stay expanded when the message mounts again', async () => {
+    const store = createStore();
+    const props = {
+      isLastMessageStreaming: false,
+      parts: [createToolPart()],
+    };
+    const { unmount } = renderThinkingStepsDisplay({ ...props, store });
+
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+    unmount();
+    renderThinkingStepsDisplay({ ...props, store });
+
+    expect(screen.getByRole('button', { name: /1 step/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Show details' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should offer the details of a tool step loaded from history', async () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: false,
       parts: [createToolPart({ errorText: '' })],
     });
 
     await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
-    await userEvent.click(
-      screen.getByRole('button', {
-        name: /searched the web for crm software/i,
-      }),
-    );
 
-    expect(screen.getByRole('button', { name: 'Output' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Input' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Show details' }),
+    ).toBeInTheDocument();
   });
 
-  it('should display the error of a failed tool step', async () => {
+  it('should display the error of a failed tool step in its row', async () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: false,
       parts: [
@@ -349,45 +419,30 @@ describe('ThinkingStepsDisplay', () => {
     });
 
     await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
-    await userEvent.click(
-      screen.getByRole('button', {
-        name: /searched the web for crm software/i,
-      }),
-    );
 
     expect(screen.getByText('Search provider unavailable')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Output' })).toBeNull();
   });
 
-  it('should show the records a tool step found when its row is expanded', async () => {
+  it('should leave record ids out of the error of a failed tool step', async () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: false,
       parts: [
         createToolPart({
-          type: 'tool-find_many_companies',
-          input: {},
-          output: {
-            message: 'Found 1 company record',
-            recordReferences: [
-              {
-                objectNameSingular: 'company',
-                recordId: '20202020-0000-4000-8000-000000000001',
-                displayName: 'Clearstreet',
-              },
-            ],
-          },
+          output: undefined,
+          state: 'output-error',
+          errorText:
+            'task 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b: Conversations cannot be attached to task records',
         }),
       ],
     });
 
     await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
 
-    expect(screen.queryByText('Clearstreet')).toBeNull();
-
-    await userEvent.click(
-      screen.getByRole('button', { name: /find_many_companies/i }),
-    );
-
-    expect(screen.getByText('Clearstreet')).toBeInTheDocument();
+    expect(
+      screen.getByText('Conversations cannot be attached to task records'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b/),
+    ).toBeNull();
   });
 });

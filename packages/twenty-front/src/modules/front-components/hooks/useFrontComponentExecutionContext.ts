@@ -1,9 +1,12 @@
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useRef } from 'react';
@@ -33,8 +36,6 @@ import { currentUserState } from '@/auth/states/currentUserState';
 import { useCommandMenuConfirmationModal } from '@/command-menu-item/confirmation-modal/hooks/useCommandMenuConfirmationModal';
 import { useUnmountCommand } from '@/command-menu-item/engine-command/hooks/useUnmountEngineCommand';
 import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/commandMenuItemProgressFamilyState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
@@ -137,7 +138,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
-  onToolCallArgumentsChange,
+  onToolCallApprovalAnswer,
   colorScheme,
 }: {
   frontComponentId: string;
@@ -148,7 +149,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
   colorScheme: 'light' | 'dark';
 }): {
   executionContext: FrontComponentExecutionContext;
@@ -159,6 +160,7 @@ export const useFrontComponentExecutionContext = ({
   const navigateApp = useNavigateApp();
   const location = useLocation();
   const store = useStore();
+  const contextStoreInstanceId = useContextStoreInstanceId();
   const { requestApplicationAccessTokenRefresh } =
     useFrontComponentApplicationTokenPair();
   const { openConfirmationModal } = useCommandMenuConfirmationModal();
@@ -200,32 +202,47 @@ export const useFrontComponentExecutionContext = ({
     queryParams,
     options,
   ) => {
-    if (to === AppPath.RecordShowPage) {
-      const targetObjectNameSingular = (
-        params as { objectNameSingular?: string | null } | undefined
-      )?.objectNameSingular;
+    const parentView = store.get(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: contextStoreInstanceId,
+      }),
+    );
 
-      const parentViewAtom =
-        contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-        });
+    const destinationObjectNameSingular =
+      isDefined(params) && 'objectNameSingular' in params
+        ? params.objectNameSingular
+        : undefined;
 
-      const parentView = store.get(parentViewAtom);
+    const isDestinationInParentView =
+      to === AppPath.RecordShowPage &&
+      isDefined(parentView) &&
+      parentView.parentViewObjectNameSingular === destinationObjectNameSingular;
 
-      if (
-        isDefined(parentView) &&
-        isDefined(targetObjectNameSingular) &&
-        parentView.parentViewObjectNameSingular !== targetObjectNameSingular
-      ) {
-        store.set(parentViewAtom, undefined);
-      }
+    if (!isDestinationInParentView) {
+      navigateApp(
+        to as AppPath,
+        params as Parameters<typeof navigateApp>[1],
+        queryParams,
+        options,
+      );
+
+      return;
     }
 
     navigateApp(
       to as AppPath,
       params as Parameters<typeof navigateApp>[1],
       queryParams,
-      options,
+      {
+        ...options,
+        onDestinationPageInitialization: (destinationPageId) =>
+          store.set(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId: destinationPageId,
+            }),
+            parentView,
+          ),
+      },
     );
   };
 
@@ -309,10 +326,10 @@ export const useFrontComponentExecutionContext = ({
           objectOpenRecordIn:
             objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
           openRecordInPreference: store.get(openRecordInPreferenceState.atom),
-          canDisplaySidePanel: !isMobile,
+          isMobile,
         });
 
-        if (resolvedOpenRecordIn === OpenRecordIn.RECORD_PAGE) {
+        if (resolvedOpenRecordIn !== OpenRecordIn.SIDE_PANEL) {
           if (isDefined(tab)) {
             setRecordPageActiveTabId({
               recordId,
@@ -510,17 +527,25 @@ export const useFrontComponentExecutionContext = ({
       setCommandMenuItemProgress(Math.max(0, Math.min(100, progress)));
     };
 
-  const setToolCallArguments: FrontComponentHostCommunicationApi['setToolCallArguments'] =
-    async (toolArguments) => {
+  const answerToolCallApproval: FrontComponentHostCommunicationApi['answerToolCallApproval'] =
+    async (response) => {
       if (
         toolCall?.status !== 'approval-requested' ||
-        !isDefined(onToolCallArgumentsChange) ||
-        !isPlainObject(toolArguments)
+        !isDefined(onToolCallApprovalAnswer) ||
+        !isPlainObject(response)
       ) {
         return;
       }
 
-      onToolCallArgumentsChange(toolArguments);
+      const isValidAnswer =
+        response.decision === 'reject' ||
+        (response.decision === 'approve' &&
+          (!isDefined(response.arguments) ||
+            isPlainObject(response.arguments)));
+
+      if (isValidAnswer) {
+        onToolCallApprovalAnswer(response);
+      }
     };
 
   const copyToClipboard: FrontComponentHostCommunicationApi['copyToClipboard'] =
@@ -660,7 +685,7 @@ export const useFrontComponentExecutionContext = ({
       closeSidePanel,
       updateProgress,
       copyToClipboard,
-      setToolCallArguments,
+      answerToolCallApproval,
       uploadFile: hostUploadFile,
       storageSet,
       storageDelete,

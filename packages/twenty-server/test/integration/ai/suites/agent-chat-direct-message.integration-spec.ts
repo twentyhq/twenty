@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 
 import gql from 'graphql-tag';
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
+import { OPEN_DIRECT_MESSAGE } from 'test/integration/ai/utils/open-direct-message-mutation.constant';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
@@ -21,12 +22,6 @@ import { type RecordShareSystemWriteService } from 'src/engine/permissions/recor
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
-
-const OPEN_DIRECT_MESSAGE = gql`
-  mutation OpenDirectMessage($workspaceMemberId: UUID!) {
-    openDirectMessage(workspaceMemberId: $workspaceMemberId)
-  }
-`;
 
 const READ_DIRECT_MESSAGE = gql`
   query ReadDirectMessage($threadId: UUID!) {
@@ -89,17 +84,17 @@ describe('Private text direct messages', () => {
     threadId: string,
   ): Promise<{ id: string; isPrivate: boolean }[]> =>
     global.testDataSource.query(
-      `SELECT id, "_isPrivate" AS "isPrivate" FROM "${context.schema}"."agentChatThread" WHERE id = $1
+      `SELECT id, "_isPrivate" AS "isPrivate" FROM "${context.schema}"."inboxThread" WHERE id = $1
        UNION ALL SELECT id, "_isPrivate" FROM "${context.schema}"."agentTurn" WHERE "threadId" = $1
-       UNION ALL SELECT id, "_isPrivate" FROM "${context.schema}"."agentMessage" WHERE "threadId" = $1
-       UNION ALL SELECT part.id, part."_isPrivate" FROM "${context.schema}"."agentMessagePart" part
-         JOIN "${context.schema}"."agentMessage" message ON message.id = part."messageId" WHERE message."threadId" = $1`,
+       UNION ALL SELECT id, "_isPrivate" FROM "${context.schema}"."inboxMessage" WHERE "threadId" = $1
+       UNION ALL SELECT part.id, part."_isPrivate" FROM "${context.schema}"."inboxMessagePart" part
+         JOIN "${context.schema}"."inboxMessage" message ON message.id = part."messageId" WHERE message."threadId" = $1`,
       [threadId],
     );
 
   const softDeleteThread = (threadId: string) =>
     global.testDataSource.query(
-      `UPDATE "${context.schema}"."agentChatThread" SET "deletedAt" = CURRENT_TIMESTAMP WHERE id = $1`,
+      `UPDATE "${context.schema}"."inboxThread" SET "deletedAt" = CURRENT_TIMESTAMP WHERE id = $1`,
       [threadId],
     );
 
@@ -118,7 +113,7 @@ describe('Private text direct messages', () => {
       .createQueryBuilder()
       .select(['id', '"messageId"', '"textContent"'])
       .addSelect('"_isPrivate"', 'isPrivate')
-      .from(`${context.schema}.agentMessagePart`, 'part')
+      .from(`${context.schema}.inboxMessagePart`, 'part')
       .where('"messageId" = :messageId', { messageId })
       .getRawMany<{
         id: string;

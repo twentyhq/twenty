@@ -1,6 +1,6 @@
 {
   "name": "@twentyhq/meet",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "Import Google Meet transcripts and Gemini notes into Twenty Call Recordings.",
   "author": "Twenty",
   "license": "MIT",

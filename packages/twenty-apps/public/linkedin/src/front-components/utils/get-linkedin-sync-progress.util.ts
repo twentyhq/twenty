@@ -4,11 +4,11 @@ import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-impo
 
 export const getLinkedinSyncProgress = (
   historyImport: LinkedinHistoryImportState,
-): number | undefined => {
+): number => {
   const { processedConversationCount, totalConversationCount } = historyImport;
 
   if (!isDefined(totalConversationCount) || totalConversationCount <= 0) {
-    return undefined;
+    return 0;
   }
 
   return Math.min(

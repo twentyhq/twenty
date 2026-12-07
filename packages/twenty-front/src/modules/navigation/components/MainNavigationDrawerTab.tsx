@@ -23,8 +23,8 @@ const StyledMode = styled.button<{
   background: ${({ isActive }) =>
     isActive ? themeCssVariables.background.transparent.light : 'transparent'};
   border: none;
-  border-radius: ${({ isExpanded }) =>
-    isExpanded
+  border-radius: ${({ isExpanded, isLabelHidden }) =>
+    isExpanded && !isLabelHidden
       ? themeCssVariables.border.radius.smRound
       : themeCssVariables.border.radius.mdRound};
   color: ${({ isActive }) =>
@@ -50,7 +50,7 @@ const StyledMode = styled.button<{
   min-width: 0;
   outline: ${({ isSelectedInEditMode }) =>
     isSelectedInEditMode
-      ? `1px solid ${themeCssVariables.color.blue}`
+      ? `1px solid ${themeCssVariables.accent.accent9}`
       : 'none'};
   outline-offset: -1px;
   padding: ${({ isExpanded, isLabelHidden }) =>
@@ -78,7 +78,7 @@ const StyledMode = styled.button<{
   }
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: 1px;
   }
 `;
@@ -113,6 +113,7 @@ type MainNavigationDrawerTabProps = Omit<
   isExpanded: boolean;
   isDisabled: boolean;
   tooltip: string;
+  tooltipDescription?: string;
   shouldShowTooltip: boolean;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   ariaLabel?: string;
@@ -128,6 +129,7 @@ export const MainNavigationDrawerTab = ({
   isExpanded,
   isDisabled,
   tooltip,
+  tooltipDescription,
   shouldShowTooltip,
   onClick,
   ariaLabel,
@@ -139,6 +141,7 @@ export const MainNavigationDrawerTab = ({
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
   const isLabelShown = isExpanded && isActive && !isLabelHidden;
+  const isMenuOpen = String(buttonProps['aria-expanded']) === 'true';
 
   const getTooltipSide = () => {
     if (!isExpanded) {
@@ -151,7 +154,8 @@ export const MainNavigationDrawerTab = ({
   return (
     <Tooltip
       content={tooltip}
-      disabled={!shouldShowTooltip && !isDisabled}
+      description={tooltipDescription}
+      disabled={isMenuOpen || (!shouldShowTooltip && !isDisabled)}
       delay={TooltipDelay.noDelay}
       side={getTooltipSide()}
       positionMethod="fixed"

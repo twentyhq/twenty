@@ -51,7 +51,7 @@ Il foglio di stile dei componenti include un reset globale. Verifica il suo effe
 
 ## Sostituisci gli stili
 
-Twenty UI inserisce gli stili dei componenti e il reset nel livello di cascata `twenty-ui`. Gli stili che scrivi al di fuori di un livello, come un `className`, un modulo CSS o una regola CSS-in-JS, sovrascrivono tali regole a livelli indipendentemente dalla specificità del selettore o dall'ordine di importazione. I fogli di stile del tema e le regole globali Monaco opzionali dell'editor rimangono senza livelli.
+Twenty UI inserisce gli stili dei componenti e il reset nel livello di cascata `twenty-ui`. Gli stili che scrivi al di fuori di un livello, come un `className`, un modulo CSS o una regola CSS-in-JS, sovrascrivono tali regole a livelli indipendentemente dalla specificità del selettore o dall'ordine di importazione. I fogli di stile del tema dichiarano le loro variabili nello stesso livello `twenty-ui`. Le regole globali dell'editore opzionali di Monaco rimangono invariate.
 
 Anche i reset globali degli elementi nella tua applicazione non hanno livelli, quindi sovrascriverebbero i componenti di Twenty UI. Dichiara un livello per essi prima che venga caricato il foglio di stile di Twenty UI:
 
@@ -92,30 +92,30 @@ Ogni famiglia di primitive e componenti condivisi ha un punto di ingresso pubbli
 La voce radice `twenty-ui` riesporta primitive, componenti condivisi, icone, token del tema
 e utilità. Le risorse, gli helper di test e l'editor di codice opzionale hanno punti di ingresso separati.
 
-| Importa                              | Contenuti                                                                       |
-| ------------------------------------ | ------------------------------------------------------------------------------- |
-| `twenty-ui/assets`                   | Loghi e risorse statiche                                                        |
-| `twenty-ui/components`               | Tutte le famiglie di componenti condivisi, tranne l'editor opzionale            |
-| `twenty-ui/components/data-display`  | Gruppi di avatar, blocchi di comandi, alberi JSON, metriche e riquadri di icone |
-| `twenty-ui/components/feedback`      | Richiami, banner in linea e notifiche                                           |
-| `twenty-ui/components/input`         | Preset di pulsanti, input specializzati, selettori e controlli segmentati       |
-| `twenty-ui/components/layout`        | Sezioni, elenchi con overflow e transizioni delle icone                         |
-| `twenty-ui/components/navigation`    | Menu a discesa, composizioni di menu e azioni delle schede                      |
-| `twenty-ui/components/settings`      | Righe delle impostazioni con controlli etichettati                              |
-| `twenty-ui/components/code-editor`   | Editor di codice, intestazione dell'editor e helper del tema dell'editor        |
-| `twenty-ui/primitives`               | Tutte le famiglie di primitive                                                  |
-| `twenty-ui/primitives/accessibility` | Elementi nascosti e helper per l'interazione con la tastiera                    |
-| `twenty-ui/primitives/data-display`  | Avatar, badge, chip, tag, campioni di colore e indicatori di stato              |
-| `twenty-ui/primitives/feedback`      | Banner, indicatori di avanzamento, loader e skeleton                            |
-| `twenty-ui/primitives/input`         | Pulsanti e controlli del modulo                                                 |
-| `twenty-ui/primitives/layout`        | Espansione, separatori, direzione e ridimensionamento                           |
-| `twenty-ui/primitives/navigation`    | Breadcrumb, elementi di elenco e schede                                         |
-| `twenty-ui/primitives/surfaces`      | Schede, finestre di dialogo, popover e tooltip                                  |
-| `twenty-ui/primitives/typography`    | Testo, intestazioni, scorciatoie e testo in overflow                            |
-| `twenty-ui/icon`                     | [Icone e ricerca dinamica](/it/ui/icons)                                           |
-| `twenty-ui/testing`                  | [Decoratori e layout di Storybook](/it/ui/testing)                                 |
-| `twenty-ui/theme`                    | Provider di tema, hook e riferimenti a variabili CSS                            |
-| `twenty-ui/utilities`                | Hook e utilità condivise                                                        |
+| Importa                              | Contenuti                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `twenty-ui/assets`                   | Loghi e risorse statiche                                                  |
+| `twenty-ui/components`               | Tutte le famiglie di componenti condivisi, tranne l'editor opzionale      |
+| `twenty-ui/components/data-display`  | Avatar, blocchi di comandi, alberi JSON, link, metriche e valori          |
+| `twenty-ui/components/feedback`      | Richiami, banner in linea e notifiche                                     |
+| `twenty-ui/components/input`         | Preset di pulsanti, input specializzati, selettori e controlli segmentati |
+| `twenty-ui/components/layout`        | Sezioni, elenchi con overflow e transizioni delle icone                   |
+| `twenty-ui/components/navigation`    | Menu a discesa, composizioni di menu e azioni delle schede                |
+| `twenty-ui/components/settings`      | Righe delle impostazioni con controlli etichettati                        |
+| `twenty-ui/components/code-editor`   | Editor di codice, intestazione dell'editor e helper del tema dell'editor  |
+| `twenty-ui/primitives`               | Tutte le famiglie di primitive                                            |
+| `twenty-ui/primitives/accessibility` | Elementi nascosti e helper per l'interazione con la tastiera              |
+| `twenty-ui/primitives/data-display`  | Avatar, badge, chip, tag, campioni di colore e indicatori di stato        |
+| `twenty-ui/primitives/feedback`      | Banner, indicatori di avanzamento, loader e skeleton                      |
+| `twenty-ui/primitives/input`         | Pulsanti e controlli del modulo                                           |
+| `twenty-ui/primitives/layout`        | Espansione, separatori, direzione e ridimensionamento                     |
+| `twenty-ui/primitives/navigation`    | Breadcrumb, elementi di elenco e schede                                   |
+| `twenty-ui/primitives/surfaces`      | Schede, finestre di dialogo, popover e tooltip                            |
+| `twenty-ui/primitives/typography`    | Testo, intestazioni, scorciatoie e testo in overflow                      |
+| `twenty-ui/icon`                     | [Icone e ricerca dinamica](/it/ui/icons)                                     |
+| `twenty-ui/testing`                  | [Decoratori e layout di Storybook](/it/ui/testing)                           |
+| `twenty-ui/theme`                    | Provider di tema, hook e riferimenti a variabili CSS                      |
+| `twenty-ui/utilities`                | Hook e utilità condivise                                                  |
 
 Importa singole icone, ad esempio `IconCheck`, da `twenty-ui/icon`. Il provider dinamico di icone include l'intero catalogo di icone, quindi riservalo alle interfacce che devono cercare icone in fase di esecuzione.
 

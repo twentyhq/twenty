@@ -139,6 +139,7 @@ export type {
   ServerRouteResolverResult,
 } from '@/sdk/define/logic-functions/logic-function-config';
 export type { ServerRouteDispatchResult } from 'twenty-shared/application';
+export type { AppEventPayload } from '@/sdk/define/logic-functions/triggers/app-event-payload-type';
 export type { CronPayload } from '@/sdk/define/logic-functions/triggers/cron-payload-type';
 export type {
   DatabaseEventBatchPayload,
@@ -160,7 +161,13 @@ export type { ConnectionProviderScope } from 'twenty-shared/application';
 export { defineMessagingProvider } from '@/sdk/define/messaging-providers/define-messaging-provider';
 export { defineMcpServer } from '@/sdk/define/mcp-servers/define-mcp-server';
 
+export { defineEvent } from '@/sdk/define/events/define-event';
+export type { EventManifest } from 'twenty-shared/application';
+
 export { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/define-navigation-menu-item';
+
+export { defineInboxChannel } from '@/sdk/define/inbox-channels/define-inbox-channel';
+export type { InboxChannelManifest } from 'twenty-shared/application';
 
 export { defineObject } from '@/sdk/define/objects/define-object';
 export {
@@ -172,6 +179,7 @@ export type { TwentyRecord } from '@/sdk/define/objects/twenty-record.type';
 export { definePageLayout } from '@/sdk/define/page-layouts/define-page-layout';
 export { definePageLayoutTab } from '@/sdk/define/page-layouts/define-page-layout-tab';
 export { definePageLayoutWidget } from '@/sdk/define/page-layouts/define-page-layout-widget';
+export type { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 export type {
   PageLayoutConfig,
   PageLayoutTabConfig,

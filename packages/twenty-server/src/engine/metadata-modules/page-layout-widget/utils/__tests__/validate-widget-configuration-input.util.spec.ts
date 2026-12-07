@@ -18,7 +18,7 @@ import {
   TEST_STANDALONE_RICH_TEXT_CONFIG_MINIMAL,
   TEST_VERTICAL_BAR_CHART_CONFIG,
   TEST_VERTICAL_BAR_CHART_CONFIG_MINIMAL,
-} from 'test/integration/constants/widget-configuration-test-data.constants';
+} from 'test/integration/constants/widget-configuration-test-data.constant';
 
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { validateWidgetConfigurationInput } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-widget-configuration-input.util';
@@ -91,6 +91,18 @@ describe('validateWidgetConfigurationInput', () => {
         validateWidgetConfigurationInput({
           configuration: {
             configurationType: WidgetConfigurationType.CHAT_THREADS,
+          },
+        }),
+      ).not.toThrow();
+    });
+  });
+
+  describe('TASKS widget', () => {
+    it('should not throw for valid tasks configuration', () => {
+      expect(() =>
+        validateWidgetConfigurationInput({
+          configuration: {
+            configurationType: WidgetConfigurationType.TASKS,
           },
         }),
       ).not.toThrow();
