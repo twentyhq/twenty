@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { jsonSchema } from 'ai';
 import { type JSONSchema7 } from 'json-schema';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
@@ -33,16 +33,19 @@ const nestedExecuteToolInputZodSchema = z.object({
   arguments: executeToolInputZodSchema,
 });
 
-const unwrapNestedExecuteToolInput = (
-  parameters: AcceptedExecuteToolInput | undefined,
-): Partial<AcceptedExecuteToolInput> => {
-  if (isDefined(parameters) && isNonEmptyString(parameters.toolName)) {
+const hasToolName = (parameters: unknown): parameters is ExecuteToolInput =>
+  isPlainObject(parameters) && isNonEmptyString(parameters.toolName);
+
+export const unwrapNestedExecuteToolInput = (
+  parameters: unknown,
+): Partial<ExecuteToolInput> => {
+  if (hasToolName(parameters)) {
     return parameters;
   }
 
   const nestedInput = nestedExecuteToolInputZodSchema.safeParse(parameters);
 
-  return nestedInput.success ? nestedInput.data.arguments : (parameters ?? {});
+  return nestedInput.success ? nestedInput.data.arguments : {};
 };
 
 const executeToolInputSchema = jsonSchema<AcceptedExecuteToolInput>(

@@ -29,7 +29,7 @@ export const unwrapToolInput = ({
 
   if (parsed.success) {
     return {
-      toolInput: parsed.data.arguments as ToolInput,
+      toolInput: parsed.data.arguments,
       toolName: parsed.data.toolName,
     };
   }
@@ -41,7 +41,7 @@ export const unwrapToolInput = ({
   }
 
   return {
-    toolInput: parsedNested.data.arguments.arguments as ToolInput,
+    toolInput: parsedNested.data.arguments.arguments,
     toolName: parsedNested.data.arguments.toolName,
   };
 };
