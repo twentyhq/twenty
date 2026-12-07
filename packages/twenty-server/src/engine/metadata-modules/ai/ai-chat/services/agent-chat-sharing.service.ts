@@ -570,6 +570,7 @@ export class AgentChatSharingService {
     );
   }
 
+  // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
   private async shareCreatedThreadWithOwner({
     transactionScope,
     workspaceId,
@@ -703,6 +704,7 @@ export class AgentChatSharingService {
           return thread;
         }
 
+        // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
         const ownerGrantCount = await backfillWorkspaceChatThreadOwnerGrants({
           manager,
           workspaceId: args.workspaceId,
@@ -811,6 +813,7 @@ export class AgentChatSharingService {
       return setUpThreadIds;
     }
 
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     await this.privateRecordSystemWriteService.setRecordsPrivacy({
       workspaceId,
       objectMetadataId: participantObjectMetadata.id,

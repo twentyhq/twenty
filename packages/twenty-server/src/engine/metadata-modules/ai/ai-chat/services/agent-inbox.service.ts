@@ -566,6 +566,7 @@ export class AgentInboxService {
     threadId: string;
     title: string;
   }): Promise<AgentChatThreadWorkspaceEntity> {
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     const isPrivate =
       !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
 

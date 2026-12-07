@@ -188,6 +188,7 @@ export class AgentChatInboxParticipantWriterService {
           transactionScope: scope,
         });
       } else {
+        // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
         await this.privateRecordSystemWriteService.setRecordsPrivacy({
           workspaceId,
           objectMetadataId: participantObjectMetadata.id,
@@ -229,6 +230,7 @@ export class AgentChatInboxParticipantWriterService {
 
     const participantsAfter = await findParticipants();
 
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     if (!isRuleAccessEnabled) {
       await this.recordShareSystemWriteService.insertRecordShares({
         workspaceId,

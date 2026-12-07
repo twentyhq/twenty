@@ -78,6 +78,7 @@ export class AgentChatDirectMessageConversationPrivacyService {
       return isDefined(member) && !isDefined(member.deletedAt);
     });
 
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     await this.privateRecordSystemWriteService.setRecordsPrivacy({
       workspaceId,
       objectMetadataId: conversationObjectMetadata.id,

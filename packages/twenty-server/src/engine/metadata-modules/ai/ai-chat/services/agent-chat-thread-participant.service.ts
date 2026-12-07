@@ -51,6 +51,7 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 type BuildParticipantWriteQuery = (args: {
   participantTable: string;
   threadTable: string;
+  // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
   isPrivate: boolean;
 }) => string;
 
@@ -164,6 +165,7 @@ const INBOX_ACTION_QUERIES: Record<
      RETURNING *`,
 };
 
+// TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
 const buildOwnerShareExpression = ({
   isPrivate,
   ...ownerShare
@@ -459,6 +461,7 @@ export class AgentChatThreadParticipantService {
   }): Promise<AgentChatThreadActivity> {
     const participantObjectMetadataId =
       await this.sharingService.getParticipantObjectMetadataId(workspaceId);
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     const isPrivate =
       !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
 
@@ -763,6 +766,7 @@ export class AgentChatThreadParticipantService {
   ): Promise<AgentChatThreadParticipantRow[]> {
     const objectMetadataId =
       await this.sharingService.getParticipantObjectMetadataId(workspaceId);
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     const isPrivate =
       !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
 
