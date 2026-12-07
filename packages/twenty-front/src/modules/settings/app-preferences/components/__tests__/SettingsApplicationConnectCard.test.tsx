@@ -1,6 +1,12 @@
 import { render, screen } from '@testing-library/react';
+import { Provider as JotaiProvider } from 'jotai';
 
+import {
+  type CurrentWorkspace,
+  currentWorkspaceState,
+} from '@/auth/states/currentWorkspaceState';
 import { SettingsApplicationConnectCard } from '@/settings/app-preferences/components/SettingsApplicationConnectCard';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 
 jest.mock('@/settings/applications/hooks/useStartAppConnection', () => ({
   useStartAppConnection: () => ({ startAppConnection: jest.fn() }),
@@ -8,17 +14,19 @@ jest.mock('@/settings/applications/hooks/useStartAppConnection', () => ({
 
 const renderCard = (logoUrl: string | null) =>
   render(
-    <SettingsApplicationConnectCard
-      applicationId="application-id"
-      connectionProvider={{
-        name: 'linkedin',
-        type: 'custom',
-        displayName: 'LinkedIn',
-        logoUrl,
-      }}
-      title="Connect with LinkedIn"
-      redirectLocation="/settings"
-    />,
+    <JotaiProvider store={jotaiStore}>
+      <SettingsApplicationConnectCard
+        applicationId="application-id"
+        connectionProvider={{
+          name: 'linkedin',
+          type: 'custom',
+          displayName: 'LinkedIn',
+          logoUrl,
+        }}
+        title="Connect with LinkedIn"
+        redirectLocation="/settings"
+      />
+    </JotaiProvider>,
   );
 
 describe('SettingsApplicationConnectCard', () => {
@@ -28,11 +36,14 @@ describe('SettingsApplicationConnectCard', () => {
     expect(screen.getByRole('img', { name: 'LinkedIn' })).toBeInTheDocument();
   });
 
-  it('should show no logo when the connection provider has none', () => {
+  it('should show the app logo when the connection provider has none', () => {
+    jotaiStore.set(currentWorkspaceState.atom, {
+      installedApplications: [{ id: 'application-id', name: 'Meet' }],
+    } as CurrentWorkspace);
+
     renderCard(null);
 
-    expect(
-      screen.queryByRole('img', { name: 'LinkedIn' }),
-    ).not.toBeInTheDocument();
+    // jsdom never loads images, so the avatar shows the app's initial
+    expect(screen.getByText('M')).toBeInTheDocument();
   });
 });

@@ -1,3 +1,4 @@
+import { AppChip } from '@/applications/components/AppChip';
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { useStartAppConnection } from '@/settings/applications/hooks/useStartAppConnection';
 import { SettingsCard } from '@/settings/components/SettingsCard';
@@ -35,7 +36,14 @@ export const SettingsApplicationConnectCard = ({
             name={connectionProvider.displayName}
             imageProps={{ alt: connectionProvider.displayName }}
           />
-        ) : undefined
+        ) : (
+          <AppChip
+            applicationId={applicationId}
+            fallbackApplicationData={{ name: connectionProvider.displayName }}
+            size="md"
+            chipOnly
+          />
+        )
       }
       title={title}
       onClick={() =>
