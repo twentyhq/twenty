@@ -99,13 +99,13 @@ export class AgentChatReplyPolicyService {
       excludedMessageId,
     };
 
-    if (
-      !(await this.aiEvaluationService.isAvailableForWorkspace(workspaceId))
-    ) {
-      return this.shouldReplyWithoutEvaluation(replyWithoutEvaluation);
-    }
-
     try {
+      if (
+        !(await this.aiEvaluationService.isAvailableForWorkspace(workspaceId))
+      ) {
+        return this.shouldReplyWithoutEvaluation(replyWithoutEvaluation);
+      }
+
       const [workspace, conversation] = await Promise.all([
         this.coreEntityCacheService.get('workspaceEntity', workspaceId),
         this.conversationReaderService.loadRecentMessageTexts({
