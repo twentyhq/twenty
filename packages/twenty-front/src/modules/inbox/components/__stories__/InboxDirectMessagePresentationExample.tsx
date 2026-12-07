@@ -1,11 +1,10 @@
 import { styled } from '@linaria/react';
 import { createStore, Provider } from 'jotai';
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
-import { IconHash, IconMessage } from 'twenty-ui/icon';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { IconHash, IconMessage, IconPlus } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { InboxDirectMessageMemberPicker } from '@/inbox/components/InboxDirectMessageMemberPicker';
 import { onlineWorkspaceMemberIdsState } from '@/tab-presence/states/onlineWorkspaceMemberIdsState';
 import { NavigationDrawerInboxDirectMessagesSection } from '@/inbox/components/NavigationDrawerInboxDirectMessagesSection';
 import { INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE } from '@/inbox/components/__stories__/inboxDirectMessagePresentationFixture';
@@ -13,7 +12,8 @@ import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-d
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { NAVIGATION_DRAWER_CONSTRAINTS } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerConstraints';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
+import { type InboxDirectMessageMember } from '@/inbox/types/InboxDirectMessageMember';
+import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 
 const StyledSidebar = styled.div`
   background: ${themeCssVariables.background.secondary};
@@ -28,15 +28,19 @@ const StyledSidebar = styled.div`
 
 type InboxDirectMessagePresentationExampleProps = {
   onSelectThread: (threadId: string) => void;
-  onSelectMember: (workspaceMemberId: string) => void;
-  memberState?: 'loading' | 'refreshing' | 'results';
+  onSelectSuggestedMember: (workspaceMemberId: string) => void;
+  onNewDirectMessage: () => void;
+  directMessages?: InboxDirectMessageSidebarItem[];
+  suggestedMembers?: InboxDirectMessageMember[];
   onlineWorkspaceMemberIds?: string[];
 };
 
 export const InboxDirectMessagePresentationExample = ({
   onSelectThread,
-  onSelectMember,
-  memberState = 'results',
+  onSelectSuggestedMember,
+  onNewDirectMessage,
+  directMessages = INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE.directMessages,
+  suggestedMembers = [],
   onlineWorkspaceMemberIds,
 }: InboxDirectMessagePresentationExampleProps) => {
   const [store] = useState(() => {
@@ -49,17 +53,6 @@ export const InboxDirectMessagePresentationExample = ({
     return initialStore;
   });
   const [currentThreadId, setCurrentThreadId] = useState('dm-anna');
-  const [searchValue, setSearchValue] = useState('');
-  const { currentMember, directMessages } =
-    INBOX_DIRECT_MESSAGE_PRESENTATION_FIXTURE;
-  const matchingHumanMembers = filterBySearchQuery({
-    items: [
-      currentMember,
-      ...directMessages.flatMap(({ peer }) => (isDefined(peer) ? [peer] : [])),
-    ],
-    searchQuery: searchValue,
-    getSearchableValues: ({ name, email }) => [name, email],
-  });
 
   return (
     <Provider store={store}>
@@ -78,17 +71,16 @@ export const InboxDirectMessagePresentationExample = ({
             setCurrentThreadId(threadId);
             onSelectThread(threadId);
           }}
-          memberPicker={
-            <InboxDirectMessageMemberPicker
-              humanMembers={
-                memberState === 'loading' ? [] : matchingHumanMembers
-              }
-              currentWorkspaceMemberId={currentMember.workspaceMemberId}
-              searchValue={searchValue}
-              onSearchChange={setSearchValue}
-              isLoading={memberState !== 'results'}
-              onSelect={onSelectMember}
-            />
+          suggestedMembers={suggestedMembers}
+          onSelectSuggestedMember={onSelectSuggestedMember}
+          headerAction={
+            <LightIconButton
+              emphasis="subtle"
+              aria-label="New direct message"
+              onClick={onNewDirectMessage}
+            >
+              <IconPlus />
+            </LightIconButton>
           }
         />
         <CollapsibleNavigationDrawerSection

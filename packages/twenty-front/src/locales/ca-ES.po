@@ -99,7 +99,7 @@ msgstr "· GRATUÏT"
 #. js-lingui-id: 4aQ2HL
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "\"{fieldName}\" has many records: read it inside an aggregate, such as count() or sum()"
-msgstr ""
+msgstr "\"{fieldName}\" té molts registres: llegiu-lo dins d'un agregat, com ara count() o sum()"
 
 #. js-lingui-id: Y/jWkl
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -314,7 +314,7 @@ msgstr "{0, plural, one {# Objecte} other {# Objectes}}"
 #. placeholder {0}: names.length - AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS
 #: src/modules/ai-chat/composer/utils/formatAiChatParticipantNames.ts
 msgid "{0, plural, one {# other} other {# others}}"
-msgstr ""
+msgstr "{0, plural, one {# altre} other {# altres}}"
 
 #. js-lingui-id: 9coNnw
 #. placeholder {0}: rules.length
@@ -717,7 +717,7 @@ msgstr "{appName} voldria:"
 #. js-lingui-id: VnHEQQ
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{assistantDisplayName} can join in"
-msgstr ""
+msgstr "{assistantDisplayName} pot unir-s'hi"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -1175,7 +1175,7 @@ msgstr "{objectLabelSingular} abans de l'actualització"
 #. js-lingui-id: dAcTal
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{onlineCount, plural, one {# online} other {# online}}"
-msgstr ""
+msgstr "{onlineCount, plural, one {# en línia} other {# en línia}}"
 
 #. js-lingui-id: C06aak
 #: src/modules/settings/accounts/hooks/useChannelVisibilityDescription.ts
@@ -1220,7 +1220,7 @@ msgstr "{peopleCount, plural, one {{formattedPeopleCount} persona} other {{forma
 #. js-lingui-id: LnOThU
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{peopleCount, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{peopleCount, plural, one {# persona} other {# persones}}"
 
 #. js-lingui-id: fbTMCq
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
@@ -1453,12 +1453,12 @@ msgstr "El servei {serviceLabel} és inaccessible"
 #. js-lingui-id: ZlqcbR
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{shortName} is offline"
-msgstr ""
+msgstr "{shortName} està fora de línia"
 
 #. js-lingui-id: rahlEU
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{shortName} is online"
-msgstr ""
+msgstr "{shortName} està en línia"
 
 #. js-lingui-id: uBc1fu
 #: src/modules/file/utils/formatFileSize.ts
@@ -2031,7 +2031,7 @@ msgid "Abort"
 msgstr "Avorta"
 
 #. js-lingui-id: uyJsf6
-#: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
@@ -2472,7 +2472,7 @@ msgstr "Afegiu una clau d'API per habilitar la IA."
 #. js-lingui-id: bBELCi
 #: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 msgid "Add an email address to send this campaign from."
-msgstr ""
+msgstr "Afegeix una adreça electrònica des de la qual enviar aquesta campanya."
 
 #. js-lingui-id: W5wF8J
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
@@ -2758,6 +2758,11 @@ msgstr "Afegeix node"
 msgid "Add object"
 msgstr "Afegeix objecte"
 
+#. js-lingui-id: 29u7J1
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Add objects, views or links to this tab."
+msgstr ""
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
@@ -2873,6 +2878,7 @@ msgid "Add rule group"
 msgstr "Afegeix un grup de regles"
 
 #. js-lingui-id: RxFV0G
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 msgid "Add section"
@@ -3204,7 +3210,7 @@ msgid "Administrator"
 msgstr "Administrador"
 
 #. js-lingui-id: 3zE1mx
-#: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Administrators"
 msgstr "Administradors"
 
@@ -3380,7 +3386,7 @@ msgstr "Agrega registres relacionats, de manera que sempre s'actualitza en segon
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -4420,7 +4426,7 @@ msgstr "Espai de treball del propietari de l'aplicació"
 #. js-lingui-id: 8sHJNv
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "App permission approval"
-msgstr ""
+msgstr "Aprovació dels permisos de l'aplicació"
 
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -4627,7 +4633,7 @@ msgid "apps"
 msgstr "aplicacions"
 
 #. js-lingui-id: VDvaN2
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
@@ -4865,7 +4871,7 @@ msgstr "Demana a un administrador de l'espai de treball el permís Aplicacions d
 #. js-lingui-id: ETUao+
 #: src/modules/activities/emails/components/CampaignMissingSenderBanner.tsx
 msgid "Ask a workspace admin to add a sender."
-msgstr ""
+msgstr "Demana a un administrador de l'espai de treball que afegeixi un remitent."
 
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
@@ -6661,6 +6667,11 @@ msgstr "Tipus de gràfic"
 msgid "Charts"
 msgstr "Gràfics"
 
+#. js-lingui-id: nL4x6v
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Chat access rules"
+msgstr "Regles d'accés al xat"
+
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -6719,7 +6730,7 @@ msgstr "Xats"
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 msgctxt "navigationMenuItem.name"
 msgid "Chats"
-msgstr ""
+msgstr "Xats"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7202,7 +7213,7 @@ msgid "Click to edit"
 msgstr "Feu clic per editar"
 
 #. js-lingui-id: d0rtA5
-#: src/modules/page-layout/widgets/graph/components/GraphWidgetTooltip.tsx
+#: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 msgid "Click to see data"
 msgstr "Fes clic per veure les dades"
 
@@ -7811,7 +7822,7 @@ msgid "Conference Link"
 msgstr "Enllaç de conferència"
 
 #. js-lingui-id: 14PdY0
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
 msgid "Config"
@@ -7819,6 +7830,7 @@ msgstr "Configuració"
 
 #. js-lingui-id: Vj43Y/
 #: src/modules/settings/admin-panel/config-variables/components/SettingsAdminConfigVariables.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Config Variables"
 msgstr "Variables de Configuració"
 
@@ -9746,8 +9758,9 @@ msgid "Custom roles"
 msgstr "Rols personalitzats"
 
 #. js-lingui-id: cHOtZ9
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
+#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
-#: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettings.tsx
 msgid "Custom rule"
 msgstr "Regla personalitzada"
 
@@ -9800,7 +9813,7 @@ msgstr "Barra lateral personalitzable"
 #. js-lingui-id: rdArre
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Customizable, but can't be deleted or reordered"
-msgstr ""
+msgstr "Personalitzable, però no es pot suprimir ni reordenar"
 
 #. js-lingui-id: qqLY+j
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -9869,8 +9882,8 @@ msgid "Customize sidebar"
 msgstr "Personalitza la barra lateral"
 
 #. js-lingui-id: CZs1kG
-#: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Customize tab"
 msgstr "Personalitza la pestanya"
 
@@ -12405,6 +12418,7 @@ msgid "Empty Object"
 msgstr "Objecte Buit"
 
 #. js-lingui-id: 7A0K1Y
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Empty tab"
@@ -13373,10 +13387,11 @@ msgstr ""
 "**Gratuït**: sense crèdits ni mesurament."
 
 #. js-lingui-id: PsQmAw
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
+#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
-#: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettings.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Everyone"
 msgstr "Tothom"
@@ -15097,6 +15112,11 @@ msgstr "Formulari"
 msgid "Form Data"
 msgstr "Dades del formulari"
 
+#. js-lingui-id: FJ4LM/
+#: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
+msgid "Form filled in by {teammateDeciderName}"
+msgstr "Formulari emplenat per {teammateDeciderName}"
+
 #. js-lingui-id: oiy48l
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Form skipped"
@@ -15292,6 +15312,11 @@ msgstr "Components frontals"
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Front Components"
 msgstr "Components frontals"
+
+#. js-lingui-id: b+XLry
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Front components in iframes"
+msgstr "Components frontals en iframes"
 
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -16055,7 +16080,7 @@ msgid "Headless component"
 msgstr "Component sense interfície"
 
 #. js-lingui-id: UPqS9C
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFallback.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFallback.tsx
@@ -16068,6 +16093,7 @@ msgid "Health of the latest instance command"
 msgstr "Estat de salut de la darrera ordre de la instància"
 
 #. js-lingui-id: I1IOmb
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatus.tsx
 msgid "Health Status"
 msgstr "Estat de salut"
@@ -16177,7 +16203,7 @@ msgid "Hide fields"
 msgstr "Amaga els camps"
 
 #. js-lingui-id: 3CeQ1O
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 msgid "Hide for good"
 msgstr "Amaga-ho definitivament"
 
@@ -16230,7 +16256,7 @@ msgstr "Contracta un soci perquè t’ajudi a implementar i personalitzar Twenty
 #. js-lingui-id: tzpoU2
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it."
-msgstr ""
+msgstr "Reteniu l'accés més ampli sol·licitat per una actualització d'una aplicació del mercat fins que l'aprovi un membre que pugui gestionar aplicacions i rols."
 
 #. js-lingui-id: i0qMbr
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageActions.tsx
@@ -16241,7 +16267,7 @@ msgstr "Inici"
 #. js-lingui-id: Q26/wo
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Home gets its default name, icon, sections and items back. What you added to Home is deleted, along with unsaved sidebar changes. This action cannot be undone."
-msgstr ""
+msgstr "Inici recupera el nom, la icona, les seccions i els elements predeterminats. El que heu afegit a Inici se suprimeix, juntament amb els canvis no desats a la barra lateral. Aquesta acció no es pot desfer."
 
 #. js-lingui-id: Xkd22/
 #: src/modules/page-layout/utils/getWidgetTitle.ts
@@ -16833,11 +16859,6 @@ msgstr "Opcions de l'habilitat inactiva"
 msgid "Inbox"
 msgstr "Bústia d'entrada"
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr "Noms dels objectes de la safata d'entrada"
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -16973,7 +16994,6 @@ msgstr "Entrada"
 #. js-lingui-id: JE2tjr
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "L'entrada ha de ser en camel case i no pot començar amb un número"
 
@@ -18404,6 +18424,11 @@ msgstr "Permet que {host} utilitzi el micròfon"
 msgid "Let {host} use your microphone and camera"
 msgstr "Permet que {host} utilitzi el micròfon i la càmera"
 
+#. js-lingui-id: /szIV7
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let creators share their private workflows with other members."
+msgstr ""
+
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
@@ -18880,11 +18905,6 @@ msgstr "S'estan carregant els esdeveniments"
 msgid "Loading jobs..."
 msgstr "Carregant feines..."
 
-#. js-lingui-id: YyMToN
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-msgid "Loading members"
-msgstr "S'estan carregant els membres"
-
 #. js-lingui-id: s1MstR
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkerMetricsGraph.tsx
 msgid "Loading metrics data..."
@@ -19096,7 +19116,7 @@ msgstr "Permisos de lògica"
 #. js-lingui-id: z0t9bb
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Login"
-msgstr ""
+msgstr "Inici de sessió"
 
 #. js-lingui-id: VLuNNu
 #: src/modules/auth/components/TwoFactorAuthenticationProvisionEffect.tsx
@@ -19168,6 +19188,11 @@ msgstr "Amor"
 #: src/modules/ai/utils/getAiModelEffortLabel.ts
 msgid "Low"
 msgstr "Baix"
+
+#. js-lingui-id: fTiISP
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr ""
 
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -19540,6 +19565,11 @@ msgstr "Quantitat màxima de valors"
 msgid "MCP"
 msgstr "MCP"
 
+#. js-lingui-id: pSJSrK
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "MCP Apps"
+msgstr "Aplicacions MCP"
+
 #. js-lingui-id: KFatQ9
 #: src/modules/settings/mcp/components/SettingsMcpSetup.tsx
 msgid "MCP client configuration"
@@ -19679,7 +19709,6 @@ msgid "Member removed from workspace"
 msgstr ""
 
 #. js-lingui-id: wlQNTg
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -19860,6 +19889,11 @@ msgstr "Metadades"
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
 msgid "Metadata file generation failed"
 msgstr "Error en la generació del fitxer de metadades"
+
+#. js-lingui-id: xbtLNg
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Metadata sharing"
+msgstr ""
 
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -20426,10 +20460,10 @@ msgstr "el meu camp desconegut"
 msgid "My unlisted views"
 msgstr "Les meves vistes no llistades"
 
-#. js-lingui-id: JUrq94
+#. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-msgid "mySkill"
-msgstr "mySkill"
+msgid "my-skill"
+msgstr ""
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -20764,7 +20798,7 @@ msgid "New credit pack"
 msgstr "Nou paquet de crèdits"
 
 #. js-lingui-id: ctNfZE
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
+#: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
 msgid "New direct message"
 msgstr "Missatge directe nou"
 
@@ -20981,7 +21015,7 @@ msgstr "Butlletins"
 #. js-lingui-id: hXzOVo
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
-#: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
+#: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 #: src/modules/settings/billing/components/internal/SubscriptionInfoRowContainer.tsx
 #: src/modules/settings/components/SettingsPaginationControls.tsx
@@ -21391,9 +21425,7 @@ msgid "No current user result"
 msgstr "No hi ha cap resultat de l'usuari actual"
 
 #. js-lingui-id: plhHQt
-#: src/modules/page-layout/widgets/graph/components/GraphWidgetTooltip.tsx
-#: src/modules/page-layout/widgets/graph/components/NoDataLayer.tsx
-#: src/modules/page-layout/widgets/graph/graph-widget-pie-chart/components/PieChartCenterMetricLayer.tsx
+#: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 msgid "No data"
 msgstr "Sense dades"
 
@@ -21650,11 +21682,6 @@ msgstr "No hi ha membres"
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "No members assigned"
 msgstr "No hi ha membres assignats"
-
-#. js-lingui-id: FK5/sf
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-msgid "No members found"
-msgstr "No s'ha trobat cap membre"
 
 #. js-lingui-id: /nLvVj
 #: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
@@ -24602,7 +24629,7 @@ msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "Previsualització de la pàgina que veuen els destinataris quan es donen de baixa"
 
 #. js-lingui-id: DHhJ7s
-#: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
+#: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 #: src/modules/settings/components/layout/SettingsWizardStepBar.tsx
 #: src/modules/settings/components/SettingsPaginationControls.tsx
@@ -25004,6 +25031,26 @@ msgstr "Les consultes que hi depenien passaran a una lectura seqüencial. Podrà
 msgid "Question"
 msgstr "Pregunta"
 
+#. js-lingui-id: KGhaYq
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered"
+msgstr "Pregunta resposta"
+
+#. js-lingui-id: fvQ3br
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered by {teammateDeciderName}"
+msgstr "Pregunta resposta per {teammateDeciderName}"
+
+#. js-lingui-id: x4W/P2
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered by {teammateDeciderName}:"
+msgstr "Pregunta resposta per {teammateDeciderName}:"
+
+#. js-lingui-id: ufMLKO
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered:"
+msgstr "Pregunta resposta:"
+
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
 msgid "Question skipped"
@@ -25013,6 +25060,26 @@ msgstr "Pregunta omesa"
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Questions"
 msgstr "Preguntes"
+
+#. js-lingui-id: uH9Vwp
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered"
+msgstr "Preguntes respostes"
+
+#. js-lingui-id: hJ39XN
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered by {teammateDeciderName}"
+msgstr "Preguntes respostes per {teammateDeciderName}"
+
+#. js-lingui-id: 4jWbaS
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered by {teammateDeciderName}:"
+msgstr "Preguntes respostes per {teammateDeciderName}:"
+
+#. js-lingui-id: caP6ai
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered:"
+msgstr "Preguntes respostes:"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -26201,6 +26268,11 @@ msgstr "Canvia el nom per a totes les llengües"
 msgid "Rename group"
 msgstr "Canvia el nom del grup"
 
+#. js-lingui-id: CdbMM0
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
+msgstr "Renderitza els components frontals de l'aplicació en un iframe en un entorn aïllat en lloc d'en un worker. La captura de càmera i micròfon encara no hi està disponible."
+
 #. js-lingui-id: cwObXL
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Rendering preview…"
@@ -26405,12 +26477,12 @@ msgstr "Restableix totes les modificacions d'aquest disseny per tornar-lo a la c
 #. js-lingui-id: /IksN6
 #: src/modules/navigation/components/MainNavigationDrawerHomeTabEditMenuContent.tsx
 msgid "Reset Home"
-msgstr ""
+msgstr "Restableix Inici"
 
 #. js-lingui-id: UDYDfH
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Reset Home to default"
-msgstr ""
+msgstr "Restableix Inici als valors predeterminats"
 
 #. js-lingui-id: n8HLXo
 #: src/modules/ai-chat/usage/utils/getAiChatUsageLabel.ts
@@ -27590,8 +27662,6 @@ msgstr "Icona de cerca"
 
 #. js-lingui-id: AaDUlx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
 msgid "Search members"
@@ -29093,6 +29163,11 @@ msgstr "Mostra els detalls"
 msgid "Show field"
 msgstr "Mostra el camp"
 
+#. js-lingui-id: USk6gH
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
+msgstr "Mostra components de front-end dins de clients d'IA compatibles amb les aplicacions MCP, com ara Claude i ChatGPT, quan una eina en mostra un."
+
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
 #: src/modules/object-record/record-group/components/RecordGroupVisibilityRow.tsx
@@ -29293,7 +29368,7 @@ msgstr "Camp individual amb formats intel·ligents"
 #. js-lingui-id: xsXCll
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Single sign-on"
-msgstr ""
+msgstr "Autenticació única"
 
 #. js-lingui-id: 5v3IHX
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithSso.tsx
@@ -29495,7 +29570,7 @@ msgstr "fragment"
 
 #. js-lingui-id: 7+i6oV
 #: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
@@ -29516,12 +29591,6 @@ msgstr "La posposició ha finalitzat"
 #: src/modules/ai-chat/threads/components/AiChatThreadStatusNotice.tsx
 msgid "Snooze ended {eventTime}"
 msgstr "La posposició ha finalitzat {eventTime}"
-
-#. js-lingui-id: oIDreL
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-msgid "Snooze Getting started"
-msgstr "Posposa Començar"
 
 #. js-lingui-id: VkkXmS
 #: src/modules/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker.tsx
@@ -29848,7 +29917,7 @@ msgstr "Estàndard"
 #. js-lingui-id: ysNw/g
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
 msgid "Standard tab"
-msgstr ""
+msgstr "Pestanya estàndard"
 
 #. js-lingui-id: TqGZ8Y
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -30735,6 +30804,11 @@ msgstr "Accions de la pestanya"
 msgid "Tab name"
 msgstr "Nom de la pestanya"
 
+#. js-lingui-id: UXAPev
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Tab not shared"
+msgstr ""
+
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Tab Settings"
@@ -30999,7 +31073,7 @@ msgstr "L'acord {pendingEndTypeLabel} deixa d'aplicar-se ara i es conserva a l'h
 #. js-lingui-id: yWLbEI
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 msgid "The address your workspace will send and receive email from. After saving, you get the DNS records that verify its domain."
-msgstr ""
+msgstr "L'adreça des de la qual el vostre espai de treball enviarà i rebrà correu electrònic. Després de desar, obtindreu els registres DNS que en verifiquen el domini."
 
 #. js-lingui-id: PKwDg+
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31261,7 +31335,7 @@ msgstr "El nom que els destinataris veuen al costat de la vostra adreça. S'esta
 #. js-lingui-id: FCZlsq
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The number of different values of a field across the related records, or across those matching the condition. Empty values are not counted. For example countUnique(people.jobTitle)."
-msgstr ""
+msgstr "El nombre de valors diferents d'un camp entre els registres relacionats o entre els que compleixen la condició. Els valors buits no es compten. Per exemple, countUnique(people.jobTitle)."
 
 #. js-lingui-id: ohrl9q
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -31433,12 +31507,12 @@ msgstr "El valor que tenia un camp abans de l'actualització. Buit quan es crea 
 #. js-lingui-id: Uq0vtS
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The value of a field on the newest related record that has one, or on the newest of those matching the condition. For example last(people.jobTitle)."
-msgstr ""
+msgstr "El valor d'un camp del registre relacionat més recent que en tingui un, o del més recent dels que compleixin la condició. Per exemple, last(people.jobTitle)."
 
 #. js-lingui-id: 89jXdc
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The value of a field on the oldest related record that has one, or on the oldest of those matching the condition. For example first(people.emails.primaryEmail)."
-msgstr ""
+msgstr "El valor d'un camp del registre relacionat més antic que en tingui un, o del més antic dels que compleixin la condició. Per exemple, first(people.emails.primaryEmail)."
 
 #. js-lingui-id: cXlUXr
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -31448,7 +31522,7 @@ msgstr "Els valors units com un sol text. S'ometen els valors que no estan defin
 #. js-lingui-id: na4X8K
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The values of a field across the related records, oldest record first, separated by commas. Empty values are skipped, and past {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} values the rest are counted, as in \"+12\". For example join(people.emails.primaryEmail)."
-msgstr ""
+msgstr "Els valors d'un camp dels registres relacionats, primer el registre més antic, separats per comes. S'ometen els valors buits i, un cop superats {FORMULA_JOIN_MAXIMUM_VALUE_COUNT} valors, es compten els restants, com a \"+12\". Per exemple, join(people.emails.primaryEmail)."
 
 #. js-lingui-id: uWikAA
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -31535,8 +31609,11 @@ msgid "Thickness"
 msgstr "Gruix"
 
 #. js-lingui-id: AUV+TY
-#: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
+#: src/modules/ai-chat/messages/components/AiChatMessagePartsRenderer.tsx
+#: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
+#: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
+#: src/modules/ai-chat/thinking-steps/utils/getThinkingStepsWorkingLabel.ts
 msgid "Thinking"
 msgstr "Pensant"
 
@@ -32047,7 +32124,7 @@ msgid "This role is assigned to these {roleTargetDisplayName}."
 msgstr "Aquest rol està assignat a aquests {roleTargetDisplayName}."
 
 #. js-lingui-id: 0bjsKH
-#: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettings.tsx
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 msgid "This rule cannot be edited here. Select Everyone to remove it."
 msgstr "Aquesta regla no es pot editar aquí. Selecciona Tothom per eliminar-la."
 
@@ -32209,6 +32286,11 @@ msgstr "Això revocarà {0} per a {userLabel}."
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
 msgid "Thought"
 msgstr "Pensament"
+
+#. js-lingui-id: 21AypO
+#: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
+msgid "Thought for {duration}"
+msgstr "Ha reflexionat durant {duration}"
 
 #. js-lingui-id: pAlfed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -32550,7 +32632,7 @@ msgid "Top errors and warnings"
 msgstr "Principals errors i avisos"
 
 #. js-lingui-id: A4dnvW
-#: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Top Workspaces"
 msgstr "Espais de treball principals"
 
@@ -32680,7 +32762,7 @@ msgstr "Traduccions"
 #. js-lingui-id: GQ3O42
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Trash"
-msgstr ""
+msgstr "Paperera"
 
 #. js-lingui-id: R3UKip
 #: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
@@ -34234,6 +34316,11 @@ msgstr "Fes servir els índexs amb moderació"
 msgid "Use letter, number and dash only. Start and finish with a letter or a number"
 msgstr "Utilitzeu només lletres, números i guions. Comenceu i acabeu amb una lletra o un número"
 
+#. js-lingui-id: RI6tlE
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Use lowercase letters, digits and single hyphens"
+msgstr ""
+
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 msgid "Use lowercase letters, digits and underscores, starting with a letter"
@@ -34253,11 +34340,6 @@ msgstr "Utilitzeu la nostra API o afegiu el vostre primer {objectLabel} manualme
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
 msgstr "Utilitzeu les tecles de fletxa per acoblar-la a una vora, o Inici per tornar-la a posar a la part superior"
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
-msgstr "Utilitza els noms de la safata d'entrada per als objectes de fil de xat i de missatge. S'activa amb l'actualització de l'espai de treball que els canvia de nom, així que no l'activis manualment."
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
@@ -34301,6 +34383,11 @@ msgstr "Utilitza el micròfon"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "Utilitzats"
+
+#. js-lingui-id: l8HZ3E
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Used a tool"
+msgstr "Ha utilitzat una eina"
 
 #. js-lingui-id: bWCdIw
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -34418,6 +34505,11 @@ msgstr "Usos (últims {verifyWindowDays}d)"
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Uses SDK client"
 msgstr "Utilitza el client de l'SDK"
+
+#. js-lingui-id: RBcmtQ
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Using a tool"
+msgstr "Utilitzant una eina"
 
 #. js-lingui-id: vUr1/5
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -34573,6 +34665,7 @@ msgstr "S'està verificant el teu correu electrònic"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApplicationMonitoringWorkspacesTable.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringVersionsTable.tsx
 #: src/modules/settings/legal/components/SettingsDpaAgreementsTable.tsx
 msgid "Version"
@@ -34801,12 +34894,14 @@ msgid "Violet"
 msgstr "Violeta"
 
 #. js-lingui-id: 2q/Q7x
+#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
+#: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -34824,6 +34919,11 @@ msgstr "Restricció de visibilitat"
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 msgid "Visibility Restriction"
 msgstr "Restricció de visibilitat"
+
+#. js-lingui-id: xrIwdi
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Visibility rules hide this tab's content from your role."
+msgstr ""
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -34905,7 +35005,13 @@ msgstr "Esperant la sortida..."
 msgid "Waiting for permission"
 msgstr "Esperant permís"
 
+#. js-lingui-id: oEVtpW
+#: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
+msgid "Waiting for your answer"
+msgstr "Esperant la vostra resposta"
+
 #. js-lingui-id: /gO/m8
+#: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Waiting for your approval"
 msgstr "Esperant la vostra aprovació"
@@ -35548,11 +35654,10 @@ msgstr "Sense prefix de trucada"
 msgid "without credit card"
 msgstr "sense targeta de crèdit"
 
-#. js-lingui-id: pUiINK
-#. placeholder {0}: formatRoundedDuration(workDurationMs)
+#. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
-msgid "Worked for {0}"
-msgstr "Ha funcionat durant {0}"
+msgid "Worked for {duration}"
+msgstr "Ha treballat durant {duration}"
 
 #. js-lingui-id: 3J7l5w
 #: src/pages/settings/admin-panel/SettingsAdminQueueDetail.tsx
@@ -35980,6 +36085,11 @@ msgstr "Escriu algunes instruccions"
 msgid "Write the email"
 msgstr "Escriu el correu electrònic"
 
+#. js-lingui-id: Dz5gcQ
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
+msgstr "Escriviu les regles que permeten als membres accedir als xats dels quals són propietaris, en què participen o el canal dels quals obren les seves funcions. Els xats continuen sent accessibles mitjançant les seves comparticions fins que es migri l'espai de treball."
+
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
 msgid "Write your function (in typescript) below"
@@ -36179,6 +36289,11 @@ msgstr "No teniu permís per accedir als fluxos de treball."
 msgid "You do not have permission to view this widget"
 msgstr "No tens permís per veure aquest giny"
 
+#. js-lingui-id: hLKKlJ
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "You don't have access to anything in this tab."
+msgstr ""
+
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
 msgid "You don't have access to this object."
@@ -36257,7 +36372,7 @@ msgstr "Has arribat al teu límit d'ús d'IA."
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"
-msgstr ""
+msgstr "El teu assistent d’IA"
 
 #. js-lingui-id: tOPGvO
 #: src/modules/apollo/services/ApolloFactory.ts

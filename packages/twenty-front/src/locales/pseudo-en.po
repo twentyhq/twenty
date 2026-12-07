@@ -2026,7 +2026,7 @@ msgid "Abort"
 msgstr ""
 
 #. js-lingui-id: uyJsf6
-#: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
@@ -2753,6 +2753,11 @@ msgstr ""
 msgid "Add object"
 msgstr ""
 
+#. js-lingui-id: 29u7J1
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Add objects, views or links to this tab."
+msgstr ""
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
@@ -2868,6 +2873,7 @@ msgid "Add rule group"
 msgstr ""
 
 #. js-lingui-id: RxFV0G
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 msgid "Add section"
@@ -3199,7 +3205,7 @@ msgid "Administrator"
 msgstr ""
 
 #. js-lingui-id: 3zE1mx
-#: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Administrators"
 msgstr ""
 
@@ -3375,7 +3381,7 @@ msgstr ""
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -4622,7 +4628,7 @@ msgid "apps"
 msgstr ""
 
 #. js-lingui-id: VDvaN2
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
@@ -6656,6 +6662,11 @@ msgstr ""
 msgid "Charts"
 msgstr ""
 
+#. js-lingui-id: nL4x6v
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Chat access rules"
+msgstr ""
+
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -7197,7 +7208,7 @@ msgid "Click to edit"
 msgstr ""
 
 #. js-lingui-id: d0rtA5
-#: src/modules/page-layout/widgets/graph/components/GraphWidgetTooltip.tsx
+#: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 msgid "Click to see data"
 msgstr ""
 
@@ -7806,7 +7817,7 @@ msgid "Conference Link"
 msgstr ""
 
 #. js-lingui-id: 14PdY0
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
 msgid "Config"
@@ -7814,6 +7825,7 @@ msgstr ""
 
 #. js-lingui-id: Vj43Y/
 #: src/modules/settings/admin-panel/config-variables/components/SettingsAdminConfigVariables.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Config Variables"
 msgstr ""
 
@@ -9741,8 +9753,9 @@ msgid "Custom roles"
 msgstr ""
 
 #. js-lingui-id: cHOtZ9
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
+#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
-#: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettings.tsx
 msgid "Custom rule"
 msgstr ""
 
@@ -9864,8 +9877,8 @@ msgid "Customize sidebar"
 msgstr ""
 
 #. js-lingui-id: CZs1kG
-#: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Customize tab"
 msgstr ""
 
@@ -12400,6 +12413,7 @@ msgid "Empty Object"
 msgstr ""
 
 #. js-lingui-id: 7A0K1Y
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Empty tab"
@@ -13349,10 +13363,11 @@ msgid ""
 msgstr ""
 
 #. js-lingui-id: PsQmAw
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
+#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
-#: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettings.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Everyone"
 msgstr ""
@@ -15056,6 +15071,11 @@ msgstr ""
 msgid "Form Data"
 msgstr ""
 
+#. js-lingui-id: FJ4LM/
+#: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
+msgid "Form filled in by {teammateDeciderName}"
+msgstr ""
+
 #. js-lingui-id: oiy48l
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Form skipped"
@@ -15250,6 +15270,11 @@ msgstr ""
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Front Components"
+msgstr ""
+
+#. js-lingui-id: b+XLry
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Front components in iframes"
 msgstr ""
 
 #. js-lingui-id: g2Tj8R
@@ -16014,7 +16039,7 @@ msgid "Headless component"
 msgstr ""
 
 #. js-lingui-id: UPqS9C
-#: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFallback.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFallback.tsx
@@ -16027,6 +16052,7 @@ msgid "Health of the latest instance command"
 msgstr ""
 
 #. js-lingui-id: I1IOmb
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatus.tsx
 msgid "Health Status"
 msgstr ""
@@ -16136,7 +16162,7 @@ msgid "Hide fields"
 msgstr ""
 
 #. js-lingui-id: 3CeQ1O
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 msgid "Hide for good"
 msgstr ""
 
@@ -16792,11 +16818,6 @@ msgstr ""
 msgid "Inbox"
 msgstr ""
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr ""
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -16932,7 +16953,6 @@ msgstr ""
 #. js-lingui-id: JE2tjr
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr ""
 
@@ -18363,6 +18383,11 @@ msgstr ""
 msgid "Let {host} use your microphone and camera"
 msgstr ""
 
+#. js-lingui-id: /szIV7
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let creators share their private workflows with other members."
+msgstr ""
+
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
@@ -18839,11 +18864,6 @@ msgstr ""
 msgid "Loading jobs..."
 msgstr ""
 
-#. js-lingui-id: YyMToN
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-msgid "Loading members"
-msgstr ""
-
 #. js-lingui-id: s1MstR
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkerMetricsGraph.tsx
 msgid "Loading metrics data..."
@@ -19126,6 +19146,11 @@ msgstr ""
 #. js-lingui-id: nTWWCZ
 #: src/modules/ai/utils/getAiModelEffortLabel.ts
 msgid "Low"
+msgstr ""
+
+#. js-lingui-id: fTiISP
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
 msgstr ""
 
 #. js-lingui-id: vsx0WY
@@ -19499,6 +19524,11 @@ msgstr ""
 msgid "MCP"
 msgstr ""
 
+#. js-lingui-id: pSJSrK
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "MCP Apps"
+msgstr ""
+
 #. js-lingui-id: KFatQ9
 #: src/modules/settings/mcp/components/SettingsMcpSetup.tsx
 msgid "MCP client configuration"
@@ -19638,7 +19668,6 @@ msgid "Member removed from workspace"
 msgstr ""
 
 #. js-lingui-id: wlQNTg
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -19818,6 +19847,11 @@ msgstr ""
 #. js-lingui-id: dN5YOb
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
 msgid "Metadata file generation failed"
+msgstr ""
+
+#. js-lingui-id: xbtLNg
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Metadata sharing"
 msgstr ""
 
 #. js-lingui-id: fiPesM
@@ -20385,9 +20419,9 @@ msgstr ""
 msgid "My unlisted views"
 msgstr ""
 
-#. js-lingui-id: JUrq94
+#. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-msgid "mySkill"
+msgid "my-skill"
 msgstr ""
 
 #. js-lingui-id: fj5byd
@@ -20723,7 +20757,7 @@ msgid "New credit pack"
 msgstr ""
 
 #. js-lingui-id: ctNfZE
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
+#: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
 msgid "New direct message"
 msgstr ""
 
@@ -20940,7 +20974,7 @@ msgstr ""
 #. js-lingui-id: hXzOVo
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision.tsx
 #: src/modules/getting-started/components/GettingStartedStepCard.tsx
-#: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
+#: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 #: src/modules/settings/billing/components/internal/SubscriptionInfoRowContainer.tsx
 #: src/modules/settings/components/SettingsPaginationControls.tsx
@@ -21350,9 +21384,7 @@ msgid "No current user result"
 msgstr ""
 
 #. js-lingui-id: plhHQt
-#: src/modules/page-layout/widgets/graph/components/GraphWidgetTooltip.tsx
-#: src/modules/page-layout/widgets/graph/components/NoDataLayer.tsx
-#: src/modules/page-layout/widgets/graph/graph-widget-pie-chart/components/PieChartCenterMetricLayer.tsx
+#: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 msgid "No data"
 msgstr ""
 
@@ -21608,11 +21640,6 @@ msgstr ""
 #. js-lingui-id: Y4qK8/
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "No members assigned"
-msgstr ""
-
-#. js-lingui-id: FK5/sf
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-msgid "No members found"
 msgstr ""
 
 #. js-lingui-id: /nLvVj
@@ -24561,7 +24588,7 @@ msgid "Preview of the page recipients see when they unsubscribe"
 msgstr ""
 
 #. js-lingui-id: DHhJ7s
-#: src/modules/page-layout/widgets/graph/components/GraphWidgetLegend.tsx
+#: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 #: src/modules/settings/components/layout/SettingsWizardStepBar.tsx
 #: src/modules/settings/components/SettingsPaginationControls.tsx
@@ -24963,6 +24990,26 @@ msgstr ""
 msgid "Question"
 msgstr ""
 
+#. js-lingui-id: KGhaYq
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered"
+msgstr ""
+
+#. js-lingui-id: fvQ3br
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered by {teammateDeciderName}"
+msgstr ""
+
+#. js-lingui-id: x4W/P2
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered by {teammateDeciderName}:"
+msgstr ""
+
+#. js-lingui-id: ufMLKO
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered:"
+msgstr ""
+
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
 msgid "Question skipped"
@@ -24971,6 +25018,26 @@ msgstr ""
 #. js-lingui-id: enzGAL
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Questions"
+msgstr ""
+
+#. js-lingui-id: uH9Vwp
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered"
+msgstr ""
+
+#. js-lingui-id: hJ39XN
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered by {teammateDeciderName}"
+msgstr ""
+
+#. js-lingui-id: 4jWbaS
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered by {teammateDeciderName}:"
+msgstr ""
+
+#. js-lingui-id: caP6ai
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered:"
 msgstr ""
 
 #. js-lingui-id: Wzbxi7
@@ -26158,6 +26225,11 @@ msgstr ""
 #. js-lingui-id: vtxT26
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupEditor.tsx
 msgid "Rename group"
+msgstr ""
+
+#. js-lingui-id: CdbMM0
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
 msgstr ""
 
 #. js-lingui-id: cwObXL
@@ -27549,8 +27621,6 @@ msgstr ""
 
 #. js-lingui-id: AaDUlx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
 msgid "Search members"
@@ -29052,6 +29122,11 @@ msgstr ""
 msgid "Show field"
 msgstr ""
 
+#. js-lingui-id: USk6gH
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
+msgstr ""
+
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
 #: src/modules/object-record/record-group/components/RecordGroupVisibilityRow.tsx
@@ -29454,7 +29529,7 @@ msgstr ""
 
 #. js-lingui-id: 7+i6oV
 #: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
@@ -29474,12 +29549,6 @@ msgstr ""
 #. js-lingui-id: e6uj9X
 #: src/modules/ai-chat/threads/components/AiChatThreadStatusNotice.tsx
 msgid "Snooze ended {eventTime}"
-msgstr ""
-
-#. js-lingui-id: oIDreL
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-msgid "Snooze Getting started"
 msgstr ""
 
 #. js-lingui-id: VkkXmS
@@ -30694,6 +30763,11 @@ msgstr ""
 msgid "Tab name"
 msgstr ""
 
+#. js-lingui-id: UXAPev
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Tab not shared"
+msgstr ""
+
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Tab Settings"
@@ -31494,8 +31568,11 @@ msgid "Thickness"
 msgstr ""
 
 #. js-lingui-id: AUV+TY
-#: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
+#: src/modules/ai-chat/messages/components/AiChatMessagePartsRenderer.tsx
+#: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
+#: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
+#: src/modules/ai-chat/thinking-steps/utils/getThinkingStepsWorkingLabel.ts
 msgid "Thinking"
 msgstr ""
 
@@ -32006,7 +32083,7 @@ msgid "This role is assigned to these {roleTargetDisplayName}."
 msgstr ""
 
 #. js-lingui-id: 0bjsKH
-#: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettings.tsx
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 msgid "This rule cannot be edited here. Select Everyone to remove it."
 msgstr ""
 
@@ -32167,6 +32244,11 @@ msgstr ""
 #. js-lingui-id: f8HOUp
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
 msgid "Thought"
+msgstr ""
+
+#. js-lingui-id: 21AypO
+#: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
+msgid "Thought for {duration}"
 msgstr ""
 
 #. js-lingui-id: pAlfed
@@ -32509,7 +32591,7 @@ msgid "Top errors and warnings"
 msgstr ""
 
 #. js-lingui-id: A4dnvW
-#: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Top Workspaces"
 msgstr ""
 
@@ -34193,6 +34275,11 @@ msgstr ""
 msgid "Use letter, number and dash only. Start and finish with a letter or a number"
 msgstr ""
 
+#. js-lingui-id: RI6tlE
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Use lowercase letters, digits and single hyphens"
+msgstr ""
+
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 msgid "Use lowercase letters, digits and underscores, starting with a letter"
@@ -34211,11 +34298,6 @@ msgstr ""
 #. js-lingui-id: r/pfSh
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
-msgstr ""
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
 msgstr ""
 
 #. js-lingui-id: z1f4Op
@@ -34259,6 +34341,11 @@ msgstr ""
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
+msgstr ""
+
+#. js-lingui-id: l8HZ3E
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Used a tool"
 msgstr ""
 
 #. js-lingui-id: bWCdIw
@@ -34376,6 +34463,11 @@ msgstr ""
 #. js-lingui-id: mnudjQ
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Uses SDK client"
+msgstr ""
+
+#. js-lingui-id: RBcmtQ
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Using a tool"
 msgstr ""
 
 #. js-lingui-id: vUr1/5
@@ -34532,6 +34624,7 @@ msgstr ""
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApplicationMonitoringWorkspacesTable.tsx
+#: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringVersionsTable.tsx
 #: src/modules/settings/legal/components/SettingsDpaAgreementsTable.tsx
 msgid "Version"
@@ -34760,12 +34853,14 @@ msgid "Violet"
 msgstr ""
 
 #. js-lingui-id: 2q/Q7x
+#: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
+#: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -34782,6 +34877,11 @@ msgstr ""
 #. js-lingui-id: gkAApJ
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 msgid "Visibility Restriction"
+msgstr ""
+
+#. js-lingui-id: xrIwdi
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Visibility rules hide this tab's content from your role."
 msgstr ""
 
 #. js-lingui-id: oh8+os
@@ -34864,7 +34964,13 @@ msgstr ""
 msgid "Waiting for permission"
 msgstr ""
 
+#. js-lingui-id: oEVtpW
+#: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
+msgid "Waiting for your answer"
+msgstr ""
+
 #. js-lingui-id: /gO/m8
+#: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Waiting for your approval"
 msgstr ""
@@ -35507,10 +35613,9 @@ msgstr ""
 msgid "without credit card"
 msgstr ""
 
-#. js-lingui-id: pUiINK
-#. placeholder {0}: formatRoundedDuration(workDurationMs)
+#. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
-msgid "Worked for {0}"
+msgid "Worked for {duration}"
 msgstr ""
 
 #. js-lingui-id: 3J7l5w
@@ -35939,6 +36044,11 @@ msgstr ""
 msgid "Write the email"
 msgstr ""
 
+#. js-lingui-id: Dz5gcQ
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
+msgstr ""
+
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
 msgid "Write your function (in typescript) below"
@@ -36136,6 +36246,11 @@ msgstr ""
 #. js-lingui-id: D0mU8n
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to view this widget"
+msgstr ""
+
+#. js-lingui-id: hLKKlJ
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "You don't have access to anything in this tab."
 msgstr ""
 
 #. js-lingui-id: SDVtJI

@@ -43,7 +43,7 @@ msgid "\"{fieldName}\" received an invalid value."
 msgstr "\"{fieldName}\" đã nhận một giá trị không hợp lệ."
 
 #. js-lingui-id: fx2IXJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "\"{name}\" cannot be used in this visibility restriction"
 msgstr "\"{name}\" không thể được sử dụng trong hạn chế hiển thị này"
 
@@ -55,25 +55,25 @@ msgstr "\\\"{payloadKey}\\\" không phải là một trường hợp lệ của 
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} không thuộc về đối tượng mà {1} trỏ đến."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} không thuộc về đối tượng của tiện ích này."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} phải là một trường quan hệ một-nhiều hoặc nhiều-một."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} phải là một trường quan hệ một-nhiều."
 
@@ -154,7 +154,7 @@ msgstr "Không thể đặt mục menu điều hướng {type} bên trong một 
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 msgid "A {type} navigation menu item cannot be placed inside the Home tab"
-msgstr ""
+msgstr "Không thể đặt một mục menu điều hướng {type} bên trong tab Trang chủ"
 
 #. js-lingui-id: OUcoW0
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -465,7 +465,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "Một mục menu điều hướng không thể đồng thời có cả đường dẫn và đối tượng đích điều hướng"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "Một tiện ích quan hệ lồng nhau phải sử dụng bố cục bảng."
 
@@ -7055,7 +7055,7 @@ msgstr "Ẩn {objectLabelPlural} đã xóa"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
 msgid "Home"
-msgstr ""
+msgstr "Trang chủ"
 
 #. js-lingui-id: 52iQDS
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
@@ -8280,6 +8280,7 @@ msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expe
 msgstr "viewUniversalIdentifier không hợp lệ cho tiện ích trường \"{widgetTitle}\". Mong đợi một UUID hợp lệ"
 
 #. js-lingui-id: PwvY87
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Invalid visibility restriction: {untranslatedErrorMessage}"
 msgstr "Hạn chế hiển thị không hợp lệ: {untranslatedErrorMessage}"
@@ -8427,6 +8428,11 @@ msgstr "Là Người tổ chức"
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED là false trên máy chủ của bạn. Vui lòng thêm ENTERPRISE_KEY vào tệp .env theo cách thủ công."
+
+#. js-lingui-id: mfS1Mr
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "It can only be shared with another member of this workspace."
+msgstr ""
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10193,6 +10199,11 @@ msgstr "Không được ủy quyền truy cập vào nhà cung cấp OAuth này.
 msgid "Not found"
 msgstr "Không tìm thấy"
 
+#. js-lingui-id: 5x1WfW
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "Not found."
+msgstr ""
+
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10741,6 +10752,11 @@ msgstr "Chỉ các trường chế độ xem không chuẩn mới có thể hi�
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-tab-viewport-constraints.util.ts
 msgid "Only one full-height widget is allowed per tab"
 msgstr "Chỉ cho phép một tiện ích có chiều cao đầy đủ trên mỗi tab"
+
+#. js-lingui-id: 6Uqlvg
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "Only private items can be shared."
+msgstr ""
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
@@ -13706,6 +13722,16 @@ msgstr "Đăng ký bị vô hiệu hoá."
 msgid "Single sign-on authentication failed."
 msgstr "Xác thực đăng nhập một lần thất bại."
 
+#. js-lingui-id: wMTmi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util.ts
+msgid "Skill name \"{name}\" must be lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr ""
+
+#. js-lingui-id: Kbl2Eg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util.ts
+msgid "Skill name must be lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr ""
+
 #. js-lingui-id: OhD7+a
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-skill-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-skill-validator.service.ts
@@ -14670,7 +14696,7 @@ msgstr "Kênh nguồn của ứng dụng không khớp với kiểu mong đợi.
 #. js-lingui-id: oEUbkC
 #: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
 msgid "The app that owns this filter binding must change its field."
-msgstr ""
+msgstr "Ứng dụng sở hữu liên kết bộ lọc này phải thay đổi trường của nó."
 
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
@@ -14956,7 +14982,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "Trường \"{field}\" không thể được cập nhật. Vui lòng liên hệ quản trị viên không gian làm việc của bạn."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "Không thể tìm thấy trường được cấu hình cho tiện ích này."
 
@@ -15134,7 +15160,7 @@ msgid "The members who wrote in the thread"
 msgstr "Các thành viên đã viết trong chuỗi hội thoại"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "Không thể tìm thấy trường quan hệ lồng nhau được cấu hình cho tiện ích này."
 
@@ -15648,7 +15674,7 @@ msgstr "Khóa API này chưa được gán vai trò."
 #. js-lingui-id: 6ap+Sw
 #: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
 msgid "This app has no pending permissions to approve."
-msgstr ""
+msgstr "Ứng dụng này không có quyền nào đang chờ phê duyệt."
 
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -15664,7 +15690,7 @@ msgstr "Ứng dụng này yêu cầu phiên bản mới hơn so với phiên b�
 #. js-lingui-id: 4GLXWa
 #: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
 msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
-msgstr ""
+msgstr "Ứng dụng này đã được nâng cấp kể từ khi bạn xem xét các quyền của ứng dụng. Hãy xem xét lại chúng trước khi phê duyệt."
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts
@@ -15862,6 +15888,11 @@ msgstr "Cuộc hội thoại này quá dài đối với mô hình. Hãy bắt �
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "Cuộc trò chuyện này đang chờ một yêu cầu trước đó. Hãy gửi tin nhắn sau khi yêu cầu đó được trả lời hoặc hoàn tất."
+
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr "Chế độ hiển thị này không khả dụng cho trường đã chọn."
 
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
@@ -16464,6 +16495,11 @@ msgstr "Phiên bản này không cao hơn phiên bản hiện đang được tri
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This version of the application is already installed in this workspace."
 msgstr "Phiên bản này của ứng dụng đã được cài đặt trong không gian làm việc này."
+
+#. js-lingui-id: QjHLXv
+#: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
+msgid "This view was not found."
+msgstr "Không tìm thấy chế độ xem này."
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
@@ -18165,7 +18201,7 @@ msgid "ViewId is required to create a view sort."
 msgstr "ViewId là cần thiết để tạo một sắp xếp xem."
 
 #. js-lingui-id: 6TF7+T
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "Không thể đọc hạn chế hiển thị"
 
@@ -18190,7 +18226,7 @@ msgid "Visibility restriction field was not found on the related object"
 msgstr "Không tìm thấy trường hạn chế khả năng hiển thị trên đối tượng liên quan"
 
 #. js-lingui-id: N6vpsk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction has too many conditions"
 msgstr "Hạn chế hiển thị có quá nhiều điều kiện"
 

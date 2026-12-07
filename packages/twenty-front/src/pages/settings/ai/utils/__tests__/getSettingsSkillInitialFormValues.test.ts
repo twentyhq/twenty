@@ -3,7 +3,7 @@ import { getSettingsSkillInitialFormValues } from '~/pages/settings/ai/utils/get
 const skill = {
   __typename: 'Skill' as const,
   id: 'skill-id',
-  name: 'leadResearch',
+  name: 'lead-research',
   label: 'Lead research',
   description: 'Finds context on a lead',
   icon: 'IconSearch',
@@ -30,7 +30,7 @@ describe('getSettingsSkillInitialFormValues', () => {
 
   it('maps a loaded skill and keeps the sync on when the name derives from the label', () => {
     expect(getSettingsSkillInitialFormValues(skill)).toEqual({
-      name: 'leadResearch',
+      name: 'lead-research',
       label: 'Lead research',
       description: 'Finds context on a lead',
       content: 'Search the web for the company.',
@@ -42,7 +42,7 @@ describe('getSettingsSkillInitialFormValues', () => {
   it('turns the sync off for a custom name and falls back to the default icon and empty description', () => {
     const formValues = getSettingsSkillInitialFormValues({
       ...skill,
-      name: 'customApiName',
+      name: 'custom-api-name',
       description: null,
       icon: null,
     });
@@ -50,5 +50,15 @@ describe('getSettingsSkillInitialFormValues', () => {
     expect(formValues.isLabelSyncedWithName).toBe(false);
     expect(formValues.description).toBe('');
     expect(formValues.icon).toBe('IconBook');
+  });
+
+  it('turns the sync off for a name given before names became lowercase and hyphenated', () => {
+    const formValues = getSettingsSkillInitialFormValues({
+      ...skill,
+      name: 'leadResearch',
+    });
+
+    expect(formValues.name).toBe('leadResearch');
+    expect(formValues.isLabelSyncedWithName).toBe(false);
   });
 });

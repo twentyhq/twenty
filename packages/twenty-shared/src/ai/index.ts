@@ -53,9 +53,18 @@ export { DATABASE_CRUD_OPERATIONS } from './constants/database-crud-operation.co
 export { DEFAULT_AI_AGENT_MODEL_TIER } from './constants/default-ai-agent-model-tier.const';
 export { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from './constants/default-ai-chat-assistant-profile.const';
 export { DEFAULT_AI_CHAT_MODEL_TIER } from './constants/default-ai-chat-model-tier.const';
+export { EXECUTE_TOOL_TOOL_NAME } from './constants/execute-tool-tool-name.const';
 export type { GenericRecordToolName } from './constants/generic-record-tool-operation-by-name.const';
 export { GENERIC_RECORD_TOOL_OPERATION_BY_NAME } from './constants/generic-record-tool-operation-by-name.const';
+export type { InboxAttentionLevel } from './constants/inbox-attention-levels.const';
+export { INBOX_ATTENTION_LEVELS } from './constants/inbox-attention-levels.const';
+export { INBOX_ATTENTION_REASON_DEFINITIONS } from './constants/inbox-attention-reason-definitions.const';
+export type { InboxAttentionReason } from './constants/inbox-attention-reasons.const';
+export { INBOX_ATTENTION_REASONS } from './constants/inbox-attention-reasons.const';
 export { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from './constants/inbox-object-names-by-legacy-name.const';
+export { INBOX_PREFERENCE_DEFINITIONS } from './constants/inbox-preference-definitions.const';
+export type { InboxPreferenceKey } from './constants/inbox-preference-keys.const';
+export { INBOX_PREFERENCE_KEYS } from './constants/inbox-preference-keys.const';
 export { JEV_MODEL_ID } from './constants/jev-model-id.const';
 export { NO_REPLY_TOOL_NAME } from './constants/no-reply-tool-name.const';
 export { PAUSING_TOOL_NAMES } from './constants/pausing-tool-names.const';
@@ -66,6 +75,8 @@ export { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from './constants/publish-front-com
 export { REACT_TO_MESSAGE_TOOL_NAME } from './constants/react-to-message-tool-name.const';
 export { REQUEST_FORM_TOOL_NAME } from './constants/request-form-tool-name.const';
 export { SEARCH_RECORDS_TOOL_NAME } from './constants/search-records-tool-name.const';
+export { SKILL_NAME_MAX_LENGTH } from './constants/skill-name-max-length.const';
+export { SKILL_NAME_REGEX } from './constants/skill-name-regex.const';
 export { ToolCategory } from './constants/tool-category.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
@@ -130,6 +141,17 @@ export type {
   ExtendedUIMessage,
 } from './types/ExtendedUIMessage';
 export type { ExtendedUIMessagePart } from './types/ExtendedUIMessagePart';
+export type { InboxAttentionPreferences } from './types/InboxAttentionPreferences';
+export type { InboxAttentionReasonDefinition } from './types/InboxAttentionReasonDefinition';
+export type { InboxEffectivePreferences } from './types/InboxEffectivePreferences';
+export type { InboxPreference } from './types/InboxPreference';
+export type { InboxPreferenceDefinition } from './types/InboxPreferenceDefinition';
+export type { InboxPreferenceScope } from './types/InboxPreferenceScope';
+export type { InboxPushNews } from './types/InboxPushNews';
+export type { InboxThreadAttention } from './types/InboxThreadAttention';
+export type { InboxThreadChannelStatus } from './types/InboxThreadChannelStatus';
+export type { InboxThreadFacts } from './types/InboxThreadFacts';
+export type { InboxThreadNeed } from './types/InboxThreadNeed';
 export type { LegacyInboxObjectName } from './types/LegacyInboxObjectName';
 export type { ModelConfiguration } from './types/ModelConfiguration';
 export type { PersonalInboxViewPresetFilter } from './types/PersonalInboxViewPresetFilter';
@@ -151,7 +173,9 @@ export type { ToolCallApprovalResponse } from './types/ToolCallApprovalResponse'
 export { applyAgentChatInboxAction } from './utils/apply-agent-chat-inbox-action.util';
 export { buildFallbackProposedToolCall } from './utils/build-fallback-proposed-tool-call.util';
 export { computeAgentChatThreadPresetFilterGqlFilter } from './utils/compute-agent-chat-thread-preset-filter-gql-filter.util';
+export { computeInboxThreadAttention } from './utils/compute-inbox-thread-attention.util';
 export { computeRecordGqlOperationFiltersForThreadsArchivedByWorkspaceMember } from './utils/compute-record-gql-operation-filters-for-threads-archived-by-workspace-member.util';
+export { computeSkillNameFromLabel } from './utils/compute-skill-name-from-label.util';
 export { escapeMarkdownForChatReference } from './utils/escape-markdown-for-chat-reference.util';
 export { extractRecordReferenceIds } from './utils/extract-record-reference-ids.util';
 export { formatRecordReference } from './utils/format-record-reference.util';
@@ -166,6 +190,12 @@ export { getAgentChatWebPushNotificationTag } from './utils/get-agent-chat-web-p
 export { getAiModelTierFromModelId } from './utils/get-ai-model-tier-from-model-id.util';
 export { getChatReferencePlainText } from './utils/get-chat-reference-plain-text.util';
 export { getChatReferenceSegments } from './utils/get-chat-reference-segments.util';
+export { getEffectiveInboxPreferences } from './utils/get-effective-inbox-preferences.util';
+export { getInboxPushPreferenceKey } from './utils/get-inbox-push-preference-key.util';
+export { getInboxThreadChannelStatus } from './utils/get-inbox-thread-channel-status.util';
+export { getInboxThreadQuestionOwnerId } from './utils/get-inbox-thread-question-owner-id.util';
+export { getInboxThreadReasons } from './utils/get-inbox-thread-reasons.util';
+export { getLoudestInboxAttentionLevel } from './utils/get-loudest-inbox-attention-level.util';
 export { hasAiRunScopeRepeatedEntries } from './utils/has-ai-run-scope-repeated-entries.util';
 export { inferAiSdkPackage } from './utils/infer-ai-sdk-package.util';
 export { isAgentChatAssistantReference } from './utils/is-agent-chat-assistant-reference.util';
@@ -186,6 +216,9 @@ export { isDatabaseCrudOperation } from './utils/is-database-crud-operation.util
 export type { McpServerToolAnnotationsHints } from './utils/is-destructive-mcp-server-tool.util';
 export { isDestructiveMcpServerTool } from './utils/is-destructive-mcp-server-tool.util';
 export { isFrontComponentProposedToolCall } from './utils/is-front-component-proposed-tool-call.util';
+export { isInboxThreadInInbox } from './utils/is-inbox-thread-in-inbox.util';
+export { isInboxThreadInputNeeded } from './utils/is-inbox-thread-input-needed.util';
+export { isInboxThreadUnread } from './utils/is-inbox-thread-unread.util';
 export { isNoReplyToolPart } from './utils/is-no-reply-tool-part.util';
 export { isPausingToolPart } from './utils/is-pausing-tool-part.util';
 export { isSilentAgentChatMessageParts } from './utils/is-silent-agent-chat-message-parts.util';
@@ -195,6 +228,7 @@ export { isToolsOnlyAgentChatMessageParts } from './utils/is-tools-only-agent-ch
 export { isValidAgentMessageReactionEmoji } from './utils/is-valid-agent-message-reaction-emoji.util';
 export { isValidAgentResponseSchemaPropertyKey } from './utils/is-valid-agent-response-schema-property-key.util';
 export { isValidChatReferenceLabel } from './utils/is-valid-chat-reference-label.util';
+export { isValidSkillName } from './utils/is-valid-skill-name.util';
 export type { AgentMessagePartRow } from './utils/map-agent-message-part-to-ui-message-part.util';
 export { mapAgentMessagePartToUIMessagePart } from './utils/map-agent-message-part-to-ui-message-part.util';
 export { mapAgentMessagesToUIMessages } from './utils/map-agent-messages-to-ui-messages.util';

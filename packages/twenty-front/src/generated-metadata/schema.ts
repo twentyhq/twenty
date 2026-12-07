@@ -2040,6 +2040,7 @@ export type CreateNavigationMenuItemInput = {
   agentId?: InputMaybe<Scalars['UUID']['input']>;
   builtInSectionKey?: InputMaybe<Scalars['String']['input']>;
   color?: InputMaybe<Scalars['String']['input']>;
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['UUID']['input']>;
   link?: InputMaybe<Scalars['String']['input']>;
@@ -2792,6 +2793,7 @@ export type FeatureFlag = {
 export enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
   IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED = 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED',
+  IS_AGENT_CHAT_RULE_ACCESS_ENABLED = 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED',
   IS_AI_CHAT_COMPONENT_BUILDER_ENABLED = 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
@@ -2802,10 +2804,12 @@ export enum FeatureFlagKey {
   IS_CUSTOMIZABLE_SIDEBAR_ENABLED = 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
-  IS_INBOX_OBJECT_NAMING_ENABLED = 'IS_INBOX_OBJECT_NAMING_ENABLED',
+  IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_LOOKUP_COLUMNS_ENABLED = 'IS_LOOKUP_COLUMNS_ENABLED',
+  IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
+  IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
   IS_PRIVATE_RECORDS_ENABLED = 'IS_PRIVATE_RECORDS_ENABLED',
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
@@ -3815,6 +3819,18 @@ export enum MetadataEventAction {
   UPDATED = 'UPDATED'
 }
 
+export type MetadataShareDto = {
+  __typename?: 'MetadataShareDTO';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['UUID']['output'];
+  sharedWithUserWorkspaceId: Scalars['UUID']['output'];
+};
+
+export type MetadataSharingDto = {
+  __typename?: 'MetadataSharingDTO';
+  shares: Array<MetadataShareDto>;
+};
+
 export type MetadataTranslation = {
   __typename?: 'MetadataTranslation';
   canonicalValue: Scalars['String']['output'];
@@ -4065,6 +4081,7 @@ export type Mutation = {
   refreshEnterpriseValidityToken: Scalars['Boolean']['output'];
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDto;
   removeAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
+  removeMetadataShare: MetadataSharingDto;
   removeQueryFromEventStream: Scalars['Boolean']['output'];
   removeRecordShare: RecordSharingDto;
   removeRoleFromAgent: Scalars['Boolean']['output'];
@@ -4105,6 +4122,7 @@ export type Mutation = {
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
   setEnterpriseKey: EnterpriseLicenseInfoDto;
+  setMetadataShare: MetadataSharingDto;
   setRecordPrivate: RecordSharingDto;
   setRecordShare: RecordSharingDto;
   setResourceCreditSubscriptionPrice: BillingUpdate;
@@ -5058,6 +5076,12 @@ export type MutationRemoveAgentChatMessageReactionArgs = {
 };
 
 
+export type MutationRemoveMetadataShareArgs = {
+  metadata: ShareableMetadataInput;
+  sharedWithUserWorkspaceId: Scalars['UUID']['input'];
+};
+
+
 export type MutationRemoveQueryFromEventStreamArgs = {
   input: RemoveQueryFromEventStreamInput;
 };
@@ -5203,6 +5227,7 @@ export type MutationSendChatMessageArgs = {
   mentionedWorkspaceMemberIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
   messageId: Scalars['UUID']['input'];
   modelId?: InputMaybe<Scalars['String']['input']>;
+  quotedMessageId?: InputMaybe<Scalars['UUID']['input']>;
   recipientWorkspaceMemberIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
   shouldAssistantReply?: InputMaybe<Scalars['Boolean']['input']>;
   text: Scalars['String']['input'];
@@ -5254,6 +5279,12 @@ export type MutationSetBillingPartnerCodeArgs = {
 
 export type MutationSetEnterpriseKeyArgs = {
   enterpriseKey: Scalars['String']['input'];
+};
+
+
+export type MutationSetMetadataShareArgs = {
+  metadata: ShareableMetadataInput;
+  sharedWithUserWorkspaceId: Scalars['UUID']['input'];
 };
 
 
@@ -5828,6 +5859,7 @@ export type NavigationMenuItem = {
   applicationId?: Maybe<Scalars['UUID']['output']>;
   builtInSectionKey?: Maybe<Scalars['String']['output']>;
   color?: Maybe<Scalars['String']['output']>;
+  conditionalAvailability?: Maybe<Scalars['JSON']['output']>;
   createdAt: Scalars['DateTime']['output'];
   /** @deprecated Use parentId instead. */
   folderId?: Maybe<Scalars['UUID']['output']>;
@@ -6575,6 +6607,7 @@ export type Query = {
   mcpServer?: Maybe<McpServer>;
   mcpServers: Array<McpServer>;
   messageSuppressions: MessageSuppressionList;
+  metadataSharing: MetadataSharingDto;
   metadataTranslations: Array<MetadataTranslation>;
   minimalMetadata: MinimalMetadata;
   mostlyEmptyFieldMetadataIds: Array<Scalars['UUID']['output']>;
@@ -7076,6 +7109,11 @@ export type QueryMcpServerArgs = {
 
 export type QueryMessageSuppressionsArgs = {
   input: FindMessageSuppressionsInput;
+};
+
+
+export type QueryMetadataSharingArgs = {
+  metadata: ShareableMetadataInput;
 };
 
 
@@ -7772,6 +7810,15 @@ export type SetupSso = {
   type: IdentityProviderType;
 };
 
+export type ShareableMetadataInput = {
+  metadataId: Scalars['UUID']['input'];
+  metadataName: ShareableMetadataName;
+};
+
+export enum ShareableMetadataName {
+  WORKFLOW = 'WORKFLOW'
+}
+
 export type SignUp = {
   __typename?: 'SignUp';
   loginToken: AuthToken;
@@ -8336,6 +8383,7 @@ export type UpdateMessageFoldersInput = {
 
 export type UpdateNavigationMenuItemInput = {
   color?: InputMaybe<Scalars['String']['input']>;
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   link?: InputMaybe<Scalars['String']['input']>;

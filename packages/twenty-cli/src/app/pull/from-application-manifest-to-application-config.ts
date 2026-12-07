@@ -11,6 +11,7 @@ const APPLICATION_PROPERTIES_TO_STRIP = [
   'postInstallLogicFunction',
   'preInstallLogicFunction',
   'uninstallLogicFunction',
+  'permissionsApprovalLogicFunction',
   'healthCheckLogicFunction',
   'settingsFrontComponent',
   'settingsCustomTabFrontComponentUniversalIdentifier',

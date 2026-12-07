@@ -176,6 +176,42 @@ Un obiect poate declara mai multe reguli. O înregistrare este accesibilă pentr
 care acordă acea operațiune îi corespunde, astfel încât o regulă poate permite unui partener să citească conturile din regiunea sa
 în timp ce alta îi permite să actualizeze doar conturile pe care le deține.
 
+### Citirea valorilor membrilor printr-o relație
+
+În mod implicit, `workspaceMemberFieldUniversalIdentifier` denumește un câmp al membrului curent al spațiului de lucru.
+Pentru a compara în schimb cu înregistrările asociate membrului, adăugați
+`workspaceMemberRelationFieldUniversalIdentifier`: un câmp de relație unu-la-mulți al obiectului
+workspaceMember. `workspaceMemberFieldUniversalIdentifier` denumește apoi un câmp al înregistrărilor
+asociate, iar predicatul se potrivește când câmpul înregistrării este egal cu valoarea oricăreia dintre acestea.
+
+Pentru a păstra doar unele dintre înregistrările asociate, adăugați `workspaceMemberRelationFilterFieldUniversalIdentifier`,
+un câmp de selecție, text sau boolean al înregistrărilor asociate, împreună cu
+`workspaceMemberRelationFilterValues`, valorile de păstrat.
+
+Acest predicat permite unui membru să acceseze companiile din relațiile de cont pe care le deține, luând în considerare
+numai pe cele confirmate:
+
+```ts
+{
+  universalIdentifier: 'a7b6c5d4-3e2f-4a1b-8c9d-777777777777',
+  fieldUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.fields.id.universalIdentifier,
+  operand: RowLevelPermissionPredicateOperand.IS,
+  workspaceMemberRelationFieldUniversalIdentifier:
+    MEMBER_ACCOUNT_RELATIONSHIPS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_REVIEW_STATUS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterValues: ['CONFIRMED'],
+}
+```
+
+<Note>
+  Serverele mai vechi decât Twenty 2.68 ignoră aceste trei proprietăți dintr-un manifest: declarați
+  `engines.twenty` ca `>=2.68.0` în `package.json` atunci când aplicația dvs. se bazează pe ele.
+</Note>
+
 ### Combinarea predicatelor cu grupuri
 
 Predicatele unei reguli sunt combinate cu `AND`. Pentru a combina unele dintre ele cu `OR` (sau pentru a imbrica
@@ -316,6 +352,65 @@ Notițe:
 ### Roluri agent
 
 Rolul aplicației este cel pe care un spațiu de lucru îl examinează atunci când îți instalează aplicația, deci trebuie să acopere tot ceea ce poate face aplicația însăși. Orice rol pe care îl atribui unui agent prin `roleUniversalIdentifier` în `defineAgent()` nu trebuie să acorde mai mult decât rolul aplicației: nicio acțiune asupra obiectelor, niciun acces la câmpuri, niciun indicator de permisiune sau domeniu de aplicare la nivel de rând pe care rolul aplicației nu le are. Dacă o face, compilarea eșuează cu o eroare care enumeră permisiunile acordate în exces. Rolurile pe care aplicația personalizată a spațiului de lucru le furnizează pentru membrii spațiului de lucru sau cheile API nu sunt supuse acestei reguli, deoarece aplicația nu rulează niciodată cu acestea. Verificarea necesită rolul aplicației în sursa aplicației dvs., așadar este omisă atunci când rolul implicit este definit în altă parte.
+
+## Modificări ale permisiunilor la actualizare
+
+Când un spațiu de lucru actualizează o aplicație instalată din marketplace, noua versiune nu primește imediat tot ceea ce solicită [rolul său implicit de funcție](#the-default-function-role):
+
+* Permisiunile mai restrictive și accesul la obiectele definite de aplicație însăși se aplică imediat.
+* Orice acces mai extins așteaptă până când un membru al spațiului de lucru cu ambele permisiuni **Aplicații spațiu de lucru** și **Roluri** îl aprobă: acces la alte obiecte, o acordare pentru "toate înregistrările", o setare precum `canAccessAllTools` sau un nou indicator de permisiune.
+
+Actualizarea în sine nu este niciodată blocată, inclusiv actualizările automate, și nimic nu este aprobat automat. Până când cineva aprobă, aplicația continuă să ruleze cu accesul pe care îl avea deja. O primă instalare și o aplicație sincronizată cu `twenty app dev` primesc ceea ce solicită rolul lor.
+
+### Verificarea înainte de a utiliza acces nou
+
+O aplicație citește ce este încă în așteptare folosind propriul token, prin `findOneApplication`. `pendingPermissions` enumeră ce ar adăuga o aprobare și este `null` după ce este acordat tot ceea ce solicită rolul:
+
+* `recordsPermissions.allRecords`: acordări pentru fiecare obiect, precum `CAN_READ_ALL_RECORDS`.
+* `recordsPermissions.objects`: acordări pentru un singur obiect, indexate după `objectUniversalIdentifier`.
+* `settings`: `CAN_UPDATE_ALL_SETTINGS`, `CAN_ACCESS_ALL_TOOLS` sau `CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS`.
+* `permissionFlagUniversalIdentifiers`: indicatori de permisiune.
+
+Verifică-l înainte ca o funcționalitate să utilizeze ceea ce solicită o versiune nouă și menține funcționalitatea dezactivată până când este aprobată:
+
+```ts src/utils/is-opportunity-access-pending.ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
+
+const APPLICATION_UNIVERSAL_IDENTIFIER = '39783023-bcac-41e3-b0d2-ff1944d8465d';
+
+export const isOpportunityAccessPending = async (): Promise<boolean> => {
+  const { findOneApplication } = await new MetadataApiClient().query({
+    findOneApplication: {
+      __args: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
+      pendingPermissions: {
+        recordsPermissions: {
+          allRecords: true,
+          objects: { objectUniversalIdentifier: true },
+        },
+      },
+    },
+  });
+
+  const recordsPermissions =
+    findOneApplication.pendingPermissions?.recordsPermissions;
+
+  return (
+    (recordsPermissions?.allRecords.length ?? 0) > 0 ||
+    (recordsPermissions?.objects ?? []).some(
+      ({ objectUniversalIdentifier }) =>
+        objectUniversalIdentifier ===
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier,
+    )
+  );
+};
+```
+
+Când returnează `true`, omite funcționalitatea și informează utilizatorul că un administrator al spațiului de lucru trebuie să aprobe noile permisiuni ale aplicației. Un apel care necesită acces care nu a fost încă acordat aplicației eșuează cu o eroare `FORBIDDEN`: gestionează-l în același mod.
+
+### Hook-uri de instalare
+
+La o actualizare, un [hook post-instalare](/ro/developers/extend/apps/config/install-hooks) care setează `shouldRunOnVersionUpgrade: true` rulează înainte ca oricine să poată aproba. Nu trebuie să se bazeze pe accesul solicitat de noua versiune: mută această activitate într-o execuție ulterioară, după ce `pendingPermissions` este `null`.
 
 ## Cele mai bune practici
 
