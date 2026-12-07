@@ -47,13 +47,6 @@ export const useChipInputSelection = ({
   const focusIndex = findChipIndex(selection?.focusKey);
   const anchorIndex = findChipIndex(selection?.anchorKey);
 
-  const buildRange = (rangeAnchorIndex: number, rangeFocusIndex: number) =>
-    buildChipInputRange({
-      chipKeys,
-      anchorIndex: rangeAnchorIndex,
-      focusIndex: rangeFocusIndex,
-    });
-
   const describeSelection = (nextSelection: ChipInputSelection | null) =>
     isDefined(nextSelection)
       ? (getSelectionAnnouncement?.(nextSelection.keys) ?? '')
@@ -65,7 +58,13 @@ export const useChipInputSelection = ({
   };
 
   const selectChipAtIndex = (chipIndex: number) => {
-    updateSelection(buildRange(chipIndex, chipIndex));
+    updateSelection(
+      buildChipInputRange({
+        chipKeys,
+        anchorIndex: chipIndex,
+        focusIndex: chipIndex,
+      }),
+    );
   };
 
   const clearChipSelection = () => {
@@ -84,13 +83,19 @@ export const useChipInputSelection = ({
     const chipIndex = findChipIndex(chipKey);
 
     if (isDefined(chipIndex)) {
-      updateSelection(buildRange(anchorIndex ?? chipIndex, chipIndex));
+      updateSelection(
+        buildChipInputRange({
+          chipKeys,
+          anchorIndex: anchorIndex ?? chipIndex,
+          focusIndex: chipIndex,
+        }),
+      );
     }
   };
 
   const toggleChipSelection = (chipKey: string) => {
     if (isDefined(findChipIndex(chipKey))) {
-      updateSelection(getToggledChipInputSelection(selection, chipKey));
+      updateSelection(getToggledChipInputSelection({ selection, chipKey }));
     }
   };
 
@@ -109,10 +114,11 @@ export const useChipInputSelection = ({
 
     onRemoveChips(selectedChipKeys);
 
-    const nextSelection = buildRange(
-      firstSelectedIndex - 1,
-      firstSelectedIndex - 1,
-    );
+    const nextSelection = buildChipInputRange({
+      chipKeys,
+      anchorIndex: firstSelectedIndex - 1,
+      focusIndex: firstSelectedIndex - 1,
+    });
 
     setSelection(nextSelection);
     setAnnouncement(
@@ -160,7 +166,13 @@ export const useChipInputSelection = ({
       chipKeys.length - 1,
     );
 
-    updateSelection(buildRange(anchorIndex, nextFocusIndex));
+    updateSelection(
+      buildChipInputRange({
+        chipKeys,
+        anchorIndex,
+        focusIndex: nextFocusIndex,
+      }),
+    );
     return chipKeys[nextFocusIndex] ?? null;
   };
 

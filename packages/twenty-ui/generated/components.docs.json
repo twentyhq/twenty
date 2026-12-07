@@ -187,6 +187,13 @@
             "description": "Disables the input. Defaults to the root `disabled` value."
           },
           {
+            "name": "hasFocusRing",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": null,
+            "description": "Set false to hide the focus outline when the surrounding field already shows focus. Defaults to true."
+          },
+          {
             "name": "onValueChange",
             "type": "((value: string, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isPropagationAllowed: boolean; trigger: Element | undefined; }) => void)",
             "required": false,

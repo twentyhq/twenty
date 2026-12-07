@@ -1,7 +1,6 @@
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
-import { clsx } from 'clsx';
-
 import { Input } from '@ui/primitives/input/Input/Input';
+import { mergeClassNames } from '@ui/utilities/internal/mergeClassNames';
 
 import styles from '../ChipInput.module.scss';
 import { type ChipInputInputProps } from '../types/ChipInputInputProps';
@@ -31,10 +30,9 @@ export const ChipInputInput = ({
       {...props}
       ref={mergedRef}
       variant="plain"
-      hasFocusRing={false}
       disabled={disabled ?? isRootDisabled}
       readOnly={readOnly ?? isRootReadOnly}
-      className={clsx(styles.input, className)}
+      className={mergeClassNames(styles.input, className)}
       onKeyDown={(event) => {
         handleInputKeyDown(event);
 

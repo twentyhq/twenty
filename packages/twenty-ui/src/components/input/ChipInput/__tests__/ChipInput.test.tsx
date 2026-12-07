@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { runComponentConformance } from '@test-utilities/conformance/runComponentConformance';
 
+import { DirectionProvider } from '@ui/primitives/layout/DirectionProvider/DirectionProvider';
+
 import { ChipInput } from '../ChipInput';
 
 const CHIPS = [
@@ -20,26 +22,39 @@ const getLabels = (chipKeys: string[]) =>
 const setup = ({
   disabled = false,
   readOnly = false,
-}: { disabled?: boolean; readOnly?: boolean } = {}) => {
+  direction = 'ltr',
+}: {
+  disabled?: boolean;
+  readOnly?: boolean;
+  direction?: 'ltr' | 'rtl';
+} = {}) => {
   const onRemoveChips = vi.fn();
 
   render(
-    <ChipInput.Root
-      aria-label="Recipients"
-      chipKeys={CHIPS.map(({ key }) => key)}
-      disabled={disabled}
-      readOnly={readOnly}
-      onRemoveChips={onRemoveChips}
-      getSelectionAnnouncement={(chipKeys) => `${getLabels(chipKeys)} selected`}
-      getRemovalAnnouncement={(chipKeys) => `${getLabels(chipKeys)} removed`}
-    >
-      {CHIPS.map(({ key, label }) => (
-        <ChipInput.Chip key={key} chipKey={key} removeLabel={`Remove ${label}`}>
-          {label}
-        </ChipInput.Chip>
-      ))}
-      <ChipInput.Input aria-label="Add people" />
-    </ChipInput.Root>,
+    <DirectionProvider direction={direction}>
+      <ChipInput.Root
+        aria-label="Recipients"
+        chipKeys={CHIPS.map(({ key }) => key)}
+        disabled={disabled}
+        readOnly={readOnly}
+        onRemoveChips={onRemoveChips}
+        getSelectionAnnouncement={(chipKeys) =>
+          `${getLabels(chipKeys)} selected`
+        }
+        getRemovalAnnouncement={(chipKeys) => `${getLabels(chipKeys)} removed`}
+      >
+        {CHIPS.map(({ key, label }) => (
+          <ChipInput.Chip
+            key={key}
+            chipKey={key}
+            removeLabel={`Remove ${label}`}
+          >
+            {label}
+          </ChipInput.Chip>
+        ))}
+        <ChipInput.Input aria-label="Add people" />
+      </ChipInput.Root>
+    </DirectionProvider>,
   );
 
   return {
@@ -77,7 +92,7 @@ describe('ChipInput', () => {
 
     await user.keyboard('{Backspace}');
 
-    expect(onRemoveChips).toHaveBeenCalledWith(['c']);
+    expect(onRemoveChips).toHaveBeenCalledExactlyOnceWith(['c']);
     expect(status).toHaveTextContent('Cat removed Bob selected');
   });
 
@@ -116,7 +131,7 @@ describe('ChipInput', () => {
 
     await user.keyboard('{Delete}');
 
-    expect(onRemoveChips).toHaveBeenCalledWith(['b', 'c']);
+    expect(onRemoveChips).toHaveBeenCalledExactlyOnceWith(['b', 'c']);
   });
 
   it('gives the caret back when moving right past the last chip', async () => {
@@ -124,6 +139,23 @@ describe('ChipInput', () => {
 
     await user.click(input);
     await user.keyboard('{ArrowLeft}{ArrowRight}');
+
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it('mirrors the arrow keys in a right-to-left layout', async () => {
+    const { user, input, status } = setup({ direction: 'rtl' });
+
+    await user.click(input);
+    await user.keyboard('{ArrowLeft}');
+
+    expect(status).toBeEmptyDOMElement();
+
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+
+    expect(status).toHaveTextContent('Bob selected');
+
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
 
     expect(status).toBeEmptyDOMElement();
   });
@@ -170,7 +202,7 @@ describe('ChipInput', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove Bob' }));
 
-    expect(onRemoveChips).toHaveBeenCalledWith(['b']);
+    expect(onRemoveChips).toHaveBeenCalledExactlyOnceWith(['b']);
     expect(status).toHaveTextContent('Bob removed');
     expect(input).toHaveFocus();
   });

@@ -74,11 +74,13 @@ Focus stays in the text input; chips are selected around it.
 | Click, or Cmd/Ctrl-click | Selects one chip, or adds and removes one chip from the selection. |
 | Escape | Clears the selection. An open suggestion popup closes first. |
 
-A held Backspace or Delete never reaches the chips, so clearing typed text cannot remove them. Typing or leaving the input clears the selection.
+A held Backspace or Delete never reaches the chips, so clearing typed text cannot remove them. Typing or leaving the input clears the selection. In a right-to-left layout set through [DirectionProvider](/ui/primitives/layout/direction-provider), the arrow keys are mirrored.
 
 ## Accessibility
 
 The root is a group; name it with `aria-label` or `aria-labelledby`, and label the input separately. Selection is announced through a polite status region. `getSelectionAnnouncement` and `getRemovalAnnouncement` return the announced text, so your application supplies translated strings. Each remove button takes its accessible name from `removeLabel`, and a chip without `removeLabel` has no remove button.
+
+The input shows the standard focus outline. Pass `hasFocusRing={false}` to `ChipInput.Input` only when the surrounding field already shows focus.
 
 ## Suggestions
 

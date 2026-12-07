@@ -1,3 +1,4 @@
+import { useDirection } from '@base-ui/react/direction-provider';
 import { useRender } from '@base-ui/react/use-render';
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -5,11 +6,17 @@ import { clsx } from 'clsx';
 import { type KeyboardEvent, type MouseEvent, useRef } from 'react';
 
 import { VisuallyHidden } from '@ui/primitives/accessibility/components/VisuallyHidden';
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 
 import styles from '../ChipInput.module.scss';
 import { type ChipInputRootProps } from '../types/ChipInputRootProps';
 import { ChipInputContext } from './ChipInputContext';
 import { useChipInputSelection } from './useChipInputSelection';
+
+const RIGHT_TO_LEFT_KEY_BY_KEY: Record<string, string | undefined> = {
+  ArrowLeft: doNotTranslate('ArrowRight'),
+  ArrowRight: doNotTranslate('ArrowLeft'),
+};
 
 export const ChipInputRoot = ({
   chipKeys,
@@ -25,6 +32,7 @@ export const ChipInputRoot = ({
   onMouseDown,
   ...props
 }: ChipInputRootProps) => {
+  const direction = useDirection();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(rootRef, ref);
@@ -71,7 +79,10 @@ export const ChipInputRoot = ({
     }
 
     const keyDownResult = handleKeyDown({
-      key: event.key,
+      key:
+        direction === 'rtl'
+          ? (RIGHT_TO_LEFT_KEY_BY_KEY[event.key] ?? event.key)
+          : event.key,
       isShiftPressed: event.shiftKey,
       isRepeat: event.repeat,
       isInputEmpty: !isNonEmptyString(inputElement.value),

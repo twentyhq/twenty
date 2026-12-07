@@ -59,6 +59,7 @@ export const BackspaceSelectsThenRemoves: Story = {
     await userEvent.keyboard('{Backspace}');
 
     await expect(canvas.queryByText('Jony Ive')).not.toBeInTheDocument();
+    await expect(args.onRemoveChips).toHaveBeenCalledTimes(1);
     await expect(args.onRemoveChips).toHaveBeenCalledWith(['jony']);
     await expect(canvas.getByRole('status')).toHaveTextContent(
       'Jony Ive removed. Phil Schiler selected. Press Backspace to remove.',
@@ -80,6 +81,7 @@ export const RangeSelection: Story = {
 
     await userEvent.keyboard('{Delete}');
 
+    await expect(args.onRemoveChips).toHaveBeenCalledTimes(1);
     await expect(args.onRemoveChips).toHaveBeenCalledWith(['phil', 'jony']);
     await expect(canvas.getByText('Jane Austen')).toBeVisible();
   },
@@ -101,6 +103,7 @@ export const ClickSelectsAndRemoveButtonRemoves: Story = {
       canvas.getByRole('button', { name: 'Remove Phil Schiler' }),
     );
 
+    await expect(args.onRemoveChips).toHaveBeenCalledTimes(1);
     await expect(args.onRemoveChips).toHaveBeenCalledWith(['phil']);
     await expect(canvas.queryByText('Phil Schiler')).not.toBeInTheDocument();
     await expect(input).toHaveFocus();

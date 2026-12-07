@@ -42,6 +42,8 @@ export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {
     disabled: 'Disables the input. Defaults to the root `disabled` value.',
     readOnly:
       'Makes the input read-only. Defaults to the root `readOnly` value.',
+    hasFocusRing:
+      'Set false to hide the focus outline when the surrounding field already shows focus. Defaults to true.',
     size: INPUT_PROP_DESCRIPTIONS.size,
     textAlign: INPUT_PROP_DESCRIPTIONS.textAlign,
     ref: INPUT_PROP_DESCRIPTIONS.ref,

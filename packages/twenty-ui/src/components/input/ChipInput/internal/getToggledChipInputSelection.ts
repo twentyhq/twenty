@@ -2,10 +2,13 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { type ChipInputSelection } from './ChipInputSelection';
 
-export const getToggledChipInputSelection = (
-  selection: ChipInputSelection | null,
-  chipKey: string,
-): ChipInputSelection | null => {
+export const getToggledChipInputSelection = ({
+  selection,
+  chipKey,
+}: {
+  selection: ChipInputSelection | null;
+  chipKey: string;
+}): ChipInputSelection | null => {
   if (!isDefined(selection)) {
     return { anchorKey: chipKey, focusKey: chipKey, keys: [chipKey] };
   }

@@ -114,6 +114,10 @@
   Disables the input. Defaults to the root `disabled` value.
 </ParamField>
 
+<ParamField body="Input.hasFocusRing" type="boolean">
+  Set false to hide the focus outline when the surrounding field already shows focus. Defaults to true.
+</ParamField>
+
 <ParamField body="Input.onValueChange" type="((value: string, eventDetails: { reason: &quot;none&quot;; event: Event; cancel: () =&gt; void; allowPropagation: () =&gt; void; isCanceled: boolean; isPropagationAllowed: boolean; trigger: Element | undefined; }) =&gt; void)">
   Receives the next string value and Base UI details, including the native event, reason and cancellation methods.
 </ParamField>
