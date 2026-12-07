@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Install hooks are special logic functions that run during the install, upgrade, or uninstall lifecycle. They share the same handler runtime as regular [logic functions](/developers/extend/apps/logic/logic-functions), but they're declared with their own define functions and live outside the normal trigger model (HTTP, cron, database events). Install hooks receive an `InstallPayload` (`{ previousVersion?: string; newVersion: string }` — `previousVersion` is `undefined` on a fresh install); the uninstall hook receives an `UninstallPayload` (`{ version?: string }` — the version being removed).
 
-Each app may define **at most one** of each hook (pre-install, post-install, uninstall). The manifest build errors if more than one of any kind is detected.
+Each app may define **at most one** of each hook (pre-install, post-install, permissions approval, uninstall). The manifest build errors if more than one of any kind is detected.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -93,6 +93,8 @@ export default definePostInstallLogicFunction({
   handler,
 });
 ```
+
+Post-install also receives `hasPendingPermissions` (`PostInstallPayload`). It is `true` when this upgrade requests wider access than the workspace has approved so far: the hook runs with the previous access, and the new access only applies once a member approves it. Skip the work that needs that access and do it in a [permissions approval hook](#permissions-approval-hook) instead.
 
 The `shouldRunSynchronously` flag controls the execution model:
 
@@ -201,6 +203,85 @@ export default defineUninstallLogicFunction({
   name: 'uninstall',
   description: 'Deletes remaining recorder bots when the app is uninstalled.',
   timeoutSeconds: 300,
+  handler,
+});
+```
+
+## Permissions approval hook
+
+When a marketplace app upgrade requests wider permissions than the workspace has granted, the new access stays pending until a member approves it. `definePermissionsApprovalLogicFunction` declares a hook that runs right after that approval, with the approved access in place. Use it for the work an upgrade's post-install hook had to skip because `hasPendingPermissions` was `true`.
+
+Notes:
+
+- It only runs after an approval. A fresh install, an upgrade with nothing pending and an app under development (`twenty app dev`) get their access straight away and never run it, so keep the same work in post-install for those cases.
+- It always runs asynchronously: it is queued with 3 retries, like an async post-install hook. A failure never undoes the approval.
+- It receives `PermissionsApprovalPayload`: `approvedVersion`, the version whose permissions were approved, and `approvedPermissions`, what the approval added to the app's access. `approvedPermissions` uses the same vocabulary as role manifests (`recordsPermissions.allRecords`, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `settings`, `permissionFlagUniversalIdentifiers`) and only lists new access.
+- Several upgrades can be approved at once, for example when 2.0 and then 3.0 both waited for approval. Branch on `approvedPermissions` rather than on versions, and keep the work idempotent.
+- Like the other hooks, trigger it manually during development:
+
+```bash filename="Terminal"
+twenty app exec --permissions-approval
+```
+
+```ts src/logic-functions/permissions-approval.ts
+import {
+  definePermissionsApprovalLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+  type PermissionsApprovalPayload,
+} from 'twenty-sdk/define';
+
+import { backfillCompanyScores } from 'src/backfill-company-scores';
+
+const handler = async ({
+  approvedPermissions,
+}: PermissionsApprovalPayload): Promise<void> => {
+  const { allRecords, objects } = approvedPermissions.recordsPermissions;
+
+  const canNowReadCompanies =
+    allRecords.includes('CAN_READ_ALL_RECORDS') ||
+    objects.some(
+      ({ objectUniversalIdentifier, recordsPermissions }) =>
+        objectUniversalIdentifier ===
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier &&
+        recordsPermissions.includes('CAN_READ_ALL_RECORDS'),
+    );
+
+  if (canNowReadCompanies) {
+    await backfillCompanyScores();
+  }
+};
+
+export default definePermissionsApprovalLogicFunction({
+  universalIdentifier: 'c3d4e5f6-7890-12cd-ef01-34567890abcd',
+  name: 'permissions-approval',
+  description: 'Backfills company scores once read access to companies is approved.',
+  timeoutSeconds: 300,
+  handler,
+});
+```
+
+The matching post-install hook skips the backfill while the access is pending:
+
+```ts src/logic-functions/post-install.ts
+import {
+  definePostInstallLogicFunction,
+  type PostInstallPayload,
+} from 'twenty-sdk/define';
+
+import { backfillCompanyScores } from 'src/backfill-company-scores';
+
+const handler = async ({
+  hasPendingPermissions,
+}: PostInstallPayload): Promise<void> => {
+  if (hasPendingPermissions) return;
+
+  await backfillCompanyScores();
+};
+
+export default definePostInstallLogicFunction({
+  universalIdentifier: 'f7a2b9c1-3d4e-5678-abcd-ef9876543210',
+  name: 'post-install',
+  shouldRunOnVersionUpgrade: true,
   handler,
 });
 ```
