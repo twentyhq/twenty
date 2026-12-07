@@ -1,4 +1,4 @@
 import type { SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
 
-export type PostApprovalLogicFunctionApplicationManifest =
+export type PostPermissionsApprovalLogicFunctionApplicationManifest =
   SyncableEntityOptions;

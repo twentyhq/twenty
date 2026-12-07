@@ -525,16 +525,18 @@ export class ApplicationManifestMigrationService {
         })
       : null;
 
-    const postApprovalLogicFunctionUniversalIdentifier =
-      manifest.application.postApprovalLogicFunction?.universalIdentifier;
+    const postPermissionsApprovalLogicFunctionUniversalIdentifier =
+      manifest.application.postPermissionsApprovalLogicFunction
+        ?.universalIdentifier;
 
-    const postApprovalLogicFunctionId = isDefined(
-      postApprovalLogicFunctionUniversalIdentifier,
+    const postPermissionsApprovalLogicFunctionId = isDefined(
+      postPermissionsApprovalLogicFunctionUniversalIdentifier,
     )
       ? resolveApplicationReferenceIdOrThrow({
           flatEntityMaps: refreshedFlatLogicFunctionMaps,
-          universalIdentifier: postApprovalLogicFunctionUniversalIdentifier,
-          referenceLabel: 'post approval logic function',
+          universalIdentifier:
+            postPermissionsApprovalLogicFunctionUniversalIdentifier,
+          referenceLabel: 'post permissions approval logic function',
           exceptionCode: ApplicationExceptionCode.LOGIC_FUNCTION_NOT_FOUND,
           ownerApplicationId: ownerFlatApplication.id,
         })
@@ -550,9 +552,9 @@ export class ApplicationManifestMigrationService {
       inferDeletionFromMissingEntities
         ? { uninstallLogicFunctionId }
         : {}),
-      ...(isDefined(postApprovalLogicFunctionId) ||
+      ...(isDefined(postPermissionsApprovalLogicFunctionId) ||
       inferDeletionFromMissingEntities
-        ? { postApprovalLogicFunctionId }
+        ? { postPermissionsApprovalLogicFunctionId }
         : {}),
       ...(isDefined(healthCheckLogicFunctionId) ||
       inferDeletionFromMissingEntities

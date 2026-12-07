@@ -32,8 +32,11 @@ export const readFunctionSelector = (options: Record<string, unknown>) => {
   if (readBooleanOption(options, 'uninstallHook')) {
     selectors.push({ kind: 'hook', value: 'uninstallLogicFunction' });
   }
-  if (readBooleanOption(options, 'postApproval')) {
-    selectors.push({ kind: 'hook', value: 'postApprovalLogicFunction' });
+  if (readBooleanOption(options, 'postPermissionsApproval')) {
+    selectors.push({
+      kind: 'hook',
+      value: 'postPermissionsApprovalLogicFunction',
+    });
   }
 
   if (selectors.length !== 1) {
@@ -41,7 +44,7 @@ export const readFunctionSelector = (options: Record<string, unknown>) => {
       code: 'INVALID_INPUT',
       exitCode: EXIT_CODE.USAGE,
       message:
-        'Choose exactly one of --name, --universal-identifier, --post-install, --pre-install, --uninstall-hook or --post-approval.',
+        'Choose exactly one of --name, --universal-identifier, --post-install, --pre-install, --uninstall-hook or --post-permissions-approval.',
     });
   }
 

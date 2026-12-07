@@ -6,5 +6,5 @@ export type AppFunctionSelector =
         | 'postInstallLogicFunction'
         | 'preInstallLogicFunction'
         | 'uninstallLogicFunction'
-        | 'postApprovalLogicFunction';
+        | 'postPermissionsApprovalLogicFunction';
     };

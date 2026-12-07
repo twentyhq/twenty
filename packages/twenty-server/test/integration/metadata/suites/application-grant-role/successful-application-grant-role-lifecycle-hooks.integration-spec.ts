@@ -23,7 +23,8 @@ jest.setTimeout(240000);
 const APPLICATION_UNIVERSAL_IDENTIFIER = randomUUID();
 const REQUESTED_ROLE_UNIVERSAL_IDENTIFIER = randomUUID();
 const POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER = randomUUID();
-const POST_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER = randomUUID();
+const POST_PERMISSIONS_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
+  randomUUID();
 
 const NOTHING_REQUESTED: GrantApprovalRoleRequest = {
   recordsPermissions: { objects: [] },
@@ -73,9 +74,9 @@ const installVersion = async ({
           universalIdentifier: POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
           shouldRunOnVersionUpgrade: true,
         },
-        postApprovalLogicFunction: {
+        postPermissionsApprovalLogicFunction: {
           universalIdentifier:
-            POST_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+            POST_PERMISSIONS_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
         },
       },
       logicFunctions: [
@@ -84,8 +85,8 @@ const installVersion = async ({
           'post-install',
         ),
         buildHookLogicFunction(
-          POST_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-          'post-approval',
+          POST_PERMISSIONS_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+          'post-permissions-approval',
         ),
       ],
     } satisfies Manifest),
@@ -94,7 +95,8 @@ const installVersion = async ({
       version,
     }),
     'dist/post-install.mjs': 'export const handler = async () => {};',
-    'dist/post-approval.mjs': 'export const handler = async () => {};',
+    'dist/post-permissions-approval.mjs':
+      'export const handler = async () => {};',
   });
 
   const { errors: uploadErrors } = await uploadAppTarball({
@@ -190,12 +192,12 @@ describe('Application lifecycle hooks around a grant approval', () => {
     ]);
     expect(
       await findEnqueuedHookPayload(
-        POST_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+        POST_PERMISSIONS_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
       ),
     ).toEqual([]);
   });
 
-  it('enqueues the post-approval hook with the approved version', async () => {
+  it('enqueues the post-permissions-approval hook with the approved version', async () => {
     const { errors } = await approveApplicationPendingPermissions({
       applicationId,
       applicationVersion: '2.0.0',
@@ -204,7 +206,7 @@ describe('Application lifecycle hooks around a grant approval', () => {
     expect(errors).toBeUndefined();
     expect(
       await findEnqueuedHookPayload(
-        POST_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+        POST_PERMISSIONS_APPROVAL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
       ),
     ).toEqual([{ approvedVersion: '2.0.0' }]);
   });

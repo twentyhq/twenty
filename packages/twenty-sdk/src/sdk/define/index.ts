@@ -111,8 +111,8 @@ export type {
 
 export { defineHealthCheck } from '@/sdk/define/logic-functions/define-health-check';
 export { defineLogicFunction } from '@/sdk/define/logic-functions/define-logic-function';
-export { definePostApprovalLogicFunction } from '@/sdk/define/logic-functions/define-post-approval-logic-function';
 export { definePostInstallLogicFunction } from '@/sdk/define/logic-functions/define-post-install-logic-function';
+export { definePostPermissionsApprovalLogicFunction } from '@/sdk/define/logic-functions/define-post-permissions-approval-logic-function';
 export { definePreInstallLogicFunction } from '@/sdk/define/logic-functions/define-pre-install-logic-function';
 export { defineUninstallLogicFunction } from '@/sdk/define/logic-functions/define-uninstall-logic-function';
 export type {
@@ -122,9 +122,9 @@ export type {
   PostInstallPayload,
 } from '@/sdk/define/logic-functions/install-payload-type';
 export type {
-  PostApprovalHandler,
-  PostApprovalPayload,
-} from '@/sdk/define/logic-functions/post-approval-payload-type';
+  PostPermissionsApprovalHandler,
+  PostPermissionsApprovalPayload,
+} from '@/sdk/define/logic-functions/post-permissions-approval-payload-type';
 export type {
   UninstallHandler,
   UninstallPayload,

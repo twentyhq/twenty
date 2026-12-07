@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Install hooks are special logic functions that run during the install, upgrade, or uninstall lifecycle. They share the same handler runtime as regular [logic functions](/developers/extend/apps/logic/logic-functions), but they're declared with their own define functions and live outside the normal trigger model (HTTP, cron, database events). Install hooks receive an `InstallPayload` (`{ previousVersion?: string; newVersion: string }` — `previousVersion` is `undefined` on a fresh install); the uninstall hook receives an `UninstallPayload` (`{ version?: string }` — the version being removed).
 
-Each app may define **at most one** of each hook (pre-install, post-install, post-approval, uninstall). The manifest build errors if more than one of any kind is detected.
+Each app may define **at most one** of each hook (pre-install, post-install, post-permissions-approval, uninstall). The manifest build errors if more than one of any kind is detected.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -94,7 +94,7 @@ export default definePostInstallLogicFunction({
 });
 ```
 
-Post-install also receives `hasPendingPermissions` (`PostInstallPayload`). It is `true` when this upgrade requests wider access than the workspace has approved so far: the hook runs with the previous access, and the new access only applies once a member approves it. Skip the work that needs that access and do it in a [post-approval hook](#post-approval-hook) instead.
+Post-install also receives `hasPendingPermissions` (`PostInstallPayload`). It is `true` when this upgrade requests wider access than the workspace has approved so far: the hook runs with the previous access, and the new access only applies once a member approves it. Skip the work that needs that access and do it in a [permissions approval hook](#permissions-approval-hook) instead.
 
 The `shouldRunSynchronously` flag controls the execution model:
 
@@ -207,36 +207,36 @@ export default defineUninstallLogicFunction({
 });
 ```
 
-## Post-approval hook
+## Permissions approval hook
 
-When a marketplace app upgrade requests wider permissions than the workspace has granted, the new access stays pending until a member approves it. `definePostApprovalLogicFunction` declares a hook that runs right after that approval, with the approved access in place. Use it for the work an upgrade's post-install hook had to skip because `hasPendingPermissions` was `true`.
+When a marketplace app upgrade requests wider permissions than the workspace has granted, the new access stays pending until a member approves it. `definePostPermissionsApprovalLogicFunction` declares a hook that runs right after that approval, with the approved access in place. Use it for the work an upgrade's post-install hook had to skip because `hasPendingPermissions` was `true`.
 
 Notes:
 
 - It only runs after an approval. A fresh install, an upgrade with nothing pending and an app under development (`twenty app dev`) get their access straight away and never run it, so keep the same work in post-install for those cases.
 - It always runs asynchronously: it is queued with 3 retries, like an async post-install hook. A failure never undoes the approval.
-- It receives `PostApprovalPayload` (`{ approvedVersion: string }`), the version whose permissions were approved.
+- It receives `PostPermissionsApprovalPayload` (`{ approvedVersion: string }`), the version whose permissions were approved.
 - Like the other hooks, trigger it manually during development:
 
 ```bash filename="Terminal"
-twenty app exec --post-approval
+twenty app exec --post-permissions-approval
 ```
 
-```ts src/logic-functions/post-approval.ts
+```ts src/logic-functions/post-permissions-approval.ts
 import {
-  definePostApprovalLogicFunction,
-  type PostApprovalPayload,
+  definePostPermissionsApprovalLogicFunction,
+  type PostPermissionsApprovalPayload,
 } from 'twenty-sdk/define';
 
 import { backfillCompanyScores } from 'src/backfill-company-scores';
 
-const handler = async (_payload: PostApprovalPayload): Promise<void> => {
+const handler = async (_payload: PostPermissionsApprovalPayload): Promise<void> => {
   await backfillCompanyScores();
 };
 
-export default definePostApprovalLogicFunction({
+export default definePostPermissionsApprovalLogicFunction({
   universalIdentifier: 'c3d4e5f6-7890-12cd-ef01-34567890abcd',
-  name: 'post-approval',
+  name: 'post-permissions-approval',
   description: 'Backfills company scores once read access to companies is approved.',
   timeoutSeconds: 300,
   handler,
@@ -256,7 +256,7 @@ import { backfillCompanyScores } from 'src/backfill-company-scores';
 const handler = async ({
   hasPendingPermissions,
 }: PostInstallPayload): Promise<void> => {
-  if (hasPendingPermissions) return; // post-approval runs the backfill
+  if (hasPendingPermissions) return; // post-permissions-approval runs the backfill
 
   await backfillCompanyScores();
 };

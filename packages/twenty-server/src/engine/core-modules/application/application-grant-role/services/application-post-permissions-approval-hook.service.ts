@@ -13,8 +13,10 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 
 @Injectable()
-export class ApplicationPostApprovalHookService {
-  private readonly logger = new Logger(ApplicationPostApprovalHookService.name);
+export class ApplicationPostPermissionsApprovalHookService {
+  private readonly logger = new Logger(
+    ApplicationPostPermissionsApprovalHookService.name,
+  );
 
   constructor(
     @InjectMessageQueue(MessageQueue.applicationLifecycleHookQueue)
@@ -22,7 +24,7 @@ export class ApplicationPostApprovalHookService {
   ) {}
 
   // The grant is already written, so a failure here must not fail the approval
-  async enqueuePostApprovalHook({
+  async enqueuePostPermissionsApprovalHook({
     workspaceId,
     flatApplication,
     approvedVersion,
@@ -30,11 +32,11 @@ export class ApplicationPostApprovalHookService {
     workspaceId: string;
     flatApplication: Pick<
       FlatApplication,
-      'universalIdentifier' | 'postApprovalLogicFunctionId'
+      'universalIdentifier' | 'postPermissionsApprovalLogicFunctionId'
     >;
     approvedVersion: string;
   }): Promise<void> {
-    if (!isDefined(flatApplication.postApprovalLogicFunctionId)) {
+    if (!isDefined(flatApplication.postPermissionsApprovalLogicFunctionId)) {
       return;
     }
 
@@ -42,7 +44,8 @@ export class ApplicationPostApprovalHookService {
       await this.messageQueueService.add<ApplicationLifecycleHookJobData>(
         ApplicationLifecycleHookJob.name,
         {
-          logicFunctionId: flatApplication.postApprovalLogicFunctionId,
+          logicFunctionId:
+            flatApplication.postPermissionsApprovalLogicFunctionId,
           workspaceId,
           payload: { approvedVersion },
         },
@@ -55,7 +58,7 @@ export class ApplicationPostApprovalHookService {
       );
     } catch (error) {
       this.logger.error(
-        `Failed to enqueue the post-approval hook of application ${flatApplication.universalIdentifier} in workspace ${workspaceId}: ${error}`,
+        `Failed to enqueue the post-permissions-approval hook of application ${flatApplication.universalIdentifier} in workspace ${workspaceId}: ${error}`,
       );
     }
   }
