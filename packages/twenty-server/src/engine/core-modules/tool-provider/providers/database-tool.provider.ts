@@ -45,6 +45,7 @@ import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { buildDatabaseCrudToolName } from 'src/engine/core-modules/tool-provider/utils/build-database-crud-tool-name.util';
 import { buildExplicitObjectPermissionByObjectId } from 'src/engine/core-modules/tool-provider/utils/build-explicit-object-permission-by-object-id.util';
 import { getDatabaseCrudToolFlatObjects } from 'src/engine/core-modules/tool-provider/utils/get-database-crud-tool-flat-objects.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -431,14 +432,17 @@ export class DatabaseToolProvider implements ToolProvider {
         isSystem: flatObject.isSystem,
       };
       const snakePlural = camelToSnakeCase(flatObject.namePlural);
-      const snakeSingular = camelToSnakeCase(flatObject.nameSingular);
       const availableTools = DATABASE_CRUD_TOOL_SPEC_ENTRIES.filter(
         ([, spec]) => spec.isAvailable(objectAccess),
       )
         .map(([operation, spec]) => ({
           operation: operation as DatabaseCrudOperation,
           spec,
-          name: `${operation}_${spec.isPlural ? snakePlural : snakeSingular}`,
+          name: buildDatabaseCrudToolName({
+            operation: operation as DatabaseCrudOperation,
+            nameSingular: flatObject.nameSingular,
+            namePlural: flatObject.namePlural,
+          }),
         }))
         .filter(({ name }) => !isDefined(toolNames) || toolNames.has(name));
 
@@ -599,8 +603,12 @@ export class DatabaseToolProvider implements ToolProvider {
             flatObject.id,
             {
               nameSingular: flatObject.nameSingular,
-              namePlural: flatObject.namePlural,
               isSystem: flatObject.isSystem,
+              findManyToolName: buildDatabaseCrudToolName({
+                operation: 'find_many',
+                nameSingular: flatObject.nameSingular,
+                namePlural: flatObject.namePlural,
+              }),
             },
           ] as const;
         }),

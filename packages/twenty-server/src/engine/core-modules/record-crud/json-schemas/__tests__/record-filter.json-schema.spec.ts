@@ -39,13 +39,17 @@ const COMPANY_RELATION_FILTER = {
 const RELATION_TARGETS: RelationTargetObjectMetadataById = new Map([
   [
     'company-id',
-    { nameSingular: 'company', namePlural: 'companies', isSystem: false },
+    {
+      nameSingular: 'company',
+      findManyToolName: 'find_many_companies',
+      isSystem: false,
+    },
   ],
   [
     'opportunity-id',
     {
       nameSingular: 'opportunity',
-      namePlural: 'opportunities',
+      findManyToolName: 'find_many_opportunities',
       isSystem: false,
     },
   ],
@@ -53,13 +57,17 @@ const RELATION_TARGETS: RelationTargetObjectMetadataById = new Map([
     'workspace-member-id',
     {
       nameSingular: 'workspaceMember',
-      namePlural: 'workspaceMembers',
+      findManyToolName: 'find_many_workspace_members',
       isSystem: true,
     },
   ],
   [
     'task-target-id',
-    { nameSingular: 'taskTarget', namePlural: 'taskTargets', isSystem: true },
+    {
+      nameSingular: 'taskTarget',
+      findManyToolName: 'find_many_task_targets',
+      isSystem: true,
+    },
   ],
 ]);
 

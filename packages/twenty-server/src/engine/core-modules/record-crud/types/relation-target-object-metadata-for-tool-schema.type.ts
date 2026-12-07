@@ -2,8 +2,10 @@ import { type ObjectMetadataForToolSchema } from 'src/engine/core-modules/record
 
 export type RelationTargetObjectMetadataForToolSchema = Pick<
   ObjectMetadataForToolSchema,
-  'nameSingular' | 'namePlural' | 'isSystem'
->;
+  'nameSingular' | 'isSystem'
+> & {
+  findManyToolName: string;
+};
 
 export type RelationTargetObjectMetadataById = ReadonlyMap<
   string,

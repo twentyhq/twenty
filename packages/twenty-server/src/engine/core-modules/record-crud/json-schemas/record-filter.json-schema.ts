@@ -1,7 +1,6 @@
 import { type JSONSchema7 } from 'json-schema';
 import { RelationType } from 'twenty-shared/types';
 import {
-  camelToSnakeCase,
   isDefined,
   shouldExcludeFieldFromAgentToolSchema,
 } from 'twenty-shared/utils';
@@ -64,7 +63,7 @@ const buildRelationFilterProperty = ({
   }
 
   // The server only traverses one relation hop, hence no relation filters inside
-  const fieldFiltersHint = `same field filters as find_many_${camelToSnakeCase(relationTarget.namePlural)}, without its relation filters`;
+  const fieldFiltersHint = `same field filters as ${relationTarget.findManyToolName}, without its relation filters`;
 
   return {
     description: isOneToMany
