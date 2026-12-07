@@ -7,8 +7,8 @@ import { assertUnreachable } from 'twenty-shared/utils';
 import { CustomException } from 'src/utils/custom-exception';
 
 export enum MetadataShareExceptionCode {
-  TARGET_NOT_FOUND = 'TARGET_NOT_FOUND',
-  TARGET_NOT_PRIVATE = 'TARGET_NOT_PRIVATE',
+  METADATA_NOT_FOUND = 'METADATA_NOT_FOUND',
+  METADATA_NOT_PRIVATE = 'METADATA_NOT_PRIVATE',
   INVALID_PRINCIPAL = 'INVALID_PRINCIPAL',
 }
 
@@ -16,9 +16,9 @@ const getMetadataShareExceptionUserFriendlyMessage = (
   code: MetadataShareExceptionCode,
 ): MessageDescriptor => {
   switch (code) {
-    case MetadataShareExceptionCode.TARGET_NOT_FOUND:
+    case MetadataShareExceptionCode.METADATA_NOT_FOUND:
       return msg`Not found.`;
-    case MetadataShareExceptionCode.TARGET_NOT_PRIVATE:
+    case MetadataShareExceptionCode.METADATA_NOT_PRIVATE:
       return msg`Only private items can be shared.`;
     case MetadataShareExceptionCode.INVALID_PRINCIPAL:
       return msg`It can only be shared with another member of this workspace.`;

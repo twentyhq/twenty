@@ -12,8 +12,8 @@ import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/works
 
 @Entity({ name: 'metadataShare', schema: 'core' })
 @Index(
-  'IDX_METADATA_SHARE_ENTITY_PRINCIPAL_UNIQUE',
-  ['workspaceId', 'metadataName', 'entityId', 'principalType', 'principalId'],
+  'IDX_METADATA_SHARE_UNIQUE',
+  ['workspaceId', 'metadataName', 'metadataId', 'principalType', 'principalId'],
   { unique: true },
 )
 export class MetadataShareEntity extends WorkspaceRelatedEntity {
@@ -24,7 +24,7 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
   metadataName: string;
 
   @Column({ type: 'uuid' })
-  entityId: string;
+  metadataId: string;
 
   @Column({ type: 'varchar' })
   principalType: MetadataSharePrincipalType;
