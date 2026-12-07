@@ -1,5 +1,6 @@
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
+import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
 import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOperationFilter';
 import {
   instantFilterValueSchema,
@@ -39,6 +40,10 @@ export const buildPageFilterRecordFilters = ({
       }
 
       const { operand, value } = pageFilterValue;
+
+      if (!isRecordFilterValueValid({ operand, value })) {
+        return [];
+      }
 
       if (
         operand !== ViewFilterOperand.IS_AFTER &&

@@ -57,6 +57,14 @@ describe('buildPageFilterRecordFilters', () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ViewFilterOperand.IS,
+    ViewFilterOperand.IS_AFTER,
+    ViewFilterOperand.IS_BEFORE,
+  ])('applies nothing when %s has an empty value', (operand) => {
+    expect(buildFilters({ operand, value: '' })).toEqual([]);
+  });
+
   it('starts a day boundary at midnight in the time zone for a date and time field', () => {
     expect(
       buildFilters({
