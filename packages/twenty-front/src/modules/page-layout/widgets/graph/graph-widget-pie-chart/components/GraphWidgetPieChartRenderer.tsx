@@ -33,6 +33,7 @@ export const GraphWidgetPieChartRenderer = () => {
   const { userTimezone } = useUserTimezone();
 
   const {
+    chartConfiguration,
     data,
     loading,
     error,
@@ -115,7 +116,7 @@ export const GraphWidgetPieChartRenderer = () => {
         data={data}
         id={widget.id}
         objectMetadataItemId={widget.objectMetadataId}
-        configuration={widget.configuration}
+        configuration={chartConfiguration}
         showLegend={showLegend}
         isLegendInteractive={!isPageLayoutInEditMode}
         colorMode={colorMode}

@@ -1,4 +1,4 @@
-import { useChartConfigurationWithDraftDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useChartConfigurationWithDraftDashboardFilters';
+import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
 import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -51,16 +51,14 @@ export const useGraphLineChartWidgetData = ({
 
   const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
 
-  const configurationWithDraftDashboardFilters =
-    useChartConfigurationWithDraftDashboardFilters({
-      widgetId,
-      fieldMetadataItems: objectMetadataItem.fields,
-      configuration,
-    });
+  const chartConfiguration = useDashboardChartConfiguration({
+    widgetId,
+    fieldMetadataItems: objectMetadataItem.fields,
+    configuration,
+  });
 
-  const dataConfiguration = extractLineChartDataConfiguration(
-    configurationWithDraftDashboardFilters,
-  );
+  const dataConfiguration =
+    extractLineChartDataConfiguration(chartConfiguration);
 
   const {
     data: queryData,

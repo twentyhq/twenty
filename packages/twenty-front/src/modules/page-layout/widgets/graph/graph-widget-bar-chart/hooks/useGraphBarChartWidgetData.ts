@@ -1,4 +1,4 @@
-import { useChartConfigurationWithDraftDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useChartConfigurationWithDraftDashboardFilters';
+import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
 import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
@@ -62,17 +62,15 @@ export const useGraphBarChartWidgetData = ({
 
   const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
 
-  const configurationWithDraftDashboardFilters =
-    useChartConfigurationWithDraftDashboardFilters({
-      widgetId,
-      fieldMetadataItems: objectMetadataItem.fields,
-      configuration,
-    });
+  const chartConfiguration = useDashboardChartConfiguration({
+    widgetId,
+    fieldMetadataItems: objectMetadataItem.fields,
+    configuration,
+  });
 
   const dataConfiguration = useMemo(
-    () =>
-      extractBarChartDataConfiguration(configurationWithDraftDashboardFilters),
-    [configurationWithDraftDashboardFilters],
+    () => extractBarChartDataConfiguration(chartConfiguration),
+    [chartConfiguration],
   );
 
   const {

@@ -1,4 +1,4 @@
-import { useChartConfigurationWithDraftDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useChartConfigurationWithDraftDashboardFilters';
+import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
 import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -27,6 +27,7 @@ type UseGraphPieChartWidgetDataProps = {
 };
 
 type UseGraphPieChartWidgetDataResult = {
+  chartConfiguration: PieChartConfiguration;
   data: PieChartDataItemWithColor[];
   showLegend: boolean;
   loading: boolean;
@@ -51,21 +52,15 @@ export const useGraphPieChartWidgetData = ({
 
   const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
 
-  const configurationWithDraftDashboardFilters =
-    useChartConfigurationWithDraftDashboardFilters({
-      widgetId,
-      fieldMetadataItems: objectMetadataItem.fields,
-      configuration,
-    });
-
-  const hasDashboardFilters =
-    isDefined(dashboardFilterInput) ||
-    configurationWithDraftDashboardFilters !== configuration;
+  const chartConfiguration = useDashboardChartConfiguration({
+    widgetId,
+    fieldMetadataItems: objectMetadataItem.fields,
+    configuration,
+  });
 
   const dataConfiguration = useMemo(
-    () =>
-      extractPieChartDataConfiguration(configurationWithDraftDashboardFilters),
-    [configurationWithDraftDashboardFilters],
+    () => extractPieChartDataConfiguration(chartConfiguration),
+    [chartConfiguration],
   );
 
   const {
@@ -124,11 +119,12 @@ export const useGraphPieChartWidgetData = ({
   );
 
   return {
+    chartConfiguration,
     data: chartData ?? [],
     showLegend: configuration.displayLegend ?? true,
     showDataLabels: configuration.displayDataLabel ?? false,
     showCenterMetric: configuration.showCenterMetric ?? true,
-    filteredCenterMetric: hasDashboardFilters
+    filteredCenterMetric: isDefined(dashboardFilterInput)
       ? (queryData?.pieChartData?.centerMetricRawValue ?? null)
       : undefined,
     hasTooManyGroups: queryData?.pieChartData?.hasTooManyGroups ?? false,

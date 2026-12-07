@@ -3,14 +3,16 @@ import { getDraftDashboardFilterRulesForChart } from '@/page-layout/dashboard-fi
 import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilters';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
+import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useMemo } from 'react';
 import { type ChartFilter } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
+import { FeatureFlagKey, PageLayoutType } from '~/generated-metadata/graphql';
 
-export const useChartConfigurationWithDraftDashboardFilters = <
+export const useDashboardChartConfiguration = <
   TChartConfiguration extends {
     filter?: ChartFilter | null;
     timezone?: string | null;
@@ -21,39 +23,47 @@ export const useChartConfigurationWithDraftDashboardFilters = <
   configuration,
 }: {
   widgetId?: string;
-  fieldMetadataItems: FieldMetadataItem[];
+  fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive' | 'type'>[];
   configuration: TChartConfiguration;
 }): TChartConfiguration => {
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const isDashboardFiltersEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
+  const { layoutType } = useLayoutRenderingContext();
+  const { userTimezone } = useUserTimezone();
+  const shouldUseViewerTimezone =
+    isDashboardFiltersEnabled &&
+    (layoutType === PageLayoutType.DASHBOARD ||
+      layoutType === PageLayoutType.STANDALONE_PAGE);
   const pageLayoutDraft = useAtomComponentStateValue(
     pageLayoutDraftComponentState,
   );
 
   return useMemo(() => {
-    if (
-      !isPageLayoutInEditMode ||
-      !isDashboardFiltersEnabled ||
-      !isDefined(widgetId)
-    ) {
+    if (!shouldUseViewerTimezone) {
       return configuration;
+    }
+
+    const viewerConfiguration = { ...configuration, timezone: userTimezone };
+
+    if (!isPageLayoutInEditMode || !isDefined(widgetId)) {
+      return viewerConfiguration;
     }
 
     const draftDashboardFilterRules = getDraftDashboardFilterRulesForChart({
       widgetId,
-      timeZone: configuration.timezone ?? 'UTC',
+      timeZone: userTimezone,
       draftPageLayoutFilters: getDraftPageLayoutFilters(pageLayoutDraft),
       fieldMetadataItems,
     });
 
     if (!isNonEmptyArray(draftDashboardFilterRules)) {
-      return configuration;
+      return viewerConfiguration;
     }
 
     return {
-      ...configuration,
+      ...viewerConfiguration,
       filter: {
         ...configuration.filter,
         recordFilters: [
@@ -65,9 +75,10 @@ export const useChartConfigurationWithDraftDashboardFilters = <
   }, [
     configuration,
     fieldMetadataItems,
-    isDashboardFiltersEnabled,
     isPageLayoutInEditMode,
     pageLayoutDraft,
+    shouldUseViewerTimezone,
+    userTimezone,
     widgetId,
   ]);
 };
