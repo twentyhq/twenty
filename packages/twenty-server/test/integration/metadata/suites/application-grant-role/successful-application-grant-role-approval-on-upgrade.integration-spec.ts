@@ -30,7 +30,6 @@ import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-import { ApplicationRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-records-permission.enum';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 jest.setTimeout(240000);
@@ -287,14 +286,12 @@ describe('Application grant approval on upgrade', () => {
 
     expect(pendingPermissions).toMatchObject({
       recordsPermissions: {
-        allRecords: [],
+        canReadAllRecords: false,
         objects: [
           {
             objectUniversalIdentifier:
               STANDARD_OBJECTS.company.universalIdentifier,
-            recordsPermissions: [
-              ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
-            ],
+            canReadAllRecords: true,
           },
         ],
       },

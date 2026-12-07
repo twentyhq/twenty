@@ -734,21 +734,31 @@ export interface ApplicationMonitoringVersion {
 }
 
 export interface ApplicationPendingObjectRecordsPermissions {
+    canCreateAllRecords: Scalars['Boolean']
+    canDestroyAllRecords: Scalars['Boolean']
+    canReadAllRecords: Scalars['Boolean']
+    canSoftDeleteAllRecords: Scalars['Boolean']
+    canUpdateAllRecords: Scalars['Boolean']
     objectMetadataId: Scalars['UUID']
     objectUniversalIdentifier: Scalars['String']
-    recordsPermissions: ApplicationRecordsPermission[]
     __typename: 'ApplicationPendingObjectRecordsPermissions'
 }
 
 export interface ApplicationPendingPermissions {
+    canAccessAllAgentChatChannels: Scalars['Boolean']
+    canAccessAllTools: Scalars['Boolean']
+    canUpdateAllSettings: Scalars['Boolean']
     permissionFlagUniversalIdentifiers: Scalars['String'][]
     recordsPermissions: ApplicationPendingRecordsPermissions
-    settings: ApplicationSettingsPermission[]
     __typename: 'ApplicationPendingPermissions'
 }
 
 export interface ApplicationPendingRecordsPermissions {
-    allRecords: ApplicationRecordsPermission[]
+    canCreateAllRecords: Scalars['Boolean']
+    canDestroyAllRecords: Scalars['Boolean']
+    canReadAllRecords: Scalars['Boolean']
+    canSoftDeleteAllRecords: Scalars['Boolean']
+    canUpdateAllRecords: Scalars['Boolean']
     objects: ApplicationPendingObjectRecordsPermissions[]
     __typename: 'ApplicationPendingRecordsPermissions'
 }
@@ -760,8 +770,6 @@ export interface ApplicationPreferences {
     variables: UserApplicationVariableValue[]
     __typename: 'ApplicationPreferences'
 }
-
-export type ApplicationRecordsPermission = 'CAN_CREATE_ALL_RECORDS' | 'CAN_DESTROY_ALL_RECORDS' | 'CAN_READ_ALL_RECORDS' | 'CAN_SOFT_DELETE_ALL_RECORDS' | 'CAN_UPDATE_ALL_RECORDS'
 
 export interface ApplicationRegistration {
     createdAt: Scalars['DateTime']
@@ -820,8 +828,6 @@ export interface ApplicationRegistrationVariable {
     value?: Scalars['String']
     __typename: 'ApplicationRegistrationVariable'
 }
-
-export type ApplicationSettingsPermission = 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS' | 'CAN_ACCESS_ALL_TOOLS' | 'CAN_UPDATE_ALL_SETTINGS'
 
 export interface ApplicationTokenPair {
     applicationAccessToken: AuthToken
@@ -5574,23 +5580,33 @@ export interface ApplicationMonitoringVersionGenqlSelection{
 }
 
 export interface ApplicationPendingObjectRecordsPermissionsGenqlSelection{
+    canCreateAllRecords?: boolean | number
+    canDestroyAllRecords?: boolean | number
+    canReadAllRecords?: boolean | number
+    canSoftDeleteAllRecords?: boolean | number
+    canUpdateAllRecords?: boolean | number
     objectMetadataId?: boolean | number
     objectUniversalIdentifier?: boolean | number
-    recordsPermissions?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
 
 export interface ApplicationPendingPermissionsGenqlSelection{
+    canAccessAllAgentChatChannels?: boolean | number
+    canAccessAllTools?: boolean | number
+    canUpdateAllSettings?: boolean | number
     permissionFlagUniversalIdentifiers?: boolean | number
     recordsPermissions?: ApplicationPendingRecordsPermissionsGenqlSelection
-    settings?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
 
 export interface ApplicationPendingRecordsPermissionsGenqlSelection{
-    allRecords?: boolean | number
+    canCreateAllRecords?: boolean | number
+    canDestroyAllRecords?: boolean | number
+    canReadAllRecords?: boolean | number
+    canSoftDeleteAllRecords?: boolean | number
+    canUpdateAllRecords?: boolean | number
     objects?: ApplicationPendingObjectRecordsPermissionsGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -13683,26 +13699,12 @@ export const enumApplicationHealthStatus = {
    WARNING: 'WARNING' as const
 }
 
-export const enumApplicationRecordsPermission = {
-   CAN_CREATE_ALL_RECORDS: 'CAN_CREATE_ALL_RECORDS' as const,
-   CAN_DESTROY_ALL_RECORDS: 'CAN_DESTROY_ALL_RECORDS' as const,
-   CAN_READ_ALL_RECORDS: 'CAN_READ_ALL_RECORDS' as const,
-   CAN_SOFT_DELETE_ALL_RECORDS: 'CAN_SOFT_DELETE_ALL_RECORDS' as const,
-   CAN_UPDATE_ALL_RECORDS: 'CAN_UPDATE_ALL_RECORDS' as const
-}
-
 export const enumApplicationRegistrationSourceType = {
    BUNDLED: 'BUNDLED' as const,
    LOCAL: 'LOCAL' as const,
    NPM: 'NPM' as const,
    OAUTH_ONLY: 'OAUTH_ONLY' as const,
    TARBALL: 'TARBALL' as const
-}
-
-export const enumApplicationSettingsPermission = {
-   CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS: 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS' as const,
-   CAN_ACCESS_ALL_TOOLS: 'CAN_ACCESS_ALL_TOOLS' as const,
-   CAN_UPDATE_ALL_SETTINGS: 'CAN_UPDATE_ALL_SETTINGS' as const
 }
 
 export const enumApplicationVariableScope = {

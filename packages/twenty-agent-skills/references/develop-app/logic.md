@@ -269,7 +269,7 @@ Permissions approval hook files live alongside other logic functions (typically 
 
 It only runs after an approval: a fresh install, an upgrade with nothing pending and dev sync never run it, so keep the same work in the post-install hook for those cases. It always runs asynchronously with retries, and a failure never undoes the approval.
 
-Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` lists only what the approval added, in the role manifest vocabulary (`recordsPermissions.allRecords`, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `settings`, `permissionFlagUniversalIdentifiers`); see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
+Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` has the role manifest shape (`recordsPermissions.canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), where `true` marks access the approval added; see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
 
 Invoke locally:
 

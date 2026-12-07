@@ -13,14 +13,24 @@ export const findApplicationPendingPermissions = async ({
       id
       pendingPermissions {
         recordsPermissions {
-          allRecords
+          canReadAllRecords
+          canCreateAllRecords
+          canUpdateAllRecords
+          canSoftDeleteAllRecords
+          canDestroyAllRecords
           objects {
             objectMetadataId
             objectUniversalIdentifier
-            recordsPermissions
+            canReadAllRecords
+            canCreateAllRecords
+            canUpdateAllRecords
+            canSoftDeleteAllRecords
+            canDestroyAllRecords
           }
         }
-        settings
+        canUpdateAllSettings
+        canAccessAllTools
+        canAccessAllAgentChatChannels
         permissionFlagUniversalIdentifiers
       }
     `,

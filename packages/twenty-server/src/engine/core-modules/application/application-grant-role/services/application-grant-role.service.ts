@@ -2,12 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 
+import { type ApprovedPermissions } from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
 import { buildApplicationGrantRoleFromToFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
-import { type ApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-pending-permissions.type';
 import { type ApplicationGrantRole } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
@@ -248,7 +248,7 @@ export class ApplicationGrantRoleService {
   }: {
     workspaceId: string;
     applicationId: string;
-  }): Promise<ApplicationGrantRolePendingPermissions | null> {
+  }): Promise<ApprovedPermissions | null> {
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
     if (

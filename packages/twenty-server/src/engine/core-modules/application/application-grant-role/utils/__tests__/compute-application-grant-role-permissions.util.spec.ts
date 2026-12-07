@@ -1,8 +1,9 @@
+import {
+  type ApprovedPermissions,
+  type ApprovedRecordsPermissions,
+} from 'twenty-shared/application';
 import { type EachTestingContext } from 'twenty-shared/testing';
 
-import { ApplicationRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-records-permission.enum';
-import { ApplicationSettingsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-settings-permission.enum';
-import { type ApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-pending-permissions.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
 import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
@@ -32,17 +33,38 @@ const objectPermission = (
   ...values,
 });
 
+const NO_PENDING_RECORDS_PERMISSIONS: ApprovedRecordsPermissions = {
+  canReadAllRecords: false,
+  canCreateAllRecords: false,
+  canUpdateAllRecords: false,
+  canSoftDeleteAllRecords: false,
+  canDestroyAllRecords: false,
+};
+
 const buildPendingPermissions = ({
-  allRecords = [],
+  allRecords = {},
   objects = [],
-  settings = [],
+  canUpdateAllSettings = false,
+  canAccessAllTools = false,
+  canAccessAllAgentChatChannels = false,
   permissionFlagUniversalIdentifiers = [],
-}: Partial<
-  ApplicationGrantRolePendingPermissions['recordsPermissions'] &
-    Omit<ApplicationGrantRolePendingPermissions, 'recordsPermissions'>
->): ApplicationGrantRolePendingPermissions => ({
-  recordsPermissions: { allRecords, objects },
-  settings,
+}: Partial<Omit<ApprovedPermissions, 'recordsPermissions'>> & {
+  allRecords?: Partial<ApprovedRecordsPermissions>;
+  objects?: (Partial<ApprovedRecordsPermissions> & {
+    objectUniversalIdentifier: string;
+  })[];
+}): ApprovedPermissions => ({
+  recordsPermissions: {
+    ...NO_PENDING_RECORDS_PERMISSIONS,
+    ...allRecords,
+    objects: objects.map((objectRecordsPermissions) => ({
+      ...NO_PENDING_RECORDS_PERMISSIONS,
+      ...objectRecordsPermissions,
+    })),
+  },
+  canUpdateAllSettings,
+  canAccessAllTools,
+  canAccessAllAgentChatChannels,
   permissionFlagUniversalIdentifiers,
 });
 
@@ -73,7 +95,7 @@ const buildPermissions = ({
 type GrantTestContext = {
   requestedPermissions: GrantRolePermissions;
   grantPermissions: GrantRolePermissions;
-  expectedPendingPermissions: ApplicationGrantRolePendingPermissions | null;
+  expectedPendingPermissions: ApprovedPermissions | null;
   expectedRequestedPermissionsWithoutPending: GrantRolePermissions;
 };
 
@@ -113,7 +135,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       }),
       grantPermissions: buildPermissions({}),
       expectedPendingPermissions: buildPendingPermissions({
-        allRecords: [ApplicationRecordsPermission.CAN_READ_ALL_RECORDS],
+        allRecords: { canReadAllRecords: true },
       }),
       expectedRequestedPermissionsWithoutPending: buildPermissions({
         objectPermissions: [
@@ -134,11 +156,9 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       }),
       grantPermissions: buildPermissions({}),
       expectedPendingPermissions: buildPendingPermissions({
-        settings: [
-          ApplicationSettingsPermission.CAN_UPDATE_ALL_SETTINGS,
-          ApplicationSettingsPermission.CAN_ACCESS_ALL_TOOLS,
-          ApplicationSettingsPermission.CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS,
-        ],
+        canUpdateAllSettings: true,
+        canAccessAllTools: true,
+        canAccessAllAgentChatChannels: true,
       }),
       expectedRequestedPermissionsWithoutPending: buildPermissions({}),
     },
@@ -167,12 +187,10 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         objects: [
           {
             objectUniversalIdentifier: COMPANY,
-            recordsPermissions: [
-              ApplicationRecordsPermission.CAN_CREATE_ALL_RECORDS,
-              ApplicationRecordsPermission.CAN_UPDATE_ALL_RECORDS,
-              ApplicationRecordsPermission.CAN_SOFT_DELETE_ALL_RECORDS,
-              ApplicationRecordsPermission.CAN_DESTROY_ALL_RECORDS,
-            ],
+            canCreateAllRecords: true,
+            canUpdateAllRecords: true,
+            canSoftDeleteAllRecords: true,
+            canDestroyAllRecords: true,
           },
         ],
       }),
@@ -195,13 +213,11 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       }),
       grantPermissions: buildPermissions({}),
       expectedPendingPermissions: buildPendingPermissions({
-        allRecords: [ApplicationRecordsPermission.CAN_READ_ALL_RECORDS],
+        allRecords: { canReadAllRecords: true },
         objects: [
           {
             objectUniversalIdentifier: COMPANY,
-            recordsPermissions: [
-              ApplicationRecordsPermission.CAN_UPDATE_ALL_RECORDS,
-            ],
+            canUpdateAllRecords: true,
           },
         ],
       }),
@@ -229,9 +245,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         objects: [
           {
             objectUniversalIdentifier: COMPANY,
-            recordsPermissions: [
-              ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
-            ],
+            canReadAllRecords: true,
           },
         ],
       }),
@@ -298,7 +312,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         role: { canReadAllObjectRecords: true },
       }),
       expectedPendingPermissions: buildPendingPermissions({
-        allRecords: [ApplicationRecordsPermission.CAN_UPDATE_ALL_RECORDS],
+        allRecords: { canUpdateAllRecords: true },
       }),
       expectedRequestedPermissionsWithoutPending: buildPermissions({
         role: { canReadAllObjectRecords: true },
@@ -371,9 +385,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         objects: [
           {
             objectUniversalIdentifier: COMPANY,
-            recordsPermissions: [
-              ApplicationRecordsPermission.CAN_UPDATE_ALL_RECORDS,
-            ],
+            canUpdateAllRecords: true,
           },
         ],
       }),

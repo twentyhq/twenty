@@ -104,35 +104,18 @@ export const compareApplicationGrantRoleObjectPermission = ({
     objectPermissionColumn: 'canDestroyObjectRecords',
   });
 
-  const pendingRecordsPermissions = [
-    {
-      recordsPermission:
-        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canReadObjectRecords,
-      isPending: readComparison.isPending,
-    },
-    {
-      recordsPermission:
-        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canCreateObjectRecords,
-      isPending: createComparison.isPending,
-    },
-    {
-      recordsPermission:
-        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canUpdateObjectRecords,
-      isPending: updateComparison.isPending,
-    },
-    {
-      recordsPermission:
-        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canSoftDeleteObjectRecords,
-      isPending: softDeleteComparison.isPending,
-    },
-    {
-      recordsPermission:
-        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canDestroyObjectRecords,
-      isPending: destroyComparison.isPending,
-    },
-  ]
-    .filter(({ isPending }) => isPending)
-    .map(({ recordsPermission }) => recordsPermission);
+  const pendingRecordsPermissions = {
+    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canReadObjectRecords]:
+      readComparison.isPending,
+    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canCreateObjectRecords]:
+      createComparison.isPending,
+    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canUpdateObjectRecords]:
+      updateComparison.isPending,
+    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canSoftDeleteObjectRecords]:
+      softDeleteComparison.isPending,
+    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canDestroyObjectRecords]:
+      destroyComparison.isPending,
+  };
 
   return {
     pendingRecordsPermissions,

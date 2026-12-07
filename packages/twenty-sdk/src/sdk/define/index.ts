@@ -123,8 +123,7 @@ export type {
 } from '@/sdk/define/logic-functions/install-payload-type';
 export type {
   ApprovedPermissions,
-  ApprovedRecordsPermission,
-  ApprovedSettingsPermission,
+  ApprovedRecordsPermissions,
   PermissionsApprovalHandler,
   PermissionsApprovalPayload,
 } from '@/sdk/define/logic-functions/permissions-approval-payload-type';

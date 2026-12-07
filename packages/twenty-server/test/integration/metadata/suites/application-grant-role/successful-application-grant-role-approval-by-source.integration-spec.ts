@@ -24,7 +24,6 @@ import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/su
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
-import { ApplicationRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-records-permission.enum';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 jest.setTimeout(240000);
@@ -180,7 +179,7 @@ describe('Application grant approval by source', () => {
         await findApplicationPendingPermissions({ applicationId }),
       ).toMatchObject({
         recordsPermissions: {
-          allRecords: [ApplicationRecordsPermission.CAN_READ_ALL_RECORDS],
+          canReadAllRecords: true,
         },
       });
     });
@@ -226,7 +225,7 @@ describe('Application grant approval by source', () => {
         await findApplicationPendingPermissions({ applicationId }),
       ).toMatchObject({
         recordsPermissions: {
-          allRecords: [ApplicationRecordsPermission.CAN_READ_ALL_RECORDS],
+          canReadAllRecords: true,
         },
         permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
       });
@@ -298,14 +297,12 @@ describe('Application grant approval by source', () => {
           await findApplicationPendingPermissions({ applicationId }),
         ).toMatchObject({
           recordsPermissions: {
-            allRecords: [],
+            canReadAllRecords: false,
             objects: [
               {
                 objectUniversalIdentifier:
                   STANDARD_OBJECTS.company.universalIdentifier,
-                recordsPermissions: [
-                  ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
-                ],
+                canReadAllRecords: true,
               },
             ],
           },
