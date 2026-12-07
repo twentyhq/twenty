@@ -60,4 +60,6 @@ export const PIE_CHART_PROP_DESCRIPTIONS = {
   data: 'Slices to draw, one per category. `color` is a theme color that overrides the chart color.',
   centerValue: 'Metric shown in the middle of the donut, already formatted.',
   centerLabel: 'Caption shown under `centerValue`.',
+  showCategoryLabels:
+    'Names each slice next to it. Slices thinner than 10° get no label; their tooltip still names them.',
 } satisfies Partial<Record<keyof PieChartProps, string>>;

@@ -14593,6 +14593,13 @@
         "description": "Replace the root div or compose it with another component. Native props and refs target the rendered root."
       },
       {
+        "name": "showCategoryLabels",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Names each slice next to it. Slices thinner than 10° get no label; their tooltip still names them."
+      },
+      {
         "name": "showLegend",
         "type": "boolean",
         "required": false,

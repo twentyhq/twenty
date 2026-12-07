@@ -15,11 +15,12 @@ import { useElementSize } from '@ui/components/charts/internal/hooks/useElementS
 import { CustomArcsLayer } from '@ui/components/charts/internal/pie-chart/components/CustomArcsLayer';
 import { PieChartCenter } from '@ui/components/charts/internal/pie-chart/components/PieChartCenter';
 import { PieChartTooltip } from '@ui/components/charts/internal/pie-chart/components/PieChartTooltip';
+import { PIE_CHART_LABEL_SKIP_ANGLE_DEGREES } from '@ui/components/charts/internal/pie-chart/constants/PieChartLabelSkipAngleDegrees';
 import { PIE_CHART_MARGINS } from '@ui/components/charts/internal/pie-chart/constants/PieChartMargins';
 import { usePieChartData } from '@ui/components/charts/internal/pie-chart/hooks/usePieChartData';
 import { type PieChartDataItemWithColor } from '@ui/components/charts/internal/pie-chart/types/PieChartDataItem';
 import { type PieChartTooltipState } from '@ui/components/charts/internal/pie-chart/types/PieChartTooltipState';
-import { getPieChartFormattedValue } from '@ui/components/charts/internal/pie-chart/utils/getPieChartFormattedValue';
+import { getPieChartArcLinkLabel } from '@ui/components/charts/internal/pie-chart/utils/getPieChartArcLinkLabel';
 import { createGraphColorRegistry } from '@ui/components/charts/internal/utils/createGraphColorRegistry';
 import { getChartValueFormatters } from '@ui/components/charts/internal/utils/getChartValueFormatters';
 import { themeCssVariables, useTheme } from '@ui/theme';
@@ -39,6 +40,7 @@ export const PieChart = ({
   centerLabel,
   showLegend = true,
   showValueLabels = false,
+  showCategoryLabels = false,
   isLegendInteractive = true,
   isAnimated = true,
   formatValue,
@@ -125,7 +127,8 @@ export const PieChart = ({
     ? [themeCssVariables.background.tertiary]
     : enrichedData.map((item) => item.colorScheme.solid);
   const padAngle = hasNoData || enrichedData.length <= 1 ? 0 : 0.4;
-  const showArcLinkLabels = showValueLabels && !hasNoData;
+  const showArcLinkLabels =
+    (showValueLabels || showCategoryLabels) && !hasNoData;
 
   // A stable layer keeps nivo from remounting the arcs and replaying their transition.
   const ArcsLayer = useCallback(
@@ -204,12 +207,15 @@ export const PieChart = ({
                     arcLinkLabel={(
                       datum: ComputedDatum<PieChartDataItemWithColor>,
                     ) =>
-                      getPieChartFormattedValue({
+                      getPieChartArcLinkLabel({
                         datum,
                         enrichedData,
                         formatValue: formatLabelValue,
-                      }) ?? datum.data.value.toString()
+                        showCategoryLabels,
+                        showValueLabels,
+                      })
                     }
+                    arcLinkLabelsSkipAngle={PIE_CHART_LABEL_SKIP_ANGLE_DEGREES}
                     arcLinkLabelsDiagonalLength={10}
                     arcLinkLabelsStraightLength={10}
                     arcLinkLabelsTextColor={themeCssVariables.font.color.light}

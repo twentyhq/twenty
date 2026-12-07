@@ -54,6 +54,18 @@ export const ValueLabels: Story = {
   args: { showValueLabels: true },
 };
 
+export const CategoryLabels: Story = {
+  args: { showCategoryLabels: true, showLegend: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await waitFor(() => {
+      expect(canvas.getByText('Qualification')).toBeVisible();
+      expect(canvas.getByText('Won')).toBeVisible();
+    });
+  },
+};
+
 export const SliceColors: Story = {
   args: {
     data: [
