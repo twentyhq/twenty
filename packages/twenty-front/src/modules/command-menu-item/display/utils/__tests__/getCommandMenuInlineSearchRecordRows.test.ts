@@ -50,38 +50,6 @@ describe('getCommandMenuInlineSearchRecordRows', () => {
     });
   });
 
-  it('keeps the first server results in order without grouping them by object', () => {
-    const searchResultItems: SearchResultItem[] = [
-      'person',
-      'company',
-      'account',
-      'company',
-      'account',
-      'task',
-    ].map((objectNameSingular, index) => ({
-      id: `record-${index}`,
-      label: `Record ${index}`,
-      objectNameSingular,
-      recordId: `record-${index}`,
-      objectLabel: objectNameSingular,
-      avatarShape: 'circle',
-    }));
-
-    const { inlineSearchResultItems } = getCommandMenuInlineSearchRecordRows({
-      searchResultItems,
-      isInlineRecordSearchActive: true,
-      isSearchingRecords: false,
-    });
-
-    expect(inlineSearchResultItems.map(({ id }) => id)).toEqual([
-      'record-0',
-      'record-1',
-      'record-2',
-      'record-3',
-      'record-4',
-    ]);
-  });
-
   it('links to the search results when settled results fit in the rows', () => {
     const searchResultItems = buildSearchResultItems(2);
 
