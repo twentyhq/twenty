@@ -28,7 +28,7 @@ type MetadataSharingArgs = {
 };
 
 type MetadataShareArgs = MetadataSharingArgs & {
-  sharedToUserWorkspaceId: string;
+  sharedWithUserWorkspaceId: string;
 };
 
 @Injectable()
@@ -55,7 +55,7 @@ export class MetadataSharingService {
 
   async setMetadataShare({
     metadata,
-    sharedToUserWorkspaceId,
+    sharedWithUserWorkspaceId,
     authContext,
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
@@ -72,7 +72,7 @@ export class MetadataSharingService {
     }
 
     await this.assertIsAnotherMemberOrThrow({
-      sharedToUserWorkspaceId,
+      sharedWithUserWorkspaceId,
       authContext,
     });
 
@@ -81,7 +81,7 @@ export class MetadataSharingService {
       {
         metadataName: metadata.metadataName,
         metadataId: metadata.metadataId,
-        sharedToUserWorkspaceId,
+        sharedWithUserWorkspaceId,
         createdByUserWorkspaceId: authContext.userWorkspaceId,
       },
       {
@@ -89,7 +89,7 @@ export class MetadataSharingService {
           'workspaceId',
           'metadataName',
           'metadataId',
-          'sharedToUserWorkspaceId',
+          'sharedWithUserWorkspaceId',
         ],
         skipUpdateIfNoValuesChanged: true,
       },
@@ -104,7 +104,7 @@ export class MetadataSharingService {
 
   async removeMetadataShare({
     metadata,
-    sharedToUserWorkspaceId,
+    sharedWithUserWorkspaceId,
     authContext,
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
@@ -114,7 +114,7 @@ export class MetadataSharingService {
     await this.metadataShareRepository.delete(workspaceId, {
       metadataName: metadata.metadataName,
       metadataId: metadata.metadataId,
-      sharedToUserWorkspaceId,
+      sharedWithUserWorkspaceId,
     });
 
     await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
@@ -171,19 +171,19 @@ export class MetadataSharingService {
   }
 
   private async assertIsAnotherMemberOrThrow({
-    sharedToUserWorkspaceId,
+    sharedWithUserWorkspaceId,
     authContext,
   }: Omit<MetadataShareArgs, 'metadata'>): Promise<void> {
     const isAnotherMember =
-      sharedToUserWorkspaceId !== authContext.userWorkspaceId &&
+      sharedWithUserWorkspaceId !== authContext.userWorkspaceId &&
       (await this.userWorkspaceRepository.existsBy(authContext.workspace.id, {
-        id: sharedToUserWorkspaceId,
+        id: sharedWithUserWorkspaceId,
       }));
 
     if (!isAnotherMember) {
       throw new MetadataShareException(
-        `User workspace ${sharedToUserWorkspaceId} is not another member of the workspace`,
-        MetadataShareExceptionCode.INVALID_SHARED_TO_USER_WORKSPACE,
+        `User workspace ${sharedWithUserWorkspaceId} is not another member of the workspace`,
+        MetadataShareExceptionCode.INVALID_SHARED_WITH_USER_WORKSPACE,
       );
     }
   }
@@ -208,9 +208,9 @@ export class MetadataSharingService {
 
     return {
       shares: metadataShares.map(
-        ({ id, sharedToUserWorkspaceId, createdAt }) => ({
+        ({ id, sharedWithUserWorkspaceId, createdAt }) => ({
           id,
-          sharedToUserWorkspaceId,
+          sharedWithUserWorkspaceId,
           createdAt,
         }),
       ),

@@ -7393,7 +7393,7 @@ export default {
             "id": [
                 596
             ],
-            "sharedToUserWorkspaceId": [
+            "sharedWithUserWorkspaceId": [
                 596
             ],
             "__typename": [
@@ -9213,7 +9213,7 @@ export default {
                         553,
                         "ShareableMetadataInput!"
                     ],
-                    "sharedToUserWorkspaceId": [
+                    "sharedWithUserWorkspaceId": [
                         596,
                         "UUID!"
                     ]
@@ -9628,7 +9628,7 @@ export default {
                         553,
                         "ShareableMetadataInput!"
                     ],
-                    "sharedToUserWorkspaceId": [
+                    "sharedWithUserWorkspaceId": [
                         596,
                         "UUID!"
                     ]
