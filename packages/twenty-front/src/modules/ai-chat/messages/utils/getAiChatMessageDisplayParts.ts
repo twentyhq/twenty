@@ -53,7 +53,6 @@ export const getAiChatMessageDisplayParts = ({
         }),
     );
   return {
-    latestThinkingSteps: thinkingSteps,
     thinkingSteps,
     bodyParts,
     endsWithThinkingStep,

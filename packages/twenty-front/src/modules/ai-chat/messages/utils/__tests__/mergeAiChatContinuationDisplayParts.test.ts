@@ -14,7 +14,6 @@ const buildDisplayParts = (
   overrides: Partial<AiChatMessageDisplayParts> = {},
 ): AiChatMessageDisplayParts => ({
   thinkingSteps: [],
-  latestThinkingSteps: overrides.thinkingSteps ?? [],
   bodyParts: [],
   endsWithThinkingStep: false,
   frontComponentIdByToolName: new Map(),

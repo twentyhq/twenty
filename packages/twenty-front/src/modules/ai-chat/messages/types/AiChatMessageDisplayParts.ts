@@ -4,7 +4,7 @@ import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingSt
 
 export type AiChatMessageDisplayParts = {
   thinkingSteps: ThinkingStepPart[];
-  latestThinkingSteps: ThinkingStepPart[];
+  latestThinkingSteps?: ThinkingStepPart[];
   bodyParts: ExtendedUIMessagePart[];
   endsWithThinkingStep: boolean;
   frontComponentIdByToolName: Map<string, string>;
