@@ -9,7 +9,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { WorkflowVersionStatus as CoreWorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { CoreWorkflowRunnerService } from 'src/modules/workflow/workflow-runner/services/core-workflow-runner.service';
-import { buildWorkflowRunSource } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-run-source.util';
+import { buildCreatedByFromWorkflow } from 'src/engine/core-modules/actor/utils/build-created-by-from-workflow.util';
 
 export type WorkflowTriggerJobData = {
   workspaceId: string;
@@ -77,7 +77,7 @@ export class WorkflowTriggerJob {
       workspaceId,
       coreWorkflowVersionId,
       payload,
-      source: buildWorkflowRunSource(coreWorkflow),
+      source: buildCreatedByFromWorkflow({ workflow: coreWorkflow }),
     });
   }
 

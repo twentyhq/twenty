@@ -18,7 +18,7 @@ import {
   WorkflowTriggerException,
   WorkflowTriggerExceptionCode,
 } from 'src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception';
-import { buildWorkflowRunSource } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-run-source.util';
+import { buildCreatedByFromWorkflow } from 'src/engine/core-modules/actor/utils/build-created-by-from-workflow.util';
 import { buildWorkflowTriggerRefusalError } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-trigger-refusal-error.util';
 
 @Injectable()
@@ -88,7 +88,7 @@ export class WorkflowTriggerDispatchWorkspaceService {
         workspaceId,
         coreWorkflowVersionId,
         payload: jobData.payload,
-        source: buildWorkflowRunSource(coreWorkflow),
+        source: buildCreatedByFromWorkflow({ workflow: coreWorkflow }),
         error: buildWorkflowTriggerRefusalError(exception),
       });
     } catch (recordError) {
