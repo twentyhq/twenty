@@ -42,6 +42,7 @@ import {
   buildGroupByFieldObject,
   type GroupByFieldObject,
 } from 'src/modules/dashboard/chart-data/utils/build-group-by-field-object.util';
+import { buildNonEmptyChartGroupFilter } from 'src/modules/dashboard/chart-data/utils/build-non-empty-chart-group-filter.util';
 import { convertChartFilterToGqlOperationFilter } from 'src/modules/dashboard/chart-data/utils/convert-chart-filter-to-gql-operation-filter.util';
 import { getFieldMetadata } from 'src/modules/dashboard/chart-data/utils/get-field-metadata.util';
 import { getGroupByOrderBy } from 'src/modules/dashboard/chart-data/utils/get-group-by-order-by.util';
@@ -314,6 +315,20 @@ export class ChartDataQueryService {
       objectIdByNameSingular,
     };
 
+    const shouldQueryUngroupedAggregate =
+      shouldIncludeUngroupedAggregate && isDefined(pageFilters);
+    const ungroupedFilter =
+      shouldQueryUngroupedAggregate && shouldHideEmptyCategory
+        ? combineFilters([
+            gqlOperationFilter,
+            buildNonEmptyChartGroupFilter({
+              fieldMetadata: primaryGroupByField,
+              subFieldName: groupBySubFieldName,
+              shouldUnnest: shouldUnnestPrimary,
+            }),
+          ])
+        : gqlOperationFilter;
+
     const [grouped, ungrouped] = await Promise.all([
       this.commonGroupByQueryRunnerService.execute(
         {
@@ -325,15 +340,10 @@ export class ChartDataQueryService {
         },
         queryContext,
       ),
-      shouldIncludeUngroupedAggregate && isDefined(pageFilters)
+      shouldQueryUngroupedAggregate
         ? this.commonGroupByQueryRunnerService.execute(
             {
-              filter: shouldHideEmptyCategory
-                ? combineFilters([
-                    gqlOperationFilter,
-                    { [primaryGroupByField.name]: { is: 'NOT_NULL' } },
-                  ])
-                : gqlOperationFilter,
+              filter: ungroupedFilter,
               groupBy: [],
               selectedFields,
               limit: 1,
