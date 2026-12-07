@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
+import { MAX_INLINE_TOOL_OUTPUT_BYTES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-inline-tool-output-bytes.constant';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
 import {
   type AgentRegistryAccess,
@@ -67,7 +68,10 @@ const CATALOG_REGISTRY_ACCESS: AgentRegistryAccess = {
   categories: [ToolCategory.DATABASE_CRUD],
 };
 
-const buildToolset = async (registryAccess: AgentRegistryAccess) => {
+const buildToolset = async (
+  registryAccess: AgentRegistryAccess,
+  toolRegistryOverrides: Record<string, jest.Mock> = {},
+) => {
   const toolRegistry = {
     getCatalog: jest.fn().mockResolvedValue(TOOL_CATALOG),
     getToolsByName: jest.fn().mockResolvedValue({}),
@@ -75,13 +79,13 @@ const buildToolset = async (registryAccess: AgentRegistryAccess) => {
       toolNames.map((name) => ({ name })),
     ),
     suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
-    spillToolOutputIfTooLarge: jest.fn(async (output) => output),
     resolveAndExecute: jest.fn().mockResolvedValue({
       success: true,
       message: 'Found 1 record',
       result: { records: [{ id: COMPANY_ID, employees: 3 }] },
     }),
     resolveAndExecuteDatabaseCrud: jest.fn(),
+    ...toolRegistryOverrides,
   };
   const service = new AgentToolsetService(
     toolRegistry as unknown as ToolRegistryService,
@@ -127,6 +131,40 @@ describe('AgentToolsetService assistant toolset', () => {
     );
 
     expect(output).toMatchObject({ notFound: ['update_one_company'] });
+  });
+
+  it('should return a learned schema in full even when it exceeds the inline tool output budget', async () => {
+    const bulkyInputSchema = {
+      type: 'object',
+      description: 'x'.repeat(MAX_INLINE_TOOL_OUTPUT_BYTES * 5),
+    };
+    const spillToolOutputIfTooLarge = jest.fn().mockResolvedValue({
+      success: true,
+      message: 'Learned 1 tool: create_complete_workflow.',
+      result: { spilled: true, outputRef: { fileId: 'file-1' } },
+    });
+    const { tools } = await buildToolset(ASSISTANT_REGISTRY_ACCESS, {
+      getToolInfo: jest
+        .fn()
+        .mockResolvedValue([
+          { name: 'create_complete_workflow', inputSchema: bulkyInputSchema },
+        ]),
+      spillToolOutputIfTooLarge,
+    });
+
+    const output = await executeToolFromToolSet(
+      tools,
+      'learn_tools',
+      { toolNames: ['create_complete_workflow'] },
+      ToolCategory.DATABASE_CRUD,
+    );
+
+    expect(output).toMatchObject({
+      tools: [
+        { name: 'create_complete_workflow', inputSchema: bulkyInputSchema },
+      ],
+    });
+    expect(spillToolOutputIfTooLarge).not.toHaveBeenCalled();
   });
 
   it('should offer per-object record tools through learn_tools to catalog agents', async () => {

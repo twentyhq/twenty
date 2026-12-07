@@ -10,7 +10,6 @@ describe('createLearnToolsTool', () => {
       suggestSimilarToolNames: jest
         .fn()
         .mockResolvedValue({ group_by_person: ['group_by_people'] }),
-      spillToolOutputIfTooLarge: jest.fn(),
     };
 
     const learnTools = createLearnToolsTool(toolRegistry, context);
@@ -38,7 +37,6 @@ describe('createLearnToolsTool', () => {
           { name: 'group_by_people', description: 'Group people' },
         ]),
       suggestSimilarToolNames,
-      spillToolOutputIfTooLarge: jest.fn(),
     };
 
     const learnTools = createLearnToolsTool(toolRegistry, context);
@@ -63,7 +61,6 @@ describe('createLearnToolsTool', () => {
           { name: 'group_by_people' },
         ]),
       suggestSimilarToolNames: jest.fn(),
-      spillToolOutputIfTooLarge: jest.fn(),
     };
 
     const learnTools = createLearnToolsTool(toolRegistry, context);
@@ -82,7 +79,6 @@ describe('createLearnToolsTool', () => {
     const toolRegistry = {
       getToolInfo: jest.fn().mockResolvedValue([]),
       suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
-      spillToolOutputIfTooLarge: jest.fn(),
     };
     const isToolAllowed = (toolName: string) =>
       !toolName.startsWith('code_interpreter');
@@ -117,7 +113,6 @@ describe('createLearnToolsTool', () => {
       suggestSimilarToolNames: jest.fn().mockResolvedValue({
         create_one_noteTarget: ['create_one_note_target'],
       }),
-      spillToolOutputIfTooLarge: jest.fn(),
     };
 
     const allowed = new Set(['create_one_note', 'create_one_note_target']);
@@ -156,7 +151,6 @@ describe('createLearnToolsTool', () => {
     const toolRegistry = {
       getToolInfo: jest.fn().mockResolvedValue([{ name: 'find_many_people' }]),
       suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
-      spillToolOutputIfTooLarge: jest.fn(),
     };
     const isToolAllowed = (toolName: string) => toolName === 'find_many_people';
 
@@ -184,155 +178,5 @@ describe('createLearnToolsTool', () => {
     expect(result.tools).toEqual([{ name: 'find_many_people' }]);
     expect(result.notFound).toEqual(['create_one_workflow']);
     expect(result.suggestions).toBeUndefined();
-  });
-
-  it('does not consult the spill service when spillLargeOutput is not set', async () => {
-    const spillToolOutputIfTooLarge = jest.fn();
-    const toolRegistry = {
-      getToolInfo: jest
-        .fn()
-        .mockResolvedValue([
-          { name: 'find_many_people', inputSchema: { type: 'object' } },
-        ]),
-      suggestSimilarToolNames: jest.fn(),
-      spillToolOutputIfTooLarge,
-    };
-
-    const learnTools = createLearnToolsTool(toolRegistry, context);
-
-    await learnTools.execute({
-      toolNames: ['find_many_people'],
-      aspects: ['schema'],
-    });
-
-    expect(spillToolOutputIfTooLarge).not.toHaveBeenCalled();
-  });
-
-  it('keeps tools inline when the spill service leaves the output untouched', async () => {
-    const spillToolOutputIfTooLarge = jest
-      .fn()
-      .mockImplementation((output) => Promise.resolve(output));
-    const toolRegistry = {
-      getToolInfo: jest
-        .fn()
-        .mockResolvedValue([
-          { name: 'find_many_people', inputSchema: { type: 'object' } },
-        ]),
-      suggestSimilarToolNames: jest.fn(),
-      spillToolOutputIfTooLarge,
-    };
-
-    const learnTools = createLearnToolsTool(toolRegistry, context, {
-      spillLargeOutput: true,
-    });
-
-    const result = await learnTools.execute({
-      toolNames: ['find_many_people'],
-      aspects: ['schema'],
-    });
-
-    expect(spillToolOutputIfTooLarge).toHaveBeenCalledWith(
-      {
-        success: true,
-        message: 'Learned 1 tool: find_many_people.',
-        result: {
-          tools: [
-            { name: 'find_many_people', inputSchema: { type: 'object' } },
-          ],
-        },
-      },
-      context,
-      'learn_tools',
-    );
-    expect(result.tools).toEqual([
-      { name: 'find_many_people', inputSchema: { type: 'object' } },
-    ]);
-    expect(result.spilledTools).toBeUndefined();
-    expect(result.warnings).toBeUndefined();
-  });
-
-  it('spills bulky schemas while keeping message, notFound and suggestions inline', async () => {
-    const spillEnvelope = {
-      spilled: true,
-      outputRef: {
-        fileId: 'file-1',
-        filename: 'tool-output-learn_tools-file-1.json',
-      },
-      preview: { tools: ['...'] },
-      hint: 'use extract_json_paths',
-    };
-    const spillToolOutputIfTooLarge = jest.fn().mockResolvedValue({
-      success: true,
-      message: 'Learned 1 tool: find_many_people.',
-      result: spillEnvelope,
-    });
-    const toolRegistry = {
-      getToolInfo: jest
-        .fn()
-        .mockResolvedValue([
-          { name: 'find_many_people', inputSchema: { type: 'object' } },
-        ]),
-      suggestSimilarToolNames: jest
-        .fn()
-        .mockResolvedValue({ group_by_person: ['group_by_people'] }),
-      spillToolOutputIfTooLarge,
-    };
-
-    const learnTools = createLearnToolsTool(toolRegistry, context, {
-      spillLargeOutput: true,
-    });
-
-    const result = await learnTools.execute({
-      toolNames: ['find_many_people', 'group_by_person'],
-      aspects: ['description', 'schema'],
-    });
-
-    expect(result.tools).toEqual([]);
-    expect(result.spilledTools).toEqual(spillEnvelope);
-    expect(result.notFound).toEqual(['group_by_person']);
-    expect(result.suggestions).toEqual({
-      group_by_person: ['group_by_people'],
-    });
-    expect(result.message).toContain('Learned 1 tool: find_many_people');
-    expect(result.message).toContain(
-      'group_by_person (did you mean: group_by_people?)',
-    );
-  });
-
-  it('surfaces spill warnings when the spill service degrades to truncation', async () => {
-    const spillToolOutputIfTooLarge = jest.fn().mockResolvedValue({
-      success: true,
-      message: 'Learned 1 tool: find_many_people.',
-      result: { truncated: true, originalSizeBytes: 90000, content: '...' },
-      warnings: ['Large output spill failed; the output was truncated inline.'],
-    });
-    const toolRegistry = {
-      getToolInfo: jest
-        .fn()
-        .mockResolvedValue([
-          { name: 'find_many_people', inputSchema: { type: 'object' } },
-        ]),
-      suggestSimilarToolNames: jest.fn(),
-      spillToolOutputIfTooLarge,
-    };
-
-    const learnTools = createLearnToolsTool(toolRegistry, context, {
-      spillLargeOutput: true,
-    });
-
-    const result = await learnTools.execute({
-      toolNames: ['find_many_people'],
-      aspects: ['schema'],
-    });
-
-    expect(result.tools).toEqual([]);
-    expect(result.spilledTools).toEqual({
-      truncated: true,
-      originalSizeBytes: 90000,
-      content: '...',
-    });
-    expect(result.warnings).toEqual([
-      'Large output spill failed; the output was truncated inline.',
-    ]);
   });
 });

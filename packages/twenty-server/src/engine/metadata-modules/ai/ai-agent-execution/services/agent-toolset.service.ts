@@ -273,7 +273,7 @@ export class AgentToolsetService {
         [LEARN_TOOLS_TOOL_NAME]: createLearnToolsTool(
           this.toolRegistry,
           toolContext,
-          { isToolAllowed: isLearnableToolAllowed, spillLargeOutput: true },
+          { isToolAllowed: isLearnableToolAllowed },
         ),
         [EXECUTE_TOOL_TOOL_NAME]: createExecuteToolTool(
           this.toolRegistry,

@@ -470,18 +470,6 @@ export class ToolRegistryService {
     }
   }
 
-  async spillToolOutputIfTooLarge(
-    output: ToolOutput,
-    context: ToolContext,
-    toolName: string,
-  ): Promise<ToolOutput> {
-    return this.toolOutputSpillService.spillIfTooLarge(
-      output,
-      { workspaceId: context.workspaceId },
-      { toolName },
-    );
-  }
-
   async getToolsByCategories(
     context: ToolContext,
     {

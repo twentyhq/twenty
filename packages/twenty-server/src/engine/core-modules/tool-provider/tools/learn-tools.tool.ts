@@ -1,9 +1,7 @@
-import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
-import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
 export const LEARN_TOOLS_TOOL_NAME = 'learn_tools';
 
@@ -39,19 +37,16 @@ type LearnToolsResult = {
   notFound: string[];
   suggestions?: Record<string, string[]>;
   message: string;
-  spilledTools?: object;
-  warnings?: string[];
 };
 
 type LearnToolsOptions = {
   isToolAllowed?: (toolName: string) => boolean;
-  spillLargeOutput?: boolean;
 };
 
 export const createLearnToolsTool = (
   toolRegistry: Pick<
     ToolRegistryService,
-    'getToolInfo' | 'suggestSimilarToolNames' | 'spillToolOutputIfTooLarge'
+    'getToolInfo' | 'suggestSimilarToolNames'
   >,
   context: ToolContext,
   options?: LearnToolsOptions,
@@ -110,7 +105,7 @@ export const createLearnToolsTool = (
       messageParts.push(`Could not find: ${notFoundDescription}`);
     }
 
-    const learnToolsResult: LearnToolsResult = {
+    return {
       tools: toolInfos,
       notFound,
       ...(Object.keys(suggestions).length > 0 && { suggestions }),
@@ -118,37 +113,6 @@ export const createLearnToolsTool = (
         messageParts.length > 0
           ? `${messageParts.join('. ')}.`
           : 'No matching tools found.',
-    };
-
-    if (!options?.spillLargeOutput) {
-      return learnToolsResult;
-    }
-
-    const spillCandidate: ToolOutput = {
-      success: true,
-      message: learnToolsResult.message,
-      result: { tools: learnToolsResult.tools },
-    };
-
-    const spillOutcome = await toolRegistry.spillToolOutputIfTooLarge(
-      spillCandidate,
-      context,
-      LEARN_TOOLS_TOOL_NAME,
-    );
-
-    if (spillOutcome === spillCandidate) {
-      return learnToolsResult;
-    }
-
-    return {
-      ...learnToolsResult,
-      tools: [],
-      ...(isDefined(spillOutcome.result) && {
-        spilledTools: spillOutcome.result,
-      }),
-      ...(isDefined(spillOutcome.warnings) && {
-        warnings: spillOutcome.warnings,
-      }),
     };
   },
 });
