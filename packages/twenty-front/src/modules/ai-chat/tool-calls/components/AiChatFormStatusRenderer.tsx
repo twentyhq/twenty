@@ -4,11 +4,13 @@ import {
   type RequestFormToolInput,
   type RequestFormToolResult,
 } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { IconListDetails } from 'twenty-ui/icon';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatFormSubmittedDetails } from '@/ai-chat/tool-calls/components/AiChatFormSubmittedDetails';
+import { useAiChatTeammateDeciderName } from '@/ai-chat/tool-calls/hooks/useAiChatTeammateDeciderName';
 
 export const AiChatFormStatusRenderer = ({
   toolPart,
@@ -24,6 +26,9 @@ export const AiChatFormStatusRenderer = ({
   const result = (
     toolPart.output as { result?: RequestFormToolResult } | null | undefined
   )?.result;
+  const teammateDeciderName = useAiChatTeammateDeciderName(
+    result?.decidedByWorkspaceMemberId,
+  );
   const status = result?.status ?? 'pending';
   const values = result?.values ?? {};
 
@@ -37,7 +42,11 @@ export const AiChatFormStatusRenderer = ({
       <ThinkingStepRowLayout
         alignWithAvatar
         icon={<IconListDetails size={14} />}
-        label={t`Request form`}
+        label={
+          isDefined(teammateDeciderName)
+            ? t`Form filled in by ${teammateDeciderName}`
+            : t`Request form`
+        }
         isActive={false}
         details={<AiChatFormSubmittedDetails fields={fields} values={values} />}
       />

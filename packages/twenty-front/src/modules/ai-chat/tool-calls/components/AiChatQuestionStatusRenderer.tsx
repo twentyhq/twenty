@@ -12,6 +12,7 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatQuestionAnsweredDetails } from '@/ai-chat/tool-calls/components/AiChatQuestionAnsweredDetails';
+import { useAiChatTeammateDeciderName } from '@/ai-chat/tool-calls/hooks/useAiChatTeammateDeciderName';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getAnsweredQuestionsRowLabel } from '@/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel';
 import { getAskedQuestionEntries } from '@/ai-chat/tool-calls/utils/getAskedQuestionEntries';
@@ -40,6 +41,9 @@ export const AiChatQuestionStatusRenderer = ({
       result?: AskQuestionToolResult | AskQuestionsToolResult;
     } | null
   )?.result;
+  const teammateDeciderName = useAiChatTeammateDeciderName(
+    result?.decidedByWorkspaceMemberId,
+  );
   const status = result?.status ?? 'pending';
   const entries = getAskedQuestionEntries(result);
 
@@ -83,9 +87,10 @@ export const AiChatQuestionStatusRenderer = ({
     );
   }
 
-  const { labelPrefix, summary } = getAnsweredQuestionsRowLabel(
-    entries.map(({ question }) => question),
-  );
+  const { labelPrefix, summary } = getAnsweredQuestionsRowLabel({
+    questions: entries.map(({ question }) => question),
+    teammateDeciderName,
+  });
 
   return (
     <StyledAnsweredQuestion>

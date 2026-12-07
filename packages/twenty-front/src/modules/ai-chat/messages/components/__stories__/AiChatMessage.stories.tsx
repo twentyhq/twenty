@@ -432,6 +432,47 @@ const mockTeammateMessage: ExtendedUIMessage = {
   },
 };
 
+const mockRequestsAnsweredByTeammate: ExtendedUIMessage = {
+  id: 'msg-requests-answered-by-teammate',
+  role: 'assistant',
+  parts: [
+    {
+      type: 'tool-ask_question',
+      toolCallId: 'tool-ask-question-teammate',
+      input: ONBOARDING_OWNER_QUESTION,
+      output: {
+        success: true,
+        result: {
+          question: ONBOARDING_OWNER_QUESTION,
+          status: 'answered',
+          answer: { selectedOptionIndices: [1] },
+          decidedByWorkspaceMemberId: mockTeammate.id,
+        },
+      },
+      state: 'output-available',
+    },
+    {
+      type: 'tool-request_form',
+      toolCallId: 'tool-request-form-teammate',
+      input: {
+        fields: [{ name: 'summary', label: 'Summary', type: 'TEXT' }],
+      },
+      output: {
+        success: true,
+        result: {
+          status: 'answered',
+          values: { summary: 'Pipeline import first, SSO the week after.' },
+          decidedByWorkspaceMemberId: mockTeammate.id,
+        },
+      },
+      state: 'output-available',
+    },
+  ],
+  metadata: {
+    createdAt: MOCKED_DATE,
+  },
+};
+
 const mockFormerMemberMessage: ExtendedUIMessage = {
   ...mockTeammateMessage,
   id: 'msg-former-member',
@@ -588,6 +629,7 @@ const allMockMessages = [
   mockAnsweredForm,
   mockAnsweredQuestion,
   mockApprovedToolCall,
+  mockRequestsAnsweredByTeammate,
   mockTeammateMessage,
   mockFormerMemberMessage,
   mockUnknownSenderMessage,
@@ -963,6 +1005,22 @@ export const AnsweredQuestionExpanded: Story = {
 
     await expect(await canvas.findByText('Jony')).toBeVisible();
     await expect(canvas.getByLabelText('Selected')).toBeVisible();
+  },
+};
+
+export const RequestsAnsweredByTeammate: Story = {
+  render: () => <AiChatMessage messageId={mockRequestsAnsweredByTeammate.id} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByRole('button', {
+        name: 'Question answered by Marco Rossi: Who should own the Linear onboarding?',
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Form filled in by Marco Rossi' }),
+    ).toBeVisible();
   },
 };
 

@@ -18,6 +18,7 @@ describe('getAnsweredQuestionsRowLabel', () => {
   it.each<{
     description: string;
     questions: AskQuestionItem[];
+    teammateDeciderName?: string;
     expected: { labelPrefix: string; summary: string };
   }>([
     {
@@ -62,7 +63,30 @@ describe('getAnsweredQuestionsRowLabel', () => {
         summary: 'Assign Mia Lee?',
       },
     },
-  ])('$description', ({ questions, expected }) => {
-    expect(getAnsweredQuestionsRowLabel(questions)).toEqual(expected);
+    {
+      description: 'names the teammate who answered a single question',
+      questions: [PLAN],
+      teammateDeciderName: 'Julia Martin',
+      expected: {
+        labelPrefix: 'Question answered by Julia Martin:',
+        summary: 'Which plan?',
+      },
+    },
+    {
+      description: 'names the teammate who answered several questions',
+      questions: [
+        { ...PLAN, question: '' },
+        { ...SEATS, header: '' },
+      ],
+      teammateDeciderName: 'Julia Martin',
+      expected: {
+        labelPrefix: 'Questions answered by Julia Martin',
+        summary: '',
+      },
+    },
+  ])('$description', ({ questions, teammateDeciderName, expected }) => {
+    expect(
+      getAnsweredQuestionsRowLabel({ questions, teammateDeciderName }),
+    ).toEqual(expected);
   });
 });
