@@ -60,7 +60,7 @@ describe('getFieldDisplayValue', () => {
   });
 
   it('shows currency amounts compact unless the field asks for the full amount', () => {
-    const amount = { amountMicros: 1_500_000_000, currencyCode: 'USD' };
+    const amount = { amountMicros: 1_500_123_400, currencyCode: 'USD' };
 
     expect(display({ field: { type: 'CURRENCY' }, value: amount })).toEqual({
       kind: 'text',
@@ -71,7 +71,13 @@ describe('getFieldDisplayValue', () => {
         field: { type: 'CURRENCY', settings: { format: 'full' } },
         value: amount,
       }),
-    ).toEqual({ kind: 'text', text: '$1,500.00' });
+    ).toEqual({ kind: 'text', text: '$1,500' });
+    expect(
+      display({
+        field: { type: 'CURRENCY', settings: { format: 'full', decimals: 4 } },
+        value: amount,
+      }),
+    ).toEqual({ kind: 'text', text: '$1,500.1234' });
   });
 
   it('shows dates without their time, and a date as stored', () => {

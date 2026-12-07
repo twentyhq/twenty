@@ -158,11 +158,19 @@ const formatCompositeValue = ({
         return EMPTY;
       }
 
+      const decimals = field.settings?.decimals;
+      const fractionDigits = isNumber(decimals) ? decimals : 0;
+
       return toText(
         new Intl.NumberFormat(locale, {
           style: 'currency',
           currency: value.currencyCode,
-          notation: field.settings?.format === 'full' ? 'standard' : 'compact',
+          ...(field.settings?.format === 'full'
+            ? {
+                minimumFractionDigits: fractionDigits,
+                maximumFractionDigits: fractionDigits,
+              }
+            : { notation: 'compact' }),
         }).format(value.amountMicros / 1_000_000),
       );
     }
