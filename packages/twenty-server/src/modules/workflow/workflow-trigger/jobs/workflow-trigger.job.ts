@@ -77,7 +77,7 @@ export class WorkflowTriggerJob {
       workspaceId,
       coreWorkflowVersionId,
       payload,
-      source: buildWorkflowRunSource(coreWorkflow.name),
+      source: buildWorkflowRunSource(coreWorkflow),
     });
   }
 

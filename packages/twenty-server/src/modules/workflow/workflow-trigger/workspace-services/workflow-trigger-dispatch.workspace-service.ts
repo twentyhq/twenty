@@ -88,7 +88,7 @@ export class WorkflowTriggerDispatchWorkspaceService {
         workspaceId,
         coreWorkflowVersionId,
         payload: jobData.payload,
-        source: buildWorkflowRunSource(coreWorkflow.name),
+        source: buildWorkflowRunSource(coreWorkflow),
         error: buildWorkflowTriggerRefusalError(exception),
       });
     } catch (recordError) {

@@ -5,14 +5,22 @@ import { type CurrentWorkspaceMember } from '@/auth/states/currentWorkspaceMembe
 import { FieldActorSource } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+type TimelineActivityAuthor = {
+  workspaceMember?: Pick<
+    TimelineActivity['workspaceMember'],
+    'id' | 'name'
+  > | null;
+  createdBy?: TimelineActivity['createdBy'];
+};
+
 export const getTimelineActivityAuthorFullName = (
-  event: TimelineActivity,
-  currentWorkspaceMember: CurrentWorkspaceMember,
+  event: TimelineActivityAuthor,
+  currentWorkspaceMember: Pick<CurrentWorkspaceMember, 'id'>,
 ) => {
   if (isDefined(event.workspaceMember)) {
     return currentWorkspaceMember.id === event.workspaceMember.id
       ? t`You`
-      : `${event.workspaceMember?.name.firstName} ${event.workspaceMember?.name.lastName}`;
+      : `${event.workspaceMember.name.firstName} ${event.workspaceMember.name.lastName}`;
   }
 
   // Older activities carry a default MANUAL "System" actor that names no one

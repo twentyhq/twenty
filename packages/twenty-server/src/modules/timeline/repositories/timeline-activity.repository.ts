@@ -3,8 +3,9 @@ import { Injectable } from '@nestjs/common';
 import chunk from 'lodash.chunk';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { type ObjectRecord } from 'twenty-shared/types';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
-import { Any, In, MoreThan, type ObjectLiteral } from 'typeorm';
+import { Any, In, IsNull, MoreThan, type ObjectLiteral } from 'typeorm';
 
 import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
 import { objectRecordDiffMerge } from 'src/engine/core-modules/event-emitter/utils/object-record-diff-merge';
@@ -390,9 +391,6 @@ export class TimelineActivityRepository {
       [timelineActivityPropertyName]: In(
         payloads.map((payload) => payload.recordId),
       ),
-      workspaceMemberId: In(
-        payloads.map((payload) => payload.workspaceMemberId || null),
-      ),
       createdAt: MoreThan(tenMinutesAgo),
     };
 
@@ -402,14 +400,35 @@ export class TimelineActivityRepository {
       whereConditions.linkedRecordId = In(linkedRecordIds);
     }
 
+    const workspaceMemberIds = [
+      ...new Set(
+        payloads
+          .map((payload) => payload.workspaceMemberId)
+          .filter(isNonEmptyString),
+      ),
+    ];
+
+    // SQL IN (NULL) never matches, so rows without a workspace member need their own IS NULL branch
+    const authorConditions = [
+      ...(workspaceMemberIds.length > 0
+        ? [{ workspaceMemberId: In(workspaceMemberIds) }]
+        : []),
+      ...(payloads.some(
+        (payload) => !isNonEmptyString(payload.workspaceMemberId),
+      )
+        ? [{ workspaceMemberId: IsNull() }]
+        : []),
+    ];
+
     // Every candidate is needed: a single row would let only one payload of a multi-record batch merge
     return await timelineActivityRepository.find({
-      where: {
+      where: authorConditions.map((authorCondition) => ({
         ...whereConditions,
+        ...authorCondition,
         timelineActivityTypeId: In(
           payloads.map((payload) => payload.timelineActivityTypeId),
         ),
-      },
+      })),
       order: { createdAt: 'DESC' },
     });
   }

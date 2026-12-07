@@ -11,5 +11,5 @@ export const buildCreatedByFromApiKey = ({
   source: FieldActorSource.API,
   name: apiKey.name,
   workspaceMemberId: null,
-  context: {},
+  context: { apiKeyId: apiKey.id },
 });

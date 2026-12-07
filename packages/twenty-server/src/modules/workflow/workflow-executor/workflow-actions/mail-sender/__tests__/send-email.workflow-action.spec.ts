@@ -75,6 +75,7 @@ describe('SendEmailWorkflowAction', () => {
           useValue: {
             getExecutionContext: jest.fn().mockResolvedValue({
               authContext: { type: 'application' },
+              application: { id: 'application-id' },
               isActingOnBehalfOfUser: false,
               workflowId: 'workflow-id',
               workflowName: 'Churn win-back',
@@ -413,7 +414,10 @@ describe('SendEmailWorkflowAction', () => {
             source: 'WORKFLOW',
             name: 'Churn win-back',
             workspaceMemberId: null,
-            context: { workflowId: 'workflow-id' },
+            context: {
+              workflowId: 'workflow-id',
+              applicationId: 'application-id',
+            },
           },
         }),
       );

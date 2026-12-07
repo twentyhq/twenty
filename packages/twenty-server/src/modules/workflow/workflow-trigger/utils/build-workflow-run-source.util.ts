@@ -1,19 +1,8 @@
-import { isNonEmptyString } from '@sniptt/guards';
-import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
+import { type ActorMetadata } from 'twenty-shared/types';
 
-const DEFAULT_WORKFLOW_NAME = 'Workflow';
+import { buildCreatedByFromWorkflow } from 'src/engine/core-modules/actor/utils/build-created-by-from-workflow.util';
+import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 
 export const buildWorkflowRunSource = (
-  workflowName?: string | null,
-): ActorMetadata => {
-  const trimmedWorkflowName = workflowName?.trim();
-
-  return {
-    source: FieldActorSource.WORKFLOW,
-    name: isNonEmptyString(trimmedWorkflowName)
-      ? trimmedWorkflowName
-      : DEFAULT_WORKFLOW_NAME,
-    context: {},
-    workspaceMemberId: null,
-  };
-};
+  workflow: ActingWorkflow,
+): ActorMetadata => buildCreatedByFromWorkflow({ workflow });

@@ -10,8 +10,7 @@ type TimelineActivityMergeKeyArgs = {
   timelineActivityTypeSnapshot: TimelineActivityTypeSnapshot | null;
 };
 
-// Rows written before actors were stored default to a MANUAL "System" actor,
-// so MANUAL keeps merging on the workspace member alone
+// MANUAL is skipped: rows written before actors were stored default to a MANUAL "System" actor
 const buildActorMergeIdentity = ({
   workspaceMemberId,
   actor,
@@ -28,6 +27,7 @@ const buildActorMergeIdentity = ({
     actor.source,
     actor.context?.workflowId ??
       actor.context?.agentId ??
+      actor.context?.apiKeyId ??
       actor.context?.applicationId ??
       actor.name,
   ];

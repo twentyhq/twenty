@@ -101,6 +101,27 @@ describe('buildTimelineActivityMergeKey', () => {
     );
   });
 
+  it('keeps activities of same-named API keys apart', () => {
+    const buildApiKeyActor = (apiKeyId: string): ActorMetadata => ({
+      source: FieldActorSource.API,
+      name: 'Zapier',
+      workspaceMemberId: null,
+      context: { apiKeyId },
+    });
+
+    expect(
+      buildKey({
+        workspaceMemberId: null,
+        actor: buildApiKeyActor('20202020-0000-4000-8000-000000000010'),
+      }),
+    ).not.toBe(
+      buildKey({
+        workspaceMemberId: null,
+        actor: buildApiKeyActor('20202020-0000-4000-8000-000000000011'),
+      }),
+    );
+  });
+
   it('merges a memberless default actor with activities stored without one', () => {
     expect(
       buildKey({

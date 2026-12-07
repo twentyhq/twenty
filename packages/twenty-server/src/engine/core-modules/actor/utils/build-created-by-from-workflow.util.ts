@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 
@@ -10,7 +11,7 @@ export const buildCreatedByFromWorkflow = ({
   applicationId,
 }: {
   workflow: ActingWorkflow;
-  applicationId: string;
+  applicationId?: string;
 }): ActorMetadata => {
   const trimmedWorkflowName = workflow.name?.trim();
 
@@ -20,6 +21,9 @@ export const buildCreatedByFromWorkflow = ({
       ? trimmedWorkflowName
       : DEFAULT_WORKFLOW_ACTOR_NAME,
     workspaceMemberId: null,
-    context: { workflowId: workflow.id, applicationId },
+    context: {
+      workflowId: workflow.id,
+      ...(isDefined(applicationId) && { applicationId }),
+    },
   };
 };
