@@ -1,22 +1,20 @@
 /* @license Enterprise */
 
+import { HttpStatus } from '@nestjs/common';
+
 import {
   BaseGraphQLError,
   ErrorCode,
 } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
-import {
-  type RecordValidationRuleException,
-  RecordValidationRuleExceptionCode,
-} from 'src/engine/metadata-modules/validation-rule/exceptions/record-validation-rule.exception';
+import { type RecordValidationRuleException } from 'src/engine/metadata-modules/validation-rule/exceptions/record-validation-rule.exception';
 
 export const recordValidationRuleGraphqlApiExceptionHandler = (
   error: RecordValidationRuleException,
 ): never => {
   const errorCode =
-    error.code ===
-    RecordValidationRuleExceptionCode.VALIDATION_RULE_EVALUATION_FAILED
-      ? ErrorCode.INTERNAL_SERVER_ERROR
-      : ErrorCode.BAD_USER_INPUT;
+    error.statusCode === HttpStatus.BAD_REQUEST
+      ? ErrorCode.BAD_USER_INPUT
+      : ErrorCode.INTERNAL_SERVER_ERROR;
 
   throw new BaseGraphQLError(error.message, errorCode, {
     subCode: error.code,
