@@ -29,7 +29,7 @@ export class AgentChatRuleAccessSwitchService {
     workspaceId: string;
     isDryRun: boolean;
   }): Promise<void> {
-    await this.recordTargetsPathService.addMissingPath({
+    await this.recordTargetsPathService.addMissingPathOrThrow({
       workspaceId,
       isDryRun,
     });

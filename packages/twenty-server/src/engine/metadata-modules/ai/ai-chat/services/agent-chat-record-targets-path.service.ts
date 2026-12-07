@@ -43,7 +43,7 @@ export class AgentChatRecordTargetsPathService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
 
-  async addMissingPath({
+  async addMissingPathOrThrow({
     workspaceId,
     isDryRun,
   }: {
