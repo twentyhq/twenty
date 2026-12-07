@@ -17,7 +17,7 @@ export const showViewHandler = async (
   { userWorkspaceId }: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<ShowViewResult> => {
   // Without a person behind the run the client falls back to the app's read-all role
-  if (userWorkspaceId === null) {
+  if (!isDefined(userWorkspaceId)) {
     throw new Error('show-view must be called by a signed-in member');
   }
 

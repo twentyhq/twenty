@@ -30,7 +30,6 @@ export const ViewCardRecordChip = ({
         <Avatar
           name={record.label}
           colorSeed={record.recordId}
-          // Matches the avatar shapes of Twenty's record chips
           shape={
             record.objectNameSingular === 'person' ||
             record.objectNameSingular === 'workspaceMember'

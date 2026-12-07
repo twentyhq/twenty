@@ -1,5 +1,8 @@
 import { isArray, isNonEmptyString, isNumber, isString } from '@sniptt/guards';
-import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import {
+  MetadataApiClient,
+  type MetadataSchema,
+} from 'twenty-client-sdk/metadata';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -42,11 +45,14 @@ const toFieldOptions = (options: unknown): ViewCardFieldOption[] => {
   });
 };
 
-const toRelationTarget = (targetObjectMetadata: {
-  nameSingular: string;
-  labelIdentifierFieldMetadataId?: string | null;
-  fieldsList: Pick<ViewCardField, 'id' | 'name' | 'type'>[];
-}): ViewCardRelationTarget => ({
+const toRelationTarget = (
+  targetObjectMetadata: Pick<
+    MetadataSchema.Object,
+    'nameSingular' | 'labelIdentifierFieldMetadataId'
+  > & {
+    fieldsList: Pick<MetadataSchema.Field, 'id' | 'name' | 'type'>[];
+  },
+): ViewCardRelationTarget => ({
   objectNameSingular: targetObjectMetadata.nameSingular,
   labelIdentifierField: targetObjectMetadata.fieldsList.find(
     (field) => field.id === targetObjectMetadata.labelIdentifierFieldMetadataId,
