@@ -9,6 +9,7 @@ import { AgentChatReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/e
 import { AgentChatReplyExecutionDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-reply-execution-decision.enum';
 import { AgentChatAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-policy.service';
 import { AgentChatReplyPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-reply-policy.service';
+import { extractInboxMessageMentionedWorkspaceMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/extract-inbox-message-mentioned-workspace-member-ids.util';
 import { readAgentChatAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/utils/read-agent-chat-assistant-reply-context.util';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
@@ -85,8 +86,11 @@ export class AgentChatReplyExecutionPolicyService {
 
     return this.replyPolicyService.shouldReply({
       decision: AgentChatReplyDecision.EVALUATE,
-      threadId,
-      pendingQuestionMessageId: thread.pendingQuestionMessageId,
+      thread,
+      senderWorkspaceMemberId: message?.senderWorkspaceMemberId ?? null,
+      addressedWorkspaceMemberIds:
+        extractInboxMessageMentionedWorkspaceMemberIds(text),
+      excludedMessageId: messageId,
       workspaceId,
       userWorkspaceId,
       text,

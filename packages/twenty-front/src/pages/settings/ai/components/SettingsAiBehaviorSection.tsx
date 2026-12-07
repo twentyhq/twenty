@@ -125,7 +125,7 @@ export const SettingsAiBehaviorSection = ({
             icon={<IconInfoCircle aria-hidden="true" />}
             embedded
           >
-            <>{t`Auto relies on the Jev model, which this workspace can't use. ${assistantName} only replies when mentioned.`}</>
+            <>{t`Auto relies on the Jev model, which this workspace can't use. ${assistantName} replies when mentioned, when no one else is in the chat, or to a follow-up on its last answer.`}</>
           </InlineBanner>
         )}
         {hasError && (

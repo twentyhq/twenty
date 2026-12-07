@@ -134,6 +134,29 @@ export class AgentChatAssistantPolicyService {
     });
   }
 
+  async countChatMembers({
+    workspaceId,
+    thread,
+    candidateWorkspaceMemberIds,
+  }: {
+    workspaceId: string;
+    thread: Pick<
+      AssistantPolicyThread,
+      'id' | 'workspaceMemberId' | 'writerWorkspaceMemberIds'
+    >;
+    candidateWorkspaceMemberIds: string[];
+  }): Promise<number> {
+    return this.participantService.countMembers({
+      workspaceId,
+      threadId: thread.id,
+      additionalWorkspaceMemberIds: [
+        thread.workspaceMemberId,
+        ...(thread.writerWorkspaceMemberIds ?? []),
+        ...candidateWorkspaceMemberIds,
+      ].filter(isDefined),
+    });
+  }
+
   private async resolveWorkspaceAssistantMode({
     workspaceId,
     thread,
@@ -236,14 +259,10 @@ export class AgentChatAssistantPolicyService {
         recordId: thread.id,
         workspaceMemberId: thread.workspaceMemberId,
       }),
-      this.participantService.countMembers({
+      this.countChatMembers({
         workspaceId,
-        threadId: thread.id,
-        additionalWorkspaceMemberIds: [
-          thread.workspaceMemberId,
-          ...(thread.writerWorkspaceMemberIds ?? []),
-          ...candidateWorkspaceMemberIds,
-        ],
+        thread,
+        candidateWorkspaceMemberIds,
       }),
     ]);
 

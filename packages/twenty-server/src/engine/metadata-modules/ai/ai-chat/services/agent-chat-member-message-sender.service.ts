@@ -193,6 +193,10 @@ export class AgentChatMemberMessageSenderService {
       participation,
       isInboxEnabled,
       isDirectMessage,
+      addressedWorkspaceMemberIds: [
+        ...messageAddressing.mentionedWorkspaceMemberIds,
+        ...messageAddressing.initialRecipientWorkspaceMemberIds,
+      ],
       text: message.text,
     };
 

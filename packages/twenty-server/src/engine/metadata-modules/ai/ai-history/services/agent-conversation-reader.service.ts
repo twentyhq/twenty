@@ -82,26 +82,10 @@ export class AgentConversationReaderService {
     threadId: string;
     limit: number;
   }): Promise<AgentConversationMessageText[]> {
-    const failedTurns = await this.turnRepository.find(workspaceId, {
-      where: { threadId, status: AgentTurnStatus.FAILED },
-      select: ['id'],
-    });
-    const recentMessages = await this.messageRepository.find(workspaceId, {
-      where: {
-        threadId,
-        role: In([AgentMessageRole.USER, AgentMessageRole.ASSISTANT]),
-        status: Not(AgentMessageStatus.QUEUED),
-        ...(isNonEmptyArray(failedTurns) && {
-          turnId: Or(IsNull(), Not(In(failedTurns.map(({ id }) => id)))),
-        }),
-      },
-      select: ['id', 'role'],
-      order: {
-        processedAt: { order: 'DESC', nulls: 'NULLS FIRST' },
-        createdAt: 'DESC',
-        id: 'DESC',
-      },
-      take: limit,
+    const recentMessages = await this.findRecentSentMessages({
+      workspaceId,
+      threadId,
+      limit,
     });
     const textParts = await this.messagePartRepository.find(workspaceId, {
       where: {
@@ -129,6 +113,68 @@ export class AgentConversationReaderService {
         .join('\n\n');
 
       return isNonEmptyString(text) ? [{ role, text }] : [];
+    });
+  }
+
+  findRecentMessageSenders({
+    workspaceId,
+    threadId,
+    limit,
+    excludedMessageId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    limit: number;
+    excludedMessageId?: string;
+  }): Promise<
+    Pick<AgentMessageWorkspaceEntity, 'role' | 'senderWorkspaceMemberId'>[]
+  > {
+    return this.findRecentSentMessages({
+      workspaceId,
+      threadId,
+      limit,
+      excludedMessageId,
+    });
+  }
+
+  private async findRecentSentMessages({
+    workspaceId,
+    threadId,
+    limit,
+    excludedMessageId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    limit: number;
+    excludedMessageId?: string;
+  }): Promise<
+    Pick<
+      AgentMessageWorkspaceEntity,
+      'id' | 'role' | 'senderWorkspaceMemberId'
+    >[]
+  > {
+    const failedTurns = await this.turnRepository.find(workspaceId, {
+      where: { threadId, status: AgentTurnStatus.FAILED },
+      select: ['id'],
+    });
+
+    return this.messageRepository.find(workspaceId, {
+      where: {
+        threadId,
+        role: In([AgentMessageRole.USER, AgentMessageRole.ASSISTANT]),
+        status: Not(AgentMessageStatus.QUEUED),
+        ...(isDefined(excludedMessageId) && { id: Not(excludedMessageId) }),
+        ...(isNonEmptyArray(failedTurns) && {
+          turnId: Or(IsNull(), Not(In(failedTurns.map(({ id }) => id)))),
+        }),
+      },
+      select: ['id', 'role', 'senderWorkspaceMemberId'],
+      order: {
+        processedAt: { order: 'DESC', nulls: 'NULLS FIRST' },
+        createdAt: 'DESC',
+        id: 'DESC',
+      },
+      take: limit,
     });
   }
 

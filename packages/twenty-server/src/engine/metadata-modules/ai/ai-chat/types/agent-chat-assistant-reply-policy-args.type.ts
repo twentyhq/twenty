@@ -3,13 +3,18 @@ import { type AgentChatMemberMessageActor } from 'src/engine/metadata-modules/ai
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 
 export type AgentChatAssistantReplyPolicyArgs = {
-  actor: Pick<AgentChatMemberMessageActor, 'workspaceId' | 'userWorkspaceId'>;
+  actor: AgentChatMemberMessageActor;
   thread: Pick<
     AgentChatThreadWorkspaceEntity,
-    'id' | 'pendingQuestionMessageId'
+    | 'id'
+    | 'pendingQuestionMessageId'
+    | 'conversationType'
+    | 'workspaceMemberId'
+    | 'writerWorkspaceMemberIds'
   >;
   participation: Pick<AgentChatAssistantParticipation, 'replyDecision'>;
   isInboxEnabled: boolean;
   isDirectMessage: boolean;
+  addressedWorkspaceMemberIds: string[];
   text: string;
 };

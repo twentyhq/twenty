@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { Callout } from 'twenty-ui/components/feedback';
 
 import { isJevAvailableInWorkspaceSelector } from '@/ai/states/selectors/isJevAvailableInWorkspaceSelector';
@@ -47,14 +46,11 @@ export const AiChatMentionOnlyRepliesCallout = () => {
   const navigateSettings = useNavigateSettings();
   const { displayName: assistantName } = useAiChatAssistantProfile();
 
-  // a chat with one person and no channel always gets a reply, whatever the mode
-  const isSharedChat = isDefined(thread?.channelId) || threadMembers.length > 1;
-
   if (
     isAiChatMentionOnlyRepliesCalloutDismissed ||
     isJevAvailableInWorkspace ||
     !isAiChatInboxEnabled ||
-    !isSharedChat ||
+    threadMembers.length < 2 ||
     currentWorkspace?.aiChatInboxAssistantMode !== AiChatAssistantMode.AUTOMATIC
   ) {
     return null;
