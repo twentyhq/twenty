@@ -216,6 +216,22 @@ describe('ChipInput', () => {
     expect(onRemoveChips).not.toHaveBeenCalled();
   });
 
+  it('walks the chips with ArrowLeft once one is selected, even with the caret after typed text', async () => {
+    const { user, input, status } = setup();
+
+    await user.click(input);
+    await user.keyboard('xy');
+    await user.click(screen.getByText('Cat'));
+    await user.keyboard('{ArrowLeft}');
+
+    expect(status).toHaveTextContent('Bob selected');
+
+    await user.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+
+    expect(status).toHaveTextContent('Ada, Bob selected');
+    expect(input).toHaveValue('xy');
+  });
+
   it('removes one chip from its button and returns focus to the input', async () => {
     const { user, onRemoveChips, input, status } = setup();
 

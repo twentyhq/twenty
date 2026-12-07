@@ -212,7 +212,7 @@ export const useChipInputSelection = ({
         return { isHandled: true, focusChipKey: null };
       }
       case 'ArrowLeft': {
-        if (!isCaretAtStart || chipKeys.length === 0) {
+        if (chipKeys.length === 0 || (!hasSelection && !isCaretAtStart)) {
           return NOT_HANDLED;
         }
 
