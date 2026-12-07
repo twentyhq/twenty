@@ -11,6 +11,10 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
+import {
+  ApplicationException,
+  ApplicationExceptionCode,
+} from 'src/engine/core-modules/application/application.exception';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
@@ -76,13 +80,10 @@ export class AiGenerateService {
     assertAgentResponseFormatHasOutputFieldsOrThrow(responseFormat);
 
     const { flatApplication: application, grantRoleId } =
-      await this.applicationGrantRoleLookupService.findApplicationAndGrantRoleIdOrThrow(
-        {
-          workspaceId: workspace.id,
-          applicationId:
-            callerApplication?.id ?? workspace.workspaceCustomApplicationId,
-        },
-      );
+      await this.findApplicationAndGrantRoleIdOrThrow({
+        workspace,
+        callerApplication,
+      });
 
     // the application's role is the ceiling of what its generate may reach, so it cannot run without one. The AI
     // guard refuses other roleless applications first; an OAuth-only one acting with its member's role gets here
@@ -226,5 +227,35 @@ export class AiGenerateService {
     }
 
     return streamChannelId;
+  }
+
+  private async findApplicationAndGrantRoleIdOrThrow({
+    workspace,
+    callerApplication,
+  }: {
+    workspace: FlatWorkspace;
+    callerApplication: FlatApplication | undefined;
+  }) {
+    try {
+      return await this.applicationGrantRoleLookupService.findApplicationAndGrantRoleIdOrThrow(
+        {
+          workspaceId: workspace.id,
+          applicationId:
+            callerApplication?.id ?? workspace.workspaceCustomApplicationId,
+        },
+      );
+    } catch (error) {
+      if (
+        error instanceof ApplicationException &&
+        error.code === ApplicationExceptionCode.APPLICATION_NOT_FOUND
+      ) {
+        throw new AiException(
+          error.message,
+          AiExceptionCode.INVALID_AGENT_INPUT,
+        );
+      }
+
+      throw error;
+    }
   }
 }
