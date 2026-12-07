@@ -461,7 +461,19 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
           cacheKeyNames,
         );
 
-        await this.recomputeDataFromProvider({ workspaceId, keysToRecompute });
+        // Local data only providers can read the other entries: publish those first
+        await this.recomputeDataFromProvider({
+          workspaceId,
+          keysToRecompute: keysToRecompute.filter(
+            ({ keyName }) => !this.localDataOnlyKeys.has(keyName),
+          ),
+        });
+        await this.recomputeDataFromProvider({
+          workspaceId,
+          keysToRecompute: keysToRecompute.filter(({ keyName }) =>
+            this.localDataOnlyKeys.has(keyName),
+          ),
+        });
         await this.memoizer.clearKeys(`${workspaceId}-`);
       },
     );

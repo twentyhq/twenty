@@ -1,15 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { IsNull } from 'typeorm';
-
 import {
   type PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
-import { FieldMetadataType } from 'twenty-shared/types';
 
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
 
+import { ROLES_PERMISSIONS_ROWS_REQUIREMENT } from 'src/engine/metadata-modules/role/constants/roles-permissions-rows-requirement.constant';
 import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-morph-relation-permission-field-ids.util';
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
 import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
@@ -18,36 +16,6 @@ import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base
 import { type PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
-import { type WorkspaceCacheRowsRequirement } from 'src/engine/workspace-cache/types/workspace-cache-rows-requirement.type';
-
-const ROLES_PERMISSIONS_ROWS_REQUIREMENT = {
-  role: true,
-  objectPermission: { columns: true, groupBy: ['roleId'] },
-  rolePermissionFlag: { columns: true, groupBy: ['roleId'] },
-  permissionFlag: true,
-  fieldPermission: { columns: true, groupBy: ['roleId'] },
-  rowLevelPermissionPredicate: {
-    columns: true,
-    groupBy: ['roleId'],
-    where: { deletedAt: IsNull() },
-  },
-  rowLevelPermissionPredicateGroup: {
-    columns: true,
-    groupBy: ['roleId'],
-    where: { deletedAt: IsNull() },
-  },
-  rowLevelPermissionRule: { columns: true, groupBy: ['roleId'] },
-  objectMetadata: [
-    'id',
-    'isSystem',
-    'universalIdentifier',
-    'labelIdentifierFieldMetadataId',
-  ],
-  fieldMetadata: {
-    columns: ['id', 'type', 'universalIdentifier', 'morphId'],
-    where: { type: FieldMetadataType.MORPH_RELATION },
-  },
-} as const satisfies WorkspaceCacheRowsRequirement;
 
 @Injectable()
 @WorkspaceCache('rolesPermissions', { packingPonderation: 2 })
