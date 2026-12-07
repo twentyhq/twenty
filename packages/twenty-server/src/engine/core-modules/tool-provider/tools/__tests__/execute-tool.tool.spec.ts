@@ -54,6 +54,18 @@ describe('createExecuteToolTool', () => {
     expect(result.error).toContain('toolName is missing');
   });
 
+  it('refuses a call without any input, as MCP can send', async () => {
+    const toolRegistry = buildRegistry();
+
+    const executeTool = createExecuteToolTool(toolRegistry, context);
+
+    const result = await executeTool.execute(undefined);
+
+    expect(toolRegistry.resolveAndExecute).not.toHaveBeenCalled();
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('toolName is missing');
+  });
+
   it('lets a call without a tool name through validation so it gets the correction', async () => {
     const executeTool = createExecuteToolTool(buildRegistry(), context);
 

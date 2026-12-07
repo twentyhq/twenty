@@ -34,15 +34,15 @@ const nestedExecuteToolInputZodSchema = z.object({
 });
 
 const unwrapNestedExecuteToolInput = (
-  parameters: AcceptedExecuteToolInput,
-): AcceptedExecuteToolInput => {
-  if (isNonEmptyString(parameters.toolName)) {
+  parameters: AcceptedExecuteToolInput | undefined,
+): Partial<AcceptedExecuteToolInput> => {
+  if (isDefined(parameters) && isNonEmptyString(parameters.toolName)) {
     return parameters;
   }
 
   const nestedInput = nestedExecuteToolInputZodSchema.safeParse(parameters);
 
-  return nestedInput.success ? nestedInput.data.arguments : parameters;
+  return nestedInput.success ? nestedInput.data.arguments : (parameters ?? {});
 };
 
 const executeToolInputSchema = jsonSchema<AcceptedExecuteToolInput>(
@@ -83,8 +83,9 @@ export const createExecuteToolTool = (
   description:
     'Execute a tool by name with arguments. Call learn_tools first to discover the required input schema.',
   inputSchema: executeToolInputSchema,
+  // MCP calls execute with the client's raw arguments, skipping inputSchema validation
   execute: async (
-    parameters: AcceptedExecuteToolInput,
+    parameters: AcceptedExecuteToolInput | undefined,
   ): Promise<ToolOutput> => {
     const { toolName, arguments: args = {} } =
       unwrapNestedExecuteToolInput(parameters);
