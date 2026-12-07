@@ -142,7 +142,7 @@ Every event your app declares shows up in the workflow builder, under **Apps** i
 - The steps read the occurrence as `{{trigger.id}}`, `{{trigger.occurredAt}}` and `{{trigger.properties.<name>}}`. The variable picker lists the properties from the event's `schema`, with their `label`.
 - Your app does not know which workflows listen. Put in `properties` only what any member who builds a workflow may see; prefer record ids to content, so workflows read records through their own permissions.
 - A run that cannot be queued is recorded as a failed run of that workflow, and `emitEvent` still succeeds.
-- Your app can also ship a workflow on one of its own events: give `defineWorkflow` a trigger `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. A trigger on an event your app does not declare fails to sync. This needs twenty-sdk 2.68.0 or later, applied to a server on 2.68.0 or later (`"engines": { "twenty": ">=2.68.0" }`): older servers reject it as an unsupported trigger type.
+- Your app can also ship a workflow on one of its own events: give `defineWorkflow` a trigger `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. A trigger on an event your app does not declare fails to sync. This needs twenty-sdk 2.70.0 or later, applied to a server on 2.70.0 or later (`"engines": { "twenty": ">=2.70.0" }`): older servers reject it as an unsupported trigger type.
 
 ## Limits
 
