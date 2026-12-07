@@ -84,10 +84,18 @@ export class RecordFieldPermissionsReadService {
 
     unreadableFieldsSQLConditions.forEach(({ fieldMetadataIds }, index) => {
       for (const recordId of matchingRecordIdsByCondition[index]) {
+        const unreadableFieldMetadataIds =
+          unreadableFieldMetadataIdsByRecordId.get(recordId);
+
+        if (!isDefined(unreadableFieldMetadataIds)) {
+          throw new PermissionsException(
+            `Record ${recordId} matched a field restriction but was not requested`,
+            PermissionsExceptionCode.RECORD_PERMISSION_QUERY_INVALID,
+          );
+        }
+
         for (const fieldMetadataId of fieldMetadataIds) {
-          unreadableFieldMetadataIdsByRecordId
-            .get(recordId)
-            ?.add(fieldMetadataId);
+          unreadableFieldMetadataIds.add(fieldMetadataId);
         }
       }
     });

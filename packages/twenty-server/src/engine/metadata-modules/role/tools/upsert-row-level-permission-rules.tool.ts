@@ -3,19 +3,14 @@ import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { FieldPermissionService } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.service';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
-import { buildRowLevelPermissionRuleFieldPermissionInputs } from 'src/engine/metadata-modules/role/tools/utils/build-row-level-permission-rule-field-permission-inputs.util';
-import { splitRowLevelPermissionRuleFieldRestrictions } from 'src/engine/metadata-modules/role/tools/utils/split-row-level-permission-rule-field-restrictions.util';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const predicateValueSchema = z
   .union([
@@ -214,8 +209,6 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
 
   constructor(
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
-    private readonly fieldPermissionService: FieldPermissionService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {
     super();
   }
@@ -226,41 +219,10 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof upsertRowLevelPermissionRulesInputSchema
   >): Promise<ToolOutput> {
-    const { roleId, objectMetadataId } = input;
-    const { rules: rulesToUpsert, fieldRestrictions } =
-      splitRowLevelPermissionRuleFieldRestrictions(input.rules);
-
     const { rules, predicates, predicateGroups } =
       await this.rowLevelPermissionPredicateService.upsertRowLevelPermissionRules(
-        {
-          workspaceId,
-          input: { roleId, objectMetadataId, rules: rulesToUpsert },
-        },
+        { workspaceId, input },
       );
-
-    if (fieldRestrictions.length > 0) {
-      const { flatFieldPermissionMaps } =
-        await this.workspaceCacheService.getOrRecompute(workspaceId, [
-          'flatFieldPermissionMaps',
-        ]);
-
-      const fieldPermissions = buildRowLevelPermissionRuleFieldPermissionInputs(
-        {
-          objectMetadataId,
-          fieldRestrictions,
-          existingFieldPermissions: Object.values(
-            flatFieldPermissionMaps.byUniversalIdentifier,
-          ).filter(isDefined),
-        },
-      );
-
-      if (fieldPermissions.length > 0) {
-        await this.fieldPermissionService.upsertFieldPermissions({
-          workspaceId,
-          input: { roleId, fieldPermissions },
-        });
-      }
-    }
 
     return {
       success: true,

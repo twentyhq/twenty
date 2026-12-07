@@ -1,8 +1,10 @@
+/* @license Enterprise */
+
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatFieldPermission } from 'src/engine/metadata-modules/flat-field-permission/types/flat-field-permission.type';
 import { type FieldPermissionInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-field-permissions.input';
-import { type RowLevelPermissionRuleFieldRestrictions } from 'src/engine/metadata-modules/role/tools/utils/split-row-level-permission-rule-field-restrictions.util';
+import { type RowLevelPermissionRuleFieldRestrictions } from 'src/engine/metadata-modules/row-level-permission-predicate/utils/split-row-level-permission-rule-field-restrictions.util';
 
 type ExistingRuleFieldPermission = Pick<
   FlatFieldPermission,
@@ -16,14 +18,14 @@ type ExistingRuleFieldPermission = Pick<
 const toRestriction = ({
   fieldMetadataIds,
   fieldMetadataId,
-  currentValue,
+  isCurrentlyRestricted,
 }: {
   fieldMetadataIds: string[] | undefined;
   fieldMetadataId: string;
-  currentValue: boolean | null | undefined;
+  isCurrentlyRestricted: boolean;
 }): false | null => {
   if (!isDefined(fieldMetadataIds)) {
-    return currentValue === false ? false : null;
+    return isCurrentlyRestricted ? false : null;
   }
 
   return fieldMetadataIds.includes(fieldMetadataId) ? false : null;
@@ -50,16 +52,15 @@ export const buildRowLevelPermissionRuleFieldPermissionInputs = ({
         (fieldPermission) =>
           fieldPermission.rowLevelPermissionRuleId === rowLevelPermissionRuleId,
       );
-      const findCurrent = (fieldMetadataId: string) =>
-        existingOfRule.find(
+      // The rule's rows on other groups are cleared below, so a restriction held on any of them is carried over
+      const isRestrictedByRule = (
+        fieldMetadataId: string,
+        permission: 'canReadFieldValue' | 'canUpdateFieldValue',
+      ) =>
+        existingOfRule.some(
           (fieldPermission) =>
             fieldPermission.fieldMetadataId === fieldMetadataId &&
-            fieldPermission.rowLevelPermissionPredicateGroupId ===
-              rootPredicateGroupId,
-        ) ??
-        existingOfRule.find(
-          (fieldPermission) =>
-            fieldPermission.fieldMetadataId === fieldMetadataId,
+            fieldPermission[permission] === false,
         );
 
       const fieldMetadataIds = [
@@ -71,25 +72,27 @@ export const buildRowLevelPermissionRuleFieldPermissionInputs = ({
       ];
 
       const rootGroupFieldPermissions = fieldMetadataIds.map(
-        (fieldMetadataId) => {
-          const current = findCurrent(fieldMetadataId);
-
-          return {
-            objectMetadataId,
+        (fieldMetadataId) => ({
+          objectMetadataId,
+          fieldMetadataId,
+          rowLevelPermissionPredicateGroupId: rootPredicateGroupId,
+          canReadFieldValue: toRestriction({
+            fieldMetadataIds: unreadableFieldMetadataIds,
             fieldMetadataId,
-            rowLevelPermissionPredicateGroupId: rootPredicateGroupId,
-            canReadFieldValue: toRestriction({
-              fieldMetadataIds: unreadableFieldMetadataIds,
+            isCurrentlyRestricted: isRestrictedByRule(
               fieldMetadataId,
-              currentValue: current?.canReadFieldValue,
-            }),
-            canUpdateFieldValue: toRestriction({
-              fieldMetadataIds: uneditableFieldMetadataIds,
+              'canReadFieldValue',
+            ),
+          }),
+          canUpdateFieldValue: toRestriction({
+            fieldMetadataIds: uneditableFieldMetadataIds,
+            fieldMetadataId,
+            isCurrentlyRestricted: isRestrictedByRule(
               fieldMetadataId,
-              currentValue: current?.canUpdateFieldValue,
-            }),
-          };
-        },
+              'canUpdateFieldValue',
+            ),
+          }),
+        }),
       );
 
       const otherGroupFieldPermissionsToClear = existingOfRule

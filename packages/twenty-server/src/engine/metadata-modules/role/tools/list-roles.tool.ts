@@ -15,6 +15,7 @@ import { toRoleSummary } from 'src/engine/metadata-modules/role/tools/utils/to-r
 import { toRowLevelPermissionRuleTrees } from 'src/engine/metadata-modules/role/tools/utils/to-row-level-permission-rule-trees.util';
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 
 const listRolesInputSchema = z.object({
   roleId: z
@@ -149,11 +150,17 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
                       userEmail: workspaceMember.userEmail,
                     }),
                   ),
-                  agents: (agents ?? []).map((agent) => ({
-                    id: agent.id,
-                    name: agent.name,
-                    label: agent.label,
-                  })),
+                  agents: (agents ?? [])
+                    .filter((agent) =>
+                      isPrivatableEntityVisibleToCaller({
+                        privatableEntity: agent,
+                      }),
+                    )
+                    .map((agent) => ({
+                      id: agent.id,
+                      name: agent.name,
+                      label: agent.label,
+                    })),
                   apiKeys: (apiKeys ?? []).map((apiKey) => ({
                     id: apiKey.id,
                     name: apiKey.name,

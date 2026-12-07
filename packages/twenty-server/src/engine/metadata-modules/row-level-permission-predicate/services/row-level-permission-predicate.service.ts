@@ -27,15 +27,21 @@ import {
 } from 'src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception';
 import { type FlatRowLevelPermissionPredicateGroup } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate-group.type';
 import { type FlatRowLevelPermissionPredicate } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate.type';
-import { type FlatFieldPermission } from 'src/engine/metadata-modules/flat-field-permission/types/flat-field-permission.type';
+import { FieldPermissionService } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.service';
 import { type FlatRowLevelPermissionRule } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-rule.type';
+import { buildRowLevelPermissionRuleFieldPermissionInputs } from 'src/engine/metadata-modules/row-level-permission-predicate/utils/build-row-level-permission-rule-field-permission-inputs.util';
 import { flattenRowLevelPermissionRuleInputs } from 'src/engine/metadata-modules/row-level-permission-predicate/utils/flatten-row-level-permission-rule-inputs.util';
+import {
+  type RowLevelPermissionRuleInputWithFieldRestrictions,
+  splitRowLevelPermissionRuleFieldRestrictions,
+} from 'src/engine/metadata-modules/row-level-permission-predicate/utils/split-row-level-permission-rule-field-restrictions.util';
 import { removeDisabledOperationsFromRowLevelPermissionRule } from 'src/engine/metadata-modules/row-level-permission-predicate/utils/remove-disabled-operations-from-row-level-permission-rule.util';
 import { validateRowLevelPermissionRuleOwnershipOrThrow } from 'src/engine/metadata-modules/row-level-permission-predicate/utils/validate-row-level-permission-rule-ownership.util';
 import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-permission.type';
 
 @Injectable()
 export class RowLevelPermissionPredicateService {
@@ -46,6 +52,7 @@ export class RowLevelPermissionPredicateService {
     private readonly billingService: BillingService,
     private readonly applicationService: ApplicationService,
     private readonly enterprisePlanService: EnterprisePlanService,
+    private readonly fieldPermissionService: FieldPermissionService,
   ) {}
 
   async findByWorkspaceId(
@@ -83,7 +90,9 @@ export class RowLevelPermissionPredicateService {
     input,
     workspaceId,
   }: {
-    input: UpsertRowLevelPermissionRulesInput;
+    input: Omit<UpsertRowLevelPermissionRulesInput, 'rules'> & {
+      rules: RowLevelPermissionRuleInputWithFieldRestrictions[];
+    };
     workspaceId: string;
   }): Promise<UpsertRowLevelPermissionRulesResultDTO> {
     await this.hasRowLevelPermissionFeatureOrThrow(workspaceId);
@@ -118,7 +127,11 @@ export class RowLevelPermissionPredicateService {
         },
       );
 
-    const flattened = flattenRowLevelPermissionRuleInputs(input.rules);
+    const { rules: rulesWithoutFieldRestrictions, fieldRestrictions } =
+      splitRowLevelPermissionRuleFieldRestrictions(input.rules);
+    const flattened = flattenRowLevelPermissionRuleInputs(
+      rulesWithoutFieldRestrictions,
+    );
 
     const inputIds = [
       ...flattened.rules,
@@ -389,12 +402,68 @@ export class RowLevelPermissionPredicateService {
         ];
       });
 
+    // Validated against the groups this upsert creates, and written in the same migration as the rules
+    const fieldPermissionOperations =
+      fieldRestrictions.length === 0
+        ? {
+            flatEntityToCreate: [],
+            flatEntityToUpdate: [],
+            flatEntityToDelete: [],
+          }
+        : await this.fieldPermissionService.buildFieldPermissionOperations({
+            workspaceId,
+            input: {
+              roleId,
+              fieldPermissions:
+                buildRowLevelPermissionRuleFieldPermissionInputs({
+                  objectMetadataId,
+                  fieldRestrictions,
+                  existingFieldPermissions: Object.values(
+                    flatFieldPermissionMaps.byUniversalIdentifier,
+                  ).filter(isDefined),
+                }),
+            },
+            flatRowLevelPermissionPredicateGroupMaps:
+              groupMapsWithCreatedGroups,
+          });
+
+    const ruleOfMovedFieldPermission = new Map(
+      fieldPermissionsToUpdate.map((fieldPermission) => [
+        fieldPermission.universalIdentifier,
+        fieldPermission.rowLevelPermissionRuleUniversalIdentifier,
+      ]),
+    );
+    const fieldPermissionUniversalIdentifiersWritten = new Set(
+      [
+        ...fieldPermissionOperations.flatEntityToUpdate,
+        ...fieldPermissionOperations.flatEntityToDelete,
+      ].map(({ universalIdentifier }) => universalIdentifier),
+    );
+
     await this.runUpsertMigration({
       workspaceId,
       rulesToCreate,
       rulesToUpdate,
       rulesToDelete: existingRules.filter(isNotIn(flattened.rules)),
-      fieldPermissionsToUpdate,
+      fieldPermissionsToCreate: fieldPermissionOperations.flatEntityToCreate,
+      fieldPermissionsToUpdate: [
+        ...fieldPermissionsToUpdate.filter(
+          ({ universalIdentifier }) =>
+            !fieldPermissionUniversalIdentifiersWritten.has(
+              universalIdentifier,
+            ),
+        ),
+        ...fieldPermissionOperations.flatEntityToUpdate.map(
+          (fieldPermission) => ({
+            ...fieldPermission,
+            rowLevelPermissionRuleUniversalIdentifier:
+              ruleOfMovedFieldPermission.get(
+                fieldPermission.universalIdentifier,
+              ) ?? fieldPermission.rowLevelPermissionRuleUniversalIdentifier,
+          }),
+        ),
+      ],
+      fieldPermissionsToDelete: fieldPermissionOperations.flatEntityToDelete,
       groupsToCreate,
       groupsToUpdate,
       groupsToDelete: existingGroups.filter(isNotIn(flattened.predicateGroups)),
@@ -443,7 +512,9 @@ export class RowLevelPermissionPredicateService {
     rulesToCreate,
     rulesToUpdate,
     rulesToDelete,
+    fieldPermissionsToCreate,
     fieldPermissionsToUpdate,
+    fieldPermissionsToDelete,
     predicatesToCreate,
     predicatesToUpdate,
     predicatesToDelete,
@@ -455,7 +526,11 @@ export class RowLevelPermissionPredicateService {
     rulesToCreate: FlatRowLevelPermissionRule[];
     rulesToUpdate: FlatRowLevelPermissionRule[];
     rulesToDelete: FlatRowLevelPermissionRule[];
-    fieldPermissionsToUpdate: FlatFieldPermission[];
+    fieldPermissionsToCreate: (UniversalFlatFieldPermission & {
+      id?: string;
+    })[];
+    fieldPermissionsToUpdate: UniversalFlatFieldPermission[];
+    fieldPermissionsToDelete: UniversalFlatFieldPermission[];
     predicatesToCreate: FlatRowLevelPermissionPredicate[];
     predicatesToUpdate: FlatRowLevelPermissionPredicate[];
     predicatesToDelete: FlatRowLevelPermissionPredicate[];
@@ -488,9 +563,9 @@ export class RowLevelPermissionPredicateService {
               flatEntityToDelete: predicatesToDelete,
             },
             fieldPermission: {
-              flatEntityToCreate: [],
+              flatEntityToCreate: fieldPermissionsToCreate,
               flatEntityToUpdate: fieldPermissionsToUpdate,
-              flatEntityToDelete: [],
+              flatEntityToDelete: fieldPermissionsToDelete,
             },
           },
           workspaceId,

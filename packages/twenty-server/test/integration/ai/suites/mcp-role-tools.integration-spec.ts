@@ -169,7 +169,7 @@ describe('MCP role tools (integration)', () => {
 
     const rolesWithRules = await executeToolThroughMcp<{
       roles: (RoleSummary & {
-        rowLevelPermissionPredicateGroups: unknown[];
+        rowLevelPermissionRules: unknown[];
       })[];
     }>({
       toolName: 'list_roles',
@@ -178,7 +178,7 @@ describe('MCP role tools (integration)', () => {
 
     expect(
       rolesWithRules.result?.roles.find(({ id }) => id === nonEditableRole.id)
-        ?.rowLevelPermissionPredicateGroups,
+        ?.rowLevelPermissionRules,
     ).toEqual([]);
   });
 

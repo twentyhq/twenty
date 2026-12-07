@@ -1,6 +1,7 @@
 /* @license Enterprise */
 
 import { ToolCategory } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -79,7 +80,7 @@ export class ListRelatedRecordPathsTool extends BaseTool<
       )
       .filter(
         ({ objectName }) =>
-          input.objectName === undefined || objectName === input.objectName,
+          !isDefined(input.objectName) || objectName === input.objectName,
       );
 
     return {

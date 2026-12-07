@@ -1,3 +1,5 @@
+/* @license Enterprise */
+
 import { RowLevelPermissionPredicateGroupLogicalOperator } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
@@ -17,8 +19,7 @@ export type RowLevelPermissionRuleFieldRestrictions = {
   uneditableFieldMetadataIds?: string[];
 };
 
-// A rule's field permissions hang off one of its root predicate groups, so ids are fixed here and
-// a rule without one gets its top-level predicates wrapped in an AND group, which matches the same records
+// Field permissions hang off a root predicate group: a rule without one gets an equivalent AND group
 export const splitRowLevelPermissionRuleFieldRestrictions = (
   rules: RowLevelPermissionRuleInputWithFieldRestrictions[],
 ): {

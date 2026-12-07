@@ -1,4 +1,6 @@
-import { buildRowLevelPermissionRuleFieldPermissionInputs } from 'src/engine/metadata-modules/role/tools/utils/build-row-level-permission-rule-field-permission-inputs.util';
+/* @license Enterprise */
+
+import { buildRowLevelPermissionRuleFieldPermissionInputs } from 'src/engine/metadata-modules/row-level-permission-predicate/utils/build-row-level-permission-rule-field-permission-inputs.util';
 
 const OBJECT_ID = '00000000-0000-4000-8000-000000000000';
 const RULE_ID = '11111111-1111-4111-8111-111111111111';
@@ -119,6 +121,47 @@ describe('buildRowLevelPermissionRuleFieldPermissionInputs', () => {
         rowLevelPermissionPredicateGroupId: ROOT_GROUP_ID,
         canReadFieldValue: false,
         canUpdateFieldValue: null,
+      },
+      {
+        objectMetadataId: OBJECT_ID,
+        fieldMetadataId: AMOUNT_FIELD_ID,
+        rowLevelPermissionPredicateGroupId: OLD_GROUP_ID,
+        canReadFieldValue: null,
+        canUpdateFieldValue: null,
+      },
+    ]);
+  });
+
+  it('should keep a field hidden on another root group when only its lock is listed', () => {
+    expect(
+      buildRowLevelPermissionRuleFieldPermissionInputs({
+        objectMetadataId: OBJECT_ID,
+        fieldRestrictions: [
+          {
+            rowLevelPermissionRuleId: RULE_ID,
+            rootPredicateGroupId: ROOT_GROUP_ID,
+            uneditableFieldMetadataIds: [AMOUNT_FIELD_ID],
+          },
+        ],
+        existingFieldPermissions: [
+          existingFieldPermission({
+            canReadFieldValue: null,
+            canUpdateFieldValue: false,
+          }),
+          existingFieldPermission({
+            rowLevelPermissionPredicateGroupId: OLD_GROUP_ID,
+            canReadFieldValue: false,
+            canUpdateFieldValue: null,
+          }),
+        ],
+      }),
+    ).toEqual([
+      {
+        objectMetadataId: OBJECT_ID,
+        fieldMetadataId: AMOUNT_FIELD_ID,
+        rowLevelPermissionPredicateGroupId: ROOT_GROUP_ID,
+        canReadFieldValue: false,
+        canUpdateFieldValue: false,
       },
       {
         objectMetadataId: OBJECT_ID,
