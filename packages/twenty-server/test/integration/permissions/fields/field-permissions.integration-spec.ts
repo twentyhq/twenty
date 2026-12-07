@@ -300,6 +300,19 @@ describe('field permissions on person', () => {
       });
     });
 
+    it('denies grouping by it through a relation', async () => {
+      const response = await makeGraphqlApiRequest(
+        groupByOperationFactory({
+          objectMetadataSingularName: 'opportunity',
+          objectMetadataPluralName: 'opportunities',
+          groupBy: [{ pointOfContact: { intro: true } }],
+        }),
+        readRestricted.token,
+      );
+
+      expectPermissionDenied(response.body.errors);
+    });
+
     it('denies ordering a group by by it through a relation', async () => {
       const response = await makeGraphqlApiRequest(
         groupByOperationFactory({
