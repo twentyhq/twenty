@@ -32,8 +32,6 @@ import { listMostRecentUnipileChats } from 'src/unipile/utils/list-most-recent-u
 import { listUnipileInboxIds } from 'src/unipile/utils/list-unipile-inbox-ids.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
-const LINKEDIN_PLAN_HISTORY_IMPORT_RETRY_LIMIT = 3;
-
 type LinkedinPlanHistoryImportResult = {
   status: 'CANCELLED' | 'PAUSED' | 'PLANNED';
   conversationCount?: number;
@@ -63,7 +61,6 @@ const pausePlanning = async ({
     logicFunctionUniversalIdentifier:
       LINKEDIN_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER,
     jobs: [{ jobId: planJobId, payload: nextPayload }],
-    retryLimit: LINKEDIN_PLAN_HISTORY_IMPORT_RETRY_LIMIT,
     delayMs,
   });
 
@@ -223,5 +220,6 @@ export default defineLogicFunction({
   description:
     'Lists the past LinkedIn conversations of a connection, most recent first, and starts importing their contacts one conversation after another.',
   timeoutSeconds: LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS,
+  retryLimit: 3,
   handler: linkedinPlanHistoryImportHandler,
 });

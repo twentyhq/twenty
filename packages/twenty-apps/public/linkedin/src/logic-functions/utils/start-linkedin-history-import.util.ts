@@ -7,8 +7,6 @@ import { saveLinkedinHistoryImportState } from 'src/logic-functions/utils/save-l
 import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-import-state.type';
 import { type LinkedinSettings } from 'src/types/linkedin-settings.type';
 
-const LINKEDIN_PLAN_HISTORY_IMPORT_RETRY_LIMIT = 3;
-
 export const startLinkedinHistoryImport = async ({
   connectedAccountId,
   settings,
@@ -38,7 +36,6 @@ export const startLinkedinHistoryImport = async ({
         payload: { connectedAccountId, runId: state.runId },
       },
     ],
-    retryLimit: LINKEDIN_PLAN_HISTORY_IMPORT_RETRY_LIMIT,
     delayMs,
   });
 

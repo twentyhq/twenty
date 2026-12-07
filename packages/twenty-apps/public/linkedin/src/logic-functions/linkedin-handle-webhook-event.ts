@@ -178,5 +178,7 @@ export default defineLogicFunction({
   description:
     'Imports new LinkedIn messages into the connection message channel and flags connections LinkedIn signed out.',
   timeoutSeconds: LINKEDIN_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
+  // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
+  retryLimit: 3,
   handler: linkedinHandleWebhookEventHandler,
 });

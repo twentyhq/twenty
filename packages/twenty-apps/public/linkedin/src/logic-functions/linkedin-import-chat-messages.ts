@@ -9,6 +9,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-attachment-deadline-margin-milliseconds.constant';
+import { LINKEDIN_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/linkedin-history-import-chat-job-retry-limit.constant';
 import { LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS } from 'src/constants/linkedin-history-import-timeout-seconds.constant';
 import { LINKEDIN_IMPORT_CHAT_MESSAGES_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinHistoryImportChatJobResult } from 'src/logic-functions/types/linkedin-history-import-chat-job-result.type';
@@ -134,6 +135,7 @@ export default defineLogicFunction({
   description:
     'Imports one page of messages of a past LinkedIn conversation, most recent first, then queues the next page.',
   timeoutSeconds: LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS,
+  retryLimit: LINKEDIN_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
   handler: linkedinImportChatMessagesHandler,
   onJobFailure: async ({
     payload,
