@@ -82,6 +82,7 @@ export class MetadataSharingService {
         metadataName: metadata.metadataName,
         metadataId: metadata.metadataId,
         sharedWithUserWorkspaceId,
+        applicationId: authContext.workspace.workspaceCustomApplicationId,
         createdByUserWorkspaceId: authContext.userWorkspaceId,
       },
       {

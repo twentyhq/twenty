@@ -10,6 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/workspace-related-entity.type';
 
@@ -40,8 +41,29 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
   })
   sharedWithUserWorkspace: Relation<UserWorkspaceEntity>;
 
+  @Index('IDX_METADATA_SHARE_APPLICATION_ID')
   @Column({ type: 'uuid' })
-  createdByUserWorkspaceId: string;
+  applicationId: string;
+
+  @ManyToOne(() => ApplicationEntity, { onDelete: 'CASCADE' })
+  @JoinColumn({
+    name: 'applicationId',
+    foreignKeyConstraintName: 'FK_METADATA_SHARE_APPLICATION_ID',
+  })
+  application: Relation<ApplicationEntity>;
+
+  @Column({ type: 'uuid', nullable: true })
+  createdByUserWorkspaceId: string | null;
+
+  @ManyToOne(() => UserWorkspaceEntity, {
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
+  @JoinColumn({
+    name: 'createdByUserWorkspaceId',
+    foreignKeyConstraintName: 'FK_METADATA_SHARE_CREATED_BY_USER_WORKSPACE',
+  })
+  createdBy: Relation<UserWorkspaceEntity> | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
