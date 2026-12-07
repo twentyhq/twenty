@@ -5,20 +5,20 @@ import { RECORD_FILTER_OPERATOR_NAMES } from 'src/engine/core-modules/record-cru
 type RecordFilter = Record<string, unknown>;
 
 const isSplittableFieldFilter = (value: unknown): value is RecordFilter => {
-  if (!isPlainObject(value)) {
+  if (!isPlainObject(value) || value.is === 'NULL') {
     return false;
   }
 
   const operators = Object.entries(value);
 
-  return (
-    operators.length > 1 &&
-    operators.every(
-      ([operatorName, operatorValue]) =>
-        RECORD_FILTER_OPERATOR_NAMES.has(operatorName) &&
-        !isPlainObject(operatorValue),
-    ) &&
-    value.is !== 'NULL'
+  if (operators.length < 2) {
+    return false;
+  }
+
+  return operators.every(
+    ([operatorName, operatorValue]) =>
+      RECORD_FILTER_OPERATOR_NAMES.has(operatorName) &&
+      !isPlainObject(operatorValue),
   );
 };
 
