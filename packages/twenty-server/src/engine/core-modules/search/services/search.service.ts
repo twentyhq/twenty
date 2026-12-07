@@ -585,7 +585,6 @@ export class SearchService {
         }),
       );
 
-      // Rank ties are ordered by object name, then record id, as in compareSearchRecords.
       if (objectNameSingular < lastObjectNameSingular) {
         return;
       }
