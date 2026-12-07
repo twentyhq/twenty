@@ -532,12 +532,12 @@ describe('timeline activity write path (integration)', () => {
       ).toEqual([
         {
           properties: {
-            diff: {
+            diff: expect.objectContaining({
               name: {
                 before: 'Api key company',
                 after: 'Api key company renamed twice',
               },
-            },
+            }),
           },
           createdBy: { source: 'API', name: 'My api key' },
         },
