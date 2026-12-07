@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { type ChipSelectionKeyDown } from '@/ui/input/types/ChipSelectionKeyDown';
 import { type ChipSelectionKeyDownResult } from '@/ui/input/types/ChipSelectionKeyDownResult';
 import { getChipSelectionKeyDownAction } from '@/ui/input/utils/getChipSelectionKeyDownAction';
@@ -28,7 +30,7 @@ export const useChipSelectionKeyDown = ({
       ...chipSelectionKeyDown,
       hasChips: chipKeys.length > 0,
       hasSelection: selectedChipIndices.length > 0,
-      hasSelectionFocus: selectionFocusIndex !== null,
+      hasSelectionFocus: isDefined(selectionFocusIndex),
     });
 
     switch (action) {

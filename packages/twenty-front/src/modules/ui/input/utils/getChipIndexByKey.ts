@@ -1,9 +1,14 @@
 import { isDefined } from 'twenty-shared/utils';
 
-export const getChipIndexByKey = (
-  chipKeys: string[],
-  chipKey: string | undefined,
-): number | null => {
+type GetChipIndexByKeyArgs = {
+  chipKeys: string[];
+  chipKey: string | undefined;
+};
+
+export const getChipIndexByKey = ({
+  chipKeys,
+  chipKey,
+}: GetChipIndexByKeyArgs): number | null => {
   if (!isDefined(chipKey)) {
     return null;
   }

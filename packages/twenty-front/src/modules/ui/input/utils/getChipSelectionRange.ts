@@ -2,11 +2,17 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ChipSelection } from '@/ui/input/types/ChipSelection';
 
-export const getChipSelectionRange = (
-  chipKeys: string[],
-  anchorIndex: number,
-  focusIndex: number,
-): ChipSelection | null => {
+type GetChipSelectionRangeArgs = {
+  chipKeys: string[];
+  anchorIndex: number;
+  focusIndex: number;
+};
+
+export const getChipSelectionRange = ({
+  chipKeys,
+  anchorIndex,
+  focusIndex,
+}: GetChipSelectionRangeArgs): ChipSelection | null => {
   const anchorKey = chipKeys[anchorIndex];
   const focusKey = chipKeys[focusIndex];
 
