@@ -43,7 +43,7 @@ msgid "\"{fieldName}\" received an invalid value."
 msgstr "\"{fieldName}\" recibió un valor no válido."
 
 #. js-lingui-id: fx2IXJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "\"{name}\" cannot be used in this visibility restriction"
 msgstr "\"{name}\" no se puede usar en esta restricción de visibilidad"
 
@@ -55,25 +55,25 @@ msgstr "\"{payloadKey}\" no es un campo válido del miembro del espacio de traba
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} no pertenece al objeto al que apunta {1}."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} no pertenece al objeto de este widget."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} debe ser un campo de relación de uno a muchos o de muchos a uno."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} debe ser un campo de relación de uno a muchos."
 
@@ -154,7 +154,7 @@ msgstr "Un elemento de menú de navegación de tipo {type} no se puede colocar d
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 msgid "A {type} navigation menu item cannot be placed inside the Home tab"
-msgstr ""
+msgstr "Un elemento de menú de navegación de {type} no puede colocarse dentro de la pestaña Inicio"
 
 #. js-lingui-id: OUcoW0
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -465,7 +465,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "Un elemento de navegación no puede incluir tanto una ruta como un objeto de destino de navegación"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "Un widget de relación anidada debe usar el diseño de tabla."
 
@@ -7055,7 +7055,7 @@ msgstr "Ocultar {objectLabelPlural} eliminados"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
 msgid "Home"
-msgstr ""
+msgstr "Inicio"
 
 #. js-lingui-id: 52iQDS
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
@@ -8280,6 +8280,7 @@ msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expe
 msgstr "viewUniversalIdentifier no válido para el widget de campos \"{widgetTitle}\". Se esperaba un UUID válido"
 
 #. js-lingui-id: PwvY87
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Invalid visibility restriction: {untranslatedErrorMessage}"
 msgstr "Restricción de visibilidad no válida: {untranslatedErrorMessage}"
@@ -14670,7 +14671,7 @@ msgstr "El canal de origen de la aplicación no coincide con el tipo esperado."
 #. js-lingui-id: oEUbkC
 #: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
 msgid "The app that owns this filter binding must change its field."
-msgstr ""
+msgstr "La aplicación propietaria de esta vinculación de filtro debe cambiar su campo."
 
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
@@ -14956,7 +14957,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "El campo \"{field}\" no puede ser actualizado. Por favor, contacte con su administrador de espacio de trabajo."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "No se pudo encontrar el campo configurado para este widget."
 
@@ -15134,7 +15135,7 @@ msgid "The members who wrote in the thread"
 msgstr "Los miembros que escribieron en el hilo"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "No se pudo encontrar el campo de relación anidada configurado para este widget."
 
@@ -15645,6 +15646,11 @@ msgstr "Esta clave API ha expirado. Por favor, cree una nueva."
 msgid "This API key has no role assigned."
 msgstr "Esta clave de API no tiene ningún rol asignado."
 
+#. js-lingui-id: 6ap+Sw
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app has no pending permissions to approve."
+msgstr "Esta aplicación no tiene permisos pendientes de aprobación."
+
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -15655,6 +15661,11 @@ msgstr "Esta aplicación requiere una versión más reciente del servidor de Twe
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
 msgstr "Esta aplicación requiere una versión más reciente de la que este espacio de trabajo ha terminado de actualizar. Inténtalo de nuevo cuando la actualización del espacio de trabajo haya finalizado."
+
+#. js-lingui-id: 4GLXWa
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
+msgstr "Esta aplicación se actualizó desde que revisaste sus permisos. Revísalos de nuevo antes de aprobarlos."
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts
@@ -15852,6 +15863,11 @@ msgstr "Esta conversación es demasiado larga para el modelo. Inicia un nuevo hi
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "Esta conversación está esperando una solicitud anterior. Envía tu mensaje cuando se responda o se complete."
+
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr "Este modo de visualización no está disponible para el campo seleccionado."
 
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
@@ -16454,6 +16470,11 @@ msgstr "Esta versión no es superior a la versión actualmente desplegada. Por f
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This version of the application is already installed in this workspace."
 msgstr "Esta versión de la aplicación ya está instalada en este espacio de trabajo."
+
+#. js-lingui-id: QjHLXv
+#: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
+msgid "This view was not found."
+msgstr "No se encontró esta vista."
 
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
@@ -18155,7 +18176,7 @@ msgid "ViewId is required to create a view sort."
 msgstr "ViewId es necesario para crear un orden de vista."
 
 #. js-lingui-id: 6TF7+T
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "No se puede leer la restricción de visibilidad"
 
@@ -18180,7 +18201,7 @@ msgid "Visibility restriction field was not found on the related object"
 msgstr "No se encontró el campo de restricción de visibilidad en el objeto relacionado"
 
 #. js-lingui-id: N6vpsk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction has too many conditions"
 msgstr "La restricción de visibilidad tiene demasiadas condiciones"
 

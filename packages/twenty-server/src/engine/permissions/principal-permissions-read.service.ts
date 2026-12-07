@@ -162,7 +162,7 @@ export class PrincipalPermissionsReadService {
 
     return flatRoleMaps.byUniversalIdentifier[
       getWorkspaceMemberIndividualRoleUniversalIdentifier({
-        holder: { type: 'apiKeys' },
+        principal: { type: 'apiKeys' },
       })
     ]?.id;
   }

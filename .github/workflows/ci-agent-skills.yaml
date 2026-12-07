@@ -58,7 +58,7 @@ jobs:
 
           # The package path must scope discovery to the app skills; a listing that
           # also carries repository-wide skills means the source is wrong.
-          if grep -q 'syncable-entity' <<<"$LISTING"; then
+          if grep -qE 'qa-scout|ui-design' <<<"$LISTING"; then
             echo "::error::listing leaked internal contributor skills"
             exit 1
           fi

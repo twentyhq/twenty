@@ -10,7 +10,7 @@ const TRY_SHARED_LOCK_QUERY =
 describe('lockAgentChatChannelForThreadWriteOrThrow', () => {
   it('refuses while a deletion holds the channel', async () => {
     const query = jest.fn().mockResolvedValueOnce([{ isLocked: false }]);
-    const existsBy = jest.fn();
+    const existsBy = jest.fn().mockResolvedValueOnce(true);
 
     await expect(
       lockAgentChatChannelForThreadWriteOrThrow({
@@ -29,7 +29,31 @@ describe('lockAgentChatChannelForThreadWriteOrThrow', () => {
         [`agent-chat-channel-deletion:${WORKSPACE_ID}:${CHANNEL_ID}`],
       ],
     ]);
-    expect(existsBy).not.toHaveBeenCalled();
+    expect(existsBy.mock.calls).toEqual([[WORKSPACE_ID, { id: CHANNEL_ID }]]);
+  });
+
+  it('refuses a channel that is gone while its cleanup holds the lock', async () => {
+    const query = jest.fn().mockResolvedValueOnce([{ isLocked: false }]);
+    const existsBy = jest.fn().mockResolvedValueOnce(false);
+
+    await expect(
+      lockAgentChatChannelForThreadWriteOrThrow({
+        transactionScope: { executeRawQuery: query },
+        channelRepository: { existsBy },
+        workspaceId: WORKSPACE_ID,
+        channelId: CHANNEL_ID,
+      }),
+    ).rejects.toEqual(
+      expect.objectContaining({ code: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND }),
+    );
+
+    expect(query.mock.calls).toEqual([
+      [
+        TRY_SHARED_LOCK_QUERY,
+        [`agent-chat-channel-deletion:${WORKSPACE_ID}:${CHANNEL_ID}`],
+      ],
+    ]);
+    expect(existsBy.mock.calls).toEqual([[WORKSPACE_ID, { id: CHANNEL_ID }]]);
   });
 
   it('refuses once the channel row is gone', async () => {

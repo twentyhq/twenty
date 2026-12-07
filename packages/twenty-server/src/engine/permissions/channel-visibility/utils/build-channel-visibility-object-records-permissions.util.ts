@@ -9,11 +9,11 @@ import { v5 } from 'uuid';
 import { type CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
-import { type WorkspaceMemberIndividualRoleHolder } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
 import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
 
 export const buildChannelVisibilityObjectRecordsPermissions = ({
-  holder,
+  principal,
   channels,
   objectUniversalIdentifier,
   associationRelationFieldUniversalIdentifier,
@@ -21,7 +21,7 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
   unreadableFieldUniversalIdentifiersByVisibility,
   canUpdateRecords,
 }: {
-  holder: WorkspaceMemberIndividualRoleHolder;
+  principal: WorkspaceMemberIndividualRolePrincipal;
   channels: (Pick<
     MessageChannelEntity | CalendarChannelEntity,
     'id' | 'visibility'
@@ -37,11 +37,11 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
   canUpdateRecords: boolean;
 }): ObjectRecordsPermissionsManifest => {
   const roleUniversalIdentifier =
-    getWorkspaceMemberIndividualRoleUniversalIdentifier({ holder });
+    getWorkspaceMemberIndividualRoleUniversalIdentifier({ principal });
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
-  const isOwnedByHolder = (channel: (typeof channels)[number]): boolean =>
-    holder.type === 'userWorkspace' &&
-    channel.connectedAccount?.userWorkspaceId === holder.userWorkspaceId;
+  const isOwnedByPrincipal = (channel: (typeof channels)[number]): boolean =>
+    principal.type === 'userWorkspace' &&
+    channel.connectedAccount?.userWorkspaceId === principal.userWorkspaceId;
 
   return {
     objectUniversalIdentifier,
@@ -50,7 +50,7 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
         const channelIds = channels
           .filter(
             (channel) =>
-              (isOwnedByHolder(channel)
+              (isOwnedByPrincipal(channel)
                 ? MessageChannelVisibility.SHARE_EVERYTHING
                 : channel.visibility) === visibility,
           )
