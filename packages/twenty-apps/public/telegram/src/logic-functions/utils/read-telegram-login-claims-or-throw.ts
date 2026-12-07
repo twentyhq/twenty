@@ -32,9 +32,12 @@ export const readTelegramLoginClaimsOrThrow = (
 
   const claims = decodeClaims(idToken);
 
+  const clientId = process.env[TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME];
+
   if (
+    !isNonEmptyString(clientId) ||
     claims.iss !== TELEGRAM_LOGIN_ISSUER ||
-    claims.aud !== process.env[TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME]
+    claims.aud !== clientId
   ) {
     throw new Error('The Telegram id_token was not issued for this bot');
   }
