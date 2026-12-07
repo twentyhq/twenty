@@ -47,15 +47,9 @@ export const SearchPickerOptions = <TOption,>({
     }
   };
 
-  return (
-    <>
-      <Dropdown.Search
-        aria-label={searchPlaceholder}
-        placeholder={searchPlaceholder}
-        value={searchTerm}
-        onValueChange={onSearchTermChange}
-      />
-      {isNonEmptyArray(options) ? (
+  const renderResults = () => {
+    if (isNonEmptyArray(options)) {
+      return (
         <Dropdown.Section>
           <Dropdown.SelectionGroup
             aria-label={ariaLabel}
@@ -74,11 +68,25 @@ export const SearchPickerOptions = <TOption,>({
             ))}
           </Dropdown.SelectionGroup>
         </Dropdown.Section>
-      ) : isSearching ? (
-        <Dropdown.Loading>{t('Searching…')}</Dropdown.Loading>
-      ) : (
-        <Dropdown.Empty>{emptyText}</Dropdown.Empty>
-      )}
+      );
+    }
+
+    if (isSearching) {
+      return <Dropdown.Loading>{t('Searching…')}</Dropdown.Loading>;
+    }
+
+    return <Dropdown.Empty>{emptyText}</Dropdown.Empty>;
+  };
+
+  return (
+    <>
+      <Dropdown.Search
+        aria-label={searchPlaceholder}
+        placeholder={searchPlaceholder}
+        value={searchTerm}
+        onValueChange={onSearchTermChange}
+      />
+      {renderResults()}
     </>
   );
 };
