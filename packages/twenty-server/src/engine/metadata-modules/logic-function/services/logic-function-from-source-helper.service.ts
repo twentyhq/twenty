@@ -177,7 +177,9 @@ export class LogicFunctionFromSourceHelperService {
       isDefined(flatLogicFunction.workflowActionTriggerSettings) ||
       isWorkflowActionOptionsLogicFunction({
         flatLogicFunction,
-        flatLogicFunctionMaps,
+        workflowActionCandidates: Object.values(
+          flatLogicFunctionMaps.byUniversalIdentifier,
+        ).filter(isDefined),
       })
     ) {
       return true;

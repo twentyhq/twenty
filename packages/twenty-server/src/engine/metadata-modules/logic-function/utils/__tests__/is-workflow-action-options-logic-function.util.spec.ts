@@ -1,5 +1,3 @@
-import { type FlatLogicFunctionMaps } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function-maps.type';
-import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { isWorkflowActionOptionsLogicFunction } from 'src/engine/metadata-modules/logic-function/utils/is-workflow-action-options-logic-function.util';
 
 const OPTIONS_FUNCTION = {
@@ -7,40 +5,33 @@ const OPTIONS_FUNCTION = {
   universalIdentifier: 'list-channels',
 };
 
-const buildMaps = (
-  workflowAction: Partial<FlatLogicFunction>,
-): Pick<FlatLogicFunctionMaps, 'byUniversalIdentifier'> => ({
-  byUniversalIdentifier: {
-    'post-message': {
-      applicationId: 'application-1',
-      deletedAt: null,
-      workflowActionTriggerSettings: {
-        inputSchema: [
-          {
-            type: 'object',
-            properties: {
-              channels: {
-                type: 'array',
-                items: {
-                  type: 'string',
-                  optionsLogicFunctionUniversalIdentifier: 'list-channels',
-                },
-              },
+const POST_MESSAGE_ACTION = {
+  applicationId: 'application-1',
+  deletedAt: null,
+  workflowActionTriggerSettings: {
+    inputSchema: [
+      {
+        type: 'object' as const,
+        properties: {
+          channels: {
+            type: 'array' as const,
+            items: {
+              type: 'string' as const,
+              optionsLogicFunctionUniversalIdentifier: 'list-channels',
             },
           },
-        ],
+        },
       },
-      ...workflowAction,
-    } as FlatLogicFunction,
+    ],
   },
-});
+};
 
 describe('isWorkflowActionOptionsLogicFunction', () => {
   it('should be true when a workflow action of the same application references the function', () => {
     expect(
       isWorkflowActionOptionsLogicFunction({
         flatLogicFunction: OPTIONS_FUNCTION,
-        flatLogicFunctionMaps: buildMaps({}),
+        workflowActionCandidates: [POST_MESSAGE_ACTION],
       }),
     ).toBe(true);
   });
@@ -52,7 +43,7 @@ describe('isWorkflowActionOptionsLogicFunction', () => {
           ...OPTIONS_FUNCTION,
           universalIdentifier: 'read-secrets',
         },
-        flatLogicFunctionMaps: buildMaps({}),
+        workflowActionCandidates: [POST_MESSAGE_ACTION],
       }),
     ).toBe(false);
   });
@@ -61,13 +52,10 @@ describe('isWorkflowActionOptionsLogicFunction', () => {
     expect(
       isWorkflowActionOptionsLogicFunction({
         flatLogicFunction: OPTIONS_FUNCTION,
-        flatLogicFunctionMaps: buildMaps({ applicationId: 'application-2' }),
-      }),
-    ).toBe(false);
-    expect(
-      isWorkflowActionOptionsLogicFunction({
-        flatLogicFunction: OPTIONS_FUNCTION,
-        flatLogicFunctionMaps: buildMaps({ deletedAt: '2026-01-01' }),
+        workflowActionCandidates: [
+          { ...POST_MESSAGE_ACTION, applicationId: 'application-2' },
+          { ...POST_MESSAGE_ACTION, deletedAt: '2026-01-01' },
+        ],
       }),
     ).toBe(false);
   });

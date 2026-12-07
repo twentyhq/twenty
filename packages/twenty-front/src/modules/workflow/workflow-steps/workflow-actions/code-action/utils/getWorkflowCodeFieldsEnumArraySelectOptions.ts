@@ -12,10 +12,10 @@ export const getWorkflowCodeFieldsEnumArraySelectOptions = ({
   selectedValues: unknown;
   dynamicEnumOptions?: SelectOption[];
 }): SelectOption[] => {
-  const enumSelectOptions = getWorkflowCodeFieldsEnumSelectOptions(
-    itemsProperty,
-    dynamicEnumOptions,
-  );
+  const enumSelectOptions = [
+    ...getWorkflowCodeFieldsEnumSelectOptions(itemsProperty),
+    ...(dynamicEnumOptions ?? []),
+  ];
 
   if (!isArray(selectedValues)) {
     return enumSelectOptions;

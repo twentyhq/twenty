@@ -20,6 +20,19 @@ describe('getWorkflowCodeFieldsEnumArraySelectOptions', () => {
     ]);
   });
 
+  it('should list the options loaded from the options logic function', () => {
+    expect(
+      getWorkflowCodeFieldsEnumArraySelectOptions({
+        itemsProperty: { type: 'string' },
+        selectedValues: ['C123', 'C999'],
+        dynamicEnumOptions: [{ value: 'C123', label: 'Sales' }],
+      }),
+    ).toEqual([
+      { value: 'C123', label: 'Sales' },
+      { value: 'C999', label: 'C999' },
+    ]);
+  });
+
   it('should only return the enum options for a variable', () => {
     expect(
       getWorkflowCodeFieldsEnumArraySelectOptions({
