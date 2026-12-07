@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { ChipInput } from 'twenty-ui/primitives/input';
+import { ChipsCombobox } from 'twenty-ui/primitives/input';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 
 import { type EmailRecipientResolution } from '@/activities/emails/recipients/hooks/useEmailRecipientsResolution';
@@ -67,7 +67,7 @@ export const EmailRecipientChip = ({
 
   return (
     <StyledContainer data-flashing={isFlashing}>
-      <ChipInput.Chip
+      <ChipsCombobox.Chip
         chipKey={getEmailRecipientKey(recipient.address)}
         title={title}
         isInvalid={isInvalid}
@@ -89,7 +89,7 @@ export const EmailRecipientChip = ({
         }
       >
         {label}
-      </ChipInput.Chip>
+      </ChipsCombobox.Chip>
     </StyledContainer>
   );
 };

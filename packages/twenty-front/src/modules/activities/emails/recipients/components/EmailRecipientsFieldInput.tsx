@@ -20,7 +20,7 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   Autocomplete,
   type AutocompleteInputProps,
-  ChipInput,
+  ChipsCombobox,
 } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
@@ -481,7 +481,7 @@ export const EmailRecipientsFieldInput = ({
   const recipientsInput = (
     <Autocomplete.Input
       key="email-recipients-input"
-      render={<ChipInput.Input hasFocusRing={false} />}
+      render={<ChipsCombobox.Input hasFocusRing={false} />}
       ref={inputRef}
       type="text"
       autoComplete="off"
@@ -548,7 +548,7 @@ export const EmailRecipientsFieldInput = ({
         >
           <Autocomplete.InputGroup
             render={
-              <ChipInput.Root
+              <ChipsCombobox.Root
                 render={
                   <StyledRowContainer
                     ref={droppableRef}

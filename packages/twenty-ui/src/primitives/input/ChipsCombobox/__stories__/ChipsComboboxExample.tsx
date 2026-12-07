@@ -2,28 +2,28 @@ import { useState } from 'react';
 
 import { Avatar } from '@ui/primitives/data-display/Avatar/Avatar';
 
-import { ChipInput } from '../ChipInput';
-import { type ChipInputExampleChip } from './ChipInputExampleChip';
+import { ChipsCombobox } from '../ChipsCombobox';
+import { type ChipsComboboxExampleChip } from './ChipsComboboxExampleChip';
 
-const DEFAULT_CHIPS: ChipInputExampleChip[] = [
+const DEFAULT_CHIPS: ChipsComboboxExampleChip[] = [
   { key: 'jane', label: 'Jane Austen' },
   { key: 'phil', label: 'Phil Schiler' },
   { key: 'jony', label: 'Jony Ive' },
 ];
 
-type ChipInputExampleProps = {
-  initialChips?: ChipInputExampleChip[];
+type ChipsComboboxExampleProps = {
+  initialChips?: ChipsComboboxExampleChip[];
   disabled?: boolean;
   isReadOnly?: boolean;
   onRemoveChips?: (chipKeys: string[]) => void;
 };
 
-export const ChipInputExample = ({
+export const ChipsComboboxExample = ({
   initialChips = DEFAULT_CHIPS,
   disabled = false,
   isReadOnly = false,
   onRemoveChips,
-}: ChipInputExampleProps) => {
+}: ChipsComboboxExampleProps) => {
   const [chips, setChips] = useState(initialChips);
 
   const getLabels = (chipKeys: string[]) =>
@@ -33,7 +33,7 @@ export const ChipInputExample = ({
       .join(', ');
 
   return (
-    <ChipInput.Root
+    <ChipsCombobox.Root
       aria-label="Recipients"
       chipKeys={chips.map(({ key }) => key)}
       disabled={disabled}
@@ -52,7 +52,7 @@ export const ChipInputExample = ({
       }
     >
       {chips.map(({ key, label, isInvalid }) => (
-        <ChipInput.Chip
+        <ChipsCombobox.Chip
           key={key}
           chipKey={key}
           isInvalid={isInvalid}
@@ -64,11 +64,11 @@ export const ChipInputExample = ({
           }
         >
           {label}
-        </ChipInput.Chip>
+        </ChipsCombobox.Chip>
       ))}
       {!isReadOnly && (
-        <ChipInput.Input aria-label="Add people" placeholder="Add people" />
+        <ChipsCombobox.Input aria-label="Add people" placeholder="Add people" />
       )}
-    </ChipInput.Root>
+    </ChipsCombobox.Root>
   );
 };

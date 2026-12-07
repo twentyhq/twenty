@@ -5,21 +5,21 @@ import { useState } from 'react';
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
-import { buildChipInputRange } from './buildChipInputRange';
-import { type ChipInputKeyDownResult } from './ChipInputKeyDownResult';
-import { type ChipInputSelection } from '../types/ChipInputSelection';
-import { getToggledChipInputSelection } from './getToggledChipInputSelection';
+import { buildChipsComboboxRange } from './buildChipsComboboxRange';
+import { type ChipsComboboxKeyDownResult } from './ChipsComboboxKeyDownResult';
+import { type ChipsComboboxSelection } from '../types/ChipsComboboxSelection';
+import { getToggledChipsComboboxSelection } from './getToggledChipsComboboxSelection';
 
-type UseChipInputSelectionArgs = {
+type UseChipsComboboxSelectionArgs = {
   chipKeys: string[];
   onRemoveChips?: (chipKeys: string[]) => void;
-  controlledSelection?: ChipInputSelection | null;
-  onSelectionChange?: (selection: ChipInputSelection | null) => void;
+  controlledSelection?: ChipsComboboxSelection | null;
+  onSelectionChange?: (selection: ChipsComboboxSelection | null) => void;
   getSelectionAnnouncement?: (selectedChipKeys: string[]) => string;
   getRemovalAnnouncement?: (removedChipKeys: string[]) => string;
 };
 
-type ChipInputKeyDownArgs = {
+type ChipsComboboxKeyDownArgs = {
   key: string;
   isShiftPressed: boolean;
   isRepeat: boolean;
@@ -27,25 +27,25 @@ type ChipInputKeyDownArgs = {
   isCaretAtStart: boolean;
 };
 
-const NOT_HANDLED: ChipInputKeyDownResult = { isHandled: false };
+const NOT_HANDLED: ChipsComboboxKeyDownResult = { isHandled: false };
 
-export const useChipInputSelection = ({
+export const useChipsComboboxSelection = ({
   chipKeys,
   onRemoveChips,
   controlledSelection,
   onSelectionChange,
   getSelectionAnnouncement,
   getRemovalAnnouncement,
-}: UseChipInputSelectionArgs) => {
+}: UseChipsComboboxSelectionArgs) => {
   const [selection, setSelectionState] =
-    useControlled<ChipInputSelection | null>({
+    useControlled<ChipsComboboxSelection | null>({
       controlled: controlledSelection,
       default: null,
-      name: doNotTranslate('ChipInput'),
+      name: doNotTranslate('ChipsCombobox'),
       state: 'selection',
     });
 
-  const setSelection = (nextSelection: ChipInputSelection | null) => {
+  const setSelection = (nextSelection: ChipsComboboxSelection | null) => {
     setSelectionState(nextSelection);
     onSelectionChange?.(nextSelection);
   };
@@ -64,19 +64,19 @@ export const useChipInputSelection = ({
   const focusIndex = findChipIndex(selection?.focusKey);
   const anchorIndex = findChipIndex(selection?.anchorKey);
 
-  const describeSelection = (nextSelection: ChipInputSelection | null) =>
+  const describeSelection = (nextSelection: ChipsComboboxSelection | null) =>
     isDefined(nextSelection)
       ? (getSelectionAnnouncement?.(nextSelection.keys) ?? '')
       : '';
 
-  const updateSelection = (nextSelection: ChipInputSelection | null) => {
+  const updateSelection = (nextSelection: ChipsComboboxSelection | null) => {
     setSelection(nextSelection);
     setAnnouncement(describeSelection(nextSelection));
   };
 
   const selectChipAtIndex = (chipIndex: number) => {
     updateSelection(
-      buildChipInputRange({
+      buildChipsComboboxRange({
         chipKeys,
         anchorIndex: chipIndex,
         focusIndex: chipIndex,
@@ -101,7 +101,7 @@ export const useChipInputSelection = ({
 
     if (isDefined(chipIndex)) {
       updateSelection(
-        buildChipInputRange({
+        buildChipsComboboxRange({
           chipKeys,
           anchorIndex: anchorIndex ?? chipIndex,
           focusIndex: chipIndex,
@@ -112,7 +112,7 @@ export const useChipInputSelection = ({
 
   const toggleChipSelection = (chipKey: string) => {
     if (isDefined(findChipIndex(chipKey))) {
-      updateSelection(getToggledChipInputSelection({ selection, chipKey }));
+      updateSelection(getToggledChipsComboboxSelection({ selection, chipKey }));
     }
   };
 
@@ -131,7 +131,7 @@ export const useChipInputSelection = ({
 
     onRemoveChips?.(selectedChipKeys);
 
-    const nextSelection = buildChipInputRange({
+    const nextSelection = buildChipsComboboxRange({
       chipKeys,
       anchorIndex: firstSelectedIndex - 1,
       focusIndex: firstSelectedIndex - 1,
@@ -184,7 +184,7 @@ export const useChipInputSelection = ({
     );
 
     updateSelection(
-      buildChipInputRange({
+      buildChipsComboboxRange({
         chipKeys,
         anchorIndex,
         focusIndex: nextFocusIndex,
@@ -199,7 +199,7 @@ export const useChipInputSelection = ({
     isRepeat,
     isInputEmpty,
     isCaretAtStart,
-  }: ChipInputKeyDownArgs): ChipInputKeyDownResult => {
+  }: ChipsComboboxKeyDownArgs): ChipsComboboxKeyDownResult => {
     const hasSelection = selectedChipKeys.length > 0;
     const isDeletionKey = key === 'Backspace' || key === 'Delete';
 

@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyArray } from 'twenty-shared/utils';
-import { ChipInput } from 'twenty-ui/primitives/input';
+import { ChipsCombobox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ComposerFieldRow } from '@/activities/components/ComposerFieldRow';
@@ -40,7 +40,7 @@ export const EmailRecipientsReadonlyFields = ({
       fieldId === 'to' || isNonEmptyArray(recipientsByFieldId[fieldId]),
   ).map((fieldId) => (
     <ComposerFieldRow key={fieldId} label={labelByFieldId[fieldId]}>
-      <ChipInput.Root
+      <ChipsCombobox.Root
         render={<StyledChips />}
         aria-label={labelByFieldId[fieldId]}
         readOnly
@@ -58,7 +58,7 @@ export const EmailRecipientsReadonlyFields = ({
             title={formatEmailRecipient(recipient)}
           />
         ))}
-      </ChipInput.Root>
+      </ChipsCombobox.Root>
     </ComposerFieldRow>
   ));
 };

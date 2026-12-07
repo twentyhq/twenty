@@ -1,8 +1,8 @@
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
-import { type ChipInputSelection } from '../types/ChipInputSelection';
+import { type ChipsComboboxSelection } from '../types/ChipsComboboxSelection';
 
-export const buildChipInputRange = ({
+export const buildChipsComboboxRange = ({
   chipKeys,
   anchorIndex,
   focusIndex,
@@ -10,7 +10,7 @@ export const buildChipInputRange = ({
   chipKeys: string[];
   anchorIndex: number;
   focusIndex: number;
-}): ChipInputSelection | null => {
+}): ChipsComboboxSelection | null => {
   const anchorKey = chipKeys[anchorIndex];
   const focusKey = chipKeys[focusIndex];
 

@@ -1,28 +1,28 @@
 ---
-title: ChipInput
+title: ChipsCombobox
 description: A text input that holds removable chips, with keyboard selection and screen reader announcements.
 ---
 
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
-import ChipInputReference from '/snippets/ui/generated/input/chip-input.mdx';
+import ChipsComboboxReference from '/snippets/ui/generated/input/chips-combobox.mdx';
 
-`ChipInput` puts chips and a text input on one wrapping line, for fields such as recipients, tags or filter values. It owns chip selection, the keyboard, and the announcements. Your application owns the chip list, the typed text, suggestions and persistence.
+`ChipsCombobox` puts chips and a text input on one wrapping line, for fields such as recipients, tags or filter values. It owns chip selection, the keyboard, and the announcements. Your application owns the chip list, the typed text, suggestions and persistence.
 
-`ChipInput` is a building block. When a component already covers your field, such as a recipient field, use that component instead of assembling the parts yourself.
+`ChipsCombobox` is a building block. When a component already covers your field, such as a recipient field, use that component instead of assembling the parts yourself.
 
 <StoryEmbed
-  storyId="ui-input-chipinput--display"
-  title="Chip input"
+  storyId="ui-input-chipscombobox--display"
+  title="Chips combobox"
   height={90}
 />
 
 ## Usage
 
-Pass the chip keys in visual order to `ChipInput.Root`, render one `ChipInput.Chip` per key, then `ChipInput.Input`. Remove the keys you receive in `onRemoveChips` from your own state.
+Pass the chip keys in visual order to `ChipsCombobox.Root`, render one `ChipsCombobox.Chip` per key, then `ChipsCombobox.Input`. Remove the keys you receive in `onRemoveChips` from your own state.
 
 ```tsx
 import { useState } from 'react';
-import { ChipInput } from 'twenty-ui/primitives/input';
+import { ChipsCombobox } from 'twenty-ui/primitives/input';
 
 const PEOPLE = [
   { key: 'jane', label: 'Jane Austen' },
@@ -39,7 +39,7 @@ export const RecipientsInput = () => {
       .join(', ');
 
   return (
-    <ChipInput.Root
+    <ChipsCombobox.Root
       aria-label="Recipients"
       chipKeys={people.map(({ key }) => key)}
       onRemoveChips={(removedChipKeys) =>
@@ -53,12 +53,12 @@ export const RecipientsInput = () => {
       getRemovalAnnouncement={(chipKeys) => `${getLabels(chipKeys)} removed.`}
     >
       {people.map(({ key, label }) => (
-        <ChipInput.Chip key={key} chipKey={key} removeLabel={`Remove ${label}`}>
+        <ChipsCombobox.Chip key={key} chipKey={key} removeLabel={`Remove ${label}`}>
           {label}
-        </ChipInput.Chip>
+        </ChipsCombobox.Chip>
       ))}
-      <ChipInput.Input aria-label="Add people" placeholder="Add people" />
-    </ChipInput.Root>
+      <ChipsCombobox.Input aria-label="Add people" placeholder="Add people" />
+    </ChipsCombobox.Root>
   );
 };
 ```
@@ -82,18 +82,18 @@ A held Backspace or Delete never reaches the chips, so clearing typed text canno
 
 The root is a group; name it with `aria-label` or `aria-labelledby`, and label the input separately. Selection is announced through a polite status region. `getSelectionAnnouncement` and `getRemovalAnnouncement` return the announced text, so your application supplies translated strings. Each remove button takes its accessible name from `removeLabel`, and a chip without `removeLabel` has no remove button.
 
-The input shows the standard focus outline. Pass `hasFocusRing={false}` to `ChipInput.Input` only when the surrounding field already shows focus.
+The input shows the standard focus outline. Pass `hasFocusRing={false}` to `ChipsCombobox.Input` only when the surrounding field already shows focus.
 
 ## Suggestions
 
-To add a suggestion list, render the root through `Autocomplete.InputGroup` and pass `ChipInput.Input` to the `render` prop of `Autocomplete.Input`. See [Autocomplete](/ui/primitives/input/autocomplete).
+To add a suggestion list, render the root through `Autocomplete.InputGroup` and pass `ChipsCombobox.Input` to the `render` prop of `Autocomplete.Input`. See [Autocomplete](/ui/primitives/input/autocomplete).
 
 <StoryEmbed
-  storyId="ui-input-chipinput--with-suggestions"
-  title="Chip input with suggestions"
+  storyId="ui-input-chipscombobox--with-suggestions"
+  title="Chips combobox with suggestions"
   height={220}
 />
 
 ## Props
 
-<ChipInputReference />
+<ChipsComboboxReference />

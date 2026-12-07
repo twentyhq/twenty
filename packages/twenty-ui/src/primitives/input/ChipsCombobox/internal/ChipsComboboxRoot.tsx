@@ -8,10 +8,10 @@ import { type KeyboardEvent, type MouseEvent, useRef } from 'react';
 import { VisuallyHidden } from '@ui/primitives/accessibility/components/VisuallyHidden';
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 
-import styles from '../ChipInput.module.scss';
-import { type ChipInputRootProps } from '../types/ChipInputRootProps';
-import { ChipInputContext } from './ChipInputContext';
-import { useChipInputSelection } from './useChipInputSelection';
+import styles from '../ChipsCombobox.module.scss';
+import { type ChipsComboboxRootProps } from '../types/ChipsComboboxRootProps';
+import { ChipsComboboxContext } from './ChipsComboboxContext';
+import { useChipsComboboxSelection } from './useChipsComboboxSelection';
 
 const IME_PROCESS_KEY_CODE = 229;
 const RIGHT_TO_LEFT_KEY_BY_KEY: Record<string, string | undefined> = {
@@ -19,7 +19,7 @@ const RIGHT_TO_LEFT_KEY_BY_KEY: Record<string, string | undefined> = {
   ArrowRight: doNotTranslate('ArrowLeft'),
 };
 
-export const ChipInputRoot = ({
+export const ChipsComboboxRoot = ({
   chipKeys,
   onRemoveChips,
   selection,
@@ -34,7 +34,7 @@ export const ChipInputRoot = ({
   children,
   onMouseDown,
   ...props
-}: ChipInputRootProps) => {
+}: ChipsComboboxRootProps) => {
   const direction = useDirection();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -48,7 +48,7 @@ export const ChipInputRoot = ({
     clearChipSelection,
     removeChips,
     handleKeyDown,
-  } = useChipInputSelection({
+  } = useChipsComboboxSelection({
     chipKeys,
     onRemoveChips,
     controlledSelection: selection,
@@ -134,7 +134,7 @@ export const ChipInputRoot = ({
   });
 
   return (
-    <ChipInputContext.Provider
+    <ChipsComboboxContext.Provider
       value={{
         inputRef,
         disabled,
@@ -149,6 +149,6 @@ export const ChipInputRoot = ({
       }}
     >
       {element}
-    </ChipInputContext.Provider>
+    </ChipsComboboxContext.Provider>
   );
 };

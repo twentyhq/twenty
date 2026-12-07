@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { type ChipInputSelection } from 'twenty-ui/primitives/input';
+import { type ChipsComboboxSelection } from 'twenty-ui/primitives/input';
 
 import { type EmailRecipient } from '@/activities/emails/recipients/types/EmailRecipient';
 import { formatEmailRecipient } from '@/activities/emails/recipients/utils/formatEmailRecipient';
@@ -25,9 +25,8 @@ export const useEmailRecipientsField = ({
 }: UseEmailRecipientsFieldArgs) => {
   const [inputValue, setInputValue] = useState('');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [chipSelection, setChipSelection] = useState<ChipInputSelection | null>(
-    null,
-  );
+  const [chipSelection, setChipSelection] =
+    useState<ChipsComboboxSelection | null>(null);
   const [chipFlash, setChipFlash] = useState<ChipFlash | null>(null);
 
   const isEditing = editingIndex !== null;

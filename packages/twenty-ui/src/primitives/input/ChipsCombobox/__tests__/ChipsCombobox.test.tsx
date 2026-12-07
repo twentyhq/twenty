@@ -6,7 +6,7 @@ import { runComponentConformance } from '@test-utilities/conformance/runComponen
 
 import { DirectionProvider } from '@ui/primitives/layout/DirectionProvider/DirectionProvider';
 
-import { ChipInput } from '../ChipInput';
+import { ChipsCombobox } from '../ChipsCombobox';
 
 const CHIPS = [
   { key: 'a', label: 'Ada' },
@@ -32,7 +32,7 @@ const setup = ({
 
   render(
     <DirectionProvider direction={direction}>
-      <ChipInput.Root
+      <ChipsCombobox.Root
         aria-label="Recipients"
         chipKeys={CHIPS.map(({ key }) => key)}
         disabled={disabled}
@@ -44,16 +44,16 @@ const setup = ({
         getRemovalAnnouncement={(chipKeys) => `${getLabels(chipKeys)} removed`}
       >
         {CHIPS.map(({ key, label }) => (
-          <ChipInput.Chip
+          <ChipsCombobox.Chip
             key={key}
             chipKey={key}
             removeLabel={`Remove ${label}`}
           >
             {label}
-          </ChipInput.Chip>
+          </ChipsCombobox.Chip>
         ))}
-        <ChipInput.Input aria-label="Add people" />
-      </ChipInput.Root>
+        <ChipsCombobox.Input aria-label="Add people" />
+      </ChipsCombobox.Root>
     </DirectionProvider>,
   );
 
@@ -70,17 +70,17 @@ beforeAll(() => {
 });
 
 runComponentConformance({
-  name: 'ChipInput.Root',
+  name: 'ChipsCombobox.Root',
   element: (
-    <ChipInput.Root chipKeys={[]} onRemoveChips={() => undefined}>
-      <ChipInput.Input aria-label="Add people" />
-    </ChipInput.Root>
+    <ChipsCombobox.Root chipKeys={[]} onRemoveChips={() => undefined}>
+      <ChipsCombobox.Input aria-label="Add people" />
+    </ChipsCombobox.Root>
   ),
   refInstanceOf: HTMLDivElement,
   renderPropTagName: 'div',
 });
 
-describe('ChipInput', () => {
+describe('ChipsCombobox', () => {
   it('selects the last chip on the first Backspace and removes it on the second', async () => {
     const { user, onRemoveChips, input, status } = setup();
 
@@ -281,17 +281,17 @@ describe('ChipInput', () => {
     const onSelectionChange = vi.fn();
 
     render(
-      <ChipInput.Root
+      <ChipsCombobox.Root
         aria-label="Recipients"
         chipKeys={['a', 'b']}
         selection={{ anchorKey: 'a', focusKey: 'a', keys: ['a'] }}
         onSelectionChange={onSelectionChange}
         onRemoveChips={onRemoveChips}
       >
-        <ChipInput.Chip chipKey="a">Ada</ChipInput.Chip>
-        <ChipInput.Chip chipKey="b">Bob</ChipInput.Chip>
-        <ChipInput.Input aria-label="Add people" />
-      </ChipInput.Root>,
+        <ChipsCombobox.Chip chipKey="a">Ada</ChipsCombobox.Chip>
+        <ChipsCombobox.Chip chipKey="b">Bob</ChipsCombobox.Chip>
+        <ChipsCombobox.Input aria-label="Add people" />
+      </ChipsCombobox.Root>,
     );
 
     await user.click(screen.getByRole('textbox', { name: 'Add people' }));
@@ -307,16 +307,20 @@ describe('ChipInput', () => {
     const onSelectionChange = vi.fn();
 
     render(
-      <ChipInput.Root
+      <ChipsCombobox.Root
         aria-label="Recipients"
         chipKeys={['a']}
         onSelectionChange={onSelectionChange}
       >
-        <ChipInput.Chip chipKey="a" selectOnClick={false} onClick={onChipClick}>
+        <ChipsCombobox.Chip
+          chipKey="a"
+          selectOnClick={false}
+          onClick={onChipClick}
+        >
           Ada
-        </ChipInput.Chip>
-        <ChipInput.Input aria-label="Add people" />
-      </ChipInput.Root>,
+        </ChipsCombobox.Chip>
+        <ChipsCombobox.Input aria-label="Add people" />
+      </ChipsCombobox.Root>,
     );
 
     await user.click(screen.getByText('Ada'));

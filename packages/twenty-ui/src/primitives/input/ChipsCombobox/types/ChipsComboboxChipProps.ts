@@ -2,7 +2,7 @@ import { type useRender } from '@base-ui/react/use-render';
 
 import { type ChipProps } from '@ui/primitives/data-display/Chip/types/ChipProps';
 
-export type ChipInputChipProps = Omit<
+export type ChipsComboboxChipProps = Omit<
   useRender.ComponentProps<'div'>,
   'color'
 > &

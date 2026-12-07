@@ -4,15 +4,15 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Autocomplete } from '@ui/primitives/input/Autocomplete/Autocomplete';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 
-import { ChipInput } from '../ChipInput';
-import { ChipInputExample } from './ChipInputExample';
+import { ChipsCombobox } from '../ChipsCombobox';
+import { ChipsComboboxExample } from './ChipsComboboxExample';
 
 const SUGGESTIONS = ['Tim Apple', 'Craig Federighi', 'Eddy Cue'];
 
-const meta: Meta<typeof ChipInputExample> = {
-  id: 'ui-input-chipinput',
-  title: 'UI/Input/ChipInput',
-  component: ChipInputExample,
+const meta: Meta<typeof ChipsComboboxExample> = {
+  id: 'ui-input-chipscombobox',
+  title: 'UI/Input/ChipsCombobox',
+  component: ChipsComboboxExample,
   decorators: [ComponentDecorator],
   parameters: {
     container: { width: 520 },
@@ -23,7 +23,7 @@ const meta: Meta<typeof ChipInputExample> = {
 
 export default meta;
 
-type Story = StoryObj<typeof ChipInputExample>;
+type Story = StoryObj<typeof ChipsComboboxExample>;
 
 export const Display: Story = {};
 
@@ -47,7 +47,7 @@ export const WithSuggestions: Story = {
     <Autocomplete.Root items={SUGGESTIONS} openOnInputClick>
       <Autocomplete.InputGroup
         render={
-          <ChipInput.Root
+          <ChipsCombobox.Root
             aria-label="Recipients"
             chipKeys={['jane']}
             onRemoveChips={fn()}
@@ -55,13 +55,13 @@ export const WithSuggestions: Story = {
           />
         }
       >
-        <ChipInput.Chip chipKey="jane" removeLabel="Remove Jane Austen">
+        <ChipsCombobox.Chip chipKey="jane" removeLabel="Remove Jane Austen">
           Jane Austen
-        </ChipInput.Chip>
+        </ChipsCombobox.Chip>
         <Autocomplete.Input
           aria-label="Add people"
           placeholder="Add people"
-          render={<ChipInput.Input />}
+          render={<ChipsCombobox.Input />}
         />
       </Autocomplete.InputGroup>
       <Autocomplete.Portal>

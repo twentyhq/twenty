@@ -1,14 +1,14 @@
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
-import { type ChipInputSelection } from '../types/ChipInputSelection';
+import { type ChipsComboboxSelection } from '../types/ChipsComboboxSelection';
 
-export const getToggledChipInputSelection = ({
+export const getToggledChipsComboboxSelection = ({
   selection,
   chipKey,
 }: {
-  selection: ChipInputSelection | null;
+  selection: ChipsComboboxSelection | null;
   chipKey: string;
-}): ChipInputSelection | null => {
+}): ChipsComboboxSelection | null => {
   if (!isDefined(selection)) {
     return { anchorKey: chipKey, focusKey: chipKey, keys: [chipKey] };
   }

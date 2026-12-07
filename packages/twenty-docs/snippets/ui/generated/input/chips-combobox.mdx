@@ -11,14 +11,14 @@
  *   npx nx generate:ui twenty-docs
  */}
 
-### ChipInput.Root
+### ChipsCombobox.Root
 
 <ParamField body="Root.children" type="ReactNode">
-  The chips, followed by `ChipInput.Input`.
+  The chips, followed by `ChipsCombobox.Input`.
 </ParamField>
 
 <ParamField body="Root.chipKeys" type="string[]" required>
-  Keys of the rendered chips, in visual order. Each `ChipInput.Chip` uses one of these keys.
+  Keys of the rendered chips, in visual order. Each `ChipsCombobox.Chip` uses one of these keys.
 </ParamField>
 
 <ParamField body="Root.className" type="string">
@@ -41,7 +41,7 @@
   Called with the keys to remove, from the keyboard or a chip remove button. The caller owns the chip list.
 </ParamField>
 
-<ParamField body="Root.onSelectionChange" type="((selection: ChipInputSelection | null) =&gt; void)">
+<ParamField body="Root.onSelectionChange" type="((selection: ChipsComboboxSelection | null) =&gt; void)">
   Called with the next selection, or `null` when it is cleared.
 </ParamField>
 
@@ -57,7 +57,7 @@
   Customizes the group root, for example an Autocomplete input group. Forward its props and ref.
 </ParamField>
 
-<ParamField body="Root.selection" type="ChipInputSelection | null">
+<ParamField body="Root.selection" type="ChipsComboboxSelection | null">
   Controlled selection. Pass `null` for no selection; omit to let the component own it.
 </ParamField>
 
@@ -65,7 +65,7 @@
   Inline styles applied to the group root.
 </ParamField>
 
-### ChipInput.Chip
+### ChipsCombobox.Chip
 
 <ParamField body="Chip.children" type="ReactNode">
   Chip label.
@@ -111,7 +111,7 @@
   Inline styles applied to the chip.
 </ParamField>
 
-### ChipInput.Input
+### ChipsCombobox.Input
 
 <ParamField body="Input.className" type="string | ((state: InputState) =&gt; string | undefined)">
   CSS class applied to the element, or a function that
@@ -147,7 +147,7 @@
 </ParamField>
 
 <ParamField body="Input.render" type="ReactElement&lt;unknown, string | JSXElementConstructor&lt;any&gt;&gt; | ComponentRenderFn&lt;HTMLProps, InputState&gt;">
-  Customizes the input. To add suggestions, pass `ChipInput.Input` to the `render` prop of `Autocomplete.Input` instead.
+  Customizes the input. To add suggestions, pass `ChipsCombobox.Input` to the `render` prop of `Autocomplete.Input` instead.
 </ParamField>
 
 <ParamField body="Input.size" type="&quot;md&quot; | &quot;sm&quot;">

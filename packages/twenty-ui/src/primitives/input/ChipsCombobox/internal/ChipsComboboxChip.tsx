@@ -6,24 +6,24 @@ import { IconX } from '@ui/icon';
 import { Chip } from '@ui/primitives/data-display/Chip/Chip';
 import { Button } from '@ui/primitives/input/Button/Button';
 
-import styles from '../ChipInput.module.scss';
-import { type ChipInputChipProps } from '../types/ChipInputChipProps';
-import { useChipInputContextOrThrow } from './useChipInputContextOrThrow';
+import styles from '../ChipsCombobox.module.scss';
+import { type ChipsComboboxChipProps } from '../types/ChipsComboboxChipProps';
+import { useChipsComboboxContextOrThrow } from './useChipsComboboxContextOrThrow';
 
-const CHIP_INPUT_CHIP_MAX_WIDTH = 240;
+const CHIPS_COMBOBOX_CHIP_MAX_WIDTH = 240;
 
-export const ChipInputChip = ({
+export const ChipsComboboxChip = ({
   chipKey,
   removeLabel,
   isInvalid = false,
   selectOnClick = true,
-  maxWidth = CHIP_INPUT_CHIP_MAX_WIDTH,
+  maxWidth = CHIPS_COMBOBOX_CHIP_MAX_WIDTH,
   className,
   children,
   onMouseDown,
   onClick,
   ...props
-}: ChipInputChipProps) => {
+}: ChipsComboboxChipProps) => {
   const {
     inputRef,
     disabled,
@@ -33,7 +33,7 @@ export const ChipInputChip = ({
     toggleChipSelection,
     extendChipSelectionTo,
     removeChip,
-  } = useChipInputContextOrThrow();
+  } = useChipsComboboxContextOrThrow();
 
   const isInteractive = !disabled && !readOnly;
 

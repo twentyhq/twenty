@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type RefObject } from 'react';
 
-export type ChipInputContextValue = {
+export type ChipsComboboxContextValue = {
   inputRef: RefObject<HTMLInputElement | null>;
   disabled: boolean;
   readOnly: boolean;

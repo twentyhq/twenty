@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { FormFieldRow } from 'twenty-ui/components/input';
 import { Avatar } from 'twenty-ui/primitives/data-display';
-import { Autocomplete, ChipInput } from 'twenty-ui/primitives/input';
+import { Autocomplete, ChipsCombobox } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
@@ -195,7 +195,7 @@ export const AiChatNewThreadRecipientField = () => {
       <FormFieldRow aria-label={t`Recipients`} contentPaddingInline={0}>
         <Autocomplete.InputGroup
           render={
-            <ChipInput.Root
+            <ChipsCombobox.Root
               render={
                 <StyledRecipients onMouseDown={handleRecipientsMouseDown} />
               }
@@ -207,19 +207,19 @@ export const AiChatNewThreadRecipientField = () => {
           }
         >
           {recipients.isAssistantParticipant && (
-            <ChipInput.Chip
+            <ChipsCombobox.Chip
               chipKey={AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID}
               startElement={<AiChatAssistantAvatar size={14} />}
               removeLabel={t`Remove ${assistantName}`}
             >
               {assistantName}
-            </ChipInput.Chip>
+            </ChipsCombobox.Chip>
           )}
           {recipientWorkspaceMembers.map((workspaceMember) => {
             const label = getWorkspaceMemberNameOrEmail(workspaceMember);
 
             return (
-              <ChipInput.Chip
+              <ChipsCombobox.Chip
                 key={workspaceMember.id}
                 chipKey={workspaceMember.id}
                 startElement={
@@ -234,11 +234,11 @@ export const AiChatNewThreadRecipientField = () => {
                 removeLabel={t`Remove ${label}`}
               >
                 {label}
-              </ChipInput.Chip>
+              </ChipsCombobox.Chip>
             );
           })}
           {isDefined(aiChatChannel) && (
-            <ChipInput.Chip
+            <ChipsCombobox.Chip
               chipKey={aiChatChannel.id}
               startElement={
                 <AiChatChannelIcon
@@ -249,7 +249,7 @@ export const AiChatNewThreadRecipientField = () => {
               removeLabel={t`Remove ${aiChatChannel.name}`}
             >
               {aiChatChannel.name}
-            </ChipInput.Chip>
+            </ChipsCombobox.Chip>
           )}
           <Autocomplete.Input
             ref={addRecipientsInputRef}
@@ -258,7 +258,7 @@ export const AiChatNewThreadRecipientField = () => {
             spellCheck={false}
             aria-label={t`Add people or a channel`}
             placeholder={t`Add people or a channel`}
-            render={<ChipInput.Input hasFocusRing={false} />}
+            render={<ChipsCombobox.Input hasFocusRing={false} />}
             onFocus={handleAddRecipientsInputFocus}
             onBlur={handleAddRecipientsInputBlur}
           />

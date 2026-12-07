@@ -1,12 +1,12 @@
-import { type ChipInputChipProps } from '../src/primitives/input/ChipInput/types/ChipInputChipProps';
-import { type ChipInputInputProps } from '../src/primitives/input/ChipInput/types/ChipInputInputProps';
-import { type ChipInputRootProps } from '../src/primitives/input/ChipInput/types/ChipInputRootProps';
+import { type ChipsComboboxChipProps } from '../src/primitives/input/ChipsCombobox/types/ChipsComboboxChipProps';
+import { type ChipsComboboxInputProps } from '../src/primitives/input/ChipsCombobox/types/ChipsComboboxInputProps';
+import { type ChipsComboboxRootProps } from '../src/primitives/input/ChipsCombobox/types/ChipsComboboxRootProps';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
 
-export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {
+export const CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS = {
   Root: {
     chipKeys:
-      'Keys of the rendered chips, in visual order. Each `ChipInput.Chip` uses one of these keys.',
+      'Keys of the rendered chips, in visual order. Each `ChipsCombobox.Chip` uses one of these keys.',
     onRemoveChips:
       'Called with the keys to remove, from the keyboard or a chip remove button. The caller owns the chip list.',
     selection:
@@ -21,13 +21,13 @@ export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {
       'Disables the input and remove buttons, and ignores chip keys and clicks.',
     readOnly:
       'Shows the chips without remove buttons and ignores chip keys and clicks.',
-    children: 'The chips, followed by `ChipInput.Input`.',
+    children: 'The chips, followed by `ChipsCombobox.Input`.',
     className: 'CSS class applied to the group root.',
     style: 'Inline styles applied to the group root.',
     ref: 'Ref forwarded to the group root div.',
     render:
       'Customizes the group root, for example an Autocomplete input group. Forward its props and ref.',
-  } satisfies Partial<Record<keyof ChipInputRootProps, string>>,
+  } satisfies Partial<Record<keyof ChipsComboboxRootProps, string>>,
   Chip: {
     chipKey: 'Key of this chip in the root `chipKeys`.',
     removeLabel:
@@ -42,7 +42,7 @@ export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {
     style: 'Inline styles applied to the chip.',
     ref: 'Ref forwarded to the chip div.',
     render: 'Customizes the chip element. Forward its props and ref.',
-  } satisfies Partial<Record<keyof ChipInputChipProps, string>>,
+  } satisfies Partial<Record<keyof ChipsComboboxChipProps, string>>,
   Input: {
     placeholder: 'Text shown after the last chip while the input is empty.',
     disabled: 'Disables the input. Defaults to the root `disabled` value.',
@@ -55,6 +55,6 @@ export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {
     ref: INPUT_PROP_DESCRIPTIONS.ref,
     onValueChange: INPUT_PROP_DESCRIPTIONS.onValueChange,
     render:
-      'Customizes the input. To add suggestions, pass `ChipInput.Input` to the `render` prop of `Autocomplete.Input` instead.',
-  } satisfies Partial<Record<keyof ChipInputInputProps, string>>,
+      'Customizes the input. To add suggestions, pass `ChipsCombobox.Input` to the `render` prop of `Autocomplete.Input` instead.',
+  } satisfies Partial<Record<keyof ChipsComboboxInputProps, string>>,
 };

@@ -2,11 +2,11 @@ import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 import { Input } from '@ui/primitives/input/Input/Input';
 import { mergeClassNames } from '@ui/utilities/internal/mergeClassNames';
 
-import styles from '../ChipInput.module.scss';
-import { type ChipInputInputProps } from '../types/ChipInputInputProps';
-import { useChipInputContextOrThrow } from './useChipInputContextOrThrow';
+import styles from '../ChipsCombobox.module.scss';
+import { type ChipsComboboxInputProps } from '../types/ChipsComboboxInputProps';
+import { useChipsComboboxContextOrThrow } from './useChipsComboboxContextOrThrow';
 
-export const ChipInputInput = ({
+export const ChipsComboboxInput = ({
   ref,
   className,
   disabled,
@@ -16,14 +16,14 @@ export const ChipInputInput = ({
   onChange,
   onBlur,
   ...props
-}: ChipInputInputProps) => {
+}: ChipsComboboxInputProps) => {
   const {
     inputRef,
     disabled: isRootDisabled,
     readOnly: isRootReadOnly,
     clearChipSelection,
     handleInputKeyDown,
-  } = useChipInputContextOrThrow();
+  } = useChipsComboboxContextOrThrow();
   const mergedRef = useMergedRefs(inputRef, ref);
 
   return (

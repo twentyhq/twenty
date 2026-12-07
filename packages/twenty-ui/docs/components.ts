@@ -5,7 +5,7 @@ import { TEXTAREA_PROP_DESCRIPTIONS } from './textareaPropDescriptions';
 import { INPUT_GROUP_PROP_DESCRIPTIONS } from './inputGroupPropDescriptions';
 import { FORM_FIELD_ROW_PROP_DESCRIPTIONS } from './formFieldRowPropDescriptions';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
-import { CHIP_INPUT_PART_PROP_DESCRIPTIONS } from './chipInputPartPropDescriptions';
+import { CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS } from './chipsComboboxPartPropDescriptions';
 import { COUNTRY_SELECT_PROP_DESCRIPTIONS } from './countrySelectPropDescriptions';
 import { COUNTRY_SELECT_PART_PROP_DESCRIPTIONS } from './countrySelectPartPropDescriptions';
 import { CURRENCY_PICKER_PART_PROP_DESCRIPTIONS } from './currencyPickerPartPropDescriptions';
@@ -607,12 +607,12 @@ export const DOCUMENTED_COMPONENTS = [
     },
   },
   {
-    name: 'ChipInput',
-    source: 'primitives/input/ChipInput/ChipInput.tsx',
+    name: 'ChipsCombobox',
+    source: 'primitives/input/ChipsCombobox/ChipsCombobox.tsx',
     entryPoint: 'twenty-ui/primitives/input',
-    slug: 'input/chip-input',
+    slug: 'input/chips-combobox',
     parts: ['Root', 'Chip', 'Input'],
-    partPropDescriptions: CHIP_INPUT_PART_PROP_DESCRIPTIONS,
+    partPropDescriptions: CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS,
     partPropDefaults: {
       Root: { disabled: 'false', readOnly: 'false' },
       Chip: { isInvalid: 'false', selectOnClick: 'true', maxWidth: '240' },

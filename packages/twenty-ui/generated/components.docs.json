@@ -6578,9 +6578,9 @@
     ]
   },
   {
-    "name": "ChipInput",
+    "name": "ChipsCombobox",
     "entryPoint": "twenty-ui/primitives/input",
-    "slug": "input/chip-input",
+    "slug": "input/chips-combobox",
     "props": [],
     "parts": [
       {
@@ -6591,14 +6591,14 @@
             "type": "ReactNode",
             "required": false,
             "defaultValue": null,
-            "description": "The chips, followed by `ChipInput.Input`."
+            "description": "The chips, followed by `ChipsCombobox.Input`."
           },
           {
             "name": "chipKeys",
             "type": "string[]",
             "required": true,
             "defaultValue": null,
-            "description": "Keys of the rendered chips, in visual order. Each `ChipInput.Chip` uses one of these keys."
+            "description": "Keys of the rendered chips, in visual order. Each `ChipsCombobox.Chip` uses one of these keys."
           },
           {
             "name": "className",
@@ -6637,7 +6637,7 @@
           },
           {
             "name": "onSelectionChange",
-            "type": "((selection: ChipInputSelection | null) => void)",
+            "type": "((selection: ChipsComboboxSelection | null) => void)",
             "required": false,
             "defaultValue": null,
             "description": "Called with the next selection, or `null` when it is cleared."
@@ -6665,7 +6665,7 @@
           },
           {
             "name": "selection",
-            "type": "ChipInputSelection | null",
+            "type": "ChipsComboboxSelection | null",
             "required": false,
             "defaultValue": null,
             "description": "Controlled selection. Pass `null` for no selection; omit to let the component own it."
@@ -6825,7 +6825,7 @@
             "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, InputState>",
             "required": false,
             "defaultValue": null,
-            "description": "Customizes the input. To add suggestions, pass `ChipInput.Input` to the `render` prop of `Autocomplete.Input` instead."
+            "description": "Customizes the input. To add suggestions, pass `ChipsCombobox.Input` to the `render` prop of `Autocomplete.Input` instead."
           },
           {
             "name": "size",
