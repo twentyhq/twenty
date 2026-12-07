@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconChevronRight } from 'twenty-ui/icon';
@@ -12,6 +13,7 @@ import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 const StyledRowLabel = styled.div<{ isError: boolean }>`
   color: ${({ isError }) =>
     isError ? themeCssVariables.font.color.danger : 'inherit'};
+  flex-shrink: 0;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.regular};
   line-height: ${themeCssVariables.text.lineHeight.md};
@@ -24,12 +26,22 @@ const StyledRowLabel = styled.div<{ isError: boolean }>`
   white-space: nowrap;
 `;
 
+const StyledLabelPrefix = styled.span`
+  color: var(
+    --thinking-step-prefix-color,
+    ${themeCssVariables.font.color.secondary}
+  );
+`;
+
 const StyledIconContainer = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.light};
   display: flex;
   justify-content: center;
-  min-width: calc(${themeCssVariables.icon.size.sm} * 1px);
+  min-width: var(
+    --thinking-step-icon-width,
+    calc(${themeCssVariables.icon.size.sm} * 1px)
+  );
 `;
 
 const StyledRowLabelContainer = styled.div`
@@ -64,7 +76,10 @@ const StyledChevronContainer = styled.div`
 const StyledRowContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
+
+  &[data-align-with-avatar] {
+    --thinking-step-icon-width: ${themeCssVariables.spacing[4]};
+  }
 `;
 
 const StyledRow = styled.div<{ isExpandable: boolean }>`
@@ -128,13 +143,20 @@ const StyledRowAction = styled.div`
 
 const StyledDetails = styled.div`
   padding-left: calc(
-    ${themeCssVariables.icon.size.sm} * 1px + ${themeCssVariables.spacing[2]}
+    var(
+        --thinking-step-icon-width,
+        calc(${themeCssVariables.icon.size.sm} * 1px)
+      ) +
+      ${themeCssVariables.spacing[2]}
   );
+  padding-top: ${themeCssVariables.spacing[1]};
 `;
 
 type ThinkingStepRowLayoutProps = {
   icon: ReactNode;
   label: string;
+  labelPrefix?: string;
+  shouldAlignWithAvatar?: boolean;
   isActive: boolean;
   detail?: ReactNode;
   isError?: boolean;
@@ -146,6 +168,8 @@ type ThinkingStepRowLayoutProps = {
 export const ThinkingStepRowLayout = ({
   icon,
   label,
+  labelPrefix,
+  shouldAlignWithAvatar,
   isActive,
   detail,
   details,
@@ -154,6 +178,12 @@ export const ThinkingStepRowLayout = ({
 }: ThinkingStepRowLayoutProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isExpandable = isDefined(details);
+  const hasLabelPrefix = isNonEmptyString(labelPrefix);
+  const labelWithPrefix = (
+    <>
+      <StyledLabelPrefix>{labelPrefix}</StyledLabelPrefix> {label}
+    </>
+  );
 
   const rowContent = (
     <>
@@ -165,7 +195,10 @@ export const ThinkingStepRowLayout = ({
               <StyledShimmeringLabel>{label}</StyledShimmeringLabel>
             ) : (
               <OverflowingTextWithTooltip
-                text={label}
+                text={hasLabelPrefix ? labelWithPrefix : label}
+                tooltipContent={
+                  hasLabelPrefix ? `${labelPrefix} ${label}`.trim() : label
+                }
                 tooltipDelay={TooltipDelay.shortDelay}
               />
             )}
@@ -189,7 +222,11 @@ export const ThinkingStepRowLayout = ({
       open={isExpanded}
       onOpenChange={setIsExpanded}
       render={
-        <StyledRowContainer data-thinking-step-row data-hover-card-ignore />
+        <StyledRowContainer
+          data-thinking-step-row
+          data-hover-card-ignore
+          data-align-with-avatar={shouldAlignWithAvatar || undefined}
+        />
       }
     >
       {isExpandable ? (
@@ -201,8 +238,8 @@ export const ThinkingStepRowLayout = ({
       )}
 
       {isExpandable && (
-        <Collapsible.Panel render={<StyledDetails />}>
-          {details}
+        <Collapsible.Panel>
+          <StyledDetails>{details}</StyledDetails>
         </Collapsible.Panel>
       )}
     </Collapsible.Root>

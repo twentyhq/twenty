@@ -1,6 +1,6 @@
 import { CommandMenuForMobile } from '@/command-menu/components/CommandMenuForMobile';
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 import { LogConsole } from '@/log-console/components/LogConsole';
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
 import { SidePanelPathUrlSyncEffect } from '@/side-panel/routing/components/SidePanelPathUrlSyncEffect';
@@ -62,8 +62,9 @@ export const MainAppLayoutWithSidePanel = () => {
 
   return (
     <StyledRow>
-      <RouteContextStoreProvider />
+      <RouteContextStoreEffects />
       <SidePanelPathUrlSyncEffect />
+      {/* TODO(bosiraphael): mount each pane under its own context store instance id once split view ships */}
       <StyledMainColumn>
         <StyledContent>
           <Outlet />

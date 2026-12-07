@@ -1,6 +1,6 @@
 ---
 title: Oggetti personalizzati
-description: Come gli oggetti standard e personalizzati memorizzano i dati in Venti.
+description: Come gli oggetti personalizzati vengono archiviati e gestiti dal backend.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -9,38 +9,31 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Gli oggetti sono strutture che permettono di memorizzare dati (record, attributi e valori) specifici di un'organizzazione. Twenty offre sia oggetti standard che personalizzati.
 
-Gli oggetti standard sono oggetti integrati con un set di attributi disponibili per tutti gli utenti. Esempi di oggetti standard in Twenty includono Company e Person. Gli oggetti standard hanno campi standard che sono inoltre disponibili per tutti gli utenti di Twenty, come Company.displayName.
+Gli oggetti standard sono oggetti integrati con un set di attributi disponibili per tutti gli utenti. Esempi di oggetti standard in Twenty includono Company e Person. Gli oggetti standard hanno campi standard che sono inoltre disponibili per tutti gli utenti di Twenty, come Company.name.
 
-Gli oggetti personalizzati sono oggetti che puoi creare per memorizzare informazioni uniche per la tua organizzazione. Non sono integrati; i membri del tuo workspace possono creare e personalizzare oggetti personalizzati per contenere informazioni non adatte per gli oggetti standard.
+Gli oggetti personalizzati sono oggetti che puoi creare per memorizzare informazioni uniche per la tua organizzazione. Non sono integrati; i membri del tuo workspace possono creare e personalizzare oggetti personalizzati per contenere informazioni non adatte per gli oggetti standard. Anche le app possono definire i propri oggetti.
 
-## Schema di alto livello
+## Metadati e dati
 
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/custom-object-schema.png" alt="Schema di alto livello" />
-</div>
+Twenty mantiene separata la descrizione degli oggetti dai relativi record:
 
-<br />
+* I **metadati** risiedono nello schema `core`, condiviso da tutti gli spazi di lavoro. Le tabelle principali sono `objectMetadata` e `fieldMetadata`, insieme a viste, indici, ruoli e altre entità di metadati. Ogni riga di metadati appartiene a uno spazio di lavoro e a un'applicazione: l'applicazione standard, l'applicazione personalizzata dello spazio di lavoro o un'app installata.
+* I **record** risiedono in uno schema Postgres dedicato per ogni spazio di lavoro (`workspace_<id>`). Ogni oggetto ha la propria tabella, con una colonna per ogni campo (i campi composti come `ADDRESS` utilizzano diverse colonne). Le tabelle degli oggetti personalizzati hanno il prefisso `_`, ad esempio `_rocket`.
 
-## Come funziona
+## Creazione di un oggetto
 
-Gli oggetti personalizzati derivano da tabelle di metadati che determinano la forma, il nome e il tipo degli oggetti. Tutte queste informazioni sono presenti nello schema di metadati, composto da tabelle:
+Quando un utente crea un oggetto nelle Impostazioni o chiama la mutazione `createOneObject` sull'API `/metadata`:
 
-* **DataSource**: Dettagli su dove sono presenti i dati.
-* **Oggetto**: Descrive l'oggetto e si collega a una DataSource.
-* **Campo**: Delinea i campi di un Oggetto e si collega all'Oggetto.
+1. `ObjectMetadataService` trasforma l'input in entità piatte: l'oggetto, i relativi campi predefiniti e, per gli oggetti dello spazio di lavoro, una vista iniziale e una voce del menu di navigazione.
+2. Il sistema di migrazione dello spazio di lavoro (`engine/workspace-manager/workspace-migration`) convalida queste modifiche rispetto ai metadati esistenti, crea azioni di migrazione e le esegue. Questo scrive le righe di metadati e crea la tabella, le colonne e gli indici nello schema dello spazio di lavoro.
+3. L'esecutore invalida le mappe delle entità piatte memorizzate nella cache e incrementa la versione dei metadati dello spazio di lavoro, in modo che lo schema GraphQL venga rigenerato alla richiesta successiva.
 
-Per aggiungere un oggetto personalizzato, il membro del workspace interrogherà l'API /metadata. Questo aggiorna i metadati di conseguenza e calcola uno schema GraphQL basato sui metadati, memorizzandolo in una cache GQL per un uso successivo.
+L'aggiunta, l'aggiornamento o l'eliminazione di campi segue lo stesso percorso.
 
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/add-custom-objects.jpeg" alt="Interroga l'API /metadata per aggiungere oggetti personalizzati" />
-</div>
+## Interrogazione dei record
 
-<br />
+I record vengono letti e scritti tramite gli endpoint `/graphql` e `/rest`. Lo schema GraphQL dello spazio di lavoro viene generato dai metadati memorizzati nella cache e ogni richiesta passa attraverso gli esecutori di query comuni in `engine/api/common`, che utilizzano l'ORM dello spazio di lavoro (`engine/twenty-orm`) per applicare le autorizzazioni ed eseguire SQL.
 
-Per recuperare i dati, il processo consiste nel effettuare interrogazioni tramite l'endpoint /graphql e passarle tramite il Query Resolver.
-
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/custom-object-schema.png" alt="Interroga l'endpoint /graphql per recuperare dati" />
-</div>
+Consulta [Architettura delle cartelle](/it/developers/contribute/capabilities/backend-development/folder-architecture-server) per sapere dove si trova ogni parte.
 
 <PageBanner illustration="card-page-objects" />

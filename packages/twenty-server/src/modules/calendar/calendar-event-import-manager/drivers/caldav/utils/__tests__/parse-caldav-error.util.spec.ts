@@ -1,3 +1,5 @@
+import { AxiosError, CanceledError } from 'axios';
+
 import { parseCalDAVError } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/utils/parse-caldav-error.util';
 import { CalendarEventImportDriverExceptionCode } from 'src/modules/calendar/calendar-event-import-manager/drivers/exceptions/calendar-event-import-driver.exception';
 
@@ -40,6 +42,71 @@ describe('parseCalDAVError', () => {
         'Invalid credentials: PROPFIND https://dav.example.com/ returned 401 Unauthorized',
         CalendarEventImportDriverExceptionCode.INSUFFICIENT_PERMISSIONS,
       );
+    });
+  });
+
+  describe('network failures', () => {
+    it('maps the axios error from a dual-stack connect timeout to TEMPORARY_ERROR', () => {
+      const ipv4Error = Object.assign(
+        new Error('connect ETIMEDOUT 185.125.25.28:443'),
+        { code: 'ETIMEDOUT' },
+      );
+      const ipv6Error = Object.assign(
+        new Error('connect ENETUNREACH 2001:1600:0:aaaa::2:d:443'),
+        { code: 'ENETUNREACH' },
+      );
+      const aggregateError = Object.assign(new Error(''), {
+        name: 'AggregateError',
+        errors: [ipv4Error, ipv6Error],
+        code: 'ETIMEDOUT',
+      });
+
+      const exception = parseCalDAVError(
+        AxiosError.from(aggregateError, undefined),
+      );
+
+      expect(exception.code).toBe(
+        CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+      );
+      expect(exception.message).toBe(
+        'connect ETIMEDOUT 185.125.25.28:443; connect ENETUNREACH 2001:1600:0:aaaa::2:d:443',
+      );
+    });
+
+    it('maps the request timeout abort to TEMPORARY_ERROR', () => {
+      expect(parseCalDAVError(new CanceledError()).code).toBe(
+        CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+      );
+    });
+
+    it.each([
+      'ECONNREFUSED',
+      'ECONNRESET',
+      'EHOSTUNREACH',
+      'EAI_AGAIN',
+      'ENOTFOUND',
+    ])('maps the %s axios error to TEMPORARY_ERROR', (code) => {
+      expect(
+        parseCalDAVError(new AxiosError(`network failure ${code}`, code)).code,
+      ).toBe(CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR);
+    });
+
+    it('maps the undici "fetch failed" error by the code on its cause', () => {
+      const error = Object.assign(new TypeError('fetch failed'), {
+        cause: Object.assign(new Error('other side closed'), {
+          code: 'UND_ERR_SOCKET',
+        }),
+      });
+
+      expect(parseCalDAVError(error).code).toBe(
+        CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+      );
+    });
+
+    it('keeps an HTTP-level axios error that is not a transport failure as UNKNOWN', () => {
+      expect(
+        parseCalDAVError(new AxiosError('Bad request', 'ERR_BAD_REQUEST')).code,
+      ).toBe(CalendarEventImportDriverExceptionCode.UNKNOWN);
     });
   });
 

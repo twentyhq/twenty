@@ -2,7 +2,7 @@ import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAt
 
 export const thinkingStepsIsExpandedFamilyState = createAtomFamilyState<
   boolean,
-  { messageId: string; renderItemIndex: number }
+  string
 >({
   key: 'thinkingStepsIsExpandedFamilyState',
   defaultValue: false,
