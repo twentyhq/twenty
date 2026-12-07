@@ -8,6 +8,30 @@ const storyIds = new Set([
 ]);
 
 describe('checkStoryEmbeds', () => {
+  it('reads headings that carry a custom anchor', () => {
+    expect(
+      checkStoryEmbeds({
+        content: `## Variantes {#variants}
+
+<StoryEmbed storyId="ui-input-input--display" title="Input example" />`,
+        storyIds,
+        displayStoryIds: new Set(['ui-input-input--display']),
+        requireDisplay: true,
+      }),
+    ).toEqual([]);
+  });
+
+  it('keeps line numbers after a heading with a custom anchor', () => {
+    expect(
+      checkStoryEmbeds({
+        content: `## Variantes {#variants}
+
+<StoryEmbed storyId="removed-story" />`,
+        storyIds,
+      }),
+    ).toEqual(['Line 3: Storybook story "removed-story" does not exist.']);
+  });
+
   it('requires a preview on a component guide', () => {
     expect(
       checkStoryEmbeds({ content: '# Input', storyIds, requireDisplay: true }),
