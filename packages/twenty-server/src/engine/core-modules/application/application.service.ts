@@ -225,7 +225,38 @@ export class ApplicationService {
     return flatApplication;
   }
 
-  async getReadableApplications(
+  async findManyInstalledFlatApplicationsVisibleToCaller(
+    authContext: WorkspaceAuthContext,
+  ): Promise<FlatApplication[]> {
+    const [flatApplications, visibleApplications] = await Promise.all([
+      this.findManyInstalledFlatApplications(authContext.workspace.id),
+      this.getApplicationsVisibleToCaller(authContext),
+    ]);
+
+    return flatApplications.filter(
+      ({ id }) =>
+        visibleApplications.type === 'all' ||
+        visibleApplications.applicationId === id,
+    );
+  }
+
+  async isApplicationVisibleToCaller({
+    authContext,
+    applicationId,
+  }: {
+    authContext: WorkspaceAuthContext;
+    applicationId: string;
+  }): Promise<boolean> {
+    const visibleApplications =
+      await this.getApplicationsVisibleToCaller(authContext);
+
+    return (
+      visibleApplications.type === 'all' ||
+      visibleApplications.applicationId === applicationId
+    );
+  }
+
+  private async getApplicationsVisibleToCaller(
     authContext: WorkspaceAuthContext,
   ): Promise<ReachableApplications> {
     const reachableApplications = getReachableApplications({

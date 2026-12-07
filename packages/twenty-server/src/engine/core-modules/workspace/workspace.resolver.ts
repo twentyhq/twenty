@@ -431,12 +431,11 @@ export class WorkspaceResolver {
           },
         );
 
-      const readableApplications =
-        await this.applicationService.getReadableApplications(authContext);
-
       if (
-        readableApplications.type === 'own' &&
-        readableApplications.applicationId !== workspaceCustomFlatApplication.id
+        !(await this.applicationService.isApplicationVisibleToCaller({
+          authContext,
+          applicationId: workspaceCustomFlatApplication.id,
+        }))
       ) {
         return null;
       }
@@ -453,21 +452,14 @@ export class WorkspaceResolver {
   @ResolveField(() => [ApplicationDTO])
   @UseGuards(NoPermissionGuard)
   async installedApplications(
-    @Parent() workspace: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationDTO[]> {
-    const [flatApplications, readableApplications] = await Promise.all([
-      this.applicationService.findManyInstalledFlatApplications(workspace.id),
-      this.applicationService.getReadableApplications(authContext),
-    ]);
+    const flatApplications =
+      await this.applicationService.findManyInstalledFlatApplicationsVisibleToCaller(
+        authContext,
+      );
 
-    return flatApplications
-      .filter(
-        ({ id }) =>
-          readableApplications.type === 'all' ||
-          readableApplications.applicationId === id,
-      )
-      .map(fromFlatApplicationToApplicationDto);
+    return flatApplications.map(fromFlatApplicationToApplicationDto);
   }
 
   @ResolveField(() => BillingSubscriptionEntity, { nullable: true })
