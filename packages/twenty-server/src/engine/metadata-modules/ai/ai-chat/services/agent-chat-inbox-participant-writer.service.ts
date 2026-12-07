@@ -184,6 +184,7 @@ export class AgentChatInboxParticipantWriterService {
         await this.threadAccessService.recomputeThreadsAccess({
           workspaceId,
           threadIds: [threadId],
+          participantIds: identifiers.map(({ id }) => id),
           transactionScope: scope,
         });
       } else {
