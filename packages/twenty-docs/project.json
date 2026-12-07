@@ -45,6 +45,14 @@
         }
       }
     },
+    "check:links": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "yarn mintlify broken-links --check-anchors --files 'getting-started/**/*.mdx' 'user-guide/**/*.mdx' 'developers/**/*.mdx' 'ui/**/*.mdx'"
+      }
+    },
     "test": {
       "executor": "nx:run-commands",
       "options": {

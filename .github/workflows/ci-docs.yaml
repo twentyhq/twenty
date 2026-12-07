@@ -46,6 +46,9 @@ jobs:
       - name: Docs / Test
         run: npx nx test twenty-docs
 
+      - name: Docs / Broken links
+        run: npx nx check:links twenty-docs
+
       - name: Docs / Generated UI references
         run: npx nx check:ui twenty-docs
 
