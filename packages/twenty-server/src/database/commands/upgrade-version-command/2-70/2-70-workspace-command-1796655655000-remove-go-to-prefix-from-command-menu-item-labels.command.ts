@@ -1,6 +1,7 @@
 import groupBy from 'lodash.groupby';
 import { Command } from 'nest-commander';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
@@ -39,7 +40,7 @@ export class RemoveGoToPrefixFromCommandMenuItemLabelsCommand extends Provisione
       buildCommandMenuItemLabelWithoutGoToUpdates({
         commandMenuItems: Object.values(
           flatCommandMenuItemMaps.byUniversalIdentifier,
-        ),
+        ).filter(isDefined),
         now: new Date().toISOString(),
       });
 
@@ -64,22 +65,29 @@ export class RemoveGoToPrefixFromCommandMenuItemLabelsCommand extends Provisione
       applicationUniversalIdentifier,
       applicationCommandMenuItemsToUpdate,
     ] of Object.entries(commandMenuItemsToUpdateByApplication)) {
-      const validateAndBuildResult =
-        await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
-          {
-            shouldDeferActions: false,
-            isSystemBuild: true,
-            workspaceId,
-            applicationUniversalIdentifier,
-            allFlatEntityOperationByMetadataName: {
-              commandMenuItem: {
-                flatEntityToCreate: [],
-                flatEntityToDelete: [],
-                flatEntityToUpdate: applicationCommandMenuItemsToUpdate,
-              },
-            },
+      const migration = {
+        shouldDeferActions: false,
+        isSystemBuild: true,
+        workspaceId,
+        applicationUniversalIdentifier,
+        allFlatEntityOperationByMetadataName: {
+          commandMenuItem: {
+            flatEntityToCreate: [],
+            flatEntityToDelete: [],
+            flatEntityToUpdate: applicationCommandMenuItemsToUpdate,
           },
-        );
+        },
+      };
+
+      const validateAndBuildResult =
+        applicationUniversalIdentifier ===
+        TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+          ? await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
+              migration,
+            )
+          : await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+              migration,
+            );
 
       if (validateAndBuildResult.status === 'fail') {
         throw new WorkspaceMigrationBuilderException(validateAndBuildResult);

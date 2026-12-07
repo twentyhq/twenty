@@ -4,15 +4,15 @@ import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { buildCommandMenuItemLabelWithoutGoToUpdates } from 'src/database/commands/upgrade-version-command/2-70/utils/build-command-menu-item-label-without-go-to-updates.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
-import { NAVIGATION_INTERPOLATED_LABEL } from 'src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-universal-flat-command-menu-item.util';
-import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 
 const CREATED_AT = '2026-12-01T00:00:00.000Z';
 const NOW = '2026-12-07T00:00:00.000Z';
 const CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER = 'custom-application';
-
 const GO_TO_SECURITY_UNIVERSAL_IDENTIFIER =
-  STANDARD_COMMAND_MENU_ITEMS.goToSettingsSecurity.universalIdentifier;
+  '358e69b2-0789-44e2-add7-bdef68413be8';
+const GO_TO_APPS_PREFERENCES_UNIVERSAL_IDENTIFIER =
+  '447a65cc-8535-408e-9c48-db24affb7530';
+const OBJECT_NAVIGATION_LABEL = '{objectLabelPlural}';
 
 const buildCommandMenuItem = (
   overrides: Partial<FlatCommandMenuItem>,
@@ -67,36 +67,43 @@ const buildObjectNavigationCommandMenuItem = (
   });
 
 describe('buildCommandMenuItemLabelWithoutGoToUpdates', () => {
-  it('should move every standard Go to command still on its former label to the current standard label', () => {
-    const standardItemsOnFormerLabels = Object.values(
-      STANDARD_COMMAND_MENU_ITEMS,
-    ).map((definition) =>
-      buildCommandMenuItem({
-        universalIdentifier: definition.universalIdentifier,
-        label: `Go to ${definition.label}`,
-      }),
-    );
-
-    const updates = buildCommandMenuItemLabelWithoutGoToUpdates({
-      commandMenuItems: standardItemsOnFormerLabels,
-      now: NOW,
+  it('should drop the Go to prefix from standard Go to commands still on their former label', () => {
+    const goToSecurityItem = buildCommandMenuItem({
+      universalIdentifier: GO_TO_SECURITY_UNIVERSAL_IDENTIFIER,
+      label: 'Go to Security',
+    });
+    const goToAppsPreferencesItem = buildCommandMenuItem({
+      universalIdentifier: GO_TO_APPS_PREFERENCES_UNIVERSAL_IDENTIFIER,
+      label: 'Go to Apps preferences',
     });
 
-    const currentLabelByUniversalIdentifier = Object.fromEntries(
-      Object.values(STANDARD_COMMAND_MENU_ITEMS).map((definition) => [
-        definition.universalIdentifier,
-        definition.label,
-      ]),
-    );
+    expect(
+      buildCommandMenuItemLabelWithoutGoToUpdates({
+        commandMenuItems: [goToSecurityItem, goToAppsPreferencesItem],
+        now: NOW,
+      }),
+    ).toEqual([
+      { ...goToSecurityItem, label: 'Security', updatedAt: NOW },
+      {
+        ...goToAppsPreferencesItem,
+        label: 'Apps preferences',
+        updatedAt: NOW,
+      },
+    ]);
+  });
 
-    expect(updates).toHaveLength(17);
-
-    for (const update of updates) {
-      expect(update.label).toBe(
-        currentLabelByUniversalIdentifier[update.universalIdentifier],
-      );
-      expect(update.updatedAt).toBe(NOW);
-    }
+  it('should leave a Go to label on a standard command outside the renamed set untouched', () => {
+    expect(
+      buildCommandMenuItemLabelWithoutGoToUpdates({
+        commandMenuItems: [
+          buildCommandMenuItem({
+            universalIdentifier: 'another-standard-command',
+            label: 'Go to Security',
+          }),
+        ],
+        now: NOW,
+      }),
+    ).toEqual([]);
   });
 
   it('should leave a renamed or already migrated standard Go to command untouched', () => {
@@ -140,13 +147,13 @@ describe('buildCommandMenuItemLabelWithoutGoToUpdates', () => {
 
     expect(
       buildCommandMenuItemLabelWithoutGoToUpdates({
-        commandMenuItems: [customObjectNavigationItem, undefined],
+        commandMenuItems: [customObjectNavigationItem],
         now: NOW,
       }),
     ).toEqual([
       {
         ...customObjectNavigationItem,
-        label: NAVIGATION_INTERPOLATED_LABEL,
+        label: OBJECT_NAVIGATION_LABEL,
         updatedAt: NOW,
       },
     ]);
@@ -157,7 +164,7 @@ describe('buildCommandMenuItemLabelWithoutGoToUpdates', () => {
       buildCommandMenuItemLabelWithoutGoToUpdates({
         commandMenuItems: [
           buildObjectNavigationCommandMenuItem({
-            label: NAVIGATION_INTERPOLATED_LABEL,
+            label: OBJECT_NAVIGATION_LABEL,
           }),
           buildObjectNavigationCommandMenuItem({
             label: 'Open {objectLabelPlural}',

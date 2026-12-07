@@ -51,11 +51,10 @@ export const buildCommandMenuItemLabelWithoutGoToUpdates = ({
   commandMenuItems,
   now,
 }: {
-  commandMenuItems: (FlatCommandMenuItem | undefined)[];
+  commandMenuItems: FlatCommandMenuItem[];
   now: string;
 }): FlatCommandMenuItem[] =>
   commandMenuItems
-    .filter(isDefined)
     .filter(
       (commandMenuItem) =>
         isFormerStandardGoToLabel(commandMenuItem) ||
