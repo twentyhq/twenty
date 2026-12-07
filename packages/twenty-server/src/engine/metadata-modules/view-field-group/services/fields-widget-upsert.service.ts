@@ -381,9 +381,9 @@ export class FieldsWidgetUpsertService {
             isVisible: inputField.isVisible,
             position: inputField.position,
             viewFieldGroupId: newViewFieldGroupId,
-            ...(inputField.conditionalAvailability !== undefined
-              ? { conditionalAvailability: inputField.conditionalAvailability }
-              : {}),
+            ...(inputField.conditionalAvailability !== undefined && {
+              conditionalAvailability: inputField.conditionalAvailability,
+            }),
           },
           shouldOverride,
           callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
@@ -474,12 +474,9 @@ export class FieldsWidgetUpsertService {
                 isVisible: inputField.isVisible,
                 position: inputField.position,
                 viewFieldGroupId: inputGroup.id,
-                ...(inputField.conditionalAvailability !== undefined
-                  ? {
-                      conditionalAvailability:
-                        inputField.conditionalAvailability,
-                    }
-                  : {}),
+                ...(inputField.conditionalAvailability !== undefined && {
+                  conditionalAvailability: inputField.conditionalAvailability,
+                }),
               },
               shouldOverride,
               callerApplicationUniversalIdentifier:
@@ -698,9 +695,9 @@ export class FieldsWidgetUpsertService {
             isVisible: inputField.isVisible,
             position: inputField.position,
             viewFieldGroupId: null as string | null,
-            ...(inputField.conditionalAvailability !== undefined
-              ? { conditionalAvailability: inputField.conditionalAvailability }
-              : {}),
+            ...(inputField.conditionalAvailability !== undefined && {
+              conditionalAvailability: inputField.conditionalAvailability,
+            }),
           },
           shouldOverride,
           callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
@@ -764,11 +761,9 @@ export class FieldsWidgetUpsertService {
               isVisible: inputField.isVisible,
               position: inputField.position,
               viewFieldGroupId: null,
-              ...(inputField.conditionalAvailability !== undefined
-                ? {
-                    conditionalAvailability: inputField.conditionalAvailability,
-                  }
-                : {}),
+              ...(inputField.conditionalAvailability !== undefined && {
+                conditionalAvailability: inputField.conditionalAvailability,
+              }),
             },
             shouldOverride,
             callerApplicationUniversalIdentifier:
