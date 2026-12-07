@@ -21,10 +21,7 @@ import { type APP_LOCALES } from 'twenty-shared/translations';
 import { type ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
 import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
-import {
-  decodeCursor,
-  encodeCursorData,
-} from 'src/engine/api/common/utils/cursors.util';
+import { encodeCursorData } from 'src/engine/api/common/utils/cursors.util';
 import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
@@ -44,6 +41,7 @@ import {
   computeSearchCursorFilter,
   type SearchCursorFilter,
 } from 'src/engine/core-modules/search/utils/compute-search-cursor-filter';
+import { decodeSearchCursor } from 'src/engine/core-modules/search/utils/decode-search-cursor';
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
 import { hasCjkCharacters } from 'src/engine/core-modules/search/utils/has-cjk-characters';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -322,7 +320,7 @@ export class SearchService {
   }) {
     const cursorFilter = isNonEmptyString(after)
       ? computeSearchCursorFilter({
-          cursor: decodeCursor<SearchCursor>(after),
+          cursor: decodeSearchCursor(after),
           objectNameSingular: flatObjectMetadata.nameSingular,
         })
       : undefined;
