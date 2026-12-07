@@ -231,6 +231,8 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
+            naiveCorp.id,
+            cafeCorp.id,
             searchInput1Person.id,
             searchInput2Person.id,
             searchInput3Person.id,
@@ -240,8 +242,6 @@ describe('SearchResolver', () => {
             francoisPersonNoAccent.id,
             multiEmailPerson.id,
             multiPhonePerson.id,
-            naiveCorp.id,
-            cafeCorp.id,
             searchInput1Pet.id,
             searchInput2Pet.id,
             cjkPet.id,
@@ -393,17 +393,17 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
+            naiveCorp.id,
+            cafeCorp.id,
             searchInput1Person.id,
             searchInput2Person.id,
-            searchInput3Person.id,
-            josePerson.id,
           ],
           pageInfo: {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
               lastObjectNameSingular: 'person',
-              lastRecordId: josePerson.id,
+              lastRecordId: searchInput2Person.id,
             },
           },
         },
@@ -422,13 +422,13 @@ describe('SearchResolver', () => {
           limit: 2,
         },
         eval: {
-          orderedRecordIds: [searchInput1Person.id, searchInput2Person.id],
+          orderedRecordIds: [naiveCorp.id, cafeCorp.id],
           pageInfo: {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastObjectNameSingular: 'person',
-              lastRecordId: searchInput2Person.id,
+              lastObjectNameSingular: 'company',
+              lastRecordId: cafeCorp.id,
             },
           },
         },
@@ -753,9 +753,9 @@ describe('SearchResolver', () => {
         },
         eval: {
           orderedRecordIds: [
+            naiveCorp.id,
             francoisPerson.id,
             francoisPersonNoAccent.id,
-            naiveCorp.id,
             naivePet.id,
           ],
           pageInfo: {
