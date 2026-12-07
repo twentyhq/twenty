@@ -24,6 +24,14 @@ const buildService = (flatApplicationsById: Record<string, object>) =>
       }),
     } as never,
     {} as never,
+    {
+      findInstalledFlatApplication: jest
+        .fn()
+        .mockImplementation(
+          ({ applicationId }: { applicationId: string }) =>
+            flatApplicationsById[applicationId],
+        ),
+    } as never,
   );
 
 describe('AgentRunPersonaService', () => {
