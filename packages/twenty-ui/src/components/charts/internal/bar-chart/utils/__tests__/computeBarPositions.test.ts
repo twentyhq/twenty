@@ -1,10 +1,11 @@
 import { type BarChartEnrichedKey } from '@ui/components/charts/internal/bar-chart/types/BarChartEnrichedKey';
 import { computeBarPositions } from '@ui/components/charts/internal/bar-chart/utils/computeBarPositions';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
 
 describe('computeBarPositions', () => {
   const defaultMargins = { top: 20, right: 20, bottom: 40, left: 60 };
 
-  const redColorScheme = {
+  const redColorScheme: GraphColorScheme = {
     name: 'red',
     solid: 'redSolid',
     variations: [
@@ -36,7 +37,7 @@ describe('computeBarPositions', () => {
     ],
   };
 
-  const greenColorScheme = {
+  const greenColorScheme: GraphColorScheme = {
     name: 'green',
     solid: 'greenSolid',
     variations: [
