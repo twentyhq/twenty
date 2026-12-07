@@ -140,6 +140,31 @@ describe('compileFormulaExpression', () => {
     });
   });
 
+  it('should bind a count of the different values of a field', () => {
+    expect(compile('countUnique(pointOfContacts.age)')).toEqual({
+      isValid: true,
+      bindings: {
+        pointOfContacts: 'opportunity-point-of-contacts',
+        'pointOfContacts.age': 'person-age',
+      },
+    });
+  });
+
+  it('should bind the first and last values of a field', () => {
+    expect(
+      compile(
+        'last(pointOfContacts.age, pointOfContacts.isDecisionMaker) - first(pointOfContacts.age)',
+      ),
+    ).toEqual({
+      isValid: true,
+      bindings: {
+        pointOfContacts: 'opportunity-point-of-contacts',
+        'pointOfContacts.age': 'person-age',
+        'pointOfContacts.isDecisionMaker': 'person-is-decision-maker',
+      },
+    });
+  });
+
   it('should keep min and max of plain values as scalar functions', () => {
     expect(compile('max(amount.amountMicros, 0)')).toMatchObject({
       isValid: true,
@@ -339,6 +364,22 @@ describe('compileFormulaExpression', () => {
       isValid: false,
       errorCode: 'INVALID_AGGREGATE_ARGUMENT',
       errorParams: { functionName: 'join' },
+    });
+  });
+
+  it('should reject a countUnique of a relation instead of a field', () => {
+    expect(compile('countUnique(pointOfContacts)')).toMatchObject({
+      isValid: false,
+      errorCode: 'INVALID_AGGREGATE_ARGUMENT',
+      errorParams: { functionName: 'countUnique' },
+    });
+  });
+
+  it('should reject a first of a plain value', () => {
+    expect(compile('first(company.name)')).toMatchObject({
+      isValid: false,
+      errorCode: 'INVALID_AGGREGATE_ARGUMENT',
+      errorParams: { functionName: 'first' },
     });
   });
 

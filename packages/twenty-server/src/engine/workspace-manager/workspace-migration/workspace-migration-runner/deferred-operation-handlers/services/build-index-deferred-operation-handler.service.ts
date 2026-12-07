@@ -41,7 +41,7 @@ export class BuildIndexDeferredOperationHandlerService implements DeferredWorksp
     });
 
     if (!isDefined(flatIndexMetadata)) {
-      return 'payloadEntityNotFound';
+      return 'retryWithFreshMetadata';
     }
 
     const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({

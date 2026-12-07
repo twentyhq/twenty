@@ -1737,6 +1737,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -1790,7 +1791,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
               "description": "Equals",
@@ -1910,6 +1911,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals (ISO datetime)",
@@ -3079,6 +3081,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
   "additionalProperties": false,
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -3155,7 +3158,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
               "description": "Equals",
@@ -3275,6 +3278,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals (ISO datetime)",
@@ -4833,6 +4837,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -4886,7 +4891,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
               "description": "Equals",
@@ -5006,6 +5011,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals (ISO datetime)",
@@ -5696,6 +5702,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -5749,7 +5756,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
               "description": "Equals",
@@ -5869,6 +5876,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals (ISO datetime)",
@@ -7473,6 +7481,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -7857,6 +7866,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -7901,6 +7911,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -7945,6 +7956,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -8108,6 +8120,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -8662,6 +8675,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -8706,6 +8720,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -8750,6 +8765,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -8856,6 +8872,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -9059,6 +9076,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "description": "Filter by fields of related pet records (matches if at least one does)",
     },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -9103,6 +9121,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -9147,6 +9166,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -9250,6 +9270,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -9445,6 +9466,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -9489,6 +9511,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",
@@ -9533,6 +9556,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
           "description": "Equals",

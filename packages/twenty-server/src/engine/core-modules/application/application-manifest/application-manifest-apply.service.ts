@@ -77,6 +77,7 @@ export class ApplicationManifestApplyService {
     await this.applicationGrantRoleService.upsertGrantRole({
       workspaceId,
       applicationId: application.id,
+      isFirstInstall: isFirstApply,
       // A partial sync can leave the default role out: it then keeps the legacy treatment
       isRequestedRoleDeclaredWithLegacyProperties:
         !isDefined(requestedRole) ||

@@ -116,6 +116,8 @@ export const fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate =
       builtInSectionKey:
         createNavigationMenuItemInput.builtInSectionKey ?? null,
       visibleItemLimit: createNavigationMenuItemInput.visibleItemLimit ?? null,
+      conditionalAvailability:
+        createNavigationMenuItemInput.conditionalAvailability ?? null,
       icon: createNavigationMenuItemInput.icon ?? null,
       color: createNavigationMenuItemInput.color ?? null,
       position,

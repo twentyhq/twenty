@@ -64,5 +64,9 @@ export const buildCreateNavigationMenuItemInput = (
     input.color = draftItem.color;
   }
 
+  if (isDefined(draftItem.conditionalAvailability)) {
+    input.conditionalAvailability = draftItem.conditionalAvailability;
+  }
+
   return input;
 };
