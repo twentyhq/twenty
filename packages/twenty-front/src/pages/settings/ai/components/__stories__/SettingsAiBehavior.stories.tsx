@@ -235,7 +235,7 @@ export const AutoWithoutJev: Story = {
   play: async ({ canvasElement }) => {
     expect(
       await within(canvasElement).findByText(
-        "Auto relies on the Jev model, which this workspace can't use. Ada replies when mentioned, when no one else is in the chat, or to a follow-up on its last answer.",
+        'Auto relies on Jev model, not available in this workspace.',
       ),
     ).toBeVisible();
   },

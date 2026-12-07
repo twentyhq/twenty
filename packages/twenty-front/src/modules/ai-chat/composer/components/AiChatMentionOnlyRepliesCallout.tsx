@@ -1,5 +1,4 @@
 import { useLingui } from '@lingui/react/macro';
-import { SettingsPath } from 'twenty-shared/types';
 import { Callout } from 'twenty-ui/components/feedback';
 
 import { isJevAvailableInWorkspaceSelector } from '@/ai/states/selectors/isJevAvailableInWorkspaceSelector';
@@ -9,7 +8,6 @@ import { isAiChatMentionOnlyRepliesCalloutDismissedState } from '@/ai-chat/state
 import { useAiChatThreadMembers } from '@/ai-chat/threads/hooks/useAiChatThreadMembers';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -17,9 +15,7 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
   AiChatAssistantMode,
   FeatureFlagKey,
-  PermissionFlagType,
 } from '~/generated-metadata/graphql';
-import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 export const AiChatMentionOnlyRepliesCallout = () => {
   const { t } = useLingui();
@@ -40,10 +36,6 @@ export const AiChatMentionOnlyRepliesCallout = () => {
     isAiChatMentionOnlyRepliesCalloutDismissed,
     setIsAiChatMentionOnlyRepliesCalloutDismissed,
   ] = useAtomState(isAiChatMentionOnlyRepliesCalloutDismissedState);
-  const canEditAiSettings = useHasPermissionFlag(
-    PermissionFlagType.AI_SETTINGS,
-  );
-  const navigateSettings = useNavigateSettings();
   const { displayName: assistantName } = useAiChatAssistantProfile();
 
   if (
@@ -60,15 +52,7 @@ export const AiChatMentionOnlyRepliesCallout = () => {
     <Callout
       fullWidth
       status="info"
-      title={t`Mention @${assistantName} to get a reply`}
-      action={
-        canEditAiSettings && (
-          <Callout.Action
-            type="button"
-            onClick={() => navigateSettings(SettingsPath.AI)}
-          >{t`AI settings`}</Callout.Action>
-        )
-      }
+      title={t`Mention @${assistantName} to get a reply or update ${assistantName} participation behavior in settings`}
       closeLabel={t`Close`}
       onDismiss={() => setIsAiChatMentionOnlyRepliesCalloutDismissed(true)}
     />
