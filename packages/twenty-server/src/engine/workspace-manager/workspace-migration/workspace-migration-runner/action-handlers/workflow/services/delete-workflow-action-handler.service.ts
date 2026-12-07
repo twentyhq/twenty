@@ -41,7 +41,7 @@ export class DeleteWorkflowActionHandlerService extends WorkspaceMigrationRunner
     await metadataShareRepository.delete({
       workspaceId,
       metadataName: flatAction.metadataName,
-      entityId: flatAction.entityId,
+      metadataId: flatAction.entityId,
     });
 
     const workflowRepository =

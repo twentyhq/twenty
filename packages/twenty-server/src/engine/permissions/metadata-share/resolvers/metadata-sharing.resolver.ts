@@ -13,7 +13,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
 import {
   MetadataSharePrincipalInput,
-  MetadataShareTargetInput,
+  ShareableMetadataInput,
   MetadataSharingDTO,
 } from 'src/engine/permissions/metadata-share/dtos/metadata-sharing.dto';
 import { MetadataShareException } from 'src/engine/permissions/metadata-share/metadata-share.exception';
@@ -45,10 +45,10 @@ export class MetadataSharingResolver {
   ) {}
 
   @Query(() => MetadataSharingDTO)
-  metadataSharing(@Args('target') target: MetadataShareTargetInput) {
+  metadataSharing(@Args('metadata') metadata: ShareableMetadataInput) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.findMetadataSharing({
-        target,
+        metadata,
         authContext: this.getUserContext(),
       }),
     );
@@ -56,12 +56,12 @@ export class MetadataSharingResolver {
 
   @Mutation(() => MetadataSharingDTO)
   setMetadataShare(
-    @Args('target') target: MetadataShareTargetInput,
+    @Args('metadata') metadata: ShareableMetadataInput,
     @Args('principal') principal: MetadataSharePrincipalInput,
   ) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.setMetadataShare({
-        target,
+        metadata,
         principal,
         authContext: this.getUserContext(),
       }),
@@ -70,12 +70,12 @@ export class MetadataSharingResolver {
 
   @Mutation(() => MetadataSharingDTO)
   removeMetadataShare(
-    @Args('target') target: MetadataShareTargetInput,
+    @Args('metadata') metadata: ShareableMetadataInput,
     @Args('principal') principal: MetadataSharePrincipalInput,
   ) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.removeMetadataShare({
-        target,
+        metadata,
         principal,
         authContext: this.getUserContext(),
       }),
