@@ -1,6 +1,8 @@
+import { useControlled } from '@base-ui/utils/useControlled';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { buildChipInputRange } from './buildChipInputRange';
@@ -35,16 +37,16 @@ export const useChipInputSelection = ({
   getSelectionAnnouncement,
   getRemovalAnnouncement,
 }: UseChipInputSelectionArgs) => {
-  const [uncontrolledSelection, setUncontrolledSelection] =
-    useState<ChipInputSelection | null>(null);
-  const isControlled = controlledSelection !== undefined;
-  const selection = isControlled ? controlledSelection : uncontrolledSelection;
+  const [selection, setSelectionState] =
+    useControlled<ChipInputSelection | null>({
+      controlled: controlledSelection,
+      default: null,
+      name: doNotTranslate('ChipInput'),
+      state: 'selection',
+    });
 
   const setSelection = (nextSelection: ChipInputSelection | null) => {
-    if (!isControlled) {
-      setUncontrolledSelection(nextSelection);
-    }
-
+    setSelectionState(nextSelection);
     onSelectionChange?.(nextSelection);
   };
   const [announcement, setAnnouncement] = useState('');

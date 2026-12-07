@@ -1,12 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 
-type UseChipInputAnnouncementsArgs = {
+type UseRecipientChipAnnouncementsArgs = {
   getChipLabel: (chipKey: string) => string;
 };
 
-export const useChipInputAnnouncements = ({
+export const useRecipientChipAnnouncements = ({
   getChipLabel,
-}: UseChipInputAnnouncementsArgs) => {
+}: UseRecipientChipAnnouncementsArgs) => {
   const { t } = useLingui();
 
   const describeChips = (chipKeys: string[]) => {

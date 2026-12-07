@@ -41,7 +41,7 @@ import { isValidEmailRecipientAddress } from '@/activities/emails/recipients/uti
 import { parseEmailRecipients } from '@/activities/emails/recipients/utils/parseEmailRecipients';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { AutocompleteRoot } from '@/ui/input/components/AutocompleteRoot';
-import { useChipInputAnnouncements } from '@/ui/input/hooks/useChipInputAnnouncements';
+import { useRecipientChipAnnouncements } from '@/ui/input/hooks/useRecipientChipAnnouncements';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -149,7 +149,7 @@ export const EmailRecipientsFieldInput = ({
   } = useEmailRecipientsField({ recipients, onChange });
 
   const { getSelectionAnnouncement, getRemovalAnnouncement } =
-    useChipInputAnnouncements({
+    useRecipientChipAnnouncements({
       getChipLabel: (chipKey) => {
         const recipient = recipients[recipientKeys.indexOf(chipKey)];
 

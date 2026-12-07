@@ -126,7 +126,7 @@ export const useEmailRecipientsField = ({
       }),
     );
 
-    if (editingIndex !== null) {
+    if (isDefined(editingIndex)) {
       const removedBeforeEditedChip = recipientKeys
         .slice(0, editingIndex)
         .filter((recipientKey) => removedKeys.has(recipientKey)).length;

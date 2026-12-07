@@ -20,7 +20,7 @@ import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AutocompleteRoot } from '@/ui/input/components/AutocompleteRoot';
-import { useChipInputAnnouncements } from '@/ui/input/hooks/useChipInputAnnouncements';
+import { useRecipientChipAnnouncements } from '@/ui/input/hooks/useRecipientChipAnnouncements';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -83,7 +83,7 @@ export const AiChatNewThreadRecipientField = () => {
     ...(isDefined(aiChatChannel) ? [aiChatChannel.id] : []),
   ];
   const { getSelectionAnnouncement, getRemovalAnnouncement } =
-    useChipInputAnnouncements({
+    useRecipientChipAnnouncements({
       getChipLabel: (chipKey) => {
         if (chipKey === AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID) {
           return assistantName;
