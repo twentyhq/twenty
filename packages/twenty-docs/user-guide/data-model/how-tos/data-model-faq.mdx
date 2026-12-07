@@ -74,11 +74,15 @@ There is no required toggle on fields. On the Organization plan, add a [validati
 </Accordion>
 
 <Accordion title="Can I create formula fields?">
-Formula fields are coming in **H2 2026**. In the meantime, you can use workflows to calculate and update field values automatically.
+Yes. Formula fields are an Early Access feature: turn on **Formula fields** in **Settings → Community → Features** (see [Community Settings](/user-guide/settings/capabilities/community-settings)). Then open the settings of a Text, Number, True/False, Date, Date and Time, Select, Rating or Currency field and write an expression in its **Formula** section. The field computes its value from other fields on the record and its related records.
+
+For logic a formula can't express, you can still [use workflows](/user-guide/workflows/how-tos/crm-automations/formula-fields) to calculate and update field values.
 </Accordion>
 
 <Accordion title="Can I have nested fields in my objects?">
-Nested fields are coming in **H2 2026**. Currently, you can use workflows to bring field values from related objects. For example, to display a company's industry on a Person record, create a custom field on People and use a workflow to synchronize the value.
+To show a value from a related record, use **Summary columns**, an Early Access feature you can turn on in **Settings → Community → Features** (see [Community Settings](/user-guide/settings/capabilities/community-settings)). Summary columns add table columns that show a field of a related record, or count, total or list related records. A formula field can also read fields of related records.
+
+To store the value on the record itself, create a custom field and use a workflow to synchronize it. For example, to keep a company's industry on a Person record, create a custom field on People and copy the value with a workflow.
 </Accordion>
 
 <Accordion title="Can I reorder fields in objects?">
