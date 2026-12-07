@@ -3,7 +3,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   buildCallFieldCollisionRenameUpdates,
   buildCallObjectCollisionRenameUpdates,
-} from 'src/database/commands/upgrade-version-command/2-67/utils/build-call-metadata-collision-renames.util';
+} from 'src/database/commands/upgrade-version-command/2-71/utils/build-call-metadata-collision-renames.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
@@ -154,6 +154,41 @@ describe('call metadata collision renames', () => {
       }),
     ).toEqual([
       expect.objectContaining({ name: 'callOld', label: 'Call (Old)' }),
+    ]);
+  });
+
+  it('renames a custom field occupying the call join column on call recordings', () => {
+    const collidingField = {
+      universalIdentifier: 'custom-field',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.callRecording.universalIdentifier,
+      name: 'callId',
+      label: 'Call ID',
+    } as FlatFieldMetadata;
+    const sameNameOnAnotherObject = {
+      universalIdentifier: 'other-object-field',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.person.universalIdentifier,
+      name: 'callId',
+      label: 'Call ID',
+    } as FlatFieldMetadata;
+
+    expect(
+      buildCallFieldCollisionRenameUpdates({
+        flatFieldMetadataMaps: {
+          byUniversalIdentifier: {
+            'custom-field': collidingField,
+            'other-object-field': sameNameOnAnotherObject,
+          },
+        },
+        now: NOW,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        universalIdentifier: 'custom-field',
+        name: 'callIdOld',
+        label: 'Call ID (Old)',
+      }),
     ]);
   });
 

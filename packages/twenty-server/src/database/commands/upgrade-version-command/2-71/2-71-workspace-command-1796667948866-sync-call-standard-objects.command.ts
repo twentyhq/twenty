@@ -8,8 +8,8 @@ import { getStandardFlatEntitiesToCreateOrThrow } from 'src/database/commands/up
 import {
   buildCallFieldCollisionRenameUpdates,
   buildCallObjectCollisionRenameUpdates,
-} from 'src/database/commands/upgrade-version-command/2-67/utils/build-call-metadata-collision-renames.util';
-import { collectCallStandardUniversalIdentifiers } from 'src/database/commands/upgrade-version-command/2-67/utils/collect-call-standard-universal-identifiers.util';
+} from 'src/database/commands/upgrade-version-command/2-71/utils/build-call-metadata-collision-renames.util';
+import { collectCallStandardUniversalIdentifiers } from 'src/database/commands/upgrade-version-command/2-71/utils/collect-call-standard-universal-identifiers.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
@@ -34,9 +34,9 @@ const REQUIRED_OBJECT_NAMES = [
   'workspaceMember',
 ] as const;
 
-@RegisteredWorkspaceCommand('2.67.0', 1796658073393)
+@RegisteredWorkspaceCommand('2.71.0', 1796667948866)
 @Command({
-  name: 'upgrade:2-67:sync-call-standard-objects',
+  name: 'upgrade:2-71:sync-call-standard-objects',
   description:
     'Create the call, callParticipant and callTarget standard objects in existing workspaces',
 })
@@ -296,8 +296,7 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
     );
   }
 
-  // Colliding entities are custom or application-owned, so their rename goes
-  // through the side-effect engine to keep their engine-owned companions in sync.
+  // Collisions are custom metadata: the side-effect path keeps their companions in sync
   private async renameCollidingMetadata({
     workspaceId,
     applicationUniversalIdentifier,

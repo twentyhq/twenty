@@ -22,14 +22,15 @@ const CALL_OBJECT_NAMES = new Set<string>([
   'callTargets',
 ]);
 
+// callId is the join column of callRecording.call, so a field with that name blocks it too
 const CALL_RELATION_FIELD_DEFINITIONS = [
-  {
+  ...['call', 'callId'].map((name) => ({
     objectUniversalIdentifier:
       STANDARD_OBJECTS.callRecording.universalIdentifier,
     universalIdentifier:
       STANDARD_OBJECTS.callRecording.fields.call.universalIdentifier,
-    name: 'call',
-  },
+    name,
+  })),
   ...(['person', 'company', 'opportunity'] as const).map((objectName) => ({
     objectUniversalIdentifier: STANDARD_OBJECTS[objectName].universalIdentifier,
     universalIdentifier:
@@ -44,7 +45,7 @@ const CALL_RELATION_FIELD_DEFINITIONS = [
   })),
 ];
 
-const findAvailableName = ({
+const findAvailableNameOrThrow = ({
   baseName,
   takenNames,
 }: {
@@ -99,11 +100,11 @@ export const buildCallObjectCollisionRenameUpdates = ({
     )
     .map((objectMetadata) => ({
       ...objectMetadata,
-      nameSingular: findAvailableName({
+      nameSingular: findAvailableNameOrThrow({
         baseName: objectMetadata.nameSingular,
         takenNames,
       }),
-      namePlural: findAvailableName({
+      namePlural: findAvailableNameOrThrow({
         baseName: objectMetadata.namePlural,
         takenNames,
       }),
@@ -154,7 +155,7 @@ export const buildCallFieldCollisionRenameUpdates = ({
       )
       .map((fieldMetadata) => ({
         ...fieldMetadata,
-        name: findAvailableName({
+        name: findAvailableNameOrThrow({
           baseName: definition.name,
           takenNames:
             takenNamesByObjectUniversalIdentifier.get(
