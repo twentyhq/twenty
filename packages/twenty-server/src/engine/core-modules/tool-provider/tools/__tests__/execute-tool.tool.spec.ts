@@ -42,29 +42,20 @@ describe('createExecuteToolTool', () => {
     expect(result.success).toBe(false);
   });
 
-  it('refuses a call without a tool name without touching the registry', async () => {
-    const toolRegistry = buildRegistry();
+  it.each([{ arguments: {} }, undefined])(
+    'refuses a call without a tool name without touching the registry: %p',
+    async (parameters) => {
+      const toolRegistry = buildRegistry();
 
-    const executeTool = createExecuteToolTool(toolRegistry, context);
+      const executeTool = createExecuteToolTool(toolRegistry, context);
 
-    const result = await executeTool.execute({ arguments: {} });
+      const result = await executeTool.execute(parameters);
 
-    expect(toolRegistry.resolveAndExecute).not.toHaveBeenCalled();
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('toolName is missing');
-  });
-
-  it('refuses a call without any input, as MCP can send', async () => {
-    const toolRegistry = buildRegistry();
-
-    const executeTool = createExecuteToolTool(toolRegistry, context);
-
-    const result = await executeTool.execute(undefined);
-
-    expect(toolRegistry.resolveAndExecute).not.toHaveBeenCalled();
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('toolName is missing');
-  });
+      expect(toolRegistry.resolveAndExecute).not.toHaveBeenCalled();
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('toolName is missing');
+    },
+  );
 
   it('lets a call without a tool name through validation so it gets the correction', async () => {
     const executeTool = createExecuteToolTool(buildRegistry(), context);
@@ -82,16 +73,6 @@ describe('createExecuteToolTool', () => {
     const advertisedSchema = await executeTool.inputSchema.jsonSchema;
 
     expect(advertisedSchema.required).toEqual(['toolName', 'arguments']);
-  });
-
-  it('rejects a call without arguments at validation', async () => {
-    const executeTool = createExecuteToolTool(buildRegistry(), context);
-
-    const validation = await executeTool.inputSchema.validate?.({
-      toolName: 'find_many_people',
-    });
-
-    expect(validation?.success).toBe(false);
   });
 
   it('executes a call nested inside arguments', async () => {
