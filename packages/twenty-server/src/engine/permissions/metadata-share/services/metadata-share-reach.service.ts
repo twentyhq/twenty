@@ -21,7 +21,7 @@ export class MetadataShareReachService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  async filterVisibleToCaller<
+  async partitionByVisibilityToCaller<
     TPrivatableEntity extends PrivatableEntity & { id: string },
   >({
     workspaceId,
@@ -31,7 +31,7 @@ export class MetadataShareReachService {
     workspaceId: string;
     metadataName: ShareableMetadataName;
     privatableEntities: TPrivatableEntity[];
-  }): Promise<TPrivatableEntity[]> {
+  }): Promise<{ visible: TPrivatableEntity[]; hidden: TPrivatableEntity[] }> {
     const authContext = workspaceAuthContextStorage.getStore();
 
     const metadataIdsSharedWithCaller =
@@ -41,11 +41,21 @@ export class MetadataShareReachService {
         authContext,
       });
 
-    return privatableEntities.filter(
-      (privatableEntity) =>
+    const visible: TPrivatableEntity[] = [];
+    const hidden: TPrivatableEntity[] = [];
+
+    for (const privatableEntity of privatableEntities) {
+      if (
         isPrivatableEntityVisibleToCaller({ privatableEntity, authContext }) ||
-        metadataIdsSharedWithCaller.has(privatableEntity.id),
-    );
+        metadataIdsSharedWithCaller.has(privatableEntity.id)
+      ) {
+        visible.push(privatableEntity);
+      } else {
+        hidden.push(privatableEntity);
+      }
+    }
+
+    return { visible, hidden };
   }
 
   private async findMetadataIdsSharedWithCaller({

@@ -48,8 +48,8 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     flatWorkflows: FlatWorkflow[];
   }): Promise<FlatWorkflow[]> {
-    const flatWorkflowsVisibleToCaller =
-      await this.metadataShareReachService.filterVisibleToCaller({
+    const { visible: flatWorkflowsVisibleToCaller } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
         workspaceId,
         metadataName: ShareableMetadataName.WORKFLOW,
         privatableEntities: flatWorkflows,
@@ -417,20 +417,14 @@ export class CoreWorkflowAccessService {
       'id' | 'isPrivate' | 'createdByUserWorkspaceId'
     >[];
   }): Promise<void> {
-    const readableCoreWorkflows =
-      await this.metadataShareReachService.filterVisibleToCaller({
+    const { hidden: unreadableCoreWorkflows } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
         workspaceId,
         metadataName: ShareableMetadataName.WORKFLOW,
         privatableEntities: coreWorkflows,
       });
 
-    const readableCoreWorkflowIds = new Set(
-      readableCoreWorkflows.map(({ id }) => id),
-    );
-
-    const unreadableCoreWorkflow = coreWorkflows.find(
-      ({ id }) => !readableCoreWorkflowIds.has(id),
-    );
+    const [unreadableCoreWorkflow] = unreadableCoreWorkflows;
 
     if (isDefined(unreadableCoreWorkflow)) {
       throw this.buildPrivateCoreWorkflowException(unreadableCoreWorkflow.id);
