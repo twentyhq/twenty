@@ -19,6 +19,7 @@ import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -109,17 +110,17 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   const [debouncedSearchFilter] = useDebounce(searchFilter, 300);
 
   const normalizedDebouncedSearchFilter = normalizeSearchText(
-    debouncedSearchFilter ?? '',
+    debouncedSearchFilter,
   ).trim();
+  const debouncedSearchTerms = normalizedDebouncedSearchFilter.split(/\s+/);
 
-  // useSettingsAllRoles returns a new array on every render: key the server
-  // filter on the matching member ids so the query only changes with them.
+  // A string key, since useSettingsAllRoles returns a new array every render.
   const memberIdsWithMatchingRoleKey =
-    canReadRoles && normalizedDebouncedSearchFilter !== ''
+    canReadRoles && isNonEmptyString(normalizedDebouncedSearchFilter)
       ? roles
           .filter((role) =>
-            normalizeSearchText(role.label).includes(
-              normalizedDebouncedSearchFilter,
+            debouncedSearchTerms.some((term) =>
+              normalizeSearchText(role.label).includes(term),
             ),
           )
           .flatMap((role) => role.workspaceMembers.map((member) => member.id))
@@ -127,7 +128,7 @@ export const SettingsWorkspaceMembersTeamTab = () => {
       : '';
 
   const searchServerFilter = useMemo(() => {
-    if (normalizedDebouncedSearchFilter === '') {
+    if (!isNonEmptyString(normalizedDebouncedSearchFilter)) {
       return undefined;
     }
 
@@ -137,10 +138,11 @@ export const SettingsWorkspaceMembersTeamTab = () => {
       ['firstName', 'lastName'],
     );
 
-    const memberIdsWithMatchingRole =
-      memberIdsWithMatchingRoleKey === ''
-        ? []
-        : memberIdsWithMatchingRoleKey.split(',');
+    const memberIdsWithMatchingRole = isNonEmptyString(
+      memberIdsWithMatchingRoleKey,
+    )
+      ? memberIdsWithMatchingRoleKey.split(',')
+      : [];
 
     return {
       or: [
@@ -208,11 +210,9 @@ export const SettingsWorkspaceMembersTeamTab = () => {
     });
   }, [workspaceMembers, searchFilter, canReadRoles, memberRoleMap]);
 
-  const gridAutoColumns = canReadRoles
-    ? '150px 2fr 1fr 40px'
-    : '150px 1fr 40px';
+  const gridAutoColumns = canReadRoles ? '2fr 2fr 1fr 40px' : '150px 1fr 40px';
   const mobileGridAutoColumns = canReadRoles
-    ? '100px 1fr 1fr 32px'
+    ? '2fr 2fr 1fr 32px'
     : '100px 1fr 32px';
 
   return (
