@@ -23,6 +23,7 @@ describe('navigation record search empty state', () => {
       error: undefined,
       hasNextPage: false,
       fetchMoreRecords: jest.fn(),
+      isFetchingMoreRecords: false,
     });
   });
   afterEach(() => jest.useRealTimers());
@@ -72,6 +73,7 @@ describe('navigation record search duplicates', () => {
       ],
       error: undefined,
       fetchMoreRecords: jest.fn(),
+      isFetchingMoreRecords: false,
     });
     const existingItem: NavigationMenuItem = {
       id: 'navigation-ivan',

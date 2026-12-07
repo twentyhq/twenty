@@ -54,30 +54,27 @@ export const useSidePanelSearchRecords = ({
   const isSearchSkipped =
     shouldSkip || hasNoSearchableObject || isSkippedEmptySearch;
 
-  const { loading, searchRecords, hasNextPage, error, fetchMoreRecords } =
-    useObjectRecordSearchRecords({
-      objectNameSingulars: includedObjectNameSingulars,
-      searchInput: deferredSidePanelSearch,
-      limit,
-      skip: isSearchSkipped,
-    });
+  const {
+    loading,
+    searchRecords,
+    hasNextPage,
+    error,
+    fetchMoreRecords,
+    isFetchingMoreRecords,
+  } = useObjectRecordSearchRecords({
+    objectNameSingulars: includedObjectNameSingulars,
+    searchInput: deferredSidePanelSearch,
+    limit,
+    skip: isSearchSkipped,
+  });
 
   const { enqueueToast } = useToast();
-  const [isFetchingMoreRecords, setIsFetchingMoreRecords] = useState(false);
 
   const fetchMoreSearchRecords = async () => {
-    if (isFetchingMoreRecords) {
-      return;
-    }
-
-    setIsFetchingMoreRecords(true);
-
     try {
       await fetchMoreRecords();
     } catch (fetchMoreError) {
       enqueueToast(getToastOptionsFromError({ error: fetchMoreError }));
-    } finally {
-      setIsFetchingMoreRecords(false);
     }
   };
 

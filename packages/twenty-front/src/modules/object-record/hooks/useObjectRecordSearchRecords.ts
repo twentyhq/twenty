@@ -4,7 +4,8 @@ import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient
 import { useDoObjectMetadataItemsExist } from '@/object-metadata/hooks/useDoObjectMetadataItemsExist';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isSearchQueryWaitingForData } from '@/object-record/utils/isSearchQueryWaitingForData';
-import { type WatchQueryFetchPolicy } from '@apollo/client';
+import { mergeSearchFetchMoreResult } from '@/object-record/utils/mergeSearchFetchMoreResult';
+import { NetworkStatus, type WatchQueryFetchPolicy } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -37,24 +38,26 @@ export const useObjectRecordSearchRecords = ({
 
   const apolloCoreClient = useApolloCoreClient();
 
-  const { data, dataState, loading, error, previousData, fetchMore } = useQuery(
-    SearchDocument,
-    {
-      skip:
-        skip ||
-        !areDefined ||
-        !currentWorkspaceMember ||
-        !isDefined(searchInput),
-      variables: {
-        searchInput: searchInput ?? '',
-        limit: limit ?? MAX_SEARCH_RESULTS,
-        filter: filter ?? {},
-        includedObjectNameSingulars: objectNameSingulars,
-      },
-      fetchPolicy: fetchPolicy,
-      client: apolloCoreClient,
+  const {
+    data,
+    dataState,
+    loading,
+    error,
+    previousData,
+    fetchMore,
+    networkStatus,
+  } = useQuery(SearchDocument, {
+    skip:
+      skip || !areDefined || !currentWorkspaceMember || !isDefined(searchInput),
+    variables: {
+      searchInput: searchInput ?? '',
+      limit: limit ?? MAX_SEARCH_RESULTS,
+      filter: filter ?? {},
+      includedObjectNameSingulars: objectNameSingulars,
     },
-  );
+    fetchPolicy: fetchPolicy,
+    client: apolloCoreClient,
+  });
 
   const isWaitingForData = isSearchQueryWaitingForData({ loading, dataState });
 
@@ -75,22 +78,12 @@ export const useObjectRecordSearchRecords = ({
 
     await fetchMore({
       variables: { after: pageInfo?.endCursor },
-      updateQuery: (previousResult, { fetchMoreResult }) => {
-        if (!isDefined(fetchMoreResult)) {
-          return previousResult;
-        }
-
-        return {
-          ...fetchMoreResult,
-          search: {
-            ...fetchMoreResult.search,
-            edges: [
-              ...previousResult.search.edges,
-              ...fetchMoreResult.search.edges,
-            ],
-          },
-        };
-      },
+      updateQuery: (previousResult, { fetchMoreResult, variables }) =>
+        mergeSearchFetchMoreResult({
+          previousResult,
+          fetchMoreResult,
+          after: variables.after,
+        }),
     });
   };
 
@@ -100,5 +93,6 @@ export const useObjectRecordSearchRecords = ({
     error,
     hasNextPage,
     fetchMoreRecords,
+    isFetchingMoreRecords: networkStatus === NetworkStatus.fetchMore,
   };
 };
