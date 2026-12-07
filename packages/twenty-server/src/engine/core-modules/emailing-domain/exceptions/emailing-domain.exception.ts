@@ -6,6 +6,7 @@ import { CustomException } from 'src/utils/custom-exception';
 
 export enum EmailingDomainExceptionCode {
   EMAILING_DOMAIN_ALREADY_REGISTERED = 'EMAILING_DOMAIN_ALREADY_REGISTERED',
+  EMAILING_DOMAIN_MUST_BE_A_COMPANY_DOMAIN = 'EMAILING_DOMAIN_MUST_BE_A_COMPANY_DOMAIN',
   EMAILING_DOMAIN_NOT_VERIFIED = 'EMAILING_DOMAIN_NOT_VERIFIED',
   EMAILING_DOMAIN_UNSUBSCRIBE_NOT_READY = 'EMAILING_DOMAIN_UNSUBSCRIBE_NOT_READY',
   EMAILING_DOMAIN_CAMPAIGN_SENDING = 'EMAILING_DOMAIN_CAMPAIGN_SENDING',
@@ -28,6 +29,8 @@ const getEmailingDomainExceptionUserFriendlyMessage = (
   switch (code) {
     case EmailingDomainExceptionCode.EMAILING_DOMAIN_ALREADY_REGISTERED:
       return msg`Registered by another workspace.`;
+    case EmailingDomainExceptionCode.EMAILING_DOMAIN_MUST_BE_A_COMPANY_DOMAIN:
+      return msg`Use a company domain. Public email providers cannot be verified for sending.`;
     case EmailingDomainExceptionCode.EMAILING_DOMAIN_NOT_VERIFIED:
       return msg`No verified sending domain matches this from address.`;
     case EmailingDomainExceptionCode.EMAILING_DOMAIN_UNSUBSCRIBE_NOT_READY:

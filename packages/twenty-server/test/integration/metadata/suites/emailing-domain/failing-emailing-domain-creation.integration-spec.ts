@@ -23,6 +23,12 @@ type TestContext = {
 
 const FAILING_TEST_CASES: EachTestingContext<TestContext>[] = [
   {
+    title: 'when the domain belongs to a public email provider',
+    context: {
+      domain: 'gmail.com',
+    },
+  },
+  {
     title: 'when the SES identity carries no tenant tag',
     context: {
       domain: 'untagged-identity.example.com',

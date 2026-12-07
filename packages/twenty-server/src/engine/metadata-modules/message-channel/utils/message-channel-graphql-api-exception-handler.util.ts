@@ -59,6 +59,7 @@ export const messageChannelGraphqlApiExceptionHandler = (error: Error) => {
       case EmailingDomainExceptionCode.EMAILING_DOMAIN_UNSUBSCRIBE_NOT_READY:
       case EmailingDomainExceptionCode.EMAILING_DOMAIN_NOT_VERIFIED:
       case EmailingDomainExceptionCode.EMAILING_DOMAIN_CAMPAIGN_SENDING:
+      case EmailingDomainExceptionCode.EMAILING_DOMAIN_MUST_BE_A_COMPANY_DOMAIN:
         throw new UserInputError(error);
       case EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_RECOVERY_FAILED:
         throw new InternalServerError(error);
