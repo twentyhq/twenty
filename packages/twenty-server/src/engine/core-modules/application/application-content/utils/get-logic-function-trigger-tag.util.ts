@@ -1,4 +1,5 @@
 import {
+  type AppEventTriggerSettings,
   isAppEventTriggerManifestSettings,
   type LogicFunctionManifest,
 } from 'twenty-shared/application';
@@ -17,7 +18,7 @@ type LogicFunctionTriggerSettingsKey =
 type LogicFunctionTriggerSettings = {
   [Key in LogicFunctionTriggerSettingsKey]?: LogicFunctionManifest[Key] | null;
 } & {
-  appEventTriggerSettings?: { eventUniversalIdentifier: string } | null;
+  appEventTriggerSettings?: AppEventTriggerSettings | null;
 };
 
 export const getLogicFunctionTriggerTag = (
