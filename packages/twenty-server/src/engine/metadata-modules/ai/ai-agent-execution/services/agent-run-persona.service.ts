@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -91,54 +91,56 @@ export class AgentRunPersonaService {
   // What the run reads and acts with, for its tools as for the records that wake it up. Undefined when it may read nothing
   async resolveRunAuthContext({
     workspaceId,
-    persona: {
-      agentId,
-      application,
-      permissions: { scope, explicitObjectGrants },
-    },
+    persona,
     authContext,
   }: {
     workspaceId: string;
-    persona: Pick<
-      ResolvedAgentRunPersona,
-      'agentId' | 'application' | 'permissions'
-    >;
+    persona: ResolvedAgentRunPersona;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<WorkspaceAuthContext | undefined> {
-    if (!isDefined(authContext) || !isDefined(explicitObjectGrants)) {
+    if (
+      !isDefined(authContext) ||
+      !isDefined(persona.permissions.explicitObjectGrants)
+    ) {
       return undefined;
     }
 
-    if (!isDefined(agentId) && !isDefined(scope)) {
-      return authContext;
+    switch (persona.type) {
+      case 'agent':
+        return buildAgentRunAuthContext({
+          authContext,
+          agentId: persona.agentId,
+          application: persona.application,
+        });
+      case 'inline': {
+        const { scope } = persona.permissions;
+
+        if (!isDefined(scope)) {
+          return authContext;
+        }
+
+        const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+          await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+            {
+              workspaceId,
+              flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+            },
+          );
+
+        return buildAgentRunAuthContext({
+          authContext,
+          agentId: undefined,
+          application: undefined,
+          runtimeLimitingRole: resolveRuntimeLimitingRole({
+            scope,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+          }),
+        });
+      }
+      default:
+        return assertUnreachable(persona);
     }
-
-    const narrowing = {
-      authContext,
-      agentId: agentId ?? undefined,
-      application: isDefined(agentId) ? application : undefined,
-    };
-
-    if (!isDefined(scope)) {
-      return buildAgentRunAuthContext(narrowing);
-    }
-
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
-        },
-      );
-
-    return buildAgentRunAuthContext({
-      ...narrowing,
-      runtimeLimitingRole: resolveRuntimeLimitingRole({
-        scope,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      }),
-    });
   }
 
   // like a deleted agent, a deleted application fails the run rather than letting it act for the workspace

@@ -23,6 +23,7 @@ export const resolveAgentRunPersonaFromAgent = ({
   ResolvedAgentRunPersona['permissions'],
   'explicitObjectGrants'
 >): ResolvedAgentRunPersona => ({
+  type: 'agent',
   agentId: agent.id,
   application,
   instructions: tipTapDocumentToMarkdown(agent.prompt),

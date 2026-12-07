@@ -2,6 +2,8 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
 import { type AgentRunInlineConfig } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-inline-config.type';
+import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
+import { resolveAgentRunPersonaFromInlineConfig } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-inline-config.util';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 
 const WORKSPACE_ID = 'workspace-id';
@@ -14,6 +16,23 @@ const INLINE_CONFIG: AgentRunInlineConfig = {
   promptCacheKey: 'workflow-step:step-id',
   applicationId: 'application-id',
 };
+
+const buildAgentPersona = (
+  application: FlatApplication,
+): ResolvedAgentRunPersona => ({
+  type: 'agent',
+  agentId: 'agent-id',
+  application,
+  instructions: '',
+  modelId: 'model-id',
+  modelConfiguration: null,
+  responseFormat: null,
+  promptCacheKey: 'agent-id',
+  permissions: {
+    scope: null,
+    explicitObjectGrants: { objectPermissions: [] },
+  },
+});
 
 const buildService = ({
   flatApplicationsById,
@@ -148,14 +167,7 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
     expect(
       await service.resolveRunAuthContext({
         workspaceId: WORKSPACE_ID,
-        persona: {
-          agentId: 'agent-id',
-          application: { id: 'application-id' } as FlatApplication,
-          permissions: {
-            scope: null,
-            explicitObjectGrants: { objectPermissions: [] },
-          },
-        },
+        persona: buildAgentPersona({ id: 'application-id' } as FlatApplication),
         authContext,
       }),
     ).toMatchObject({
@@ -172,14 +184,10 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
     expect(
       await service.resolveRunAuthContext({
         workspaceId: WORKSPACE_ID,
-        persona: {
-          agentId: null,
+        persona: resolveAgentRunPersonaFromInlineConfig({
+          inlineConfig: { ...INLINE_CONFIG, scope: null },
           application: { id: 'application-id' } as FlatApplication,
-          permissions: {
-            scope: null,
-            explicitObjectGrants: null,
-          },
-        },
+        }),
         authContext,
       }),
     ).toBeUndefined();
@@ -213,14 +221,7 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
         getOrRecompute,
         runAuthContext: service.resolveRunAuthContext({
           workspaceId: WORKSPACE_ID,
-          persona: {
-            agentId: 'agent-id',
-            application,
-            permissions: {
-              scope: null,
-              explicitObjectGrants: { objectPermissions: [] },
-            },
-          },
+          persona: buildAgentPersona(application),
           authContext: callerAuthContext,
         }),
       };

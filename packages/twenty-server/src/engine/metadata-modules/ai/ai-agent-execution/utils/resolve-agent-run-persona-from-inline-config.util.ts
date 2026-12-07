@@ -11,6 +11,7 @@ export const resolveAgentRunPersonaFromInlineConfig = ({
   inlineConfig: AgentRunInlineConfig;
   application: FlatApplication;
 }): ResolvedAgentRunPersona => ({
+  type: 'inline',
   agentId: null,
   application,
   instructions: tipTapDocumentToMarkdown(inlineConfig.instructions),
