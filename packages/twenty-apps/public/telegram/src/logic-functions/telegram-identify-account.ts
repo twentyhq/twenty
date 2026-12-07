@@ -1,14 +1,11 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import {
-  type IdentifyAccountPayload,
-  type IdentifyAccountResult,
-} from 'twenty-sdk/logic-function';
+import { type IdentifyAccountResult } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { TELEGRAM_IDENTIFY_ACCOUNT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { readTelegramLoginClaimsOrThrow } from 'src/logic-functions/utils/read-telegram-login-claims-or-throw';
 
-type TelegramIdentifyAccountPayload = IdentifyAccountPayload & {
+type TelegramIdentifyAccountPayload = {
   idToken?: string | null;
 };
 

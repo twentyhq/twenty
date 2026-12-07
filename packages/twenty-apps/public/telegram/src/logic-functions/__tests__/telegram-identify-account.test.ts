@@ -10,12 +10,7 @@ const buildIdToken = (claims: Record<string, unknown>): string =>
   ].join('.');
 
 const identify = (idToken: string | null) =>
-  telegramIdentifyAccountHandler({
-    connectionProviderId: 'provider-id',
-    connectionProviderName: 'telegram',
-    accessToken: 'access-token',
-    idToken,
-  });
+  telegramIdentifyAccountHandler({ idToken });
 
 const TELEGRAM_CLAIMS = {
   iss: 'https://oauth.telegram.org',
@@ -52,6 +47,20 @@ describe('identifying the Telegram account behind a connection', () => {
     await expect(
       identify(buildIdToken({ ...TELEGRAM_CLAIMS, aud: '111' })),
     ).rejects.toThrow('not issued for this bot');
+  });
+
+  it('refuses a login that Telegram did not issue', async () => {
+    await expect(
+      identify(
+        buildIdToken({ ...TELEGRAM_CLAIMS, iss: 'https://example.com' }),
+      ),
+    ).rejects.toThrow('not issued for this bot');
+  });
+
+  it('refuses a login without a numeric account id', async () => {
+    await expect(
+      identify(buildIdToken({ ...TELEGRAM_CLAIMS, id: '987654321' })),
+    ).rejects.toThrow('did not return the id');
   });
 
   it('refuses a login on a server that does not hand over the id_token', async () => {
