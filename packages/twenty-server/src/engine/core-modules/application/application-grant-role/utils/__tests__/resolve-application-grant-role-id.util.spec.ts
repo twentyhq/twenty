@@ -87,8 +87,8 @@ describe('resolveApplicationGrantRoleId', () => {
     ).toBeUndefined();
   });
 
-  it('falls back to the requested role and warns when the grant is missing', () => {
-    expect(resolve({})).toBe('requested-role-id');
+  it('denies and warns when the grant is missing rather than using the requested role', () => {
+    expect(resolve({})).toBeUndefined();
     expect(warnSpy).toHaveBeenCalledTimes(1);
     expect(warnSpy.mock.calls[0][0]).toContain(APPLICATION_ID);
     expect(warnSpy.mock.calls[0][0]).toContain(WORKSPACE_ID);

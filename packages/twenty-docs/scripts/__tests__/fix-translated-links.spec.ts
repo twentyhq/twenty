@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { localizeLinks } from '../fix-translated-links';
+import { alignHeadingAnchors, localizeLinks } from '../fix-translated-links';
 
 describe('localizeLinks', () => {
   it('points markdown, href and absolute docs links at the page language', () => {
@@ -75,5 +75,123 @@ describe('localizeLinks', () => {
     ].join('\n');
 
     expect(localizeLinks(content, 'de')).toBe(content);
+  });
+});
+
+describe('alignHeadingAnchors', () => {
+  const englishContent = [
+    '## Overview',
+    '',
+    '### What is a scope?',
+    '',
+    '## State management',
+  ].join('\n');
+
+  it('gives translated headings their English anchor', () => {
+    const translatedContent = [
+      '## Aperçu',
+      '',
+      "### Qu'est-ce qu'un périmètre ?",
+      '',
+      "## Gestion de l'état",
+    ].join('\n');
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent,
+      }),
+    ).toBe(
+      [
+        '## Aperçu {#overview}',
+        '',
+        "### Qu'est-ce qu'un périmètre ? {#what-is-a-scope}",
+        '',
+        "## Gestion de l'état {#state-management}",
+      ].join('\n'),
+    );
+  });
+
+  it('replaces a stale custom anchor and leaves matching headings untouched', () => {
+    const translatedContent = [
+      '## Overview',
+      '',
+      '### Was ist ein Bereich? {#old-anchor}',
+      '',
+      '## Zustandsverwaltung {#state-management}',
+    ].join('\n');
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent,
+      }),
+    ).toBe(
+      [
+        '## Overview',
+        '',
+        '### Was ist ein Bereich? {#what-is-a-scope}',
+        '',
+        '## Zustandsverwaltung {#state-management}',
+      ].join('\n'),
+    );
+  });
+
+  it('leaves a page whose heading outline drifted from English untouched', () => {
+    const translatedContent = ['## Aperçu', '', "## Gestion de l'état"].join(
+      '\n',
+    );
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent,
+      }),
+    ).toBe(translatedContent);
+  });
+
+  it('leaves a heading whose English anchor a custom id cannot carry', () => {
+    const translatedContent = '## Entreprise & Personnes';
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent: '## Company & People',
+      }),
+    ).toBe(translatedContent);
+  });
+
+  it('leaves a heading whose English title has quotes', () => {
+    const translatedContent = '## Et ensuite';
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent: "## What's next",
+      }),
+    ).toBe(translatedContent);
+  });
+
+  it('leaves a heading inside a component', () => {
+    const translatedContent = [
+      '<Accordion title="Agents">',
+      '',
+      '### Déclencheurs',
+      '',
+      '</Accordion>',
+    ].join('\n');
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent: [
+          '<Accordion title="Agents">',
+          '',
+          '### Triggers',
+          '',
+          '</Accordion>',
+        ].join('\n'),
+      }),
+    ).toBe(translatedContent);
   });
 });

@@ -36,7 +36,7 @@ export default defineSkill({
 ```
 
 Punti chiave:
-* `name` è una stringa identificativa univoca per la skill (kebab-case consigliato).
+* `name` è un identificatore univoco per la skill: lettere minuscole, cifre e trattini singoli (`sales-outreach`), fino a 64 caratteri. La compilazione e `twenty app apply` rifiutano qualsiasi altro nome, poiché i client MCP caricano solo le skill denominate in questo modo.
 * `label` è il nome di visualizzazione leggibile mostrato nell'UI.
 * `content` contiene le istruzioni della skill — questo è il testo che l'agente IA utilizza.
 * `icon` (opzionale) imposta l'icona visualizzata nell'UI.

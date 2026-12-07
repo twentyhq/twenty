@@ -14,9 +14,9 @@ import { AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/
 import { buildAgentChatThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-principal-object-records-permissions.util';
 import { findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-user-workspace-id.util';
 import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
-import { WorkspaceMemberIndividualRoleService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role.service';
-import { buildIndividualRoleObjectsRecordsPermissions } from 'src/engine/permissions/workspace-member-individual-role/utils/build-individual-role-objects-records-permissions.util';
-import { getWorkspaceMemberIndividualRolePrincipals } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-principals.util';
+import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
+import { buildPrincipalBaseAccessRoleObjectsRecordsPermissions } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-role-objects-records-permissions.util';
+import { getBaseAccessRolePrincipals } from 'src/engine/permissions/principal-base-access-role/utils/get-base-access-role-principals.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type SyncRulesArgs = {
@@ -31,7 +31,7 @@ export class AgentChatThreadRuleSyncService {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly workspaceMemberIndividualRoleService: WorkspaceMemberIndividualRoleService,
+    private readonly principalBaseAccessRoleService: PrincipalBaseAccessRoleService,
     private readonly cacheLockService: CacheLockService,
   ) {}
 
@@ -113,16 +113,16 @@ export class AgentChatThreadRuleSyncService {
       .filter(isDefined)
       .map(({ id }) => id);
 
-    await this.workspaceMemberIndividualRoleService.syncIndividualRoles({
+    await this.principalBaseAccessRoleService.syncPrincipalBaseAccessRoles({
       workspaceId,
       objectUniversalIdentifiers: AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
-      individualRoles: getWorkspaceMemberIndividualRolePrincipals({
+      principalBaseAccessRoles: getBaseAccessRolePrincipals({
         flatWorkspaceMemberMaps,
       }).map((principal) => ({
         principal,
         recordsPermissions: {
           objects: areRulesWritten
-            ? buildIndividualRoleObjectsRecordsPermissions({
+            ? buildPrincipalBaseAccessRoleObjectsRecordsPermissions({
                 objectUniversalIdentifiers:
                   AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
                 flatObjectMetadataMaps,

@@ -16163,6 +16163,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sindresorhus/slugify@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@sindresorhus/slugify@npm:2.2.0"
+  dependencies:
+    "@sindresorhus/transliterate": "npm:^1.0.0"
+    escape-string-regexp: "npm:^5.0.0"
+  checksum: 10c0/f41278386f07e6a5219fa486a2be38feabc98f98da4565763c8af4e2def3f51d9cf9e29c0f9fd1aa5b71e7c0831030183e6cdf99d168049786aac2be8dce3cc3
+  languageName: node
+  linkType: hard
+
+"@sindresorhus/transliterate@npm:^1.0.0":
+  version: 1.6.0
+  resolution: "@sindresorhus/transliterate@npm:1.6.0"
+  dependencies:
+    escape-string-regexp: "npm:^5.0.0"
+  checksum: 10c0/c5552abd98eb4ab3a8653ccb7addf24e0b6f2aa2a4c420689033f8c9d292abb2222fc08e330adf4055580ac78fe810b7467ed012cdf38f4d64175c42571b8b15
+  languageName: node
+  linkType: hard
+
 "@sinonjs/commons@npm:^3.0.0, @sinonjs/commons@npm:^3.0.1":
   version: 3.0.1
   resolution: "@sinonjs/commons@npm:3.0.1"
@@ -45189,6 +45208,7 @@ __metadata:
   resolution: "twenty-docs@workspace:packages/twenty-docs"
   dependencies:
     "@mdx-js/mdx": "npm:^3.1.1"
+    "@sindresorhus/slugify": "npm:2.2.0"
     "@sniptt/guards": "npm:^0.2.0"
     mdast-util-mdx-jsx: "npm:^3.0.0"
     micromark-extension-mdx-jsx: "npm:^3.0.0"
@@ -45435,6 +45455,7 @@ __metadata:
     oxlint: "npm:^1.51.0"
     oxlint-tsgolint: "npm:^0.16.0"
     papaparse: "npm:^5.4.1"
+    pdfjs-dist: "npm:4.8.69"
     playwright: "npm:^1.65.0"
     pluralize: "npm:^8.0.0"
     prettier: "npm:^3.1.1"

@@ -11,16 +11,16 @@ export const findTemporaryChannelWriteAccessRoleIds = ({
   mainPrincipal: PermissionsMainPrincipalWithRole;
   temporaryChannelWriteAccess: Pick<
     TemporaryChannelWriteAccess,
-    'adminRoleId' | 'isRestoredForAdminMembers' | 'apiKeysIndividualRoleId'
+    'adminRoleId' | 'isRestoredForAdminMembers' | 'apiKeysBaseAccessRoleId'
   >;
 }): string[] => {
-  const { adminRoleId, isRestoredForAdminMembers, apiKeysIndividualRoleId } =
+  const { adminRoleId, isRestoredForAdminMembers, apiKeysBaseAccessRoleId } =
     temporaryChannelWriteAccess;
 
   const isRestored =
     mainPrincipal.type === 'apiKey'
-      ? isDefined(apiKeysIndividualRoleId) &&
-        mainPrincipal.roleIds.includes(apiKeysIndividualRoleId)
+      ? isDefined(apiKeysBaseAccessRoleId) &&
+        mainPrincipal.roleIds.includes(apiKeysBaseAccessRoleId)
       : isRestoredForAdminMembers;
 
   return isRestored && mainPrincipal.roleIds.includes(adminRoleId)

@@ -44,7 +44,7 @@ export class AgentInboxProposalService {
 
     if (!isDefined(authContext) || !isDefined(grantRoleId)) {
       return {
-        error: `The application needs a default role to propose "${input.toolName}".`,
+        error: `The application needs an approved role to propose "${input.toolName}".`,
       };
     }
 

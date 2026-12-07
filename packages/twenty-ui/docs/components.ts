@@ -5,6 +5,7 @@ import { TEXTAREA_PROP_DESCRIPTIONS } from './textareaPropDescriptions';
 import { INPUT_GROUP_PROP_DESCRIPTIONS } from './inputGroupPropDescriptions';
 import { FORM_FIELD_ROW_PROP_DESCRIPTIONS } from './formFieldRowPropDescriptions';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
+import { CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS } from './chipsComboboxPartPropDescriptions';
 import { COUNTRY_SELECT_PROP_DESCRIPTIONS } from './countrySelectPropDescriptions';
 import { COUNTRY_SELECT_PART_PROP_DESCRIPTIONS } from './countrySelectPartPropDescriptions';
 import { CURRENCY_PICKER_PART_PROP_DESCRIPTIONS } from './currencyPickerPartPropDescriptions';
@@ -603,6 +604,18 @@ export const DOCUMENTED_COMPONENTS = [
           'Distance from the anchor. Defaults to 8; supports functional offsets.',
         align: 'Alignment relative to the anchor. Defaults to start.',
       },
+    },
+  },
+  {
+    name: 'ChipsCombobox',
+    source: 'primitives/input/ChipsCombobox/ChipsCombobox.tsx',
+    entryPoint: 'twenty-ui/primitives/input',
+    slug: 'input/chips-combobox',
+    parts: ['Root', 'Chip', 'Input'],
+    partPropDescriptions: CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS,
+    partPropDefaults: {
+      Root: { disabled: 'false', readOnly: 'false' },
+      Chip: { isInvalid: 'false', selectOnClick: 'true', maxWidth: '240' },
     },
   },
   {

@@ -75,19 +75,20 @@ export class AiGenerateService {
 
     assertAgentResponseFormatHasOutputFieldsOrThrow(responseFormat);
 
+    const { flatApplication: application, grantRoleId } =
+      await this.applicationGrantRoleLookupService.findApplicationAndGrantRoleIdOrThrow(
+        {
+          workspaceId: workspace.id,
+          applicationId:
+            callerApplication?.id ?? workspace.workspaceCustomApplicationId,
+        },
+      );
+
     // the application's role is the ceiling of what its generate may reach, so it cannot run without one. The AI
     // guard refuses other roleless applications first; an OAuth-only one acting with its member's role gets here
-    if (
-      isDefined(callerApplication) &&
-      !isDefined(
-        await this.applicationGrantRoleLookupService.findGrantRoleId({
-          workspaceId: workspace.id,
-          flatApplication: callerApplication,
-        }),
-      )
-    ) {
+    if (isDefined(callerApplication) && !isDefined(grantRoleId)) {
       throw new AiException(
-        'ai.generate needs a default role on the application; declare one with defineApplicationRole()',
+        'ai.generate needs an approved role on the application; declare one with defineApplicationRole() and have an admin approve it',
         AiExceptionCode.RUN_AGENT_NOT_ALLOWED,
       );
     }
@@ -111,7 +112,7 @@ export class AiGenerateService {
           requestWorkspaceMemberId,
         }),
         requestUserWorkspaceId,
-        application: callerApplication,
+        application,
         callerApplication,
       });
 
@@ -126,9 +127,7 @@ export class AiGenerateService {
             modelId: input.modelId ?? AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
             modelConfiguration: null,
             scope: jsonFields.scope ?? null,
-            // a call without an application belongs to the workspace custom application
-            applicationId:
-              callerApplication?.id ?? workspace.workspaceCustomApplicationId,
+            applicationId: application.id,
             promptCacheKey: `ai-generate:${callerApplication?.id ?? workspace.id}`,
           },
           title: 'Generate',
