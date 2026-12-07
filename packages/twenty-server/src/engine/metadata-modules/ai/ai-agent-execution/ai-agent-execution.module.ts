@@ -3,7 +3,6 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { ApiKeyModule } from 'src/engine/core-modules/api-key/api-key.module';
-import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { ApplicationLookupModule } from 'src/engine/core-modules/application/application-lookup/application-lookup.module';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
@@ -69,7 +68,6 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AiAgentRoleModule,
     ApiKeyModule,
     ApplicationLookupModule,
-    ApplicationModule,
     FileModule,
     FileUrlModule,
     MetricsModule,

@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type AgentRunPersonaSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
@@ -33,7 +33,6 @@ export class AgentRunPersonaService {
     private readonly aiAgentRoleService: AiAgentRoleService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
-    private readonly applicationService: ApplicationService,
   ) {}
 
   async resolveOrThrow({
@@ -109,23 +108,12 @@ export class AgentRunPersonaService {
       return authContext;
     }
 
-    const isApplicationAgent = isDefined(agentId) && isDefined(applicationId);
-    const application = isApplicationAgent
-      ? await this.applicationService.findInstalledFlatApplication({
-          applicationId,
-          workspaceId,
-        })
-      : undefined;
-
-    // without its application the agent would act under the caller's one
-    if (isApplicationAgent && !isDefined(application)) {
-      return undefined;
-    }
-
     const narrowing = {
       authContext,
       agentId: agentId ?? undefined,
-      application,
+      application: isDefined(agentId)
+        ? await this.findApplication({ workspaceId, applicationId })
+        : undefined,
     };
 
     if (!isDefined(scope)) {
@@ -148,6 +136,25 @@ export class AgentRunPersonaService {
         flatFieldMetadataMaps,
       }),
     });
+  }
+
+  private async findApplication({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string | null;
+  }): Promise<FlatApplication | undefined> {
+    if (!isDefined(applicationId)) {
+      return undefined;
+    }
+
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    return flatApplicationMaps.byId[applicationId];
   }
 
   // like a deleted agent, a deleted application fails the run rather than letting it act for the workspace

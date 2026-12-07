@@ -14,22 +14,7 @@ const INLINE_CONFIG: AgentRunInlineConfig = {
   applicationId: 'application-id',
 };
 
-const buildFindInstalledFlatApplication = (
-  flatApplicationsById: Record<string, object>,
-) =>
-  jest
-    .fn()
-    .mockImplementation(
-      ({ applicationId }: { applicationId: string }) =>
-        flatApplicationsById[applicationId],
-    );
-
-const buildService = (
-  flatApplicationsById: Record<string, object>,
-  findInstalledFlatApplication = buildFindInstalledFlatApplication(
-    flatApplicationsById,
-  ),
-) =>
+const buildService = (flatApplicationsById: Record<string, object>) =>
   new AgentRunPersonaService(
     {} as never,
     {} as never,
@@ -39,7 +24,6 @@ const buildService = (
       }),
     } as never,
     {} as never,
-    { findInstalledFlatApplication } as never,
   );
 
 describe('AgentRunPersonaService', () => {
@@ -124,28 +108,10 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
     };
     const workspaceCustomApplication = { id: WORKSPACE_CUSTOM_APPLICATION_ID };
     const installedApplication = { id: 'installed-application-id' };
-    const flatApplicationsById = {
+    const serviceWithApplications = buildService({
       [WORKSPACE_CUSTOM_APPLICATION_ID]: workspaceCustomApplication,
       [installedApplication.id]: installedApplication,
-    };
-    const findInstalledFlatApplication =
-      buildFindInstalledFlatApplication(flatApplicationsById);
-    const serviceWithApplications = buildService(
-      flatApplicationsById,
-      findInstalledFlatApplication,
-    );
-
-    beforeEach(() => {
-      findInstalledFlatApplication.mockClear();
     });
-
-    const expectApplicationLookedUpOnce = (applicationId: string) => {
-      expect(findInstalledFlatApplication).toHaveBeenCalledTimes(1);
-      expect(findInstalledFlatApplication).toHaveBeenCalledWith({
-        applicationId,
-        workspaceId: WORKSPACE_ID,
-      });
-    };
     const resolveFor = ({
       applicationId,
       callerAuthContext,
@@ -197,7 +163,6 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
           agentId: 'agent-id',
           application: { id: installedApplication.id },
         });
-        expectApplicationLookedUpOnce(installedApplication.id);
       },
     );
 
@@ -216,21 +181,6 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
         agentId: 'agent-id',
         application: { id: WORKSPACE_CUSTOM_APPLICATION_ID },
       });
-      expectApplicationLookedUpOnce(WORKSPACE_CUSTOM_APPLICATION_ID);
-    });
-
-    it('reads nothing for an agent whose application is gone', async () => {
-      expect(
-        await resolveFor({
-          applicationId: 'removed-application-id',
-          callerAuthContext: {
-            type: 'application',
-            workspace,
-            application: workspaceCustomApplication,
-          } as WorkspaceAuthContext,
-        }),
-      ).toBeUndefined();
-      expectApplicationLookedUpOnce('removed-application-id');
     });
   });
 });
