@@ -164,6 +164,7 @@ export const useSendAiChatMessageToThread = () => {
             ),
             isAssistantParticipant: newThreadRecipients?.isAssistantParticipant,
             isAssistantMentioned,
+            quotedMessageId,
             recipientWorkspaceMemberIds: isDefined(newThreadRecipients)
               ? initialRecipients.map(
                   ({ workspaceMemberId }) => workspaceMemberId,

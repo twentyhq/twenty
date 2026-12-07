@@ -299,6 +299,23 @@ export class AgentChatService {
     });
   }
 
+  async findMessageSenderWorkspaceMemberId({
+    messageId,
+    threadId,
+    workspaceId,
+  }: {
+    messageId: string;
+    threadId: string;
+    workspaceId: string;
+  }): Promise<string | null> {
+    const message = await this.messageRepository.findOne(workspaceId, {
+      where: { id: messageId, threadId, role: AgentMessageRole.USER },
+      select: ['senderWorkspaceMemberId'],
+    });
+
+    return message?.senderWorkspaceMemberId ?? null;
+  }
+
   async deleteAssistantMessagesForTurn({
     threadId,
     turnId,

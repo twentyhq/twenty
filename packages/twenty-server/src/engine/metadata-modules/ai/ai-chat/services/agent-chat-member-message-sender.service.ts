@@ -187,6 +187,14 @@ export class AgentChatMemberMessageSenderService {
           messageAddressing.initialRecipientWorkspaceMemberIds,
         isReplyRequested: assistant.isReplyRequested,
       }));
+    // the composer sends a quote as Markdown, so its author is only known by message id
+    const quotedWorkspaceMemberId = isDefined(message.quotedMessageId)
+      ? await this.agentChatService.findMessageSenderWorkspaceMemberId({
+          workspaceId: actor.workspaceId,
+          threadId: thread.id,
+          messageId: message.quotedMessageId,
+        })
+      : null;
     const assistantReplyPolicyArgs = {
       actor,
       thread,
@@ -196,6 +204,9 @@ export class AgentChatMemberMessageSenderService {
       addressedWorkspaceMemberIds: [
         ...messageAddressing.mentionedWorkspaceMemberIds,
         ...messageAddressing.initialRecipientWorkspaceMemberIds,
+        ...(isDefined(quotedWorkspaceMemberId)
+          ? [quotedWorkspaceMemberId]
+          : []),
       ],
       text: message.text,
     };

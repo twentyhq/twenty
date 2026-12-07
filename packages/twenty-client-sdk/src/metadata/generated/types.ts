@@ -9483,6 +9483,9 @@ export default {
                     "modelId": [
                         4
                     ],
+                    "quotedMessageId": [
+                        592
+                    ],
                     "recipientWorkspaceMemberIds": [
                         592,
                         "[UUID!]"
