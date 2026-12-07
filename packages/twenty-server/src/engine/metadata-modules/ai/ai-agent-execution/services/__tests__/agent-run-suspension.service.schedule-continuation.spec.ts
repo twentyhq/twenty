@@ -20,6 +20,7 @@ const buildService = (wakeUp: object | null) => {
     {} as never,
     {} as never,
     {} as never,
+    {} as never,
     { find: jest.fn().mockResolvedValue(wakeUp) } as never,
     {} as never,
     agentRunJobScopeService as never,

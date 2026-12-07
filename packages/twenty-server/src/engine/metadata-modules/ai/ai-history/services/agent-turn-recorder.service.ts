@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { type AiRunUsage } from 'twenty-shared/application';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -7,17 +8,17 @@ import { isDefined } from 'twenty-shared/utils';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { type StreamErrorPayload } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
+import { AgentHistoryTransactionService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-transaction.service';
+import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
 import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
 import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type AgentTurnUsage } from 'src/engine/metadata-modules/ai/ai-billing/types/agent-turn-usage.type';
-import { buildEndWaitingAgentTurnQuery } from 'src/engine/metadata-modules/ai/ai-history/utils/build-end-waiting-agent-turn-query.util';
-import { buildReleaseStreamClaimQuery } from 'src/engine/metadata-modules/ai/ai-history/utils/build-release-stream-claim-query.util';
 import { isAgentTurnStatusFinal } from 'src/engine/metadata-modules/ai/ai-history/utils/is-agent-turn-status-final.util';
 
 export type AgentTurnStreamClaim = {
@@ -25,21 +26,10 @@ export type AgentTurnStreamClaim = {
   streamId: string;
 };
 
-const buildStreamClaimCondition = ({
-  table,
-  streamClaim,
-  firstParameterIndex,
-}: {
-  table: AgentHistoryStorageContext['table'];
-  streamClaim?: AgentTurnStreamClaim;
-  firstParameterIndex: number;
-}) =>
-  isDefined(streamClaim)
-    ? ` AND EXISTS (SELECT 1 FROM ${table('agentChatThread')} WHERE id = $${firstParameterIndex} AND "activeStreamId" = $${firstParameterIndex + 1})`
-    : '';
-
-const buildStreamClaimParameters = (streamClaim?: AgentTurnStreamClaim) =>
-  isDefined(streamClaim) ? [streamClaim.threadId, streamClaim.streamId] : [];
+const addToStoredTotal = (
+  storedTotal: string | number | null,
+  addedValue: number,
+): number => Number(storedTotal ?? 0) + addedValue;
 
 @Injectable()
 export class AgentTurnRecorderService {
@@ -48,6 +38,11 @@ export class AgentTurnRecorderService {
   constructor(
     @InjectAgentHistoryRepository('agentTurn')
     private readonly turnRepository: AgentHistoryRepository<AgentTurnWorkspaceEntity>,
+    @InjectAgentHistoryRepository('agentChatThread')
+    private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
+    @InjectAgentHistoryRepository('agentMessage')
+    private readonly messageRepository: AgentHistoryRepository<AgentMessageWorkspaceEntity>,
+    private readonly transactionService: AgentHistoryTransactionService,
   ) {}
 
   // A resumed or retried turn runs again, so it keeps its first start. Its
@@ -68,42 +63,42 @@ export class AgentTurnRecorderService {
     isBuiltInAssistant?: boolean;
     streamClaim?: AgentTurnStreamClaim;
   }): Promise<boolean> {
-    return this.turnRepository.query(
+    const turn = await this.turnRepository.findOne(workspaceId, {
+      where: { id: turnId },
+    });
+
+    if (
+      !isDefined(turn) ||
+      !(await this.isStreamClaimHeld({ workspaceId, streamClaim }))
+    ) {
+      return false;
+    }
+
+    const creator =
+      isDefined(createdBy) && turn.createdBy.source === FieldActorSource.SYSTEM
+        ? createdBy
+        : turn.createdBy;
+
+    const { affected } = await this.turnRepository.update(
       workspaceId,
-      async ({ manager, table }) => {
-        const isDefaultCreator = `"createdBySource" = '${FieldActorSource.SYSTEM}' AND $3::boolean`;
-
-        const runningTurns = await manager.query<{ id: string }[]>(
-          `UPDATE ${table('agentTurn')} SET
-           "status" = '${AgentTurnStatus.RUNNING}',
-           "startedAt" = COALESCE("startedAt", now()),
-           "endedAt" = NULL,
-           "error" = NULL,
-           "modelId" = COALESCE($2, "modelId"),
-           "createdByWorkspaceMemberId" = CASE WHEN ${isDefaultCreator} THEN $5::uuid ELSE "createdByWorkspaceMemberId" END,
-           "createdByName" = CASE WHEN ${isDefaultCreator} THEN $6 ELSE "createdByName" END,
-           "createdByContext" = COALESCE(CASE WHEN ${isDefaultCreator} THEN $7::jsonb ELSE "createdByContext" END, '{}'::jsonb)
-             || CASE WHEN $8::boolean THEN '{"isBuiltInAssistant":true}'::jsonb ELSE '{}'::jsonb END,
-           "createdBySource" = CASE WHEN ${isDefaultCreator} THEN $4 ELSE "createdBySource" END,
-           "updatedAt" = now()
-         WHERE id = $1${buildStreamClaimCondition({ table, streamClaim, firstParameterIndex: 9 })}
-         RETURNING id`,
-          [
-            turnId,
-            modelId ?? null,
-            isDefined(createdBy),
-            createdBy?.source ?? FieldActorSource.SYSTEM,
-            createdBy?.workspaceMemberId ?? null,
-            createdBy?.name ?? null,
-            JSON.stringify(createdBy?.context ?? {}),
-            isBuiltInAssistant,
-            ...buildStreamClaimParameters(streamClaim),
-          ],
-        );
-
-        return runningTurns.length > 0;
+      { id: turnId },
+      {
+        status: AgentTurnStatus.RUNNING,
+        startedAt: turn.startedAt ?? new Date().toISOString(),
+        endedAt: null,
+        error: null,
+        ...(isDefined(modelId) ? { modelId } : {}),
+        createdBy: {
+          ...creator,
+          context: {
+            ...creator.context,
+            ...(isBuiltInAssistant ? { isBuiltInAssistant: true } : {}),
+          },
+        },
       },
     );
+
+    return affected > 0;
   }
 
   // A stream that lost its claim leaves the turn to whoever took the claim
@@ -122,31 +117,24 @@ export class AgentTurnRecorderService {
     modelId?: string;
     streamClaim?: AgentTurnStreamClaim;
   }): Promise<boolean> {
-    return this.turnRepository.query(
-      workspaceId,
-      async ({ manager, table }) => {
-        const finishedTurns = await manager.query<{ id: string }[]>(
-          `UPDATE ${table('agentTurn')} SET
-           "status" = $2,
-           "error" = $3::jsonb,
-           "endedAt" = $4,
-           "modelId" = COALESCE($5, "modelId"),
-           "updatedAt" = now()
-         WHERE id = $1${buildStreamClaimCondition({ table, streamClaim, firstParameterIndex: 6 })}
-         RETURNING id`,
-          [
-            turnId,
-            status,
-            isDefined(error) ? JSON.stringify(error) : null,
-            isAgentTurnStatusFinal(status) ? new Date().toISOString() : null,
-            modelId ?? null,
-            ...buildStreamClaimParameters(streamClaim),
-          ],
-        );
+    if (!(await this.isStreamClaimHeld({ workspaceId, streamClaim }))) {
+      return false;
+    }
 
-        return finishedTurns.length > 0;
+    const { affected } = await this.turnRepository.update(
+      workspaceId,
+      { id: turnId },
+      {
+        status,
+        error,
+        endedAt: isAgentTurnStatusFinal(status)
+          ? new Date().toISOString()
+          : null,
+        ...(isDefined(modelId) ? { modelId } : {}),
       },
     );
+
+    return affected > 0;
   }
 
   // Credits were spent whatever became of the turn, so usage is never guarded by a stream claim, and a
@@ -163,47 +151,110 @@ export class AgentTurnRecorderService {
     threadId: string | null;
     usage: AgentTurnUsage;
   }): Promise<void> {
-    await this.turnRepository
-      .query(workspaceId, async ({ manager, table }) => {
-        // sum in Postgres: JS numbers must never be added to exact NUMERIC totals
-        await manager.query(
-          `WITH turn AS (
-           UPDATE ${table('agentTurn')} SET
-             "inputTokens" = COALESCE("inputTokens", 0) + $3,
-             "outputTokens" = COALESCE("outputTokens", 0) + $4,
-             "cacheReadTokens" = COALESCE("cacheReadTokens", 0) + $5,
-             "cacheCreationTokens" = COALESCE("cacheCreationTokens", 0) + $6,
-             "inputCredits" = COALESCE("inputCredits", 0) + $7,
-             "outputCredits" = COALESCE("outputCredits", 0) + $8,
-             "updatedAt" = now()
-           WHERE id = $1
-           RETURNING id
-         )
-         UPDATE ${table('agentChatThread')} SET
-           "totalInputTokens" = "totalInputTokens" + $3,
-           "totalOutputTokens" = "totalOutputTokens" + $4,
-           "totalCacheReadTokens" = "totalCacheReadTokens" + $5,
-           "totalCacheCreationTokens" = "totalCacheCreationTokens" + $6,
-           "totalInputCredits" = "totalInputCredits" + $7,
-           "totalOutputCredits" = "totalOutputCredits" + $8
-         WHERE id = $2`,
-          [
-            turnId,
-            threadId,
-            usage.inputTokens,
-            usage.outputTokens,
-            usage.cacheReadTokens,
-            usage.cacheCreationTokens,
-            usage.inputCredits,
-            usage.outputCredits,
-          ],
-        );
-      })
-      .catch((error: unknown) =>
-        this.logger.warn(
-          `Could not record the usage of turn ${turnId}: ${formatErrorWithCause(error)}`,
-        ),
+    try {
+      const turn = await this.turnRepository.findOne(workspaceId, {
+        where: { id: turnId },
+        select: [
+          'id',
+          'inputTokens',
+          'outputTokens',
+          'cacheReadTokens',
+          'cacheCreationTokens',
+          'inputCredits',
+          'outputCredits',
+        ],
+      });
+      const thread = isDefined(threadId)
+        ? await this.threadRepository.findOne(workspaceId, {
+            where: { id: threadId },
+            select: [
+              'id',
+              'totalInputTokens',
+              'totalOutputTokens',
+              'totalCacheReadTokens',
+              'totalCacheCreationTokens',
+              'totalInputCredits',
+              'totalOutputCredits',
+            ],
+          })
+        : null;
+
+      await this.transactionService.run({
+        workspaceId,
+        threadId,
+        work: async (scope) => {
+          if (isDefined(turn)) {
+            await scope.update({
+              name: 'agentTurn',
+              where: { id: turn.id },
+              values: {
+                inputTokens: addToStoredTotal(
+                  turn.inputTokens,
+                  usage.inputTokens,
+                ),
+                outputTokens: addToStoredTotal(
+                  turn.outputTokens,
+                  usage.outputTokens,
+                ),
+                cacheReadTokens: addToStoredTotal(
+                  turn.cacheReadTokens,
+                  usage.cacheReadTokens,
+                ),
+                cacheCreationTokens: addToStoredTotal(
+                  turn.cacheCreationTokens,
+                  usage.cacheCreationTokens,
+                ),
+                inputCredits: addToStoredTotal(
+                  turn.inputCredits,
+                  usage.inputCredits,
+                ),
+                outputCredits: addToStoredTotal(
+                  turn.outputCredits,
+                  usage.outputCredits,
+                ),
+              },
+            });
+          }
+
+          if (isDefined(thread)) {
+            await scope.update({
+              name: 'agentChatThread',
+              where: { id: thread.id },
+              values: {
+                totalInputTokens: addToStoredTotal(
+                  thread.totalInputTokens,
+                  usage.inputTokens,
+                ),
+                totalOutputTokens: addToStoredTotal(
+                  thread.totalOutputTokens,
+                  usage.outputTokens,
+                ),
+                totalCacheReadTokens: addToStoredTotal(
+                  thread.totalCacheReadTokens,
+                  usage.cacheReadTokens,
+                ),
+                totalCacheCreationTokens: addToStoredTotal(
+                  thread.totalCacheCreationTokens,
+                  usage.cacheCreationTokens,
+                ),
+                totalInputCredits: addToStoredTotal(
+                  thread.totalInputCredits,
+                  usage.inputCredits,
+                ),
+                totalOutputCredits: addToStoredTotal(
+                  thread.totalOutputCredits,
+                  usage.outputCredits,
+                ),
+              },
+            });
+          }
+        },
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Could not record the usage of turn ${turnId}: ${formatErrorWithCause(error)}`,
       );
+    }
   }
 
   // the waiting turn is the one holding the question, whoever ends the wait
@@ -216,12 +267,20 @@ export class AgentTurnRecorderService {
     messageId: string;
     status: AgentTurnStatus.COMPLETED | AgentTurnStatus.CANCELLED;
   }): Promise<void> {
-    await this.turnRepository.query(workspaceId, async ({ manager, table }) => {
-      await manager.query(buildEndWaitingAgentTurnQuery({ table }), [
-        messageId,
-        status,
-      ]);
+    const message = await this.messageRepository.findOne(workspaceId, {
+      where: { id: messageId },
+      select: ['id', 'turnId'],
     });
+
+    if (!isDefined(message?.turnId)) {
+      return;
+    }
+
+    await this.turnRepository.update(
+      workspaceId,
+      { id: message.turnId, status: AgentTurnStatus.WAITING_FOR_INPUT },
+      { status, endedAt: new Date().toISOString() },
+    );
   }
 
   // a thread runs one turn at a time, so the running turn is the one the released stream was running
@@ -237,24 +296,35 @@ export class AgentTurnRecorderService {
       error?: StreamErrorPayload | null;
     };
   }): Promise<boolean> {
-    return this.turnRepository.query(
+    return this.transactionService.run({
       workspaceId,
-      async ({ manager, table }) => {
-        const releasedThreads = await manager.query<{ id: string }[]>(
-          buildReleaseStreamClaimQuery({ table }),
-          [
-            threadId,
-            streamId,
-            endRunningTurn?.status ?? null,
-            isDefined(endRunningTurn?.error)
-              ? JSON.stringify(endRunningTurn.error)
-              : null,
-          ],
-        );
+      threadId,
+      work: async (scope) => {
+        const releasedThreadCount = await scope.update({
+          name: 'agentChatThread',
+          where: { id: threadId, activeStreamId: streamId },
+          values: { activeStreamId: null },
+        });
 
-        return releasedThreads.length > 0;
+        if (releasedThreadCount === 0) {
+          return false;
+        }
+
+        if (isDefined(endRunningTurn)) {
+          await scope.update({
+            name: 'agentTurn',
+            where: { threadId, status: AgentTurnStatus.RUNNING },
+            values: {
+              status: endRunningTurn.status,
+              error: endRunningTurn.error ?? null,
+              endedAt: new Date().toISOString(),
+            },
+          });
+        }
+
+        return true;
       },
-    );
+    });
   }
 
   async findUsageOrThrow({
@@ -324,5 +394,27 @@ export class AgentTurnRecorderService {
     return latestTurn?.status === AgentTurnStatus.FAILED
       ? (latestTurn.error ?? null)
       : null;
+  }
+
+  private async isStreamClaimHeld({
+    workspaceId,
+    streamClaim,
+  }: {
+    workspaceId: string;
+    streamClaim?: AgentTurnStreamClaim;
+  }): Promise<boolean> {
+    if (!isDefined(streamClaim)) {
+      return true;
+    }
+
+    const thread = await this.threadRepository.findOne(workspaceId, {
+      where: { id: streamClaim.threadId },
+      select: ['id', 'activeStreamId'],
+    });
+
+    return (
+      isNonEmptyString(thread?.activeStreamId) &&
+      thread.activeStreamId === streamClaim.streamId
+    );
   }
 }

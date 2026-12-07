@@ -29,25 +29,9 @@ const QUESTIONS = [
 const closeParts = async (
   parts: Partial<AgentMessagePartWorkspaceEntity>[],
 ) => {
-  const writes: { id: string; result: unknown; expectedStatus: string }[] = [];
   const messagePartRepository = {
     find: jest.fn().mockResolvedValue(parts),
-    query: jest.fn(async (_workspaceId, run) =>
-      run({
-        table: (name: string) => name,
-        manager: {
-          query: async (
-            _sql: string,
-            [id, toolOutput, expectedStatus]: [string, string, string],
-          ) =>
-            writes.push({
-              id,
-              result: JSON.parse(toolOutput).result,
-              expectedStatus,
-            }),
-        },
-      }),
-    ),
+    update: jest.fn().mockResolvedValue({ affected: 1 }),
   };
 
   await closeOpenToolParts({
@@ -56,7 +40,11 @@ const closeParts = async (
     workspaceId: 'workspace-id',
   });
 
-  return writes;
+  return messagePartRepository.update.mock.calls.map(([, where, values]) => ({
+    id: where.id,
+    toolOutput: values.toolOutput,
+    expectedStatus: where.toolOutput.objectLiteralParameters.toolCallStatus,
+  }));
 };
 
 describe('closeOpenToolParts', () => {
@@ -73,7 +61,9 @@ describe('closeOpenToolParts', () => {
     ).toEqual([
       {
         id: 'questions',
-        result: expect.objectContaining({ status: 'skipped' }),
+        toolOutput: expect.objectContaining({
+          result: expect.objectContaining({ status: 'skipped' }),
+        }),
         expectedStatus: 'pending',
       },
     ]);
@@ -92,18 +82,25 @@ describe('closeOpenToolParts', () => {
     ).toEqual([
       {
         id: 'proposal',
-        result: {
-          status: 'failed',
-          proposal: PROPOSAL,
-          error:
-            'Interrupted before its outcome was recorded. It may or may not have run.',
-        },
+        toolOutput: expect.objectContaining({
+          result: {
+            status: 'failed',
+            proposal: PROPOSAL,
+            error:
+              'Interrupted before its outcome was recorded. It may or may not have run.',
+          },
+        }),
         expectedStatus: 'running',
       },
     ]);
   });
 
-  it('closes a queued approval as not run, since its batch never ran', async () => {
+  it('closes a queued approval as not run, since its batch never ran, and keeps the rest of its output', async () => {
+    const queuedAnswer = {
+      output: { decision: 'approve' },
+      workspaceMemberId: 'member-1',
+    };
+
     expect(
       await closeParts([
         {
@@ -112,17 +109,17 @@ describe('closeOpenToolParts', () => {
           toolInput: PROPOSE_INPUT,
           toolOutput: {
             result: { status: 'queued', proposal: PROPOSAL },
-            queuedAnswer: {
-              output: { decision: 'approve' },
-              workspaceMemberId: 'member-1',
-            },
+            queuedAnswer,
           },
         },
       ]),
     ).toEqual([
       {
         id: 'queued',
-        result: { status: 'skipped', proposal: PROPOSAL },
+        toolOutput: expect.objectContaining({
+          result: { status: 'skipped', proposal: PROPOSAL },
+          queuedAnswer,
+        }),
         expectedStatus: 'queued',
       },
     ]);
