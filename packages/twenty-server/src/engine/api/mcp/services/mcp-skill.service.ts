@@ -11,12 +11,18 @@ import {
 } from '@modelcontextprotocol/server/ext/skills';
 import { isDefined } from 'twenty-shared/utils';
 
+import { MCP_SKILL_RESOURCE_URI_PREFIX } from 'src/engine/api/mcp/constants/mcp-skill-resource-uri-prefix.constant';
 import { buildSkillMarkdown } from 'src/engine/api/mcp/utils/build-skill-markdown.util';
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 
 const SKILL_MARKDOWN_FILE_NAME = 'SKILL.md';
 const SKILL_MARKDOWN_MIME_TYPE = 'text/markdown';
+
+type PublishableSkill = Pick<
+  FlatSkill,
+  'id' | 'name' | 'label' | 'description' | 'content'
+>;
 
 type PublishedSkill = {
   entry: Skill;
@@ -90,9 +96,32 @@ export class McpSkillService {
     uri: string;
     workspaceId: string;
   }): Promise<PublishedSkill | undefined> {
-    const publishedSkills = await this.findPublishedSkills(workspaceId);
+    const skillMarkdownSuffix = `/${SKILL_MARKDOWN_FILE_NAME}`;
 
-    return publishedSkills.find(({ entry }) => entry.uri === uri);
+    if (
+      !uri.startsWith(MCP_SKILL_RESOURCE_URI_PREFIX) ||
+      !uri.endsWith(skillMarkdownSuffix)
+    ) {
+      return undefined;
+    }
+
+    const [flatSkill] = await this.skillService.findFlatSkillsByNames(
+      [
+        uri.slice(
+          MCP_SKILL_RESOURCE_URI_PREFIX.length,
+          -skillMarkdownSuffix.length,
+        ),
+      ],
+      workspaceId,
+    );
+
+    if (!isDefined(flatSkill)) {
+      return undefined;
+    }
+
+    const publishedSkill = await this.publishSkill({ flatSkill, workspaceId });
+
+    return publishedSkill?.entry.uri === uri ? publishedSkill : undefined;
   }
 
   private async findPublishedSkills(
@@ -114,7 +143,7 @@ export class McpSkillService {
     flatSkill,
     workspaceId,
   }: {
-    flatSkill: FlatSkill;
+    flatSkill: PublishableSkill;
     workspaceId: string;
   }): Promise<PublishedSkill | undefined> {
     const markdown = buildSkillMarkdown(flatSkill);
