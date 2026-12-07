@@ -16847,11 +16847,6 @@ msgstr "Параметры неактивного навыка"
 msgid "Inbox"
 msgstr "Почтовый ящик"
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr "Названия объектов входящих"
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -34261,11 +34256,6 @@ msgstr "Используйте наше API или добавьте первую
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
 msgstr "Используйте клавиши со стрелками, чтобы закрепить её у края, или Home, чтобы вернуть её наверх"
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
-msgstr "Использовать названия входящих для объектов цепочки чата и сообщения. Включается обновлением рабочего пространства, которое переименовывает их, поэтому не переключайте этот параметр вручную."
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts

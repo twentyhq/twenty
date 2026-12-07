@@ -16847,11 +16847,6 @@ msgstr "Opcije neaktivne veštine"
 msgid "Inbox"
 msgstr "Prijemno sanduče"
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr "Nazivi objekata prijemnog sandučeta"
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -34261,11 +34256,6 @@ msgstr "Koristite naš API ili ručno dodajte prvi {objectLabel}"
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
 msgstr "Koristite tastere sa strelicama da biste ga pričvrstili uz ivicu ili Home da biste ga vratili na vrh"
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
-msgstr "Koristite nazive prijemnog sandučeta za objekte niti razgovora i poruke. Uključuje ga nadogradnja radnog prostora koja ih preimenuje, zato ga ne uključujte ručno."
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
