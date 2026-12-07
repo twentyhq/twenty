@@ -13,6 +13,7 @@ import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/Thinkin
 import { ThinkingStepsSummaryIndicator } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryIndicator';
 import { ThinkingStepsSummaryTrigger } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryTrigger';
 import { ThinkingToolStepRow } from '@/ai-chat/thinking-steps/components/ThinkingToolStepRow';
+import { THINKING_STEPS_DATA_ATTRIBUTE } from '@/ai-chat/thinking-steps/constants/ThinkingStepsDataAttribute';
 import { thinkingStepsIsExpandedFamilyState } from '@/ai-chat/thinking-steps/states/thinkingStepsIsExpandedFamilyState';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
@@ -102,7 +103,9 @@ export const ThinkingStepsDisplay = ({
     <Collapsible.Root
       open={isExpanded}
       onOpenChange={setIsExpanded}
-      render={<StyledContainer data-thinking-steps />}
+      render={
+        <StyledContainer {...{ [THINKING_STEPS_DATA_ATTRIBUTE]: true }} />
+      }
     >
       {hasAuthorHeader && (
         <ThinkingStepsHeaderTrigger
