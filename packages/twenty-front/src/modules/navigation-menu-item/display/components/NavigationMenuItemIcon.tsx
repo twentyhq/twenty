@@ -134,7 +134,7 @@ export const NavigationMenuItemIcon = ({
     ) {
       return (
         <CoreAgentIcon
-          activity="idle-on-row-hover"
+          isIdleOnRowHover
           avatarColor={navigationMenuItem.color}
           size={16}
         />

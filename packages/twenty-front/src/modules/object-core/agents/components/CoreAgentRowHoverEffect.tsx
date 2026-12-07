@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useIsCoreAgentRowHovered = (isEnabled: boolean) => {
-  const avatarRef = useRef<HTMLSpanElement>(null);
-  const [isRowHovered, setIsRowHovered] = useState(false);
+type CoreAgentRowHoverEffectProps = {
+  avatar: HTMLElement;
+  onRowHoverChange: (isRowHovered: boolean) => void;
+};
 
+export const CoreAgentRowHoverEffect = ({
+  avatar,
+  onRowHoverChange,
+}: CoreAgentRowHoverEffectProps) => {
   useEffect(() => {
-    if (!isEnabled) {
-      return;
-    }
-    const row = avatarRef.current?.closest<HTMLElement>(
+    const row = avatar.closest<HTMLElement>(
       doNotTranslate('[data-table-row], .navigation-drawer-item'),
     );
     if (!isDefined(row)) {
@@ -18,9 +20,9 @@ export const useIsCoreAgentRowHovered = (isEnabled: boolean) => {
     }
 
     const enter = (event: PointerEvent) =>
-      setIsRowHovered(event.pointerType !== 'touch');
-    const leave = () => setIsRowHovered(false);
-    setIsRowHovered(
+      onRowHoverChange(event.pointerType !== 'touch');
+    const leave = () => onRowHoverChange(false);
+    onRowHoverChange(
       window.matchMedia(doNotTranslate('(hover: hover)')).matches &&
         row.matches(':hover'),
     );
@@ -30,7 +32,7 @@ export const useIsCoreAgentRowHovered = (isEnabled: boolean) => {
       row.removeEventListener('pointerenter', enter);
       row.removeEventListener('pointerleave', leave);
     };
-  }, [isEnabled]);
+  }, [avatar, onRowHoverChange]);
 
-  return { avatarRef, isRowHovered };
+  return null;
 };

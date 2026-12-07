@@ -1,33 +1,34 @@
-import { useAtomValue } from 'jotai';
-import { useContext } from 'react';
 import { type AssistantAvatarProps } from 'twenty-ui/components/assistant-avatar';
-
-import { AiChatMessageAvatarActivityContext } from '@/ai-chat/contexts/AiChatMessageAvatarActivityContext';
-import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
+import { aiChatIsMessageHoveredFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatIsMessageHoveredFamilySelector';
 import { type AiChatMessageAuthor } from '@/ai-chat/messages/types/AiChatMessageAuthor';
 import { AppChip } from '@/applications/components/AppChip';
+import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type AiChatMessageAuthorAvatarProps = {
   author: AiChatMessageAuthor;
+  messageId: string;
   activity?: AssistantAvatarProps['activity'];
 };
 
 export const AiChatMessageAuthorAvatar = ({
   author,
-  activity: activityOverride,
+  messageId,
+  activity,
 }: AiChatMessageAuthorAvatarProps) => {
-  const messageActivity = useAtomValue(
-    useContext(AiChatMessageAvatarActivityContext),
+  const isMessageHovered = useAtomFamilySelectorValue(
+    aiChatIsMessageHoveredFamilySelector,
+    messageId,
   );
-  const activity = activityOverride ?? messageActivity;
+  const avatarActivity = activity ?? (isMessageHovered ? 'idle' : 'static');
 
   switch (author.type) {
     case 'builtInAssistant':
-      return <AiChatAssistantAvatar activity={activity} />;
+      return <AiChatAssistantAvatar activity={avatarActivity} />;
     case 'application':
       return <AppChip applicationId={author.applicationId} chipOnly rounded />;
     case 'agent':
@@ -37,7 +38,7 @@ export const AiChatMessageAuthorAvatar = ({
           avatarShape={author.avatarShape}
           avatarFace={author.avatarFace}
           avatarColor={author.avatarColor}
-          activity={activity}
+          activity={avatarActivity}
           size={16}
         />
       );
