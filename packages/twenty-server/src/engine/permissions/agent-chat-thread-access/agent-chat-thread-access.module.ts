@@ -21,5 +21,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     AgentChatThreadRuleSyncListener,
     SyncAgentChatThreadRulesJob,
   ],
+  exports: [AgentChatThreadRuleSyncService],
 })
 export class AgentChatThreadAccessModule {}

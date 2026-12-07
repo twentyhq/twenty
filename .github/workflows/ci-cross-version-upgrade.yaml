@@ -98,7 +98,7 @@ jobs:
             --name redis \
             --network twenty-net \
             -p 6379:6379 \
-            redis:7-alpine
+            redis:8-alpine
 
           for i in $(seq 1 10); do
             if docker exec redis redis-cli ping 2>/dev/null | grep -q PONG; then

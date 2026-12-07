@@ -1,12 +1,13 @@
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
+import { useNavigateToParentRecordIndex } from '@/object-record/record-show/hooks/useNavigateToParentRecordIndex';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { useRecordIdentifierTitle } from '@/object-record/record-show/hooks/useRecordIdentifierTitle';
 import { useRecordShowPageGroupByBreadcrumbInfo } from '@/object-record/record-show/hooks/useRecordShowPageGroupByBreadcrumbInfo';
-import { useRecordShowPagePagination } from '@/object-record/record-show/hooks/useRecordShowPagePagination';
+import { useRecordPositionInView } from '@/object-record/record-show/hooks/useRecordPositionInView';
 import { getRecordShowPageBreadcrumbPaginationLabel } from '@/object-record/record-show/utils/getRecordShowPageBreadcrumbPaginationLabel';
 import { RecordTitleCell } from '@/object-record/record-title-cell/components/RecordTitleCell';
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
@@ -69,28 +70,26 @@ const StyledPaginationInformation = styled.span`
 export const ObjectRecordShowPageBreadcrumb = ({
   objectNameSingular,
   objectRecordId,
-  objectLabel,
-  labelIdentifierFieldMetadataItem,
 }: {
   objectNameSingular: string;
   objectRecordId: string;
-  objectLabel: string;
-  labelIdentifierFieldMetadataItem?: FieldMetadataItem;
 }) => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const isMobile = useIsMobile();
 
+  const { objectMetadataItem } = useObjectMetadataItem({
+    objectNameSingular,
+  });
+
+  const labelIdentifierFieldMetadataItem =
+    getLabelIdentifierFieldMetadataItem(objectMetadataItem);
   const { loading } = useFindOneRecord({
     objectNameSingular,
     objectRecordId,
     recordGqlFields: {
       [labelIdentifierFieldMetadataItem?.name ?? 'name']: true,
     },
-  });
-
-  const { objectMetadataItem } = useObjectMetadataItem({
-    objectNameSingular,
   });
 
   const { recordIdentifier, titleFieldContextValue } = useRecordIdentifierTitle(
@@ -100,8 +99,14 @@ export const ObjectRecordShowPageBreadcrumb = ({
     },
   );
 
-  const { navigateToIndexView, rankInView, totalCount } =
-    useRecordShowPagePagination(objectNameSingular, objectRecordId);
+  const position = useRecordPositionInView({
+    objectNameSingular,
+    objectRecordId,
+  });
+  const navigateToIndexView = useNavigateToParentRecordIndex({
+    objectNamePlural: objectMetadataItem.namePlural,
+    objectRecordId,
+  });
 
   const { viewName, groupValueLabel, isGroupByActive, isGroupValueLoading } =
     useRecordShowPageGroupByBreadcrumbInfo({
@@ -110,15 +115,6 @@ export const ObjectRecordShowPageBreadcrumb = ({
     });
 
   const { formatNumber } = useNumberFormat();
-
-  const paginationInformation = getRecordShowPageBreadcrumbPaginationLabel({
-    rank: formatNumber(rankInView + 1),
-    total: formatNumber(totalCount),
-    isGroupByActive,
-    viewName,
-    isGroupValueLoading,
-    groupValueLabel,
-  });
 
   if (!loading && isInitialLoad) {
     setIsInitialLoad(false);
@@ -143,15 +139,11 @@ export const ObjectRecordShowPageBreadcrumb = ({
           </StyledAvatarContainer>
         )
       ) : (
-        <StyledEditableTitlePrefix
-          onClick={() => {
-            navigateToIndexView();
-          }}
-        >
+        <StyledEditableTitlePrefix onClick={navigateToIndexView}>
           <StyledBreadcrumbPrefixObjectIcon>
             <ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />
           </StyledBreadcrumbPrefixObjectIcon>
-          {objectLabel}
+          {objectMetadataItem.labelPlural}
           <span>{' / '}</span>
         </StyledEditableTitlePrefix>
       )}
@@ -163,9 +155,16 @@ export const ObjectRecordShowPageBreadcrumb = ({
           />
         </FieldContext.Provider>
       </StyledTitle>
-      {!isMobile && (
+      {!isMobile && isDefined(position) && (
         <StyledPaginationInformation>
-          {paginationInformation}
+          {getRecordShowPageBreadcrumbPaginationLabel({
+            rank: formatNumber(position.rankInView + 1),
+            total: formatNumber(position.totalCount),
+            isGroupByActive,
+            viewName,
+            isGroupValueLoading,
+            groupValueLabel,
+          })}
         </StyledPaginationInformation>
       )}
     </StyledEditableTitleContainer>
