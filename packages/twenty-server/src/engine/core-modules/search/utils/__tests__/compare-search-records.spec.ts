@@ -5,13 +5,13 @@ import {
 
 const compareSearchRecords = buildCompareSearchRecords(
   new Map([
-    ['person', 5],
-    ['company', 4],
-    ['account', 4],
-    ['opportunity', 3],
-    ['note', 2],
-    ['task', 1],
-    ['workspaceMember', 0],
+    ['person', { groupRank: 2, priorityRank: 5 }],
+    ['company', { groupRank: 2, priorityRank: 4 }],
+    ['account', { groupRank: 2, priorityRank: 4 }],
+    ['opportunity', { groupRank: 2, priorityRank: 3 }],
+    ['note', { groupRank: 1, priorityRank: 2 }],
+    ['task', { groupRank: 1, priorityRank: 1 }],
+    ['workspaceMember', { groupRank: 0, priorityRank: 0 }],
   ]),
 );
 
@@ -66,23 +66,23 @@ describe('compareSearchRecords', () => {
     ]);
   });
 
-  it('ranks notes and tasks last, and every other object by relevance', () => {
+  it('ranks groups before relevance, and relevance inside a group', () => {
     const records = [
+      buildRecord('workspaceMember', 'workspaceMember', 0.9),
       buildRecord('task', 'task', 0.8),
       buildRecord('note', 'note', 0.7),
       buildRecord('opportunity', 'opportunity', 0.1),
       buildRecord('account', 'account', 0.2),
       buildRecord('person', 'person', 0.3),
-      buildRecord('workspaceMember', 'workspaceMember', 0.9),
     ];
 
     expect(sortRecordIds(records)).toEqual([
-      'workspaceMember',
       'person',
       'account',
       'opportunity',
       'task',
       'note',
+      'workspaceMember',
     ]);
   });
 
@@ -100,9 +100,9 @@ describe('compareSearchRecords', () => {
       'person',
       'account',
       'opportunity',
-      'workspaceMember',
       'note',
       'task',
+      'workspaceMember',
     ]);
   });
 

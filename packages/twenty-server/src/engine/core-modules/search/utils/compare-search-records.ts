@@ -1,5 +1,6 @@
-import { STANDARD_OBJECTS_RANKED_LAST } from 'src/engine/core-modules/search/constants/standard-objects-by-priority-rank';
+import { OTHER_STANDARD_OBJECT_SEARCH_RANK } from 'src/engine/core-modules/search/constants/standard-objects-search-rank.constant';
 import { type SearchRecordDTO } from 'src/engine/core-modules/search/dtos/search-record.dto';
+import { type SearchObjectRank } from 'src/engine/core-modules/search/types/search-object-rank.type';
 
 export type SearchRecordPosition = Pick<
   SearchRecordDTO,
@@ -15,14 +16,17 @@ const compareStrings = (a: string, b: string) => {
 };
 
 export const buildCompareSearchRecords =
-  (objectPriorityRankByNameSingular: Map<string, number>) =>
+  (searchObjectRankByNameSingular: Map<string, SearchObjectRank>) =>
   (a: SearchRecordPosition, b: SearchRecordPosition) => {
-    const rankedLastDifference =
-      Number(STANDARD_OBJECTS_RANKED_LAST.has(a.objectNameSingular)) -
-      Number(STANDARD_OBJECTS_RANKED_LAST.has(b.objectNameSingular));
+    const aObjectRank =
+      searchObjectRankByNameSingular.get(a.objectNameSingular) ??
+      OTHER_STANDARD_OBJECT_SEARCH_RANK;
+    const bObjectRank =
+      searchObjectRankByNameSingular.get(b.objectNameSingular) ??
+      OTHER_STANDARD_OBJECT_SEARCH_RANK;
 
-    if (rankedLastDifference !== 0) {
-      return rankedLastDifference;
+    if (aObjectRank.groupRank !== bObjectRank.groupRank) {
+      return bObjectRank.groupRank - aObjectRank.groupRank;
     }
 
     if (a.tsRankCD !== b.tsRankCD) {
@@ -33,12 +37,8 @@ export const buildCompareSearchRecords =
       return b.tsRank - a.tsRank;
     }
 
-    const priorityRankDifference =
-      (objectPriorityRankByNameSingular.get(b.objectNameSingular) ?? 0) -
-      (objectPriorityRankByNameSingular.get(a.objectNameSingular) ?? 0);
-
-    if (priorityRankDifference !== 0) {
-      return priorityRankDifference;
+    if (aObjectRank.priorityRank !== bObjectRank.priorityRank) {
+      return bObjectRank.priorityRank - aObjectRank.priorityRank;
     }
 
     return (
