@@ -809,7 +809,7 @@ msgstr "{count} در {objectLabel}"
 #. js-lingui-id: giedSz
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{count} recipients"
-msgstr ""
+msgstr "{count} گیرنده"
 
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
@@ -1317,7 +1317,7 @@ msgstr "{remainingDraftCount, plural, =0 {پس از این مورد، پیش‌�
 #. js-lingui-id: KhH13M
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
-msgstr ""
+msgstr "{removedChips} حذف شد."
 
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
@@ -1418,7 +1418,7 @@ msgstr "{seconds} ثانیه"
 #. js-lingui-id: QZl82y
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{selectedChips} selected. Press Backspace to remove."
-msgstr ""
+msgstr "{selectedChips} انتخاب شد. برای حذف، Backspace را فشار دهید."
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -26012,7 +26012,7 @@ msgstr "{0} مورد از آیتم‌های منوی ناوبری حذف شون�
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 msgid "Remove {assistantName}"
-msgstr ""
+msgstr "حذف {assistantName}"
 
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
@@ -31390,7 +31390,7 @@ msgstr "عدد گرد شده به تعداد مشخصی رقم اعشار."
 #. js-lingui-id: EuJ6FX
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
 msgid "The options could not be loaded"
-msgstr ""
+msgstr "بارگیری گزینه‌ها ممکن نشد"
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
