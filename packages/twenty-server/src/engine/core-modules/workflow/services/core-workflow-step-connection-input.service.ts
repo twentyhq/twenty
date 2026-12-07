@@ -68,6 +68,29 @@ export class CoreWorkflowStepConnectionInputService {
     for (const step of logicFunctionSteps) {
       const { logicFunctionId, logicFunctionInput } = step.settings.input;
 
+      const previousStep = previousSteps?.find(
+        (candidateStep) => candidateStep.id === step.id,
+      );
+      const previousLogicFunctionId =
+        isDefined(previousStep) && isWorkflowLogicFunctionAction(previousStep)
+          ? previousStep.settings.input.logicFunctionId
+          : undefined;
+
+      // A run resolves a variable function id, whose connection inputs this check could not see
+      if (
+        isNonEmptyString(logicFunctionId) &&
+        !isValidUuid(logicFunctionId) &&
+        logicFunctionId !== previousLogicFunctionId
+      ) {
+        throw new WorkflowVersionStepException(
+          'A logic function step must name its function by id',
+          WorkflowVersionStepExceptionCode.INVALID_REQUEST,
+          {
+            userFriendlyMessage: msg`Pick the function this step runs from the list.`,
+          },
+        );
+      }
+
       const logicFunction = findFlatEntityByIdInFlatEntityMaps({
         flatEntityId: logicFunctionId,
         flatEntityMaps: flatLogicFunctionMaps,
@@ -79,10 +102,6 @@ export class CoreWorkflowStepConnectionInputService {
 
       const inputSchema =
         logicFunction.workflowActionTriggerSettings?.inputSchema;
-
-      const previousStep = previousSteps?.find(
-        (candidateStep) => candidateStep.id === step.id,
-      );
 
       // Like Send Email: a value a field already holds stays, so other members can edit the rest of the step
       const previousConnectionIdByPath = new Map(

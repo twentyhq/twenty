@@ -290,6 +290,24 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     ).rejects.toBeInstanceOf(WorkflowVersionStepException);
   });
 
+  it('rejects a new function id that is a variable', async () => {
+    const { service } = buildService({ connectedAccount: USER_ACCOUNT });
+
+    await expect(
+      service.assertConnectionInputsAreUsableOrThrow({
+        workspaceId: WORKSPACE_ID,
+        previousSteps: null,
+        steps: [
+          buildStep({
+            sender: CONNECTION_ID,
+            logicFunctionId: '{{trigger.functionId}}',
+          }),
+        ],
+        requesterUserWorkspaceId: REQUESTER_ID,
+      }),
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
+  });
+
   it("lets another member edit a step that keeps someone else's connection", async () => {
     const { service, connectedAccountRepository } = buildService({
       connectedAccount: { ...USER_ACCOUNT, userWorkspaceId: 'someone-else' },
