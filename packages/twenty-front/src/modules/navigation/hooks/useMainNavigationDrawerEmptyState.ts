@@ -2,22 +2,14 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
-import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
-import { filterAndSortNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterAndSortNavigationMenuItems';
-import { useHasFavorites } from '@/navigation-menu-item/display/sections/favorites/hooks/useHasFavorites';
-import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
-import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
 import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
-import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
-import { isNavigationMenuItemReadable } from '@/navigation-menu-item/common/utils/isNavigationMenuItemReadable';
-import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
-import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
-import { viewsSelector } from '@/views/states/selectors/viewsSelector';
+import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
+import { useSortedNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useSortedNavigationMenuItems';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
-import { getMainNavigationDrawerEmptyStateReason } from '@/navigation/utils/getMainNavigationDrawerEmptyStateReason';
+import { useHasFavorites } from '@/navigation-menu-item/display/sections/favorites/hooks/useHasFavorites';
+import { type MainNavigationDrawerEmptyStateReason } from '@/navigation/types/MainNavigationDrawerEmptyStateReason';
 import { isNavigationMenuTabContentEmpty } from '@/navigation/utils/isNavigationMenuTabContentEmpty';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -30,19 +22,14 @@ export const useMainNavigationDrawerEmptyState = () => {
   const isActiveTabEmpty = useIsNavigationMenuContainerEmpty(
     activeNavigationMenuTabId,
   );
-  const navigationMenuItems = useAtomStateValue(navigationMenuItemsSelector);
-  const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
-  const { topLevelItems } = useNavigationMenuContainerItems(
+  const { isItemReadable } = useNavigationMenuContainerItems(
     activeNavigationMenuTabId,
   );
+  const { workspaceNavigationMenuItemsSorted } = useSortedNavigationMenuItems();
   const sections = useWorkspaceNavigationMenuContainers({
     type: NavigationMenuItemType.SECTION,
     containerId: activeNavigationMenuTabId,
   });
-  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-  const views = useAtomStateValue(viewsSelector);
-  const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
-  const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
   const { isBuiltInSectionAvailable } =
     useNavigationMenuBuiltInSectionAvailability();
   const hasFavorites = useHasFavorites();
@@ -57,48 +44,41 @@ export const useMainNavigationDrawerEmptyState = () => {
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
 
-  const isActiveTabContentEmpty = isNavigationMenuTabContentEmpty({
-    topLevelItems,
+  const isBuiltInSectionShown = (
+    builtInSectionKey: string | null | undefined,
+  ) => builtInSectionKey !== 'favorites' || hasFavorites;
+
+  const isTabContentEmptyAfterRules = isNavigationMenuTabContentEmpty({
+    tabId: activeNavigationMenuTabId,
     sections,
-    navigationMenuItems: filterAndSortNavigationMenuItems(
-      workspaceNavigationMenuItems,
-      views,
-      objectMetadataItems,
-    ),
-    isItemReadable: (item) =>
-      isNavigationMenuItemReadable({
-        item,
-        permissionFlagMap,
-        objectMetadataItems,
-        views,
-        objectPermissionsByObjectMetadataId,
-      }),
+    navigationMenuItems: workspaceNavigationMenuItemsSorted,
+    isItemReadable,
     isBuiltInSectionAvailable: (builtInSectionKey) =>
       isBuiltInSectionAvailable(builtInSectionKey) &&
-      (builtInSectionKey !== 'favorites' || hasFavorites),
+      isBuiltInSectionShown(builtInSectionKey),
   });
 
   const shouldShowEmptyState =
     isCustomizableSidebarEnabled &&
     areNavigationMenuItemsLoaded &&
     !isLayoutCustomizationModeEnabled &&
-    isActiveTabContentEmpty;
+    isTabContentEmptyAfterRules;
 
-  const emptyStateReason = shouldShowEmptyState
-    ? getMainNavigationDrawerEmptyStateReason({
-        activeNavigationMenuTabId,
-        workspaceNavigationMenuItemsBeforeRules:
-          filterWorkspaceNavigationMenuItems(navigationMenuItems).filter(
-            (navigationMenuItem) =>
-              hasFavorites ||
-              navigationMenuItem.builtInSectionKey !== 'favorites',
-          ),
-      })
-    : null;
+  const getEmptyStateReason = (): MainNavigationDrawerEmptyStateReason => {
+    const isTabContentEmptyBeforeRules = isNavigationMenuTabContentEmpty({
+      tabId: activeNavigationMenuTabId,
+      sections,
+      navigationMenuItems: workspaceNavigationMenuItemsSorted,
+      isItemReadable: () => true,
+      isBuiltInSectionAvailable: isBuiltInSectionShown,
+    });
+
+    return isTabContentEmptyBeforeRules ? 'empty-tab' : 'hidden-tab';
+  };
 
   return {
     activeNavigationMenuTab,
-    emptyStateReason,
+    emptyStateReason: shouldShowEmptyState ? getEmptyStateReason() : null,
     isEditingEmptyTab:
       isCustomizableSidebarEnabled &&
       isLayoutCustomizationModeEnabled &&

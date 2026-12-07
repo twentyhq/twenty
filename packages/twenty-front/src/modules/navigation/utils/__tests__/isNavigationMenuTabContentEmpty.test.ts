@@ -12,24 +12,21 @@ const item = ({
   id,
   parentId,
   type = NavigationMenuItemType.OBJECT,
-  userWorkspaceId = null,
 }: {
   id: string;
   parentId: string;
   type?: NavigationMenuItemType;
-  userWorkspaceId?: string | null;
-}) => ({ id, parentId, type, userWorkspaceId });
+}) => ({ id, parentId, type, userWorkspaceId: null });
 
 const UNREADABLE_IDS = new Set(['hidden-item-id']);
 
 const isTabContentEmpty = ({
-  topLevelItems = [],
   sections = [SECTION],
   navigationMenuItems = [],
   isBuiltInSectionAvailable = () => true,
 }: Partial<Parameters<typeof isNavigationMenuTabContentEmpty>[0]>) =>
   isNavigationMenuTabContentEmpty({
-    topLevelItems,
+    tabId: 'tab-id',
     sections,
     navigationMenuItems,
     isItemReadable: (navigationMenuItem) =>
@@ -107,9 +104,12 @@ describe('isNavigationMenuTabContentEmpty', () => {
     ).toBe(true);
   });
 
-  it('keeps a tab with a top-level item', () => {
+  it('keeps a tab with a readable item directly in the tab', () => {
     expect(
-      isTabContentEmpty({ topLevelItems: [{ id: 'item-id' }], sections: [] }),
+      isTabContentEmpty({
+        sections: [],
+        navigationMenuItems: [item({ id: 'item-id', parentId: 'tab-id' })],
+      }),
     ).toBe(false);
   });
 });

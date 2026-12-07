@@ -36,14 +36,11 @@ const NavigationMenuTabContent = lazy(() =>
   ),
 );
 
-const StyledScrollableItemsContainer = styled.div`
+const StyledScrollableItemsContainer = styled.div<{ isFullHeight: boolean }>`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[3]};
-`;
-
-const StyledEmptyStateContainer = styled(StyledScrollableItemsContainer)`
-  height: 100%;
+  height: ${({ isFullHeight }) => (isFullHeight ? '100%' : 'auto')};
 `;
 
 export const MainNavigationDrawerScrollableItems = () => {
@@ -52,60 +49,51 @@ export const MainNavigationDrawerScrollableItems = () => {
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
-  const activeNavigationMenuTabId = activeNavigationMenuTab?.id ?? null;
+  const isNavigationContentShown = !isDefined(emptyStateReason);
+  const isEmptyStateShown = !isNavigationContentShown || isEditingEmptyTab;
 
-  if (isDefined(emptyStateReason)) {
-    return (
-      <StyledEmptyStateContainer>
-        <NavigationDrawerOpenedSection />
-        <GettingStartedOpenedSection />
-        <MainNavigationDrawerEmptyState
-          reason={emptyStateReason}
-          containerId={activeNavigationMenuTabId}
-        />
-      </StyledEmptyStateContainer>
-    );
-  }
-
-  const ContentContainer = isEditingEmptyTab
-    ? StyledEmptyStateContainer
-    : StyledScrollableItemsContainer;
-  const emptyTabStateInEditMode = isEditingEmptyTab && (
+  const emptyState = isEmptyStateShown && (
     <MainNavigationDrawerEmptyState
-      reason="empty-tab"
-      containerId={activeNavigationMenuTabId}
+      reason={emptyStateReason ?? 'empty-tab'}
+      containerId={activeNavigationMenuTab?.id ?? null}
     />
   );
 
   if (isDefined(activeNavigationMenuTab)) {
     return (
-      <ContentContainer>
+      <StyledScrollableItemsContainer isFullHeight={isEmptyStateShown}>
         <NavigationDrawerOpenedSection />
         <GettingStartedOpenedSection />
-        <Suspense fallback={<NavigationDrawerWorkspaceSectionSkeletonLoader />}>
-          <NavigationMenuTabContent
-            key={activeNavigationMenuTab.id}
-            containerId={activeNavigationMenuTab.id}
-          />
-        </Suspense>
-        {emptyTabStateInEditMode}
-      </ContentContainer>
+        {isNavigationContentShown && (
+          <Suspense
+            fallback={<NavigationDrawerWorkspaceSectionSkeletonLoader />}
+          >
+            <NavigationMenuTabContent
+              key={activeNavigationMenuTab.id}
+              containerId={activeNavigationMenuTab.id}
+            />
+          </Suspense>
+        )}
+        {emptyState}
+      </StyledScrollableItemsContainer>
     );
   }
 
   return (
-    <ContentContainer>
+    <StyledScrollableItemsContainer isFullHeight={isEmptyStateShown}>
       <NavigationDrawerOpenedSection />
       <GettingStartedOpenedSection />
-      <Suspense fallback={<NavigationDrawerWorkspaceSectionSkeletonLoader />}>
-        {!isCustomizableSidebarEnabled && <FavoritesSectionDispatcher />}
-        {isCustomizableSidebarEnabled ? (
-          <NavigationMenuTabContent containerId={null} />
-        ) : (
-          <WorkspaceSectionDispatcher />
-        )}
-      </Suspense>
-      {emptyTabStateInEditMode}
-    </ContentContainer>
+      {isNavigationContentShown && (
+        <Suspense fallback={<NavigationDrawerWorkspaceSectionSkeletonLoader />}>
+          {!isCustomizableSidebarEnabled && <FavoritesSectionDispatcher />}
+          {isCustomizableSidebarEnabled ? (
+            <NavigationMenuTabContent containerId={null} />
+          ) : (
+            <WorkspaceSectionDispatcher />
+          )}
+        </Suspense>
+      )}
+      {emptyState}
+    </StyledScrollableItemsContainer>
   );
 };
