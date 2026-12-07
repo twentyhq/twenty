@@ -429,9 +429,11 @@ const performSearchQueries = async ({
   const searchRecords = async ({
     filter,
     includedObjectMetadataItems,
+    after = null,
   }: {
     filter?: ObjectRecordFilterInput;
     includedObjectMetadataItems: EnrichedObjectMetadataItem[];
+    after?: string | null;
   }) => {
     if (includedObjectMetadataItems.length === 0) {
       return { records: [], pageInfo: { hasNextPage: false, endCursor: null } };
@@ -475,6 +477,7 @@ const performSearchQueries = async ({
           }
         : undefined,
     includedObjectMetadataItems: searchableObjectMetadataItems,
+    after,
   });
 
   const searchRecordsIncludingPickedRecordsResult =

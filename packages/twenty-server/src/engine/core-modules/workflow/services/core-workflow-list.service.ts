@@ -20,7 +20,10 @@ import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modu
 import { type CoreWorkflowVersionsByCoreWorkflowId } from 'src/engine/metadata-modules/flat-workflow-version/types/core-workflow-versions-by-core-workflow-id.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { paginateMetadataItemsByKeyset } from 'src/engine/metadata-modules/pagination/utils/paginate-metadata-items-by-keyset.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import {
+  type WorkspaceCacheReadOptions,
+  WorkspaceCacheService,
+} from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type FlatWorkflowWithStatuses = FlatWorkflow & {
   statuses: WorkflowStatus[];
@@ -156,7 +159,7 @@ export class CoreWorkflowListService {
     coreWorkflowId: string;
   }): Promise<CoreWorkflowDTO | null> {
     const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
-      await this.getFlatWorkflowCaches(workspaceId);
+      await this.getFlatWorkflowCaches(workspaceId, { checkFreshness: true });
 
     return this.toCoreWorkflowDtoIfVisible({
       workspaceId,
@@ -218,11 +221,15 @@ export class CoreWorkflowListService {
     }));
   }
 
-  private async getFlatWorkflowCaches(workspaceId: string) {
-    return this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatWorkflowMaps',
-      'coreWorkflowVersionsByCoreWorkflowId',
-    ]);
+  private async getFlatWorkflowCaches(
+    workspaceId: string,
+    options?: WorkspaceCacheReadOptions,
+  ) {
+    return this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['flatWorkflowMaps', 'coreWorkflowVersionsByCoreWorkflowId'],
+      options,
+    );
   }
 
   private async toCoreWorkflowDtoIfVisible({

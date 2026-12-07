@@ -8,8 +8,14 @@ import { isDefined, isWidgetViewType } from 'twenty-shared/utils';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-universal-identifier-in-universal-flat-entity-maps-or-throw.util';
 import { isViewFieldInLowestPosition } from 'src/engine/metadata-modules/flat-view-field/utils/is-view-field-in-lowest-position.util';
+import { resolveEffectiveUniversalFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity-property.util';
 import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
-import { FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
+import { type UniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-field.type';
+import { type UniversalFlatView } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view.type';
+import {
+  FailedFlatEntityValidation,
+  FlatEntityValidationError,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
@@ -21,6 +27,8 @@ import { validateFlatViewFieldRelationScopeNotOverridden } from 'src/engine/work
 import { validateFlatViewFieldRelationTarget } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util';
 import { validateFlatViewFieldRelationTargetNotOverridden } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util';
 import { validateLabelIdentifierFieldMetadataIdFlatViewField } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-label-identifier-field-metadata-id-flat-view-field.util';
+import { validatePageLayoutConditionalAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util';
+import { validateUpdatedPageLayoutConditionalAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-updated-page-layout-conditional-availability.util';
 
 @Injectable()
 export class FlatViewFieldValidatorService {
@@ -154,6 +162,34 @@ export class FlatViewFieldValidatorService {
 
       return validationResult;
     }
+
+    const effectiveConditionalAvailability =
+      this.getEffectiveConditionalAvailability(updatedFlatViewField);
+
+    validationResult.errors.push(
+      ...this.validateConditionalAvailabilityViewType({
+        flatViewField: updatedFlatViewField,
+        effectiveConditionalAvailability,
+        flatView,
+      }),
+      ...validateUpdatedPageLayoutConditionalAvailability({
+        metadataName: 'viewField',
+        declared: {
+          conditionalAvailability: flatEntityUpdate.conditionalAvailability,
+          objectMetadataUniversalIdentifier:
+            flatView.objectMetadataUniversalIdentifier,
+        },
+        effective: {
+          conditionalAvailability: effectiveConditionalAvailability,
+          objectMetadataUniversalIdentifier:
+            flatView.objectMetadataUniversalIdentifier,
+        },
+        previousEffectiveRule: this.getEffectiveConditionalAvailability(
+          existingFlatViewField,
+        ),
+        flatEntityMaps: { flatFieldMetadataMaps },
+      }),
+    );
 
     const flatObjectMetadata = findFlatEntityByUniversalIdentifier({
       universalIdentifier: flatView.objectMetadataUniversalIdentifier,
@@ -333,6 +369,24 @@ export class FlatViewFieldValidatorService {
       return validationResult;
     }
 
+    const effectiveConditionalAvailability =
+      this.getEffectiveConditionalAvailability(flatViewFieldToValidate);
+
+    validationResult.errors.push(
+      ...this.validateConditionalAvailabilityViewType({
+        flatViewField: flatViewFieldToValidate,
+        effectiveConditionalAvailability,
+        flatView,
+      }),
+      ...validatePageLayoutConditionalAvailability({
+        conditionalAvailability: effectiveConditionalAvailability,
+        metadataName: 'viewField',
+        objectMetadataUniversalIdentifier:
+          flatView.objectMetadataUniversalIdentifier,
+        flatEntityMaps: { flatFieldMetadataMaps },
+      }),
+    );
+
     const otherFlatViewFields =
       findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMapsOrThrow({
         universalIdentifiers: flatView.viewFieldUniversalIdentifiers,
@@ -428,5 +482,41 @@ export class FlatViewFieldValidatorService {
     }
 
     return validationResult;
+  }
+
+  private getEffectiveConditionalAvailability(
+    flatViewField: UniversalFlatViewField,
+  ): UniversalFlatViewField['conditionalAvailability'] {
+    return resolveEffectiveUniversalFlatEntityProperty({
+      metadataName: 'viewField',
+      universalFlatEntity: flatViewField,
+      property: 'conditionalAvailability',
+    });
+  }
+
+  private validateConditionalAvailabilityViewType({
+    flatViewField,
+    effectiveConditionalAvailability,
+    flatView,
+  }: {
+    flatViewField: Pick<UniversalFlatViewField, 'conditionalAvailability'>;
+    effectiveConditionalAvailability: UniversalFlatViewField['conditionalAvailability'];
+    flatView: Pick<UniversalFlatView, 'type'>;
+  }): FlatEntityValidationError<ViewExceptionCode>[] {
+    if (
+      flatView.type === ViewType.FIELDS_WIDGET ||
+      (!isDefined(flatViewField.conditionalAvailability) &&
+        !isDefined(effectiveConditionalAvailability))
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        code: ViewExceptionCode.INVALID_VIEW_DATA,
+        message: t`Visibility restrictions are only supported on view fields of a fields widget`,
+        userFriendlyMessage: msg`Visibility restrictions are not supported here`,
+      },
+    ];
   }
 }

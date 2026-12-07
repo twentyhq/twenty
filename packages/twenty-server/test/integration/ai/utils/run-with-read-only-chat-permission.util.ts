@@ -5,7 +5,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ObjectPermissionService } from 'src/engine/metadata-modules/object-permission/object-permission.service';
-import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
+import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 export const runWithReadOnlyChatPermission = async <TResult>({
@@ -38,7 +38,7 @@ export const runWithReadOnlyChatPermission = async <TResult>({
           flatRoleMaps.universalIdentifierById[candidateRoleId] ?? ''
         ];
 
-      return isDefined(flatRole) && !isWorkspaceMemberIndividualRole(flatRole);
+      return isDefined(flatRole) && !isPrincipalBaseAccessRole(flatRole);
     },
   );
 

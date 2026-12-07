@@ -85,22 +85,6 @@ export class CoreWorkflowAccessService {
     return flatWorkflowsVisibleToCaller.length > 0;
   }
 
-  async assertCoreWorkflowsAreReadableOrThrow({
-    workspaceId,
-    coreWorkflowIds,
-  }: {
-    workspaceId: string;
-    coreWorkflowIds: string[];
-  }): Promise<void> {
-    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
-      workspaceId,
-      coreWorkflows: await this.findFlatWorkflows({
-        workspaceId,
-        coreWorkflowIds,
-      }),
-    });
-  }
-
   async assertCoreWorkflowsAreEditableOrThrow({
     workspaceId,
     coreWorkflowIds,
@@ -407,7 +391,7 @@ export class CoreWorkflowAccessService {
     }
   }
 
-  private async assertLoadedCoreWorkflowsAreReadableOrThrow({
+  async assertLoadedCoreWorkflowsAreReadableOrThrow({
     workspaceId,
     coreWorkflows,
   }: {

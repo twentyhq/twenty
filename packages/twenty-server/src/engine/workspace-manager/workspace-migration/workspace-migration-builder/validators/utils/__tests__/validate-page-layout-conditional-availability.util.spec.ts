@@ -1,7 +1,6 @@
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { PageLayoutTabExceptionCode } from 'src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception';
 import { PageLayoutWidgetExceptionCode } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
-import { buildUniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout.test-util';
 import { validatePageLayoutConditionalAvailability } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util';
 import { CONDITIONAL_EVALUATION_MAX_NODE_COUNT } from 'twenty-shared/conditional-evaluation';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
@@ -29,21 +28,8 @@ const flatFieldMetadataMaps = {
 };
 
 const validationContext = {
-  pageLayoutUniversalIdentifier: 'layout',
-  flatEntityMaps: {
-    flatFieldMetadataMaps,
-    flatPageLayoutMaps: {
-      byUniversalIdentifier: {
-        layout: {
-          ...buildUniversalFlatPageLayout({ universalIdentifier: 'layout' }),
-          objectMetadataUniversalIdentifier: 'person',
-          tabUniversalIdentifiers: [],
-          filterUniversalIdentifiers: [],
-          navigationMenuItemUniversalIdentifiers: [],
-        },
-      },
-    },
-  },
+  objectMetadataUniversalIdentifier: 'person',
+  flatEntityMaps: { flatFieldMetadataMaps },
 };
 
 const validateConditionalAvailability = (conditionalAvailability: unknown) =>

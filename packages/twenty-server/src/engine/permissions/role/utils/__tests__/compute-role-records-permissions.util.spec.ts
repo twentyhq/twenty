@@ -102,7 +102,7 @@ const computeObjectPermissions = ({
       canSoftDeleteAllObjectRecords: false,
       canDestroyAllObjectRecords: false,
       isPermissionFlagGranted: () => true,
-      isWorkspaceMemberIndividualRole: false,
+      isPrincipalBaseAccessRole: false,
       objectPermissions: [],
       fieldPermissions: fieldPermissions.map((fieldPermission) => ({
         ...fieldPermission,
@@ -337,7 +337,7 @@ describe('computeRoleRecordsPermissions on a system object', () => {
         canSoftDeleteAllObjectRecords: hasAllObjectsPermissions,
         canDestroyAllObjectRecords: hasAllObjectsPermissions,
         isPermissionFlagGranted: () => true,
-        isWorkspaceMemberIndividualRole: false,
+        isPrincipalBaseAccessRole: false,
         areSystemObjectsReadableByDefault,
         objectPermissions,
         fieldPermissions: [],
@@ -424,9 +424,9 @@ describe('computeRoleRecordsPermissions on a system object', () => {
 
 describe('computeRoleRecordsPermissions on chat threads', () => {
   const computeChatThreadRuleReadAccess = ({
-    isWorkspaceMemberIndividualRole,
+    isPrincipalBaseAccessRole,
   }: {
-    isWorkspaceMemberIndividualRole: boolean;
+    isPrincipalBaseAccessRole: boolean;
   }) =>
     computeRoleRecordsPermissions({
       roleDefinition: {
@@ -436,7 +436,7 @@ describe('computeRoleRecordsPermissions on chat threads', () => {
         canSoftDeleteAllObjectRecords: false,
         canDestroyAllObjectRecords: false,
         isPermissionFlagGranted: () => false,
-        isWorkspaceMemberIndividualRole,
+        isPrincipalBaseAccessRole,
         objectPermissions: [],
         fieldPermissions: [],
         rowLevelPermissionRules: [buildRule({ id: RLS_RULE_ID })],
@@ -466,15 +466,15 @@ describe('computeRoleRecordsPermissions on chat threads', () => {
   it('should drop the chat rules of a role without the AI permission', () => {
     expect(
       computeChatThreadRuleReadAccess({
-        isWorkspaceMemberIndividualRole: false,
+        isPrincipalBaseAccessRole: false,
       }),
     ).toBe(false);
   });
 
-  it('should keep the chat rules of an individual role, written only for members granted AI', () => {
+  it('should keep the chat rules of a principal base access role, written only for members granted AI', () => {
     expect(
       computeChatThreadRuleReadAccess({
-        isWorkspaceMemberIndividualRole: true,
+        isPrincipalBaseAccessRole: true,
       }),
     ).toBe(true);
   });

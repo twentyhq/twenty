@@ -165,12 +165,13 @@ export const SeveralImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(
-      await canvas.findByRole('button', { name: 'Show 3 more images' }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole('button', { name: 'photo-3.png' }),
-    ).toBeVisible();
+    for (const photoNumber of [1, 2, 3, 4, 5, 6]) {
+      await expect(
+        await canvas.findByRole('button', {
+          name: `photo-${photoNumber}.png`,
+        }),
+      ).toBeVisible();
+    }
     await expect(canvas.getByText('agenda.pdf')).toBeVisible();
   },
 };

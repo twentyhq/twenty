@@ -21,14 +21,11 @@ import { type APP_LOCALES } from 'twenty-shared/translations';
 import { type ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
 import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
-import {
-  decodeCursor,
-  encodeCursorData,
-} from 'src/engine/api/common/utils/cursors.util';
+import { encodeCursorData } from 'src/engine/api/common/utils/cursors.util';
 import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
-import { STANDARD_OBJECTS_BY_PRIORITY_RANK } from 'src/engine/core-modules/search/constants/standard-objects-by-priority-rank';
+import { OTHER_STANDARD_OBJECT_SEARCH_RANK } from 'src/engine/core-modules/search/constants/standard-objects-search-rank.constant';
 import { type ObjectRecordFilterInput } from 'src/engine/core-modules/search/dtos/object-record-filter-input';
 import { type SearchArgs } from 'src/engine/core-modules/search/dtos/search-args';
 import { type SearchRecordDTO } from 'src/engine/core-modules/search/dtos/search-record.dto';
@@ -39,7 +36,12 @@ import {
   SearchExceptionCode,
 } from 'src/engine/core-modules/search/exceptions/search.exception';
 import { type RecordsWithObjectMetadataItem } from 'src/engine/core-modules/search/types/records-with-object-metadata-item.type';
+import { type SearchCursor } from 'src/engine/core-modules/search/types/search-cursor.type';
+import { type SearchObjectRank } from 'src/engine/core-modules/search/types/search-object-rank.type';
+import { buildCompareSearchRecords } from 'src/engine/core-modules/search/utils/compare-search-records';
+import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/decode-search-cursor-or-throw';
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
+import { getSearchObjectRank } from 'src/engine/core-modules/search/utils/get-search-object-rank';
 import { hasCjkCharacters } from 'src/engine/core-modules/search/utils/has-cjk-characters';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -57,13 +59,6 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
-
-type LastRanks = { tsRankCD: number; tsRank: number };
-
-export type SearchCursor = {
-  lastRanks: LastRanks;
-  lastRecordIdsPerObject: Record<string, string | undefined>;
-};
 
 const OBJECT_METADATA_ITEMS_CHUNK_SIZE = 5;
 
@@ -106,6 +101,13 @@ export class SearchService {
       flatObjectMetadataMaps.byUniversalIdentifier,
     ).filter(isDefined);
 
+    const searchObjectRankByNameSingular = new Map<string, SearchObjectRank>(
+      flatObjectMetadatas.map((flatObjectMetadata) => [
+        flatObjectMetadata.nameSingular,
+        getSearchObjectRank(flatObjectMetadata),
+      ]),
+    );
+
     const filteredObjectMetadataItems = this.filterObjectMetadataItems({
       flatObjectMetadatas,
       includedObjectNameSingulars: includedObjectNameSingulars ?? [],
@@ -116,6 +118,7 @@ export class SearchService {
       await this.getAllRecordsWithObjectMetadataItems({
         flatObjectMetadatas: filteredObjectMetadataItems,
         flatFieldMetadataMaps,
+        searchObjectRankByNameSingular,
         searchInput,
         limit,
         filter,
@@ -126,10 +129,10 @@ export class SearchService {
 
     return await this.computeSearchObjectResults({
       recordsWithObjectMetadataItems: allRecordsWithObjectMetadataItems,
+      searchObjectRankByNameSingular,
       flatFieldMetadataMaps,
       workspaceId,
       limit,
-      after,
       loaders,
       locale,
     });
@@ -138,6 +141,7 @@ export class SearchService {
   async getAllRecordsWithObjectMetadataItems({
     flatObjectMetadatas,
     flatFieldMetadataMaps,
+    searchObjectRankByNameSingular,
     includedObjectNameSingulars,
     excludedObjectNameSingulars,
     searchInput,
@@ -147,6 +151,7 @@ export class SearchService {
   }: {
     flatObjectMetadatas: FlatObjectMetadata[];
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
   } & SearchArgs) {
     const filteredObjectMetadataItems = this.filterObjectMetadataItems({
       flatObjectMetadatas,
@@ -179,6 +184,7 @@ export class SearchService {
                   entityManager: repository,
                   flatObjectMetadata,
                   flatFieldMetadataMaps,
+                  searchObjectRankByNameSingular,
                   searchInput,
                   searchTerms: formatSearchTerms(searchInput, 'and'),
                   searchTermsOr: formatSearchTerms(searchInput, 'or'),
@@ -256,6 +262,7 @@ export class SearchService {
     entityManager,
     flatObjectMetadata,
     flatFieldMetadataMaps,
+    searchObjectRankByNameSingular,
     searchInput,
     searchTerms,
     searchTermsOr,
@@ -266,6 +273,7 @@ export class SearchService {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
     searchInput: string;
     searchTerms: string;
     searchTermsOr: string;
@@ -277,6 +285,7 @@ export class SearchService {
       entityManager,
       flatObjectMetadata,
       flatFieldMetadataMaps,
+      searchObjectRankByNameSingular,
       searchTerms,
       searchTermsOr,
       limit,
@@ -308,6 +317,7 @@ export class SearchService {
     entityManager,
     flatObjectMetadata,
     flatFieldMetadataMaps,
+    searchObjectRankByNameSingular,
     searchTerms,
     searchTermsOr,
     limit,
@@ -317,12 +327,31 @@ export class SearchService {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
     searchTerms: string;
     searchTermsOr: string;
     limit: number;
     filter: ObjectRecordFilterInput;
     after?: string;
   }) {
+    const cursor = isNonEmptyString(after)
+      ? decodeSearchCursorOrThrow(after)
+      : undefined;
+
+    const objectRank = getSearchObjectRank(flatObjectMetadata);
+
+    const cursorObjectRank = isDefined(cursor)
+      ? (searchObjectRankByNameSingular.get(cursor.lastObjectNameSingular) ??
+        OTHER_STANDARD_OBJECT_SEARCH_RANK)
+      : undefined;
+
+    if (
+      isDefined(cursorObjectRank) &&
+      objectRank.groupRank > cursorObjectRank.groupRank
+    ) {
+      return [];
+    }
+
     const queryBuilder = entityManager.createQueryBuilder(
       flatObjectMetadata.nameSingular,
     );
@@ -361,12 +390,19 @@ export class SearchService {
 
     const tsRankExpr = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
 
-    const cursorWhereCondition = this.computeCursorWhereCondition({
-      after,
-      objectMetadataNameSingular: flatObjectMetadata.nameSingular,
-      tsRankExpr,
-      tsRankCDExpr,
-    });
+    const cursorWhereCondition =
+      isDefined(cursor) &&
+      isDefined(cursorObjectRank) &&
+      objectRank.groupRank === cursorObjectRank.groupRank
+        ? this.computeCursorWhereCondition({
+            cursor,
+            objectNameSingular: flatObjectMetadata.nameSingular,
+            objectPriorityRank: objectRank.priorityRank,
+            cursorObjectPriorityRank: cursorObjectRank.priorityRank,
+            tsRankExpr,
+            tsRankCDExpr,
+          })
+        : undefined;
 
     const [firstField, ...remainingFields] = fieldsToSelect;
 
@@ -547,51 +583,63 @@ export class SearchService {
   }
 
   computeCursorWhereCondition({
-    after,
-    objectMetadataNameSingular,
+    cursor,
+    objectNameSingular,
+    objectPriorityRank,
+    cursorObjectPriorityRank,
     tsRankExpr,
     tsRankCDExpr,
   }: {
-    after?: string;
-    objectMetadataNameSingular: string;
+    cursor: SearchCursor;
+    objectNameSingular: string;
+    objectPriorityRank: number;
+    cursorObjectPriorityRank: number;
     tsRankExpr: string;
     tsRankCDExpr: string;
   }) {
-    if (after) {
-      const { lastRanks, lastRecordIdsPerObject } =
-        decodeCursor<SearchCursor>(after);
+    const { lastRanks, lastObjectNameSingular, lastRecordId } = cursor;
 
-      const lastRecordId = lastRecordIdsPerObject[objectMetadataNameSingular];
+    const isCursorObject = objectNameSingular === lastObjectNameSingular;
 
-      return new Brackets((qb) => {
-        qb.where(`${tsRankCDExpr} < :tsRankCDLt`, {
-          tsRankCDLt: lastRanks.tsRankCD,
-        })
-          .orWhere(
-            new Brackets((inner) => {
-              inner.andWhere(`${tsRankCDExpr} = :tsRankCDEq`, {
-                tsRankCDEq: lastRanks.tsRankCD,
-              });
-              inner.andWhere(`${tsRankExpr} < :tsRankLt`, {
-                tsRankLt: lastRanks.tsRank,
-              });
-            }),
-          )
-          .orWhere(
-            new Brackets((inner) => {
-              inner.andWhere(`${tsRankCDExpr} = :tsRankCDEq`, {
-                tsRankCDEq: lastRanks.tsRankCD,
-              });
-              inner.andWhere(`${tsRankExpr} = :tsRankEq`, {
-                tsRankEq: lastRanks.tsRank,
-              });
-              if (lastRecordId !== undefined) {
-                inner.andWhere('id > :lastRecordId', { lastRecordId });
-              }
-            }),
-          );
-      });
-    }
+    const shouldIncludeRankTies =
+      isCursorObject ||
+      objectPriorityRank < cursorObjectPriorityRank ||
+      (objectPriorityRank === cursorObjectPriorityRank &&
+        objectNameSingular > lastObjectNameSingular);
+
+    return new Brackets((qb) => {
+      qb.where(`${tsRankCDExpr} < :tsRankCDLt`, {
+        tsRankCDLt: lastRanks.tsRankCD,
+      }).orWhere(
+        new Brackets((inner) => {
+          inner.andWhere(`${tsRankCDExpr} = :tsRankCDEq`, {
+            tsRankCDEq: lastRanks.tsRankCD,
+          });
+          inner.andWhere(`${tsRankExpr} < :tsRankLt`, {
+            tsRankLt: lastRanks.tsRank,
+          });
+        }),
+      );
+
+      if (!shouldIncludeRankTies) {
+        return;
+      }
+
+      qb.orWhere(
+        new Brackets((inner) => {
+          inner.andWhere(`${tsRankCDExpr} = :tsRankCDEq`, {
+            tsRankCDEq: lastRanks.tsRankCD,
+          });
+          inner.andWhere(`${tsRankExpr} = :tsRankEq`, {
+            tsRankEq: lastRanks.tsRank,
+          });
+
+          if (isCursorObject) {
+            inner.andWhere('id > :lastRecordId', { lastRecordId });
+          }
+        }),
+      );
+    });
   }
 
   getLabelIdentifierColumns(
@@ -785,57 +833,32 @@ export class SearchService {
     }
   }
 
-  computeEdges({
-    sortedRecords,
-    after,
-  }: {
-    sortedRecords: SearchRecordDTO[];
-    after?: string;
-  }): SearchResultEdgeDTO[] {
-    const recordEdges = [];
+  computeEdges(sortedRecords: SearchRecordDTO[]): SearchResultEdgeDTO[] {
+    return sortedRecords.map((record) => {
+      const cursor: SearchCursor = {
+        lastRanks: { tsRankCD: record.tsRankCD, tsRank: record.tsRank },
+        lastObjectNameSingular: record.objectNameSingular,
+        lastRecordId: record.recordId,
+      };
 
-    const lastRecordIdsPerObject = after
-      ? {
-          ...decodeCursor<SearchCursor>(after).lastRecordIdsPerObject,
-        }
-      : {};
-
-    for (const record of sortedRecords) {
-      const { objectNameSingular, tsRankCD, tsRank, recordId } = record;
-
-      lastRecordIdsPerObject[objectNameSingular] = recordId;
-
-      const lastRecordIdsPerObjectSnapshot = { ...lastRecordIdsPerObject };
-
-      recordEdges.push({
-        node: record,
-        cursor: encodeCursorData({
-          lastRanks: {
-            tsRankCD,
-            tsRank,
-          },
-          lastRecordIdsPerObject: lastRecordIdsPerObjectSnapshot,
-        }),
-      });
-    }
-
-    return recordEdges;
+      return { node: record, cursor: encodeCursorData(cursor) };
+    });
   }
 
   async computeSearchObjectResults({
     recordsWithObjectMetadataItems,
+    searchObjectRankByNameSingular,
     flatFieldMetadataMaps,
     workspaceId,
     limit,
-    after,
     loaders,
     locale,
   }: {
     recordsWithObjectMetadataItems: RecordsWithObjectMetadataItem[];
+    searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     workspaceId: string;
     limit: number;
-    after?: string;
     loaders?: IDataloaders;
     locale: keyof typeof APP_LOCALES | undefined;
   }): Promise<SearchResultConnectionDTO> {
@@ -895,14 +918,13 @@ export class SearchService {
     );
     const searchRecords = await Promise.all(recordPromises);
 
-    const sortedRecords = this.sortSearchObjectResults(searchRecords).slice(
-      0,
-      limit,
-    );
+    const sortedRecords = searchRecords
+      .sort(buildCompareSearchRecords(searchObjectRankByNameSingular))
+      .slice(0, limit);
 
     const hasNextPage = searchRecords.length > limit;
 
-    const recordEdges = this.computeEdges({ sortedRecords, after });
+    const recordEdges = this.computeEdges(sortedRecords);
 
     if (recordEdges.length === 0) {
       return { edges: [], pageInfo: { endCursor: null, hasNextPage } };
@@ -914,24 +936,5 @@ export class SearchService {
       edges: recordEdges,
       pageInfo: { endCursor: lastRecordEdge.cursor, hasNextPage },
     };
-  }
-
-  sortSearchObjectResults(searchObjectResultsWithRank: SearchRecordDTO[]) {
-    return searchObjectResultsWithRank.sort((a, b) => {
-      if (a.tsRankCD !== b.tsRankCD) {
-        return b.tsRankCD - a.tsRankCD;
-      }
-
-      if (a.tsRank !== b.tsRank) {
-        return b.tsRank - a.tsRank;
-      }
-
-      return (
-        // @ts-expect-error legacy noImplicitAny
-        (STANDARD_OBJECTS_BY_PRIORITY_RANK[b.objectNameSingular] || 0) -
-        // @ts-expect-error legacy noImplicitAny
-        (STANDARD_OBJECTS_BY_PRIORITY_RANK[a.objectNameSingular] || 0)
-      );
-    });
   }
 }
