@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type SplitViewPaneLocations } from '@/app/routing/split-view/types/SplitViewPaneLocations';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
-import { type PaneNavigation } from '@/object-record/record-split-view/types/PaneNavigation';
+import { type PaneNavigation } from '@/app/routing/split-view/types/PaneNavigation';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const getSplitViewNavigation = ({

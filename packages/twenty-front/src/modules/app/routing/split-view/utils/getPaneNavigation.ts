@@ -3,8 +3,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
-import { type PaneNavigation } from '@/object-record/record-split-view/types/PaneNavigation';
-import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
+import { type PaneNavigation } from '@/app/routing/split-view/types/PaneNavigation';
+import { getSplitViewNavigation } from '@/app/routing/split-view/utils/getSplitViewNavigation';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const getPaneNavigation = ({

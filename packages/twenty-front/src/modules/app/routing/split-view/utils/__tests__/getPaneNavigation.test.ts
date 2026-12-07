@@ -1,4 +1,4 @@
-import { getPaneNavigation } from '@/object-record/record-split-view/utils/getPaneNavigation';
+import { getPaneNavigation } from '@/app/routing/split-view/utils/getPaneNavigation';
 
 const SPLIT_VIEW_LOCATION = {
   pathname: '/objects/companies/split/object/company/acme',

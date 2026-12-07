@@ -7,7 +7,7 @@ import {
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
 import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
-import { getPaneNavigation } from '@/object-record/record-split-view/utils/getPaneNavigation';
+import { getPaneNavigation } from '@/app/routing/split-view/utils/getPaneNavigation';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setPendingPanePageNavigation } from '@/pane-page/utils/setPendingPanePageNavigation';
 

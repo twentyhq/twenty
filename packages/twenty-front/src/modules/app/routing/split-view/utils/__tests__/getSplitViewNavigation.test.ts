@@ -2,7 +2,7 @@ import { resolvePath, type To } from 'react-router-dom';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
-import { getSplitViewNavigation } from '@/object-record/record-split-view/utils/getSplitViewNavigation';
+import { getSplitViewNavigation } from '@/app/routing/split-view/utils/getSplitViewNavigation';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 const navigateFromPane = ({
