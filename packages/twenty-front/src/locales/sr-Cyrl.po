@@ -15301,6 +15301,11 @@ msgstr "Фронтенд компоненте"
 msgid "Front Components"
 msgstr "Фронтенд компоненте"
 
+#. js-lingui-id: b+XLry
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Front components in iframes"
+msgstr "Фронтенд компоненте у iframe-овима"
+
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
@@ -19543,6 +19548,11 @@ msgstr "Максималне вредности"
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
 msgid "MCP"
 msgstr "МКП"
+
+#. js-lingui-id: pSJSrK
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "MCP Apps"
+msgstr "MCP апликације"
 
 #. js-lingui-id: KFatQ9
 #: src/modules/settings/mcp/components/SettingsMcpSetup.tsx
@@ -26197,6 +26207,11 @@ msgstr "Preimenuj za sve jezike"
 msgid "Rename group"
 msgstr "Преименуј групу"
 
+#. js-lingui-id: CdbMM0
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
+msgstr "Прикажи фронтенд компоненте апликације у изолованом iframe-у уместо у раднику. Снимање камером и микрофоном тамо још није доступно."
+
 #. js-lingui-id: cwObXL
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Rendering preview…"
@@ -29086,6 +29101,11 @@ msgstr "Прикажи детаље"
 #: src/modules/views/components/ViewFieldsSearchDropdownSection.tsx
 msgid "Show field"
 msgstr "Прикажи поље"
+
+#. js-lingui-id: USk6gH
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
+msgstr "Прикажите предње компоненте у AI клијентима који подржавају MCP апликације, као што су Claude и ChatGPT, када их алат приказује."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
