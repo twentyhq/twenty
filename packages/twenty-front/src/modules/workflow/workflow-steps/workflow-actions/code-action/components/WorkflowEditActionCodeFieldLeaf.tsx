@@ -11,7 +11,6 @@ import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerCom
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useWorkflowCodeFieldsDynamicEnumOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/hooks/useWorkflowCodeFieldsDynamicEnumOptions';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
-import { getWorkflowCodeFieldsEnumSelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumSelectOptions';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
 import {
   isBoolean,
@@ -22,6 +21,7 @@ import {
 } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import {
+  type FunctionInput,
   type InputSchemaProperty,
   isStandaloneVariableString,
 } from 'twenty-shared/workflow';
@@ -34,6 +34,7 @@ type WorkflowEditActionCodeFieldLeafProps = {
   readonly?: boolean;
   onChange: (value: unknown) => void;
   VariablePicker?: VariablePickerComponent;
+  stepInput?: FunctionInput;
 };
 
 export const WorkflowEditActionCodeFieldLeaf = ({
@@ -43,16 +44,21 @@ export const WorkflowEditActionCodeFieldLeaf = ({
   readonly,
   onChange,
   VariablePicker,
+  stepInput,
 }: WorkflowEditActionCodeFieldLeafProps) => {
   const { t } = useLingui();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const leafKind = getWorkflowCodeFieldsLeafKind(schemaProperty);
 
-  const dynamicEnumOptions = useWorkflowCodeFieldsDynamicEnumOptions(
-    (leafKind === 'enum-array' ? schemaProperty?.items : schemaProperty)
-      ?.optionsLogicFunctionUniversalIdentifier,
-  );
+  const optionsLogicFunctionUniversalIdentifier = (
+    leafKind === 'enum-array' ? schemaProperty?.items : schemaProperty
+  )?.optionsLogicFunctionUniversalIdentifier;
+
+  const dynamicEnumOptions = useWorkflowCodeFieldsDynamicEnumOptions({
+    optionsLogicFunctionUniversalIdentifier,
+    stepInput,
+  });
 
   if (leafKind === 'record' || leafKind === 'record-array') {
     const objectUniversalIdentifier =
@@ -182,10 +188,17 @@ export const WorkflowEditActionCodeFieldLeaf = ({
         readonly={readonly}
         onChange={onChange}
         VariablePicker={VariablePicker}
-        options={getWorkflowCodeFieldsEnumSelectOptions(
-          schemaProperty,
+        // Without an empty option the select would display the first loaded option while nothing is stored
+        isNullable={isNonEmptyString(optionsLogicFunctionUniversalIdentifier)}
+        options={getWorkflowCodeFieldsEnumArraySelectOptions({
+          itemsProperty: schemaProperty,
+          selectedValues:
+            isNonEmptyString(inputValue) &&
+            !isStandaloneVariableString(inputValue)
+              ? [inputValue]
+              : [],
           dynamicEnumOptions,
-        )}
+        })}
       />
     );
   }

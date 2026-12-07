@@ -5,15 +5,21 @@ import { parseWorkflowCodeFieldsDynamicEnumOptions } from '@/workflow/workflow-s
 import { useMutation } from '@apollo/client/react';
 import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { type FunctionInput } from 'twenty-shared/workflow';
 import { type SelectOption } from 'twenty-ui/primitives/input';
+import { useDebounce } from 'use-debounce';
 import {
   type ExecuteOneLogicFunctionMutation,
   type ExecuteOneLogicFunctionMutationVariables,
 } from '~/generated-metadata/graphql';
 
-export const useWorkflowCodeFieldsDynamicEnumOptions = (
-  optionsLogicFunctionUniversalIdentifier: string | undefined,
-): SelectOption[] => {
+export const useWorkflowCodeFieldsDynamicEnumOptions = ({
+  optionsLogicFunctionUniversalIdentifier,
+  stepInput,
+}: {
+  optionsLogicFunctionUniversalIdentifier: string | undefined;
+  stepInput: FunctionInput | undefined;
+}): SelectOption[] => {
   const logicFunctions = useAtomStateValue(logicFunctionsSelector);
   const [dynamicEnumOptions, setDynamicEnumOptions] = useState<SelectOption[]>(
     [],
@@ -33,24 +39,47 @@ export const useWorkflowCodeFieldsDynamicEnumOptions = (
       )?.id
     : undefined;
 
+  // shortcut: any input change re-runs the function, declare dependencies in the schema if runs get costly
+  const [serializedStepInput] = useDebounce(
+    JSON.stringify(stepInput ?? {}),
+    500,
+  );
+
   useEffect(() => {
     if (!isDefined(optionsLogicFunctionId)) {
       return;
     }
 
+    let isOutdated = false;
+
     executeOneLogicFunction({
-      variables: { input: { id: optionsLogicFunctionId, payload: {} } },
+      variables: {
+        input: {
+          id: optionsLogicFunctionId,
+          payload: JSON.parse(serializedStepInput),
+        },
+      },
     })
-      .then((result) =>
-        setDynamicEnumOptions(
-          parseWorkflowCodeFieldsDynamicEnumOptions(
-            result.data?.executeOneLogicFunction.data,
-          ),
-        ),
-      )
+      .then((result) => {
+        if (!isOutdated) {
+          setDynamicEnumOptions(
+            parseWorkflowCodeFieldsDynamicEnumOptions(
+              result.data?.executeOneLogicFunction.data,
+            ),
+          );
+        }
+      })
       // A failing options function leaves the select empty instead of breaking the step editor
-      .catch(() => setDynamicEnumOptions([]));
-  }, [optionsLogicFunctionId, executeOneLogicFunction]);
+      .catch(() => {
+        if (!isOutdated) {
+          setDynamicEnumOptions([]);
+        }
+      });
+
+    return () => {
+      isOutdated = true;
+    };
+  }, [optionsLogicFunctionId, serializedStepInput, executeOneLogicFunction]);
 
   return dynamicEnumOptions;
 };

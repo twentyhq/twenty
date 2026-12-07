@@ -973,10 +973,14 @@ export default defineLogicFunction({
   universalIdentifier: '3f0c6a52-7b1e-4d8a-9c35-6e2f1a4b8d07',
   name: 'list-channels',
   timeoutSeconds: 10,
-  handler: async () => [
-    { value: 'C123', label: 'Sales' },
-    { value: 'C456', label: 'Support' },
-  ],
+  handler: async (stepInput: { teamId?: string }) => {
+    const channels = await fetchChannels(stepInput.teamId);
+
+    return channels.map((channel) => ({
+      value: channel.id,
+      label: channel.name,
+    }));
+  },
 });
 ```
 
@@ -987,6 +991,7 @@ workflowActionTriggerSettings: {
     {
       type: 'object',
       properties: {
+        teamId: { type: 'string', label: 'Team' },
         channelId: {
           type: 'string',
           label: 'Channel',
@@ -999,7 +1004,7 @@ workflowActionTriggerSettings: {
 },
 ```
 
-The options function returns an array of `{ value, label }` objects, or of plain strings when the value is its own label. It receives an empty payload and [acts as the person](#whose-access-a-call-uses) who opened the step. Put the property on the `items` of an `array` input to get a multi-select. The function must belong to the same app as the workflow action; it needs no trigger of its own, and anyone who can edit workflows can run it.
+The options function returns an array of `{ value, label }` objects, or of plain strings when the value is its own label. It receives the step's current inputs as its payload and runs again when they change, so the options of one input can depend on another; an input mapped to a previous step arrives as its `{{variable}}` text, not as a value. It [acts as the person](#whose-access-a-call-uses) who opened the step. Put the property on the `items` of an `array` input to get a multi-select. The function must belong to the same app as the workflow action; it needs no trigger of its own, and anyone who can edit workflows can run it.
 
 <Note>
   **Write a good `description`.** AI agents rely on the function's `description`
