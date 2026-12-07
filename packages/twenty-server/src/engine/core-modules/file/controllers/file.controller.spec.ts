@@ -587,7 +587,11 @@ describe('FileController', () => {
       expect(mockResponse.redirect).toHaveBeenCalledWith(
         'https://s3.example.com/public-asset/logo.png?signed=abc',
       );
-      expect(mockResponse.setHeader).not.toHaveBeenCalled();
+      expect(mockResponse.setHeader).toHaveBeenCalledTimes(1);
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        'Cache-Control',
+        'private, no-store',
+      );
     });
 
     it('should stream with headers when no presigned URL (local driver)', async () => {
