@@ -1,11 +1,11 @@
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
-import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type BaseAccessRolePrincipal } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
 
-export const getWorkspaceMemberIndividualRolePrincipals = ({
+export const getBaseAccessRolePrincipals = ({
   flatWorkspaceMemberMaps,
 }: {
   flatWorkspaceMemberMaps: Pick<FlatWorkspaceMemberMaps, 'idByUserWorkspaceId'>;
-}): WorkspaceMemberIndividualRolePrincipal[] => [
+}): BaseAccessRolePrincipal[] => [
   ...Object.keys(flatWorkspaceMemberMaps.idByUserWorkspaceId).map(
     (userWorkspaceId) => ({
       type: 'userWorkspace' as const,

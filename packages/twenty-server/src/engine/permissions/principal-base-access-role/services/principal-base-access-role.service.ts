@@ -1,20 +1,20 @@
 import { Injectable } from '@nestjs/common';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { type WorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type PrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getMetadataRelatedMetadataNamesForValidation } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-related-metadata-names-for-validation.util';
 import {
-  buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps,
-  WORKSPACE_MEMBER_INDIVIDUAL_ROLE_METADATA_NAMES,
-} from 'src/engine/permissions/workspace-member-individual-role/utils/build-workspace-member-individual-roles-from-to-flat-entity-maps.util';
+  buildPrincipalBaseAccessRolesFromToFlatEntityMaps,
+  PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES,
+} from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-roles-from-to-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const DEPENDENCY_FLAT_ENTITY_MAPS_KEYS = [
   ...new Set(
-    WORKSPACE_MEMBER_INDIVIDUAL_ROLE_METADATA_NAMES.flatMap((metadataName) => [
+    PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES.flatMap((metadataName) => [
       metadataName,
       ...getMetadataRelatedMetadataNamesForValidation(metadataName),
     ]),
@@ -22,21 +22,21 @@ const DEPENDENCY_FLAT_ENTITY_MAPS_KEYS = [
 ].map(getMetadataFlatEntityMapsKey);
 
 @Injectable()
-export class WorkspaceMemberIndividualRoleService {
+export class PrincipalBaseAccessRoleService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly applicationService: ApplicationService,
   ) {}
 
-  async syncIndividualRoles({
+  async syncPrincipalBaseAccessRoles({
     workspaceId,
     objectUniversalIdentifiers,
-    individualRoles,
+    principalBaseAccessRoles,
   }: {
     workspaceId: string;
     objectUniversalIdentifiers: string[];
-    individualRoles: WorkspaceMemberIndividualRole[];
+    principalBaseAccessRoles: PrincipalBaseAccessRole[];
   }): Promise<void> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -60,9 +60,9 @@ export class WorkspaceMemberIndividualRoleService {
               workspaceCustomFlatApplication.universalIdentifier,
           },
           fromToAllFlatEntityMaps:
-            buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps({
+            buildPrincipalBaseAccessRolesFromToFlatEntityMaps({
               objectUniversalIdentifiers,
-              individualRoles,
+              principalBaseAccessRoles,
               flatEntityMaps,
               workspaceCustomApplicationUniversalIdentifier:
                 workspaceCustomFlatApplication.universalIdentifier,
@@ -76,7 +76,7 @@ export class WorkspaceMemberIndividualRoleService {
     if (result.status === 'fail') {
       throw new WorkspaceMigrationBuilderException(
         result,
-        'Validation errors occurred while syncing workspace member individual roles',
+        'Validation errors occurred while syncing principal base access roles',
       );
     }
   }

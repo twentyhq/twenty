@@ -398,7 +398,7 @@ describe('timeline thread channel filter (integration)', () => {
     ).toEqual([]);
   });
 
-  it('lists the channel to a member whose role cannot read messageThread records, through their individual role', async () => {
+  it('lists the channel to a member whose role cannot read messageThread records, through their base access role', async () => {
     const response =
       await requestChannelsAsPhilWithoutReadAccessTo('messageThread');
 

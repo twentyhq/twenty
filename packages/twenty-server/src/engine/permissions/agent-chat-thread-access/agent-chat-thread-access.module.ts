@@ -7,7 +7,7 @@ import { SyncAgentChatThreadRulesJob } from 'src/engine/permissions/agent-chat-t
 import { AgentChatThreadRuleSyncListener } from 'src/engine/permissions/agent-chat-thread-access/listeners/agent-chat-thread-rule-sync.listener';
 import { AgentChatRoleWideAccessService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-role-wide-access.service';
 import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
-import { WorkspaceMemberIndividualRoleModule } from 'src/engine/permissions/workspace-member-individual-role/workspace-member-individual-role.module';
+import { PrincipalBaseAccessRoleModule } from 'src/engine/permissions/principal-base-access-role/principal-base-access-role.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 
@@ -16,7 +16,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     TypeOrmModule.forFeature([WorkspaceEntity]),
     WorkspaceCacheModule,
     CacheLockModule,
-    WorkspaceMemberIndividualRoleModule,
+    PrincipalBaseAccessRoleModule,
     // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
     WorkspaceMigrationModule,
   ],
