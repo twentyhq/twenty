@@ -7,7 +7,10 @@ import { v4, v5 } from 'uuid';
 
 import { type ApplicationGrantRoleFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-flat-entity-maps.type';
 import { type ApplicationGrantRoleMetadataName } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-metadata-name.type';
+import { RECORDS_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/records-permissions.constant';
+import { ROLE_COLUMN_BY_RECORDS_PERMISSION } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-records-permission.constant';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import { fromRecordsPermissionsToObjectPermissionColumns } from 'src/engine/core-modules/application/application-grant-role/utils/from-records-permissions-to-object-permission-columns.util';
 import { computeApplicationGrantRoleLabel } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-label.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
@@ -261,21 +264,18 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
 
   return {
     flatObjectPermissionMaps: toUniversalFlatEntityMaps(
-      grantPermissions.objectPermissions.map((objectPermission) => ({
-        ...owner,
-        universalIdentifier: toObjectPermissionUniversalIdentifier(
-          objectPermission.objectMetadataUniversalIdentifier,
-        ),
-        objectMetadataUniversalIdentifier:
-          objectPermission.objectMetadataUniversalIdentifier,
-        canReadObjectRecords: objectPermission.canReadObjectRecords ?? null,
-        canCreateObjectRecords: objectPermission.canCreateObjectRecords ?? null,
-        canUpdateObjectRecords: objectPermission.canUpdateObjectRecords ?? null,
-        canSoftDeleteObjectRecords:
-          objectPermission.canSoftDeleteObjectRecords ?? null,
-        canDestroyObjectRecords:
-          objectPermission.canDestroyObjectRecords ?? null,
-      })),
+      grantPermissions.recordsPermissions.objects.map(
+        ({ objectUniversalIdentifier, ...recordsPermissions }) => ({
+          ...owner,
+          universalIdentifier: toObjectPermissionUniversalIdentifier(
+            objectUniversalIdentifier,
+          ),
+          objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+          ...fromRecordsPermissionsToObjectPermissionColumns(
+            recordsPermissions,
+          ),
+        }),
+      ),
     ),
     flatRolePermissionFlagMaps: toUniversalFlatEntityMaps(
       grantPermissions.permissionFlagUniversalIdentifiers.map(
@@ -293,6 +293,26 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
     flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps([]),
   };
 };
+
+const fromGrantRolePermissionsToRoleColumns = ({
+  recordsPermissions,
+  canUpdateAllSettings,
+  canAccessAllTools,
+  canAccessAllAgentChatChannels,
+}: GrantRolePermissions) => ({
+  ...(Object.fromEntries(
+    RECORDS_PERMISSIONS.map((recordsPermission) => [
+      ROLE_COLUMN_BY_RECORDS_PERMISSION[recordsPermission],
+      recordsPermissions[recordsPermission],
+    ]),
+  ) as Record<
+    (typeof ROLE_COLUMN_BY_RECORDS_PERMISSION)[keyof typeof ROLE_COLUMN_BY_RECORDS_PERMISSION],
+    boolean
+  >),
+  canUpdateAllSettings,
+  canAccessAllTools,
+  canAccessAllAgentChatChannels,
+});
 
 const findAgentChatChannelRoleUniversalFlatEntityMaps = ({
   flatRole,
@@ -370,7 +390,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
           workspaceCustomApplicationUniversalIdentifier,
         description: requestedFlatRole.description,
         icon: requestedFlatRole.icon,
-        ...grantPermissions.role,
+        ...fromGrantRolePermissionsToRoleColumns(grantPermissions),
         isEditable: false,
         isSystemSideEffect: false,
         canBeAssignedToUsers: false,

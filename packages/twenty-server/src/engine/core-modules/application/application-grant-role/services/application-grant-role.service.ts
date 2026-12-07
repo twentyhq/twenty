@@ -16,6 +16,8 @@ import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } fro
 import { ApplicationPermissionsApprovalHookService } from 'src/engine/core-modules/application/application-grant-role/services/application-permissions-approval-hook.service';
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
+import { fromObjectPermissionColumnsToRecordsPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-object-permission-columns-to-records-permissions.util';
+import { fromRecordsPermissionsToObjectPermissionColumns } from 'src/engine/core-modules/application/application-grant-role/utils/from-records-permissions-to-object-permission-columns.util';
 import { fromFlatRoleToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-grant-role-permissions.util';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
 import {
@@ -558,24 +560,41 @@ export class ApplicationGrantRoleService {
 
     return {
       ...requestedPermissions,
-      objectPermissions:
-        addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions({
-          grantRoleFlatObjectPermissions:
-            requestedPermissions.objectPermissions,
-          requestedRoleFlatRowLevelPermissionRules:
-            requestedFlatRole.rowLevelPermissionRuleUniversalIdentifiers
-              .map(
-                (ruleUniversalIdentifier) =>
-                  flatRowLevelPermissionRuleMaps.byUniversalIdentifier[
-                    ruleUniversalIdentifier
-                  ],
-              )
-              .filter(isDefined),
-          buildGrantRoleFlatObjectPermission: ({
-            objectMetadataUniversalIdentifier,
-            grants,
-          }) => ({ objectMetadataUniversalIdentifier, ...grants }),
-        }),
+      recordsPermissions: {
+        ...requestedPermissions.recordsPermissions,
+        objects:
+          addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions({
+            grantRoleFlatObjectPermissions:
+              requestedPermissions.recordsPermissions.objects.map(
+                ({ objectUniversalIdentifier, ...recordsPermissions }) => ({
+                  objectMetadataUniversalIdentifier: objectUniversalIdentifier,
+                  ...fromRecordsPermissionsToObjectPermissionColumns(
+                    recordsPermissions,
+                  ),
+                }),
+              ),
+            requestedRoleFlatRowLevelPermissionRules:
+              requestedFlatRole.rowLevelPermissionRuleUniversalIdentifiers
+                .map(
+                  (ruleUniversalIdentifier) =>
+                    flatRowLevelPermissionRuleMaps.byUniversalIdentifier[
+                      ruleUniversalIdentifier
+                    ],
+                )
+                .filter(isDefined),
+            buildGrantRoleFlatObjectPermission: ({
+              objectMetadataUniversalIdentifier,
+              grants,
+            }) => ({ objectMetadataUniversalIdentifier, ...grants }),
+          }).map(
+            ({ objectMetadataUniversalIdentifier, ...objectPermission }) => ({
+              objectUniversalIdentifier: objectMetadataUniversalIdentifier,
+              ...fromObjectPermissionColumnsToRecordsPermissions(
+                objectPermission,
+              ),
+            }),
+          ),
+      },
     };
   }
 }

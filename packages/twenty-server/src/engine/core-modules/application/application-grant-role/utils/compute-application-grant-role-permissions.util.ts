@@ -4,32 +4,30 @@ import {
 } from 'twenty-shared/application';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-by-object-permission-column.constant';
-import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
+import { RECORDS_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/records-permissions.constant';
 import { ROLE_SETTINGS_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-settings-columns.constant';
-import { ROLE_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-permission-columns.constant';
-import { OBJECT_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-columns.constant';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
-import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import {
+  type GrantRoleObjectRecordsPermissions,
+  type GrantRolePermissions,
+} from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { compareApplicationGrantRoleObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission.util';
 
-type GrantRoleObjectPermission =
-  GrantRolePermissions['objectPermissions'][number];
+type RoleSettings = Pick<
+  GrantRolePermissions,
+  (typeof ROLE_SETTINGS_COLUMNS)[number]
+>;
 
 const toObjectUniversalIdentifiers = (permissions: GrantRolePermissions) =>
-  permissions.objectPermissions.map(
-    ({ objectMetadataUniversalIdentifier }) =>
-      objectMetadataUniversalIdentifier,
+  permissions.recordsPermissions.objects.map(
+    ({ objectUniversalIdentifier }) => objectUniversalIdentifier,
   );
 
 const hasPendingRecordsPermissions = (
   recordsPermissions: ApprovedRecordsPermissions,
 ) =>
-  OBJECT_PERMISSION_COLUMNS.some(
-    (objectPermissionColumn) =>
-      recordsPermissions[
-        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
-      ],
+  RECORDS_PERMISSIONS.some(
+    (recordsPermission) => recordsPermissions[recordsPermission],
   );
 
 const hasPendingPermissions = (pendingPermissions: ApprovedPermissions) =>
@@ -52,20 +50,37 @@ export const computeApplicationGrantRolePermissions = (
     ownObjectUniversalIdentifiers,
   } = comparison;
 
-  const pendingRole = Object.fromEntries(
-    ROLE_PERMISSION_COLUMNS.map((roleColumn) => [
-      roleColumn,
-      requestedPermissions.role[roleColumn] &&
-        !grantPermissions.role[roleColumn],
+  const pendingAllRecords = Object.fromEntries(
+    RECORDS_PERMISSIONS.map((recordsPermission) => [
+      recordsPermission,
+      requestedPermissions.recordsPermissions[recordsPermission] &&
+        !grantPermissions.recordsPermissions[recordsPermission],
     ]),
-  ) as GrantRolePermissions['role'];
+  ) as ApprovedRecordsPermissions;
 
-  const roleWithoutPending = Object.fromEntries(
-    ROLE_PERMISSION_COLUMNS.map((roleColumn) => [
-      roleColumn,
-      requestedPermissions.role[roleColumn] && !pendingRole[roleColumn],
+  const allRecordsWithoutPending = Object.fromEntries(
+    RECORDS_PERMISSIONS.map((recordsPermission) => [
+      recordsPermission,
+      requestedPermissions.recordsPermissions[recordsPermission] &&
+        !pendingAllRecords[recordsPermission],
     ]),
-  ) as GrantRolePermissions['role'];
+  ) as ApprovedRecordsPermissions;
+
+  const pendingSettings = Object.fromEntries(
+    ROLE_SETTINGS_COLUMNS.map((roleSettingsColumn) => [
+      roleSettingsColumn,
+      requestedPermissions[roleSettingsColumn] &&
+        !grantPermissions[roleSettingsColumn],
+    ]),
+  ) as RoleSettings;
+
+  const settingsWithoutPending = Object.fromEntries(
+    ROLE_SETTINGS_COLUMNS.map((roleSettingsColumn) => [
+      roleSettingsColumn,
+      requestedPermissions[roleSettingsColumn] &&
+        !pendingSettings[roleSettingsColumn],
+    ]),
+  ) as RoleSettings;
 
   const requestedObjectUniversalIdentifiers = new Set(
     toObjectUniversalIdentifiers(requestedPermissions),
@@ -79,16 +94,19 @@ export const computeApplicationGrantRolePermissions = (
 
   const pendingObjectsRecordsPermissions: ApprovedPermissions['recordsPermissions']['objects'] =
     [];
-  const objectPermissionsWithoutPending: GrantRoleObjectPermission[] = [];
+  const objectsRecordsPermissionsWithoutPending: GrantRoleObjectRecordsPermissions[] =
+    [];
 
   for (const objectUniversalIdentifier of objectUniversalIdentifiers) {
-    const { pendingRecordsPermissions, objectPermissionWithoutPending } =
-      compareApplicationGrantRoleObjectPermission({
-        comparison,
-        pendingRole,
-        roleWithoutPending,
-        objectUniversalIdentifier,
-      });
+    const {
+      pendingRecordsPermissions,
+      objectRecordsPermissionsWithoutPending,
+    } = compareApplicationGrantRoleObjectPermission({
+      comparison,
+      pendingAllRecords,
+      allRecordsWithoutPending,
+      objectUniversalIdentifier,
+    });
 
     if (hasPendingRecordsPermissions(pendingRecordsPermissions)) {
       pendingObjectsRecordsPermissions.push({
@@ -99,32 +117,23 @@ export const computeApplicationGrantRolePermissions = (
 
     if (
       requestedObjectUniversalIdentifiers.has(objectUniversalIdentifier) ||
-      OBJECT_PERMISSION_COLUMNS.some(
-        (objectPermissionColumn) =>
-          objectPermissionWithoutPending[objectPermissionColumn] !== null,
+      RECORDS_PERMISSIONS.some(
+        (recordsPermission) =>
+          objectRecordsPermissionsWithoutPending[recordsPermission] !== null,
       )
     ) {
-      objectPermissionsWithoutPending.push(objectPermissionWithoutPending);
+      objectsRecordsPermissionsWithoutPending.push(
+        objectRecordsPermissionsWithoutPending,
+      );
     }
   }
 
   const pendingPermissions: ApprovedPermissions = {
     recordsPermissions: {
-      ...(Object.fromEntries(
-        OBJECT_PERMISSION_COLUMNS.map((objectPermissionColumn) => [
-          RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN[
-            objectPermissionColumn
-          ],
-          pendingRole[
-            ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
-          ],
-        ]),
-      ) as ApprovedRecordsPermissions),
+      ...pendingAllRecords,
       objects: pendingObjectsRecordsPermissions,
     },
-    canUpdateAllSettings: pendingRole.canUpdateAllSettings,
-    canAccessAllTools: pendingRole.canAccessAllTools,
-    canAccessAllAgentChatChannels: pendingRole.canAccessAllAgentChatChannels,
+    ...pendingSettings,
     permissionFlagUniversalIdentifiers:
       requestedPermissions.permissionFlagUniversalIdentifiers.filter(
         (permissionFlagUniversalIdentifier) =>
@@ -139,8 +148,11 @@ export const computeApplicationGrantRolePermissions = (
       ? pendingPermissions
       : null,
     requestedPermissionsWithoutPending: {
-      role: roleWithoutPending,
-      objectPermissions: objectPermissionsWithoutPending,
+      recordsPermissions: {
+        ...allRecordsWithoutPending,
+        objects: objectsRecordsPermissionsWithoutPending,
+      },
+      ...settingsWithoutPending,
       permissionFlagUniversalIdentifiers:
         requestedPermissions.permissionFlagUniversalIdentifiers.filter(
           (permissionFlagUniversalIdentifier) =>

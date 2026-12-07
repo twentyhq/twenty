@@ -1,37 +1,38 @@
-import { RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-by-object-permission-column.constant';
-import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
+import { type ApprovedRecordsPermissions } from 'twenty-shared/application';
+
+import { RECORDS_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/records-permissions.constant';
 import { type ApplicationGrantRoleObjectPermissionComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-object-permission-comparison.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
-import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
-import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
+import { type GrantRoleObjectRecordsPermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import { type RecordsPermission } from 'src/engine/core-modules/application/application-grant-role/types/records-permission.type';
 import { getDeclaredObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-permission.util';
 import { getEffectiveObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-permission.util';
 
-type ObjectPermissionColumnComparison = {
+type AllRecordsPermissions = Record<RecordsPermission, boolean>;
+
+type RecordsPermissionComparison = {
   isPending: boolean;
   valueWithoutPending: boolean | null;
 };
 
-const compareObjectPermissionColumn = ({
+const compareRecordsPermission = ({
   comparison: {
     requestedPermissions,
     grantPermissions,
     ownObjectUniversalIdentifiers,
   },
-  pendingRole,
-  roleWithoutPending,
+  pendingAllRecords,
+  allRecordsWithoutPending,
   objectUniversalIdentifier,
-  objectPermissionColumn,
+  recordsPermission,
 }: {
   comparison: ApplicationGrantRolePermissionsComparison;
-  pendingRole: GrantRolePermissions['role'];
-  roleWithoutPending: GrantRolePermissions['role'];
+  pendingAllRecords: AllRecordsPermissions;
+  allRecordsWithoutPending: AllRecordsPermissions;
   objectUniversalIdentifier: string;
-  objectPermissionColumn: ObjectPermissionColumn;
-}): ObjectPermissionColumnComparison => {
-  const lookup = { objectUniversalIdentifier, objectPermissionColumn };
-  const roleColumn =
-    ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn];
+  recordsPermission: RecordsPermission;
+}): RecordsPermissionComparison => {
+  const lookup = { objectUniversalIdentifier, recordsPermission };
 
   const requestedValue = getDeclaredObjectPermission({
     ...lookup,
@@ -47,19 +48,21 @@ const compareObjectPermissionColumn = ({
     requestedEffectiveValue &&
     !getEffectiveObjectPermission({ ...lookup, permissions: grantPermissions });
 
-  const isCoveredByPendingRoleColumn =
-    requestedValue === null && pendingRole[roleColumn];
+  const isCoveredByPendingAllRecords =
+    requestedValue === null && pendingAllRecords[recordsPermission];
 
   const canKeepRequestedValue =
-    !exceedsGrant && (requestedValue !== null || !pendingRole[roleColumn]);
+    !exceedsGrant &&
+    (requestedValue !== null || !pendingAllRecords[recordsPermission]);
 
   const effectiveValueWithoutPending = requestedEffectiveValue && !exceedsGrant;
 
   return {
-    isPending: exceedsGrant && !isCoveredByPendingRoleColumn,
+    isPending: exceedsGrant && !isCoveredByPendingAllRecords,
     valueWithoutPending: canKeepRequestedValue
       ? requestedValue
-      : effectiveValueWithoutPending === roleWithoutPending[roleColumn]
+      : effectiveValueWithoutPending ===
+          allRecordsWithoutPending[recordsPermission]
         ? null
         : effectiveValueWithoutPending,
   };
@@ -67,65 +70,47 @@ const compareObjectPermissionColumn = ({
 
 export const compareApplicationGrantRoleObjectPermission = ({
   comparison,
-  pendingRole,
-  roleWithoutPending,
+  pendingAllRecords,
+  allRecordsWithoutPending,
   objectUniversalIdentifier,
 }: {
   comparison: ApplicationGrantRolePermissionsComparison;
-  pendingRole: GrantRolePermissions['role'];
-  roleWithoutPending: GrantRolePermissions['role'];
+  pendingAllRecords: AllRecordsPermissions;
+  allRecordsWithoutPending: AllRecordsPermissions;
   objectUniversalIdentifier: string;
 }): ApplicationGrantRoleObjectPermissionComparison => {
-  const objectLookup = {
-    comparison,
-    pendingRole,
-    roleWithoutPending,
-    objectUniversalIdentifier,
-  };
-
-  const readComparison = compareObjectPermissionColumn({
-    ...objectLookup,
-    objectPermissionColumn: 'canReadObjectRecords',
-  });
-  const createComparison = compareObjectPermissionColumn({
-    ...objectLookup,
-    objectPermissionColumn: 'canCreateObjectRecords',
-  });
-  const updateComparison = compareObjectPermissionColumn({
-    ...objectLookup,
-    objectPermissionColumn: 'canUpdateObjectRecords',
-  });
-  const softDeleteComparison = compareObjectPermissionColumn({
-    ...objectLookup,
-    objectPermissionColumn: 'canSoftDeleteObjectRecords',
-  });
-  const destroyComparison = compareObjectPermissionColumn({
-    ...objectLookup,
-    objectPermissionColumn: 'canDestroyObjectRecords',
-  });
-
-  const pendingRecordsPermissions = {
-    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canReadObjectRecords]:
-      readComparison.isPending,
-    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canCreateObjectRecords]:
-      createComparison.isPending,
-    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canUpdateObjectRecords]:
-      updateComparison.isPending,
-    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canSoftDeleteObjectRecords]:
-      softDeleteComparison.isPending,
-    [RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN.canDestroyObjectRecords]:
-      destroyComparison.isPending,
-  };
+  const comparisons = RECORDS_PERMISSIONS.map(
+    (recordsPermission) =>
+      [
+        recordsPermission,
+        compareRecordsPermission({
+          comparison,
+          pendingAllRecords,
+          allRecordsWithoutPending,
+          objectUniversalIdentifier,
+          recordsPermission,
+        }),
+      ] as const,
+  );
 
   return {
-    pendingRecordsPermissions,
-    objectPermissionWithoutPending: {
-      objectMetadataUniversalIdentifier: objectUniversalIdentifier,
-      canReadObjectRecords: readComparison.valueWithoutPending,
-      canCreateObjectRecords: createComparison.valueWithoutPending,
-      canUpdateObjectRecords: updateComparison.valueWithoutPending,
-      canSoftDeleteObjectRecords: softDeleteComparison.valueWithoutPending,
-      canDestroyObjectRecords: destroyComparison.valueWithoutPending,
+    pendingRecordsPermissions: Object.fromEntries(
+      comparisons.map(([recordsPermission, { isPending }]) => [
+        recordsPermission,
+        isPending,
+      ]),
+    ) as ApprovedRecordsPermissions,
+    objectRecordsPermissionsWithoutPending: {
+      objectUniversalIdentifier,
+      ...(Object.fromEntries(
+        comparisons.map(([recordsPermission, { valueWithoutPending }]) => [
+          recordsPermission,
+          valueWithoutPending,
+        ]),
+      ) as Omit<
+        GrantRoleObjectRecordsPermissions,
+        'objectUniversalIdentifier'
+      >),
     },
   };
 };
