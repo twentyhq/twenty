@@ -1,0 +1,211 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { runComponentConformance } from '@test-utilities/conformance/runComponentConformance';
+
+import { ChipInput } from '../ChipInput';
+
+const CHIPS = [
+  { key: 'a', label: 'Ada' },
+  { key: 'b', label: 'Bob' },
+  { key: 'c', label: 'Cat' },
+];
+
+const getLabels = (chipKeys: string[]) =>
+  CHIPS.filter(({ key }) => chipKeys.includes(key))
+    .map(({ label }) => label)
+    .join(', ');
+
+const setup = ({
+  disabled = false,
+  readOnly = false,
+}: { disabled?: boolean; readOnly?: boolean } = {}) => {
+  const onRemoveChips = vi.fn();
+
+  render(
+    <ChipInput.Root
+      aria-label="Recipients"
+      chipKeys={CHIPS.map(({ key }) => key)}
+      disabled={disabled}
+      readOnly={readOnly}
+      onRemoveChips={onRemoveChips}
+      getSelectionAnnouncement={(chipKeys) => `${getLabels(chipKeys)} selected`}
+      getRemovalAnnouncement={(chipKeys) => `${getLabels(chipKeys)} removed`}
+    >
+      {CHIPS.map(({ key, label }) => (
+        <ChipInput.Chip key={key} chipKey={key} removeLabel={`Remove ${label}`}>
+          {label}
+        </ChipInput.Chip>
+      ))}
+      <ChipInput.Input aria-label="Add people" />
+    </ChipInput.Root>,
+  );
+
+  return {
+    user: userEvent.setup(),
+    onRemoveChips,
+    input: screen.getByRole('textbox', { name: 'Add people' }),
+    status: screen.getByRole('status'),
+  };
+};
+
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+runComponentConformance({
+  name: 'ChipInput.Root',
+  element: (
+    <ChipInput.Root chipKeys={[]} onRemoveChips={() => undefined}>
+      <ChipInput.Input aria-label="Add people" />
+    </ChipInput.Root>
+  ),
+  refInstanceOf: HTMLDivElement,
+  renderPropTagName: 'div',
+});
+
+describe('ChipInput', () => {
+  it('selects the last chip on the first Backspace and removes it on the second', async () => {
+    const { user, onRemoveChips, input, status } = setup();
+
+    await user.click(input);
+    await user.keyboard('{Backspace}');
+
+    expect(status).toHaveTextContent('Cat selected');
+    expect(onRemoveChips).not.toHaveBeenCalled();
+
+    await user.keyboard('{Backspace}');
+
+    expect(onRemoveChips).toHaveBeenCalledWith(['c']);
+    expect(status).toHaveTextContent('Cat removed Bob selected');
+  });
+
+  it('never lets a held Backspace reach the chips', async () => {
+    const { user, onRemoveChips, input, status } = setup();
+
+    await user.click(input);
+    fireEvent.keyDown(input, { key: 'Backspace', repeat: true });
+
+    expect(status).toBeEmptyDOMElement();
+
+    await user.keyboard('{Backspace}');
+    fireEvent.keyDown(input, { key: 'Backspace', repeat: true });
+
+    expect(status).toHaveTextContent('Cat selected');
+    expect(onRemoveChips).not.toHaveBeenCalled();
+  });
+
+  it('leaves Backspace to the text while something is typed', async () => {
+    const { user, onRemoveChips, input, status } = setup();
+
+    await user.type(input, 'xy{Backspace}');
+
+    expect(input).toHaveValue('x');
+    expect(status).toBeEmptyDOMElement();
+    expect(onRemoveChips).not.toHaveBeenCalled();
+  });
+
+  it('extends the selection with Shift and removes the range with Delete', async () => {
+    const { user, onRemoveChips, input, status } = setup();
+
+    await user.click(input);
+    await user.keyboard('{ArrowLeft}{Shift>}{ArrowLeft}{/Shift}');
+
+    expect(status).toHaveTextContent('Bob, Cat selected');
+
+    await user.keyboard('{Delete}');
+
+    expect(onRemoveChips).toHaveBeenCalledWith(['b', 'c']);
+  });
+
+  it('gives the caret back when moving right past the last chip', async () => {
+    const { user, input, status } = setup();
+
+    await user.click(input);
+    await user.keyboard('{ArrowLeft}{ArrowRight}');
+
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it('clears the selection on Escape, on typing and on blur', async () => {
+    const { user, input, status } = setup();
+
+    await user.click(input);
+    await user.keyboard('{Backspace}{Escape}');
+    expect(status).toBeEmptyDOMElement();
+
+    await user.keyboard('{Backspace}z');
+    expect(status).toBeEmptyDOMElement();
+
+    await user.clear(input);
+    await user.keyboard('{Backspace}');
+    await user.tab();
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it('selects on click, toggles with a modifier and extends with Shift', async () => {
+    const { user, input, status } = setup();
+
+    await user.click(screen.getByText('Ada'));
+
+    expect(input).toHaveFocus();
+    expect(status).toHaveTextContent('Ada selected');
+
+    await user.keyboard('{Meta>}');
+    await user.click(screen.getByText('Cat'));
+    await user.keyboard('{/Meta}');
+
+    expect(status).toHaveTextContent('Ada, Cat selected');
+
+    await user.keyboard('{Shift>}');
+    await user.click(screen.getByText('Bob'));
+    await user.keyboard('{/Shift}');
+
+    expect(status).toHaveTextContent('Bob, Cat selected');
+  });
+
+  it('removes one chip from its button and returns focus to the input', async () => {
+    const { user, onRemoveChips, input, status } = setup();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Bob' }));
+
+    expect(onRemoveChips).toHaveBeenCalledWith(['b']);
+    expect(status).toHaveTextContent('Bob removed');
+    expect(input).toHaveFocus();
+  });
+
+  it('leaves Escape to an expanded popup', async () => {
+    const { user, input, status } = setup();
+
+    await user.click(input);
+    await user.keyboard('{Backspace}');
+    input.setAttribute('aria-expanded', 'true');
+    await user.keyboard('{Escape}');
+
+    expect(status).toHaveTextContent('Cat selected');
+  });
+
+  it('ignores chip keys and clicks while disabled', async () => {
+    const { user, onRemoveChips, input, status } = setup({ disabled: true });
+
+    await user.click(screen.getByText('Ada'));
+    fireEvent.keyDown(input, { key: 'Backspace' });
+
+    expect(input).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove Ada' })).toBeDisabled();
+    expect(status).toBeEmptyDOMElement();
+    expect(onRemoveChips).not.toHaveBeenCalled();
+  });
+
+  it('shows inert chips without remove buttons while read-only', async () => {
+    const { user, input, status } = setup({ readOnly: true });
+
+    await user.click(screen.getByText('Ada'));
+    fireEvent.keyDown(input, { key: 'Backspace' });
+
+    expect(input).toHaveAttribute('readonly');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(status).toBeEmptyDOMElement();
+  });
+});

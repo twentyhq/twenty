@@ -1,0 +1,39 @@
+.root {
+  align-items: center;
+  cursor: text;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--t-spacing-1);
+  min-inline-size: 0;
+  position: relative;
+
+  &[data-disabled] {
+    cursor: not-allowed;
+  }
+}
+
+.root .chip {
+  &[data-selected] {
+    background: var(--t-accent-transparent);
+    box-shadow: 0 0 0 1px var(--t-accent-accent9);
+  }
+
+  &[data-invalid] {
+    background: var(--t-color-red3);
+    box-shadow: 0 0 0 1px var(--t-color-red5);
+  }
+
+  &[data-invalid][data-selected] {
+    box-shadow: 0 0 0 1px var(--t-color-red);
+  }
+}
+
+.remove {
+  display: inline-flex;
+  margin-inline-end: calc(-1 * var(--t-spacing-1));
+}
+
+.input {
+  flex: 1 1 60px;
+  min-inline-size: 60px;
+}

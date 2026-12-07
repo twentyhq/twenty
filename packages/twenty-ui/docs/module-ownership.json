@@ -54,6 +54,7 @@
     "BarChart",
     "BooleanValue",
     "Callout",
+    "ChipInput",
     "ChipLink",
     "CodeEditor",
     "CodeEditorHeader",

@@ -174,6 +174,7 @@ export const DOCUMENTATION_PATHS = {
   UI_COMPONENTS_FEEDBACK_CALLOUT: '/ui/components/feedback/callout',
   UI_COMPONENTS_FEEDBACK_INLINE_BANNER: '/ui/components/feedback/inline-banner',
   UI_COMPONENTS_FEEDBACK_TOAST: '/ui/components/feedback/toast',
+  UI_COMPONENTS_INPUT_CHIP_INPUT: '/ui/components/input/chip-input',
   UI_COMPONENTS_INPUT_COUNTRY_SELECT: '/ui/components/input/country-select',
   UI_COMPONENTS_INPUT_CURRENCY_PICKER: '/ui/components/input/currency-picker',
   UI_COMPONENTS_INPUT_FORM_FIELD_ROW: '/ui/components/input/form-field-row',

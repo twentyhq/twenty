@@ -5,6 +5,7 @@ import { TEXTAREA_PROP_DESCRIPTIONS } from './textareaPropDescriptions';
 import { INPUT_GROUP_PROP_DESCRIPTIONS } from './inputGroupPropDescriptions';
 import { FORM_FIELD_ROW_PROP_DESCRIPTIONS } from './formFieldRowPropDescriptions';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
+import { CHIP_INPUT_PART_PROP_DESCRIPTIONS } from './chipInputPartPropDescriptions';
 import { COUNTRY_SELECT_PROP_DESCRIPTIONS } from './countrySelectPropDescriptions';
 import { COUNTRY_SELECT_PART_PROP_DESCRIPTIONS } from './countrySelectPartPropDescriptions';
 import { CURRENCY_PICKER_PART_PROP_DESCRIPTIONS } from './currencyPickerPartPropDescriptions';
@@ -113,6 +114,18 @@ const CHECKBOX_PROP_DEFAULTS = {
 const SWITCH_PROP_DEFAULTS = { size: 'md' };
 
 export const DOCUMENTED_COMPONENTS = [
+  {
+    name: 'ChipInput',
+    source: 'components/input/ChipInput/ChipInput.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/chip-input',
+    parts: ['Root', 'Chip', 'Input'],
+    partPropDescriptions: CHIP_INPUT_PART_PROP_DESCRIPTIONS,
+    partPropDefaults: {
+      Root: { disabled: 'false', readOnly: 'false' },
+      Chip: { isInvalid: 'false', maxWidth: '240' },
+    },
+  },
   {
     name: 'CountrySelect',
     source: 'components/input/CountrySelect/CountrySelect.tsx',

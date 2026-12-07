@@ -1,6 +1,12 @@
 {
   ".": {
-    "reExports": ["components", "icon", "primitives", "theme", "utilities"],
+    "reExports": [
+      "components",
+      "icon",
+      "primitives",
+      "theme",
+      "utilities"
+    ],
     "values": {},
     "types": {}
   },
@@ -126,6 +132,7 @@
   "components/input": {
     "reExports": [],
     "values": {
+      "ChipInput": "components/input/ChipInput/ChipInput",
       "CountrySelect": "components/input/CountrySelect/CountrySelect",
       "CurrencyPicker": "components/input/CurrencyPicker/CurrencyPicker",
       "DatePicker": "components/input/DatePicker/DatePicker",
@@ -143,6 +150,9 @@
       "SegmentedControl": "components/input/SegmentedControl/SegmentedControl"
     },
     "types": {
+      "ChipInputChipProps": "components/input/ChipInput/types/ChipInputChipProps",
+      "ChipInputInputProps": "components/input/ChipInput/types/ChipInputInputProps",
+      "ChipInputRootProps": "components/input/ChipInput/types/ChipInputRootProps",
       "CountryChoice": "components/input/CountrySelect/types/CountryChoice",
       "CountrySelectOptionsProps": "components/input/CountrySelect/types/CountrySelectOptionsProps",
       "CountrySelectOptionsState": "components/input/CountrySelect/types/CountrySelectOptionsState",

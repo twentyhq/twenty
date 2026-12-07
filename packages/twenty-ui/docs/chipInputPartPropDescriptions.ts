@@ -1,0 +1,52 @@
+import { type ChipInputChipProps } from '../src/components/input/ChipInput/types/ChipInputChipProps';
+import { type ChipInputInputProps } from '../src/components/input/ChipInput/types/ChipInputInputProps';
+import { type ChipInputRootProps } from '../src/components/input/ChipInput/types/ChipInputRootProps';
+import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
+
+export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {
+  Root: {
+    chipKeys:
+      'Keys of the rendered chips, in visual order. Each `ChipInput.Chip` uses one of these keys.',
+    onRemoveChips:
+      'Called with the keys to remove, from the keyboard or a chip remove button. The caller owns the chip list.',
+    getSelectionAnnouncement:
+      'Returns the text announced to screen readers when the selection changes. Omit to stay silent.',
+    getRemovalAnnouncement:
+      'Returns the text announced to screen readers after chips are removed. Omit to stay silent.',
+    disabled:
+      'Disables the input and remove buttons, and ignores chip keys and clicks.',
+    readOnly:
+      'Shows the chips without remove buttons and ignores chip keys and clicks.',
+    children: 'The chips, followed by `ChipInput.Input`.',
+    className: 'CSS class applied to the group root.',
+    style: 'Inline styles applied to the group root.',
+    ref: 'Ref forwarded to the group root div.',
+    render:
+      'Customizes the group root, for example an Autocomplete input group. Forward its props and ref.',
+  } satisfies Partial<Record<keyof ChipInputRootProps, string>>,
+  Chip: {
+    chipKey: 'Key of this chip in the root `chipKeys`.',
+    removeLabel:
+      'Accessible name of the remove button. The button is rendered only when this is set.',
+    isInvalid: 'Shows the chip in the danger style.',
+    startElement: 'Content before the label, such as an avatar.',
+    maxWidth: 'Maximum chip width in pixels; longer labels are truncated.',
+    children: 'Chip label.',
+    className: 'CSS class applied to the chip.',
+    style: 'Inline styles applied to the chip.',
+    ref: 'Ref forwarded to the chip div.',
+    render: 'Customizes the chip element. Forward its props and ref.',
+  } satisfies Partial<Record<keyof ChipInputChipProps, string>>,
+  Input: {
+    placeholder: 'Text shown after the last chip while the input is empty.',
+    disabled: 'Disables the input. Defaults to the root `disabled` value.',
+    readOnly:
+      'Makes the input read-only. Defaults to the root `readOnly` value.',
+    size: INPUT_PROP_DESCRIPTIONS.size,
+    textAlign: INPUT_PROP_DESCRIPTIONS.textAlign,
+    ref: INPUT_PROP_DESCRIPTIONS.ref,
+    onValueChange: INPUT_PROP_DESCRIPTIONS.onValueChange,
+    render:
+      'Customizes the input. To add suggestions, pass `ChipInput.Input` to the `render` prop of `Autocomplete.Input` instead.',
+  } satisfies Partial<Record<keyof ChipInputInputProps, string>>,
+};
