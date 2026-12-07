@@ -64,21 +64,26 @@ export const useMainNavigationDrawerEmptyState = () => {
     !isLayoutCustomizationModeEnabled &&
     isTabContentEmptyAfterRules;
 
-  const getEmptyStateReason = (): MainNavigationDrawerEmptyStateReason => {
-    const isTabContentEmptyBeforeRules = isNavigationMenuTabContentEmpty({
-      tabId: activeNavigationMenuTabId,
-      sections,
-      navigationMenuItems: workspaceNavigationMenuItemsSorted,
-      isItemReadable: () => true,
-      isBuiltInSectionAvailable: isBuiltInSectionShown,
-    });
+  const getEmptyStateReason =
+    (): MainNavigationDrawerEmptyStateReason | null => {
+      if (!shouldShowEmptyState) {
+        return null;
+      }
 
-    return isTabContentEmptyBeforeRules ? 'empty-tab' : 'hidden-tab';
-  };
+      const isTabContentEmptyBeforeRules = isNavigationMenuTabContentEmpty({
+        tabId: activeNavigationMenuTabId,
+        sections,
+        navigationMenuItems: workspaceNavigationMenuItemsSorted,
+        isItemReadable: () => true,
+        isBuiltInSectionAvailable: isBuiltInSectionShown,
+      });
+
+      return isTabContentEmptyBeforeRules ? 'empty-tab' : 'hidden-tab';
+    };
 
   return {
     activeNavigationMenuTab,
-    emptyStateReason: shouldShowEmptyState ? getEmptyStateReason() : null,
+    emptyStateReason: getEmptyStateReason(),
     isEditingEmptyTab:
       isCustomizableSidebarEnabled &&
       isLayoutCustomizationModeEnabled &&
