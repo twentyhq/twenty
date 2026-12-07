@@ -18,13 +18,13 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
 type MetadataShareRow = {
-  entityId: string;
+  metadataId: string;
   principalId: string;
 };
 
 const findMetadataShareRows = (): Promise<MetadataShareRow[]> =>
   global.testDataSource.query(
-    `SELECT "entityId", "principalId" FROM core."metadataShare" WHERE "workspaceId" = $1`,
+    `SELECT "metadataId", "principalId" FROM core."metadataShare" WHERE "workspaceId" = $1`,
     [SEED_APPLE_WORKSPACE_ID],
   );
 
@@ -62,14 +62,14 @@ describe('Metadata share cleanup', () => {
     });
 
     expect(await findMetadataShareRows()).toContainEqual({
-      entityId: coreWorkflowId,
+      metadataId: coreWorkflowId,
       principalId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
     });
 
     await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
 
     expect(await findMetadataShareRows()).not.toContainEqual(
-      expect.objectContaining({ entityId: coreWorkflowId }),
+      expect.objectContaining({ metadataId: coreWorkflowId }),
     );
   });
 
@@ -110,9 +110,9 @@ describe('Metadata share cleanup', () => {
 
       expect(await findMetadataShareRows()).toEqual(
         expect.arrayContaining([
-          { entityId: janeWorkflowId, principalId: leavingUserWorkspaceId },
+          { metadataId: janeWorkflowId, principalId: leavingUserWorkspaceId },
           {
-            entityId: leavingMemberWorkflowId,
+            metadataId: leavingMemberWorkflowId,
             principalId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
           },
         ]),
