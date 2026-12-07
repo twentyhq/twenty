@@ -21,6 +21,8 @@ import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-impo
 
 const LINKEDIN_HISTORY_IMPORT_MAX_RECOVERIES = 3;
 
+const JOB_FAILURE_HANDLER_JOB_ID_SUFFIX = '.on-failure';
+
 const STALLED_ERROR = {
   code: 'STALLED' as const,
   message: 'The import stopped making progress.',
@@ -103,9 +105,8 @@ const checkImportingChat = async ({
     return failChat({ run, chatId, error: STALLED_ERROR });
   }
 
-  const job = jobStatusById.get(
-    getLinkedinHistoryImportChatJobId(progress.job),
-  );
+  const jobId = getLinkedinHistoryImportChatJobId(progress.job);
+  const job = jobStatusById.get(jobId);
 
   if (job?.state === 'FAILED') {
     return failChat({
@@ -116,6 +117,19 @@ const checkImportingChat = async ({
   }
 
   if (isDefined(job) && job.state !== 'COMPLETED') {
+    return progress;
+  }
+
+  const failureHandlerJob = jobStatusById.get(
+    `${jobId}${JOB_FAILURE_HANDLER_JOB_ID_SUFFIX}`,
+  );
+
+  // A job that failed without a retry left ends COMPLETED, and its onJobFailure would mark FAILED an attempt queued before it has run
+  if (
+    isDefined(failureHandlerJob) &&
+    failureHandlerJob.state !== 'COMPLETED' &&
+    failureHandlerJob.state !== 'FAILED'
+  ) {
     return progress;
   }
 
@@ -155,10 +169,20 @@ const getChatProgresses = async ({
       ? [getLinkedinHistoryImportChatJobId(progress.job)]
       : [],
   );
+  const jobStatuses =
+    importingJobIds.length > 0 ? await getJobs(importingJobIds) : [];
+  const failureHandlerJobIds = jobStatuses.flatMap((job) =>
+    job.state === 'COMPLETED'
+      ? [`${job.jobId}${JOB_FAILURE_HANDLER_JOB_ID_SUFFIX}`]
+      : [],
+  );
+  const failureHandlerJobStatuses =
+    failureHandlerJobIds.length > 0 ? await getJobs(failureHandlerJobIds) : [];
   const jobStatusById = new Map(
-    (importingJobIds.length > 0 ? await getJobs(importingJobIds) : []).map(
-      (job) => [job.jobId, job],
-    ),
+    [...jobStatuses, ...failureHandlerJobStatuses].map((job) => [
+      job.jobId,
+      job,
+    ]),
   );
 
   return Promise.all(
