@@ -6,6 +6,7 @@ import {
   INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
 } from 'twenty-shared/ai';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   RecordShareAccessLevel,
   RecordSharePrincipalType,
@@ -19,13 +20,12 @@ import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { type AgentChatThreadParticipantRow } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-row.type';
 import { buildAgentChatThreadParticipantOwnerShares } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-owner-shares.util';
-import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
 import { findAgentChatRecordIdsByPrivacy } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-record-ids-by-privacy.util';
-import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { AGENT_HISTORY_OBJECT_NAMES } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-history-object-names.constant';
 import { AgentChatDirectMessageConversationPrivacyService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-chat-direct-message-conversation-privacy.service';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
+import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { PrivateRecordSystemWriteService } from 'src/engine/permissions/private-record/services/private-record-system-write.service';
 import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
@@ -184,16 +184,16 @@ export class AgentChatParticipantToShareService {
         'flatObjectMetadataMaps',
         'flatWorkspaceMemberMaps',
       ]);
-    const threadObjectMetadata =
-      findAgentChatFlatObjectMetadata(
-        flatObjectMetadataMaps,
-        'agentChatThread',
-      ) ?? throwAgentChatThreadNotFound();
+    const threadObjectMetadata = findFlatEntityByUniversalIdentifierOrThrow({
+      universalIdentifier: STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      flatEntityMaps: flatObjectMetadataMaps,
+    });
     const participantObjectMetadata =
-      findAgentChatFlatObjectMetadata(
-        flatObjectMetadataMaps,
-        'agentChatThreadParticipant',
-      ) ?? throwAgentChatThreadNotFound();
+      findFlatEntityByUniversalIdentifierOrThrow({
+        universalIdentifier:
+          STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
+        flatEntityMaps: flatObjectMetadataMaps,
+      });
     const isActiveMember = (workspaceMemberId: string) => {
       const member = flatWorkspaceMemberMaps.byId[workspaceMemberId];
 

@@ -16,7 +16,7 @@ export const findAgentChatRecordIdsByPrivacy = async ({
   threadIds: string[];
   objectName: AgentHistoryObjectName | 'agentChatThreadParticipant';
   isPrivate: boolean;
-  transactionScope: RecordPermissionTransactionScope;
+  transactionScope: Pick<RecordPermissionTransactionScope, 'executeRawQuery'>;
 }): Promise<string[]> => {
   const table = getWorkspaceAgentHistoryTable(workspaceId);
   const messageTable = table(INBOX_OBJECT_NAMES_BY_LEGACY_NAME.agentMessage);

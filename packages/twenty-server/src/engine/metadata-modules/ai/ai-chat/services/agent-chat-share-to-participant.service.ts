@@ -8,10 +8,9 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { AGENT_CHAT_ACCESS_SWITCH_BATCH_SIZE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-access-switch-batch-size.constant';
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
-import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
 import { findAgentChatRecordIdsByPrivacy } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-record-ids-by-privacy.util';
-import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
+import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { PrivateRecordSystemWriteService } from 'src/engine/permissions/private-record/services/private-record-system-write.service';
 import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
@@ -83,10 +82,11 @@ export class AgentChatShareToParticipantService {
         'flatObjectMetadataMaps',
       ]);
     const { id: threadObjectMetadataId } =
-      findAgentChatFlatObjectMetadata(
-        flatObjectMetadataMaps,
-        'agentChatThread',
-      ) ?? throwAgentChatThreadNotFound();
+      findFlatEntityByUniversalIdentifierOrThrow({
+        universalIdentifier:
+          STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+        flatEntityMaps: flatObjectMetadataMaps,
+      });
     const tables = buildTables(workspaceId);
     const threads = await transactionScope.executeRawQuery(
       `SELECT thread.id FROM ${tables.thread} thread
