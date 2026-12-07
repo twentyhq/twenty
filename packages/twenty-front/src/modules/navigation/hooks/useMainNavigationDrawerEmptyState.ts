@@ -7,6 +7,7 @@ import { filterAndSortNavigationMenuItems } from '@/navigation-menu-item/common/
 import { useHasFavorites } from '@/navigation-menu-item/display/sections/favorites/hooks/useHasFavorites';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
+import { useIsHomeNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsHomeNavigationMenuTabHidden';
 import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
 import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
 import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
@@ -27,6 +28,7 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 export const useMainNavigationDrawerEmptyState = () => {
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
   const activeNavigationMenuTabId = activeNavigationMenuTab?.id ?? null;
+  const isHomeNavigationMenuTabHidden = useIsHomeNavigationMenuTabHidden();
   const isActiveTabEmpty = useIsNavigationMenuContainerEmpty(
     activeNavigationMenuTabId,
   );
@@ -57,6 +59,8 @@ export const useMainNavigationDrawerEmptyState = () => {
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
 
+  const isEveryTabHidden =
+    isHomeNavigationMenuTabHidden && !isDefined(activeNavigationMenuTab);
   const isActiveTabContentEmpty = isNavigationMenuTabContentEmpty({
     topLevelItems,
     sections,
@@ -82,7 +86,7 @@ export const useMainNavigationDrawerEmptyState = () => {
     isCustomizableSidebarEnabled &&
     areNavigationMenuItemsLoaded &&
     !isLayoutCustomizationModeEnabled &&
-    isActiveTabContentEmpty;
+    (isEveryTabHidden || isActiveTabContentEmpty);
 
   const getEmptyStateReason = () => {
     if (!shouldShowEmptyState) {
@@ -96,6 +100,7 @@ export const useMainNavigationDrawerEmptyState = () => {
       );
 
     return getMainNavigationDrawerEmptyStateReason({
+      isEveryTabHidden,
       activeNavigationMenuTabId,
       workspaceNavigationMenuItemsBeforeRules,
     });

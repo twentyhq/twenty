@@ -1,3 +1,4 @@
+import { useIsHomeNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsHomeNavigationMenuTabHidden';
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
 import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
@@ -86,6 +87,7 @@ export const useMobileNavigationBarItems = (): {
     containerId: null,
   });
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
+  const isHomeNavigationMenuTabHidden = useIsHomeNavigationMenuTabHidden();
   const { getTabChatAttention, unreadOpenThreadCount } =
     useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
@@ -178,19 +180,21 @@ export const useMobileNavigationBarItems = (): {
   const homeChatAttention =
     activeItemName === 'home' ? null : getTabChatAttention(null);
 
+  const homeItem: MobileNavigationBarItem = {
+    name: 'home',
+    label: getNavigationMenuTabAttentionLabel({
+      tabName: homeNavigationMenuTabLabel,
+      attention: homeChatAttention,
+    }),
+    Icon: HomeNavigationMenuTabIcon,
+    onClick: () => openHomePageOnTab(null),
+    attention: homeChatAttention,
+  };
+
   return {
     activeItemName,
     items: [
-      {
-        name: 'home',
-        label: getNavigationMenuTabAttentionLabel({
-          tabName: homeNavigationMenuTabLabel,
-          attention: homeChatAttention,
-        }),
-        Icon: HomeNavigationMenuTabIcon,
-        onClick: () => openHomePageOnTab(null),
-        attention: homeChatAttention,
-      },
+      ...(isHomeNavigationMenuTabHidden ? [] : [homeItem]),
       ...(isAiChatInboxEnabled &&
       isNavigationDrawerTabShown({
         tab: NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,

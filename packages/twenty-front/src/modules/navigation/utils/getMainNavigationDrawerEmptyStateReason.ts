@@ -5,15 +5,21 @@ import { type MainNavigationDrawerEmptyStateReason } from '@/navigation/types/Ma
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 export const getMainNavigationDrawerEmptyStateReason = ({
+  isEveryTabHidden,
   activeNavigationMenuTabId,
   workspaceNavigationMenuItemsBeforeRules,
 }: {
+  isEveryTabHidden: boolean;
   activeNavigationMenuTabId: string | null;
   workspaceNavigationMenuItemsBeforeRules: Pick<
     NavigationMenuItem,
     'id' | 'parentId' | 'type' | 'builtInSectionKey'
   >[];
 }): MainNavigationDrawerEmptyStateReason => {
+  if (isEveryTabHidden) {
+    return 'hidden-tab';
+  }
+
   const tabChildren = workspaceNavigationMenuItemsBeforeRules.filter(
     (navigationMenuItem) =>
       (navigationMenuItem.parentId ?? null) === activeNavigationMenuTabId &&
