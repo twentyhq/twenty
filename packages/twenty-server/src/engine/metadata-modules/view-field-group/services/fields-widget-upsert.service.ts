@@ -343,10 +343,10 @@ export class FieldsWidgetUpsertService {
         effectiveExistingField.isVisible !== inputField.isVisible ||
         effectiveExistingField.position !== inputField.position ||
         effectiveExistingField.viewFieldGroupId !== newViewFieldGroupId ||
-        this.hasConditionalAvailabilityChanged(
+        this.hasConditionalAvailabilityChanged({
           effectiveExistingField,
           inputField,
-        );
+        });
 
       if (!hasChanged) {
         return [];
@@ -669,10 +669,10 @@ export class FieldsWidgetUpsertService {
         effectiveExistingField.isVisible !== inputField.isVisible ||
         effectiveExistingField.position !== inputField.position ||
         effectiveExistingField.viewFieldGroupId !== null ||
-        this.hasConditionalAvailabilityChanged(
+        this.hasConditionalAvailabilityChanged({
           effectiveExistingField,
           inputField,
-        );
+        });
 
       if (!hasChanged) {
         return [];
@@ -947,10 +947,13 @@ export class FieldsWidgetUpsertService {
     };
   }
 
-  private hasConditionalAvailabilityChanged(
-    effectiveExistingField: FlatViewField,
-    inputField: UpsertFieldsWidgetFieldInput,
-  ): boolean {
+  private hasConditionalAvailabilityChanged({
+    effectiveExistingField,
+    inputField,
+  }: {
+    effectiveExistingField: Pick<FlatViewField, 'conditionalAvailability'>;
+    inputField: Pick<UpsertFieldsWidgetFieldInput, 'conditionalAvailability'>;
+  }): boolean {
     return (
       inputField.conditionalAvailability !== undefined &&
       !fastDeepEqual(
