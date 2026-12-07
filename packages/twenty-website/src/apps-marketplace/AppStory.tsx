@@ -20,7 +20,6 @@ const Story = styled.div`
   color: ${semanticColor.inkMuted};
   font-family: ${fontFamily('sans')};
   ${typeRampDeclarations('bodySm')}
-  // The header tagline's measure: one reading width on the page.
   max-width: ${HERO_COMPOSITION.bodyMeasurePx}px;
 
   & > * + * {
@@ -44,7 +43,6 @@ const Story = styled.div`
 
   & > h2,
   & > h3 {
-    // The gap between the page's two columns.
     margin-top: ${spacing(16)};
   }
 
@@ -57,8 +55,6 @@ const Story = styled.div`
     margin-top: ${spacing(3)};
   }
 
-  // Emphasis by colour alone: ink on muted, at the text's own weight, so a
-  // paragraph holds two styles, not three.
   & strong {
     color: ${semanticColor.ink};
     font-weight: inherit;
@@ -227,13 +223,10 @@ const COMPONENTS: Components = {
     ),
 };
 
-// Emoji opening a heading or a list item read as decoration here: the
-// eyebrow marker and the check chips do that job.
 const HEADING_EMOJI_PATTERN =
   /^(#{1,6}[^\S\r\n]+)(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+[^\S\r\n]*)+/gmu;
 const LIST_EMOJI_PATTERN =
   /^([^\S\r\n]*(?:[-*+]|\d+\.)[^\S\r\n]+)(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+[^\S\r\n]*)+/gmu;
-// A list of names only (Google Meet, Zoom…) reads better as chips.
 const CHIP_ITEM_MAX_LENGTH = 28;
 const BOLD_WRAPPER_PATTERN = /^\*\*((?:(?!\*\*).)+)\*\*$/;
 
@@ -243,8 +236,7 @@ const splitLede = (markdown: string) => {
     .replace(LIST_EMOJI_PATTERN, '$1')
     .trimStart();
   const [firstBlock, ...rest] = body.split(/\n\s*\n/);
-  const isParagraph =
-    isDefined(firstBlock) && !/^(#|[-*+]\s|\d+\.\s|>|\||```)/.test(firstBlock);
+  const isParagraph = !/^(#|[-*+]\s|\d+\.\s|>|\||```)/.test(firstBlock);
 
   if (!isParagraph) {
     return { lede: undefined, body };

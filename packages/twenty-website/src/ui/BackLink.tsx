@@ -40,11 +40,18 @@ type NavigationWithEntries = {
   entries?: () => { url?: string | null }[];
 };
 
+const hasNavigation = (
+  target: Window,
+): target is Window & { navigation: NavigationWithEntries } =>
+  'navigation' in target && isDefined(target.navigation);
+
 const isPreviousEntry = (pathname: string): boolean => {
-  const navigation = (window as Window & { navigation?: NavigationWithEntries })
-    .navigation;
-  const currentIndex = navigation?.currentEntry?.index;
-  if (!isDefined(currentIndex) || !isDefined(navigation?.entries)) {
+  if (!hasNavigation(window)) {
+    return false;
+  }
+  const { navigation } = window;
+  const currentIndex = navigation.currentEntry?.index;
+  if (!isDefined(currentIndex) || !isDefined(navigation.entries)) {
     return false;
   }
   const previousUrl = navigation.entries()[currentIndex - 1]?.url;
