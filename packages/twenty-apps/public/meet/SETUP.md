@@ -45,7 +45,7 @@ In the Google Cloud console, open **Google Auth Platform**.
 
    | Scope                                                     | Purpose                                                     |
    | --------------------------------------------------------- | ----------------------------------------------------------- |
-   | `openid`, `email`                                         | Identify the connected Google account                       |
+   | `openid`, `email`, `profile`                              | Identify the connected Google account and show its name     |
    | `https://www.googleapis.com/auth/meetings.space.readonly` | Read conferences and transcripts, and subscribe to events   |
    | `https://www.googleapis.com/auth/documents.readonly`      | Read the call's name and Gemini notes from Meet's documents |
    | `https://www.googleapis.com/auth/drive.meet.readonly`     | Download the video of Meet recordings from Google Drive     |
