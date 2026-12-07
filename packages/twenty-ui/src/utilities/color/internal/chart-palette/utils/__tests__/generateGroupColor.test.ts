@@ -1,11 +1,11 @@
-import { GRAPH_COLOR_SCALE_MAX } from '@/page-layout/widgets/graph/constants/GraphColorScaleMax';
-import { GRAPH_COLOR_SCALE_MIN } from '@/page-layout/widgets/graph/constants/GraphColorScaleMinIndex';
-import { GRAPH_MAXIMUM_NUMBER_OF_GROUP_COLORS } from '@/page-layout/widgets/graph/constants/GraphMaximumNumberOfGroupColors';
-import { type GraphColorScheme } from '@/page-layout/widgets/graph/types/GraphColorScheme';
-import { generateGroupColor } from '@/page-layout/widgets/graph/utils/generateGroupColor';
+import { GRAPH_COLOR_SCALE_MAX } from '@ui/utilities/color/internal/chart-palette/constants/GraphColorScaleMax';
+import { GRAPH_COLOR_SCALE_MIN } from '@ui/utilities/color/internal/chart-palette/constants/GraphColorScaleMinIndex';
+import { GRAPH_MAXIMUM_NUMBER_OF_GROUP_COLORS } from '@ui/utilities/color/internal/chart-palette/constants/GraphMaximumNumberOfGroupColors';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
+import { generateGroupColor } from '@ui/utilities/color/internal/chart-palette/utils/generateGroupColor';
 
 const mockColorScheme: GraphColorScheme = {
-  name: 'test',
+  name: 'gray',
   solid: '#solid',
   variations: [
     '#v0',

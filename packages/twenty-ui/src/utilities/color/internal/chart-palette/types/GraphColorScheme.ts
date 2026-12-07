@@ -1,5 +1,7 @@
+import { type ThemeColor } from '@ui/theme';
+
 export type GraphColorScheme = {
-  name: string;
+  name: ThemeColor;
   solid: string;
   variations: [
     string,

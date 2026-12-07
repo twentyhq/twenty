@@ -1,5 +1,5 @@
-import { type GraphColorRegistry } from '@ui/components/charts/internal/types/GraphColorRegistry';
-import { getColorScheme } from '@ui/components/charts/internal/utils/getColorScheme';
+import { type GraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/types/GraphColorRegistry';
+import { getColorScheme } from '@ui/utilities/color/internal/chart-palette/utils/getColorScheme';
 
 describe('getColorScheme', () => {
   const mockRegistry: GraphColorRegistry = {

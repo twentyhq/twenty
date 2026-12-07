@@ -1,5 +1,5 @@
-import { type GraphColorRegistry } from '@ui/components/charts/internal/types/GraphColorRegistry';
-import { type GraphColorScheme } from '@ui/components/charts/internal/types/GraphColorScheme';
+import { type GraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/types/GraphColorRegistry';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 
