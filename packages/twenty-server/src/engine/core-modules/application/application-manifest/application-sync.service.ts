@@ -223,6 +223,7 @@ export class ApplicationSyncService {
       defaultRole: null,
       settingsCustomTabFrontComponentId: null,
       uninstallLogicFunctionId: null,
+      permissionsApprovalLogicFunctionId: null,
       healthCheckLogicFunctionId: null,
       isUserHealthCheckEnabled: false,
       uninstallHookCompletedForRequestedAt: null,

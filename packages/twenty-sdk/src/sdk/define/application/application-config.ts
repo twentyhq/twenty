@@ -6,6 +6,7 @@ export type ApplicationConfig = Omit<
   | 'yarnLockChecksum'
   | 'requiredServerVersionRange'
   | 'postInstallLogicFunction'
+  | 'permissionsApprovalLogicFunction'
   | 'preInstallLogicFunction'
   | 'settingsFrontComponent'
   | 'defaultRoleUniversalIdentifier'
