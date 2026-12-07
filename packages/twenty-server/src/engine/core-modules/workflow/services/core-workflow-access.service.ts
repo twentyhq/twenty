@@ -5,9 +5,11 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
+import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
@@ -16,6 +18,8 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
+import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { MetadataShareReachService } from 'src/engine/permissions/metadata-share/services/metadata-share-reach.service';
 import {
   WorkflowQueryValidationException,
   WorkflowQueryValidationExceptionCode,
@@ -32,7 +36,54 @@ export class CoreWorkflowAccessService {
     @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
     private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataShareReachService: MetadataShareReachService,
   ) {}
+
+  async filterFlatWorkflowsVisibleToCaller({
+    workspaceId,
+    flatWorkflows,
+    callerApplication,
+    workspaceCustomApplicationId,
+  }: CoreWorkflowReadCaller & {
+    workspaceId: string;
+    flatWorkflows: FlatWorkflow[];
+  }): Promise<FlatWorkflow[]> {
+    const { visible: flatWorkflowsVisibleToCaller } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
+        workspaceId,
+        metadataName: ShareableMetadataName.WORKFLOW,
+        privatableEntities: flatWorkflows,
+      });
+
+    return flatWorkflowsVisibleToCaller.filter(({ applicationId }) =>
+      canCallerReachApplication({
+        callingApplication: callerApplication,
+        applicationId,
+        operation: 'read',
+        workspaceCustomApplicationId,
+      }),
+    );
+  }
+
+  async isFlatWorkflowVisibleToCaller({
+    workspaceId,
+    flatWorkflow,
+    callerApplication,
+    workspaceCustomApplicationId,
+  }: CoreWorkflowReadCaller & {
+    workspaceId: string;
+    flatWorkflow: FlatWorkflow;
+  }): Promise<boolean> {
+    const flatWorkflowsVisibleToCaller =
+      await this.filterFlatWorkflowsVisibleToCaller({
+        workspaceId,
+        flatWorkflows: [flatWorkflow],
+        callerApplication,
+        workspaceCustomApplicationId,
+      });
+
+    return flatWorkflowsVisibleToCaller.length > 0;
+  }
 
   async assertCoreWorkflowsAreEditableOrThrow({
     workspaceId,
@@ -95,7 +146,8 @@ export class CoreWorkflowAccessService {
     }
 
     if (isDefined(loaded.coreWorkflow)) {
-      this.assertLoadedCoreWorkflowsAreVisibleOrThrow({
+      await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+        workspaceId,
         coreWorkflows: [loaded.coreWorkflow],
       });
     }
@@ -336,6 +388,30 @@ export class CoreWorkflowAccessService {
           userFriendlyMessage: msg`This workflow is managed by an application and is read-only`,
         },
       );
+    }
+  }
+
+  async assertLoadedCoreWorkflowsAreReadableOrThrow({
+    workspaceId,
+    coreWorkflows,
+  }: {
+    workspaceId: string;
+    coreWorkflows: Pick<
+      WorkflowEntity,
+      'id' | 'isPrivate' | 'createdByUserWorkspaceId'
+    >[];
+  }): Promise<void> {
+    const { hidden: unreadableCoreWorkflows } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
+        workspaceId,
+        metadataName: ShareableMetadataName.WORKFLOW,
+        privatableEntities: coreWorkflows,
+      });
+
+    const [unreadableCoreWorkflow] = unreadableCoreWorkflows;
+
+    if (isDefined(unreadableCoreWorkflow)) {
+      throw this.buildPrivateCoreWorkflowException(unreadableCoreWorkflow.id);
     }
   }
 

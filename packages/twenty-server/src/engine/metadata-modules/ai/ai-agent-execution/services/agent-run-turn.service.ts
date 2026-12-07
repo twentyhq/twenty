@@ -107,7 +107,7 @@ const buildSpenders = ({
 }: Pick<AgentRunTurnInput, 'persona' | 'executionContext'>): UsageSpenders => ({
   userWorkspaceId: executionContext.userWorkspaceId,
   agentId: persona.agentId,
-  applicationId: persona.applicationId,
+  applicationId: persona.application.id,
 });
 
 @Injectable()

@@ -3,7 +3,8 @@ import { getObjectPermissionUniversalIdentifier } from 'twenty-shared/applicatio
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-import { CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/channel-child-object-universal-identifiers.constant';
+import { CALENDAR_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/calendar-channel-child-object-universal-identifiers.constant';
+import { MESSAGE_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/message-channel-child-object-universal-identifiers.constant';
 import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
 import { type ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
@@ -13,7 +14,8 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 export const ROLE_WIDE_ACCESS_REVOKED_OBJECT_UNIVERSAL_IDENTIFIERS = [
   STANDARD_OBJECTS.message.universalIdentifier,
   STANDARD_OBJECTS.calendarEvent.universalIdentifier,
-  ...CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
+  ...MESSAGE_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
+  ...CALENDAR_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS,
   STANDARD_OBJECTS.attachment.universalIdentifier,
   STANDARD_OBJECTS.callRecording.universalIdentifier,
 ];

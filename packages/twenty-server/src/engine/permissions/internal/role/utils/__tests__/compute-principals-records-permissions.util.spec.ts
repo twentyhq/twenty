@@ -410,6 +410,9 @@ describe('computePrincipalsRecordsPermissions', () => {
         },
       }),
       flatRoleTargetByAgentIdMaps: { 'agent-id': { roleId: 'agent-role-id' } },
+      flatRoleTargetByApplicationIdMaps: {
+        'application-id': { roleId: 'default-role-id' },
+      },
     };
 
     expect(
@@ -443,10 +446,12 @@ describe('computePrincipalsRecordsPermissions', () => {
       sourceType = ApplicationRegistrationSourceType.LOCAL,
       applicationRoleId = null,
       memberRoleId = 'default-role-id',
+      hasGrantRole = true,
     }: {
       sourceType?: ApplicationRegistrationSourceType;
       applicationRoleId?: string | null;
       memberRoleId?: string | null;
+      hasGrantRole?: boolean;
     }) =>
       computeForAuthContext({
         authContext: buildMemberAuthContext({
@@ -464,6 +469,10 @@ describe('computePrincipalsRecordsPermissions', () => {
               },
             },
           }),
+          flatRoleTargetByApplicationIdMaps:
+            hasGrantRole && isDefined(applicationRoleId)
+              ? { 'application-id': { roleId: applicationRoleId } }
+              : {},
           flatWorkspaceMemberMaps: {
             byId: { 'workspace-member-id': { userId: 'user-id' } },
             userWorkspaceIdByUserId: { 'user-id': 'user-workspace-id' },
@@ -495,6 +504,15 @@ describe('computePrincipalsRecordsPermissions', () => {
       expect(computeForMemberThroughApplication({})).toEqual(
         NO_ROLE_RECORDS_PERMISSIONS,
       );
+    });
+
+    it('should deny an installed application whose grant is missing rather than use its requested role', () => {
+      expect(
+        computeForMemberThroughApplication({
+          applicationRoleId: 'agent-role-id',
+          hasGrantRole: false,
+        }),
+      ).toEqual(NO_ROLE_RECORDS_PERMISSIONS);
     });
 
     it('should fall back to the member role for an OAuth-only application', () => {

@@ -1,17 +1,21 @@
 import { getWorkflowCodeFieldsEnumSelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumSelectOptions';
-import { isArray, isString } from '@sniptt/guards';
+import { isArray, isNonEmptyString } from '@sniptt/guards';
 import { type InputSchemaProperty } from 'twenty-shared/workflow';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 
 export const getWorkflowCodeFieldsEnumArraySelectOptions = ({
   itemsProperty,
   selectedValues,
+  dynamicEnumOptions,
 }: {
   itemsProperty: InputSchemaProperty | undefined;
   selectedValues: unknown;
+  dynamicEnumOptions?: SelectOption[];
 }): SelectOption[] => {
-  const enumSelectOptions =
-    getWorkflowCodeFieldsEnumSelectOptions(itemsProperty);
+  const enumSelectOptions = [
+    ...getWorkflowCodeFieldsEnumSelectOptions(itemsProperty),
+    ...(dynamicEnumOptions ?? []),
+  ];
 
   if (!isArray(selectedValues)) {
     return enumSelectOptions;
@@ -19,7 +23,7 @@ export const getWorkflowCodeFieldsEnumArraySelectOptions = ({
 
   const unknownSelectedValues = new Set(
     selectedValues
-      .filter(isString)
+      .filter(isNonEmptyString)
       .filter(
         (selectedValue) =>
           !enumSelectOptions.some(({ value }) => value === selectedValue),

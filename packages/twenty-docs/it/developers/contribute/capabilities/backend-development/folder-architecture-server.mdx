@@ -8,122 +8,101 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Panoramica
 
-La struttura della directory del backend è la seguente:
+Il backend si trova in `packages/twenty-server/src`:
 
 ```
-server
-  └───ability
+src
+  └───command
   └───constants
-  └───core
   └───database
-  └───decorators
+  └───engine
   └───filters
-  └───guards
-  └───health
-  └───integrations
-  └───metadata
-  └───workspace
+  └───modules
+  └───queue-worker
   └───utils
+  └───app.module.ts
+  └───main.ts
 ```
 
-## Capacità
+* `main.ts` avvia il server API, `queue-worker/` avvia il worker in background e `command/` avvia la CLI utilizzata per `yarn command:prod ...`.
+* `database/` contiene la configurazione di TypeORM, le migrazioni dello schema principale e i comandi, inclusi quelli di aggiornamento.
+* `engine/` è la piattaforma: API, metadati, autorizzazioni, l'ORM dello spazio di lavoro e infrastruttura condivisa.
+* `modules/` contiene funzionalità aziendali basate sull'engine, come `messaging`, `calendar`, `workflow`, `company` e `person`.
 
-Definisce le autorizzazioni e include gestori per ciascuna entità.
-
-## Decoratori
-
-Definisce decoratori personalizzati in NestJS per funzionalità aggiuntive.
-
-Vedi [decoratori personalizzati](https://docs.nestjs.com/custom-decorators) per maggiori dettagli.
-
-## Filtri
-
-Include filtri di eccezione per gestire le eccezioni che potrebbero verificarsi nei punti finali GraphQL.
-
-## Guards
-
-Vedi [guards](https://docs.nestjs.com/guards) per ulteriori dettagli.
-
-## Stato di salute
-
-Include un'API REST pubblicamente disponibile (healthz) che restituisce un JSON per confermare se il database funziona correttamente.
-
-## Metadati
-
-Definisce oggetti personalizzati e rende disponibile un'API GraphQL (graphql/metadata).
-
-## Workspace
-
-Genera e serve schemi GraphQL personalizzati basati sui metadati.
-
-### Struttura della directory dello spazio di lavoro
+## Motore
 
 ```
-workspace
-
-  └───workspace-schema-builder
-    └───factories
-    └───graphql-types
-    └───database
-    └───interfaces
-    └───object-definitions
-    └───services
-    └───storage
-    └───utils
-  └───workspace-resolver-builder
-    └───interfaces
-  └───workspace-query-builder
-    └───factories
-    └───interfaces
-  └───workspace-query-runner
-    └───interfaces
-    └───utils
-  └───workspace-datasource
+engine
+  └───api
+  └───core-modules
+  └───metadata-modules
+  └───twenty-orm
   └───workspace-manager
-  └───workspace-migration-runner
-  └───utils
-  └───workspace.module.ts
+  └───workspace-cache
+  └───workspace-datasource
+  └───decorators
+  └───guards
+  └───...
 ```
+
+### API
+
+`engine/api` espone i dati tramite diversi protocolli che condividono un unico livello di esecuzione:
+
+* `common/`: esecutori di query (`findMany`, `createOne`, `groupBy`, ...), parser di argomenti e formattazione dei risultati condivisi da ogni API.
+* `graphql/`: l'API GraphQL dello spazio di lavoro (`/graphql`) e l'API dei metadati (`/metadata`).
+* `rest/`: l'API REST, sia per i record sia per i metadati.
+* `mcp/`: il server MCP utilizzato dai client AI.
+
+### Moduli principali
+
+`engine/core-modules` contiene servizi a livello di istanza: autenticazione, fatturazione, utenti e spazi di lavoro, archiviazione dei file, e-mail, coda di messaggi, cache, flag di funzionalità, controlli di integrità (`/healthz`), configurazione del server (`twenty-config`) e altro ancora.
+
+### Moduli dei metadati
+
+`engine/metadata-modules` definisce i metadati che descrivono ciascuno spazio di lavoro: oggetti, campi, viste, ruoli e autorizzazioni, layout delle pagine, funzioni logiche e così via. Ogni entità ha una controparte `flat-*`, la rappresentazione memorizzata nella cache utilizzata in fase di esecuzione.
+
+### ORM di Twenty
+
+`engine/twenty-orm` è l'ORM basato sugli spazi di lavoro sopra TypeORM. Utilizza i relativi repository per leggere e scrivere record dello spazio di lavoro. Applicano le autorizzazioni ed emettono eventi del database.
+
+### Gestore dello spazio di lavoro
+
+`engine/workspace-manager` crea e inizializza gli spazi di lavoro e contiene il sistema di migrazione degli spazi di lavoro (`workspace-migration/`): le modifiche ai metadati vengono convalidate, trasformate in azioni di migrazione da un builder e quindi applicate allo schema dello spazio di lavoro da un runner.
+
+## API GraphQL dello spazio di lavoro
 
 Ogni spazio di lavoro ottiene uno schema GraphQL generato dai relativi metadati. Lo schema viene mantenuto come SDL e le richieste vengono eseguite tramite esecuzione diretta, che analizza il documento e chiama gli esecutori di query senza creare uno schema eseguibile.
 
-Questa strategia non riguarda solo l'organizzazione, ma aiuta anche con l'ottimizzazione, come la memorizzazione nella cache delle definizioni di tipo generate per migliorare le prestazioni e la scalabilità.
+```
+engine/api/graphql
+  └───workspace-schema-builder
+  └───workspace-graphql-schema-sdl
+  └───workspace-resolver-builder
+  └───direct-execution
+  └───workspace-query-runner
+  └───workspace-query-builder
+  └───metadata-graphql-api.module.ts
+```
 
 ### Generatore dello schema dello spazio di lavoro
 
-Genera lo schema GraphQL e include:
+Genera i tipi GraphQL per uno spazio di lavoro:
 
-#### Factory:
+* `graphql-type-generators/` trasforma i metadati di oggetti e campi in tipi GraphQL di oggetto, input, enum e radice.
+* `services/type-mapper.service.ts` mappa ogni `FieldMetadataType` al relativo tipo scalare o composito GraphQL.
+* `storages/gql-types.storage.ts` conserva i tipi generati affinché non vengano creati due volte.
 
-Costruttori specializzati per generare costrutti correlati a GraphQL.
+`workspace-graphql-schema-sdl/` memorizza nella cache l'SDL risultante per ogni spazio di lavoro.
 
-* La fabbrica type.factory traduce i metadati del campo in tipi GraphQL utilizzando `TypeMapperService`.
-* La fabbrica type-definition.factory crea oggetti di input o output GraphQL derivati da `objectMetadata`.
+### Generatore di resolver dello spazio di lavoro ed esecuzione diretta
 
-#### Tipi GraphQL
-
-Include enumerazioni, input, oggetti e scalari e funge da base per la costruzione dello schema.
-
-#### Interfacce e Definizioni di Oggetti
-
-Contiene i progetti per le entità GraphQL e include tipi predefiniti e personalizzati come `MONEY` o `URL`.
-
-#### Servizi
-
-Contiene il servizio responsabile dell'associazione di FieldMetadataType al relativo scalare GraphQL o ai modificatori di query.
-
-#### Archiviazione
-
-Include la classe `TypeDefinitionsStorage` che contiene definizioni di tipo riutilizzabili, evitando la duplicazione di tipi GraphQL.
-
-### Generatore di resolver dello spazio di lavoro
-
-Mappa ogni metodo del resolver (`findMany`, `createOne`, ...) ai campi selezionati da una query.
+`workspace-resolver-builder/` mappa ogni metodo resolver (`findMany`, `createOne`, ...) ai relativi argomenti e campi selezionati.
 
 `WorkspaceResolverRunnerService` (in `direct-execution/services`) esegue il runner di query comune corrispondente per un metodo e `graphQLFormatResultFromSelectedFields` proietta il relativo risultato nella risposta in un unico passaggio.
 
 ### Esecutore di query dello spazio di lavoro
 
-Esegue le query generate sul database e analizza il risultato.
+`workspace-query-runner/` contiene la parte specifica di GraphQL dell'esecuzione delle query: hook di query che i moduli registrano per essere eseguiti prima o dopo una query e listener per gli eventi del database.
 
 <PageBanner illustration="card-page-frontend-architecture" />

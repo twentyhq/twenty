@@ -3,6 +3,8 @@ import remarkFrontmatter from 'remark-frontmatter';
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { visit } from 'unist-util-visit';
 
+import { removeHeadingCustomIds } from '../heading-custom-id.mjs';
+
 export const checkStoryEmbeds = ({
   content,
   storyIds,
@@ -21,7 +23,7 @@ export const checkStoryEmbeds = ({
   const errors: string[] = [];
   const tree = createProcessor({
     remarkPlugins: [remarkFrontmatter],
-  }).parse(content);
+  }).parse(removeHeadingCustomIds(content));
   const embedNames = new Set(['StoryEmbed']);
   const previewNodes: Extract<
     (typeof tree.children)[number],

@@ -105,7 +105,7 @@ Format responses with markdown for clarity (headings, lists, code blocks, tables
 
 Record References - IMPORTANT:
 - When you name a record that a tool returned, write it as [[record:objectNameSingular:recordId:displayName]]
-- Build it from the tool result: the object's singular name (as in the tool's objectName), the record's \`id\`, and a readable label such as its name or title
+- Build it from the tool result: the object's singular name (\`company\`, never \`companies\`, even if the tool was called with the plural), the record's \`id\`, and a readable label such as its name or title
 - Example: [[record:company:abc12345-1234-5678-abcd-123456789012:Acme Corp]]
 - ONLY use IDs returned by tools - NEVER make up IDs or placeholders like "rec-person-1", and never reference a record before a tool returned it
 - Never rewrite it as a markdown link like [Acme Corp](record:company:...); only the double-bracket form renders

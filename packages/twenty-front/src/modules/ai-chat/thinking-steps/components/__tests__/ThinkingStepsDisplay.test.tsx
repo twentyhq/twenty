@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { ThemeProvider } from 'twenty-ui/theme';
 
 import { AiChatInstanceContext } from '@/ai-chat/contexts/AiChatInstanceContext';
 import { ThinkingStepsDisplay } from '@/ai-chat/thinking-steps/components/ThinkingStepsDisplay';
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
 import { type ThinkingStepPart } from '@/ai-chat/thinking-steps/types/ThinkingStepPart';
 
 jest.mock('@/ai/hooks/useGetToolIndex', () => ({
@@ -72,17 +73,21 @@ const AI_CHAT_INSTANCE = {
 
 type ThinkingStepsDisplayTestProps = {
   parts: ThinkingStepPart[];
+  hasToolStep?: boolean;
   isLastMessageStreaming: boolean;
   isTrailingWhileStreaming?: boolean;
   workDurationMs?: number | null;
+  renderAuthorHeader?: RenderAiChatAuthorHeader;
 };
 
 const buildThinkingStepsDisplay = ({
   store,
   isLastMessageStreaming,
   parts,
+  hasToolStep,
   isTrailingWhileStreaming = false,
   workDurationMs,
+  renderAuthorHeader,
 }: ThinkingStepsDisplayTestProps & {
   store: ReturnType<typeof createStore>;
 }) => (
@@ -91,11 +96,12 @@ const buildThinkingStepsDisplay = ({
       <AiChatInstanceContext.Provider value={AI_CHAT_INSTANCE}>
         <ThinkingStepsDisplay
           messageId="thinking-steps-test-message"
-          renderItemIndex={0}
           parts={parts}
+          hasToolStep={hasToolStep}
           isLastMessageStreaming={isLastMessageStreaming}
           isTrailingWhileStreaming={isTrailingWhileStreaming}
           workDurationMs={workDurationMs}
+          renderAuthorHeader={renderAuthorHeader}
         />
       </AiChatInstanceContext.Provider>
     </ThemeProvider>
@@ -130,9 +136,10 @@ describe('ThinkingStepsDisplay', () => {
       ],
     });
 
-    expect(
-      screen.getByRole('button', { name: /Thinking.*2 steps/ }),
-    ).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Thinking' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     expect(screen.queryByText('Searched the web for crm software')).toBeNull();
     expect(screen.queryByText('Active reasoning content')).toBeNull();
   });
@@ -158,6 +165,23 @@ describe('ThinkingStepsDisplay', () => {
     expect(screen.getByText('Thinking')).toBeInTheDocument();
   });
 
+  it('should keep thinking while a wrapped tool call is still being written', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: true,
+      parts: [
+        createToolPart({
+          type: 'tool-execute_tool',
+          input: {},
+          output: null,
+          state: 'input-streaming',
+        }),
+      ],
+    });
+
+    expect(screen.getByText('Thinking')).toBeInTheDocument();
+    expect(screen.queryByText(/execute_tool/)).toBeNull();
+  });
+
   it('should label the line with the running tool rather than thinking', () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: true,
@@ -171,14 +195,16 @@ describe('ThinkingStepsDisplay', () => {
     ).toBeInTheDocument();
   });
 
-  it('should count the steps while the answer streams', () => {
+  it('should show the work time while the answer streams', () => {
     renderThinkingStepsDisplay({
       isLastMessageStreaming: true,
       workDurationMs: 4_000,
       parts: [createToolPart()],
     });
 
-    expect(screen.getByRole('button', { name: '1 step' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Worked for 4s' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Thinking')).toBeNull();
   });
 
@@ -254,6 +280,54 @@ describe('ThinkingStepsDisplay', () => {
       screen.getByRole('button', { name: 'Worked for 1m 23s' }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/steps/i)).toBeNull();
+  });
+
+  it('should say worked when a tool ran outside the listed steps', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createReasoningPart()],
+      hasToolStep: true,
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Worked for 4s' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should say thought rather than worked when no tool ran', () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createReasoningPart()],
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Thought for 4s' }),
+    ).toBeInTheDocument();
+  });
+
+  it('collapses the steps and restores the timestamp when the duration is clicked', async () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      workDurationMs: 4_000,
+      parts: [createToolPart()],
+      renderAuthorHeader: ({ renderTimestamp }) => (
+        <>Ada {renderTimestamp?.('2:51 PM') ?? '2:51 PM'}</>
+      ),
+    });
+
+    const header = screen.getByRole('button', { name: 'Ada 2:51 PM' });
+
+    expect(screen.queryByText('Worked for 4s')).toBeNull();
+    await userEvent.click(header);
+    await waitFor(() => expect(header).toHaveTextContent('Worked for 4s'));
+    await waitFor(() => expect(header).not.toHaveTextContent('2:51 PM'));
+    await userEvent.click(screen.getByText('Worked for 4s'));
+
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(header).toHaveTextContent('2:51 PM'));
+    await waitFor(() => expect(screen.queryByText('Worked for 4s')).toBeNull());
   });
 
   it('should render rows, then reasoning content once its row is expanded', async () => {
@@ -347,5 +421,28 @@ describe('ThinkingStepsDisplay', () => {
     await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
 
     expect(screen.getByText('Search provider unavailable')).toBeInTheDocument();
+  });
+
+  it('should leave record ids out of the error of a failed tool step', async () => {
+    renderThinkingStepsDisplay({
+      isLastMessageStreaming: false,
+      parts: [
+        createToolPart({
+          output: undefined,
+          state: 'output-error',
+          errorText:
+            'task 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b: Conversations cannot be attached to task records',
+        }),
+      ],
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /1 step/i }));
+
+    expect(
+      screen.getByText('Conversations cannot be attached to task records'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b/),
+    ).toBeNull();
   });
 });

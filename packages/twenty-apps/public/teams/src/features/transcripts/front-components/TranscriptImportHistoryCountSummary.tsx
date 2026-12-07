@@ -1,10 +1,10 @@
 import { useTranslate } from 'twenty-sdk/front-component';
+import { MetricRow } from 'twenty-ui/components';
+import { Button } from 'twenty-ui/primitives/input';
+import { Card } from 'twenty-ui/primitives/surfaces';
+import { Text } from 'twenty-ui/primitives/typography';
 
 import { type TeamsTranscriptHistoryView } from 'src/features/transcripts/front-components/types/teams-transcript-history-view.type';
-import { StyledSettingsButton } from 'src/front-components/components/StyledSettingsButton';
-import { StyledSettingsFigureList } from 'src/front-components/components/StyledSettingsFigureList';
-import { StyledSettingsHint } from 'src/front-components/components/StyledSettingsHint';
-import { StyledSettingsText } from 'src/front-components/components/StyledSettingsText';
 
 type TranscriptImportHistoryCountSummaryProps = {
   view: Extract<TeamsTranscriptHistoryView, { kind: 'counted' }>;
@@ -21,50 +21,49 @@ export const TranscriptImportHistoryCountSummary = ({
 
   return (
     <>
-      <StyledSettingsText>
-        {t('Last {days} days', { days: view.days })}
-      </StyledSettingsText>
-      <StyledSettingsFigureList>
-        <li>
-          {t('Transcripts found: {transcriptCount}', {
-            transcriptCount: view.transcriptCount,
-          })}
-        </li>
-        <li>
-          {t('Already in Twenty: {alreadyImportedCount}', {
-            alreadyImportedCount: view.alreadyImportedCount,
-          })}
-        </li>
-        <li>
-          {t('Deleted in Twenty: {deletedCount}', {
-            deletedCount: view.deletedCount,
-          })}
-        </li>
-        <li>
-          {t('To import: {toImportCount}', {
-            toImportCount: view.toImportCount,
-          })}
-        </li>
-      </StyledSettingsFigureList>
+      <Card.Root aria-label={t('Last {days} days', { days: view.days })}>
+        <Card.Header>
+          <Text size="sm" weight="medium" color="primary">
+            {t('Last {days} days', { days: view.days })}
+          </Text>
+        </Card.Header>
+        <Card.Content>
+          <MetricRow value={view.transcriptCount}>
+            {t('Transcripts found')}
+          </MetricRow>
+          <MetricRow value={view.alreadyImportedCount}>
+            {t('Already in Twenty')}
+          </MetricRow>
+          <MetricRow value={view.deletedCount}>
+            {t('Deleted in Twenty')}
+          </MetricRow>
+          <MetricRow value={view.toImportCount}>{t('To import')}</MetricRow>
+        </Card.Content>
+      </Card.Root>
       {view.toImportCount > 0 ? (
-        <>
-          <StyledSettingsButton
+        <div>
+          <Button
             type="button"
+            variant="solid"
+            color="accent"
+            size="sm"
             disabled={isSubmitting}
             onClick={onImport}
           >
             {t('Import transcripts')}
-          </StyledSettingsButton>
-          <StyledSettingsHint>
+          </Button>
+          <Text size="sm" color="tertiary">
             {view.importEstimate.unit === 'minute'
               ? t('About {minutes} min', {
                   minutes: view.importEstimate.count,
                 })
               : t('About {hours} h', { hours: view.importEstimate.count })}
-          </StyledSettingsHint>
-        </>
+          </Text>
+        </div>
       ) : (
-        <StyledSettingsText>{t('Nothing new to import.')}</StyledSettingsText>
+        <Text size="sm" color="secondary">
+          {t('Nothing new to import.')}
+        </Text>
       )}
     </>
   );

@@ -9,6 +9,7 @@ export const updateTeamsUserLink = async ({
   id,
   workspaceMemberId,
   name,
+  email,
   source,
   personalServiceUrl,
   personalConversationId,
@@ -17,6 +18,7 @@ export const updateTeamsUserLink = async ({
   id: string;
   workspaceMemberId?: string;
   name?: string;
+  email?: string;
   source?: TeamsUserLinkSource;
   personalServiceUrl?: string;
   personalConversationId?: string;
@@ -28,6 +30,7 @@ export const updateTeamsUserLink = async ({
         data: {
           ...(isNonEmptyString(workspaceMemberId) ? { workspaceMemberId } : {}),
           ...(isNonEmptyString(name) ? { name } : {}),
+          ...(isNonEmptyString(email) ? { email } : {}),
           ...(isDefined(source) ? { source } : {}),
           ...(isNonEmptyString(personalServiceUrl)
             ? { personalServiceUrl }

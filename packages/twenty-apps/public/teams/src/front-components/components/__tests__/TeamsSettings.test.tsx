@@ -101,7 +101,7 @@ describe('TeamsSettings', () => {
       render(<TeamsSettings />);
 
       for (const control of screen.getAllByRole('switch')) {
-        expect(control.hasAttribute('disabled')).toBe(false);
+        expect(control.hasAttribute('aria-disabled')).toBe(false);
         expect(control.getAttribute('aria-checked')).toBe('false');
       }
       expect(queryMock).not.toHaveBeenCalled();
@@ -264,7 +264,7 @@ describe('TeamsSettings', () => {
     const chat = screen.getByRole('switch', { name: 'Enable chat' });
     await user.click(chat);
 
-    expect(chat.hasAttribute('disabled')).toBe(true);
+    expect(chat.getAttribute('aria-disabled')).toBe('true');
     expect(chat.getAttribute('aria-checked')).toBe('false');
     await user.click(chat);
 
@@ -284,7 +284,7 @@ describe('TeamsSettings', () => {
       resolveSave?.({ updateOneApplicationVariable: true });
     });
     expect(chat.getAttribute('aria-checked')).toBe('true');
-    expect(chat.hasAttribute('disabled')).toBe(false);
+    expect(chat.hasAttribute('aria-disabled')).toBe(false);
     expect(queryMock.mock.calls).toEqual([[APPLICATION_QUERY]]);
     expect(mutationMock).toHaveBeenCalledTimes(1);
   });

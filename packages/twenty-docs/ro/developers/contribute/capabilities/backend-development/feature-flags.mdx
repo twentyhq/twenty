@@ -7,40 +7,55 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Adăugarea unui nou steag de caracteristici
 
-În `FeatureFlagKey.ts` adăugați steagul de caracteristici:
+Adăugați cheia la enumul `FeatureFlagKey` din `packages/twenty-shared/src/types/FeatureFlagKey.ts`. Atât serverul, cât și frontendul o importă din `twenty-shared/types`.
 
 ```ts
-type FeatureFlagKey =
-  | 'IS_FEATURENAME_ENABLED'
-  | ...;
-```
-
-Adăugați-l și în enumul din `feature-flag.entity.ts`:
-
-```ts
-enum FeatureFlagKeys {
-    IsFeatureNameEnabled = 'IS_FEATURENAME_ENABLED',
-    ...
+export enum FeatureFlagKey {
+  // ...
+  IS_FEATURENAME_ENABLED = 'IS_FEATURENAME_ENABLED',
 }
 ```
 
-Pentru a aplica un steag de caracteristici la o funcționalitate de **backend**, utilizați:
+Reconstruiți `twenty-shared` după editare (`npx nx build twenty-shared`) și regenerați tipurile GraphQL pentru frontend (`npx nx run twenty-front:graphql:generate`).
+
+Pentru ca indicatorul să fie activ în spațiile de lucru locale de dezvoltare, adăugați-l la `DEFAULT_SEEDED_FEATURE_FLAGS` în `twenty-server/src/engine/workspace-manager/dev-seeder/core/utils/seed-feature-flags.util.ts`.
+
+## Verificarea unui indicator
+
+Pe **backend**, utilizați `FeatureFlagService`:
 
 ```ts
-@Gate({
-  featureFlag: 'IS_FEATURENAME_ENABLED',
-})
+const isFeatureNameEnabled = await this.featureFlagService.isFeatureEnabled(
+  FeatureFlagKey.IS_FEATURENAME_ENABLED,
+  workspaceId,
+);
 ```
 
-Pentru a aplica un steag de caracteristici la o funcționalitate de **frontend**, utilizați:
+Pe **frontend**, utilizați `useIsFeatureEnabled`:
 
 ```ts
-const isFeatureNameEnabled = useIsFeatureEnabled('IS_FEATURENAME_ENABLED');
+const isFeatureNameEnabled = useIsFeatureEnabled(
+  FeatureFlagKey.IS_FEATURENAME_ENABLED,
+);
 ```
 
-## Configurați steagurile de caracteristici pentru implementare
+## Permiterea activării de către utilizatori
 
-Modificați înregistrarea corespunzătoare în tabelul `core.featureFlag`:
+Pentru a afișa un indicator în **Settings → Community → Features**, unde administratorii spațiului de lucru îl pot activa singuri, adăugați-l cu o etichetă, o descriere și o pictogramă la `PUBLIC_FEATURE_FLAGS` în `twenty-server/src/engine/core-modules/feature-flag/constants/public-feature-flag.const.ts`.
+
+## Activarea unui indicator pentru un spațiu de lucru
+
+Indicatorii sunt stocați pentru fiecare spațiu de lucru în tabelul `core.featureFlag`. Îi puteți activa în trei moduri:
+
+* **Panoul de administrare**: administratorii serverului pot comuta orice indicator pentru orice spațiu de lucru. Este disponibil întotdeauna în dezvoltare și când facturarea este activată. În caz contrar, setați `IS_FEATURE_FLAG_MANAGEMENT_ENABLED=true`.
+
+* **Command**:
+
+  ```bash
+  npx nx run twenty-server:command -- feature-flag:update -w <workspace-id> -f IS_FEATURENAME_ENABLED --value true
+  ```
+
+* **SQL**: inserați sau actualizați rândul din `core.featureFlag`.
 
 | id        | cheie                    | IdSpațiuDeLucru | valoare    |
 | --------- | ------------------------ | --------------- | ---------- |

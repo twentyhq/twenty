@@ -50,7 +50,42 @@ export default defineNavigationMenuItem({
 
 * `parentUniversalIdentifier` è inoltre disponibile su qualsiasi elemento per annidarlo all’interno di un genitore di tipo `FOLDER`. Il nome precedente, `folderUniversalIdentifier`, è deprecato ma ancora accettato.
 
+* `conditionalAvailability` è facoltativo e nasconde l'elemento, la cartella, la sezione o la scheda a meno che la regola non corrisponda. Vedi sotto.
+
 * `twenty app pull` riscrive le voci del menu di navigazione come file `defineNavigationMenuItem()`. Un elemento che un membro dello spazio di lavoro ha aggiunto alla propria barra laterale e uno fissato a un record appartengono a quello spazio di lavoro anziché alla tua app e vengono invece segnalati; consulta [cosa pull non scrive](/it/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
+
+## Visibilità
+
+Imposta `conditionalAvailability` per mostrare una voce solo quando una regola corrisponde. Questo elemento viene visualizzato solo su desktop:
+
+```ts
+import {
+  type ConditionalEvaluationNode,
+  defineNavigationMenuItem,
+  NavigationMenuItemType,
+} from 'twenty-sdk/define';
+
+const desktopOnly: ConditionalEvaluationNode = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: { type: 'VARIABLE', path: 'device' },
+  right: { type: 'LITERAL', value: 'DESKTOP' },
+};
+
+export default defineNavigationMenuItem({
+  universalIdentifier: 'b6f0c5d2-2f43-4a8e-9a57-1c2d0e7f4b31',
+  name: 'reports',
+  icon: 'IconChartBar',
+  position: 1,
+  type: NavigationMenuItemType.LINK,
+  link: 'https://example.com/reports',
+  conditionalAvailability: desktopOnly,
+});
+```
+
+Le regole usano la stessa sintassi della [visibilità di schede e widget](/it/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility). Possono leggere `device`, `currentRole` (ad esempio `currentRole.universalIdentifier`), `currentWorkspaceMember`, `featureFlags` e `permissionFlags`. Una regola che legge `currentRecord` viene rifiutata, poiché la barra laterale non ha un record corrente.
+
+Le regole di visibilità nascondono solo le voci della barra laterale. I membri possono comunque aprire la pagina tramite URL; usa i [ruoli](/it/developers/extend/apps/config/roles) per controllare l'accesso. Le regole richiedono il feature flag dell'area di lavoro `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`.
 
 <Note>
   **Problema comune:** creare un oggetto senza una voce del menu di navigazione associata rende quell'oggetto irraggiungibile dalla barra laterale. A meno che non si tratti di un oggetto tecnico/interno, ogni oggetto personalizzato dovrebbe avere una voce nella barra laterale che punti a esso.

@@ -13,6 +13,7 @@ import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { EMPTY_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-grant-role-permissions.constant';
 import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-legacy-row-level-permission-rule-grants-to-grant-role-object-permissions.util';
+import { ApplicationPermissionsApprovalHookService } from 'src/engine/core-modules/application/application-grant-role/services/application-permissions-approval-hook.service';
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
 import { fromFlatRoleToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-grant-role-permissions.util';
@@ -40,6 +41,7 @@ export class ApplicationGrantRoleService {
   private readonly logger = new Logger(ApplicationGrantRoleService.name);
 
   constructor(
+    private readonly applicationPermissionsApprovalHookService: ApplicationPermissionsApprovalHookService,
     private readonly applicationService: ApplicationService,
     private readonly cacheLockService: CacheLockService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -56,11 +58,11 @@ export class ApplicationGrantRoleService {
     applicationId: string;
     isFirstInstall: boolean;
     isRequestedRoleDeclaredWithLegacyProperties: boolean;
-  }): Promise<void> {
+  }): Promise<{ hasPendingPermissions: boolean }> {
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
     if (!isDefined(grantRole)) {
-      return;
+      return { hasPendingPermissions: false };
     }
 
     const {
@@ -83,7 +85,7 @@ export class ApplicationGrantRoleService {
         });
       }
 
-      return;
+      return { hasPendingPermissions: false };
     }
 
     const permissionsComparison = await this.findGrantRolePermissionsComparison(
@@ -107,7 +109,7 @@ export class ApplicationGrantRoleService {
       !isFirstInstall &&
       (await this.isApprovalRequired({ workspaceId, grantRole }));
 
-    const { requestedPermissionsWithoutPending } =
+    const { pendingPermissions, requestedPermissionsWithoutPending } =
       computeApplicationGrantRolePermissions({
         ...permissionsComparison,
         requestedPermissions,
@@ -121,6 +123,11 @@ export class ApplicationGrantRoleService {
         ? requestedPermissionsWithoutPending
         : requestedPermissions,
     });
+
+    return {
+      hasPendingPermissions:
+        isApprovalRequired && isDefined(pendingPermissions),
+    };
   }
 
   async approvePendingPermissions({
@@ -224,6 +231,15 @@ export class ApplicationGrantRoleService {
       requestedFlatRole,
       grantPermissions: permissionsComparison.requestedPermissions,
     });
+
+    await this.applicationPermissionsApprovalHookService.enqueuePermissionsApprovalHook(
+      {
+        workspaceId,
+        flatApplication,
+        approvedVersion: applicationVersion,
+        approvedPermissions: pendingPermissions,
+      },
+    );
   }
 
   async findPendingPermissions({

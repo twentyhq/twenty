@@ -14,15 +14,11 @@ import { useUserFirstDayOfTheWeek } from '@/ui/input/components/internal/date/ho
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { indexViewIdFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/indexViewIdFromObjectMetadataItemFamilySelector';
-import { type LineSeries, type Point } from '@nivo/line';
 import { lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
-import {
-  AxisNameDisplay,
-  type LineChartDataPoint,
-} from '~/generated-metadata/graphql';
+import { AxisNameDisplay } from '~/generated-metadata/graphql';
 
 const GraphWidgetLineChart = lazy(() =>
   import('@/page-layout/widgets/graph/graph-widget-line-chart/components/GraphWidgetLineChart').then(
@@ -109,9 +105,8 @@ export const GraphWidgetLineChartRenderer = () => {
   const canRedirectToFilteredView =
     isFilteredViewRedirectionSupported(primaryGroupByField);
 
-  const handlePointClick = (point: Point<LineSeries>) => {
-    const xValue = (point.data as LineChartDataPoint).x;
-    const rawValue = formattedToRawLookup.get(xValue as string) ?? null;
+  const handleCategoryClick = (category: string) => {
+    const rawValue = formattedToRawLookup.get(category) ?? null;
 
     const queryParams = buildChartDrilldownQueryParams({
       objectMetadataItem,
@@ -164,10 +159,10 @@ export const GraphWidgetLineChartRenderer = () => {
         displayType={chartValueFormatOptions.displayType}
         axisDisplayType="shortNumber"
         tooltipDisplayType="number"
-        onSliceClick={
+        onCategoryClick={
           isPageLayoutInEditMode || !canRedirectToFilteredView
             ? undefined
-            : handlePointClick
+            : handleCategoryClick
         }
       />
     </Suspense>

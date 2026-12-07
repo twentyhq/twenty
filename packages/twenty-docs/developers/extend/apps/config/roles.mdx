@@ -354,6 +354,65 @@ Notes:
 
 The application role is what a workspace reviews when it installs your app, so it must cover everything the app itself can do. Any role you assign to an agent through `roleUniversalIdentifier` on `defineAgent()` must not grant more than the application role: no object action, field access, permission flag or row-level scope the application role lacks. If it does, the build fails with an error listing the excess grants. Roles the workspace Custom application ships for workspace members or API keys are not held to this rule, since the app never runs with them. The check needs the application role in your app's source, so it is skipped when the default role is defined elsewhere.
 
+## Permission changes on upgrade
+
+When a workspace upgrades an app installed from the marketplace, the new version does not get everything its [default function role](#the-default-function-role) asks for right away:
+
+- Narrower permissions, and access to the objects the app defines itself, apply at once.
+- Anything wider waits until a workspace member with both the **Workspace Apps** and **Roles** permissions approves it: access to other objects, an "all records" grant, a setting such as `canAccessAllTools`, or a new permission flag.
+
+The upgrade itself is never blocked, auto-upgrades included, and nothing is approved automatically. Until someone approves, the app keeps running with the access it already had. A first install, and an app synced with `twenty app dev`, get what their role asks for.
+
+### Checking before you use new access
+
+An app reads what is still waiting with its own token, through `findOneApplication`. `pendingPermissions` lists what an approval would add, and is `null` once everything the role asks for is granted:
+
+- `recordsPermissions.allRecords`: grants on every object, such as `CAN_READ_ALL_RECORDS`.
+- `recordsPermissions.objects`: grants on one object, keyed by `objectUniversalIdentifier`.
+- `settings`: `CAN_UPDATE_ALL_SETTINGS`, `CAN_ACCESS_ALL_TOOLS` or `CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS`.
+- `permissionFlagUniversalIdentifiers`: permission flags.
+
+Check it before a feature uses what a new version asks for, and keep the feature off until it is approved:
+
+```ts src/utils/is-opportunity-access-pending.ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
+
+const APPLICATION_UNIVERSAL_IDENTIFIER = '39783023-bcac-41e3-b0d2-ff1944d8465d';
+
+export const isOpportunityAccessPending = async (): Promise<boolean> => {
+  const { findOneApplication } = await new MetadataApiClient().query({
+    findOneApplication: {
+      __args: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
+      pendingPermissions: {
+        recordsPermissions: {
+          allRecords: true,
+          objects: { objectUniversalIdentifier: true },
+        },
+      },
+    },
+  });
+
+  const recordsPermissions =
+    findOneApplication.pendingPermissions?.recordsPermissions;
+
+  return (
+    (recordsPermissions?.allRecords.length ?? 0) > 0 ||
+    (recordsPermissions?.objects ?? []).some(
+      ({ objectUniversalIdentifier }) =>
+        objectUniversalIdentifier ===
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier,
+    )
+  );
+};
+```
+
+When it returns `true`, skip the feature and tell the user that a workspace admin must approve the app's new permissions. A call that needs access the app has not been granted yet fails with a `FORBIDDEN` error: handle it the same way.
+
+### Install hooks
+
+On an upgrade, a [post-install hook](/developers/extend/apps/config/install-hooks) that sets `shouldRunOnVersionUpgrade: true` runs before anyone can approve. It must not rely on access the new version asks for: move that work to a later run, once `pendingPermissions` is `null`.
+
 ## Best practices
 
 - Start from the scaffolded role, then progressively restrict it — the default grants read, update and soft-delete access on every object, which is rarely what you want in production.
