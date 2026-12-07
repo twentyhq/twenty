@@ -809,7 +809,7 @@ msgstr "{count} на {objectLabel}"
 #. js-lingui-id: giedSz
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{count} recipients"
-msgstr ""
+msgstr "{count} получателей"
 
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
@@ -1317,7 +1317,7 @@ msgstr "{remainingDraftCount, plural, =0 {После этого черновик
 #. js-lingui-id: KhH13M
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
-msgstr ""
+msgstr "{removedChips} удалено."
 
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
@@ -1418,7 +1418,7 @@ msgstr "{seconds} с"
 #. js-lingui-id: QZl82y
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{selectedChips} selected. Press Backspace to remove."
-msgstr ""
+msgstr "{selectedChips} выбрано. Нажмите Backspace, чтобы удалить."
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -4423,6 +4423,7 @@ msgid "App deleted successfully"
 msgstr "Приложение успешно удалено"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "Событие приложения"
@@ -26011,7 +26012,7 @@ msgstr "Удалить пункты меню навигации ({0})?"
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 msgid "Remove {assistantName}"
-msgstr ""
+msgstr "Удалить {assistantName}"
 
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
@@ -31389,7 +31390,7 @@ msgstr "Число, округлённое до указанного колич�
 #. js-lingui-id: EuJ6FX
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
 msgid "The options could not be loaded"
-msgstr ""
+msgstr "Не удалось загрузить параметры"
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx

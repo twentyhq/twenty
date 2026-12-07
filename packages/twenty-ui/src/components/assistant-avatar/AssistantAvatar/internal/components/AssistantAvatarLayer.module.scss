@@ -1,0 +1,37 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--front-eye-image);
+  mask-image: var(--front-eye-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-blend-mode: hard-light;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  mask-mode: alpha;
+}
+
+@each $asset in default, happy, wink, sleepy, surprised, love, surprised-small,
+  love-small
+{
+  .layer[data-face-asset='#{$asset}'] {
+    --front-eye-image: url('../assets/face-#{$asset}.webp?no-inline');
+  }
+}
+
+.projected {
+  inset-block: var(--pose-eye-inset, 0%);
+  background-image: var(--pose-image, var(--front-eye-image));
+  mask-image: var(--pose-image, var(--front-eye-image));
+  background-size: var(--pose-eye-size, contain);
+  mask-size: var(--pose-eye-size, contain);
+  --eye-y: calc(
+    (8 + var(--expression-row) + var(--pose-row)) * 100% /
+      (var(--pose-rows) * 1.6 - 1)
+  );
+  background-position: var(--pose-x, 50%) var(--eye-y, 50%);
+  mask-position: var(--pose-x, 50%) var(--eye-y, 50%);
+}

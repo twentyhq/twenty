@@ -809,7 +809,7 @@ msgstr "{count} على {objectLabel}"
 #. js-lingui-id: giedSz
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{count} recipients"
-msgstr ""
+msgstr "{count} من المستلمين"
 
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
@@ -1317,7 +1317,7 @@ msgstr "{remainingDraftCount, plural, =0 {لا مزيد من المسودات ب
 #. js-lingui-id: KhH13M
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
-msgstr ""
+msgstr "تمت إزالة {removedChips}."
 
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
@@ -1418,7 +1418,7 @@ msgstr "{seconds} ث"
 #. js-lingui-id: QZl82y
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{selectedChips} selected. Press Backspace to remove."
-msgstr ""
+msgstr "تم تحديد {selectedChips}. اضغط على Backspace للإزالة."
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -4423,6 +4423,7 @@ msgid "App deleted successfully"
 msgstr "تم حذف التطبيق بنجاح"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "حدث التطبيق"
@@ -26011,7 +26012,7 @@ msgstr "إزالة {0} عناصر قائمة التنقل؟"
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 msgid "Remove {assistantName}"
-msgstr ""
+msgstr "إزالة {assistantName}"
 
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
@@ -31389,7 +31390,7 @@ msgstr "الرقم مقربًا إلى عدد من المنازل العشرية
 #. js-lingui-id: EuJ6FX
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
 msgid "The options could not be loaded"
-msgstr ""
+msgstr "تعذر تحميل الخيارات"
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx

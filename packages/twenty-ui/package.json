@@ -129,6 +129,11 @@
       "import": "./dist/components.mjs",
       "require": "./dist/components.cjs"
     },
+    "./components/assistant-avatar": {
+      "types": "./dist/components/assistant-avatar/index.d.ts",
+      "import": "./dist/components/assistant-avatar.mjs",
+      "require": "./dist/components/assistant-avatar.cjs"
+    },
     "./components/charts": {
       "types": "./dist/components/charts/index.d.ts",
       "import": "./dist/components/charts.mjs",
@@ -252,6 +257,9 @@
       ],
       "components": [
         "dist/components/index.d.ts"
+      ],
+      "components/assistant-avatar": [
+        "dist/components/assistant-avatar/index.d.ts"
       ],
       "components/charts": [
         "dist/components/charts/index.d.ts"
