@@ -1,4 +1,5 @@
 import { Dropdown, useDropdownPage } from 'twenty-ui/components/navigation';
+import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { FOLDER_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/FolderIconDefault';
 import { DEFAULT_NAVIGATION_MENU_ITEM_COLOR_FOLDER } from '@/navigation-menu-item/common/constants/NavigationMenuItemDefaultColorFolder';
 import { useLingui } from '@lingui/react/macro';
@@ -30,6 +31,8 @@ import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hoo
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { NavigationMenuItemVisibilityEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemVisibilityEditor';
+import { useNavigationMenuItemVisibilityOption } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
@@ -53,6 +56,7 @@ export const NavigationMenuItemActions = ({
 }: NavigationMenuItemActionsProps) => {
   const { t } = useLingui();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
+  const { homeNavigationMenuTabLabel } = useHomeNavigationMenuTab();
   const { getIcon } = useIcons();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
@@ -86,7 +90,9 @@ export const NavigationMenuItemActions = ({
   const getTabName = (tabId: string | null) => {
     const tab = tabs.find(({ id }) => id === tabId);
 
-    return isDefined(tab) ? getNavigationMenuTabLabel(tab) : t`Home`;
+    return isDefined(tab)
+      ? getNavigationMenuTabLabel(tab)
+      : homeNavigationMenuTabLabel;
   };
   const moveToLabel = isMovingAcrossTabs ? t`Move to` : t`Move to folder`;
   const index = siblings.findIndex((sibling) => sibling.id === item.id);
@@ -202,14 +208,18 @@ export const NavigationMenuItemActions = ({
       onClick: () =>
         onAdd({ parentId: item.parentId ?? undefined, position: index + 1 }),
     },
-    {
-      id: 'remove',
-      label: t`Remove from sidebar`,
-      Icon: IconTrash,
-      accent: 'danger',
-      onClick: () => run(() => remove(item.id)),
-    },
   ];
+  const removeAction: NavigationMenuItemOption = {
+    id: 'remove',
+    label: t`Remove from sidebar`,
+    Icon: IconTrash,
+    accent: 'danger',
+    onClick: () => run(() => remove(item.id)),
+  };
+  const workspaceItemVisibilityOption =
+    useNavigationMenuItemVisibilityOption(item);
+  const visibilityOption =
+    section === 'workspace' ? workspaceItemVisibilityOption : null;
   const addItemActionIds = ['before', 'after'];
   const visibleActions = isAtContainerTopLevel
     ? actions.filter((option) => !addItemActionIds.includes(option.id))
@@ -222,8 +232,26 @@ export const NavigationMenuItemActions = ({
           {visibleActions.map((option) => (
             <NavigationMenuItemSelectableItem key={option.id} item={option} />
           ))}
+          {!isDefined(visibilityOption) && (
+            <NavigationMenuItemSelectableItem item={removeAction} />
+          )}
         </Dropdown.Section>
+        {isDefined(visibilityOption) && (
+          <>
+            <Dropdown.Separator />
+            <Dropdown.Section>
+              <NavigationMenuItemSelectableItem item={visibilityOption} />
+              <NavigationMenuItemSelectableItem item={removeAction} />
+            </Dropdown.Section>
+          </>
+        )}
       </Dropdown.Page>
+      {isDefined(visibilityOption) && (
+        <Dropdown.Page id="visibility">
+          <Dropdown.Back>{visibilityOption.label}</Dropdown.Back>
+          <NavigationMenuItemVisibilityEditor item={item} />
+        </Dropdown.Page>
+      )}
       <Dropdown.Page id="folders">
         <Dropdown.Back>{moveToLabel}</Dropdown.Back>
         <Dropdown.Section scrollable>

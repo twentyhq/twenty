@@ -65,6 +65,8 @@ export {
   formatRecordExportRow,
 } from './csv/formatRecordExportRow';
 export { formatValueForCSV } from './csv/formatValueForCSV';
+export type { RecordExportFieldMetadata } from './csv/getRecordExportFieldSelections';
+export { getRecordExportFieldSelections } from './csv/getRecordExportFieldSelections';
 export { sanitizeValueForCSVExport } from './csv/sanitizeValueForCSVExport';
 export { convertCurrencyAmountToCurrencyMicros } from './currency/convertCurrencyAmountToCurrencyMicros';
 export { convertCurrencyMicrosToCurrencyAmount } from './currency/convertCurrencyMicrosToCurrencyAmount';
@@ -504,10 +506,14 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
+export { getFieldWidgetDisplayModeConfig } from './views/getFieldWidgetDisplayModeConfig';
+export { getFieldWidgetRelationFilterPath } from './views/getFieldWidgetRelationFilterPath';
+export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';
 export type { RecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getRecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
 export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
+export { isRecordTableWidgetContentEditingSupported } from './views/isRecordTableWidgetContentEditingSupported';
 export { isRecordTableWidgetViewType } from './views/isRecordTableWidgetViewType';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';

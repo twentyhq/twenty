@@ -103,6 +103,7 @@ export enum MetricsKeys {
   WorkspaceMigrationActionCount = 'workspace-migration/action-count',
   OrmV2ReadPathUsed = 'orm-v2/read-path-used',
   OrmV2WritePathUsed = 'orm-v2/write-path-used',
+  RecordQueryPhaseDurationMs = 'record-query/phase-duration-ms',
   CampaignEngagementCaptureFailed = 'campaign-engagement/capture-failed',
   CampaignEngagementCaptureThrottled = 'campaign-engagement/capture-throttled',
   AccessGroupSyncDurationMs = 'access-group-sync/duration-ms',

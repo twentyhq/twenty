@@ -17,6 +17,7 @@ import { Section } from 'twenty-ui/components/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { GetAiSystemPromptPreviewDocument } from '~/generated-metadata/graphql';
 import { formatNumber } from '@/localization/utils/formatNumber';
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { useLingui } from '@lingui/react/macro';
 
 const StyledSectionHeader = styled(Section.Header)`
@@ -100,7 +101,10 @@ export const SettingsAiPrompts = () => {
           children: t`Workspace`,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: t`AI`, href: getSettingsPath(SettingsPath.AI) },
+        {
+          children: t(SETTINGS_AI_PAGE.label),
+          href: getSettingsPath(SettingsPath.AI),
+        },
         { children: t`System Prompt` },
       ]}
     >

@@ -9,6 +9,7 @@ import { getLinkNavigationMenuItemComputedLink } from '@/navigation-menu-item/co
 import { isNavigationMenuItemContainer } from '@/navigation-menu-item/common/utils/isNavigationMenuItemContainer';
 import { isNavigationMenuItemFolder } from '@/navigation-menu-item/common/utils/isNavigationMenuItemFolder';
 import { isNavigationMenuItemLink } from '@/navigation-menu-item/common/utils/isNavigationMenuItemLink';
+import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const buildUpdateInputsFromDraft = ({
   draft,
@@ -54,6 +55,10 @@ export const buildUpdateInputsFromDraft = ({
         (draftItem.visibleItemLimit ?? null);
     const isActiveChanged =
       (original.isActive !== false) !== (draftItem.isActive !== false);
+    const conditionalAvailabilityChanged = !isDeeplyEqual(
+      original.conditionalAvailability ?? null,
+      draftItem.conditionalAvailability ?? null,
+    );
 
     if (
       !positionChanged &&
@@ -63,7 +68,8 @@ export const buildUpdateInputsFromDraft = ({
       !iconChanged &&
       !colorChanged &&
       !visibleItemLimitChanged &&
-      !isActiveChanged
+      !isActiveChanged &&
+      !conditionalAvailabilityChanged
     ) {
       continue;
     }
@@ -98,6 +104,10 @@ export const buildUpdateInputsFromDraft = ({
     }
     if (isActiveChanged) {
       updatePayload.isActive = draftItem.isActive !== false;
+    }
+    if (conditionalAvailabilityChanged) {
+      updatePayload.conditionalAvailability =
+        draftItem.conditionalAvailability ?? null;
     }
 
     updateInputs.push({

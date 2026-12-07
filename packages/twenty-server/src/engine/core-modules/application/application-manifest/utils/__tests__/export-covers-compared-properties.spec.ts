@@ -1,5 +1,6 @@
 import {
   type AgentManifest,
+  type InboxChannelManifest,
   type NavigationMenuItemManifest,
   type ObjectRecordsPermissionsManifest,
   type PermissionFlagManifest,
@@ -22,6 +23,7 @@ import {
   type WorkflowManifest,
   normalizeLegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -47,6 +49,8 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { fromFlatAgentToAgentManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-to-agent-manifest.util';
 import { fromFlatRelatedRecordPathToRelatedRecordPathManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-related-record-path-to-related-record-path-manifest.util';
 import { fromRelatedRecordPathManifestToUniversalFlatRelatedRecordPath } from 'src/engine/core-modules/application/application-manifest/converters/from-related-record-path-manifest-to-universal-flat-related-record-path.util';
+import { fromFlatAgentChatChannelToInboxChannelManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-chat-channel-to-inbox-channel-manifest.util';
+import { fromInboxChannelManifestToUniversalFlatAgentChatChannel } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-manifest-to-universal-flat-agent-chat-channel.util';
 import { fromFlatSkillToSkillManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-skill-to-skill-manifest.util';
 import { fromSkillManifestToUniversalFlatSkill } from 'src/engine/core-modules/application/application-manifest/converters/from-skill-manifest-to-universal-flat-skill.util';
 import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
@@ -213,6 +217,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
   type: WidgetType.FIELDS,
   objectUniversalIdentifier: OBJECT_UID,
   conditionalDisplay: { device: 'DESKTOP' },
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
   position: { layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST, index: 0 },
   configuration: {
     configurationType: 'FIELDS',
@@ -224,6 +229,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
 const PAGE_LAYOUT_TAB_MANIFEST: NormalizedPageLayoutTabManifest = {
   universalIdentifier: PAGE_LAYOUT_TAB_UID,
   title: 'Overview',
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
   position: 0,
   icon: 'IconHome',
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -253,6 +259,7 @@ const NAVIGATION_MENU_ITEM_MANIFEST: Required<
   nativePageKey: 'workflows',
   builtInSectionKey: 'favorites',
   visibleItemLimit: 10,
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
   parentUniversalIdentifier: '88888888-8888-4888-8888-888888888888',
   viewUniversalIdentifier: VIEW_UID,
   targetObjectUniversalIdentifier: OBJECT_UID,
@@ -361,7 +368,7 @@ const PREDICATE_GROUP_OPERATIONS_GAP =
   'not in app manifests until the engine reads predicate group operations';
 
 const WORKSPACE_MEMBER_RELATION_GAP =
-  'no manifest slot yet for member values read through a relation of the workspace member';
+  'declared by an application, not written back on export yet';
 
 const ROW_LEVEL_PERMISSION_KIND_GAPS = {
   deletedAt:
@@ -471,6 +478,13 @@ const RELATED_RECORD_PATH_MANIFEST: RelatedRecordPathManifest = {
   secondFieldMetadataUniversalIdentifier: FIELD_UID,
   thirdFieldMetadataUniversalIdentifier: FIELD_UID,
   isInherent: true,
+};
+
+const INBOX_CHANNEL_MANIFEST: InboxChannelManifest = {
+  universalIdentifier: APP_UID,
+  name: 'Factory',
+  icon: 'IconBuildingFactory2',
+  color: 'blue',
 };
 
 type ExportedKind = {
@@ -710,11 +724,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: {},
     workspaceLocalProperties: ['isActive', 'overrides'],
-    knownGaps: {
-      ...PAGE_LAYOUT_KIND_GAPS,
-      conditionalAvailability:
-        'no manifest slot; a tab carrying one is written without it',
-    },
+    knownGaps: PAGE_LAYOUT_KIND_GAPS,
   },
   {
     metadataName: 'pageLayoutWidget',
@@ -741,8 +751,6 @@ const EXPORTED_KINDS: ExportedKind[] = [
     knownGaps: {
       ...PAGE_LAYOUT_KIND_GAPS,
       conditionalAvailabilityExpression:
-        'no manifest slot; a widget carrying one is reported as unsupported',
-      conditionalAvailability:
         'no manifest slot; a widget carrying one is reported as unsupported',
     },
   },
@@ -1013,6 +1021,25 @@ const EXPORTED_KINDS: ExportedKind[] = [
       objectMetadataUniversalIdentifier: 'objectUniversalIdentifier',
     },
     workspaceLocalProperties: WORKSPACE_LOCAL_PROPERTIES,
+    knownGaps: {},
+  },
+  {
+    metadataName: 'agentChatChannel',
+    emittedProperties: Object.keys(
+      fromFlatAgentChatChannelToInboxChannelManifest({
+        flatAgentChatChannel:
+          fromInboxChannelManifestToUniversalFlatAgentChatChannel({
+            inboxChannelManifest: INBOX_CHANNEL_MANIFEST,
+            position: 0,
+            applicationUniversalIdentifier: APP_UID,
+            now: NOW,
+          }),
+        roleUniversalIdentifiers: [],
+      }),
+    ),
+    renamedProperties: {},
+    // The workspace orders its channels; a definition places a new one last
+    workspaceLocalProperties: ['position'],
     knownGaps: {},
   },
 ];

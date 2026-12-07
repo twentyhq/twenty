@@ -176,6 +176,42 @@ Un obiect poate declara mai multe reguli. O înregistrare este accesibilă pentr
 care acordă acea operațiune îi corespunde, astfel încât o regulă poate permite unui partener să citească conturile din regiunea sa
 în timp ce alta îi permite să actualizeze doar conturile pe care le deține.
 
+### Citirea valorilor membrilor printr-o relație
+
+În mod implicit, `workspaceMemberFieldUniversalIdentifier` denumește un câmp al membrului curent al spațiului de lucru.
+Pentru a compara în schimb cu înregistrările asociate membrului, adăugați
+`workspaceMemberRelationFieldUniversalIdentifier`: un câmp de relație unu-la-mulți al obiectului
+workspaceMember. `workspaceMemberFieldUniversalIdentifier` denumește apoi un câmp al înregistrărilor
+asociate, iar predicatul se potrivește când câmpul înregistrării este egal cu valoarea oricăreia dintre acestea.
+
+Pentru a păstra doar unele dintre înregistrările asociate, adăugați `workspaceMemberRelationFilterFieldUniversalIdentifier`,
+un câmp de selecție, text sau boolean al înregistrărilor asociate, împreună cu
+`workspaceMemberRelationFilterValues`, valorile de păstrat.
+
+Acest predicat permite unui membru să acceseze companiile din relațiile de cont pe care le deține, luând în considerare
+numai pe cele confirmate:
+
+```ts
+{
+  universalIdentifier: 'a7b6c5d4-3e2f-4a1b-8c9d-777777777777',
+  fieldUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.fields.id.universalIdentifier,
+  operand: RowLevelPermissionPredicateOperand.IS,
+  workspaceMemberRelationFieldUniversalIdentifier:
+    MEMBER_ACCOUNT_RELATIONSHIPS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_REVIEW_STATUS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterValues: ['CONFIRMED'],
+}
+```
+
+<Note>
+  Serverele mai vechi decât Twenty 2.68 ignoră aceste trei proprietăți dintr-un manifest: declarați
+  `engines.twenty` ca `>=2.68.0` în `package.json` atunci când aplicația dvs. se bazează pe ele.
+</Note>
+
 ### Combinarea predicatelor cu grupuri
 
 Predicatele unei reguli sunt combinate cu `AND`. Pentru a combina unele dintre ele cu `OR` (sau pentru a imbrica

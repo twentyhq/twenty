@@ -246,8 +246,8 @@ msgstr "Adgangskode opdateret"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Genaktiver det inden for de næste {remainingDays} {dayOrDays}, så kan du fortsætte præcis hvor du slap, med alle poster, visninger og indstillinger, som du efterlod dem."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Genaktiver det inden for de næste {remainingDays, plural, one {# dag} other {# dage}}, så kan du fortsætte præcis, hvor du slap, med alle poster, visninger og indstillinger, som du efterlod dem."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

@@ -1,21 +1,148 @@
 {
   "source": "artificialanalysis.ai",
-  "measuredAt": "2026-12-03",
+  "measuredAt": "2026-12-05",
   "models": {
-    "gpt-5.4-mini": {
-      "outputTokensPerSecond": 155,
-      "effort": "medium",
-      "measuredAt": "2026-12-03",
+    "gpt-4o-2024-11-20": {
+      "outputTokensPerSecond": 153,
+      "measuredAt": "2026-12-05",
       "aliases": [
-        "gpt-5.4-mini",
-        "gpt-5-4-mini-medium",
-        "392063ba-c3b5-47e8-ba67-a7b0b34f6824",
-        "GPT-5.4 mini (Medium)"
+        "gpt-4o-2024-11-20",
+        "gpt-4o-2024-08-06",
+        "8c1be908-67b6-4cf4-ba08-83ddbe44fde3",
+        "GPT-4o (Aug '24)"
+      ]
+    },
+    "gpt-5.3-codex": {
+      "outputTokensPerSecond": 75,
+      "effort": "xhigh",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5.3-codex",
+        "gpt-5-3-codex",
+        "59b5b14b-5365-4ee7-824a-18a8e6309644",
+        "GPT-5.3 Codex (Xhigh)"
+      ]
+    },
+    "gpt-daybreak-blue-latest": {
+      "outputTokensPerSecond": 113,
+      "effort": "low",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-daybreak-blue-latest",
+        "gpt-5-6-sol-low",
+        "0904b596-8932-43bd-9b21-324f128e1723",
+        "GPT-5.6 Sol (Low)"
+      ]
+    },
+    "gpt-6.2-astra": {
+      "intelligenceIndex": 62,
+      "outputTokensPerSecond": 40,
+      "costPerTask": 2.52,
+      "effort": "xhigh",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-6.2-astra",
+        "gpt-6-2-astra-xhigh",
+        "592572d5-f789-4106-abbc-fadf2206d10b",
+        "GPT-6.2 Astra (Xhigh)"
+      ]
+    },
+    "gpt-5": {
+      "outputTokensPerSecond": 103,
+      "effort": "high",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5",
+        "48e50f00-1fd1-4acc-b337-61078aa341e6",
+        "GPT-5 (High)"
+      ]
+    },
+    "gpt-4o": {
+      "outputTokensPerSecond": 153,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-4o",
+        "gpt-4o-2024-08-06",
+        "8c1be908-67b6-4cf4-ba08-83ddbe44fde3",
+        "GPT-4o (Aug '24)"
+      ]
+    },
+    "gpt-5.5": {
+      "outputTokensPerSecond": 77,
+      "effort": "xhigh",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5.5",
+        "gpt-5-5",
+        "1f054429-397e-4fdb-9e71-67bc92c1735e",
+        "GPT-5.5 (Xhigh)"
+      ],
+      "benchmarkByEffort": {
+        "none": {
+          "outputTokensPerSecond": 70,
+          "effort": "none",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-5-non-reasoning",
+            "6f1a7562-6e96-46ac-af4f-6ba5a7a3da96",
+            "GPT-5.5 (Non-reasoning)"
+          ]
+        },
+        "low": {
+          "outputTokensPerSecond": 66,
+          "effort": "low",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-5-low",
+            "c77cfe51-f4a0-4692-9dee-5061ef667f23",
+            "GPT-5.5 (Low)"
+          ]
+        },
+        "medium": {
+          "outputTokensPerSecond": 65,
+          "effort": "medium",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-5-medium",
+            "6b79f899-e3c0-45f6-923c-243faccdb2fc",
+            "GPT-5.5 (Medium)"
+          ]
+        },
+        "high": {
+          "outputTokensPerSecond": 71,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-5-high",
+            "b13c1257-d746-4027-8fc8-4892dc14701c",
+            "GPT-5.5 (High)"
+          ]
+        },
+        "xhigh": {
+          "outputTokensPerSecond": 77,
+          "effort": "xhigh",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-5",
+            "1f054429-397e-4fdb-9e71-67bc92c1735e",
+            "GPT-5.5 (Xhigh)"
+          ]
+        }
+      }
+    },
+    "gpt-4.1-mini": {
+      "outputTokensPerSecond": 70,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-4.1-mini",
+        "gpt-4-1-mini",
+        "9f7c7566-a704-49a2-a383-cb3181da33a4",
+        "GPT-4.1 mini"
       ]
     },
     "gpt-4.1": {
-      "outputTokensPerSecond": 167,
-      "measuredAt": "2026-12-03",
+      "outputTokensPerSecond": 172,
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gpt-4.1",
         "gpt-4-1",
@@ -23,10 +150,99 @@
         "GPT-4.1"
       ]
     },
+    "gpt-4o-mini": {
+      "outputTokensPerSecond": 79,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-4o-mini",
+        "b5c1c91a-7474-4409-9a9c-9c2ac45d9eb6",
+        "GPT-4o mini"
+      ]
+    },
+    "gpt-6.1-sol": {
+      "intelligenceIndex": 55,
+      "outputTokensPerSecond": 52,
+      "costPerTask": 1.27,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-6.1-sol",
+        "gpt-6-1-sol",
+        "b25ac058-1e33-4c31-bbc9-a20c3ad0717a",
+        "GPT-6.1 Sol (Max)"
+      ]
+    },
+    "gpt-5.4": {
+      "outputTokensPerSecond": 64,
+      "effort": "none",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5.4",
+        "gpt-5-4-non-reasoning",
+        "493f6a1e-7717-4e98-9d6f-548b92c4702d",
+        "GPT-5.4 (Non-reasoning)"
+      ],
+      "benchmarkByEffort": {
+        "none": {
+          "outputTokensPerSecond": 64,
+          "effort": "none",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-4-non-reasoning",
+            "493f6a1e-7717-4e98-9d6f-548b92c4702d",
+            "GPT-5.4 (Non-reasoning)"
+          ]
+        },
+        "low": {
+          "outputTokensPerSecond": 58,
+          "effort": "low",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-4-low",
+            "538e945c-6c27-4fd3-995d-ded80a36cd10",
+            "GPT-5.4 (Low)"
+          ]
+        },
+        "xhigh": {
+          "outputTokensPerSecond": 90,
+          "effort": "xhigh",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-4",
+            "a89c4b28-2d8c-456e-88ea-255fb51fd2b6",
+            "GPT-5.4 (Xhigh)"
+          ]
+        }
+      }
+    },
+    "gpt-6.1-terra": {
+      "intelligenceIndex": 51,
+      "outputTokensPerSecond": 80,
+      "costPerTask": 0.96,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-6.1-terra",
+        "gpt-6-1-terra",
+        "b0c462cf-f2d0-4126-9434-28db9502219f",
+        "GPT-6.1 Terra (Max)"
+      ]
+    },
+    "gpt-5.4-nano": {
+      "outputTokensPerSecond": 159,
+      "effort": "medium",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5.4-nano",
+        "gpt-5-4-nano-medium",
+        "8869f28a-a6ff-487f-8d32-93fe335fdda5",
+        "GPT-5.4 nano (Medium)"
+      ]
+    },
     "gpt-5.2": {
-      "outputTokensPerSecond": 72,
+      "outputTokensPerSecond": 69,
       "effort": "xhigh",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gpt-5.2",
         "gpt-5-2",
@@ -34,12 +250,311 @@
         "GPT-5.2 (Xhigh)"
       ]
     },
+    "gpt-6.2-sol": {
+      "intelligenceIndex": 57,
+      "outputTokensPerSecond": 63,
+      "costPerTask": 1.01,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-6.2-sol",
+        "gpt-6-2-sol",
+        "a1a84b18-e8c9-48fb-8e04-6003bd9f6ff4",
+        "GPT-6.2 Sol (Max)"
+      ]
+    },
+    "gpt-6-luna": {
+      "intelligenceIndex": 28,
+      "outputTokensPerSecond": 157,
+      "costPerTask": 0.15,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-6-luna",
+        "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
+        "GPT-6 Luna (Max)"
+      ],
+      "benchmarkByEffort": {
+        "none": {
+          "intelligenceIndex": 9,
+          "outputTokensPerSecond": 143,
+          "costPerTask": 0.0714,
+          "effort": "none",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-luna-non-reasoning",
+            "63cb48ea-0b0c-4e07-8ded-6d28dec4fa28",
+            "GPT-6 Luna (Non-reasoning)"
+          ]
+        },
+        "low": {
+          "intelligenceIndex": 10,
+          "outputTokensPerSecond": 151,
+          "costPerTask": 0.0051,
+          "effort": "low",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-luna-low",
+            "bf9708d8-933d-44f6-affa-b696a7a650c9",
+            "GPT-6 Luna (Low)"
+          ]
+        },
+        "medium": {
+          "intelligenceIndex": 18,
+          "outputTokensPerSecond": 150,
+          "costPerTask": 0.0422,
+          "effort": "medium",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-luna-medium",
+            "36667da0-9222-4967-adbb-f7efa15ad213",
+            "GPT-6 Luna (Medium)"
+          ]
+        },
+        "high": {
+          "intelligenceIndex": 21,
+          "outputTokensPerSecond": 159,
+          "costPerTask": 0.0729,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-luna-high",
+            "7d1229bc-deea-4717-ba5b-f59a35d991e3",
+            "GPT-6 Luna (High)"
+          ]
+        },
+        "xhigh": {
+          "intelligenceIndex": 23,
+          "outputTokensPerSecond": 157,
+          "costPerTask": 0.1,
+          "effort": "xhigh",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-luna-xhigh",
+            "19813eb2-460a-475c-af65-810bb8660fec",
+            "GPT-6 Luna (Xhigh)"
+          ]
+        },
+        "max": {
+          "intelligenceIndex": 28,
+          "outputTokensPerSecond": 157,
+          "costPerTask": 0.15,
+          "effort": "max",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-luna",
+            "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
+            "GPT-6 Luna (Max)"
+          ]
+        }
+      }
+    },
+    "gpt-5.4-mini": {
+      "outputTokensPerSecond": 214,
+      "effort": "medium",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5.4-mini",
+        "gpt-5-4-mini-medium",
+        "392063ba-c3b5-47e8-ba67-a7b0b34f6824",
+        "GPT-5.4 mini (Medium)"
+      ]
+    },
+    "gpt-4o-2024-08-06": {
+      "outputTokensPerSecond": 153,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-4o-2024-08-06",
+        "8c1be908-67b6-4cf4-ba08-83ddbe44fde3",
+        "GPT-4o (Aug '24)"
+      ]
+    },
+    "gpt-5.1": {
+      "outputTokensPerSecond": 107,
+      "effort": "high",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5.1",
+        "gpt-5-1",
+        "4dc12a38-b18f-4c43-8e1b-678f8434b5b1",
+        "GPT-5.1 (High)"
+      ]
+    },
+    "o3": {
+      "outputTokensPerSecond": 143,
+      "measuredAt": "2026-12-05",
+      "aliases": ["o3", "16c5b637-8bce-4252-81f2-1b87a36a4e4c"]
+    },
+    "gpt-5-mini": {
+      "outputTokensPerSecond": 92,
+      "effort": "high",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5-mini",
+        "29855680-7469-43eb-8b88-cd3fb1d99da3",
+        "GPT-5 mini (High)"
+      ]
+    },
+    "gpt-6-sol": {
+      "intelligenceIndex": 44,
+      "outputTokensPerSecond": 137,
+      "costPerTask": 2.47,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-6-sol",
+        "c50ea08c-88c0-4eb7-85b8-27f2bbf6d527",
+        "GPT-6 Sol (Max)"
+      ],
+      "benchmarkByEffort": {
+        "none": {
+          "outputTokensPerSecond": 122,
+          "effort": "none",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-sol-non-reasoning",
+            "d3e20e76-9e1a-45b6-b809-ad6aa37430cf",
+            "GPT-6 Sol (Non-reasoning)"
+          ]
+        },
+        "low": {
+          "outputTokensPerSecond": 121,
+          "effort": "low",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-sol-low",
+            "01459872-433a-4ab2-8e99-7083162172eb",
+            "GPT-6 Sol (Low)"
+          ]
+        },
+        "high": {
+          "outputTokensPerSecond": 123,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-sol-high",
+            "52eebe3e-6ede-4e46-92db-c5dea49fc410",
+            "GPT-6 Sol (High)"
+          ]
+        },
+        "xhigh": {
+          "outputTokensPerSecond": 126,
+          "effort": "xhigh",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-sol-xhigh",
+            "da2642fe-9f73-4788-b5af-24edcd55b37e",
+            "GPT-6 Sol (Xhigh)"
+          ]
+        },
+        "max": {
+          "intelligenceIndex": 44,
+          "outputTokensPerSecond": 137,
+          "costPerTask": 2.47,
+          "effort": "max",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-6-sol",
+            "c50ea08c-88c0-4eb7-85b8-27f2bbf6d527",
+            "GPT-6 Sol (Max)"
+          ]
+        }
+      }
+    },
+    "gpt-5.6-luna": {
+      "intelligenceIndex": 24,
+      "outputTokensPerSecond": 118,
+      "costPerTask": 0.33,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5.6-luna",
+        "gpt-5-6-luna",
+        "426d24c8-49ae-482a-b4a8-20f1c53f21c1",
+        "GPT-5.6 Luna (Max)"
+      ],
+      "benchmarkByEffort": {
+        "none": {
+          "outputTokensPerSecond": 121,
+          "effort": "none",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-6-luna-non-reasoning",
+            "dc64f856-3ded-497d-9527-d41d31267ed5",
+            "GPT-5.6 Luna (Non-reasoning)"
+          ]
+        },
+        "low": {
+          "outputTokensPerSecond": 108,
+          "effort": "low",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-6-luna-low",
+            "050c61cd-cddc-463a-a30a-a82aaa37be59",
+            "GPT-5.6 Luna (Low)"
+          ]
+        },
+        "medium": {
+          "outputTokensPerSecond": 112,
+          "effort": "medium",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-6-luna-medium",
+            "58b812bf-8498-46db-b834-f43ccc614b61",
+            "GPT-5.6 Luna (Medium)"
+          ]
+        },
+        "high": {
+          "outputTokensPerSecond": 112,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-6-luna-high",
+            "aa55297e-8fbf-4372-b4ab-9b068dc6396c",
+            "GPT-5.6 Luna (High)"
+          ]
+        },
+        "xhigh": {
+          "outputTokensPerSecond": 114,
+          "effort": "xhigh",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-6-luna-xhigh",
+            "87110ff0-1f79-41b4-9976-eda250597317",
+            "GPT-5.6 Luna (Xhigh)"
+          ]
+        },
+        "max": {
+          "intelligenceIndex": 24,
+          "outputTokensPerSecond": 118,
+          "costPerTask": 0.33,
+          "effort": "max",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gpt-5-6-luna",
+            "426d24c8-49ae-482a-b4a8-20f1c53f21c1",
+            "GPT-5.6 Luna (Max)"
+          ]
+        }
+      }
+    },
+    "gpt-5-nano": {
+      "outputTokensPerSecond": 242,
+      "effort": "minimal",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gpt-5-nano",
+        "gpt-5-nano-minimal",
+        "05e45a36-b5c6-47a1-8adb-9ddc19add5b3",
+        "GPT-5 nano (Minimal)"
+      ]
+    },
     "gpt-5.6-terra": {
       "intelligenceIndex": 32,
-      "outputTokensPerSecond": 100,
+      "outputTokensPerSecond": 104,
       "costPerTask": 3.73,
       "effort": "max",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gpt-5.6-terra",
         "gpt-5-6-terra",
@@ -48,9 +563,9 @@
       ],
       "benchmarkByEffort": {
         "none": {
-          "outputTokensPerSecond": 82,
+          "outputTokensPerSecond": 93,
           "effort": "none",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-terra-non-reasoning",
             "9b97a35e-6ac7-44d9-91c6-422fa678963e",
@@ -58,9 +573,9 @@
           ]
         },
         "low": {
-          "outputTokensPerSecond": 85,
+          "outputTokensPerSecond": 88,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-terra-low",
             "cc4a20cd-09fe-4962-a430-119c815e85fa",
@@ -68,9 +583,9 @@
           ]
         },
         "medium": {
-          "outputTokensPerSecond": 83,
+          "outputTokensPerSecond": 90,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-terra-medium",
             "26e0f83a-ca98-4f34-94ac-7c5e251ee410",
@@ -78,9 +593,9 @@
           ]
         },
         "high": {
-          "outputTokensPerSecond": 81,
+          "outputTokensPerSecond": 92,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-terra-high",
             "81972fba-1219-477e-bbfb-18c656a63ff7",
@@ -88,9 +603,9 @@
           ]
         },
         "xhigh": {
-          "outputTokensPerSecond": 88,
+          "outputTokensPerSecond": 90,
           "effort": "xhigh",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-terra-xhigh",
             "9e30696f-16fa-4b4f-ba53-161895a85fed",
@@ -99,10 +614,10 @@
         },
         "max": {
           "intelligenceIndex": 32,
-          "outputTokensPerSecond": 100,
+          "outputTokensPerSecond": 104,
           "costPerTask": 3.73,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-terra",
             "bcf8db0a-3bb6-4d82-9516-0f57370c85a6",
@@ -111,22 +626,12 @@
         }
       }
     },
-    "gpt-5-mini": {
-      "outputTokensPerSecond": 92,
-      "effort": "high",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5-mini",
-        "29855680-7469-43eb-8b88-cd3fb1d99da3",
-        "GPT-5 mini (High)"
-      ]
-    },
     "gpt-6-astra": {
       "intelligenceIndex": 57,
-      "outputTokensPerSecond": 50,
+      "outputTokensPerSecond": 51,
       "costPerTask": 6.24,
       "effort": "max",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gpt-6-astra",
         "2f339a97-9a0d-499a-9cb5-e0db665bfa25",
@@ -138,7 +643,7 @@
           "outputTokensPerSecond": 44,
           "costPerTask": 1.42,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-6-astra-low",
             "a3f8100d-e38f-408b-b0fa-0085dae18dc1",
@@ -147,10 +652,10 @@
         },
         "medium": {
           "intelligenceIndex": 52,
-          "outputTokensPerSecond": 43,
+          "outputTokensPerSecond": 46,
           "costPerTask": 2.73,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-6-astra-medium",
             "e97a4ef5-e817-480e-9595-12f81dc4974f",
@@ -159,10 +664,10 @@
         },
         "high": {
           "intelligenceIndex": 55,
-          "outputTokensPerSecond": 45,
+          "outputTokensPerSecond": 49,
           "costPerTask": 3.24,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-6-astra-high",
             "e05a4828-0536-4876-870d-a235023f992b",
@@ -171,10 +676,10 @@
         },
         "xhigh": {
           "intelligenceIndex": 55,
-          "outputTokensPerSecond": 48,
+          "outputTokensPerSecond": 50,
           "costPerTask": 3.66,
           "effort": "xhigh",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-6-astra-xhigh",
             "1f541ef3-913f-4eb2-9d07-0e93c7a9a5e3",
@@ -183,10 +688,10 @@
         },
         "max": {
           "intelligenceIndex": 57,
-          "outputTokensPerSecond": 50,
+          "outputTokensPerSecond": 51,
           "costPerTask": 6.24,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-6-astra",
             "2f339a97-9a0d-499a-9cb5-e0db665bfa25",
@@ -195,20 +700,10 @@
         }
       }
     },
-    "gpt-4.1-mini": {
-      "outputTokensPerSecond": 80,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-4.1-mini",
-        "gpt-4-1-mini",
-        "9f7c7566-a704-49a2-a383-cb3181da33a4",
-        "GPT-4.1 mini"
-      ]
-    },
     "gpt-5.6-sol": {
-      "outputTokensPerSecond": 112,
+      "outputTokensPerSecond": 113,
       "effort": "low",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gpt-5.6-sol",
         "gpt-5-6-sol-low",
@@ -217,9 +712,9 @@
       ],
       "benchmarkByEffort": {
         "none": {
-          "outputTokensPerSecond": 116,
+          "outputTokensPerSecond": 114,
           "effort": "none",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-sol-non-reasoning",
             "7c4d1e30-6ecb-46cf-880c-41446d7b51f1",
@@ -227,9 +722,9 @@
           ]
         },
         "low": {
-          "outputTokensPerSecond": 112,
+          "outputTokensPerSecond": 113,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-sol-low",
             "0904b596-8932-43bd-9b21-324f128e1723",
@@ -237,9 +732,9 @@
           ]
         },
         "medium": {
-          "outputTokensPerSecond": 110,
+          "outputTokensPerSecond": 108,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-sol-medium",
             "6f174934-5b7d-4333-86cb-f5ebf4a862e3",
@@ -247,9 +742,9 @@
           ]
         },
         "high": {
-          "outputTokensPerSecond": 118,
+          "outputTokensPerSecond": 113,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-sol-high",
             "8afc250d-b538-45a2-812a-4605f4ffd87e",
@@ -257,9 +752,9 @@
           ]
         },
         "xhigh": {
-          "outputTokensPerSecond": 119,
+          "outputTokensPerSecond": 117,
           "effort": "xhigh",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-sol-xhigh",
             "d998db47-9b67-4727-a2bb-2e1261020ac0",
@@ -267,9 +762,9 @@
           ]
         },
         "max": {
-          "outputTokensPerSecond": 118,
+          "outputTokensPerSecond": 117,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gpt-5-6-sol",
             "d93edfe8-bf35-49ad-b56e-b18116142a1c",
@@ -278,697 +773,10 @@
         }
       }
     },
-    "gpt-4o-mini": {
-      "outputTokensPerSecond": 77,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-4o-mini",
-        "b5c1c91a-7474-4409-9a9c-9c2ac45d9eb6",
-        "GPT-4o mini"
-      ]
-    },
-    "gpt-6-sol": {
-      "intelligenceIndex": 44,
-      "outputTokensPerSecond": 146,
-      "costPerTask": 2.47,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-6-sol",
-        "c50ea08c-88c0-4eb7-85b8-27f2bbf6d527",
-        "GPT-6 Sol (Max)"
-      ],
-      "benchmarkByEffort": {
-        "none": {
-          "outputTokensPerSecond": 128,
-          "effort": "none",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-sol-non-reasoning",
-            "d3e20e76-9e1a-45b6-b809-ad6aa37430cf",
-            "GPT-6 Sol (Non-reasoning)"
-          ]
-        },
-        "low": {
-          "outputTokensPerSecond": 131,
-          "effort": "low",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-sol-low",
-            "01459872-433a-4ab2-8e99-7083162172eb",
-            "GPT-6 Sol (Low)"
-          ]
-        },
-        "high": {
-          "outputTokensPerSecond": 140,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-sol-high",
-            "52eebe3e-6ede-4e46-92db-c5dea49fc410",
-            "GPT-6 Sol (High)"
-          ]
-        },
-        "xhigh": {
-          "outputTokensPerSecond": 136,
-          "effort": "xhigh",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-sol-xhigh",
-            "da2642fe-9f73-4788-b5af-24edcd55b37e",
-            "GPT-6 Sol (Xhigh)"
-          ]
-        },
-        "max": {
-          "intelligenceIndex": 44,
-          "outputTokensPerSecond": 146,
-          "costPerTask": 2.47,
-          "effort": "max",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-sol",
-            "c50ea08c-88c0-4eb7-85b8-27f2bbf6d527",
-            "GPT-6 Sol (Max)"
-          ]
-        }
-      }
-    },
-    "gpt-6-luna": {
-      "intelligenceIndex": 28,
-      "outputTokensPerSecond": 141,
-      "costPerTask": 0.15,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-6-luna",
-        "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
-        "GPT-6 Luna (Max)"
-      ],
-      "benchmarkByEffort": {
-        "none": {
-          "intelligenceIndex": 9,
-          "outputTokensPerSecond": 137,
-          "costPerTask": 0.0714,
-          "effort": "none",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-luna-non-reasoning",
-            "63cb48ea-0b0c-4e07-8ded-6d28dec4fa28",
-            "GPT-6 Luna (Non-reasoning)"
-          ]
-        },
-        "low": {
-          "intelligenceIndex": 10,
-          "outputTokensPerSecond": 144,
-          "costPerTask": 0.0051,
-          "effort": "low",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-luna-low",
-            "bf9708d8-933d-44f6-affa-b696a7a650c9",
-            "GPT-6 Luna (Low)"
-          ]
-        },
-        "medium": {
-          "intelligenceIndex": 18,
-          "outputTokensPerSecond": 145,
-          "costPerTask": 0.0422,
-          "effort": "medium",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-luna-medium",
-            "36667da0-9222-4967-adbb-f7efa15ad213",
-            "GPT-6 Luna (Medium)"
-          ]
-        },
-        "high": {
-          "intelligenceIndex": 21,
-          "outputTokensPerSecond": 145,
-          "costPerTask": 0.0729,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-luna-high",
-            "7d1229bc-deea-4717-ba5b-f59a35d991e3",
-            "GPT-6 Luna (High)"
-          ]
-        },
-        "xhigh": {
-          "intelligenceIndex": 23,
-          "outputTokensPerSecond": 139,
-          "costPerTask": 0.1,
-          "effort": "xhigh",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-luna-xhigh",
-            "19813eb2-460a-475c-af65-810bb8660fec",
-            "GPT-6 Luna (Xhigh)"
-          ]
-        },
-        "max": {
-          "intelligenceIndex": 28,
-          "outputTokensPerSecond": 141,
-          "costPerTask": 0.15,
-          "effort": "max",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-6-luna",
-            "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
-            "GPT-6 Luna (Max)"
-          ]
-        }
-      }
-    },
-    "gpt-4o-2024-11-20": {
-      "outputTokensPerSecond": 134,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-4o-2024-11-20",
-        "gpt-4o-2024-08-06",
-        "8c1be908-67b6-4cf4-ba08-83ddbe44fde3",
-        "GPT-4o (Aug '24)"
-      ]
-    },
-    "gpt-5.4": {
-      "outputTokensPerSecond": 58,
-      "effort": "none",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5.4",
-        "gpt-5-4-non-reasoning",
-        "493f6a1e-7717-4e98-9d6f-548b92c4702d",
-        "GPT-5.4 (Non-reasoning)"
-      ],
-      "benchmarkByEffort": {
-        "none": {
-          "outputTokensPerSecond": 58,
-          "effort": "none",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-4-non-reasoning",
-            "493f6a1e-7717-4e98-9d6f-548b92c4702d",
-            "GPT-5.4 (Non-reasoning)"
-          ]
-        },
-        "low": {
-          "outputTokensPerSecond": 62,
-          "effort": "low",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-4-low",
-            "538e945c-6c27-4fd3-995d-ded80a36cd10",
-            "GPT-5.4 (Low)"
-          ]
-        },
-        "xhigh": {
-          "outputTokensPerSecond": 78,
-          "effort": "xhigh",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-4",
-            "a89c4b28-2d8c-456e-88ea-255fb51fd2b6",
-            "GPT-5.4 (Xhigh)"
-          ]
-        }
-      }
-    },
-    "o3": {
-      "outputTokensPerSecond": 143,
-      "measuredAt": "2026-12-03",
-      "aliases": ["o3", "16c5b637-8bce-4252-81f2-1b87a36a4e4c"]
-    },
-    "gpt-6.2-sol": {
-      "intelligenceIndex": 57,
-      "outputTokensPerSecond": 64,
-      "costPerTask": 1.01,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-6.2-sol",
-        "gpt-6-2-sol",
-        "a1a84b18-e8c9-48fb-8e04-6003bd9f6ff4",
-        "GPT-6.2 Sol (Max)"
-      ]
-    },
-    "gpt-5.3-codex": {
-      "outputTokensPerSecond": 76,
-      "effort": "xhigh",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5.3-codex",
-        "gpt-5-3-codex",
-        "59b5b14b-5365-4ee7-824a-18a8e6309644",
-        "GPT-5.3 Codex (Xhigh)"
-      ]
-    },
-    "gpt-daybreak-blue-latest": {
-      "outputTokensPerSecond": 112,
-      "effort": "low",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-daybreak-blue-latest",
-        "gpt-5-6-sol-low",
-        "0904b596-8932-43bd-9b21-324f128e1723",
-        "GPT-5.6 Sol (Low)"
-      ]
-    },
-    "gpt-4o-2024-08-06": {
-      "outputTokensPerSecond": 134,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-4o-2024-08-06",
-        "8c1be908-67b6-4cf4-ba08-83ddbe44fde3",
-        "GPT-4o (Aug '24)"
-      ]
-    },
-    "gpt-5.4-nano": {
-      "outputTokensPerSecond": 157,
-      "effort": "medium",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5.4-nano",
-        "gpt-5-4-nano-medium",
-        "8869f28a-a6ff-487f-8d32-93fe335fdda5",
-        "GPT-5.4 nano (Medium)"
-      ]
-    },
-    "gpt-5.5": {
-      "outputTokensPerSecond": 73,
-      "effort": "xhigh",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5.5",
-        "gpt-5-5",
-        "1f054429-397e-4fdb-9e71-67bc92c1735e",
-        "GPT-5.5 (Xhigh)"
-      ],
-      "benchmarkByEffort": {
-        "none": {
-          "outputTokensPerSecond": 66,
-          "effort": "none",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-5-non-reasoning",
-            "6f1a7562-6e96-46ac-af4f-6ba5a7a3da96",
-            "GPT-5.5 (Non-reasoning)"
-          ]
-        },
-        "low": {
-          "outputTokensPerSecond": 66,
-          "effort": "low",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-5-low",
-            "c77cfe51-f4a0-4692-9dee-5061ef667f23",
-            "GPT-5.5 (Low)"
-          ]
-        },
-        "medium": {
-          "outputTokensPerSecond": 66,
-          "effort": "medium",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-5-medium",
-            "6b79f899-e3c0-45f6-923c-243faccdb2fc",
-            "GPT-5.5 (Medium)"
-          ]
-        },
-        "high": {
-          "outputTokensPerSecond": 69,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-5-high",
-            "b13c1257-d746-4027-8fc8-4892dc14701c",
-            "GPT-5.5 (High)"
-          ]
-        },
-        "xhigh": {
-          "outputTokensPerSecond": 73,
-          "effort": "xhigh",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-5",
-            "1f054429-397e-4fdb-9e71-67bc92c1735e",
-            "GPT-5.5 (Xhigh)"
-          ]
-        }
-      }
-    },
-    "gpt-6.1-terra": {
-      "intelligenceIndex": 51,
-      "outputTokensPerSecond": 84,
-      "costPerTask": 0.96,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-6.1-terra",
-        "gpt-6-1-terra",
-        "b0c462cf-f2d0-4126-9434-28db9502219f",
-        "GPT-6.1 Terra (Max)"
-      ]
-    },
-    "gpt-6.2-astra": {
-      "intelligenceIndex": 62,
-      "outputTokensPerSecond": 34,
-      "costPerTask": 2.52,
-      "effort": "xhigh",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-6.2-astra",
-        "gpt-6-2-astra-xhigh",
-        "592572d5-f789-4106-abbc-fadf2206d10b",
-        "GPT-6.2 Astra (Xhigh)"
-      ]
-    },
-    "gpt-6.1-sol": {
-      "intelligenceIndex": 55,
-      "outputTokensPerSecond": 50,
-      "costPerTask": 1.27,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-6.1-sol",
-        "gpt-6-1-sol",
-        "b25ac058-1e33-4c31-bbc9-a20c3ad0717a",
-        "GPT-6.1 Sol (Max)"
-      ]
-    },
-    "gpt-4o": {
-      "outputTokensPerSecond": 134,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-4o",
-        "gpt-4o-2024-08-06",
-        "8c1be908-67b6-4cf4-ba08-83ddbe44fde3",
-        "GPT-4o (Aug '24)"
-      ]
-    },
-    "gpt-5.6-luna": {
-      "intelligenceIndex": 24,
-      "outputTokensPerSecond": 111,
-      "costPerTask": 0.33,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5.6-luna",
-        "gpt-5-6-luna",
-        "426d24c8-49ae-482a-b4a8-20f1c53f21c1",
-        "GPT-5.6 Luna (Max)"
-      ],
-      "benchmarkByEffort": {
-        "none": {
-          "outputTokensPerSecond": 91,
-          "effort": "none",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-6-luna-non-reasoning",
-            "dc64f856-3ded-497d-9527-d41d31267ed5",
-            "GPT-5.6 Luna (Non-reasoning)"
-          ]
-        },
-        "low": {
-          "outputTokensPerSecond": 93,
-          "effort": "low",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-6-luna-low",
-            "050c61cd-cddc-463a-a30a-a82aaa37be59",
-            "GPT-5.6 Luna (Low)"
-          ]
-        },
-        "medium": {
-          "outputTokensPerSecond": 97,
-          "effort": "medium",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-6-luna-medium",
-            "58b812bf-8498-46db-b834-f43ccc614b61",
-            "GPT-5.6 Luna (Medium)"
-          ]
-        },
-        "high": {
-          "outputTokensPerSecond": 96,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-6-luna-high",
-            "aa55297e-8fbf-4372-b4ab-9b068dc6396c",
-            "GPT-5.6 Luna (High)"
-          ]
-        },
-        "xhigh": {
-          "outputTokensPerSecond": 97,
-          "effort": "xhigh",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-6-luna-xhigh",
-            "87110ff0-1f79-41b4-9976-eda250597317",
-            "GPT-5.6 Luna (Xhigh)"
-          ]
-        },
-        "max": {
-          "intelligenceIndex": 24,
-          "outputTokensPerSecond": 111,
-          "costPerTask": 0.33,
-          "effort": "max",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gpt-5-6-luna",
-            "426d24c8-49ae-482a-b4a8-20f1c53f21c1",
-            "GPT-5.6 Luna (Max)"
-          ]
-        }
-      }
-    },
-    "gpt-5.1": {
-      "outputTokensPerSecond": 92,
-      "effort": "high",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5.1",
-        "gpt-5-1",
-        "4dc12a38-b18f-4c43-8e1b-678f8434b5b1",
-        "GPT-5.1 (High)"
-      ]
-    },
-    "gpt-5": {
-      "outputTokensPerSecond": 103,
-      "effort": "high",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5",
-        "48e50f00-1fd1-4acc-b337-61078aa341e6",
-        "GPT-5 (High)"
-      ]
-    },
-    "gpt-5-nano": {
-      "outputTokensPerSecond": 214,
-      "effort": "minimal",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gpt-5-nano",
-        "gpt-5-nano-minimal",
-        "05e45a36-b5c6-47a1-8adb-9ddc19add5b3",
-        "GPT-5 nano (Minimal)"
-      ]
-    },
-    "claude-opus-4-8": {
-      "outputTokensPerSecond": 59,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "claude-opus-4-8",
-        "992b7b84-5069-4c6a-9295-834252553d50",
-        "Claude Opus 4.8 (Max)"
-      ],
-      "benchmarkByEffort": {
-        "max": {
-          "outputTokensPerSecond": 59,
-          "effort": "max",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-opus-4-8",
-            "992b7b84-5069-4c6a-9295-834252553d50",
-            "Claude Opus 4.8 (Max)"
-          ]
-        }
-      }
-    },
-    "claude-opus-4-6": {
-      "outputTokensPerSecond": 40,
-      "effort": "high",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "claude-opus-4-6",
-        "4386585e-71b4-4a0c-8a63-afb333419cd6",
-        "Claude Opus 4.6 (Non-reasoning, High)"
-      ],
-      "benchmarkByEffort": {
-        "high": {
-          "outputTokensPerSecond": 40,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-opus-4-6",
-            "4386585e-71b4-4a0c-8a63-afb333419cd6",
-            "Claude Opus 4.6 (Non-reasoning, High)"
-          ]
-        },
-        "max": {
-          "outputTokensPerSecond": 42,
-          "effort": "max",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-opus-4-6-adaptive",
-            "53c98840-47af-49aa-94e6-469fb17e9a1b",
-            "Claude Opus 4.6 (Max)"
-          ]
-        }
-      }
-    },
-    "claude-sonnet-5-5": {
-      "intelligenceIndex": 55,
-      "outputTokensPerSecond": 133,
-      "costPerTask": 10.02,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "claude-sonnet-5-5",
-        "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
-        "Claude Sonnet 5.5 (Max, Default Fallback)"
-      ],
-      "benchmarkByEffort": {
-        "low": {
-          "intelligenceIndex": 26,
-          "outputTokensPerSecond": 103,
-          "costPerTask": 0.51,
-          "effort": "low",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-sonnet-5-5-low",
-            "bbc2ffea-cf6b-43be-8c41-1769347e234d",
-            "Claude Sonnet 5.5 (Low, Default Fallback)"
-          ]
-        },
-        "medium": {
-          "intelligenceIndex": 31,
-          "outputTokensPerSecond": 106,
-          "costPerTask": 0.78,
-          "effort": "medium",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-sonnet-5-5-medium",
-            "042e8a37-fcd0-40f4-8f41-99215fb68eda",
-            "Claude Sonnet 5.5 (Medium, Default Fallback)"
-          ]
-        },
-        "high": {
-          "intelligenceIndex": 41,
-          "outputTokensPerSecond": 102,
-          "costPerTask": 1.64,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-sonnet-5-5-high",
-            "268525e2-f873-4178-bc07-e6a0ee1f002d",
-            "Claude Sonnet 5.5 (High, Default Fallback)"
-          ]
-        },
-        "xhigh": {
-          "intelligenceIndex": 50,
-          "outputTokensPerSecond": 107,
-          "costPerTask": 4.09,
-          "effort": "xhigh",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-sonnet-5-5-xhigh",
-            "975aeaef-50bd-4a65-9c73-f1015adcd4d4",
-            "Claude Sonnet 5.5 (Xhigh, Default Fallback)"
-          ]
-        },
-        "max": {
-          "intelligenceIndex": 55,
-          "outputTokensPerSecond": 133,
-          "costPerTask": 10.02,
-          "effort": "max",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-sonnet-5-5",
-            "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
-            "Claude Sonnet 5.5 (Max, Default Fallback)"
-          ]
-        }
-      }
-    },
-    "claude-sonnet-4-6": {
-      "outputTokensPerSecond": 44,
-      "effort": "high",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "claude-sonnet-4-6",
-        "2e40e695-3cec-43da-83f9-615af30b8e91",
-        "Claude Sonnet 4.6 (Non-reasoning, High)"
-      ],
-      "benchmarkByEffort": {
-        "low": {
-          "outputTokensPerSecond": 42,
-          "effort": "low",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-sonnet-4-6-non-reasoning-low-effort",
-            "f2e21112-192e-4aed-ae82-68ca3b38e667",
-            "Claude Sonnet 4.6 (Non-reasoning, Low)"
-          ]
-        },
-        "high": {
-          "outputTokensPerSecond": 44,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-sonnet-4-6",
-            "2e40e695-3cec-43da-83f9-615af30b8e91",
-            "Claude Sonnet 4.6 (Non-reasoning, High)"
-          ]
-        },
-        "max": {
-          "outputTokensPerSecond": 46,
-          "effort": "max",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-sonnet-4-6-adaptive",
-            "df8d14e0-3997-4e4d-b4ad-9c047acc9c69",
-            "Claude Sonnet 4.6 (Max)"
-          ]
-        }
-      }
-    },
-    "claude-fable-5-2": {
-      "intelligenceIndex": 65,
-      "outputTokensPerSecond": 96,
-      "costPerTask": 26.54,
-      "effort": "max",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "claude-fable-5-2",
-        "593f2d23-247b-41c9-a679-cebd225f0a9a",
-        "Claude Fable 5.2 (Max, Default Fallback)"
-      ]
-    },
-    "claude-opus-4-5-20251101": {
-      "outputTokensPerSecond": 51,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "claude-opus-4-5-20251101",
-        "claude-opus-4-5-thinking",
-        "2660d74f-ce79-48a8-8b53-6e668e2071a2",
-        "Claude Opus 4.5 (Reasoning)"
-      ]
-    },
     "claude-opus-4-7": {
-      "outputTokensPerSecond": 45,
+      "outputTokensPerSecond": 43,
       "effort": "high",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "claude-opus-4-7",
         "claude-opus-4-7-non-reasoning",
@@ -977,9 +785,9 @@
       ],
       "benchmarkByEffort": {
         "high": {
-          "outputTokensPerSecond": 45,
+          "outputTokensPerSecond": 43,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-opus-4-7-non-reasoning",
             "2fa8e143-77a8-4d05-bfa8-d3b54634c00f",
@@ -987,9 +795,9 @@
           ]
         },
         "max": {
-          "outputTokensPerSecond": 47,
+          "outputTokensPerSecond": 46,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-opus-4-7",
             "e9a09db3-8fd6-41dd-ba2f-20e0a2bff7f2",
@@ -998,96 +806,34 @@
         }
       }
     },
-    "claude-opus-5-5": {
-      "intelligenceIndex": 59,
-      "outputTokensPerSecond": 96,
-      "costPerTask": 10.04,
+    "claude-fable-5": {
+      "outputTokensPerSecond": 62,
       "effort": "max",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
-        "claude-opus-5-5",
-        "2f3c4dc9-a450-4303-8697-0237257cf08f",
-        "Claude Opus 5.5 (Max, Default Fallback)"
+        "claude-fable-5",
+        "cd55210d-358e-4df1-ba9c-9acb5f186cc9",
+        "Claude Fable 5 (Max, Opus 4.8 Fallback)"
       ],
       "benchmarkByEffort": {
-        "low": {
-          "intelligenceIndex": 35,
-          "outputTokensPerSecond": 78,
-          "costPerTask": 0.98,
-          "effort": "low",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-opus-5-5-low",
-            "4416ca93-fde6-4b7b-abbc-3a6be109cc3d",
-            "Claude Opus 5.5 (Low, Default Fallback)"
-          ]
-        },
-        "medium": {
-          "intelligenceIndex": 48,
-          "outputTokensPerSecond": 79,
-          "costPerTask": 2.45,
-          "effort": "medium",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-opus-5-5-medium",
-            "ea9e0da6-169f-43c6-92f5-730a10d6ff8d",
-            "Claude Opus 5.5 (Medium, Default Fallback)"
-          ]
-        },
-        "high": {
-          "intelligenceIndex": 52,
-          "outputTokensPerSecond": 78,
-          "costPerTask": 3.46,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-opus-5-5-high",
-            "f314eade-2232-44bf-a3ab-9b326bc67de6",
-            "Claude Opus 5.5 (High, Default Fallback)"
-          ]
-        },
-        "xhigh": {
-          "intelligenceIndex": 58,
-          "outputTokensPerSecond": 78,
-          "costPerTask": 6.05,
-          "effort": "xhigh",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "claude-opus-5-5-xhigh",
-            "df5bf99d-d228-4715-b41b-19ca86118777",
-            "Claude Opus 5.5 (Xhigh, Default Fallback)"
-          ]
-        },
         "max": {
-          "intelligenceIndex": 59,
-          "outputTokensPerSecond": 96,
-          "costPerTask": 10.04,
+          "outputTokensPerSecond": 62,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
-            "claude-opus-5-5",
-            "2f3c4dc9-a450-4303-8697-0237257cf08f",
-            "Claude Opus 5.5 (Max, Default Fallback)"
+            "claude-fable-5",
+            "cd55210d-358e-4df1-ba9c-9acb5f186cc9",
+            "Claude Fable 5 (Max, Opus 4.8 Fallback)"
           ]
         }
       }
-    },
-    "claude-opus-4-5": {
-      "outputTokensPerSecond": 51,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "claude-opus-4-5",
-        "claude-opus-4-5-thinking",
-        "2660d74f-ce79-48a8-8b53-6e668e2071a2",
-        "Claude Opus 4.5 (Reasoning)"
-      ]
     },
     "claude-opus-5": {
       "intelligenceIndex": 44,
       "outputTokensPerSecond": 51,
       "costPerTask": 11.82,
       "effort": "max",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "claude-opus-5",
         "b8fc61f7-5e9a-49e6-8547-6ac56db24627",
@@ -1095,9 +841,9 @@
       ],
       "benchmarkByEffort": {
         "low": {
-          "outputTokensPerSecond": 53,
+          "outputTokensPerSecond": 49,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-opus-5-low",
             "20928ba9-3a3f-415f-9519-b84ff64ecf34",
@@ -1105,9 +851,9 @@
           ]
         },
         "medium": {
-          "outputTokensPerSecond": 53,
+          "outputTokensPerSecond": 49,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-opus-5-medium",
             "ff51be8f-e362-4a7e-9043-687ba15de207",
@@ -1115,9 +861,9 @@
           ]
         },
         "high": {
-          "outputTokensPerSecond": 52,
+          "outputTokensPerSecond": 48,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-opus-5-high",
             "712be54a-77ae-41b2-9a58-21181479d6ee",
@@ -1125,9 +871,9 @@
           ]
         },
         "xhigh": {
-          "outputTokensPerSecond": 52,
+          "outputTokensPerSecond": 50,
           "effort": "xhigh",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-opus-5-xhigh",
             "1305c921-7aaa-4d6d-99b5-99b3acf15e19",
@@ -1139,7 +885,7 @@
           "outputTokensPerSecond": 51,
           "costPerTask": 11.82,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-opus-5",
             "b8fc61f7-5e9a-49e6-8547-6ac56db24627",
@@ -1149,9 +895,9 @@
       }
     },
     "claude-sonnet-5": {
-      "outputTokensPerSecond": 64,
+      "outputTokensPerSecond": 58,
       "effort": "low",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "claude-sonnet-5",
         "claude-sonnet-5-low",
@@ -1160,9 +906,9 @@
       ],
       "benchmarkByEffort": {
         "low": {
-          "outputTokensPerSecond": 64,
+          "outputTokensPerSecond": 58,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-sonnet-5-low",
             "142b93bf-09c4-42dc-9c3a-50b1a222cbd4",
@@ -1170,9 +916,9 @@
           ]
         },
         "medium": {
-          "outputTokensPerSecond": 61,
+          "outputTokensPerSecond": 59,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-sonnet-5-medium",
             "effcd151-7c31-4437-af3d-e88daeae9385",
@@ -1180,9 +926,9 @@
           ]
         },
         "high": {
-          "outputTokensPerSecond": 68,
+          "outputTokensPerSecond": 59,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-sonnet-5-high",
             "ba0224cf-0351-4f56-8508-b3f1a740ae4a",
@@ -1190,9 +936,9 @@
           ]
         },
         "xhigh": {
-          "outputTokensPerSecond": 63,
+          "outputTokensPerSecond": 59,
           "effort": "xhigh",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-sonnet-5-xhigh",
             "99f376bf-cbcb-4124-bf3e-6b0a4e6e9bea",
@@ -1200,9 +946,9 @@
           ]
         },
         "max": {
-          "outputTokensPerSecond": 72,
+          "outputTokensPerSecond": 73,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-sonnet-5",
             "23c86e4a-c769-43c0-a056-79e3cd15834f",
@@ -1211,12 +957,150 @@
         }
       }
     },
+    "claude-opus-4-6": {
+      "outputTokensPerSecond": 38,
+      "effort": "high",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "claude-opus-4-6",
+        "4386585e-71b4-4a0c-8a63-afb333419cd6",
+        "Claude Opus 4.6 (Non-reasoning, High)"
+      ],
+      "benchmarkByEffort": {
+        "high": {
+          "outputTokensPerSecond": 38,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-opus-4-6",
+            "4386585e-71b4-4a0c-8a63-afb333419cd6",
+            "Claude Opus 4.6 (Non-reasoning, High)"
+          ]
+        },
+        "max": {
+          "outputTokensPerSecond": 39,
+          "effort": "max",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-opus-4-6-adaptive",
+            "53c98840-47af-49aa-94e6-469fb17e9a1b",
+            "Claude Opus 4.6 (Max)"
+          ]
+        }
+      }
+    },
+    "claude-opus-4-5-20251101": {
+      "outputTokensPerSecond": 45,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "claude-opus-4-5-20251101",
+        "claude-opus-4-5-thinking",
+        "2660d74f-ce79-48a8-8b53-6e668e2071a2",
+        "Claude Opus 4.5 (Reasoning)"
+      ]
+    },
+    "claude-opus-4-8": {
+      "outputTokensPerSecond": 54,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "claude-opus-4-8",
+        "992b7b84-5069-4c6a-9295-834252553d50",
+        "Claude Opus 4.8 (Max)"
+      ],
+      "benchmarkByEffort": {
+        "max": {
+          "outputTokensPerSecond": 54,
+          "effort": "max",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-opus-4-8",
+            "992b7b84-5069-4c6a-9295-834252553d50",
+            "Claude Opus 4.8 (Max)"
+          ]
+        }
+      }
+    },
+    "claude-opus-5-5": {
+      "intelligenceIndex": 59,
+      "outputTokensPerSecond": 99,
+      "costPerTask": 10.04,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "claude-opus-5-5",
+        "2f3c4dc9-a450-4303-8697-0237257cf08f",
+        "Claude Opus 5.5 (Max, Default Fallback)"
+      ],
+      "benchmarkByEffort": {
+        "low": {
+          "intelligenceIndex": 35,
+          "outputTokensPerSecond": 73,
+          "costPerTask": 0.98,
+          "effort": "low",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-opus-5-5-low",
+            "4416ca93-fde6-4b7b-abbc-3a6be109cc3d",
+            "Claude Opus 5.5 (Low, Default Fallback)"
+          ]
+        },
+        "medium": {
+          "intelligenceIndex": 48,
+          "outputTokensPerSecond": 73,
+          "costPerTask": 2.45,
+          "effort": "medium",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-opus-5-5-medium",
+            "ea9e0da6-169f-43c6-92f5-730a10d6ff8d",
+            "Claude Opus 5.5 (Medium, Default Fallback)"
+          ]
+        },
+        "high": {
+          "intelligenceIndex": 52,
+          "outputTokensPerSecond": 72,
+          "costPerTask": 3.46,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-opus-5-5-high",
+            "f314eade-2232-44bf-a3ab-9b326bc67de6",
+            "Claude Opus 5.5 (High, Default Fallback)"
+          ]
+        },
+        "xhigh": {
+          "intelligenceIndex": 58,
+          "outputTokensPerSecond": 76,
+          "costPerTask": 6.05,
+          "effort": "xhigh",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-opus-5-5-xhigh",
+            "df5bf99d-d228-4715-b41b-19ca86118777",
+            "Claude Opus 5.5 (Xhigh, Default Fallback)"
+          ]
+        },
+        "max": {
+          "intelligenceIndex": 59,
+          "outputTokensPerSecond": 99,
+          "costPerTask": 10.04,
+          "effort": "max",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-opus-5-5",
+            "2f3c4dc9-a450-4303-8697-0237257cf08f",
+            "Claude Opus 5.5 (Max, Default Fallback)"
+          ]
+        }
+      }
+    },
     "claude-fable-5-1": {
       "intelligenceIndex": 50,
-      "outputTokensPerSecond": 58,
+      "outputTokensPerSecond": 56,
       "costPerTask": 10.85,
       "effort": "xhigh",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "claude-fable-5-1",
         "claude-fable-5-1-xhigh",
@@ -1226,10 +1110,10 @@
       "benchmarkByEffort": {
         "low": {
           "intelligenceIndex": 39,
-          "outputTokensPerSecond": 58,
+          "outputTokensPerSecond": 52,
           "costPerTask": 4.47,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-fable-5-1-low",
             "05776db7-f5c0-40f7-b824-079160f8cfa8",
@@ -1238,10 +1122,10 @@
         },
         "medium": {
           "intelligenceIndex": 43,
-          "outputTokensPerSecond": 55,
+          "outputTokensPerSecond": 53,
           "costPerTask": 5.56,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-fable-5-1-medium",
             "3b7de71c-e034-4591-8ca6-6b6be2fa471f",
@@ -1250,10 +1134,10 @@
         },
         "high": {
           "intelligenceIndex": 47,
-          "outputTokensPerSecond": 57,
+          "outputTokensPerSecond": 53,
           "costPerTask": 7.54,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-fable-5-1-high",
             "9d7d72cd-d95d-45a0-b109-4ad292c9aabd",
@@ -1262,10 +1146,10 @@
         },
         "xhigh": {
           "intelligenceIndex": 50,
-          "outputTokensPerSecond": 58,
+          "outputTokensPerSecond": 56,
           "costPerTask": 10.85,
           "effort": "xhigh",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-fable-5-1-xhigh",
             "9b166bf3-42db-4f63-8338-1c4a1244ffe8",
@@ -1274,10 +1158,10 @@
         },
         "max": {
           "intelligenceIndex": 49,
-          "outputTokensPerSecond": 68,
+          "outputTokensPerSecond": 61,
           "costPerTask": 12.99,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-fable-5-1",
             "3e87c73e-a257-495e-9730-367a66229811",
@@ -1286,12 +1170,54 @@
         }
       }
     },
+    "claude-sonnet-4-6": {
+      "outputTokensPerSecond": 42,
+      "effort": "high",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "claude-sonnet-4-6",
+        "2e40e695-3cec-43da-83f9-615af30b8e91",
+        "Claude Sonnet 4.6 (Non-reasoning, High)"
+      ],
+      "benchmarkByEffort": {
+        "low": {
+          "outputTokensPerSecond": 43,
+          "effort": "low",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-sonnet-4-6-non-reasoning-low-effort",
+            "f2e21112-192e-4aed-ae82-68ca3b38e667",
+            "Claude Sonnet 4.6 (Non-reasoning, Low)"
+          ]
+        },
+        "high": {
+          "outputTokensPerSecond": 42,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-sonnet-4-6",
+            "2e40e695-3cec-43da-83f9-615af30b8e91",
+            "Claude Sonnet 4.6 (Non-reasoning, High)"
+          ]
+        },
+        "max": {
+          "outputTokensPerSecond": 43,
+          "effort": "max",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-sonnet-4-6-adaptive",
+            "df8d14e0-3997-4e4d-b4ad-9c047acc9c69",
+            "Claude Sonnet 4.6 (Max)"
+          ]
+        }
+      }
+    },
     "claude-haiku-5-5": {
       "intelligenceIndex": 37,
-      "outputTokensPerSecond": 228,
+      "outputTokensPerSecond": 229,
       "costPerTask": 0.41,
       "effort": "max",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "claude-haiku-5-5",
         "7d064a11-6e78-4030-b535-cdf940615041",
@@ -1300,10 +1226,10 @@
       "benchmarkByEffort": {
         "low": {
           "intelligenceIndex": 19,
-          "outputTokensPerSecond": 153,
+          "outputTokensPerSecond": 145,
           "costPerTask": 0.0438,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-haiku-5-5-low",
             "42908ae3-d3bd-4934-be19-fbff93d3fde8",
@@ -1312,10 +1238,10 @@
         },
         "medium": {
           "intelligenceIndex": 25,
-          "outputTokensPerSecond": 156,
+          "outputTokensPerSecond": 148,
           "costPerTask": 0.0918,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-haiku-5-5-medium",
             "af26fff4-8120-41be-a5f0-86aaea023f20",
@@ -1324,10 +1250,10 @@
         },
         "high": {
           "intelligenceIndex": 30,
-          "outputTokensPerSecond": 163,
+          "outputTokensPerSecond": 160,
           "costPerTask": 0.16,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-haiku-5-5-high",
             "20829974-af06-497e-9f42-77fb958d43b9",
@@ -1336,10 +1262,10 @@
         },
         "xhigh": {
           "intelligenceIndex": 35,
-          "outputTokensPerSecond": 177,
+          "outputTokensPerSecond": 169,
           "costPerTask": 0.25,
           "effort": "xhigh",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-haiku-5-5-xhigh",
             "41b5bf5e-daf6-42d9-b8d1-60e340a3028d",
@@ -1348,10 +1274,10 @@
         },
         "max": {
           "intelligenceIndex": 37,
-          "outputTokensPerSecond": 228,
+          "outputTokensPerSecond": 229,
           "costPerTask": 0.41,
           "effort": "max",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "claude-haiku-5-5",
             "7d064a11-6e78-4030-b535-cdf940615041",
@@ -1360,56 +1286,130 @@
         }
       }
     },
-    "claude-fable-5": {
-      "outputTokensPerSecond": 61,
+    "claude-fable-5-2": {
+      "intelligenceIndex": 65,
+      "outputTokensPerSecond": 98,
+      "costPerTask": 26.54,
       "effort": "max",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
-        "claude-fable-5",
-        "cd55210d-358e-4df1-ba9c-9acb5f186cc9",
-        "Claude Fable 5 (Max, Opus 4.8 Fallback)"
+        "claude-fable-5-2",
+        "593f2d23-247b-41c9-a679-cebd225f0a9a",
+        "Claude Fable 5.2 (Max, Default Fallback)"
+      ]
+    },
+    "claude-opus-4-5": {
+      "outputTokensPerSecond": 45,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "claude-opus-4-5",
+        "claude-opus-4-5-thinking",
+        "2660d74f-ce79-48a8-8b53-6e668e2071a2",
+        "Claude Opus 4.5 (Reasoning)"
+      ]
+    },
+    "claude-sonnet-5-5": {
+      "intelligenceIndex": 55,
+      "outputTokensPerSecond": 129,
+      "costPerTask": 10.02,
+      "effort": "max",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "claude-sonnet-5-5",
+        "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
+        "Claude Sonnet 5.5 (Max, Default Fallback)"
       ],
       "benchmarkByEffort": {
-        "max": {
-          "outputTokensPerSecond": 61,
-          "effort": "max",
-          "measuredAt": "2026-12-03",
+        "low": {
+          "intelligenceIndex": 26,
+          "outputTokensPerSecond": 98,
+          "costPerTask": 0.51,
+          "effort": "low",
+          "measuredAt": "2026-12-05",
           "aliases": [
-            "claude-fable-5",
-            "cd55210d-358e-4df1-ba9c-9acb5f186cc9",
-            "Claude Fable 5 (Max, Opus 4.8 Fallback)"
+            "claude-sonnet-5-5-low",
+            "bbc2ffea-cf6b-43be-8c41-1769347e234d",
+            "Claude Sonnet 5.5 (Low, Default Fallback)"
+          ]
+        },
+        "medium": {
+          "intelligenceIndex": 31,
+          "outputTokensPerSecond": 95,
+          "costPerTask": 0.78,
+          "effort": "medium",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-sonnet-5-5-medium",
+            "042e8a37-fcd0-40f4-8f41-99215fb68eda",
+            "Claude Sonnet 5.5 (Medium, Default Fallback)"
+          ]
+        },
+        "high": {
+          "intelligenceIndex": 41,
+          "outputTokensPerSecond": 95,
+          "costPerTask": 1.64,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-sonnet-5-5-high",
+            "268525e2-f873-4178-bc07-e6a0ee1f002d",
+            "Claude Sonnet 5.5 (High, Default Fallback)"
+          ]
+        },
+        "xhigh": {
+          "intelligenceIndex": 50,
+          "outputTokensPerSecond": 97,
+          "costPerTask": 4.09,
+          "effort": "xhigh",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-sonnet-5-5-xhigh",
+            "975aeaef-50bd-4a65-9c73-f1015adcd4d4",
+            "Claude Sonnet 5.5 (Xhigh, Default Fallback)"
+          ]
+        },
+        "max": {
+          "intelligenceIndex": 55,
+          "outputTokensPerSecond": 129,
+          "costPerTask": 10.02,
+          "effort": "max",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "claude-sonnet-5-5",
+            "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
+            "Claude Sonnet 5.5 (Max, Default Fallback)"
           ]
         }
       }
     },
-    "gemini-3.1-flash-lite": {
-      "intelligenceIndex": 6,
-      "outputTokensPerSecond": 330,
-      "costPerTask": 0.21,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gemini-3.1-flash-lite",
-        "gemini-3-1-flash-lite-preview",
-        "598190f8-dc9c-4fea-a7ea-4b81c402ab18",
-        "Gemini 3.1 Flash-Lite"
-      ]
-    },
     "gemini-4-argon": {
       "intelligenceIndex": 51,
-      "outputTokensPerSecond": 113,
+      "outputTokensPerSecond": 109,
       "costPerTask": 7.06,
       "effort": "high",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gemini-4-argon",
         "d366dfa1-d940-4788-aa73-d298c45699b3",
         "Gemini 4 Argon (High)"
       ]
     },
+    "gemini-3.5-flash-lite": {
+      "intelligenceIndex": 12,
+      "outputTokensPerSecond": 399,
+      "costPerTask": 0.69,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gemini-3.5-flash-lite",
+        "gemini-3-5-flash-lite",
+        "093b9df2-ebee-4309-943f-5a7e88360adf",
+        "Gemini 3.5 Flash-Lite"
+      ]
+    },
     "gemini-3-flash-preview": {
-      "outputTokensPerSecond": 205,
+      "outputTokensPerSecond": 202,
       "effort": "none",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gemini-3-flash-preview",
         "gemini-3-flash",
@@ -1417,10 +1417,33 @@
         "Gemini 3 Flash Preview (Non-reasoning)"
       ]
     },
+    "gemini-flash-latest": {
+      "intelligenceIndex": 31,
+      "outputTokensPerSecond": 120,
+      "costPerTask": 3.02,
+      "effort": "high",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gemini-flash-latest",
+        "gemini-3-8-flash",
+        "8a999846-4c1d-4ce7-a8b7-1310a7166fd7",
+        "Gemini 3.8 Flash (High)"
+      ]
+    },
+    "gemini-2.5-pro": {
+      "outputTokensPerSecond": 114,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gemini-2.5-pro",
+        "gemini-2-5-pro",
+        "27202e5f-c82d-4710-92e9-4317877d4883",
+        "Gemini 2.5 Pro"
+      ]
+    },
     "gemini-2.5-flash-lite": {
-      "outputTokensPerSecond": 262,
+      "outputTokensPerSecond": 277,
       "effort": "none",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gemini-2.5-flash-lite",
         "gemini-2-5-flash-lite",
@@ -1428,66 +1451,11 @@
         "Gemini 2.5 Flash-Lite (Non-reasoning)"
       ]
     },
-    "gemini-3.5-flash": {
-      "outputTokensPerSecond": 181,
-      "effort": "high",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gemini-3.5-flash",
-        "gemini-3-5-flash",
-        "0097ebf5-124f-42f6-9463-33b00e711f03",
-        "Gemini 3.5 Flash (High)"
-      ],
-      "benchmarkByEffort": {
-        "minimal": {
-          "outputTokensPerSecond": 193,
-          "effort": "minimal",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gemini-3-5-flash-minimal",
-            "033ade17-d9ec-44e0-b792-b5f1fcd5ab4c",
-            "Gemini 3.5 Flash (Minimal)"
-          ]
-        },
-        "medium": {
-          "outputTokensPerSecond": 191,
-          "effort": "medium",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gemini-3-5-flash-medium",
-            "5016ea75-7b0e-4737-a7e6-1062c6d90fd4",
-            "Gemini 3.5 Flash (Medium)"
-          ]
-        },
-        "high": {
-          "outputTokensPerSecond": 181,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "gemini-3-5-flash",
-            "0097ebf5-124f-42f6-9463-33b00e711f03",
-            "Gemini 3.5 Flash (High)"
-          ]
-        }
-      }
-    },
-    "gemini-4-carbon": {
-      "intelligenceIndex": 60,
-      "outputTokensPerSecond": 69,
-      "costPerTask": 7.76,
-      "effort": "high",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gemini-4-carbon",
-        "909ed0ba-bcc5-4f38-8162-08a4e187a772",
-        "Gemini 4 Carbon (High)"
-      ]
-    },
     "gemini-flash-lite-latest": {
       "intelligenceIndex": 12,
-      "outputTokensPerSecond": 412,
+      "outputTokensPerSecond": 399,
       "costPerTask": 0.69,
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gemini-flash-lite-latest",
         "gemini-3-5-flash-lite",
@@ -1495,10 +1463,22 @@
         "Gemini 3.5 Flash-Lite"
       ]
     },
+    "gemini-4-neon": {
+      "intelligenceIndex": 62,
+      "outputTokensPerSecond": 112,
+      "costPerTask": 6.44,
+      "effort": "xhigh",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gemini-4-neon",
+        "7c667f2d-0149-4eb1-864c-7e66c166ad88",
+        "Gemini 4 Neon (Xhigh)"
+      ]
+    },
     "gemini-3.6-flash": {
-      "outputTokensPerSecond": 189,
+      "outputTokensPerSecond": 186,
       "effort": "high",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gemini-3.6-flash",
         "gemini-3-6-flash",
@@ -1507,9 +1487,9 @@
       ],
       "benchmarkByEffort": {
         "high": {
-          "outputTokensPerSecond": 189,
+          "outputTokensPerSecond": 186,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gemini-3-6-flash",
             "78332c88-fe60-42c8-af9d-3617e44cf1f5",
@@ -1518,16 +1498,36 @@
         }
       }
     },
-    "gemini-4-hydrogen": {
-      "intelligenceIndex": 54,
-      "outputTokensPerSecond": 207,
-      "costPerTask": 3.16,
-      "effort": "xhigh",
-      "measuredAt": "2026-12-03",
+    "gemini-2.5-flash": {
+      "outputTokensPerSecond": 409,
+      "measuredAt": "2026-12-05",
       "aliases": [
-        "gemini-4-hydrogen",
-        "dad0e3b1-e3e7-477a-99f9-c14457a91114",
-        "Gemini 4 Hydrogen (Xhigh)"
+        "gemini-2.5-flash",
+        "gemini-2-5-flash-reasoning",
+        "219ed587-60c5-4a48-9517-8480e08d0ca1",
+        "Gemini 2.5 Flash (Reasoning)"
+      ]
+    },
+    "gemini-3.1-pro-preview": {
+      "outputTokensPerSecond": 134,
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gemini-3.1-pro-preview",
+        "gemini-3-1-pro-preview",
+        "bbd93ebe-80da-4594-bb19-61e69d0331df",
+        "Gemini 3.1 Pro Preview"
+      ]
+    },
+    "gemini-4-carbon": {
+      "intelligenceIndex": 60,
+      "outputTokensPerSecond": 73,
+      "costPerTask": 7.76,
+      "effort": "high",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "gemini-4-carbon",
+        "909ed0ba-bcc5-4f38-8162-08a4e187a772",
+        "Gemini 4 Carbon (High)"
       ]
     },
     "gemini-3.8-flash": {
@@ -1535,7 +1535,7 @@
       "outputTokensPerSecond": 120,
       "costPerTask": 3.02,
       "effort": "high",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "gemini-3.8-flash",
         "gemini-3-8-flash",
@@ -1547,7 +1547,7 @@
           "intelligenceIndex": 22,
           "outputTokensPerSecond": 118,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gemini-3-8-flash-low",
             "f6db039b-0f3b-485c-9d7f-982988e44f26",
@@ -1556,10 +1556,10 @@
         },
         "medium": {
           "intelligenceIndex": 30,
-          "outputTokensPerSecond": 118,
+          "outputTokensPerSecond": 120,
           "costPerTask": 2.61,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gemini-3-8-flash-medium",
             "744fa3c1-42a7-4995-b138-fb6be11f463c",
@@ -1571,7 +1571,7 @@
           "outputTokensPerSecond": 120,
           "costPerTask": 3.02,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "gemini-3-8-flash",
             "8a999846-4c1d-4ce7-a8b7-1310a7166fd7",
@@ -1580,79 +1580,79 @@
         }
       }
     },
-    "gemini-3.1-pro-preview": {
-      "outputTokensPerSecond": 133,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gemini-3.1-pro-preview",
-        "gemini-3-1-pro-preview",
-        "bbd93ebe-80da-4594-bb19-61e69d0331df",
-        "Gemini 3.1 Pro Preview"
-      ]
-    },
-    "gemini-flash-latest": {
-      "intelligenceIndex": 31,
-      "outputTokensPerSecond": 120,
-      "costPerTask": 3.02,
+    "gemini-3.5-flash": {
+      "outputTokensPerSecond": 175,
       "effort": "high",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
-        "gemini-flash-latest",
-        "gemini-3-8-flash",
-        "8a999846-4c1d-4ce7-a8b7-1310a7166fd7",
-        "Gemini 3.8 Flash (High)"
-      ]
+        "gemini-3.5-flash",
+        "gemini-3-5-flash",
+        "0097ebf5-124f-42f6-9463-33b00e711f03",
+        "Gemini 3.5 Flash (High)"
+      ],
+      "benchmarkByEffort": {
+        "minimal": {
+          "outputTokensPerSecond": 171,
+          "effort": "minimal",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gemini-3-5-flash-minimal",
+            "033ade17-d9ec-44e0-b792-b5f1fcd5ab4c",
+            "Gemini 3.5 Flash (Minimal)"
+          ]
+        },
+        "medium": {
+          "outputTokensPerSecond": 184,
+          "effort": "medium",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gemini-3-5-flash-medium",
+            "5016ea75-7b0e-4737-a7e6-1062c6d90fd4",
+            "Gemini 3.5 Flash (Medium)"
+          ]
+        },
+        "high": {
+          "outputTokensPerSecond": 175,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "gemini-3-5-flash",
+            "0097ebf5-124f-42f6-9463-33b00e711f03",
+            "Gemini 3.5 Flash (High)"
+          ]
+        }
+      }
     },
-    "gemini-4-neon": {
-      "intelligenceIndex": 62,
-      "outputTokensPerSecond": 111,
-      "costPerTask": 6.44,
+    "gemini-4-hydrogen": {
+      "intelligenceIndex": 54,
+      "outputTokensPerSecond": 207,
+      "costPerTask": 3.16,
       "effort": "xhigh",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
-        "gemini-4-neon",
-        "7c667f2d-0149-4eb1-864c-7e66c166ad88",
-        "Gemini 4 Neon (Xhigh)"
+        "gemini-4-hydrogen",
+        "dad0e3b1-e3e7-477a-99f9-c14457a91114",
+        "Gemini 4 Hydrogen (Xhigh)"
       ]
     },
-    "gemini-2.5-pro": {
-      "outputTokensPerSecond": 127,
-      "measuredAt": "2026-12-03",
+    "gemini-3.1-flash-lite": {
+      "intelligenceIndex": 6,
+      "outputTokensPerSecond": 347,
+      "costPerTask": 0.21,
+      "measuredAt": "2026-12-05",
       "aliases": [
-        "gemini-2.5-pro",
-        "gemini-2-5-pro",
-        "27202e5f-c82d-4710-92e9-4317877d4883",
-        "Gemini 2.5 Pro"
-      ]
-    },
-    "gemini-2.5-flash": {
-      "outputTokensPerSecond": 229,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gemini-2.5-flash",
-        "gemini-2-5-flash-reasoning",
-        "219ed587-60c5-4a48-9517-8480e08d0ca1",
-        "Gemini 2.5 Flash (Reasoning)"
-      ]
-    },
-    "gemini-3.5-flash-lite": {
-      "intelligenceIndex": 12,
-      "outputTokensPerSecond": 412,
-      "costPerTask": 0.69,
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "gemini-3.5-flash-lite",
-        "gemini-3-5-flash-lite",
-        "093b9df2-ebee-4309-943f-5a7e88360adf",
-        "Gemini 3.5 Flash-Lite"
+        "gemini-3.1-flash-lite",
+        "gemini-3-1-flash-lite-preview",
+        "598190f8-dc9c-4fea-a7ea-4b81c402ab18",
+        "Gemini 3.1 Flash-Lite"
       ]
     },
     "mistral-large-latest": {
       "intelligenceIndex": 26,
-      "outputTokensPerSecond": 93,
+      "outputTokensPerSecond": 97,
       "costPerTask": 2.06,
       "effort": "high",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "mistral-large-latest",
         "mistral-large-4",
@@ -1662,22 +1662,56 @@
     },
     "mistral-large-4": {
       "intelligenceIndex": 26,
-      "outputTokensPerSecond": 93,
+      "outputTokensPerSecond": 97,
       "costPerTask": 2.06,
       "effort": "high",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "mistral-large-4",
         "ea5019ae-b0b7-49a5-80b3-0e584807af0f",
         "Mistral Large 4 (High)"
       ]
     },
+    "grok-4.3": {
+      "outputTokensPerSecond": 98,
+      "effort": "medium",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "grok-4.3",
+        "grok-4-3-medium",
+        "5e8b0d98-a3b4-42b5-93d8-ecb748788754",
+        "Grok 4.3 (Medium)"
+      ]
+    },
+    "grok-4.5": {
+      "outputTokensPerSecond": 55,
+      "effort": "high",
+      "measuredAt": "2026-12-05",
+      "aliases": [
+        "grok-4.5",
+        "grok-4-5",
+        "794f69b5-cede-482b-b1cc-d769478497cd",
+        "Grok 4.5 (High)"
+      ],
+      "benchmarkByEffort": {
+        "high": {
+          "outputTokensPerSecond": 55,
+          "effort": "high",
+          "measuredAt": "2026-12-05",
+          "aliases": [
+            "grok-4-5",
+            "794f69b5-cede-482b-b1cc-d769478497cd",
+            "Grok 4.5 (High)"
+          ]
+        }
+      }
+    },
     "grok-4.6": {
       "intelligenceIndex": 31,
-      "outputTokensPerSecond": 68,
+      "outputTokensPerSecond": 70,
       "costPerTask": 4.68,
       "effort": "xhigh",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "grok-4.6",
         "grok-4-6-xhigh",
@@ -1686,9 +1720,9 @@
       ],
       "benchmarkByEffort": {
         "low": {
-          "outputTokensPerSecond": 62,
+          "outputTokensPerSecond": 64,
           "effort": "low",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "grok-4-6-low",
             "c07e65e6-32fc-451e-938d-7477a1c3ffcc",
@@ -1698,7 +1732,7 @@
         "medium": {
           "outputTokensPerSecond": 69,
           "effort": "medium",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "grok-4-6-medium",
             "26614164-6840-4e17-a65a-2deb2fe7e87b",
@@ -1706,9 +1740,9 @@
           ]
         },
         "high": {
-          "outputTokensPerSecond": 75,
+          "outputTokensPerSecond": 65,
           "effort": "high",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "grok-4-6",
             "c8adc5cf-fd5a-407b-af51-dc3bede3e49c",
@@ -1717,10 +1751,10 @@
         },
         "xhigh": {
           "intelligenceIndex": 31,
-          "outputTokensPerSecond": 68,
+          "outputTokensPerSecond": 70,
           "costPerTask": 4.68,
           "effort": "xhigh",
-          "measuredAt": "2026-12-03",
+          "measuredAt": "2026-12-05",
           "aliases": [
             "grok-4-6-xhigh",
             "d6f43d0a-e8c4-447c-9ff7-5cf0a9d59aa3",
@@ -1729,46 +1763,12 @@
         }
       }
     },
-    "grok-4.3": {
-      "outputTokensPerSecond": 93,
-      "effort": "medium",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "grok-4.3",
-        "grok-4-3-medium",
-        "5e8b0d98-a3b4-42b5-93d8-ecb748788754",
-        "Grok 4.3 (Medium)"
-      ]
-    },
-    "grok-4.5": {
-      "outputTokensPerSecond": 56,
-      "effort": "high",
-      "measuredAt": "2026-12-03",
-      "aliases": [
-        "grok-4.5",
-        "grok-4-5",
-        "794f69b5-cede-482b-b1cc-d769478497cd",
-        "Grok 4.5 (High)"
-      ],
-      "benchmarkByEffort": {
-        "high": {
-          "outputTokensPerSecond": 56,
-          "effort": "high",
-          "measuredAt": "2026-12-03",
-          "aliases": [
-            "grok-4-5",
-            "794f69b5-cede-482b-b1cc-d769478497cd",
-            "Grok 4.5 (High)"
-          ]
-        }
-      }
-    },
     "grok-4.7": {
       "intelligenceIndex": 35,
-      "outputTokensPerSecond": 86,
+      "outputTokensPerSecond": 74,
       "costPerTask": 6.18,
       "effort": "high",
-      "measuredAt": "2026-12-03",
+      "measuredAt": "2026-12-05",
       "aliases": [
         "grok-4.7",
         "grok-4-7-high",

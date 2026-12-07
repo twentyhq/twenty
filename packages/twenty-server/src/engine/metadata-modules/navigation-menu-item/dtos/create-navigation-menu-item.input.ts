@@ -1,5 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 
+import { GraphQLJSON } from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   BUILT_IN_SECTION_KEYS,
   type BuiltInSectionKey,
@@ -11,6 +13,7 @@ import {
   IsIn,
   IsInt,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
@@ -80,6 +83,11 @@ export class CreateNavigationMenuItemInput {
   @Max(NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX)
   @Field(() => Int, { nullable: true })
   visibleItemLimit?: number | null;
+
+  @IsObject()
+  @IsOptional()
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @IsOptional()
   @IsString()
