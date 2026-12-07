@@ -87,16 +87,11 @@ describe('getApplicationSubAllFlatEntityMaps', () => {
     expect(result.flatNavigationMenuItemMaps.byUniversalIdentifier).toEqual({});
   });
 
-  it('excludes a navigation item when another application owns its override-private view', () => {
+  it('excludes a navigation item when another application owns its private view', () => {
     const view = {
-      ...SHARED_VIEW,
+      ...PRIVATE_VIEW,
       applicationId: 'other-application-id',
       applicationUniversalIdentifier: 'other-application-universal-identifier',
-      overrides: {
-        'workspace-custom-application-universal-identifier': {
-          isPrivate: true,
-        },
-      },
     };
     const result = getApplicationSlice(
       buildAllFlatEntityMaps({
