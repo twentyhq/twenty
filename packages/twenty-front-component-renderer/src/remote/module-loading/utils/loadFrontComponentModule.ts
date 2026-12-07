@@ -1,10 +1,10 @@
+import { rewriteModuleImportSpecifiers } from 'twenty-shared/application';
 import { CustomError, isDefined } from 'twenty-shared/utils';
 
 import { buildBlobUrlBySpecifier } from '@/remote/module-loading/utils/buildBlobUrlBySpecifier';
 import { createJavaScriptModuleBlobUrl } from '@/remote/module-loading/utils/createJavaScriptModuleBlobUrl';
 import { createSdkClientModuleBlobUrls } from '@/remote/module-loading/utils/createSdkClientModuleBlobUrls';
 import { revokeSdkClientModuleBlobUrls } from '@/remote/module-loading/utils/revokeSdkClientModuleBlobUrls';
-import { rewriteModuleImportsToBlobUrls } from '@/remote/module-loading/utils/rewriteModuleImportsToBlobUrls';
 import { type FrontComponentModule } from '@/types/FrontComponentModule';
 import { type SdkClientSources } from '@/types/SdkClientSources';
 import { containsSharedDependenciesImportSpecifier } from '@/utils/module-imports/containsSharedDependenciesImportSpecifier';
@@ -39,13 +39,13 @@ export const loadFrontComponentModule = async ({
       ? createJavaScriptModuleBlobUrl(sharedDependenciesSource)
       : null;
 
-  const componentModuleSource = rewriteModuleImportsToBlobUrls(
-    componentSource,
-    buildBlobUrlBySpecifier({
+  const componentModuleSource = rewriteModuleImportSpecifiers({
+    source: componentSource,
+    urlBySpecifier: buildBlobUrlBySpecifier({
       sdkModuleBlobUrls,
       sharedDependenciesModuleBlobUrl,
     }),
-  );
+  });
 
   const componentModuleBlobUrl = createJavaScriptModuleBlobUrl(
     componentModuleSource,
