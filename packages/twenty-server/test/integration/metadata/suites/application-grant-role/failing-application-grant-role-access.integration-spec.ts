@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
+import { findApplicationRoleIds } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-role-ids.util';
+import { removeApplicationGrantRoleTarget } from 'test/integration/metadata/suites/application-grant-role/utils/remove-application-grant-role-target.util';
 import { executeDatabaseToolThroughMcp } from 'test/integration/metadata/suites/application-grant-role/utils/execute-database-tool-through-mcp.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
@@ -234,5 +236,41 @@ describe('Applications acting with their grant role should fail', () => {
       message: 'Tool "update_one_company" not found',
     });
     expect(await readCompanyName(setup)).toEqual(companyNameBefore);
+  });
+
+  describe('once a confined application has lost its grant role target', () => {
+    let restoreGrantRoleTarget: () => Promise<void>;
+
+    beforeAll(async () => {
+      restoreGrantRoleTarget = await removeApplicationGrantRoleTarget({
+        applicationId: setup.applications.confinedApplicationId,
+      });
+    });
+
+    afterAll(async () => {
+      await restoreGrantRoleTarget();
+    });
+
+    it('should refuse it reading a company', async () => {
+      const { errors } = await findOneOperation({
+        objectMetadataSingularName: 'company',
+        gqlFields: 'id',
+        filter: { id: { eq: setup.companyId } },
+        token: setup.applications.tokens.confinedApplicationAlone,
+        expectToFail: true,
+      });
+
+      expect(errors).toMatchObject([
+        { extensions: { subCode: 'PERMISSION_DENIED' } },
+      ]);
+    });
+
+    it('should expose no role it acts with', async () => {
+      const { grantRoleId } = await findApplicationRoleIds({
+        input: { id: setup.applications.confinedApplicationId },
+      });
+
+      expect(grantRoleId).toBeNull();
+    });
   });
 });

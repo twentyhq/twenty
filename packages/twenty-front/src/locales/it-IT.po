@@ -806,6 +806,11 @@ msgstr "{count, plural, one {Es. {example} per # decimale} other {Es. {example} 
 msgid "{count} on {objectLabel}"
 msgstr "{count} su {objectLabel}"
 
+#. js-lingui-id: giedSz
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{count} recipients"
+msgstr ""
+
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
@@ -918,6 +923,11 @@ msgstr "{fieldCount, plural, one {{allowedFieldCount} di # campo} other {{allowe
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
 msgid "{fieldCount} fields on {recordLabel}"
 msgstr "{fieldCount} campi su {recordLabel}"
+
+#. js-lingui-id: 0YGlR0
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
+msgid "{fieldLabel} · Visibility"
+msgstr "{fieldLabel} · Visibilità"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1304,6 +1314,11 @@ msgstr "{remainingCount} in più"
 msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
 msgstr "{remainingDraftCount, plural, =0 {Nessun'altra bozza dopo questa} one {# altra bozza dopo questa} other {# altre bozze dopo questa}}"
 
+#. js-lingui-id: KhH13M
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{removedChips} removed."
+msgstr ""
+
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
 msgid "{retentionInDays, plural, one {# day} other {# days}}"
@@ -1399,6 +1414,11 @@ msgstr "{seconds, plural, one {# secondo} other {# secondi}}"
 #: src/modules/settings/applications/components/SettingsApplicationContentItemCell.tsx
 msgid "{seconds} s"
 msgstr "{seconds} s"
+
+#. js-lingui-id: QZl82y
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{selectedChips} selected. Press Backspace to remove."
+msgstr ""
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -2758,6 +2778,11 @@ msgstr "Aggiungi nodo"
 msgid "Add object"
 msgstr "Aggiungi oggetto"
 
+#. js-lingui-id: 29u7J1
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Add objects, views or links to this tab."
+msgstr "Aggiungi oggetti, viste o collegamenti a questa scheda."
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
@@ -2873,6 +2898,7 @@ msgid "Add rule group"
 msgstr "Aggiungi gruppo di regole"
 
 #. js-lingui-id: RxFV0G
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 msgid "Add section"
@@ -9876,8 +9902,8 @@ msgid "Customize sidebar"
 msgstr "Personalizza la barra laterale"
 
 #. js-lingui-id: CZs1kG
-#: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Customize tab"
 msgstr "Personalizza scheda"
 
@@ -12412,6 +12438,7 @@ msgid "Empty Object"
 msgstr "Oggetto vuoto"
 
 #. js-lingui-id: 7A0K1Y
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Empty tab"
@@ -14372,11 +14399,6 @@ msgstr "Caricamento di \"{fileNameForError}\" non riuscito"
 msgid "Failed to upload file \"{fileNameForError}\": {errorMessage}"
 msgstr "Caricamento del file \"{fileNameForError}\" non riuscito: {errorMessage}"
 
-#. js-lingui-id: cQPyHI
-#: src/modules/ai-chat/composer/hooks/useAiChatFileUpload.ts
-msgid "Failed to upload file: {fileName}"
-msgstr "Caricamento del file {fileName} non riuscito"
-
 #. js-lingui-id: Lx8/KQ
 #: src/modules/onboarding/components/OnboardingProfilePictureUploader.tsx
 #: src/modules/settings/workspace-member/components/WorkspaceMemberPictureUploader.tsx
@@ -15108,7 +15130,7 @@ msgstr "Dati del modulo"
 #. js-lingui-id: FJ4LM/
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Form filled in by {teammateDeciderName}"
-msgstr ""
+msgstr "Modulo compilato da {teammateDeciderName}"
 
 #. js-lingui-id: oiy48l
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
@@ -16117,6 +16139,7 @@ msgid "Hexagon"
 msgstr "Esagono"
 
 #. js-lingui-id: D+zLDD
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
@@ -16987,7 +17010,6 @@ msgstr "Input"
 #. js-lingui-id: JE2tjr
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "L'input deve essere in camel case e non può iniziare con un numero"
 
@@ -18418,6 +18440,11 @@ msgstr "Consenti a {host} di usare il tuo microfono"
 msgid "Let {host} use your microphone and camera"
 msgstr "Consenti a {host} di usare il tuo microfono e la tua fotocamera"
 
+#. js-lingui-id: /szIV7
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let creators share their private workflows with other members."
+msgstr "Consenti ai creatori di condividere i propri workflow privati con altri membri."
+
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
@@ -19178,6 +19205,11 @@ msgstr "Innamorato"
 msgid "Low"
 msgstr "Basso"
 
+#. js-lingui-id: fTiISP
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr "Lettere minuscole, cifre e trattini singoli, fino a {SKILL_NAME_MAX_LENGTH} caratteri"
+
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 msgid "Lowest first"
@@ -19874,6 +19906,11 @@ msgstr "Metadati"
 msgid "Metadata file generation failed"
 msgstr "Generazione del file di metadata fallita"
 
+#. js-lingui-id: xbtLNg
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Metadata sharing"
+msgstr "Condivisione dei metadati"
+
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Method"
@@ -20439,10 +20476,10 @@ msgstr "il mio campo sconosciuto"
 msgid "My unlisted views"
 msgstr "Le mie viste non elencate"
 
-#. js-lingui-id: JUrq94
+#. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-msgid "mySkill"
-msgstr "mySkill"
+msgid "my-skill"
+msgstr "mia-abilità"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25013,22 +25050,22 @@ msgstr "Domanda"
 #. js-lingui-id: KGhaYq
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered"
-msgstr ""
+msgstr "Domanda a cui è stata data risposta"
 
 #. js-lingui-id: fvQ3br
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered by {teammateDeciderName}"
-msgstr ""
+msgstr "Domanda a cui ha risposto {teammateDeciderName}"
 
 #. js-lingui-id: x4W/P2
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered by {teammateDeciderName}:"
-msgstr ""
+msgstr "Domanda a cui ha risposto {teammateDeciderName}:"
 
 #. js-lingui-id: ufMLKO
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered:"
-msgstr ""
+msgstr "Domanda a cui è stata data risposta:"
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25043,22 +25080,22 @@ msgstr "Domande"
 #. js-lingui-id: uH9Vwp
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered"
-msgstr ""
+msgstr "Domande a cui è stata data risposta"
 
 #. js-lingui-id: hJ39XN
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered by {teammateDeciderName}"
-msgstr ""
+msgstr "Domande a cui {teammateDeciderName} ha dato risposta"
 
 #. js-lingui-id: 4jWbaS
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered by {teammateDeciderName}:"
-msgstr ""
+msgstr "Domande a cui {teammateDeciderName} ha dato risposta:"
 
 #. js-lingui-id: caP6ai
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered:"
-msgstr ""
+msgstr "Domande a cui è stata data risposta:"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25970,10 +26007,10 @@ msgstr "Rimuovere {0} voci del menu di navigazione?"
 msgid "Remove {0} navigation menu items?"
 msgstr "Rimuovere {0} voci del menu di navigazione?"
 
-#. js-lingui-id: boQErO
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Remove {displayName}"
-msgstr "Rimuovi {displayName}"
+#. js-lingui-id: 9iDzU8
+#: src/modules/chat/components/ChatAttachmentTile.tsx
+msgid "Remove {fileName}"
+msgstr "Rimuovi {fileName}"
 
 #. js-lingui-id: HND1q3
 #: src/modules/chat/components/ChatRecipientChip.tsx
@@ -26673,10 +26710,21 @@ msgstr "Riprova tutti i falliti"
 msgid "Retry on failure"
 msgstr "Riprova in caso di errore"
 
+#. js-lingui-id: g+ZRib
+#: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
+#: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
+msgid "Retry or remove the attachments that failed to upload."
+msgstr "Riprova o rimuovi gli allegati il cui caricamento non è riuscito."
+
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Retry search"
 msgstr "Riprova la ricerca"
+
+#. js-lingui-id: rVmBkI
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Retry uploading {fileName}"
+msgstr "Riprova a caricare {fileName}"
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -29077,11 +29125,6 @@ msgstr "Mostra"
 msgid "Show {0}"
 msgstr "Mostra {0}"
 
-#. js-lingui-id: TsjNI1
-#: src/modules/chat/components/ChatMessageImageGridTile.tsx
-msgid "Show {hiddenImageCount} more images"
-msgstr "Mostra altre {hiddenImageCount} immagini"
-
 #. js-lingui-id: gmYDKt
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
@@ -30783,6 +30826,11 @@ msgstr "Azioni della scheda"
 msgid "Tab name"
 msgstr "Nome della scheda"
 
+#. js-lingui-id: UXAPev
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Tab not shared"
+msgstr "Scheda non condivisa"
+
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Tab Settings"
@@ -31330,6 +31378,11 @@ msgstr "Il numero di unità intere dalla prima data alla seconda, negativo quand
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The number rounded to a number of decimals."
 msgstr "Il numero arrotondato a un determinato numero di decimali."
+
+#. js-lingui-id: EuJ6FX
+#: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
+msgid "The options could not be loaded"
+msgstr ""
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
@@ -32266,7 +32319,7 @@ msgstr "Pensiero"
 #. js-lingui-id: 21AypO
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
 msgid "Thought for {duration}"
-msgstr ""
+msgstr "Ragionato per {duration}"
 
 #. js-lingui-id: pAlfed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -33419,11 +33472,6 @@ msgstr "Campo sconosciuto \"{fieldName}\""
 msgid "Unknown field \"{fieldName}\" on \"{relationFieldName}\""
 msgstr "Campo sconosciuto \"{fieldName}\" in \"{relationFieldName}\""
 
-#. js-lingui-id: +K1Lj4
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Unknown file"
-msgstr "File sconosciuto"
-
 #. js-lingui-id: rIOkYf
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Unknown member"
@@ -34051,6 +34099,11 @@ msgstr "Carica un file .xlsx, .xls o .csv"
 msgid "Upload a file or an image"
 msgstr "Carica un file o un'immagine"
 
+#. js-lingui-id: b3Thhd
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Upload failed"
+msgstr "Caricamento non riuscito"
+
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
@@ -34101,6 +34154,12 @@ msgstr "Carica l'esportazione del tuo CRM"
 #: src/modules/apollo/services/ApolloFactory.ts
 msgid "Uploaded content is too large."
 msgstr "Il contenuto caricato è troppo grande."
+
+#. js-lingui-id: KDuPiY
+#: src/modules/chat/components/ChatAttachmentTileFooter.tsx
+#: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
+msgid "Uploading {fileName}"
+msgstr "Caricamento di {fileName}"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34292,6 +34351,11 @@ msgstr "Usa gli indici con parsimonia"
 msgid "Use letter, number and dash only. Start and finish with a letter or a number"
 msgstr "Usa solo lettere, numeri e trattini. Inizia e termina con una lettera o un numero"
 
+#. js-lingui-id: RI6tlE
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Use lowercase letters, digits and single hyphens"
+msgstr "Usa lettere minuscole, cifre e trattini singoli"
+
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 msgid "Use lowercase letters, digits and underscores, starting with a letter"
@@ -34358,7 +34422,7 @@ msgstr "Utilizzati"
 #. js-lingui-id: l8HZ3E
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Used a tool"
-msgstr ""
+msgstr "Ha utilizzato uno strumento"
 
 #. js-lingui-id: bWCdIw
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -34480,7 +34544,7 @@ msgstr "Utilizza il client SDK"
 #. js-lingui-id: RBcmtQ
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Using a tool"
-msgstr ""
+msgstr "Sta utilizzando uno strumento"
 
 #. js-lingui-id: vUr1/5
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -34869,6 +34933,7 @@ msgstr "Violetto"
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
@@ -34890,6 +34955,11 @@ msgstr "Restrizione di visibilità"
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 msgid "Visibility Restriction"
 msgstr "Restrizione di visibilità"
+
+#. js-lingui-id: xrIwdi
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Visibility rules hide this tab's content from your role."
+msgstr "Le regole di visibilità nascondono il contenuto di questa scheda al tuo ruolo."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -34974,7 +35044,7 @@ msgstr "In attesa dell'autorizzazione"
 #. js-lingui-id: oEVtpW
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
 msgid "Waiting for your answer"
-msgstr ""
+msgstr "In attesa della tua risposta"
 
 #. js-lingui-id: /gO/m8
 #: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
@@ -35623,7 +35693,7 @@ msgstr "senza carta di credito"
 #. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
 msgid "Worked for {duration}"
-msgstr ""
+msgstr "Ha lavorato per {duration}"
 
 #. js-lingui-id: 3J7l5w
 #: src/pages/settings/admin-panel/SettingsAdminQueueDetail.tsx
@@ -36254,6 +36324,11 @@ msgstr "Non hai l'autorizzazione per accedere ai workflow."
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to view this widget"
 msgstr "Non hai il permesso di visualizzare questo widget"
+
+#. js-lingui-id: hLKKlJ
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "You don't have access to anything in this tab."
+msgstr "Non hai accesso a nulla in questa scheda."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

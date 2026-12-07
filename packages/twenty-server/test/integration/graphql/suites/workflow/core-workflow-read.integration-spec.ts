@@ -1,12 +1,27 @@
+import { Test } from '@nestjs/testing';
+
 import { isDefined } from 'twenty-shared/utils';
 
 import {
+  coreWorkflowGraphqlRequest,
   createCoreWorkflow,
   deleteCoreWorkflows,
   linkCoreWorkflowToLegacyWorkspaceIds,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { pollWorkflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/poll-workflow-graphql-request.util';
 import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/workflow-graphql-request.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+
+import {
+  CoreWorkflowOrderByDirection,
+  CoreWorkflowOrderByField,
+} from 'src/engine/core-modules/workflow/dtos/core-workflows.input';
+import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
+import { WorkspaceCoreWorkflowVersionsByCoreWorkflowIdCacheService } from 'src/engine/metadata-modules/flat-workflow-version/services/workspace-core-workflow-versions-by-core-workflow-id-cache.service';
+import { WorkspaceFlatWorkflowVersionMapCacheService } from 'src/engine/metadata-modules/flat-workflow-version/services/workspace-flat-workflow-version-map-cache.service';
+import { WorkspaceFlatWorkflowMapCacheService } from 'src/engine/metadata-modules/flat-workflow/services/workspace-flat-workflow-map-cache.service';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const CORE_WORKFLOW_QUERY = `
   query CoreWorkflow($workspaceWorkflowId: UUID!) {
@@ -149,6 +164,65 @@ describe('coreWorkflow (e2e)', () => {
       workspaceWorkflowId,
       updatedAt: expect.any(String),
     });
+  });
+
+  it('should open a workflow immediately after another server creates it', async () => {
+    const reader = await Test.createTestingModule({
+      imports: [WorkspaceCacheModule],
+      providers: [
+        CoreWorkflowListService,
+        WorkspaceFlatWorkflowMapCacheService,
+        WorkspaceFlatWorkflowVersionMapCacheService,
+        WorkspaceCoreWorkflowVersionsByCoreWorkflowIdCacheService,
+      ],
+    })
+      .useMocker((token) => {
+        if (typeof token === 'function') {
+          return getAppProviderByClassName(token.name);
+        }
+        if (typeof token === 'string') {
+          return global.app.get(token);
+        }
+      })
+      .compile();
+    const workflows = reader.get(CoreWorkflowListService);
+    const caller = {
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      callerApplication: undefined,
+    };
+    const readerClock = jest.spyOn(Date, 'now').mockReturnValue(Date.now());
+    let createdId: string | undefined;
+
+    try {
+      await reader.init();
+      await workflows.findManyByWorkspaceId({
+        ...caller,
+        first: 60,
+        orderBy: CoreWorkflowOrderByField.UPDATED_AT,
+        orderByDirection: CoreWorkflowOrderByDirection.DESC,
+      });
+
+      const { createCoreWorkflow: workflow } =
+        await coreWorkflowGraphqlRequest<{
+          createCoreWorkflow: { id: string };
+        }>({
+          query: 'mutation { createCoreWorkflow(input: {}) { id } }',
+        });
+      createdId = workflow.id;
+
+      await expect(
+        workflows.findOneById({ ...caller, coreWorkflowId: createdId }),
+      ).resolves.toMatchObject({
+        id: createdId,
+        statuses: ['DRAFT'],
+      });
+    } finally {
+      readerClock.mockRestore();
+      await reader.close();
+      if (isDefined(createdId)) {
+        await deleteCoreWorkflows({ coreWorkflowIds: [createdId] });
+      }
+    }
   });
 
   it('should return null for a core id that does not exist', async () => {

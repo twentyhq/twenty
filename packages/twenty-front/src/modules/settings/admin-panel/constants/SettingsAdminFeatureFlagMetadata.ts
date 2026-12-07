@@ -106,4 +106,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`MCP Apps`,
     description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
   },
+  [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
+    label: msg`Metadata sharing`,
+    description: msg`Let creators share their private workflows with other members.`,
+  },
 };

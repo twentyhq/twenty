@@ -82,6 +82,7 @@ import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-t
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
+import { MetadataShareModule } from 'src/engine/permissions/metadata-share/metadata-share.module';
 import { SubscriptionsModule } from 'src/engine/subscriptions/subscriptions.module';
 import { CodeInterpreterSessionCleanupModule } from 'src/engine/core-modules/code-interpreter/crons/code-interpreter-session-cleanup.module';
 import { TrashCleanupModule } from 'src/engine/trash-cleanup/trash-cleanup.module';
@@ -106,6 +107,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     AccessPolicyModule,
     FileApiModule,
     RecordShareModule,
+    MetadataShareModule,
     RowLevelPermissionModule,
     OpenApiModule,
     WebPushModule,
