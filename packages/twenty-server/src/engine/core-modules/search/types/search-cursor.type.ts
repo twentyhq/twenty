@@ -1,10 +1,5 @@
-export type SearchRanks = {
-  tsRankCD: number;
-  tsRank: number;
-};
-
 export type SearchCursor = {
-  lastRanks: SearchRanks;
+  lastScore: number;
   lastObjectNameSingular: string;
   lastRecordId: string;
 };

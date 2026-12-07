@@ -9,15 +9,11 @@ import { type SearchCursor } from 'src/engine/core-modules/search/types/search-c
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 
 export const decodeSearchCursorOrThrow = (after: string): SearchCursor => {
-  const { lastRanks, lastObjectNameSingular, lastRecordId } =
+  const { lastScore, lastObjectNameSingular, lastRecordId } =
     decodeCursor<Partial<SearchCursor>>(after);
 
-  const tsRankCD = lastRanks?.tsRankCD;
-  const tsRank = lastRanks?.tsRank;
-
   if (
-    !isNumber(tsRankCD) ||
-    !isNumber(tsRank) ||
+    !isNumber(lastScore) ||
     !isNonEmptyString(lastObjectNameSingular) ||
     !isNonEmptyString(lastRecordId)
   ) {
@@ -28,9 +24,5 @@ export const decodeSearchCursorOrThrow = (after: string): SearchCursor => {
     );
   }
 
-  return {
-    lastRanks: { tsRankCD, tsRank },
-    lastObjectNameSingular,
-    lastRecordId,
-  };
+  return { lastScore, lastObjectNameSingular, lastRecordId };
 };

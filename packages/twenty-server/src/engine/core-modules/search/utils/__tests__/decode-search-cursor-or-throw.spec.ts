@@ -4,7 +4,7 @@ import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/
 describe('decodeSearchCursorOrThrow', () => {
   it('decodes a search cursor', () => {
     const cursor = {
-      lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
+      lastScore: 1.0573086738586426,
       lastObjectNameSingular: 'person',
       lastRecordId: '00000000-0000-4000-8000-000000000001',
     };
@@ -12,12 +12,11 @@ describe('decodeSearchCursorOrThrow', () => {
     expect(decodeSearchCursorOrThrow(encodeCursorData(cursor))).toEqual(cursor);
   });
 
-  it('rejects a cursor issued before object priority ranking', () => {
+  it('rejects a cursor issued before relevance scoring', () => {
     const legacyCursor = encodeCursorData({
       lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
-      lastRecordIdsPerObject: {
-        person: '00000000-0000-4000-8000-000000000001',
-      },
+      lastObjectNameSingular: 'person',
+      lastRecordId: '00000000-0000-4000-8000-000000000001',
     });
 
     expect(() => decodeSearchCursorOrThrow(legacyCursor)).toThrow(
