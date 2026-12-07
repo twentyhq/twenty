@@ -197,5 +197,7 @@ export default defineLogicFunction({
   description:
     'Imports new WhatsApp messages into the connection message channel and flags connections unlinked from the phone.',
   timeoutSeconds: WHATSAPP_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
+  // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
+  retryLimit: 3,
   handler: whatsappHandleWebhookEventHandler,
 });
