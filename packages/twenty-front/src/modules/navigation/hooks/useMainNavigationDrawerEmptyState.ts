@@ -3,6 +3,7 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
+import { filterAndSortNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterAndSortNavigationMenuItems';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
@@ -57,7 +58,11 @@ export const useMainNavigationDrawerEmptyState = () => {
   const isActiveTabContentEmpty = isNavigationMenuTabContentEmpty({
     topLevelItems,
     sections,
-    navigationMenuItems: workspaceNavigationMenuItems,
+    navigationMenuItems: filterAndSortNavigationMenuItems(
+      workspaceNavigationMenuItems,
+      views,
+      objectMetadataItems,
+    ),
     isItemReadable: (item) =>
       isNavigationMenuItemReadable({
         item,

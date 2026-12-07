@@ -8,13 +8,7 @@ type TabContentItem = Pick<
   'id' | 'type' | 'userWorkspaceId' | 'parentId'
 >;
 
-export const isNavigationMenuTabContentEmpty = <TItem extends TabContentItem>({
-  topLevelItems,
-  sections,
-  navigationMenuItems,
-  isItemReadable,
-  isBuiltInSectionAvailable,
-}: {
+type IsNavigationMenuTabContentEmptyArgs<TItem extends TabContentItem> = {
   topLevelItems: Pick<NavigationMenuItem, 'id'>[];
   sections: Pick<NavigationMenuItem, 'id' | 'type' | 'builtInSectionKey'>[];
   navigationMenuItems: TItem[];
@@ -22,16 +16,32 @@ export const isNavigationMenuTabContentEmpty = <TItem extends TabContentItem>({
   isBuiltInSectionAvailable: (
     builtInSectionKey: string | null | undefined,
   ) => boolean;
-}) =>
-  topLevelItems.length === 0 &&
-  sections.every((section) =>
-    isNavigationMenuItemBuiltInSection(section)
-      ? !isBuiltInSectionAvailable(section.builtInSectionKey)
-      : filterReadableNavigationMenuItems({
-          ...groupNavigationMenuItemsByContainer({
-            items: navigationMenuItems,
-            containerId: section.id,
-          }),
-          isItemReadable,
-        }).filteredTopLevelItems.length === 0,
-  );
+};
+
+export const isNavigationMenuTabContentEmpty = <TItem extends TabContentItem>({
+  topLevelItems,
+  sections,
+  navigationMenuItems,
+  isItemReadable,
+  isBuiltInSectionAvailable,
+}: IsNavigationMenuTabContentEmptyArgs<TItem>) => {
+  const isSectionEmpty = (
+    section: IsNavigationMenuTabContentEmptyArgs<TItem>['sections'][number],
+  ) => {
+    if (isNavigationMenuItemBuiltInSection(section)) {
+      return !isBuiltInSectionAvailable(section.builtInSectionKey);
+    }
+
+    const { filteredTopLevelItems } = filterReadableNavigationMenuItems({
+      ...groupNavigationMenuItemsByContainer({
+        items: navigationMenuItems,
+        containerId: section.id,
+      }),
+      isItemReadable,
+    });
+
+    return filteredTopLevelItems.length === 0;
+  };
+
+  return topLevelItems.length === 0 && sections.every(isSectionEmpty);
+};
