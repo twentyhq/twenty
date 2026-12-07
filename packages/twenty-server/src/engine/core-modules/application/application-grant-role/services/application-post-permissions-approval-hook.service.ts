@@ -24,7 +24,6 @@ export class ApplicationPostPermissionsApprovalHookService {
     private readonly messageQueueService: MessageQueueService,
   ) {}
 
-  // The grant is already written, so a failure here must not fail the approval
   async enqueuePostPermissionsApprovalHook({
     workspaceId,
     flatApplication,

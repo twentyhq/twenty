@@ -10,7 +10,6 @@ export type ApprovedSettingsPermission =
   | 'CAN_ACCESS_ALL_TOOLS'
   | 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS';
 
-// Only what the approval added to the app's access, never what it already had
 export type ApprovedPermissions = {
   recordsPermissions: {
     allRecords: ApprovedRecordsPermission[];
