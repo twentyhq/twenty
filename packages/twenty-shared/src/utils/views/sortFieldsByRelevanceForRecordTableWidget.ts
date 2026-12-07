@@ -1,10 +1,23 @@
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { FieldMetadataType, RelationType } from '@/types';
+
+import { isDefined } from '@/utils/validation/isDefined';
+
+type WidgetField = {
+  id: string;
+  type: FieldMetadataType;
+  settings?: object | null;
+};
+
+const isReverseRelation = (field: WidgetField) =>
+  field.type === FieldMetadataType.RELATION &&
+  isDefined(field.settings) &&
+  'relationType' in field.settings &&
+  field.settings.relationType === RelationType.ONE_TO_MANY;
 
 export const sortFieldsByRelevanceForRecordTableWidget = (
-  labelIdentifierFieldMetadataId: string,
+  labelIdentifierFieldMetadataId: string | null,
 ) => {
-  return (fieldA: FieldMetadataItem, fieldB: FieldMetadataItem): number => {
+  return (fieldA: WidgetField, fieldB: WidgetField): number => {
     if (fieldA.id === labelIdentifierFieldMetadataId) {
       return -1;
     }
@@ -13,12 +26,8 @@ export const sortFieldsByRelevanceForRecordTableWidget = (
       return 1;
     }
 
-    const isFieldAReverseSide =
-      fieldA.type === FieldMetadataType.RELATION &&
-      fieldA.settings?.relationType === RelationType.ONE_TO_MANY;
-    const isFieldBReverseSide =
-      fieldB.type === FieldMetadataType.RELATION &&
-      fieldB.settings?.relationType === RelationType.ONE_TO_MANY;
+    const isFieldAReverseSide = isReverseRelation(fieldA);
+    const isFieldBReverseSide = isReverseRelation(fieldB);
 
     if (isFieldAReverseSide && !isFieldBReverseSide) {
       return 1;

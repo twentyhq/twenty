@@ -506,6 +506,9 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
+export { filterFieldsForRecordTableViewCreation } from './views/filterFieldsForRecordTableViewCreation';
+export { getCurrentRecordViewFilter } from './views/getCurrentRecordViewFilter';
+export { getDefaultRecordTableWidgetViewFields } from './views/getDefaultRecordTableWidgetViewFields';
 export { getFieldWidgetDisplayModeConfig } from './views/getFieldWidgetDisplayModeConfig';
 export { getFieldWidgetRelationFilterPath } from './views/getFieldWidgetRelationFilterPath';
 export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';
@@ -518,3 +521,4 @@ export { isRecordTableWidgetViewType } from './views/isRecordTableWidgetViewType
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';
 export { normalizeRecordTableWidgetViewFields } from './views/normalizeRecordTableWidgetViewFields';
+export { sortFieldsByRelevanceForRecordTableWidget } from './views/sortFieldsByRelevanceForRecordTableWidget';

@@ -1,7 +1,7 @@
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { sortFieldsByRelevanceForRecordTableWidget } from '@/page-layout/widgets/record-table/utils/sortFieldsByRelevanceForRecordTableWidget';
+import { sortFieldsByRelevanceForRecordTableWidget } from 'twenty-shared/utils';
 
 const labelIdentifierFieldMetadataId = 'label-identifier-id';
 
