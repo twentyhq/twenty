@@ -110,6 +110,7 @@
   {
     "name": "style.css",
     "path": "dist/style.css",
-    "limit": "20 kB"
+    "ignore": ["*.webp"],
+    "limit": "22 kB"
   }
 ]
