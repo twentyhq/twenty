@@ -15304,7 +15304,7 @@ msgstr "Composants frontaux"
 #. js-lingui-id: b+XLry
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Front components in iframes"
-msgstr ""
+msgstr "Composants frontaux dans des iframes"
 
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -19552,7 +19552,7 @@ msgstr "MCP"
 #. js-lingui-id: pSJSrK
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "MCP Apps"
-msgstr ""
+msgstr "Applications MCP"
 
 #. js-lingui-id: KFatQ9
 #: src/modules/settings/mcp/components/SettingsMcpSetup.tsx
@@ -26210,7 +26210,7 @@ msgstr "Renommer le groupe"
 #. js-lingui-id: CdbMM0
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
-msgstr ""
+msgstr "Afficher les composants frontaux de l'application dans une iframe isolée au lieu d'un worker. La capture de la caméra et du microphone n'y est pas encore disponible."
 
 #. js-lingui-id: cwObXL
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -29105,7 +29105,7 @@ msgstr "Afficher le champ"
 #. js-lingui-id: USk6gH
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
-msgstr ""
+msgstr "Affichez les composants front-end dans les clients d'IA compatibles avec les applications MCP, tels que Claude et ChatGPT, lorsqu'un outil en affiche un."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

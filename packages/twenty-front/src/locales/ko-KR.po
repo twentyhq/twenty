@@ -15304,7 +15304,7 @@ msgstr "프런트 컴포넌트"
 #. js-lingui-id: b+XLry
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Front components in iframes"
-msgstr ""
+msgstr "iframe의 프런트 컴포넌트"
 
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -19552,7 +19552,7 @@ msgstr "MCP"
 #. js-lingui-id: pSJSrK
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "MCP Apps"
-msgstr ""
+msgstr "MCP 앱"
 
 #. js-lingui-id: KFatQ9
 #: src/modules/settings/mcp/components/SettingsMcpSetup.tsx
@@ -26210,7 +26210,7 @@ msgstr "그룹 이름 변경"
 #. js-lingui-id: CdbMM0
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
-msgstr ""
+msgstr "워커 대신 샌드박스 처리된 iframe에서 앱 프런트 컴포넌트를 렌더링합니다. այնտեղ에서는 아직 카메라 및 마이크 캡처를 사용할 수 없습니다."
 
 #. js-lingui-id: cwObXL
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -29105,7 +29105,7 @@ msgstr "필드 표시"
 #. js-lingui-id: USk6gH
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
-msgstr ""
+msgstr "도구가 하나를 표시할 때 Claude 및 ChatGPT와 같이 MCP 앱을 지원하는 AI 클라이언트 내에 프런트 컴포넌트를 표시합니다."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
