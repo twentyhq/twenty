@@ -1,14 +1,14 @@
+import { NAVIGATION_DRAWER_SECTIONS_GAP } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerSectionsGap';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { Collapsible } from 'twenty-ui/primitives/layout';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div`
-  margin-bottom: calc(-1 * ${themeCssVariables.spacing[3]});
+  margin-bottom: calc(-1 * ${NAVIGATION_DRAWER_SECTIONS_GAP});
 `;
 
 const StyledContent = styled.div`
-  padding-bottom: ${themeCssVariables.spacing[3]};
+  padding-bottom: ${NAVIGATION_DRAWER_SECTIONS_GAP};
 `;
 
 type NavigationDrawerOpenedSectionCollapsibleProps = {
