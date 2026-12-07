@@ -17,6 +17,10 @@ import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handl
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceInternalImportService } from 'src/engine/core-modules/workspace/services/workspace-internal-import.service';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import {
+  RecordValidationRuleException,
+  RecordValidationRuleExceptionCode,
+} from 'src/engine/metadata-modules/validation-rule/exceptions/record-validation-rule.exception';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { isDuplicateEntryError } from 'src/engine/twenty-orm/utils/is-duplicate-entry-error.util';
@@ -215,6 +219,14 @@ export class CreateCompanyAndPersonService {
         // Concurrent imports can race on a unique company domain or person email; the record exists either way
         if (isDuplicateEntryError(error)) {
           return { hasHitDuplicateEntry: true };
+        }
+
+        if (
+          error instanceof RecordValidationRuleException &&
+          error.code ===
+            RecordValidationRuleExceptionCode.VALIDATION_RULE_VIOLATION
+        ) {
+          return { hasHitDuplicateEntry: false };
         }
 
         this.exceptionHandlerService.captureExceptions([error], {
