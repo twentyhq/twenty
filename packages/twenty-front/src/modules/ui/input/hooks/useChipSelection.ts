@@ -1,3 +1,5 @@
+import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useMemo, useState } from 'react';
 
 import { type ChipSelection } from '@/ui/input/types/ChipSelection';
@@ -5,6 +7,7 @@ import { type ChipSelectionKeyDownResult } from '@/ui/input/types/ChipSelectionK
 
 type UseChipSelectionArgs = {
   chipKeys: string[];
+  getChipLabel: (chipKey: string) => string;
   onRemoveChipIndices: (chipIndices: number[]) => void;
 };
 
@@ -20,11 +23,15 @@ const NOT_HANDLED: ChipSelectionKeyDownResult = { isHandled: false };
 
 export const useChipSelection = ({
   chipKeys,
+  getChipLabel,
   onRemoveChipIndices,
 }: UseChipSelectionArgs) => {
+  const { t } = useLingui();
   const [chipSelection, setChipSelection] = useState<ChipSelection | null>(
     null,
   );
+  const [chipSelectionAnnouncement, setChipSelectionAnnouncement] =
+    useState('');
 
   const selectedChipIndices = useMemo(() => {
     if (chipSelection === null) {
@@ -76,18 +83,78 @@ export const useChipSelection = ({
     };
   };
 
+  const describeChips = (keys: string[]) => {
+    const count = keys.length;
+
+    return count === 1 ? getChipLabel(keys[0]) : t`${count} recipients`;
+  };
+
+  const describeSelection = (nextSelection: ChipSelection | null) => {
+    if (nextSelection === null) {
+      return '';
+    }
+
+    const selectedChips = describeChips(nextSelection.keys);
+
+    return t`${selectedChips} selected. Press Backspace to remove.`;
+  };
+
+  const updateChipSelection = (nextSelection: ChipSelection | null) => {
+    setChipSelection(nextSelection);
+    setChipSelectionAnnouncement(describeSelection(nextSelection));
+  };
+
   const clearChipSelection = () => {
-    setChipSelection(null);
+    updateChipSelection(null);
   };
 
   const selectChipAtIndex = (chipIndex: number) => {
-    setChipSelection(buildSelection(chipIndex, chipIndex));
+    updateChipSelection(buildSelection(chipIndex, chipIndex));
   };
 
   const extendChipSelectionToIndex = (chipIndex: number) => {
-    setChipSelection(
+    updateChipSelection(
       buildSelection(selectionAnchorIndex ?? chipIndex, chipIndex),
     );
+  };
+
+  const getToggledSelection = (
+    previousSelection: ChipSelection | null,
+    chipKey: string,
+  ): ChipSelection | null => {
+    if (previousSelection === null) {
+      return { anchorKey: chipKey, focusKey: chipKey, keys: [chipKey] };
+    }
+
+    const isAlreadySelected = previousSelection.keys.includes(chipKey);
+
+    if (!isAlreadySelected) {
+      return {
+        anchorKey: chipKey,
+        focusKey: chipKey,
+        keys: [...previousSelection.keys, chipKey],
+      };
+    }
+
+    const nextKeys = previousSelection.keys.filter((key) => key !== chipKey);
+
+    if (nextKeys.length === 0) {
+      return null;
+    }
+
+    const fallbackKey = nextKeys[nextKeys.length - 1];
+
+    return {
+      anchorKey:
+        previousSelection.anchorKey === chipKey
+          ? fallbackKey
+          : previousSelection.anchorKey,
+      focusKey:
+        previousSelection.focusKey === chipKey
+          ? fallbackKey
+          : previousSelection.focusKey,
+      keys: nextKeys,
+    };
   };
 
   const toggleChipSelectionAtIndex = (chipIndex: number) => {
@@ -97,41 +164,7 @@ export const useChipSelection = ({
       return;
     }
 
-    setChipSelection((previousSelection) => {
-      if (previousSelection === null) {
-        return { anchorKey: chipKey, focusKey: chipKey, keys: [chipKey] };
-      }
-
-      const isAlreadySelected = previousSelection.keys.includes(chipKey);
-
-      if (!isAlreadySelected) {
-        return {
-          anchorKey: chipKey,
-          focusKey: chipKey,
-          keys: [...previousSelection.keys, chipKey],
-        };
-      }
-
-      const nextKeys = previousSelection.keys.filter((key) => key !== chipKey);
-
-      if (nextKeys.length === 0) {
-        return null;
-      }
-
-      const fallbackKey = nextKeys[nextKeys.length - 1];
-
-      return {
-        anchorKey:
-          previousSelection.anchorKey === chipKey
-            ? fallbackKey
-            : previousSelection.anchorKey,
-        focusKey:
-          previousSelection.focusKey === chipKey
-            ? fallbackKey
-            : previousSelection.focusKey,
-        keys: nextKeys,
-      };
-    });
+    updateChipSelection(getToggledSelection(chipSelection, chipKey));
   };
 
   const removeSelectedChips = () => {
@@ -141,17 +174,25 @@ export const useChipSelection = ({
 
     onRemoveChipIndices(selectedChipIndices);
 
+    const removedChips = describeChips(
+      selectedChipIndices.map((chipIndex) => chipKeys[chipIndex]),
+    );
     const indexBeforeRemoved = Math.min(...selectedChipIndices) - 1;
     const keyBeforeRemoved = chipKeys[indexBeforeRemoved];
-
-    setChipSelection(
+    const nextSelection: ChipSelection | null =
       keyBeforeRemoved === undefined
         ? null
         : {
             anchorKey: keyBeforeRemoved,
             focusKey: keyBeforeRemoved,
             keys: [keyBeforeRemoved],
-          },
+          };
+
+    setChipSelection(nextSelection);
+    setChipSelectionAnnouncement(
+      [t`${removedChips} removed.`, describeSelection(nextSelection)]
+        .filter(isNonEmptyString)
+        .join(' '),
     );
   };
 
@@ -173,7 +214,7 @@ export const useChipSelection = ({
     const nextIndex = selectionFocusIndex + direction;
 
     if (nextIndex >= chipKeys.length) {
-      setChipSelection(null);
+      updateChipSelection(null);
       return null;
     }
 
@@ -202,7 +243,7 @@ export const useChipSelection = ({
       chipKeys.length - 1,
     );
 
-    setChipSelection(buildSelection(selectionAnchorIndex, nextFocusIndex));
+    updateChipSelection(buildSelection(selectionAnchorIndex, nextFocusIndex));
 
     return nextFocusIndex;
   };
@@ -280,6 +321,7 @@ export const useChipSelection = ({
   };
 
   return {
+    chipSelectionAnnouncement,
     selectedChipIndices,
     selectionFocusIndex,
     clearChipSelection,

@@ -22,6 +22,7 @@ import {
   type AutocompleteInputProps,
   Autocomplete,
 } from 'twenty-ui/primitives/input';
+import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -154,6 +155,7 @@ export const EmailRecipientsFieldInput = ({
     selectedChipIndices,
     selectionFocusIndex,
     chipFlash,
+    chipSelectionAnnouncement,
     commitInput,
     addRecipient,
     addRecipients,
@@ -649,6 +651,9 @@ export const EmailRecipientsFieldInput = ({
           >
             {rowChildren}
           </Autocomplete.InputGroup>
+          <VisuallyHidden role="status">
+            {chipSelectionAnnouncement}
+          </VisuallyHidden>
           <EmailRecipientSuggestionsDropdownContent
             suggestions={suggestions}
             onPick={handlePickSuggestion}

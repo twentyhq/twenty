@@ -8,7 +8,11 @@ const setup = (initialChipKeys: string[]) => {
 
   const view = renderHook(
     ({ chipKeys }: { chipKeys: string[] }) =>
-      useChipSelection({ chipKeys, onRemoveChipIndices }),
+      useChipSelection({
+        chipKeys,
+        getChipLabel: (chipKey) => `Chip ${chipKey}`,
+        onRemoveChipIndices,
+      }),
     { initialProps: { chipKeys: initialChipKeys } },
   );
 
@@ -55,6 +59,32 @@ describe('useChipSelection', () => {
     pressKey('Backspace');
 
     expect(onRemoveChipIndices).toHaveBeenCalledWith([1]);
+  });
+
+  it('should announce selections and removals for screen readers', () => {
+    const { view, pressKey } = setup(['a', 'b', 'c']);
+
+    pressKey('Backspace');
+
+    expect(view.result.current.chipSelectionAnnouncement).toBe(
+      'Chip c selected. Press Backspace to remove.',
+    );
+
+    pressKey('ArrowLeft', { isShiftPressed: true });
+
+    expect(view.result.current.chipSelectionAnnouncement).toBe(
+      '2 recipients selected. Press Backspace to remove.',
+    );
+
+    pressKey('Backspace');
+
+    expect(view.result.current.chipSelectionAnnouncement).toBe(
+      '2 recipients removed. Chip a selected. Press Backspace to remove.',
+    );
+
+    pressKey('Escape');
+
+    expect(view.result.current.chipSelectionAnnouncement).toBe('');
   });
 
   it('should ignore a held Backspace so it never reaches the chips', () => {

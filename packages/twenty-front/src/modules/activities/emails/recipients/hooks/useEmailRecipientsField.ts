@@ -35,6 +35,7 @@ export const useEmailRecipientsField = ({
   );
 
   const {
+    chipSelectionAnnouncement,
     selectedChipIndices,
     selectionFocusIndex,
     clearChipSelection,
@@ -47,6 +48,11 @@ export const useEmailRecipientsField = ({
     handleChipSelectionKeyDown,
   } = useChipSelection({
     chipKeys: recipientKeys,
+    getChipLabel: (chipKey) => {
+      const recipient = recipients[recipientKeys.indexOf(chipKey)];
+
+      return recipient?.displayName ?? recipient?.address ?? chipKey;
+    },
     onRemoveChipIndices: (chipIndices) => {
       const removedIndices = new Set(chipIndices);
 
@@ -133,6 +139,7 @@ export const useEmailRecipientsField = ({
     selectedChipIndices,
     selectionFocusIndex,
     chipFlash,
+    chipSelectionAnnouncement,
     commitInput,
     addRecipient,
     addRecipients,

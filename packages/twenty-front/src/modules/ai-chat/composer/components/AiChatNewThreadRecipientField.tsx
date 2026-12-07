@@ -11,6 +11,7 @@ import {
   Autocomplete,
   Input,
 } from 'twenty-ui/primitives/input';
+import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
@@ -105,6 +106,7 @@ export const AiChatNewThreadRecipientField = () => {
     ...(isDefined(aiChatChannel) ? [aiChatChannel.id] : []),
   ];
   const {
+    chipSelectionAnnouncement,
     selectedChipIndices,
     clearChipSelection,
     selectChipAtIndex,
@@ -113,6 +115,23 @@ export const AiChatNewThreadRecipientField = () => {
     handleChipSelectionKeyDown,
   } = useChipSelection({
     chipKeys,
+    getChipLabel: (chipKey) => {
+      if (chipKey === AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID) {
+        return assistantName;
+      }
+
+      if (chipKey === aiChatChannel?.id) {
+        return aiChatChannel.name;
+      }
+
+      const workspaceMember = recipientWorkspaceMembers.find(
+        ({ id }) => id === chipKey,
+      );
+
+      return isDefined(workspaceMember)
+        ? getWorkspaceMemberNameOrEmail(workspaceMember)
+        : chipKey;
+    },
     onRemoveChipIndices: (chipIndices) => {
       const removedChipKeys = new Set(
         chipIndices.map((chipIndex) => chipKeys[chipIndex]),
@@ -361,6 +380,7 @@ export const AiChatNewThreadRecipientField = () => {
           </StyledAddRecipientsContainer>
         </Autocomplete.InputGroup>
       </FormFieldRow>
+      <VisuallyHidden role="status">{chipSelectionAnnouncement}</VisuallyHidden>
       <AiChatNewThreadRecipientPicker
         isAssistantSuggested={isAssistantSuggested}
         suggestedWorkspaceMembers={suggestedWorkspaceMembers}
