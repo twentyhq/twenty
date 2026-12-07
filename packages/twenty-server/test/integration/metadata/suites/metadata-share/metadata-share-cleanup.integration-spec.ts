@@ -14,6 +14,7 @@ import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -122,7 +123,13 @@ describe('Metadata share cleanup', () => {
         expectToFail: false,
       });
 
-      leavingUserWorkspaceId = data.currentUser.currentUserWorkspace.id;
+      const leavingUserWorkspace = data.currentUser.currentUserWorkspace;
+
+      if (!isDefined(leavingUserWorkspace)) {
+        throw new Error('The signed-up member has no user workspace');
+      }
+
+      leavingUserWorkspaceId = leavingUserWorkspace.id;
 
       janeWorkflowId = await createPrivateWorkflowOwnedBy(
         USER_WORKSPACE_DATA_SEED_IDS.JANE,
