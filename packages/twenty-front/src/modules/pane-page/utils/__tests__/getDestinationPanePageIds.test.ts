@@ -35,16 +35,27 @@ describe('getDestinationPanePageIds', () => {
     ).toEqual({ first: 'new-first', second: 'acme' });
   });
 
-  it('keeps the id of the second pane page that moves to the first pane', () => {
-    expect(
-      getDestinationPanePageIds({
-        currentPanePageHistoryEntry: SPLIT_VIEW_ENTRY,
-        destinationPathname: '/object/company/acme/split/object/person/jane',
-        newPanePageIds: NEW_PANE_PAGE_IDS,
-        isSecondPanePageMovedToFirst: true,
-      }),
-    ).toEqual({ first: 'acme', second: 'new-second' });
-  });
+  it.each([
+    {
+      destinationPathname: '/object/company/acme/split/object/person/jane',
+      panePageIds: { first: 'acme', second: 'new-second' },
+    },
+    {
+      destinationPathname: '/object/company/acme',
+      panePageIds: { first: 'acme', second: null },
+    },
+  ])(
+    'keeps the id of the second pane page that moves to the first pane of $destinationPathname',
+    ({ destinationPathname, panePageIds }) => {
+      expect(
+        getDestinationPanePageIds({
+          currentPanePageHistoryEntry: SPLIT_VIEW_ENTRY,
+          destinationPathname,
+          newPanePageIds: NEW_PANE_PAGE_IDS,
+        }),
+      ).toEqual(panePageIds);
+    },
+  );
 
   it('gives a new page to the same record opened in the other pane', () => {
     expect(

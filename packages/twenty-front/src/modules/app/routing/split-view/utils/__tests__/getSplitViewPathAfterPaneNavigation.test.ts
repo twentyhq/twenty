@@ -2,7 +2,7 @@ import { resolvePath, type To } from 'react-router-dom';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
-import { getSplitViewNavigation } from '@/app/routing/split-view/utils/getSplitViewNavigation';
+import { getSplitViewPathAfterPaneNavigation } from '@/app/routing/split-view/utils/getSplitViewPathAfterPaneNavigation';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 const navigateFromPane = ({
@@ -21,7 +21,7 @@ const navigateFromPane = ({
   );
   assertIsDefinedOrThrow(paneLocations);
 
-  return getSplitViewNavigation({
+  return getSplitViewPathAfterPaneNavigation({
     sourcePanePosition,
     paneLocations,
     destinationLocation: resolvePath(to),
@@ -29,7 +29,7 @@ const navigateFromPane = ({
   });
 };
 
-describe('getSplitViewNavigation', () => {
+describe('getSplitViewPathAfterPaneNavigation', () => {
   it('opens a page clicked in the first pane in the second pane', () => {
     expect(
       navigateFromPane({
@@ -38,11 +38,7 @@ describe('getSplitViewNavigation', () => {
         sourcePanePosition: 'first',
         to: '/object/company/globex',
       }),
-    ).toEqual({
-      to: '/objects/companies/split/object/company/globex?viewId=customers',
-      destinationPanePosition: 'second',
-      isSecondPanePageMovedToFirst: false,
-    });
+    ).toBe('/objects/companies/split/object/company/globex?viewId=customers');
   });
 
   it('moves the second pane page to the first pane when the first pane is a list', () => {
@@ -53,11 +49,7 @@ describe('getSplitViewNavigation', () => {
         sourcePanePosition: 'second',
         to: '/object/person/jane',
       }),
-    ).toEqual({
-      to: '/object/company/acme/split/object/person/jane?tab=notes',
-      destinationPanePosition: 'second',
-      isSecondPanePageMovedToFirst: true,
-    });
+    ).toBe('/object/company/acme/split/object/person/jane?tab=notes');
   });
 
   it('keeps the first pane when it is a record', () => {
@@ -67,11 +59,7 @@ describe('getSplitViewNavigation', () => {
         sourcePanePosition: 'second',
         to: '/object/person/john',
       }),
-    ).toEqual({
-      to: '/object/company/acme/split/object/person/john',
-      destinationPanePosition: 'second',
-      isSecondPanePageMovedToFirst: false,
-    });
+    ).toBe('/object/company/acme/split/object/person/john');
   });
 
   it.each([
@@ -95,11 +83,7 @@ describe('getSplitViewNavigation', () => {
           to: '/object/company/globex',
           shouldStayInPane: true,
         }),
-      ).toEqual({
-        to,
-        destinationPanePosition: sourcePanePosition,
-        isSecondPanePageMovedToFirst: false,
-      });
+      ).toBe(to);
     },
   );
 
@@ -111,11 +95,7 @@ describe('getSplitViewNavigation', () => {
         sourcePanePosition: 'first',
         to: { pathname: '/objects/companies', search: '?viewId=prospects' },
       }),
-    ).toEqual({
-      to: '/objects/companies/split/object/company/acme?viewId=prospects',
-      destinationPanePosition: 'first',
-      isSecondPanePageMovedToFirst: false,
-    });
+    ).toBe('/objects/companies/split/object/company/acme?viewId=prospects');
   });
 
   it('opens the first pane record in the second pane too', () => {
@@ -125,11 +105,7 @@ describe('getSplitViewNavigation', () => {
         sourcePanePosition: 'second',
         to: '/object/company/acme',
       }),
-    ).toEqual({
-      to: '/object/company/acme/split/object/company/acme',
-      destinationPanePosition: 'second',
-      isSecondPanePageMovedToFirst: false,
-    });
+    ).toBe('/object/company/acme/split/object/company/acme');
   });
 
   it('returns null for a destination that is not a pane page', () => {

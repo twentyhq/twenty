@@ -45,6 +45,8 @@ export const syncPanePageHistoryWithRouterState = ({
     panePageHistoryEntry: {
       locationKey: location.key,
       pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
       panePageIds,
     },
   });

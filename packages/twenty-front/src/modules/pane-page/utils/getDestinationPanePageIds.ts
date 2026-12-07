@@ -9,23 +9,20 @@ export const getDestinationPanePageIds = ({
   currentPanePageHistoryEntry,
   destinationPathname,
   newPanePageIds,
-  isSecondPanePageMovedToFirst = false,
 }: {
   currentPanePageHistoryEntry:
     | Pick<PanePageHistoryEntry, 'pathname' | 'panePageIds'>
     | undefined;
   destinationPathname: string | undefined;
   newPanePageIds: { first: string; second: string };
-  isSecondPanePageMovedToFirst?: boolean;
 }): PanePageIds => {
   const destinationPanePathnames = getPanePathnames(destinationPathname);
-  const hasDestinationSecondPane = isDefined(destinationPanePathnames.second);
+  const newSecondPanePageId = isDefined(destinationPanePathnames.second)
+    ? newPanePageIds.second
+    : null;
 
   if (!isDefined(currentPanePageHistoryEntry)) {
-    return {
-      first: INITIAL_PANE_PAGE_IDS.first,
-      second: hasDestinationSecondPane ? newPanePageIds.second : null,
-    };
+    return { first: INITIAL_PANE_PAGE_IDS.first, second: newSecondPanePageId };
   }
 
   const { panePageIds } = currentPanePageHistoryEntry;
@@ -33,21 +30,21 @@ export const getDestinationPanePageIds = ({
     currentPanePageHistoryEntry.pathname,
   );
 
-  if (isSecondPanePageMovedToFirst && isDefined(panePageIds.second)) {
-    return { first: panePageIds.second, second: newPanePageIds.second };
+  const isSecondPanePageKept =
+    destinationPanePathnames.second === currentPanePathnames.second;
+  const secondPanePageId =
+    (isSecondPanePageKept ? panePageIds.second : null) ?? newSecondPanePageId;
+
+  if (destinationPanePathnames.first === currentPanePathnames.first) {
+    return { first: panePageIds.first, second: secondPanePageId };
   }
 
-  const isFirstPanePageKept =
-    destinationPanePathnames.first === currentPanePathnames.first;
-  const isSecondPanePageKept =
-    isDefined(panePageIds.second) &&
-    destinationPanePathnames.second === currentPanePathnames.second;
-  const destinationSecondPanePageId = isSecondPanePageKept
-    ? panePageIds.second
-    : newPanePageIds.second;
+  const isSecondPanePageMovedToFirst =
+    destinationPanePathnames.first === currentPanePathnames.second;
 
-  return {
-    first: isFirstPanePageKept ? panePageIds.first : newPanePageIds.first,
-    second: hasDestinationSecondPane ? destinationSecondPanePageId : null,
-  };
+  if (isSecondPanePageMovedToFirst && isDefined(panePageIds.second)) {
+    return { first: panePageIds.second, second: newSecondPanePageId };
+  }
+
+  return { first: newPanePageIds.first, second: secondPanePageId };
 };

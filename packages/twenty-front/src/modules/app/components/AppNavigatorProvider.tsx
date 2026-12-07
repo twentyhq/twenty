@@ -7,8 +7,6 @@ import {
   AppNavigatorContext,
 } from '@/app/contexts/AppNavigatorContext';
 import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
-import { getPaneNavigation } from '@/app/routing/split-view/utils/getPaneNavigation';
-import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setPendingPanePageNavigation } from '@/pane-page/utils/setPendingPanePageNavigation';
 
 type AppNavigatorProviderProps = {
@@ -29,8 +27,6 @@ export const AppNavigatorProvider = ({
       shouldReplace,
       preventScrollReset,
       onDestinationPageInitialization,
-      sourcePanePosition,
-      shouldStayInPane,
     }: {
       to: To;
       state: unknown;
@@ -39,24 +35,15 @@ export const AppNavigatorProvider = ({
       onDestinationPageInitialization:
         | OnDestinationPageInitialization
         | undefined;
-      sourcePanePosition: PanePosition | undefined;
-      shouldStayInPane: boolean | undefined;
     }) => {
-      const paneNavigation = getPaneNavigation({
-        currentLocation: router.state.location,
-        to,
-        sourcePanePosition,
-        shouldStayInPane,
-      });
-
       const destinationPageId = setPendingPanePageNavigation({
         store,
-        ...paneNavigation,
+        to,
       });
 
       onDestinationPageInitialization?.(destinationPageId);
 
-      void router.navigate(paneNavigation.to, {
+      void router.navigate(to, {
         replace: shouldReplace,
         state,
         preventScrollReset,
@@ -72,8 +59,6 @@ export const AppNavigatorProvider = ({
           preventScrollReset: options?.preventScrollReset,
           onDestinationPageInitialization:
             options?.onDestinationPageInitialization,
-          sourcePanePosition: options?.sourcePanePosition,
-          shouldStayInPane: options?.shouldStayInPane,
         }),
       replace: (to, state, options) =>
         navigate({
@@ -83,8 +68,6 @@ export const AppNavigatorProvider = ({
           preventScrollReset: options?.preventScrollReset,
           onDestinationPageInitialization:
             options?.onDestinationPageInitialization,
-          sourcePanePosition: options?.sourcePanePosition,
-          shouldStayInPane: options?.shouldStayInPane,
         }),
     };
   }, [router, store]);
