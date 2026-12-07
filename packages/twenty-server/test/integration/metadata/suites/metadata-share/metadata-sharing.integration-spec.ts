@@ -7,13 +7,11 @@ import {
   deleteCoreWorkflows,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
-import {
-  findWorkflowSharing,
-  shareWorkflow,
-  shareWorkflowWithMember,
-  unshareWorkflow,
-  unshareWorkflowWithMember,
-} from 'test/integration/metadata/suites/metadata-share/utils/metadata-sharing.util';
+import { findWorkflowSharing } from 'test/integration/metadata/suites/metadata-share/utils/find-workflow-sharing.util';
+import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
+import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
+import { unshareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow.util';
+import { unshareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow-with-member.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
