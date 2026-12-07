@@ -58,6 +58,31 @@ describe('getConnectionInputProperties', () => {
     ]);
   });
 
+  it('reports a variable on an enclosing object as the connection value', () => {
+    expect(
+      getConnectionInputProperties({
+        inputSchema: [
+          {
+            type: 'object',
+            properties: {
+              options: {
+                type: 'object',
+                properties: { sender: { type: 'connection' } },
+              },
+            },
+          },
+        ],
+        input: { options: '{{trigger.options}}' },
+      }),
+    ).toEqual([
+      {
+        propertyPath: ['options', 'sender'],
+        connectionProviderUniversalIdentifier: undefined,
+        value: '{{trigger.options}}',
+      },
+    ]);
+  });
+
   it('returns nothing without an object input schema', () => {
     expect(
       getConnectionInputProperties({ inputSchema: undefined, input: {} }),

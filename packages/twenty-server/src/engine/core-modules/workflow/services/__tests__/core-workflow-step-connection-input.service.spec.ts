@@ -231,6 +231,31 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     ).rejects.toBeInstanceOf(WorkflowVersionStepException);
   });
 
+  it('rejects a variable on an object enclosing a connection input', async () => {
+    const { service } = buildService({ connectedAccount: USER_ACCOUNT });
+    const step = buildStep({ sender: CONNECTION_ID });
+
+    await expect(
+      service.assertConnectionInputsAreUsableOrThrow({
+        workspaceId: WORKSPACE_ID,
+        previousSteps: null,
+        steps: [
+          {
+            ...step,
+            settings: {
+              ...step.settings,
+              input: {
+                ...step.settings.input,
+                logicFunctionInput: { options: '{{trigger.options}}' },
+              },
+            },
+          },
+        ],
+        requesterUserWorkspaceId: REQUESTER_ID,
+      }),
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
+  });
+
   it("lets another member edit a step that keeps someone else's connection", async () => {
     const { service, connectedAccountRepository } = buildService({
       connectedAccount: { ...USER_ACCOUNT, userWorkspaceId: 'someone-else' },
