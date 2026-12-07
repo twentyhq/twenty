@@ -4,8 +4,11 @@ import { type ServedGeo } from '@/partners-marketplace/served-geos';
 // river down to the Gulf, then the Florida Straits. A box here once put
 // Austin and Houston in LATAM.
 const mexicoBorderLatitude = (longitude: number): number => {
-  if (longitude < -108) {
+  if (longitude < -114.8) {
     return 32.5;
+  }
+  if (longitude < -111) {
+    return 31.3 + ((longitude + 111) / (-114.8 + 111)) * (32.5 - 31.3);
   }
   if (longitude < -106.5) {
     return 31.3;

@@ -405,6 +405,7 @@ export function createDotGlobeSession(
       const tag = tagRefs.current[index];
       if (!isDefined(element)) return;
       if (!entry.inView) {
+        shown[index] = 0;
         element.style.display = 'none';
         return;
       }

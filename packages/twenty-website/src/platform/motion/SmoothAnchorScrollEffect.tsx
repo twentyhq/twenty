@@ -41,7 +41,9 @@ export function SmoothAnchorScrollEffect() {
       if (target instanceof HTMLElement) {
         target.focus({ preventScroll: true });
       }
-      window.history.pushState(null, '', `#${hash}`);
+      if (window.location.hash !== `#${hash}`) {
+        window.history.pushState(null, '', `#${hash}`);
+      }
     };
 
     document.addEventListener('click', handleClick);

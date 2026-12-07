@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type MarketplacePartner } from '@/partners-marketplace/marketplace-partner';
+import { titleCaseFallback } from '@/partners-marketplace/title-case-fallback';
 import {
   buildSchemeDeclarations,
   color,
@@ -181,7 +182,7 @@ export function PartnersGlobe({
           {
             slug: partner.slug,
             name: partner.name,
-            city: partner.city || partner.country,
+            city: partner.city || titleCaseFallback(partner.country ?? ''),
             markUrl: partner.profilePictureUrl,
             latitude,
             longitude,

@@ -28,6 +28,6 @@ export const resolvePartnerCoordinates = (
     (isDefined(cityKey)
       ? PARTNER_PLACE_COORDINATES.cities[cityKey]
       : PARTNER_PLACE_COORDINATES.countries[countryKey]) ??
-    (isDefined(regions[0]) ? REGION_CENTER[regions[0]] : null)
+    (isDefined(regions[0]) ? (REGION_CENTER[regions[0]] ?? null) : null)
   );
 };
