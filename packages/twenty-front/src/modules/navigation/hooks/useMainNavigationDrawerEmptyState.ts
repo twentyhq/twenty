@@ -1,5 +1,4 @@
 import { NavigationMenuItemType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
@@ -57,12 +56,9 @@ export const useMainNavigationDrawerEmptyState = () => {
 
   const isActiveTabContentEmpty = isNavigationMenuTabContentEmpty({
     topLevelItems,
-    sections: sections.filter(
-      (section) =>
-        !isDefined(section.builtInSectionKey) ||
-        isBuiltInSectionAvailable(section.builtInSectionKey),
-    ),
-    visibleNavigationMenuItems: workspaceNavigationMenuItems.filter((item) =>
+    sections,
+    navigationMenuItems: workspaceNavigationMenuItems,
+    isItemReadable: (item) =>
       isNavigationMenuItemReadable({
         item,
         permissionFlagMap,
@@ -70,7 +66,7 @@ export const useMainNavigationDrawerEmptyState = () => {
         views,
         objectPermissionsByObjectMetadataId,
       }),
-    ),
+    isBuiltInSectionAvailable,
   });
 
   const shouldShowEmptyState =

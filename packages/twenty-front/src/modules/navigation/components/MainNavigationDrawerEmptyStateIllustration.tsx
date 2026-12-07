@@ -5,20 +5,12 @@ import { MainNavigationDrawerEmptyStateIllustrationEmptySlots } from '@/navigati
 import { MainNavigationDrawerEmptyStateIllustrationPadlock } from '@/navigation/components/MainNavigationDrawerEmptyStateIllustrationPadlock';
 import { MainNavigationDrawerEmptyStateIllustrationPlusDisc } from '@/navigation/components/MainNavigationDrawerEmptyStateIllustrationPlusDisc';
 import { MainNavigationDrawerEmptyStateIllustrationSticker } from '@/navigation/components/MainNavigationDrawerEmptyStateIllustrationSticker';
-import { MAIN_NAVIGATION_DRAWER_EMPTY_STATE_ILLUSTRATION_TOP_FACE_TRANSFORM } from '@/navigation/constants/MainNavigationDrawerEmptyStateIllustrationTopFaceTransform';
 
 type MainNavigationDrawerEmptyStateIllustrationProps = {
   isLocked: boolean;
 };
 
 const OUTLINE_WIDTH = 1.4;
-
-const SLAB_TOP_FACE_PATH = 'M0 0 L25.98 15 L-17.32 40 L-43.3 25 Z';
-const SLAB_LEFT_FACE_PATH = 'M-43.3 25 L-17.32 40 V46 L-43.3 31 Z';
-const SLAB_RIGHT_FACE_PATH = 'M-17.32 40 L25.98 15 V21 L-17.32 46 Z';
-
-const LOCKED_VIEW_BOX = '-60.06 -21.4 102.8 84.1';
-const UNLOCKED_VIEW_BOX = '-50.9 -21.4 102.8 84.1';
 
 export const MainNavigationDrawerEmptyStateIllustration = ({
   isLocked,
@@ -35,7 +27,7 @@ export const MainNavigationDrawerEmptyStateIllustration = ({
     <svg
       width="88"
       height="72"
-      viewBox={isLocked ? LOCKED_VIEW_BOX : UNLOCKED_VIEW_BOX}
+      viewBox={isLocked ? '-60.06 -21.4 102.8 84.1' : '-50.9 -21.4 102.8 84.1'}
       aria-hidden="true"
     >
       <defs>
@@ -56,14 +48,10 @@ export const MainNavigationDrawerEmptyStateIllustration = ({
         fillColor={theme.background.secondary}
       />
       <g stroke={ink} strokeWidth={OUTLINE_WIDTH} strokeLinejoin="round">
-        <path d={SLAB_LEFT_FACE_PATH} fill={dots} />
-        <path d={SLAB_RIGHT_FACE_PATH} fill={dots} />
-        <path d={SLAB_TOP_FACE_PATH} fill={tint} />
-        <g
-          transform={
-            MAIN_NAVIGATION_DRAWER_EMPTY_STATE_ILLUSTRATION_TOP_FACE_TRANSFORM
-          }
-        >
+        <path d="M-43.3 25 L-17.32 40 V46 L-43.3 31 Z" fill={dots} />
+        <path d="M-17.32 40 L25.98 15 V21 L-17.32 46 Z" fill={dots} />
+        <path d="M0 0 L25.98 15 L-17.32 40 L-43.3 25 Z" fill={tint} />
+        <g transform="matrix(0.866 0.5 -0.866 0.5 0 0)">
           <rect
             x="3.5"
             y="3.5"

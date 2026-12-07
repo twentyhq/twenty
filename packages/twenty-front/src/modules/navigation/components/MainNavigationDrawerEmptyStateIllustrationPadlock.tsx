@@ -3,17 +3,18 @@ type MainNavigationDrawerEmptyStateIllustrationPadlockProps = {
   fillColor: string;
 };
 
-const PADLOCK_TRANSFORM = 'translate(0 10.5)';
-const PADLOCK_SHACKLE_PATH = 'M10.5 19 V14 a4.5 4.5 0 0 1 9 0 V19';
-
 export const MainNavigationDrawerEmptyStateIllustrationPadlock = ({
   inkColor,
   fillColor,
 }: MainNavigationDrawerEmptyStateIllustrationPadlockProps) => (
-  <g transform={PADLOCK_TRANSFORM} strokeWidth="1.2">
-    <path d={PADLOCK_SHACKLE_PATH} fill="none" strokeWidth="4.2" />
+  <g transform="translate(0 10.5)" strokeWidth="1.2">
     <path
-      d={PADLOCK_SHACKLE_PATH}
+      d="M10.5 19 V14 a4.5 4.5 0 0 1 9 0 V19"
+      fill="none"
+      strokeWidth="4.2"
+    />
+    <path
+      d="M10.5 19 V14 a4.5 4.5 0 0 1 9 0 V19"
       fill="none"
       stroke={fillColor}
       strokeWidth="1.8"

@@ -1,20 +1,37 @@
+import { filterReadableNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterReadableNavigationMenuItems';
+import { groupNavigationMenuItemsByContainer } from '@/navigation-menu-item/common/utils/groupNavigationMenuItemsByContainer';
 import { isNavigationMenuItemBuiltInSection } from '@/navigation-menu-item/common/utils/isNavigationMenuItemBuiltInSection';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
-export const isNavigationMenuTabContentEmpty = ({
+type TabContentItem = Pick<
+  NavigationMenuItem,
+  'id' | 'type' | 'userWorkspaceId' | 'parentId'
+>;
+
+export const isNavigationMenuTabContentEmpty = <TItem extends TabContentItem>({
   topLevelItems,
   sections,
-  visibleNavigationMenuItems,
+  navigationMenuItems,
+  isItemReadable,
+  isBuiltInSectionAvailable,
 }: {
   topLevelItems: Pick<NavigationMenuItem, 'id'>[];
   sections: Pick<NavigationMenuItem, 'id' | 'type' | 'builtInSectionKey'>[];
-  visibleNavigationMenuItems: Pick<NavigationMenuItem, 'parentId'>[];
+  navigationMenuItems: TItem[];
+  isItemReadable: (item: TItem) => boolean;
+  isBuiltInSectionAvailable: (
+    builtInSectionKey: string | null | undefined,
+  ) => boolean;
 }) =>
   topLevelItems.length === 0 &&
-  sections.every(
-    (section) =>
-      !isNavigationMenuItemBuiltInSection(section) &&
-      !visibleNavigationMenuItems.some(
-        (navigationMenuItem) => navigationMenuItem.parentId === section.id,
-      ),
+  sections.every((section) =>
+    isNavigationMenuItemBuiltInSection(section)
+      ? !isBuiltInSectionAvailable(section.builtInSectionKey)
+      : filterReadableNavigationMenuItems({
+          ...groupNavigationMenuItemsByContainer({
+            items: navigationMenuItems,
+            containerId: section.id,
+          }),
+          isItemReadable,
+        }).filteredTopLevelItems.length === 0,
   );
