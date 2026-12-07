@@ -806,6 +806,11 @@ msgstr "{count, plural, one {مثلاً {example} برای # رقم اعشار} 
 msgid "{count} on {objectLabel}"
 msgstr "{count} در {objectLabel}"
 
+#. js-lingui-id: giedSz
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
+msgid "{count} recipients"
+msgstr ""
+
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
@@ -922,7 +927,7 @@ msgstr "{fieldCount} فیلد در {recordLabel}"
 #. js-lingui-id: 0YGlR0
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "{fieldLabel} · Visibility"
-msgstr ""
+msgstr "{fieldLabel} · قابلیت مشاهده"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1309,6 +1314,11 @@ msgstr "{remainingCount} مورد دیگر"
 msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
 msgstr "{remainingDraftCount, plural, =0 {پس از این مورد، پیش‌نویس دیگری وجود ندارد} one {# پیش‌نویس دیگر پس از این مورد} other {# پیش‌نویس دیگر پس از این مورد}}"
 
+#. js-lingui-id: KhH13M
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
+msgid "{removedChips} removed."
+msgstr ""
+
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
 msgid "{retentionInDays, plural, one {# day} other {# days}}"
@@ -1404,6 +1414,11 @@ msgstr "{seconds, plural, one {# ثانیه} other {# ثانیه}}"
 #: src/modules/settings/applications/components/SettingsApplicationContentItemCell.tsx
 msgid "{seconds} s"
 msgstr "{seconds} ثانیه"
+
+#. js-lingui-id: QZl82y
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
+msgid "{selectedChips} selected. Press Backspace to remove."
+msgstr ""
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -2766,7 +2781,7 @@ msgstr "افزودن شیء"
 #. js-lingui-id: 29u7J1
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Add objects, views or links to this tab."
-msgstr ""
+msgstr "به این زبانه اشیا، نماها یا پیوندها اضافه کنید."
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -18428,7 +18443,7 @@ msgstr "به {host} اجازه دهید از میکروفون و دوربین ش
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
-msgstr ""
+msgstr "به سازندگان اجازه دهید گردش‌کارهای خصوصی خود را با سایر اعضا به اشتراک بگذارند."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19193,7 +19208,7 @@ msgstr "کم"
 #. js-lingui-id: fTiISP
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
-msgstr ""
+msgstr "حروف کوچک، ارقام و خط تیرهٔ تکی، حداکثر تا {SKILL_NAME_MAX_LENGTH} نویسه"
 
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -19894,7 +19909,7 @@ msgstr "تولید فایل فراداده ناموفق بود"
 #. js-lingui-id: xbtLNg
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Metadata sharing"
-msgstr ""
+msgstr "اشتراک‌گذاری فراداده"
 
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -20464,7 +20479,7 @@ msgstr "نماهای فهرست‌نشده من"
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
-msgstr ""
+msgstr "مهارت من"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25972,10 +25987,11 @@ msgid "Remove"
 msgstr "حذف"
 
 #. js-lingui-id: w61W3L
+#. placeholder {0}: aiChatChannel.name
 #. placeholder {0}: file.name
 #. placeholder {0}: recipient.address
-#: src/modules/activities/emails/recipients/components/EmailRecipientsFieldChip.tsx
-#: src/modules/activities/emails/recipients/components/EmailRecipientsReadonlyFields.tsx
+#: src/modules/activities/emails/recipients/components/EmailRecipientChip.tsx
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/file/components/AttachmentChip.tsx
 msgid "Remove {0}"
 msgstr "حذف {0}"
@@ -25992,12 +26008,18 @@ msgstr "آیتم منوی پیمایش {0} حذف شود؟"
 msgid "Remove {0} navigation menu items?"
 msgstr "{0} مورد از آیتم‌های منوی ناوبری حذف شوند؟"
 
+#. js-lingui-id: gFKU0p
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
+msgid "Remove {assistantName}"
+msgstr ""
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
-msgstr ""
+msgstr "حذف {fileName}"
 
 #. js-lingui-id: HND1q3
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "حذف {label}"
@@ -26699,7 +26721,7 @@ msgstr "تلاش مجدد در صورت شکست"
 #: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
 #: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
 msgid "Retry or remove the attachments that failed to upload."
-msgstr ""
+msgstr "پیوست‌هایی را که بارگذاری نشدند دوباره امتحان کنید یا حذف کنید."
 
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
@@ -26709,7 +26731,7 @@ msgstr "تلاش مجدد برای جستجو"
 #. js-lingui-id: rVmBkI
 #: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
 msgid "Retry uploading {fileName}"
-msgstr ""
+msgstr "بارگذاری دوباره {fileName}"
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -30814,7 +30836,7 @@ msgstr "نام زبانه"
 #. js-lingui-id: UXAPev
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Tab not shared"
-msgstr ""
+msgstr "زبانه به اشتراک گذاشته نشده است"
 
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -31363,6 +31385,11 @@ msgstr "تعداد واحدهای کامل از تاریخ اول تا تاری�
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The number rounded to a number of decimals."
 msgstr "عدد گرد شده به تعداد مشخصی رقم اعشار."
+
+#. js-lingui-id: EuJ6FX
+#: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
+msgid "The options could not be loaded"
+msgstr ""
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
@@ -34080,7 +34107,7 @@ msgstr "یک فایل یا تصویر بارگذاری کنید"
 #. js-lingui-id: b3Thhd
 #: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
 msgid "Upload failed"
-msgstr ""
+msgstr "بارگذاری ناموفق بود"
 
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34137,7 +34164,7 @@ msgstr "محتوای بارگذاری‌شده بیش از حد بزرگ است.
 #: src/modules/chat/components/ChatAttachmentTileFooter.tsx
 #: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
 msgid "Uploading {fileName}"
-msgstr ""
+msgstr "در حال بارگذاری {fileName}"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34332,7 +34359,7 @@ msgstr "فقط از حرف، عدد و خط تیره استفاده کنید. ب
 #. js-lingui-id: RI6tlE
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Use lowercase letters, digits and single hyphens"
-msgstr ""
+msgstr "از حروف کوچک، ارقام و خط تیرهٔ تکی استفاده کنید"
 
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
@@ -34937,7 +34964,7 @@ msgstr "محدودیت نمایش"
 #. js-lingui-id: xrIwdi
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Visibility rules hide this tab's content from your role."
-msgstr ""
+msgstr "قوانین نمایش، محتوای این زبانه را از نقش شما پنهان می‌کنند."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -36306,7 +36333,7 @@ msgstr "شما مجوز مشاهده این ویجت را ندارید"
 #. js-lingui-id: hLKKlJ
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
-msgstr ""
+msgstr "به هیچ‌چیز در این زبانه دسترسی ندارید."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

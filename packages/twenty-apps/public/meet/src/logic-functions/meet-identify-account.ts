@@ -29,6 +29,7 @@ export const meetIdentifyAccountHandler = async ({
   return {
     externalAccountId: userInfo.sub,
     ...(isNonEmptyString(userInfo.email) ? { handle: userInfo.email } : {}),
+    ...(isNonEmptyString(userInfo.name) ? { name: userInfo.name } : {}),
   };
 };
 
@@ -36,7 +37,7 @@ export default defineLogicFunction({
   universalIdentifier: MEET_IDENTIFY_ACCOUNT_UNIVERSAL_IDENTIFIER,
   name: 'meet-identify-account',
   description:
-    'Returns the Google account id behind a connection, so a reconnect cannot switch it to another Google account.',
+    'Returns the Google account id behind a connection, so a reconnect cannot switch it to another Google account, and the name the connection is shown under.',
   timeoutSeconds: 10,
   handler: meetIdentifyAccountHandler,
 });

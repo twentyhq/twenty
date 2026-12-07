@@ -18,10 +18,11 @@ describe('meetIdentifyAccountHandler', () => {
     vi.clearAllMocks();
   });
 
-  it('should return the Google account id and email of the token', async () => {
+  it('should return the Google account id, email and name of the token', async () => {
     vi.mocked(fetchMeetJson).mockResolvedValue({
       sub: '1234567890',
       email: 'jane@example.com',
+      name: 'Jane Doe',
     });
 
     await expect(
@@ -29,6 +30,7 @@ describe('meetIdentifyAccountHandler', () => {
     ).resolves.toEqual({
       externalAccountId: '1234567890',
       handle: 'jane@example.com',
+      name: 'Jane Doe',
     });
 
     expect(fetchMeetJson).toHaveBeenCalledExactlyOnceWith({
@@ -37,7 +39,7 @@ describe('meetIdentifyAccountHandler', () => {
     });
   });
 
-  it('should return only the account id when Google returns no email', async () => {
+  it('should return only the account id when Google returns no email or name', async () => {
     vi.mocked(fetchMeetJson).mockResolvedValue({ sub: '1234567890' });
 
     await expect(

@@ -5,6 +5,7 @@ import { TEXTAREA_PROP_DESCRIPTIONS } from './textareaPropDescriptions';
 import { INPUT_GROUP_PROP_DESCRIPTIONS } from './inputGroupPropDescriptions';
 import { FORM_FIELD_ROW_PROP_DESCRIPTIONS } from './formFieldRowPropDescriptions';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
+import { CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS } from './chipsComboboxPartPropDescriptions';
 import { COUNTRY_SELECT_PROP_DESCRIPTIONS } from './countrySelectPropDescriptions';
 import { COUNTRY_SELECT_PART_PROP_DESCRIPTIONS } from './countrySelectPartPropDescriptions';
 import { CURRENCY_PICKER_PART_PROP_DESCRIPTIONS } from './currencyPickerPartPropDescriptions';
@@ -606,6 +607,18 @@ export const DOCUMENTED_COMPONENTS = [
     },
   },
   {
+    name: 'ChipsCombobox',
+    source: 'primitives/input/ChipsCombobox/ChipsCombobox.tsx',
+    entryPoint: 'twenty-ui/primitives/input',
+    slug: 'input/chips-combobox',
+    parts: ['Root', 'Chip', 'Input'],
+    partPropDescriptions: CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS,
+    partPropDefaults: {
+      Root: { disabled: 'false', readOnly: 'false' },
+      Chip: { isInvalid: 'false', selectOnClick: 'true', maxWidth: '240' },
+    },
+  },
+  {
     name: 'Select',
     source: 'primitives/input/Select/Select.tsx',
     entryPoint: 'twenty-ui/primitives/input',
@@ -943,7 +956,7 @@ export const DOCUMENTED_COMPONENTS = [
         'Text naming the separator. Supplied and localized by the caller.',
       labelPosition:
         'Place the label between two lines or at the end of one line.',
-      tone: 'Neutral divider or red marker with a thicker rule.',
+      tone: 'Neutral divider, accent marker, or red marker with a thicker rule.',
       hasStartMarker: 'Show a decorative cap at the beginning of the rule.',
     },
     propDefaults: {

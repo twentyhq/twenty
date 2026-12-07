@@ -18,6 +18,7 @@ const buildExecutionContext = (
   initiator: MEMBER_INITIATOR,
   workflowId: 'workflow-id',
   workflowName: 'Churn win-back',
+  application: { id: 'application-id' },
   ...overrides,
 });
 
@@ -27,7 +28,7 @@ describe('buildWorkflowActorMetadata', () => {
       source: FieldActorSource.WORKFLOW,
       name: 'Churn win-back',
       workspaceMemberId: null,
-      context: { workflowId: 'workflow-id' },
+      context: { workflowId: 'workflow-id', applicationId: 'application-id' },
     });
   });
 
