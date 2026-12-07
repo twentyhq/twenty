@@ -65,13 +65,15 @@ export const FieldVisibilitySettings = ({
       conditionalAvailability={field.conditionalAvailability}
       filterFields={filterFields}
       onConditionalAvailabilityChange={(conditionalAvailability) =>
-        updateFieldVisibility(field.fieldMetadataItem.id, {
+        updateFieldVisibility({
+          fieldMetadataId: field.fieldMetadataItem.id,
           conditionalAvailability,
         })
       }
       isHidden={!field.isVisible}
       onHiddenChange={(isHidden) =>
-        updateFieldVisibility(field.fieldMetadataItem.id, {
+        updateFieldVisibility({
+          fieldMetadataId: field.fieldMetadataItem.id,
           isVisible: !isHidden,
         })
       }

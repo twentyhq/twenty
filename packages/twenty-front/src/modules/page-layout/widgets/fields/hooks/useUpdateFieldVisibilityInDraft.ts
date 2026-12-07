@@ -11,7 +11,9 @@ type UseUpdateFieldVisibilityInDraftParams = {
   widgetId: string;
 };
 
-type FieldVisibilityUpdate = Partial<
+type UpdateFieldVisibilityParams = {
+  fieldMetadataId: string;
+} & Partial<
   Pick<FieldsWidgetGroupField, 'isVisible' | 'conditionalAvailability'>
 >;
 
@@ -38,7 +40,7 @@ export const useUpdateFieldVisibilityInDraft = ({
   const store = useStore();
 
   const updateFieldVisibility = useCallback(
-    (fieldMetadataId: string, update: FieldVisibilityUpdate) => {
+    ({ fieldMetadataId, ...update }: UpdateFieldVisibilityParams) => {
       const updateField = (field: FieldsWidgetGroupField) =>
         field.fieldMetadataItem.id === fieldMetadataId
           ? { ...field, ...update }
