@@ -1,4 +1,7 @@
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+
 import { MoveViewIsPrivateOverridesToColumnSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-slow-1796657222157-move-view-is-private-overrides-to-column';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 jest.useRealTimers();
@@ -15,8 +18,14 @@ type ApplicationViewRow = ViewPrivacyRow & {
 };
 
 describe('2-71 slow instance command 1796657222157 - move view isPrivate overrides to the column (integration)', () => {
-  const command = new MoveViewIsPrivateOverridesToColumnSlowInstanceCommand();
+  let command: MoveViewIsPrivateOverridesToColumnSlowInstanceCommand;
   let originalRows: ViewPrivacyRow[] = [];
+
+  beforeAll(() => {
+    command = new MoveViewIsPrivateOverridesToColumnSlowInstanceCommand(
+      getAppProviderByClassName<WorkspaceCacheService>('WorkspaceCacheService'),
+    );
+  });
 
   const findApplicationViews = async (
     count: number,

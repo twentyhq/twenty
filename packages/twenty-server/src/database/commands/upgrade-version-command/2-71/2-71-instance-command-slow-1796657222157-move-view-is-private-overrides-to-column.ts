@@ -2,11 +2,16 @@ import { type DataSource, type QueryRunner } from 'typeorm';
 
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/slow-instance-command.interface';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+type WorkspaceIdRow = { workspaceId: string };
 
 @RegisteredInstanceCommand('2.71.0', 1796657222157, { type: 'slow' })
 export class MoveViewIsPrivateOverridesToColumnSlowInstanceCommand
   implements SlowInstanceCommand
 {
+  constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
+
   async runDataMigration(dataSource: DataSource): Promise<void> {
     await dataSource.query(
       `UPDATE "core"."view" AS "view" SET
@@ -49,6 +54,16 @@ export class MoveViewIsPrivateOverridesToColumnSlowInstanceCommand
           )
         )`,
     );
+
+    const viewWithOverridesRows: WorkspaceIdRow[] = await dataSource.query(
+      `SELECT DISTINCT "workspaceId"
+        FROM "core"."view"
+        WHERE jsonb_typeof("overrides") = 'object'`,
+    );
+
+    for (const { workspaceId } of viewWithOverridesRows) {
+      await this.workspaceCacheService.flush(workspaceId, ['flatViewMaps']);
+    }
   }
 
   public async up(_queryRunner: QueryRunner): Promise<void> {
