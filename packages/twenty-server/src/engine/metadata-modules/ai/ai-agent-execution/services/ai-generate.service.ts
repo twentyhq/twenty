@@ -75,7 +75,6 @@ export class AiGenerateService {
 
     assertAgentResponseFormatHasOutputFieldsOrThrow(responseFormat);
 
-    // a call without an application belongs to the workspace custom application
     const { flatApplication: application, grantRoleId } =
       await this.applicationGrantRoleLookupService.findApplicationAndGrantRoleIdOrThrow(
         { workspaceId: workspace.id, applicationId: callerApplication?.id },
