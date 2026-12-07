@@ -17,13 +17,10 @@ import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handl
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceInternalImportService } from 'src/engine/core-modules/workspace/services/workspace-internal-import.service';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
-import {
-  RecordValidationRuleException,
-  RecordValidationRuleExceptionCode,
-} from 'src/engine/metadata-modules/validation-rule/exceptions/record-validation-rule.exception';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { isDuplicateEntryError } from 'src/engine/twenty-orm/utils/is-duplicate-entry-error.util';
+import { shouldCaptureException } from 'src/engine/utils/global-exception-handler.util';
 import { CONTACTS_CREATION_BATCH_SIZE } from 'src/modules/contact-creation-manager/constants/contacts-creation-batch-size.constant';
 import { CreateCompanyService } from 'src/modules/contact-creation-manager/services/create-company.service';
 import { CreatePersonService } from 'src/modules/contact-creation-manager/services/create-person.service';
@@ -221,12 +218,7 @@ export class CreateCompanyAndPersonService {
           return { hasHitDuplicateEntry: true };
         }
 
-        const isValidationRuleViolation =
-          error instanceof RecordValidationRuleException &&
-          error.code ===
-            RecordValidationRuleExceptionCode.VALIDATION_RULE_VIOLATION;
-
-        if (!isValidationRuleViolation) {
+        if (shouldCaptureException(error)) {
           this.exceptionHandlerService.captureExceptions([error], {
             workspace: {
               id: workspaceId,
