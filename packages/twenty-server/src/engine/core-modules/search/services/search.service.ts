@@ -37,12 +37,9 @@ import {
 import { type RecordsWithObjectMetadataItem } from 'src/engine/core-modules/search/types/records-with-object-metadata-item.type';
 import { type SearchCursor } from 'src/engine/core-modules/search/types/search-cursor.type';
 import { compareSearchRecords } from 'src/engine/core-modules/search/utils/compare-search-records';
-import {
-  computeSearchCursorFilter,
-  type SearchCursorFilter,
-} from 'src/engine/core-modules/search/utils/compute-search-cursor-filter';
 import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/decode-search-cursor-or-throw';
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
+import { getObjectPriorityRank } from 'src/engine/core-modules/search/utils/get-object-priority-rank';
 import { hasCjkCharacters } from 'src/engine/core-modules/search/utils/has-cjk-characters';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -318,14 +315,15 @@ export class SearchService {
     filter: ObjectRecordFilterInput;
     after?: string;
   }) {
-    const cursorFilter = isNonEmptyString(after)
-      ? computeSearchCursorFilter({
-          cursor: decodeSearchCursorOrThrow(after),
-          objectNameSingular: flatObjectMetadata.nameSingular,
-        })
+    const cursor = isNonEmptyString(after)
+      ? decodeSearchCursorOrThrow(after)
       : undefined;
 
-    if (cursorFilter?.type === 'excludeObject') {
+    if (
+      isDefined(cursor) &&
+      getObjectPriorityRank(flatObjectMetadata.nameSingular) >
+        getObjectPriorityRank(cursor.lastObjectNameSingular)
+    ) {
       return [];
     }
 
@@ -368,7 +366,8 @@ export class SearchService {
     const tsRankExpr = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
 
     const cursorWhereCondition = this.computeCursorWhereCondition({
-      cursorFilter,
+      cursor,
+      objectNameSingular: flatObjectMetadata.nameSingular,
       tsRankExpr,
       tsRankCDExpr,
     });
@@ -552,19 +551,25 @@ export class SearchService {
   }
 
   computeCursorWhereCondition({
-    cursorFilter,
+    cursor,
+    objectNameSingular,
     tsRankExpr,
     tsRankCDExpr,
   }: {
-    cursorFilter?: SearchCursorFilter;
+    cursor?: SearchCursor;
+    objectNameSingular: string;
     tsRankExpr: string;
     tsRankCDExpr: string;
   }) {
-    if (cursorFilter?.type !== 'includeRecordsAfterRanks') {
+    if (
+      !isDefined(cursor) ||
+      getObjectPriorityRank(objectNameSingular) <
+        getObjectPriorityRank(cursor.lastObjectNameSingular)
+    ) {
       return undefined;
     }
 
-    const { lastRanks, rankTies } = cursorFilter;
+    const { lastRanks, lastObjectNameSingular, lastRecordId } = cursor;
 
     return new Brackets((qb) => {
       qb.where(`${tsRankCDExpr} < :tsRankCDLt`, {
@@ -580,7 +585,8 @@ export class SearchService {
         }),
       );
 
-      if (rankTies === 'exclude') {
+      // Rank ties are ordered by object name, then record id, as in compareSearchRecords.
+      if (objectNameSingular < lastObjectNameSingular) {
         return;
       }
 
@@ -593,10 +599,8 @@ export class SearchService {
             tsRankEq: lastRanks.tsRank,
           });
 
-          if (rankTies !== 'include') {
-            inner.andWhere('id > :lastRecordId', {
-              lastRecordId: rankTies.afterRecordId,
-            });
+          if (objectNameSingular === lastObjectNameSingular) {
+            inner.andWhere('id > :lastRecordId', { lastRecordId });
           }
         }),
       );
