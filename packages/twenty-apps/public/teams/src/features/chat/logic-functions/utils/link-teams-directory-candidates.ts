@@ -31,6 +31,7 @@ const toTeamsUserLinkDraft = ({
   name: isNonEmptyString(candidate.displayName)
     ? candidate.displayName
     : candidate.teamsUserAadObjectId,
+  email: candidate.email,
   source: TEAMS_USER_LINK_SOURCE.AUTO,
 });
 

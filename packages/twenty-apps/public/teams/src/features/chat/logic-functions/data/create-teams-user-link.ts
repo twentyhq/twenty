@@ -5,6 +5,7 @@ import { type TeamsUserLinkSource } from 'src/features/chat/logic-functions/type
 export const createTeamsUserLink = async ({
   client,
   name,
+  email,
   teamsTenantId,
   teamsUserAadObjectId,
   workspaceMemberId,
@@ -14,6 +15,7 @@ export const createTeamsUserLink = async ({
 }: {
   client: Pick<CoreApiClient, 'mutation'>;
   name?: string;
+  email?: string;
   teamsTenantId: string;
   teamsUserAadObjectId: string;
   workspaceMemberId: string;
@@ -26,6 +28,7 @@ export const createTeamsUserLink = async ({
       __args: {
         data: {
           name,
+          email,
           teamsTenantId,
           teamsUserAadObjectId,
           workspaceMemberId,
