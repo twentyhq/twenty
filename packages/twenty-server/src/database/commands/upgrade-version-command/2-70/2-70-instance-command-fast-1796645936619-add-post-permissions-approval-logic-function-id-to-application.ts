@@ -3,7 +3,7 @@ import { type QueryRunner } from 'typeorm';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/fast-instance-command.interface';
 
-@RegisteredInstanceCommand('2.68.0', 1796399193939)
+@RegisteredInstanceCommand('2.70.0', 1796645936619)
 export class AddPostPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand
   implements FastInstanceCommand
 {

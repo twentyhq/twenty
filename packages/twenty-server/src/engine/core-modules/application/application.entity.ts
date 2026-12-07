@@ -202,7 +202,7 @@ export class ApplicationEntity extends WorkspaceRelatedEntity {
   @Column({ nullable: true, type: 'uuid' })
   @WasIntroducedInUpgrade({
     upgradeCommandName:
-      '2.68.0_AddPostPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand_1796399193939',
+      '2.70.0_AddPostPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand_1796645936619',
   })
   postPermissionsApprovalLogicFunctionId: string | null;
 
