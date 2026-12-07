@@ -4,13 +4,13 @@ import { fieldsWidgetUngroupedFieldsDraftComponentState } from '@/page-layout/st
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { useFieldsWidgetHiddenFields } from '@/page-layout/widgets/fields/hooks/useFieldsWidgetHiddenFields';
 import { type FieldsWidgetGroupField } from '@/page-layout/widgets/fields/types/FieldsWidgetGroup';
+import { filterFieldsWidgetGroupFieldsByConditionalAvailability } from '@/page-layout/widgets/fields/utils/filterFieldsWidgetGroupFieldsByConditionalAvailability';
 import { getHiddenFieldsFromGroups } from '@/page-layout/widgets/fields/utils/getHiddenFieldsFromGroups';
 import { useWidgetVisibilityContext } from '@/page-layout/hooks/useWidgetVisibilityContext';
 import { useWidgetVisibilityFields } from '@/page-layout/hooks/useWidgetVisibilityFields';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useMemo } from 'react';
-import { evaluateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { isDefined } from 'twenty-shared/utils';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
@@ -85,15 +85,11 @@ export const useFieldsWidgetHiddenFieldsForDisplay = ({
       return viewHiddenFields;
     }
 
-    return viewHiddenFields
-      .filter((field) =>
-        evaluateConditionalEvaluationNode({
-          node: field.conditionalAvailability,
-          context: widgetVisibilityContext,
-          fields: widgetVisibilityFields,
-        }),
-      )
-      .map((field, index) => ({ ...field, globalIndex: index }));
+    return filterFieldsWidgetGroupFieldsByConditionalAvailability({
+      groupFields: viewHiddenFields,
+      context: widgetVisibilityContext,
+      fields: widgetVisibilityFields,
+    });
   }, [
     isPageLayoutInEditMode,
     isConditionalAvailabilityEnabled,

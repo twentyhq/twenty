@@ -1,6 +1,6 @@
+import { fieldsWidgetEditorModeDraftComponentState } from '@/page-layout/states/fieldsWidgetEditorModeDraftComponentState';
 import { fieldsWidgetGroupsDraftComponentState } from '@/page-layout/states/fieldsWidgetGroupsDraftComponentState';
 import { fieldsWidgetUngroupedFieldsDraftComponentState } from '@/page-layout/states/fieldsWidgetUngroupedFieldsDraftComponentState';
-import { useFieldsWidgetEditorMode } from '@/page-layout/widgets/fields/hooks/useFieldsWidgetEditorMode';
 import { type FieldsWidgetGroupField } from '@/page-layout/widgets/fields/types/FieldsWidgetGroup';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useStore } from 'jotai';
@@ -19,7 +19,10 @@ export const useUpdateFieldVisibilityInDraft = ({
   pageLayoutId,
   widgetId,
 }: UseUpdateFieldVisibilityInDraftParams) => {
-  const { editorMode } = useFieldsWidgetEditorMode({ pageLayoutId, widgetId });
+  const fieldsWidgetEditorModeDraftState = useAtomComponentStateCallbackState(
+    fieldsWidgetEditorModeDraftComponentState,
+    pageLayoutId,
+  );
 
   const fieldsWidgetGroupsDraftState = useAtomComponentStateCallbackState(
     fieldsWidgetGroupsDraftComponentState,
@@ -41,6 +44,8 @@ export const useUpdateFieldVisibilityInDraft = ({
           ? { ...field, ...update }
           : field;
 
+      const editorMode = store.get(fieldsWidgetEditorModeDraftState)[widgetId];
+
       if (editorMode === 'grouped') {
         store.set(fieldsWidgetGroupsDraftState, (prev) => ({
           ...prev,
@@ -59,7 +64,7 @@ export const useUpdateFieldVisibilityInDraft = ({
       }));
     },
     [
-      editorMode,
+      fieldsWidgetEditorModeDraftState,
       fieldsWidgetGroupsDraftState,
       fieldsWidgetUngroupedFieldsDraftState,
       widgetId,
