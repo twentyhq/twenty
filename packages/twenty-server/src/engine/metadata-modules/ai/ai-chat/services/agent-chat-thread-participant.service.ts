@@ -189,9 +189,6 @@ const EMPTY_OPEN_THREADS_SUMMARY: AgentChatOpenThreadsSummaryDTO = {
   assignedToMeThreadCount: 0,
   assignedThreadCount: 0,
   unassignedThreadCount: 0,
-  hasUnreadOpenThread: false,
-  hasUnreadMentionThread: false,
-  hasUnreadAssignedThread: false,
 };
 
 const PARTICIPANT_COLUMNS = AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES.map(
@@ -640,10 +637,7 @@ export class AgentChatThreadParticipantService {
              COUNT(*) FILTER (WHERE "hasUnresolvedMention")::int AS "mentionThreadCount",
              COUNT(*) FILTER (WHERE "assigneeId" = :summaryWorkspaceMemberId)::int AS "assignedToMeThreadCount",
              COUNT("assigneeId")::int AS "assignedThreadCount",
-             COUNT(*) FILTER (WHERE "assigneeId" IS NULL)::int AS "unassignedThreadCount",
-             COALESCE(BOOL_OR("isUnread"), false) AS "hasUnreadOpenThread",
-             COALESCE(BOOL_OR("isUnread" AND "hasUnresolvedMention"), false) AS "hasUnreadMentionThread",
-             COALESCE(BOOL_OR("isUnread" AND "assigneeId" = :summaryWorkspaceMemberId), false) AS "hasUnreadAssignedThread"
+             COUNT(*) FILTER (WHERE "assigneeId" IS NULL)::int AS "unassignedThreadCount"
            FROM triage_thread`,
           {
             ...readableThreads.getParameters(),

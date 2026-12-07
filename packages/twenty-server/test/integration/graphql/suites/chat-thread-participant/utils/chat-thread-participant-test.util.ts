@@ -124,16 +124,13 @@ type Participant = {
 };
 
 const OPEN_THREADS_SUMMARY = parse(
-  `query OpenThreadsSummary { agentChatOpenThreadsSummary { openThreadCount unreadOpenThreadCount needsInputThreadCount hasUnreadOpenThread hasUnreadMentionThread hasUnreadAssignedThread } }`,
+  `query OpenThreadsSummary { agentChatOpenThreadsSummary { openThreadCount unreadOpenThreadCount needsInputThreadCount } }`,
 );
 
 type OpenThreadsSummary = {
   openThreadCount: number;
   unreadOpenThreadCount: number;
   needsInputThreadCount: number;
-  hasUnreadOpenThread: boolean;
-  hasUnreadMentionThread: boolean;
-  hasUnreadAssignedThread: boolean;
 };
 
 export const findOpenThreadsSummary = async (

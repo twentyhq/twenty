@@ -321,12 +321,6 @@ export default {
             "doneCount": [
                 2
             ],
-            "hasUnreadAssignedToMe": [
-                1
-            ],
-            "hasUnreadOpen": [
-                1
-            ],
             "mentionedCount": [
                 2
             ],
@@ -380,15 +374,6 @@ export default {
             ],
             "assignedToMeThreadCount": [
                 2
-            ],
-            "hasUnreadAssignedThread": [
-                1
-            ],
-            "hasUnreadMentionThread": [
-                1
-            ],
-            "hasUnreadOpenThread": [
-                1
             ],
             "mentionThreadCount": [
                 2

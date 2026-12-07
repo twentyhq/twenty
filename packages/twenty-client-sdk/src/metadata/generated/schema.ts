@@ -77,8 +77,6 @@ export interface AgentChatChannelSummary {
     assignedToMeCount: Scalars['Int']
     channelId: Scalars['UUID']
     doneCount: Scalars['Int']
-    hasUnreadAssignedToMe: Scalars['Boolean']
-    hasUnreadOpen: Scalars['Boolean']
     mentionedCount: Scalars['Int']
     needsInputCount: Scalars['Int']
     openCount: Scalars['Int']
@@ -109,9 +107,6 @@ export type AgentChatInboxAction = 'ARCHIVE' | 'MOVE_TO_INBOX' | 'READ' | 'SNOOZ
 export interface AgentChatOpenThreadsSummary {
     assignedThreadCount: Scalars['Int']
     assignedToMeThreadCount: Scalars['Int']
-    hasUnreadAssignedThread: Scalars['Boolean']
-    hasUnreadMentionThread: Scalars['Boolean']
-    hasUnreadOpenThread: Scalars['Boolean']
     mentionThreadCount: Scalars['Int']
     needsInputThreadCount: Scalars['Int']
     openThreadCount: Scalars['Int']
@@ -4963,8 +4958,6 @@ export interface AgentChatChannelSummaryGenqlSelection{
     assignedToMeCount?: boolean | number
     channelId?: boolean | number
     doneCount?: boolean | number
-    hasUnreadAssignedToMe?: boolean | number
-    hasUnreadOpen?: boolean | number
     mentionedCount?: boolean | number
     needsInputCount?: boolean | number
     openCount?: boolean | number
@@ -4992,9 +4985,6 @@ export interface AgentChatEventGenqlSelection{
 export interface AgentChatOpenThreadsSummaryGenqlSelection{
     assignedThreadCount?: boolean | number
     assignedToMeThreadCount?: boolean | number
-    hasUnreadAssignedThread?: boolean | number
-    hasUnreadMentionThread?: boolean | number
-    hasUnreadOpenThread?: boolean | number
     mentionThreadCount?: boolean | number
     needsInputThreadCount?: boolean | number
     openThreadCount?: boolean | number

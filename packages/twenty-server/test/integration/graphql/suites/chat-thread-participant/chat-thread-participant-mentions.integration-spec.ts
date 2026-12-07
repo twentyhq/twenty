@@ -62,7 +62,6 @@ describe('Chat thread participant mentions through the authenticated API', () =>
       openThreadCount: before.openThreadCount + 1,
       unreadOpenThreadCount: before.unreadOpenThreadCount,
       needsInputThreadCount: before.needsInputThreadCount + 1,
-      hasUnreadOpenThread: before.hasUnreadOpenThread,
     });
 
     await runInboxAction('UNREAD', threadId, {
@@ -72,7 +71,6 @@ describe('Chat thread participant mentions through the authenticated API', () =>
     expect(await findOpenThreadsSummary()).toMatchObject({
       openThreadCount: before.openThreadCount + 1,
       unreadOpenThreadCount: before.unreadOpenThreadCount + 1,
-      hasUnreadOpenThread: true,
     });
 
     await runInboxAction('READ', threadId, {
@@ -82,7 +80,6 @@ describe('Chat thread participant mentions through the authenticated API', () =>
     expect(await findOpenThreadsSummary()).toMatchObject({
       openThreadCount: before.openThreadCount + 1,
       unreadOpenThreadCount: before.unreadOpenThreadCount,
-      hasUnreadOpenThread: before.hasUnreadOpenThread,
     });
 
     await runInboxAction('UNREAD', threadId, {
@@ -96,7 +93,7 @@ describe('Chat thread participant mentions through the authenticated API', () =>
     expect(await findOpenThreadsSummary()).toEqual(before);
   });
 
-  it('flags the open chats the member was mentioned in or assigned that are unread', async () => {
+  it('counts the unread open chats the member was mentioned in or assigned', async () => {
     const initialSummary = await findOpenThreadsSummary();
     const mentionedThreadId = await createTestThread();
     const assignedThreadId = await createTestThread();
@@ -109,8 +106,6 @@ describe('Chat thread participant mentions through the authenticated API', () =>
 
     expect(await findOpenThreadsSummary()).toMatchObject({
       unreadOpenThreadCount: initialSummary.unreadOpenThreadCount + 2,
-      hasUnreadMentionThread: true,
-      hasUnreadAssignedThread: true,
     });
 
     const unsubscribed = await runInboxAction(

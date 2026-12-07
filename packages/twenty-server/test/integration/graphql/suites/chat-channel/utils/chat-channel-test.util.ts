@@ -89,11 +89,11 @@ export const CHANNEL_THREAD_IDS = parse(
 );
 
 const CHANNEL_SUMMARIES = parse(
-  `query Summaries { agentChatChannelSummaries { channelId openCount assignedToMeCount snoozedCount doneCount hasUnreadOpen hasUnreadAssignedToMe } }`,
+  `query Summaries { agentChatChannelSummaries { channelId openCount assignedToMeCount snoozedCount doneCount } }`,
 );
 
 const OPEN_THREADS_SUMMARY = parse(
-  `query Summary { agentChatOpenThreadsSummary { openThreadCount hasUnreadOpenThread } }`,
+  `query Summary { agentChatOpenThreadsSummary { openThreadCount } }`,
 );
 
 // Outlasts any test, yet within the delay the test queue fast-forwards

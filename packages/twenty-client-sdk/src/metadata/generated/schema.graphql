@@ -78,8 +78,6 @@ type AgentChatChannelSummary {
   assignedToMeCount: Int!
   channelId: UUID!
   doneCount: Int!
-  hasUnreadAssignedToMe: Boolean!
-  hasUnreadOpen: Boolean!
   mentionedCount: Int!
   needsInputCount: Int!
   openCount: Int!
@@ -123,9 +121,6 @@ enum AgentChatInboxAction {
 type AgentChatOpenThreadsSummary {
   assignedThreadCount: Int!
   assignedToMeThreadCount: Int!
-  hasUnreadAssignedThread: Boolean!
-  hasUnreadMentionThread: Boolean!
-  hasUnreadOpenThread: Boolean!
   mentionThreadCount: Int!
   needsInputThreadCount: Int!
   openThreadCount: Int!

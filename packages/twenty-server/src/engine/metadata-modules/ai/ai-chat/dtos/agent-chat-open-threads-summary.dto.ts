@@ -22,13 +22,4 @@ export class AgentChatOpenThreadsSummaryDTO {
 
   @Field(() => Int)
   unassignedThreadCount: number;
-
-  @Field(() => Boolean)
-  hasUnreadOpenThread: boolean;
-
-  @Field(() => Boolean)
-  hasUnreadMentionThread: boolean;
-
-  @Field(() => Boolean)
-  hasUnreadAssignedThread: boolean;
 }
