@@ -26,11 +26,6 @@ export type AgentTurnStreamClaim = {
   streamId: string;
 };
 
-const addToStoredTotal = (
-  storedTotal: string | number | null,
-  addedValue: number,
-): number => Number(storedTotal ?? 0) + addedValue;
-
 @Injectable()
 export class AgentTurnRecorderService {
   private readonly logger = new Logger(AgentTurnRecorderService.name);
@@ -188,30 +183,18 @@ export class AgentTurnRecorderService {
               name: 'agentTurn',
               where: { id: turn.id },
               values: {
-                inputTokens: addToStoredTotal(
-                  turn.inputTokens,
-                  usage.inputTokens,
-                ),
-                outputTokens: addToStoredTotal(
-                  turn.outputTokens,
-                  usage.outputTokens,
-                ),
-                cacheReadTokens: addToStoredTotal(
-                  turn.cacheReadTokens,
-                  usage.cacheReadTokens,
-                ),
-                cacheCreationTokens: addToStoredTotal(
-                  turn.cacheCreationTokens,
+                inputTokens: Number(turn.inputTokens ?? 0) + usage.inputTokens,
+                outputTokens:
+                  Number(turn.outputTokens ?? 0) + usage.outputTokens,
+                cacheReadTokens:
+                  Number(turn.cacheReadTokens ?? 0) + usage.cacheReadTokens,
+                cacheCreationTokens:
+                  Number(turn.cacheCreationTokens ?? 0) +
                   usage.cacheCreationTokens,
-                ),
-                inputCredits: addToStoredTotal(
-                  turn.inputCredits,
-                  usage.inputCredits,
-                ),
-                outputCredits: addToStoredTotal(
-                  turn.outputCredits,
-                  usage.outputCredits,
-                ),
+                inputCredits:
+                  Number(turn.inputCredits ?? 0) + usage.inputCredits,
+                outputCredits:
+                  Number(turn.outputCredits ?? 0) + usage.outputCredits,
               },
             });
           }
@@ -221,30 +204,19 @@ export class AgentTurnRecorderService {
               name: 'agentChatThread',
               where: { id: thread.id },
               values: {
-                totalInputTokens: addToStoredTotal(
-                  thread.totalInputTokens,
-                  usage.inputTokens,
-                ),
-                totalOutputTokens: addToStoredTotal(
-                  thread.totalOutputTokens,
-                  usage.outputTokens,
-                ),
-                totalCacheReadTokens: addToStoredTotal(
-                  thread.totalCacheReadTokens,
-                  usage.cacheReadTokens,
-                ),
-                totalCacheCreationTokens: addToStoredTotal(
-                  thread.totalCacheCreationTokens,
+                totalInputTokens:
+                  Number(thread.totalInputTokens) + usage.inputTokens,
+                totalOutputTokens:
+                  Number(thread.totalOutputTokens) + usage.outputTokens,
+                totalCacheReadTokens:
+                  Number(thread.totalCacheReadTokens) + usage.cacheReadTokens,
+                totalCacheCreationTokens:
+                  Number(thread.totalCacheCreationTokens) +
                   usage.cacheCreationTokens,
-                ),
-                totalInputCredits: addToStoredTotal(
-                  thread.totalInputCredits,
-                  usage.inputCredits,
-                ),
-                totalOutputCredits: addToStoredTotal(
-                  thread.totalOutputCredits,
-                  usage.outputCredits,
-                ),
+                totalInputCredits:
+                  Number(thread.totalInputCredits) + usage.inputCredits,
+                totalOutputCredits:
+                  Number(thread.totalOutputCredits) + usage.outputCredits,
               },
             });
           }
