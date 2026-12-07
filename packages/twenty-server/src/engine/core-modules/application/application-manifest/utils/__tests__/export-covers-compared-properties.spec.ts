@@ -360,7 +360,7 @@ const FIELD_RESTRICTION_LISTS =
   'written as unreadableFields and uneditableFields under its object or rule';
 
 const NOT_IN_APP_MANIFESTS_YET =
-  'only set on individual roles, which are not exported';
+  'only set on base access roles, which are not exported';
 
 const NESTED_IN_RULE =
   'a predicate and a predicate group are written under their rule';
