@@ -11,6 +11,8 @@ import { getSidePanelSearchRecordsToDisplay } from '@/side-panel/pages/search/ut
 import { useMemo, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 import { isNonEmptyString } from '@sniptt/guards';
+import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { useToast } from 'twenty-ui/components/feedback';
 
 type UseSidePanelSearchRecordsParams = {
   shouldSkip?: boolean;
@@ -52,13 +54,32 @@ export const useSidePanelSearchRecords = ({
   const isSearchSkipped =
     shouldSkip || hasNoSearchableObject || isSkippedEmptySearch;
 
-  const { loading, searchRecords, hasNextPage, error } =
+  const { loading, searchRecords, hasNextPage, error, fetchMoreRecords } =
     useObjectRecordSearchRecords({
       objectNameSingulars: includedObjectNameSingulars,
       searchInput: deferredSidePanelSearch,
       limit,
       skip: isSearchSkipped,
     });
+
+  const { enqueueToast } = useToast();
+  const [isFetchingMoreRecords, setIsFetchingMoreRecords] = useState(false);
+
+  const fetchMoreSearchRecords = async () => {
+    if (isFetchingMoreRecords) {
+      return;
+    }
+
+    setIsFetchingMoreRecords(true);
+
+    try {
+      await fetchMoreRecords();
+    } catch (fetchMoreError) {
+      enqueueToast(getToastOptionsFromError({ error: fetchMoreError }));
+    } finally {
+      setIsFetchingMoreRecords(false);
+    }
+  };
 
   const [hasSearchSettledSinceLastSkip, setHasSearchSettledSinceLastSkip] =
     useState(false);
@@ -100,7 +121,9 @@ export const useSidePanelSearchRecords = ({
 
   return {
     error,
+    fetchMoreSearchRecords,
     hasNextPage,
+    isFetchingMoreRecords,
     loading,
     isWaitingForDebouncedSearch,
     noResults: !searchResultItems.length,
