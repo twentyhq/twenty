@@ -15,6 +15,16 @@ export const validatePageLayoutFilterDefaultValue = (
     return [];
   }
 
+  if (defaultValue.operand === ViewFilterOperand.IS_RELATIVE) {
+    return [
+      {
+        message: t`Relative dates are not supported on page layout filters.`,
+        userFriendlyMessage: msg`Relative dates are not supported on dashboard filters`,
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      },
+    ];
+  }
+
   const isInstantBoundary =
     (defaultValue.operand === ViewFilterOperand.IS_AFTER ||
       defaultValue.operand === ViewFilterOperand.IS_BEFORE) &&
@@ -29,16 +39,8 @@ export const validatePageLayoutFilterDefaultValue = (
   };
 
   const error =
-    defaultValue.operand === ViewFilterOperand.IS_RELATIVE
-      ? {
-          message: t`Relative dates are not supported on page layout filters.`,
-          userFriendlyMessage: msg`Relative dates are not supported on dashboard filters`,
-        }
-      : (getIncompatibleViewFilterOperandError(filter) ??
-        getInvalidViewFilterValueError({
-          ...filter,
-          value: defaultValue.value,
-        }));
+    getIncompatibleViewFilterOperandError(filter) ??
+    getInvalidViewFilterValueError({ ...filter, value: defaultValue.value });
 
   if (!isDefined(error)) {
     return [];

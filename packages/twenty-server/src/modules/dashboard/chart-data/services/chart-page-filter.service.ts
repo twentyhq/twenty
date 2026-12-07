@@ -166,16 +166,18 @@ export class ChartPageFilterService {
             flatEntityMaps: flatFieldMetadataMaps,
           });
 
-          return isDefined(filteredField)
-            ? [
-                {
-                  pageLayoutFilterId,
-                  fieldMetadataId,
-                  relationTargetFieldMetadataId,
-                  fieldType: filteredField.type,
-                },
-              ]
-            : [];
+          if (!isDefined(filteredField)) {
+            return [];
+          }
+
+          return [
+            {
+              pageLayoutFilterId,
+              fieldMetadataId,
+              relationTargetFieldMetadataId,
+              fieldType: filteredField.type,
+            },
+          ];
         },
       ),
       values: [...valueByFilterId].map(([pageLayoutFilterId, value]) => ({
