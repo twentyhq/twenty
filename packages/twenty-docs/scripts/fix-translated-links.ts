@@ -5,7 +5,11 @@ import {
   DEFAULT_LANGUAGE,
   SUPPORTED_LANGUAGES,
 } from '../navigation/supported-languages';
-import { extractHeadingAnchors, setHeadingCustomId } from './heading-anchors';
+import {
+  canBeCustomId,
+  extractHeadingAnchors,
+  setHeadingCustomId,
+} from './heading-anchors';
 import { walkMdxFiles } from './walk-mdx-files';
 
 // Crowdin hands translated pages back with the English link targets, so every
@@ -59,7 +63,12 @@ export const alignHeadingAnchors = ({
   englishHeadings.forEach((englishHeading, index) => {
     const translatedHeading = translatedHeadings[index];
 
-    if (translatedHeading.anchor !== englishHeading.anchor) {
+    const canAlign =
+      translatedHeading.isTopLevel &&
+      !englishHeading.hasQuotes &&
+      canBeCustomId(englishHeading.anchor);
+
+    if (canAlign && translatedHeading.anchor !== englishHeading.anchor) {
       lines[translatedHeading.line - 1] = setHeadingCustomId({
         headingLine: lines[translatedHeading.line - 1],
         anchor: englishHeading.anchor,

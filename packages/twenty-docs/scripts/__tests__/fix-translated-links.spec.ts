@@ -149,4 +149,49 @@ describe('alignHeadingAnchors', () => {
       }),
     ).toBe(translatedContent);
   });
+
+  it('leaves a heading whose English anchor a custom id cannot carry', () => {
+    const translatedContent = '## Entreprise & Personnes';
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent: '## Company & People',
+      }),
+    ).toBe(translatedContent);
+  });
+
+  it('leaves a heading whose English title has quotes', () => {
+    const translatedContent = '## Et ensuite';
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent: "## What's next",
+      }),
+    ).toBe(translatedContent);
+  });
+
+  it('leaves a heading inside a component', () => {
+    const translatedContent = [
+      '<Accordion title="Agents">',
+      '',
+      '### Déclencheurs',
+      '',
+      '</Accordion>',
+    ].join('\n');
+
+    expect(
+      alignHeadingAnchors({
+        translatedContent,
+        englishContent: [
+          '<Accordion title="Agents">',
+          '',
+          '### Triggers',
+          '',
+          '</Accordion>',
+        ].join('\n'),
+      }),
+    ).toBe(translatedContent);
+  });
 });

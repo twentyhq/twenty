@@ -36,9 +36,9 @@ describe('extractHeadingAnchors', () => {
         ),
       ),
     ).toEqual([
-      { depth: 2, anchor: 'setup', line: 1 },
-      { depth: 2, anchor: 'setup-2', line: 3 },
-      { depth: 2, anchor: 'setup-guide', line: 5 },
+      expect.objectContaining({ depth: 2, anchor: 'setup', line: 1 }),
+      expect.objectContaining({ depth: 2, anchor: 'setup-2', line: 3 }),
+      expect.objectContaining({ depth: 2, anchor: 'setup-guide', line: 5 }),
     ]);
   });
 
