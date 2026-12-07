@@ -18,7 +18,9 @@ const buildFilters = ({
   operand,
   value,
 }: {
-  binding?: typeof closeDateBinding;
+  binding?: Parameters<
+    typeof buildPageFilterRecordFilters
+  >[0]['bindings'][number];
   operand: ViewFilterOperand;
   value: string;
 }) =>
@@ -120,6 +122,28 @@ describe('buildPageFilterRecordFilters', () => {
         fieldMetadataId: 'created-at',
         operand: ViewFilterOperand.IS_BEFORE,
         value: '2026-12-30T20:00:00Z',
+      },
+    ]);
+  });
+
+  it('filters the field of the related record when the binding goes through a relation', () => {
+    expect(
+      buildFilters({
+        binding: {
+          pageLayoutFilterId: 'period',
+          fieldMetadataId: 'company',
+          relationTargetFieldMetadataId: 'company-created-at',
+          fieldType: FieldMetadataType.DATE_TIME,
+        },
+        operand: ViewFilterOperand.IS_BEFORE,
+        value: '2026-12-31',
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'company',
+        relationTargetFieldMetadataId: 'company-created-at',
+        operand: ViewFilterOperand.IS_BEFORE,
+        value: '2026-12-30T18:30:00Z',
       },
     ]);
   });

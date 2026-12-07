@@ -11,6 +11,7 @@ import { isDefined } from '@/utils/validation/isDefined';
 type PageFilterBinding = {
   pageLayoutFilterId: string;
   fieldMetadataId: string;
+  relationTargetFieldMetadataId?: string | null;
   fieldType: FieldMetadataType;
 };
 
@@ -30,7 +31,12 @@ export const buildPageFilterRecordFilters = ({
   timeZone: string;
 }) =>
   bindings.flatMap<Omit<RecordFilter, 'id'>>(
-    ({ pageLayoutFilterId, fieldMetadataId, fieldType }) => {
+    ({
+      pageLayoutFilterId,
+      fieldMetadataId,
+      relationTargetFieldMetadataId,
+      fieldType,
+    }) => {
       const pageFilterValue = values.find(
         (value) => value.pageLayoutFilterId === pageLayoutFilterId,
       );
@@ -49,7 +55,9 @@ export const buildPageFilterRecordFilters = ({
         operand !== ViewFilterOperand.IS_AFTER &&
         operand !== ViewFilterOperand.IS_BEFORE
       ) {
-        return [{ fieldMetadataId, operand, value }];
+        return [
+          { fieldMetadataId, relationTargetFieldMetadataId, operand, value },
+        ];
       }
 
       const instant = instantFilterValueSchema.safeParse(value).data;
@@ -59,6 +67,7 @@ export const buildPageFilterRecordFilters = ({
         return [
           {
             fieldMetadataId,
+            relationTargetFieldMetadataId,
             operand,
             value:
               fieldType === FieldMetadataType.DATE
@@ -75,6 +84,7 @@ export const buildPageFilterRecordFilters = ({
       return [
         {
           fieldMetadataId,
+          relationTargetFieldMetadataId,
           operand,
           value:
             fieldType === FieldMetadataType.DATE_TIME

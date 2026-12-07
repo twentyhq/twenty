@@ -139,18 +139,6 @@ export class ChartPageFilterService {
       flatPageLayoutFilterBindingMaps: maps.flatPageLayoutFilterBindingMaps,
       flatEntityMaps: { ...maps, flatFieldMetadataMaps },
     }).filter(({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id);
-    const hasUnsupportedBinding = bindings.some(
-      ({ relationTargetFieldMetadataId, subFieldName }) =>
-        isDefined(relationTargetFieldMetadataId) || isDefined(subFieldName),
-    );
-
-    if (hasUnsupportedBinding) {
-      throw new ChartDataException(
-        'Page filter bindings through a relation or a sub field are not supported on charts',
-        ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
-      );
-    }
-
     const hasInvalidValue = bindings.some(({ pageLayoutFilterId }) =>
       isNonEmptyArray(
         validatePageLayoutFilterDefaultValue(
@@ -167,16 +155,29 @@ export class ChartPageFilterService {
     }
 
     return buildPageFilterRecordFilters({
-      bindings: bindings.flatMap(({ pageLayoutFilterId, fieldMetadataId }) => {
-        const field = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: fieldMetadataId,
-          flatEntityMaps: flatFieldMetadataMaps,
-        });
+      bindings: bindings.flatMap(
+        ({
+          pageLayoutFilterId,
+          fieldMetadataId,
+          relationTargetFieldMetadataId,
+        }) => {
+          const filteredField = findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: relationTargetFieldMetadataId ?? fieldMetadataId,
+            flatEntityMaps: flatFieldMetadataMaps,
+          });
 
-        return isDefined(field)
-          ? [{ pageLayoutFilterId, fieldMetadataId, fieldType: field.type }]
-          : [];
-      }),
+          return isDefined(filteredField)
+            ? [
+                {
+                  pageLayoutFilterId,
+                  fieldMetadataId,
+                  relationTargetFieldMetadataId,
+                  fieldType: filteredField.type,
+                },
+              ]
+            : [];
+        },
+      ),
       values: [...valueByFilterId].map(([pageLayoutFilterId, value]) => ({
         pageLayoutFilterId,
         ...value,
