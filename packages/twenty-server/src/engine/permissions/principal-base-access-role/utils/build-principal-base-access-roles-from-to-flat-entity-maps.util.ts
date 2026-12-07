@@ -10,21 +10,21 @@ import { fromRoleManifestToUniversalFlatRole } from 'src/engine/core-modules/app
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import {
-  API_KEYS_INDIVIDUAL_ROLE_PRINCIPAL_NAME,
-  WORKSPACE_MEMBER_INDIVIDUAL_ROLE_LABEL_PREFIX,
-  WORKSPACE_MEMBER_INDIVIDUAL_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE,
-} from 'src/engine/permissions/workspace-member-individual-role/constants/workspace-member-individual-role.constant';
+  API_KEYS_BASE_ACCESS_ROLE_PRINCIPAL_NAME,
+  PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX,
+  PRINCIPAL_BASE_ACCESS_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE,
+} from 'src/engine/permissions/principal-base-access-role/constants/principal-base-access-role.constant';
 import {
   type UnreadableNestedFieldDeclaration,
-  type WorkspaceMemberIndividualRole,
-} from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
-import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
-import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
+  type PrincipalBaseAccessRole,
+} from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
+import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
+import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-permission.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 
-export const WORKSPACE_MEMBER_INDIVIDUAL_ROLE_METADATA_NAMES = [
+export const PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES = [
   'role',
   'roleTarget',
   'objectPermission',
@@ -34,14 +34,13 @@ export const WORKSPACE_MEMBER_INDIVIDUAL_ROLE_METADATA_NAMES = [
   'rowLevelPermissionPredicate',
 ] as const;
 
-type WorkspaceMemberIndividualRoleFlatEntityMapsKey =
-  MetadataToFlatEntityMapsKey<
-    (typeof WORKSPACE_MEMBER_INDIVIDUAL_ROLE_METADATA_NAMES)[number]
-  >;
+type PrincipalBaseAccessRoleFlatEntityMapsKey = MetadataToFlatEntityMapsKey<
+  (typeof PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES)[number]
+>;
 
-type WorkspaceMemberIndividualRoleUniversalFlatEntityMaps = Pick<
+type PrincipalBaseAccessRoleUniversalFlatEntityMaps = Pick<
   AllUniversalFlatEntityMaps,
-  WorkspaceMemberIndividualRoleFlatEntityMapsKey
+  PrincipalBaseAccessRoleFlatEntityMapsKey
 >;
 
 const withUnreadableNestedFields = ({
@@ -154,18 +153,18 @@ const findCreatedAt = ({
       existingUniversalFlatEntity.universalIdentifier === universalIdentifier,
   )?.createdAt ?? now;
 
-export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
+export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
   objectUniversalIdentifiers,
-  individualRoles,
+  principalBaseAccessRoles,
   flatEntityMaps,
   workspaceCustomApplicationUniversalIdentifier,
   now,
 }: {
   objectUniversalIdentifiers: string[];
-  individualRoles: WorkspaceMemberIndividualRole[];
+  principalBaseAccessRoles: PrincipalBaseAccessRole[];
   flatEntityMaps: Pick<
     AllFlatEntityMaps,
-    WorkspaceMemberIndividualRoleFlatEntityMapsKey
+    PrincipalBaseAccessRoleFlatEntityMapsKey
   >;
   workspaceCustomApplicationUniversalIdentifier: string;
   now: string;
@@ -174,13 +173,13 @@ export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
     flatEntityMaps.flatRoleMaps.byUniversalIdentifier,
   )
     .filter(isDefined)
-    .filter(isWorkspaceMemberIndividualRole);
+    .filter(isPrincipalBaseAccessRole);
   const existingRoleUniversalIdentifiers = new Set(
     existingFlatRoles.map(({ universalIdentifier }) => universalIdentifier),
   );
   const keptRoleUniversalIdentifiers = new Set(
-    individualRoles.map(({ principal }) =>
-      getWorkspaceMemberIndividualRoleUniversalIdentifier({ principal }),
+    principalBaseAccessRoles.map(({ principal }) =>
+      getPrincipalBaseAccessRoleUniversalIdentifier({ principal }),
     ),
   );
   const findExistingEntities = <
@@ -204,7 +203,7 @@ export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
     roleUniversalIdentifiers: existingRoleUniversalIdentifiers,
   });
 
-  const from: WorkspaceMemberIndividualRoleUniversalFlatEntityMaps = {
+  const from: PrincipalBaseAccessRoleUniversalFlatEntityMaps = {
     flatRoleMaps: buildUniversalFlatEntityMaps(existingFlatRoles),
     flatRoleTargetMaps: buildUniversalFlatEntityMaps(existingFlatRoleTargets),
     flatObjectPermissionMaps: buildUniversalFlatEntityMaps(
@@ -226,16 +225,16 @@ export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
     ),
   };
 
-  const desiredEntities = individualRoles.map(
+  const desiredEntities = principalBaseAccessRoles.map(
     ({ principal, recordsPermissions, unreadableNestedFields }) => {
       const roleUniversalIdentifier =
-        getWorkspaceMemberIndividualRoleUniversalIdentifier({ principal });
+        getPrincipalBaseAccessRoleUniversalIdentifier({ principal });
       const roleManifest: RoleManifest = {
         universalIdentifier: roleUniversalIdentifier,
         // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
-        label: `${WORKSPACE_MEMBER_INDIVIDUAL_ROLE_LABEL_PREFIX}${
+        label: `${PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX}${
           principal.type === 'apiKeys'
-            ? API_KEYS_INDIVIDUAL_ROLE_PRINCIPAL_NAME
+            ? API_KEYS_BASE_ACCESS_ROLE_PRINCIPAL_NAME
             : principal.userWorkspaceId
         }`,
         description:
@@ -266,7 +265,7 @@ export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
           )?.universalIdentifier ??
           v5(
             `${roleUniversalIdentifier}:roleTarget`,
-            WORKSPACE_MEMBER_INDIVIDUAL_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE,
+            PRINCIPAL_BASE_ACCESS_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE,
           );
 
         return {
@@ -318,7 +317,7 @@ export const buildWorkspaceMemberIndividualRolesFromToFlatEntityMaps = ({
     },
   );
 
-  const to: WorkspaceMemberIndividualRoleUniversalFlatEntityMaps = {
+  const to: PrincipalBaseAccessRoleUniversalFlatEntityMaps = {
     flatRoleMaps: buildUniversalFlatEntityMaps(
       desiredEntities.map(({ role }) => role),
     ),

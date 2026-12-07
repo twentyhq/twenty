@@ -1,6 +1,6 @@
 import { type RoleManifest } from 'twenty-shared/application';
 
-export type WorkspaceMemberIndividualRolePrincipal =
+export type BaseAccessRolePrincipal =
   | { type: 'userWorkspace'; userWorkspaceId: string }
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   | { type: 'apiKeys' };
@@ -11,8 +11,8 @@ export type UnreadableNestedFieldDeclaration = {
   sourceFieldUniversalIdentifier: string;
 };
 
-export type WorkspaceMemberIndividualRole = {
-  principal: WorkspaceMemberIndividualRolePrincipal;
+export type PrincipalBaseAccessRole = {
+  principal: BaseAccessRolePrincipal;
   recordsPermissions: RoleManifest['recordsPermissions'];
   unreadableNestedFields?: UnreadableNestedFieldDeclaration[];
 };
