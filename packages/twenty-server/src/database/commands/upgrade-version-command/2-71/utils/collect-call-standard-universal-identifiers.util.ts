@@ -24,7 +24,17 @@ export type CallStandardUniversalIdentifiers = {
 export const collectCallStandardUniversalIdentifiers = ({
   standardAllFlatEntityMaps,
 }: {
-  standardAllFlatEntityMaps: TwentyStandardAllFlatEntityMaps;
+  standardAllFlatEntityMaps: Pick<
+    TwentyStandardAllFlatEntityMaps,
+    | 'flatFieldMetadataMaps'
+    | 'flatFieldMetadataOptionMaps'
+    | 'flatIndexMaps'
+    | 'flatSearchFieldMetadataMaps'
+    | 'flatPageLayoutMaps'
+    | 'flatPageLayoutTabMaps'
+    | 'flatPageLayoutWidgetMaps'
+    | 'flatCommandMenuItemMaps'
+  >;
 }): CallStandardUniversalIdentifiers => {
   const objectUniversalIdentifiers = new Set(
     CALL_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
