@@ -102,6 +102,7 @@ export default defineConfig(({ mode }) => {
     SSL_KEY_PATH,
     REACT_APP_PORT,
     REACT_APP_SERVER_BASE_URL,
+    REACT_APP_FRONT_COMPONENT_SHARED_RUNTIME_ORIGIN,
     IS_DEBUG_MODE,
   } = env;
 
@@ -304,6 +305,7 @@ export default defineConfig(({ mode }) => {
     define: {
       'process.env': {
         IS_DEBUG_MODE,
+        REACT_APP_FRONT_COMPONENT_SHARED_RUNTIME_ORIGIN,
         IS_DEV_ENV: mode === 'development' ? 'true' : 'false',
       },
     },
