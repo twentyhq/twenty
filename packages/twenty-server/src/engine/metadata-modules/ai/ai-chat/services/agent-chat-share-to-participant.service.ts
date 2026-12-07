@@ -40,6 +40,7 @@ const buildTables = (workspaceId: string) => {
   };
 };
 
+// TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
 @Injectable()
 export class AgentChatShareToParticipantService {
   constructor(
@@ -184,7 +185,6 @@ export class AgentChatShareToParticipantService {
     return threadIds.length;
   }
 
-  // Unsharing leaves the participant row, which would give the chat back
   private async deleteParticipantsWithoutAccess({
     workspaceId,
     threadIds,

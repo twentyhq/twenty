@@ -5,6 +5,7 @@ import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 
+// TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
 export const findAgentChatRecordIdsByPrivacy = async ({
   workspaceId,
   threadIds,

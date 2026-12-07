@@ -35,6 +35,7 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
+// TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
 @Injectable()
 export class AgentChatParticipantToShareService {
   constructor(
