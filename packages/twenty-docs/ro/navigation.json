@@ -263,6 +263,9 @@
                 },
                 "uiComponentsCodeEditor": {
                   "label": "Editor de cod"
+                },
+                "uiComponentsCharts": {
+                  "label": "Grafice"
                 }
               }
             }

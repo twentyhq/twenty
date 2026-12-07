@@ -16847,11 +16847,6 @@ msgstr "Options de compétence inactive"
 msgid "Inbox"
 msgstr "Boîte de réception"
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr "Noms des objets de boîte de réception"
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -34263,11 +34258,6 @@ msgstr "Utilisez notre API ou ajoutez manuellement votre premier {objectLabel}"
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
 msgstr "Utilisez les touches fléchées pour l'ancrer à un bord, ou la touche Accueil pour le remettre en haut"
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
-msgstr "Utilisez les noms de boîte de réception pour les objets de fil de discussion et de message. Cette option est activée par la mise à niveau de l'espace de travail qui les renomme, alors ne l'activez pas manuellement."
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
