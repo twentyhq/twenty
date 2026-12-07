@@ -77,7 +77,11 @@ export class AiGenerateService {
 
     const { flatApplication: application, grantRoleId } =
       await this.applicationGrantRoleLookupService.findApplicationAndGrantRoleIdOrThrow(
-        { workspaceId: workspace.id, applicationId: callerApplication?.id },
+        {
+          workspaceId: workspace.id,
+          applicationId:
+            callerApplication?.id ?? workspace.workspaceCustomApplicationId,
+        },
       );
 
     // the application's role is the ceiling of what its generate may reach, so it cannot run without one. The AI
