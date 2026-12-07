@@ -237,11 +237,7 @@ export const AiChatMessage = ({
         />
       )}
       {isFirstUnread && !hasDaySeparator && (
-        <LabeledSeparator
-          labelPosition="end"
-          tone="danger"
-          hasStartMarker
-        >{t`New`}</LabeledSeparator>
+        <LabeledSeparator tone="accent">{t`New`}</LabeledSeparator>
       )}
     </>
   );

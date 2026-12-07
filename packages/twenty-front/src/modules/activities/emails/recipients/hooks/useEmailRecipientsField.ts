@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
+import { type ChipsComboboxSelection } from 'twenty-ui/primitives/input';
 
 import { type EmailRecipient } from '@/activities/emails/recipients/types/EmailRecipient';
 import { formatEmailRecipient } from '@/activities/emails/recipients/utils/formatEmailRecipient';
 import { getEmailRecipientKey } from '@/activities/emails/recipients/utils/getEmailRecipientKey';
 import { mergeEmailRecipients } from '@/activities/emails/recipients/utils/mergeEmailRecipients';
 import { parseEmailRecipients } from '@/activities/emails/recipients/utils/parseEmailRecipients';
-import { useChipSelection } from '@/ui/input/hooks/useChipSelection';
-import { useChipSelectionKeyDown } from '@/ui/input/hooks/useChipSelectionKeyDown';
-import { useChipSelectionNavigation } from '@/ui/input/hooks/useChipSelectionNavigation';
 import { toSpliced } from '~/utils/array/toSpliced';
 
 type UseEmailRecipientsFieldArgs = {
@@ -26,6 +25,8 @@ export const useEmailRecipientsField = ({
 }: UseEmailRecipientsFieldArgs) => {
   const [inputValue, setInputValue] = useState('');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [chipSelection, setChipSelection] =
+    useState<ChipsComboboxSelection | null>(null);
   const [chipFlash, setChipFlash] = useState<ChipFlash | null>(null);
 
   const isEditing = editingIndex !== null;
@@ -36,52 +37,22 @@ export const useEmailRecipientsField = ({
     [recipients],
   );
 
-  const {
-    chipSelectionAnnouncement,
-    selectedChipIndices,
-    selectionFocusIndex,
-    selectionAnchorIndex,
-    clearChipSelection,
-    selectChipRange,
-    selectChipAtIndex,
-    extendChipSelectionToIndex,
-    toggleChipSelectionAtIndex,
-    removeSelectedChips,
-  } = useChipSelection({
-    chipKeys: recipientKeys,
-    getChipLabel: (chipKey) => {
-      const recipient = recipients[recipientKeys.indexOf(chipKey)];
+  const selectedChipIndices = useMemo(() => {
+    const selectedKeys = new Set(chipSelection?.keys);
 
-      return recipient?.displayName ?? recipient?.address ?? chipKey;
-    },
-    onRemoveChipIndices: (chipIndices) => {
-      const removedIndices = new Set(chipIndices);
+    return recipientKeys.reduce<number[]>((indices, recipientKey, index) => {
+      if (selectedKeys.has(recipientKey)) {
+        indices.push(index);
+      }
 
-      onChange(
-        recipients.filter((_recipient, index) => !removedIndices.has(index)),
-      );
-    },
-  });
+      return indices;
+    }, []);
+  }, [chipSelection, recipientKeys]);
 
-  const { moveChipSelection, extendChipSelection } = useChipSelectionNavigation(
-    {
-      chipKeys: recipientKeys,
-      selectionFocusIndex,
-      selectionAnchorIndex,
-      selectChipRange,
-      clearChipSelection,
-    },
-  );
-
-  const { handleChipSelectionKeyDown } = useChipSelectionKeyDown({
-    chipKeys: recipientKeys,
-    selectedChipIndices,
-    selectionFocusIndex,
-    clearChipSelection,
-    removeSelectedChips,
-    moveChipSelection,
-    extendChipSelection,
-  });
+  const focusedChipIndex = isDefined(chipSelection)
+    ? recipientKeys.indexOf(chipSelection.focusKey)
+    : -1;
+  const selectionFocusIndex = focusedChipIndex === -1 ? null : focusedChipIndex;
 
   const flashChip = (chipKey: string) => {
     setChipFlash((previousFlash) => ({
@@ -135,7 +106,7 @@ export const useEmailRecipientsField = ({
   const beginEditingChip = (chipIndex: number) => {
     setEditingIndex(chipIndex);
     setInputValue(formatEmailRecipient(recipients[chipIndex]));
-    clearChipSelection();
+    setChipSelection(null);
   };
 
   const cancelEditing = () => {
@@ -143,13 +114,34 @@ export const useEmailRecipientsField = ({
     setInputValue('');
   };
 
-  const removeRecipientAtIndex = (chipIndex: number) => {
-    onChange(toSpliced(recipients, chipIndex, 1));
-    clearChipSelection();
+  const removeRecipientsByKeys = (removedRecipientKeys: string[]) => {
+    const removedKeys = new Set(removedRecipientKeys);
 
-    if (editingIndex !== null && chipIndex < editingIndex) {
-      setEditingIndex(editingIndex - 1);
+    onChange(
+      recipients.filter((_recipient, index) => {
+        const recipientKey = recipientKeys[index];
+
+        return !isDefined(recipientKey) || !removedKeys.has(recipientKey);
+      }),
+    );
+
+    if (isDefined(editingIndex)) {
+      const removedBeforeEditedChip = recipientKeys
+        .slice(0, editingIndex)
+        .filter((recipientKey) => removedKeys.has(recipientKey)).length;
+
+      setEditingIndex(editingIndex - removedBeforeEditedChip);
     }
+  };
+
+  const removeRecipientAtIndex = (chipIndex: number) => {
+    const recipientKey = recipientKeys[chipIndex];
+
+    if (isDefined(recipientKey)) {
+      removeRecipientsByKeys([recipientKey]);
+    }
+
+    setChipSelection(null);
   };
 
   return {
@@ -157,23 +149,18 @@ export const useEmailRecipientsField = ({
     setInputValue,
     editingIndex,
     isEditing,
+    recipientKeys,
+    chipSelection,
+    setChipSelection,
     selectedChipIndices,
     selectionFocusIndex,
     chipFlash,
-    chipSelectionAnnouncement,
     commitInput,
     addRecipient,
     addRecipients,
     beginEditingChip,
     cancelEditing,
     removeRecipientAtIndex,
-    removeSelectedRecipients: removeSelectedChips,
-    clearChipSelection,
-    selectChipAtIndex,
-    extendChipSelectionToIndex,
-    toggleChipSelectionAtIndex,
-    moveChipSelection,
-    extendChipSelection,
-    handleChipSelectionKeyDown,
+    removeRecipientsByKeys,
   };
 };

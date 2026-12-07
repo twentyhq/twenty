@@ -88,7 +88,7 @@ export class AiGenerateService {
     // guard refuses other roleless applications first; an OAuth-only one acting with its member's role gets here
     if (isDefined(callerApplication) && !isDefined(grantRoleId)) {
       throw new AiException(
-        'ai.generate needs a default role on the application; declare one with defineApplicationRole()',
+        'ai.generate needs an approved role on the application; declare one with defineApplicationRole() and have an admin approve it',
         AiExceptionCode.RUN_AGENT_NOT_ALLOWED,
       );
     }

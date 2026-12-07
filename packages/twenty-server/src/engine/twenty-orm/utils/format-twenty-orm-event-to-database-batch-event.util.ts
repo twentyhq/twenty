@@ -16,7 +16,8 @@ import {
 import type { ObjectLiteral } from 'typeorm';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
-import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
+import { findEventActorFromAuthContext } from 'src/engine/core-modules/actor/utils/find-event-actor-from-auth-context.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import {
   computeUpdatedFieldsFromDiff,
   objectRecordChangedValues,
@@ -45,11 +46,15 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
   objectMetadataItem: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   workspaceId: string;
-  authContext?: RawAuthContext;
+  authContext?: WorkspaceAuthContext;
   recordsAfter?: T[];
   recordsBefore?: T[];
 }): DatabaseBatchEventInput<T, DatabaseEventAction> | undefined => {
   const objectMetadataNameSingular = objectMetadataItem.nameSingular;
+  const eventAuthor = {
+    ...buildEventAuthorIds(authContext),
+    actor: findEventActorFromAuthContext(authContext),
+  };
 
   let events: (
     | ObjectRecordDeleteEvent<T>
@@ -76,9 +81,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
         recordsAfter?.map((recordAfter) => {
           const event = new ObjectRecordCreateEvent<T>();
 
-          event.userId = authContext?.user?.id;
-          event.userWorkspaceId = authContext?.userWorkspaceId;
-          event.workspaceMemberId = authContext?.workspaceMemberId;
+          Object.assign(event, eventAuthor);
           event.recordId = recordAfter.id;
           event.properties = { after: recordAfter };
 
@@ -142,9 +145,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
           }
 
           const eventPayload = {
-            userId: authContext?.user?.id,
-            userWorkspaceId: authContext?.userWorkspaceId,
-            workspaceMemberId: authContext?.workspaceMemberId,
+            ...eventAuthor,
             recordId: recordAfter.id,
             properties: {
               before: correspondingRecordBefore,
@@ -192,9 +193,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
       events = recordsBefore.map((recordBefore) => {
         const event = new ObjectRecordDestroyEvent<T>();
 
-        event.userId = authContext?.user?.id;
-        event.userWorkspaceId = authContext?.userWorkspaceId;
-        event.workspaceMemberId = authContext?.workspaceMemberId;
+        Object.assign(event, eventAuthor);
         event.recordId = recordBefore.id;
         event.properties = {
           before: recordBefore,
@@ -216,9 +215,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
       events = recordsAfter.map((recordAfter) => {
         const event = new ObjectRecordUpsertEvent<T>();
 
-        event.userId = authContext?.user?.id;
-        event.userWorkspaceId = authContext?.userWorkspaceId;
-        event.workspaceMemberId = authContext?.workspaceMemberId;
+        Object.assign(event, eventAuthor);
         event.recordId = recordAfter.id;
 
         const correspondingRecordBefore = recordsBefore?.find(
@@ -268,3 +265,20 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
     workspaceId,
   };
 };
+
+const buildEventAuthorIds = (
+  authContext: WorkspaceAuthContext | undefined,
+) => ({
+  userId:
+    isDefined(authContext) && 'user' in authContext
+      ? authContext.user?.id
+      : undefined,
+  userWorkspaceId:
+    isDefined(authContext) && 'userWorkspaceId' in authContext
+      ? authContext.userWorkspaceId
+      : undefined,
+  workspaceMemberId:
+    isDefined(authContext) && 'workspaceMemberId' in authContext
+      ? authContext.workspaceMemberId
+      : undefined,
+});

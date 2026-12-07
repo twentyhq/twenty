@@ -1,20 +1,31 @@
 import { type ActorMetadata } from 'twenty-shared/types';
 
+import { buildCreatedByFromWorkflow } from 'src/engine/core-modules/actor/utils/build-created-by-from-workflow.util';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
-import { buildWorkflowRunSource } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-run-source.util';
 
 export const buildWorkflowActorMetadata = (
   executionContext: Pick<
     WorkflowExecutionContext,
     'isActingOnBehalfOfUser' | 'initiator' | 'workflowId' | 'workflowName'
-  >,
+  > & {
+    application: Pick<WorkflowExecutionContext['application'], 'id'>;
+  },
 ): ActorMetadata => {
-  const actor = executionContext.isActingOnBehalfOfUser
-    ? executionContext.initiator
-    : buildWorkflowRunSource(executionContext.workflowName);
+  if (!executionContext.isActingOnBehalfOfUser) {
+    return buildCreatedByFromWorkflow({
+      workflow: {
+        id: executionContext.workflowId,
+        name: executionContext.workflowName,
+      },
+      applicationId: executionContext.application.id,
+    });
+  }
 
   return {
-    ...actor,
-    context: { ...actor.context, workflowId: executionContext.workflowId },
+    ...executionContext.initiator,
+    context: {
+      ...executionContext.initiator.context,
+      workflowId: executionContext.workflowId,
+    },
   };
 };
