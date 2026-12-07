@@ -256,7 +256,7 @@ const fromAppEventTriggerManifestOrThrow = ({
   references,
 }: {
   trigger: AppEventTriggerManifest;
-  references: WorkflowManifestReferences;
+  references: Pick<WorkflowManifestReferences, 'eventByUniversalIdentifier'>;
 }): WorkflowAppEventTrigger => {
   const { eventUniversalIdentifier } = trigger.settings;
   const eventByUniversalIdentifier =

@@ -149,7 +149,7 @@ const fromAppEventTriggerSettings = ({
   resolvers,
 }: {
   settings: WorkflowAppEventTrigger['settings'];
-  references: WorkflowManifestReferences;
+  references: Pick<WorkflowManifestReferences, 'eventByUniversalIdentifier'>;
   resolvers: WorkflowManifestInverseReferenceResolvers;
 }) => {
   if (

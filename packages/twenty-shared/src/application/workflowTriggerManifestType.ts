@@ -7,6 +7,7 @@ import {
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
 import { isDefined } from '@/utils/validation/isDefined';
+import { workflowAppEventTriggerSchema } from '@/workflow/schemas/app-event-trigger-schema';
 import { workflowCronTriggerSchema } from '@/workflow/schemas/cron-trigger-schema';
 import { stepFilterGroupSchema } from '@/workflow/schemas/step-filter-group-schema';
 import { workflowWebhookTriggerSchema } from '@/workflow/schemas/webhook-trigger-schema';
@@ -224,7 +225,9 @@ const workflowTriggerManifestOptions = [
   z.strictObject({
     ...baseTriggerShape,
     type: z.literal('APP_EVENT'),
-    settings: z.strictObject({ eventUniversalIdentifier: z.uuid() }),
+    settings: workflowAppEventTriggerSchema.shape.settings
+      .omit({ outputSchema: true })
+      .strict(),
   }),
 ] as const;
 

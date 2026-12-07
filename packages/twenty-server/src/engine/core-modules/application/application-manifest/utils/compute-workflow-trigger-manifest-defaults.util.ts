@@ -39,15 +39,20 @@ export const computeWorkflowTriggerManifestDefaults = ({
             : {},
       };
     case 'APP_EVENT':
-      return isDefined(appEvent)
-        ? {
-            name: appEvent.label,
-            outputSchema: buildAppEventTriggerOutputSchema({
-              name: appEvent.name,
-              schema: appEvent.schema ?? {},
-            }),
-          }
-        : { name: WORKFLOW_TRIGGER_DEFAULT_NAMES.APP_EVENT, outputSchema: {} };
+      if (!isDefined(appEvent)) {
+        return {
+          name: WORKFLOW_TRIGGER_DEFAULT_NAMES.APP_EVENT,
+          outputSchema: {},
+        };
+      }
+
+      return {
+        name: appEvent.label,
+        outputSchema: buildAppEventTriggerOutputSchema({
+          name: appEvent.name,
+          schema: appEvent.schema ?? {},
+        }),
+      };
     default:
       return assertNever(trigger);
   }
