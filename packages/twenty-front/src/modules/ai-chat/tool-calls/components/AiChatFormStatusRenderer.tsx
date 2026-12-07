@@ -40,7 +40,7 @@ export const AiChatFormStatusRenderer = ({
   if (status === 'answered') {
     return (
       <ThinkingStepRowLayout
-        alignWithAvatar
+        shouldAlignWithAvatar
         icon={<IconListDetails size={14} />}
         label={
           isDefined(teammateDeciderName)

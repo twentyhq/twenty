@@ -38,7 +38,7 @@ export const AiChatMessageAuthorHeader = ({
         <ChatMessageHeader
           avatar={<AiChatMessageAuthorAvatar author={resolvedAuthor} />}
           name={resolvedAuthor.name}
-          ignoreMessageHoverOnName={
+          shouldIgnoreMessageHoverOnName={
             resolvedAuthor.type === 'builtInAssistant' ||
             resolvedAuthor.type === 'agent' ||
             (resolvedAuthor.type === 'unknown' &&

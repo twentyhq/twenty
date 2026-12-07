@@ -95,7 +95,7 @@ export const AiChatQuestionStatusRenderer = ({
   return (
     <StyledAnsweredQuestion>
       <ThinkingStepRowLayout
-        alignWithAvatar
+        shouldAlignWithAvatar
         icon={
           <IconHelpCircle
             size={theme.icon.size.sm}

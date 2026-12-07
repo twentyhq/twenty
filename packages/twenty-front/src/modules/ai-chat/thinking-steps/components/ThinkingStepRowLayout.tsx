@@ -156,7 +156,7 @@ type ThinkingStepRowLayoutProps = {
   icon: ReactNode;
   label: string;
   labelPrefix?: string;
-  alignWithAvatar?: boolean;
+  shouldAlignWithAvatar?: boolean;
   isActive: boolean;
   detail?: ReactNode;
   isError?: boolean;
@@ -169,7 +169,7 @@ export const ThinkingStepRowLayout = ({
   icon,
   label,
   labelPrefix,
-  alignWithAvatar,
+  shouldAlignWithAvatar,
   isActive,
   detail,
   details,
@@ -179,6 +179,11 @@ export const ThinkingStepRowLayout = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const isExpandable = isDefined(details);
   const hasLabelPrefix = isNonEmptyString(labelPrefix);
+  const labelWithPrefix = (
+    <>
+      <StyledLabelPrefix>{labelPrefix}</StyledLabelPrefix> {label}
+    </>
+  );
 
   const rowContent = (
     <>
@@ -190,16 +195,7 @@ export const ThinkingStepRowLayout = ({
               <StyledShimmeringLabel>{label}</StyledShimmeringLabel>
             ) : (
               <OverflowingTextWithTooltip
-                text={
-                  hasLabelPrefix ? (
-                    <>
-                      <StyledLabelPrefix>{labelPrefix}</StyledLabelPrefix>{' '}
-                      {label}
-                    </>
-                  ) : (
-                    label
-                  )
-                }
+                text={hasLabelPrefix ? labelWithPrefix : label}
                 tooltipContent={
                   hasLabelPrefix ? `${labelPrefix} ${label}`.trim() : label
                 }
@@ -229,7 +225,7 @@ export const ThinkingStepRowLayout = ({
         <StyledRowContainer
           data-thinking-step-row
           data-hover-card-ignore
-          data-align-with-avatar={alignWithAvatar || undefined}
+          data-align-with-avatar={shouldAlignWithAvatar || undefined}
         />
       }
     >

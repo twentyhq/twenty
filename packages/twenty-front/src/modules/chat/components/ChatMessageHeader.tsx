@@ -31,7 +31,7 @@ const StyledTime = styled.span`
 type ChatMessageHeaderProps = {
   avatar: ReactNode;
   name: string;
-  ignoreMessageHoverOnName?: boolean;
+  shouldIgnoreMessageHoverOnName?: boolean;
   createdAt?: Date | string;
   status?: ReactNode;
 };
@@ -39,7 +39,7 @@ type ChatMessageHeaderProps = {
 export const ChatMessageHeader = ({
   avatar,
   name,
-  ignoreMessageHoverOnName = false,
+  shouldIgnoreMessageHoverOnName = false,
   createdAt,
   status,
 }: ChatMessageHeaderProps) => {
@@ -49,7 +49,7 @@ export const ChatMessageHeader = ({
       <StyledAuthor>
         <Text
           render={<span />}
-          data-hover-card-ignore={ignoreMessageHoverOnName || undefined}
+          data-hover-card-ignore={shouldIgnoreMessageHoverOnName || undefined}
           size="md"
           color="primary"
           weight="semibold"
