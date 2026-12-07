@@ -1,17 +1,18 @@
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import { MemoryRouter, Outlet, useRoutes } from 'react-router-dom';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 
-jest.mock('@/navigation/hooks/useLastVisitedView', () => ({
-  useLastVisitedView: () => ({
-    getLastVisitedViewIdFromObjectNamePlural: () => undefined,
+jest.mock(
+  '@/navigation/states/lastVisitedViewPerObjectMetadataItemState',
+  () => ({
+    lastVisitedViewPerObjectMetadataItemState: { key: 'last-visited-views' },
   }),
-}));
+);
 
 jest.mock('@/object-metadata/states/objectMetadataItemsSelector', () => ({
   objectMetadataItemsSelector: { key: 'object-metadata-items' },
@@ -32,48 +33,55 @@ jest.mock('@/views/components/ObjectViewsLoadEffect', () => ({
 }));
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
-  useAtomStateValue: ({ key }: { key: string }) =>
-    key === 'object-metadata-items'
-      ? [
-          {
-            id: 'company-object',
-            namePlural: 'companies',
-            nameSingular: 'company',
-          },
-          {
-            id: 'person-object',
-            namePlural: 'people',
-            nameSingular: 'person',
-          },
-          {
-            id: 'new-object',
-            namePlural: 'new',
-            nameSingular: 'new',
-          },
-          {
-            id: 'chat-object',
-            namePlural: 'inboxThreads',
-            nameSingular: 'inboxThread',
-          },
-        ]
-      : [
-          {
-            id: 'company-view',
-            objectMetadataId: 'company-object',
-            type: 'TABLE',
-          },
-          {
-            id: 'company-index-view',
-            objectMetadataId: 'company-object',
-            type: 'TABLE',
-            key: 'INDEX',
-          },
-          {
-            id: 'person-view',
-            objectMetadataId: 'person-object',
-            type: 'TABLE',
-          },
-        ],
+  useAtomStateValue: ({ key }: { key: string }) => {
+    if (key === 'last-visited-views') {
+      return null;
+    }
+
+    if (key === 'object-metadata-items') {
+      return [
+        {
+          id: 'company-object',
+          namePlural: 'companies',
+          nameSingular: 'company',
+        },
+        {
+          id: 'person-object',
+          namePlural: 'people',
+          nameSingular: 'person',
+        },
+        {
+          id: 'new-object',
+          namePlural: 'new',
+          nameSingular: 'new',
+        },
+        {
+          id: 'chat-object',
+          namePlural: 'inboxThreads',
+          nameSingular: 'inboxThread',
+        },
+      ];
+    }
+
+    return [
+      {
+        id: 'company-view',
+        objectMetadataId: 'company-object',
+        type: 'TABLE',
+      },
+      {
+        id: 'company-index-view',
+        objectMetadataId: 'company-object',
+        type: 'TABLE',
+        key: 'INDEX',
+      },
+      {
+        id: 'person-view',
+        objectMetadataId: 'person-object',
+        type: 'TABLE',
+      },
+    ];
+  },
 }));
 
 jest.mock(
@@ -83,8 +91,8 @@ jest.mock(
   }),
 );
 
-jest.mock('@/context-store/components/RouteContextStoreProviderEffect', () => ({
-  RouteContextStoreProviderEffect: ({
+jest.mock('@/context-store/components/RouteContextStoreValuesEffect', () => ({
+  RouteContextStoreValuesEffect: ({
     viewId,
     objectMetadataItem,
     isRecordIndexPage,
@@ -181,7 +189,7 @@ const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface(
 
 const MainSurfaceLayout = () => (
   <>
-    <RouteContextStoreProvider />
+    <RouteContextStoreEffects />
     <Outlet />
   </>
 );
@@ -210,7 +218,7 @@ const renderAt = (initialEntry: string, children: ReactNode) =>
     </WorkspaceRouteObjectsContext.Provider>,
   );
 
-describe('RouteContextStoreProvider', () => {
+describe('RouteContextStoreEffects', () => {
   it('loads the views of the route object', () => {
     renderAt('/objects/companies', <MainSurfaceRoutes />);
 

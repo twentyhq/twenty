@@ -1,6 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type JSONSchema7 } from 'json-schema';
 
+import { FILTER_RANGE_HINT } from 'src/engine/core-modules/record-crud/constants/filter-range-hint.constant';
+
 const NULL_CHECK_REFERENCE: JSONSchema7 = { $ref: '#/$defs/NullCheck' };
 
 const stringOperator = ({
@@ -54,7 +56,10 @@ const textFilter = ({
   },
 });
 
+const RANGE_FILTER_DESCRIPTION = `Exactly ONE operator. ${FILTER_RANGE_HINT}`;
+
 const NUMBER_FILTER: JSONSchema7 = {
+  description: RANGE_FILTER_DESCRIPTION,
   type: 'object',
   properties: {
     eq: numberOperator('Equals'),
@@ -83,6 +88,7 @@ export const SHARED_FILTER_JSON_SCHEMAS = {
   TextFilter: textFilter({ hasAffixOperators: true, hasInOperator: true }),
   NumberFilter: NUMBER_FILTER,
   DateFilter: {
+    description: RANGE_FILTER_DESCRIPTION,
     type: 'object',
     properties: {
       eq: dateTimeOperator('Equals (ISO datetime)'),
@@ -175,9 +181,8 @@ export const SHARED_FILTER_JSON_SCHEMAS = {
     type: 'object',
     properties: {
       amountMicros: {
-        description:
-          'Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.',
         ...NUMBER_FILTER,
+        description: `Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. ${RANGE_FILTER_DESCRIPTION}`,
       },
       currencyCode: {
         type: 'object',
