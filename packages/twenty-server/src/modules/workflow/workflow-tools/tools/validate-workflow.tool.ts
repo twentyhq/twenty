@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
 import {
-  WorkflowVersionValidationException,
-  WorkflowVersionValidationExceptionCode,
-} from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
-import {
   type WorkflowToolContext,
   type WorkflowToolDependencies,
 } from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
@@ -53,10 +49,7 @@ export const createValidateWorkflowTool = (
         if (blockingIssues.length > 0) {
           return {
             success: false,
-            error: new WorkflowVersionValidationException(
-              WorkflowVersionValidationExceptionCode.NON_ACTIVABLE_WORKFLOW_VERSION,
-              blockingIssues,
-            ).message,
+            error: 'Workflow version cannot be activated',
             issues: blockingIssues.map(({ code, message, stepId }) => ({
               code,
               message,

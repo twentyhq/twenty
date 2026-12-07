@@ -66,4 +66,12 @@ describe('selectConnectedAccountIdForCaller', () => {
       }),
     ).toBeUndefined();
   });
+
+  it('returns the first account when there is no caller', () => {
+    expect(
+      selectConnectedAccountIdForCaller({
+        connectedAccounts: [colleagueAccount, ownAccount],
+      }),
+    ).toBe('colleague-account-id');
+  });
 });

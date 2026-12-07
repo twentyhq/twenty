@@ -79,7 +79,7 @@ describe('validate_workflow', () => {
       tool.execute({ coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID }),
     ).resolves.toEqual({
       success: false,
-      error: `Workflow version cannot be activated: ${blockingIssue.message}`,
+      error: 'Workflow version cannot be activated',
       message:
         'The workflow version has 1 issue(s) to fix before it can be activated.',
       issues: [

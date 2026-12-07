@@ -32,7 +32,7 @@ import { EmailComposerResult } from 'src/engine/core-modules/tool/tools/email-to
 import { getEmailRecipientsError } from 'src/engine/core-modules/email/utils/get-email-recipients-error.util';
 import { parseCommaSeparatedEmails } from 'src/engine/core-modules/email/utils/parse-comma-separated-emails.util';
 import { parseEmailDocumentOrThrow } from 'src/engine/core-modules/tool/tools/email-tool/utils/parse-email-document-or-throw.util';
-import { filterConnectedAccountsAbleToPerformEmailOperation } from 'src/engine/metadata-modules/connected-account/utils/filter-connected-accounts-able-to-perform-email-operation.util';
+import { getEmailOperationUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-email-operation-unavailable-reason.util';
 import { selectConnectedAccountIdForCaller } from 'src/engine/core-modules/tool/tools/email-tool/utils/select-connected-account-id-for-caller.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -150,23 +150,23 @@ export class EmailComposerService {
         );
       }
 
-      const selectDefaultConnectedAccountId = (
-        connectedAccounts: ConnectedAccountEntity[],
-      ): string | undefined =>
-        isDefined(userWorkspaceId)
-          ? selectConnectedAccountIdForCaller({
-              connectedAccounts,
-              userWorkspaceId,
-            })
-          : connectedAccounts[0]?.id;
+      const operationReadyMailboxes = usableMailboxes.filter(
+        (connectedAccount) =>
+          !isDefined(
+            getEmailOperationUnavailableReason({ connectedAccount, operation }),
+          ),
+      );
 
+      // Falls back to a mailbox that cannot run the operation so the step fails with its reason, not "no mailbox"
       const connectedAccountId =
-        selectDefaultConnectedAccountId(
-          filterConnectedAccountsAbleToPerformEmailOperation({
-            connectedAccounts: usableMailboxes,
-            operation,
-          }),
-        ) ?? selectDefaultConnectedAccountId(usableMailboxes);
+        selectConnectedAccountIdForCaller({
+          connectedAccounts: operationReadyMailboxes,
+          userWorkspaceId,
+        }) ??
+        selectConnectedAccountIdForCaller({
+          connectedAccounts: usableMailboxes,
+          userWorkspaceId,
+        });
 
       if (!isDefined(connectedAccountId)) {
         throw new EmailToolException(

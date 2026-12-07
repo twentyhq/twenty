@@ -1,18 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { EmailOperation } from 'twenty-shared/types';
-import {
-  canConnectedAccountPerformEmailOperation,
-  isDefined,
-} from 'twenty-shared/utils';
+import { isDefined, isVariableReference } from 'twenty-shared/utils';
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
-import { getDraftEmailUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-draft-email-unavailable-reason.util';
+import { getEmailOperationUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-email-operation-unavailable-reason.util';
 import { type WorkflowEmailStepSenderAccount } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-email-step-sender-account.type';
 import { isWorkflowDraftEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/guards/is-workflow-draft-email-action.guard';
 import { isWorkflowSendEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/guards/is-workflow-send-email-action.guard';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-
-const VARIABLE_OPENING_TAG = '{{';
 
 const getSenderProblem = ({
   connectedAccount,
@@ -25,21 +20,18 @@ const getSenderProblem = ({
     return `uses the mailbox ${connectedAccount.handle}, which is disconnected: reconnect it or choose another mailbox in the step.`;
   }
 
-  if (operation === EmailOperation.DRAFT) {
-    const draftEmailUnavailableReason =
-      getDraftEmailUnavailableReason(connectedAccount);
-
-    return isDefined(draftEmailUnavailableReason)
-      ? `cannot save drafts in ${connectedAccount.handle}. ${draftEmailUnavailableReason}`
-      : null;
-  }
-
-  return canConnectedAccountPerformEmailOperation({
+  const unavailableReason = getEmailOperationUnavailableReason({
     connectedAccount,
     operation,
-  })
-    ? null
-    : `cannot send email from ${connectedAccount.handle}: this connected account is not set up to send email.`;
+  });
+
+  if (!isDefined(unavailableReason)) {
+    return null;
+  }
+
+  return operation === EmailOperation.DRAFT
+    ? `cannot save drafts in ${connectedAccount.handle}. ${unavailableReason}`
+    : `cannot send email from ${connectedAccount.handle}. ${unavailableReason}`;
 };
 
 export const getWorkflowEmailStepSenderIssues = ({
@@ -82,7 +74,7 @@ export const getWorkflowEmailStepSenderIssues = ({
           ];
     }
 
-    if (senderId.includes(VARIABLE_OPENING_TAG)) {
+    if (isVariableReference(senderId)) {
       return [];
     }
 
