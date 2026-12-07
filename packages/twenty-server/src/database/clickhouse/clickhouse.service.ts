@@ -1,7 +1,7 @@
 import {
   Injectable,
   Logger,
-  type OnModuleDestroy,
+  type OnApplicationShutdown,
   type OnModuleInit,
 } from '@nestjs/common';
 
@@ -29,7 +29,7 @@ export type ClickHouseInsertResult =
   | { success: false; error: Error };
 
 @Injectable()
-export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
+export class ClickHouseService implements OnModuleInit, OnApplicationShutdown {
   private mainClient: ClickHouseClient | undefined;
   private clients: Map<string, ClickHouseClient> = new Map();
   private isClientInitializing: Map<string, boolean> = new Map();
@@ -143,7 +143,8 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  async onModuleDestroy() {
+  // Nest calls this after every onModuleDestroy and after the HTTP server stops, so queue workers and buffer flushes can still write
+  async onApplicationShutdown() {
     this.isDestroyed = true;
 
     // An insert still in flight when its client closes can reopen a socket that nothing closes
