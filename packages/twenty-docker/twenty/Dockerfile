@@ -211,7 +211,7 @@ USER 1000
 #   docker build --target twenty-app-dev -f packages/twenty-docker/twenty/Dockerfile .
 # ===========================================================================
 
-FROM alpine:3.20 AS s6-fetch
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS s6-fetch
 ARG S6_OVERLAY_VERSION=3.2.0.2
 ARG TARGETARCH
 RUN if [ "$TARGETARCH" = "arm64" ]; then echo "aarch64" > /tmp/s6arch; \

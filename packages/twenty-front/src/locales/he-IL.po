@@ -806,6 +806,11 @@ msgstr ""
 msgid "{count} on {objectLabel}"
 msgstr "{count} ב־{objectLabel}"
 
+#. js-lingui-id: giedSz
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{count} recipients"
+msgstr ""
+
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
@@ -918,6 +923,11 @@ msgstr "{fieldCount, plural, one {{allowedFieldCount} מתוך # שדה} two {{a
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
 msgid "{fieldCount} fields on {recordLabel}"
 msgstr "{fieldCount} שדות ב{recordLabel}"
+
+#. js-lingui-id: 0YGlR0
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
+msgid "{fieldLabel} · Visibility"
+msgstr "{fieldLabel} · נראות"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1304,6 +1314,11 @@ msgstr "{remainingCount} נוספים"
 msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
 msgstr "{remainingDraftCount, plural, =0 {אין טיוטות נוספות אחרי זו} one {טיוטה נוספת אחת אחרי זו} two {שתי טיוטות נוספות אחרי זו} other {# טיוטות נוספות אחרי זו}}"
 
+#. js-lingui-id: KhH13M
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{removedChips} removed."
+msgstr ""
+
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
 msgid "{retentionInDays, plural, one {# day} other {# days}}"
@@ -1399,6 +1414,11 @@ msgstr "{seconds, plural, one {# שנייה} two {# שניות} other {# שני�
 #: src/modules/settings/applications/components/SettingsApplicationContentItemCell.tsx
 msgid "{seconds} s"
 msgstr "{seconds} שנ׳"
+
+#. js-lingui-id: QZl82y
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{selectedChips} selected. Press Backspace to remove."
+msgstr ""
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -2758,6 +2778,11 @@ msgstr "הוסף צומת"
 msgid "Add object"
 msgstr "הוסף אובייקט"
 
+#. js-lingui-id: 29u7J1
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Add objects, views or links to this tab."
+msgstr "הוסף אובייקטים, תצוגות או קישורים ללשונית זו."
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
@@ -2873,6 +2898,7 @@ msgid "Add rule group"
 msgstr "הוסף קבוצת כללים"
 
 #. js-lingui-id: RxFV0G
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 msgid "Add section"
@@ -9876,8 +9902,8 @@ msgid "Customize sidebar"
 msgstr "התאם אישית את סרגל הצד"
 
 #. js-lingui-id: CZs1kG
-#: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Customize tab"
 msgstr "התאם אישית את הלשונית"
 
@@ -12412,6 +12438,7 @@ msgid "Empty Object"
 msgstr "אובייקט ריק"
 
 #. js-lingui-id: 7A0K1Y
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Empty tab"
@@ -14372,11 +14399,6 @@ msgstr "העלאת \"{fileNameForError}\" נכשלה"
 msgid "Failed to upload file \"{fileNameForError}\": {errorMessage}"
 msgstr "העלאת הקובץ \"{fileNameForError}\" נכשלה: {errorMessage}"
 
-#. js-lingui-id: cQPyHI
-#: src/modules/ai-chat/composer/hooks/useAiChatFileUpload.ts
-msgid "Failed to upload file: {fileName}"
-msgstr "לא הצליח להעלות קובץ: {fileName}"
-
 #. js-lingui-id: Lx8/KQ
 #: src/modules/onboarding/components/OnboardingProfilePictureUploader.tsx
 #: src/modules/settings/workspace-member/components/WorkspaceMemberPictureUploader.tsx
@@ -15104,6 +15126,11 @@ msgstr "טופס"
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/BodyInput.tsx
 msgid "Form Data"
 msgstr "נתוני טופס"
+
+#. js-lingui-id: FJ4LM/
+#: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
+msgid "Form filled in by {teammateDeciderName}"
+msgstr "טופס שמולא על ידי {teammateDeciderName}"
 
 #. js-lingui-id: oiy48l
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
@@ -16112,6 +16139,7 @@ msgid "Hexagon"
 msgstr "משושה"
 
 #. js-lingui-id: D+zLDD
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
@@ -16191,7 +16219,7 @@ msgid "Hide fields"
 msgstr "הסתר שדות"
 
 #. js-lingui-id: 3CeQ1O
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 msgid "Hide for good"
 msgstr "הסתר לצמיתות"
 
@@ -16847,11 +16875,6 @@ msgstr "אפשרויות מיומנות לא פעילה"
 msgid "Inbox"
 msgstr "תיבת דואר"
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr "שמות אובייקטי תיבת הדואר הנכנס"
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -16987,7 +17010,6 @@ msgstr "קלט"
 #. js-lingui-id: JE2tjr
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "הקלט חייב להיות בגמל-קייס ולא יכול להתחיל במספר"
 
@@ -18418,6 +18440,11 @@ msgstr "לאפשר ל-{host} להשתמש במיקרופון שלך"
 msgid "Let {host} use your microphone and camera"
 msgstr "לאפשר ל-{host} להשתמש במיקרופון ובמצלמה שלך"
 
+#. js-lingui-id: /szIV7
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let creators share their private workflows with other members."
+msgstr "אפשרו ליוצרים לשתף את תהליכי העבודה הפרטיים שלהם עם חברים אחרים."
+
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
@@ -19178,6 +19205,11 @@ msgstr "אוהב"
 msgid "Low"
 msgstr "נמוך"
 
+#. js-lingui-id: fTiISP
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr "אותיות קטנות, ספרות ומקפים בודדים, עד {SKILL_NAME_MAX_LENGTH} תווים"
+
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 msgid "Lowest first"
@@ -19874,6 +19906,11 @@ msgstr "מטא-נתונים"
 msgid "Metadata file generation failed"
 msgstr "יצירת קובץ מטא נתונים נכשלה"
 
+#. js-lingui-id: xbtLNg
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Metadata sharing"
+msgstr "שיתוף מטא-נתונים"
+
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Method"
@@ -20439,10 +20476,10 @@ msgstr "השדה הלא ידוע שלי"
 msgid "My unlisted views"
 msgstr "התצוגות הלא-מפורסמות שלי"
 
-#. js-lingui-id: JUrq94
+#. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-msgid "mySkill"
-msgstr "mySkill"
+msgid "my-skill"
+msgstr "המיומנות שלי"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25010,6 +25047,26 @@ msgstr "שאילתות שהסתמכו עליו יחזרו לסריקה רציפ�
 msgid "Question"
 msgstr "שאלה"
 
+#. js-lingui-id: KGhaYq
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered"
+msgstr "השאלה נענתה"
+
+#. js-lingui-id: fvQ3br
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered by {teammateDeciderName}"
+msgstr "השאלה נענתה על ידי {teammateDeciderName}"
+
+#. js-lingui-id: x4W/P2
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered by {teammateDeciderName}:"
+msgstr "השאלה נענתה על ידי {teammateDeciderName}:"
+
+#. js-lingui-id: ufMLKO
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered:"
+msgstr "שאלה שנענתה:"
+
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
 msgid "Question skipped"
@@ -25019,6 +25076,26 @@ msgstr "השאלה דולגה"
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Questions"
 msgstr "שאלות"
+
+#. js-lingui-id: uH9Vwp
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered"
+msgstr "שאלות שנענו"
+
+#. js-lingui-id: hJ39XN
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered by {teammateDeciderName}"
+msgstr "שאלות שנענו על ידי {teammateDeciderName}"
+
+#. js-lingui-id: 4jWbaS
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered by {teammateDeciderName}:"
+msgstr "שאלות שנענו על ידי {teammateDeciderName}:"
+
+#. js-lingui-id: caP6ai
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered:"
+msgstr "שאלות שנענו:"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25930,10 +26007,10 @@ msgstr "האם להסיר {0} פריט מתפריט הניווט?"
 msgid "Remove {0} navigation menu items?"
 msgstr "האם להסיר {0} פריטים מתפריט הניווט?"
 
-#. js-lingui-id: boQErO
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Remove {displayName}"
-msgstr "הסר {displayName}"
+#. js-lingui-id: 9iDzU8
+#: src/modules/chat/components/ChatAttachmentTile.tsx
+msgid "Remove {fileName}"
+msgstr "הסר {fileName}"
 
 #. js-lingui-id: HND1q3
 #: src/modules/chat/components/ChatRecipientChip.tsx
@@ -26633,10 +26710,21 @@ msgstr "הפעל מחדש את כולם שנכשלו"
 msgid "Retry on failure"
 msgstr "נסה שוב במקרה של כישלון"
 
+#. js-lingui-id: g+ZRib
+#: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
+#: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
+msgid "Retry or remove the attachments that failed to upload."
+msgstr "נסה שוב או הסר את הקבצים המצורפים שהעלאתם נכשלה."
+
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Retry search"
 msgstr "נסה שוב את החיפוש"
+
+#. js-lingui-id: rVmBkI
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Retry uploading {fileName}"
+msgstr "נסה שוב להעלות את {fileName}"
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -29037,11 +29125,6 @@ msgstr "הצג"
 msgid "Show {0}"
 msgstr "הצג {0}"
 
-#. js-lingui-id: TsjNI1
-#: src/modules/chat/components/ChatMessageImageGridTile.tsx
-msgid "Show {hiddenImageCount} more images"
-msgstr "הצג עוד {hiddenImageCount} תמונות"
-
 #. js-lingui-id: gmYDKt
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
@@ -29509,7 +29592,7 @@ msgstr "קטע קוד"
 
 #. js-lingui-id: 7+i6oV
 #: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
@@ -29530,12 +29613,6 @@ msgstr "ההשהיה הסתיימה"
 #: src/modules/ai-chat/threads/components/AiChatThreadStatusNotice.tsx
 msgid "Snooze ended {eventTime}"
 msgstr "ההשהיה הסתיימה {eventTime}"
-
-#. js-lingui-id: oIDreL
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-msgid "Snooze Getting started"
-msgstr "השהה את תחילת העבודה"
 
 #. js-lingui-id: VkkXmS
 #: src/modules/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker.tsx
@@ -30749,6 +30826,11 @@ msgstr "פעולות כרטיסייה"
 msgid "Tab name"
 msgstr "שם הכרטיסייה"
 
+#. js-lingui-id: UXAPev
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Tab not shared"
+msgstr "הלשונית אינה משותפת"
+
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Tab Settings"
@@ -31297,6 +31379,11 @@ msgstr "מספר היחידות השלמות מהתאריך הראשון לתא�
 msgid "The number rounded to a number of decimals."
 msgstr "המספר מעוגל למספר ספרות עשרוניות."
 
+#. js-lingui-id: EuJ6FX
+#: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
+msgid "The options could not be loaded"
+msgstr ""
+
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
 msgid "The page you're seeking is either gone or never was. Let's get you back on track"
@@ -31549,8 +31636,11 @@ msgid "Thickness"
 msgstr "עובי"
 
 #. js-lingui-id: AUV+TY
-#: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
+#: src/modules/ai-chat/messages/components/AiChatMessagePartsRenderer.tsx
+#: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
+#: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
+#: src/modules/ai-chat/thinking-steps/utils/getThinkingStepsWorkingLabel.ts
 msgid "Thinking"
 msgstr "חושב"
 
@@ -32223,6 +32313,11 @@ msgstr "פעולה זו תשלול {0} עבור {userLabel}."
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
 msgid "Thought"
 msgstr "מחשבה"
+
+#. js-lingui-id: 21AypO
+#: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
+msgid "Thought for {duration}"
+msgstr "חשב במשך {duration}"
 
 #. js-lingui-id: pAlfed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -33375,11 +33470,6 @@ msgstr "שדה לא מוכר \"{fieldName}\""
 msgid "Unknown field \"{fieldName}\" on \"{relationFieldName}\""
 msgstr "שדה לא מוכר \"{fieldName}\" ב-\"{relationFieldName}\""
 
-#. js-lingui-id: +K1Lj4
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Unknown file"
-msgstr "קובץ לא ידוע"
-
 #. js-lingui-id: rIOkYf
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Unknown member"
@@ -34007,6 +34097,11 @@ msgstr ".xlsx, .xls או .csv העלה קובץ"
 msgid "Upload a file or an image"
 msgstr "העלה קובץ או תמונה"
 
+#. js-lingui-id: b3Thhd
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Upload failed"
+msgstr "העלאה נכשלה"
+
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
@@ -34057,6 +34152,12 @@ msgstr "העלו את קובץ הייצוא של ה-CRM"
 #: src/modules/apollo/services/ApolloFactory.ts
 msgid "Uploaded content is too large."
 msgstr "התוכן שהועלה גדול מדי."
+
+#. js-lingui-id: KDuPiY
+#: src/modules/chat/components/ChatAttachmentTileFooter.tsx
+#: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
+msgid "Uploading {fileName}"
+msgstr "מעלה את {fileName}"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34248,6 +34349,11 @@ msgstr "השתמש באינדקסים במתינות"
 msgid "Use letter, number and dash only. Start and finish with a letter or a number"
 msgstr "השתמש באות, מספר ומקף בלבד. התחל וסיים באות או במספר"
 
+#. js-lingui-id: RI6tlE
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Use lowercase letters, digits and single hyphens"
+msgstr "השתמש באותיות קטנות, ספרות ומקפים בודדים"
+
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 msgid "Use lowercase letters, digits and underscores, starting with a letter"
@@ -34267,11 +34373,6 @@ msgstr "השתמש ב-API שלנו או הוסף את ה{objectLabel} הראשו
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
 msgstr "השתמשו במקשי החצים כדי לעגן אותו לקצה, או ב-Home כדי להחזיר אותו לראש"
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
-msgstr "השתמש בשמות תיבת הדואר הנכנס עבור אובייקטי שרשור הצ'אט וההודעה. האפשרות מופעלת על ידי שדרוג סביבת העבודה שמשנה את שמם, לכן אל תחליף אותה באופן ידני."
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
@@ -34315,6 +34416,11 @@ msgstr "השתמש במיקרופון שלך"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "בשימוש"
+
+#. js-lingui-id: l8HZ3E
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Used a tool"
+msgstr "השתמש בכלי"
 
 #. js-lingui-id: bWCdIw
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -34432,6 +34538,11 @@ msgstr "שימושים (ב־{verifyWindowDays} הימים האחרונים)"
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Uses SDK client"
 msgstr "משתמש בלקוח ה-SDK"
+
+#. js-lingui-id: RBcmtQ
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Using a tool"
+msgstr "משתמש בכלי"
 
 #. js-lingui-id: vUr1/5
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -34820,9 +34931,11 @@ msgstr "ויולט"
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
+#: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -34840,6 +34953,11 @@ msgstr "הגבלת נראות"
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 msgid "Visibility Restriction"
 msgstr "הגבלת נראות"
+
+#. js-lingui-id: xrIwdi
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Visibility rules hide this tab's content from your role."
+msgstr "כללי הנראות מסתירים את תוכן הלשונית הזו מהתפקיד שלך."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -34921,7 +35039,13 @@ msgstr "ממתין לפלט..."
 msgid "Waiting for permission"
 msgstr "ממתין להרשאה"
 
+#. js-lingui-id: oEVtpW
+#: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
+msgid "Waiting for your answer"
+msgstr "ממתין לתשובתך"
+
 #. js-lingui-id: /gO/m8
+#: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Waiting for your approval"
 msgstr "ממתין לאישורך"
@@ -35564,11 +35688,10 @@ msgstr "ללא קוד חיוג"
 msgid "without credit card"
 msgstr "ללא כרטיס אשראי"
 
-#. js-lingui-id: pUiINK
-#. placeholder {0}: formatRoundedDuration(workDurationMs)
+#. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
-msgid "Worked for {0}"
-msgstr "עבד במשך {0}"
+msgid "Worked for {duration}"
+msgstr "עבד במשך {duration}"
 
 #. js-lingui-id: 3J7l5w
 #: src/pages/settings/admin-panel/SettingsAdminQueueDetail.tsx
@@ -36199,6 +36322,11 @@ msgstr "אין לך הרשאה לגשת לזרימות עבודה."
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to view this widget"
 msgstr "אין לך הרשאה לצפות בווידג'ט הזה"
+
+#. js-lingui-id: hLKKlJ
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "You don't have access to anything in this tab."
+msgstr "אין לך גישה לדבר בלשונית זו."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

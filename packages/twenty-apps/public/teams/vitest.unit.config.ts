@@ -10,5 +10,6 @@ export default defineConfig({
   ],
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/__tests__/unit-setup.ts'],
   },
 });

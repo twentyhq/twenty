@@ -806,6 +806,11 @@ msgstr "{count, plural, one {F.eks. {example} for # decimal} other {F.eks. {exam
 msgid "{count} on {objectLabel}"
 msgstr "{count} på {objectLabel}"
 
+#. js-lingui-id: giedSz
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{count} recipients"
+msgstr ""
+
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
@@ -918,6 +923,11 @@ msgstr "{fieldCount, plural, one {{allowedFieldCount} af # felt} other {{allowed
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
 msgid "{fieldCount} fields on {recordLabel}"
 msgstr "{fieldCount} felter på {recordLabel}"
+
+#. js-lingui-id: 0YGlR0
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
+msgid "{fieldLabel} · Visibility"
+msgstr "{fieldLabel} · Synlighed"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1304,6 +1314,11 @@ msgstr "{remainingCount} mere"
 msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
 msgstr "{remainingDraftCount, plural, =0 {Ingen flere kladder efter denne} one {# kladde mere efter denne} other {# kladder mere efter denne}}"
 
+#. js-lingui-id: KhH13M
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{removedChips} removed."
+msgstr ""
+
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
 msgid "{retentionInDays, plural, one {# day} other {# days}}"
@@ -1399,6 +1414,11 @@ msgstr "{seconds, plural, one {# sekund} other {# sekunder}}"
 #: src/modules/settings/applications/components/SettingsApplicationContentItemCell.tsx
 msgid "{seconds} s"
 msgstr "{seconds} sek."
+
+#. js-lingui-id: QZl82y
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{selectedChips} selected. Press Backspace to remove."
+msgstr ""
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -2758,6 +2778,11 @@ msgstr "Tilføj node"
 msgid "Add object"
 msgstr "Tilføj objekt"
 
+#. js-lingui-id: 29u7J1
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Add objects, views or links to this tab."
+msgstr "Tilføj objekter, visninger eller links til denne fane."
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
@@ -2873,6 +2898,7 @@ msgid "Add rule group"
 msgstr "Tilføj regelgruppe"
 
 #. js-lingui-id: RxFV0G
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 msgid "Add section"
@@ -9876,8 +9902,8 @@ msgid "Customize sidebar"
 msgstr "Tilpas sidepanel"
 
 #. js-lingui-id: CZs1kG
-#: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Customize tab"
 msgstr "Tilpas fane"
 
@@ -12412,6 +12438,7 @@ msgid "Empty Object"
 msgstr "Tomt Objekt"
 
 #. js-lingui-id: 7A0K1Y
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Empty tab"
@@ -14372,11 +14399,6 @@ msgstr "Kunne ikke uploade \"{fileNameForError}\""
 msgid "Failed to upload file \"{fileNameForError}\": {errorMessage}"
 msgstr "Kunne ikke uploade fil \"{fileNameForError}\": {errorMessage}"
 
-#. js-lingui-id: cQPyHI
-#: src/modules/ai-chat/composer/hooks/useAiChatFileUpload.ts
-msgid "Failed to upload file: {fileName}"
-msgstr "Kunne ikke uploade fil: {fileName}"
-
 #. js-lingui-id: Lx8/KQ
 #: src/modules/onboarding/components/OnboardingProfilePictureUploader.tsx
 #: src/modules/settings/workspace-member/components/WorkspaceMemberPictureUploader.tsx
@@ -15104,6 +15126,11 @@ msgstr "Form"
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/BodyInput.tsx
 msgid "Form Data"
 msgstr "Formulardata"
+
+#. js-lingui-id: FJ4LM/
+#: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
+msgid "Form filled in by {teammateDeciderName}"
+msgstr "Formular udfyldt af {teammateDeciderName}"
 
 #. js-lingui-id: oiy48l
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
@@ -16112,6 +16139,7 @@ msgid "Hexagon"
 msgstr "Sekskant"
 
 #. js-lingui-id: D+zLDD
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
@@ -16191,7 +16219,7 @@ msgid "Hide fields"
 msgstr "Skjul felter"
 
 #. js-lingui-id: 3CeQ1O
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 msgid "Hide for good"
 msgstr "Skjul permanent"
 
@@ -16847,11 +16875,6 @@ msgstr "Inaktive færdighedsindstillinger"
 msgid "Inbox"
 msgstr "Indbakke"
 
-#. js-lingui-id: UXZcgx
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Inbox object names"
-msgstr "Navne på indbakkeobjekter"
-
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
 msgid "Include emails where all participants share the same domain."
@@ -16987,7 +17010,6 @@ msgstr "Input"
 #. js-lingui-id: JE2tjr
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "Input skal være i camelCase og må ikke starte med et tal"
 
@@ -18418,6 +18440,11 @@ msgstr "Lad {host} bruge din mikrofon"
 msgid "Let {host} use your microphone and camera"
 msgstr "Lad {host} bruge din mikrofon og dit kamera"
 
+#. js-lingui-id: /szIV7
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let creators share their private workflows with other members."
+msgstr "Lad skabere dele deres private workflows med andre medlemmer."
+
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
@@ -19178,6 +19205,11 @@ msgstr "Kærlighed"
 msgid "Low"
 msgstr "Lav"
 
+#. js-lingui-id: fTiISP
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr "Små bogstaver, cifre og enkelte bindestreger, op til {SKILL_NAME_MAX_LENGTH} tegn"
+
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 msgid "Lowest first"
@@ -19874,6 +19906,11 @@ msgstr "Metadata"
 msgid "Metadata file generation failed"
 msgstr "Generering af metadatafil mislykkedes"
 
+#. js-lingui-id: xbtLNg
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Metadata sharing"
+msgstr "Deling af metadata"
+
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Method"
@@ -20439,10 +20476,10 @@ msgstr "mit ukendte felt"
 msgid "My unlisted views"
 msgstr "Mine ikke-listede visninger"
 
-#. js-lingui-id: JUrq94
+#. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-msgid "mySkill"
-msgstr "mySkill"
+msgid "my-skill"
+msgstr "min-færdighed"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25010,6 +25047,26 @@ msgstr "Forespørgsler, der var afhængige af det, vil falde tilbage til et sekv
 msgid "Question"
 msgstr "Spørgsmål"
 
+#. js-lingui-id: KGhaYq
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered"
+msgstr "Spørgsmål besvaret"
+
+#. js-lingui-id: fvQ3br
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered by {teammateDeciderName}"
+msgstr "Spørgsmål besvaret af {teammateDeciderName}"
+
+#. js-lingui-id: x4W/P2
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered by {teammateDeciderName}:"
+msgstr "Spørgsmål besvaret af {teammateDeciderName}:"
+
+#. js-lingui-id: ufMLKO
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Question answered:"
+msgstr "Spørgsmål besvaret:"
+
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
 msgid "Question skipped"
@@ -25019,6 +25076,26 @@ msgstr "Spørgsmål sprunget over"
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Questions"
 msgstr "Spørgsmål"
+
+#. js-lingui-id: uH9Vwp
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered"
+msgstr "Spørgsmål besvaret"
+
+#. js-lingui-id: hJ39XN
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered by {teammateDeciderName}"
+msgstr "Spørgsmål besvaret af {teammateDeciderName}"
+
+#. js-lingui-id: 4jWbaS
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered by {teammateDeciderName}:"
+msgstr "Spørgsmål besvaret af {teammateDeciderName}:"
+
+#. js-lingui-id: caP6ai
+#: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
+msgid "Questions answered:"
+msgstr "Spørgsmål besvaret:"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25930,10 +26007,10 @@ msgstr "Fjern {0} navigationsmenupunkt?"
 msgid "Remove {0} navigation menu items?"
 msgstr "Fjern {0} navigationsmenupunkter?"
 
-#. js-lingui-id: boQErO
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Remove {displayName}"
-msgstr "Fjern {displayName}"
+#. js-lingui-id: 9iDzU8
+#: src/modules/chat/components/ChatAttachmentTile.tsx
+msgid "Remove {fileName}"
+msgstr "Fjern {fileName}"
 
 #. js-lingui-id: HND1q3
 #: src/modules/chat/components/ChatRecipientChip.tsx
@@ -26633,10 +26710,21 @@ msgstr "Forsøg alle mislykkede igen"
 msgid "Retry on failure"
 msgstr "Prøv igen ved fejl"
 
+#. js-lingui-id: g+ZRib
+#: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
+#: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
+msgid "Retry or remove the attachments that failed to upload."
+msgstr "Prøv igen eller fjern de vedhæftede filer, der ikke kunne uploades."
+
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Retry search"
 msgstr "Prøv søgning igen"
+
+#. js-lingui-id: rVmBkI
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Retry uploading {fileName}"
+msgstr "Prøv at uploade {fileName} igen"
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -29037,11 +29125,6 @@ msgstr "Vis"
 msgid "Show {0}"
 msgstr "Vis {0}"
 
-#. js-lingui-id: TsjNI1
-#: src/modules/chat/components/ChatMessageImageGridTile.tsx
-msgid "Show {hiddenImageCount} more images"
-msgstr "Vis {hiddenImageCount} flere billeder"
-
 #. js-lingui-id: gmYDKt
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
@@ -29509,7 +29592,7 @@ msgstr "udsnit"
 
 #. js-lingui-id: 7+i6oV
 #: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
+#: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
 #: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
@@ -29530,12 +29613,6 @@ msgstr "Udsættelse afsluttet"
 #: src/modules/ai-chat/threads/components/AiChatThreadStatusNotice.tsx
 msgid "Snooze ended {eventTime}"
 msgstr "Udsættelse afsluttet {eventTime}"
-
-#. js-lingui-id: oIDreL
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-#: src/modules/getting-started/components/GettingStartedSnoozeMenu.tsx
-msgid "Snooze Getting started"
-msgstr "Udsæt Kom i gang"
 
 #. js-lingui-id: VkkXmS
 #: src/modules/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker.tsx
@@ -30749,6 +30826,11 @@ msgstr "Fanehandlinger"
 msgid "Tab name"
 msgstr "Fanenavn"
 
+#. js-lingui-id: UXAPev
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Tab not shared"
+msgstr "Fane ikke delt"
+
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Tab Settings"
@@ -31297,6 +31379,11 @@ msgstr "Antallet af hele enheder fra den første dato til den anden, negativt n�
 msgid "The number rounded to a number of decimals."
 msgstr "Tallet afrundet til et antal decimaler."
 
+#. js-lingui-id: EuJ6FX
+#: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
+msgid "The options could not be loaded"
+msgstr ""
+
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
 msgid "The page you're seeking is either gone or never was. Let's get you back on track"
@@ -31549,8 +31636,11 @@ msgid "Thickness"
 msgstr "Tykkelse"
 
 #. js-lingui-id: AUV+TY
-#: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
+#: src/modules/ai-chat/messages/components/AiChatMessagePartsRenderer.tsx
+#: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
+#: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
+#: src/modules/ai-chat/thinking-steps/utils/getThinkingStepsWorkingLabel.ts
 msgid "Thinking"
 msgstr "Tænker"
 
@@ -32225,6 +32315,11 @@ msgstr "Dette vil fjerne {0} for {userLabel}."
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
 msgid "Thought"
 msgstr "Tanke"
+
+#. js-lingui-id: 21AypO
+#: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
+msgid "Thought for {duration}"
+msgstr "Tænkte i {duration}"
 
 #. js-lingui-id: pAlfed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -33377,11 +33472,6 @@ msgstr "Ukendt felt \"{fieldName}\""
 msgid "Unknown field \"{fieldName}\" on \"{relationFieldName}\""
 msgstr "Ukendt felt \"{fieldName}\" på \"{relationFieldName}\""
 
-#. js-lingui-id: +K1Lj4
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Unknown file"
-msgstr "Ukendt fil"
-
 #. js-lingui-id: rIOkYf
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 msgid "Unknown member"
@@ -34009,6 +34099,11 @@ msgstr "Upload .xlsx, .xls eller .csv fil"
 msgid "Upload a file or an image"
 msgstr "Upload en fil eller et billede"
 
+#. js-lingui-id: b3Thhd
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Upload failed"
+msgstr "Upload mislykkedes"
+
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
@@ -34059,6 +34154,12 @@ msgstr "Upload din CRM-eksport"
 #: src/modules/apollo/services/ApolloFactory.ts
 msgid "Uploaded content is too large."
 msgstr "Det uploadede indhold er for stort."
+
+#. js-lingui-id: KDuPiY
+#: src/modules/chat/components/ChatAttachmentTileFooter.tsx
+#: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
+msgid "Uploading {fileName}"
+msgstr "Uploader {fileName}"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34250,6 +34351,11 @@ msgstr "Brug indekser med måde"
 msgid "Use letter, number and dash only. Start and finish with a letter or a number"
 msgstr "Brug kun bogstaver, tal og bindestreg. Start og slut med et bogstav eller et tal"
 
+#. js-lingui-id: RI6tlE
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Use lowercase letters, digits and single hyphens"
+msgstr "Brug små bogstaver, cifre og enkelte bindestreger"
+
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 msgid "Use lowercase letters, digits and underscores, starting with a letter"
@@ -34269,11 +34375,6 @@ msgstr "Brug vores API eller tilføj din første {objectLabel} manuelt"
 #: src/modules/layout-customization/components/LayoutCustomizationBarContent.tsx
 msgid "Use the arrow keys to dock it to an edge, or Home to put it back at the top"
 msgstr "Brug piletasterne til at fastgøre den til en kant, eller Home for at placere den øverst igen"
-
-#. js-lingui-id: TTyUsT
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand."
-msgstr "Brug indbakkenavnene til chattråds- og meddelelsesobjekterne. Aktiveres af arbejdsområdeopgraderingen, der omdøber dem, så slå det ikke til manuelt."
 
 #. js-lingui-id: z1f4Op
 #: src/modules/workflow/workflow-variables/utils/getWorkflowVariableSpecialItems.ts
@@ -34317,6 +34418,11 @@ msgstr "Brug din mikrofon"
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Used"
 msgstr "Brugt"
+
+#. js-lingui-id: l8HZ3E
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Used a tool"
+msgstr "Brugte et værktøj"
 
 #. js-lingui-id: bWCdIw
 #: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
@@ -34434,6 +34540,11 @@ msgstr "Brug (seneste {verifyWindowDays}d)"
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Uses SDK client"
 msgstr "Bruger SDK-klient"
+
+#. js-lingui-id: RBcmtQ
+#: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
+msgid "Using a tool"
+msgstr "Bruger et værktøj"
 
 #. js-lingui-id: vUr1/5
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -34822,9 +34933,11 @@ msgstr "Violet"
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
+#: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -34842,6 +34955,11 @@ msgstr "Synlighedsbegrænsning"
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 msgid "Visibility Restriction"
 msgstr "Synlighedsbegrænsning"
+
+#. js-lingui-id: xrIwdi
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Visibility rules hide this tab's content from your role."
+msgstr "Synlighedsregler skjuler indholdet på denne fane for din rolle."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -34923,7 +35041,13 @@ msgstr "Venter på output..."
 msgid "Waiting for permission"
 msgstr "Venter på tilladelse"
 
+#. js-lingui-id: oEVtpW
+#: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
+msgid "Waiting for your answer"
+msgstr "Venter på dit svar"
+
 #. js-lingui-id: /gO/m8
+#: src/modules/ai-chat/messages/components/AiChatMessageWaitingStatus.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Waiting for your approval"
 msgstr "Venter på din godkendelse"
@@ -35566,11 +35690,10 @@ msgstr "Uden landekode"
 msgid "without credit card"
 msgstr "uden kreditkort"
 
-#. js-lingui-id: pUiINK
-#. placeholder {0}: formatRoundedDuration(workDurationMs)
+#. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
-msgid "Worked for {0}"
-msgstr "Arbejdede i {0}"
+msgid "Worked for {duration}"
+msgstr "Arbejdede i {duration}"
 
 #. js-lingui-id: 3J7l5w
 #: src/pages/settings/admin-panel/SettingsAdminQueueDetail.tsx
@@ -36201,6 +36324,11 @@ msgstr "Du har ikke tilladelse til at få adgang til arbejdsgange."
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to view this widget"
 msgstr "Du har ikke tilladelse til at se denne widget"
+
+#. js-lingui-id: hLKKlJ
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "You don't have access to anything in this tab."
+msgstr "Du har ikke adgang til noget på denne fane."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

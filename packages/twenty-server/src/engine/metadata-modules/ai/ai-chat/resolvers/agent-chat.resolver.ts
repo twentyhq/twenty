@@ -162,7 +162,7 @@ export class AgentChatResolver {
         id: messageId,
         text,
         attachments: fileAttachments ?? undefined,
-        quotedMessageId,
+        quotedMessageId: quotedMessageId ?? undefined,
       },
       addressing: {
         mentionedWorkspaceMemberIds: mentionedWorkspaceMemberIds ?? [],

@@ -4,20 +4,38 @@ import {
   type ModelConfiguration,
 } from 'twenty-shared/ai';
 
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type ExplicitObjectGrants } from 'src/engine/core-modules/tool-provider/interfaces/explicit-object-grants.type';
 
-export type ResolvedAgentRunPersona = {
-  agentId: string | null;
+type ResolvedAgentRunPersonaBase = {
   // the application the run is queued and billed under
-  applicationId: string | null;
+  application: FlatApplication;
   instructions: string;
   modelId: string;
   modelConfiguration: ModelConfiguration | null;
   responseFormat: AgentResponseFormat | null;
   promptCacheKey: string;
+};
+
+type ResolvedAgentPersona = ResolvedAgentRunPersonaBase & {
+  type: 'agent';
+  agentId: string;
   permissions: {
-    scope: AiRunScope | null;
+    scope: null;
     // null when the run may use no data tools at all
     explicitObjectGrants: ExplicitObjectGrants | null;
   };
 };
+
+type ResolvedInlinePersona = ResolvedAgentRunPersonaBase & {
+  type: 'inline';
+  agentId: null;
+  permissions: {
+    scope: AiRunScope | null;
+    explicitObjectGrants: ExplicitObjectGrants | null;
+  };
+};
+
+export type ResolvedAgentRunPersona =
+  | ResolvedAgentPersona
+  | ResolvedInlinePersona;

@@ -4,5 +4,5 @@ export type AgentChatMemberMessage = {
   id?: string;
   text: string;
   attachments?: AiChatFileAttachment[];
-  quotedMessageId?: string | null;
+  quotedMessageId?: string;
 };

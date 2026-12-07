@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
 import {
+  fastDeepEqual,
   isDefined,
   isFieldMetadataEligibleForFieldsWidget,
 } from 'twenty-shared/utils';
@@ -341,7 +342,11 @@ export class FieldsWidgetUpsertService {
       const hasChanged =
         effectiveExistingField.isVisible !== inputField.isVisible ||
         effectiveExistingField.position !== inputField.position ||
-        effectiveExistingField.viewFieldGroupId !== newViewFieldGroupId;
+        effectiveExistingField.viewFieldGroupId !== newViewFieldGroupId ||
+        this.hasConditionalAvailabilityChanged({
+          effectiveExistingField,
+          inputField,
+        });
 
       if (!hasChanged) {
         return [];
@@ -376,6 +381,9 @@ export class FieldsWidgetUpsertService {
             isVisible: inputField.isVisible,
             position: inputField.position,
             viewFieldGroupId: newViewFieldGroupId,
+            ...(inputField.conditionalAvailability !== undefined && {
+              conditionalAvailability: inputField.conditionalAvailability,
+            }),
           },
           shouldOverride,
           callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
@@ -466,6 +474,9 @@ export class FieldsWidgetUpsertService {
                 isVisible: inputField.isVisible,
                 position: inputField.position,
                 viewFieldGroupId: inputGroup.id,
+                ...(inputField.conditionalAvailability !== undefined && {
+                  conditionalAvailability: inputField.conditionalAvailability,
+                }),
               },
               shouldOverride,
               callerApplicationUniversalIdentifier:
@@ -557,6 +568,7 @@ export class FieldsWidgetUpsertService {
           relationTargetFieldMetadataUniversalIdentifier: null,
           universalRelationScope: null,
           label: null,
+          conditionalAvailability: inputField.conditionalAvailability ?? null,
           overrides: null,
           universalOverrides: null,
           isActive: true,
@@ -656,7 +668,11 @@ export class FieldsWidgetUpsertService {
       const hasChanged =
         effectiveExistingField.isVisible !== inputField.isVisible ||
         effectiveExistingField.position !== inputField.position ||
-        effectiveExistingField.viewFieldGroupId !== null;
+        effectiveExistingField.viewFieldGroupId !== null ||
+        this.hasConditionalAvailabilityChanged({
+          effectiveExistingField,
+          inputField,
+        });
 
       if (!hasChanged) {
         return [];
@@ -679,6 +695,9 @@ export class FieldsWidgetUpsertService {
             isVisible: inputField.isVisible,
             position: inputField.position,
             viewFieldGroupId: null as string | null,
+            ...(inputField.conditionalAvailability !== undefined && {
+              conditionalAvailability: inputField.conditionalAvailability,
+            }),
           },
           shouldOverride,
           callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
@@ -742,6 +761,9 @@ export class FieldsWidgetUpsertService {
               isVisible: inputField.isVisible,
               position: inputField.position,
               viewFieldGroupId: null,
+              ...(inputField.conditionalAvailability !== undefined && {
+                conditionalAvailability: inputField.conditionalAvailability,
+              }),
             },
             shouldOverride,
             callerApplicationUniversalIdentifier:
@@ -826,6 +848,7 @@ export class FieldsWidgetUpsertService {
         relationTargetFieldMetadataUniversalIdentifier: null,
         universalRelationScope: null,
         label: null,
+        conditionalAvailability: inputField.conditionalAvailability ?? null,
         overrides: null,
         universalOverrides: null,
         isActive: true,
@@ -922,6 +945,22 @@ export class FieldsWidgetUpsertService {
       viewFieldIds: [],
       viewFieldUniversalIdentifiers: [],
     };
+  }
+
+  private hasConditionalAvailabilityChanged({
+    effectiveExistingField,
+    inputField,
+  }: {
+    effectiveExistingField: Pick<FlatViewField, 'conditionalAvailability'>;
+    inputField: Pick<UpsertFieldsWidgetFieldInput, 'conditionalAvailability'>;
+  }): boolean {
+    return (
+      inputField.conditionalAvailability !== undefined &&
+      !fastDeepEqual(
+        effectiveExistingField.conditionalAvailability,
+        inputField.conditionalAvailability,
+      )
+    );
   }
 
   private hasGroupChanged(

@@ -9,6 +9,8 @@ import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/comm
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
+import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
@@ -30,6 +32,7 @@ export const useEnterLayoutCustomizationMode = () => {
   const { enqueueToast } = useToast();
   const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
   const isMobile = useIsMobile();
+  const activeNavigationMenuTabId = useActiveNavigationMenuTab()?.id;
 
   const enterLayoutCustomizationMode = useCallback((): boolean => {
     if (!hasLayoutsPermission) {
@@ -78,6 +81,13 @@ export const useEnterLayoutCustomizationMode = () => {
 
     store.set(activeCustomizationPageLayoutIdsState.atom, []);
 
+    if (isDefined(activeNavigationMenuTabId)) {
+      store.set(
+        currentNavigationMenuTabIdState.atom,
+        activeNavigationMenuTabId,
+      );
+    }
+
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
 
     if (!isMobile) {
@@ -100,7 +110,14 @@ export const useEnterLayoutCustomizationMode = () => {
     }
 
     return true;
-  }, [enqueueToast, hasLayoutsPermission, isMobile, navigateSidePanel, store]);
+  }, [
+    activeNavigationMenuTabId,
+    enqueueToast,
+    hasLayoutsPermission,
+    isMobile,
+    navigateSidePanel,
+    store,
+  ]);
 
   return { enterLayoutCustomizationMode };
 };

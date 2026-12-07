@@ -11,7 +11,8 @@ import { useState } from 'react';
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
-import { IconEye, IconEyeX } from 'twenty-ui/icon';
+import { IconEye, IconEyeOff, IconEyeX } from 'twenty-ui/icon';
+import { type SelectOption } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { v4 } from 'uuid';
 
@@ -33,13 +34,19 @@ type ConditionalAvailabilityVisibilitySettingsProps = {
   onConditionalAvailabilityChange: (
     conditionalAvailability: ConditionalEvaluationNode | null,
   ) => void;
+  isHidden?: boolean;
+  onHiddenChange?: (isHidden: boolean) => void;
 };
+
+type Visibility = 'EVERYONE' | 'HIDDEN' | 'CUSTOM_RULE';
 
 export const ConditionalAvailabilityVisibilitySettings = ({
   instanceId,
   conditionalAvailability,
   filterFields,
   onConditionalAvailabilityChange,
+  isHidden = false,
+  onHiddenChange,
 }: ConditionalAvailabilityVisibilitySettingsProps) => {
   const { t } = useLingui();
 
@@ -53,30 +60,68 @@ export const ConditionalAvailabilityVisibilitySettings = ({
         : null,
     );
 
-  const visibility =
-    isDefined(defaultFilterGroup) || isDefined(conditionalAvailability)
-      ? 'CUSTOM_RULE'
-      : 'EVERYONE';
-
-  const handleVisibilityChange = (
-    nextVisibility: 'EVERYONE' | 'CUSTOM_RULE',
-  ) => {
-    if (nextVisibility === 'EVERYONE') {
-      setDefaultFilterGroup(null);
-      onConditionalAvailabilityChange(null);
-
-      return;
+  const getVisibility = (): Visibility => {
+    if (isHidden) {
+      return 'HIDDEN';
     }
 
-    setDefaultFilterGroup({
-      type: 'filterGroup',
-      id: v4(),
-      logicalOperator: doNotTranslate('AND'),
-      children: [
-        createEmptyConditionalAvailabilityFilter({ variable: 'currentRole' }),
-      ],
-    });
+    if (isDefined(defaultFilterGroup) || isDefined(conditionalAvailability)) {
+      return 'CUSTOM_RULE';
+    }
+
+    return 'EVERYONE';
   };
+
+  const visibility = getVisibility();
+
+  const handleVisibilityChange = (nextVisibility: Visibility) => {
+    switch (nextVisibility) {
+      case 'EVERYONE':
+        setDefaultFilterGroup(null);
+        onConditionalAvailabilityChange(null);
+        onHiddenChange?.(false);
+
+        return;
+      case 'HIDDEN':
+        setDefaultFilterGroup(null);
+        onConditionalAvailabilityChange(null);
+        onHiddenChange?.(true);
+
+        return;
+      case 'CUSTOM_RULE':
+        onHiddenChange?.(false);
+        setDefaultFilterGroup({
+          type: 'filterGroup',
+          id: v4(),
+          logicalOperator: doNotTranslate('AND'),
+          children: [
+            createEmptyConditionalAvailabilityFilter({
+              variable: 'currentRole',
+            }),
+          ],
+        });
+
+        return;
+    }
+  };
+
+  const visibilityOptions: SelectOption<Visibility>[] = [
+    { value: 'EVERYONE', label: t`Everyone`, Icon: IconEye },
+  ];
+
+  if (isDefined(onHiddenChange)) {
+    visibilityOptions.push({
+      value: 'HIDDEN',
+      label: t`Hidden`,
+      Icon: IconEyeOff,
+    });
+  }
+
+  visibilityOptions.push({
+    value: 'CUSTOM_RULE',
+    label: t`Custom rule`,
+    Icon: IconEyeX,
+  });
 
   const handleFilterSettingsUpdate = (
     filterSettings: ConditionalAvailabilityFilterGroup,
@@ -92,10 +137,7 @@ export const ConditionalAvailabilityVisibilitySettings = ({
     <StyledContainer>
       <Select
         dropdownId={`visibility-${instanceId}`}
-        options={[
-          { value: 'EVERYONE', label: t`Everyone`, Icon: IconEye },
-          { value: 'CUSTOM_RULE', label: t`Custom rule`, Icon: IconEyeX },
-        ]}
+        options={visibilityOptions}
         value={visibility}
         onChange={handleVisibilityChange}
         fullWidth

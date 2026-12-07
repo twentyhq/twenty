@@ -57,12 +57,13 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
   flex-shrink: 0;
   gap: ${themeCssVariables.spacing[2]};
   margin-top: auto;
-  padding-block: ${({ isMobile }) =>
+  padding-bottom: ${({ isMobile }) =>
     isMobile ? '0' : AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK};
   padding-inline: ${({ hasPageContentInset }) =>
     hasPageContentInset
       ? AI_CHAT_PAGE_CONTENT_INLINE_PADDING
       : themeCssVariables.spacing[4]};
+  position: relative;
 `;
 
 const StyledViewOnlyRow = styled.div`
@@ -72,6 +73,7 @@ const StyledViewOnlyRow = styled.div`
 `;
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
+  box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
   min-height: ${({ isMobile }) =>
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
 `;

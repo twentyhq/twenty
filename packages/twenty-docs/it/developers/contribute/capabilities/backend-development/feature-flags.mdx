@@ -7,40 +7,55 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Aggiunta di un nuovo flag delle funzionalità
 
-In `FeatureFlagKey.ts` aggiungi il flag di funzionalità:
+Aggiungi la chiave all'enum `FeatureFlagKey` in `packages/twenty-shared/src/types/FeatureFlagKey.ts`. Il server e il frontend la importano entrambi da `twenty-shared/types`.
 
 ```ts
-type FeatureFlagKey =
-  | 'IS_FEATURENAME_ENABLED'
-  | ...;
-```
-
-Aggiungilo anche all'enum in `feature-flag.entity.ts`:
-
-```ts
-enum FeatureFlagKeys {
-    IsFeatureNameEnabled = 'IS_FEATURENAME_ENABLED',
-    ...
+export enum FeatureFlagKey {
+  // ...
+  IS_FEATURENAME_ENABLED = 'IS_FEATURENAME_ENABLED',
 }
 ```
 
-Per applicare un flag di funzionalità su una funzione **backend** usa:
+Ricompila `twenty-shared` dopo averlo modificato (`npx nx build twenty-shared`) e rigenera i tipi GraphQL del frontend (`npx nx run twenty-front:graphql:generate`).
+
+Per attivare il flag negli spazi di lavoro di sviluppo locali, aggiungilo a `DEFAULT_SEEDED_FEATURE_FLAGS` in `twenty-server/src/engine/workspace-manager/dev-seeder/core/utils/seed-feature-flags.util.ts`.
+
+## Verifica di un flag
+
+Nel **backend**, usa `FeatureFlagService`:
 
 ```ts
-@Gate({
-  featureFlag: 'IS_FEATURENAME_ENABLED',
-})
+const isFeatureNameEnabled = await this.featureFlagService.isFeatureEnabled(
+  FeatureFlagKey.IS_FEATURENAME_ENABLED,
+  workspaceId,
+);
 ```
 
-Per applicare un flag di funzionalità su una funzione **frontend** usa:
+Nel **frontend**, usa `useIsFeatureEnabled`:
 
 ```ts
-const isFeatureNameEnabled = useIsFeatureEnabled('IS_FEATURENAME_ENABLED');
+const isFeatureNameEnabled = useIsFeatureEnabled(
+  FeatureFlagKey.IS_FEATURENAME_ENABLED,
+);
 ```
 
-## Configura i flag delle funzionalità per il deployment
+## Consentire agli utenti di aderire
 
-Cambia il record corrispondente nella Tabella `core.featureFlag`:
+Per mostrare un flag in **Impostazioni → Community → Funzionalità**, dove gli amministratori dello spazio di lavoro possono attivarlo autonomamente, aggiungilo con un'etichetta, una descrizione e un'icona a `PUBLIC_FEATURE_FLAGS` in `twenty-server/src/engine/core-modules/feature-flag/constants/public-feature-flag.const.ts`.
+
+## Attivazione di un flag per uno spazio di lavoro
+
+I flag vengono archiviati per spazio di lavoro nella tabella `core.featureFlag`. Puoi attivarli in tre modi:
+
+* **Pannello di amministrazione**: gli amministratori del server possono attivare o disattivare qualsiasi flag per qualsiasi spazio di lavoro. È sempre disponibile in sviluppo e quando la fatturazione è abilitata. Altrimenti, imposta `IS_FEATURE_FLAG_MANAGEMENT_ENABLED=true`.
+
+* **Command**:
+
+  ```bash
+  npx nx run twenty-server:command -- feature-flag:update -w <workspace-id> -f IS_FEATURENAME_ENABLED --value true
+  ```
+
+* **SQL**: inserisci o aggiorna la riga in `core.featureFlag`.
 
 | id      | chiave                   | workspaceId | valore |
 | ------- | ------------------------ | ----------- | ------ |
