@@ -87,7 +87,7 @@ export const createExecuteToolTool = (
   execute: async (
     parameters: AcceptedExecuteToolInput | undefined,
   ): Promise<ToolOutput> => {
-    const { toolName, arguments: args = {} } =
+    const { toolName, arguments: toolArguments = {} } =
       unwrapNestedExecuteToolInput(parameters);
 
     if (!isNonEmptyString(toolName)) {
@@ -104,7 +104,7 @@ export const createExecuteToolTool = (
       return buildToolNotCallableOutput(toolName);
     }
 
-    return toolRegistry.resolveAndExecute(toolName, args, context, {
+    return toolRegistry.resolveAndExecute(toolName, toolArguments, context, {
       compactOutput: options?.compactOutput,
       spillLargeOutput: options?.spillLargeOutput,
     });

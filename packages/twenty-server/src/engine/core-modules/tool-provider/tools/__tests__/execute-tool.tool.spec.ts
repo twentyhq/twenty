@@ -108,6 +108,7 @@ describe('createExecuteToolTool', () => {
       },
     });
 
+    expect(toolRegistry.resolveAndExecute).toHaveBeenCalledTimes(1);
     expect(toolRegistry.resolveAndExecute).toHaveBeenCalledWith(
       'search_output',
       { pattern: 'needle' },

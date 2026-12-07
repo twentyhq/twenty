@@ -7,6 +7,10 @@ const ExecuteToolSchema = z.object({
   arguments: z.unknown().optional(),
 });
 
+const NestedExecuteToolSchema = z.object({
+  arguments: ExecuteToolSchema,
+});
+
 export const unwrapToolInput = ({
   input,
   toolName,
@@ -23,12 +27,21 @@ export const unwrapToolInput = ({
 
   const parsed = ExecuteToolSchema.safeParse(input);
 
-  if (!parsed.success) {
+  if (parsed.success) {
+    return {
+      toolInput: parsed.data.arguments as ToolInput,
+      toolName: parsed.data.toolName,
+    };
+  }
+
+  const parsedNested = NestedExecuteToolSchema.safeParse(input);
+
+  if (!parsedNested.success) {
     return { toolInput: input, toolName };
   }
 
   return {
-    toolInput: parsed.data.arguments as ToolInput,
-    toolName: parsed.data.toolName,
+    toolInput: parsedNested.data.arguments.arguments as ToolInput,
+    toolName: parsedNested.data.arguments.toolName,
   };
 };
