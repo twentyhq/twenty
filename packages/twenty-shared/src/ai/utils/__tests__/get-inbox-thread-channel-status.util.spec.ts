@@ -1,5 +1,4 @@
-import { getInboxThreadChannelStatus } from '@/inbox/utils/getInboxThreadChannelStatus';
-import { AgentChatChannelThreadStatus } from '~/generated-metadata/graphql';
+import { getInboxThreadChannelStatus } from '@/ai/utils/get-inbox-thread-channel-status.util';
 
 describe('getInboxThreadChannelStatus', () => {
   it('should be open when the channel never filed the chat', () => {
@@ -9,7 +8,7 @@ describe('getInboxThreadChannelStatus', () => {
         channelArchivedAt: null,
         channelSnoozedUntil: null,
       }),
-    ).toBe(AgentChatChannelThreadStatus.OPEN);
+    ).toBe('OPEN');
   });
 
   it('should be done when filed without a wake-up time', () => {
@@ -19,7 +18,7 @@ describe('getInboxThreadChannelStatus', () => {
         channelArchivedAt: '2026-01-02T00:00:00.000Z',
         channelSnoozedUntil: null,
       }),
-    ).toBe(AgentChatChannelThreadStatus.DONE);
+    ).toBe('DONE');
   });
 
   it('should be snoozed when filed with a wake-up time', () => {
@@ -29,7 +28,7 @@ describe('getInboxThreadChannelStatus', () => {
         channelArchivedAt: '2026-01-02T00:00:00.000Z',
         channelSnoozedUntil: '2026-01-05T00:00:00.000Z',
       }),
-    ).toBe(AgentChatChannelThreadStatus.SNOOZED);
+    ).toBe('SNOOZED');
   });
 
   it('should reopen on activity after it was filed', () => {
@@ -39,6 +38,6 @@ describe('getInboxThreadChannelStatus', () => {
         channelArchivedAt: '2026-01-02T00:00:00.000Z',
         channelSnoozedUntil: '2026-01-05T00:00:00.000Z',
       }),
-    ).toBe(AgentChatChannelThreadStatus.OPEN);
+    ).toBe('OPEN');
   });
 });
