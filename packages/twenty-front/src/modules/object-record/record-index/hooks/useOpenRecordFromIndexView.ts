@@ -1,7 +1,6 @@
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
@@ -59,7 +58,7 @@ export const useOpenRecordFromIndexView = () => {
         parentViewSorts,
       };
 
-      // Related lists read this from their own surface's store, so set it on the destination.
+      // Related lists read this from their own page's store, so set it on the destination.
       const setParentViewOn = (instanceId: string) =>
         store.set(
           contextStoreRecordShowParentViewComponentState.atomFamily({
@@ -69,45 +68,40 @@ export const useOpenRecordFromIndexView = () => {
         );
 
       if (workspaceSurface.type === 'side-panel') {
-        const destinationSurfaceInstanceId = openRecordInSidePanel({
+        openRecordInSidePanel({
           recordId,
           objectNameSingular,
           resetNavigationStack: false,
+          onDestinationPageInitialization: setParentViewOn,
         });
-
-        setParentViewOn(
-          destinationSurfaceInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
-        );
 
         return;
       }
 
       if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        const sidePanelPageInstanceId = openRecordInSidePanel({
+        openRecordInSidePanel({
           recordId,
           objectNameSingular,
           resetNavigationStack: true,
+          onDestinationPageInitialization: setParentViewOn,
         });
 
-        setParentViewOn(
-          sidePanelPageInstanceId ?? MAIN_CONTEXT_STORE_INSTANCE_ID,
-        );
-      } else {
-        setParentViewOn(MAIN_CONTEXT_STORE_INSTANCE_ID);
-
-        const isSidePanelAiChat =
-          store.get(sidePanelPageInfoSelector.atom).page ===
-          SidePanelPages.AskAI;
-
-        if (!isSidePanelAiChat) {
-          closeSidePanelMenu();
-        }
-
-        navigate(AppPath.RecordShowPage, {
-          objectNameSingular,
-          objectRecordId: recordId,
-        });
+        return;
       }
+
+      const isSidePanelAiChat =
+        store.get(sidePanelPageInfoSelector.atom).page === SidePanelPages.AskAI;
+
+      if (!isSidePanelAiChat) {
+        closeSidePanelMenu();
+      }
+
+      navigate(
+        AppPath.RecordShowPage,
+        { objectNameSingular, objectRecordId: recordId },
+        undefined,
+        { onDestinationPageInitialization: setParentViewOn },
+      );
     },
     [
       currentRecordFilters,
