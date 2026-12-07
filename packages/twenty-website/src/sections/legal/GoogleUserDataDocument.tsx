@@ -170,7 +170,7 @@ export function GoogleUserDataDocument() {
           <p>
             <strong>Data we access:</strong>
             {
-              ' the email address of the connected account and, for the meetings you organize, read-only access to conference records, transcripts, the notes that Gemini writes in Google Docs, and the recording files that Meet saves in Google Drive. Twenty does not access any other document or file in your Google Docs or Google Drive.'
+              ' the name and email address of the connected account and, for the meetings you organize, read-only access to conference records, transcripts, the notes that Gemini writes in Google Docs, and the recording files that Meet saves in Google Drive. Twenty does not access any other document or file in your Google Docs or Google Drive.'
             }
           </p>
         </li>
@@ -178,7 +178,7 @@ export function GoogleUserDataDocument() {
           <p>
             <strong>How we use it:</strong>
             {
-              ' to save the transcript, notes, and recording of your calls as call recordings in your workspace, to link each call to its calendar event, and to summarize calls that have no Gemini notes.'
+              ' to save the transcript, notes, and recording of your calls as call recordings in your workspace, to link each call to its calendar event, to summarize calls that have no Gemini notes, and to show which Google account is connected.'
             }
           </p>
         </li>

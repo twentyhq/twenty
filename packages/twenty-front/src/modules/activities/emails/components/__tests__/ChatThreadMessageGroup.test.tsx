@@ -1,3 +1,4 @@
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -157,7 +158,70 @@ describe('ChatThreadMessageGroup', () => {
     expect(screen.getByText(/10:07/)).toBeInTheDocument();
   });
 
-  it('renders image, video and audio attachments as media', () => {
+  it('keeps the inline player for videos the preview cannot play', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: false,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              text: '',
+              attachments: asAttachments([
+                {
+                  fileId: 'video-file-id',
+                  label: 'clip.webm',
+                  extension: '.webm',
+                  url: 'https://files.test/clip.webm',
+                },
+              ]),
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByLabelText('clip.webm')).toHaveAttribute(
+      'src',
+      'https://files.test/clip.webm',
+    );
+    expect(
+      screen.queryByRole('button', { name: 'clip.webm' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows a single image at full size', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: false,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              text: '',
+              attachments: asAttachments([
+                {
+                  fileId: 'image-file-id',
+                  label: 'photo.png',
+                  extension: '.png',
+                  url: 'https://files.test/photo.png',
+                },
+              ]),
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('img', { name: 'photo.png' })).toHaveAttribute(
+      'src',
+      'https://files.test/photo.png',
+    );
+  });
+
+  it('renders images and videos as tiles and keeps the audio player', () => {
     renderWithProviders(
       <ChatThreadMessageGroup
         group={{
@@ -193,14 +257,12 @@ describe('ChatThreadMessageGroup', () => {
       />,
     );
 
-    expect(screen.getByRole('img', { name: 'photo.png' })).toHaveAttribute(
-      'src',
-      'https://files.test/photo.png',
-    );
-    expect(screen.getByLabelText('clip.mp4')).toHaveAttribute(
-      'src',
-      'https://files.test/clip.mp4',
-    );
+    expect(
+      screen.getByRole('button', { name: 'photo.png' }).querySelector('img'),
+    ).toHaveAttribute('src', 'https://files.test/photo.png');
+    expect(
+      screen.getByRole('button', { name: 'clip.mp4' }).querySelector('video'),
+    ).toHaveAttribute('src', 'https://files.test/clip.mp4#t=0.1');
     expect(screen.getByLabelText('voice-note.m4a')).toHaveAttribute(
       'src',
       'https://files.test/voice-note.m4a',
@@ -348,12 +410,18 @@ describe('ChatThreadMessageGroup', () => {
       renderVideo('https://files.test/expired.mp4'),
     );
 
-    fireEvent.error(screen.getByLabelText('clip.mp4'));
+    const getVideo = () =>
+      screen.getByRole('button', { name: 'clip.mp4' }).querySelector('video');
+
+    const expiredVideo = getVideo();
+
+    assertIsDefinedOrThrow(expiredVideo);
+    fireEvent.error(expiredVideo);
     rerender(renderVideo('https://files.test/refreshed.mp4'));
 
-    expect(screen.getByLabelText('clip.mp4')).toHaveAttribute(
+    expect(getVideo()).toHaveAttribute(
       'src',
-      'https://files.test/refreshed.mp4',
+      'https://files.test/refreshed.mp4#t=0.1',
     );
   });
 

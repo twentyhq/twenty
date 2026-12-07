@@ -97,6 +97,11 @@ describe('buildToolInputJsonSchema', () => {
           },
           note: { type: 'string', multiline: true },
           kind: { type: 'string', enum: ['a', 'b'] },
+          channel: {
+            type: 'string',
+            optionsLogicFunctionUniversalIdentifier:
+              'list-channels-universal-identifier',
+          },
         },
         required: ['company'],
       },
@@ -113,6 +118,7 @@ describe('buildToolInputJsonSchema', () => {
         },
         note: { type: 'string' },
         kind: { type: 'string', enum: ['a', 'b'] },
+        channel: { type: 'string' },
       },
       required: ['company'],
     });

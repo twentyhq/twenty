@@ -61,7 +61,6 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
       sectionId={INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID}
       label={t`Direct messages`}
       rightIcon={headerAction}
-      alwaysShowRightIcon
     >
       {visibleDirectMessages.map((directMessage) => (
         <NavigationDrawerInboxDirectMessageItem
