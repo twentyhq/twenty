@@ -33,7 +33,13 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type MouseEvent, type Ref, useContext, useState } from 'react';
+import {
+  type FocusEvent,
+  type MouseEvent,
+  type Ref,
+  useContext,
+  useState,
+} from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Chip } from 'twenty-ui/primitives/data-display';
 import { Checkbox } from 'twenty-ui/primitives/input';
@@ -124,10 +130,6 @@ const StyledFieldsContainer = styled.div`
   }
 `;
 
-const StyledPinnedFieldContainer = styled.div`
-  display: contents;
-`;
-
 const StyledOverflowChipContainer = styled.div`
   display: flex;
   flex-shrink: 0;
@@ -157,7 +159,7 @@ const StyledTwoLineRow = styled.div<{ $hasPinnedField: boolean }>`
   &:has(> .record-list-row-pinned-commands) {
     grid-template-columns: minmax(0, 1fr) auto;
 
-    > .record-list-row-pinned-field {
+    > :not(:first-child):has(+ .record-list-row-pinned-commands) {
       display: none;
     }
   }
@@ -230,6 +232,8 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     { objectMetadataItemId: objectMetadataItem.id },
   );
   const [isRowHovered, setIsRowHovered] = useState(false);
+  const [isRowFocusedWithKeyboard, setIsRowFocusedWithKeyboard] =
+    useState(false);
   const { targetHoveredRecordListRowInContextStore } =
     useTargetHoveredRecordListRowInContextStore();
 
@@ -330,6 +334,23 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
   const handleRowMouseLeave = () => setIsRowHovered(false);
 
+  const handleRowFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.target.matches(':focus-visible')) {
+      return;
+    }
+
+    targetHoveredRecordListRowInContextStore(recordId);
+    setIsRowFocusedWithKeyboard(true);
+  };
+
+  const handleRowBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) {
+      return;
+    }
+
+    setIsRowFocusedWithKeyboard(false);
+  };
+
   const linkToRecord = getLinkToShowPage(objectNameSingular, recordStore);
 
   const overflowChipLabel = `+${hiddenFieldCount}`;
@@ -400,17 +421,15 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
   );
 
   const pinnedField = isListPinnedFieldDisplayedAtRowEnd && (
-    <StyledPinnedFieldContainer className="record-list-row-pinned-field">
-      <RecordListRowField
-        recordId={recordId}
-        fieldMetadataItemId={listPinnedFieldDefinition.fieldMetadataId}
-        fieldDefinition={listPinnedFieldDefinition}
-        maxWidth={RECORD_LIST_ROW_FIELD_MAX_WIDTH}
-      />
-    </StyledPinnedFieldContainer>
+    <RecordListRowField
+      recordId={recordId}
+      fieldMetadataItemId={listPinnedFieldDefinition.fieldMetadataId}
+      fieldDefinition={listPinnedFieldDefinition}
+      maxWidth={RECORD_LIST_ROW_FIELD_MAX_WIDTH}
+    />
   );
 
-  const pinnedCommands = isRowHovered && (
+  const pinnedCommands = (isRowHovered || isRowFocusedWithKeyboard) && (
     <RecordListRowPinnedCommands recordId={recordId} />
   );
 
@@ -436,6 +455,8 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
       onMouseLeave={
         recordListRowHasPinnedCommands ? handleRowMouseLeave : undefined
       }
+      onFocus={recordListRowHasPinnedCommands ? handleRowFocus : undefined}
+      onBlur={recordListRowHasPinnedCommands ? handleRowBlur : undefined}
       onContextMenu={(event) => openRecordContextMenu({ event, recordId })}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) {
