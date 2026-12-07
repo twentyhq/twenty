@@ -179,4 +179,61 @@ describe('createLearnToolsTool', () => {
     expect(result.notFound).toEqual(['create_one_workflow']);
     expect(result.suggestions).toBeUndefined();
   });
+
+  it('returns a schema larger than the limit in full when it is asked for alone', async () => {
+    const bulkyToolInfo = {
+      name: 'create_complete_workflow',
+      inputSchema: { type: 'object', description: 'x'.repeat(5_000) },
+    };
+    const getToolInfo = jest.fn().mockResolvedValue([bulkyToolInfo]);
+
+    const learnTools = createLearnToolsTool(
+      { getToolInfo, suggestSimilarToolNames: jest.fn() },
+      context,
+      { maxInlineOutputBytes: 1_000 },
+    );
+
+    const result = await learnTools.execute({
+      toolNames: ['create_complete_workflow'],
+      aspects: ['schema'],
+    });
+
+    expect(getToolInfo).toHaveBeenCalledTimes(1);
+    expect(result.tools).toEqual([bulkyToolInfo]);
+    expect(result.deferredToolNames).toBeUndefined();
+  });
+
+  it('defers the schemas that do not fit together and says to ask again', async () => {
+    const firstToolInfo = {
+      name: 'create_complete_workflow',
+      inputSchema: { type: 'object', description: 'x'.repeat(800) },
+    };
+    const secondToolInfo = {
+      name: 'update_workflow_version_step',
+      inputSchema: { type: 'object', description: 'x'.repeat(800) },
+    };
+
+    const learnTools = createLearnToolsTool(
+      {
+        getToolInfo: jest
+          .fn()
+          .mockResolvedValue([firstToolInfo, secondToolInfo]),
+        suggestSimilarToolNames: jest.fn(),
+      },
+      context,
+      { maxInlineOutputBytes: 1_000 },
+    );
+
+    const result = await learnTools.execute({
+      toolNames: ['create_complete_workflow', 'update_workflow_version_step'],
+      aspects: ['schema'],
+    });
+
+    expect(result.tools).toEqual([firstToolInfo]);
+    expect(result.deferredToolNames).toEqual(['update_workflow_version_step']);
+    expect(result.notFound).toEqual([]);
+    expect(result.message).toBe(
+      'Learned 1 tool: create_complete_workflow. Too large to return together, call learn_tools again for: update_workflow_version_step.',
+    );
+  });
 });

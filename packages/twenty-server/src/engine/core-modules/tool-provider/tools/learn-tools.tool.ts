@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
+import { splitToolInfosWithinBytes } from 'src/engine/core-modules/tool-provider/utils/split-tool-infos-within-bytes.util';
 
 export const LEARN_TOOLS_TOOL_NAME = 'learn_tools';
 
@@ -37,10 +38,12 @@ type LearnToolsResult = {
   notFound: string[];
   suggestions?: Record<string, string[]>;
   message: string;
+  deferredToolNames?: string[];
 };
 
 type LearnToolsOptions = {
   isToolAllowed?: (toolName: string) => boolean;
+  maxInlineOutputBytes?: number;
 };
 
 export const createLearnToolsTool = (
@@ -52,7 +55,7 @@ export const createLearnToolsTool = (
   options?: LearnToolsOptions,
 ) => ({
   description:
-    'Get input schemas for tools, and confirm a tool name exists. Pass all the tool names you need in a single call (toolNames accepts an array) rather than calling learn_tools once per tool. A name you built from the CRUD grammar is safe to pass: unknown names come back under notFound with the closest matching names, so you never need a catalog call just to check a name.',
+    'Get input schemas for tools, and confirm a tool name exists. Pass all the tool names you need in a single call (toolNames accepts an array) rather than calling learn_tools once per tool. A name you built from the CRUD grammar is safe to pass: unknown names come back under notFound with the closest matching names, so you never need a catalog call just to check a name. When the schemas asked for are too large to return together, the ones left out are listed under deferredToolNames: call learn_tools again for those.',
   inputSchema: learnToolsInputSchema,
   execute: async (parameters: LearnToolsInput): Promise<LearnToolsResult> => {
     const { toolNames, aspects } = parameters;
@@ -82,8 +85,13 @@ export const createLearnToolsTool = (
 
     const messageParts: string[] = [];
 
-    if (toolInfos.length > 0) {
-      const learnedNames = toolInfos.map((toolInfo) => toolInfo.name);
+    const { returnedToolInfos, deferredToolNames } = splitToolInfosWithinBytes({
+      toolInfos,
+      maxBytes: options?.maxInlineOutputBytes,
+    });
+
+    if (returnedToolInfos.length > 0) {
+      const learnedNames = returnedToolInfos.map((toolInfo) => toolInfo.name);
       const toolNoun = learnedNames.length === 1 ? 'tool' : 'tools';
 
       messageParts.push(
@@ -105,9 +113,16 @@ export const createLearnToolsTool = (
       messageParts.push(`Could not find: ${notFoundDescription}`);
     }
 
+    if (deferredToolNames.length > 0) {
+      messageParts.push(
+        `Too large to return together, call learn_tools again for: ${deferredToolNames.join(', ')}`,
+      );
+    }
+
     return {
-      tools: toolInfos,
+      tools: returnedToolInfos,
       notFound,
+      ...(deferredToolNames.length > 0 && { deferredToolNames }),
       ...(Object.keys(suggestions).length > 0 && { suggestions }),
       message:
         messageParts.length > 0
