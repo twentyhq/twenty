@@ -53,6 +53,9 @@ export const PageLayoutTabListEffect = ({
     shouldSyncWithUrl && tabs.some((tab) => tab.id === routeTabId)
       ? routeTabId
       : initialActiveTabId;
+  // Re-sync when the active tab stops being one of the tabs, not on every change: a tab
+  // click sets it before the route hash catches up, and syncing then would snap back.
+  const isActiveTabInTabs = tabs.some((tab) => tab.id === activeTabId);
 
   useEffect(() => {
     const activeTabIdAtom = activeTabIdComponentState.atomFamily({
@@ -65,7 +68,13 @@ export const PageLayoutTabListEffect = ({
 
     store.set(activeTabIdAtom, nextActiveTabId);
     onChangeTab?.(nextActiveTabId ?? '');
-  }, [activeTabId, componentInstanceId, nextActiveTabId, onChangeTab, store]);
+  }, [
+    componentInstanceId,
+    isActiveTabInTabs,
+    nextActiveTabId,
+    onChangeTab,
+    store,
+  ]);
 
   useEffect(() => {
     // Cancelling customization can re-pin the active tab; replace its stale hash
