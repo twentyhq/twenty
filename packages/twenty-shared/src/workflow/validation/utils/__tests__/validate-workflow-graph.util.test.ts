@@ -150,53 +150,6 @@ describe('validateWorkflowGraph', () => {
     expect(getCodes(workflow)).not.toContain('INVALID_STEP_PARAMS');
   });
 
-  const buildIfElseWorkflow = (
-    branches: { nextStepIds: string[]; filterGroupId?: string }[],
-  ): ValidatableWorkflow => ({
-    trigger: { type: 'MANUAL', nextStepIds: ['if'] },
-    steps: [
-      {
-        id: 'if',
-        type: WorkflowActionType.IF_ELSE,
-        settings: {
-          input: {
-            stepFilterGroups: [{ id: 'group-a' }, { id: 'group-b' }],
-            branches,
-          },
-        },
-      },
-      { id: 'end', type: 'CODE' },
-    ],
-  });
-
-  it('should flag an if-else whose branches all have a condition', () => {
-    const workflow = buildIfElseWorkflow([
-      { nextStepIds: ['end'], filterGroupId: 'group-a' },
-      { nextStepIds: ['end'], filterGroupId: 'group-b' },
-    ]);
-
-    expect(getCodes(workflow)).toContain('IF_ELSE_MISSING_ELSE_BRANCH');
-  });
-
-  it('should flag an if-else whose else branch is not the last one', () => {
-    const workflow = buildIfElseWorkflow([
-      { nextStepIds: ['end'] },
-      { nextStepIds: ['end'], filterGroupId: 'group-a' },
-    ]);
-
-    expect(getCodes(workflow)).toContain('IF_ELSE_MISSING_ELSE_BRANCH');
-  });
-
-  it('should not flag an if-else ending with an else branch', () => {
-    const workflow = buildIfElseWorkflow([
-      { nextStepIds: ['end'], filterGroupId: 'group-a' },
-      { nextStepIds: ['end'], filterGroupId: 'group-b' },
-      { nextStepIds: ['end'] },
-    ]);
-
-    expect(getCodes(workflow)).not.toContain('IF_ELSE_MISSING_ELSE_BRANCH');
-  });
-
   it('should not throw when an if-else step has a non-array stepFilterGroups', () => {
     const workflow: ValidatableWorkflow = {
       trigger: { type: 'MANUAL', nextStepIds: ['if'] },

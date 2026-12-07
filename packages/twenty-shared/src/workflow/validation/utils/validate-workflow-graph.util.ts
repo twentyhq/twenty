@@ -104,13 +104,6 @@ const validateBranchingStep = (
         message: `If/Else step "${step.name ?? step.id}" should have at least two branches (a condition branch and an else branch).`,
         stepId: step.id,
       });
-    } else if (isDefined(branches[branches.length - 1]?.filterGroupId)) {
-      issues.push({
-        severity: 'warning',
-        code: 'IF_ELSE_MISSING_ELSE_BRANCH',
-        message: `If/Else step "${step.name ?? step.id}" must end with an else branch: a last branch without a filterGroupId, taken when no condition matches.`,
-        stepId: step.id,
-      });
     }
 
     const stepFilterGroups = (input as Partial<IfElseStepInput> | undefined)
