@@ -41,7 +41,8 @@ export type WorkflowValidationIssueCode =
   | 'AI_AGENT_MISSING_OUTPUT_VARIABLE'
   | 'CONVERSATION_MISSING_KEY'
   | 'CLASSIFY_MISSING_STATE'
-  | 'CLASSIFY_INCOMPLETE_QUESTION';
+  | 'CLASSIFY_INCOMPLETE_QUESTION'
+  | 'EMAIL_STEP_SENDER_UNAVAILABLE';
 
 export type WorkflowValidationIssue = {
   severity: WorkflowValidationSeverity;

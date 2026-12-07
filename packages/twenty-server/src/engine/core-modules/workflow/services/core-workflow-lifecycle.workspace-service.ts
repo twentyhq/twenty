@@ -29,6 +29,7 @@ import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workf
 import { CommandMenuItemService } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.service';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
+import { type WorkflowVersionActivationIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-version-activation-issues.type';
 import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WORKFLOW_CRON_TRIGGER_CACHE_KEY } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/constants/workflow-cron-trigger-cache-key.constant';
@@ -83,7 +84,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
-  }): Promise<boolean> {
+  }): Promise<WorkflowVersionActivationIssues> {
     const coreWorkflowVersion =
       await this.coreWorkflowAccessService.findReadableCoreWorkflowVersion({
         workspaceId,
@@ -100,15 +101,11 @@ export class CoreWorkflowLifecycleWorkspaceService {
       );
     }
 
-    await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsActivableOrThrow(
-      {
-        workspaceId,
-        trigger: coreWorkflowVersion.triggers?.[0] ?? null,
-        steps: coreWorkflowVersion.steps,
-      },
-    );
-
-    return true;
+    return this.workflowVersionValidationWorkspaceService.findActivationIssues({
+      workspaceId,
+      trigger: coreWorkflowVersion.triggers?.[0] ?? null,
+      steps: coreWorkflowVersion.steps,
+    });
   }
 
   async activateCoreWorkflowVersion({
