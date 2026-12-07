@@ -9,7 +9,7 @@ import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/t
 import { type WorkspaceCacheRowsRequirement } from 'src/engine/workspace-cache/types/workspace-cache-rows-requirement.type';
 
 const METADATA_SHARE_ROWS_REQUIREMENT = {
-  metadataShare: ['metadataName', 'metadataId', 'sharedToUserWorkspaceId'],
+  metadataShare: ['metadataName', 'metadataId', 'sharedWithUserWorkspaceId'],
 } as const satisfies WorkspaceCacheRowsRequirement;
 
 @Injectable()
@@ -28,11 +28,11 @@ export class WorkspaceMetadataShareMapCacheService extends WorkspaceCacheProvide
     for (const {
       metadataName,
       metadataId,
-      sharedToUserWorkspaceId,
+      sharedWithUserWorkspaceId,
     } of rows.metadataShare) {
       const metadataIdsByMetadataName =
         (metadataIdsByUserWorkspaceIdAndMetadataName[
-          sharedToUserWorkspaceId
+          sharedWithUserWorkspaceId
         ] ??= {});
 
       (metadataIdsByMetadataName[metadataName] ??= []).push(metadataId);
