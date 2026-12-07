@@ -3,7 +3,10 @@ import { Inject, Logger, Scope } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { type CodeExecutionData } from 'twenty-shared/ai';
+import {
+  AgentChatThreadConversationType,
+  type CodeExecutionData,
+} from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import {
   assertUnreachable,
@@ -331,6 +334,8 @@ export class StreamAgentChatJob {
 
         if (
           isAiChatInboxEnabled &&
+          finish.threadBefore.conversationType !==
+            AgentChatThreadConversationType.DIRECT_MESSAGE &&
           isNonEmptyArray(mentionedWorkspaceMemberIds)
         ) {
           await this.inboxDeliveryService
