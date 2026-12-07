@@ -42,29 +42,20 @@ describe('createExecuteToolTool', () => {
     expect(result.success).toBe(false);
   });
 
-  it('refuses a call without a tool name without touching the registry', async () => {
-    const toolRegistry = buildRegistry();
+  it.each([{ arguments: {} }, undefined])(
+    'refuses the input %p, which has no tool name, without touching the registry',
+    async (inputWithoutToolName) => {
+      const toolRegistry = buildRegistry();
 
-    const executeTool = createExecuteToolTool(toolRegistry, context);
+      const executeTool = createExecuteToolTool(toolRegistry, context);
 
-    const result = await executeTool.execute({ arguments: {} });
+      const result = await executeTool.execute(inputWithoutToolName);
 
-    expect(toolRegistry.resolveAndExecute).not.toHaveBeenCalled();
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('toolName is missing');
-  });
-
-  it('refuses a call without any input, as MCP can send', async () => {
-    const toolRegistry = buildRegistry();
-
-    const executeTool = createExecuteToolTool(toolRegistry, context);
-
-    const result = await executeTool.execute(undefined);
-
-    expect(toolRegistry.resolveAndExecute).not.toHaveBeenCalled();
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('toolName is missing');
-  });
+      expect(toolRegistry.resolveAndExecute).not.toHaveBeenCalled();
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('toolName is missing');
+    },
+  );
 
   it('lets a call without a tool name through validation so it gets the correction', async () => {
     const executeTool = createExecuteToolTool(buildRegistry(), context);

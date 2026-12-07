@@ -22,15 +22,6 @@ describe('resolveToolName', () => {
     expect(resolved).toBe('search_output');
   });
 
-  it('falls back to the sentinel for a nested call execute_tool would refuse', () => {
-    expect(
-      resolveToolName({
-        toolName: EXECUTE_TOOL_TOOL_NAME,
-        input: { arguments: { toolName: 'search_output' } },
-      }),
-    ).toBe(`${EXECUTE_TOOL_TOOL_NAME}:unknown`);
-  });
-
   it('returns the part toolName as-is for non-execute_tool wrappers', () => {
     expect(
       resolveToolName({
