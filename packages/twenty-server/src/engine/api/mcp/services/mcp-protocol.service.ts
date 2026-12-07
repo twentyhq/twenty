@@ -321,16 +321,19 @@ export class McpProtocolService {
     server.setRequestHandler('resources/read', (request) =>
       this.runWorkspaceMemberRequest({
         context,
-        handleRequest: () =>
-          request.params.uri.startsWith(MCP_SKILL_RESOURCE_URI_PREFIX)
-            ? this.mcpSkillService.readSkillFile({
-                uri: request.params.uri,
-                workspaceId: context.workspace.id,
-              })
-            : this.mcpAppService.readResource({
-                uri: request.params.uri,
-                context,
-              }),
+        handleRequest: () => {
+          if (request.params.uri.startsWith(MCP_SKILL_RESOURCE_URI_PREFIX)) {
+            return this.mcpSkillService.readSkillFile({
+              uri: request.params.uri,
+              workspaceId: context.workspace.id,
+            });
+          }
+
+          return this.mcpAppService.readResource({
+            uri: request.params.uri,
+            context,
+          });
+        },
       }),
     );
     server.setRequestHandler(
