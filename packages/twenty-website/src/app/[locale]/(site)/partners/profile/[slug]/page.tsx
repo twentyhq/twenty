@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { type Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { ClientBriefModalRoot, GetMatchedButton } from '@/client-brief';
 import { richTextExcerpt } from '@/partners-marketplace/rich-text-excerpt';
@@ -12,8 +13,8 @@ import { buildBreadcrumbListJsonLd, JsonLd } from '@/platform/seo';
 import { Menu } from '@/sections/menu';
 import {
   loadDirectoryPartner,
-  loadDirectoryPartners,
   PartnerDetail,
+  RelatedPartners,
 } from '@/sections/partners-directory';
 
 type PartnerProfileParams = { locale: string; slug: string };
@@ -46,11 +47,10 @@ export default async function PartnerProfilePage({
   params: Promise<PartnerProfileParams>;
 }) {
   const { locale: rawLocale, slug } = await params;
-  const [, communityStats, partner, partners] = await Promise.all([
+  const [, communityStats, partner] = await Promise.all([
     getRouteI18n(params),
     getCommunityStats(),
     loadDirectoryPartner(slug),
-    loadDirectoryPartners(),
   ]);
   const locale = resolveLocaleParam(rawLocale);
   if (!partner) {
@@ -81,7 +81,11 @@ export default async function PartnerProfilePage({
               />
             }
             partner={partner}
-            partners={partners}
+            related={
+              <Suspense fallback={null}>
+                <RelatedPartners partner={partner} />
+              </Suspense>
+            }
           />
         </main>
       </ClientBriefModalRoot>

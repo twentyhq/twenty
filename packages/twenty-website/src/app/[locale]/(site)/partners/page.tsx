@@ -1,4 +1,5 @@
 import { msg } from '@lingui/core/macro';
+import { type ReactNode, Suspense } from 'react';
 
 import { ClientBriefModalRoot, GetMatchedButton } from '@/client-brief';
 import { TalkToUsButton } from '@/contact-cal';
@@ -28,16 +29,44 @@ export const generateMetadata = buildRouteMetadata('partners');
 
 export const dynamic = 'force-dynamic';
 
+type PartnersZoneProps = {
+  actions: ReactNode;
+};
+
+async function PartnersHeroZone({ actions }: PartnersZoneProps) {
+  const partners = await loadDirectoryPartners();
+
+  return <PartnersHero actions={actions} partners={partners} />;
+}
+
+type PartnersDirectoryZoneProps = {
+  matchCta: ReactNode;
+};
+
+async function PartnersDirectoryZone({ matchCta }: PartnersDirectoryZoneProps) {
+  const partners = await loadDirectoryPartners();
+
+  return <PartnersDirectory matchCta={matchCta} partners={partners} />;
+}
+
 export default async function PartnersPage({
   params,
 }: {
   params: Promise<LocaleRouteParams>;
 }) {
-  const [, communityStats, partners] = await Promise.all([
+  const [, communityStats] = await Promise.all([
     getRouteI18n(params),
     getCommunityStats(),
-    loadDirectoryPartners(),
   ]);
+  const heroActions = (
+    <>
+      <BrowseDirectoryButton />
+      <GetMatchedButton label={msg`Get matched`} variant="outlined" />
+    </>
+  );
+  const matchCta = (
+    <GetMatchedButton label={msg`Get matched`} variant="filled" />
+  );
   const locale = resolveLocaleParam((await params).locale);
 
   return (
@@ -53,22 +82,19 @@ export default async function PartnersPage({
       />
       <Menu communityStats={communityStats} scheme="muted" />
       <main>
-        <PartnersHero
-          actions={
-            <>
-              <BrowseDirectoryButton />
-              <GetMatchedButton label={msg`Get matched`} variant="outlined" />
-            </>
-          }
-          partners={partners}
-        />
+        <Suspense
+          fallback={<PartnersHero actions={heroActions} partners={[]} />}
+        >
+          <PartnersHeroZone actions={heroActions} />
+        </Suspense>
         <PartnersServices />
-        <PartnersDirectory
-          matchCta={
-            <GetMatchedButton label={msg`Get matched`} variant="filled" />
+        <Suspense
+          fallback={
+            <PartnersDirectory isLoading matchCta={matchCta} partners={[]} />
           }
-          partners={partners}
-        />
+        >
+          <PartnersDirectoryZone matchCta={matchCta} />
+        </Suspense>
         <PartnersClosing
           action={<GetMatchedButton label={msg`Submit a brief`} />}
         />

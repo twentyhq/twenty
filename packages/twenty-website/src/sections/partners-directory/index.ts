@@ -5,3 +5,4 @@ export { PartnersDirectory } from './PartnersDirectory';
 export { PartnersHero } from './PartnersHero';
 export { PartnersServices } from './PartnersServices';
 export { PartnerDetail } from './PartnerDetail';
+export { RelatedPartners } from './RelatedPartners';

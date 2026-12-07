@@ -4,6 +4,7 @@ import { styled } from '@linaria/react';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
 import { type MouseEvent, type ReactNode } from 'react';
+import { isNonEmptyString } from 'twenty-shared/utils';
 
 import { LocalizedLink } from '@/platform/i18n/LocalizedLink';
 import {
@@ -46,7 +47,8 @@ const cameFromThisSite = (): boolean => {
   }
   try {
     return (
-      document.referrer !== '' &&
+      window.history.length > 1 &&
+      isNonEmptyString(document.referrer) &&
       new URL(document.referrer).origin === window.location.origin
     );
   } catch {

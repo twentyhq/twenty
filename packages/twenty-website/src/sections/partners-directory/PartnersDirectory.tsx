@@ -16,7 +16,13 @@ import { SERVED_GEOS } from '@/partners-marketplace/served-geos';
 import { SPOKEN_LANGUAGE_LABELS } from '@/partners-marketplace/spoken-language-labels';
 import { SPOKEN_LANGUAGES } from '@/partners-marketplace/spoken-languages';
 import { PARTNER_DIRECTORY_ANCHOR_ID } from '@/platform/routing/partner-directory-anchor-id';
-import { mediaUp, radius, semanticColor, spacing } from '@/tokens';
+import {
+  mediaUp,
+  MENU_HEIGHT_PX,
+  radius,
+  semanticColor,
+  spacing,
+} from '@/tokens';
 import {
   Body,
   Eyebrow,
@@ -31,10 +37,18 @@ import {
 } from '@/ui';
 
 import { PartnerCard } from './PartnerCard';
+import { PartnerCardSkeleton } from './PartnerCardSkeleton';
 
 const Header = styled.div`
   max-width: 640px;
+  scroll-margin-top: ${MENU_HEIGHT_PX}px;
+
+  &:focus {
+    outline: none;
+  }
 `;
+
+const SKELETON_CARD_COUNT = 6;
 
 // Three cards side by side from md, with the /apps cards' spacing.
 const Grid = styled.div`
@@ -103,11 +117,13 @@ const OfferAction = styled.div`
 `;
 
 type PartnersDirectoryProps = {
+  isLoading?: boolean;
   matchCta: ReactNode;
   partners: readonly MarketplacePartner[];
 };
 
 export function PartnersDirectory({
+  isLoading = false,
   matchCta,
   partners,
 }: PartnersDirectoryProps) {
@@ -177,7 +193,15 @@ export function PartnersDirectory({
             </Body>
           </SectionIntro>
         </Header>
-        {partners.length === 0 ? (
+        {isLoading ? (
+          <Listing>
+            <Grid>
+              {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
+                <PartnerCardSkeleton key={index} />
+              ))}
+            </Grid>
+          </Listing>
+        ) : partners.length === 0 ? (
           <Offer>
             <Heading as="h3" size="sm" weight="light">
               {i18n._(msg`Let us *match* you`)}

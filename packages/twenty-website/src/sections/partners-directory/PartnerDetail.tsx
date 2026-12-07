@@ -12,10 +12,11 @@ import {
   IconWorldWww,
 } from '@tabler/icons-react';
 import { type ReactNode } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { AppStory } from '@/apps-marketplace/AppStory';
 import { ArrowUpRight } from '@/icons';
+import { collectPartnerLinkUrls } from '@/partners-marketplace/collect-partner-link-urls';
 import { collectPartnerLinks } from '@/partners-marketplace/collect-partner-links';
 import { formatUsdRate } from '@/partners-marketplace/format-usd-rate';
 import { isSafeHttpUrl } from '@/partners-marketplace/is-safe-http-url';
@@ -54,7 +55,6 @@ import {
   Signoff,
 } from '@/ui';
 
-import { PartnerCard } from './PartnerCard';
 import { PartnerMark } from './PartnerMark';
 import { partnerBaseRegion } from './partner-base-region';
 import { PartnersGlobe } from './PartnersGlobe';
@@ -161,12 +161,6 @@ const Main = styled.div`
 
   & > * + * {
     margin-top: ${spacing(16)};
-  }
-`;
-
-const Block = styled.div`
-  & > * + * {
-    margin-top: ${spacing(4)};
   }
 `;
 
@@ -289,32 +283,15 @@ const SideLink = styled(ExternalLink)`
   }
 `;
 
-const RelatedGrid = styled.div`
-  display: grid;
-  gap: ${spacing(3)};
-  grid-template-columns: minmax(0, 1fr);
-
-  ${mediaUp('sm')} {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  ${mediaUp('md')} {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-`;
-
-const RELATED_COUNT = 3;
-
 type PartnerDetailProps = {
   matchCta: ReactNode;
-  // The directory, for a row of partners based in the same region.
-  partners: readonly MarketplacePartner[];
+  related: ReactNode;
   partner: MarketplacePartner;
 };
 
 export function PartnerDetail({
   matchCta,
-  partners,
+  related,
   partner,
 }: PartnerDetailProps) {
   const i18n = getServerI18n();
@@ -341,26 +318,14 @@ export function PartnerDetail({
     .join(', ');
   const hourly = formatUsdRate(partner.hourlyRateUsd);
   const minimum = formatUsdRate(partner.projectBudgetMinUsd);
-  const links = collectPartnerLinks(partner.links);
+  const links = isNonEmptyArray(partner.linkUrls)
+    ? collectPartnerLinkUrls(partner.linkUrls)
+    : collectPartnerLinks(partner.links);
   const scopes = partner.partnerScope.map((scope) =>
     scope in PARTNER_SCOPE_LABELS
       ? i18n._(PARTNER_SCOPE_LABELS[scope])
       : titleCaseFallback(scope),
   );
-  const others = partners.filter(
-    (candidate) => candidate.slug !== partner.slug,
-  );
-  // Same base region first, then whoever serves it.
-  const related = [
-    ...others.filter(
-      (candidate) => partnerBaseRegion(candidate) === baseRegion,
-    ),
-    ...others.filter(
-      (candidate) =>
-        partnerBaseRegion(candidate) !== baseRegion &&
-        candidate.region.includes(baseRegion),
-    ),
-  ].slice(0, RELATED_COUNT);
   const hasCall = isSafeHttpUrl(partner.calendarLink);
   // One primary per screen: the partner's own call when they have one.
   const primary = hasCall ? (
@@ -517,20 +482,7 @@ export function PartnerDetail({
               )}
             </Side>
           </Columns>
-          {related.length > 0 && (
-            <Block>
-              <Heading as="h2" size="sm" weight="light">
-                {i18n._(
-                  msg`More partners in ${i18n._(SERVED_GEO_LABELS[baseRegion])}`,
-                )}
-              </Heading>
-              <RelatedGrid>
-                {related.map((candidate) => (
-                  <PartnerCard key={candidate.slug} partner={candidate} />
-                ))}
-              </RelatedGrid>
-            </Block>
-          )}
+          {related}
         </SectionStack>
       </SectionShell>
       <Signoff
