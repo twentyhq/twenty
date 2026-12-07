@@ -181,6 +181,23 @@ describe('On-demand logic function execution from a session', () => {
       ).toBe(true);
     });
 
+    it('should run a function listing the options of a workflow action input', async () => {
+      const { data } = await executeLogicFunction({
+        input: {
+          id: installedApplication.workflowActionOptionsLogicFunctionId,
+          payload: {},
+        },
+        expectToFail: false,
+      });
+
+      expect(data.executeOneLogicFunction.data).toEqual({ ran: true });
+      expect(
+        await findCanRunOnDemand(
+          installedApplication.workflowActionOptionsLogicFunctionId,
+        ),
+      ).toBe(true);
+    });
+
     it('should refuse to read the function source from the custom application folder', async () => {
       const { errors } = await getLogicFunctionSourceCode({
         input: { id: installedApplication.logicFunctionId },
