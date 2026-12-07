@@ -84,21 +84,26 @@ export const useMainNavigationDrawerEmptyState = () => {
     !isLayoutCustomizationModeEnabled &&
     isActiveTabContentEmpty;
 
-  const emptyStateReason = shouldShowEmptyState
-    ? getMainNavigationDrawerEmptyStateReason({
-        activeNavigationMenuTabId,
-        workspaceNavigationMenuItemsBeforeRules:
-          filterWorkspaceNavigationMenuItems(navigationMenuItems).filter(
-            (navigationMenuItem) =>
-              hasFavorites ||
-              navigationMenuItem.builtInSectionKey !== 'favorites',
-          ),
-      })
-    : null;
+  const getEmptyStateReason = () => {
+    if (!shouldShowEmptyState) {
+      return null;
+    }
+
+    const workspaceNavigationMenuItemsBeforeRules =
+      filterWorkspaceNavigationMenuItems(navigationMenuItems).filter(
+        (navigationMenuItem) =>
+          hasFavorites || navigationMenuItem.builtInSectionKey !== 'favorites',
+      );
+
+    return getMainNavigationDrawerEmptyStateReason({
+      activeNavigationMenuTabId,
+      workspaceNavigationMenuItemsBeforeRules,
+    });
+  };
 
   return {
     activeNavigationMenuTab,
-    emptyStateReason,
+    emptyStateReason: getEmptyStateReason(),
     isEditingEmptyTab:
       isCustomizableSidebarEnabled &&
       isLayoutCustomizationModeEnabled &&
