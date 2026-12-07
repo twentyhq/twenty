@@ -45280,7 +45280,6 @@ __metadata:
     "@lingui/vite-plugin": "npm:^5.9.5"
     "@monaco-editor/react": "npm:^4.7.0"
     "@nivo/line": "npm:^0.99.0"
-    "@nivo/pie": "npm:^0.99.0"
     "@noble/hashes": "npm:^1.8.0"
     "@react-spring/web": "npm:10.0.1"
     "@scalar/api-reference-react": "npm:^0.9.83"

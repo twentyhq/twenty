@@ -12,6 +12,17 @@ describe('resolveToolName', () => {
     expect(resolved).toBe('find_records');
   });
 
+  it('returns the inner toolName of a call nested inside arguments', () => {
+    const resolved = resolveToolName({
+      toolName: EXECUTE_TOOL_TOOL_NAME,
+      input: {
+        arguments: { toolName: 'search_output', arguments: { pattern: 'a' } },
+      },
+    });
+
+    expect(resolved).toBe('search_output');
+  });
+
   it('returns the part toolName as-is for non-execute_tool wrappers', () => {
     expect(
       resolveToolName({
