@@ -8,7 +8,6 @@ export const FRONT_COMPONENT_UI_IMPORTS = [
   'twenty-ui/primitives/typography',
   'twenty-ui/components/data-display',
   'twenty-ui/components/input',
-  'twenty-ui/components/assistant-avatar',
   'twenty-ui/icon',
   'twenty-ui/theme',
   'twenty-ui/style.css',
