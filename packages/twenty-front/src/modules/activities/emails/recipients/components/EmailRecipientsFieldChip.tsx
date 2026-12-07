@@ -11,26 +11,22 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 
 type EmailRecipientsFieldChipProps = {
-  chipId: string;
   dropdownId: string;
   inputRef: RefObject<HTMLInputElement | null>;
   recipient: EmailRecipient;
   resolution: EmailRecipientResolution | undefined;
   isInvalid: boolean;
-  isSelected: boolean;
   isFlashing: boolean;
   onEdit: () => void;
   onRemove: () => void;
 };
 
 export const EmailRecipientsFieldChip = ({
-  chipId,
   dropdownId,
   inputRef,
   recipient,
   resolution,
   isInvalid,
-  isSelected,
   isFlashing,
   onEdit,
   onRemove,
@@ -41,7 +37,6 @@ export const EmailRecipientsFieldChip = ({
     <DropdownRoot dropdownId={dropdownId} type="menu">
       <Dropdown.Trigger render={<div />} nativeButton={false} tabIndex={-1}>
         <EmailRecipientChip
-          chipId={chipId}
           recipient={recipient}
           resolution={resolution}
           title={
@@ -50,14 +45,8 @@ export const EmailRecipientsFieldChip = ({
               : formatEmailRecipient(recipient)
           }
           isInvalid={isInvalid}
-          isSelected={isSelected}
           isFlashing={isFlashing}
           onDoubleClick={onEdit}
-          onRemove={(event) => {
-            event.stopPropagation();
-            onRemove();
-          }}
-          removeAriaLabel={t`Remove ${recipient.address}`}
         />
       </Dropdown.Trigger>
       <DropdownContent

@@ -110,6 +110,6 @@
   {
     "name": "style.css",
     "path": "dist/style.css",
-    "limit": "20 kB"
+    "limit": "21 kB"
   }
 ]

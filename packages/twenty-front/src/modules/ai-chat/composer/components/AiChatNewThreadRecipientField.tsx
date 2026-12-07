@@ -1,22 +1,15 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { type MouseEvent, useId, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { FormFieldRow } from 'twenty-ui/components/input';
 import { Avatar } from 'twenty-ui/primitives/data-display';
-import {
-  type AutocompleteInputProps,
-  Autocomplete,
-  Input,
-} from 'twenty-ui/primitives/input';
-import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
+import { Autocomplete, ChipsCombobox } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
-import { ChatRecipientChip } from '@/chat/components/ChatRecipientChip';
 import { AiChatNewThreadRecipientFieldFocusEffect } from '@/ai-chat/composer/components/AiChatNewThreadRecipientFieldFocusEffect';
 import { AiChatNewThreadRecipientPicker } from '@/ai-chat/composer/components/AiChatNewThreadRecipientPicker';
 import { AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID } from '@/ai-chat/composer/constants/AiChatAssistantRecipientSuggestionId';
@@ -27,9 +20,7 @@ import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AutocompleteRoot } from '@/ui/input/components/AutocompleteRoot';
-import { useChipSelection } from '@/ui/input/hooks/useChipSelection';
-import { useChipSelectionKeyDown } from '@/ui/input/hooks/useChipSelectionKeyDown';
-import { useChipSelectionNavigation } from '@/ui/input/hooks/useChipSelectionNavigation';
+import { useRecipientChipAnnouncements } from '@/ui/input/hooks/useRecipientChipAnnouncements';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -37,31 +28,15 @@ import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePush
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
 import { useRemoveFocusItemFromFocusStackOnUnmount } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackOnUnmount';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
-import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
-const ADD_RECIPIENTS_INPUT_MIN_WIDTH_PX = 80;
-
 const StyledRecipients = styled.div`
-  align-items: center;
-  cursor: text;
-  display: flex;
   flex: 1;
-  flex-wrap: wrap;
-  gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
-`;
-
-const StyledAddRecipientsContainer = styled.div`
-  cursor: text;
-  display: flex;
-  flex: 1 0 ${ADD_RECIPIENTS_INPUT_MIN_WIDTH_PX}px;
   min-height: ${themeCssVariables.spacing[8]};
-  min-width: 0;
   padding-inline-end: ${themeCssVariables.spacing[2]};
 `;
 
@@ -107,92 +82,43 @@ export const AiChatNewThreadRecipientField = () => {
     ...recipientWorkspaceMembers.map(({ id }) => id),
     ...(isDefined(aiChatChannel) ? [aiChatChannel.id] : []),
   ];
-  const {
-    chipSelectionAnnouncement,
-    selectedChipIndices,
-    selectionFocusIndex,
-    selectionAnchorIndex,
-    clearChipSelection,
-    selectChipRange,
-    selectChipAtIndex,
-    toggleChipSelectionAtIndex,
-    extendChipSelectionToIndex,
-    removeSelectedChips,
-  } = useChipSelection({
-    chipKeys,
-    getChipLabel: (chipKey) => {
-      if (chipKey === AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID) {
-        return assistantName;
-      }
+  const { getSelectionAnnouncement, getRemovalAnnouncement } =
+    useRecipientChipAnnouncements({
+      getChipLabel: (chipKey) => {
+        if (chipKey === AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID) {
+          return assistantName;
+        }
 
-      if (chipKey === aiChatChannel?.id) {
-        return aiChatChannel.name;
-      }
+        if (chipKey === aiChatChannel?.id) {
+          return aiChatChannel.name;
+        }
 
-      const workspaceMember = recipientWorkspaceMembers.find(
-        ({ id }) => id === chipKey,
-      );
+        const workspaceMember = recipientWorkspaceMembers.find(
+          ({ id }) => id === chipKey,
+        );
 
-      return isDefined(workspaceMember)
-        ? getWorkspaceMemberNameOrEmail(workspaceMember)
-        : chipKey;
-    },
-    onRemoveChipIndices: (chipIndices) => {
-      const removedChipKeys = new Set(
-        chipIndices.map((chipIndex) => chipKeys[chipIndex]),
-      );
+        return isDefined(workspaceMember)
+          ? getWorkspaceMemberNameOrEmail(workspaceMember)
+          : chipKey;
+      },
+    });
 
-      setRecipients((current) => ({
-        ...current,
-        isAssistantParticipant:
-          current.isAssistantParticipant &&
-          !removedChipKeys.has(AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID),
-        recipientWorkspaceMemberIds: current.recipientWorkspaceMemberIds.filter(
-          (recipientId) => !removedChipKeys.has(recipientId),
-        ),
-        channelId:
-          isDefined(current.channelId) && removedChipKeys.has(current.channelId)
-            ? null
-            : current.channelId,
-      }));
-    },
-  });
-  const { moveChipSelection, extendChipSelection } = useChipSelectionNavigation(
-    {
-      chipKeys,
-      selectionFocusIndex,
-      selectionAnchorIndex,
-      selectChipRange,
-      clearChipSelection,
-    },
-  );
-  const { handleChipSelectionKeyDown } = useChipSelectionKeyDown({
-    chipKeys,
-    selectedChipIndices,
-    selectionFocusIndex,
-    clearChipSelection,
-    removeSelectedChips,
-    moveChipSelection,
-    extendChipSelection,
-  });
-  const selectedChipKeys = new Set(
-    selectedChipIndices.map((chipIndex) => chipKeys[chipIndex]),
-  );
-  const isChipSelected = (chipKey: string) => selectedChipKeys.has(chipKey);
+  const removeRecipients = (chipKeys: string[]) => {
+    const removedChipKeys = new Set(chipKeys);
 
-  const selectChip = (chipKey: string) => {
-    addRecipientsInputRef.current?.focus();
-    selectChipAtIndex(chipKeys.indexOf(chipKey));
-  };
-
-  const toggleChipSelection = (chipKey: string) => {
-    addRecipientsInputRef.current?.focus();
-    toggleChipSelectionAtIndex(chipKeys.indexOf(chipKey));
-  };
-
-  const extendChipSelectionTo = (chipKey: string) => {
-    addRecipientsInputRef.current?.focus();
-    extendChipSelectionToIndex(chipKeys.indexOf(chipKey));
+    setRecipients((current) => ({
+      ...current,
+      isAssistantParticipant:
+        current.isAssistantParticipant &&
+        !removedChipKeys.has(AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID),
+      recipientWorkspaceMemberIds: current.recipientWorkspaceMemberIds.filter(
+        (recipientId) => !removedChipKeys.has(recipientId),
+      ),
+      channelId:
+        isDefined(current.channelId) && removedChipKeys.has(current.channelId)
+          ? null
+          : current.channelId,
+    }));
   };
 
   const {
@@ -211,10 +137,6 @@ export const AiChatNewThreadRecipientField = () => {
     focusId: addRecipientsInputFocusId,
     isEnabled: true,
   });
-
-  const focusAddRecipientsInput = () => {
-    addRecipientsInputRef.current?.focus();
-  };
 
   const openSuggestions = () => {
     openDropdown({
@@ -241,56 +163,20 @@ export const AiChatNewThreadRecipientField = () => {
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
-    clearChipSelection();
     resetVisibleSuggestionCount();
   };
 
   const handleAddRecipientsInputBlur = () => {
     removeFocusItemFromFocusStackById({ focusId: addRecipientsInputFocusId });
-    clearChipSelection();
     handleSuggestionsClose();
     closeDropdown(suggestionsDropdownId);
     setSearch('');
   };
 
-  const handleAddRecipientsInputKeyDown: AutocompleteInputProps['onKeyDown'] = (
-    event,
-  ) => {
-    if (
-      isKeyboardEventComposing(event.nativeEvent) ||
-      event.ctrlKey ||
-      event.metaKey ||
-      (event.key === 'Escape' && isDropdownOpen)
-    ) {
-      return;
-    }
-
-    const inputElement = event.currentTarget;
-    const chipSelectionKeyDownResult = handleChipSelectionKeyDown({
-      key: event.key,
-      isShiftPressed: event.shiftKey,
-      isRepeat: event.repeat,
-      isInputEmpty: !isNonEmptyString(inputElement.value),
-      isCaretAtStart:
-        inputElement.selectionStart === 0 && inputElement.selectionEnd === 0,
-    });
-
-    if (!chipSelectionKeyDownResult.isHandled) {
-      return;
-    }
-
-    event.preventDefault();
-    event.preventBaseUIHandler();
-  };
-
   const handleRecipientsMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) {
-      return;
+    if (event.target === event.currentTarget) {
+      openSuggestions();
     }
-
-    event.preventDefault();
-    focusAddRecipientsInput();
-    openSuggestions();
   };
 
   return (
@@ -308,49 +194,35 @@ export const AiChatNewThreadRecipientField = () => {
       />
       <FormFieldRow aria-label={t`Recipients`} contentPaddingInline={0}>
         <Autocomplete.InputGroup
-          render={<StyledRecipients onMouseDown={handleRecipientsMouseDown} />}
+          render={
+            <ChipsCombobox.Root
+              render={
+                <StyledRecipients onMouseDown={handleRecipientsMouseDown} />
+              }
+              chipKeys={chipKeys}
+              onRemoveChips={removeRecipients}
+              getSelectionAnnouncement={getSelectionAnnouncement}
+              getRemovalAnnouncement={getRemovalAnnouncement}
+            />
+          }
         >
           {recipients.isAssistantParticipant && (
-            <ChatRecipientChip
-              label={assistantName}
-              avatar={<AiChatAssistantAvatar size={14} />}
-              isSelected={isChipSelected(
-                AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID,
-              )}
-              onSelect={() =>
-                selectChip(AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID)
-              }
-              onToggleSelection={() =>
-                toggleChipSelection(AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID)
-              }
-              onExtendSelectionTo={() =>
-                extendChipSelectionTo(AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID)
-              }
-              onRemove={() => {
-                focusAddRecipientsInput();
-                setRecipients((current) => ({
-                  ...current,
-                  isAssistantParticipant: false,
-                }));
-              }}
-            />
+            <ChipsCombobox.Chip
+              chipKey={AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID}
+              startElement={<AiChatAssistantAvatar size={14} />}
+              removeLabel={t`Remove ${assistantName}`}
+            >
+              {assistantName}
+            </ChipsCombobox.Chip>
           )}
           {recipientWorkspaceMembers.map((workspaceMember) => {
             const label = getWorkspaceMemberNameOrEmail(workspaceMember);
 
             return (
-              <ChatRecipientChip
+              <ChipsCombobox.Chip
                 key={workspaceMember.id}
-                label={label}
-                isSelected={isChipSelected(workspaceMember.id)}
-                onSelect={() => selectChip(workspaceMember.id)}
-                onToggleSelection={() =>
-                  toggleChipSelection(workspaceMember.id)
-                }
-                onExtendSelectionTo={() =>
-                  extendChipSelectionTo(workspaceMember.id)
-                }
-                avatar={
+                chipKey={workspaceMember.id}
+                startElement={
                   <Avatar
                     name={label}
                     colorSeed={workspaceMember.id}
@@ -359,57 +231,39 @@ export const AiChatNewThreadRecipientField = () => {
                     shape="circle"
                   />
                 }
-                onRemove={() => {
-                  focusAddRecipientsInput();
-                  setRecipients((current) => ({
-                    ...current,
-                    recipientWorkspaceMemberIds:
-                      current.recipientWorkspaceMemberIds.filter(
-                        (recipientId) => recipientId !== workspaceMember.id,
-                      ),
-                  }));
-                }}
-              />
+                removeLabel={t`Remove ${label}`}
+              >
+                {label}
+              </ChipsCombobox.Chip>
             );
           })}
           {isDefined(aiChatChannel) && (
-            <ChatRecipientChip
-              label={aiChatChannel.name}
-              isSelected={isChipSelected(aiChatChannel.id)}
-              onSelect={() => selectChip(aiChatChannel.id)}
-              onToggleSelection={() => toggleChipSelection(aiChatChannel.id)}
-              onExtendSelectionTo={() =>
-                extendChipSelectionTo(aiChatChannel.id)
-              }
-              avatar={
+            <ChipsCombobox.Chip
+              chipKey={aiChatChannel.id}
+              startElement={
                 <AiChatChannelIcon
                   channel={aiChatChannel}
                   size={theme.icon.size.sm}
                 />
               }
-              onRemove={() => {
-                focusAddRecipientsInput();
-                setRecipients((current) => ({ ...current, channelId: null }));
-              }}
-            />
+              removeLabel={t`Remove ${aiChatChannel.name}`}
+            >
+              {aiChatChannel.name}
+            </ChipsCombobox.Chip>
           )}
-          <StyledAddRecipientsContainer onMouseDown={handleRecipientsMouseDown}>
-            <Autocomplete.Input
-              ref={addRecipientsInputRef}
-              type="text"
-              autoComplete="off"
-              spellCheck={false}
-              aria-label={t`Add people or a channel`}
-              placeholder={t`Add people or a channel`}
-              render={<Input variant="plain" hasFocusRing={false} />}
-              onFocus={handleAddRecipientsInputFocus}
-              onBlur={handleAddRecipientsInputBlur}
-              onKeyDown={handleAddRecipientsInputKeyDown}
-            />
-          </StyledAddRecipientsContainer>
+          <Autocomplete.Input
+            ref={addRecipientsInputRef}
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label={t`Add people or a channel`}
+            placeholder={t`Add people or a channel`}
+            render={<ChipsCombobox.Input hasFocusRing={false} />}
+            onFocus={handleAddRecipientsInputFocus}
+            onBlur={handleAddRecipientsInputBlur}
+          />
         </Autocomplete.InputGroup>
       </FormFieldRow>
-      <VisuallyHidden role="status">{chipSelectionAnnouncement}</VisuallyHidden>
       <AiChatNewThreadRecipientPicker
         isAssistantSuggested={isAssistantSuggested}
         suggestedWorkspaceMembers={suggestedWorkspaceMembers}

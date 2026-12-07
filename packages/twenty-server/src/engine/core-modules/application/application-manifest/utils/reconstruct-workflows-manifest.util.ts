@@ -88,6 +88,7 @@ export const reconstructWorkflowsManifest = ({
   exportedObjectUniversalIdentifiers,
   resolvableFieldUniversalIdentifiers,
   exportedAgentUniversalIdentifiers,
+  exportedEventUniversalIdentifiers,
   isWorkspaceCustomApplication,
   connectedAccounts,
 }: {
@@ -96,6 +97,7 @@ export const reconstructWorkflowsManifest = ({
   exportedObjectUniversalIdentifiers: ReadonlySet<string>;
   resolvableFieldUniversalIdentifiers: ReadonlySet<string>;
   exportedAgentUniversalIdentifiers: ReadonlySet<string>;
+  exportedEventUniversalIdentifiers: ReadonlySet<string>;
   isWorkspaceCustomApplication: boolean;
   connectedAccounts: readonly ConnectedAccountForWorkflowStepResolution[];
 }): {
@@ -111,6 +113,7 @@ export const reconstructWorkflowsManifest = ({
       exportedObjectUniversalIdentifiers,
       resolvableFieldUniversalIdentifiers,
       exportedAgentUniversalIdentifiers,
+      exportedEventUniversalIdentifiers,
       canReferenceOtherApplicationsWorkflowActions:
         isWorkspaceCustomApplication,
     }),

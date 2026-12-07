@@ -6578,6 +6578,288 @@
     ]
   },
   {
+    "name": "ChipsCombobox",
+    "entryPoint": "twenty-ui/primitives/input",
+    "slug": "input/chips-combobox",
+    "props": [],
+    "parts": [
+      {
+        "name": "Root",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "defaultValue": null,
+            "description": "The chips, followed by `ChipsCombobox.Input`."
+          },
+          {
+            "name": "chipKeys",
+            "type": "string[]",
+            "required": true,
+            "defaultValue": null,
+            "description": "Keys of the rendered chips, in visual order. Each `ChipsCombobox.Chip` uses one of these keys."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "CSS class applied to the group root."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "Disables the input and remove buttons, and ignores chip keys and clicks."
+          },
+          {
+            "name": "getRemovalAnnouncement",
+            "type": "((removedChipKeys: string[]) => string)",
+            "required": false,
+            "defaultValue": null,
+            "description": "Returns the text announced to screen readers after chips are removed. Omit to stay silent."
+          },
+          {
+            "name": "getSelectionAnnouncement",
+            "type": "((selectedChipKeys: string[]) => string)",
+            "required": false,
+            "defaultValue": null,
+            "description": "Returns the text announced to screen readers when the selection changes. Omit to stay silent."
+          },
+          {
+            "name": "onRemoveChips",
+            "type": "((chipKeys: string[]) => void)",
+            "required": false,
+            "defaultValue": null,
+            "description": "Called with the keys to remove, from the keyboard or a chip remove button. The caller owns the chip list."
+          },
+          {
+            "name": "onSelectionChange",
+            "type": "((selection: ChipsComboboxSelection | null) => void)",
+            "required": false,
+            "defaultValue": null,
+            "description": "Called with the next selection, or `null` when it is cleared."
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "Shows the chips without remove buttons and ignores chip keys and clicks."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Ref forwarded to the group root div."
+          },
+          {
+            "name": "render",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Customizes the group root, for example an Autocomplete input group. Forward its props and ref."
+          },
+          {
+            "name": "selection",
+            "type": "ChipsComboboxSelection | null",
+            "required": false,
+            "defaultValue": null,
+            "description": "Controlled selection. Pass `null` for no selection; omit to let the component own it."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "required": false,
+            "defaultValue": null,
+            "description": "Inline styles applied to the group root."
+          }
+        ]
+      },
+      {
+        "name": "Chip",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "defaultValue": null,
+            "description": "Chip label."
+          },
+          {
+            "name": "chipKey",
+            "type": "string",
+            "required": true,
+            "defaultValue": null,
+            "description": "Key of this chip in the root `chipKeys`."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "CSS class applied to the chip."
+          },
+          {
+            "name": "isInvalid",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "false",
+            "description": "Shows the chip in the danger style."
+          },
+          {
+            "name": "maxWidth",
+            "type": "number",
+            "required": false,
+            "defaultValue": "240",
+            "description": "Maximum chip width in pixels; longer labels are truncated."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Ref forwarded to the chip div."
+          },
+          {
+            "name": "removeLabel",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "Accessible name of the remove button. The button is rendered only when this is set."
+          },
+          {
+            "name": "render",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Customizes the chip element. Forward its props and ref."
+          },
+          {
+            "name": "selectOnClick",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": "true",
+            "description": "Selects the chip on a plain click. Set false when the click belongs to the caller, such as opening a menu; Cmd, Ctrl and Shift clicks still select."
+          },
+          {
+            "name": "startElement",
+            "type": "ReactNode",
+            "required": false,
+            "defaultValue": null,
+            "description": "Content before the label, such as an avatar."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "required": false,
+            "defaultValue": null,
+            "description": "Inline styles applied to the chip."
+          }
+        ]
+      },
+      {
+        "name": "Input",
+        "props": [
+          {
+            "name": "className",
+            "type": "string | ((state: InputState) => string | undefined)",
+            "required": false,
+            "defaultValue": null,
+            "description": "CSS class applied to the element, or a function that\nreturns a class based on the component's state."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "required": false,
+            "defaultValue": null,
+            "description": "The default value of the input. Use when uncontrolled."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": null,
+            "description": "Disables the input. Defaults to the root `disabled` value."
+          },
+          {
+            "name": "hasFocusRing",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": null,
+            "description": "Set false to hide the focus outline when the surrounding field already shows focus. Defaults to true."
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isPropagationAllowed: boolean; trigger: Element | undefined; }) => void)",
+            "required": false,
+            "defaultValue": null,
+            "description": "Receives the next string value and Base UI details, including the native event, reason and cancellation methods."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "defaultValue": null,
+            "description": "Text shown after the last chip while the input is empty."
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "required": false,
+            "defaultValue": null,
+            "description": "Makes the input read-only. Defaults to the root `readOnly` value."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLInputElement>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Ref to the native input element."
+          },
+          {
+            "name": "render",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, InputState>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Customizes the input. To add suggestions, pass `ChipsCombobox.Input` to the `render` prop of `Autocomplete.Input` instead."
+          },
+          {
+            "name": "size",
+            "type": "\"md\" | \"sm\"",
+            "required": false,
+            "defaultValue": null,
+            "description": "Visual size. Explicit input size takes precedence over the InputGroup default, then md applies. Group layout still sets the surrounding height."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties | ((state: InputState) => CSSProperties | undefined)",
+            "required": false,
+            "defaultValue": null,
+            "description": "Style applied to the element, or a function that\nreturns a style object based on the component's state."
+          },
+          {
+            "name": "textAlign",
+            "type": "\"end\" | \"start\"",
+            "required": false,
+            "defaultValue": null,
+            "description": "Aligns text to the logical start or end of the input. Follows the text direction."
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "required": false,
+            "defaultValue": null,
+            "description": "The value of the input. Use when controlled."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Select",
     "entryPoint": "twenty-ui/primitives/input",
     "slug": "input/select",

@@ -40,10 +40,11 @@ const findSavedIntros = async (ids: string[]) => {
   return ids.map((id) => people.find((person) => person.id === id)?.intro);
 };
 
-describe('field permissions on person.intro', () => {
+describe('field permissions on person', () => {
   let readRestricted: ApiKeyWithObjectRecordGrants;
   let updateRestricted: ApiKeyWithObjectRecordGrants;
   let updateRestrictedInPredicate: ApiKeyWithObjectRecordGrants;
+  let relationReadRestricted: ApiKeyWithObjectRecordGrants;
   const companyId = randomUUID();
 
   beforeAll(async () => {
@@ -71,25 +72,34 @@ describe('field permissions on person.intro', () => {
 
     expect(createPersonResponse.body.errors).toBeUndefined();
 
-    [readRestricted, updateRestricted, updateRestrictedInPredicate] =
-      await Promise.all([
-        createApiKeyWithFieldPermission({
-          objectNameSingular: 'person',
-          fieldName: 'intro',
-          canReadFieldValue: false,
-        }),
-        createApiKeyWithFieldPermission({
-          objectNameSingular: 'person',
-          fieldName: 'intro',
-          canUpdateFieldValue: false,
-        }),
-        createApiKeyWithFieldPermission({
-          objectNameSingular: 'person',
-          fieldName: 'intro',
-          canUpdateFieldValue: false,
-          isFieldInRowLevelPredicate: true,
-        }),
-      ]);
+    [
+      readRestricted,
+      updateRestricted,
+      updateRestrictedInPredicate,
+      relationReadRestricted,
+    ] = await Promise.all([
+      createApiKeyWithFieldPermission({
+        objectNameSingular: 'person',
+        fieldName: 'intro',
+        canReadFieldValue: false,
+      }),
+      createApiKeyWithFieldPermission({
+        objectNameSingular: 'person',
+        fieldName: 'intro',
+        canUpdateFieldValue: false,
+      }),
+      createApiKeyWithFieldPermission({
+        objectNameSingular: 'person',
+        fieldName: 'intro',
+        canUpdateFieldValue: false,
+        isFieldInRowLevelPredicate: true,
+      }),
+      createApiKeyWithFieldPermission({
+        objectNameSingular: 'person',
+        fieldName: 'company',
+        canReadFieldValue: false,
+      }),
+    ]);
   });
 
   afterAll(async () => {
@@ -98,6 +108,7 @@ describe('field permissions on person.intro', () => {
         readRestricted,
         updateRestricted,
         updateRestrictedInPredicate,
+        relationReadRestricted,
       ]),
       destroyPersonRecordsByFirstName(PERSON_RECORD_FIXTURE.firstName),
       makeGraphqlApiRequest(
@@ -287,6 +298,19 @@ describe('field permissions on person.intro', () => {
         objectNameSingular: 'person',
         fieldName: 'intro',
       });
+    });
+
+    it('denies grouping by it through a relation', async () => {
+      const response = await makeGraphqlApiRequest(
+        groupByOperationFactory({
+          objectMetadataSingularName: 'opportunity',
+          objectMetadataPluralName: 'opportunities',
+          groupBy: [{ pointOfContact: { intro: true } }],
+        }),
+        readRestricted.token,
+      );
+
+      expectPermissionDenied(response.body.errors);
     });
 
     it('denies ordering a group by by it through a relation', async () => {
@@ -606,4 +630,34 @@ describe('field permissions on person.intro', () => {
       });
     },
   );
+
+  describe('read-restricted relation field over GraphQL', () => {
+    const groupPeopleBy = (groupBy: object) =>
+      makeGraphqlApiRequest(
+        groupByOperationFactory({
+          objectMetadataSingularName: 'person',
+          objectMetadataPluralName: 'people',
+          groupBy: [groupBy],
+        }),
+        relationReadRestricted.token,
+      );
+
+    it('denies grouping by its join column', async () => {
+      const response = await groupPeopleBy({ companyId: true });
+
+      expectPermissionDenied(response.body.errors);
+    });
+
+    it('denies grouping by a field of the related record', async () => {
+      const response = await groupPeopleBy({ company: { name: true } });
+
+      expectPermissionDenied(response.body.errors);
+    });
+
+    it('allows grouping by a readable field', async () => {
+      const response = await groupPeopleBy({ jobTitle: true });
+
+      expectPermissionGrantedResponse({ api: 'graphql', response });
+    });
+  });
 });
