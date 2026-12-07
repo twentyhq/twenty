@@ -101,7 +101,9 @@ export class AgentChatShareToParticipantService {
        WHERE thread."${IS_PRIVATE_COLUMN_NAME}"
          OR EXISTS (
            SELECT 1 FROM ${tables.recordShare} share
-           WHERE share."objectMetadataId" = $1 AND share."recordId" = thread.id
+           WHERE share."objectMetadataId" = $1
+             AND share."recordId" = thread.id
+             AND share."deletedAt" IS NULL
          )
        ORDER BY thread.id
        LIMIT ${THREAD_BATCH_SIZE}
@@ -129,6 +131,7 @@ export class AgentChatShareToParticipantService {
        JOIN ${tables.workspaceMember} member ON member.id = share."principalId" AND member."deletedAt" IS NULL
        WHERE share."objectMetadataId" = $2
          AND share."recordId" = ANY($1::uuid[])
+         AND share."deletedAt" IS NULL
          AND share."principalType" = 'WORKSPACE_MEMBER'
          AND share."accessLevel" <> 'NONE'
        ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING`,
@@ -215,6 +218,7 @@ export class AgentChatShareToParticipantService {
        WHERE thread.id = participant."threadId"
          AND thread.id = ANY($1::uuid[])
          AND thread."${IS_PRIVATE_COLUMN_NAME}"
+         AND participant."${IS_PRIVATE_COLUMN_NAME}"
          AND participant."workspaceMemberId" IS DISTINCT FROM thread."workspaceMemberId"
          AND participant."workspaceMemberId" IS DISTINCT FROM thread."directMessageFirstWorkspaceMemberId"
          AND participant."workspaceMemberId" IS DISTINCT FROM thread."directMessageSecondWorkspaceMemberId"
@@ -222,6 +226,7 @@ export class AgentChatShareToParticipantService {
            SELECT 1 FROM ${tables.recordShare} share
            WHERE share."objectMetadataId" = $2
              AND share."recordId" = thread.id
+             AND share."deletedAt" IS NULL
              AND share."accessLevel" <> 'NONE'
              AND (
                share."principalType" = 'EVERYONE'

@@ -56,6 +56,7 @@ export class AgentChatRuleAccessSwitchService {
       featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
       value: true,
     });
+    await this.agentChatThreadRuleSyncService.syncWorkspace(workspaceId);
 
     const movedThreadCount =
       await this.shareToParticipantService.moveSharesToParticipants(

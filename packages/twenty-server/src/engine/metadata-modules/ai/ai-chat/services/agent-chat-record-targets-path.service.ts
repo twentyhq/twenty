@@ -10,6 +10,11 @@ import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
+import { resolveEffectiveRelatedRecordPath } from 'src/engine/metadata-modules/flat-related-record-path/utils/resolve-effective-related-record-path.util';
+import {
+  RelatedRecordPathException,
+  RelatedRecordPathExceptionCode,
+} from 'src/engine/metadata-modules/related-record-path/related-record-path.exception';
 import { getRelatedRecordPathFieldMetadataUniversalIdentifiers } from 'src/engine/metadata-modules/related-record-path/utils/get-related-record-path-field-metadata-universal-identifiers.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
@@ -51,22 +56,33 @@ export class AgentChatRecordTargetsPathService {
         'flatRelatedRecordPathMaps',
       ]);
 
-    const isPathExisting = Object.values(
+    const existingPath = Object.values(
       flatRelatedRecordPathMaps.byUniversalIdentifier,
     )
       .filter(isDefined)
-      .some(
+      .find(
         (flatRelatedRecordPath) =>
           getRelatedRecordPathFieldMetadataUniversalIdentifiers(
             flatRelatedRecordPath,
           ).join(':') === RECORD_TARGETS_FIELD_UNIVERSAL_IDENTIFIER,
       );
+
+    if (
+      isDefined(existingPath) &&
+      !resolveEffectiveRelatedRecordPath(existingPath).isActive
+    ) {
+      throw new RelatedRecordPathException(
+        `The chat record targets related record path is inactive in workspace ${workspaceId}, activate it before switching`,
+        RelatedRecordPathExceptionCode.INVALID_RELATED_RECORD_PATH_INPUT,
+      );
+    }
+
     const isRecordTargetsFieldActive =
       flatFieldMetadataMaps.byUniversalIdentifier[
         RECORD_TARGETS_FIELD_UNIVERSAL_IDENTIFIER
       ]?.isActive ?? false;
 
-    if (isPathExisting || !isRecordTargetsFieldActive) {
+    if (isDefined(existingPath) || !isRecordTargetsFieldActive) {
       return;
     }
 

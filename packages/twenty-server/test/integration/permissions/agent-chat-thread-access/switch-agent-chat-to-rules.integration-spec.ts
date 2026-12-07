@@ -28,7 +28,7 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
-const { JONY, TIM } = WORKSPACE_MEMBER_DATA_SEED_IDS;
+const { JANE, JONY, TIM } = WORKSPACE_MEMBER_DATA_SEED_IDS;
 
 const CHAT_TABLE_NAMES = [
   'inboxThread',
@@ -117,6 +117,22 @@ const addJony = (threadId: string) =>
     variables: { input: { threadId, workspaceMemberIds: [JONY] } },
   });
 
+const findParticipantMemberIds = async (
+  threadId: string,
+): Promise<string[]> => {
+  const participants = await global.testDataSource.query(
+    `SELECT "workspaceMemberId" FROM ${SCHEMA}."inboxThreadParticipant" WHERE "threadId" = $1`,
+    [threadId],
+  );
+
+  return participants
+    .map(
+      ({ workspaceMemberId }: { workspaceMemberId: string }) =>
+        workspaceMemberId,
+    )
+    .sort();
+};
+
 const findPrivateAndSharedRecordIds = async (recordIds: string[]) => {
   const privateRecords = await global.testDataSource.query(
     `SELECT id FROM ${SCHEMA}."inboxThread" WHERE id = ANY($1) AND "_isPrivate"
@@ -124,7 +140,7 @@ const findPrivateAndSharedRecordIds = async (recordIds: string[]) => {
     [recordIds],
   );
   const sharedRecords = await global.testDataSource.query(
-    `SELECT DISTINCT "recordId" AS id FROM ${SCHEMA}."recordShare" WHERE "recordId" = ANY($1)`,
+    `SELECT DISTINCT "recordId" AS id FROM ${SCHEMA}."recordShare" WHERE "recordId" = ANY($1) AND "deletedAt" IS NULL`,
     [recordIds],
   );
 
@@ -218,8 +234,12 @@ describe('Switch chats to access rules command (integration)', () => {
     await addJony(sharedThreadId);
     await addJony(unsharedThreadId);
     await global.testDataSource.query(
-      `DELETE FROM ${SCHEMA}."recordShare" WHERE "recordId" = $1 AND "principalId" = $2`,
+      `UPDATE ${SCHEMA}."recordShare" SET "deletedAt" = now() WHERE "recordId" = $1 AND "principalId" = $2`,
       [unsharedThreadId, JONY],
+    );
+    await global.testDataSource.query(
+      `INSERT INTO ${SCHEMA}."inboxThreadParticipant" ("threadId", "workspaceMemberId", "_isPrivate") VALUES ($1, $2, false)`,
+      [unsharedThreadId, TIM],
     );
 
     const { openDirectMessage } = await requestMetadata({
@@ -238,6 +258,10 @@ describe('Switch chats to access rules command (integration)', () => {
     await global.testDataSource.query(
       `DELETE FROM ${SCHEMA}."inboxThread" WHERE id = ANY($1)`,
       [[...threadIds, directMessageThreadId]],
+    );
+    await global.testDataSource.query(
+      `DELETE FROM ${SCHEMA}."recordShare" WHERE "recordId" = ANY($1)`,
+      [threadIds],
     );
     await restoreSeededChatShares();
     await turnRuleAccessOff();
@@ -260,6 +284,9 @@ describe('Switch chats to access rules command (integration)', () => {
       expect.arrayContaining([sharedThreadId, channelThreadId]),
     );
     expect(jonyThreadIds).not.toContain(unsharedThreadId);
+    expect(await findParticipantMemberIds(unsharedThreadId)).toEqual(
+      [JANE, TIM].sort(),
+    );
     expect(await findRoleLabelsWithoutChatAccess()).toEqual(
       expect.arrayContaining(['Guest', 'Member']),
     );
