@@ -3,6 +3,7 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   getConnection,
   type LogicFunctionExecutionContext,
+  type LogicFunctionJobFailure,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -25,6 +26,7 @@ import {
 } from 'src/logic-functions/utils/ingest-linkedin-messages.util';
 import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-chat-selected.util';
 import { isLinkedinGroupChat } from 'src/logic-functions/utils/is-linkedin-group-chat.util';
+import { recordLinkedinHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-linkedin-history-import-chat-job-failure.util';
 import { scheduleLinkedinHistoryImportChatJob } from 'src/logic-functions/utils/schedule-linkedin-history-import-chat-job.util';
 import { scheduleNextLinkedinHistoryImportContacts } from 'src/logic-functions/utils/schedule-next-linkedin-history-import-contacts.util';
 import { getUnipileChatIfExists } from 'src/unipile/utils/get-unipile-chat-if-exists.util';
@@ -179,4 +181,12 @@ export default defineLogicFunction({
     'Matches or creates the people of one past LinkedIn conversation, queues the import of its messages when it has at least one person, then moves on to the next conversation.',
   timeoutSeconds: LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS,
   handler: linkedinImportChatContactsHandler,
+  onJobFailure: ({
+    payload,
+    error,
+  }: LogicFunctionJobFailure<LinkedinImportChatContactsJobPayload>) =>
+    recordLinkedinHistoryImportChatJobFailure({
+      job: { kind: 'CONTACTS', payload },
+      message: error.message,
+    }),
 });

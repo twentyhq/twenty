@@ -4,6 +4,7 @@ import {
   getConnection,
   listMessageChannels,
   type LogicFunctionExecutionContext,
+  type LogicFunctionJobFailure,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -17,6 +18,7 @@ import { finishLinkedinHistoryImportChat } from 'src/logic-functions/utils/finis
 import { getActiveLinkedinHistoryImportState } from 'src/logic-functions/utils/get-active-linkedin-history-import-state.util';
 import { handleLinkedinHistoryImportChatJobError } from 'src/logic-functions/utils/handle-linkedin-history-import-chat-job-error.util';
 import { ingestLinkedinChatMessages } from 'src/logic-functions/utils/ingest-linkedin-messages.util';
+import { recordLinkedinHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-linkedin-history-import-chat-job-failure.util';
 import { scheduleLinkedinHistoryImportChatJob } from 'src/logic-functions/utils/schedule-linkedin-history-import-chat-job.util';
 import { listUnipileChatMessagesPage } from 'src/unipile/utils/list-unipile-chat-messages-page.util';
 
@@ -133,4 +135,17 @@ export default defineLogicFunction({
     'Imports one page of messages of a past LinkedIn conversation, most recent first, then queues the next page.',
   timeoutSeconds: LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS,
   handler: linkedinImportChatMessagesHandler,
+  onJobFailure: async ({
+    payload,
+    error,
+  }: LogicFunctionJobFailure<
+    LinkedinImportChatMessagesJobPayload | LinkedinLegacyImportHistoryJobPayload
+  >) => {
+    if ('chat' in payload) {
+      await recordLinkedinHistoryImportChatJobFailure({
+        job: { kind: 'MESSAGES', payload },
+        message: error.message,
+      });
+    }
+  },
 });
