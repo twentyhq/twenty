@@ -169,6 +169,7 @@ export const useSendAiChatMessageToThread = () => {
                   ({ workspaceMemberId }) => workspaceMemberId,
                 )
               : undefined,
+            quotedMessageId,
           },
         });
 
