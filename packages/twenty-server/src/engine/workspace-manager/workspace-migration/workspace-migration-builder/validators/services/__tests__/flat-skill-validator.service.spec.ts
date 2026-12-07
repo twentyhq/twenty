@@ -28,6 +28,16 @@ const standardSkill: UniversalFlatSkill = {
   updatedAt: now,
 };
 
+const customSkillWithLegacyName: UniversalFlatSkill = {
+  ...standardSkill,
+  universalIdentifier: v4(),
+  applicationUniversalIdentifier:
+    WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+  name: 'meetingPrep',
+  label: 'Meeting Prep',
+  content: 'Prepare meetings',
+};
+
 const buildFeatureFlagsMap =
   (): WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'] =>
     Object.values(FeatureFlagKey).reduce(
@@ -35,19 +45,19 @@ const buildFeatureFlagsMap =
       {} as WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'],
     );
 
-const validateWorkspaceUpdate = (
-  flatEntityUpdate: FlatEntityUpdateValidationArgs<'skill'>['flatEntityUpdate'],
-) => {
+const buildValidationContext = () => {
   const optimisticFlatEntityMapsAndRelatedFlatEntityMaps =
     createEmptyAllFlatEntityMaps();
 
-  addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
-    universalFlatEntity: standardSkill,
-    universalFlatEntityMapsToMutate:
-      optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatSkillMaps,
-  });
+  for (const skill of [standardSkill, customSkillWithLegacyName]) {
+    addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
+      universalFlatEntity: skill,
+      universalFlatEntityMapsToMutate:
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps.flatSkillMaps,
+    });
+  }
 
-  return new FlatSkillValidatorService().validateFlatSkillUpdate({
+  return {
     additionalCacheDataMaps: {
       featureFlagsMap: buildFeatureFlagsMap(),
       billingEntitlements: {},
@@ -64,10 +74,29 @@ const validateWorkspaceUpdate = (
         WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
       flatApplicationMaps: { byId: {}, idByUniversalIdentifier: {} },
     },
-    flatEntityUpdate,
-    universalIdentifier: standardSkill.universalIdentifier,
-  });
+  };
 };
+
+const validateWorkspaceUpdate = (
+  flatEntityUpdate: FlatEntityUpdateValidationArgs<'skill'>['flatEntityUpdate'],
+  universalIdentifier = standardSkill.universalIdentifier,
+) =>
+  new FlatSkillValidatorService().validateFlatSkillUpdate({
+    ...buildValidationContext(),
+    flatEntityUpdate,
+    universalIdentifier,
+  });
+
+const validateWorkspaceCreation = (name: string) =>
+  new FlatSkillValidatorService().validateFlatSkillCreation({
+    ...buildValidationContext(),
+    remainingFlatEntityMapsToValidate: { byUniversalIdentifier: {} },
+    flatEntityToValidate: {
+      ...customSkillWithLegacyName,
+      universalIdentifier: v4(),
+      name,
+    },
+  });
 
 const errorCodes = (result: { errors: { code: string }[] }) =>
   result.errors.map(({ code }) => code);
@@ -98,6 +127,46 @@ describe('FlatSkillValidatorService', () => {
         [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: { content: '' },
       },
     });
+
+    expect(errorCodes(result)).toEqual(['INVALID_SKILL_INPUT']);
+  });
+
+  it('accepts a new skill with a valid name', () => {
+    expect(errorCodes(validateWorkspaceCreation('lead-scoring'))).toEqual([]);
+  });
+
+  it.each(['leadScoring', 'Lead Scoring', 'lead_scoring'])(
+    'refuses a new skill named %j',
+    (name) => {
+      expect(errorCodes(validateWorkspaceCreation(name))).toEqual([
+        'INVALID_SKILL_INPUT',
+      ]);
+    },
+  );
+
+  it('keeps accepting edits to a skill whose existing name is invalid', () => {
+    const result = validateWorkspaceUpdate(
+      { content: 'Prepare meetings with the account history' },
+      customSkillWithLegacyName.universalIdentifier,
+    );
+
+    expect(errorCodes(result)).toEqual([]);
+  });
+
+  it('accepts a rename to a valid name', () => {
+    const result = validateWorkspaceUpdate(
+      { name: 'meeting-prep' },
+      customSkillWithLegacyName.universalIdentifier,
+    );
+
+    expect(errorCodes(result)).toEqual([]);
+  });
+
+  it('refuses a rename to an invalid name', () => {
+    const result = validateWorkspaceUpdate(
+      { name: 'MeetingPrep' },
+      customSkillWithLegacyName.universalIdentifier,
+    );
 
     expect(errorCodes(result)).toEqual(['INVALID_SKILL_INPUT']);
   });

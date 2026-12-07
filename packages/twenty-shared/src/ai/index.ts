@@ -66,6 +66,8 @@ export { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from './constants/publish-front-com
 export { REACT_TO_MESSAGE_TOOL_NAME } from './constants/react-to-message-tool-name.const';
 export { REQUEST_FORM_TOOL_NAME } from './constants/request-form-tool-name.const';
 export { SEARCH_RECORDS_TOOL_NAME } from './constants/search-records-tool-name.const';
+export { SKILL_NAME_MAX_LENGTH } from './constants/skill-name-max-length.const';
+export { SKILL_NAME_REGEX } from './constants/skill-name-regex.const';
 export { ToolCategory } from './constants/tool-category.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
@@ -152,6 +154,7 @@ export { applyAgentChatInboxAction } from './utils/apply-agent-chat-inbox-action
 export { buildFallbackProposedToolCall } from './utils/build-fallback-proposed-tool-call.util';
 export { computeAgentChatThreadPresetFilterGqlFilter } from './utils/compute-agent-chat-thread-preset-filter-gql-filter.util';
 export { computeRecordGqlOperationFiltersForThreadsArchivedByWorkspaceMember } from './utils/compute-record-gql-operation-filters-for-threads-archived-by-workspace-member.util';
+export { computeSkillNameFromLabel } from './utils/compute-skill-name-from-label.util';
 export { escapeMarkdownForChatReference } from './utils/escape-markdown-for-chat-reference.util';
 export { extractRecordReferenceIds } from './utils/extract-record-reference-ids.util';
 export { formatRecordReference } from './utils/format-record-reference.util';
@@ -195,6 +198,7 @@ export { isToolsOnlyAgentChatMessageParts } from './utils/is-tools-only-agent-ch
 export { isValidAgentMessageReactionEmoji } from './utils/is-valid-agent-message-reaction-emoji.util';
 export { isValidAgentResponseSchemaPropertyKey } from './utils/is-valid-agent-response-schema-property-key.util';
 export { isValidChatReferenceLabel } from './utils/is-valid-chat-reference-label.util';
+export { isValidSkillName } from './utils/is-valid-skill-name.util';
 export type { AgentMessagePartRow } from './utils/map-agent-message-part-to-ui-message-part.util';
 export { mapAgentMessagePartToUIMessagePart } from './utils/map-agent-message-part-to-ui-message-part.util';
 export { mapAgentMessagesToUIMessages } from './utils/map-agent-messages-to-ui-messages.util';
