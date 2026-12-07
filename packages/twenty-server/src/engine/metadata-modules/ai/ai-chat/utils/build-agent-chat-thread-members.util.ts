@@ -14,13 +14,16 @@ export const buildAgentChatThreadMembers = ({
 }: {
   workspaceMemberIds: string[];
   workspaceMemberById: Partial<
-    Record<string, Pick<FlatWorkspaceMember, 'name' | 'userEmail'>>
+    Record<
+      string,
+      Pick<FlatWorkspaceMember, 'name' | 'userEmail' | 'deletedAt'>
+    >
   >;
 }): AgentChatThreadMember[] =>
   workspaceMemberIds.flatMap((workspaceMemberId) => {
     const workspaceMember = workspaceMemberById[workspaceMemberId];
 
-    if (!isDefined(workspaceMember)) {
+    if (!isDefined(workspaceMember) || isDefined(workspaceMember.deletedAt)) {
       return [];
     }
 
