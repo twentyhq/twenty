@@ -6,6 +6,40 @@ import {
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
+const getOwnAnswerLabelPrefix = ({
+  hasSeveralQuestions,
+  hasSummary,
+}: {
+  hasSeveralQuestions: boolean;
+  hasSummary: boolean;
+}): string => {
+  if (hasSeveralQuestions) {
+    return hasSummary ? t`Questions answered:` : t`Questions answered`;
+  }
+
+  return hasSummary ? t`Question answered:` : t`Question answered`;
+};
+
+const getTeammateAnswerLabelPrefix = ({
+  teammateDeciderName,
+  hasSeveralQuestions,
+  hasSummary,
+}: {
+  teammateDeciderName: string;
+  hasSeveralQuestions: boolean;
+  hasSummary: boolean;
+}): string => {
+  if (hasSeveralQuestions) {
+    return hasSummary
+      ? t`Questions answered by ${teammateDeciderName}:`
+      : t`Questions answered by ${teammateDeciderName}`;
+  }
+
+  return hasSummary
+    ? t`Question answered by ${teammateDeciderName}:`
+    : t`Question answered by ${teammateDeciderName}`;
+};
+
 export const getAnsweredQuestionsRowLabel = ({
   questions,
   teammateDeciderName,
@@ -19,29 +53,15 @@ export const getAnsweredQuestionsRowLabel = ({
     hasSeveralQuestions && headers.every(isNonEmptyString)
       ? headers.join(', ')
       : getChatReferencePlainText(questions[0]?.question ?? '');
+  const hasSummary = isNonEmptyString(summary);
 
-  const labels = isDefined(teammateDeciderName)
-    ? {
-        oneWithSummary: t`Question answered by ${teammateDeciderName}:`,
-        severalWithSummary: t`Questions answered by ${teammateDeciderName}:`,
-        oneWithoutSummary: t`Question answered by ${teammateDeciderName}`,
-        severalWithoutSummary: t`Questions answered by ${teammateDeciderName}`,
-      }
-    : {
-        oneWithSummary: t`Question answered:`,
-        severalWithSummary: t`Questions answered:`,
-        oneWithoutSummary: t`Question answered`,
-        severalWithoutSummary: t`Questions answered`,
-      };
-  const labelWithSummary = hasSeveralQuestions
-    ? labels.severalWithSummary
-    : labels.oneWithSummary;
-  const labelWithoutSummary = hasSeveralQuestions
-    ? labels.severalWithoutSummary
-    : labels.oneWithoutSummary;
-  const labelPrefix = isNonEmptyString(summary)
-    ? labelWithSummary
-    : labelWithoutSummary;
+  const labelPrefix = isDefined(teammateDeciderName)
+    ? getTeammateAnswerLabelPrefix({
+        teammateDeciderName,
+        hasSeveralQuestions,
+        hasSummary,
+      })
+    : getOwnAnswerLabelPrefix({ hasSeveralQuestions, hasSummary });
 
   return { labelPrefix, summary };
 };
