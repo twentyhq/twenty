@@ -53,7 +53,6 @@ const toRelationTarget = (targetObjectMetadata: {
   ),
 });
 
-// The view's records come back filtered, searched and sorted by the server, as the record table shows them
 export const fetchViewCardData = async (
   viewId: string,
 ): Promise<ViewCardData | undefined> => {
