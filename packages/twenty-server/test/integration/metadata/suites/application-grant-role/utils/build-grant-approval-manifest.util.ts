@@ -7,13 +7,18 @@ export const buildGrantApprovalManifest = ({
   requestedRoleUniversalIdentifier,
   request,
   objects = [],
+  logicFunctions = [],
+  applicationOverrides = {},
 }: {
   applicationUniversalIdentifier: string;
   requestedRoleUniversalIdentifier: string;
+  // null declares no role, so the application has no requested role
   request: GrantApprovalRoleRequest | null;
   objects?: Manifest['objects'];
-}): Manifest =>
-  buildBaseManifest({
+  logicFunctions?: Manifest['logicFunctions'];
+  applicationOverrides?: Partial<Manifest['application']>;
+}): Manifest => {
+  const manifest = buildBaseManifest({
     appId: applicationUniversalIdentifier,
     roleId: requestedRoleUniversalIdentifier,
     overrides: {
@@ -30,5 +35,12 @@ export const buildGrantApprovalManifest = ({
               },
             ],
       objects,
+      logicFunctions,
     },
   });
+
+  return {
+    ...manifest,
+    application: { ...manifest.application, ...applicationOverrides },
+  };
+};
