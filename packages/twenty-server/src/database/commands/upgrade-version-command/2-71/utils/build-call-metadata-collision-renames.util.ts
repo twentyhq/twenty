@@ -1,17 +1,12 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
+import { CALL_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/database/commands/upgrade-version-command/2-71/utils/collect-call-standard-universal-identifiers.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
 const MAX_RENAME_ATTEMPTS = 100;
-
-const CALL_OBJECT_UNIVERSAL_IDENTIFIERS = new Set<string>([
-  STANDARD_OBJECTS.call.universalIdentifier,
-  STANDARD_OBJECTS.callParticipant.universalIdentifier,
-  STANDARD_OBJECTS.callTarget.universalIdentifier,
-]);
 
 const CALL_OBJECT_NAMES = new Set<string>([
   'call',
@@ -91,7 +86,7 @@ export const buildCallObjectCollisionRenameUpdates = ({
   return allObjects
     .filter(
       (objectMetadata) =>
-        !CALL_OBJECT_UNIVERSAL_IDENTIFIERS.has(
+        !CALL_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.includes(
           objectMetadata.universalIdentifier,
         ) &&
         [objectMetadata.nameSingular, objectMetadata.namePlural].some((name) =>

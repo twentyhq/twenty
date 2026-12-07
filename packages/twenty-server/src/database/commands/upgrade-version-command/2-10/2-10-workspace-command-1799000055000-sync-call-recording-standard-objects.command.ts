@@ -48,8 +48,7 @@ const CALL_RECORDING_OBJECT_METADATA_UNIVERSAL_IDENTIFIERS = [
   STANDARD_OBJECTS.callRecording.universalIdentifier,
 ];
 
-// The call relation targets the call object, which only a later command
-// creates along with this field and its index.
+// The call relation targets the call object, which a later command creates
 const CALL_RELATION_UNIVERSAL_IDENTIFIERS_ADDED_AFTER_2_10: string[] = [
   STANDARD_OBJECTS.callRecording.fields.call.universalIdentifier,
   STANDARD_OBJECTS.callRecording.indexes.callIdIndex.universalIdentifier,
