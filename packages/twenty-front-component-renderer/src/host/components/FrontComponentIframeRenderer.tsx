@@ -8,6 +8,7 @@ import { ROOT_CONTAINER_STYLE } from '@/host/constants/RootContainerStyle';
 import { FrontComponentConfirmationModalResultEffect } from '@/host/effect-components/FrontComponentConfirmationModalResultEffect';
 import { FrontComponentErrorEffect } from '@/host/effect-components/FrontComponentErrorEffect';
 import { FrontComponentIframeEffect } from '@/host/effect-components/FrontComponentIframeEffect';
+import { FrontComponentSharedRuntimeEffect } from '@/host/effect-components/FrontComponentSharedRuntimeEffect';
 import { FrontComponentInitializeHostCommunicationApiEffect } from '@/host/effect-components/FrontComponentInitializeHostCommunicationApiEffect';
 import { FrontComponentUpdateContextEffect } from '@/host/effect-components/FrontComponentUpdateContextEffect';
 import { FrontComponentUpdateHostCommunicationApiEffect } from '@/host/effect-components/FrontComponentUpdateHostCommunicationApiEffect';
@@ -34,6 +35,7 @@ type FrontComponentIframeRendererProps = {
   frontComponentHostCommunicationApi: FrontComponentHostCommunicationApi;
   onError: (error?: Error) => void;
   colorScheme: 'light' | 'dark';
+  sharedRuntimeOrigin?: string;
   loadingFallback?: ReactNode;
   errorFallback?: ReactNode;
 };
@@ -56,10 +58,22 @@ export const FrontComponentIframeRenderer = ({
   frontComponentHostCommunicationApi,
   onError,
   colorScheme,
+  sharedRuntimeOrigin: sharedRuntimeOriginFromProps,
   loadingFallback,
   errorFallback,
 }: FrontComponentIframeRendererProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [sharedRuntimeOrigin] = useState(() => {
+    const overriddenOrigin = window.localStorage.getItem(
+      'FRONT_COMPONENT_SHARED_RUNTIME_ORIGIN',
+    );
+
+    if (overriddenOrigin === 'off') {
+      return undefined;
+    }
+
+    return overriddenOrigin ?? sharedRuntimeOriginFromProps;
+  });
   const [thread, setThread] = useState<FrontComponentIframeThread | null>(null);
   const [isRendered, setIsRendered] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -89,27 +103,53 @@ export const FrontComponentIframeRenderer = ({
 
   return (
     <div style={ROOT_CONTAINER_STYLE}>
-      <FrontComponentIframeEffect
-        componentUrl={componentUrl}
-        onReady={onReady}
-        applicationAccessToken={applicationAccessToken}
-        apiUrl={apiUrl}
-        functionsBaseUrl={functionsBaseUrl}
-        sdkClientUrls={sdkClientUrls}
-        sharedDependenciesUrl={sharedDependenciesUrl}
-        shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
-        shouldPrefetchSharedDependenciesSource={
-          shouldPrefetchSharedDependenciesSource
-        }
-        preloadedSourcesPromise={preloadedSourcesPromise}
-        applicationVariables={applicationVariables}
-        storageNamespace={storageNamespace}
-        containerRef={containerRef}
-        initialExecutionContext={initialExecutionContext}
-        setThread={setThread}
-        setIsRendered={setIsRendered}
-        setError={setError}
-      />
+      {isDefined(sharedRuntimeOrigin) ? (
+        <FrontComponentSharedRuntimeEffect
+          sharedRuntimeOrigin={sharedRuntimeOrigin}
+          sharedRuntimeKey={sharedDependenciesUrl ?? 'default'}
+          componentUrl={componentUrl}
+          onReady={onReady}
+          applicationAccessToken={applicationAccessToken}
+          apiUrl={apiUrl}
+          functionsBaseUrl={functionsBaseUrl}
+          sdkClientUrls={sdkClientUrls}
+          sharedDependenciesUrl={sharedDependenciesUrl}
+          shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
+          shouldPrefetchSharedDependenciesSource={
+            shouldPrefetchSharedDependenciesSource
+          }
+          preloadedSourcesPromise={preloadedSourcesPromise}
+          applicationVariables={applicationVariables}
+          storageNamespace={storageNamespace}
+          containerRef={containerRef}
+          initialExecutionContext={initialExecutionContext}
+          setThread={setThread}
+          setIsRendered={setIsRendered}
+          setError={setError}
+        />
+      ) : (
+        <FrontComponentIframeEffect
+          componentUrl={componentUrl}
+          onReady={onReady}
+          applicationAccessToken={applicationAccessToken}
+          apiUrl={apiUrl}
+          functionsBaseUrl={functionsBaseUrl}
+          sdkClientUrls={sdkClientUrls}
+          sharedDependenciesUrl={sharedDependenciesUrl}
+          shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
+          shouldPrefetchSharedDependenciesSource={
+            shouldPrefetchSharedDependenciesSource
+          }
+          preloadedSourcesPromise={preloadedSourcesPromise}
+          applicationVariables={applicationVariables}
+          storageNamespace={storageNamespace}
+          containerRef={containerRef}
+          initialExecutionContext={initialExecutionContext}
+          setThread={setThread}
+          setIsRendered={setIsRendered}
+          setError={setError}
+        />
+      )}
 
       {isDefined(thread) && (
         <>

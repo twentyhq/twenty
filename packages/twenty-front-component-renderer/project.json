@@ -16,7 +16,8 @@
         "commands": [
           "npx rimraf dist && npx vite build -c vite.config.ts",
           "tsgo -p tsconfig.lib.json --declaration --emitDeclarationOnly --noEmit false --outDir dist --rootDir src && npx tsc-alias -p tsconfig.lib.json --outDir dist",
-          "tsx scripts/front-component-mcp-app/build-front-component-mcp-app-runtime.ts"
+          "tsx scripts/front-component-mcp-app/build-front-component-mcp-app-runtime.ts",
+          "tsx scripts/front-component-shared-runtime/build-shared-runtime.ts"
         ],
         "parallel": false
       }

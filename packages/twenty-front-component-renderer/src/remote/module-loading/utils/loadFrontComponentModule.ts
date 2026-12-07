@@ -13,12 +13,14 @@ type LoadFrontComponentModuleInput = {
   componentSource: string;
   sdkClientSources?: SdkClientSources;
   sharedDependenciesSource?: string;
+  createSharedDependenciesModuleBlobUrl?: (source: string) => Promise<string>;
 };
 
 export const loadFrontComponentModule = async ({
   componentSource,
   sdkClientSources,
   sharedDependenciesSource,
+  createSharedDependenciesModuleBlobUrl,
 }: LoadFrontComponentModuleInput): Promise<FrontComponentModule> => {
   const requiresSharedDependencies =
     containsSharedDependenciesImportSpecifier(componentSource);
@@ -36,7 +38,9 @@ export const loadFrontComponentModule = async ({
 
   const sharedDependenciesModuleBlobUrl =
     requiresSharedDependencies && isDefined(sharedDependenciesSource)
-      ? createJavaScriptModuleBlobUrl(sharedDependenciesSource)
+      ? isDefined(createSharedDependenciesModuleBlobUrl)
+        ? await createSharedDependenciesModuleBlobUrl(sharedDependenciesSource)
+        : createJavaScriptModuleBlobUrl(sharedDependenciesSource)
       : null;
 
   const componentModuleSource = rewriteModuleImportSpecifiers({
