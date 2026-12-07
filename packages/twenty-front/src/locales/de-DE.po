@@ -806,6 +806,11 @@ msgstr "{count, plural, one {z. B. {example} für # Dezimalstelle} other {z. B. 
 msgid "{count} on {objectLabel}"
 msgstr "{count} auf {objectLabel}"
 
+#. js-lingui-id: giedSz
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{count} recipients"
+msgstr ""
+
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
@@ -922,7 +927,7 @@ msgstr "{fieldCount} Felder in {recordLabel}"
 #. js-lingui-id: 0YGlR0
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "{fieldLabel} · Visibility"
-msgstr ""
+msgstr "{fieldLabel} · Sichtbarkeit"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1309,6 +1314,11 @@ msgstr "{remainingCount} weitere"
 msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
 msgstr "{remainingDraftCount, plural, =0 {Keine weiteren Entwürfe nach diesem} one {# weiterer Entwurf nach diesem} other {# weitere Entwürfe nach diesem}}"
 
+#. js-lingui-id: KhH13M
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{removedChips} removed."
+msgstr ""
+
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
 msgid "{retentionInDays, plural, one {# day} other {# days}}"
@@ -1404,6 +1414,11 @@ msgstr "{seconds, plural, one {# Sekunde} other {# Sekunden}}"
 #: src/modules/settings/applications/components/SettingsApplicationContentItemCell.tsx
 msgid "{seconds} s"
 msgstr "{seconds} s"
+
+#. js-lingui-id: QZl82y
+#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+msgid "{selectedChips} selected. Press Backspace to remove."
+msgstr ""
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -2766,7 +2781,7 @@ msgstr "Objekt hinzufügen"
 #. js-lingui-id: 29u7J1
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Add objects, views or links to this tab."
-msgstr ""
+msgstr "Fügen Sie dieser Registerkarte Objekte, Ansichten oder Links hinzu."
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -18428,7 +18443,7 @@ msgstr "{host} die Verwendung deines Mikrofons und deiner Kamera erlauben"
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
-msgstr ""
+msgstr "Ermöglichen Sie Erstellern, ihre privaten Workflows mit anderen Mitgliedern zu teilen."
 
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19193,7 +19208,7 @@ msgstr "Niedrig"
 #. js-lingui-id: fTiISP
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
-msgstr ""
+msgstr "Kleinbuchstaben, Ziffern und einzelne Bindestriche, bis zu {SKILL_NAME_MAX_LENGTH} Zeichen"
 
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -19894,7 +19909,7 @@ msgstr "Generierung der Metadatendatei fehlgeschlagen"
 #. js-lingui-id: xbtLNg
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Metadata sharing"
-msgstr ""
+msgstr "Teilen von Metadaten"
 
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -20464,7 +20479,7 @@ msgstr "Meine nicht gelisteten Ansichten"
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
-msgstr ""
+msgstr "mein-Skill"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25995,7 +26010,7 @@ msgstr "{0} Navigationsmenüelemente entfernen?"
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
-msgstr ""
+msgstr "{fileName} entfernen"
 
 #. js-lingui-id: HND1q3
 #: src/modules/chat/components/ChatRecipientChip.tsx
@@ -26699,7 +26714,7 @@ msgstr "Bei Fehler erneut versuchen"
 #: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
 #: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
 msgid "Retry or remove the attachments that failed to upload."
-msgstr ""
+msgstr "Versuchen Sie erneut, die Anhänge hochzuladen, oder entfernen Sie sie."
 
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
@@ -26709,7 +26724,7 @@ msgstr "Suche wiederholen"
 #. js-lingui-id: rVmBkI
 #: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
 msgid "Retry uploading {fileName}"
-msgstr ""
+msgstr "Hochladen von {fileName} erneut versuchen"
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -30814,7 +30829,7 @@ msgstr "Tab-Name"
 #. js-lingui-id: UXAPev
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Tab not shared"
-msgstr ""
+msgstr "Tab nicht geteilt"
 
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -31363,6 +31378,11 @@ msgstr "Die Anzahl ganzer Einheiten vom ersten bis zum zweiten Datum; negativ, w
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The number rounded to a number of decimals."
 msgstr "Die auf eine bestimmte Anzahl von Dezimalstellen gerundete Zahl."
+
+#. js-lingui-id: EuJ6FX
+#: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
+msgid "The options could not be loaded"
+msgstr ""
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
@@ -34080,7 +34100,7 @@ msgstr "Eine Datei oder ein Bild hochladen"
 #. js-lingui-id: b3Thhd
 #: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
 msgid "Upload failed"
-msgstr ""
+msgstr "Upload fehlgeschlagen"
 
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34137,7 +34157,7 @@ msgstr "Der hochgeladene Inhalt ist zu groß."
 #: src/modules/chat/components/ChatAttachmentTileFooter.tsx
 #: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
 msgid "Uploading {fileName}"
-msgstr ""
+msgstr "{fileName} wird hochgeladen"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34332,7 +34352,7 @@ msgstr "Verwenden Sie nur Buchstaben, Zahlen und Bindestriche. Beginnen und ende
 #. js-lingui-id: RI6tlE
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Use lowercase letters, digits and single hyphens"
-msgstr ""
+msgstr "Verwenden Sie Kleinbuchstaben, Ziffern und einzelne Bindestriche"
 
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
@@ -34937,7 +34957,7 @@ msgstr "Sichtbarkeitseinschränkung"
 #. js-lingui-id: xrIwdi
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Visibility rules hide this tab's content from your role."
-msgstr ""
+msgstr "Sichtbarkeitsregeln verbergen den Inhalt dieses Tabs für Ihre Rolle."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -36306,7 +36326,7 @@ msgstr "Sie haben keine Berechtigung, dieses Widget anzuzeigen"
 #. js-lingui-id: hLKKlJ
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
-msgstr ""
+msgstr "Sie haben keinen Zugriff auf etwas in diesem Tab."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
