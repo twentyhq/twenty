@@ -88,6 +88,7 @@ export class AgentChatChannelGrantService {
       await this.threadAccessService.recomputeThreadsAccess({
         workspaceId,
         threadIds,
+        participantIds: [],
         transactionScope,
       });
 

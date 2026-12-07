@@ -682,15 +682,17 @@ export class AgentChatSharingService {
         }
 
         if (isRuleAccessEnabled) {
-          await manager.query(
+          const insertedParticipants = await manager.query<{ id: string }[]>(
             `INSERT INTO ${table('agentChatThreadParticipant')} ("threadId", "workspaceMemberId", "lastReadAt", "isSubscribed")
              VALUES ($1, $2, clock_timestamp(), false)
-             ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING`,
+             ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING
+             RETURNING id`,
             [thread.id, authContext.workspaceMemberId],
           );
           await this.threadAccessService.recomputeThreadsAccess({
             workspaceId: args.workspaceId,
             threadIds: [thread.id],
+            participantIds: insertedParticipants.map(({ id }) => id),
             transactionScope: {
               workspaceId: args.workspaceId,
               executeRawQuery: (sql, parameters = []) =>
@@ -794,19 +796,20 @@ export class AgentChatSharingService {
         { onConflictDoNothing: true },
       );
 
+    const insertedParticipantIds: string[] = insertedParticipants.map(
+      ({ id }) => id,
+    );
+
     if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
       await this.threadAccessService.recomputeThreadsAccess({
         workspaceId,
         threadIds: setUpThreadIds,
+        participantIds: insertedParticipantIds,
         transactionScope,
       });
 
       return setUpThreadIds;
     }
-
-    const insertedParticipantIds: string[] = insertedParticipants.map(
-      ({ id }) => id,
-    );
 
     await this.privateRecordSystemWriteService.setRecordsPrivacy({
       workspaceId,

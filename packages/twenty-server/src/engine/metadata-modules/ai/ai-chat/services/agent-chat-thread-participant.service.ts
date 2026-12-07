@@ -510,18 +510,6 @@ export class AgentChatThreadParticipantService {
           ],
         );
 
-        if (!isPrivate && !isDefined(before)) {
-          await this.threadAccessService.recomputeThreadsAccess({
-            workspaceId,
-            threadIds: [threadId],
-            transactionScope: {
-              workspaceId,
-              executeRawQuery: (sql, parameters = []) =>
-                manager.query(sql, parameters),
-            },
-          });
-        }
-
         const after = await this.findOne({
           manager,
           table,
@@ -529,6 +517,19 @@ export class AgentChatThreadParticipantService {
           workspaceMemberId,
           threadId,
         });
+
+        if (!isPrivate && !isDefined(before) && isDefined(after)) {
+          await this.threadAccessService.recomputeThreadsAccess({
+            workspaceId,
+            threadIds: [threadId],
+            participantIds: [after.id],
+            transactionScope: {
+              workspaceId,
+              executeRawQuery: (sql, parameters = []) =>
+                manager.query(sql, parameters),
+            },
+          });
+        }
 
         return { rows, before, after };
       },
@@ -814,11 +815,14 @@ export class AgentChatThreadParticipantService {
         }
 
         if (!isPrivate) {
+          const createdParticipants = writes
+            .filter(({ before }) => !isDefined(before))
+            .map(({ after }) => after);
+
           await this.threadAccessService.recomputeThreadsAccess({
             workspaceId,
-            threadIds: writes
-              .filter(({ before }) => !isDefined(before))
-              .map(({ after }) => after.threadId),
+            threadIds: createdParticipants.map(({ threadId }) => threadId),
+            participantIds: createdParticipants.map(({ id }) => id),
             transactionScope: {
               workspaceId,
               executeRawQuery: (sql, parameters = []) =>
