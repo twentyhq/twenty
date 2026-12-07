@@ -3,11 +3,19 @@
 @import 'twenty-ui/theme-light.css';
 @import 'twenty-ui/theme-dark.css';
 
-/* A component fills its frame, as it fills its widget in Twenty; the runtime measures it at max-content */
+/* A component fills its frame, as it fills its widget in Twenty */
 html,
 body,
 .front-component-container {
   height: 100%;
+}
+
+/* Inline in an MCP host the frame has no height of its own: the document follows the component, so the
+   host's resize observer sees it grow */
+html[data-mcp-app-display-mode='inline'],
+html[data-mcp-app-display-mode='inline'] body,
+html[data-mcp-app-display-mode='inline'] .front-component-container {
+  height: auto;
 }
 
 /* The component sits on the host's surface in the host's font: MCP hosts set --font-sans, Twenty does not */

@@ -2665,6 +2665,7 @@ enum FeatureFlagKey {
   IS_LOOKUP_COLUMNS_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
+  IS_METADATA_SHARING_ENABLED
   IS_PRIVATE_RECORDS_ENABLED
   IS_RECORD_GROUP_TABS_ENABLED
   IS_RECORD_LEVEL_SHARING_ENABLED
@@ -3622,6 +3623,16 @@ enum MetadataEventAction {
   UPDATED
 }
 
+type MetadataShareDTO {
+  createdAt: DateTime!
+  id: UUID!
+  sharedWithUserWorkspaceId: UUID!
+}
+
+type MetadataSharingDTO {
+  shares: [MetadataShareDTO!]!
+}
+
 type MetadataTranslation {
   canonicalValue: String!
   locale: String!
@@ -3867,6 +3878,7 @@ type Mutation {
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
+  removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID!): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
   removeRecordShare(principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   removeRoleFromAgent(agentId: UUID!): Boolean!
@@ -3906,6 +3918,7 @@ type Mutation {
   setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
+  setMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!
@@ -4742,6 +4755,7 @@ type Query {
   mcpServer(id: UUID!): McpServer
   mcpServers: [McpServer!]!
   messageSuppressions(input: FindMessageSuppressionsInput!): MessageSuppressionList!
+  metadataSharing(metadata: ShareableMetadataInput!): MetadataSharingDTO!
   metadataTranslations(input: MetadataTranslationsInput!): [MetadataTranslation!]!
   minimalMetadata: MinimalMetadata!
   mostlyEmptyFieldMetadataIds(objectMetadataId: UUID!): [UUID!]!
@@ -5342,6 +5356,15 @@ type SetupSso {
   name: String!
   status: SSOIdentityProviderStatus!
   type: IdentityProviderType!
+}
+
+input ShareableMetadataInput {
+  metadataId: UUID!
+  metadataName: ShareableMetadataName!
+}
+
+enum ShareableMetadataName {
+  WORKFLOW
 }
 
 type SignUp {
