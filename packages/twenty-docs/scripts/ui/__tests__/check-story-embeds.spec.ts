@@ -21,6 +21,17 @@ describe('checkStoryEmbeds', () => {
     ).toEqual([]);
   });
 
+  it('keeps line numbers after a heading with a custom anchor', () => {
+    expect(
+      checkStoryEmbeds({
+        content: `## Variantes {#variants}
+
+<StoryEmbed storyId="removed-story" />`,
+        storyIds,
+      }),
+    ).toEqual(['Line 3: Storybook story "removed-story" does not exist.']);
+  });
+
   it('requires a preview on a component guide', () => {
     expect(
       checkStoryEmbeds({ content: '# Input', storyIds, requireDisplay: true }),

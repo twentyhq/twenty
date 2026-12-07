@@ -3,8 +3,7 @@ import remarkFrontmatter from 'remark-frontmatter';
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { visit } from 'unist-util-visit';
 
-// Mintlify strips `## Title {#id}` heading ids before parsing; MDX would read `{#id}` as an expression.
-const CUSTOM_HEADING_ID_PATTERN = /^(\s{0,3}#{1,6}\s.*?)\s*\{#[^}]*\}\s*$/gm;
+import { removeHeadingCustomIds } from '../heading-custom-id.mjs';
 
 export const checkStoryEmbeds = ({
   content,
@@ -24,7 +23,7 @@ export const checkStoryEmbeds = ({
   const errors: string[] = [];
   const tree = createProcessor({
     remarkPlugins: [remarkFrontmatter],
-  }).parse(content.replace(CUSTOM_HEADING_ID_PATTERN, '$1'));
+  }).parse(removeHeadingCustomIds(content));
   const embedNames = new Set(['StoryEmbed']);
   const previewNodes: Extract<
     (typeof tree.children)[number],

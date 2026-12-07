@@ -8,6 +8,7 @@ import {
   DEFAULT_LANGUAGE,
   SUPPORTED_LANGUAGES,
 } from '../navigation/supported-languages';
+import { CUSTOM_ID_PATTERN } from './heading-custom-id.mjs';
 import { mdxParser } from './mdx-parser';
 
 export type HeadingAnchor = {
@@ -21,8 +22,6 @@ export type AnchorLink = {
   anchor: string;
   line: number;
 };
-
-const CUSTOM_ID_PATTERN = /\s*\{#([^}]*)\}\s*$/;
 
 const TRANSLATED_LANGUAGES: string[] = SUPPORTED_LANGUAGES.filter(
   (language) => language !== DEFAULT_LANGUAGE,
