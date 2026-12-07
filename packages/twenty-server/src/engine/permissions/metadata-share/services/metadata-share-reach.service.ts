@@ -42,16 +42,23 @@ export class MetadataShareReachService {
       return new Set();
     }
 
-    const { metadataShareMaps } =
+    const { metadataShareMaps, userWorkspaceRoleMap } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'metadataShareMaps',
+        'userWorkspaceRoleMap',
       ]);
 
-    return new Set(
-      metadataShareMaps.metadataIdsByUserWorkspaceIdAndMetadataName[
+    return new Set([
+      ...(metadataShareMaps.metadataIdsByUserWorkspaceIdAndMetadataName[
         authContext.userWorkspaceId
-      ]?.[metadataName] ?? [],
-    );
+      ]?.[metadataName] ?? []),
+      ...(userWorkspaceRoleMap[authContext.userWorkspaceId] ?? []).flatMap(
+        (roleId) =>
+          metadataShareMaps.metadataIdsByRoleIdAndMetadataName[roleId]?.[
+            metadataName
+          ] ?? [],
+      ),
+    ]);
   }
 
   async findMetadataIdsSharedWithCallerGrantingPermissionFlag({

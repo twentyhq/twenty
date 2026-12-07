@@ -1,5 +1,8 @@
+type MetadataIdsByRecipientIdAndMetadataName = Partial<
+  Record<string, Partial<Record<string, string[]>>>
+>;
+
 export type MetadataShareMaps = {
-  metadataIdsByUserWorkspaceIdAndMetadataName: Partial<
-    Record<string, Partial<Record<string, string[]>>>
-  >;
+  metadataIdsByUserWorkspaceIdAndMetadataName: MetadataIdsByRecipientIdAndMetadataName;
+  metadataIdsByRoleIdAndMetadataName: MetadataIdsByRecipientIdAndMetadataName;
 };

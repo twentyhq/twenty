@@ -18,7 +18,7 @@ export const metadataShareGraphqlApiExceptionHandler = (
     case MetadataShareExceptionCode.METADATA_NOT_FOUND:
       throw new NotFoundError(error);
     case MetadataShareExceptionCode.METADATA_NOT_PRIVATE:
-    case MetadataShareExceptionCode.INVALID_SHARED_WITH_USER_WORKSPACE:
+    case MetadataShareExceptionCode.INVALID_SHARE_RECIPIENT:
       throw new UserInputError(error);
     default: {
       return assertUnreachable(error.code);

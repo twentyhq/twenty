@@ -7393,6 +7393,9 @@ export default {
             "id": [
                 596
             ],
+            "sharedWithRoleId": [
+                596
+            ],
             "sharedWithUserWorkspaceId": [
                 596
             ],
@@ -9213,9 +9216,11 @@ export default {
                         553,
                         "ShareableMetadataInput!"
                     ],
+                    "sharedWithRoleId": [
+                        596
+                    ],
                     "sharedWithUserWorkspaceId": [
-                        596,
-                        "UUID!"
+                        596
                     ]
                 }
             ],
@@ -9628,9 +9633,11 @@ export default {
                         553,
                         "ShareableMetadataInput!"
                     ],
+                    "sharedWithRoleId": [
+                        596
+                    ],
                     "sharedWithUserWorkspaceId": [
-                        596,
-                        "UUID!"
+                        596
                     ]
                 }
             ],

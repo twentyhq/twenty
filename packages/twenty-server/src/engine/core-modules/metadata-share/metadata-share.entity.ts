@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -11,14 +12,25 @@ import {
 } from 'typeorm';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
+import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/workspace-related-entity.type';
 
 @Entity({ name: 'metadataShare', schema: 'core' })
 @Index(
-  'IDX_METADATA_SHARE_UNIQUE',
+  'IDX_METADATA_SHARE_USER_WORKSPACE_UNIQUE',
   ['workspaceId', 'metadataName', 'metadataId', 'sharedWithUserWorkspaceId'],
   { unique: true },
+)
+@Index(
+  'IDX_METADATA_SHARE_ROLE_UNIQUE',
+  ['workspaceId', 'metadataName', 'metadataId', 'sharedWithRoleId'],
+  { unique: true },
+)
+@Check(
+  'CHK_metadata_share_single_recipient',
+  '(("sharedWithUserWorkspaceId" IS NOT NULL)::int + ("sharedWithRoleId" IS NOT NULL)::int) = 1',
 )
 export class MetadataShareEntity extends WorkspaceRelatedEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -31,15 +43,33 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
   metadataId: string;
 
   @Index('IDX_METADATA_SHARE_SHARED_WITH_USER_WORKSPACE_ID')
-  @Column({ type: 'uuid' })
-  sharedWithUserWorkspaceId: string;
+  @Column({ type: 'uuid', nullable: true })
+  sharedWithUserWorkspaceId: string | null;
 
-  @ManyToOne(() => UserWorkspaceEntity, { onDelete: 'CASCADE' })
+  @ManyToOne(() => UserWorkspaceEntity, {
+    onDelete: 'CASCADE',
+    nullable: true,
+  })
   @JoinColumn({
     name: 'sharedWithUserWorkspaceId',
     foreignKeyConstraintName: 'FK_METADATA_SHARE_SHARED_WITH_USER_WORKSPACE_ID',
   })
-  sharedWithUserWorkspace: Relation<UserWorkspaceEntity>;
+  sharedWithUserWorkspace: Relation<UserWorkspaceEntity> | null;
+
+  @Index('IDX_METADATA_SHARE_SHARED_WITH_ROLE_ID')
+  @Column({ type: 'uuid', nullable: true })
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      '2.70.0_AddRoleToMetadataShareFastInstanceCommand_1796652592000',
+  })
+  sharedWithRoleId: string | null;
+
+  @ManyToOne(() => RoleEntity, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({
+    name: 'sharedWithRoleId',
+    foreignKeyConstraintName: 'FK_METADATA_SHARE_SHARED_WITH_ROLE_ID',
+  })
+  sharedWithRole: Relation<RoleEntity> | null;
 
   @Index('IDX_METADATA_SHARE_APPLICATION_ID')
   @Column({ type: 'uuid' })
@@ -63,7 +93,7 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
     name: 'createdByUserWorkspaceId',
     foreignKeyConstraintName: 'FK_METADATA_SHARE_CREATED_BY_USER_WORKSPACE',
   })
-  createdBy: Relation<UserWorkspaceEntity> | null;
+  createdByUserWorkspace: Relation<UserWorkspaceEntity> | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

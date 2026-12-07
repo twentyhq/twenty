@@ -57,13 +57,19 @@ export class MetadataSharingResolver {
   @Mutation(() => MetadataSharingDTO)
   setMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
-    @Args('sharedWithUserWorkspaceId', { type: () => UUIDScalarType })
-    sharedWithUserWorkspaceId: string,
+    @Args('sharedWithUserWorkspaceId', {
+      type: () => UUIDScalarType,
+      nullable: true,
+    })
+    sharedWithUserWorkspaceId?: string | null,
+    @Args('sharedWithRoleId', { type: () => UUIDScalarType, nullable: true })
+    sharedWithRoleId?: string | null,
   ) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.setMetadataShare({
         metadata,
         sharedWithUserWorkspaceId,
+        sharedWithRoleId,
         authContext: this.getUserContext(),
       }),
     );
@@ -72,13 +78,19 @@ export class MetadataSharingResolver {
   @Mutation(() => MetadataSharingDTO)
   removeMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
-    @Args('sharedWithUserWorkspaceId', { type: () => UUIDScalarType })
-    sharedWithUserWorkspaceId: string,
+    @Args('sharedWithUserWorkspaceId', {
+      type: () => UUIDScalarType,
+      nullable: true,
+    })
+    sharedWithUserWorkspaceId?: string | null,
+    @Args('sharedWithRoleId', { type: () => UUIDScalarType, nullable: true })
+    sharedWithRoleId?: string | null,
   ) {
     return this.handleMetadataShareException(() =>
       this.metadataSharingService.removeMetadataShare({
         metadata,
         sharedWithUserWorkspaceId,
+        sharedWithRoleId,
         authContext: this.getUserContext(),
       }),
     );

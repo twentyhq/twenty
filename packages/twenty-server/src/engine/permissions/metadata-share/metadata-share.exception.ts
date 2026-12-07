@@ -9,7 +9,7 @@ import { CustomException } from 'src/utils/custom-exception';
 export enum MetadataShareExceptionCode {
   METADATA_NOT_FOUND = 'METADATA_NOT_FOUND',
   METADATA_NOT_PRIVATE = 'METADATA_NOT_PRIVATE',
-  INVALID_SHARED_WITH_USER_WORKSPACE = 'INVALID_SHARED_WITH_USER_WORKSPACE',
+  INVALID_SHARE_RECIPIENT = 'INVALID_SHARE_RECIPIENT',
 }
 
 const getMetadataShareExceptionUserFriendlyMessage = (
@@ -20,8 +20,8 @@ const getMetadataShareExceptionUserFriendlyMessage = (
       return msg`Not found.`;
     case MetadataShareExceptionCode.METADATA_NOT_PRIVATE:
       return msg`Only private items can be shared.`;
-    case MetadataShareExceptionCode.INVALID_SHARED_WITH_USER_WORKSPACE:
-      return msg`It can only be shared with another member of this workspace.`;
+    case MetadataShareExceptionCode.INVALID_SHARE_RECIPIENT:
+      return msg`It can only be shared with another member or a role of this workspace.`;
     default:
       return assertUnreachable(code);
   }
