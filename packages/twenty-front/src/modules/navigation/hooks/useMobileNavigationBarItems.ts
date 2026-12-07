@@ -133,7 +133,7 @@ export const useMobileNavigationBarItems = (): {
       pathname === AppPath.Home &&
       store.get(navigationDrawerActiveTabState.atom) ===
         NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
-      store.get(currentNavigationMenuTabIdState.atom) === tabId;
+      (activeNavigationMenuTab?.id ?? null) === tabId;
 
     setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
     setCurrentNavigationMenuTabId(tabId);
