@@ -1,19 +1,17 @@
 import { isDefined } from 'twenty-shared/utils';
 
-type SizedToolInfo = { name: string };
-
-export const splitToolInfosWithinBytes = <ToolInfo extends SizedToolInfo>({
+export const splitToolInfosWithinBytes = <TToolInfo extends { name: string }>({
   toolInfos,
   maxBytes,
 }: {
-  toolInfos: ToolInfo[];
+  toolInfos: TToolInfo[];
   maxBytes: number | undefined;
-}): { returnedToolInfos: ToolInfo[]; deferredToolNames: string[] } => {
+}): { returnedToolInfos: TToolInfo[]; deferredToolNames: string[] } => {
   if (!isDefined(maxBytes)) {
     return { returnedToolInfos: toolInfos, deferredToolNames: [] };
   }
 
-  const returnedToolInfos: ToolInfo[] = [];
+  const returnedToolInfos: TToolInfo[] = [];
   const deferredToolNames: string[] = [];
   let returnedBytes = 0;
 
