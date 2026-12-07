@@ -216,7 +216,8 @@ export class AiAgentWorkflowAction implements WorkflowAction {
       if (
         error instanceof AiException &&
         (error.code === AiExceptionCode.AGENT_NOT_FOUND ||
-          error.code === AiExceptionCode.AGENT_IS_INACTIVE)
+          error.code === AiExceptionCode.AGENT_IS_INACTIVE ||
+          error.code === AiExceptionCode.INVALID_AGENT_INPUT)
       ) {
         throw new WorkflowStepExecutorException(
           error.message,

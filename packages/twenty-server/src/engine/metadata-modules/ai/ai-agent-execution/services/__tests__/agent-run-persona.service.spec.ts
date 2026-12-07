@@ -14,23 +14,46 @@ const INLINE_CONFIG: AgentRunInlineConfig = {
   applicationId: 'application-id',
 };
 
-const buildService = (flatApplicationsById: Record<string, object>) =>
-  new AgentRunPersonaService(
-    {} as never,
-    {} as never,
-    {
-      getOrRecompute: jest.fn().mockResolvedValue({
-        flatApplicationMaps: { byId: flatApplicationsById },
-      }),
-    } as never,
-    {} as never,
-  );
+const buildService = ({
+  flatApplicationsById,
+  agent = null,
+}: {
+  flatApplicationsById: Record<string, object>;
+  agent?: object | null;
+}) => {
+  const getOrRecompute = jest.fn().mockResolvedValue({
+    flatApplicationMaps: { byId: flatApplicationsById },
+  });
+
+  return {
+    getOrRecompute,
+    service: new AgentRunPersonaService(
+      { findOne: jest.fn().mockResolvedValue(agent) } as never,
+      {} as never,
+      { getOrRecompute } as never,
+      {} as never,
+    ),
+  };
+};
+
+const expectApplicationsReadOnce = (
+  getOrRecompute: ReturnType<typeof buildService>['getOrRecompute'],
+) => {
+  expect(getOrRecompute).toHaveBeenCalledTimes(1);
+  expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
+    'flatApplicationMaps',
+  ]);
+};
 
 describe('AgentRunPersonaService', () => {
   it('runs a step without an agent under its application', async () => {
-    const persona = await buildService({
-      'application-id': { id: 'application-id', deletedAt: null },
-    }).resolveOrThrow({
+    const { service } = buildService({
+      flatApplicationsById: {
+        'application-id': { id: 'application-id', deletedAt: null },
+      },
+    });
+
+    const persona = await service.resolveOrThrow({
       workspaceId: WORKSPACE_ID,
       spec: { agentId: null, inlineConfig: INLINE_CONFIG },
     });
@@ -48,18 +71,47 @@ describe('AgentRunPersonaService', () => {
   ])(
     'fails a step without an agent whose application %s',
     async (_, flatApplicationsById) => {
+      const { service } = buildService({ flatApplicationsById });
+
       await expect(
-        buildService(flatApplicationsById).resolveOrThrow({
+        service.resolveOrThrow({
           workspaceId: WORKSPACE_ID,
           spec: { agentId: null, inlineConfig: INLINE_CONFIG },
         }),
       ).rejects.toMatchObject({ code: AiExceptionCode.INVALID_AGENT_INPUT });
     },
   );
+
+  it.each([
+    ['no longer exists', {}],
+    [
+      'was deleted',
+      { 'application-id': { id: 'application-id', deletedAt: new Date() } },
+    ],
+  ])(
+    'fails a run of an agent whose application %s',
+    async (_, flatApplicationsById) => {
+      const { service, getOrRecompute } = buildService({
+        flatApplicationsById,
+        agent: {
+          id: 'agent-id',
+          applicationId: 'application-id',
+          isActive: true,
+        },
+      });
+
+      await expect(
+        service.resolveOrThrow({
+          workspaceId: WORKSPACE_ID,
+          spec: { agentId: 'agent-id' },
+        }),
+      ).rejects.toMatchObject({ code: AiExceptionCode.INVALID_AGENT_INPUT });
+      expectApplicationsReadOnce(getOrRecompute);
+    },
+  );
 });
 
 describe('AgentRunPersonaService.resolveRunAuthContext', () => {
-  const service = buildService({});
   const authContext = {
     type: 'apiKey',
     workspace: { id: WORKSPACE_ID },
@@ -67,6 +119,10 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
   } as WorkspaceAuthContext;
 
   it("narrows the caller to the run's agent", async () => {
+    const { service, getOrRecompute } = buildService({
+      flatApplicationsById: {},
+    });
+
     expect(
       await service.resolveRunAuthContext({
         workspaceId: WORKSPACE_ID,
@@ -81,9 +137,12 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
         authContext,
       }),
     ).toMatchObject({ type: 'apiKey', agentId: 'agent-id' });
+    expect(getOrRecompute).not.toHaveBeenCalled();
   });
 
   it('reads nothing for a run handed no data access', async () => {
+    const { service } = buildService({ flatApplicationsById: {} });
+
     expect(
       await service.resolveRunAuthContext({
         workspaceId: WORKSPACE_ID,
@@ -108,29 +167,37 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
     };
     const workspaceCustomApplication = { id: WORKSPACE_CUSTOM_APPLICATION_ID };
     const installedApplication = { id: 'installed-application-id' };
-    const serviceWithApplications = buildService({
-      [WORKSPACE_CUSTOM_APPLICATION_ID]: workspaceCustomApplication,
-      [installedApplication.id]: installedApplication,
-    });
+
     const resolveFor = ({
       applicationId,
       callerAuthContext,
     }: {
       applicationId: string;
       callerAuthContext: WorkspaceAuthContext;
-    }) =>
-      serviceWithApplications.resolveRunAuthContext({
-        workspaceId: WORKSPACE_ID,
-        persona: {
-          agentId: 'agent-id',
-          applicationId,
-          permissions: {
-            scope: null,
-            explicitObjectGrants: { objectPermissions: [] },
-          },
+    }) => {
+      const { service, getOrRecompute } = buildService({
+        flatApplicationsById: {
+          [WORKSPACE_CUSTOM_APPLICATION_ID]: workspaceCustomApplication,
+          [installedApplication.id]: installedApplication,
         },
-        authContext: callerAuthContext,
       });
+
+      return {
+        getOrRecompute,
+        runAuthContext: service.resolveRunAuthContext({
+          workspaceId: WORKSPACE_ID,
+          persona: {
+            agentId: 'agent-id',
+            applicationId,
+            permissions: {
+              scope: null,
+              explicitObjectGrants: { objectPermissions: [] },
+            },
+          },
+          authContext: callerAuthContext,
+        }),
+      };
+    };
 
     it.each([
       [
@@ -153,34 +220,52 @@ describe('AgentRunPersonaService.resolveRunAuthContext', () => {
     ])(
       'runs it for %s under its own application',
       async (_, callerAuthContext) => {
-        expect(
-          await resolveFor({
-            applicationId: installedApplication.id,
-            callerAuthContext: callerAuthContext as WorkspaceAuthContext,
-          }),
-        ).toMatchObject({
+        const { runAuthContext, getOrRecompute } = resolveFor({
+          applicationId: installedApplication.id,
+          callerAuthContext: callerAuthContext as WorkspaceAuthContext,
+        });
+
+        expect(await runAuthContext).toMatchObject({
           type: callerAuthContext.type,
           agentId: 'agent-id',
           application: { id: installedApplication.id },
         });
+        expectApplicationsReadOnce(getOrRecompute);
       },
     );
 
     it("keeps the caller's application for a workspace custom application agent", async () => {
-      expect(
-        await resolveFor({
-          applicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
-          callerAuthContext: {
-            type: 'user',
-            workspace,
-            workspaceMemberId: 'workspace-member-id',
-            application: workspaceCustomApplication,
-          } as WorkspaceAuthContext,
-        }),
-      ).toMatchObject({
+      const { runAuthContext, getOrRecompute } = resolveFor({
+        applicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
+        callerAuthContext: {
+          type: 'user',
+          workspace,
+          workspaceMemberId: 'workspace-member-id',
+          application: workspaceCustomApplication,
+        } as WorkspaceAuthContext,
+      });
+
+      expect(await runAuthContext).toMatchObject({
         agentId: 'agent-id',
         application: { id: WORKSPACE_CUSTOM_APPLICATION_ID },
       });
+      expectApplicationsReadOnce(getOrRecompute);
+    });
+
+    it('fails an agent whose application is gone', async () => {
+      const { runAuthContext, getOrRecompute } = resolveFor({
+        applicationId: 'removed-application-id',
+        callerAuthContext: {
+          type: 'application',
+          workspace,
+          application: workspaceCustomApplication,
+        } as WorkspaceAuthContext,
+      });
+
+      await expect(runAuthContext).rejects.toMatchObject({
+        code: AiExceptionCode.INVALID_AGENT_INPUT,
+      });
+      expectApplicationsReadOnce(getOrRecompute);
     });
   });
 });

@@ -43,7 +43,7 @@ export class AgentRunPersonaService {
     spec: AgentRunPersonaSpec;
   }): Promise<ResolvedAgentRunPersona> {
     if (spec.agentId === null) {
-      await this.assertApplicationExistsOrThrow({
+      await this.findApplicationOrThrow({
         workspaceId,
         applicationId: spec.inlineConfig.applicationId,
       });
@@ -73,6 +73,11 @@ export class AgentRunPersonaService {
         { userFriendlyMessage: msg`Agent "${label}" is archived.` },
       );
     }
+
+    await this.findApplicationOrThrow({
+      workspaceId,
+      applicationId: effectiveAgent.applicationId,
+    });
 
     return resolveAgentRunPersonaFromAgent({
       agent: effectiveAgent,
@@ -111,9 +116,10 @@ export class AgentRunPersonaService {
     const narrowing = {
       authContext,
       agentId: agentId ?? undefined,
-      application: isDefined(agentId)
-        ? await this.findApplication({ workspaceId, applicationId })
-        : undefined,
+      application:
+        isDefined(agentId) && isDefined(applicationId)
+          ? await this.findApplicationOrThrow({ workspaceId, applicationId })
+          : undefined,
     };
 
     if (!isDefined(scope)) {
@@ -138,33 +144,14 @@ export class AgentRunPersonaService {
     });
   }
 
-  private async findApplication({
-    workspaceId,
-    applicationId,
-  }: {
-    workspaceId: string;
-    applicationId: string | null;
-  }): Promise<FlatApplication | undefined> {
-    if (!isDefined(applicationId)) {
-      return undefined;
-    }
-
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-      ]);
-
-    return flatApplicationMaps.byId[applicationId];
-  }
-
   // like a deleted agent, a deleted application fails the run rather than letting it act for the workspace
-  private async assertApplicationExistsOrThrow({
+  private async findApplicationOrThrow({
     workspaceId,
     applicationId,
   }: {
     workspaceId: string;
     applicationId: string;
-  }): Promise<void> {
+  }): Promise<FlatApplication> {
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
@@ -178,6 +165,8 @@ export class AgentRunPersonaService {
         AiExceptionCode.INVALID_AGENT_INPUT,
       );
     }
+
+    return application;
   }
 
   private async resolveAgentRoleGrants({
