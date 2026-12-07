@@ -299,6 +299,22 @@ export class AgentChatService {
     });
   }
 
+  async isAssistantMessageInThread({
+    messageId,
+    threadId,
+    workspaceId,
+  }: {
+    messageId: string;
+    threadId: string;
+    workspaceId: string;
+  }): Promise<boolean> {
+    return this.messageRepository.existsBy(workspaceId, {
+      id: messageId,
+      threadId,
+      role: AgentMessageRole.ASSISTANT,
+    });
+  }
+
   async deleteAssistantMessagesForTurn({
     threadId,
     turnId,

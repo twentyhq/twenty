@@ -86,16 +86,24 @@ export class AgentChatMemberMessageSenderService {
         workspaceId: actor.workspaceId,
         message,
       });
+    const isAssistantMentioned =
+      assistant.isMentioned ||
+      (isDefined(message.quotedMessageId) &&
+        (await this.agentChatService.isAssistantMessageInThread({
+          workspaceId: actor.workspaceId,
+          threadId: target.threadId,
+          messageId: message.quotedMessageId,
+        })));
 
     const shouldValidateRecipients =
       !assistant.isInitiallyIncluded &&
-      !assistant.isMentioned &&
+      !isAssistantMentioned &&
       !isDefined(target.channelId) &&
       (isNonEmptyArray(addressing.initialRecipientWorkspaceMemberIds) ||
         isNonEmptyArray(addressing.mentionedWorkspaceMemberIds));
     const createdThread = await this.chatThreadService.createThreadIfMissing({
       ...threadAccess,
-      isAssistantMentioned: assistant.isMentioned,
+      isAssistantMentioned,
       isInitialAssistantParticipant: assistant.isInitiallyIncluded,
       mentionedWorkspaceMemberIds: addressing.mentionedWorkspaceMemberIds,
       recipientWorkspaceMemberIds:
@@ -179,7 +187,7 @@ export class AgentChatMemberMessageSenderService {
         workspaceMemberId: actor.workspaceMemberId,
         thread,
         isInitialMessage,
-        isAssistantMentioned: assistant.isMentioned,
+        isAssistantMentioned,
         isInitialAssistantParticipant: assistant.isInitiallyIncluded,
         mentionedWorkspaceMemberIds:
           messageAddressing.mentionedWorkspaceMemberIds,
@@ -252,7 +260,7 @@ export class AgentChatMemberMessageSenderService {
         isInboxEnabled || isDirectMessage ? messageAddressing : undefined,
       participation,
       assistantReplyContext: {
-        isAssistantMentioned: assistant.isMentioned,
+        isAssistantMentioned,
         isDirectAssistantChat:
           replyDecision === AgentChatReplyDecision.ASSISTANT_CHAT_REPLY,
       },
