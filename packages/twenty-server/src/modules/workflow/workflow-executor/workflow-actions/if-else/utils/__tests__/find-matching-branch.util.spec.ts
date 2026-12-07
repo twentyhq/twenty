@@ -1,7 +1,10 @@
 import { StepLogicalOperator, type StepFilterGroup } from 'twenty-shared/types';
 import { type StepIfElseBranch } from 'twenty-shared/workflow';
 
-import { WorkflowStepExecutorExceptionCode } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
+import {
+  WorkflowStepExecutorException,
+  WorkflowStepExecutorExceptionCode,
+} from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import {
   findMatchingBranch,
   type ResolvedFilter,
@@ -37,7 +40,7 @@ describe('findMatchingBranch', () => {
       resolvedFilters: [matchingFilter('real-group', true)],
     });
 
-    expect(matched?.id).toBe('branch-a');
+    expect(matched.id).toBe('branch-a');
   });
 
   it('should return the trailing else branch when no conditional branch matches', () => {
@@ -52,7 +55,7 @@ describe('findMatchingBranch', () => {
       resolvedFilters: [matchingFilter('real-group', false)],
     });
 
-    expect(matched?.id).toBe('branch-else');
+    expect(matched.id).toBe('branch-else');
   });
 
   it('should throw INVALID_STEP_INPUT instead of silently matching a branch whose filterGroupId does not resolve to any stepFilterGroup', () => {
@@ -101,17 +104,17 @@ describe('findMatchingBranch', () => {
     );
   });
 
-  it('should return undefined when no branch matches and there is no else branch', () => {
+  it('should throw when no branch matches and there is no else branch', () => {
     const branches: StepIfElseBranch[] = [
       { id: 'branch-a', filterGroupId: 'real-group', nextStepIds: [] },
     ];
 
-    const matched = findMatchingBranch({
-      branches,
-      stepFilterGroups: [realGroup],
-      resolvedFilters: [matchingFilter('real-group', false)],
-    });
-
-    expect(matched).toBeUndefined();
+    expect(() =>
+      findMatchingBranch({
+        branches,
+        stepFilterGroups: [realGroup],
+        resolvedFilters: [matchingFilter('real-group', false)],
+      }),
+    ).toThrow(WorkflowStepExecutorException);
   });
 });
