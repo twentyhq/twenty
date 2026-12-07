@@ -2,10 +2,15 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ChipSelection } from '@/ui/input/types/ChipSelection';
 
-export const getSelectedChipIndices = (
-  chipKeys: string[],
-  chipSelection: ChipSelection | null,
-): number[] => {
+type GetSelectedChipIndicesArgs = {
+  chipKeys: string[];
+  chipSelection: ChipSelection | null;
+};
+
+export const getSelectedChipIndices = ({
+  chipKeys,
+  chipSelection,
+}: GetSelectedChipIndicesArgs): number[] => {
   if (!isDefined(chipSelection)) {
     return [];
   }

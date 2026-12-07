@@ -2,10 +2,15 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ChipSelection } from '@/ui/input/types/ChipSelection';
 
-export const getToggledChipSelection = (
-  chipSelection: ChipSelection | null,
-  chipKey: string,
-): ChipSelection | null => {
+type GetToggledChipSelectionArgs = {
+  chipSelection: ChipSelection | null;
+  chipKey: string;
+};
+
+export const getToggledChipSelection = ({
+  chipSelection,
+  chipKey,
+}: GetToggledChipSelectionArgs): ChipSelection | null => {
   if (!isDefined(chipSelection)) {
     return { anchorKey: chipKey, focusKey: chipKey, keys: [chipKey] };
   }

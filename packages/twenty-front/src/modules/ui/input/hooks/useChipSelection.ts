@@ -29,17 +29,17 @@ export const useChipSelection = ({
   } = useChipSelectionAnnouncement({ getChipLabel });
 
   const selectedChipIndices = useMemo(
-    () => getSelectedChipIndices(chipKeys, chipSelection),
+    () => getSelectedChipIndices({ chipKeys, chipSelection }),
     [chipKeys, chipSelection],
   );
-  const selectionFocusIndex = getChipIndexByKey(
+  const selectionFocusIndex = getChipIndexByKey({
     chipKeys,
-    chipSelection?.focusKey,
-  );
-  const selectionAnchorIndex = getChipIndexByKey(
+    chipKey: chipSelection?.focusKey,
+  });
+  const selectionAnchorIndex = getChipIndexByKey({
     chipKeys,
-    chipSelection?.anchorKey,
-  );
+    chipKey: chipSelection?.anchorKey,
+  });
 
   const updateChipSelection = (nextChipSelection: ChipSelection | null) => {
     setChipSelection(nextChipSelection);
@@ -50,18 +50,27 @@ export const useChipSelection = ({
     updateChipSelection(null);
   };
 
-  const selectChipRange = (anchorIndex: number, focusIndex: number) => {
+  const selectChipRange = ({
+    anchorIndex,
+    focusIndex,
+  }: {
+    anchorIndex: number;
+    focusIndex: number;
+  }) => {
     updateChipSelection(
-      getChipSelectionRange(chipKeys, anchorIndex, focusIndex),
+      getChipSelectionRange({ chipKeys, anchorIndex, focusIndex }),
     );
   };
 
   const selectChipAtIndex = (chipIndex: number) => {
-    selectChipRange(chipIndex, chipIndex);
+    selectChipRange({ anchorIndex: chipIndex, focusIndex: chipIndex });
   };
 
   const extendChipSelectionToIndex = (chipIndex: number) => {
-    selectChipRange(selectionAnchorIndex ?? chipIndex, chipIndex);
+    selectChipRange({
+      anchorIndex: selectionAnchorIndex ?? chipIndex,
+      focusIndex: chipIndex,
+    });
   };
 
   const toggleChipSelectionAtIndex = (chipIndex: number) => {
@@ -71,7 +80,7 @@ export const useChipSelection = ({
       return;
     }
 
-    updateChipSelection(getToggledChipSelection(chipSelection, chipKey));
+    updateChipSelection(getToggledChipSelection({ chipSelection, chipKey }));
   };
 
   const removeSelectedChips = () => {
@@ -82,17 +91,19 @@ export const useChipSelection = ({
     onRemoveChipIndices(selectedChipIndices);
 
     const indexBeforeRemoved = Math.min(...selectedChipIndices) - 1;
-    const nextChipSelection = getChipSelectionRange(
+    const nextChipSelection = getChipSelectionRange({
       chipKeys,
-      indexBeforeRemoved,
-      indexBeforeRemoved,
-    );
+      anchorIndex: indexBeforeRemoved,
+      focusIndex: indexBeforeRemoved,
+    });
 
     setChipSelection(nextChipSelection);
-    announceChipRemoval(
-      selectedChipIndices.map((chipIndex) => chipKeys[chipIndex]),
+    announceChipRemoval({
+      removedChipKeys: selectedChipIndices.map(
+        (chipIndex) => chipKeys[chipIndex],
+      ),
       nextChipSelection,
-    );
+    });
   };
 
   return {

@@ -1,8 +1,11 @@
+import { type ChipSelectionNavigationTarget } from '@/ui/input/types/ChipSelectionNavigationTarget';
+import { getChipSelectionNavigationTarget } from '@/ui/input/utils/getChipSelectionNavigationTarget';
+
 type UseChipSelectionNavigationArgs = {
   chipKeys: string[];
   selectionFocusIndex: number | null;
   selectionAnchorIndex: number | null;
-  selectChipRange: (anchorIndex: number, focusIndex: number) => void;
+  selectChipRange: (range: { anchorIndex: number; focusIndex: number }) => void;
   clearChipSelection: () => void;
 };
 
@@ -13,56 +16,46 @@ export const useChipSelectionNavigation = ({
   selectChipRange,
   clearChipSelection,
 }: UseChipSelectionNavigationArgs) => {
-  const lastChipIndex = chipKeys.length - 1;
+  const applyNavigationTarget = (
+    navigationTarget: ChipSelectionNavigationTarget,
+  ): number | null => {
+    switch (navigationTarget.type) {
+      case 'range': {
+        const { anchorIndex, focusIndex } = navigationTarget;
 
-  const moveChipSelection = (direction: -1 | 1): number | null => {
-    if (chipKeys.length === 0) {
-      return null;
-    }
-
-    if (selectionFocusIndex === null) {
-      if (direction === 1) {
-        return null;
+        selectChipRange({ anchorIndex, focusIndex });
+        return focusIndex;
       }
-
-      selectChipRange(lastChipIndex, lastChipIndex);
-      return lastChipIndex;
+      case 'clear':
+        clearChipSelection();
+        return null;
+      default:
+        return null;
     }
-
-    const nextIndex = selectionFocusIndex + direction;
-
-    if (nextIndex > lastChipIndex) {
-      clearChipSelection();
-      return null;
-    }
-
-    const boundedIndex = Math.max(nextIndex, 0);
-    selectChipRange(boundedIndex, boundedIndex);
-    return boundedIndex;
   };
 
-  const extendChipSelection = (direction: -1 | 1): number | null => {
-    if (chipKeys.length === 0) {
-      return null;
-    }
-
-    if (selectionFocusIndex === null || selectionAnchorIndex === null) {
-      if (direction === 1) {
-        return null;
-      }
-
-      selectChipRange(lastChipIndex, lastChipIndex);
-      return lastChipIndex;
-    }
-
-    const nextFocusIndex = Math.min(
-      Math.max(selectionFocusIndex + direction, 0),
-      lastChipIndex,
+  const navigateChipSelection = ({
+    direction,
+    isExtending,
+  }: {
+    direction: -1 | 1;
+    isExtending: boolean;
+  }) =>
+    applyNavigationTarget(
+      getChipSelectionNavigationTarget({
+        chipCount: chipKeys.length,
+        selectionFocusIndex,
+        selectionAnchorIndex,
+        direction,
+        isExtending,
+      }),
     );
 
-    selectChipRange(selectionAnchorIndex, nextFocusIndex);
-    return nextFocusIndex;
-  };
+  const moveChipSelection = (direction: -1 | 1) =>
+    navigateChipSelection({ direction, isExtending: false });
+
+  const extendChipSelection = (direction: -1 | 1) =>
+    navigateChipSelection({ direction, isExtending: true });
 
   return { moveChipSelection, extendChipSelection };
 };

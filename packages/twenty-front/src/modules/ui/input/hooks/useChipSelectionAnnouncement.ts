@@ -36,10 +36,13 @@ export const useChipSelectionAnnouncement = ({
     setChipSelectionAnnouncement(describeSelection(chipSelection));
   };
 
-  const announceChipRemoval = (
-    removedChipKeys: string[],
-    nextChipSelection: ChipSelection | null,
-  ) => {
+  const announceChipRemoval = ({
+    removedChipKeys,
+    nextChipSelection,
+  }: {
+    removedChipKeys: string[];
+    nextChipSelection: ChipSelection | null;
+  }) => {
     const removedChips = describeChips(removedChipKeys);
 
     setChipSelectionAnnouncement(
