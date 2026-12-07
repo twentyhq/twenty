@@ -156,10 +156,13 @@ describe('Assistant reply selection with stored conversation participants', () =
         FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED,
         context.workspaceId,
       );
-    const applyAiDataPolicy = async (
-      nextAiDataPolicy: WorkspaceEntity['aiDataPolicy'],
-      isAiDataPolicyEnabled: boolean,
-    ) => {
+    const applyAiDataPolicy = async ({
+      nextAiDataPolicy,
+      isAiDataPolicyEnabled,
+    }: {
+      nextAiDataPolicy: WorkspaceEntity['aiDataPolicy'];
+      isAiDataPolicyEnabled: boolean;
+    }) => {
       await context.featureFlagService.upsertWorkspaceFeatureFlag({
         workspaceId: context.workspaceId,
         featureFlag: FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED,
@@ -174,12 +177,16 @@ describe('Assistant reply selection with stored conversation participants', () =
       );
     };
 
-    await applyAiDataPolicy(
-      { ...aiDataPolicy, requiredDataResidencyRegion: 'eu' },
-      true,
-    );
+    await applyAiDataPolicy({
+      nextAiDataPolicy: { ...aiDataPolicy, requiredDataResidencyRegion: 'eu' },
+      isAiDataPolicyEnabled: true,
+    });
 
-    return () => applyAiDataPolicy(aiDataPolicy, wasAiDataPolicyEnabled);
+    return () =>
+      applyAiDataPolicy({
+        nextAiDataPolicy: aiDataPolicy,
+        isAiDataPolicyEnabled: wasAiDataPolicyEnabled,
+      });
   };
   const createDirectMessage = async () =>
     context.registerThread(
@@ -434,23 +441,24 @@ describe('Assistant reply selection with stored conversation participants', () =
     'answers only a follow-up to its own answer without JEV ($authors)',
     async ({ authors, shouldAnswer }) => {
       const threadId = await createGroup();
+      const messageByAuthor = {
+        sender: {
+          role: AgentMessageRole.USER,
+          workspaceMemberId: context.workspaceMemberId,
+        },
+        jony: {
+          role: AgentMessageRole.USER,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+        assistant: {
+          role: AgentMessageRole.ASSISTANT,
+          workspaceMemberId: context.workspaceMemberId,
+        },
+      };
 
       await writeConversation({
         threadId,
-        messages: authors.map((author) =>
-          author === 'assistant'
-            ? {
-                role: AgentMessageRole.ASSISTANT,
-                workspaceMemberId: context.workspaceMemberId,
-              }
-            : {
-                role: AgentMessageRole.USER,
-                workspaceMemberId:
-                  author === 'jony'
-                    ? WORKSPACE_MEMBER_DATA_SEED_IDS.JONY
-                    : context.workspaceMemberId,
-              },
-        ),
+        messages: authors.map((author) => messageByAuthor[author]),
       });
 
       await expect(shouldReply({ threadId })).resolves.toBe(shouldAnswer);
