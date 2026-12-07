@@ -33,6 +33,14 @@ describe('assertIfElseStepsEndWithElseBranchOrThrow', () => {
     ).toThrow();
   });
 
+  it('should throw when an If/Else has no branches', () => {
+    const ifElseStep = createMockIfElseStep('if-else', []);
+
+    expect(() =>
+      assertIfElseStepsEndWithElseBranchOrThrow([ifElseStep]),
+    ).toThrow();
+  });
+
   it('should accept steps whose If/Else ends with an else branch', () => {
     const ifElseStep = createMockIfElseStep('if-else', [
       { id: 'if', filterGroupId: 'group-a', nextStepIds: ['step-a'] },

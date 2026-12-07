@@ -15,7 +15,10 @@ export const assertIfElseStepsEndWithElseBranchOrThrow = (
     .find((step) => {
       const { branches } = step.settings.input;
 
-      return isDefined(branches[branches.length - 1]?.filterGroupId);
+      return (
+        branches.length === 0 ||
+        isDefined(branches[branches.length - 1]?.filterGroupId)
+      );
     });
 
   if (isDefined(ifElseStepWithoutElseBranch)) {
