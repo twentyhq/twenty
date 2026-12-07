@@ -42,7 +42,6 @@ export const AiChatMessageAuthorHeader = ({
           avatar={
             <AiChatMessageAuthorAvatar
               author={resolvedAuthor}
-              messageId={messageId}
               activity={avatarActivity}
             />
           }

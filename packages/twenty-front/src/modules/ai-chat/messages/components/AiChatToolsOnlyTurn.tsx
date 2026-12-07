@@ -57,7 +57,6 @@ export const AiChatToolsOnlyTurn = ({
             {(resolvedAuthor) => (
               <AiChatMessageAuthorAvatar
                 author={resolvedAuthor}
-                messageId={message.id}
                 activity={avatarActivity}
               />
             )}
