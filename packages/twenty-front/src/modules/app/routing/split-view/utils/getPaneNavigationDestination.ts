@@ -9,12 +9,10 @@ export const getPaneNavigationDestination = ({
   currentLocation,
   to,
   sourcePanePosition,
-  shouldStayInPane,
 }: {
   currentLocation: Path;
   to: To;
   sourcePanePosition: PanePosition;
-  shouldStayInPane: boolean | undefined;
 }): To => {
   const paneLocations = parseSplitViewPaneLocationsFromPath(currentLocation);
 
@@ -32,7 +30,6 @@ export const getPaneNavigationDestination = ({
       sourcePanePosition,
       paneLocations,
       destinationLocation: resolvePath(to, sourceLocation.pathname),
-      shouldStayInPane,
     }) ?? to
   );
 };

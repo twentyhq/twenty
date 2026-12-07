@@ -4,5 +4,4 @@ import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationP
 
 export type AppNavigatorOptions = NavigateOptions & {
   onDestinationPageInitialization?: OnDestinationPageInitialization;
-  shouldStayInPane?: boolean;
 };

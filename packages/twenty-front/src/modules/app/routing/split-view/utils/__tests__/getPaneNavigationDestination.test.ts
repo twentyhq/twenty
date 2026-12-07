@@ -13,7 +13,6 @@ describe('getPaneNavigationDestination', () => {
         currentLocation: SPLIT_VIEW_LOCATION,
         to: '/object/person/jane',
         sourcePanePosition: 'second',
-        shouldStayInPane: undefined,
       }),
     ).toBe('/object/company/acme/split/object/person/jane?tab=notes');
   });
@@ -35,7 +34,6 @@ describe('getPaneNavigationDestination', () => {
           currentLocation,
           to: '/settings/profile',
           sourcePanePosition: 'first',
-          shouldStayInPane: undefined,
         }),
       ).toBe('/settings/profile');
     },
