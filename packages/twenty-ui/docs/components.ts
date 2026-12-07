@@ -115,18 +115,6 @@ const SWITCH_PROP_DEFAULTS = { size: 'md' };
 
 export const DOCUMENTED_COMPONENTS = [
   {
-    name: 'ChipInput',
-    source: 'components/input/ChipInput/ChipInput.tsx',
-    entryPoint: 'twenty-ui/components/input',
-    slug: 'components/input/chip-input',
-    parts: ['Root', 'Chip', 'Input'],
-    partPropDescriptions: CHIP_INPUT_PART_PROP_DESCRIPTIONS,
-    partPropDefaults: {
-      Root: { disabled: 'false', readOnly: 'false' },
-      Chip: { isInvalid: 'false', maxWidth: '240' },
-    },
-  },
-  {
     name: 'CountrySelect',
     source: 'components/input/CountrySelect/CountrySelect.tsx',
     entryPoint: 'twenty-ui/components/input',
@@ -616,6 +604,18 @@ export const DOCUMENTED_COMPONENTS = [
           'Distance from the anchor. Defaults to 8; supports functional offsets.',
         align: 'Alignment relative to the anchor. Defaults to start.',
       },
+    },
+  },
+  {
+    name: 'ChipInput',
+    source: 'primitives/input/ChipInput/ChipInput.tsx',
+    entryPoint: 'twenty-ui/primitives/input',
+    slug: 'input/chip-input',
+    parts: ['Root', 'Chip', 'Input'],
+    partPropDescriptions: CHIP_INPUT_PART_PROP_DESCRIPTIONS,
+    partPropDefaults: {
+      Root: { disabled: 'false', readOnly: 'false' },
+      Chip: { isInvalid: 'false', maxWidth: '240' },
     },
   },
   {

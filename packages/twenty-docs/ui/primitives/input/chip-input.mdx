@@ -4,9 +4,11 @@ description: A text input that holds removable chips, with keyboard selection an
 ---
 
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
-import ChipInputReference from '/snippets/ui/generated/components/input/chip-input.mdx';
+import ChipInputReference from '/snippets/ui/generated/input/chip-input.mdx';
 
 `ChipInput` puts chips and a text input on one wrapping line, for fields such as recipients, tags or filter values. It owns chip selection, the keyboard, and the announcements. Your application owns the chip list, the typed text, suggestions and persistence.
+
+`ChipInput` is a building block. When a component already covers your field, such as a recipient field, use that component instead of assembling the parts yourself.
 
 <StoryEmbed
   storyId="ui-input-chipinput--display"
@@ -20,7 +22,7 @@ Pass the chip keys in visual order to `ChipInput.Root`, render one `ChipInput.Ch
 
 ```tsx
 import { useState } from 'react';
-import { ChipInput } from 'twenty-ui/components/input';
+import { ChipInput } from 'twenty-ui/primitives/input';
 
 const PEOPLE = [
   { key: 'jane', label: 'Jane Austen' },

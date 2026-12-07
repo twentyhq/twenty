@@ -2,9 +2,9 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { clsx } from 'clsx';
 import { type MouseEvent } from 'react';
 
-import { LightIconButton } from '@ui/components/input/LightIconButton/LightIconButton';
 import { IconX } from '@ui/icon';
 import { Chip } from '@ui/primitives/data-display/Chip/Chip';
+import { Button } from '@ui/primitives/input/Button/Button';
 
 import styles from '../ChipInput.module.scss';
 import { type ChipInputChipProps } from '../types/ChipInputChipProps';
@@ -91,16 +91,16 @@ export const ChipInputChip = ({
       endElement={
         !readOnly &&
         isNonEmptyString(removeLabel) && (
-          <LightIconButton
-            size="xs"
-            emphasis="subtle"
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
             className={styles.remove}
             aria-label={removeLabel}
             disabled={disabled}
             onClick={handleRemoveClick}
-          >
-            <IconX />
-          </LightIconButton>
+            startIcon={<IconX aria-hidden="true" />}
+          />
         )
       }
     >

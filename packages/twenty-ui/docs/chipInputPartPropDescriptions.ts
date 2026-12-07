@@ -1,6 +1,6 @@
-import { type ChipInputChipProps } from '../src/components/input/ChipInput/types/ChipInputChipProps';
-import { type ChipInputInputProps } from '../src/components/input/ChipInput/types/ChipInputInputProps';
-import { type ChipInputRootProps } from '../src/components/input/ChipInput/types/ChipInputRootProps';
+import { type ChipInputChipProps } from '../src/primitives/input/ChipInput/types/ChipInputChipProps';
+import { type ChipInputInputProps } from '../src/primitives/input/ChipInput/types/ChipInputInputProps';
+import { type ChipInputRootProps } from '../src/primitives/input/ChipInput/types/ChipInputRootProps';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
 
 export const CHIP_INPUT_PART_PROP_DESCRIPTIONS = {

@@ -7,10 +7,6 @@
  *                              |___/
  */
 
-export { ChipInput } from './ChipInput/ChipInput';
-export type { ChipInputChipProps } from './ChipInput/types/ChipInputChipProps';
-export type { ChipInputInputProps } from './ChipInput/types/ChipInputInputProps';
-export type { ChipInputRootProps } from './ChipInput/types/ChipInputRootProps';
 export { CountrySelect } from './CountrySelect/CountrySelect';
 export type { CountryChoice } from './CountrySelect/types/CountryChoice';
 export type { CountrySelectOptionsProps } from './CountrySelect/types/CountrySelectOptionsProps';
