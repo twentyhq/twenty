@@ -1,5 +1,4 @@
 import crypto from 'crypto';
-import gql from 'graphql-tag';
 import { findApplicationRegistrationVariables } from 'test/integration/metadata/suites/application-registration-variable/utils/application-registration-variable-api.util';
 import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application-registration/utils/find-application-registration-by-universal-identifier.util';
 import { findApplicationRegistrationStats } from 'test/integration/metadata/suites/application-registration/utils/find-application-registration-stats.util';
@@ -44,7 +43,6 @@ import { deleteSkill } from 'test/integration/metadata/suites/skill/utils/delete
 import { findSkill } from 'test/integration/metadata/suites/skill/utils/find-skill.util';
 import { findSkills } from 'test/integration/metadata/suites/skill/utils/find-skills.util';
 import { updateSkill } from 'test/integration/metadata/suites/skill/utils/update-skill.util';
-import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
@@ -497,36 +495,6 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
   ];
 
 const listEndpointTestCases: EachTestingContext<ListEndpointTestContext>[] = [
-  {
-    title: 'currentWorkspace.installedApplications',
-    context: {
-      listApplicationIds: async (token) => {
-        const response = await makeMetadataApiRequest(
-          {
-            query: gql`
-              query CurrentWorkspaceInstalledApplications {
-                currentWorkspace {
-                  installedApplications {
-                    id
-                  }
-                }
-              }
-            `,
-          },
-          token,
-        );
-
-        expect(response.body.errors).toBeUndefined();
-
-        return response.body.data.currentWorkspace.installedApplications.map(
-          ({ id }: { id: string }) => id,
-        );
-      },
-      expectedApplicationIds: ({ callingApplication }) => [
-        callingApplication.id,
-      ],
-    },
-  },
   {
     title: 'findManyApplicationRegistrations',
     context: {

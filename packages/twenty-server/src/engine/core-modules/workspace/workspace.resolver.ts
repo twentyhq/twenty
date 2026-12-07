@@ -22,7 +22,6 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { fromFlatApplicationToApplicationDto } from 'src/engine/core-modules/application/utils/from-flat-application-to-application-dto.util';
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
@@ -420,6 +419,8 @@ export class WorkspaceResolver {
   @UseGuards(NoPermissionGuard)
   async workspaceCustomApplication(
     @Parent() workspace: WorkspaceEntity,
+    @AuthApplication({ allowUndefined: true })
+    callingApplication: FlatApplication | undefined,
   ): Promise<ApplicationDTO | null> {
     try {
       const { workspaceCustomFlatApplication } =
@@ -428,6 +429,16 @@ export class WorkspaceResolver {
             workspace,
           },
         );
+
+      if (
+        !(await this.canCallerReadApplication({
+          applicationId: workspaceCustomFlatApplication.id,
+          callingApplication,
+          workspace,
+        }))
+      ) {
+        return null;
+      }
 
       return fromFlatApplicationToApplicationDto(
         workspaceCustomFlatApplication,
@@ -450,16 +461,59 @@ export class WorkspaceResolver {
         workspace.id,
       );
 
+    if (
+      await this.canCallerReadEveryApplication({
+        callingApplication,
+        workspace,
+      })
+    ) {
+      return flatApplications.map(fromFlatApplicationToApplicationDto);
+    }
+
     return flatApplications
-      .filter((flatApplication) =>
-        canCallerReachApplication({
-          applicationId: flatApplication.id,
-          callingApplication,
-          operation: 'read',
-          workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
-        }),
-      )
+      .filter(({ id }) => id === callingApplication?.id)
       .map(fromFlatApplicationToApplicationDto);
+  }
+
+  private async canCallerReadApplication({
+    applicationId,
+    callingApplication,
+    workspace,
+  }: {
+    applicationId: string;
+    callingApplication: FlatApplication | undefined;
+    workspace: WorkspaceEntity;
+  }): Promise<boolean> {
+    return (
+      applicationId === callingApplication?.id ||
+      (await this.canCallerReadEveryApplication({
+        callingApplication,
+        workspace,
+      }))
+    );
+  }
+
+  private async canCallerReadEveryApplication({
+    callingApplication,
+    workspace,
+  }: {
+    callingApplication: FlatApplication | undefined;
+    workspace: WorkspaceEntity;
+  }): Promise<boolean> {
+    const scopedCallingApplication =
+      getScopedCallingApplication(callingApplication);
+
+    if (
+      !isDefined(scopedCallingApplication) ||
+      scopedCallingApplication.id === workspace.workspaceCustomApplicationId
+    ) {
+      return true;
+    }
+
+    return this.settingPermissionsService.hasPermissionFlag({
+      authContext: workspaceAuthContextStorage.getStore(),
+      permissionFlag: PermissionFlagType.APPLICATIONS,
+    });
   }
 
   @ResolveField(() => BillingSubscriptionEntity, { nullable: true })

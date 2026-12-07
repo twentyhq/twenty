@@ -36,12 +36,10 @@ export class AccessPolicyService {
     accessPolicy: AccessPolicy;
     request: Request;
   }): Promise<void> {
-    const authPrincipalVariant = classifyAuthPrincipal(request);
-
     if (
       !this.isAuthPrincipalAccepted({
         authPrincipals: accessPolicy.authPrincipals,
-        authPrincipalVariant,
+        authPrincipalVariant: classifyAuthPrincipal(request),
       })
     ) {
       throw new AuthPrincipalRefusedException();
@@ -66,10 +64,7 @@ export class AccessPolicyService {
       );
     }
 
-    for (const permissionFlag of this.getRequiredPermissionFlags({
-      accessPolicy,
-      authPrincipalVariant,
-    })) {
+    for (const permissionFlag of accessPolicy.requiredPermissionFlags) {
       if (
         !(await this.isSettingsPermissionGranted({ request, permissionFlag }))
       ) {
@@ -87,24 +82,19 @@ export class AccessPolicyService {
     authContext: WorkspaceAuthContext | undefined;
     featureFlagsMap: FeatureFlagMap;
   }): Promise<boolean> {
-    const authPrincipalVariant = isDefined(authContext)
-      ? classifyWorkspaceAuthContext(authContext)
-      : undefined;
-
     if (
       !this.isAuthPrincipalAccepted({
         authPrincipals: withAgentsAdmitted(accessPolicy.authPrincipals),
-        authPrincipalVariant,
+        authPrincipalVariant: isDefined(authContext)
+          ? classifyWorkspaceAuthContext(authContext)
+          : undefined,
       }) ||
       isDefined(this.findDisabledFeatureFlag({ accessPolicy, featureFlagsMap }))
     ) {
       return false;
     }
 
-    for (const permissionFlag of this.getRequiredPermissionFlags({
-      accessPolicy,
-      authPrincipalVariant,
-    })) {
+    for (const permissionFlag of accessPolicy.requiredPermissionFlags) {
       if (
         !(await this.settingPermissionsService.hasPermissionFlag({
           authContext,
@@ -116,19 +106,6 @@ export class AccessPolicyService {
     }
 
     return true;
-  }
-
-  private getRequiredPermissionFlags({
-    accessPolicy,
-    authPrincipalVariant,
-  }: {
-    accessPolicy: AccessPolicy;
-    authPrincipalVariant: AuthPrincipalVariant | undefined;
-  }): PermissionFlagType[] {
-    return accessPolicy.isApplicationExemptFromPermissionFlags === true &&
-      authPrincipalVariant?.kind === 'application'
-      ? []
-      : accessPolicy.requiredPermissionFlags;
   }
 
   private async isSettingsPermissionGranted({

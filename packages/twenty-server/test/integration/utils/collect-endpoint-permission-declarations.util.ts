@@ -46,7 +46,6 @@ type EndpointPermissionDeclarations = {
   requiredPermissionFlags: PermissionFlagType[];
   requiredFeatureFlags: FeatureFlagKey[];
   applicationTarget: ApplicationTarget | null;
-  isApplicationExemptFromPermissionFlags?: true;
 };
 
 type EndpointClass = Type<object>;
@@ -185,36 +184,18 @@ const toAcceptedAuthPrincipals = (
 };
 
 // Tools are checked by AccessPolicyService.isToolAccessPolicySatisfied, not the endpoint guards
-const toToolPermissionDeclarations = (
-  accessPolicy: AccessPolicy,
-): EndpointPermissionDeclarations => ({
+const toToolPermissionDeclarations = ({
+  authPrincipals,
+  requiredPermissionFlags,
+  requiredFeatureFlags = [],
+}: AccessPolicy): EndpointPermissionDeclarations => ({
   acceptedAuthPrincipals: toAcceptedAuthPrincipals([
-    withAgentsAdmitted(accessPolicy.authPrincipals),
+    withAgentsAdmitted(authPrincipals),
   ]),
-  requiredPermissionFlags: toSortedUniqueValues(
-    accessPolicy.requiredPermissionFlags,
-  ),
-  requiredFeatureFlags: toSortedUniqueValues(
-    accessPolicy.requiredFeatureFlags ?? [],
-  ),
+  requiredPermissionFlags: toSortedUniqueValues(requiredPermissionFlags),
+  requiredFeatureFlags: toSortedUniqueValues(requiredFeatureFlags),
   applicationTarget: null,
-  ...toApplicationExemption([accessPolicy]),
 });
-
-// Only declared where set, so the endpoints without it keep their snapshot lines
-const toApplicationExemption = (
-  accessPolicies: AccessPolicy[],
-): Pick<
-  EndpointPermissionDeclarations,
-  'isApplicationExemptFromPermissionFlags'
-> =>
-  accessPolicies.length > 0 &&
-  accessPolicies.every(
-    ({ isApplicationExemptFromPermissionFlags }) =>
-      isApplicationExemptFromPermissionFlags === true,
-  )
-    ? { isApplicationExemptFromPermissionFlags: true }
-    : {};
 
 const compareCodePoints = (left: string, right: string): number =>
   left < right ? -1 : left > right ? 1 : 0;
@@ -312,7 +293,6 @@ export const collectEndpointPermissionDeclarations = (): string[] => {
             APPLICATION_TARGET_METADATA_KEY,
             handler,
           ) ?? null,
-        ...toApplicationExemption(accessPolicies),
       });
     }
   }

@@ -999,59 +999,6 @@ describe('AccessPolicyGuard', () => {
 
       await expect(canActivateSession()).rejects.toThrow(PermissionsException);
     });
-
-    describe('with isApplicationExemptFromPermissionFlags', () => {
-      const canActivateExemptPolicy = async (
-        principalVariantName: PrincipalVariantName,
-      ) =>
-        canActivateOverHttp(
-          {
-            authPrincipals: ACCEPT_EVERY_PRINCIPAL,
-            requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
-            isApplicationExemptFromPermissionFlags: true,
-          },
-          {
-            ...REQUEST_BY_PRINCIPAL_VARIANT[principalVariantName],
-            workspace: activeWorkspace,
-            userWorkspaceId: 'user-workspace-id',
-          },
-          await buildAccessPolicyServiceWithMocks({
-            settingPermissionsService: mockSettingPermissionsService,
-          }),
-        );
-
-      beforeEach(() => {
-        mockSettingPermissionsService.hasPermissionFlag.mockResolvedValue(
-          false,
-        );
-      });
-
-      it.each(['application.withUser', 'application.withoutUser'] as const)(
-        'should let %s through without looking up its permissions',
-        async (principalVariantName) => {
-          await expect(
-            canActivateExemptPolicy(principalVariantName),
-          ).resolves.toBe(true);
-          expect(
-            mockSettingPermissionsService.hasPermissionFlag,
-          ).not.toHaveBeenCalled();
-        },
-      );
-
-      it.each([
-        'userSession.standard',
-        'apiKey',
-        'oauthClient.withUser',
-        'oauthClient.withoutUser',
-      ] as const)(
-        'should still require the permission flag from %s',
-        async (principalVariantName) => {
-          await expect(
-            canActivateExemptPolicy(principalVariantName),
-          ).rejects.toThrow(PermissionsException);
-        },
-      );
-    });
   });
 
   describe('feature flags', () => {

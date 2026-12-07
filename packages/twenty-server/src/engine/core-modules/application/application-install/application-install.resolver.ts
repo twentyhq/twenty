@@ -30,7 +30,9 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { UpdateApplicationInput } from 'src/engine/core-modules/application/dtos/update-application.input';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { resolveTargetApplicationOrThrow } from 'src/engine/core-modules/application/utils/resolve-target-application-or-throw.util';
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { JobStatusDTO } from 'src/engine/core-modules/message-queue/dtos/job-status.dto';
@@ -45,6 +47,8 @@ import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 const APPLICATION_INSTALL_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -61,9 +65,10 @@ const APPLICATION_INSTALL_READ_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
 
+// findOneApplication checks APPLICATIONS itself: an application reads its own installation without it
 const APPLICATION_INSTALL_READ_ONE_ACCESS_POLICY: AccessPolicy = {
   ...APPLICATION_INSTALL_READ_ACCESS_POLICY,
-  isApplicationExemptFromPermissionFlags: true,
+  requiredPermissionFlags: [],
 };
 
 const APPLICATION_INSTALL_WRITE_ACCESS_POLICY: AccessPolicy = {
@@ -97,6 +102,7 @@ export class ApplicationInstallResolver {
     private readonly applicationLifecycleJobService: ApplicationLifecycleJobService,
     private readonly applicationUninstallRunnerService: ApplicationUninstallRunnerService,
     private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   @Query(() => [ApplicationDTO])
@@ -121,6 +127,16 @@ export class ApplicationInstallResolver {
     })
     universalIdentifier?: string,
   ) {
+    if (
+      !isDefined(getScopedCallingApplication(callingApplication)) &&
+      !(await this.settingPermissionsService.hasPermissionFlag({
+        authContext: workspaceAuthContextStorage.getStore(),
+        permissionFlag: PermissionFlagType.APPLICATIONS,
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
+    }
+
     const { targetApplicationId, targetApplicationUniversalIdentifier } =
       resolveTargetApplicationOrThrow({
         callingApplication,
