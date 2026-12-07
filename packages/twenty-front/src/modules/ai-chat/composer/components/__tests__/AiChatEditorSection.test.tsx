@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Document } from '@tiptap/extension-document';
 import { Paragraph } from '@tiptap/extension-paragraph';
@@ -108,9 +108,11 @@ describe('AiChatEditorSection', () => {
       screen.getByRole('button', { name: 'Remove Pets.csv' }),
     );
 
-    expect(
-      screen.queryByRole('button', { name: 'Pets.csv' }),
-    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Pets.csv' }),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it('waits for the permissions of an existing chat', () => {

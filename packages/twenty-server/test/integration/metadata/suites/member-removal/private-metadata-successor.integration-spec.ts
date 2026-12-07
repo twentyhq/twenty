@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import {
   coreWorkflowGraphqlRequest,
-  createCoreWorkflow,
   deleteCoreWorkflows,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { createCoreWorkflowOwnedBy } from 'test/integration/graphql/suites/workflow/utils/create-core-workflow-owned-by.util';
 import { currentUser } from 'test/integration/graphql/suites/user-session/utils/current-user.util';
 import { deleteUserFromWorkspace } from 'test/integration/graphql/suites/user-session/utils/delete-user-from-workspace.util';
 import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
@@ -42,29 +42,6 @@ const findWorkflowOwner = async (
   );
 
   return createdByUserWorkspaceId;
-};
-
-const createWorkflowOwnedBy = async ({
-  name,
-  isPrivate,
-  userWorkspaceId,
-}: {
-  name: string;
-  isPrivate: boolean;
-  userWorkspaceId: string;
-}): Promise<string> => {
-  const { coreWorkflowId } = await createCoreWorkflow({ name });
-
-  await global.testDataSource.query(
-    `UPDATE core."workflow" SET "createdByUserWorkspaceId" = $2, "isPrivate" = $3 WHERE id = $1`,
-    [coreWorkflowId, userWorkspaceId, isPrivate],
-  );
-
-  await getAppProviderByClassName<WorkspaceCacheService>(
-    'WorkspaceCacheService',
-  ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatWorkflowMaps']);
-
-  return coreWorkflowId;
 };
 
 const findAgentOwner = async (agentId: string): Promise<string | null> => {
@@ -140,12 +117,12 @@ describe('removing a member from the workspace', () => {
       token: leavingMemberAccessToken,
     });
 
-    privateCoreWorkflowId = await createWorkflowOwnedBy({
+    privateCoreWorkflowId = await createCoreWorkflowOwnedBy({
       name: 'Leaving member private workflow',
       isPrivate: true,
       userWorkspaceId: leavingUserWorkspaceId,
     });
-    sharedCoreWorkflowId = await createWorkflowOwnedBy({
+    sharedCoreWorkflowId = await createCoreWorkflowOwnedBy({
       name: 'Leaving member shared workflow',
       isPrivate: false,
       userWorkspaceId: leavingUserWorkspaceId,

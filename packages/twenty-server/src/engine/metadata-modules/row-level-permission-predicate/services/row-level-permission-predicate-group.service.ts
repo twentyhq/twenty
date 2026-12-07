@@ -14,7 +14,7 @@ import { RowLevelPermissionPredicateGroupDTO } from 'src/engine/metadata-modules
 import { RowLevelPermissionPredicateGroupEntity } from 'src/engine/metadata-modules/row-level-permission-predicate/entities/row-level-permission-predicate-group.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
-import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
+import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -59,7 +59,7 @@ export class RowLevelPermissionPredicateGroupService {
       .map(fromFlatRowLevelPermissionPredicateGroupToDto);
   }
 
-  public async deleteRowLevelPermissionPredicateGroupsOutsideIndividualRoles({
+  public async deleteRowLevelPermissionPredicateGroupsOutsidePrincipalBaseAccessRoles({
     workspaceId,
     keptPredicateGroupIds,
   }: {
@@ -74,14 +74,16 @@ export class RowLevelPermissionPredicateGroupService {
         },
       );
 
-    const individualRoleIds = Object.values(flatRoleMaps.byUniversalIdentifier)
+    const principalBaseAccessRoleIds = Object.values(
+      flatRoleMaps.byUniversalIdentifier,
+    )
       .filter(isDefined)
-      .filter(isWorkspaceMemberIndividualRole)
+      .filter(isPrincipalBaseAccessRole)
       .map(({ id }) => id);
 
     const criteria: FindOptionsWhere<RowLevelPermissionPredicateGroupEntity> = {
-      ...(individualRoleIds.length > 0 && {
-        roleId: Not(In(individualRoleIds)),
+      ...(principalBaseAccessRoleIds.length > 0 && {
+        roleId: Not(In(principalBaseAccessRoleIds)),
       }),
       ...(keptPredicateGroupIds.length > 0 && {
         id: Not(In(keptPredicateGroupIds)),

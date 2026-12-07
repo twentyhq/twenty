@@ -1,3 +1,4 @@
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
@@ -52,6 +53,7 @@ export class AgentChatThreadService {
     private readonly participantService: AgentChatThreadParticipantService,
     private readonly channelAccessService: AgentChatChannelAccessService,
     private readonly channelGrantService: AgentChatChannelGrantService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
     private readonly assistantParticipationService: AgentChatAssistantParticipationService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
@@ -310,8 +312,16 @@ export class AgentChatThreadService {
     const { workspaceMemberId } = authContext;
     const unassignedThreadCriteria = { workspaceMemberId: IsNull() };
 
+    const isRuleAccessEnabled =
+      await this.threadAccessService.isRuleAccessEnabled(workspaceId);
+
     const threadsBefore = await this.threadRepository.find(workspaceId, {
-      where: { id: In(threadIds), ...unassignedThreadCriteria },
+      where: [
+        { id: In(threadIds), ...unassignedThreadCriteria },
+        ...(isRuleAccessEnabled
+          ? [{ id: In(threadIds), workspaceMemberId, lastActivityAt: IsNull() }]
+          : []),
+      ],
     });
 
     if (!isNonEmptyArray(threadsBefore)) {
@@ -331,11 +341,16 @@ export class AgentChatThreadService {
         { workspaceMemberId },
       );
 
-    if (!isNonEmptyArray(assignedThreads)) {
+    const assignedThreadIds: string[] = [
+      ...threadsBefore
+        .filter((thread) => thread.workspaceMemberId === workspaceMemberId)
+        .map(({ id }) => id),
+      ...assignedThreads.map(({ id }) => id),
+    ];
+
+    if (!isNonEmptyArray(assignedThreadIds)) {
       return;
     }
-
-    const assignedThreadIds = assignedThreads.map(({ id }) => id);
 
     const setUpThreadIds =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(

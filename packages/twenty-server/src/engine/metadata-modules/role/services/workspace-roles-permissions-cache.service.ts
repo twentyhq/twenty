@@ -14,7 +14,7 @@ import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
 import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
+import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { type PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
@@ -109,8 +109,7 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
           canSoftDeleteAllObjectRecords: role.canSoftDeleteAllObjectRecords,
           canDestroyAllObjectRecords: role.canDestroyAllObjectRecords,
           isPermissionFlagGranted,
-          isWorkspaceMemberIndividualRole:
-            isWorkspaceMemberIndividualRole(role),
+          isPrincipalBaseAccessRole: isPrincipalBaseAccessRole(role),
           objectPermissions: objectPermissions.byRoleId.get(role.id) ?? [],
           fieldPermissions: fieldPermissions.byRoleId.get(role.id) ?? [],
           rowLevelPermissionPredicates:

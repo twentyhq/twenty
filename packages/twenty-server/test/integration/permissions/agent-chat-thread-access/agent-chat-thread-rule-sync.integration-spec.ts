@@ -14,7 +14,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { type AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
-import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
+import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -55,7 +55,7 @@ const findJonyRules = async ({
     ]);
   const role =
     flatRoleMaps.byUniversalIdentifier[
-      getWorkspaceMemberIndividualRoleUniversalIdentifier({
+      getPrincipalBaseAccessRoleUniversalIdentifier({
         principal: {
           type: 'userWorkspace',
           userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,

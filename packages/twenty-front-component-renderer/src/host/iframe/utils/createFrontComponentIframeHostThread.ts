@@ -1,6 +1,7 @@
 import { ThreadMessagePort } from '@quilted/threads';
 
 import { FRONT_COMPONENT_HOST_COMMUNICATION_API_NOOP } from '@/host/thread/constants/FrontComponentHostCommunicationApiNoop';
+import { type FrontComponentForwardedKeyDown } from '@/types/FrontComponentForwardedKeyDown';
 import { type FrontComponentIframeExports } from '@/types/FrontComponentIframeExports';
 import { type FrontComponentIframeHostThreadExports } from '@/types/FrontComponentIframeHostThreadExports';
 import { type FrontComponentIframeThread } from '@/types/FrontComponentIframeThread';
@@ -11,10 +12,12 @@ export const createFrontComponentIframeHostThread = ({
   hostMessagePort,
   hostFetch,
   resizeIframe,
+  forwardKeyDown,
 }: {
   hostMessagePort: MessagePort;
   hostFetch: HostFetchFunction;
   resizeIframe: (contentHeight: number) => void;
+  forwardKeyDown: (keyDown: FrontComponentForwardedKeyDown) => void;
 }): FrontComponentIframeThread => {
   const thread = new ThreadMessagePort<
     FrontComponentIframeExports,
@@ -24,6 +27,7 @@ export const createFrontComponentIframeHostThread = ({
       ...FRONT_COMPONENT_HOST_COMMUNICATION_API_NOOP,
       hostFetch,
       resizeIframe: async (contentHeight) => resizeIframe(contentHeight),
+      forwardKeyDown: async (keyDown) => forwardKeyDown(keyDown),
     },
     serialization: createClonableErrorThreadSerialization(),
   });

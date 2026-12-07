@@ -8,6 +8,7 @@ import { ListItemButton } from 'twenty-ui/components/navigation';
 import { useTheme } from 'twenty-ui/theme';
 import { IconNewSection } from 'twenty-ui/icon';
 
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { FieldsConfigurationFieldEditor } from '@/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor';
 import { FIELDS_CONFIGURATION_FIELD_DND_TYPE } from '@/page-layout/widgets/fields/constants/FieldsConfigurationFieldDndType';
 import { type FieldsConfigurationDndData } from '@/page-layout/widgets/fields/types/FieldsConfigurationDndData';
@@ -38,6 +39,7 @@ type FieldsConfigurationUngroupedEditorProps = {
   ungroupedFields: FieldsWidgetGroupField[];
   onMoveField: (sourceIndex: number, destinationIndex: number) => void;
   onToggleFieldVisibility: (fieldMetadataId: string) => void;
+  onOpenFieldVisibility: (fieldMetadataItem: FieldMetadataItem) => void;
   onAddGroup: () => void;
 };
 
@@ -45,6 +47,7 @@ export const FieldsConfigurationUngroupedEditor = ({
   ungroupedFields,
   onMoveField,
   onToggleFieldVisibility,
+  onOpenFieldVisibility,
   onAddGroup,
 }: FieldsConfigurationUngroupedEditorProps) => {
   const { t } = useLingui();
@@ -156,8 +159,14 @@ export const FieldsConfigurationUngroupedEditor = ({
                       isVisible: field.isVisible,
                     }}
                     fieldMetadata={field.fieldMetadataItem}
+                    hasConditionalAvailability={isDefined(
+                      field.conditionalAvailability,
+                    )}
                     onToggleVisibility={() => {
                       onToggleFieldVisibility(field.fieldMetadataItem.id);
+                    }}
+                    onOpenVisibility={() => {
+                      onOpenFieldVisibility(field.fieldMetadataItem);
                     }}
                   />
                 </DragDropItemSortableCell>

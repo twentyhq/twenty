@@ -14,6 +14,7 @@ import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/wo
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { validateSkillNameFormat } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util';
 import { validateSkillNameUniqueness } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-uniqueness.util';
 import {
   validateSkillContentIsDefined,
@@ -47,6 +48,8 @@ export class FlatSkillValidatorService {
     validationResult.errors.push(
       ...validateSkillRequiredProperties({ flatSkill }),
     );
+
+    validationResult.errors.push(...validateSkillNameFormat(flatSkill.name));
 
     validationResult.errors.push(
       ...validateSkillNameUniqueness({
@@ -192,6 +195,8 @@ export class FlatSkillValidatorService {
     const nameUpdate = flatEntityUpdate.name;
 
     if (isDefined(nameUpdate)) {
+      validationResult.errors.push(...validateSkillNameFormat(nameUpdate));
+
       const existingSkills = Object.values(
         optimisticFlatSkillMaps.byUniversalIdentifier,
       )
