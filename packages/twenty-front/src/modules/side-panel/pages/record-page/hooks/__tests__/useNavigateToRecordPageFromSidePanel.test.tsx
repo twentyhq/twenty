@@ -183,6 +183,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       });
     });
 
+    expect(setRecordPageActiveTabIdMock).toHaveBeenCalledTimes(1);
     expect(setRecordPageActiveTabIdMock).toHaveBeenCalledWith(
       expect.objectContaining({
         recordId: RECORD_ID,
