@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`: `defineSkill` names must now be lowercase letters, digits and single hyphens, up to 64 characters.
 - `develop-app`: documented `definePermissionsApprovalLogicFunction`, run once a member approves the wider permissions an upgrade requested, and `hasPendingPermissions` on the post-install payload.
 - `develop-app`: documented `defineInboxChannel` and `inboxChannelUniversalIdentifier` on `sendInboxMessage`, for posting an app's conversations to a channel it ships instead of naming members.
 - `develop-app`: noted that secret variable values and token-shaped strings are redacted from logic function logs and errors.
