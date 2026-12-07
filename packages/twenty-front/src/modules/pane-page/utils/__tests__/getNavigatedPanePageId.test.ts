@@ -20,7 +20,7 @@ describe('getNavigatedPanePageId', () => {
   ])('returns $name', ({ destinationPanePageIds, navigatedPanePageId }) => {
     expect(
       getNavigatedPanePageId({
-        currentPanePageIds: { first: 'list', second: 'acme' },
+        currentPanePageIds: { second: 'acme' },
         destinationPanePageIds,
       }),
     ).toBe(navigatedPanePageId);
