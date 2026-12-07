@@ -52,7 +52,7 @@ describe('interpolateNavigationCommandMenuItemField', () => {
       objectMetadataI18nContext: buildI18nContext(),
     });
 
-    expect(result).toBe('Go to People');
+    expect(result).toBe('People');
   });
 
   it('should resolve shortLabel template for NAVIGATION items', () => {
@@ -136,7 +136,7 @@ describe('interpolateNavigationCommandMenuItemField', () => {
       objectMetadataI18nContext: buildI18nContext(),
     });
 
-    expect(result).toBe('Go to Custom Objects');
+    expect(result).toBe('Custom Objects');
   });
 
   it('should resolve icon for custom object metadata', () => {

@@ -1,21 +1,13 @@
-import { msg } from '@lingui/core/macro';
 import { getSystemNavigationCommandMenuItemUniversalIdentifier } from 'twenty-shared/application';
 import { getMetadataLabelPlaceholder } from 'twenty-shared/i18n';
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
-import { i18nLabel } from 'src/engine/workspace-manager/twenty-standard-application/utils/i18n-label.util';
 import { type UniversalFlatCommandMenuItem } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-command-menu-item.type';
 
-// The stored label is the source message; the target object's label stays a
-// placeholder filled at read time for the reader's locale.
-export const NAVIGATION_INTERPOLATED_LABEL = i18nLabel(
-  msg({
-    message: `Go to {objectLabelPlural}`,
-    context: 'commandMenuItem.label',
-  }),
-);
+export const NAVIGATION_INTERPOLATED_LABEL =
+  getMetadataLabelPlaceholder('objectLabelPlural');
 export const NAVIGATION_INTERPOLATED_SHORT_LABEL =
   getMetadataLabelPlaceholder('objectLabelPlural');
 export const NAVIGATION_INTERPOLATED_ICON =
