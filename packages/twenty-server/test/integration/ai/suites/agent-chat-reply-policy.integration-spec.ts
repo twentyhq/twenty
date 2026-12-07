@@ -7,7 +7,12 @@ import { configureChatParticipationModels } from 'test/integration/ai/utils/conf
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
 import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-member-message.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import {
+  type ExtendedUIMessagePart,
+  NO_REPLY_TOOL_NAME,
+} from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
 import { type AgentChatAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-reply-context.type';
@@ -112,25 +117,102 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     return threadId;
   };
+  type ConversationAuthor = 'sender' | 'jony';
+  type ConversationEntry =
+    | { from: ConversationAuthor }
+    | { answerTo: ConversationAuthor; isSilent?: boolean }
+    | { fromApplication: true };
+  const INBOX_APPLICATION_ID = '20202020-6b4e-4a1c-9c2d-7f5a3e1d8b90';
+  const NO_REPLY_PART: ExtendedUIMessagePart = {
+    type: 'dynamic-tool',
+    toolName: NO_REPLY_TOOL_NAME,
+    toolCallId: 'no-reply',
+    state: 'output-available',
+    input: {},
+    output: { success: true },
+  };
+  const getAuthorWorkspaceMemberId = (author: ConversationAuthor) =>
+    author === 'sender'
+      ? context.workspaceMemberId
+      : WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
+  // an answer is written into the turn of the message it answers, as the stream does
   const writeConversation = async ({
     threadId,
-    messages,
+    entries,
   }: {
     threadId: string;
-    messages: { role: AgentMessageRole; workspaceMemberId: string }[];
+    entries: ConversationEntry[];
   }) => {
+    const conversationWriterService =
+      getAppProviderByClassName<AgentConversationWriterService>(
+        'AgentConversationWriterService',
+      );
+    const turnIdByAuthor: Partial<Record<ConversationAuthor, string>> = {};
     const messageIds: string[] = [];
-
-    for (const { role, workspaceMemberId } of messages) {
-      const message = await context.chatService.addMessage({
-        threadId,
+    const writeAssistantMessage = ({
+      turnId,
+      parts,
+      senderApplicationId,
+    }: {
+      turnId: string;
+      parts: ExtendedUIMessagePart[];
+      senderApplicationId?: string;
+    }) =>
+      conversationWriterService.insertMessage({
         workspaceId: context.workspaceId,
-        workspaceMemberId,
-        turnStatus: AgentTurnStatus.COMPLETED,
-        uiMessage: { role, parts: [{ type: 'text', text: `${role} message` }] },
+        threadId,
+        turnId,
+        role: AgentMessageRole.ASSISTANT,
+        agentId: null,
+        senderWorkspaceMemberId: null,
+        senderApplicationId,
+        parts,
       });
 
-      messageIds.push(message.id);
+    for (const entry of entries) {
+      if ('from' in entry) {
+        const message = await context.chatService.addMessage({
+          threadId,
+          workspaceId: context.workspaceId,
+          workspaceMemberId: getAuthorWorkspaceMemberId(entry.from),
+          turnStatus: AgentTurnStatus.COMPLETED,
+          uiMessage: {
+            role: AgentMessageRole.USER,
+            parts: [{ type: 'text', text: 'member message' }],
+          },
+        });
+
+        turnIdByAuthor[entry.from] = message.turnId;
+        messageIds.push(message.id);
+      } else if ('answerTo' in entry) {
+        const turnId = turnIdByAuthor[entry.answerTo];
+
+        if (!isDefined(turnId)) {
+          throw new Error(`${entry.answerTo} has not written yet`);
+        }
+
+        messageIds.push(
+          await writeAssistantMessage({
+            turnId,
+            parts: entry.isSilent
+              ? [NO_REPLY_PART]
+              : [{ type: 'text', text: 'assistant message' }],
+          }),
+        );
+      } else {
+        messageIds.push(
+          await writeAssistantMessage({
+            turnId: await conversationWriterService.insertTurn({
+              workspaceId: context.workspaceId,
+              threadId,
+              agentId: null,
+              status: AgentTurnStatus.COMPLETED,
+            }),
+            parts: [{ type: 'text', text: 'application message' }],
+            senderApplicationId: INBOX_APPLICATION_ID,
+          }),
+        );
+      }
     }
 
     await global.testDataSource.query(
@@ -433,33 +515,54 @@ describe('Assistant reply selection with stored conversation participants', () =
     ).resolves.toBe(false);
   });
 
-  it.each([
-    { authors: ['sender', 'assistant'], shouldAnswer: true },
-    { authors: ['jony', 'assistant'], shouldAnswer: false },
-    { authors: ['sender', 'assistant', 'jony'], shouldAnswer: false },
-  ] as const)(
-    'answers only a follow-up to its own answer without JEV ($authors)',
-    async ({ authors, shouldAnswer }) => {
-      const threadId = await createGroup();
-      const messageByAuthor = {
-        sender: {
-          role: AgentMessageRole.USER,
-          workspaceMemberId: context.workspaceMemberId,
-        },
-        jony: {
-          role: AgentMessageRole.USER,
-          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-        },
-        assistant: {
-          role: AgentMessageRole.ASSISTANT,
-          workspaceMemberId: context.workspaceMemberId,
-        },
-      };
+  const FOLLOW_UP_CASES: {
+    title: string;
+    entries: ConversationEntry[];
+    shouldAnswer: boolean;
+  }[] = [
+    {
+      title: 'Ada answered the sender',
+      entries: [{ from: 'sender' }, { answerTo: 'sender' }],
+      shouldAnswer: true,
+    },
+    {
+      title: 'Ada answered someone else',
+      entries: [{ from: 'jony' }, { answerTo: 'jony' }],
+      shouldAnswer: false,
+    },
+    {
+      title: 'someone wrote after the answer',
+      entries: [{ from: 'sender' }, { answerTo: 'sender' }, { from: 'jony' }],
+      shouldAnswer: false,
+    },
+    {
+      title: 'someone wrote while Ada answered the sender',
+      entries: [{ from: 'sender' }, { from: 'jony' }, { answerTo: 'sender' }],
+      shouldAnswer: true,
+    },
+    {
+      title: 'the sender wrote while Ada answered someone else',
+      entries: [{ from: 'jony' }, { from: 'sender' }, { answerTo: 'jony' }],
+      shouldAnswer: false,
+    },
+    {
+      title: 'an inbox application wrote last',
+      entries: [{ from: 'sender' }, { fromApplication: true }],
+      shouldAnswer: false,
+    },
+    {
+      title: 'Ada stayed silent',
+      entries: [{ from: 'sender' }, { answerTo: 'sender', isSilent: true }],
+      shouldAnswer: false,
+    },
+  ];
 
-      await writeConversation({
-        threadId,
-        messages: authors.map((author) => messageByAuthor[author]),
-      });
+  it.each(FOLLOW_UP_CASES)(
+    'decides a follow-up without JEV when $title',
+    async ({ entries, shouldAnswer }) => {
+      const threadId = await createGroup();
+
+      await writeConversation({ threadId, entries });
 
       await expect(shouldReply({ threadId })).resolves.toBe(shouldAnswer);
     },

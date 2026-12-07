@@ -193,15 +193,29 @@ export class AgentChatReplyPolicyService {
       return true;
     }
 
-    return isFollowUpToAssistantAnswer({
-      recentMessagesNewestFirst:
-        await this.conversationReaderService.findRecentSentMessages({
-          workspaceId,
-          threadId: thread.id,
-          limit: ASSISTANT_FOLLOW_UP_MESSAGE_LIMIT,
-          excludedMessageId,
-        }),
-      senderWorkspaceMemberId,
+    const recentMessagesNewestFirst =
+      await this.conversationReaderService.findRecentSentMessages({
+        workspaceId,
+        threadId: thread.id,
+        limit: ASSISTANT_FOLLOW_UP_MESSAGE_LIMIT,
+        excludedMessageId,
+      });
+    const [newestMessage] = recentMessagesNewestFirst;
+
+    if (
+      !isDefined(newestMessage) ||
+      !isFollowUpToAssistantAnswer({
+        recentMessagesNewestFirst,
+        senderWorkspaceMemberId,
+      })
+    ) {
+      return false;
+    }
+
+    // a silent or tools-only turn leaves an assistant row the sender never saw
+    return this.conversationReaderService.hasVisibleText({
+      workspaceId,
+      messageId: newestMessage.id,
     });
   }
 }

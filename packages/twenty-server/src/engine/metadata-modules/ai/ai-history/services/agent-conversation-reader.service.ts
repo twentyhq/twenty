@@ -129,7 +129,11 @@ export class AgentConversationReaderService {
   }): Promise<
     Pick<
       AgentMessageWorkspaceEntity,
-      'id' | 'role' | 'senderWorkspaceMemberId'
+      | 'id'
+      | 'role'
+      | 'turnId'
+      | 'senderWorkspaceMemberId'
+      | 'senderApplicationId'
     >[]
   > {
     const failedTurns = await this.turnRepository.find(workspaceId, {
@@ -147,7 +151,13 @@ export class AgentConversationReaderService {
           turnId: Or(IsNull(), Not(In(failedTurns.map(({ id }) => id)))),
         }),
       },
-      select: ['id', 'role', 'senderWorkspaceMemberId'],
+      select: [
+        'id',
+        'role',
+        'turnId',
+        'senderWorkspaceMemberId',
+        'senderApplicationId',
+      ],
       order: {
         processedAt: { order: 'DESC', nulls: 'NULLS FIRST' },
         createdAt: 'DESC',
@@ -155,6 +165,23 @@ export class AgentConversationReaderService {
       },
       take: limit,
     });
+  }
+
+  async hasVisibleText({
+    workspaceId,
+    messageId,
+  }: {
+    workspaceId: string;
+    messageId: string;
+  }): Promise<boolean> {
+    const textParts = await this.messagePartRepository.find(workspaceId, {
+      where: { messageId, type: 'text' },
+      select: ['textContent'],
+    });
+
+    return textParts.some(({ textContent }) =>
+      isNonEmptyString(textContent?.trim()),
+    );
   }
 
   async loadMessages({
