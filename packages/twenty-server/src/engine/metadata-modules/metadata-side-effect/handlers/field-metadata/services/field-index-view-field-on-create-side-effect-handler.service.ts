@@ -255,6 +255,7 @@ export class FieldIndexViewFieldOnCreateSideEffectHandlerService extends Metadat
       relationTargetFieldMetadataUniversalIdentifier: null,
       universalRelationScope: null,
       label: null,
+      conditionalAvailability: null,
       isActive: true,
       isSystemSideEffect: true,
       isCanonical: true,

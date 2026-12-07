@@ -1,60 +1,33 @@
-import styled from '@emotion/styled';
 import { isNonEmptyString } from '@sniptt/guards';
 import { enqueueSnackbar, useTranslate } from 'twenty-sdk/front-component';
 import { isDefined } from 'twenty-sdk/utils';
+import { Callout, Section } from 'twenty-ui/components';
 import { Tag, type TagColor } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
-import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { Text } from 'twenty-ui/primitives/typography';
 
+import { TeamsIdentity } from 'src/features/chat/front-components/TeamsIdentity';
+import {
+  TeamsTable,
+  TeamsTableBody,
+  TeamsTableCell,
+  TeamsTableHeader,
+  TeamsTableRow,
+} from 'src/features/chat/front-components/TeamsSettingsTable';
 import { useRemoveTeamsUserLink } from 'src/features/chat/front-components/hooks/use-remove-teams-user-link';
 import { useTeamsUserLinks } from 'src/features/chat/front-components/hooks/use-teams-user-links';
+import { type TeamsUserLinkRecord } from 'src/features/chat/front-components/types/teams-user-link-record.type';
 import { TEAMS_USER_LINK_SOURCE } from 'src/features/chat/logic-functions/constants/teams-user-link-source';
 import { type TeamsUserLinkSource } from 'src/features/chat/logic-functions/types/teams-user-link-source.type';
-import { type TeamsUserLinkRecord } from 'src/features/chat/front-components/types/teams-user-link-record.type';
 
 const SOURCE_TAG_COLORS: Record<TeamsUserLinkSource, TagColor> = {
   [TEAMS_USER_LINK_SOURCE.AUTO]: 'green',
   [TEAMS_USER_LINK_SOURCE.MANUAL]: 'blue',
 };
 
-const StyledSection = styled.section`
-  color: ${() => themeCssVariables.font.color.primary};
-  font-family: ${() => themeCssVariables.font.family};
-  margin-top: ${() => themeCssVariables.spacing[4]};
-`;
+const LINKS_GRID_TEMPLATE_COLUMNS = 'minmax(0, 1fr) minmax(0, 1fr) 168px';
 
-const StyledTitle = styled.h3`
-  font-size: ${() => themeCssVariables.font.size.md};
-  font-weight: ${() => themeCssVariables.font.weight.medium};
-  margin: 0 0 ${() => themeCssVariables.spacing[2]};
-`;
-
-const StyledList = styled.ul`
-  border: 1px solid ${() => themeCssVariables.border.color.medium};
-  border-radius: ${() => themeCssVariables.border.radius.md};
-  list-style: none;
-  margin: 0;
-  padding: 0;
-`;
-
-const StyledRow = styled.li`
-  display: grid;
-  font-size: ${() => themeCssVariables.font.size.md};
-  gap: ${() => themeCssVariables.spacing[4]};
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
-  padding: ${() => themeCssVariables.spacing[3]}
-    ${() => themeCssVariables.spacing[4]};
-
-  & + & {
-    border-top: 1px solid ${() => themeCssVariables.border.color.medium};
-  }
-`;
-
-const StyledSecondaryText = styled.span`
-  color: ${() => themeCssVariables.font.color.secondary};
-`;
+const MANAGED_LINKS_GRID_TEMPLATE_COLUMNS = `${LINKS_GRID_TEMPLATE_COLUMNS} 96px`;
 
 const TeamsUserLinksContent = () => {
   const { t } = useTranslate();
@@ -89,68 +62,109 @@ const TeamsUserLinksContent = () => {
   };
 
   if (isLoading) {
-    return <StyledSecondaryText>{t('Loading…')}</StyledSecondaryText>;
+    return (
+      <Text size="sm" color="tertiary">
+        {t('Loading…')}
+      </Text>
+    );
   }
 
   if (hasLoadError) {
     return (
-      <p role="alert">
-        {t('Could not load linked Teams accounts. Please try again.')}
-      </p>
+      <Callout
+        role="alert"
+        status="error"
+        title={t('Could not load linked Teams accounts. Please try again.')}
+      />
     );
   }
 
   if (teamsUserLinks.length === 0) {
     return (
-      <StyledSecondaryText>
+      <Text size="sm" color="tertiary">
         {t('No Teams account is linked yet.')}
-      </StyledSecondaryText>
+      </Text>
     );
   }
 
-  return (
-    <StyledList>
-      {teamsUserLinks.map((teamsUserLink) => {
-        const teamsAccountName = isNonEmptyString(teamsUserLink.name)
-          ? teamsUserLink.name
-          : t('Unnamed Teams account');
+  const gridTemplateColumns = canManageTeamsUserLinks
+    ? MANAGED_LINKS_GRID_TEMPLATE_COLUMNS
+    : LINKS_GRID_TEMPLATE_COLUMNS;
 
-        return (
-          <StyledRow key={teamsUserLink.id}>
-            <OverflowingTextWithTooltip text={teamsAccountName} />
-            <OverflowingTextWithTooltip
-              text={
-                isNonEmptyString(teamsUserLink.workspaceMemberName)
-                  ? teamsUserLink.workspaceMemberName
-                  : t('No workspace member')
-              }
-            />
-            <span>
-              {isDefined(teamsUserLink.source) && (
-                <Tag color={SOURCE_TAG_COLORS[teamsUserLink.source]}>
-                  {sourceLabels[teamsUserLink.source]}
-                </Tag>
+  return (
+    <TeamsTable>
+      <TeamsTableRow gridTemplateColumns={gridTemplateColumns}>
+        <TeamsTableHeader>{t('Teams account')}</TeamsTableHeader>
+        <TeamsTableHeader>{t('Workspace member')}</TeamsTableHeader>
+        <TeamsTableHeader>{t('Source')}</TeamsTableHeader>
+        {canManageTeamsUserLinks && <TeamsTableHeader align="right" />}
+      </TeamsTableRow>
+      <TeamsTableBody role="list">
+        {teamsUserLinks.map((teamsUserLink) => {
+          const teamsAccountName = isNonEmptyString(teamsUserLink.name)
+            ? teamsUserLink.name
+            : t('Unnamed Teams account');
+
+          return (
+            <TeamsTableRow
+              key={teamsUserLink.id}
+              role="listitem"
+              gridTemplateColumns={gridTemplateColumns}
+            >
+              <TeamsTableCell>
+                <TeamsIdentity
+                  name={teamsAccountName}
+                  email={teamsUserLink.email}
+                  colorSeed={
+                    teamsUserLink.teamsUserAadObjectId ?? teamsUserLink.id
+                  }
+                />
+              </TeamsTableCell>
+              <TeamsTableCell>
+                {isNonEmptyString(teamsUserLink.workspaceMemberName) ? (
+                  <TeamsIdentity
+                    name={teamsUserLink.workspaceMemberName}
+                    email={teamsUserLink.workspaceMemberEmail}
+                    colorSeed={
+                      teamsUserLink.workspaceMemberId ?? teamsUserLink.id
+                    }
+                  />
+                ) : (
+                  <Text size="sm" color="tertiary">
+                    {t('No workspace member')}
+                  </Text>
+                )}
+              </TeamsTableCell>
+              <TeamsTableCell>
+                {isDefined(teamsUserLink.source) && (
+                  <Tag color={SOURCE_TAG_COLORS[teamsUserLink.source]}>
+                    {sourceLabels[teamsUserLink.source]}
+                  </Tag>
+                )}
+              </TeamsTableCell>
+              {canManageTeamsUserLinks && (
+                <TeamsTableCell align="right">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    color="danger"
+                    size="sm"
+                    aria-label={t('Remove link for {name}', {
+                      name: teamsAccountName,
+                    })}
+                    loading={removingLinkId === teamsUserLink.id}
+                    disabled={isDefined(removingLinkId)}
+                    onClick={() => handleRemove(teamsUserLink)}
+                  >
+                    {t('Remove')}
+                  </Button>
+                </TeamsTableCell>
               )}
-            </span>
-            {canManageTeamsUserLinks && (
-              <Button
-                variant="ghost"
-                color="danger"
-                size="sm"
-                aria-label={t('Remove link for {name}', {
-                  name: teamsAccountName,
-                })}
-                loading={removingLinkId === teamsUserLink.id}
-                disabled={isDefined(removingLinkId)}
-                onClick={() => handleRemove(teamsUserLink)}
-              >
-                {t('Remove')}
-              </Button>
-            )}
-          </StyledRow>
-        );
-      })}
-    </StyledList>
+            </TeamsTableRow>
+          );
+        })}
+      </TeamsTableBody>
+    </TeamsTable>
   );
 };
 
@@ -158,9 +172,14 @@ export const TeamsUserLinksList = () => {
   const { t } = useTranslate();
 
   return (
-    <StyledSection aria-label={t('Linked Teams accounts')}>
-      <StyledTitle>{t('Linked Teams accounts')}</StyledTitle>
+    <Section.Root aria-label={t('Linked Teams accounts')}>
+      <Section.Header
+        title={t('Linked Teams accounts')}
+        description={t(
+          'Each Teams account below acts with the permissions of its workspace member.',
+        )}
+      />
       <TeamsUserLinksContent />
-    </StyledSection>
+    </Section.Root>
   );
 };

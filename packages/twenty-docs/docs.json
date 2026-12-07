@@ -4024,12 +4024,16 @@
                         "group": "Visualizzazione dati",
                         "pages": [
                           "it/ui/components/data-display/assistant-avatar",
+                          "it/ui/components/data-display/auto-link-text",
                           "it/ui/components/data-display/avatar-group",
+                          "it/ui/components/data-display/boolean-value",
+                          "it/ui/components/data-display/chip-link",
                           "it/ui/components/data-display/command-block",
                           "it/ui/components/data-display/details-row",
                           "it/ui/components/data-display/json-tree",
                           "it/ui/components/data-display/metric-row",
                           "it/ui/components/data-display/stack-icon",
+                          "it/ui/components/data-display/text-link",
                           "it/ui/components/data-display/tinted-icon-tile"
                         ]
                       },
@@ -4086,6 +4090,14 @@
                         "group": "Editor di codice",
                         "pages": [
                           "it/ui/components/code-editor/code-editor"
+                        ]
+                      },
+                      {
+                        "group": "Grafici",
+                        "pages": [
+                          "it/ui/components/charts/bar-chart",
+                          "it/ui/components/charts/line-chart",
+                          "it/ui/components/charts/pie-chart"
                         ]
                       }
                     ]
@@ -6062,12 +6074,16 @@
                         "group": "Afișarea datelor",
                         "pages": [
                           "ro/ui/components/data-display/assistant-avatar",
+                          "ro/ui/components/data-display/auto-link-text",
                           "ro/ui/components/data-display/avatar-group",
+                          "ro/ui/components/data-display/boolean-value",
+                          "ro/ui/components/data-display/chip-link",
                           "ro/ui/components/data-display/command-block",
                           "ro/ui/components/data-display/details-row",
                           "ro/ui/components/data-display/json-tree",
                           "ro/ui/components/data-display/metric-row",
                           "ro/ui/components/data-display/stack-icon",
+                          "ro/ui/components/data-display/text-link",
                           "ro/ui/components/data-display/tinted-icon-tile"
                         ]
                       },
@@ -6124,6 +6140,14 @@
                         "group": "Editor de cod",
                         "pages": [
                           "ro/ui/components/code-editor/code-editor"
+                        ]
+                      },
+                      {
+                        "group": "Grafice",
+                        "pages": [
+                          "ro/ui/components/charts/bar-chart",
+                          "ro/ui/components/charts/line-chart",
+                          "ro/ui/components/charts/pie-chart"
                         ]
                       }
                     ]

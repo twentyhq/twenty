@@ -133,6 +133,7 @@ export const useFieldsWidgetEditorGroupsData = ({
               isVisible: viewField.isVisible,
               globalIndex: globalIndex++,
               viewFieldId: viewField.id,
+              conditionalAvailability: viewField.conditionalAvailability,
             };
           })
           .filter(isDefined);
@@ -189,6 +190,7 @@ export const useFieldsWidgetEditorGroupsData = ({
             isVisible: viewField.isVisible,
             globalIndex: globalIndex++,
             viewFieldId: viewField.id,
+            conditionalAvailability: viewField.conditionalAvailability,
           };
         })
         .filter(isDefined);

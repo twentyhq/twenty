@@ -9,9 +9,9 @@ import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-chan
 import { CALENDAR_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/calendar-channel-child-object-universal-identifiers.constant';
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
 import { filterExistingFieldUniversalIdentifiers } from 'src/engine/permissions/channel-visibility/utils/filter-existing-field-universal-identifiers.util';
-import { WorkspaceMemberIndividualRoleService } from 'src/engine/permissions/workspace-member-individual-role/services/workspace-member-individual-role.service';
-import { buildIndividualRoleObjectsRecordsPermissions } from 'src/engine/permissions/workspace-member-individual-role/utils/build-individual-role-objects-records-permissions.util';
-import { getWorkspaceMemberIndividualRolePrincipals } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-principals.util';
+import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
+import { buildPrincipalBaseAccessRoleObjectsRecordsPermissions } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-role-objects-records-permissions.util';
+import { getBaseAccessRolePrincipals } from 'src/engine/permissions/principal-base-access-role/utils/get-base-access-role-principals.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const { calendarEvent, callRecording } = STANDARD_OBJECTS;
@@ -28,7 +28,7 @@ export class CalendarChannelRuleSyncService {
     @InjectRepository(CalendarChannelEntity)
     private readonly calendarChannelRepository: Repository<CalendarChannelEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly workspaceMemberIndividualRoleService: WorkspaceMemberIndividualRoleService,
+    private readonly principalBaseAccessRoleService: PrincipalBaseAccessRoleService,
   ) {}
 
   async syncRules(workspaceId: string): Promise<void> {
@@ -51,15 +51,15 @@ export class CalendarChannelRuleSyncService {
       relations: { connectedAccount: true },
     });
 
-    await this.workspaceMemberIndividualRoleService.syncIndividualRoles({
+    await this.principalBaseAccessRoleService.syncPrincipalBaseAccessRoles({
       workspaceId,
       objectUniversalIdentifiers: CALENDAR_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
-      individualRoles: getWorkspaceMemberIndividualRolePrincipals({
+      principalBaseAccessRoles: getBaseAccessRolePrincipals({
         flatWorkspaceMemberMaps,
       }).map((principal) => ({
         principal,
         recordsPermissions: {
-          objects: buildIndividualRoleObjectsRecordsPermissions({
+          objects: buildPrincipalBaseAccessRoleObjectsRecordsPermissions({
             objectUniversalIdentifiers:
               CALENDAR_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
             flatObjectMetadataMaps,

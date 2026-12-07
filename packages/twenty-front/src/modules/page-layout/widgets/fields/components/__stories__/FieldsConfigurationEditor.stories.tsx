@@ -3,6 +3,7 @@ import { fieldsWidgetGroupsDraftComponentState } from '@/page-layout/states/fiel
 import { FieldsConfigurationEditor } from '@/page-layout/widgets/fields/components/FieldsConfigurationEditor';
 import { type FieldsWidgetGroup } from '@/page-layout/widgets/fields/types/FieldsWidgetGroup';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { ParentClickOutsideIdContext } from '@/ui/utilities/pointer-event/contexts/ParentClickOutsideIdContext';
 import { useListenClickOutside } from '@/ui/utilities/pointer-event/hooks/useListenClickOutside';
@@ -138,7 +139,11 @@ const SidePanel = ({ children }: { children: ReactNode }) => {
         <ParentClickOutsideIdContext.Provider
           value={SIDE_PANEL_CLICK_OUTSIDE_ID}
         >
-          {children}
+          <SidePanelPageComponentInstanceContext.Provider
+            value={{ instanceId: 'story-side-panel' }}
+          >
+            {children}
+          </SidePanelPageComponentInstanceContext.Provider>
         </ParentClickOutsideIdContext.Provider>
       </div>
     </WorkspaceSurfaceContext.Provider>

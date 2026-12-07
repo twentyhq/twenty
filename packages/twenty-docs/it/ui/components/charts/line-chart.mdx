@@ -1,0 +1,47 @@
+---
+title: LineChart
+description: Mostra come cambiano i valori tra categorie ordinate, ad esempio le date.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import LineChartReference from '/snippets/ui/generated/components/charts/line-chart.mdx';
+
+## Panoramica
+
+`LineChart` disegna una linea per ogni serie su categorie ordinate, con un'area con gradiente facoltativa, una legenda e un tooltip che segue il puntatore. Occupa l'intero contenitore, quindi assegna un'altezza al contenitore padre. Accetta le stesse righe, serie, colori e `formatValue` di [BarChart](/it/ui/components/charts/bar-chart).
+
+<StoryEmbed storyId="ui-components-charts-linechart--display" title="Esempio di grafico a linee" height={340} />
+
+## Utilizzo
+
+```tsx
+import { LineChart } from 'twenty-ui/components/charts';
+
+const SIGNUPS_BY_MONTH = [
+  { month: 'Jan', organic: 120, paid: 80 },
+  { month: 'Feb', organic: 150, paid: 95 },
+  { month: 'Mar', organic: 140, paid: 130 },
+];
+
+export const SignupsChart = () => (
+  <div style={{ height: 320 }}>
+    <LineChart
+      data={SIGNUPS_BY_MONTH}
+      categoryKey="month"
+      series={[
+        { key: 'organic', label: 'Organic' },
+        { key: 'paid', label: 'Paid' },
+      ]}
+      valueAxisLabel="Signups"
+    />
+  </div>
+);
+```
+
+## Valori mancanti
+
+Ometti una chiave da una riga per saltare quel punto, così la linea unisce i punti adiacenti. Impostala su `null` per interrompere la linea e mostrare uno spazio vuoto.
+
+<LineChartReference />

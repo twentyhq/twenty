@@ -2,7 +2,10 @@ import { ToolCategory } from 'twenty-shared/ai';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
-import { createMockCodeStep } from 'src/modules/workflow/workflow-executor/utils/create-mock-workflow-steps.util';
+import {
+  createMockCodeStep,
+  createMockIfElseStep,
+} from 'src/modules/workflow/workflow-executor/utils/create-mock-workflow-steps.util';
 import { createUpdateWorkflowVersionStepTool } from 'src/modules/workflow/workflow-tools/tools/update-workflow-version-step.tool';
 
 const CORE_WORKFLOW_VERSION_ID = 'b3b8a4f0-0000-4000-8000-000000000000';
@@ -63,6 +66,28 @@ describe('createUpdateWorkflowVersionStepTool', () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBe('boom');
+  });
+
+  it('refuses an If/Else step without an else branch, updating nothing', async () => {
+    const { tool, coreWorkflowVersionMutationService } = buildTool();
+
+    const result = await tool.execute({
+      ...baseInput,
+      step: createMockIfElseStep('a1b2c3d4-0000-4000-8000-000000000002', [
+        { id: 'if', filterGroupId: 'group-a', nextStepIds: [] },
+        { id: 'else-if', filterGroupId: 'group-b', nextStepIds: [] },
+      ]),
+    });
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: false,
+        error: expect.stringContaining('must end with an else branch'),
+      }),
+    );
+    expect(
+      coreWorkflowVersionMutationService.updateStep,
+    ).not.toHaveBeenCalled();
   });
 
   describe('called by the AI through its tool set', () => {

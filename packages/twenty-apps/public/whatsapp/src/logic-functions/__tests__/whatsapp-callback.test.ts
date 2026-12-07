@@ -3,6 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getUnipileAccount: vi.fn(),
   getUnipileUser: vi.fn(),
+  updateAccount: vi.fn(),
+}));
+
+vi.mock('@unipile/sdk', () => ({
+  UnipileAccounts: class {
+    updateAccount = mocks.updateAccount;
+  },
 }));
 
 vi.mock('src/unipile/utils/get-unipile-account.util', () => ({
@@ -26,6 +33,8 @@ const payload = {
   rawBody: null,
 };
 
+const context = { workspaceId: 'workspace-id' };
+
 const buildAccount = (name: string) => ({
   id: 'acc_1',
   provider: 'whatsapp',
@@ -43,6 +52,7 @@ const expectedProfileRequest = {
 describe('whatsappCallbackHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('UNIPILE_API_KEY', 'unipile-key');
   });
 
   afterEach(() => {
@@ -52,13 +62,38 @@ describe('whatsappCallbackHandler', () => {
   it('names the connection after the account when Unipile gives it a name', async () => {
     mocks.getUnipileAccount.mockResolvedValue(buildAccount('Ada Lovelace'));
 
-    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+    await expect(whatsappCallbackHandler(payload, context)).resolves.toEqual({
       externalAccountId: 'acc_1',
       handle: '+33612345678',
       name: 'Ada Lovelace',
     });
     expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+  });
+
+  it('records the workspace on the Unipile account it just linked', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount('Ada Lovelace'));
+
+    await whatsappCallbackHandler(payload, context);
+
+    expect(mocks.updateAccount).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { account_id: 'acc_1' },
+        body: { metadata: { workspaceId: 'workspace-id' } },
+      }),
+    );
+  });
+
+  it('leaves an account another QR code created untouched', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    });
+
+    await expect(whatsappCallbackHandler(payload, context)).rejects.toThrow(
+      'was not created by this QR code',
+    );
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
   it('names the connection after the WhatsApp profile when the account is named by its number', async () => {
@@ -68,7 +103,7 @@ describe('whatsappCallbackHandler', () => {
       display_name: 'Ada Lovelace',
     });
 
-    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+    await expect(whatsappCallbackHandler(payload, context)).resolves.toEqual({
       externalAccountId: 'acc_1',
       handle: '+33612345678',
       name: 'Ada Lovelace',
@@ -86,7 +121,7 @@ describe('whatsappCallbackHandler', () => {
       display_name: '❤️',
     });
 
-    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+    await expect(whatsappCallbackHandler(payload, context)).resolves.toEqual({
       externalAccountId: 'acc_1',
       handle: '+33612345678',
       name: '❤️',
@@ -103,7 +138,7 @@ describe('whatsappCallbackHandler', () => {
       display_name: '+33 6 12 34 56 78',
     });
 
-    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+    await expect(whatsappCallbackHandler(payload, context)).resolves.toEqual({
       externalAccountId: 'acc_1',
       handle: '+33612345678',
       name: '+33612345678',
@@ -124,7 +159,7 @@ describe('whatsappCallbackHandler', () => {
     });
     mocks.getUnipileUser.mockRejectedValue(new Error('The request timed out'));
 
-    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+    await expect(whatsappCallbackHandler(payload, context)).resolves.toEqual({
       externalAccountId: 'acc_1',
       handle: '+33612345678',
       name: '+33612345678',
@@ -146,7 +181,7 @@ describe('whatsappCallbackHandler', () => {
       return buildAccount('33612345678');
     });
 
-    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+    await expect(whatsappCallbackHandler(payload, context)).resolves.toEqual({
       externalAccountId: 'acc_1',
       handle: '+33612345678',
       name: '+33612345678',
@@ -158,7 +193,7 @@ describe('whatsappCallbackHandler', () => {
     mocks.getUnipileAccount.mockResolvedValue(buildAccount('33612345678'));
     mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
 
-    await expect(whatsappCallbackHandler(payload)).resolves.toEqual({
+    await expect(whatsappCallbackHandler(payload, context)).resolves.toEqual({
       externalAccountId: 'acc_1',
       handle: '+33612345678',
       name: '+33612345678',

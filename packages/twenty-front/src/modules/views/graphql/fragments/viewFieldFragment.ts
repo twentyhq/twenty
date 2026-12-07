@@ -37,6 +37,7 @@ export const VIEW_FIELD_FRAGMENT = gql`
     size
     aggregateOperation
     viewFieldGroupId
+    conditionalAvailability
     isActive
     createdAt
     updatedAt
