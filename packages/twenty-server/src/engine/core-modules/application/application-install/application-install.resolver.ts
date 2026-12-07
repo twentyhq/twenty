@@ -65,9 +65,18 @@ const APPLICATION_INSTALL_READ_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
 
-// findOneApplication checks APPLICATIONS itself: an application reads its own installation without it
 const APPLICATION_INSTALL_READ_ONE_ACCESS_POLICY: AccessPolicy = {
-  ...APPLICATION_INSTALL_READ_ACCESS_POLICY,
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: true,
+    oauthClient: true,
+    application: true,
+  },
   requiredPermissionFlags: [],
 };
 
