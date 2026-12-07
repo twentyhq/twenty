@@ -14,7 +14,7 @@ import {
 } from '@/tokens';
 import { Body, Heading, HeadingPair, SectionShell } from '@/ui';
 
-// WhyTwentyHero's composition: centered intro, actions, then the visual.
+// ProgramHero's composition: centered intro, actions, then the visual.
 const IntroStack = styled.div`
   align-items: center;
   display: flex;
@@ -27,7 +27,7 @@ const IntroStack = styled.div`
   }
 `;
 
-// WhyTwentyHero's stage: the visual sets its own height, so the hero ends
+// ProgramHero's stage: the visual sets its own height, so the hero ends
 // with it and the illustration shows on arrival on large screens.
 const VisualStage = styled.div`
   margin-top: ${HERO_COMPOSITION.ctaToVisualGapPx}px;

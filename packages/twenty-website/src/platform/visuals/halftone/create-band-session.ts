@@ -21,6 +21,7 @@ import { type HalftoneSceneSettings } from './halftone-settings';
 
 export type BandSession = {
   dispose: () => void;
+  render?: () => void;
 };
 
 type CreateBandSessionOptions = {
@@ -402,7 +403,7 @@ export async function createBandSession({
       interaction.activePointerId = null;
     }
     interaction.dragging = false;
-    canvas.style.cursor = 'grab';
+    canvas.style.cursor = canDrag ? 'grab' : 'default';
   };
 
   const handlePointerDown = (event: PointerEvent) => {
@@ -738,8 +739,11 @@ export async function createBandSession({
   }
 
   if (reducedMotion) {
-    renderFrame({ deltaSeconds: 0, elapsedSeconds: 0, timestamp: 0 });
+    const renderStill = () =>
+      renderFrame({ deltaSeconds: 0, elapsedSeconds: 0, timestamp: 0 });
+    renderStill();
     return {
+      render: renderStill,
       dispose() {
         sizeObserver?.disconnect();
         disposeResources();

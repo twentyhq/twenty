@@ -26,6 +26,8 @@ const SceneContainer = styled.div`
   width: 100%;
 `;
 
+type HalftoneSceneSession = { dispose: () => void; render?: () => void };
+
 export type HalftoneModelSceneProps = {
   modelUrl: string;
   settings: HalftoneSceneSettingsOverrides;
@@ -75,11 +77,20 @@ export function HalftoneModelScene({
     onFirstFrame?.();
   }, [onFirstFrame]);
 
+  const sessionRef = useRef<HalftoneSceneSession | null>(null);
+
   useEffect(() => {
-    if (stacked === null || visibleCopies === undefined || !hasFrame) {
+    if (stacked === null || visibleCopies === undefined) {
       return;
     }
-    stacked.setVisible(visibleCopies, !reducedMotion);
+    if (reducedMotion) {
+      stacked.setVisible(visibleCopies, false);
+      sessionRef.current?.render?.();
+      return;
+    }
+    if (hasFrame) {
+      stacked.setVisible(visibleCopies, true);
+    }
   }, [stacked, visibleCopies, hasFrame, reducedMotion]);
 
   useEffect(() => () => stacked?.dispose(), [stacked]);
@@ -92,7 +103,7 @@ export function HalftoneModelScene({
 
     const resolved = resolveHalftoneSettings(settings);
     let cancelled = false;
-    let session: { dispose: () => void } | null = null;
+    let session: HalftoneSceneSession | null = null;
 
     void Promise.resolve(
       resolved.halftone.variant === 'rows'
@@ -118,10 +129,12 @@ export function HalftoneModelScene({
         return;
       }
       session = createdSession;
+      sessionRef.current = createdSession;
     });
 
     return () => {
       cancelled = true;
+      sessionRef.current = null;
       session?.dispose();
     };
     // settings/initialPose are config records owned by the section; their

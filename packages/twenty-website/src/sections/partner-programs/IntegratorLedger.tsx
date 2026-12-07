@@ -229,7 +229,17 @@ const ModelFrame = styled.div`
 
 // The total, centred under the pile it stands for.
 const PileTotal = styled.div`
+  position: relative;
   text-align: center;
+`;
+
+const SettledTotal = styled.span`
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
 `;
 
 // What the price rests on, the slider, then the seats you set. Wide, it
@@ -486,9 +496,12 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
             <Body as="span" muted size="sm">
               {i18n._(msg`Your commission`)}
             </Body>
-            <FigureValue aria-live="polite" htmlFor="integrator-ledger-seats">
+            <FigureValue htmlFor="integrator-ledger-seats">
               {currency.format(shownCommission)}
             </FigureValue>
+            <SettledTotal aria-live="polite">
+              {currency.format(commission)}
+            </SettledTotal>
           </PileTotal>
         </PileArea>
       </Panel>

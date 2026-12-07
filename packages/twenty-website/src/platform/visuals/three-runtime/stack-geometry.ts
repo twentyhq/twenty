@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { mergeGeometries } from '../halftone-studio/engine/merge-geometries';
+import { mergeGeometries } from './merge-geometries';
 
 // One copy of a model in a stack. The model is laid flat (its face up), then
 // placed in its own units: x and z in widths, y in thicknesses. A copy can
