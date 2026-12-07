@@ -29,6 +29,10 @@ const FEATURED_APP_NAMES: readonly string[] = ['slack', 'granola', 'teams'];
 const Header = styled.div`
   max-width: 640px;
   scroll-margin-top: ${MENU_HEIGHT_PX}px;
+
+  &:focus {
+    outline: none;
+  }
 `;
 
 // The filters open the list: they sit closer to the intro than the section's

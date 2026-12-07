@@ -38,6 +38,9 @@ export function SmoothAnchorScrollEffect() {
         behavior: getReducedMotionSnapshot() ? 'auto' : 'smooth',
         block: 'start',
       });
+      if (target instanceof HTMLElement) {
+        target.focus({ preventScroll: true });
+      }
       window.history.pushState(null, '', `#${hash}`);
     };
 

@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 import { fetchMarketplaceApps } from './fetch-marketplace-apps';
 import { getAppSlug } from './get-app-slug';
 import { isGeneratedCover } from './is-generated-cover';
@@ -77,57 +79,58 @@ const toContent = (
     ]),
   );
 
-export async function fetchMarketplaceAppDetailBySlug(
-  slug: string,
-): Promise<MarketplaceAppDetail | null> {
-  const apps = await fetchMarketplaceApps();
-  const app = apps.find((candidate) => candidate.slug === slug);
+export const fetchMarketplaceAppDetailBySlug = cache(
+  async (slug: string): Promise<MarketplaceAppDetail | null> => {
+    const apps = await fetchMarketplaceApps();
+    const app = apps.find((candidate) => candidate.slug === slug);
 
-  if (app === undefined) {
-    return null;
-  }
+    if (app === undefined) {
+      return null;
+    }
 
-  try {
-    const data = await marketplaceGraphqlRequest<FindMarketplaceAppDetailData>(
-      FIND_MARKETPLACE_APP_DETAIL_QUERY,
-      { universalIdentifier: app.universalIdentifier },
-    );
+    try {
+      const data =
+        await marketplaceGraphqlRequest<FindMarketplaceAppDetailData>(
+          FIND_MARKETPLACE_APP_DETAIL_QUERY,
+          { universalIdentifier: app.universalIdentifier },
+        );
 
-    const detail = data.publicMarketplaceAppDetail;
+      const detail = data.publicMarketplaceAppDetail;
 
-    return {
-      universalIdentifier: detail.universalIdentifier,
-      slug: getAppSlug(
-        detail.sourcePackage ?? undefined,
-        detail.universalIdentifier,
-      ),
-      name: detail.name,
-      tagline: app.tagline,
-      author: detail.author ?? app.author,
-      category: detail.category ?? app.category,
-      logoUrl: detail.logoUrl ?? app.logoUrl,
-      sourcePackage: detail.sourcePackage ?? undefined,
-      aboutDescription: detail.aboutDescription ?? undefined,
-      screenshots: (detail.galleryImages ?? []).filter(
-        (url) => !isGeneratedCover(url),
-      ),
-      websiteUrl: detail.websiteUrl ?? undefined,
-      latestAvailableVersion: detail.latestAvailableVersion ?? undefined,
-      installCount: detail.installCount ?? undefined,
-      termsUrl: detail.termsUrl ?? undefined,
-      emailSupport: detail.emailSupport ?? undefined,
-      issueReportUrl: detail.issueReportUrl ?? undefined,
-      content: toContent(detail.content),
-    };
-  } catch (error) {
-    // The catalogue entry still renders a usable page; the logged error is
-    // what tells us the detail query broke.
-    console.error('[apps-marketplace] detail fetch failed:', error);
+      return {
+        universalIdentifier: detail.universalIdentifier,
+        slug: getAppSlug(
+          detail.sourcePackage ?? undefined,
+          detail.universalIdentifier,
+        ),
+        name: detail.name,
+        tagline: app.tagline,
+        author: detail.author ?? app.author,
+        category: detail.category ?? app.category,
+        logoUrl: detail.logoUrl ?? app.logoUrl,
+        sourcePackage: detail.sourcePackage ?? undefined,
+        aboutDescription: detail.aboutDescription ?? undefined,
+        screenshots: (detail.galleryImages ?? []).filter(
+          (url) => !isGeneratedCover(url),
+        ),
+        websiteUrl: detail.websiteUrl ?? undefined,
+        latestAvailableVersion: detail.latestAvailableVersion ?? undefined,
+        installCount: detail.installCount ?? undefined,
+        termsUrl: detail.termsUrl ?? undefined,
+        emailSupport: detail.emailSupport ?? undefined,
+        issueReportUrl: detail.issueReportUrl ?? undefined,
+        content: toContent(detail.content),
+      };
+    } catch (error) {
+      // The catalogue entry still renders a usable page; the logged error is
+      // what tells us the detail query broke.
+      console.error('[apps-marketplace] detail fetch failed:', error);
 
-    return {
-      ...app,
-      screenshots: [],
-      content: {},
-    };
-  }
-}
+      return {
+        ...app,
+        screenshots: [],
+        content: {},
+      };
+    }
+  },
+);

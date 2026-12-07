@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 
 // A FilterBar's selection, kept in the URL (?regions=EUROPE,LATAM): one
@@ -26,8 +26,6 @@ export const useUrlFilters = <Allowed extends FacetValues>(
   allowed: Allowed,
 ): UrlFilters<Allowed> => {
   const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
 
   const selected = useMemo(() => {
     const result: Record<string, ReadonlySet<string>> = {};
@@ -57,11 +55,13 @@ export const useUrlFilters = <Allowed extends FacetValues>(
         }
       }
       const text = query.toString();
-      router.replace(text ? `${pathname}?${text}` : pathname, {
-        scroll: false,
-      });
+      window.history.replaceState(
+        null,
+        '',
+        text ? `?${text}` : window.location.pathname,
+      );
     },
-    [allowed, params, pathname, router],
+    [allowed, params],
   );
 
   const toggle = useCallback(
