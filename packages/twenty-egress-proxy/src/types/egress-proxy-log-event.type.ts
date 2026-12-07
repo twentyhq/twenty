@@ -1,7 +1,6 @@
 export type EgressProxyRefusalReason =
   | 'invalid-target'
   | 'invalid-token'
-  | 'port-not-allowed'
   | 'host-not-allowed'
   | 'dns-failure'
   | 'address-not-allowed'

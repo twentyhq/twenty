@@ -115,7 +115,6 @@ describe('createEgressProxyServer', () => {
     privateKey = keyPair.privateKey;
     proxyOptions = {
       tokenPublicKeys: [keyPair.publicKey],
-      allowedPort: upstreamPort,
       idleTimeoutMs: 60_000,
       lookupAddresses: async (hostname) =>
         hostname.endsWith('.test') ? ['127.0.0.1'] : [],
@@ -241,11 +240,6 @@ describe('createEgressProxyServer', () => {
       request: { host: 'other.example.test' },
     },
     {
-      reason: 'port-not-allowed',
-      statusCode: 403,
-      request: { port: 1 },
-    },
-    {
       reason: 'dns-failure',
       statusCode: 502,
       request: { host: 'unresolved.example.com' },
@@ -290,6 +284,22 @@ describe('createEgressProxyServer', () => {
       socket,
       servername: 'other.example.test',
     });
+
+    expect(upstreamReceivedData).toEqual([]);
+    expect(logEvents).toEqual([
+      expect.objectContaining({ reason: 'server-name-mismatch' }),
+    ]);
+  });
+
+  it('closes a tunnel that does not start with TLS', async () => {
+    const { statusCode, socket } = await sendConnect({
+      token: await signToken(),
+    });
+
+    expect(statusCode).toBe(200);
+
+    socket.write('EHLO twenty.example.test\r\n');
+    await once(socket, 'close');
 
     expect(upstreamReceivedData).toEqual([]);
     expect(logEvents).toEqual([

@@ -89,7 +89,6 @@ describe('logic function bootstrap through the egress proxy', () => {
 
     proxyServer = createEgressProxyServer({
       tokenPublicKeys: [publicKey],
-      allowedPort: upstreamPort,
       idleTimeoutMs: 60_000,
       lookupAddresses: async () => ['127.0.0.1'],
       isAllowedAddress: () => true,

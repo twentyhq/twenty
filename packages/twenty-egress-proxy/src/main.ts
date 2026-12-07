@@ -8,7 +8,6 @@ import { resolveHostAddresses } from './utils/resolve-host-addresses';
 import { writeLogEvent } from './utils/write-log-event';
 
 const DEFAULT_PORT = 3128;
-const TLS_PORT = 443;
 const TUNNEL_IDLE_TIMEOUT_MS = 5 * 60_000;
 // Exits before the orchestrator's kill, which comes 30 seconds after SIGTERM by default on ECS and Kubernetes.
 const SHUTDOWN_GRACE_PERIOD_MS = 25_000;
@@ -27,7 +26,6 @@ const server = createEgressProxyServer({
       importEgressProxyTokenKey({ key, usage: 'verify' }),
     ),
   ),
-  allowedPort: TLS_PORT,
   idleTimeoutMs: TUNNEL_IDLE_TIMEOUT_MS,
   lookupAddresses: resolveHostAddresses,
   isAllowedAddress: isPublicAddress,

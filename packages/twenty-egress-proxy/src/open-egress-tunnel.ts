@@ -22,7 +22,6 @@ import { readClientHello } from './utils/read-client-hello';
 
 export type EgressProxyOptions = {
   tokenPublicKeys: CryptoKey[];
-  allowedPort: number;
   idleTimeoutMs: number;
   lookupAddresses: (hostname: string) => Promise<string[]>;
   isAllowedAddress: (address: string) => boolean;
@@ -99,10 +98,6 @@ export const openEgressTunnel = async ({
     return refuse({ reason: 'invalid-target', statusCode: 400 });
   }
 
-  if (connectTarget.port !== options.allowedPort) {
-    return refuse({ reason: 'port-not-allowed', statusCode: 403 });
-  }
-
   if (
     !isOutboundHostAllowed({
       host: connectTarget.host,
@@ -137,6 +132,7 @@ export const openEgressTunnel = async ({
 
   clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
 
+  // Any port is allowed, so this check is what keeps tunnels to TLS: other protocols carry no server name to check.
   const clientHello = await readClientHello({ clientSocket, head });
 
   if (
