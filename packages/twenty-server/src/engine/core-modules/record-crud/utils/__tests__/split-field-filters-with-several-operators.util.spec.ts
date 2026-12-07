@@ -1,7 +1,7 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { validateAndTransformOperatorAndValue } from 'src/engine/api/common/common-args-processors/filter-arg-processor/utils/validate-and-transform-operator-and-value.util';
-import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { splitFieldFiltersWithSeveralOperators } from 'src/engine/core-modules/record-crud/utils/split-field-filters-with-several-operators.util';
 
 describe('splitFieldFiltersWithSeveralOperators', () => {
@@ -21,35 +21,33 @@ describe('splitFieldFiltersWithSeveralOperators', () => {
   });
 
   it('produces conditions the filter validation accepts where it rejected the range', () => {
-    const createdAtField = {
-      name: 'createdAt',
+    const createdAtField = getFlatFieldMetadataMock({
+      universalIdentifier: 'created-at-universal-identifier',
+      objectMetadataId: 'object-metadata-id',
       type: FieldMetadataType.DATE_TIME,
-    } as OrmFlatFieldMetadata;
-    const range = {
-      gte: '2026-01-01T00:00:00.000Z',
-      lte: '2026-01-31T00:00:00.000Z',
-    };
+      name: 'createdAt',
+    });
+    const from = { gte: '2026-01-01T00:00:00.000Z' };
+    const to = { lte: '2026-01-31T00:00:00.000Z' };
 
     expect(() =>
-      validateAndTransformOperatorAndValue('createdAt', range, createdAtField),
+      validateAndTransformOperatorAndValue(
+        'createdAt',
+        { ...from, ...to },
+        createdAtField,
+      ),
     ).toThrow('must have exactly one operator');
 
-    const { and: singleOperatorFilters } =
-      splitFieldFiltersWithSeveralOperators({ createdAt: range });
+    expect(
+      splitFieldFiltersWithSeveralOperators({ createdAt: { ...from, ...to } }),
+    ).toEqual({ and: [{ createdAt: from }, { createdAt: to }] });
 
     expect(
-      (singleOperatorFilters as Record<string, Record<string, unknown>>[]).map(
-        ({ createdAt }) =>
-          validateAndTransformOperatorAndValue(
-            'createdAt',
-            createdAt,
-            createdAtField,
-          ),
-      ),
-    ).toEqual([
-      { gte: '2026-01-01T00:00:00.000Z' },
-      { lte: '2026-01-31T00:00:00.000Z' },
-    ]);
+      validateAndTransformOperatorAndValue('createdAt', from, createdAtField),
+    ).toEqual(from);
+    expect(
+      validateAndTransformOperatorAndValue('createdAt', to, createdAtField),
+    ).toEqual(to);
   });
 
   it('requires both operators of a pair that is not a range', () => {
@@ -105,6 +103,7 @@ describe('splitFieldFiltersWithSeveralOperators', () => {
     { createdAt: {} },
     { name: { firstName: { ilike: '%a%' }, lastName: { ilike: '%b%' } } },
     { company: { name: { ilike: '%a%' }, employees: { gt: 10 } } },
+    { children: { gt: { eq: 1 }, lt: { eq: 2 } } },
     { stage: { in: ['WON'], is: 'NULL' } },
     { employees: { gt: 10, between: 20 } },
     { and: { stage: { eq: 'WON' } }, employees: { gt: 10, lt: 50 } },

@@ -9,12 +9,14 @@ const isSplittableFieldFilter = (value: unknown): value is RecordFilter => {
     return false;
   }
 
-  const operatorNames = Object.keys(value);
+  const operators = Object.entries(value);
 
   return (
-    operatorNames.length > 1 &&
-    operatorNames.every((operatorName) =>
-      RECORD_FILTER_OPERATOR_NAMES.has(operatorName),
+    operators.length > 1 &&
+    operators.every(
+      ([operatorName, operatorValue]) =>
+        RECORD_FILTER_OPERATOR_NAMES.has(operatorName) &&
+        !isPlainObject(operatorValue),
     ) &&
     value.is !== 'NULL'
   );
