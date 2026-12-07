@@ -47,6 +47,8 @@ export const RevenueChart = () => (
 
 Fără culori, seriile preiau paleta graficului în ordinea alfabetică a cheilor lor, astfel încât culorile nu depind de ordinea lui `series` și rămân aceleași atunci când legenda ascunde o serie. Setați `color` pentru o serie pentru a o fixa la o culoare a temei sau setați `color` pentru grafic pentru a nuanța fiecare serie pornind de la o singură nuanță.
 
+Pentru a afișa aceleași culori în afara unei diagrame, cum ar fi într-un selector de culori, apelează `useChartColors({ count, color })` din `twenty-ui/utilities`. Returnează `{ colorName, value }` pe care o diagramă le atribuie seriilor `count` fără culoare proprie, în ordinea alfabetică a cheilor acestora.
+
 ## Formatarea valorilor
 
 `formatValue` primește numărul și locul în care este afișat: `axis`, `label` sau `tooltip`. Utilizați contextul pentru a păstra axele compacte și tooltipurile precise.
