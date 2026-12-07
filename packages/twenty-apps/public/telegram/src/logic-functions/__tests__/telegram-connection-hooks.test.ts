@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
@@ -34,7 +35,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   getConnection: async (id: string) => {
     const connection = holder.connections.find((item) => item.id === id);
 
-    if (connection === undefined) {
+    if (!isDefined(connection)) {
       throw new Error('connection not found');
     }
 
@@ -186,5 +187,19 @@ describe('connecting Telegram through Log in with Telegram', () => {
 
     expect(coreFake.state.links).toEqual([]);
     expect(kvFake.serverClaims.size).toBe(0);
+  });
+
+  it('keeps the link while the member has another connection to the same account', async () => {
+    const secondConnection = { ...JANE_CONNECTION, id: 'connection-jane-2' };
+
+    holder.connections = [JANE_CONNECTION, secondConnection];
+    await connect();
+
+    await disconnect(secondConnection);
+
+    expect(coreFake.state.links).toMatchObject([
+      { workspaceMemberId: 'member-jane' },
+    ]);
+    expect(kvFake.serverClaims.size).toBe(1);
   });
 });

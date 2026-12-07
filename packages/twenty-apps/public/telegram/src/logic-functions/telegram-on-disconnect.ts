@@ -15,14 +15,24 @@ export const telegramOnDisconnectHandler = async ({
   connectedAccountId,
 }: TelegramConnectionHookPayload): Promise<{ success: true }> => {
   // getConnection throws for a connection flagged as failed, and those get removed too.
-  const connection = (
-    await listConnections({
-      providerName: TELEGRAM_USER_CONNECTION_PROVIDER_NAME,
-    })
-  ).find(({ id }) => id === connectedAccountId);
+  const connections = await listConnections({
+    providerName: TELEGRAM_USER_CONNECTION_PROVIDER_NAME,
+  });
+  const connection = connections.find(({ id }) => id === connectedAccountId);
   const telegramUserId = connection?.externalAccountId;
 
   if (!isDefined(connection) || !isNonEmptyString(telegramUserId)) {
+    return { success: true };
+  }
+
+  const isAccountStillConnectedByMember = connections.some(
+    (otherConnection) =>
+      otherConnection.id !== connection.id &&
+      otherConnection.externalAccountId === telegramUserId &&
+      otherConnection.workspaceMemberId === connection.workspaceMemberId,
+  );
+
+  if (isAccountStillConnectedByMember) {
     return { success: true };
   }
 
