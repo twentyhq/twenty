@@ -8,7 +8,14 @@ type WorkflowSharingArgs = {
   token?: string;
 };
 
-type WorkflowShareArgs = WorkflowSharingArgs & {
+export type WorkflowShareRecipient = {
+  sharedWithUserWorkspaceId?: string;
+  sharedWithRoleId?: string;
+};
+
+type WorkflowShareArgs = WorkflowSharingArgs & WorkflowShareRecipient;
+
+type WorkflowMemberShareArgs = WorkflowSharingArgs & {
   userWorkspaceId: string;
 };
 
@@ -28,6 +35,7 @@ export const findWorkflowSharing = ({
           metadataSharing(metadata: $metadata) {
             shares {
               sharedWithUserWorkspaceId
+              sharedWithRoleId
             }
           }
         }
@@ -37,62 +45,80 @@ export const findWorkflowSharing = ({
     token,
   );
 
-export const shareWorkflowWithMember = ({
+export const shareWorkflow = ({
   coreWorkflowId,
-  userWorkspaceId,
   token,
+  ...recipient
 }: WorkflowShareArgs) =>
   makeMetadataApiRequest(
     {
       query: gql`
         mutation SetMetadataShare(
           $metadata: ShareableMetadataInput!
-          $sharedWithUserWorkspaceId: UUID!
+          $sharedWithUserWorkspaceId: UUID
+          $sharedWithRoleId: UUID
         ) {
           setMetadataShare(
             metadata: $metadata
             sharedWithUserWorkspaceId: $sharedWithUserWorkspaceId
+            sharedWithRoleId: $sharedWithRoleId
           ) {
             shares {
               sharedWithUserWorkspaceId
+              sharedWithRoleId
             }
           }
         }
       `,
       variables: {
         metadata: buildWorkflowMetadata(coreWorkflowId),
-        sharedWithUserWorkspaceId: userWorkspaceId,
+        ...recipient,
       },
     },
     token,
   );
 
-export const unshareWorkflowWithMember = ({
+export const unshareWorkflow = ({
   coreWorkflowId,
-  userWorkspaceId,
   token,
+  ...recipient
 }: WorkflowShareArgs) =>
   makeMetadataApiRequest(
     {
       query: gql`
         mutation RemoveMetadataShare(
           $metadata: ShareableMetadataInput!
-          $sharedWithUserWorkspaceId: UUID!
+          $sharedWithUserWorkspaceId: UUID
+          $sharedWithRoleId: UUID
         ) {
           removeMetadataShare(
             metadata: $metadata
             sharedWithUserWorkspaceId: $sharedWithUserWorkspaceId
+            sharedWithRoleId: $sharedWithRoleId
           ) {
             shares {
               sharedWithUserWorkspaceId
+              sharedWithRoleId
             }
           }
         }
       `,
       variables: {
         metadata: buildWorkflowMetadata(coreWorkflowId),
-        sharedWithUserWorkspaceId: userWorkspaceId,
+        ...recipient,
       },
     },
     token,
   );
+
+export const shareWorkflowWithMember = ({
+  userWorkspaceId,
+  ...args
+}: WorkflowMemberShareArgs) =>
+  shareWorkflow({ ...args, sharedWithUserWorkspaceId: userWorkspaceId });
+
+export const unshareWorkflowWithMember = ({
+  userWorkspaceId,
+  ...args
+}: WorkflowMemberShareArgs) =>
+  unshareWorkflow({ ...args, sharedWithUserWorkspaceId: userWorkspaceId });

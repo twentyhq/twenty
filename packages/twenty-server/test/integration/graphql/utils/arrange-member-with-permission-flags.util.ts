@@ -13,7 +13,11 @@ export const arrangeMemberWithPermissionFlags = async ({
   permissionFlagKeys,
 }: {
   permissionFlagKeys: PermissionFlagType[];
-}): Promise<{ token: string; cleanup: () => Promise<void> }> => {
+}): Promise<{
+  token: string;
+  roleId: string;
+  cleanup: () => Promise<void>;
+}> => {
   const [{ roleId: previousRoleId }] = await findUserWorkspaceRoleTargets({
     userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
   });
@@ -42,5 +46,5 @@ export const arrangeMemberWithPermissionFlags = async ({
     throw error;
   }
 
-  return { token: APPLE_JONY_MEMBER_ACCESS_TOKEN, cleanup };
+  return { token: APPLE_JONY_MEMBER_ACCESS_TOKEN, roleId, cleanup };
 };

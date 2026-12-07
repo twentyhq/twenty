@@ -15,7 +15,9 @@ import { findCoreWorkflowVersionsByWorkspaceWorkflowId } from 'test/integration/
 import { findCoreWorkflows } from 'test/integration/graphql/suites/workflow/utils/find-core-workflows.util';
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
 import {
+  shareWorkflow,
   shareWorkflowWithMember,
+  unshareWorkflow,
   unshareWorkflowWithMember,
 } from 'test/integration/metadata/suites/metadata-share/utils/metadata-sharing.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -135,6 +137,71 @@ describe('Reading a private workflow shared with a member', () => {
     await unshareWorkflowWithMember({
       coreWorkflowId: workflow.coreWorkflowId,
       userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+    });
+
+    const { data } = await findWorkflowAsGrantee();
+
+    expect(data.coreWorkflowById).toBeNull();
+  });
+});
+
+describe('Reading a private workflow shared with a role', () => {
+  let granteeToken: string;
+  let granteeRoleId: string;
+  let cleanupGrantee: () => Promise<void>;
+  let workflow: MemberCoreWorkflow;
+
+  const findWorkflowAsGrantee = () =>
+    findCoreWorkflowById({
+      input: { coreWorkflowId: workflow.coreWorkflowId },
+      token: granteeToken,
+    });
+
+  beforeAll(async () => {
+    await setMetadataSharingEnabled(true);
+
+    ({
+      token: granteeToken,
+      roleId: granteeRoleId,
+      cleanup: cleanupGrantee,
+    } = await arrangeMemberWithPermissionFlags({
+      permissionFlagKeys: [PermissionFlagType.WORKFLOWS],
+    }));
+
+    workflow = await createMemberCoreWorkflow({
+      name: `Role shared workflow read ${randomUUID()}`,
+      isPrivate: true,
+    });
+
+    await shareWorkflow({
+      coreWorkflowId: workflow.coreWorkflowId,
+      sharedWithRoleId: granteeRoleId,
+    });
+  });
+
+  afterAll(async () => {
+    await deleteCoreWorkflows({ coreWorkflowIds: [workflow.coreWorkflowId] });
+    await cleanupGrantee();
+    await setMetadataSharingEnabled(false);
+  });
+
+  it('lets a member holding the role find it by id and in the workflow list', async () => {
+    const { data: byId } = await findWorkflowAsGrantee();
+    const { data: list } = await findCoreWorkflows({
+      input: {},
+      token: granteeToken,
+    });
+
+    expect(byId.coreWorkflowById?.id).toBe(workflow.coreWorkflowId);
+    expect(list.coreWorkflows.edges.map(({ node }) => node.id)).toContain(
+      workflow.coreWorkflowId,
+    );
+  });
+
+  it('hides it from members holding the role once unshared', async () => {
+    await unshareWorkflow({
+      coreWorkflowId: workflow.coreWorkflowId,
+      sharedWithRoleId: granteeRoleId,
     });
 
     const { data } = await findWorkflowAsGrantee();
