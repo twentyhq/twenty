@@ -21,6 +21,7 @@ import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modu
 import { type CoreWorkflowVersionsByCoreWorkflowId } from 'src/engine/metadata-modules/flat-workflow-version/types/core-workflow-versions-by-core-workflow-id.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { paginateMetadataItemsByKeyset } from 'src/engine/metadata-modules/pagination/utils/paginate-metadata-items-by-keyset.util';
+import { type PrivatableEntityVisibilityPredicate } from 'src/engine/permissions/metadata-permissions/types/privatable-entity-visibility-predicate.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type FlatWorkflowWithStatuses = FlatWorkflow & {
@@ -45,7 +46,7 @@ export class CoreWorkflowListService {
     const {
       flatWorkflowMaps,
       coreWorkflowVersionsByCoreWorkflowId,
-      coreWorkflowIdsSharedWithCaller,
+      isVisibleToCaller,
     } = await this.getFlatWorkflowCaches(workspaceId);
 
     return findManyFlatEntityByIdInFlatEntityMaps({
@@ -55,7 +56,7 @@ export class CoreWorkflowListService {
       .filter((flatWorkflow) =>
         isFlatWorkflowVisibleToCaller({
           flatWorkflow,
-          coreWorkflowIdsSharedWithCaller,
+          isVisibleToCaller,
           ...caller,
         }),
       )
@@ -163,7 +164,7 @@ export class CoreWorkflowListService {
     const {
       flatWorkflowMaps,
       coreWorkflowVersionsByCoreWorkflowId,
-      coreWorkflowIdsSharedWithCaller,
+      isVisibleToCaller,
     } = await this.getFlatWorkflowCaches(workspaceId);
 
     return this.toCoreWorkflowDtoIfVisible({
@@ -172,7 +173,7 @@ export class CoreWorkflowListService {
         flatEntityMaps: flatWorkflowMaps,
       }),
       coreWorkflowVersionsByCoreWorkflowId,
-      coreWorkflowIdsSharedWithCaller,
+      isVisibleToCaller,
       caller,
     });
   }
@@ -188,7 +189,7 @@ export class CoreWorkflowListService {
     const {
       flatWorkflowMaps,
       coreWorkflowVersionsByCoreWorkflowId,
-      coreWorkflowIdsSharedWithCaller,
+      isVisibleToCaller,
     } = await this.getFlatWorkflowCaches(workspaceId);
 
     return this.toCoreWorkflowDtoIfVisible({
@@ -198,7 +199,7 @@ export class CoreWorkflowListService {
         uuid: workspaceWorkflowId,
       }),
       coreWorkflowVersionsByCoreWorkflowId,
-      coreWorkflowIdsSharedWithCaller,
+      isVisibleToCaller,
       caller,
     });
   }
@@ -213,7 +214,7 @@ export class CoreWorkflowListService {
     const {
       flatWorkflowMaps,
       coreWorkflowVersionsByCoreWorkflowId,
-      coreWorkflowIdsSharedWithCaller,
+      isVisibleToCaller,
     } = await this.getFlatWorkflowCaches(workspaceId);
 
     return Object.values(flatWorkflowMaps.byUniversalIdentifier)
@@ -221,7 +222,7 @@ export class CoreWorkflowListService {
       .filter((flatWorkflow) =>
         isFlatWorkflowVisibleToCaller({
           flatWorkflow,
-          coreWorkflowIdsSharedWithCaller,
+          isVisibleToCaller,
           ...caller,
         }),
       )
@@ -242,8 +243,8 @@ export class CoreWorkflowListService {
     return {
       flatWorkflowMaps,
       coreWorkflowVersionsByCoreWorkflowId,
-      coreWorkflowIdsSharedWithCaller:
-        await this.coreWorkflowAccessService.findCoreWorkflowIdsSharedWithCaller(
+      isVisibleToCaller:
+        await this.coreWorkflowAccessService.buildIsCoreWorkflowVisibleToCaller(
           workspaceId,
         ),
     };
@@ -252,19 +253,19 @@ export class CoreWorkflowListService {
   private toCoreWorkflowDtoIfVisible({
     flatWorkflow,
     coreWorkflowVersionsByCoreWorkflowId,
-    coreWorkflowIdsSharedWithCaller,
+    isVisibleToCaller,
     caller,
   }: {
     flatWorkflow: FlatWorkflow | undefined;
     coreWorkflowVersionsByCoreWorkflowId: CoreWorkflowVersionsByCoreWorkflowId;
-    coreWorkflowIdsSharedWithCaller: ReadonlySet<string>;
+    isVisibleToCaller: PrivatableEntityVisibilityPredicate;
     caller: CoreWorkflowReadCaller;
   }): CoreWorkflowDTO | null {
     if (
       !isDefined(flatWorkflow) ||
       !isFlatWorkflowVisibleToCaller({
         flatWorkflow,
-        coreWorkflowIdsSharedWithCaller,
+        isVisibleToCaller,
         ...caller,
       })
     ) {
