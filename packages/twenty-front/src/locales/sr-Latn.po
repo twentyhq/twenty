@@ -15301,6 +15301,11 @@ msgstr "Frontend komponente"
 msgid "Front Components"
 msgstr "Frontend komponente"
 
+#. js-lingui-id: b+XLry
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Front components in iframes"
+msgstr "Frontend komponente u iframe-ovima"
+
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
@@ -18889,11 +18894,6 @@ msgstr "Učitavanje događaja"
 msgid "Loading jobs..."
 msgstr "Učitavanje poslova..."
 
-#. js-lingui-id: YyMToN
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-msgid "Loading members"
-msgstr "Učitavanje članova"
-
 #. js-lingui-id: s1MstR
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkerMetricsGraph.tsx
 msgid "Loading metrics data..."
@@ -19549,6 +19549,11 @@ msgstr "Maksimalne vrednosti"
 msgid "MCP"
 msgstr "MKP"
 
+#. js-lingui-id: pSJSrK
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "MCP Apps"
+msgstr "MCP aplikacije"
+
 #. js-lingui-id: KFatQ9
 #: src/modules/settings/mcp/components/SettingsMcpSetup.tsx
 msgid "MCP client configuration"
@@ -19688,7 +19693,6 @@ msgid "Member removed from workspace"
 msgstr "Član je uklonjen iz radnog prostora"
 
 #. js-lingui-id: wlQNTg
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -20773,7 +20777,7 @@ msgid "New credit pack"
 msgstr "Novi paket kredita"
 
 #. js-lingui-id: ctNfZE
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
+#: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
 msgid "New direct message"
 msgstr "Nova direktna poruka"
 
@@ -21657,11 +21661,6 @@ msgstr "Nema članova"
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "No members assigned"
 msgstr "Nema dodeljenih članova"
-
-#. js-lingui-id: FK5/sf
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-msgid "No members found"
-msgstr "Nisu pronađeni članovi"
 
 #. js-lingui-id: /nLvVj
 #: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
@@ -26208,6 +26207,11 @@ msgstr "Preimenuj za sve jezike"
 msgid "Rename group"
 msgstr "Preimenuj grupu"
 
+#. js-lingui-id: CdbMM0
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
+msgstr "Prikažite frontend komponente aplikacije u izolovanom iframe-u umesto u worker-u. Snimanje kamerom i mikrofonom tamo još nije dostupno."
+
 #. js-lingui-id: cwObXL
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Rendering preview…"
@@ -27597,8 +27601,6 @@ msgstr "Pretraga sličica"
 
 #. js-lingui-id: AaDUlx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
-#: src/modules/inbox/components/InboxDirectMessageMemberPicker.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
 msgid "Search members"
@@ -29099,6 +29101,11 @@ msgstr "Prikaži detalje"
 #: src/modules/views/components/ViewFieldsSearchDropdownSection.tsx
 msgid "Show field"
 msgstr "Prikaži polje"
+
+#. js-lingui-id: USk6gH
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
+msgstr "Prikažite komponente interfejsa unutar AI klijenata koji podržavaju MCP aplikacije, kao što su Claude i ChatGPT, kada ih alat prikaže."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

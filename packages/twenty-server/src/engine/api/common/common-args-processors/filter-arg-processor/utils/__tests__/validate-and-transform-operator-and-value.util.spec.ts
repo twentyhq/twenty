@@ -37,4 +37,16 @@ describe('validateAndTransformOperatorAndValue', () => {
       validateAndTransformOperatorAndValue('testField', {}, fieldMetadata),
     ).toThrow(CommonQueryRunnerException);
   });
+
+  it('should point a range written in one object to the and form', () => {
+    const fieldMetadata = createFieldMetadata(FieldMetadataType.NUMBER);
+
+    expect(() =>
+      validateAndTransformOperatorAndValue(
+        'testField',
+        { gte: 1, lt: 10 },
+        fieldMetadata,
+      ),
+    ).toThrow('and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }]');
+  });
 });

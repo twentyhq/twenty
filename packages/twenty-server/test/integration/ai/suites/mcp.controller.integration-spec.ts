@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from 'twenty-shared/application';
 
 describe('MCP Controller (integration)', () => {
   const baseUrl = `http://localhost:${APP_PORT}`;
@@ -222,6 +223,81 @@ describe('MCP Controller (integration)', () => {
       }).expect(200);
 
       expect(Array.isArray(resources.body.result.resources)).toBe(true);
+    });
+
+    it('should list the front component MCP App resource template', async () => {
+      const response = await postMcp({
+        jsonrpc: '2.0',
+        method: 'resources/templates/list',
+        id: 'resource-templates-1',
+      }).expect(200);
+
+      expect(response.body.result.resourceTemplates).toEqual([
+        expect.objectContaining({
+          uriTemplate: 'ui://front-components/{frontComponentId}',
+          mimeType: 'text/html;profile=mcp-app',
+        }),
+      ]);
+    });
+
+    it.each([
+      'ui://front-components/20202020-0000-4000-8000-000000000000',
+      'ui://elsewhere/document',
+    ])('should answer resource not found when reading %s', async (uri) => {
+      const response = await postMcp({
+        jsonrpc: '2.0',
+        method: 'resources/read',
+        params: { uri },
+        id: 'resource-read-1',
+      }).expect(200);
+
+      expect(response.body.error).toMatchObject({
+        code: -32602,
+        data: { uri },
+      });
+    });
+
+    const listSessionTools = async (bearer: string) => {
+      const response = await postMcp(
+        { jsonrpc: '2.0', method: 'tools/list', id: 'tools-list-session' },
+        bearer,
+      ).expect(200);
+
+      return response.body.result.tools.filter(
+        ({ name }: { name: string }) =>
+          name === FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME,
+      );
+    };
+
+    it('should offer the front component session tool to members, for MCP App views only', async () => {
+      expect(await listSessionTools(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toEqual([
+        expect.objectContaining({ _meta: { ui: { visibility: ['app'] } } }),
+      ]);
+    });
+
+    it('should not offer the front component session tool to an API key', async () => {
+      expect(await listSessionTools(API_KEY_ACCESS_TOKEN)).toEqual([]);
+    });
+
+    it('should refuse a session for an unknown front component', async () => {
+      const response = await postMcp(
+        {
+          jsonrpc: '2.0',
+          method: 'tools/call',
+          params: {
+            name: FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME,
+            arguments: {
+              frontComponentId: '20202020-0000-4000-8000-000000000000',
+            },
+          },
+          id: 'session-unknown',
+        },
+        APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      ).expect(200);
+
+      expect(response.body.result.isError).toBe(true);
+      expect(response.body.result.structuredContent).toBeUndefined();
+      expect(response.body.result._meta).toBeUndefined();
     });
   });
 

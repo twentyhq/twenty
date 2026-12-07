@@ -1349,11 +1349,13 @@
       "stringToThemeColorP3String": "utilities/color/utils/stringToThemeColorP3String",
       "themeColorSchema": "utilities/color/utils/themeColorSchema",
       "TOUCH_DEVICE_MEDIA_QUERY": "utilities/responsive/constants/TouchDeviceMediaQuery",
+      "useChartColors": "utilities/color/hooks/useChartColors",
       "useIsMobile": "utilities/responsive/hooks/useIsMobile",
       "useIsTouchDevice": "utilities/responsive/hooks/useIsTouchDevice",
       "useMediaQuery": "utilities/responsive/hooks/useMediaQuery"
     },
     "types": {
+      "ChartColor": "utilities/color/types/ChartColor",
       "Nullable": "utilities/types/Nullable"
     }
   }

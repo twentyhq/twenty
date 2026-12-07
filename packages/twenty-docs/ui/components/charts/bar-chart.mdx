@@ -51,6 +51,8 @@ export const RevenueChart = () => (
 
 Without colors, series take the chart palette in alphabetical order of their keys, so colors do not depend on the order of `series` and stay the same when the legend hides a series. Set `color` on a series to pin it to a theme color, or set `color` on the chart to shade every series from one hue.
 
+To show the same colors outside a chart, such as in a color picker, call `useChartColors({ count, color })` from `twenty-ui/utilities`. It returns the `{ colorName, value }` a chart gives `count` series without their own color, in alphabetical order of their keys.
+
 ## Formatting values
 
 `formatValue` receives the number and where it is shown: `axis`, `label`, or `tooltip`. Use the context to keep axes compact and tooltips precise.
