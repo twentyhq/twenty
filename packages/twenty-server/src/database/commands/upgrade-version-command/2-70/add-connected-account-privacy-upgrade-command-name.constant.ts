@@ -1,0 +1,2 @@
+export const ADD_CONNECTED_ACCOUNT_PRIVACY_UPGRADE_COMMAND_NAME =
+  '2.70.0_AddConnectedAccountPrivacyFastInstanceCommand_1796636945461';

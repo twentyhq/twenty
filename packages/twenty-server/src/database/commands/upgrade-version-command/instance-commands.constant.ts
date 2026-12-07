@@ -377,6 +377,7 @@ import { DropInboxViewTypeSlowInstanceCommand } from 'src/database/commands/upgr
 import { LowercaseWorkspaceCustomDomainSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796317041355-lowercase-workspace-custom-domain';
 import { AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-fast-1796568288781-add-conditional-availability-to-navigation-menu-item';
 import { BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-slow-1796591594987-backfill-direct-messages-section-visible-item-limit';
+import { AddConnectedAccountPrivacyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796636945461-add-connected-account-privacy';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -756,4 +757,5 @@ export const INSTANCE_COMMANDS = [
   LowercaseWorkspaceCustomDomainSlowInstanceCommand,
   AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand,
   BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand,
+  AddConnectedAccountPrivacyFastInstanceCommand,
 ];

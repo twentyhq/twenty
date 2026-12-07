@@ -4,6 +4,7 @@ import { v4 } from 'uuid';
 
 import { AddConnectedAccountScopeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-49/2-49-instance-command-fast-1792170228100-add-connected-account-scope';
 import { DropConnectedAccountVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-61/2-61-instance-command-fast-1795178831970-drop-connected-account-visibility';
+import { AddConnectedAccountPrivacyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796636945461-add-connected-account-privacy';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
@@ -15,9 +16,11 @@ describe('2-49 instance command 1792170228100 - add connected account scope (int
   const addScopeCommand = new AddConnectedAccountScopeFastInstanceCommand();
   const dropVisibilityCommand =
     new DropConnectedAccountVisibilityFastInstanceCommand();
+  const addPrivacyCommand = new AddConnectedAccountPrivacyFastInstanceCommand();
   let queryRunner: QueryRunner;
 
   const restorePreUpgradeSchema = async () => {
+    await addPrivacyCommand.down(queryRunner);
     await dropVisibilityCommand.down(queryRunner);
     await addScopeCommand.down(queryRunner);
   };
