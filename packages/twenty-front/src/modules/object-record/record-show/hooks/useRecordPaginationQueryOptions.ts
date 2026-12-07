@@ -1,3 +1,4 @@
+import { type WatchQueryFetchPolicy } from '@apollo/client';
 import { useParams } from 'react-router-dom';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -12,9 +13,11 @@ import { useQueryVariablesFromParentView } from '@/views/hooks/useQueryVariables
 export const useRecordPaginationQueryOptions = ({
   objectNameSingular: propsObjectNameSingular,
   objectRecordId: propsObjectRecordId,
+  currentRecordFetchPolicy,
 }: {
   objectNameSingular: string;
   objectRecordId: string;
+  currentRecordFetchPolicy?: WatchQueryFetchPolicy;
 }) => {
   const {
     objectNameSingular: paramObjectNameSingular,
@@ -57,6 +60,7 @@ export const useRecordPaginationQueryOptions = ({
     objectNameSingular,
     recordGqlFields: { ...orderByGqlFields, deletedAt: true },
     withSoftDeleted: true,
+    fetchPolicy: currentRecordFetchPolicy,
   });
 
   return (direction: 'previous' | 'next') =>

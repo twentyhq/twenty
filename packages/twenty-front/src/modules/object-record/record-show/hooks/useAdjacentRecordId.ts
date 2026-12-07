@@ -15,6 +15,8 @@ export const useAdjacentRecordId = ({
   const getQueryOptions = useRecordPaginationQueryOptions({
     objectNameSingular,
     objectRecordId,
+    // The cursor encodes the sort values, and the cache keeps the old cursor when the record is edited
+    currentRecordFetchPolicy: 'network-only',
   });
   const { listQuery, adjacentQuery, isCurrentRecordLoading } =
     getQueryOptions(direction);
