@@ -45,7 +45,7 @@ describe('getSearchObjectRank', () => {
     });
   });
 
-  it('weighs notes and tasks down', () => {
+  it('weighs notes and tasks down, with their priority', () => {
     expect(getSearchObjectRank(buildStandardObject('note'))).toEqual({
       weight: 0.7,
       priorityRank: 2,
@@ -56,14 +56,14 @@ describe('getSearchObjectRank', () => {
     });
   });
 
-  it('weighs other standard objects down the most', () => {
+  it('weighs other standard objects like notes and tasks, with no priority', () => {
     for (const nameSingular of [
       'workspaceMember',
       'inboxThread',
       'constructor',
     ]) {
       expect(getSearchObjectRank(buildStandardObject(nameSingular))).toEqual({
-        weight: 0.5,
+        weight: 0.7,
         priorityRank: 0,
       });
     }

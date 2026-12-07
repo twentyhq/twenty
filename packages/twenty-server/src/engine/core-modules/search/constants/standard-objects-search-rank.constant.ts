@@ -15,6 +15,6 @@ export const CUSTOM_OBJECT_SEARCH_RANK: SearchObjectRank = {
 };
 
 export const OTHER_STANDARD_OBJECT_SEARCH_RANK: SearchObjectRank = {
-  weight: 0.5,
+  weight: 0.7,
   priorityRank: 0,
 };
