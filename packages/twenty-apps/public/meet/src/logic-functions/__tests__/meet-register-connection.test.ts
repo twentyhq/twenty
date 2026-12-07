@@ -2,7 +2,7 @@ import { getConnection } from 'twenty-sdk/logic-function';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { meetRegisterConnectionHandler } from 'src/logic-functions/meet-register-connection';
-import { claimExistingMeetEventSubscription } from 'src/logic-functions/utils/claim-existing-meet-event-subscription.util';
+import { claimMeetEventSubscription } from 'src/logic-functions/utils/claim-meet-event-subscription.util';
 import { ensureMeetEventSubscriptionOrThrow } from 'src/logic-functions/utils/ensure-meet-event-subscription-or-throw.util';
 import { findMeetEventSubscription } from 'src/logic-functions/utils/find-meet-event-subscription.util';
 import { storeMeetConnectionSubscription } from 'src/logic-functions/utils/store-meet-connection-subscription.util';
@@ -15,8 +15,8 @@ vi.mock(
 );
 
 vi.mock(
-  'src/logic-functions/utils/claim-existing-meet-event-subscription.util',
-  () => ({ claimExistingMeetEventSubscription: vi.fn() }),
+  'src/logic-functions/utils/claim-meet-event-subscription.util',
+  () => ({ claimMeetEventSubscription: vi.fn() }),
 );
 
 vi.mock(
@@ -32,7 +32,6 @@ vi.mock(
 const PUBSUB_TOPIC = 'projects/twenty/topics/meet';
 const SUBSCRIPTION = { name: 'subscriptions/first' };
 const EXISTING_SUBSCRIPTION = { name: 'subscriptions/existing' };
-const CONTEXT = { workspaceId: 'workspace-id' };
 
 describe('meetRegisterConnectionHandler', () => {
   beforeEach(() => {
@@ -47,7 +46,6 @@ describe('meetRegisterConnectionHandler', () => {
     vi.mocked(ensureMeetEventSubscriptionOrThrow).mockResolvedValue(
       SUBSCRIPTION,
     );
-    vi.mocked(claimExistingMeetEventSubscription).mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -56,10 +54,9 @@ describe('meetRegisterConnectionHandler', () => {
 
   it('should subscribe to the events of the connected Google account', async () => {
     await expect(
-      meetRegisterConnectionHandler(
-        { connectedAccountId: 'connected-account-id' },
-        CONTEXT,
-      ),
+      meetRegisterConnectionHandler({
+        connectedAccountId: 'connected-account-id',
+      }),
     ).resolves.toEqual({
       success: true,
       subscriptionName: 'subscriptions/first',
@@ -72,7 +69,7 @@ describe('meetRegisterConnectionHandler', () => {
       accessToken: 'token',
       googleUserId: '1234567890',
     });
-    expect(claimExistingMeetEventSubscription).not.toHaveBeenCalled();
+    expect(claimMeetEventSubscription).not.toHaveBeenCalled();
     expect(
       ensureMeetEventSubscriptionOrThrow,
     ).toHaveBeenCalledExactlyOnceWith({
@@ -96,21 +93,17 @@ describe('meetRegisterConnectionHandler', () => {
     );
 
     await expect(
-      meetRegisterConnectionHandler(
-        { connectedAccountId: 'connected-account-id' },
-        CONTEXT,
-      ),
+      meetRegisterConnectionHandler({
+        connectedAccountId: 'connected-account-id',
+      }),
     ).resolves.toEqual({
       success: true,
       subscriptionName: 'subscriptions/first',
     });
 
-    expect(
-      claimExistingMeetEventSubscription,
-    ).toHaveBeenCalledExactlyOnceWith({
-      subscriptionName: 'subscriptions/existing',
-      workspaceId: 'workspace-id',
-    });
+    expect(claimMeetEventSubscription).toHaveBeenCalledExactlyOnceWith(
+      'subscriptions/existing',
+    );
     expect(
       ensureMeetEventSubscriptionOrThrow,
     ).toHaveBeenCalledExactlyOnceWith({
@@ -129,50 +122,32 @@ describe('meetRegisterConnectionHandler', () => {
   });
 
   it('should leave alone a subscription that another workspace owns', async () => {
-    vi.mocked(findMeetEventSubscription).mockResolvedValue(
-      EXISTING_SUBSCRIPTION,
-    );
-    vi.mocked(claimExistingMeetEventSubscription).mockResolvedValue(false);
-
-    await expect(
-      meetRegisterConnectionHandler(
-        { connectedAccountId: 'connected-account-id' },
-        CONTEXT,
-      ),
-    ).resolves.toMatchObject({ success: true, skipped: expect.any(String) });
-
-    expect(ensureMeetEventSubscriptionOrThrow).not.toHaveBeenCalled();
-    expect(storeMeetConnectionSubscription).not.toHaveBeenCalled();
-  });
-
-  it('should fail when the subscription cannot be claimed', async () => {
-    const claimError = new Error('Server is unavailable');
+    const claimError = new Error('Key is claimed by another workspace');
 
     vi.mocked(findMeetEventSubscription).mockResolvedValue(
       EXISTING_SUBSCRIPTION,
     );
-    vi.mocked(claimExistingMeetEventSubscription).mockRejectedValueOnce(
+    vi.mocked(claimMeetEventSubscription).mockRejectedValueOnce(
       claimError,
     );
 
     await expect(
-      meetRegisterConnectionHandler(
-        { connectedAccountId: 'connected-account-id' },
-        CONTEXT,
-      ),
+      meetRegisterConnectionHandler({
+        connectedAccountId: 'connected-account-id',
+      }),
     ).rejects.toBe(claimError);
 
     expect(ensureMeetEventSubscriptionOrThrow).not.toHaveBeenCalled();
+    expect(storeMeetConnectionSubscription).not.toHaveBeenCalled();
   });
 
   it('should fail when the Pub/Sub topic is not configured', async () => {
     vi.stubEnv('GOOGLE_MEET_PUBSUB_TOPIC', '');
 
     await expect(
-      meetRegisterConnectionHandler(
-        { connectedAccountId: 'connected-account-id' },
-        CONTEXT,
-      ),
+      meetRegisterConnectionHandler({
+        connectedAccountId: 'connected-account-id',
+      }),
     ).rejects.toMatchObject({ code: 'PUBSUB_TOPIC_NOT_CONFIGURED' });
 
     expect(getConnection).not.toHaveBeenCalled();
@@ -186,17 +161,16 @@ describe('meetRegisterConnectionHandler', () => {
     });
 
     await expect(
-      meetRegisterConnectionHandler(
-        { connectedAccountId: 'connected-account-id' },
-        CONTEXT,
-      ),
+      meetRegisterConnectionHandler({
+        connectedAccountId: 'connected-account-id',
+      }),
     ).rejects.toMatchObject({ code: 'ACCOUNT_NOT_IDENTIFIED' });
 
     expect(findMeetEventSubscription).not.toHaveBeenCalled();
   });
 
   it('should refuse a hook without connection', async () => {
-    await expect(meetRegisterConnectionHandler({}, CONTEXT)).resolves.toEqual({
+    await expect(meetRegisterConnectionHandler({})).resolves.toEqual({
       success: false,
       error: 'Invalid Google Meet connection hook',
     });
