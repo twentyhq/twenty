@@ -42,7 +42,6 @@ export const resolveApplicationGrantRoleId = ({
     return grantRoleId;
   }
 
-  // The requested role can be wider than what the admin approved, so a missing grant denies
   logger.warn(
     `Application ${flatApplication.id} has no grant role in workspace ${workspaceId}, it is denied`,
   );
