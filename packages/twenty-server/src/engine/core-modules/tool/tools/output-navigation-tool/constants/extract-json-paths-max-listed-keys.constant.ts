@@ -1,1 +1,0 @@
-export const EXTRACT_JSON_PATHS_MAX_LISTED_KEYS = 30;

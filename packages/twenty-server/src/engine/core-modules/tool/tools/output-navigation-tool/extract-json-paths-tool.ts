@@ -6,6 +6,7 @@ import { FileService } from 'src/engine/core-modules/file/services/file.service'
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_DEPTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-depth.constant';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_ITEMS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-items.constant';
 import { ExtractJsonPathsInputZodSchema } from 'src/engine/core-modules/tool/tools/output-navigation-tool/extract-json-paths-tool.schema';
+import { buildUnresolvedJsonPathsError } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/build-unresolved-json-paths-error.util';
 import {
   extractJsonPath,
   JsonPathError,
@@ -115,9 +116,7 @@ export class ExtractJsonPathsTool implements Tool {
       return {
         success: false,
         message: 'Could not resolve any path',
-        error: `Could not resolve any path. ${unresolvedResults
-          .map(({ path, error }) => `${path}: ${error}`)
-          .join(' ')}`,
+        error: buildUnresolvedJsonPathsError(unresolvedResults),
         result: { results },
       };
     }
