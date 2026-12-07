@@ -1,18 +1,39 @@
 import { act, renderHook } from '@testing-library/react';
 
 import { useChipSelection } from '@/ui/input/hooks/useChipSelection';
+import { useChipSelectionKeyDown } from '@/ui/input/hooks/useChipSelectionKeyDown';
+import { useChipSelectionNavigation } from '@/ui/input/hooks/useChipSelectionNavigation';
 import { type ChipSelectionKeyDownResult } from '@/ui/input/types/ChipSelectionKeyDownResult';
 
 const setup = (initialChipKeys: string[]) => {
   const onRemoveChipIndices = jest.fn();
 
   const view = renderHook(
-    ({ chipKeys }: { chipKeys: string[] }) =>
-      useChipSelection({
+    ({ chipKeys }: { chipKeys: string[] }) => {
+      const chipSelection = useChipSelection({
         chipKeys,
         getChipLabel: (chipKey) => `Chip ${chipKey}`,
         onRemoveChipIndices,
-      }),
+      });
+      const chipSelectionNavigation = useChipSelectionNavigation({
+        chipKeys,
+        selectionFocusIndex: chipSelection.selectionFocusIndex,
+        selectionAnchorIndex: chipSelection.selectionAnchorIndex,
+        selectChipRange: chipSelection.selectChipRange,
+        clearChipSelection: chipSelection.clearChipSelection,
+      });
+      const { handleChipSelectionKeyDown } = useChipSelectionKeyDown({
+        chipKeys,
+        selectedChipIndices: chipSelection.selectedChipIndices,
+        selectionFocusIndex: chipSelection.selectionFocusIndex,
+        clearChipSelection: chipSelection.clearChipSelection,
+        removeSelectedChips: chipSelection.removeSelectedChips,
+        moveChipSelection: chipSelectionNavigation.moveChipSelection,
+        extendChipSelection: chipSelectionNavigation.extendChipSelection,
+      });
+
+      return { ...chipSelection, handleChipSelectionKeyDown };
+    },
     { initialProps: { chipKeys: initialChipKeys } },
   );
 
@@ -48,7 +69,7 @@ const setup = (initialChipKeys: string[]) => {
   return { view, onRemoveChipIndices, pressKey };
 };
 
-describe('useChipSelection', () => {
+describe('chip selection hooks', () => {
   it('should select the last chip on the first Backspace and remove it on the second', () => {
     const { view, onRemoveChipIndices, pressKey } = setup(['a', 'b']);
 
