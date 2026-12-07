@@ -1,0 +1,178 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+
+import {
+  buildCallFieldCollisionRenameUpdates,
+  buildCallObjectCollisionRenameUpdates,
+} from 'src/database/commands/upgrade-version-command/2-67/utils/build-call-metadata-collision-renames.util';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+
+const NOW = '2026-12-07T00:00:00.000Z';
+
+describe('call metadata collision renames', () => {
+  it('renames a custom object occupying the call name', () => {
+    const collidingObject = {
+      universalIdentifier: 'custom-object',
+      nameSingular: 'call',
+      namePlural: 'calls',
+      labelSingular: 'Call',
+      labelPlural: 'Calls',
+    } as FlatObjectMetadata;
+
+    expect(
+      buildCallObjectCollisionRenameUpdates({
+        flatObjectMetadataMaps: {
+          byUniversalIdentifier: { 'custom-object': collidingObject },
+        },
+        now: NOW,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        universalIdentifier: 'custom-object',
+        nameSingular: 'callOld',
+        namePlural: 'callsOld',
+        labelSingular: 'Call (Old)',
+        labelPlural: 'Calls (Old)',
+        isLabelSyncedWithName: false,
+        updatedAt: NOW,
+      }),
+    ]);
+  });
+
+  it('skips old names that are already taken', () => {
+    const collidingObject = {
+      universalIdentifier: 'custom-object',
+      nameSingular: 'callTarget',
+      namePlural: 'callTargets',
+      labelSingular: 'Call target',
+      labelPlural: 'Call targets',
+    } as FlatObjectMetadata;
+    const previousObject = {
+      universalIdentifier: 'previous-object',
+      nameSingular: 'callTargetOld',
+      namePlural: 'callTargetsOld',
+      labelSingular: 'Previous',
+      labelPlural: 'Previous',
+    } as FlatObjectMetadata;
+
+    expect(
+      buildCallObjectCollisionRenameUpdates({
+        flatObjectMetadataMaps: {
+          byUniversalIdentifier: {
+            'custom-object': collidingObject,
+            'previous-object': previousObject,
+          },
+        },
+        now: NOW,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        universalIdentifier: 'custom-object',
+        nameSingular: 'callTargetOld2',
+        namePlural: 'callTargetsOld2',
+      }),
+    ]);
+  });
+
+  it('does not rename the standard call objects or unrelated objects', () => {
+    const standardCall = {
+      universalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,
+      nameSingular: 'call',
+      namePlural: 'calls',
+    } as FlatObjectMetadata;
+    const unrelatedObject = {
+      universalIdentifier: 'unrelated-object',
+      nameSingular: 'callback',
+      namePlural: 'callbacks',
+    } as FlatObjectMetadata;
+
+    expect(
+      buildCallObjectCollisionRenameUpdates({
+        flatObjectMetadataMaps: {
+          byUniversalIdentifier: {
+            standard: standardCall,
+            'unrelated-object': unrelatedObject,
+          },
+        },
+        now: NOW,
+      }),
+    ).toEqual([]);
+  });
+
+  it('renames only a conflicting field on the same parent object', () => {
+    const collidingField = {
+      universalIdentifier: 'custom-field',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.person.universalIdentifier,
+      name: 'callParticipants',
+      label: 'Call log',
+    } as FlatFieldMetadata;
+    const sameNameOnAnotherObject = {
+      universalIdentifier: 'other-object-field',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.company.universalIdentifier,
+      name: 'callParticipants',
+      label: 'Unrelated',
+    } as FlatFieldMetadata;
+
+    expect(
+      buildCallFieldCollisionRenameUpdates({
+        flatFieldMetadataMaps: {
+          byUniversalIdentifier: {
+            'custom-field': collidingField,
+            'other-object-field': sameNameOnAnotherObject,
+          },
+        },
+        now: NOW,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        universalIdentifier: 'custom-field',
+        name: 'callParticipantsOld',
+        label: 'Call log (Old)',
+        isLabelSyncedWithName: false,
+        updatedAt: NOW,
+      }),
+    ]);
+  });
+
+  it('renames a custom call field on call recordings', () => {
+    const collidingField = {
+      universalIdentifier: 'custom-field',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.callRecording.universalIdentifier,
+      name: 'call',
+      label: 'Call',
+    } as FlatFieldMetadata;
+
+    expect(
+      buildCallFieldCollisionRenameUpdates({
+        flatFieldMetadataMaps: {
+          byUniversalIdentifier: { 'custom-field': collidingField },
+        },
+        now: NOW,
+      }),
+    ).toEqual([
+      expect.objectContaining({ name: 'callOld', label: 'Call (Old)' }),
+    ]);
+  });
+
+  it('does not rename the standard call fields themselves', () => {
+    const standardField = {
+      universalIdentifier:
+        STANDARD_OBJECTS.person.fields.callTargets.universalIdentifier,
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.person.universalIdentifier,
+      name: 'callTargets',
+    } as FlatFieldMetadata;
+
+    expect(
+      buildCallFieldCollisionRenameUpdates({
+        flatFieldMetadataMaps: {
+          byUniversalIdentifier: { standard: standardField },
+        },
+        now: NOW,
+      }),
+    ).toEqual([]);
+  });
+});
