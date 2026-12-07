@@ -1,7 +1,7 @@
 import type { LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-function-config';
-import type { PostPermissionsApprovalHandler } from '@/sdk/define/logic-functions/post-permissions-approval-payload-type';
+import type { PermissionsApprovalHandler } from '@/sdk/define/logic-functions/permissions-approval-payload-type';
 
-export type PostPermissionsApprovalLogicFunctionConfig = Omit<
+export type PermissionsApprovalLogicFunctionConfig = Omit<
   LogicFunctionConfig,
   | 'cronTriggerSettings'
   | 'databaseEventTriggerSettings'
@@ -11,5 +11,5 @@ export type PostPermissionsApprovalLogicFunctionConfig = Omit<
   | 'workflowActionTriggerSettings'
   | 'handler'
 > & {
-  handler: PostPermissionsApprovalHandler;
+  handler: PermissionsApprovalHandler;
 };

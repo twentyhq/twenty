@@ -18,7 +18,7 @@ jest.setTimeout(240000);
 const APPLICATION_UNIVERSAL_IDENTIFIER = randomUUID();
 const REQUESTED_ROLE_UNIVERSAL_IDENTIFIER = randomUUID();
 const POST_INSTALL_UNIVERSAL_IDENTIFIER = randomUUID();
-const POST_PERMISSIONS_APPROVAL_UNIVERSAL_IDENTIFIER = randomUUID();
+const PERMISSIONS_APPROVAL_UNIVERSAL_IDENTIFIER = randomUUID();
 
 const NOTHING_REQUESTED: GrantApprovalRoleRequest = {
   recordsPermissions: { objects: [] },
@@ -67,8 +67,8 @@ const installVersionWithHooks = async ({
         name: 'post-install',
       }),
       buildHookLogicFunction({
-        universalIdentifier: POST_PERMISSIONS_APPROVAL_UNIVERSAL_IDENTIFIER,
-        name: 'post-permissions-approval',
+        universalIdentifier: PERMISSIONS_APPROVAL_UNIVERSAL_IDENTIFIER,
+        name: 'permissions-approval',
       }),
     ],
     applicationOverrides: {
@@ -76,8 +76,8 @@ const installVersionWithHooks = async ({
         universalIdentifier: POST_INSTALL_UNIVERSAL_IDENTIFIER,
         shouldRunOnVersionUpgrade: true,
       },
-      postPermissionsApprovalLogicFunction: {
-        universalIdentifier: POST_PERMISSIONS_APPROVAL_UNIVERSAL_IDENTIFIER,
+      permissionsApprovalLogicFunction: {
+        universalIdentifier: PERMISSIONS_APPROVAL_UNIVERSAL_IDENTIFIER,
       },
     },
   });
@@ -150,7 +150,7 @@ describe('Application lifecycle hooks around a grant approval', () => {
     ]);
   });
 
-  it('runs the post-permissions-approval hook with what the approval added', async () => {
+  it('runs the permissions approval hook with what the approval added', async () => {
     const { errors } = await approveApplicationPendingPermissions({
       applicationId,
       applicationVersion: '2.0.0',

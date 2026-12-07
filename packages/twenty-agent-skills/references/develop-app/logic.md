@@ -262,18 +262,18 @@ Handlers receive `PostInstallPayload` (`{ previousVersion?: string; newVersion: 
 
 ## Permissions Approval Hook
 
-Use `definePostPermissionsApprovalLogicFunction` for work that needs access an upgrade requested but the workspace has not approved yet, such as a backfill over an object the app could not read before. It runs once a member approves the pending permissions, with that access in place.
+Use `definePermissionsApprovalLogicFunction` for work that needs access an upgrade requested but the workspace has not approved yet, such as a backfill over an object the app could not read before. It runs once a member approves the pending permissions, with that access in place.
 
-Permissions approval hook files live alongside other logic functions (typically `src/logic-functions/post-permissions-approval.ts`). Kebab-case filename, one export per file.
+Permissions approval hook files live alongside other logic functions (typically `src/logic-functions/permissions-approval.ts`). Kebab-case filename, one export per file.
 
 It only runs after an approval: a fresh install, an upgrade with nothing pending and dev sync never run it, so keep the same work in the post-install hook for those cases. It always runs asynchronously with retries, and a failure never undoes the approval.
 
-Handlers receive `PostPermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` lists only what the approval added, in the role manifest vocabulary (`recordsPermissions.allRecords`, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `settings`, `permissionFlagUniversalIdentifiers`); see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
+Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` lists only what the approval added, in the role manifest vocabulary (`recordsPermissions.allRecords`, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `settings`, `permissionFlagUniversalIdentifiers`); see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
 
 Invoke locally:
 
 ```bash
-twenty app exec --post-permissions-approval
+twenty app exec --permissions-approval
 ```
 
 ## Uninstall Hook

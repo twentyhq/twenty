@@ -142,7 +142,7 @@ describe('twenty app exec', () => {
     [],
     ['--name', 'helloWorld', '--pre-install'],
     ['--post-install', '--uninstall-hook'],
-    ['--uninstall-hook', '--post-permissions-approval'],
+    ['--uninstall-hook', '--permissions-approval'],
     ['--name', ''],
     ['--universal-identifier', 'invalid'],
     ['--universal-identifier', 'bbbbbbbb-bbbb-1bbb-8bbb-bbbbbbbbbbbb'],
@@ -235,11 +235,7 @@ describe('twenty app exec', () => {
     ['--post-install', undefined, 'postInstallLogicFunction'],
     ['--pre-install', undefined, 'preInstallLogicFunction'],
     ['--uninstall-hook', undefined, 'uninstallLogicFunction'],
-    [
-      '--post-permissions-approval',
-      undefined,
-      'postPermissionsApprovalLogicFunction',
-    ],
+    ['--permissions-approval', undefined, 'permissionsApprovalLogicFunction'],
   ])(
     'supports selector %s without installing or uninstalling the app',
     async (flag, value, hook) => {

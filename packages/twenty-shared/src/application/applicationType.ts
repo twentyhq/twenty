@@ -1,5 +1,5 @@
 import { type HealthCheckLogicFunctionApplicationManifest } from '@/application/healthCheckLogicFunctionApplicationType';
-import { type PostPermissionsApprovalLogicFunctionApplicationManifest } from '@/application/postPermissionsApprovalLogicFunctionApplicationType';
+import { type PermissionsApprovalLogicFunctionApplicationManifest } from '@/application/permissionsApprovalLogicFunctionApplicationType';
 import { type PostInstallLogicFunctionApplicationManifest } from '@/application/postInstallLogicFunctionApplicationType';
 import { type PreInstallLogicFunctionApplicationManifest } from '@/application/preInstallLogicFunctionApplicationType';
 import { type SettingsFrontComponentApplicationManifest } from '@/application/settingsFrontComponentApplicationType';
@@ -43,7 +43,7 @@ export type ApplicationManifest = SyncableEntityOptions & {
   postInstallLogicFunction?: PostInstallLogicFunctionApplicationManifest;
   preInstallLogicFunction?: PreInstallLogicFunctionApplicationManifest;
   uninstallLogicFunction?: UninstallLogicFunctionApplicationManifest;
-  postPermissionsApprovalLogicFunction?: PostPermissionsApprovalLogicFunctionApplicationManifest;
+  permissionsApprovalLogicFunction?: PermissionsApprovalLogicFunctionApplicationManifest;
   healthCheckLogicFunction?: HealthCheckLogicFunctionApplicationManifest;
   settingsFrontComponent?: SettingsFrontComponentApplicationManifest;
   frontComponentSharedDependencies?: FrontComponentSharedDependenciesManifest;

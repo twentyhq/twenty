@@ -22,11 +22,11 @@ export type ApprovedPermissions = {
   permissionFlagUniversalIdentifiers: string[];
 };
 
-export type PostPermissionsApprovalPayload = {
+export type PermissionsApprovalPayload = {
   approvedVersion: string;
   approvedPermissions: ApprovedPermissions;
 };
 
-export type PostPermissionsApprovalHandler = (
-  payload: PostPermissionsApprovalPayload,
+export type PermissionsApprovalHandler = (
+  payload: PermissionsApprovalPayload,
 ) => any | Promise<any>;

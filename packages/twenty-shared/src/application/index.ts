@@ -296,8 +296,8 @@ export type {
   PermissionFlagPermissionType,
   PermissionFlagManifest,
 } from './permissionFlagManifestType';
+export type { PermissionsApprovalLogicFunctionApplicationManifest } from './permissionsApprovalLogicFunctionApplicationType';
 export type { PostInstallLogicFunctionApplicationManifest } from './postInstallLogicFunctionApplicationType';
-export type { PostPermissionsApprovalLogicFunctionApplicationManifest } from './postPermissionsApprovalLogicFunctionApplicationType';
 export type { PreInstallLogicFunctionApplicationManifest } from './preInstallLogicFunctionApplicationType';
 export type { RecordEventTriggerManifestAction } from './recordEventTriggerManifestActionType';
 export type { RecordEventTriggerManifestSettings } from './recordEventTriggerManifestSettingsType';

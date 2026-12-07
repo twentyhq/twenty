@@ -20,9 +20,9 @@ export type {
   ApprovedPermissions,
   ApprovedRecordsPermission,
   ApprovedSettingsPermission,
-  PostPermissionsApprovalHandler,
-  PostPermissionsApprovalPayload,
-} from '@/sdk/define/logic-functions/post-permissions-approval-payload-type';
+  PermissionsApprovalHandler,
+  PermissionsApprovalPayload,
+} from '@/sdk/define/logic-functions/permissions-approval-payload-type';
 
 export type {
   UninstallHandler,

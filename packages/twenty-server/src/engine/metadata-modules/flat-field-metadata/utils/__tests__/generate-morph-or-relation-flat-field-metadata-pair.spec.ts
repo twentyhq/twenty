@@ -45,7 +45,7 @@ const MOCK_FLAT_APPLICATION: FlatApplication = {
   healthCheckLogicFunctionId: null,
   isUserHealthCheckEnabled: false,
   uninstallLogicFunctionId: null,
-  postPermissionsApprovalLogicFunctionId: null,
+  permissionsApprovalLogicFunctionId: null,
   uninstallHookCompletedForRequestedAt: null,
   canBeUninstalled: false,
   autoUpgrade: false,

@@ -56,7 +56,7 @@ import {
   type PageLayoutManifest,
   type PageLayoutTabManifest,
   type PermissionFlagManifest,
-  type PostPermissionsApprovalLogicFunctionApplicationManifest,
+  type PermissionsApprovalLogicFunctionApplicationManifest,
   type PostInstallLogicFunctionApplicationManifest,
   type PreInstallLogicFunctionApplicationManifest,
   type UninstallLogicFunctionApplicationManifest,
@@ -147,7 +147,7 @@ export const buildManifest = async (
     [];
   const uninstallLogicFunctions: UninstallLogicFunctionApplicationManifest[] =
     [];
-  const postPermissionsApprovalLogicFunctions: PostPermissionsApprovalLogicFunctionApplicationManifest[] =
+  const permissionsApprovalLogicFunctions: PermissionsApprovalLogicFunctionApplicationManifest[] =
     [];
   const healthCheckLogicFunctions: HealthCheckLogicFunctionApplicationManifest[] =
     [];
@@ -438,10 +438,8 @@ export const buildManifest = async (
           });
         }
 
-        if (
-          targetFunctionName === 'definePostPermissionsApprovalLogicFunction'
-        ) {
-          postPermissionsApprovalLogicFunctions.push({
+        if (targetFunctionName === 'definePermissionsApprovalLogicFunction') {
+          permissionsApprovalLogicFunctions.push({
             universalIdentifier: extract.config.universalIdentifier,
           });
         }
@@ -703,9 +701,9 @@ export const buildManifest = async (
     errors.push('Only one uninstall logic function is allowed per application');
   }
 
-  if (postPermissionsApprovalLogicFunctions.length > 1) {
+  if (permissionsApprovalLogicFunctions.length > 1) {
     errors.push(
-      'Only one post permissions approval logic function is allowed per application',
+      'Only one permissions approval logic function is allowed per application',
     );
   }
 
@@ -792,10 +790,10 @@ export const buildManifest = async (
             ...(uninstallLogicFunctions.length >= 1
               ? { uninstallLogicFunction: uninstallLogicFunctions[0] }
               : {}),
-            ...(postPermissionsApprovalLogicFunctions.length >= 1
+            ...(permissionsApprovalLogicFunctions.length >= 1
               ? {
-                  postPermissionsApprovalLogicFunction:
-                    postPermissionsApprovalLogicFunctions[0],
+                  permissionsApprovalLogicFunction:
+                    permissionsApprovalLogicFunctions[0],
                 }
               : {}),
             ...(isDefined(healthCheckLogicFunction)
