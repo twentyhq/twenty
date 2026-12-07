@@ -1003,11 +1003,12 @@ The domain is compared as written, so lowercase the address first.
 </Note>
 
 <Note>
-  **Install hooks** — pre-install, post-install, and uninstall handlers — share
-  this runtime but are declared with their own define functions and don't take
-  trigger settings. See [Install
+  **Install hooks** — pre-install, post-install, permissions approval, and
+  uninstall handlers — share this runtime but are declared with their own
+  define functions and don't take trigger settings. See [Install
   Hooks](/developers/extend/apps/config/install-hooks) for
-  `definePreInstallLogicFunction`, `definePostInstallLogicFunction`, and
+  `definePreInstallLogicFunction`, `definePostInstallLogicFunction`,
+  `definePostPermissionsApprovalLogicFunction`, and
   `defineUninstallLogicFunction`.
 </Note>
 
