@@ -3,6 +3,10 @@ import { type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledFadeIn = styled.div`
+  &:empty {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     &[data-is-animated] {
       animation: ai-chat-fade-in
