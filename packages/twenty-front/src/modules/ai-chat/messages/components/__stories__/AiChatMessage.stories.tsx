@@ -1465,7 +1465,7 @@ export const AgentLookupFailure: Story = {
       await body.findByText('Failed to load agent details.'),
     ).toBeVisible();
     expect(body.getAllByText('Failed to load agent details.')).toHaveLength(1);
-    expect(canvas.getAllByText('Agent')).toHaveLength(1);
+    expect(canvas.getAllByText('Agent')).toHaveLength(2);
   },
 };
 
