@@ -21,7 +21,7 @@ export class AgentChatShareCommandVisibilityService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
 
-  async hideOnRuleAccess({
+  async hideOnRuleAccessOrThrow({
     workspaceId,
     isDryRun,
   }: {

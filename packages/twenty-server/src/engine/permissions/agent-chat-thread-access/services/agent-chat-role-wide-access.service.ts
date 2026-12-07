@@ -49,7 +49,7 @@ export class AgentChatRoleWideAccessService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
 
-  async revoke({
+  async revokeOrThrow({
     workspaceId,
     isDryRun,
   }: {
@@ -111,7 +111,7 @@ export class AgentChatRoleWideAccessService {
       });
     }
 
-    await this.runOperations({
+    await this.runOperationsOrThrow({
       workspaceId,
       operationsByApplication,
       isDryRun,
@@ -185,7 +185,7 @@ export class AgentChatRoleWideAccessService {
     return operations;
   }
 
-  private async runOperations({
+  private async runOperationsOrThrow({
     workspaceId,
     operationsByApplication,
     isDryRun,

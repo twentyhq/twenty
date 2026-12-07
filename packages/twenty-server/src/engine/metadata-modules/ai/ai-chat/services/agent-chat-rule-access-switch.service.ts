@@ -33,13 +33,13 @@ export class AgentChatRuleAccessSwitchService {
       workspaceId,
       isDryRun,
     });
-    await this.shareCommandVisibilityService.hideOnRuleAccess({
+    await this.shareCommandVisibilityService.hideOnRuleAccessOrThrow({
       workspaceId,
       isDryRun,
     });
 
     if (isDryRun) {
-      await this.agentChatRoleWideAccessService.revoke({
+      await this.agentChatRoleWideAccessService.revokeOrThrow({
         workspaceId,
         isDryRun,
       });
@@ -50,7 +50,10 @@ export class AgentChatRuleAccessSwitchService {
     await this.agentChatThreadRuleSyncService.writeRulesBeforeSwitch(
       workspaceId,
     );
-    await this.agentChatRoleWideAccessService.revoke({ workspaceId, isDryRun });
+    await this.agentChatRoleWideAccessService.revokeOrThrow({
+      workspaceId,
+      isDryRun,
+    });
     await this.featureFlagService.upsertWorkspaceFeatureFlag({
       workspaceId,
       featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
