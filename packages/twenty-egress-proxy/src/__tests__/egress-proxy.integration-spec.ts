@@ -22,7 +22,7 @@ const RUN_IDENTITY = {
   logicFunctionId: 'logic-function-id',
 };
 
-describe('createEgressProxyServer', () => {
+describe('Egress proxy (integration)', () => {
   let privateKey: CryptoKey;
   let proxyServer: Server;
   let proxyPort: number;
