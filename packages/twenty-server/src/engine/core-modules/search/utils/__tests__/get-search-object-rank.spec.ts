@@ -69,11 +69,11 @@ describe('getSearchObjectRank', () => {
     }
   });
 
-  it('gives custom objects the company rank whatever their name', () => {
+  it('gives custom objects full weight, ranked below opportunities on ties, whatever their name', () => {
     for (const nameSingular of ['account', 'note', 'constructor']) {
       expect(getSearchObjectRank(buildCustomObject(nameSingular))).toEqual({
         weight: 1,
-        priorityRank: 4,
+        priorityRank: 2,
       });
     }
   });
