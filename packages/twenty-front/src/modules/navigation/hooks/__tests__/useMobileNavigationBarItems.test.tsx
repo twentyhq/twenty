@@ -28,8 +28,8 @@ jest.mock(
   '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention',
   () => ({
     useNavigationMenuChatAttention: () => ({
-      getTabChatAttention: (tabId: string | null) =>
-        tabId === null || tabId === 'sales-tab' ? 'needs-input' : null,
+      getTabChatAttentionLevel: (tabId: string | null) =>
+        tabId === null || tabId === 'sales-tab' ? 'RED' : 'NONE',
     }),
   }),
 );
@@ -143,8 +143,8 @@ describe('useMobileNavigationBarItems', () => {
     expect(
       result.current.items.find(({ name }) => name === 'tab-sales-tab'),
     ).toMatchObject({
-      label: 'Sales, needs your input',
-      attention: 'needs-input',
+      label: 'Sales, needs your attention',
+      attentionLevel: 'RED',
       hasDividerAfter: true,
     });
 
@@ -162,11 +162,11 @@ describe('useMobileNavigationBarItems', () => {
 
     expect(getHomeItem('/home')).toMatchObject({
       label: 'Home',
-      attention: null,
+      attentionLevel: 'NONE',
     });
     expect(getHomeItem('/objects/people')).toMatchObject({
-      label: 'Home, needs your input',
-      attention: 'needs-input',
+      label: 'Home, needs your attention',
+      attentionLevel: 'RED',
     });
   });
 
@@ -181,7 +181,7 @@ describe('useMobileNavigationBarItems', () => {
 
     expect(
       result.current.items.find(({ name }) => name === 'tab-sales-tab'),
-    ).toMatchObject({ label: 'Sales', attention: null });
+    ).toMatchObject({ label: 'Sales', attentionLevel: 'NONE' });
   });
 
   it('labels an unnamed sidebar tab "Tab"', () => {

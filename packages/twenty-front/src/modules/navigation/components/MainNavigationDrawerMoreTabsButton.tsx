@@ -1,10 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useState } from 'react';
+import {
+  getLoudestInboxAttentionLevel,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconChevronUp, IconPlus, IconSettings } from 'twenty-ui/icon';
 
-import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
@@ -36,7 +39,7 @@ type MainNavigationDrawerMoreTabsButtonProps = {
   isExpanded: boolean;
   shouldShowTooltip: boolean;
   isLabelHidden: boolean;
-  getTabAttention: (tabId: string) => InboxChatAttention | null;
+  getTabAttentionLevel: (tabId: string) => InboxAttentionLevel;
 };
 
 export const MainNavigationDrawerMoreTabsButton = ({
@@ -49,7 +52,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
   isExpanded,
   shouldShowTooltip,
   isLabelHidden,
-  getTabAttention,
+  getTabAttentionLevel,
 }: MainNavigationDrawerMoreTabsButtonProps) => {
   const { t } = useLingui();
   const { switchNavigationDrawerTab, switchToNavigationMenuTab } =
@@ -80,10 +83,9 @@ export const MainNavigationDrawerMoreTabsButton = ({
   const isActive =
     hiddenTabs.some((tab) => tab.id === activeTabId) ||
     (isSettingsInMenu && isSettingsActive);
-  const attention =
-    hiddenTabs
-      .map((tab) => getTabAttention(tab.id))
-      .find((tabAttention) => isDefined(tabAttention)) ?? null;
+  const attentionLevel = getLoudestInboxAttentionLevel(
+    hiddenTabs.map((tab) => getTabAttentionLevel(tab.id)),
+  );
 
   return (
     <DropdownRoot
@@ -129,9 +131,9 @@ export const MainNavigationDrawerMoreTabsButton = ({
               isLabelHidden={isLabelHidden}
               onClick={() => {}}
               iconAccessory={
-                isDefined(attention) && (
+                attentionLevel !== 'NONE' && (
                   <StyledNavigationDrawerAttentionDot
-                    data-attention={attention}
+                    data-attention-level={attentionLevel}
                     aria-hidden="true"
                   />
                 )

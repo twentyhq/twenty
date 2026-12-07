@@ -8,7 +8,7 @@ export const StyledNavigationDrawerAttentionDot = styled(
 )`
   background: ${themeCssVariables.color.red};
 
-  &[data-attention='unread'] {
+  &[data-attention-level='GRAY'] {
     background: ${themeCssVariables.font.color.tertiary};
   }
 `;
