@@ -14,6 +14,8 @@ const toText = (displayValue: FieldDisplayValue): string => {
       return displayValue.text;
     case 'boolean':
       return displayValue.value ? 'Yes' : 'No';
+    case 'links':
+      return displayValue.links.map(({ label }) => label).join(', ');
     case 'tags':
       return displayValue.tags.map(({ label }) => label).join(', ');
     case 'records':

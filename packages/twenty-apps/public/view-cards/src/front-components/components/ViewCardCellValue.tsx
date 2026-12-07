@@ -1,9 +1,11 @@
-import styled from '@emotion/styled';
 import { useTranslate } from 'twenty-sdk/front-component';
-import { IconCheck, IconX } from 'twenty-ui/icon';
+import {
+  AutoLinkText,
+  BooleanValue,
+  ChipLink,
+} from 'twenty-ui/components/data-display';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
-import { THEME_COMMON, themeCssVariables } from 'twenty-ui/theme';
 import { parseThemeColor } from 'twenty-ui/utilities';
 
 import { ViewCardOverflowList } from 'src/front-components/components/ViewCardOverflowList';
@@ -15,12 +17,6 @@ type ViewCardCellValueProps = {
   displayValue: FieldDisplayValue;
 };
 
-const StyledBoolean = styled.span`
-  align-items: center;
-  display: flex;
-  gap: ${() => themeCssVariables.spacing[1]};
-`;
-
 export const ViewCardCellValue = ({ displayValue }: ViewCardCellValueProps) => {
   const { t } = useTranslate();
 
@@ -28,17 +24,29 @@ export const ViewCardCellValue = ({ displayValue }: ViewCardCellValueProps) => {
     case 'empty':
       return null;
     case 'text':
-      return <OverflowingTextWithTooltip text={displayValue.text} />;
+      return (
+        <OverflowingTextWithTooltip
+          text={<AutoLinkText>{displayValue.text}</AutoLinkText>}
+          tooltipContent={displayValue.text}
+        />
+      );
     case 'boolean':
       return (
-        <StyledBoolean>
-          {displayValue.value ? (
-            <IconCheck size={THEME_COMMON.icon.size.sm} />
-          ) : (
-            <IconX size={THEME_COMMON.icon.size.sm} />
-          )}
-          {displayValue.value ? t('True') : t('False')}
-        </StyledBoolean>
+        <BooleanValue
+          value={displayValue.value}
+          trueLabel={t('True')}
+          falseLabel={t('False')}
+        />
+      );
+    case 'links':
+      return (
+        <ViewCardOverflowList
+          items={displayValue.links.map((link) => (
+            <ChipLink key={link.href} href={link.href}>
+              {link.label}
+            </ChipLink>
+          ))}
+        />
       );
     case 'tags':
       return (
