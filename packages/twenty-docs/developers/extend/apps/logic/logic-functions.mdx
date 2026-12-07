@@ -640,7 +640,6 @@ const handler = async (
 | `workspaceMemberId` | `string \| null` | The same person as a workspace member record, which is what you link records to.                |
 | `retryCount`        | `number`         | `0` on the first attempt. See [Background jobs](/developers/extend/apps/logic/background-jobs). |
 | `maxRetries`        | `number`         | Upper bound on application-requested retries.                                                   |
-| `authorizedConnectionIds` | `string[]` | Connection ids a workflow step's [connection inputs](/developers/extend/apps/logic/connections) were checked against when saved; empty outside workflow steps. Read them through `getAuthorizedConnection`. |
 
 `userWorkspaceId` and `workspaceMemberId` are `null` when nobody triggered the run: cron schedules, install hooks and unauthenticated webhooks have no person behind them. They are also `null` when the person has no workspace member record, or theirs has been deleted.
 

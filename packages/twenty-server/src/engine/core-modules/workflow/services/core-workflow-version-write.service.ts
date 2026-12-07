@@ -16,7 +16,6 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
-import { CoreWorkflowStepConnectionInputService } from 'src/engine/core-modules/workflow/services/core-workflow-step-connection-input.service';
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -68,7 +67,6 @@ export class CoreWorkflowVersionWriteService {
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly workflowSchemaWorkspaceService: WorkflowSchemaWorkspaceService,
-    private readonly coreWorkflowStepConnectionInputService: CoreWorkflowStepConnectionInputService,
   ) {}
 
   private async runCoreWorkflowMigration({
@@ -143,31 +141,14 @@ export class CoreWorkflowVersionWriteService {
     expectedVersion,
     trigger,
     steps: callerSteps,
-    requesterUserWorkspaceId = null,
-    isCopyOfSavedSteps = false,
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
     expectedVersion: Pick<WorkflowVersionEntity, 'triggers' | 'steps'>;
     trigger: WorkflowTrigger | null;
     steps: WorkflowAction[] | null;
-    requesterUserWorkspaceId?: string | null;
-    // Steps copied from a saved version keep the connections approved when they were saved
-    isCopyOfSavedSteps?: boolean;
   }): Promise<CoreWorkflowVersionContent> {
-    let versionedSteps = ensureWorkflowStepsTipTapSchemaVersion(callerSteps);
-
-    if (!isCopyOfSavedSteps) {
-      versionedSteps =
-        await this.coreWorkflowStepConnectionInputService.approveConnectionInputsOrThrow(
-          {
-            workspaceId,
-            previousSteps: expectedVersion.steps ?? null,
-            steps: versionedSteps,
-            requesterUserWorkspaceId,
-          },
-        );
-    }
+    const versionedSteps = ensureWorkflowStepsTipTapSchemaVersion(callerSteps);
 
     await this.assertContentIsNotMalformed({
       workspaceId,

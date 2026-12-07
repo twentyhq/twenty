@@ -28,7 +28,6 @@ import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/c
 import { CoreWorkflowLifecycleWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service';
 import { CoreWorkflowVersionMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-version-mutation.workspace-service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -118,30 +117,26 @@ export class CoreWorkflowVersionMutationResolver {
   @Mutation(() => WorkflowVersionStepChangesDTO)
   async createCoreWorkflowVersionStep(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
     @Args('input') input: CreateCoreWorkflowVersionStepInput,
   ): Promise<WorkflowVersionStepChangesDTO> {
     return this.coreWorkflowVersionMutationWorkspaceService.createStep({
       workspaceId,
+
       input,
-      requesterUserWorkspaceId: userWorkspaceId ?? null,
     });
   }
 
   @Mutation(() => WorkflowActionDTO)
   async updateCoreWorkflowVersionStep(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
     @Args('input')
     { coreWorkflowVersionId, step }: UpdateCoreWorkflowVersionStepInput,
   ): Promise<WorkflowActionDTO> {
     return this.coreWorkflowVersionMutationWorkspaceService.updateStep({
       workspaceId,
+
       coreWorkflowVersionId,
       step,
-      requesterUserWorkspaceId: userWorkspaceId ?? null,
     });
   }
 

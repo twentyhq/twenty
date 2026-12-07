@@ -492,7 +492,6 @@ describe('LocalDriver.execute', () => {
         workspaceId: 'workspace-id',
         userWorkspaceId: null,
         workspaceMemberId: null,
-        authorizedConnectionIds: [],
       },
       timeoutMs: 10_000,
     });
@@ -565,7 +564,6 @@ describe('LocalDriver.execute', () => {
         workspaceId: 'workspace-id',
         userWorkspaceId: null,
         workspaceMemberId: null,
-        authorizedConnectionIds: [],
       },
       env: {
         TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['api.twenty.com']),
@@ -630,7 +628,6 @@ describe('LocalDriver.execute', () => {
           workspaceId: 'workspace-id',
           userWorkspaceId: null,
           workspaceMemberId: null,
-          authorizedConnectionIds: [],
         },
         timeoutMs: 10_000,
       });

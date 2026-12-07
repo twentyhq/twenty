@@ -62,11 +62,9 @@ export class CoreWorkflowVersionMutationWorkspaceService {
   async createStep({
     workspaceId,
     input,
-    requesterUserWorkspaceId,
   }: {
     workspaceId: string;
     input: CreateCoreWorkflowVersionStepInput;
-    requesterUserWorkspaceId: string | null;
   }): Promise<WorkflowVersionStepChangesDTO> {
     const {
       coreWorkflowVersionId,
@@ -112,7 +110,6 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         expectedVersion: coreWorkflowVersion,
         trigger: updatedTrigger ?? null,
         steps: updatedSteps,
-        requesterUserWorkspaceId,
       });
 
     return computeWorkflowVersionStepChanges({
@@ -170,7 +167,6 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         expectedVersion: coreWorkflowVersion,
         trigger: updatedTrigger ?? null,
         steps: updatedSteps,
-        isCopyOfSavedSteps: true,
       });
 
     return computeWorkflowVersionStepChanges({
@@ -185,12 +181,10 @@ export class CoreWorkflowVersionMutationWorkspaceService {
     workspaceId,
     coreWorkflowVersionId,
     step,
-    requesterUserWorkspaceId,
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
     step: WorkflowAction;
-    requesterUserWorkspaceId: string | null;
   }): Promise<WorkflowActionDTO> {
     const { coreWorkflowVersion, trigger, steps } =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
@@ -242,7 +236,6 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         expectedVersion: coreWorkflowVersion,
         trigger,
         steps: updatedSteps,
-        requesterUserWorkspaceId,
       });
 
     return (
@@ -574,7 +567,6 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         expectedVersion: existingDraft,
         trigger: triggerToCopy,
         steps: versionToCopy.steps,
-        isCopyOfSavedSteps: true,
       });
 
       return this.findCoreVersionDTOOrThrow({

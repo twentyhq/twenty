@@ -8,6 +8,5 @@ export const workflowLogicFunctionActionSettingsSchema =
       logicFunctionId: z.string(),
       logicFunctionInput: z.record(z.string(), z.any()),
     }),
-    approvedConnectionIds: z.array(z.string()).optional(),
     ...expectedOutputSchemaShape,
   });

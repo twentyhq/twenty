@@ -121,7 +121,6 @@ type ExecutionArgs = {
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
   withheldServerVariableNames?: string[];
-  authorizedConnectionIds?: string[];
 };
 
 type ExecutionAdmissionOptions = {
@@ -196,7 +195,6 @@ export class LogicFunctionExecutorService {
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
     withheldServerVariableNames?: string[];
-    authorizedConnectionIds?: string[];
   } & ExecutionAdmissionOptions): Promise<LogicFunctionExecuteResult> {
     const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
       await this.getFlatEntitiesOrThrow({
@@ -401,7 +399,6 @@ export class LogicFunctionExecutorService {
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
-    authorizedConnectionIds = [],
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
     const { envVariables, secretValues } = await this.getExecutionEnvVariables({
       workspaceId,
@@ -441,7 +438,6 @@ export class LogicFunctionExecutorService {
       retry,
       userId,
       userWorkspaceId,
-      authorizedConnectionIds,
     });
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
@@ -629,18 +625,15 @@ export class LogicFunctionExecutorService {
     retry,
     userId,
     userWorkspaceId,
-    authorizedConnectionIds,
   }: {
     workspaceId: string;
     retry: LogicFunctionRetryContext;
     userId: string | undefined;
     userWorkspaceId: string | undefined;
-    authorizedConnectionIds: string[];
   }): Promise<LogicFunctionExecutionContext> {
     return {
       ...retry,
       workspaceId,
-      authorizedConnectionIds,
       userWorkspaceId: userWorkspaceId ?? null,
       workspaceMemberId: isDefined(userId)
         ? await this.resolveWorkspaceMemberId({ workspaceId, userId })

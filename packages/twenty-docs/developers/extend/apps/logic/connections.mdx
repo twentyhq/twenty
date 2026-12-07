@@ -571,24 +571,13 @@ const inputSchema: InputJsonSchema = {
 };
 ```
 
-The workflow builder shows it as a list of this app's connections the member can use: their own and those shared with the workspace. Twenty checks the chosen id when the step is saved and rejects another member's personal connection, a connection of another app or provider, and variables. The step then keeps that account in every run, scheduled and record-triggered runs included.
-
-In the handler, read it with `getAuthorizedConnection` rather than `getConnection`. `getConnection` returns any connection of the app, while `getAuthorizedConnection` only returns one the step was saved with, one shared with the workspace, or one owned by the member running the function, and throws `AppConnectionNotAuthorizedError` otherwise:
+The workflow builder shows it as a list of this app's connections the member can use: their own and those shared with the workspace. The step stores the chosen connection id, so the handler receives it as the input value:
 
 ```ts
-import {
-  getAuthorizedConnection,
-  type LogicFunctionExecutionContext,
-} from 'twenty-sdk/logic-function';
+import { getConnection } from 'twenty-sdk/logic-function';
 
-const handler = async (
-  input: { sender: string; message: string },
-  context: LogicFunctionExecutionContext,
-) => {
-  const connection = await getAuthorizedConnection({
-    connectionId: input.sender,
-    context,
-  });
+const handler = async (input: { sender: string; message: string }) => {
+  const connection = await getConnection(input.sender);
 
   // Use connection.accessToken to send the message.
 };
