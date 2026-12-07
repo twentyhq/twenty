@@ -329,7 +329,6 @@ export class StreamAgentChatJob {
             threadMemberIds: getAgentChatThreadMemberIds(finish.threadBefore),
           });
 
-        // the activity event below starts the web push, which reads the mentions written here
         if (
           isAiChatInboxEnabled &&
           isNonEmptyArray(mentionedWorkspaceMemberIds)
