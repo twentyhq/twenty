@@ -170,10 +170,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
 
   it('forgets the tab the full page kept from an earlier visit', () => {
     const { result } = renderNavigateToRecordPage({
-      currentRoutedPath: getAppPath(AppPath.RecordShowPage, {
-        objectNameSingular: StandardObjectNameSingular.Company,
-        objectRecordId: RECORD_ID,
-      }),
+      currentRoutedPath: `/object/${StandardObjectNameSingular.Company}/${RECORD_ID}`,
     });
 
     act(() => {
