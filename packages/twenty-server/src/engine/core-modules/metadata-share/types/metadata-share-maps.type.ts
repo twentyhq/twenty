@@ -1,5 +1,9 @@
+type UserWorkspaceId = string;
+type MetadataName = string;
+type MetadataId = string;
+
 export type MetadataShareMaps = {
   metadataIdsByUserWorkspaceIdAndMetadataName: Partial<
-    Record<string, Partial<Record<string, string[]>>>
+    Record<UserWorkspaceId, Partial<Record<MetadataName, MetadataId[]>>>
   >;
 };
