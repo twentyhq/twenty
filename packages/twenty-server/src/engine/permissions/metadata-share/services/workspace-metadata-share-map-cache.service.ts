@@ -12,7 +12,7 @@ import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/t
 import { type WorkspaceCacheRowsRequirement } from 'src/engine/workspace-cache/types/workspace-cache-rows-requirement.type';
 
 const METADATA_SHARE_ROWS_REQUIREMENT = {
-  metadataShare: ['metadataName', 'entityId', 'principalType', 'principalId'],
+  metadataShare: ['metadataName', 'metadataId', 'principalType', 'principalId'],
 } as const satisfies WorkspaceCacheRowsRequirement;
 
 @Injectable()
@@ -25,21 +25,21 @@ export class WorkspaceMetadataShareMapCacheService extends WorkspaceCacheProvide
   }: WorkspaceCacheProviderContext<
     typeof METADATA_SHARE_ROWS_REQUIREMENT
   >): MetadataShareMaps {
-    const entityIdsByUserWorkspaceIdAndMetadataName: MetadataShareMaps['entityIdsByUserWorkspaceIdAndMetadataName'] =
+    const metadataIdsByUserWorkspaceIdAndMetadataName: MetadataShareMaps['metadataIdsByUserWorkspaceIdAndMetadataName'] =
       {};
 
     for (const {
       metadataName,
-      entityId,
+      metadataId,
       principalType,
       principalId,
     } of rows.metadataShare) {
       switch (principalType) {
         case MetadataSharePrincipalType.USER_WORKSPACE: {
-          const entityIdsByMetadataName =
-            (entityIdsByUserWorkspaceIdAndMetadataName[principalId] ??= {});
+          const metadataIdsByMetadataName =
+            (metadataIdsByUserWorkspaceIdAndMetadataName[principalId] ??= {});
 
-          (entityIdsByMetadataName[metadataName] ??= []).push(entityId);
+          (metadataIdsByMetadataName[metadataName] ??= []).push(metadataId);
           break;
         }
         default:
@@ -47,6 +47,6 @@ export class WorkspaceMetadataShareMapCacheService extends WorkspaceCacheProvide
       }
     }
 
-    return { entityIdsByUserWorkspaceIdAndMetadataName };
+    return { metadataIdsByUserWorkspaceIdAndMetadataName };
   }
 }

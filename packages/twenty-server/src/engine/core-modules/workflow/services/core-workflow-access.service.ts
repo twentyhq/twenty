@@ -40,7 +40,7 @@ export class CoreWorkflowAccessService {
   findCoreWorkflowIdsSharedWithCaller(
     workspaceId: string,
   ): Promise<ReadonlySet<string>> {
-    return this.metadataShareReachService.findEntityIdsSharedWithCaller({
+    return this.metadataShareReachService.findMetadataIdsSharedWithCaller({
       workspaceId,
       metadataName: ShareableMetadataName.WORKFLOW,
     });

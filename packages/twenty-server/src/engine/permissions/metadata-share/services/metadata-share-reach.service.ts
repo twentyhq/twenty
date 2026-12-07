@@ -18,7 +18,7 @@ export class MetadataShareReachService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  async findEntityIdsSharedWithCaller({
+  async findMetadataIdsSharedWithCaller({
     workspaceId,
     metadataName,
   }: {
@@ -44,7 +44,7 @@ export class MetadataShareReachService {
       ]);
 
     return new Set(
-      metadataShareMaps.entityIdsByUserWorkspaceIdAndMetadataName[
+      metadataShareMaps.metadataIdsByUserWorkspaceIdAndMetadataName[
         authContext.userWorkspaceId
       ]?.[metadataName] ?? [],
     );
