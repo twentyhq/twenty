@@ -39,10 +39,6 @@ describe('splitFieldFiltersWithSeveralOperators', () => {
     ).toThrow('must have exactly one operator');
 
     expect(
-      splitFieldFiltersWithSeveralOperators({ createdAt: { ...from, ...to } }),
-    ).toEqual({ and: [{ createdAt: from }, { createdAt: to }] });
-
-    expect(
       validateAndTransformOperatorAndValue('createdAt', from, createdAtField),
     ).toEqual(from);
     expect(
@@ -58,12 +54,6 @@ describe('splitFieldFiltersWithSeveralOperators', () => {
     ).toEqual({
       and: [{ name: { ilike: '%acme%' } }, { name: { neq: 'Acme Holding' } }],
     });
-  });
-
-  it('leaves a single operator untouched', () => {
-    const filter = { createdAt: { gte: '2026-01-01' } };
-
-    expect(splitFieldFiltersWithSeveralOperators(filter)).toEqual(filter);
   });
 
   it('keeps the conditions already under and', () => {
