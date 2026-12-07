@@ -339,7 +339,7 @@ export class CoreWorkflowAccessService {
     }
   }
 
-  private assertLoadedCoreWorkflowsAreVisibleOrThrow({
+  assertLoadedCoreWorkflowsAreVisibleOrThrow({
     coreWorkflows,
   }: {
     coreWorkflows: Pick<

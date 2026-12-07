@@ -989,6 +989,56 @@ describe('core workflow visibility (e2e)', () => {
     });
   });
 
+  describe('a workflow made private since the workflow maps were cached', () => {
+    let newlyPrivateCoreWorkflowId: string;
+    let newlyPrivateCoreWorkflowVersionId: string;
+
+    const setIsPrivateWithoutInvalidatingCache = (isPrivate: boolean) =>
+      global.testDataSource.query(
+        `UPDATE core."workflow" SET "isPrivate" = $2 WHERE id = $1`,
+        [newlyPrivateCoreWorkflowId, isPrivate],
+      );
+
+    beforeAll(async () => {
+      ({
+        coreWorkflowId: newlyPrivateCoreWorkflowId,
+        coreWorkflowVersionId: newlyPrivateCoreWorkflowVersionId,
+      } = await createCoreWorkflow({ name: 'Newly Private Workflow' }));
+
+      // Like a change another instance made
+      await setIsPrivateWithoutInvalidatingCache(true);
+    });
+
+    afterAll(async () => {
+      if (isDefined(newlyPrivateCoreWorkflowId)) {
+        await setIsPrivateWithoutInvalidatingCache(false);
+        await deleteCoreWorkflows({
+          coreWorkflowIds: [newlyPrivateCoreWorkflowId],
+        });
+      }
+    });
+
+    it('refuses its version to another member', async () => {
+      const response = await asOtherMember(CORE_WORKFLOW_VERSION_BY_ID_QUERY, {
+        coreWorkflowVersionId: newlyPrivateCoreWorkflowVersionId,
+      });
+
+      expect(response.body.data?.coreWorkflowVersionById ?? null).toBeNull();
+    });
+
+    it('still lets its creator read its version', async () => {
+      const response = await workflowGraphqlRequest(
+        CORE_WORKFLOW_VERSION_BY_ID_QUERY,
+        { coreWorkflowVersionId: newlyPrivateCoreWorkflowVersionId },
+      );
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.coreWorkflowVersionById).toMatchObject({
+        id: newlyPrivateCoreWorkflowVersionId,
+      });
+    });
+  });
+
   // Activating a manual trigger writes a workspace-wide command menu item carrying the workflow name.
   describe('a workflow with an active manual trigger', () => {
     let manualCoreWorkflowId: string;

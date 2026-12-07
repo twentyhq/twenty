@@ -137,14 +137,21 @@ export class CoreWorkflowVersionListService {
       workspaceId,
       {
         where: { id: coreWorkflowId },
-        select: { id: true, workspaceWorkflowId: true, applicationId: true },
+        select: {
+          id: true,
+          workspaceWorkflowId: true,
+          applicationId: true,
+          isPrivate: true,
+          createdByUserWorkspaceId: true,
+        },
       },
     );
 
     if (
+      !isDefined(coreWorkflow) ||
       !canCallerReachApplication({
         callingApplication: callerApplication,
-        applicationId: coreWorkflow?.applicationId,
+        applicationId: coreWorkflow.applicationId,
         operation: 'read',
         workspaceCustomApplicationId,
       })
@@ -152,9 +159,9 @@ export class CoreWorkflowVersionListService {
       return null;
     }
 
-    await this.coreWorkflowAccessService.assertCoreWorkflowsAreAccessibleOrThrow(
-      { workspaceId, coreWorkflowIds: [coreWorkflowId] },
-    );
+    this.coreWorkflowAccessService.assertLoadedCoreWorkflowsAreVisibleOrThrow({
+      coreWorkflows: [coreWorkflow],
+    });
 
     const coreWorkflowVersionsInCreationOrder =
       await this.coreWorkflowVersionRepository.find(workspaceId, {
@@ -173,7 +180,7 @@ export class CoreWorkflowVersionListService {
       coreWorkflowId,
       label: buildCoreWorkflowVersionLabel(versionRank),
       status: coreWorkflowVersion.status,
-      workspaceWorkflowId: coreWorkflow?.workspaceWorkflowId ?? null,
+      workspaceWorkflowId: coreWorkflow.workspaceWorkflowId,
       trigger: coreWorkflowVersion.triggers?.[0] ?? null,
       steps: coreWorkflowVersion.steps ?? null,
       createdAt: coreWorkflowVersion.createdAt.toISOString(),
