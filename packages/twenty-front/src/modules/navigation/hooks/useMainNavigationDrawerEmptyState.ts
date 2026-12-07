@@ -3,6 +3,7 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
+import { useIsEveryNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsEveryNavigationMenuTabHidden';
 import { useIsNavigationMenuContainerEmpty } from '@/navigation-menu-item/display/hooks/useIsNavigationMenuContainerEmpty';
 import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
 import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
@@ -19,6 +20,7 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 export const useMainNavigationDrawerEmptyState = () => {
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
   const activeNavigationMenuTabId = activeNavigationMenuTab?.id ?? null;
+  const isEveryTabHidden = useIsEveryNavigationMenuTabHidden();
   const isActiveTabEmpty = useIsNavigationMenuContainerEmpty(
     activeNavigationMenuTabId,
   );
@@ -62,12 +64,16 @@ export const useMainNavigationDrawerEmptyState = () => {
     isCustomizableSidebarEnabled &&
     areNavigationMenuItemsLoaded &&
     !isLayoutCustomizationModeEnabled &&
-    isTabContentEmptyAfterRules;
+    (isEveryTabHidden || isTabContentEmptyAfterRules);
 
   const getEmptyStateReason =
     (): MainNavigationDrawerEmptyStateReason | null => {
       if (!shouldShowEmptyState) {
         return null;
+      }
+
+      if (isEveryTabHidden) {
+        return 'hidden-tab';
       }
 
       const isTabContentEmptyBeforeRules = isNavigationMenuTabContentEmpty({
