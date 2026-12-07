@@ -7,7 +7,7 @@ const buildMembers = (count: number) =>
   }));
 
 describe('buildThreadMembersSection', () => {
-  it('lists each member with their mention reference', () => {
+  it('lists each member with their mention', () => {
     const section = buildThreadMembersSection({
       members: buildMembers(2),
       canMention: true,
@@ -15,9 +15,9 @@ describe('buildThreadMembersSection', () => {
 
     expect(section).toContain('2 workspace members are in this conversation.');
     expect(section).toContain(
-      '"reference":"[[record:workspaceMember:member-1:Member 1]]"',
+      '"mention":"[[record:workspaceMember:member-1:@Member 1]]"',
     );
-    expect(section).toContain('To mention someone');
+    expect(section).toContain('A mention notifies that person');
     expect(section).not.toContain('more are not listed');
   });
 
@@ -32,13 +32,14 @@ describe('buildThreadMembersSection', () => {
     expect(section).toContain('7 more are not listed.');
   });
 
-  it('leaves out the mention instructions when mentions are off', () => {
+  it('lists the members without mentions when mentions are off', () => {
     const section = buildThreadMembersSection({
       members: buildMembers(2),
       canMention: false,
     });
 
     expect(section).toContain('"name":"Member 1"');
-    expect(section).not.toContain('To mention someone');
+    expect(section).not.toContain('"mention"');
+    expect(section).not.toContain('A mention notifies that person');
   });
 });

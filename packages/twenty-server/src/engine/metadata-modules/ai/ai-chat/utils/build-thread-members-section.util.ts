@@ -1,10 +1,11 @@
 import { formatRecordReference } from 'twenty-shared/ai';
 
+import { AGENT_CHAT_MENTION_DISPLAY_NAME_PREFIX } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-mention-display-name-prefix.constant';
 import { AGENT_CHAT_THREAD_MEMBERS_PROMPT_LIMIT } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-members-prompt-limit.constant';
 import { type AgentChatThreadMember } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-member.type';
 
 const MENTION_INSTRUCTIONS =
-  'To mention someone, write their reference in your reply exactly as given; they get notified. You may use these references even though no tool returned them. Mention someone only when you need their attention, and never the current sender.';
+  'A mention notifies that person: write it exactly as given, only when you need their attention, and never for the current sender. Naming a member in plain text, or with a regular record reference, notifies no one.';
 
 export const buildThreadMembersSection = ({
   members,
@@ -15,14 +16,18 @@ export const buildThreadMembersSection = ({
 }): string => {
   const listedMembers = members
     .slice(0, AGENT_CHAT_THREAD_MEMBERS_PROMPT_LIMIT)
-    .map((member) => ({
-      ...member,
-      reference: formatRecordReference({
-        objectNameSingular: 'workspaceMember',
-        recordId: member.workspaceMemberId,
-        displayName: member.name,
-      }),
-    }));
+    .map((member) =>
+      canMention
+        ? {
+            ...member,
+            mention: formatRecordReference({
+              objectNameSingular: 'workspaceMember',
+              recordId: member.workspaceMemberId,
+              displayName: `${AGENT_CHAT_MENTION_DISPLAY_NAME_PREFIX}${member.name}`,
+            }),
+          }
+        : member,
+    );
   const unlistedCount = members.length - listedMembers.length;
 
   return `
