@@ -15,7 +15,6 @@ type AiChatMessageAuthorHeaderProps = {
   metadata: ExtendedUIMessage['metadata'];
   createdAt?: Date | string;
   status?: ReactNode;
-  isAvatarAnimated?: boolean;
 };
 
 export const AiChatMessageAuthorHeader = ({
@@ -24,7 +23,6 @@ export const AiChatMessageAuthorHeader = ({
   metadata,
   createdAt,
   status,
-  isAvatarAnimated,
 }: AiChatMessageAuthorHeaderProps) => {
   const aiChatMessageAuthorLookup = useAtomStateValue(
     aiChatMessageAuthorLookupSelector,
@@ -38,12 +36,7 @@ export const AiChatMessageAuthorHeader = ({
     <AiChatMessageAuthorResolver author={author}>
       {(resolvedAuthor) => (
         <ChatMessageHeader
-          avatar={
-            <AiChatMessageAuthorAvatar
-              author={resolvedAuthor}
-              isAnimated={isAvatarAnimated}
-            />
-          }
+          avatar={<AiChatMessageAuthorAvatar author={resolvedAuthor} />}
           name={resolvedAuthor.name}
           ignoreMessageHoverOnName={
             resolvedAuthor.type === 'builtInAssistant' ||
