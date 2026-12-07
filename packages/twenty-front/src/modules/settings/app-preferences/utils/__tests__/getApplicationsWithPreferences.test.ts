@@ -80,6 +80,7 @@ const buildUserConnectionProvider = ({
 }) => ({
   __typename: 'ApplicationConnectionProvider' as const,
   id: `${applicationId}-connection-provider-id`,
+  universalIdentifier: `${applicationId}-connection-provider-universal-identifier`,
   applicationId,
   type: 'oauth',
   name: 'linear',

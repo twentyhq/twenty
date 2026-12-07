@@ -140,7 +140,7 @@ export class CoreWorkflowStepConnectionInputService {
       const approvedConnectionIds: string[] = [];
 
       for (const {
-        connectionProviderName,
+        connectionProviderUniversalIdentifier,
         value: connectionId,
       } of getConnectionInputProperties({
         inputSchema: logicFunction.workflowActionTriggerSettings?.inputSchema,
@@ -163,7 +163,7 @@ export class CoreWorkflowStepConnectionInputService {
           workspaceId,
           applicationId: logicFunction.applicationId,
           connectionId,
-          connectionProviderName,
+          connectionProviderUniversalIdentifier,
           requesterUserWorkspaceId,
         });
 
@@ -182,13 +182,13 @@ export class CoreWorkflowStepConnectionInputService {
     workspaceId,
     applicationId,
     connectionId,
-    connectionProviderName,
+    connectionProviderUniversalIdentifier,
     requesterUserWorkspaceId,
   }: {
     workspaceId: string;
     applicationId: string;
     connectionId: string;
-    connectionProviderName: string | undefined;
+    connectionProviderUniversalIdentifier: string | undefined;
     requesterUserWorkspaceId: string | null;
   }): Promise<void> {
     // A variable would resolve to an unchecked id at run time
@@ -226,9 +226,10 @@ export class CoreWorkflowStepConnectionInputService {
       });
     }
 
-    if (!isNonEmptyString(connectionProviderName)) {
+    if (!isNonEmptyString(connectionProviderUniversalIdentifier)) {
       throw buildUnusableConnectionException({
-        message: 'This connection input names no connectionProviderName',
+        message:
+          'This connection input sets no connectionProviderUniversalIdentifier',
       });
     }
 
@@ -238,9 +239,12 @@ export class CoreWorkflowStepConnectionInputService {
         })
       : null;
 
-    if (connectionProvider?.name !== connectionProviderName) {
+    if (
+      connectionProvider?.universalIdentifier !==
+      connectionProviderUniversalIdentifier
+    ) {
       throw buildUnusableConnectionException({
-        message: `Connection ${connectionId} is not a ${connectionProviderName} connection`,
+        message: `Connection ${connectionId} is not a connection of provider ${connectionProviderUniversalIdentifier}`,
       });
     }
   }

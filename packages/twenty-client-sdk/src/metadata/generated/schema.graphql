@@ -667,6 +667,7 @@ type ApplicationConnectionProvider {
   oauth: ApplicationConnectionProviderOAuthConfig
   scope: ConnectionProviderScope!
   type: String!
+  universalIdentifier: String!
 }
 
 type ApplicationConnectionProviderOAuthConfig {

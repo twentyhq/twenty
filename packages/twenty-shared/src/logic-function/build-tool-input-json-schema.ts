@@ -52,7 +52,8 @@ export const buildToolInputJsonSchema = (
 
   const {
     objectUniversalIdentifier: _objectUniversalIdentifier,
-    connectionProviderName: _connectionProviderName,
+    connectionProviderUniversalIdentifier:
+      _connectionProviderUniversalIdentifier,
     multiline: _multiline,
     label: _label,
     items,

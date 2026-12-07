@@ -129,6 +129,7 @@ describe('SettingsApplicationConnectionDetail', () => {
       connectionProviders: [
         {
           id: 'provider-1',
+          universalIdentifier: 'provider-1-universal-identifier',
           applicationId: 'app-1',
           type: 'oauth',
           name: 'google-calendar',

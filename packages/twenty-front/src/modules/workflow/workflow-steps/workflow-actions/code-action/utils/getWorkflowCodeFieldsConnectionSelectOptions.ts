@@ -6,7 +6,7 @@ import { type SelectOption } from 'twenty-ui/primitives/input';
 export const getWorkflowCodeFieldsConnectionSelectOptions = ({
   accounts,
   applicationId,
-  connectionProviderName,
+  connectionProviderUniversalIdentifier,
   connectionProviders,
   selectedConnectionId,
   otherMemberConnectionLabel,
@@ -16,15 +16,18 @@ export const getWorkflowCodeFieldsConnectionSelectOptions = ({
     'id' | 'applicationId' | 'connectionProviderId' | 'name' | 'handle'
   >[];
   applicationId: string;
-  connectionProviderName: string | undefined;
-  connectionProviders: { id: string; name: string }[];
+  connectionProviderUniversalIdentifier: string | undefined;
+  connectionProviders: { id: string; universalIdentifier: string }[];
   selectedConnectionId: string | undefined;
   otherMemberConnectionLabel: string;
 }): SelectOption[] => {
-  const connectionProviderId = isNonEmptyString(connectionProviderName)
+  const connectionProviderId = isNonEmptyString(
+    connectionProviderUniversalIdentifier,
+  )
     ? connectionProviders.find(
         (connectionProvider) =>
-          connectionProvider.name === connectionProviderName,
+          connectionProvider.universalIdentifier ===
+          connectionProviderUniversalIdentifier,
       )?.id
     : undefined;
 

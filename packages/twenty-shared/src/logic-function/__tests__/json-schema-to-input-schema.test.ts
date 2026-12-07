@@ -215,7 +215,7 @@ describe('jsonSchemaToInputSchema', () => {
       properties: {
         sender: {
           type: 'connection',
-          connectionProviderName: 'linkedin',
+          connectionProviderUniversalIdentifier: 'linkedin',
           label: 'Sender',
         },
       },
@@ -223,7 +223,7 @@ describe('jsonSchemaToInputSchema', () => {
 
     expect(result[0]?.properties?.sender).toEqual({
       type: 'connection',
-      connectionProviderName: 'linkedin',
+      connectionProviderUniversalIdentifier: 'linkedin',
       label: 'Sender',
     });
   });

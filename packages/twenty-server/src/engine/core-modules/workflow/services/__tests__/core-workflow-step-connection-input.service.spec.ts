@@ -30,7 +30,7 @@ const LOGIC_FUNCTION = {
             properties: {
               sender: {
                 type: 'connection',
-                connectionProviderName: 'linkedin',
+                connectionProviderUniversalIdentifier: 'linkedin',
               },
             },
           },
@@ -89,18 +89,19 @@ type ConnectedAccountFixture = Pick<
 
 const buildService = ({
   connectedAccount,
-  connectionProviderName = 'linkedin',
+  connectionProviderUniversalIdentifier = 'linkedin',
 }: {
   connectedAccount: ConnectedAccountFixture | null;
-  connectionProviderName?: string;
+  connectionProviderUniversalIdentifier?: string;
 }) => {
   const connectedAccountRepository = {
     findOne: jest.fn().mockResolvedValue(connectedAccount),
   };
   const connectionProviderRepository = {
-    findOne: jest
-      .fn()
-      .mockResolvedValue({ id: 'provider-id', name: connectionProviderName }),
+    findOne: jest.fn().mockResolvedValue({
+      id: 'provider-id',
+      universalIdentifier: connectionProviderUniversalIdentifier,
+    }),
   };
   const flatEntityMapsCacheService = {
     getOrRecomputeManyOrAllFlatEntityMaps: jest
@@ -193,7 +194,7 @@ describe('CoreWorkflowStepConnectionInputService', () => {
     });
     const { service: otherProviderService } = buildService({
       connectedAccount: USER_ACCOUNT,
-      connectionProviderName: 'whatsapp',
+      connectionProviderUniversalIdentifier: 'whatsapp',
     });
 
     for (const service of [unknownAccountService, otherProviderService]) {

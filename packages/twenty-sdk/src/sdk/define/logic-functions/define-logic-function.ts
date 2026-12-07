@@ -124,10 +124,11 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
     inputSchema: config.workflowActionTriggerSettings?.inputSchema,
     input: undefined,
   }).filter(
-    ({ connectionProviderName }) => !isNonEmptyString(connectionProviderName),
+    ({ connectionProviderUniversalIdentifier }) =>
+      !isNonEmptyString(connectionProviderUniversalIdentifier),
   )) {
     errors.push(
-      `Connection input "${propertyPath.join('.')}" must set connectionProviderName`,
+      `Connection input "${propertyPath.join('.')}" must set connectionProviderUniversalIdentifier`,
     );
   }
 

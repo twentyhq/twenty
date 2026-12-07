@@ -68,8 +68,9 @@ const convertProperty = (jsonSchema: InputJsonSchema): InputSchemaProperty => {
     property.objectUniversalIdentifier = jsonSchema.objectUniversalIdentifier;
   }
 
-  if (isNonEmptyString(jsonSchema.connectionProviderName)) {
-    property.connectionProviderName = jsonSchema.connectionProviderName;
+  if (isNonEmptyString(jsonSchema.connectionProviderUniversalIdentifier)) {
+    property.connectionProviderUniversalIdentifier =
+      jsonSchema.connectionProviderUniversalIdentifier;
   }
 
   return property;

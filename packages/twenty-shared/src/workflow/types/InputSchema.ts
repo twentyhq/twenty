@@ -20,7 +20,7 @@ export type InputSchemaProperty = {
   multiline?: boolean;
   label?: string;
   objectUniversalIdentifier?: string;
-  connectionProviderName?: string;
+  connectionProviderUniversalIdentifier?: string;
 };
 
 type Properties = {

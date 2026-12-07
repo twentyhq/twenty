@@ -13,7 +13,7 @@ type WorkflowEditActionConnectionFieldInputProps = {
   label: string;
   connectionId: string | undefined;
   applicationId: string;
-  connectionProviderName: string | undefined;
+  connectionProviderUniversalIdentifier: string | undefined;
   readonly?: boolean;
   onChange: (value: string | null) => void;
 };
@@ -22,7 +22,7 @@ export const WorkflowEditActionConnectionFieldInput = ({
   label,
   connectionId,
   applicationId,
-  connectionProviderName,
+  connectionProviderUniversalIdentifier,
   readonly,
   onChange,
 }: WorkflowEditActionConnectionFieldInputProps) => {
@@ -40,7 +40,7 @@ export const WorkflowEditActionConnectionFieldInput = ({
       options={getWorkflowCodeFieldsConnectionSelectOptions({
         accounts,
         applicationId,
-        connectionProviderName,
+        connectionProviderUniversalIdentifier,
         connectionProviders,
         selectedConnectionId: connectionId,
         otherMemberConnectionLabel: t`Another member's account`,

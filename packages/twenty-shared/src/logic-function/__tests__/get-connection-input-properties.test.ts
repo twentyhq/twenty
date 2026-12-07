@@ -10,7 +10,7 @@ describe('getConnectionInputProperties', () => {
             properties: {
               sender: {
                 type: 'connection',
-                connectionProviderName: 'linkedin',
+                connectionProviderUniversalIdentifier: 'linkedin',
               },
               fallbackSender: { type: 'connection' },
               messageText: { type: 'string' },
@@ -22,12 +22,12 @@ describe('getConnectionInputProperties', () => {
     ).toEqual([
       {
         propertyPath: ['sender'],
-        connectionProviderName: 'linkedin',
+        connectionProviderUniversalIdentifier: 'linkedin',
         value: 'connection-id',
       },
       {
         propertyPath: ['fallbackSender'],
-        connectionProviderName: undefined,
+        connectionProviderUniversalIdentifier: undefined,
         value: undefined,
       },
     ]);
@@ -52,7 +52,7 @@ describe('getConnectionInputProperties', () => {
     ).toEqual([
       {
         propertyPath: ['options', 'sender'],
-        connectionProviderName: undefined,
+        connectionProviderUniversalIdentifier: undefined,
         value: 'connection-id',
       },
     ]);

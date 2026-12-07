@@ -250,6 +250,7 @@ export class ConnectionProviderService {
 
     return providers.map((provider) => ({
       id: provider.id,
+      universalIdentifier: provider.universalIdentifier,
       applicationId: provider.applicationId,
       type: provider.type,
       name: provider.name,

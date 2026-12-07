@@ -22,5 +22,5 @@ export type InputJsonSchema = {
   multiline?: boolean;
   label?: string;
   objectUniversalIdentifier?: string;
-  connectionProviderName?: string;
+  connectionProviderUniversalIdentifier?: string;
 };
