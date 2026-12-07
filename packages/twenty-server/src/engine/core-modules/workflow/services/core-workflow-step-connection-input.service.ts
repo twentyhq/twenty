@@ -84,19 +84,20 @@ export class CoreWorkflowStepConnectionInputService {
         (candidateStep) => candidateStep.id === step.id,
       );
 
-      // Like Send Email: a value the step already holds stays, so other members can edit the rest of the step
-      const previousConnectionIds = new Set(
+      // Like Send Email: a value a field already holds stays, so other members can edit the rest of the step
+      const previousConnectionIdByPath = new Map(
         isDefined(previousStep) &&
           isWorkflowLogicFunctionAction(previousStep) &&
           previousStep.settings.input.logicFunctionId === logicFunctionId
           ? getConnectionInputProperties({
               inputSchema,
               input: previousStep.settings.input.logicFunctionInput,
-            }).map(({ value }) => value)
+            }).map(({ propertyPath, value }) => [propertyPath.join('.'), value])
           : [],
       );
 
       for (const {
+        propertyPath,
         connectionProviderUniversalIdentifier,
         value: connectionId,
       } of getConnectionInputProperties({
@@ -105,7 +106,8 @@ export class CoreWorkflowStepConnectionInputService {
       })) {
         if (
           !isNonEmptyString(connectionId) ||
-          previousConnectionIds.has(connectionId)
+          previousConnectionIdByPath.get(propertyPath.join('.')) ===
+            connectionId
         ) {
           continue;
         }

@@ -27,6 +27,10 @@ const LOGIC_FUNCTION = {
                 type: 'connection',
                 connectionProviderUniversalIdentifier: 'linkedin',
               },
+              fallbackSender: {
+                type: 'connection',
+                connectionProviderUniversalIdentifier: 'whatsapp',
+              },
             },
           },
         },
@@ -247,6 +251,36 @@ describe('CoreWorkflowStepConnectionInputService', () => {
               input: {
                 ...step.settings.input,
                 logicFunctionInput: { options: '{{trigger.options}}' },
+              },
+            },
+          },
+        ],
+        requesterUserWorkspaceId: REQUESTER_ID,
+      }),
+    ).rejects.toBeInstanceOf(WorkflowVersionStepException);
+  });
+
+  it('re-checks a held connection moved to a field of another provider', async () => {
+    const { service } = buildService({ connectedAccount: USER_ACCOUNT });
+    const step = buildStep({ sender: CONNECTION_ID });
+
+    await expect(
+      service.assertConnectionInputsAreUsableOrThrow({
+        workspaceId: WORKSPACE_ID,
+        previousSteps: [step],
+        steps: [
+          {
+            ...step,
+            settings: {
+              ...step.settings,
+              input: {
+                ...step.settings.input,
+                logicFunctionInput: {
+                  options: {
+                    sender: CONNECTION_ID,
+                    fallbackSender: CONNECTION_ID,
+                  },
+                },
               },
             },
           },
