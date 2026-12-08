@@ -77,6 +77,7 @@ export class CompleteViewUpsertService {
     fields,
     filters,
     sorts,
+    scopeFilterIds,
   }: {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
@@ -95,6 +96,7 @@ export class CompleteViewUpsertService {
     fields?: CompleteViewFieldSpec[];
     filters?: CompleteViewFilterSpec[];
     sorts?: CompleteViewSortSpec[];
+    scopeFilterIds?: Set<string>;
   }): Promise<ViewDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -196,6 +198,7 @@ export class CompleteViewUpsertService {
       fields,
       filters,
       sorts,
+      scopeFilterIds,
     });
 
     const allFlatEntityOperationByMetadataName: ViewUpsertFlatEntityOperations =

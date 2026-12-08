@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -54,6 +55,9 @@ export class GetViewFiltersTool extends BaseTool<
           operand: filter.operand,
           value: filter.value,
           subFieldName: filter.subFieldName,
+          ...(isDefined(filter.relationTargetFieldMetadataId) && {
+            relationTargetFieldMetadataId: filter.relationTargetFieldMetadataId,
+          }),
           positionInViewFilterGroup: filter.positionInViewFilterGroup,
         })),
       },

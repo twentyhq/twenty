@@ -64,7 +64,7 @@ export class UpdateViewFilterTool extends BaseTool<
     await this.viewFilterService.assertFilterEditableByTool({
       id: input.id,
       workspaceId,
-      viewType: view?.type,
+      view,
     });
 
     const filter = await this.viewFilterService.updateOne({

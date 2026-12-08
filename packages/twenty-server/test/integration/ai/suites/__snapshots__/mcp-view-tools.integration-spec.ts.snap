@@ -185,6 +185,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 ],
                 "type": "string",
               },
+              "relationTargetFieldMetadataId": {
+                "description": "Target relation field ID for a filter through a related record.",
+                "format": "uuid",
+                "type": "string",
+              },
               "subFieldName": {
                 "description": "Required for composite fields (e.g. "amountMicros" for CURRENCY, "addressCity" for ADDRESS, "firstName" for FULL_NAME).",
                 "type": "string",

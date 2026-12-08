@@ -555,6 +555,46 @@ describe('MCP page layout tools (integration)', () => {
         }),
       ]),
     );
+    const pointOfContact = await findFieldMetadataIdByName({
+      objectMetadataId,
+      fieldName: 'pointOfContact',
+    });
+    const ordinary = await runPageLayoutTool<{ id: string }>({
+      toolName: 'create_view_filter',
+      toolArguments: {
+        viewId: createdViewId,
+        fieldMetadataId: pointOfContact,
+        operand: ViewFilterOperand.IS,
+        value: scope.value,
+      },
+    });
+    await runPageLayoutTool({
+      toolName: 'update_view_filter',
+      toolArguments: { id: ordinary.id, operand: ViewFilterOperand.IS_NOT },
+    });
+    await runPageLayoutTool({
+      toolName: 'delete_view_filter',
+      toolArguments: { id: ordinary.id },
+    });
+    await runPageLayoutTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        id: createdViewId,
+        filters: [
+          {
+            fieldMetadataId: scope.fieldMetadataId,
+            operand: ViewFilterOperand.IS_NOT,
+            value: scope.value,
+          },
+          {
+            fieldMetadataId: pointOfContact,
+            operand: ViewFilterOperand.IS,
+            value: scope.value,
+          },
+        ],
+      },
+    });
+    expect(await readFilters()).toHaveLength(3);
     await runPageLayoutTool({
       toolName: 'upsert_complete_view',
       toolArguments: { id: createdViewId, filters: [] },
@@ -699,13 +739,42 @@ describe('MCP page layout tools (integration)', () => {
           toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
         });
         newViewId = configuration.viewId;
+        const { viewFilters } = await runPageLayoutTool<{
+          viewFilters: {
+            id: string;
+            fieldMetadataId: string;
+            operand: ViewFilterOperand;
+            value: string;
+            relationTargetFieldMetadataId: string;
+          }[];
+        }>({
+          toolName: 'get_view_filters',
+          toolArguments: { viewId: newViewId },
+        });
+        const [scope] = viewFilters;
+        await runPageLayoutTool({
+          toolName: 'upsert_complete_view',
+          toolArguments: {
+            id: newViewId,
+            filters: [
+              {
+                fieldMetadataId: scope.fieldMetadataId,
+                relationTargetFieldMetadataId:
+                  scope.relationTargetFieldMetadataId,
+                operand: scope.operand,
+                value: scope.value,
+              },
+            ],
+          },
+        });
         const { data } = await findViewFilters({
           viewId: newViewId,
           expectToFail: false,
-          gqlFields: 'fieldMetadataId relationTargetFieldMetadataId',
+          gqlFields: 'id fieldMetadataId relationTargetFieldMetadataId',
         });
         expect(data.getViewFilters).toEqual([
           {
+            id: scope.id,
             fieldMetadataId: await fieldId({
               object: target,
               fieldName: filterField,

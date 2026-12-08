@@ -1,12 +1,5 @@
-import {
-  type ViewFilterOperand,
-  type ViewSortDirection,
-} from 'twenty-shared/types';
-import {
-  isCurrentRecordViewFilter,
-  isDefined,
-  isRecordTableWidgetViewType,
-} from 'twenty-shared/utils';
+import { ViewFilterOperand, type ViewSortDirection } from 'twenty-shared/types';
+import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
 
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -30,6 +23,7 @@ export type CompleteViewFilterSpec = {
   operand: ViewFilterOperand;
   value: ViewFilterValue;
   subFieldName?: string;
+  relationTargetFieldMetadataId?: string;
 };
 
 export type CompleteViewSortSpec = {
@@ -43,6 +37,7 @@ type BuildCompleteViewChildrenFlatOperationsArgs = {
   fields?: CompleteViewFieldSpec[];
   filters?: CompleteViewFilterSpec[];
   sorts?: CompleteViewSortSpec[];
+  scopeFilterIds?: Set<string>;
 } & Pick<
   AllFlatEntityMaps,
   | 'flatFieldMetadataMaps'
@@ -73,6 +68,7 @@ export const buildCompleteViewChildrenFlatOperations = ({
   fields,
   filters,
   sorts,
+  scopeFilterIds,
 }: BuildCompleteViewChildrenFlatOperationsArgs): CompleteViewChildrenFlatOperations => {
   const operations: CompleteViewChildrenFlatOperations = {};
 
@@ -111,27 +107,28 @@ export const buildCompleteViewChildrenFlatOperations = ({
       flatEntityId: viewId,
       flatEntityMaps: flatViewMaps,
     });
-    const isWidgetView =
-      isDefined(view) && isRecordTableWidgetViewType(view.type);
     const existingFlatViewFilters = findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityMaps: flatViewFilterMaps,
       flatEntityIds: view?.viewFilterIds ?? [],
     });
-    const protectedFields = new Set(
-      isWidgetView
-        ? existingFlatViewFilters
-            .filter(isCurrentRecordViewFilter)
-            .map((filter) => filter.fieldMetadataId)
-        : [],
+    const scopeFilters = existingFlatViewFilters.filter((filter) =>
+      scopeFilterIds?.has(filter.id),
     );
-    const isProtectedFilter = (
-      filter: Pick<CompleteViewFilterSpec, 'fieldMetadataId' | 'value'>,
-    ) =>
-      protectedFields.has(filter.fieldMetadataId) &&
-      isCurrentRecordViewFilter(filter);
-
     const flatViewFiltersToCreate = filters
-      .filter((filter) => !isProtectedFilter(filter))
+      .filter(
+        (filter) =>
+          !scopeFilters.some(
+            (scope) =>
+              scope.fieldMetadataId === filter.fieldMetadataId &&
+              (scope.relationTargetFieldMetadataId ?? undefined) ===
+                filter.relationTargetFieldMetadataId &&
+              filter.operand === ViewFilterOperand.IS &&
+              isCurrentRecordViewFilter({
+                value: filter.value,
+                isExclusiveSelectionRequired: true,
+              }),
+          ),
+      )
       .map((filter) =>
         fromCreateViewFilterInputToFlatViewFilterToCreate({
           createViewFilterInput: {
@@ -140,6 +137,7 @@ export const buildCompleteViewChildrenFlatOperations = ({
             operand: filter.operand,
             value: filter.value,
             subFieldName: filter.subFieldName,
+            relationTargetFieldMetadataId: filter.relationTargetFieldMetadataId,
           },
           flatApplication,
           flatFieldMetadataMaps,
@@ -151,7 +149,7 @@ export const buildCompleteViewChildrenFlatOperations = ({
     operations.viewFilter = {
       flatEntityToCreate: flatViewFiltersToCreate,
       flatEntityToDelete: existingFlatViewFilters.filter(
-        (filter) => !isProtectedFilter(filter),
+        (filter) => !scopeFilterIds?.has(filter.id),
       ),
       flatEntityToUpdate: [],
     };
