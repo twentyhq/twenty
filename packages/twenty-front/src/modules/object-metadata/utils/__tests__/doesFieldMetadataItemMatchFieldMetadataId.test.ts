@@ -1,7 +1,7 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type FieldMetadataItemRelation } from '@/object-metadata/types/FieldMetadataItemRelation';
-import { doesFieldMetadataItemMatchFieldMetadataId } from '@/object-metadata/utils/doesFieldMetadataItemMatchFieldMetadataId';
 import { RelationType } from '~/generated-metadata/graphql';
+import { doesFieldMetadataItemMatchFieldMetadataId } from 'twenty-shared/utils';
 
 const createRelation = (
   sourceFieldMetadataId: string,

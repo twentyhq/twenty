@@ -1,4 +1,4 @@
-import { hasJunctionTargetFieldId } from '@/object-record/record-field/ui/utils/junction/hasJunctionTargetFieldId';
+import { hasJunctionTargetFieldId } from 'twenty-shared/utils';
 
 describe('hasJunctionTargetFieldId', () => {
   it('should return false for undefined settings', () => {

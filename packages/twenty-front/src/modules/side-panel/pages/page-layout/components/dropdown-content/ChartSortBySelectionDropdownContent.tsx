@@ -2,7 +2,6 @@ import { ChartSettingsDropdownSection } from '@/side-panel/pages/page-layout/com
 import { CHART_SORT_DROPDOWN_PAGE } from '@/side-panel/pages/page-layout/constants/ChartSortDropdownPage';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconCheck } from 'twenty-ui/icon';
-import { findFieldMetadataItemByFieldMetadataId } from '@/object-metadata/utils/findFieldMetadataItemByFieldMetadataId';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 
@@ -17,7 +16,10 @@ import { filterSortOptionsByFieldType } from '@/side-panel/pages/page-layout/uti
 import { getDefaultManualSortOrder } from '@/side-panel/pages/page-layout/utils/getDefaultManualSortOrder';
 import { getSortIconForFieldType } from '@/side-panel/pages/page-layout/utils/getSortIconForFieldType';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  findFieldMetadataItemByFieldMetadataId,
+  isDefined,
+} from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { GraphOrderBy } from '~/generated-metadata/graphql';
 
