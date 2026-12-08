@@ -34,12 +34,13 @@ export const buildSearchScoreExpression = ({
 
   const labelWordMatchExpressions = labelSearchWordQueries.map(
     (_, index) =>
-      `CASE WHEN ${labelTsVectorExpression} @@ to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord${index})) THEN 1 ELSE 0 END`,
+      `CASE WHEN "searchScoreLabel"."vector" @@ (SELECT to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord${index}))) THEN 1 ELSE 0 END`,
   );
 
-  const labelMatchExpression = `(${labelWordMatchExpressions.join(' + ')})::double precision / ${labelSearchWordQueries.length}`;
+  // OFFSET 0 stops Postgres from inlining the label vector into every word check
+  const labelMatchExpression = `(SELECT ${labelWordMatchExpressions.join(' + ')} FROM (SELECT ${labelTsVectorExpression} AS "vector" OFFSET 0) AS "searchScoreLabel")::double precision / ${labelSearchWordQueries.length}`;
 
-  const textMatchExpression = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)), ${TS_RANK_BOUNDED_NORMALIZATION})::double precision`;
+  const textMatchExpression = `ts_rank("${SEARCH_VECTOR_FIELD.name}", (SELECT to_tsquery('simple', public.unaccent_immutable(:searchTermsOr))), ${TS_RANK_BOUNDED_NORMALIZATION})::double precision`;
 
   return {
     expression: `${weightExpression} * (${labelMatchExpression} + ${textMatchExpression})`,

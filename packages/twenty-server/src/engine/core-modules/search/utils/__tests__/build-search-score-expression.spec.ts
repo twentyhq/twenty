@@ -30,7 +30,7 @@ describe('buildSearchScoreExpression', () => {
     });
   });
 
-  it('adds the share of words found in the label to the bounded text rank, times the weight', () => {
+  it('builds the label vector once and adds the share of words found in it to the bounded text rank, times the weight', () => {
     const { expression } = buildSearchScoreExpression({
       objectSearchWeight: 1,
       labelTsVectorExpression: LABEL_TS_VECTOR,
@@ -39,9 +39,10 @@ describe('buildSearchScoreExpression', () => {
 
     expect(expression).toBe(
       `CAST(:searchScoreWeight AS double precision) * (` +
-        `(CASE WHEN ${LABEL_TS_VECTOR} @@ to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord0)) THEN 1 ELSE 0 END + ` +
-        `CASE WHEN ${LABEL_TS_VECTOR} @@ to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord1)) THEN 1 ELSE 0 END)::double precision / 2 + ` +
-        `ts_rank("searchVector", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)), 32)::double precision)`,
+        `(SELECT CASE WHEN "searchScoreLabel"."vector" @@ (SELECT to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord0))) THEN 1 ELSE 0 END + ` +
+        `CASE WHEN "searchScoreLabel"."vector" @@ (SELECT to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord1))) THEN 1 ELSE 0 END ` +
+        `FROM (SELECT ${LABEL_TS_VECTOR} AS "vector" OFFSET 0) AS "searchScoreLabel")::double precision / 2 + ` +
+        `ts_rank("searchVector", (SELECT to_tsquery('simple', public.unaccent_immutable(:searchTermsOr))), 32)::double precision)`,
     );
   });
 
