@@ -20,6 +20,13 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 const StyledRequests = styled.div`
+  --requests-radius: calc(
+    ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}
+  );
+  background: ${themeCssVariables.background.primary};
+  border-radius: var(--requests-radius) var(--requests-radius)
+    var(--dock-bottom-radius, var(--requests-radius))
+    var(--dock-bottom-radius, var(--requests-radius));
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[1]};

@@ -12,8 +12,6 @@ const StyledInputStack = styled.div`
 `;
 
 const StyledBlockingToolInset = styled.div`
-  background: ${themeCssVariables.background.primary};
-  background-clip: content-box;
   box-sizing: border-box;
   width: 100%;
 

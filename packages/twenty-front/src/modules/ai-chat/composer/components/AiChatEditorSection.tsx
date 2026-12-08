@@ -10,6 +10,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
 import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
+import { AI_CHAT_COMPOSER_SURFACE_BACKGROUND } from '@/ai-chat/constants/AiChatComposerSurfaceBackground';
 import { AI_CHAT_COMPOSER_OVERLAP } from '@/ai-chat/constants/AiChatComposerOverlap';
 import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
@@ -81,12 +82,7 @@ const StyledViewOnlyRow = styled.div`
 `;
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
-  background:
-    linear-gradient(
-      ${themeCssVariables.background.transparent.lighter},
-      ${themeCssVariables.background.transparent.lighter}
-    ),
-    ${themeCssVariables.background.primary};
+  background: ${AI_CHAT_COMPOSER_SURFACE_BACKGROUND};
   box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
   min-height: ${({ isMobile }) =>
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
