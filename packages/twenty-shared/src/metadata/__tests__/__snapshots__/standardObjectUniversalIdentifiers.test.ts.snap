@@ -1414,6 +1414,136 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
     "universalIdentifier": "6a9b9656-3e23-4234-94a4-b913c5dde668",
     "views": {},
   },
+  "call": {
+    "fields": {
+      "answeredAt": {
+        "universalIdentifier": "99322812-8337-4baf-9a3d-7ace13b359a0",
+      },
+      "applicationId": {
+        "universalIdentifier": "ea8d2987-ee93-4590-b01b-bf8d89993576",
+      },
+      "callParticipants": {
+        "universalIdentifier": "7e6caa79-80b0-4442-9c2b-c9186563833c",
+      },
+      "callRecordings": {
+        "universalIdentifier": "36e0026a-30b1-4f72-bcd2-d210239220e8",
+      },
+      "callTargets": {
+        "universalIdentifier": "7daf1bee-5e14-436b-9222-c9d197d9e358",
+      },
+      "createdAt": {
+        "universalIdentifier": "e75469b0-f59a-595d-9502-1d4c00fbb964",
+      },
+      "createdBy": {
+        "universalIdentifier": "f03fa27b-76f5-5579-ab2f-19bc2ee69d33",
+      },
+      "deletedAt": {
+        "universalIdentifier": "2e523bb1-da97-5da2-b9fb-47ec249fc182",
+      },
+      "direction": {
+        "universalIdentifier": "5eca9c3c-d987-4029-9666-3b1733751606",
+      },
+      "endedAt": {
+        "universalIdentifier": "67f541ab-a2da-45d3-90c4-86409d011b74",
+      },
+      "externalId": {
+        "universalIdentifier": "ee4d963d-bbd8-4afd-8e84-783091cf7231",
+      },
+      "id": {
+        "universalIdentifier": "79f8fbce-4d27-5f7c-b5c3-80780dcfda75",
+      },
+      "outcome": {
+        "universalIdentifier": "229da893-9de8-4959-b25c-b90efbb27637",
+      },
+      "position": {
+        "universalIdentifier": "f9dfda77-edff-54fc-b616-f4b338f027ba",
+      },
+      "searchVector": {
+        "universalIdentifier": "4a112888-0eb9-598f-be2c-133036809b48",
+      },
+      "startedAt": {
+        "universalIdentifier": "80214423-c9cb-4719-804e-4c2873f1fa1a",
+      },
+      "status": {
+        "universalIdentifier": "b1f1b9f0-f82f-4227-92d0-c8df95c2cdf7",
+      },
+      "title": {
+        "universalIdentifier": "2d42c335-eff0-40c7-8d43-45b79a52dde4",
+      },
+      "updatedAt": {
+        "universalIdentifier": "da51d44d-e7cc-5a8c-a9f1-c520740b849b",
+      },
+      "updatedBy": {
+        "universalIdentifier": "85a38ad9-1db2-59b6-a9fa-f6083ce7159d",
+      },
+    },
+    "indexes": {
+      "externalIdIndex": {
+        "universalIdentifier": "dab9ba51-b111-41a6-8b99-73677a955d3a",
+      },
+    },
+    "universalIdentifier": "818d7fd0-a166-41e5-ba53-bebfc6622b5f",
+    "views": {},
+  },
+  "callParticipant": {
+    "fields": {
+      "call": {
+        "universalIdentifier": "3ad33be2-3424-419d-a542-7ec1fc725ab3",
+      },
+      "createdAt": {
+        "universalIdentifier": "f4b529db-c2cc-57dd-ad47-d3e8e3ef305e",
+      },
+      "createdBy": {
+        "universalIdentifier": "5fa1460a-8dbd-5537-a9ab-c53c95fa1fd8",
+      },
+      "deletedAt": {
+        "universalIdentifier": "502f19d2-6858-5abe-8e52-1fb92133d8d2",
+      },
+      "displayName": {
+        "universalIdentifier": "5d64c546-ab06-45f7-9b4b-1790336c5cbb",
+      },
+      "handle": {
+        "universalIdentifier": "654f96a5-fd45-4846-aecd-463ddf69f788",
+      },
+      "id": {
+        "universalIdentifier": "2f4ad700-1709-58ce-a0fc-bf5ad5fac06b",
+      },
+      "person": {
+        "universalIdentifier": "0c3ea4ae-cc44-4640-b006-65e547fd6e90",
+      },
+      "position": {
+        "universalIdentifier": "8eaebc80-3fe9-5bff-9566-91b07d7710bc",
+      },
+      "role": {
+        "universalIdentifier": "365484ed-1d72-4640-9fc7-5eb4e3a4172d",
+      },
+      "searchVector": {
+        "universalIdentifier": "e1ea1070-63f2-5dbd-913b-14bd54618158",
+      },
+      "updatedAt": {
+        "universalIdentifier": "cdaf075f-5a97-5aa8-8b14-1d61db9cc9f0",
+      },
+      "updatedBy": {
+        "universalIdentifier": "38560dd3-20f2-56d8-829a-137b5d8af616",
+      },
+      "workspaceMember": {
+        "universalIdentifier": "81b2c14f-66f6-45c6-8d59-db5d9f9aad89",
+      },
+    },
+    "indexes": {
+      "callIdIndex": {
+        "universalIdentifier": "c50d4060-3605-4c8e-a5c5-2de9509adbbb",
+      },
+      "personIdIndex": {
+        "universalIdentifier": "6e091290-9d58-4b50-82bb-182acdc1f797",
+      },
+      "workspaceMemberIdIndex": {
+        "universalIdentifier": "cfadeecc-cc33-4db1-ad56-0ba3d59620ac",
+      },
+    },
+    "universalIdentifier": "196d6399-af6b-4fb5-bbf0-541fdff8b713",
+    "views": {},
+  },
   "callRecording": {
     "fields": {
       "applicationId": {
@@ -1424,6 +1554,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "calendarEvent": {
         "universalIdentifier": "49e64b28-bd98-4775-80ea-4781bdd45e35",
+      },
+      "call": {
+        "universalIdentifier": "f666ca29-f367-42e3-80f3-fe135b849d77",
       },
       "createdAt": {
         "universalIdentifier": "f994671e-f4b1-519f-838e-ef78df342009",
@@ -1484,6 +1617,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "calendarEventIdIndex": {
         "universalIdentifier": "8be3cc47-9352-4a1b-ad19-bb186bc0865d",
       },
+      "callIdIndex": {
+        "universalIdentifier": "6a1d5e91-a8d2-4d7b-960d-2e01a063f68b",
+      },
     },
     "universalIdentifier": "ce19efb9-710f-45b2-b141-473abbeea60b",
     "views": {
@@ -1542,6 +1678,85 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
         },
       },
     },
+  },
+  "callTarget": {
+    "fields": {
+      "call": {
+        "universalIdentifier": "572dd424-0291-480d-a4a3-30013711f2b2",
+      },
+      "createdAt": {
+        "universalIdentifier": "0fcd41fa-6973-5f60-92a1-cad490e85299",
+      },
+      "createdBy": {
+        "universalIdentifier": "3b3fd154-c843-536e-ba35-86076142b0ee",
+      },
+      "deletedAt": {
+        "universalIdentifier": "be2e3a01-9fd5-5d93-8945-a0e32b0e9020",
+      },
+      "id": {
+        "universalIdentifier": "b27c6fb5-0d42-550b-981a-2fac10598570",
+      },
+      "isAutomaticallyAssigned": {
+        "universalIdentifier": "a8c61ceb-6fe9-419d-b11c-5b480de51b63",
+      },
+      "isManuallyAssigned": {
+        "universalIdentifier": "9bee67d9-bc5b-41dc-a8da-31094113ffce",
+      },
+      "position": {
+        "universalIdentifier": "3b3b0f4e-e5c8-5990-b037-c2611de68f02",
+      },
+      "searchVector": {
+        "universalIdentifier": "fcd6b74b-d4a3-5677-b3ec-b2362e78c638",
+      },
+      "target": {
+        "universalIdentifier": "a55eea60-ffcd-4f7a-8acb-4b183ef495b9",
+      },
+      "targetCompany": {
+        "universalIdentifier": "f5751fd0-2110-5d9e-abd1-8c43c0bb176a",
+      },
+      "targetOpportunity": {
+        "universalIdentifier": "b91c4ff8-2f69-51b7-8705-a39ec7933808",
+      },
+      "targetPerson": {
+        "universalIdentifier": "4ac0658d-f3de-538a-b814-b56b961fa03b",
+      },
+      "updatedAt": {
+        "universalIdentifier": "0c999ac0-3b32-5769-b2e5-172a7c1be22d",
+      },
+      "updatedBy": {
+        "universalIdentifier": "6195e2ec-3dc0-5c96-9689-b5a2eb0a5649",
+      },
+    },
+    "indexes": {
+      "callCompanyUniqueIndex": {
+        "universalIdentifier": "dcc50f48-5f0e-4f9a-88c0-ad7bca856302",
+      },
+      "callIdIndex": {
+        "universalIdentifier": "4ab7e748-9b78-41c7-8aac-1132648ca04c",
+      },
+      "callOpportunityUniqueIndex": {
+        "universalIdentifier": "d30e8e85-2c24-4cf8-b058-0cd74bdee87b",
+      },
+      "callPersonUniqueIndex": {
+        "universalIdentifier": "c1717b4a-b010-44a4-8535-f48d02e30979",
+      },
+      "companyIdIndex": {
+        "universalIdentifier": "02f26faa-121b-47f4-9c4b-d052190b6cbc",
+      },
+      "opportunityIdIndex": {
+        "universalIdentifier": "dde453cb-5d63-4f4e-ab03-648386409026",
+      },
+      "personIdIndex": {
+        "universalIdentifier": "daa559f3-cad6-4a9a-a86c-7421bf73b08f",
+      },
+    },
+    "morphIds": {
+      "targetMorphId": {
+        "morphId": "a55eea60-ffcd-4f7a-8acb-4b183ef495b9",
+      },
+    },
+    "universalIdentifier": "84b2a8e8-aec2-4993-a8e8-aeeac293a08f",
+    "views": {},
   },
   "campaignDelivery": {
     "fields": {
@@ -1641,6 +1856,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "calendarEventTargets": {
         "universalIdentifier": "f818ef0c-b67b-5dc7-b8e1-427902787503",
+      },
+      "callTargets": {
+        "universalIdentifier": "0df84152-c20d-50e0-af0c-bc4cf14993e0",
       },
       "createdAt": {
         "universalIdentifier": "d206d586-fd61-56e1-80a8-9993beb7be0b",
@@ -3061,6 +3279,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "calendarEventTargets": {
         "universalIdentifier": "73d131ea-d0dc-5509-83aa-9c0c29545ab2",
       },
+      "callTargets": {
+        "universalIdentifier": "76b5f832-2161-5ffe-9317-29f222347992",
+      },
       "closeDate": {
         "universalIdentifier": "20202020-527e-44d6-b1ac-c4158d307b97",
       },
@@ -3274,6 +3495,12 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "calendarEventTargets": {
         "universalIdentifier": "1bb24269-e654-598c-ac53-23973fafd1e6",
+      },
+      "callParticipants": {
+        "universalIdentifier": "291ccf19-d301-4fe1-b089-1b77e3a87a04",
+      },
+      "callTargets": {
+        "universalIdentifier": "1446eea7-4c51-5314-9d0b-5a39498dd49a",
       },
       "company": {
         "universalIdentifier": "20202020-e2f3-448e-b34c-2d625f0025fd",
@@ -4200,6 +4427,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "calendarStartDay": {
         "universalIdentifier": "20202020-1ecc-4562-84c9-ff3a2f6cce85",
+      },
+      "callParticipants": {
+        "universalIdentifier": "13346485-7b1c-43d1-87b1-3f32814a1bc4",
       },
       "colorScheme": {
         "universalIdentifier": "20202020-66bc-47f2-adac-f2ef7c598b63",
