@@ -422,7 +422,7 @@ msgstr "{0, plural, one {Din invitation er ikke sendt endnu} other {Dine # invit
 
 #. js-lingui-id: 2UOALe
 #. placeholder {0}: t(AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS[preset.avatarShape])
-#. placeholder {1}: t(SETTINGS_AI_ASSISTANT_COLOR_LABELS[preset.avatarColor])
+#. placeholder {1}: t(AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS[preset.avatarColor])
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "{0} · {1}"
 msgstr "{0} · {1}"
@@ -4207,12 +4207,6 @@ msgstr "og"
 msgid "And"
 msgstr "Og"
 
-#. js-lingui-id: 2qLe/y
-#: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
-#: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
-msgid "Animate"
-msgstr "Animér"
-
 #. js-lingui-id: U/L8gq
 #: src/modules/settings/billing/hooks/useBillingWording.ts
 msgid "annual"
@@ -5443,7 +5437,7 @@ msgid "Back to content"
 msgstr "Tilbage til indhold"
 
 #. js-lingui-id: K35/lm
-#: src/pages/settings/ai/components/SettingsAiAssistantAvatarMenuPage.tsx
+#: src/modules/ai-chat/components/AgentAvatarPickerPage.tsx
 msgid "Back to customization"
 msgstr "Tilbage til tilpasning"
 
@@ -5721,8 +5715,8 @@ msgstr "blokcitat"
 
 #. js-lingui-id: Zn5crm
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Blue"
 msgstr "Blå"
 
@@ -7502,10 +7496,9 @@ msgstr "sammenklappelig"
 
 #. js-lingui-id: jZlrte
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
-#: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
+#: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-#: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
-#: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
 msgid "Color"
 msgstr "Farve"
 
@@ -9524,6 +9517,11 @@ msgstr "cta"
 msgid "Cumulative"
 msgstr "Kumulativ"
 
+#. js-lingui-id: 0b6Sjf
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
+msgid "Curious"
+msgstr ""
+
 #. js-lingui-id: R3PLzn
 #: src/modules/object-record/object-filter-dropdown/utils/getCurrencyFilterDisplayValue.ts
 msgid "currencies"
@@ -10287,12 +10285,12 @@ msgstr "Reducer værdi"
 #. js-lingui-id: ovBPCi
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 #: src/modules/ai/components/AiModelPinSelect.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
 #: src/modules/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Default"
 msgstr "Standard"
@@ -13762,8 +13760,8 @@ msgid "Extra Smart"
 msgstr "Ekstra smart"
 
 #. js-lingui-id: PF860N
-#: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
-#: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
+#: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
+#: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 msgid "Face"
 msgstr "Ansigt"
 
@@ -15790,8 +15788,8 @@ msgstr "Græs"
 
 #. js-lingui-id: qS5//Q
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Gray"
 msgstr "Grå"
 
@@ -15808,8 +15806,8 @@ msgstr "Græsk"
 
 #. js-lingui-id: VmkjGB
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Green"
 msgstr "Grøn"
 
@@ -15928,7 +15926,7 @@ msgid "Handle"
 msgstr "Identifikator"
 
 #. js-lingui-id: halrRh
-#: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Happy"
 msgstr "Glad"
 
@@ -19166,7 +19164,7 @@ msgid "Lost your authenticator?"
 msgstr "Har du mistet din godkendelsesapp?"
 
 #. js-lingui-id: GpMARg
-#: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Love"
 msgstr "Kærlighed"
 
@@ -23420,8 +23418,8 @@ msgstr "Eller skriv dit eget svar"
 
 #. js-lingui-id: 4OE5Sf
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Orange"
 msgstr "Orange"
 
@@ -24317,8 +24315,8 @@ msgstr "Fastgør faneblad"
 
 #. js-lingui-id: 2FIjLb
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Pink"
 msgstr "Pink"
 
@@ -24400,6 +24398,11 @@ msgstr "Afspil"
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingVideoPlayer.tsx
 msgid "Playback failed"
 msgstr "Afspilning mislykkedes"
+
+#. js-lingui-id: jzYyPY
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
+msgid "Playful"
+msgstr ""
 
 #. js-lingui-id: VUi6Nf
 #: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
@@ -24975,8 +24978,8 @@ msgstr "Køb"
 
 #. js-lingui-id: mF9LxA
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Purple"
 msgstr "Lilla"
 
@@ -25722,8 +25725,8 @@ msgstr "Gendannelseskode tilbagekaldt."
 
 #. js-lingui-id: wRTiSD
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Red"
 msgstr "Rød"
 
@@ -26492,10 +26495,10 @@ msgstr "Nulstilles om {daysUntilReset, plural, one {# dag} other {# dage}} ({per
 msgid "Reset record page layout"
 msgstr "Nulstil postsidens layout"
 
-#. js-lingui-id: Oi+lSL
+#. js-lingui-id: SlhKgH
 #: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
-msgid "Reset to Ada"
-msgstr "Nulstil til Ada"
+msgid "Reset to {AGENT_CHAT_ASSISTANT_NAME}"
+msgstr ""
 
 #. js-lingui-id: L+rMC9
 #: src/modules/command-menu-item/edit/components/CommandMenuItemOptionsDropdown.tsx
@@ -28966,9 +28969,8 @@ msgid "Seventh"
 msgstr "Syvende"
 
 #. js-lingui-id: WkbAmY
-#: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
-#: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
-#: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
+#: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
+#: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 msgid "Shape"
 msgstr "Form"
 
@@ -29496,15 +29498,10 @@ msgid "Skipped"
 msgstr "Sprunget over"
 
 #. js-lingui-id: BIZl8w
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Sky"
 msgstr "Himmel"
-
-#. js-lingui-id: u9Z+qJ
-#: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
-msgid "Sleepy"
-msgstr "Søvnig"
 
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
@@ -30562,7 +30559,7 @@ msgid "Supports reasoning"
 msgstr "Understøtter ræsonnering"
 
 #. js-lingui-id: e0Wwlk
-#: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Surprised"
 msgstr "Overrasket"
 
@@ -33047,8 +33044,8 @@ msgid "Turns true into false and false into true."
 msgstr "Ændrer true til false og false til true."
 
 #. js-lingui-id: EdHWDU
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Turquoise"
 msgstr "Turkis"
 
@@ -35663,7 +35660,7 @@ msgid "Windsurf / Cascade"
 msgstr "Windsurf / Cascade"
 
 #. js-lingui-id: Z4dSVG
-#: src/pages/settings/ai/constants/SettingsAiAssistantFaceLabels.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Wink"
 msgstr "Blink"
 
@@ -36198,8 +36195,8 @@ msgstr "år"
 
 #. js-lingui-id: QyCqHT
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
+#: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
-#: src/pages/settings/ai/constants/SettingsAiAssistantColorLabels.ts
 msgid "Yellow"
 msgstr "Gul"
 
