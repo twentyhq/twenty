@@ -230,11 +230,11 @@ msgstr "یک فیلتر نمودار از ویجت «{widgetTitle}» شناسه 
 msgid "A column name cannot be empty"
 msgstr "نام ستون نمی‌تواند خالی باشد"
 
-#. js-lingui-id: aFbjy7
+#. js-lingui-id: GVg2y4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "A command menu item cannot target both an object and a core object"
-msgstr "یک مورد منوی فرمان نمی‌تواند هم یک شیء و هم یک شیء هسته را هدف قرار دهد"
+msgid "A command menu item cannot target both an object and a native page"
+msgstr ""
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2171,6 +2171,11 @@ msgstr "اختصاص‌یافته به‌صورت خودکار"
 msgctxt "navigationMenuItem.name"
 msgid "Automations"
 msgstr "اتوماسیون‌ها"
+
+#. js-lingui-id: GdiwLS
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
+msgstr ""
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -17228,15 +17233,15 @@ msgstr "شناسه جهانی برای فراداده مدیریت‌شده تو
 msgid "Unknown"
 msgstr "نامشخص"
 
-#. js-lingui-id: jR10dh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown availabilityCoreObjectName {availabilityCoreObjectName}"
-msgstr "availabilityCoreObjectName ناشناخته {availabilityCoreObjectName}"
+#. js-lingui-id: 7c/TaP
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
+msgstr ""
 
-#. js-lingui-id: U1gpBt
+#. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown core object for this command menu item"
-msgstr "شیء هسته برای این مورد منوی فرمان ناشناخته است"
+msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
+msgstr ""
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17252,6 +17257,11 @@ msgstr "کنش مجوز شیء غیرفعال ناشناخته است"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "ارزیابی فرمول ناشناخته: از QUERY_TIME، WRITE_TIME یا STORED استفاده کنید"
+
+#. js-lingui-id: PvE7Ak
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Unknown native page for this command menu item"
+msgstr ""
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

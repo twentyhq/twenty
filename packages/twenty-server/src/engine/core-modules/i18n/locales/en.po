@@ -225,11 +225,11 @@ msgstr "A chart filter of widget \"{widgetTitle}\" has no field metadata univers
 msgid "A column name cannot be empty"
 msgstr "A column name cannot be empty"
 
-#. js-lingui-id: aFbjy7
+#. js-lingui-id: GVg2y4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "A command menu item cannot target both an object and a core object"
-msgstr "A command menu item cannot target both an object and a core object"
+msgid "A command menu item cannot target both an object and a native page"
+msgstr "A command menu item cannot target both an object and a native page"
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2166,6 +2166,11 @@ msgstr "Automatically assigned"
 msgctxt "navigationMenuItem.name"
 msgid "Automations"
 msgstr "Automations"
+
+#. js-lingui-id: GdiwLS
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
+msgstr "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -17223,15 +17228,15 @@ msgstr "Universal identifier is reserved for system-managed metadata"
 msgid "Unknown"
 msgstr "Unknown"
 
-#. js-lingui-id: jR10dh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown availabilityCoreObjectName {availabilityCoreObjectName}"
-msgstr "Unknown availabilityCoreObjectName {availabilityCoreObjectName}"
+#. js-lingui-id: 7c/TaP
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
+msgstr "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
 
-#. js-lingui-id: U1gpBt
+#. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown core object for this command menu item"
-msgstr "Unknown core object for this command menu item"
+msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
+msgstr "Unknown availabilityNativePageKey {availabilityNativePageKey}"
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17247,6 +17252,11 @@ msgstr "Unknown disabled object permission action"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+
+#. js-lingui-id: PvE7Ak
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Unknown native page for this command menu item"
+msgstr "Unknown native page for this command menu item"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
