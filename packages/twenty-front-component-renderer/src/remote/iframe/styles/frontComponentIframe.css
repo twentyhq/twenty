@@ -27,3 +27,8 @@
   src: url('@fontsource/inter/files/inter-latin-600-normal.woff2')
     format('woff2');
 }
+
+/* twenty-ui's sizes are rem against Twenty's 13px root (twenty-front's index.css); the host's zoom reaches the frame */
+html {
+  font-size: 13px;
+}
