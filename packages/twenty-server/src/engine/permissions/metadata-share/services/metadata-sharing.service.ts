@@ -36,7 +36,7 @@ type MetadataShareArgs = MetadataSharingArgs & SharedWithPrincipalArgs;
 
 type MetadataSharePrincipal = { userWorkspaceId: string } | { roleId: string };
 
-type SharedWithColumns =
+type SharedWithIds =
   | { sharedWithUserWorkspaceId: string }
   | { sharedWithRoleId: string };
 
@@ -94,7 +94,7 @@ export class MetadataSharingService {
       {
         metadataName: metadata.metadataName,
         metadataId: metadata.metadataId,
-        ...this.getSharedWithColumns(sharedWithPrincipal),
+        ...this.toSharedWithIds(sharedWithPrincipal),
         applicationId: authContext.workspace.workspaceCustomApplicationId,
         createdByUserWorkspaceId: authContext.userWorkspaceId,
       },
@@ -133,7 +133,7 @@ export class MetadataSharingService {
     await this.metadataShareRepository.delete(workspaceId, {
       metadataName: metadata.metadataName,
       metadataId: metadata.metadataId,
-      ...this.getSharedWithColumns(sharedWithPrincipal),
+      ...this.toSharedWithIds(sharedWithPrincipal),
     });
 
     await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
@@ -207,9 +207,9 @@ export class MetadataSharingService {
     );
   }
 
-  private getSharedWithColumns(
+  private toSharedWithIds(
     sharedWithPrincipal: MetadataSharePrincipal,
-  ): SharedWithColumns {
+  ): SharedWithIds {
     if ('roleId' in sharedWithPrincipal) {
       return { sharedWithRoleId: sharedWithPrincipal.roleId };
     }
