@@ -36,10 +36,10 @@ export const projectOnGlobeCard = ({
     return null;
   }
 
-  const halfHeight = Math.tan((GLOBE_VIEW.fovDegrees / 2) * DEGREES);
+  const halfHeight = Math.tan((GLOBE_VIEW.fieldOfViewDegrees / 2) * DEGREES);
   const depth = distance - tiltedZ;
-  const ndcX = spunX / depth / (halfHeight * aspect);
-  const ndcY = tiltedY / depth / halfHeight;
+  const normalizedX = spunX / depth / (halfHeight * aspect);
+  const normalizedY = tiltedY / depth / halfHeight;
 
-  return { left: 50 + ndcX * 50, top: 50 - ndcY * 50 };
+  return { left: 50 + normalizedX * 50, top: 50 - normalizedY * 50 };
 };

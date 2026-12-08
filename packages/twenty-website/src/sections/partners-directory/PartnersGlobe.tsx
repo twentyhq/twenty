@@ -188,7 +188,7 @@ export function PartnersGlobe({
           landMaskUrl: LAND_MASK_URL,
           dotColor: paletteColorNumber(accent),
           radius: GLOBE_VIEW.radius,
-          fovDegrees: GLOBE_VIEW.fovDegrees,
+          fieldOfViewDegrees: GLOBE_VIEW.fieldOfViewDegrees,
           pose: GLOBE_VIEW.pose,
           facing,
           facingDistance: globeFacingCameraDistance(facingZoom),

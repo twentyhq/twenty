@@ -16,8 +16,6 @@ import {
   spacing,
 } from '@/tokens';
 
-// The case studies' back link (an arrow and a quiet label), shown at every
-// width.
 const StyledBackLink = styled(LocalizedLink)`
   align-items: center;
   align-self: flex-start;
@@ -62,13 +60,10 @@ const isPreviousEntry = (pathname: string): boolean => {
 };
 
 type BackLinkProps = {
-  // The list. Followed as a link unless the previous page is this list.
   href: string;
   children: ReactNode;
 };
 
-// Goes back as the browser's back button does, to the list as it was left
-// (its filters, its scroll); opened directly, it goes to `href`.
 export function BackLink({ href, children }: BackLinkProps) {
   const router = useRouter();
 

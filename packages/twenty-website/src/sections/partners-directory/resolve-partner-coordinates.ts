@@ -8,6 +8,8 @@ import { PARTNER_PLACE_COORDINATES } from './partner-place-coordinates.data';
 const stripDiacritics = (value: string): string =>
   value.normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+const CITY_KEYS = Object.keys(PARTNER_PLACE_COORDINATES.cities);
+
 type ResolvePartnerCoordinatesArgs = {
   city: string;
   country: string;
@@ -20,9 +22,7 @@ export const resolvePartnerCoordinates = ({
   regions = [],
 }: ResolvePartnerCoordinatesArgs): readonly [number, number] | null => {
   const normalizedCity = stripDiacritics(city).toLowerCase();
-  const cityKey = Object.keys(PARTNER_PLACE_COORDINATES.cities).find((key) =>
-    normalizedCity.includes(key),
-  );
+  const cityKey = CITY_KEYS.find((key) => normalizedCity.includes(key));
   const countryKey = stripDiacritics(country)
     .trim()
     .toUpperCase()

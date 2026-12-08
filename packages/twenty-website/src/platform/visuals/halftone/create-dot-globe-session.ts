@@ -111,7 +111,7 @@ export type DotGlobeSessionOptions = {
   landMaskUrl: string;
   dotColor: number;
   radius: number;
-  fovDegrees: number;
+  fieldOfViewDegrees: number;
   pose: { rotationX: number; rotationY: number };
   facing?: readonly [number, number];
   facingDistance: number;
@@ -129,7 +129,7 @@ export function createDotGlobeSession(
     landMaskUrl,
     dotColor,
     radius,
-    fovDegrees,
+    fieldOfViewDegrees,
     pose,
     facing,
     facingDistance,
@@ -141,7 +141,7 @@ export function createDotGlobeSession(
     featuredPointScale,
   }: DotGlobeSessionOptions,
 ): (() => void) | undefined {
-  const restDistance = radius / Math.sin((fovDegrees / 2) * DEGREES);
+  const restDistance = radius / Math.sin((fieldOfViewDegrees / 2) * DEGREES);
   const positions = places.map(({ latitude, longitude }) =>
     toVector({ latitude, longitude, radius: radius * 1.004 }),
   );
@@ -157,7 +157,7 @@ export function createDotGlobeSession(
   renderer.autoClear = false;
   frame.prepend(renderer.domElement);
 
-  const camera = new THREE.PerspectiveCamera(fovDegrees, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(fieldOfViewDegrees, 1, 0.1, 100);
   camera.position.set(0, 0, restDistance);
 
   const toneScene = new THREE.Scene();

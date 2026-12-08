@@ -10,6 +10,6 @@ export const GLOBE_VIEW = {
     rotationY: -FRONT_LONGITUDE * DEGREES,
   },
   radius: 2,
-  fovDegrees: 30,
+  fieldOfViewDegrees: 30,
   facingZoom: 2.5,
 } as const;

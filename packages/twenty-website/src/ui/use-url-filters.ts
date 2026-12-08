@@ -2,11 +2,9 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
-// A FilterBar's selection, kept in the URL (?regions=EUROPE,LATAM): one
-// comma-joined, sorted param per facet, as the partners directory already
-// wrote it, so a filtered list is shareable. Only
-// values a facet allows are read, so a stale link can't inject one.
+import { type FilterToggleTarget } from './filter-facet';
 
 type FacetValues = Record<string, readonly string[]>;
 
@@ -18,36 +16,45 @@ type UrlFilters<Allowed extends FacetValues> = {
   clearAll: () => void;
   hasAny: boolean;
   selected: Selection<Allowed>;
-  toggle: (facetKey: string, value: string) => void;
+  toggle: (target: FilterToggleTarget) => void;
 };
 
-const readSelection = (
-  allowed: FacetValues,
-  params: { get: (key: string) => string | null },
-): Record<string, ReadonlySet<string>> => {
+type ReadSelectionArgs = {
+  allowed: FacetValues;
+  params: { get: (key: string) => string | null };
+};
+
+const readFacet = (raw: string | null, values: readonly string[]) => {
+  if (!isDefined(raw)) {
+    return new Set<string>();
+  }
+
+  return new Set(
+    raw
+      .split(',')
+      .map((value) => value.trim())
+      .filter((value) => values.includes(value)),
+  );
+};
+
+const readSelection = ({
+  allowed,
+  params,
+}: ReadSelectionArgs): Record<string, ReadonlySet<string>> => {
   const result: Record<string, ReadonlySet<string>> = {};
   for (const [key, values] of Object.entries(allowed)) {
-    const raw = params.get(key);
-    result[key] = new Set(
-      raw === null
-        ? []
-        : raw
-            .split(',')
-            .map((value) => value.trim())
-            .filter((value) => values.includes(value)),
-    );
+    result[key] = readFacet(params.get(key), values);
   }
   return result;
 };
 
-// Pass a module constant: its identity keys the parsing.
 export const useUrlFilters = <Allowed extends FacetValues>(
   allowed: Allowed,
 ): UrlFilters<Allowed> => {
   const params = useSearchParams();
 
   const selected = useMemo(
-    () => readSelection(allowed, params) as Selection<Allowed>,
+    () => readSelection({ allowed, params }) as Selection<Allowed>,
     [allowed, params],
   );
 
@@ -73,11 +80,11 @@ export const useUrlFilters = <Allowed extends FacetValues>(
   );
 
   const toggle = useCallback(
-    (facetKey: string, value: string) => {
-      const latest = readSelection(
+    ({ facetKey, value }: FilterToggleTarget) => {
+      const latest = readSelection({
         allowed,
-        new URLSearchParams(window.location.search),
-      );
+        params: new URLSearchParams(window.location.search),
+      });
       const current = new Set<string>(latest[facetKey] ?? []);
       if (current.has(value)) {
         current.delete(value);

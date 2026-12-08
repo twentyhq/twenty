@@ -21,9 +21,6 @@ import {
 
 import { type FilterFacet } from './filter-facet';
 
-// The partners directory's production filter menu (partners-marketplace/
-// FilterDropdown on main), taking plain labels so any list can use it.
-
 const Chevron = styled.span`
   align-items: center;
   color: ${semanticColor.inkSubtle};
