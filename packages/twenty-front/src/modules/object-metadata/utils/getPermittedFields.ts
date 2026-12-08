@@ -1,7 +1,10 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { type ObjectPermissionsByObjectMetadataId } from '@/object-metadata/types/ObjectPermissionsByObjectMetadataId';
 import { getFieldPermissions } from '@/object-metadata/utils/getFieldPermissions';
+import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { isDefined, isFormulaFieldMetadata } from 'twenty-shared/utils';
 import { type ObjectRecordsPermissions } from 'twenty-shared/types';
+import { RelationType } from '~/generated-metadata/graphql';
 
 type GetPermittedFieldsArgs = {
   fields: FieldMetadataItem[];
@@ -9,6 +12,31 @@ type GetPermittedFieldsArgs = {
     ObjectRecordsPermissions,
     'unreadableFields' | 'uneditableFields'
   >;
+  objectPermissionsByObjectMetadataId: ObjectPermissionsByObjectMetadataId;
+};
+
+// The server loads a one-to-many relation through the column of its target field
+const isOneToManyRelationTargetFieldReadable = ({
+  field,
+  objectPermissionsByObjectMetadataId,
+}: {
+  field: FieldMetadataItem;
+  objectPermissionsByObjectMetadataId: ObjectPermissionsByObjectMetadataId;
+}): boolean => {
+  if (
+    !isDefined(field.relation) ||
+    field.relation.type !== RelationType.ONE_TO_MANY
+  ) {
+    return true;
+  }
+
+  return getFieldPermissions({
+    objectPermissions: getObjectPermissionsForObject(
+      objectPermissionsByObjectMetadataId,
+      field.relation.targetObjectMetadata.id,
+    ),
+    fieldMetadataId: field.relation.targetFieldMetadata.id,
+  }).canReadField;
 };
 
 const getFieldWithPermittedMorphTargets = ({
@@ -40,6 +68,7 @@ const getFieldWithPermittedMorphTargets = ({
 export const getPermittedFields = ({
   fields,
   objectPermissions,
+  objectPermissionsByObjectMetadataId,
 }: GetPermittedFieldsArgs) => {
   const readableFields: FieldMetadataItem[] = [];
   const updatableFields: FieldMetadataItem[] = [];
@@ -50,7 +79,13 @@ export const getPermittedFields = ({
       fieldMetadataId: field.id,
     });
 
-    if (canReadField) {
+    if (
+      canReadField &&
+      isOneToManyRelationTargetFieldReadable({
+        field,
+        objectPermissionsByObjectMetadataId,
+      })
+    ) {
       readableFields.push(
         getFieldWithPermittedMorphTargets({
           field,

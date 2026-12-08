@@ -1,4 +1,5 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { getPermittedFields } from '@/object-metadata/utils/getPermittedFields';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -25,6 +26,7 @@ describe('getPermittedFields', () => {
           unreadableFields: [employeesField.id, addressField.id],
           uneditableFields: [employeesField.id, domainNameField.id],
         },
+        objectPermissionsByObjectMetadataId: {},
       }),
     ).toEqual({
       readableFields: [nameField, domainNameField],
@@ -56,6 +58,7 @@ describe('getPermittedFields', () => {
           unreadableFields: [firstMorphRelation.sourceFieldMetadata.id],
           uneditableFields: [firstMorphRelation.sourceFieldMetadata.id],
         },
+        objectPermissionsByObjectMetadataId: {},
       });
 
       const expectedTargetNames = getTargetNames(headField)?.slice(1);
@@ -72,6 +75,7 @@ describe('getPermittedFields', () => {
             unreadableFields: [headField.id],
             uneditableFields: [],
           },
+          objectPermissionsByObjectMetadataId: {},
         }),
       ).toEqual({ readableFields: [], updatableFields: [headField] });
     });
@@ -85,10 +89,49 @@ describe('getPermittedFields', () => {
           ),
           uneditableFields: [],
         },
+        objectPermissionsByObjectMetadataId: {},
       });
 
       expect(getTargetNames(readableFields[0])).toEqual([]);
       expect(updatableFields).toEqual([headField]);
+    });
+  });
+
+  describe('one-to-many relation fields', () => {
+    const peopleField = getCompanyFieldOrThrow('people');
+    const personObjectMetadataId =
+      peopleField.relation?.targetObjectMetadata.id ?? '';
+    const personCompanyFieldId =
+      peopleField.relation?.targetFieldMetadata.id ?? '';
+
+    it('should not be readable when the target field is unreadable', () => {
+      expect(
+        getPermittedFields({
+          fields: [peopleField],
+          objectPermissions: { unreadableFields: [], uneditableFields: [] },
+          objectPermissionsByObjectMetadataId: {
+            [personObjectMetadataId]: {
+              ...getDefaultObjectPermissions(),
+              unreadableFields: [personCompanyFieldId],
+            },
+          },
+        }),
+      ).toEqual({ readableFields: [], updatableFields: [peopleField] });
+    });
+
+    it('should stay readable when another field of the target object is unreadable', () => {
+      expect(
+        getPermittedFields({
+          fields: [peopleField],
+          objectPermissions: { unreadableFields: [], uneditableFields: [] },
+          objectPermissionsByObjectMetadataId: {
+            [personObjectMetadataId]: {
+              ...getDefaultObjectPermissions(),
+              unreadableFields: ['another-field-id'],
+            },
+          },
+        }).readableFields,
+      ).toEqual([peopleField]);
     });
   });
 });

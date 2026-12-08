@@ -20,6 +20,7 @@ export const getTestEnrichedObjectMetadataItemsMock =
             {},
             objectMetadataItem.id,
           ),
+          objectPermissionsByObjectMetadataId: {},
         }),
       }));
     }

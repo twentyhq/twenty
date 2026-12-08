@@ -71,6 +71,7 @@ export const objectMetadataItemsWithFieldsSelector = createAtomSelector<
             objectPermissionsByObjectMetadataId,
             flatObject.id,
           ),
+          objectPermissionsByObjectMetadataId,
         }),
       } satisfies EnrichedObjectMetadataItem;
     });

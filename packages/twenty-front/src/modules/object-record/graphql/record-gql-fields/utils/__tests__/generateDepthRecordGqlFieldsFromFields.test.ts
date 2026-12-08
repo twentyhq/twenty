@@ -64,6 +64,7 @@ describe('generateDepthRecordGqlFieldsFromFields', () => {
                   unreadableFields: companyTargetUnreadableFields,
                   uneditableFields: [],
                 },
+                objectPermissionsByObjectMetadataId: {},
               }),
             }
           : objectMetadataItem,

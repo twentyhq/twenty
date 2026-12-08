@@ -215,6 +215,7 @@ describe('getJunctionRelationPickerData', () => {
                   unreadableFields: [],
                   uneditableFields: companyTargetUneditableFields,
                 },
+                objectPermissionsByObjectMetadataId: {},
               }),
             }
           : objectMetadataItem,
