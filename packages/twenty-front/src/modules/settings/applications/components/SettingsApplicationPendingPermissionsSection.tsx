@@ -8,6 +8,7 @@ import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
 import { Callout, useToast } from 'twenty-ui/components/feedback';
 import { IconCheck, IconLock } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import {
   type ApplicationPendingPermissions,
@@ -110,12 +111,14 @@ export const SettingsApplicationPendingPermissionsSection = ({
       }
       action={
         canApprove ? (
-          <Callout.Action
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             startIcon={<IconCheck />}
             onClick={handleApprove}
             disabled={isApproving}
-          >{t`Approve`}</Callout.Action>
+          >{t`Approve`}</Button>
         ) : undefined
       }
       fullWidth
