@@ -232,49 +232,44 @@ describe('Metadata sharing', () => {
 
   it.each([
     {
-      sharedWithPrincipal: 'the creator',
-      getSharedWithPrincipalArgs: () => ({
+      sharedWith: 'the creator',
+      getSharedWithIds: () => ({
         sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
       }),
     },
     {
-      sharedWithPrincipal: 'a member of another workspace',
-      getSharedWithPrincipalArgs: () => ({
+      sharedWith: 'a member of another workspace',
+      getSharedWithIds: () => ({
         sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE_ACME,
       }),
     },
     {
-      sharedWithPrincipal: 'a role that does not exist',
-      getSharedWithPrincipalArgs: () => ({ sharedWithRoleId: randomUUID() }),
+      sharedWith: 'a role that does not exist',
+      getSharedWithIds: () => ({ sharedWithRoleId: randomUUID() }),
     },
     {
-      sharedWithPrincipal: 'a role members cannot hold',
-      getSharedWithPrincipalArgs: () => ({ sharedWithRoleId: agentRoleId }),
+      sharedWith: 'a role members cannot hold',
+      getSharedWithIds: () => ({ sharedWithRoleId: agentRoleId }),
     },
     {
-      sharedWithPrincipal: 'both a member and a role',
-      getSharedWithPrincipalArgs: () => ({
+      sharedWith: 'both a member and a role',
+      getSharedWithIds: () => ({
         sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
         sharedWithRoleId: memberRoleId,
       }),
     },
     {
-      sharedWithPrincipal: 'nobody',
-      getSharedWithPrincipalArgs: () => ({}),
+      sharedWith: 'nobody',
+      getSharedWithIds: () => ({}),
     },
-  ])(
-    'refuses to share with $sharedWithPrincipal',
-    async ({ getSharedWithPrincipalArgs }) => {
-      const response = await shareWorkflow({
-        coreWorkflowId: privateWorkflowId,
-        ...getSharedWithPrincipalArgs(),
-      });
+  ])('refuses to share with $sharedWith', async ({ getSharedWithIds }) => {
+    const response = await shareWorkflow({
+      coreWorkflowId: privateWorkflowId,
+      ...getSharedWithIds(),
+    });
 
-      expect(response.body.errors?.[0]?.extensions?.code).toBe(
-        'BAD_USER_INPUT',
-      );
-    },
-  );
+    expect(response.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
+  });
 
   it('refuses API keys', async () => {
     const response = await findWorkflowSharing({
