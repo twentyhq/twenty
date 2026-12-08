@@ -3,15 +3,16 @@ import { type DataSource } from 'typeorm';
 
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 
-// A foreign key is named after its column and keeps that name when its relation
-// is renamed, which blocks creating a relation on the freed column name.
+// A renamed relation keeps its foreign key name, which blocks a new relation on the freed column
 export const releaseForeignKeyNameForColumn = async ({
   dataSource,
   schemaName,
   tableName,
   columnName,
 }: {
-  dataSource: DataSource;
+  dataSource: Pick<DataSource, 'query'> & {
+    namingStrategy: Pick<DataSource['namingStrategy'], 'foreignKeyName'>;
+  };
   schemaName: string;
   tableName: string;
   columnName: string;

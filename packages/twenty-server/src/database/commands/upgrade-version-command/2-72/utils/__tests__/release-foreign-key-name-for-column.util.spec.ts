@@ -1,5 +1,3 @@
-import { type DataSource } from 'typeorm';
-
 import { releaseForeignKeyNameForColumn } from 'src/database/commands/upgrade-version-command/2-72/utils/release-foreign-key-name-for-column.util';
 
 const buildDataSource = (foreignKeys: { columnName: string }[]) => {
@@ -10,12 +8,14 @@ const buildDataSource = (foreignKeys: { columnName: string }[]) => {
       foreignKeyName: (tableName: string, columnNames: string[]) =>
         `FK_${tableName}_${columnNames.join('_')}`,
     },
-  } as unknown as DataSource;
+  };
 
   return { dataSource, query };
 };
 
-const release = (dataSource: DataSource) =>
+const release = (
+  dataSource: ReturnType<typeof buildDataSource>['dataSource'],
+) =>
   releaseForeignKeyNameForColumn({
     dataSource,
     schemaName: 'workspace_test',

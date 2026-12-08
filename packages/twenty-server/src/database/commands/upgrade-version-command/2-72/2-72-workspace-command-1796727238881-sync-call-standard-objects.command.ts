@@ -91,9 +91,11 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
     ]);
     const missingObjectNames = REQUIRED_OBJECT_NAMES.filter(
       (objectName) =>
-        !flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS[objectName].universalIdentifier
-        ],
+        !isDefined(
+          flatObjectMetadataMaps.byUniversalIdentifier[
+            STANDARD_OBJECTS[objectName].universalIdentifier
+          ],
+        ),
     );
 
     if (missingObjectNames.length > 0) {

@@ -36,10 +36,13 @@ const resolveAvailableOldNameSuffixesOrThrow = ({
   });
 };
 
-const getOrCreateTakenFieldNames = (
-  takenFieldNamesByObjectUniversalIdentifier: Map<string, Set<string>>,
-  objectUniversalIdentifier: string,
-): Set<string> => {
+const getOrCreateTakenFieldNames = ({
+  takenFieldNamesByObjectUniversalIdentifier,
+  objectUniversalIdentifier,
+}: {
+  takenFieldNamesByObjectUniversalIdentifier: Map<string, Set<string>>;
+  objectUniversalIdentifier: string;
+}): Set<string> => {
   const takenFieldNames =
     takenFieldNamesByObjectUniversalIdentifier.get(objectUniversalIdentifier) ??
     new Set<string>();
@@ -68,10 +71,11 @@ const buildTakenFieldNamesByObjectUniversalIdentifier = (
     .forEach((flatFieldMetadata) =>
       getFlatFieldMetadataNameAndColumnNames(flatFieldMetadata).forEach(
         (takenFieldName) =>
-          getOrCreateTakenFieldNames(
+          getOrCreateTakenFieldNames({
             takenFieldNamesByObjectUniversalIdentifier,
-            flatFieldMetadata.objectMetadataUniversalIdentifier,
-          ).add(takenFieldName),
+            objectUniversalIdentifier:
+              flatFieldMetadata.objectMetadataUniversalIdentifier,
+          }).add(takenFieldName),
       ),
     );
 
@@ -118,8 +122,7 @@ export const buildCallObjectCollisionRenameUpdates = ({
         callObjectNames.has(nameSingular) || callObjectNames.has(namePlural),
     )
     .map((collidingFlatObjectMetadata) => {
-      // Only the colliding name changes: a long singular name would no longer fit
-      // in the system relation names derived from it once suffixed.
+      // Suffixing a long singular name would overflow the system relation names derived from it
       const suffixCollidingName = (name: string, nameSuffix: string): string =>
         callObjectNames.has(name)
           ? appendSuffixWithinIdentifierLength({
@@ -189,10 +192,11 @@ export const buildCallObjectCollisionRenameUpdates = ({
                 suffixedFlatObjectMetadata,
               ).some(({ objectMetadataUniversalIdentifier, names }) =>
                 names.some((name) =>
-                  getOrCreateTakenFieldNames(
+                  getOrCreateTakenFieldNames({
                     takenFieldNamesByObjectUniversalIdentifier,
-                    objectMetadataUniversalIdentifier,
-                  ).has(name),
+                    objectUniversalIdentifier:
+                      objectMetadataUniversalIdentifier,
+                  }).has(name),
                 ),
               )
             );
@@ -206,10 +210,10 @@ export const buildCallObjectCollisionRenameUpdates = ({
       buildEngineRenamedSystemRelationNames(suffixedFlatObjectMetadata).forEach(
         ({ objectMetadataUniversalIdentifier, names }) =>
           names.forEach((name) =>
-            getOrCreateTakenFieldNames(
+            getOrCreateTakenFieldNames({
               takenFieldNamesByObjectUniversalIdentifier,
-              objectMetadataUniversalIdentifier,
-            ).add(name),
+              objectUniversalIdentifier: objectMetadataUniversalIdentifier,
+            }).add(name),
           ),
       );
 
@@ -252,10 +256,11 @@ export const buildCallFieldCollisionRenameUpdates = ({
     const reservedNames = new Set(
       getFlatFieldMetadataNameAndColumnNames(callFlatFieldMetadata),
     );
-    const takenNames = getOrCreateTakenFieldNames(
+    const takenNames = getOrCreateTakenFieldNames({
       takenFieldNamesByObjectUniversalIdentifier,
-      callFlatFieldMetadata.objectMetadataUniversalIdentifier,
-    );
+      objectUniversalIdentifier:
+        callFlatFieldMetadata.objectMetadataUniversalIdentifier,
+    });
 
     return flatFieldMetadatas
       .filter(
