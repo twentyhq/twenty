@@ -9520,7 +9520,7 @@ msgstr "累積"
 #. js-lingui-id: 0b6Sjf
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Curious"
-msgstr ""
+msgstr "好奇心旺盛"
 
 #. js-lingui-id: R3PLzn
 #: src/modules/object-record/object-filter-dropdown/utils/getCurrencyFilterDisplayValue.ts
@@ -24402,7 +24402,7 @@ msgstr "再生に失敗しました"
 #. js-lingui-id: jzYyPY
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Playful"
-msgstr ""
+msgstr "遊び心のある"
 
 #. js-lingui-id: VUi6Nf
 #: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
@@ -26498,7 +26498,7 @@ msgstr "レコードページのレイアウトをリセット"
 #. js-lingui-id: SlhKgH
 #: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
 msgid "Reset to {AGENT_CHAT_ASSISTANT_NAME}"
-msgstr ""
+msgstr "{AGENT_CHAT_ASSISTANT_NAME}にリセット"
 
 #. js-lingui-id: L+rMC9
 #: src/modules/command-menu-item/edit/components/CommandMenuItemOptionsDropdown.tsx

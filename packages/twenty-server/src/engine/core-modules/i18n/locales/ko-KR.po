@@ -2252,7 +2252,7 @@ msgstr "아바타 색상은 다음 중 하나여야 합니다: {allowedColors}"
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar face must be one of: {allowedFaces}"
-msgstr ""
+msgstr "아바타 얼굴은 다음 중 하나여야 합니다: {allowedFaces}"
 
 #. js-lingui-id: KEsv0p
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -7620,7 +7620,7 @@ msgstr "잘못된 아바타 색상"
 #. js-lingui-id: ZxVcPX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar face"
-msgstr ""
+msgstr "잘못된 아바타 얼굴"
 
 #. js-lingui-id: yXFZvO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
