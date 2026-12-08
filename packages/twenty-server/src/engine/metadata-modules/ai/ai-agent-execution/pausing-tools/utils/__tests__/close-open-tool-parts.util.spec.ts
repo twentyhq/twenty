@@ -2,18 +2,10 @@ import {
   ASK_QUESTION_TOOL_NAME,
   PROPOSE_TOOL_CALL_TOOL_NAME,
 } from 'twenty-shared/ai';
+import { type FindOperator } from 'typeorm';
 
 import { closeOpenToolParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/close-open-tool-parts.util';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
-
-jest.mock(
-  'src/engine/metadata-modules/ai/ai-history/utils/build-tool-call-status-condition.util',
-  () => ({
-    buildToolCallStatusCondition: (status: string) => ({
-      toolCallStatus: status,
-    }),
-  }),
-);
 
 const PROPOSAL = {
   toolName: 'update_one_company',
@@ -35,6 +27,16 @@ const QUESTIONS = [
   },
 ];
 
+const renderStatusGuard = (toolOutputCondition: FindOperator<unknown>) => ({
+  sql: toolOutputCondition.getSql?.('"toolOutput"'),
+  parameters: toolOutputCondition.objectLiteralParameters,
+});
+
+const buildExpectedStatusGuard = (status: string) => ({
+  sql: `"toolOutput"->'result'->>'status' = :toolCallStatus`,
+  parameters: { toolCallStatus: status },
+});
+
 const closeParts = async (
   parts: Partial<AgentMessagePartWorkspaceEntity>[],
 ) => {
@@ -50,7 +52,8 @@ const closeParts = async (
   });
 
   return messagePartRepository.update.mock.calls.map(([, where, values]) => ({
-    where,
+    id: where.id,
+    statusGuard: renderStatusGuard(where.toolOutput),
     toolOutput: values.toolOutput,
   }));
 };
@@ -68,7 +71,8 @@ describe('closeOpenToolParts', () => {
       ]),
     ).toEqual([
       {
-        where: { id: 'questions', toolOutput: { toolCallStatus: 'pending' } },
+        id: 'questions',
+        statusGuard: buildExpectedStatusGuard('pending'),
         toolOutput: expect.objectContaining({
           result: expect.objectContaining({ status: 'skipped' }),
         }),
@@ -88,7 +92,8 @@ describe('closeOpenToolParts', () => {
       ]),
     ).toEqual([
       {
-        where: { id: 'proposal', toolOutput: { toolCallStatus: 'running' } },
+        id: 'proposal',
+        statusGuard: buildExpectedStatusGuard('running'),
         toolOutput: expect.objectContaining({
           result: {
             status: 'failed',
@@ -121,7 +126,8 @@ describe('closeOpenToolParts', () => {
       ]),
     ).toEqual([
       {
-        where: { id: 'queued', toolOutput: { toolCallStatus: 'queued' } },
+        id: 'queued',
+        statusGuard: buildExpectedStatusGuard('queued'),
         toolOutput: expect.objectContaining({
           result: { status: 'skipped', proposal: PROPOSAL },
           queuedAnswer,
