@@ -34,6 +34,23 @@ describe('enqueueLogicFunctionJobs', () => {
     });
   });
 
+  it('passes a limiter instead of a delay', async () => {
+    const limiter = { max: 30, durationMs: 60_000 };
+
+    await enqueueLogicFunctionJobs({
+      logicFunctionUniversalIdentifier: TARGET_UNIVERSAL_IDENTIFIER,
+      payloads: [{ batchIndex: 0 }],
+      limiter,
+    });
+
+    expect(enqueueJobsMock.mock.calls[0][0]).toStrictEqual({
+      logicFunctionUniversalIdentifier: TARGET_UNIVERSAL_IDENTIFIER,
+      payloads: [{ batchIndex: 0 }],
+      retryLimit: ENQUEUED_JOB_RETRY_LIMIT,
+      limiter,
+    });
+  });
+
   it('splits payload lists above the mutation cap into multiple calls', async () => {
     const payloads = Array.from(
       { length: MAX_PAYLOADS_PER_ENQUEUE_JOBS_CALL + 1 },

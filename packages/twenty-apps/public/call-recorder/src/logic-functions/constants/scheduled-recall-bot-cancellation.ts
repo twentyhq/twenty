@@ -1,7 +1,5 @@
 import { RECALL_RECOVERY_CALLS_PER_MINUTE } from 'src/logic-functions/constants/recall-recovery-calls-per-minute';
 
-export const SCHEDULED_RECALL_BOT_CANCELLATION_CONCURRENCY = 5;
-
 const MAXIMUM_RECALL_CALLS_PER_SCHEDULED_RECALL_BOT_CANCELLATION = 2;
 
 export const SCHEDULED_RECALL_BOT_CANCELLATIONS_PER_MINUTE = Math.floor(

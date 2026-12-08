@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { planScheduledRecallBotCancellationMinuteSlots } from 'src/logic-functions/domain/plan-scheduled-recall-bot-cancellation-minute-slots.util';
+import { prioritizeScheduledRecallBotCancellations } from 'src/logic-functions/domain/prioritize-scheduled-recall-bot-cancellations.util';
 import { type CanceledCallRecordingBot } from 'src/logic-functions/types/canceled-call-recording-bot.type';
 
 const NOW = new Date('2026-11-17T09:00:00.000Z');
@@ -17,7 +17,7 @@ const buildUpcomingCanceledCallRecordingBots = (
   }));
 
 const planFor = (canceledCallRecordingBots: CanceledCallRecordingBot[]) =>
-  planScheduledRecallBotCancellationMinuteSlots({
+  prioritizeScheduledRecallBotCancellations({
     canceledCallRecordingBots,
     now: NOW,
   });
@@ -25,61 +25,33 @@ const planFor = (canceledCallRecordingBots: CanceledCallRecordingBot[]) =>
 const getPlannedCallRecordingIds = (
   canceledCallRecordingBots: CanceledCallRecordingBot[],
 ) =>
-  planFor(canceledCallRecordingBots)
-    .minuteSlots.flat()
-    .map(({ callRecordingId }) => callRecordingId);
-
-const getSlotSizes = (canceledCallRecordingBots: CanceledCallRecordingBot[]) =>
-  planFor(canceledCallRecordingBots).minuteSlots.map(
-    (minuteSlot) => minuteSlot.length,
+  planFor(canceledCallRecordingBots).plannedCancellations.map(
+    ({ callRecordingId }) => callRecordingId,
   );
 
-describe('planScheduledRecallBotCancellationMinuteSlots', () => {
+describe('prioritizeScheduledRecallBotCancellations', () => {
   it('plans nothing when there is nothing to cancel', () => {
     expect(planFor([])).toEqual({
-      minuteSlots: [],
+      plannedCancellations: [],
       unplannedCallRecordingCount: 0,
     });
   });
 
-  it('keeps a full minute of cancellations in one slot', () => {
-    expect(getSlotSizes(buildUpcomingCanceledCallRecordingBots(30))).toEqual([
-      30,
-    ]);
-  });
-
-  it('moves one cancellation over a full minute into the next slot', () => {
-    expect(getSlotSizes(buildUpcomingCanceledCallRecordingBots(31))).toEqual([
-      30, 1,
-    ]);
-  });
-
-  it('spreads many cancellations over as many minutes as they need', () => {
-    expect(getSlotSizes(buildUpcomingCanceledCallRecordingBots(95))).toEqual([
-      30, 30, 30, 5,
-    ]);
-  });
-
   it('keeps only the bot identifiers in the planned cancellations', () => {
     expect(
-      planFor(buildUpcomingCanceledCallRecordingBots(1)).minuteSlots,
+      planFor(buildUpcomingCanceledCallRecordingBots(1)).plannedCancellations,
     ).toEqual([
-      [
-        {
-          callRecordingId: 'call-recording-0000',
-          externalBotId: 'recall-bot-0',
-        },
-      ],
+      {
+        callRecordingId: 'call-recording-0000',
+        externalBotId: 'recall-bot-0',
+      },
     ]);
   });
 
-  it('plans exactly the cap, thirty minutes of thirty cancellations', () => {
+  it('plans exactly the cap of 900 cancellations', () => {
     const plan = planFor(buildUpcomingCanceledCallRecordingBots(900));
 
-    expect(plan.minuteSlots).toHaveLength(30);
-    expect(
-      plan.minuteSlots.every((minuteSlot) => minuteSlot.length === 30),
-    ).toBe(true);
+    expect(plan.plannedCancellations).toHaveLength(900);
     expect(plan.unplannedCallRecordingCount).toBe(0);
   });
 
@@ -87,9 +59,9 @@ describe('planScheduledRecallBotCancellationMinuteSlots', () => {
     const canceledCallRecordingBots =
       buildUpcomingCanceledCallRecordingBots(901);
     const plan = planFor([...canceledCallRecordingBots].reverse());
-    const plannedCallRecordingIds = plan.minuteSlots
-      .flat()
-      .map(({ callRecordingId }) => callRecordingId);
+    const plannedCallRecordingIds = plan.plannedCancellations.map(
+      ({ callRecordingId }) => callRecordingId,
+    );
 
     expect(plan.unplannedCallRecordingCount).toBe(1);
     expect(plannedCallRecordingIds).toHaveLength(900);

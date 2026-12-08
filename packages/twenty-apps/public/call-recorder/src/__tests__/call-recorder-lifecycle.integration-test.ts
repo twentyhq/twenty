@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 
-import { isArray, isNull, isUndefined } from '@sniptt/guards';
+import { isNull, isUndefined } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { enqueueJobs, getJobs } from 'twenty-sdk/logic-function';
@@ -53,6 +53,7 @@ import { reconcileCallRecorderForCalendarEventIds } from 'src/logic-functions/fl
 import { processRecallWebhookHandler } from 'src/logic-functions/process-recall-webhook';
 import { cancelScheduledRecallBotsHandler } from 'src/logic-functions/cancel-scheduled-recall-bots';
 import { type ScheduledRecallBotCancellation } from 'src/logic-functions/types/scheduled-recall-bot-cancellation.type';
+import { SCHEDULED_RECALL_BOT_CANCELLATION_JOB_LIMITER } from 'src/logic-functions/constants/scheduled-recall-bot-cancellation-job-limiter';
 import { syncCalendarBotSchedulingHandler } from 'src/logic-functions/sync-calendar-bot-scheduling';
 import reconcileCalendarEventLogicFunction from 'src/logic-functions/reconcile-call-recorder-calendar-event';
 
@@ -302,10 +303,11 @@ type ArmedFollowUp = {
 };
 
 type QueuedScheduledRecallBotCancellation = {
-  payload: {
+  payload: Partial<ScheduledRecallBotCancellation> & {
     scheduledRecallBotCancellations?: ScheduledRecallBotCancellation[];
   };
-  delayMs: number;
+  delayMs?: number;
+  limiter?: { max: number; durationMs: number };
 };
 
 type FakeRecallTranscript = {
@@ -515,6 +517,7 @@ class FakeRecallApi {
         payloads: object[];
         jobs?: { jobId: string; payload: object }[];
         delayMs?: number;
+        limiter?: { max: number; durationMs: number };
       }[];
       const payloads =
         input?.jobs?.map(({ payload }) => payload) ?? input?.payloads ?? [];
@@ -555,7 +558,8 @@ class FakeRecallApi {
           this.cancellationCleanupRequests.push(
             ...payloads.map((payload) => ({
               payload,
-              delayMs: input.delayMs ?? 0,
+              delayMs: input.delayMs,
+              limiter: input.limiter,
             })),
           );
           break;
@@ -4365,9 +4369,9 @@ describe('call recorder app lifecycle (integration)', () => {
         'false',
       );
 
-    const runQueuedScheduledRecallBotCancellationSlots = async () => {
+    const runQueuedScheduledRecallBotCancellations = async () => {
       for (const { payload } of recall.cancellationCleanupRequests) {
-        if (isArray(payload.scheduledRecallBotCancellations)) {
+        if (isDefined(payload.externalBotId)) {
           await cancelScheduledRecallBotsHandler(payload);
         }
       }
@@ -4390,7 +4394,7 @@ describe('call recorder app lifecycle (integration)', () => {
       expect(recall.deletedBotIds).not.toContain(botId);
 
       await cancelScheduledRecallBotsHandler({});
-      await runQueuedScheduledRecallBotCancellationSlots();
+      await runQueuedScheduledRecallBotCancellations();
 
       const callRecording = await fetchCallRecording(callRecordingId);
 
@@ -4438,7 +4442,7 @@ describe('call recorder app lifecycle (integration)', () => {
       expect(followUpsArmedFor(callRecordingId)).toHaveLength(1);
     });
 
-    it('plans one cancellation job per minute: meetings not over soonest first, then meetingless bots, then ended meetings', async () => {
+    it('plans one paced cancellation job per bot: meetings not over soonest first, then meetingless bots, then ended meetings', async () => {
       const laterCalendarEventId = await createCalendarEvent({
         startsAt: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
         endsAt: new Date(Date.now() + 49 * 60 * 60 * 1000).toISOString(),
@@ -4480,32 +4484,26 @@ describe('call recorder app lifecycle (integration)', () => {
 
       await cancelScheduledRecallBotsHandler({});
 
-      const plannedSlots = recall.cancellationCleanupRequests.map(
-        ({ payload, delayMs }) => ({
-          delayMs,
-          callRecordingIds: (payload.scheduledRecallBotCancellations ?? []).map(
-            ({ callRecordingId }) => callRecordingId,
-          ),
-        }),
+      expect(recall.cancellationCleanupRequests.length).toBeGreaterThanOrEqual(
+        expectedPlannedCallRecordingIds.length,
       );
-
-      expect(plannedSlots.length).toBeGreaterThanOrEqual(2);
-      plannedSlots.forEach(({ delayMs, callRecordingIds }, slotIndex) => {
-        expect(delayMs).toBe(slotIndex * 60_000);
-        expect(callRecordingIds.length).toBeGreaterThan(0);
-        expect(callRecordingIds.length).toBeLessThanOrEqual(30);
+      recall.cancellationCleanupRequests.forEach(({ delayMs, limiter }) => {
+        expect(delayMs).toBeUndefined();
+        expect(limiter).toEqual(SCHEDULED_RECALL_BOT_CANCELLATION_JOB_LIMITER);
       });
       expect(
-        plannedSlots
-          .flatMap(({ callRecordingIds }) => callRecordingIds)
-          .filter((callRecordingId) =>
-            expectedPlannedCallRecordingIds.includes(callRecordingId),
+        recall.cancellationCleanupRequests
+          .map(({ payload }) => payload.callRecordingId)
+          .filter(
+            (callRecordingId): callRecordingId is string =>
+              isDefined(callRecordingId) &&
+              expectedPlannedCallRecordingIds.includes(callRecordingId),
           ),
       ).toEqual(expectedPlannedCallRecordingIds);
       expect(recall.deletedBotIds).toEqual([]);
     });
 
-    it('carries a cancellation job past a recording the Twenty API rejects', async () => {
+    it('splits a batch queued before deploy into one job per bot, each failing on its own', async () => {
       const callRecordingId = await createPendingCallRecording({
         recordingRequestStatus: 'CANCELED',
         externalBotId: 'recall-bot-beside-a-rejected-recording',
@@ -4524,10 +4522,20 @@ describe('call recorder app lifecycle (integration)', () => {
         ],
       });
 
-      expect(result).toEqual({
-        canceledCallRecordingIds: [callRecordingId],
-        failedCallRecordingIds: ['not-a-call-recording-uuid'],
-      });
+      expect(result).toEqual({ requeuedCancellationCount: 2 });
+      expect(recall.deletedBotIds).toEqual([]);
+
+      const outcomes = [];
+
+      for (const { payload, limiter } of recall.cancellationCleanupRequests) {
+        expect(limiter).toEqual(SCHEDULED_RECALL_BOT_CANCELLATION_JOB_LIMITER);
+        outcomes.push(await cancelScheduledRecallBotsHandler(payload));
+      }
+
+      expect(outcomes).toEqual([
+        { callRecordingId: 'not-a-call-recording-uuid', outcome: 'failed' },
+        { callRecordingId, outcome: 'canceled' },
+      ]);
       expect(
         (await fetchCallRecording(callRecordingId)).externalBotId,
       ).toBeFalsy();
@@ -4536,7 +4544,7 @@ describe('call recorder app lifecycle (integration)', () => {
       ]);
     });
 
-    it('carries a cancellation job past a bot Recall will not remove, leaving it to its follow-up', async () => {
+    it('leaves a bot Recall will not remove to its follow-up without blocking other cancellations', async () => {
       const { callRecordingId, botId } =
         await scheduleRecordingThroughCalendarReconciliation();
       const removableCallRecordingId = await createPendingCallRecording({
@@ -4549,19 +4557,20 @@ describe('call recorder app lifecycle (integration)', () => {
 
       recall.failingRecallRemovalBotIds.add(botId);
 
-      const result = await cancelScheduledRecallBotsHandler({
-        scheduledRecallBotCancellations: [
-          { callRecordingId, externalBotId: botId },
-          {
-            callRecordingId: removableCallRecordingId,
-            externalBotId: 'recall-bot-removable',
-          },
-        ],
-      });
-
-      expect(result).toEqual({
-        canceledCallRecordingIds: [removableCallRecordingId],
-        failedCallRecordingIds: [callRecordingId],
+      expect(
+        await cancelScheduledRecallBotsHandler({
+          callRecordingId,
+          externalBotId: botId,
+        }),
+      ).toEqual({ callRecordingId, outcome: 'failed' });
+      expect(
+        await cancelScheduledRecallBotsHandler({
+          callRecordingId: removableCallRecordingId,
+          externalBotId: 'recall-bot-removable',
+        }),
+      ).toEqual({
+        callRecordingId: removableCallRecordingId,
+        outcome: 'canceled',
       });
       expect((await fetchCallRecording(callRecordingId)).externalBotId).toBe(
         botId,

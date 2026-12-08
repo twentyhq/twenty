@@ -1,5 +1,9 @@
 import { isNonEmptyArray, isUndefined } from '@sniptt/guards';
-import { enqueueJobs, getJobs } from 'twenty-sdk/logic-function';
+import {
+  type EnqueueJobsInput,
+  enqueueJobs,
+  getJobs,
+} from 'twenty-sdk/logic-function';
 
 import { IMPORT_CALL_RECORDING_ARTIFACTS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { ENQUEUED_JOB_RETRY_LIMIT } from 'src/logic-functions/constants/enqueued-job-retry-limit';
@@ -12,13 +16,13 @@ export const enqueueCallRecordingArtifactsImport = async ({
   scopes,
   trigger = 'recording',
   requestedAt = new Date().toISOString(),
-  delayMs,
+  limiter,
 }: {
   callRecordingIds: string[];
   scopes: CallRecordingArtifactImportScope[];
   trigger?: 'recording' | 'transcript-ready' | 'expired' | 'recovery';
   requestedAt?: string;
-  delayMs?: number;
+  limiter?: NonNullable<EnqueueJobsInput['limiter']>;
 }): Promise<void> => {
   const isQueueStatusRequired = trigger === 'recovery' || trigger === 'expired';
   const recoveryDate = requestedAt.slice(0, 10);
@@ -106,7 +110,7 @@ export const enqueueCallRecordingArtifactsImport = async ({
           IMPORT_CALL_RECORDING_ARTIFACTS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
         jobs,
         retryLimit: scope === 'video' ? 0 : ENQUEUED_JOB_RETRY_LIMIT,
-        delayMs,
+        limiter,
       });
     }
   }

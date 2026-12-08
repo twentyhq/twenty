@@ -5,19 +5,20 @@ import { STALE_BOT_STATE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constan
 import { CALL_RECORDING_ARTIFACT_IMPORT_SCOPES } from 'src/logic-functions/constants/call-recording-artifact-import-scopes';
 import { CallRecordingRequestStatus } from 'src/logic-functions/constants/call-recording-request-status';
 import { CallRecordingStatus } from 'src/logic-functions/constants/call-recording-status';
-import { MILLISECONDS_PER_MINUTE } from 'src/logic-functions/constants/milliseconds-per-minute';
 import { NON_TERMINAL_CALL_RECORDING_STATUSES } from 'src/logic-functions/constants/non-terminal-call-recording-statuses';
+import { RECALL_RECOVERY_JOB_LIMITER } from 'src/logic-functions/constants/recall-recovery-job-limiter';
 import { TWENTY_PAGE_SIZE } from 'src/logic-functions/constants/twenty-page-size';
 import { enqueueLogicFunctionJobs } from 'src/logic-functions/data/enqueue-logic-function-jobs.util';
 import { enqueueCallRecordingArtifactsImport } from 'src/logic-functions/data/enqueue-call-recording-artifacts-import.util';
 import { enqueueCallRecordingReconciliations } from 'src/logic-functions/data/enqueue-call-recording-reconciliations.util';
 import { type ConnectionPage } from 'src/logic-functions/data/fetch-all-nodes.util';
-import {
-  type CallRecordingRecoveryWork,
-  groupRecoveryWorkIntoMinuteSlots,
-} from 'src/logic-functions/domain/group-recovery-work-into-minute-slots.util';
 import { type ConvergeDivergedCallRecordingsResult } from 'src/logic-functions/flows/converge-diverged-call-recordings-result.type';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
+
+type CallRecordingRecoveryWork = {
+  callRecordingId: string;
+  kind: 'import' | 'reconcile';
+};
 
 type DivergedCallRecordingNode = {
   id: string;
@@ -109,32 +110,25 @@ export const convergeDivergedCallRecordings = async ({
     enqueuedCallRecordingIds.push(node.id);
   }
 
-  const minuteSlots = groupRecoveryWorkIntoMinuteSlots(recoveryWork);
-
-  for (const [slotIndex, slotWork] of minuteSlots.entries()) {
-    const delayMs = slotIndex * MILLISECONDS_PER_MINUTE;
-
-    await enqueueCallRecordingArtifactsImport({
-      callRecordingIds: getCallRecordingIdsOfKind(slotWork, 'import'),
-      scopes: CALL_RECORDING_ARTIFACT_IMPORT_SCOPES,
-      trigger: 'recovery',
-      requestedAt: now.toISOString(),
-      delayMs,
-    });
-    await enqueueCallRecordingReconciliations({
-      callRecordingIds: getCallRecordingIdsOfKind(slotWork, 'reconcile'),
-      recoveryDate: now.toISOString().slice(0, 10),
-      delayMs,
-    });
-  }
+  await enqueueCallRecordingArtifactsImport({
+    callRecordingIds: getCallRecordingIdsOfKind(recoveryWork, 'import'),
+    scopes: CALL_RECORDING_ARTIFACT_IMPORT_SCOPES,
+    trigger: 'recovery',
+    requestedAt: now.toISOString(),
+    limiter: RECALL_RECOVERY_JOB_LIMITER,
+  });
+  await enqueueCallRecordingReconciliations({
+    callRecordingIds: getCallRecordingIdsOfKind(recoveryWork, 'reconcile'),
+    recoveryDate: now.toISOString().slice(0, 10),
+  });
 
   if (isNonEmptyString(nextCursor)) {
-    // Start the next page once this page's Recall calls have drained.
+    // With the reconciliations' limiter, the next page starts after this page's reconciliations.
     await enqueueLogicFunctionJobs({
       logicFunctionUniversalIdentifier:
         STALE_BOT_STATE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
       payloads: [{ after: nextCursor }],
-      delayMs: minuteSlots.length * MILLISECONDS_PER_MINUTE,
+      limiter: RECALL_RECOVERY_JOB_LIMITER,
     });
   }
 

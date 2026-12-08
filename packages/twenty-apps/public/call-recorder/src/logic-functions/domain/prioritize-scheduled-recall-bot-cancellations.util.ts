@@ -1,11 +1,9 @@
 import { isUndefined } from '@sniptt/guards';
 
 import { MAXIMUM_PLANNED_SCHEDULED_RECALL_BOT_CANCELLATIONS } from 'src/logic-functions/constants/maximum-planned-scheduled-recall-bot-cancellations';
-import { SCHEDULED_RECALL_BOT_CANCELLATIONS_PER_MINUTE } from 'src/logic-functions/constants/scheduled-recall-bot-cancellation';
 import { hasMeetingEnded } from 'src/logic-functions/domain/has-meeting-ended.util';
 import { type CanceledCallRecordingBot } from 'src/logic-functions/types/canceled-call-recording-bot.type';
 import { type ScheduledRecallBotCancellationPlan } from 'src/logic-functions/types/scheduled-recall-bot-cancellation-plan.type';
-import { getBatches } from 'src/logic-functions/utils/get-batches.util';
 
 type RankedCanceledCallRecordingBot = {
   canceledCallRecordingBot: CanceledCallRecordingBot;
@@ -90,7 +88,7 @@ const compareRankedCanceledCallRecordingBots = ({
   return callRecordingId < otherCallRecordingId ? -1 : 1;
 };
 
-export const planScheduledRecallBotCancellationMinuteSlots = ({
+export const prioritizeScheduledRecallBotCancellations = ({
   canceledCallRecordingBots,
   now,
 }: {
@@ -117,10 +115,7 @@ export const planScheduledRecallBotCancellationMinuteSlots = ({
     );
 
   return {
-    minuteSlots: getBatches(
-      plannedCancellations,
-      SCHEDULED_RECALL_BOT_CANCELLATIONS_PER_MINUTE,
-    ),
+    plannedCancellations,
     unplannedCallRecordingCount:
       canceledCallRecordingBots.length - plannedCancellations.length,
   };

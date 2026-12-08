@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { STALE_BOT_STATE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { ENQUEUED_JOB_RETRY_LIMIT } from 'src/logic-functions/constants/enqueued-job-retry-limit';
 import { MAX_PAYLOADS_PER_ENQUEUE_JOBS_CALL } from 'src/logic-functions/constants/max-payloads-per-enqueue-jobs-call';
+import { RECALL_RECOVERY_JOB_LIMITER } from 'src/logic-functions/constants/recall-recovery-job-limiter';
 import { enqueueCallRecordingReconciliations } from 'src/logic-functions/data/enqueue-call-recording-reconciliations.util';
 
 const enqueueJobsMock = vi.hoisted(() => vi.fn());
@@ -25,11 +26,10 @@ describe('enqueueCallRecordingReconciliations', () => {
     expect(enqueueJobsMock).not.toHaveBeenCalled();
   });
 
-  it('gives each recording one job id per recovery day', async () => {
+  it('gives each recording one job id per recovery day, paced by the recovery limiter', async () => {
     await enqueueCallRecordingReconciliations({
       callRecordingIds: ['recording-1', 'recording-2'],
       recoveryDate: '2026-06-10',
-      delayMs: 60_000,
     });
 
     expect(enqueueJobsMock).toHaveBeenCalledExactlyOnceWith({
@@ -46,7 +46,7 @@ describe('enqueueCallRecordingReconciliations', () => {
         },
       ],
       retryLimit: ENQUEUED_JOB_RETRY_LIMIT,
-      delayMs: 60_000,
+      limiter: RECALL_RECOVERY_JOB_LIMITER,
     });
   });
 
