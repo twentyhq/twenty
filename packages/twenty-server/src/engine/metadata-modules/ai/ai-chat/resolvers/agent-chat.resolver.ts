@@ -26,6 +26,7 @@ import { AgentChatStreamingService } from 'src/engine/metadata-modules/ai/ai-cha
 import { AgentChatTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-turn-preflight.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { SystemPromptBuilderService } from 'src/engine/metadata-modules/ai/ai-chat/services/system-prompt-builder.service';
+import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
 import { tagAiChatStreamScope } from 'src/engine/metadata-modules/ai/ai-chat/utils/tag-ai-chat-stream-scope.util';
 import {
   AiException,
@@ -112,7 +113,12 @@ export class AgentChatResolver {
     return this.threadService.createThread({
       workspaceMemberId,
       workspaceId: workspace.id,
-      channelId: channelId ?? undefined,
+      channel: isDefined(channelId)
+        ? {
+            id: channelId,
+            callerAuthContext: getAgentInboxCallerAuthContextOrThrow(),
+          }
+        : undefined,
     });
   }
 
@@ -157,6 +163,7 @@ export class AgentChatResolver {
   ): Promise<SendChatMessageResultDTO> {
     const result = await this.memberMessageSenderService.sendMemberMessage({
       actor: { workspaceId: workspace.id, workspaceMemberId, userWorkspaceId },
+      callerAuthContext: getAgentInboxCallerAuthContextOrThrow(),
       target: { threadId, channelId },
       message: {
         id: messageId,

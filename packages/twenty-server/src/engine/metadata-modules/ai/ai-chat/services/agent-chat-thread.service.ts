@@ -74,13 +74,13 @@ export class AgentChatThreadService {
     shouldApplyAssistantParticipation = true,
     shouldValidateRecipients = false,
     isReplyRequested,
+    channel,
     ...args
   }: AgentChatThreadCreationArgs): Promise<AgentChatThreadCreationResult> {
-    if (isDefined(args.channelId)) {
-      await this.channelAccessService.assertChannelAccess({
-        workspaceId: args.workspaceId,
-        workspaceMemberId: args.workspaceMemberId,
-        channelId: args.channelId,
+    if (isDefined(channel)) {
+      await this.channelAccessService.assertCallerChannelAccessOrThrow({
+        authContext: channel.callerAuthContext,
+        channelId: channel.id,
       });
     }
 
@@ -96,6 +96,7 @@ export class AgentChatThreadService {
     let participation: AgentChatAssistantParticipation | undefined;
     const createdThread = await this.sharingService.createThread({
       ...args,
+      channelId: channel?.id,
       validateThread: shouldValidateRecipients
         ? async ({ thread, transactionScope }) => {
             participation =
@@ -689,16 +690,25 @@ export class AgentChatThreadService {
   async moveOwnThreadToChannel({
     thread,
     channelId,
+    callerAuthContext,
     ...args
   }: AgentChatThreadAccessArgs & {
     thread: AgentChatThreadWorkspaceEntity;
     channelId: string | null;
+    callerAuthContext: AgentInboxCallerAuthContext;
   }): Promise<AgentChatThreadWorkspaceEntity> {
     if (
       thread.workspaceMemberId !== args.workspaceMemberId ||
       (thread.channelId ?? null) === channelId
     ) {
       return thread;
+    }
+
+    if (isDefined(channelId)) {
+      await this.channelAccessService.assertCallerChannelAccessOrThrow({
+        authContext: callerAuthContext,
+        channelId,
+      });
     }
 
     await this.moveToChannel({

@@ -7,6 +7,7 @@ import { createNavigationMenuItem } from 'test/integration/metadata/suites/navig
 import { findNavigationMenuItems } from 'test/integration/metadata/suites/navigation-menu-item/utils/find-navigation-menu-items.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { type PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { detachAgentChatChannelThreadsFromWorkspaceMember } from 'src/engine/metadata-modules/ai/ai-chat/utils/detach-agent-chat-channel-threads-from-workspace-member.util';
@@ -103,6 +104,10 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
   it('refuses chats in a channel while it is being deleted', async () => {
     const channelId = await createChannel();
     const threadId = await createThreadInChannel(null);
+    const callerAuthContext = await resolveWorkspaceMemberAuthContext({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      workspaceMemberId: JANE,
+    });
     const channelMetadataService = getChannelMetadataService();
     const deleteChannelMetadata = channelMetadataService.deleteChannel.bind(
       channelMetadataService,
@@ -124,7 +129,7 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
             workspaceId: SEED_APPLE_WORKSPACE_ID,
             workspaceMemberId: JANE,
             threadId: randomUUID(),
-            channelId,
+            channel: { id: channelId, callerAuthContext },
           })
           .catch((error: unknown) => error),
       ]),

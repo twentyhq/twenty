@@ -6,6 +6,7 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { type AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
@@ -528,6 +529,10 @@ describe('Chat channel access and triage through the authenticated API', () => {
     createdThreadIds.splice(createdThreadIds.indexOf(threadId), 1);
     await destroyAgentChatThread({ threadId });
 
+    const callerAuthContext = await resolveWorkspaceMemberAuthContext({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      workspaceMemberId: JANE,
+    });
     const queryRunner = await holdChannelGrantLock({
       channelId,
       mode: 'exclusive',
@@ -539,7 +544,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: JANE,
       threadId,
-      channelId,
+      channel: { id: channelId, callerAuthContext },
     });
 
     await waitForBlockedChannelGrantLock(channelId);
@@ -580,7 +585,15 @@ describe('Chat channel access and triage through the authenticated API', () => {
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         workspaceMemberId: JANE,
         threadId,
-        channelId: recreatedChannelId,
+        channel: isDefined(recreatedChannelId)
+          ? {
+              id: recreatedChannelId,
+              callerAuthContext: await resolveWorkspaceMemberAuthContext({
+                workspaceId: SEED_APPLE_WORKSPACE_ID,
+                workspaceMemberId: JANE,
+              }),
+            }
+          : undefined,
       });
       createdThreadIds.push(threadId);
 
