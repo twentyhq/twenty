@@ -5,12 +5,10 @@ import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-targe
 
 export const resolveApplicationRoleId = ({
   application,
-  workspaceId,
   workspaceCustomApplicationId,
   flatRoleTargetByApplicationIdMaps,
 }: {
   application: Pick<FlatApplication, 'id' | 'requestedRoleId' | 'sourceType'>;
-  workspaceId: string;
   workspaceCustomApplicationId: string;
   flatRoleTargetByApplicationIdMaps: Partial<
     Record<string, Pick<FlatRoleTarget, 'roleId'>>
@@ -22,7 +20,6 @@ export const resolveApplicationRoleId = ({
 
   return resolveApplicationGrantRoleId({
     flatApplication: application,
-    workspaceId,
     workspaceCustomApplicationId,
     flatRoleTargetByApplicationIdMaps,
   });
