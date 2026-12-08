@@ -12544,6 +12544,16 @@ msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Relacions"
 
+#. js-lingui-id: KN8rzQ
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+msgid "Relative dates are not supported on dashboard filters"
+msgstr "Les dates relatives no són compatibles amb els filtres del tauler de control"
+
+#. js-lingui-id: ulymtj
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+msgid "Relative dates are not supported on page layout filters."
+msgstr "Les dates relatives no són compatibles amb els filtres de disseny de pàgina."
+
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Remote objects are not production ready yet"
