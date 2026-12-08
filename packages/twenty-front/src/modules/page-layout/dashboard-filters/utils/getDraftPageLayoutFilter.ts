@@ -2,7 +2,7 @@ import { type DraftPageLayoutFilter } from '@/page-layout/dashboard-filters/type
 import { getDraftPageLayoutFilterBindings } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilterBindings';
 import { type DraftPageLayoutDateFilterEdit } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
-import { isUndefined } from '@sniptt/guards';
+import { isNonEmptyString, isUndefined } from '@sniptt/guards';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const getDraftPageLayoutFilter = ({
@@ -27,7 +27,8 @@ export const getDraftPageLayoutFilter = ({
       bindingEdits: edit?.widgetBindings ?? {},
       widgets: activeWidgets,
     });
-  const label = edit?.label ?? filter.label;
+  const editedLabel = edit?.label?.trim();
+  const label = isNonEmptyString(editedLabel) ? editedLabel : filter.label;
   const defaultValueEdit = edit?.defaultValue;
   const savedDefaultValue = filter.defaultValue ?? null;
 

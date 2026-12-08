@@ -11,7 +11,6 @@ import {
   PageLayoutWidgetVerticalListHeightBehavior,
   PageLayoutType,
   ViewFilterOperand,
-  WidgetConfigurationType,
   WidgetType,
 } from '~/generated-metadata/graphql';
 
@@ -219,42 +218,22 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     ]);
   });
 
-  it('should keep a saved connection to a record table when connecting another chart', () => {
+  it('should not save a blank filter name', () => {
     const draft = {
       ...makeDraft([
         makeTab('tab-1', [
           makeDashboardChart('bar-chart'),
-          makeWidget({
-            id: 'record-table',
-            isActive: true,
-            type: WidgetType.RECORD_TABLE,
-            objectMetadataId: 'opportunity',
-            configuration: {
-              __typename: 'RecordTableConfiguration',
-              configurationType: WidgetConfigurationType.RECORD_TABLE,
-            },
-          }),
           makeDashboardChart('second-chart'),
         ]),
       ]),
-      filters: [
-        {
-          ...savedDateFilter,
-          bindings: [
-            ...savedDateFilter.bindings,
-            {
-              id: 'record-table-binding',
-              pageLayoutWidgetId: 'record-table',
-              fieldMetadataId: 'close-date',
-            },
-          ],
-        },
-      ],
+      filters: [savedDateFilter],
       dateFilterEdits: {
-        'saved-filter': {
+        'saved-filter': { label: ' ' },
+        'new-filter': {
+          label: '',
           widgetBindings: {
             'second-chart': {
-              fieldMetadataId: 'close-date',
+              fieldMetadataId: 'created-at',
               objectMetadataId: 'opportunity',
             },
           },
@@ -262,13 +241,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       },
     };
 
-    expect(
-      convertPageLayoutDraftToUpdateInput(draft).filters?.[0].bindings,
-    ).toEqual([
-      { pageLayoutWidgetId: 'bar-chart', fieldMetadataId: 'close-date' },
-      { pageLayoutWidgetId: 'record-table', fieldMetadataId: 'close-date' },
-      { pageLayoutWidgetId: 'second-chart', fieldMetadataId: 'close-date' },
-    ]);
+    expect(convertPageLayoutDraftToUpdateInput(draft)).not.toHaveProperty(
+      'filters',
+    );
   });
 
   it('should omit a new filter if its draft chart was deleted before save', () => {

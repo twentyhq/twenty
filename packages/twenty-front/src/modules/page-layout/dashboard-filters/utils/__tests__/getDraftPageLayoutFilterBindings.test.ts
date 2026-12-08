@@ -12,6 +12,14 @@ const savedBindings = [
   { pageLayoutWidgetId: 'pipeline-chart', fieldMetadataId: 'close-date' },
 ];
 const widgets = [makeChart('pipeline-chart'), makeChart('team-chart')];
+const recordTable = {
+  id: 'record-table',
+  objectMetadataId: 'opportunity',
+  configuration: {
+    __typename: 'RecordTableConfiguration' as const,
+    configurationType: WidgetConfigurationType.RECORD_TABLE,
+  },
+};
 
 describe('getDraftPageLayoutFilterBindings', () => {
   it('should move a saved binding to another date field', () => {
@@ -95,17 +103,7 @@ describe('getDraftPageLayoutFilterBindings', () => {
           { pageLayoutWidgetId: 'record-table', fieldMetadataId: 'close-date' },
         ],
         bindingEdits: {},
-        widgets: [
-          ...widgets,
-          {
-            id: 'record-table',
-            objectMetadataId: 'opportunity',
-            configuration: {
-              __typename: 'RecordTableConfiguration',
-              configurationType: WidgetConfigurationType.RECORD_TABLE,
-            },
-          },
-        ],
+        widgets: [...widgets, recordTable],
       }),
     ).toEqual({
       bindings: [
@@ -113,6 +111,28 @@ describe('getDraftPageLayoutFilterBindings', () => {
         { pageLayoutWidgetId: 'record-table', fieldMetadataId: 'close-date' },
       ],
       hasChanges: false,
+    });
+  });
+
+  it('should move a saved binding on a widget that is not a chart to another date field', () => {
+    expect(
+      getDraftPageLayoutFilterBindings({
+        savedBindings: [
+          { pageLayoutWidgetId: 'record-table', fieldMetadataId: 'close-date' },
+        ],
+        bindingEdits: {
+          'record-table': {
+            fieldMetadataId: 'created-at',
+            objectMetadataId: 'opportunity',
+          },
+        },
+        widgets: [recordTable],
+      }),
+    ).toEqual({
+      bindings: [
+        { pageLayoutWidgetId: 'record-table', fieldMetadataId: 'created-at' },
+      ],
+      hasChanges: true,
     });
   });
 });

@@ -1,7 +1,8 @@
 import { type DraftPageLayoutFilter } from '@/page-layout/dashboard-filters/types/DraftPageLayoutFilter';
 import { getDraftPageLayoutFilter } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilter';
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { PageLayoutFilterType } from '~/generated-metadata/graphql';
 
 export const getDraftPageLayoutFilters = (
@@ -30,7 +31,13 @@ export const getDraftPageLayoutFilters = (
 
   const createdDraftFilters = Object.entries(edits)
     .flatMap(([id, edit]) => {
-      if (savedFilterIds.has(id) || edit.isDeleted || !isDefined(edit.label)) {
+      const label = edit.label?.trim();
+
+      if (
+        savedFilterIds.has(id) ||
+        edit.isDeleted ||
+        !isNonEmptyString(label)
+      ) {
         return [];
       }
 
@@ -38,7 +45,7 @@ export const getDraftPageLayoutFilters = (
         getDraftPageLayoutFilter({
           filter: {
             id,
-            label: edit.label,
+            label,
             type: PageLayoutFilterType.DATE,
             position: lastSavedPosition,
             bindings: [],

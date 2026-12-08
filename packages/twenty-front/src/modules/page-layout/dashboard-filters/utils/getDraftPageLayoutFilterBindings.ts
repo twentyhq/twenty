@@ -32,7 +32,10 @@ export const getDraftPageLayoutFilterBindings = ({
         !isDefined(bindingEdit) ||
         !isDefined(widget) ||
         widget.objectMetadataId !== bindingEdit.objectMetadataId ||
-        !isDashboardDateFilterChart(widget.configuration.configurationType) ||
+        (!savedFieldMetadataIdByWidgetId.has(widgetId) &&
+          !isDashboardDateFilterChart(
+            widget.configuration.configurationType,
+          )) ||
         savedFieldMetadataIdByWidgetId.get(widgetId) ===
           bindingEdit.fieldMetadataId
       ) {

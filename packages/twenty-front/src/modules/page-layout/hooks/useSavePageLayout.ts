@@ -1,4 +1,5 @@
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { getDraftPageLayoutWithSavedFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutWithSavedFilters';
 import { useCreatePendingFieldsWidgetViews } from '@/page-layout/hooks/useCreatePendingFieldsWidgetViews';
 import { useCreatePendingRecordTableWidgetViews } from '@/page-layout/hooks/useCreatePendingRecordTableWidgetViews';
 import { useUpdatePageLayoutWithTabsAndWidgets } from '@/page-layout/hooks/useUpdatePageLayoutWithTabsAndWidgets';
@@ -86,11 +87,13 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
           transformPageLayout(updatedPageLayout);
 
         store.set(pageLayoutPersistedCallbackState, persistedLayout);
-        store.set(pageLayoutDraftCallbackState, (draft) => ({
-          ...draft,
-          filters: persistedLayout.filters,
-          dateFilterEdits: undefined,
-        }));
+        store.set(pageLayoutDraftCallbackState, (draft) =>
+          getDraftPageLayoutWithSavedFilters({
+            draft,
+            savedFilters: persistedLayout.filters,
+            sentDateFilterEdits: pageLayoutDraft.dateFilterEdits,
+          }),
+        );
         store.set(
           pageLayoutCurrentLayoutsCallbackState,
           convertPageLayoutToTabLayouts(persistedLayout),
