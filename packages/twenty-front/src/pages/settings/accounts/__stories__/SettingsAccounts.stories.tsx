@@ -44,7 +44,6 @@ import {
 } from '~/pages/settings/accounts/__stories__/mockedApplicationPreferences';
 import {
   LINEAR_APPLICATION_ID,
-  LINEAR_GENERAL_TAB_REDIRECT_LOCATION,
   MOCKED_TRANSIENT_TOKEN,
 } from '~/pages/settings/accounts/__stories__/mockedLinearApplicationPreferences';
 import { clickAndCaptureOAuthRedirect } from '~/pages/settings/accounts/__stories__/clickAndCaptureOAuthRedirect';
@@ -332,7 +331,7 @@ export const AccountsTabWithoutAccountsOffersConnectCards: Story = {
       applicationId: LINEAR_APPLICATION_ID,
       providerName: 'linear',
       transientToken: MOCKED_TRANSIENT_TOKEN,
-      redirectLocation: LINEAR_GENERAL_TAB_REDIRECT_LOCATION,
+      redirectLocation: '/settings/app-preferences#accounts',
     });
   },
 };
