@@ -121,6 +121,22 @@ export const SettingsAccountDetail = () => {
     return <SettingsSectionSkeletonLoader />;
   };
 
+  const renderActionButton = () => {
+    if (activeApplicationSettingsTab?.kind !== 'variables') {
+      return undefined;
+    }
+
+    const { application, variables } =
+      activeApplicationSettingsTab.applicationWithPreferences;
+
+    return (
+      <SettingsMyApplicationVariablesSaveButton
+        application={application}
+        variables={variables}
+      />
+    );
+  };
+
   return (
     <SettingsPageLayout
       title={
@@ -146,19 +162,7 @@ export const SettingsAccountDetail = () => {
         },
         { children: group.handle },
       ]}
-      actionButton={
-        activeApplicationSettingsTab?.kind === 'variables' ? (
-          <SettingsMyApplicationVariablesSaveButton
-            application={
-              activeApplicationSettingsTab.applicationWithPreferences
-                .application
-            }
-            variables={
-              activeApplicationSettingsTab.applicationWithPreferences.variables
-            }
-          />
-        ) : undefined
-      }
+      actionButton={renderActionButton()}
       secondaryBar={
         tabs.length > 0 ? (
           <SettingsTabBar
