@@ -36,8 +36,8 @@ export const computeSearchVectorRebuildTargetUniversalIdentifiers = ({
     orchestratorActionsReport.objectMetadata.update
       .filter(
         (updateAction) =>
-          updateAction.update.labelIdentifierFieldMetadataUniversalIdentifier !==
-          undefined,
+          updateAction.update
+            .labelIdentifierFieldMetadataUniversalIdentifier !== undefined,
       )
       .map((updateAction) => updateAction.universalIdentifier),
   );

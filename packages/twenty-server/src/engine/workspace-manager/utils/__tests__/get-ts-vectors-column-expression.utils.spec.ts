@@ -256,7 +256,11 @@ describe('getTsVectorColumnExpressionFromFields', () => {
 
     it('should give a UUID label identifier weight A', () => {
       const result = getTsVectorColumnExpressionFromFields([
-        { name: 'externalId', type: FieldMetadataType.UUID, isLabelIdentifier: true },
+        {
+          name: 'externalId',
+          type: FieldMetadataType.UUID,
+          isLabelIdentifier: true,
+        },
       ] as FieldTypeAndNameMetadata[]);
 
       expect(result).toBe(
