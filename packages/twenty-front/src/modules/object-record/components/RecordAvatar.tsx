@@ -3,7 +3,10 @@ import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIco
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type RecordAvatarProps = {
-  recordChipData: RecordChipData;
+  recordChipData: Pick<
+    RecordChipData,
+    'recordId' | 'name' | 'avatarShape' | 'avatarUrl'
+  >;
 };
 
 export const RecordAvatar = ({ recordChipData }: RecordAvatarProps) => (
