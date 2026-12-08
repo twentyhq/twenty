@@ -16,8 +16,7 @@ export const PageTitle = (props: PageTitleProps) => {
     return null;
   }
 
-  // Helmet registers its title while rendering and only removes it on unmount,
-  // so a mount that never commits (a sibling suspends) would leak its title.
+  // Helmet registers its title during render, so an uncommitted mount leaks it
   return (
     <>
       <PageTitleMountEffect setIsMounted={setIsMounted} />
