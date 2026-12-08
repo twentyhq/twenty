@@ -1,14 +1,19 @@
+import { PERMISSION_FLAG_SUMMARY_CONFIGS } from '@/marketplace/constants/PermissionFlagSummaryConfigs';
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
-import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
-import { type RecordAccess } from '@/marketplace/types/RecordAccess';
-import { buildObjectRecordsPermissionSummary } from '@/marketplace/utils/buildObjectRecordsPermissionSummary';
-import { buildPermissionFlagSummary } from '@/marketplace/utils/buildPermissionFlagSummary';
+import { buildObjectsPermissionSummaryItem } from '@/marketplace/utils/buildObjectsPermissionSummaryItem';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { t } from '@lingui/core/macro';
-import { SystemPermissionFlag } from 'twenty-shared/constants';
+import {
+  buildPermissionSummaryEntries,
+  type PermissionSummaryEntry,
+  type PermissionSummaryRole,
+  type PermissionSummarySetting,
+} from 'twenty-shared/application';
+import { PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
   IconAddressBook,
+  type IconComponent,
   IconHash,
   IconSettings,
   IconTool,
@@ -21,17 +26,62 @@ export type BuildPermissionSummaryOptions = {
   appObjectUniversalIdentifiers?: ReadonlySet<string>;
 };
 
-const getRoleAccess = ({
-  recordsPermissions,
-}: PermissionSummaryRole): RecordAccess => ({
-  canRead: recordsPermissions.canReadAllRecords ?? false,
-  canWrite:
-    (recordsPermissions.canUpdateAllRecords ?? false) ||
-    (recordsPermissions.canCreateAllRecords ?? false),
-  canDelete:
-    (recordsPermissions.canSoftDeleteAllRecords ?? false) ||
-    (recordsPermissions.canDestroyAllRecords ?? false),
-});
+const SETTING_SUMMARY_CONFIGS: Record<
+  PermissionSummarySetting,
+  { Icon: IconComponent; getLabel: () => string }
+> = {
+  canUpdateAllSettings: {
+    Icon: IconSettings,
+    getLabel: () => t`Update all workspace settings`,
+  },
+  canAccessAllTools: { Icon: IconTool, getLabel: () => t`Use all tools` },
+  canAccessAllAgentChatChannels: {
+    Icon: IconHash,
+    getLabel: () => t`Read and reply in all channels`,
+  },
+};
+
+const toPermissionSummaryItem = ({
+  entry,
+  objectLabelsByUniversalIdentifier,
+}: {
+  entry: PermissionSummaryEntry;
+  objectLabelsByUniversalIdentifier: Record<string, string>;
+}): PermissionSummaryItem | undefined => {
+  switch (entry.type) {
+    case 'allRecords': {
+      const label = getRecordAccessLabel({
+        access: entry.access,
+        target: t`all records`,
+      });
+
+      return isDefined(label) ? { Icon: IconAddressBook, label } : undefined;
+    }
+    case 'objects':
+      return buildObjectsPermissionSummaryItem({
+        entry,
+        objectLabelsByUniversalIdentifier,
+      });
+    case 'setting': {
+      const { Icon, getLabel } = SETTING_SUMMARY_CONFIGS[entry.setting];
+
+      return { Icon, label: getLabel() };
+    }
+    case 'permissionFlag': {
+      const flagType = PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER.get(
+        entry.permissionFlagUniversalIdentifier,
+      );
+
+      if (!isDefined(flagType)) {
+        return undefined;
+      }
+
+      const { Icon, getLabel } = PERMISSION_FLAG_SUMMARY_CONFIGS[flagType];
+
+      return { Icon, label: getLabel() };
+    }
+  }
+};
 
 export const buildPermissionSummaryFromRoleManifest = (
   defaultRole: PermissionSummaryRole,
@@ -39,54 +89,11 @@ export const buildPermissionSummaryFromRoleManifest = (
     objectLabelsByUniversalIdentifier = {},
     appObjectUniversalIdentifiers = new Set(),
   }: BuildPermissionSummaryOptions = {},
-): PermissionSummaryItem[] => {
-  const roleAccess = getRoleAccess(defaultRole);
-
-  const roleWithoutAppObjectPermissions: PermissionSummaryRole = {
-    ...defaultRole,
-    recordsPermissions: {
-      ...defaultRole.recordsPermissions,
-      objects: (defaultRole.recordsPermissions.objects ?? []).filter(
-        ({ objectUniversalIdentifier }) =>
-          !appObjectUniversalIdentifiers.has(objectUniversalIdentifier),
-      ),
-    },
-  };
-
-  const allRecordsLabel = getRecordAccessLabel({
-    access: roleAccess,
-    target: t`all records`,
-  });
-
-  const permissionFlagUniversalIdentifiers =
-    defaultRole.permissionFlagUniversalIdentifiers ?? [];
-
-  return [
-    ...(isDefined(allRecordsLabel)
-      ? [{ Icon: IconAddressBook, label: allRecordsLabel }]
-      : []),
-    ...buildObjectRecordsPermissionSummary({
-      defaultRole: roleWithoutAppObjectPermissions,
-      objectLabelsByUniversalIdentifier,
-    }),
-    ...buildPermissionFlagSummary(
-      permissionFlagUniversalIdentifiers.filter(
-        (flag) => flag === SystemPermissionFlag.DATA_MODEL,
-      ),
-    ),
-    ...(defaultRole.canUpdateAllSettings
-      ? [{ Icon: IconSettings, label: t`Update all workspace settings` }]
-      : []),
-    ...(defaultRole.canAccessAllTools
-      ? [{ Icon: IconTool, label: t`Use all tools` }]
-      : []),
-    ...(defaultRole.canAccessAllAgentChatChannels
-      ? [{ Icon: IconHash, label: t`Read and reply in all channels` }]
-      : []),
-    ...buildPermissionFlagSummary(
-      permissionFlagUniversalIdentifiers.filter(
-        (flag) => flag !== SystemPermissionFlag.DATA_MODEL,
-      ),
-    ),
-  ];
-};
+): PermissionSummaryItem[] =>
+  buildPermissionSummaryEntries(defaultRole, {
+    appObjectUniversalIdentifiers,
+  })
+    .map((entry) =>
+      toPermissionSummaryItem({ entry, objectLabelsByUniversalIdentifier }),
+    )
+    .filter(isDefined);

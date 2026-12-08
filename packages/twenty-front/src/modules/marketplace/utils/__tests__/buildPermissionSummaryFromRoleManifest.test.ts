@@ -1,7 +1,7 @@
 import { type RoleRecordsPermissionsManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 
-import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
+import { type PermissionSummaryRole } from 'twenty-shared/application';
 import { buildPermissionSummaryFromRoleManifest as buildPermissionSummaryFromSummaryRole } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 
 type TestRole = RoleRecordsPermissionsManifest &
