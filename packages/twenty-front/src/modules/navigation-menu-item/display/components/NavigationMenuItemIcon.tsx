@@ -1,7 +1,10 @@
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { NavigationMenuItemIconWithOverlay } from '@/navigation-menu-item/display/components/NavigationMenuItemIconWithOverlay';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import {
+  type NativePageKey,
+  NavigationMenuItemType,
+} from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { getIconTileColorShades } from 'twenty-ui/components/data-display';
 import {
@@ -129,7 +132,7 @@ export const NavigationMenuItemIcon = ({
 
   if (navigationMenuItem.type === NavigationMenuItemType.NATIVE_PAGE) {
     if (
-      navigationMenuItem.nativePageKey === 'agents' &&
+      navigationMenuItem.nativePageKey === ('agents' satisfies NativePageKey) &&
       !isDefined(navigationMenuItem.icon)
     ) {
       return (
