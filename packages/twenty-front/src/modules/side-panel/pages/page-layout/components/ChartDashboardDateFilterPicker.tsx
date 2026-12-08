@@ -13,6 +13,7 @@ import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { useLingui } from '@lingui/react/macro';
 import { useContext, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { IconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
@@ -56,9 +57,15 @@ export const ChartDashboardDateFilterPicker = ({
     useConnectChartDashboardDateFilter();
   const [search, setSearch] = useState('');
 
-  const fieldLabel =
-    objectMetadataItem.fields.find(({ id }) => id === fieldMetadataId)?.label ??
-    '';
+  const fieldMetadataItem = objectMetadataItem.fields.find(
+    ({ id }) => id === fieldMetadataId,
+  );
+
+  if (!isDefined(fieldMetadataItem)) {
+    return null;
+  }
+
+  const fieldLabel = fieldMetadataItem.label;
   const visibleDateFilters = dateFilters.filter(({ label }) =>
     label.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );

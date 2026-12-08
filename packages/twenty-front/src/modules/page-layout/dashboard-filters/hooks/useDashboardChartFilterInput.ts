@@ -1,21 +1,11 @@
 import { useViewerDashboardChartFilterValues } from '@/page-layout/dashboard-filters/hooks/useViewerDashboardChartFilterValues';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { getDashboardChartFilterInput } from '@/page-layout/dashboard-filters/utils/getDashboardChartFilterInput';
 
 export const useDashboardChartFilterInput = (widgetId: string) => {
   const viewerChartFilterValues = useViewerDashboardChartFilterValues(widgetId);
 
-  if (!isNonEmptyArray(viewerChartFilterValues)) {
-    return undefined;
-  }
-
-  return {
+  return getDashboardChartFilterInput({
     widgetId,
-    pageFilterValues: viewerChartFilterValues.map(
-      ({ pageLayoutFilterId, operand, value }) => ({
-        pageLayoutFilterId,
-        operand,
-        value,
-      }),
-    ),
-  };
+    chartFilterValues: viewerChartFilterValues,
+  });
 };

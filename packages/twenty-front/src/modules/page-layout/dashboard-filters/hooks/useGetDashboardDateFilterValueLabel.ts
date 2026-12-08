@@ -7,6 +7,7 @@ import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUs
 import {
   instantFilterValueSchema,
   isDefined,
+  isRecordFilterOperandExpectingValue,
   plainDateFilterValueSchema,
 } from 'twenty-shared/utils';
 import { ViewFilterOperand } from '~/generated-metadata/graphql';
@@ -22,26 +23,31 @@ export const useGetDashboardDateFilterValueLabel = () => {
     operand,
     value,
   }: DashboardDateFilterValue) => {
+    if (!isRecordFilterOperandExpectingValue(operand)) {
+      return '';
+    }
+
     if (operand === ViewFilterOperand.IS_BETWEEN) {
       return getDateRangeFilterDisplayValue(value);
     }
 
-    const instant = instantFilterValueSchema.safeParse(value).data;
+    const instant = instantFilterValueSchema.safeParse(value);
 
-    if (isDefined(instant)) {
+    if (instant.success) {
       return getDateTimeFilterDisplayValue(
-        instant.toZonedDateTimeISO(userTimezone),
+        instant.data.toZonedDateTimeISO(userTimezone),
       ).displayValue;
     }
 
-    const plainDate = plainDateFilterValueSchema.safeParse(value).data;
+    const plainDate = plainDateFilterValueSchema.safeParse(value);
 
-    if (isDefined(plainDate)) {
-      return getDateFilterDisplayValue(plainDate.toZonedDateTime(userTimezone))
-        .displayValue;
+    if (plainDate.success) {
+      return getDateFilterDisplayValue(
+        plainDate.data.toZonedDateTime(userTimezone),
+      ).displayValue;
     }
 
-    return '';
+    return value;
   };
 
   const getDashboardDateFilterValueLabel = (
