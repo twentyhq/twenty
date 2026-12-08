@@ -19,6 +19,7 @@ import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
+import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
 const PRIVATE_WORKFLOW_REFUSAL = 'is private to another member';
@@ -243,10 +244,19 @@ describe('Editing and running a private workflow shared with a member', () => {
       await cleanupGrantee();
     });
 
-    it('keeps its manual trigger out of the grantee command menu', async () => {
+    it('lists its manual trigger in the grantee command menu, like a workflow that is not private', async () => {
       expect(
         await listCommandMenuCoreWorkflowVersionIds(granteeToken),
-      ).not.toContain(workflow.coreWorkflowVersionId);
+      ).toContain(workflow.coreWorkflowVersionId);
+    });
+
+    it('does not let the grantee run it', async () => {
+      await expect(
+        runCoreWorkflowVersion({
+          coreWorkflowVersionId: workflow.coreWorkflowVersionId,
+          token: granteeToken,
+        }),
+      ).rejects.toThrow(PermissionsExceptionMessage.PERMISSION_DENIED);
     });
   });
 });

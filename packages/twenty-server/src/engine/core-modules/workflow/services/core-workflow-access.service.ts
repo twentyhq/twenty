@@ -2,7 +2,6 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -118,7 +117,14 @@ export class CoreWorkflowAccessService {
       coreWorkflowIds,
     });
 
-    this.assertLoadedCoreWorkflowsAreVisibleOrThrow({ coreWorkflows });
+    const undeletableCoreWorkflow = coreWorkflows.find(
+      (coreWorkflow) =>
+        !isPrivatableEntityVisibleToCaller({ privatableEntity: coreWorkflow }),
+    );
+
+    if (isDefined(undeletableCoreWorkflow)) {
+      throw this.buildPrivateCoreWorkflowException(undeletableCoreWorkflow.id);
+    }
 
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
       workspaceId,
@@ -266,13 +272,16 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     coreWorkflowIds: string[];
   }): Promise<void> {
-    await this.assertLoadedCoreWorkflowsAreOperableOrThrow({
-      workspaceId,
-      coreWorkflows: await this.findFlatWorkflows({
+    const [inaccessibleCoreWorkflow] = await this.findInaccessibleCoreWorkflows(
+      {
         workspaceId,
         coreWorkflowIds,
-      }),
-    });
+      },
+    );
+
+    if (isDefined(inaccessibleCoreWorkflow)) {
+      throw this.buildPrivateCoreWorkflowException(inaccessibleCoreWorkflow.id);
+    }
   }
 
   async assertCoreWorkflowVersionsAreAccessibleOrThrow({
@@ -314,16 +323,13 @@ export class CoreWorkflowAccessService {
 
     const inaccessibleCoreWorkflows = await this.findInaccessibleCoreWorkflows({
       workspaceId,
-      coreWorkflows: await this.findFlatWorkflows({
-        workspaceId,
-        coreWorkflowIds: [
-          ...new Set(
-            coreWorkflowVersions
-              .map(({ coreWorkflowId }) => coreWorkflowId)
-              .filter(isDefined),
-          ),
-        ],
-      }),
+      coreWorkflowIds: [
+        ...new Set(
+          coreWorkflowVersions
+            .map(({ coreWorkflowId }) => coreWorkflowId)
+            .filter(isDefined),
+        ),
+      ],
     });
 
     const inaccessibleCoreWorkflowIds = new Set(
@@ -382,7 +388,7 @@ export class CoreWorkflowAccessService {
       'id' | 'applicationId' | 'isPrivate' | 'createdByUserWorkspaceId'
     >[];
   }): Promise<void> {
-    await this.assertLoadedCoreWorkflowsAreOperableOrThrow({
+    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
       workspaceId,
       coreWorkflows,
     });
@@ -391,26 +397,6 @@ export class CoreWorkflowAccessService {
       workspaceId,
       coreWorkflows,
     });
-  }
-
-  private async assertLoadedCoreWorkflowsAreOperableOrThrow({
-    workspaceId,
-    coreWorkflows,
-  }: {
-    workspaceId: string;
-    coreWorkflows: Pick<
-      WorkflowEntity,
-      'id' | 'isPrivate' | 'createdByUserWorkspaceId'
-    >[];
-  }): Promise<void> {
-    const [inoperableCoreWorkflow] = await this.findInaccessibleCoreWorkflows({
-      workspaceId,
-      coreWorkflows,
-    });
-
-    if (isDefined(inoperableCoreWorkflow)) {
-      throw this.buildPrivateCoreWorkflowException(inoperableCoreWorkflow.id);
-    }
   }
 
   private async assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
@@ -470,24 +456,6 @@ export class CoreWorkflowAccessService {
     }
   }
 
-  private assertLoadedCoreWorkflowsAreVisibleOrThrow({
-    coreWorkflows,
-  }: {
-    coreWorkflows: Pick<
-      WorkflowEntity,
-      'id' | 'isPrivate' | 'createdByUserWorkspaceId'
-    >[];
-  }): void {
-    const inaccessibleCoreWorkflow = coreWorkflows.find(
-      (coreWorkflow) =>
-        !isPrivatableEntityVisibleToCaller({ privatableEntity: coreWorkflow }),
-    );
-
-    if (isDefined(inaccessibleCoreWorkflow)) {
-      throw this.buildPrivateCoreWorkflowException(inaccessibleCoreWorkflow.id);
-    }
-  }
-
   private buildPrivateCoreWorkflowException(coreWorkflowId: string) {
     return new WorkflowQueryValidationException(
       `Core workflow '${coreWorkflowId}' is private to another member`,
@@ -499,27 +467,27 @@ export class CoreWorkflowAccessService {
     );
   }
 
-  private async findInaccessibleCoreWorkflows<
-    TCoreWorkflow extends Pick<
-      WorkflowEntity,
-      'id' | 'isPrivate' | 'createdByUserWorkspaceId'
-    >,
-  >({
+  private async findInaccessibleCoreWorkflows({
     workspaceId,
-    coreWorkflows,
+    coreWorkflowIds,
   }: {
     workspaceId: string;
-    coreWorkflows: TCoreWorkflow[];
-  }): Promise<TCoreWorkflow[]> {
-    const { inoperable } =
-      await this.metadataShareReachService.partitionByOperabilityByCaller({
+    coreWorkflowIds: string[];
+  }): Promise<FlatWorkflow[]> {
+    const coreWorkflows = await this.findFlatWorkflows({
+      workspaceId,
+      coreWorkflowIds,
+    });
+
+    // Unknown or deleted ids stay a no-op rather than a refusal.
+    const { hidden: inaccessibleCoreWorkflows } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
         workspaceId,
         metadataName: ShareableMetadataName.WORKFLOW,
-        permissionFlag: PermissionFlagType.WORKFLOWS,
         privatableEntities: coreWorkflows,
       });
 
-    return inoperable;
+    return inaccessibleCoreWorkflows;
   }
 
   private async findFlatWorkflows({
