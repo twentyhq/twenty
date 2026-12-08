@@ -79,7 +79,11 @@ export class MetadataSharingService {
       );
     }
 
-    await this.assertRecipientIsValidOrThrow({ recipient, authContext });
+    await this.assertRecipientIsValidOrThrow({
+      recipient,
+      workspaceId,
+      callerUserWorkspaceId: authContext.userWorkspaceId,
+    });
 
     await this.metadataShareRepository.upsert(
       workspaceId,
@@ -199,13 +203,13 @@ export class MetadataSharingService {
 
   private async assertRecipientIsValidOrThrow({
     recipient,
-    authContext,
+    workspaceId,
+    callerUserWorkspaceId,
   }: {
     recipient: MetadataShareRecipient;
-    authContext: UserWorkspaceAuthContext;
+    workspaceId: string;
+    callerUserWorkspaceId: string;
   }): Promise<void> {
-    const workspaceId = authContext.workspace.id;
-
     if ('sharedWithRoleId' in recipient) {
       const { flatRoleMaps } = await this.workspaceCacheService.getOrRecompute(
         workspaceId,
@@ -228,7 +232,7 @@ export class MetadataSharingService {
     }
 
     const isAnotherMember =
-      recipient.sharedWithUserWorkspaceId !== authContext.userWorkspaceId &&
+      recipient.sharedWithUserWorkspaceId !== callerUserWorkspaceId &&
       (await this.userWorkspaceRepository.existsBy(workspaceId, {
         id: recipient.sharedWithUserWorkspaceId,
       }));
