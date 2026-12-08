@@ -46,7 +46,7 @@ const REQUIRED_OBJECT_NAMES = [
   'workspaceMember',
 ] as const;
 
-@RegisteredWorkspaceCommand('2.72.0', 1796673776601)
+@RegisteredWorkspaceCommand('2.72.0', 1796727238881)
 @Command({
   name: 'upgrade:2-72:sync-call-standard-objects',
   description:
