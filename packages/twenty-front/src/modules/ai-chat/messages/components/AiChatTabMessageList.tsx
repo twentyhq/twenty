@@ -58,13 +58,16 @@ const StyledMessageListContent = styled(StyledAiChatContentContainer)<{
   display: flex;
   flex-direction: column;
   gap: ${CHAT_MESSAGE_LIST_GAP};
-  padding: ${({ hasPageContentInset }) =>
-    hasPageContentInset
-      ? `${themeCssVariables.spacing[4]} ${AI_CHAT_PAGE_CONTENT_INLINE_PADDING}`
-      : themeCssVariables.spacing[4]};
   padding-bottom: calc(
     ${themeCssVariables.spacing[4]} + ${AI_CHAT_COMPOSER_OVERLAP}
   );
+  padding-inline: ${({ hasPageContentInset }) =>
+    `calc(${
+      hasPageContentInset
+        ? AI_CHAT_PAGE_CONTENT_INLINE_PADDING
+        : themeCssVariables.spacing[4]
+    } + ${themeCssVariables.spacing[2]})`};
+  padding-top: ${themeCssVariables.spacing[4]};
 `;
 
 const StyledScrollToBottomButtonArea = styled.div`
