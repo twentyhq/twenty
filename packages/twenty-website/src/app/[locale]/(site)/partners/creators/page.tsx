@@ -57,6 +57,7 @@ export default async function CreatorProgramPage({
       <Menu communityStats={communityStats} scheme="muted" />
       <main>
         <ProgramHero
+          bodyMeasurePx={400}
           backdrop={<CreatorReferralScene />}
           actions={
             <>

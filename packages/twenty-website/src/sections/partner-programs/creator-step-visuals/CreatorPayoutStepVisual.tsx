@@ -3,7 +3,7 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconWallet } from '@tabler/icons-react';
+import { IconWallet } from '@/icons';
 import { color, FONT_WEIGHT, fontSize, spacing } from '@/tokens';
 import { cssVariableStyle } from '@/ui/css-variable-style';
 import { STEP_CARD_CHROME } from '../integrator-step-visuals/step-card-chrome';
