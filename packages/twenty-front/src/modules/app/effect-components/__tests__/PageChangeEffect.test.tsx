@@ -21,6 +21,7 @@ import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import {
   type SidePanelNavigationStackItem,
@@ -388,6 +389,49 @@ describe('PageChangeEffect', () => {
       expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
         PageFocusId.RecordIndex,
       );
+    });
+  });
+
+  it('should give the record its hotkeys once its pane is focused', async () => {
+    const openDropdownFocusStackItem = {
+      focusId: 'open-dropdown',
+      componentInstance: {
+        componentType: FocusComponentType.DROPDOWN,
+        componentInstanceId: 'open-dropdown',
+      },
+      globalHotkeysConfig: {
+        enableGlobalHotkeysWithModifiers: true,
+        enableGlobalHotkeysConflictingWithKeyboard: false,
+      },
+    };
+
+    renderPageChangeEffect();
+
+    act(() =>
+      navigateMainPage?.('/objects/people/split/object/person/person-id'),
+    );
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        PageFocusId.RecordIndex,
+      );
+    });
+
+    act(() => {
+      jotaiStore.set(focusStackState.atom, [
+        ...jotaiStore.get(focusStackState.atom),
+        openDropdownFocusStackItem,
+      ]);
+      jotaiStore.set(focusedPanePositionState.atom, 'second');
+    });
+
+    await waitFor(() => {
+      expect(
+        jotaiStore.get(focusStackState.atom).map(({ focusId }) => focusId),
+      ).toEqual([PageFocusId.RecordShowPage, 'open-dropdown']);
+    });
+
+    act(() => {
+      jotaiStore.set(focusedPanePositionState.atom, 'first');
     });
   });
 

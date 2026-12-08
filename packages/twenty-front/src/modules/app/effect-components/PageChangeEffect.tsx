@@ -22,6 +22,7 @@ import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useRes
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
+import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { getPaneRecordShowRecordIds } from '@/pane-page/utils/getPaneRecordShowRecordIds';
@@ -45,6 +46,12 @@ export const PageChangeEffect = () => {
 
   const location = useLocation();
   const workspaceRouteObjects = useWorkspaceRouteObjects();
+
+  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
+  const focusedPanePathname = getPaneLocation({
+    location,
+    panePosition: focusedPanePosition,
+  }).pathname;
 
   const sidePanelPathFromUrl = new URLSearchParams(location.search).get(
     SIDE_PANEL_PATH_SEARCH_PARAM,
@@ -126,13 +133,6 @@ export const PageChangeEffect = () => {
       setPreviousLocation(location.pathname);
       executeTasksOnAnyLocationChange();
       store.set(isLogConsoleFullScreenState.atom, false);
-
-      const newPageLayoutId = getPageLayoutIdForLocation({
-        location,
-        store,
-      });
-
-      store.set(currentPageLayoutIdState.atom, newPageLayoutId);
     }
   }, [
     location,
@@ -146,6 +146,30 @@ export const PageChangeEffect = () => {
     workspaceRouteObjects,
     openWorkspaceSetupChatInSidePanel,
   ]);
+
+  useEffect(() => {
+    const currentPageLayoutId = store.get(currentPageLayoutIdState.atom);
+    const isCurrentDashboardInEditMode =
+      isDefined(currentPageLayoutId) &&
+      store.get(
+        isDashboardInEditModeComponentState.atomFamily({
+          instanceId: currentPageLayoutId,
+        }),
+      );
+
+    // A dashboard edit keeps its layout current until its page is left
+    if (isCurrentDashboardInEditMode) {
+      return;
+    }
+
+    store.set(
+      currentPageLayoutIdState.atom,
+      getPageLayoutIdForLocation({
+        location: { pathname: focusedPanePathname },
+        store,
+      }),
+    );
+  }, [location.pathname, focusedPanePathname, store]);
 
   useEffect(() => {
     if (
@@ -182,26 +206,21 @@ export const PageChangeEffect = () => {
   ]);
 
   useEffect(() => {
-    if (location.pathname === previousLocation) {
-      return;
-    }
-
-    const focusedPanePathname = getPaneLocation({
-      location,
-      panePosition: store.get(focusedPanePositionState.atom),
-    }).pathname;
-
     if (focusedPanePathname === previousFocusedPanePathname) {
       return;
     }
 
     setPreviousFocusedPanePathname(focusedPanePathname);
 
+    const hasOnlyFocusedPaneChanged = location.pathname === previousLocation;
+
     switch (true) {
       case isMatchingPathname(focusedPanePathname, AppPath.RecordIndexPage) ||
         isMatchingPathname(focusedPanePathname, AppPath.WorkflowIndexPage) ||
         isMatchingPathname(focusedPanePathname, AppPath.AgentIndexPage): {
-        resetFocusStackToRecordIndex();
+        resetFocusStackToRecordIndex({
+          shouldKeepItemsAbovePage: hasOnlyFocusedPaneChanged,
+        });
         break;
       }
       case isMatchingPathname(focusedPanePathname, AppPath.RecordShowPage): {
@@ -220,6 +239,7 @@ export const PageChangeEffect = () => {
                 enableGlobalHotkeysConflictingWithKeyboard: true,
               },
             },
+            shouldKeepItemsAbovePage: hasOnlyFocusedPaneChanged,
           });
         }
         break;
@@ -401,8 +421,9 @@ export const PageChangeEffect = () => {
       }
     }
   }, [
-    location,
+    location.pathname,
     previousLocation,
+    focusedPanePathname,
     previousFocusedPanePathname,
     resetFocusStackToRecordIndex,
     resetFocusStackToFocusItem,
