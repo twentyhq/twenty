@@ -1,7 +1,7 @@
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 import { useAutomationNavigationMenuItemTarget } from '@/navigation-menu-item/display/automation/hooks/useAutomationNavigationMenuItemTarget';
-import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
+import { CoreAgentRowIcon } from '@/object-core/agents/components/CoreAgentRowIcon';
 
 type NavigationMenuItemAgentIconProps = {
   navigationMenuItem: NavigationMenuItem;
@@ -13,10 +13,11 @@ export const NavigationMenuItemAgentIcon = ({
   const { agent } = useAutomationNavigationMenuItemTarget(navigationMenuItem);
 
   return (
-    <CoreAgentIcon
+    <CoreAgentRowIcon
       agentId={navigationMenuItem.agentId ?? undefined}
       avatarColor={agent?.avatarColor}
       avatarShape={agent?.avatarShape}
+      avatarFace={agent?.avatarFace}
       size={16}
     />
   );

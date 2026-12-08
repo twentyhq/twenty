@@ -6,6 +6,7 @@ import { type NavigationMenuItemAddStep } from '@/navigation-menu-item/edit/type
 import { getNavigationMenuItemTabId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemTabId';
 import { getNavigationMenuItemContainerId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemContainerId';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
+import { NavigationMenuItemAgentSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemAgentSelectableItem';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -272,12 +273,20 @@ export const NavigationMenuItemAddDropdownContent = ({
                     isNonEmptyString(group.label) ? group.label : undefined
                   }
                 >
-                  {group.items.map((item) => (
-                    <NavigationMenuItemSelectableItem
-                      key={item.id}
-                      item={item}
-                    />
-                  ))}
+                  {group.items.map((item) =>
+                    isDefined(item.agentAvatar) ? (
+                      <NavigationMenuItemAgentSelectableItem
+                        key={item.id}
+                        item={item}
+                        agentAvatar={item.agentAvatar}
+                      />
+                    ) : (
+                      <NavigationMenuItemSelectableItem
+                        key={item.id}
+                        item={item}
+                      />
+                    ),
+                  )}
                 </Dropdown.Section>
               </Fragment>
             ))}

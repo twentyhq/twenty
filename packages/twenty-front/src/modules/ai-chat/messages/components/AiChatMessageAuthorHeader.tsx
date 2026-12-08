@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
-import { type AssistantAvatarProps } from 'twenty-ui/components/assistant-avatar';
+import { type AssistantAvatarActivity } from 'twenty-ui/components/assistant-avatar';
 
 import { AiChatMessageAuthorAvatar } from '@/ai-chat/messages/components/AiChatMessageAuthorAvatar';
 import { AiChatMessageAuthorResolver } from '@/ai-chat/messages/components/AiChatMessageAuthorResolver';
@@ -16,7 +16,7 @@ type AiChatMessageAuthorHeaderProps = {
   metadata: ExtendedUIMessage['metadata'];
   createdAt?: Date | string;
   status?: ReactNode;
-  avatarActivity?: AssistantAvatarProps['activity'];
+  avatarActivity?: AssistantAvatarActivity;
 };
 
 export const AiChatMessageAuthorHeader = ({
