@@ -7,11 +7,11 @@ import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnch
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { SETTINGS_MEMBERS_SECTION_IDS } from '@/settings/members/constants/SettingsMembersSectionIds';
 import { SETTINGS_MEMBERS_TABS } from '@/settings/members/constants/SettingsMembersTabs';
+import { buildMemberIdsWithMatchingRoleByTermKey } from '@/settings/members/utils/buildMemberIdsWithMatchingRoleByTermKey';
 import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useSettingsAllRoles } from '@/settings/roles/hooks/useSettingsAllRoles';
 import { buildRoleMaps } from '@/settings/roles/role-assignment/utils/buildRoleMaps';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -95,22 +95,6 @@ const MANAGE_MEMBERS_SECTION =
   SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM].sections[
     SETTINGS_MEMBERS_SECTION_IDS.MANAGE_MEMBERS
   ];
-
-const buildMemberIdsWithMatchingRoleByTermKey = ({
-  roles,
-  searchTerms,
-}: {
-  roles: RoleWithPartialMembers[];
-  searchTerms: string[];
-}) =>
-  searchTerms
-    .map((term) =>
-      roles
-        .filter((role) => normalizeSearchText(role.label).includes(term))
-        .flatMap((role) => role.workspaceMembers.map((member) => member.id))
-        .join(','),
-    )
-    .join('|');
 
 export const SettingsWorkspaceMembersTeamTab = () => {
   const theme = useTheme();
