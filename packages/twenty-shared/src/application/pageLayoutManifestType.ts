@@ -7,6 +7,7 @@ import {
   type PageLayoutWidgetPosition,
   type PageLayoutWidgetUniversalConfiguration,
   type PageLayoutWidgetVerticalListHeightBehavior,
+  type PageLayoutWidth,
   type WidgetType,
 } from '@/types';
 
@@ -42,5 +43,7 @@ export type PageLayoutManifest = SyncableEntityOptions & {
   objectUniversalIdentifier?: string;
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier?: string;
   isFirstTabPinned?: boolean;
+  // PROTOTYPE (TWE-94): only read on STANDALONE_PAGE; omitted keeps today's full width.
+  width?: PageLayoutWidth;
   tabs?: PageLayoutTabManifest[];
 };

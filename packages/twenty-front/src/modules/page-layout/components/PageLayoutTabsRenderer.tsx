@@ -8,10 +8,12 @@ import { PageLayoutScrollResetEffect } from '@/page-layout/components/PageLayout
 import { PageLayoutTabList } from '@/page-layout/components/PageLayoutTabList';
 import { PageLayoutTabListEffect } from '@/page-layout/components/PageLayoutTabListEffect';
 import { PAGE_LAYOUT_LEFT_PANEL_CONTAINER_WIDTH } from '@/page-layout/constants/PageLayoutLeftPanelContainerWidth';
+import { STANDALONE_PAGE_REGULAR_WIDTH } from '@/page-layout/constants/StandalonePageRegularWidth';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { usePageLayoutAddTabStrategy } from '@/page-layout/hooks/usePageLayoutAddTabStrategy';
 import { usePageLayoutRenderableTabs } from '@/page-layout/hooks/usePageLayoutRenderableTabs';
+import { useStandalonePageWidth } from '@/page-layout/hooks/useStandalonePageWidth';
 import { PageLayoutMainContent } from '@/page-layout/PageLayoutMainContent';
 import { pageLayoutPrerenderedTabIdsComponentState } from '@/page-layout/states/pageLayoutPrerenderedTabIdsComponentState';
 import { getScrollWrapperInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getScrollWrapperInstanceIdFromPageLayoutAndRecord';
@@ -27,6 +29,7 @@ import { useIsMobile } from 'twenty-ui/utilities';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
+import { PageLayoutWidth } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 import { PageLayoutType } from '~/generated-metadata/graphql';
@@ -104,6 +107,34 @@ const StyledTabPanel = styled.div`
   &:not([hidden]) {
     display: grid;
   }
+`;
+
+// The tab row keeps its full-width divider; only the tabs line up with the content column.
+const StyledTabListWidthContainer = styled.div<{ isWidthBounded: boolean }>`
+  box-sizing: border-box;
+  padding-inline: ${({ isWidthBounded }) =>
+    isWidthBounded
+      ? `max(0px, calc((100% - ${STANDALONE_PAGE_REGULAR_WIDTH}px) / 2))`
+      : '0'};
+  position: relative;
+
+  &::after {
+    background-color: ${themeCssVariables.border.color.light};
+    bottom: 0;
+    content: '';
+    display: ${({ isWidthBounded }) => (isWidthBounded ? 'block' : 'none')};
+    height: 1px;
+    left: 0;
+    position: absolute;
+    right: 0;
+  }
+`;
+
+const StyledContentWidthContainer = styled.div<{ isWidthBounded: boolean }>`
+  display: ${({ isWidthBounded }) => (isWidthBounded ? 'grid' : 'contents')};
+  margin-inline: auto;
+  max-width: ${STANDALONE_PAGE_REGULAR_WIDTH}px;
+  min-height: 100%;
 `;
 
 const StyledScrollWrapperContainer = styled.div`
@@ -208,6 +239,8 @@ export const PageLayoutTabsRenderer = () => {
     workspaceSurface.type === 'main' && !isPageLayoutInEditMode;
   const hasTabPanels = shouldRenderTabList && !behaveAsLinks;
 
+  const isWidthBounded = useStandalonePageWidth() === PageLayoutWidth.REGULAR;
+
   const tabList = shouldRenderTabList && (
     <PageLayoutTabList
       aria-label={currentPageLayout.name}
@@ -265,7 +298,11 @@ export const PageLayoutTabsRenderer = () => {
                   undefined
                 }
               />
-              {!shouldRenderRecordIdentifierBar && tabList}
+              {!shouldRenderRecordIdentifierBar && (
+                <StyledTabListWidthContainer isWidthBounded={isWidthBounded}>
+                  {tabList}
+                </StyledTabListWidthContainer>
+              )}
 
               <StyledScrollWrapperContainer>
                 <ScrollWrapper
@@ -273,27 +310,29 @@ export const PageLayoutTabsRenderer = () => {
                   componentInstanceId={scrollWrapperInstanceId}
                   defaultEnableXScroll={false}
                 >
-                  {isDefined(activeTabId) &&
-                    activeTabExistsInRenderableTabs &&
-                    tabsToMount.map((tab) =>
-                      hasTabPanels ? (
-                        <Tabs.Panel
-                          key={tab.id}
-                          value={tab.id}
-                          keepMounted
-                          render={<StyledTabPanel />}
-                        >
-                          <PageLayoutMainContent tabId={tab.id} />
-                        </Tabs.Panel>
-                      ) : (
-                        <StyledTabContentDisplay
-                          key={tab.id}
-                          isActiveTab={tab.id === activeTabId}
-                        >
-                          <PageLayoutMainContent tabId={tab.id} />
-                        </StyledTabContentDisplay>
-                      ),
-                    )}
+                  <StyledContentWidthContainer isWidthBounded={isWidthBounded}>
+                    {isDefined(activeTabId) &&
+                      activeTabExistsInRenderableTabs &&
+                      tabsToMount.map((tab) =>
+                        hasTabPanels ? (
+                          <Tabs.Panel
+                            key={tab.id}
+                            value={tab.id}
+                            keepMounted
+                            render={<StyledTabPanel />}
+                          >
+                            <PageLayoutMainContent tabId={tab.id} />
+                          </Tabs.Panel>
+                        ) : (
+                          <StyledTabContentDisplay
+                            key={tab.id}
+                            isActiveTab={tab.id === activeTabId}
+                          >
+                            <PageLayoutMainContent tabId={tab.id} />
+                          </StyledTabContentDisplay>
+                        ),
+                      )}
+                  </StyledContentWidthContainer>
                 </ScrollWrapper>
               </StyledScrollWrapperContainer>
             </StyledTabsAndDashboardContainer>
