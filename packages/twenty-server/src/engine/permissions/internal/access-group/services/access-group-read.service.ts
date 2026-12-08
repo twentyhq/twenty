@@ -16,6 +16,7 @@ import { AccessGroupReadRepository } from 'src/engine/permissions/internal/recor
 import { attachRlsRelationValues } from 'src/engine/permissions/internal/rls/utils/attach-rls-relation-values.util';
 import { type RlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-predicates.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { getPermissionsPrincipalsMainRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-main-role-ids.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -33,7 +34,7 @@ export class AccessGroupReadService {
   }: {
     principals: Pick<
       PermissionsPrincipalsWithRolesContext,
-      'workspaceId' | 'mainPrincipal'
+      'workspaceId' | 'mainPrincipal' | 'applicationPrincipal'
     >;
     rlsWorkspaceMemberPredicates: Pick<
       RlsWorkspaceMemberPredicates,
@@ -57,15 +58,16 @@ export class AccessGroupReadService {
 
     return this.findCompactIds({
       workspaceId,
-      accessGroups: principals.mainPrincipal.roleIds.flatMap((roleId) =>
-        buildRoleAccessGroupsOrThrow({
-          objectMetadataId,
-          objectRecordsPermissions:
-            rolesPermissions[roleId]?.objects[objectMetadataId],
-          operationTypes: [operationType],
-          workspaceMembers,
-          flatFieldMetadataMaps,
-        }),
+      accessGroups: getPermissionsPrincipalsMainRoleIds(principals).flatMap(
+        (roleId) =>
+          buildRoleAccessGroupsOrThrow({
+            objectMetadataId,
+            objectRecordsPermissions:
+              rolesPermissions[roleId]?.objects[objectMetadataId],
+            operationTypes: [operationType],
+            workspaceMembers,
+            flatFieldMetadataMaps,
+          }),
       ),
     });
   }

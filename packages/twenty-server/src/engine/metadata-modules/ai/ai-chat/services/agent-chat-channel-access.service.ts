@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
+import { getPermissionsPrincipalsMainRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-main-role-ids.util';
 import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
 import { type FlatAgentChatChannelWithRoleIds } from 'src/engine/metadata-modules/agent-chat-channel/types/flat-agent-chat-channel-with-role-ids.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -102,7 +103,11 @@ export class AgentChatChannelAccessService {
       ]),
     ]);
 
-    return (isDefined(principals) ? principals.mainPrincipal.roleIds : [])
+    return (
+      isDefined(principals)
+        ? getPermissionsPrincipalsMainRoleIds(principals)
+        : []
+    )
       .map((roleId) =>
         findFlatEntityByIdInFlatEntityMaps({
           flatEntityId: roleId,

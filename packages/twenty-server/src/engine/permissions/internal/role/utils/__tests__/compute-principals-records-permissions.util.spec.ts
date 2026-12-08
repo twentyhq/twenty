@@ -607,7 +607,6 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         mainPrincipal: {
           type: 'application',
           applicationId: 'owning-application-id',
-          roleIds: ['owning-application-role-id'],
         },
         applicationPrincipal: {
           type: 'application',
@@ -623,7 +622,6 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         mainPrincipal: {
           type: 'application',
           applicationId: 'other-application-id',
-          roleIds: ['other-application-role-id'],
         },
         applicationPrincipal: {
           type: 'application',
@@ -691,7 +689,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         mainPrincipal: {
           type: 'agent',
           agentId: 'agent-id',
-          roleIds: ['owning-application-role-id'],
+          roleId: 'owning-application-role-id',
         },
         applicationPrincipal: { type: 'customApplication' },
       },
@@ -704,6 +702,59 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
           type: 'workspaceMember',
           workspaceMemberId: 'member-id',
           roleIds: ['owning-application-role-id'],
+        },
+        applicationPrincipal: {
+          type: 'application',
+          applicationId: 'owning-application-id',
+          roleId: 'owning-application-role-id',
+        },
+      },
+      canDestroy: false,
+    },
+    {
+      actor: 'a member holding several roles through the owning application',
+      principals: {
+        mainPrincipal: {
+          type: 'workspaceMember',
+          workspaceMemberId: 'member-id',
+          roleIds: ['user-role-id', 'other-application-role-id'],
+        },
+        applicationPrincipal: {
+          type: 'application',
+          applicationId: 'owning-application-id',
+          roleId: 'owning-application-role-id',
+        },
+      },
+      canDestroy: false,
+    },
+    {
+      actor: 'an agent acting for the owning application',
+      principals: {
+        mainPrincipal: {
+          type: 'agent',
+          agentId: 'agent-id',
+          roleId: 'user-role-id',
+        },
+        applicationPrincipal: {
+          type: 'application',
+          applicationId: 'owning-application-id',
+          roleId: 'owning-application-role-id',
+        },
+      },
+      canDestroy: false,
+    },
+    {
+      actor:
+        "the owning application limited by an agent holding the application's role",
+      principals: {
+        mainPrincipal: {
+          type: 'application',
+          applicationId: 'owning-application-id',
+        },
+        limitingPrincipal: {
+          type: 'agent',
+          agentId: 'agent-id',
+          roleId: 'owning-application-role-id',
         },
         applicationPrincipal: {
           type: 'application',

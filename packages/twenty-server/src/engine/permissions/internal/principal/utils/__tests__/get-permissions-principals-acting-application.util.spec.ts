@@ -3,102 +3,110 @@ import { isDefined } from 'twenty-shared/utils';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { getPermissionsPrincipalsActingApplication } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-acting-application.util';
 import { resolvePermissionsPrincipalsWithRoles } from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
+import {
+  type PermissionsApplicationPrincipalWithRole,
+  type PermissionsMainPrincipalWithRole,
+  type PermissionsPrincipalsWithRolesContext,
+} from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 
 const APPLICATION_ID = 'application-1';
 const APPLICATION_ROLE_ID = 'application-role';
 
+const ACTING_APPLICATION = {
+  applicationId: APPLICATION_ID,
+  roleId: APPLICATION_ROLE_ID,
+};
+
+const applicationPrincipal: PermissionsApplicationPrincipalWithRole = {
+  type: 'application',
+  roleId: APPLICATION_ROLE_ID,
+  applicationId: APPLICATION_ID,
+};
+
+const memberPrincipal: PermissionsMainPrincipalWithRole = {
+  type: 'workspaceMember',
+  roleIds: ['user-role', 'extra-role'],
+  workspaceMemberId: 'member-1',
+};
+
+const getActingApplication = (
+  principals: Omit<PermissionsPrincipalsWithRolesContext, 'workspaceId'>,
+) => getPermissionsPrincipalsActingApplication({ principals });
+
 describe('getPermissionsPrincipalsActingApplication', () => {
   it('returns the application a member acts through', () => {
     expect(
-      getPermissionsPrincipalsActingApplication({
-        principals: {
-          mainPrincipal: {
-            type: 'workspaceMember',
-            roleIds: ['user-role'],
-            workspaceMemberId: 'member-1',
-          },
-          applicationPrincipal: {
-            type: 'application',
-            roleId: APPLICATION_ROLE_ID,
-            applicationId: APPLICATION_ID,
-          },
-        },
+      getActingApplication({
+        mainPrincipal: memberPrincipal,
+        applicationPrincipal,
       }),
-    ).toEqual({
-      applicationId: APPLICATION_ID,
-      roleIds: [APPLICATION_ROLE_ID],
-    });
+    ).toEqual(ACTING_APPLICATION);
   });
 
   it('returns the application acting alone', () => {
     expect(
-      getPermissionsPrincipalsActingApplication({
-        principals: {
-          mainPrincipal: {
-            type: 'application',
-            roleIds: [APPLICATION_ROLE_ID],
-            applicationId: APPLICATION_ID,
-          },
-          applicationPrincipal: {
-            type: 'application',
-            roleId: APPLICATION_ROLE_ID,
-            applicationId: APPLICATION_ID,
-          },
-        },
+      getActingApplication({
+        mainPrincipal: { type: 'application', applicationId: APPLICATION_ID },
+        applicationPrincipal,
       }),
-    ).toEqual({
-      applicationId: APPLICATION_ID,
-      roleIds: [APPLICATION_ROLE_ID],
-    });
+    ).toEqual(ACTING_APPLICATION);
   });
 
-  it('ignores an app role the member also holds', () => {
+  it('returns the application whatever roles the member holds', () => {
     expect(
-      getPermissionsPrincipalsActingApplication({
-        principals: {
-          mainPrincipal: {
-            type: 'workspaceMember',
-            roleIds: [APPLICATION_ROLE_ID],
-            workspaceMemberId: 'member-1',
-          },
-          applicationPrincipal: {
-            type: 'application',
-            roleId: APPLICATION_ROLE_ID,
-            applicationId: APPLICATION_ID,
-          },
+      getActingApplication({
+        mainPrincipal: {
+          ...memberPrincipal,
+          roleIds: ['user-role', APPLICATION_ROLE_ID],
         },
+        applicationPrincipal,
       }),
-    ).toBeUndefined();
+    ).toEqual(ACTING_APPLICATION);
+  });
+
+  it('returns the application a limiting agent acts through', () => {
+    expect(
+      getActingApplication({
+        mainPrincipal: memberPrincipal,
+        limitingPrincipal: {
+          type: 'agent',
+          agentId: 'agent-1',
+          roleId: 'agent-role',
+        },
+        applicationPrincipal,
+      }),
+    ).toEqual(ACTING_APPLICATION);
+  });
+
+  it('returns the application an agent acts for', () => {
+    expect(
+      getActingApplication({
+        mainPrincipal: {
+          type: 'agent',
+          agentId: 'agent-1',
+          roleId: 'agent-role',
+        },
+        applicationPrincipal,
+      }),
+    ).toEqual(ACTING_APPLICATION);
   });
 
   it('ignores the custom app', () => {
     expect(
-      getPermissionsPrincipalsActingApplication({
-        principals: {
-          mainPrincipal: {
-            type: 'workspaceMember',
-            roleIds: ['user-role'],
-            workspaceMemberId: 'member-1',
-          },
-          applicationPrincipal: { type: 'customApplication' },
-        },
+      getActingApplication({
+        mainPrincipal: memberPrincipal,
+        applicationPrincipal: { type: 'customApplication' },
       }),
     ).toBeUndefined();
   });
 
   it('ignores an application without a role of its own', () => {
     expect(
-      getPermissionsPrincipalsActingApplication({
-        principals: {
-          mainPrincipal: {
-            type: 'workspaceMember',
-            roleIds: ['user-role'],
-            workspaceMemberId: 'member-1',
-          },
-          applicationPrincipal: {
-            type: 'application',
-            applicationId: APPLICATION_ID,
-          },
+      getActingApplication({
+        mainPrincipal: memberPrincipal,
+        applicationPrincipal: {
+          type: 'application',
+          applicationId: APPLICATION_ID,
         },
       }),
     ).toBeUndefined();
@@ -157,7 +165,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
       expect(getPermissionsPrincipalsActingApplication({ principals })).toEqual(
         {
           applicationId: TWENTY_STANDARD_APPLICATION_ID,
-          roleIds: ['admin-grant-role-id'],
+          roleId: 'admin-grant-role-id',
         },
       );
     });

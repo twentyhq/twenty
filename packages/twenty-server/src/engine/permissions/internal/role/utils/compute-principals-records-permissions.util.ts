@@ -7,7 +7,8 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { getPermissionsPrincipalsActingApplication } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-acting-application.util';
-import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-limiting-role-ids.util';
+import { getPermissionsPrincipalsApplicationLimitingRoleId } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-limiting-role-ids.util';
+import { getPermissionsPrincipalsMainRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-main-role-ids.util';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { computePermissionIntersection } from 'src/engine/permissions/internal/role/utils/compute-permission-intersection.util';
 import { computePermissionUnion } from 'src/engine/permissions/internal/role/utils/compute-permission-union.util';
@@ -47,7 +48,7 @@ export const computePrincipalsRecordsPermissions = ({
     temporaryChannelWriteAccess,
   )
     ? findTemporaryChannelWriteAccessRoleIds({
-        mainPrincipal: principals.mainPrincipal,
+        principals,
         temporaryChannelWriteAccess,
       })
     : [];
@@ -75,9 +76,11 @@ export const computePrincipalsRecordsPermissions = ({
   const restrictToDisabledActions = ({
     roleId,
     isLimitingRole,
+    isApplicationRole,
   }: {
     roleId: string;
     isLimitingRole: boolean;
+    isApplicationRole: boolean;
   }) => {
     const roleRecordsPermissions = isLimitingRole
       ? rolesPermissions[roleId]
@@ -93,19 +96,43 @@ export const computePrincipalsRecordsPermissions = ({
         : roleRecordsPermissions,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-      actingApplicationId: actingApplication?.roleIds.includes(roleId)
-        ? actingApplication.applicationId
+      actingApplicationId: isApplicationRole
+        ? actingApplication?.applicationId
         : undefined,
     });
   };
 
-  const mainRecordsPermissionsPerRole = principals.mainPrincipal.roleIds.map(
-    (roleId) => restrictToDisabledActions({ roleId, isLimitingRole: false }),
+  const mainRecordsPermissionsPerRole = getPermissionsPrincipalsMainRoleIds(
+    principals,
+  ).map((roleId) =>
+    restrictToDisabledActions({
+      roleId,
+      isLimitingRole: false,
+      isApplicationRole: principals.mainPrincipal.type === 'application',
+    }),
   );
-  const limitingRecordsPermissionsPerRole =
-    getPermissionsPrincipalsLimitingRoleIds(principals).map((roleId) =>
-      restrictToDisabledActions({ roleId, isLimitingRole: true }),
-    );
+  const applicationLimitingRoleId =
+    getPermissionsPrincipalsApplicationLimitingRoleId(principals);
+  const limitingRecordsPermissionsPerRole = [
+    ...(isDefined(principals.limitingPrincipal)
+      ? [
+          restrictToDisabledActions({
+            roleId: principals.limitingPrincipal.roleId,
+            isLimitingRole: true,
+            isApplicationRole: false,
+          }),
+        ]
+      : []),
+    ...(isDefined(applicationLimitingRoleId)
+      ? [
+          restrictToDisabledActions({
+            roleId: applicationLimitingRoleId,
+            isLimitingRole: true,
+            isApplicationRole: true,
+          }),
+        ]
+      : []),
+  ];
 
   if (
     !mainRecordsPermissionsPerRole.every(isDefined) ||
