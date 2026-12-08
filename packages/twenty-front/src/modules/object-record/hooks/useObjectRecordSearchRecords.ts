@@ -46,6 +46,7 @@ export const useObjectRecordSearchRecords = ({
     previousData,
     fetchMore,
     networkStatus,
+    observable,
   } = useQuery(SearchDocument, {
     skip:
       skip || !areDefined || !currentWorkspaceMember || !isDefined(searchInput),
@@ -82,7 +83,8 @@ export const useObjectRecordSearchRecords = ({
         mergeSearchFetchMoreResult({
           previousResult,
           fetchMoreResult,
-          after: variables.after,
+          requestVariables: variables,
+          currentVariables: observable.variables,
         }),
     });
   };

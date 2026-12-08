@@ -1,21 +1,30 @@
 import { isDefined } from 'twenty-shared/utils';
-import { type SearchQuery } from '~/generated/graphql';
+import {
+  type SearchQuery,
+  type SearchQueryVariables,
+} from '~/generated/graphql';
+import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 // Apollo merges a fetchMore page into the query's variables at response time,
 // so a page requested for another search or an already extended list is dropped.
 export const mergeSearchFetchMoreResult = ({
   previousResult,
   fetchMoreResult,
-  after,
+  requestVariables,
+  currentVariables,
 }: {
   previousResult: SearchQuery;
   fetchMoreResult: SearchQuery | undefined;
-  after: string | null | undefined;
+  requestVariables: SearchQueryVariables;
+  currentVariables: SearchQueryVariables;
 }): SearchQuery => {
-  if (
-    !isDefined(fetchMoreResult) ||
-    previousResult?.search?.pageInfo?.endCursor !== after
-  ) {
+  const { after, ...requestSearchVariables } = requestVariables;
+
+  const isNextPageOfCurrentList =
+    isDeeplyEqual(requestSearchVariables, currentVariables) &&
+    previousResult?.search?.pageInfo?.endCursor === after;
+
+  if (!isDefined(fetchMoreResult) || !isNextPageOfCurrentList) {
     return previousResult;
   }
 
