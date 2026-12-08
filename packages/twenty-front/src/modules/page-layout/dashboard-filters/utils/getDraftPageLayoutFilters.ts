@@ -29,23 +29,25 @@ export const getDraftPageLayoutFilters = (
     );
 
   const createdDraftFilters = Object.entries(edits)
-    .flatMap(([id, edit]) =>
-      savedFilterIds.has(id) || edit.isDeleted || !isDefined(edit.label)
-        ? []
-        : [
-            getDraftPageLayoutFilter({
-              filter: {
-                id,
-                label: edit.label,
-                type: PageLayoutFilterType.DATE,
-                position: lastSavedPosition,
-                bindings: [],
-              },
-              edit,
-              activeWidgets,
-            }),
-          ],
-    )
+    .flatMap(([id, edit]) => {
+      if (savedFilterIds.has(id) || edit.isDeleted || !isDefined(edit.label)) {
+        return [];
+      }
+
+      return [
+        getDraftPageLayoutFilter({
+          filter: {
+            id,
+            label: edit.label,
+            type: PageLayoutFilterType.DATE,
+            position: lastSavedPosition,
+            bindings: [],
+          },
+          edit,
+          activeWidgets,
+        }),
+      ];
+    })
     .filter(({ bindings }) => isNonEmptyArray(bindings))
     .map((createdDraftFilter, index) => ({
       ...createdDraftFilter,
