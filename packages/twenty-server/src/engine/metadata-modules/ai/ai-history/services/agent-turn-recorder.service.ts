@@ -60,6 +60,14 @@ export class AgentTurnRecorderService {
   }): Promise<boolean> {
     const turn = await this.turnRepository.findOne(workspaceId, {
       where: { id: turnId },
+      select: [
+        'id',
+        'startedAt',
+        'createdBySource',
+        'createdByWorkspaceMemberId',
+        'createdByName',
+        'createdByContext',
+      ],
     });
 
     if (
