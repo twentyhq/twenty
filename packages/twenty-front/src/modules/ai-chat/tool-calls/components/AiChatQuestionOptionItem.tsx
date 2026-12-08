@@ -1,15 +1,22 @@
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { type AskQuestionItem } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
-import { LightIconButton } from 'twenty-ui/components/input';
-import { IconInfoCircle } from 'twenty-ui/icon';
 import { ListItem } from 'twenty-ui/primitives/navigation';
-import { Tooltip } from 'twenty-ui/primitives/surfaces';
-import { useTheme } from 'twenty-ui/theme';
+import {
+  OverflowingTextTooltipModeProvider,
+  OverflowingTextWithTooltip,
+} from 'twenty-ui/primitives/typography';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getQuestionOptionNumberIcon } from '@/ai-chat/tool-calls/utils/getQuestionOptionNumberIcon';
-import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
+
+const StyledDescription = styled.span`
+  display: inline-block;
+  max-width: calc(100% - ${themeCssVariables.spacing[3]});
+  vertical-align: bottom;
+`;
 
 type AiChatQuestionOptionItemProps = {
   option: AskQuestionItem['options'][number];
@@ -29,6 +36,12 @@ export const AiChatQuestionOptionItem = ({
   const { t } = useLingui();
   const theme = useTheme();
   const NumberIcon = getQuestionOptionNumberIcon(optionIndex);
+  const description = [
+    option.isRecommended ? t`Recommended` : undefined,
+    option.description,
+  ]
+    .filter(isNonEmptyString)
+    .join(' · ');
 
   return (
     <ListItem
@@ -40,27 +53,17 @@ export const AiChatQuestionOptionItem = ({
       startIcon={
         isMultiSelect ? undefined : <NumberIcon size={theme.icon.size.md} />
       }
-      description={option.isRecommended ? t`Recommended` : undefined}
-      actions={
-        isDefined(option.description) ? (
-          <Tooltip
-            content={option.description}
-            delay={TooltipDelay.shortDelay}
-            side="left"
-          >
-            <span onClick={(event) => event.stopPropagation()}>
-              <LightIconButton
-                size="sm"
-                emphasis="subtle"
-                aria-label={t`Information`}
-              >
-                <IconInfoCircle />
-              </LightIconButton>
-            </span>
-          </Tooltip>
+      description={
+        isNonEmptyString(description) ? (
+          <OverflowingTextTooltipModeProvider mode="measure-on-open">
+            <OverflowingTextWithTooltip
+              text={description}
+              render={<StyledDescription />}
+            />
+          </OverflowingTextTooltipModeProvider>
         ) : undefined
       }
-      actionsVisibility="always"
+      onMouseDown={(event) => event.preventDefault()}
       onClick={() => onSelect(optionIndex)}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) {
