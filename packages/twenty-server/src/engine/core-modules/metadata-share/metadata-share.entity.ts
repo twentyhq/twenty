@@ -93,7 +93,7 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
     name: 'createdByUserWorkspaceId',
     foreignKeyConstraintName: 'FK_METADATA_SHARE_CREATED_BY_USER_WORKSPACE',
   })
-  createdByUserWorkspace: Relation<UserWorkspaceEntity> | null;
+  createdBy: Relation<UserWorkspaceEntity> | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
