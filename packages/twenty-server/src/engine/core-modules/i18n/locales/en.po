@@ -10789,6 +10789,11 @@ msgstr "Only the workspace can assign roles to applications"
 msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Only the workspace custom application can assign roles to applications"
 
+#. js-lingui-id: MD1/gU
+#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+msgid "Only the workspace member who created this workflow can delete it"
+msgstr "Only the workspace member who created this workflow can delete it"
+
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
 msgctxt "view.name"
