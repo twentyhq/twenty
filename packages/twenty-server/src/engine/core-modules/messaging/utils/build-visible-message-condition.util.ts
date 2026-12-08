@@ -1,4 +1,3 @@
-// A message stays visible unless every channel that holds it is hidden; messages held by no channel stay visible
 export const buildVisibleMessageCondition = ({
   schemaName,
   messageAlias,

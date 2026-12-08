@@ -198,11 +198,11 @@ export class GetMessagesService {
     );
 
     const threadParticipantsByThreadId =
-      await this.timelineMessagingService.getThreadParticipantsByThreadId(
+      await this.timelineMessagingService.getThreadParticipantsByThreadId({
         messageThreadIds,
         workspaceId,
         hiddenMessageChannelIds,
-      );
+      });
 
     const { threadVisibilityByThreadId, threadChannelByThreadId } =
       await this.timelineMessagingService.getThreadVisibilityAndChannelByThreadId(

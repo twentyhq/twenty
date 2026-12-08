@@ -1,6 +1,5 @@
 import { type FindOperator, Raw } from 'typeorm';
 
-// An event stays visible unless every channel that holds it is hidden; events held by no channel stay visible
 export const buildVisibleCalendarEventIdCondition = ({
   schemaName,
   hiddenCalendarChannelIds,

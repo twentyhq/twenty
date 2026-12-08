@@ -578,11 +578,15 @@ export class TimelineMessagingService {
     return new Set(hiddenMessages.map(({ id }) => id));
   }
 
-  public async getThreadParticipantsByThreadId(
-    messageThreadIds: string[],
-    workspaceId: string,
-    hiddenMessageChannelIds: string[] = [],
-  ): Promise<{
+  public async getThreadParticipantsByThreadId({
+    messageThreadIds,
+    workspaceId,
+    hiddenMessageChannelIds,
+  }: {
+    messageThreadIds: string[];
+    workspaceId: string;
+    hiddenMessageChannelIds: string[];
+  }): Promise<{
     [key: string]: MessageParticipantWorkspaceEntity[];
   }> {
     const authContext = buildSystemAuthContext(workspaceId);
