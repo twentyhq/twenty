@@ -1,5 +1,7 @@
 'use client';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
@@ -41,7 +43,6 @@ const FIELD_INTERVAL_MS = TYPE_DURATION_MS + 120;
 const SEND_DELAY_MS = 2 * FIELD_INTERVAL_MS + TYPE_DURATION_MS + 350;
 const TIMELINE_MS = SEND_DELAY_MS + 300;
 
-// Each morph spans the end of one step and the beginning of the next.
 const MORPH_START = 0.72;
 const MORPH_SPAN = 0.52;
 
@@ -254,7 +255,6 @@ const Status = styled(RowLabel)`
   padding: ${spacing(2)};
 `;
 
-// The surface starts at the in-flow submit row and expands to the panel edges.
 const SentLayer = styled.div`
   display: flex;
   flex-direction: column;
@@ -416,15 +416,15 @@ export function ApplyStepVisual({
   const showCommission = stepOffset === 2;
   const reducedMotion = usePrefersReducedMotion();
   const autoplay =
-    active && !confirmed && progress === undefined && !reducedMotion;
+    active && !confirmed && !isDefined(progress) && !reducedMotion;
   const swipeTime = useStepAutoplayTime(autoplay, TIMELINE_MS);
-  const elapsed =
-    progress === undefined ? swipeTime : scrubTime(progress, TIMELINE_MS);
+  const elapsed = !isDefined(progress)
+    ? swipeTime
+    : scrubTime(progress, TIMELINE_MS);
   const typingTime =
     active && !confirmed && !reducedMotion ? elapsed : TIMELINE_MS;
-  const sent =
-    confirmed || (progress !== undefined && elapsed >= SEND_DELAY_MS);
-  const formProgress = confirmed && progress !== undefined ? 1 : progress;
+  const sent = confirmed || (isDefined(progress) && elapsed >= SEND_DELAY_MS);
+  const formProgress = confirmed && isDefined(progress) ? 1 : progress;
 
   return (
     <Stage
@@ -436,8 +436,9 @@ export function ApplyStepVisual({
         data-confirmed={confirmed ? '' : undefined}
         style={cssVariableStyle({
           '--commission-step': Number(showCommission),
-          '--step-position':
-            progress === undefined ? undefined : stepOffset + progress,
+          '--step-position': !isDefined(progress)
+            ? undefined
+            : stepOffset + progress,
         })}
       >
         <ApplicationForm>
@@ -481,7 +482,7 @@ export function ApplyStepVisual({
                 as="div"
                 data-sent={sent ? '' : undefined}
                 data-timed-send={
-                  active && progress === undefined && !sent ? '' : undefined
+                  active && !isDefined(progress) && !sent ? '' : undefined
                 }
               >
                 <MovingCardTitle>
@@ -502,14 +503,12 @@ export function ApplyStepVisual({
             </SentLayer>
             <PartnerCodeStepVisual
               active={active && confirmed}
-              progress={showCommission && progress !== undefined ? 1 : progress}
+              progress={showCommission && isDefined(progress) ? 1 : progress}
             />
 
             <CommissionStepVisual
               active={active && showCommission}
-              progress={
-                progress !== undefined && !showCommission ? 0 : progress
-              }
+              progress={isDefined(progress) && !showCommission ? 0 : progress}
             />
             <SubmitCursorTarget>
               <StepClickCursor

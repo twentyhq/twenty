@@ -5,7 +5,6 @@ import { NotchedCardShape, SectionShell } from '@/ui';
 import { TestimonialsCarousel } from './TestimonialsCarousel';
 import { PARTNER_TESTIMONIALS } from './partner-testimonials.data';
 
-// The home Testimonials recipe: a white notched card on a muted section.
 export function PartnerTestimonials() {
   return (
     <SectionShell

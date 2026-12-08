@@ -14,7 +14,6 @@ import {
 } from '@/tokens';
 import { Body, Heading, HeadingPair, SectionShell } from '@/ui';
 
-// ProgramHero's composition: centered intro, actions, then the visual.
 const IntroStack = styled.div`
   align-items: center;
   display: flex;
@@ -27,16 +26,11 @@ const IntroStack = styled.div`
   }
 `;
 
-// ProgramHero's stage: the visual sets its own height, so the hero ends
-// with it and the illustration shows on arrival on large screens.
 const VisualStage = styled.div`
   margin-top: ${HERO_COMPOSITION.ctaToVisualGapPx}px;
   width: 100%;
 `;
 
-// Without a visual, the room under the actions for the backdrop's banner:
-// the gap down to the visual, then the banner itself, as a visual would
-// take. The banner shrinks with the width, so the room does too.
 const BackdropRoom = styled.div`
   height: calc(
     ${HERO_COMPOSITION.ctaToVisualGapPx}px +
@@ -53,8 +47,6 @@ const BackdropRoom = styled.div`
   }
 `;
 
-// A hero whose backdrop runs up under the menu: it starts behind the menu
-// and keeps its copy where it was.
 const UnderMenu = styled.div`
   margin-top: -${MENU_HEIGHT_PX}px;
 

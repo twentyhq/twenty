@@ -6,8 +6,6 @@ type LevelModel = Pick<
   'modelUrl' | 'settings' | 'geometryOptions' | 'initialPose'
 >;
 
-// The /partners Services recipe: blue objects on white; the top level sits
-// on its dark card, so its object takes the yellow illustration accent.
 const withShape = (
   modelUrl: string,
   dashColor: number = paletteColorNumber('blue'),
@@ -48,7 +46,6 @@ const withShape = (
   },
 });
 
-// Final names: the files hold stand-ins (keycap, diamond) until Thomas drops his shapes in.
 export const INTEGRATOR_LEVEL_MODELS: readonly LevelModel[] = [
   withShape('/models/integrator-level-1.glb'),
   {
@@ -56,11 +53,6 @@ export const INTEGRATOR_LEVEL_MODELS: readonly LevelModel[] = [
       '/models/integrator-level-2.glb',
       paletteColorNumber('yellow'),
     ),
-    // The diamond is about as deep as it is wide: the loader's default would
-    // take its height for its thinnest side and lay it down to face the
-    // camera, tip first. Kept as modelled, tip down (as the home's diamond
-    // is), it turns on its own axis; tipped just toward us so its top
-    // catches the light, and as large as the first level's shape.
     geometryOptions: { legacyNormalization: true, scaleTarget: 2.4 },
     initialPose: { rotationX: 0.15 },
   },

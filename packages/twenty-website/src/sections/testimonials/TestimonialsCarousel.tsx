@@ -201,6 +201,8 @@ export function TestimonialsCarousel({
   const hasPrevious = index > 0;
   const hasNext = index < total - 1;
   const current = testimonials[index];
+  const authorName = i18n._(current.author.name);
+  const portraitSrc = current.author.portraitSrc;
 
   return (
     <CarouselGrid
@@ -215,14 +217,12 @@ export function TestimonialsCarousel({
           </CounterText>
         </CounterSlot>
         <VisualSlot
-          data-illustration={
-            isDefined(current.author.portraitSrc) ? undefined : 'hourglass'
-          }
+          data-illustration={isDefined(portraitSrc) ? undefined : 'hourglass'}
         >
-          {isDefined(current.author.portraitSrc) ? (
+          {isDefined(portraitSrc) ? (
             <PartnerPortrait
-              alt={i18n._(msg`Portrait of ${i18n._(current.author.name)}`)}
-              src={current.author.portraitSrc}
+              alt={i18n._(msg`Portrait of ${authorName}`)}
+              src={portraitSrc}
             />
           ) : (
             <HalftoneModel
@@ -269,7 +269,7 @@ export function TestimonialsCarousel({
           </NavGroup>
           <AuthorBlock>
             <Body size="sm" weight="medium">
-              {i18n._(current.author.name)}
+              {authorName}
             </Body>
             <Body muted size="xs">
               {i18n._(current.author.designation)}

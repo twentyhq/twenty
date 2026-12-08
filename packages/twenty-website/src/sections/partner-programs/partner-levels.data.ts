@@ -64,8 +64,6 @@ export const PARTNER_LEVELS: readonly PartnerLevel[] = [
     tagline: msg`An integrator we trust with our own leads.`,
     headline: msg`+ Client briefs`,
     perksIntro: msg`Everything in Integrator, plus`,
-    // The commission leads both cards, in the same words, so the two read
-    // side by side.
     perks: [
       {
         icon: IconPercentage,

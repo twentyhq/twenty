@@ -1,5 +1,7 @@
 'use client';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { styled } from '@linaria/react';
 import { type ComponentType } from 'react';
 
@@ -9,8 +11,6 @@ import { type StepperStep } from './data/stepper.data';
 import { HomeStepper } from './HomeStepper';
 
 export type StepperVisualStep = StepperStep & {
-  // progress: how far the reader is through this step (0 to 1), only while
-  // the stepper scrolls; visuals may ignore it.
   Visual: ComponentType<{
     active: boolean;
     progress?: number;
@@ -18,7 +18,6 @@ export type StepperVisualStep = StepperStep & {
   }>;
 };
 
-// One visual per step, cross-fading as the steps change.
 const Slide = styled.div`
   display: flex;
   inset: 0;
@@ -41,9 +40,6 @@ const Slide = styled.div`
   }
 `;
 
-// The home stepper's halftone backdrop, taken down to a light grey so the
-// page's panels come forward: the stage turns a pale grey and the dashes,
-// inverted and faint, sit just darker than it.
 const LightBackdrop = styled.div`
   & [data-illustration='stepper-backdrop'] {
     background-color: ${color('white-hover')};
@@ -60,8 +56,12 @@ const stepProgress = (
   activeStepIndex: number,
   localProgress: number,
 ) => {
-  if (stepIndex < activeStepIndex) return 1;
-  if (stepIndex > activeStepIndex) return 0;
+  if (stepIndex < activeStepIndex) {
+    return 1;
+  }
+  if (stepIndex > activeStepIndex) {
+    return 0;
+  }
   return localProgress;
 };
 
@@ -70,8 +70,6 @@ type StepperWithVisualsProps = {
   steps: readonly StepperVisualStep[];
 };
 
-// The home's stepper, steps and frame, with another page's own visuals:
-// one per step, in place of the home's Lottie.
 export function StepperWithVisuals({
   anchorId,
   steps,
@@ -81,7 +79,6 @@ export function StepperWithVisuals({
       <HomeStepper
         anchorId={anchorId}
         renderVisual={({ activeStepIndex, localProgress }) => {
-          // Consecutive steps sharing a visual keep its DOM mounted across the transition.
           let activeVisualIndex = activeStepIndex;
           while (
             activeVisualIndex > 0 &&
@@ -92,7 +89,9 @@ export function StepperWithVisuals({
           }
 
           return steps.map(({ heading, Visual }, stepIndex) => {
-            if (Visual === steps[stepIndex - 1]?.Visual) return null;
+            if (Visual === steps[stepIndex - 1]?.Visual) {
+              return null;
+            }
             const isActive = stepIndex === activeVisualIndex;
 
             return (
@@ -101,7 +100,7 @@ export function StepperWithVisuals({
                   active={isActive}
                   stepOffset={Math.max(0, activeStepIndex - stepIndex)}
                   progress={
-                    localProgress === undefined
+                    !isDefined(localProgress)
                       ? undefined
                       : stepProgress(
                           stepIndex,

@@ -24,7 +24,6 @@ const HeadingMeasure = styled.div`
   }
 `;
 
-// The home Faq's button row.
 const CtaRow = styled.div`
   display: flex;
   flex-wrap: wrap;

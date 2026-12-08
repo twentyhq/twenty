@@ -1,8 +1,6 @@
 import { type HalftoneImageBackdropProps } from '@/platform/visuals/rigs/HalftoneImageBackdrop';
 import { paletteColorNumber } from '@/tokens';
 
-// The creator hero's settings (CREATOR_HERO_BACKDROP): grey dashes, slow
-// wave, blue under the cursor, white areas left untouched.
 export const INTEGRATOR_HERO_BACKDROP: Pick<
   HalftoneImageBackdropProps,
   'settings'
@@ -23,8 +21,6 @@ export const INTEGRATOR_HERO_BACKDROP: Pick<
     },
     hover: {
       halftoneEnabled: true,
-      // 0: under the cursor the dashes swell and turn blue, but white stays white,
-      // so no dash appears over the copy or the hero's own element.
       halftonePowerShift: 0,
       halftoneRadius: 0.6,
       halftoneWidthShift: -0.2,
@@ -44,8 +40,6 @@ export const INTEGRATOR_HERO_BACKDROP: Pick<
       amount: 1.5,
       speed: 0.6,
     },
-    // the backdrop sits under a pointer-events-none layer: track the window,
-    // as the home hero does, and leave the copy out of the hover
     pointerExcludeSelector: '[data-halftone-exclude]',
     pointerScope: 'window',
   },

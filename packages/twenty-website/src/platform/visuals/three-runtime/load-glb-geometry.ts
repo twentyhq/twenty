@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -118,13 +119,11 @@ function mergeGeometries(
     merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   }
   merged.setIndex(new THREE.BufferAttribute(indices, 1));
-  // where each source mesh's vertices sit, so a scene can move the models
-  // of a composed GLB one by one (readGeometryParts)
   merged.userData.parts = geometryInfos.reduce<GeometryPart[]>(
     (parts, { vertexCount }) => {
       const previous = parts.at(-1);
       parts.push({
-        start: previous === undefined ? 0 : previous.start + previous.count,
+        start: !isDefined(previous) ? 0 : previous.start + previous.count,
         count: vertexCount,
       });
       return parts;

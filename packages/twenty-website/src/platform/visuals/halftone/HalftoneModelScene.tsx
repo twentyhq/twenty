@@ -1,5 +1,7 @@
 'use client';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { styled } from '@linaria/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -33,8 +35,6 @@ export type HalftoneModelSceneProps = {
   settings: HalftoneSceneSettingsOverrides;
   initialPose?: HalftoneInitialPose & { timeElapsed?: number };
   geometryOptions?: LoadGlbGeometryOptions;
-  // Draws several copies of the model in the one canvas; changing `visible`
-  // shows more or fewer without rebuilding the scene.
   stack?: HalftoneModelStack;
   onFirstFrame?: () => void;
 };
@@ -59,18 +59,15 @@ export function HalftoneModelScene({
   const loadedGeometry = useAsyncResource(loader);
   const stacked = useMemo(
     () =>
-      loadedGeometry !== null && stack !== undefined
+      isDefined(loadedGeometry) && isDefined(stack)
         ? stackGeometry(loadedGeometry, stack)
         : null,
-    // the stack's layout is a config record, stable per mount; only its
-    // visible count changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [loadedGeometry],
   );
   const geometry = stacked?.geometry ?? loadedGeometry;
   const visibleCopies = stack?.visible;
 
-  // The stack's copies start moving once the canvas shows them.
   const [hasFrame, setHasFrame] = useState(false);
   const handleFirstFrame = useCallback(() => {
     setHasFrame(true);
@@ -80,7 +77,7 @@ export function HalftoneModelScene({
   const sessionRef = useRef<HalftoneSceneSession | null>(null);
 
   useEffect(() => {
-    if (stacked === null || visibleCopies === undefined) {
+    if (!isDefined(stacked) || !isDefined(visibleCopies)) {
       return;
     }
     if (reducedMotion) {

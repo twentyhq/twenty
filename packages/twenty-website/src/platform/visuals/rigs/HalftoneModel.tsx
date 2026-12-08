@@ -52,7 +52,6 @@ export type HalftoneModelProps = {
   settings: HalftoneSceneSettingsOverrides;
   initialPose?: HalftoneInitialPose & { timeElapsed?: number };
   geometryOptions?: LoadGlbGeometryOptions;
-  // Several copies of the model in the one canvas (a pile of coins).
   stack?: HalftoneModelStack;
   poster?: ReactNode;
   priority?: boolean;

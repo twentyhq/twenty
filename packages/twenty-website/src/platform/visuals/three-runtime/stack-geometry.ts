@@ -1,11 +1,8 @@
+import { isDefined } from 'twenty-shared/utils';
 import * as THREE from 'three';
 
 import { mergeGeometries } from './merge-geometries';
 
-// One copy of a model in a stack. The model is laid flat (its face up), then
-// placed in its own units: x and z in widths, y in thicknesses. A copy can
-// lean (tiltX, tiltZ) and turn (turn) about its own centre, in radians, so a
-// pile can be poured rather than stacked.
 export type HalftoneModelStackPlacement = {
   x: number;
   y: number;
@@ -16,35 +13,23 @@ export type HalftoneModelStackPlacement = {
 };
 
 export type HalftoneModelStack = {
-  // In draw order: the first `visible` copies are the ones shown.
   placements: readonly HalftoneModelStackPlacement[];
   visible: number;
-  // How far the whole stack leans toward the camera, in radians, so the
-  // copies' faces read from the front.
   tilt: number;
 };
 
 export type StackedGeometry = {
   geometry: THREE.BufferGeometry;
-  // Shows the first `count` copies: new ones drop in from just above and
-  // settle without a bounce; removed ones fly off upward, faster.
   setVisible: (count: number, animate: boolean) => void;
   dispose: () => void;
 };
 
-// The motion, in the scene's thicknesses and milliseconds.
-// A copy is set down, not thrown: it drops a little over a coin's
-// thickness and keeps its size, so the stack reads as coins laid on it.
 const DROP = { height: 1.5, ms: 420, staggerMs: 30, fromScale: 1 };
 const LEAVE = { height: 5, ms: 260, staggerMs: 14 };
 
-// The site's count-up curve (animated-number.ts): fast in, slow to land.
 const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
 const easeInQuad = (t: number): number => t * t;
 
-// The way the model's face looks: its normals averaged over the side that
-// faces the camera (the loader turns a flat model's thinnest side that way),
-// so a model authored at an angle still lies flat.
 function faceNormal(geometry: THREE.BufferGeometry): THREE.Vector3 {
   const normals = geometry.attributes.normal;
   const sum = new THREE.Vector3();
@@ -65,9 +50,6 @@ type CopyMotion = {
   startedAt: number;
 };
 
-// Many copies of one model in a single geometry, so one halftone canvas draws
-// them all. Showing more or fewer is a draw range plus each moving copy's own
-// vertices, not a new scene.
 export function stackGeometry(
   base: THREE.BufferGeometry,
   { placements, tilt }: Pick<HalftoneModelStack, 'placements' | 'tilt'>,
@@ -108,8 +90,7 @@ export function stackGeometry(
   geometry.rotateX(tilt);
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
-  // room for a copy dropping in from above
-  if (geometry.boundingSphere !== null) {
+  if (isDefined(geometry.boundingSphere)) {
     geometry.boundingSphere.radius +=
       DROP.height * size.y + (geometry.boundingBox?.max.y ?? 0);
   }
@@ -132,9 +113,6 @@ export function stackGeometry(
       .applyAxisAngle(new THREE.Vector3(1, 0, 0), tilt),
   );
 
-  // Moves one copy's vertices: scaled about its centre and lifted along the
-  // stack's up. The stack stands where its full height puts it, so a
-  // part-filled one rests on the same ground and grows upward.
   const placeCopy = (copyIndex: number, scale: number, lift: number) => {
     const copyCenter = copyCenters[copyIndex];
     const array = position.array as Float32Array;
@@ -156,8 +134,6 @@ export function stackGeometry(
 
   const motions = new Map<number, CopyMotion>();
   let shown = 0;
-  // nothing drawn until the first setVisible: otherwise the whole stack
-  // shows for a frame before the copies drop in
   geometry.setDrawRange(0, 0);
   let frameId: number | null = null;
 
@@ -235,7 +211,7 @@ export function stackGeometry(
     }
     shown = next;
 
-    if (frameId === null) {
+    if (!isDefined(frameId)) {
       frameId = requestAnimationFrame(step);
     }
   };
@@ -244,7 +220,7 @@ export function stackGeometry(
     geometry,
     setVisible,
     dispose: () => {
-      if (frameId !== null) {
+      if (isDefined(frameId)) {
         cancelAnimationFrame(frameId);
       }
       geometry.dispose();

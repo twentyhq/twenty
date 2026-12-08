@@ -2,10 +2,6 @@ import type * as THREE from 'three';
 
 import { type GeometryPart } from './read-geometry-parts';
 
-// Floats the models of a composed GLB one by one: the same amplitude, each
-// at its own pace and phase, so a row of models never moves as one block.
-// Moves the geometry's own vertices: give it a geometry of its own, not the
-// loader's cached one.
 export function createPartFloat(
   geometry: THREE.BufferGeometry,
   parts: readonly GeometryPart[],

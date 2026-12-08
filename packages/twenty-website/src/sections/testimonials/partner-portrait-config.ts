@@ -2,9 +2,6 @@ import { paletteColorNumber } from '@/tokens';
 
 import { type HalftoneImageBackdropProps } from '@/platform/visuals/rigs/HalftoneImageBackdrop';
 
-// The home hero's bridge recipe on a cut-out portrait (white background,
-// softened subject): blue dashes from its dark areas, uncropped. Only the
-// shared settings live here; the image URL varies per author.
 export const PARTNER_PORTRAIT_SETTINGS: HalftoneImageBackdropProps['settings'] =
   {
     previewDistance: 3,

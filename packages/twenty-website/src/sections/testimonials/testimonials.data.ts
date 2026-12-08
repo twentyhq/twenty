@@ -5,7 +5,6 @@ export type TestimonialRecord = {
   author: {
     name: MessageDescriptor;
     designation: MessageDescriptor;
-    // A halftone portrait replaces the hourglass when set.
     portraitSrc?: string;
   };
   quote: MessageDescriptor;

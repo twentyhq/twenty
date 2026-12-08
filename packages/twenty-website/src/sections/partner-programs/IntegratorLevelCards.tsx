@@ -108,8 +108,6 @@ const Rule = styled.div`
   }
 `;
 
-// PlanFeatureList's measures: intro in black-70, 16px between rows, an 18px
-// blue icon in a 28px column, 12px from the text.
 const FEATURE_ITEM_SPACING = spacing(4);
 const FEATURE_ICON_SIZE_PX = 18;
 

@@ -1,5 +1,7 @@
 'use client';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
@@ -24,7 +26,6 @@ import { useStepAutoplayTime } from './use-step-autoplay-time';
 
 const { Row, RowLabel, RowValue } = STEP_CARD_CHROME;
 
-// The Earnings section's figures: 20% of the Organization seat price.
 const SEAT_PRICE_USD = 39;
 const COMMISSION_SHARE = 0.2;
 
@@ -39,12 +40,6 @@ const CLIENTS = [
 
 const commissionFor = (seatCount: number) =>
   Math.round(seatCount * SEAT_PRICE_USD * COMMISSION_SHARE);
-
-const USD = new Intl.NumberFormat('en-US', {
-  currency: 'USD',
-  maximumFractionDigits: 0,
-  style: 'currency',
-});
 
 const ROW_REVEAL_MS = 300;
 const ROW_INTERVAL_MS = ROW_REVEAL_MS + 180;
@@ -149,12 +144,17 @@ export function CommissionStepVisual({
   progress?: number;
 }) {
   const { i18n } = useLingui();
+  const usd = new Intl.NumberFormat(i18n.locale, {
+    currency: 'USD',
+    maximumFractionDigits: 0,
+    style: 'currency',
+  });
   const reducedMotion = usePrefersReducedMotion();
-  const autoplay = active && progress === undefined && !reducedMotion;
+  const autoplay = active && !isDefined(progress) && !reducedMotion;
   const swipeTime = useStepAutoplayTime(autoplay, TIMELINE_MS);
   const elapsed = reducedMotion
     ? TIMELINE_MS
-    : progress === undefined
+    : !isDefined(progress)
       ? swipeTime
       : clampProgress(progress / SCROLL_COMPLETE_AT) * TIMELINE_MS;
   const clients = CLIENTS.map((client, index) => ({
@@ -175,10 +175,10 @@ export function CommissionStepVisual({
   return (
     <CommissionContent
       data-commission-active={active ? '' : undefined}
-      data-scrub={progress !== undefined ? '' : undefined}
+      data-scrub={isDefined(progress) ? '' : undefined}
     >
       <Total>
-        <Figure>{USD.format(total)}</Figure>
+        <Figure>{usd.format(total)}</Figure>
         <TotalCaption>{i18n._(msg`per month`)}</TotalCaption>
       </Total>
       <ClientList style={cssVariableStyle({ '--rolled-rows': rolledRows })}>
@@ -195,7 +195,7 @@ export function CommissionStepVisual({
             />
             <RowValue>{name}</RowValue>
             <Seats>{i18n._(msg`${seats} seats`)}</Seats>
-            <Amount>{USD.format(commission)}</Amount>
+            <Amount>{usd.format(commission)}</Amount>
           </ClientRow>
         ))}
       </ClientList>

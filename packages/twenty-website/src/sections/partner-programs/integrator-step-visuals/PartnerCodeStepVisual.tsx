@@ -24,10 +24,6 @@ const { scrub, timelineDelay } = STEP_CARD_CHROME;
 
 const PARTNER_CODE = 'IT-TAKES-TWENTY';
 
-// The approval lands, the code types out one character at a time, then it
-// is copied. On scroll it follows the reader; when the stepper swipes it
-// plays each time the step becomes active; reduced motion shows the panel
-// done.
 const CODE_DELAY_MS = 400;
 const CODE_DURATION_MS = 900;
 const COPY_DELAY_MS = CODE_DELAY_MS + CODE_DURATION_MS + 400;
@@ -116,7 +112,6 @@ const Subject = styled.dd`
   font-weight: ${FONT_WEIGHT.medium};
 `;
 
-// Monospace, so each step of the reveal uncovers exactly one character.
 const CodeText = styled.span`
   color: ${color('white')};
   font-family: ${fontFamily('mono')};

@@ -1,6 +1,3 @@
-// The slider's stops: fine steps for a small book, wider ones as it grows,
-// so 5 to 5,000 seats fit one straight track and each stop is a round
-// number. Each segment starts one step past the previous one's end.
 const SEAT_SEGMENTS = [
   { from: 5, to: 100, step: 5 },
   { from: 125, to: 500, step: 25 },
@@ -28,6 +25,5 @@ export const INTEGRATOR_LEDGER: {
   months: 12,
   seatPricePerMonth: 39,
   seatStops: SEAT_STOPS,
-  // must be one of the stops
   defaultSeats: 60,
 };

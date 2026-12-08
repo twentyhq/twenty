@@ -30,14 +30,9 @@ import { INTEGRATOR_LEDGER } from './integrator-ledger-config';
 import { INTEGRATOR_LEVEL_MODELS } from './integrator-level-models';
 
 const READOUT_ENTRANCE_DELAY_MS = 900;
-// A plain coin (coin.glb), drawn with the level cards' recipe so the page
-// keeps one halftone: blue bands on white, lit per object. The pile holds
-// in one pose; its dashes swell under the pointer.
 const MONEY_MODEL_SETTINGS = {
   ...INTEGRATOR_LEVEL_MODELS[0].settings,
-  // frames the full pile in its stage, whatever the stage's height
   previewDistance: 9,
-  // a harder light, so each coin's top and rim part from its neighbours
   lighting: {
     intensity: 2.4,
     fillIntensity: 0.1,
@@ -45,7 +40,6 @@ const MONEY_MODEL_SETTINGS = {
     angleDegrees: 132,
     height: 3.4,
   },
-  // the Creators audience models' grain: coarse, crisp dashes
   halftone: {
     variant: 'band' as const,
     scale: 6,
@@ -66,13 +60,8 @@ const MONEY_MODEL_SETTINGS = {
   },
 };
 
-// One coin's size in the scene, small enough for the full pile to fit.
 const PILE_COIN_SIZE = { scaleTarget: 0.75 };
 
-// The pile: a few stacks of coins standing close, of very different
-// heights, the tallest at the back, as coins are stacked on a table. Its
-// width stays a few coins; its height is what grows. Positions in coin
-// widths (x across, z toward the back).
 const PILE_STACKS = [
   { x: -1.3, z: 0.5, height: 6 },
   { x: -0.7, z: -0.45, height: 13 },
@@ -81,18 +70,13 @@ const PILE_STACKS = [
   { x: 1.1, z: 0.15, height: 8 },
 ] as const;
 
-// A fixed scatter, so the server and the browser draw the same pile.
 const scatter = (seed: number): number => {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
   return value - Math.floor(value);
 };
 
-// Each coin sits a little off the one under it, as a hand-made stack does.
 const COIN_OFFSET = 0.04;
 
-// Copies in the order they show: each stack grows in step with its own
-// final height, so at any fill the pile keeps its shape, short stacks
-// beside tall ones, and only grows taller.
 const PILE_PLACEMENTS = PILE_STACKS.flatMap((stack, stackIndex) =>
   Array.from({ length: stack.height }, (_, level) => {
     const seed = stackIndex * 97 + level;
@@ -100,7 +84,6 @@ const PILE_PLACEMENTS = PILE_STACKS.flatMap((stack, stackIndex) =>
     return {
       share: (level + 0.5) / stack.height,
       x: stack.x + (scatter(seed) - 0.5) * COIN_OFFSET,
-      // a coin's box runs a little taller than the coin: close the gap
       y: level * 0.88,
       z: stack.z + (scatter(seed + 1) - 0.5) * COIN_OFFSET,
     };
@@ -114,21 +97,14 @@ const DEFAULT_STOP_INDEX = INTEGRATOR_LEDGER.seatStops.indexOf(
   INTEGRATOR_LEDGER.defaultSeats,
 );
 
-// How much of the pile shows: eased, and never under a quarter, so a small
-// book still shows a mound. It follows the thumb, not the seats, which
-// grow faster than the track toward its end.
 const pileFill = (sliderProgress: number): number =>
   0.25 + 0.75 * sliderProgress ** 0.6;
 
-// The gap between the section's two rows (spacing steps).
 const LEDGER_ROW_GAP = 8;
-// The gap between the legend, the slider and the seats, and between the
-// legend's lines (spacing steps); the slider's height.
 const NOTE_GAP = 6;
 const BILL_LINE_GAP = 2;
 const SLIDER_HEIGHT = 6;
 
-// No frame: the calculator is the section's content, not a widget in it.
 const Panel = styled.div`
   position: relative;
   width: 100%;
@@ -206,16 +182,12 @@ const IntroArea = styled.div`
   grid-area: intro;
 `;
 
-// The pile and its total: wide, the full height of the text beside it,
-// the pile filling what the total leaves.
 const PileArea = styled.div`
   display: flex;
   flex-direction: column;
   grid-area: pile;
 `;
 
-// The pile's stage: the camera frames the full pile in it at any height
-// (MONEY_MODEL_SETTINGS).
 const ModelFrame = styled.div`
   height: ${spacing(80)};
   width: 100%;
@@ -227,7 +199,6 @@ const ModelFrame = styled.div`
   }
 `;
 
-// The total, centred under the pile it stands for.
 const PileTotal = styled.div`
   position: relative;
   text-align: center;
@@ -242,8 +213,6 @@ const SettledTotal = styled.span`
   width: 1px;
 `;
 
-// What the price rests on, the slider, then the seats you set. Wide, it
-// sits at the column's foot: the seats' count level with the total.
 const NoteArea = styled.div`
   grid-area: note;
 
@@ -256,7 +225,6 @@ const NoteArea = styled.div`
   }
 `;
 
-// The count and the bill's total share one figure style.
 const FigureValue = styled.output`
   ${typeRampDeclarations('headingLg')}
   color: ${semanticColor.ink};
@@ -266,13 +234,10 @@ const FigureValue = styled.output`
   font-weight: ${FONT_WEIGHT.light};
 `;
 
-// A figure's name, right under it (Body, small and muted, inside).
 const FigureLabel = styled.label`
   display: block;
 `;
 
-// What the price rests on, one short line each. Each line is the level
-// cards' perk row: a blue icon in a frame one text line tall, then the text.
 const FootnoteLines = styled.ul`
   list-style: none;
   padding: 0;
@@ -299,8 +264,6 @@ const FootnoteIconFrame = styled.span`
 
 const FOOTNOTE_ICON_SIZE_PX = 18;
 
-// A legend line's figure: the line's text, in ink rather than muted, as the
-// bill set its amounts.
 const LegendFigure = styled.span`
   color: ${semanticColor.ink};
   font-variant-numeric: tabular-nums;
@@ -360,12 +323,10 @@ type IntegratorLedgerProps = {
   intro: ReactNode;
 };
 
-// Seats in, twelve months of commission out.
 export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
   const { i18n } = useLingui();
   const [stopIndex, setStopIndex] = useState(DEFAULT_STOP_INDEX);
   const [hasEntered, setHasEntered] = useState(false);
-  // The readout counts up once, after the panel has landed.
   useEffect(() => {
     const timeoutId = window.setTimeout(
       () => setHasEntered(true),
@@ -390,8 +351,6 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
   });
   const shownSeats = new Intl.NumberFormat(i18n.locale).format(seats);
 
-  // What the price rests on: each line leads with the figure it puts into
-  // the commission, in ink, and follows the slider.
   const footnoteLines: {
     icon: keyof typeof FOOTNOTE_ICONS;
     text: ReactNode;
@@ -451,8 +410,6 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
               );
             })}
           </FootnoteLines>
-          {/* The input runs over the stops, so the screen reader is told
-              the seats, not the stop's index. */}
           <Slider
             aria-valuetext={shownSeats}
             id="integrator-ledger-seats"

@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import * as THREE from 'three';
 
 import {
@@ -220,11 +221,11 @@ export async function createBandSession({
   renderer.setSize(getVirtualWidth(), getVirtualHeight(), false);
 
   const canvas = renderer.domElement;
-  // a grab hand only where the model can be dragged
   const canDrag =
     !reducedMotion &&
     (animation.followDragEnabled || animation.autoRotateEnabled);
-  canvas.style.cursor = canDrag ? 'grab' : 'default';
+  const restCursor = canDrag ? 'grab' : 'default';
+  canvas.style.cursor = restCursor;
   canvas.style.display = 'block';
   canvas.style.height = '100%';
   canvas.style.touchAction = 'none';
@@ -269,8 +270,6 @@ export async function createBandSession({
   const material = halftoneMaterials.create();
   halftoneMaterials.applySettings(material, settings.material, materialAssets);
 
-  // A composed model (several meshes in one GLB) floats piece by piece, on
-  // a copy of the geometry, since the loader's is cached and shared.
   const parts = readGeometryParts(geometry);
   const meshGeometry = parts.length > 0 ? geometry.clone() : geometry;
   const floatParts =
@@ -403,7 +402,7 @@ export async function createBandSession({
       interaction.activePointerId = null;
     }
     interaction.dragging = false;
-    canvas.style.cursor = canDrag ? 'grab' : 'default';
+    canvas.style.cursor = restCursor;
   };
 
   const handlePointerDown = (event: PointerEvent) => {
@@ -439,8 +438,6 @@ export async function createBandSession({
     interaction.pointerY = event.clientY;
   };
 
-  // The hover swell (hoverHalftoneEnabled): the dashes thicken around the
-  // pointer, fading in and out; the spot stays where the pointer left.
   const hoverSpot = { x: 0.5, y: 0.5, strength: 0 };
 
   const handlePointerLeave = () => {
@@ -503,7 +500,7 @@ export async function createBandSession({
     if (animation.floatEnabled) {
       const floatPhase = elapsedTime * animation.floatSpeed;
       const driftAmount = (animation.driftAmount * Math.PI) / 180;
-      if (floatParts === null) {
+      if (!isDefined(floatParts)) {
         meshOffsetY += Math.sin(floatPhase) * animation.floatAmplitude;
       } else {
         floatParts(floatPhase, animation.floatAmplitude);

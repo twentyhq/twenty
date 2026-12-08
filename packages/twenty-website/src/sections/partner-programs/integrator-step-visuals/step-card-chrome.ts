@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { styled } from '@linaria/react';
 
 import {
@@ -31,21 +32,15 @@ const Stage = styled.div`
   }
 `;
 
-// Each animated element starts at its own --d in a step's timeline. Scrubbed,
-// --scrub moves the playhead: a paused animation whose delay is negative sits
-// that far into its run, like HomeStepper's Lottie frame follows the scroll.
 const timelineDelay = 'calc(var(--d, 0ms) - var(--scrub, 0ms))';
 
-// The timeline is done once the reader is three quarters through the step,
-// so the finished card holds for the rest of it.
 const SCRUB_COMPLETE_AT = 0.75;
 
-// Where the playhead sits in a timeline for a given scroll progress.
 const scrubTime = (progress: number, timelineMs: number) =>
   Math.round(Math.min(1, progress / SCRUB_COMPLETE_AT) * timelineMs);
 
 const scrub = (progress: number | undefined, timelineMs: number) =>
-  progress === undefined
+  !isDefined(progress)
     ? {}
     : {
         'data-scrub': '',
@@ -116,7 +111,6 @@ const RowValue = styled.span`
   font-size: ${fontSize(3.75)};
 `;
 
-// A quiet line under the rows: a rule, a total, a footnote.
 const PanelNote = styled.span`
   color: ${color('silver')};
   font-family: ${fontFamily('mono')};
