@@ -58,6 +58,18 @@ describe('identifying the Telegram account behind a connection', () => {
     ).resolves.toMatchObject({ externalAccountId: '987654321' });
   });
 
+  it('accepts the Telegram user id as a string', async () => {
+    await expect(
+      identify(buildIdToken({ ...TELEGRAM_CLAIMS, id: '987654321' })),
+    ).resolves.toMatchObject({ externalAccountId: '987654321' });
+  });
+
+  it('refuses a login without a numeric Telegram user id', async () => {
+    await expect(
+      identify(buildIdToken({ ...TELEGRAM_CLAIMS, id: 'jane' })),
+    ).rejects.toThrow('did not return the id');
+  });
+
   it('refuses a login that was issued for another bot', async () => {
     await expect(
       identify(buildIdToken({ ...TELEGRAM_CLAIMS, aud: '111' })),
