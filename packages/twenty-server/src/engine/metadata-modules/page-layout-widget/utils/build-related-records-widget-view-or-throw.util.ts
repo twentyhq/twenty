@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { msg, t } from '@lingui/core/macro';
 import {
   FieldMetadataType,
   ViewFilterOperand,
@@ -34,11 +34,13 @@ const buildUnsupportedFieldException = () =>
   new PageLayoutWidgetException(
     'Cannot create a related-records view for this field. Choose a Table layout in Edit Layout.',
     PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+    {
+      userFriendlyMessage: msg`Cannot create a related-records view for this field. Choose a Table layout in Edit Layout.`,
+    },
   );
 
 export const buildRelatedRecordsWidgetViewOrThrow = ({
   configuration,
-  createdByUserWorkspaceId,
   flatApplication,
   flatFieldMetadataMaps,
   flatFieldMetadataOptionMaps,
@@ -48,7 +50,6 @@ export const buildRelatedRecordsWidgetViewOrThrow = ({
   flatViewFilterGroupMaps,
 }: {
   configuration: FieldConfigurationDTO;
-  createdByUserWorkspaceId?: string;
   flatApplication: FlatApplication;
 } & Pick<
   AllFlatEntityMaps,
@@ -139,7 +140,6 @@ export const buildRelatedRecordsWidgetViewOrThrow = ({
       type: ViewType.TABLE_WIDGET,
       isCompact: false,
     },
-    createdByUserWorkspaceId,
     flatApplication,
     flatFieldMetadataMaps,
     flatFieldMetadataOptionMaps,

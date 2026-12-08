@@ -3,7 +3,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isEmptyObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -166,8 +165,11 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         }
       }
 
-      const displayConfiguration = hasDisplaySettings
-        ? await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
+      let shouldCreateRelatedRecordsView = false;
+
+      if (hasDisplaySettings) {
+        const displayConfiguration =
+          await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
             {
               widgetId,
               accessContext: context,
@@ -175,15 +177,18 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
               fieldDisplayMode,
               isUIEditable,
             },
-          )
-        : undefined;
+          );
+
+        resolvedConfiguration = displayConfiguration.configuration;
+        shouldCreateRelatedRecordsView =
+          displayConfiguration.shouldCreateRelatedRecordsView;
+      }
 
       const updateData = Object.fromEntries(
         Object.entries({
           ...rest,
           objectMetadataId: resolvedObjectMetadataId,
-          configuration:
-            displayConfiguration?.configuration ?? resolvedConfiguration,
+          configuration: resolvedConfiguration,
         }).filter(([key, value]) => {
           if (!isDefined(value)) {
             return false;
@@ -200,11 +205,8 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         id: widgetId,
         workspaceId: context.workspaceId,
         updateData,
-        shouldCreateRelatedRecordsView:
-          displayConfiguration?.shouldCreateRelatedRecordsView,
-        createdByUserWorkspaceId: getUserWorkspaceIdFromAuthContext(
-          context.authContext,
-        ),
+        shouldCreateRelatedRecordsView,
+        authContext: context.authContext,
       });
 
       return {

@@ -6,6 +6,7 @@ import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type ApplicationCallerOperation } from 'src/engine/core-modules/application/types/application-caller-operation.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { transformRichTextValue } from 'src/engine/core-modules/record-transformer/utils/transform-rich-text.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
@@ -40,12 +41,6 @@ import { validateRichTextWidgetBodyOrThrow } from 'src/engine/metadata-modules/p
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { DashboardSyncService } from 'src/modules/dashboard-sync/services/dashboard-sync.service';
-
-type WidgetMigrationOperations = {
-  flatEntityToCreate: FlatPageLayoutWidget[];
-  flatEntityToUpdate: FlatPageLayoutWidget[];
-  flatEntityToDelete: FlatPageLayoutWidget[];
-};
 
 @Injectable()
 export class PageLayoutWidgetService {
@@ -93,16 +88,13 @@ export class PageLayoutWidgetService {
 
   private async validateAndRunWidgetMigration({
     workspaceId,
-    operations,
-    viewOperations,
+    allFlatEntityOperationByMetadataName,
+    authContext,
     errorMessage,
   }: {
     workspaceId: string;
-    operations: WidgetMigrationOperations;
-    viewOperations?: Pick<
-      AllFlatEntityOperationByMetadataName,
-      'view' | 'viewField' | 'viewFilter'
-    >;
+    allFlatEntityOperationByMetadataName: AllFlatEntityOperationByMetadataName;
+    authContext?: WorkspaceAuthContext;
     errorMessage: string;
   }): Promise<void> {
     const { workspaceCustomFlatApplication } =
@@ -113,12 +105,10 @@ export class PageLayoutWidgetService {
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
-          allFlatEntityOperationByMetadataName: {
-            ...viewOperations,
-            pageLayoutWidget: operations,
-          },
+          allFlatEntityOperationByMetadataName,
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -392,10 +382,12 @@ export class PageLayoutWidgetService {
 
     await this.validateAndRunWidgetMigration({
       workspaceId,
-      operations: {
-        flatEntityToCreate: [flatPageLayoutWidgetToCreate],
-        flatEntityToUpdate: widgetsToUpdate,
-        flatEntityToDelete: [],
+      allFlatEntityOperationByMetadataName: {
+        pageLayoutWidget: {
+          flatEntityToCreate: [flatPageLayoutWidgetToCreate],
+          flatEntityToUpdate: widgetsToUpdate,
+          flatEntityToDelete: [],
+        },
       },
       errorMessage:
         'Multiple validation errors occurred while creating page layout widget',
@@ -422,13 +414,13 @@ export class PageLayoutWidgetService {
     workspaceId,
     updateData,
     shouldCreateRelatedRecordsView = false,
-    createdByUserWorkspaceId,
+    authContext,
   }: {
     id: string;
     workspaceId: string;
     updateData: UpdatePageLayoutWidgetInput;
     shouldCreateRelatedRecordsView?: boolean;
-    createdByUserWorkspaceId?: string;
+    authContext?: WorkspaceAuthContext;
   }): Promise<PageLayoutWidgetDTO> {
     const existingFlatPageLayoutWidgetMaps =
       await this.getFlatPageLayoutWidgetMaps(workspaceId);
@@ -477,7 +469,6 @@ export class PageLayoutWidgetService {
         WidgetConfigurationType.FIELD
         ? buildRelatedRecordsWidgetViewOrThrow({
             configuration: updateData.configuration,
-            createdByUserWorkspaceId,
             flatApplication: workspaceCustomFlatApplication,
             flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
             flatFieldMetadataOptionMaps,
@@ -559,12 +550,15 @@ export class PageLayoutWidgetService {
 
     await this.validateAndRunWidgetMigration({
       workspaceId,
-      operations: {
-        flatEntityToCreate: [],
-        flatEntityToUpdate: [flatPageLayoutWidgetToUpdate],
-        flatEntityToDelete: [],
+      allFlatEntityOperationByMetadataName: {
+        ...relatedRecordsView?.flatEntityOperations,
+        pageLayoutWidget: {
+          flatEntityToCreate: [],
+          flatEntityToUpdate: [flatPageLayoutWidgetToUpdate],
+          flatEntityToDelete: [],
+        },
       },
-      viewOperations: relatedRecordsView?.flatEntityOperations,
+      authContext,
       errorMessage:
         'Multiple validation errors occurred while updating page layout widget',
     });
@@ -625,10 +619,12 @@ export class PageLayoutWidgetService {
 
     await this.validateAndRunWidgetMigration({
       workspaceId,
-      operations: {
-        flatEntityToCreate: [],
-        flatEntityToUpdate: [],
-        flatEntityToDelete: [flatPageLayoutWidgetToDestroy],
+      allFlatEntityOperationByMetadataName: {
+        pageLayoutWidget: {
+          flatEntityToCreate: [],
+          flatEntityToUpdate: [],
+          flatEntityToDelete: [flatPageLayoutWidgetToDestroy],
+        },
       },
       errorMessage:
         'Multiple validation errors occurred while destroying page layout widget',
