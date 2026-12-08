@@ -30,7 +30,7 @@ export class FieldSearchFieldMetadataOnCreateSideEffectHandlerService extends Me
     allFlatEntityOperationRecordByMetadataName,
     relatedFlatEntityMaps,
   }: BuildSideEffectsArgs<'fieldMetadata'>): MetadataSideEffectResult {
-    if (flatFieldMetadata.isSearchable) {
+    if (!flatFieldMetadata.isSearchable) {
       return { status: 'noop' };
     }
 
