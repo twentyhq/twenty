@@ -3277,6 +3277,7 @@ export interface PieChartConfiguration {
 }
 
 export interface PieChartData {
+    centerMetricRawValue?: Scalars['String']
     data: PieChartDataItem[]
     formattedToRawLookup: Scalars['JSON']
     hasTooManyGroups: Scalars['Boolean']
@@ -5830,7 +5831,7 @@ export interface BarChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface BarChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface BarChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface BarChartSeriesGenqlSelection{
     key?: boolean | number
@@ -7296,7 +7297,7 @@ export interface LineChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface LineChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface LineChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface LineChartDataPointGenqlSelection{
     x?: boolean | number
@@ -8231,6 +8232,8 @@ export interface OnboardingStepSuccessGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface PageFilterValueInput {operand: ViewFilterOperand,pageLayoutFilterId: Scalars['UUID'],value: Scalars['String']}
+
 export interface PageInfoGenqlSelection{
     /** The cursor of the last returned record. */
     endCursor?: boolean | number
@@ -8421,6 +8424,7 @@ export interface PieChartConfigurationGenqlSelection{
 }
 
 export interface PieChartDataGenqlSelection{
+    centerMetricRawValue?: boolean | number
     data?: PieChartDataItemGenqlSelection
     formattedToRawLookup?: boolean | number
     hasTooManyGroups?: boolean | number
@@ -8431,7 +8435,7 @@ export interface PieChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface PieChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface PieChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface PieChartDataItemGenqlSelection{
     key?: boolean | number

@@ -1,5 +1,6 @@
-import { FieldMetadataType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { msg, t } from '@lingui/core/macro';
+import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
+import { instantFilterValueSchema, isDefined } from 'twenty-shared/utils';
 
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { type PageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/page-layout-filter/types/page-layout-filter-default-value.type';
@@ -14,8 +15,24 @@ export const validatePageLayoutFilterDefaultValue = (
     return [];
   }
 
+  if (defaultValue.operand === ViewFilterOperand.IS_RELATIVE) {
+    return [
+      {
+        message: t`Relative dates are not supported on page layout filters.`,
+        userFriendlyMessage: msg`Relative dates are not supported on dashboard filters`,
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      },
+    ];
+  }
+
+  const isInstantBoundary =
+    (defaultValue.operand === ViewFilterOperand.IS_AFTER ||
+      defaultValue.operand === ViewFilterOperand.IS_BEFORE) &&
+    instantFilterValueSchema.safeParse(defaultValue.value).success;
   const filter = {
-    fieldType: FieldMetadataType.DATE,
+    fieldType: isInstantBoundary
+      ? FieldMetadataType.DATE_TIME
+      : FieldMetadataType.DATE,
     operand: defaultValue.operand,
     subFieldName: undefined,
     relationTargetFieldType: undefined,
