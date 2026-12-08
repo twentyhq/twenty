@@ -20,6 +20,13 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 const StyledRequests = styled.div`
+  --requests-radius: calc(
+    ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}
+  );
+  background: ${themeCssVariables.background.primary};
+  border-radius: var(--requests-radius) var(--requests-radius)
+    var(--dock-bottom-radius, var(--requests-radius))
+    var(--dock-bottom-radius, var(--requests-radius));
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[1]};
@@ -36,13 +43,6 @@ const StyledStepper = styled.div`
 const StyledBatchHint = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
   font-size: ${themeCssVariables.font.size.sm};
-`;
-
-const StyledAnsweredRequestScrollArea = styled.div`
-  margin: calc(-1 * ${themeCssVariables.spacing[1]});
-  max-height: calc(50dvh / var(--t-zoom, 1));
-  overflow-y: auto;
-  padding: ${themeCssVariables.spacing[1]};
 `;
 
 type RequestSelection = {
@@ -133,12 +133,10 @@ export const AiChatPendingToolCallRequests = () => {
             />
           ) : (
             <ApprovalCard contentVariant="plain">
-              <StyledAnsweredRequestScrollArea>
-                <AiChatPausingToolStatusRenderer
-                  toolPart={toolCallRequest.toolPart}
-                  isStreaming={false}
-                />
-              </StyledAnsweredRequestScrollArea>
+              <AiChatPausingToolStatusRenderer
+                toolPart={toolCallRequest.toolPart}
+                isStreaming={false}
+              />
             </ApprovalCard>
           )}
         </div>

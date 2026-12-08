@@ -363,15 +363,13 @@ export const deleteChannelBehindStaleCache = async (channelId: string) => {
       variables: { channelId },
     }),
   );
+  await waitForChannelGrantRewrites();
 
   const channelAccessService =
     getAppProviderByClassName<AgentChatChannelAccessService>(
       'AgentChatChannelAccessService',
     );
 
-  jest
-    .spyOn(channelAccessService, 'assertChannelAccess')
-    .mockResolvedValue(staleChannel);
   jest
     .spyOn(channelAccessService, 'assertCallerChannelAccessOrThrow')
     .mockResolvedValue(staleChannel);

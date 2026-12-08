@@ -1,7 +1,7 @@
 import {
   AssistantAvatar,
   type AssistantAvatarSize,
-} from 'twenty-ui/components/data-display';
+} from 'twenty-ui/components/assistant-avatar';
 
 import { getCoreAgentAvatar } from '@/object-core/agents/utils/getCoreAgentAvatar';
 

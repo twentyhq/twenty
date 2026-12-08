@@ -21,6 +21,12 @@ export const teamsSetUserLinkInputSchema: InputJsonSchema = {
       description:
         'Teams display name to store on the link. Defaults to the Entra object id when omitted.',
     },
+    email: {
+      type: 'string',
+      label: 'Email',
+      description:
+        'Teams email to store on the link, as returned by the directory search.',
+    },
   },
   required: ['workspaceMemberId', 'teamsUserAadObjectId'],
   additionalProperties: false,

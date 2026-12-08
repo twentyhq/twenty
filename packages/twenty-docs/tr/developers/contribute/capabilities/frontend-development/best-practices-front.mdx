@@ -4,11 +4,11 @@ title: En İyi Uygulamalar
 
 Bu belge, ön yüz üzerinde çalışırken takip etmeniz gereken en iyi uygulamaları özetler.
 
-## Durum Yönetimi
+## Durum Yönetimi {#state-management}
 
 React ve Jotai, kod tabanında durumu yönetir.
 
-### Durumu depolamak için Jotai atomlarını kullanın
+### Durumu depolamak için Jotai atomlarını kullanın {#use-jotai-atoms-to-store-state}
 
 Durumunuzu depolamak için ihtiyaç duyduğunuz kadar atom oluşturmak iyi bir uygulamadır.
 
@@ -41,7 +41,7 @@ export const MyComponent = () => {
 }
 ```
 
-### Durum saklamak için `useRef` kullanmayın.
+### Durum saklamak için `useRef` kullanmayın. {#do-not-use-useref-to-store-state}
 
 Durum saklamak için `useRef` kullanmaktan kaçının.
 
@@ -49,7 +49,7 @@ Durum saklamak istiyorsanız, `useState` veya `useAtomState` ile Jotai atomları
 
 Bazı yeniden render edilmelerin olmasını önlemek için `useRef`'e ihtiyacınız varmış gibi hissediyorsanız, [yeniden render yönetimi](#managing-re-renders) konusuna bakın.
 
-## Yeniden render yönetimi
+## Yeniden render yönetimi {#managing-re-renders}
 
 React'ta yeniden render'ları yönetmek zor olabilir.
 
@@ -57,7 +57,7 @@ Gereksiz yeniden render'ları önlemek için izlenecek bazı kurallar burada.
 
 Yeniden render'ları **her zaman** önleyebileceğinizi unutmayın, olayların nedenini anlayarak.
 
-### Kök seviyesinde çalışın
+### Kök seviyesinde çalışın {#work-at-the-root-level}
 
 Yeni özelliklerde yeniden render'ları önlemek, onları kök seviyesinde ortadan kaldırarak artık kolaylaştı.
 
@@ -65,7 +65,7 @@ Yeni özelliklerde yeniden render'ları önlemek, onları kök seviyesinde ortad
 
 Bu şekilde, yalnızca bir yerin yeniden render tetikleyebileceğini bilirsiniz.
 
-### Kod tabanına `useEffect` eklemeden önce iki kez düşünün.
+### Kod tabanına `useEffect` eklemeden önce iki kez düşünün. {#always-think-twice-before-adding-useeffect-in-your-codebase}
 
 Yeniden render'lar çoğunlukla gereksiz `useEffect`'lerden kaynaklanır.
 
@@ -75,7 +75,7 @@ Genellikle mantığı `handleClick` veya `handleChange` gibi fonksiyonlara taş�
 
 Bunları `onCompleted`, `onError`, vb. gibi Apollo kitaplıklarında da bulabilirsiniz.
 
-### `useEffect` veya veri çekme mantığını çıkarmak için bir yan bileşen kullanın.
+### `useEffect` veya veri çekme mantığını çıkarmak için bir yan bileşen kullanın. {#use-a-sibling-component-to-extract-useeffect-or-data-fetching-logic}
 
 Kök bileşenize bir `useEffect` eklemeniz gerektiğini hissediyorsanız, bunu bir yan bileşene çıkarmayı düşünmelisiniz.
 
@@ -132,7 +132,7 @@ export const App = () => (
 );
 ```
 
-### Atom aile durumlarını ve seçimcilerini kullanın
+### Atom aile durumlarını ve seçimcilerini kullanın {#use-atom-family-states-and-selectors}
 
 Atom aile durumları ve seçimcileri, yeniden render'ları önlemenin harika bir yoludur.
 
@@ -142,11 +142,11 @@ Bir öğe listesini saklamanız gerektiğinde kullanılabilirdir.
 
 `React.memo()` kullanmaktan kaçının çünkü bu yeniden render'ın nedenini çözmez, bunun yerine yeniden render zincirini kırar, bu da beklenmeyen davranışlara yol açabilir ve kodun yeniden faktör edilmesini çok zor hale getirebilir.
 
-### `useCallback` veya `useMemo` kullanımını sınırlayın.
+### `useCallback` veya `useMemo` kullanımını sınırlayın. {#limit-usecallback-or-usememo-usage}
 
 Genellikle gerekli değildir ve performans kazanımı farkedilemeyecek kadar az olduğu için kodun okunmasını ve bakımını zorlaştırır.
 
-## Console.log'lar
+## Console.log'lar {#console-logs}
 
 `console.log` ifadeleri geliştirirken değerlidir, değişken değerleri ve kod akışı hakkında gerçek zamanlı yanıtlar sağlar. Ancak, üretim kodunda bırakmak çeşitli sorunlara yol açabilir:
 
@@ -160,13 +160,13 @@ Genellikle gerekli değildir ve performans kazanımı farkedilemeyecek kadar az 
 
 Kodunuzu üretime taşımadan önce tüm `console.log`ları kaldırdığınızdan emin olun.
 
-## İsimlendirme
+## İsimlendirme {#naming}
 
-### Değişken Adlandırma
+### Değişken Adlandırma {#variable-naming}
 
 Değişken adları değişkenin amacını veya işlevini doğru bir şekilde tanımlamalıdır.
 
-#### Genel adlar sorunu
+#### Genel adlar sorunu {#the-issue-with-generic-names}
 
 Programlamada genel adlar ideal değildir çünkü kesinlik eksikliği nedeniyle belirsizlik ve kod okunabilirliğinin azalmasına neden olabilir. Bu tür adlar, değişkenin veya fonksiyonun amacını iletmede başarısız olur, geliştiricilerin kodun amacını daha derin bir araştırma yapmadan anlamalarını zorlaştırır. Bu, artan hata ayıklama süresi, hatalara eğilimli olma ve bakım ve işbirliği zorluklarına yol açabilir. Öte yandan, açıklayıcı adlandırma, kodu kendi kendini açıklayıcı hale getirir ve gezilebilirliği artırarak kod kalitesini ve geliştirici verimliliğini artırır.
 
@@ -181,11 +181,11 @@ const [value, setValue] = useState('');
 const [email, setEmail] = useState('');
 ```
 
-#### Değişken adlarında kaçınılması gereken bazı kelimeler
+#### Değişken adlarında kaçınılması gereken bazı kelimeler {#some-words-to-avoid-in-variable-names}
 
 * kukla
 
-### Olay işleyicileri
+### Olay işleyicileri {#event-handlers}
 
 Olay işleyici adları `handle` ile başlamalı, bileşen props'larında olayları adlandırmak için `on` bir ön ek olarak kullanılmaktadır.
 
@@ -203,7 +203,7 @@ const handleEmailChange = (val: string) => {
 };
 ```
 
-## Opsiyonel Props
+## Opsiyonel Props {#optional-props}
 
 Opsiyonel bir prop için varsayılan değeri geçmekten kaçının.
 
@@ -234,7 +234,7 @@ const Form = () => <EmailField value="username@email.com" disabled={false} />;
 const Form = () => <EmailField value="username@email.com" />;
 ```
 
-## Bileşenleri props olarak geçirme
+## Bileşenleri props olarak geçirme {#component-as-props}
 
 Mümkün olduğunca, bileşenleri kendi içinde istemsiz geçen bileşenler olarak gönderin, böylece çocuklar hangi props'ları geçmeleri gerektiğine kendileri karar verebilirler.
 
@@ -257,7 +257,7 @@ const MyComponent = ({ MyIcon }: { MyIcon: IconComponent }) => {
 
 React'in bir bileşeni bileşen olarak anlaması için PascalCase kullanmalısınız, böylece daha sonra `<MyIcon>` ile örnekleyebilirsiniz.
 
-## Prop Taşıma: Minimumda Tutun
+## Prop Taşıma: Minimumda Tutun {#prop-drilling-keep-it-minimal}
 
 React bağlamında prop taşıma, durum değişkenlerini ve ayarlayıcılarını, aracı bileşenler kullanmasalar bile birçok bileşen katmanı aracılığıyla aktarma uygulamasına atıfta bulunur. Bazen gerekli olmakla birlikte, aşırı prop taşıma şu durumlara yol açabilir:
 
@@ -269,7 +269,7 @@ React bağlamında prop taşıma, durum değişkenlerini ve ayarlayıcılarını
 
 Aşırı prop taşıma kullanıyorsanız, [durum yönetimi en iyi uygulamalarına](#state-management) bakın.
 
-## İçe Aktarımlar
+## İçe Aktarımlar {#imports}
 
 İçe aktarırken, tüm veya göreli yolları belirtmek yerine belirlenen takma adları tercih edin.
 
@@ -303,7 +303,7 @@ import { CatalogDecorator } from '~/testing/decorators/CatalogDecorator';
 import { ComponentDecorator } from 'twenty-ui/testing';
 ```
 
-## Şema Doğrulama
+## Şema Doğrulama {#schema-validation}
 
 [Zod](https://github.com/colinhacks/zod), tiplenmemiş nesneler için bir şema doğrulayıcıdır:
 
@@ -323,6 +323,6 @@ const validationSchema = z
 type Form = z.infer<typeof validationSchema>;
 ```
 
-## Geriye Dönük Uyumsuz Değişiklikler
+## Geriye Dönük Uyumsuz Değişiklikler {#breaking-changes}
 
 Testler henüz kapsamlı bir şekilde entegre edilmediği için, ilerlemeden önce yapılan değişikliklerin başka yerlerde bozulmalara neden olmadığından emin olmak için her zaman kapsamlı manuel testler yapın.

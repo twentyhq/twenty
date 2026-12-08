@@ -24,11 +24,9 @@ import { WorkspaceAccentColorPreview } from '@/settings/workspace/components/Wor
 import { WorkspaceInterfaceSection } from '@/settings/workspace/components/WorkspaceInterfaceSection';
 import { WorkspaceLogoUploader } from '@/settings/workspace/components/WorkspaceLogoUploader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Section } from 'twenty-ui/components/layout';
 import { IconHistory, IconShield } from 'twenty-ui/icon';
 import { isDefined } from 'twenty-shared/utils';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const GENERAL_TAB =
   SETTINGS_GENERAL_PAGE.tabs[SETTINGS_GENERAL_TABS.TABS_IDS.GENERAL];
@@ -45,9 +43,6 @@ export const SettingsGeneral = () => {
   const { hasRequiredAccess } = useSettingsRequiredAccess();
   const isLogConsoleAllowed = useIsLogConsoleAllowed();
   const hasPrivacySettings = useHasPrivacySettings();
-  const isWorkspaceAppearanceEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
-  );
 
   const privacyTabs = hasPrivacySettings
     ? [
@@ -107,15 +102,13 @@ export const SettingsGeneral = () => {
 
     return (
       <>
-        {isWorkspaceAppearanceEnabled && (
-          <Section.Root>
-            <SettingsPreviewCard
-              hasPreviewGutter={false}
-              isPreviewTitleVisible={false}
-              preview={<WorkspaceAccentColorPreview />}
-            />
-          </Section.Root>
-        )}
+        <Section.Root>
+          <SettingsPreviewCard
+            hasPreviewGutter={false}
+            isPreviewTitleVisible={false}
+            preview={<WorkspaceAccentColorPreview />}
+          />
+        </Section.Root>
         <SettingsSectionAnchor sectionId={SETTINGS_GENERAL_SECTION_IDS.PICTURE}>
           <Section.Root>
             <Section.Header
@@ -138,7 +131,7 @@ export const SettingsGeneral = () => {
             <NameField />
           </Section.Root>
         </SettingsSectionAnchor>
-        {isWorkspaceAppearanceEnabled && <WorkspaceInterfaceSection />}
+        <WorkspaceInterfaceSection />
         {isMultiWorkspaceEnabled && (
           <Section.Root>
             <Section.Header

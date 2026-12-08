@@ -22,9 +22,9 @@ export const aggregateSameMetadataCreateActions = ({
             {
               type: 'create',
               metadataName,
-              flatEntities: createActions.flatMap(
-                ({ flatEntities }) => flatEntities,
-              ),
+              flatEntities: createActions
+                .map(({ flatEntities }) => flatEntities)
+                .flat(),
             },
           ],
         },

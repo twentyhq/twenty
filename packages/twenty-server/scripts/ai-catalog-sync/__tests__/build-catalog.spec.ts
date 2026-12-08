@@ -46,6 +46,27 @@ describe('assertPayloadIsUsable', () => {
 });
 
 describe('buildCatalog', () => {
+  it('orders models by name whatever order models.dev returns them in', () => {
+    const first = { ...languageModel, name: 'Zulu' };
+    const second = { ...languageModel, name: 'Alpha' };
+
+    const data = payload();
+    const reversedData = payload();
+
+    data.openai.models = { 'gpt-a': first, 'gpt-b': second };
+    reversedData.openai.models = { 'gpt-b': second, 'gpt-a': first };
+
+    const catalog = buildCatalog({ data, vendors: VENDORS });
+
+    expect(catalog.openai.models.map((model) => model.name)).toEqual([
+      'gpt-a',
+      'gpt-b',
+    ]);
+    expect(buildCatalog({ data: reversedData, vendors: VENDORS })).toEqual(
+      catalog,
+    );
+  });
+
   it('prices long context from the standard output rate when none is quoted', () => {
     const data = payload();
 

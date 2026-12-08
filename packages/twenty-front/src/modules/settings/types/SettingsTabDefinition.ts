@@ -7,6 +7,7 @@ import { type SettingsSectionDefinition } from '@/settings/types/SettingsSection
 export type SettingsTabDefinition = {
   label: MessageDescriptor;
   Icon: IconComponent;
+  keywords?: readonly MessageDescriptor[];
   requiredAccess?: SettingsRequiredAccess;
   sections?: Record<string, SettingsSectionDefinition>;
 };

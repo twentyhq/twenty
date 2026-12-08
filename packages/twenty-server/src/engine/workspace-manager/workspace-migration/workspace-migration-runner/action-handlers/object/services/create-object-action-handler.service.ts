@@ -229,7 +229,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     }
   }
 
-  protected override getDeferredOperation({
+  protected override getDeferredOperations({
     flatAction: {
       flatEntities: [flatObjectMetadata],
     },
@@ -241,12 +241,14 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         }),
       )
     ) {
-      return undefined;
+      return [];
     }
 
-    return {
-      name: 'build_recordPermissionIndexes' as const,
-      payload: { objectMetadataId: flatObjectMetadata.id },
-    };
+    return [
+      {
+        name: 'build_recordPermissionIndexes' as const,
+        payload: { objectMetadataId: flatObjectMetadata.id },
+      },
+    ];
   }
 }

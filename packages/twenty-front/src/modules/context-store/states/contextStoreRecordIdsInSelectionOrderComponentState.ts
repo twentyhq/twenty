@@ -1,11 +1,9 @@
-import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
+import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 // The targeted records rule lists selected records in view order; this keeps
 // the order they were selected in.
 export const contextStoreRecordIdsInSelectionOrderComponentState =
-  createAtomComponentState<string[]>({
+  createContextStoreComponentState({
     key: 'contextStoreRecordIdsInSelectionOrderComponentState',
-    defaultValue: [],
-    componentInstanceContext: ContextStoreComponentInstanceContext,
+    fieldName: 'recordIdsInSelectionOrder',
   });

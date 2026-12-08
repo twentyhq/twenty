@@ -360,8 +360,7 @@ export class AiModelRegistryService {
 
   getDefaultTranscriptionModel(): RegisteredAiTranscriptionModel | undefined {
     return this.getAvailableTranscriptionModels().find(
-      (model) =>
-        this.getTranscriptionModelConfig(model.modelId)?.isDeprecated !== true,
+      (model) => !this.getTranscriptionModelConfig(model.modelId)?.isDeprecated,
     );
   }
 
@@ -597,7 +596,7 @@ export class AiModelRegistryService {
 
     return (
       allowedModels.find(
-        (model) => this.getModelConfig(model.modelId)?.isDeprecated !== true,
+        (model) => !this.getModelConfig(model.modelId)?.isDeprecated,
       ) ?? allowedModels[0]
     );
   }

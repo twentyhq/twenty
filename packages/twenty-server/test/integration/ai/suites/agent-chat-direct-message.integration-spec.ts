@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 
 import gql from 'graphql-tag';
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
+import { OPEN_DIRECT_MESSAGE } from 'test/integration/ai/utils/open-direct-message-mutation.constant';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
@@ -21,12 +22,6 @@ import { type RecordShareSystemWriteService } from 'src/engine/permissions/recor
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
-
-const OPEN_DIRECT_MESSAGE = gql`
-  mutation OpenDirectMessage($workspaceMemberId: UUID!) {
-    openDirectMessage(workspaceMemberId: $workspaceMemberId)
-  }
-`;
 
 const READ_DIRECT_MESSAGE = gql`
   query ReadDirectMessage($threadId: UUID!) {

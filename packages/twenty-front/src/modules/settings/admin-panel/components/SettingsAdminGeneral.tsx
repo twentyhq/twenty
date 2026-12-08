@@ -27,6 +27,7 @@ import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAd
 import { SETTINGS_ADMIN_SECTION_IDS } from '@/settings/admin-panel/constants/SettingsAdminSectionIds';
 import { SETTINGS_ADMIN_TABS } from '@/settings/admin-panel/constants/SettingsAdminTabs';
 import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
+import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import { Section } from 'twenty-ui/components/layout';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { IconChevronRight } from 'twenty-ui/icon';
@@ -51,10 +52,13 @@ const StyledSearchInputContainer = styled.div`
 const RECENT_USERS_GRID_TEMPLATE_COLUMNS = '1fr 2fr 1fr 36px';
 const TOP_WORKSPACES_GRID_TEMPLATE_COLUMNS = '2fr 1fr 36px';
 
+const GENERAL_SECTIONS =
+  SETTINGS_ADMIN_PAGE.tabs[SETTINGS_ADMIN_TABS.GENERAL].sections;
+const ABOUT_SECTION = GENERAL_SECTIONS[SETTINGS_ADMIN_SECTION_IDS.ABOUT];
 const RECENT_USERS_SECTION =
-  SETTINGS_ADMIN_PAGE.tabs[SETTINGS_ADMIN_TABS.GENERAL].sections[
-    SETTINGS_ADMIN_SECTION_IDS.RECENT_USERS
-  ];
+  GENERAL_SECTIONS[SETTINGS_ADMIN_SECTION_IDS.RECENT_USERS];
+const TOP_WORKSPACES_SECTION =
+  GENERAL_SECTIONS[SETTINGS_ADMIN_SECTION_IDS.TOP_WORKSPACES];
 
 export const SettingsAdminGeneral = () => {
   const { t } = useLingui();
@@ -72,6 +76,7 @@ export const SettingsAdminGeneral = () => {
   const canAccessFullAdminPanel = currentUser?.canAccessFullAdminPanel;
   const canImpersonate = currentUser?.canImpersonate;
   const canManageFeatureFlags = useAtomStateValue(canManageFeatureFlagsState);
+  const { hasRequiredAccess } = useSettingsRequiredAccess();
 
   const { data: recentUsersData, loading: isLoadingUsers } = useQuery(
     AdminPanelRecentUsersDocument,
@@ -87,7 +92,7 @@ export const SettingsAdminGeneral = () => {
     {
       client: apolloAdminClient,
       variables: { searchTerm: debouncedWorkspaceSearchTerm },
-      skip: !canImpersonate,
+      skip: !hasRequiredAccess(TOP_WORKSPACES_SECTION),
     },
   );
 
@@ -100,18 +105,18 @@ export const SettingsAdminGeneral = () => {
 
   return (
     <>
-      {canAccessFullAdminPanel && (
-        <>
+      {hasRequiredAccess(ABOUT_SECTION) && (
+        <SettingsSectionAnchor sectionId={SETTINGS_ADMIN_SECTION_IDS.ABOUT}>
           <Section.Root>
             <Section.Header
-              title={t`About`}
+              title={t(ABOUT_SECTION.label)}
               description={t`Version of the application`}
             />
             <SettingsAdminVersionContainer />
           </Section.Root>
-          <SettingsAdminServerAdmins />
-        </>
+        </SettingsSectionAnchor>
       )}
+      <SettingsAdminServerAdmins />
 
       {(canImpersonate || canAccessFullAdminPanel) && (
         <SettingsSectionAnchor
@@ -221,85 +226,91 @@ export const SettingsAdminGeneral = () => {
         </SettingsSectionAnchor>
       )}
 
-      {canImpersonate && (
-        <Section.Root>
-          <Section.Header
-            title={t`Top Workspaces`}
-            description={t`Top 10 workspaces by number of users`}
-          />
-          <StyledSearchInputContainer>
-            <SettingsTextInput
-              instanceId="admin-panel-workspace-search"
-              value={workspaceSearchTerm}
-              onChange={setWorkspaceSearchTerm}
-              placeholder={t`Search by workspace name, subdomain, or ID...`}
-              fullWidth
+      {hasRequiredAccess(TOP_WORKSPACES_SECTION) && (
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_ADMIN_SECTION_IDS.TOP_WORKSPACES}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(TOP_WORKSPACES_SECTION.label)}
+              description={t`Top 10 workspaces by number of users`}
             />
-          </StyledSearchInputContainer>
-          {isLoadingWorkspaces ? (
-            <SettingsSectionSkeletonLoader />
-          ) : workspaceGroups.length === 0 ? (
-            <StyledEmptyState>
-              {t`No workspaces found matching your search criteria.`}
-            </StyledEmptyState>
-          ) : (
-            <Table>
-              <TableRow
-                gridTemplateColumns={TOP_WORKSPACES_GRID_TEMPLATE_COLUMNS}
-              >
-                <TableHeader>{t`Workspace`}</TableHeader>
-                <TableHeader align="right">{t`Users`}</TableHeader>
-                <TableHeader />
-              </TableRow>
-              {workspaceGroups.map((workspaces, groupIndex) => (
-                <TableBody
-                  key={workspaces[0].id}
-                  padding={`${themeCssVariables.spacing[1]} 0`}
-                  hasTopBorder={groupIndex > 0}
+            <StyledSearchInputContainer>
+              <SettingsTextInput
+                instanceId="admin-panel-workspace-search"
+                value={workspaceSearchTerm}
+                onChange={setWorkspaceSearchTerm}
+                placeholder={t`Search by workspace name, subdomain, or ID...`}
+                fullWidth
+              />
+            </StyledSearchInputContainer>
+            {isLoadingWorkspaces ? (
+              <SettingsSectionSkeletonLoader />
+            ) : workspaceGroups.length === 0 ? (
+              <StyledEmptyState>
+                {t`No workspaces found matching your search criteria.`}
+              </StyledEmptyState>
+            ) : (
+              <Table>
+                <TableRow
+                  gridTemplateColumns={TOP_WORKSPACES_GRID_TEMPLATE_COLUMNS}
                 >
-                  {workspaces.map((workspace) => (
-                    <TableRow
-                      key={workspace.id}
-                      gridTemplateColumns={TOP_WORKSPACES_GRID_TEMPLATE_COLUMNS}
-                      to={getSettingsPath(
-                        SettingsPath.AdminPanelWorkspaceDetail,
-                        { workspaceId: workspace.id },
-                      )}
-                    >
-                      <TableCell
-                        color={themeCssVariables.font.color.primary}
-                        gap={themeCssVariables.spacing[2]}
-                        overflow="hidden"
+                  <TableHeader>{t`Workspace`}</TableHeader>
+                  <TableHeader align="right">{t`Users`}</TableHeader>
+                  <TableHeader />
+                </TableRow>
+                {workspaceGroups.map((workspaces, groupIndex) => (
+                  <TableBody
+                    key={workspaces[0].id}
+                    padding={`${themeCssVariables.spacing[1]} 0`}
+                    hasTopBorder={groupIndex > 0}
+                  >
+                    {workspaces.map((workspace) => (
+                      <TableRow
+                        key={workspace.id}
+                        gridTemplateColumns={
+                          TOP_WORKSPACES_GRID_TEMPLATE_COLUMNS
+                        }
+                        to={getSettingsPath(
+                          SettingsPath.AdminPanelWorkspaceDetail,
+                          { workspaceId: workspace.id },
+                        )}
                       >
-                        <Avatar
-                          src={getAbsoluteImageUrl(workspace.logoUrl)}
-                          name={workspace.name || ''}
-                          colorSeed={getWorkspaceAvatarColorSeed(
-                            workspace.name,
-                          )}
-                          size="md"
-                        />
-                        <OverflowingTextWithTooltip
-                          text={getAdminWorkspaceLabel(workspace)}
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        {formatNumber(workspace.totalUsers)}
-                      </TableCell>
-                      <TableCell align="center">
-                        <IconChevronRight
-                          size={theme.icon.size.md}
-                          stroke={theme.icon.stroke.sm}
-                          color={theme.font.color.tertiary}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              ))}
-            </Table>
-          )}
-        </Section.Root>
+                        <TableCell
+                          color={themeCssVariables.font.color.primary}
+                          gap={themeCssVariables.spacing[2]}
+                          overflow="hidden"
+                        >
+                          <Avatar
+                            src={getAbsoluteImageUrl(workspace.logoUrl)}
+                            name={workspace.name || ''}
+                            colorSeed={getWorkspaceAvatarColorSeed(
+                              workspace.name,
+                            )}
+                            size="md"
+                          />
+                          <OverflowingTextWithTooltip
+                            text={getAdminWorkspaceLabel(workspace)}
+                          />
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(workspace.totalUsers)}
+                        </TableCell>
+                        <TableCell align="center">
+                          <IconChevronRight
+                            size={theme.icon.size.md}
+                            stroke={theme.icon.stroke.sm}
+                            color={theme.font.color.tertiary}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                ))}
+              </Table>
+            )}
+          </Section.Root>
+        </SettingsSectionAnchor>
       )}
     </>
   );

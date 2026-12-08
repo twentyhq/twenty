@@ -159,6 +159,25 @@ export const compileFormulaSqlAggregateOrThrow = ({
         isNeverNull: true,
       };
     }
+    case 'first':
+    case 'last': {
+      const { aggregatedValue } = aggregate;
+      const { nonEmptyFromSql } = getFormulaSqlRelatedValues({
+        functionName,
+        aggregatedValue,
+        alias,
+        fromSql,
+      });
+      const direction = aggregate.functionName === 'first' ? 'ASC' : 'DESC';
+      const sql = `(SELECT ${aggregatedValue.sql} ${nonEmptyFromSql} ORDER BY ${buildCreationOrderSql(alias, direction)} LIMIT 1)`;
+
+      // A formula boolean is never NULL, so a record without related values reads false
+      return {
+        sql:
+          aggregatedValue.type === 'boolean' ? `COALESCE(${sql}, FALSE)` : sql,
+        type: aggregatedValue.type,
+      };
+    }
     default: {
       const { sql, type } = assertAggregatedValueOrThrow({
         functionName: aggregate.functionName,

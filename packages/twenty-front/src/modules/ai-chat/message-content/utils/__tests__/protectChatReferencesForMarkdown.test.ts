@@ -91,6 +91,16 @@ describe('protectChatReferencesForMarkdown', () => {
     );
   });
 
+  it('should keep an email or URL in a label from becoming a link', () => {
+    expect(
+      protectChatReferencesForMarkdown(
+        'Ask [[record:workspaceMember:a1b2c3d4-e5f6-7890-abcd-ef1234567890:martin@twenty.com]] about [[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:https://www.acme.com]]',
+      ),
+    ).toBe(
+      `Ask ${MARKER}\\[\\[record:workspaceMember:a1b2c3d4-e5f6-7890-abcd-ef1234567890:martin@twenty${MARKER}\\.com\\]\\] about ${MARKER}\\[\\[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:https:${MARKER}//www${MARKER}\\.acme${MARKER}\\.com\\]\\]`,
+    );
+  });
+
   it('should escape an object label without touching its name', () => {
     expect(
       protectChatReferencesForMarkdown(

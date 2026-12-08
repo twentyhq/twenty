@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import OverflowingListReference from '/snippets/ui/generated/components/layout/overflowing-list.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `OverflowingList` mide el ancho disponible, mantiene los elementos que caben en una fila compacta y ofrece un botón `+N` que abre la lista completa en una ventana emergente. El recuento se actualiza cuando cambia el contenedor, el contenido de los elementos o la lista ordenada. Las listas vacías y las listas que caben no tienen botón de desbordamiento ni ventana emergente expuesta.
 
@@ -16,7 +16,7 @@ import OverflowingListReference from '/snippets/ui/generated/components/layout/o
 
 Proporciona la lista ordenada completa como elementos con clave. Su aplicación controla el contenido, las acciones y los datos de cada elemento. La fila compacta permanece visible cuando se abre la ventana emergente. La ventana emergente repite la lista completa, incluidos los elementos que caben en la fila.
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { OverflowingList, Section } from 'twenty-ui/components/layout';
@@ -50,7 +50,7 @@ export const CompanyTags = () => (
 );
 ```
 
-## Visibilidad del contador
+## Visibilidad del contador {#count-visibility}
 
 | `showOverflowCount` | Comportamiento cuando los elementos se desbordan                                                                 |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ Use `false` cuando la interfaz circundante proporcione otra forma de acceder a l
 
 `maxInlineCount` limita el número de elementos visibles de la fila. El ancho disponible puede reducir aún más ese número. La ventana emergente sigue conteniendo la lista completa. No obtiene los elementos faltantes ni virtualiza la ventana emergente.
 
-## Estado de la ventana emergente
+## Estado de la ventana emergente {#popup-state}
 
 La lista gestiona el estado de su ventana emergente cuando se omite `open`. Use `defaultOpen` para su estado inicial. El valor predeterminado es `false`; una ventana emergente inicialmente abierta sigue requiriendo elementos desbordados.
 
@@ -104,7 +104,7 @@ export const ControlledTeamList = () => {
 
 <StoryEmbed storyId="ui-components-overflowinglist--controlled" title="Estado controlado con un activador personalizado" height={280} />
 
-## Destinos nativos y composición
+## Destinos nativos y composición {#native-targets-and-composition}
 
 Los atributos, controladores, estilos, nombres de clase y referencias nativos de `div` en `OverflowingList` se dirigen a la raíz de la fila compacta. Use `triggerProps` para el botón de recuento y `popupProps` para el div de contenido de la ventana emergente. Ambos conservan las props nativas, los controladores, la referencia y la composición `render` de elemento/función de su parte de Popover.
 
@@ -114,7 +114,7 @@ Personalice el activador con `triggerProps.render`, como en el ejemplo controlad
 
 Cuando una anulación de clic de ventana emergente permite la propagación, el portal de Base UI instalado puede enviar ese clic a un ancestro de React circundante dos veces con el mismo evento nativo. Esto también ocurre con un `Popover` simple. OverflowingList conserva ese comportamiento ascendente; no garantiza una devolución de llamada de ancestro por evento nativo de ventana emergente cuando la propagación está habilitada.
 
-## Teclado y foco
+## Teclado y foco {#keyboard-and-focus}
 
 Enter, Espacio y la activación con puntero abren una ventana emergente no modal. Escape y la interacción externa la descartan. El descarte normal restaura el foco al botón de recuento. Se conserva el foco que ya está en un elemento en línea visible o en un control externo. La ventana emergente admite contenido, enlaces y botones con su comportamiento de teclado nativo; no los convierte en elementos de menú ni agrega navegación con flechas de menú.
 
@@ -122,13 +122,13 @@ Use `popupProps.initialFocus` y `popupProps.finalFocus` para personalizar el foc
 
 Cada lista gestiona sus mediciones adaptativas de forma independiente. Desmontar una lista libera sus observadores y deja que las demás listas sigan funcionando.
 
-## Renderizado del servidor e hidratación
+## Renderizado del servidor e hidratación {#server-rendering-and-hydration}
 
 El marcado del servidor incluye los primeros elementos de `maxInlineCount`, o todos los elementos cuando se omite el límite. La medición de ancho y el contenido de la ventana emergente están disponibles después del montaje del cliente.
 
 La hidratación reutiliza la fila provisional y aplica la medición adaptativa después del montaje del cliente. Los elementos secundarios de la fila y de la ventana emergente son instancias renderizadas independientes. Mantenga el estado compartido entre esas ubicaciones en quien realiza la llamada.
 
-## Migración
+## Migración {#migration}
 
 La ventana emergente continúa mostrando la lista completa y usa "Mostrar todos los elementos" de forma predeterminada. `showOverflowCount={false}` conserva la fila recortada y oculta el recuento. No descarta una ventana emergente que ya esté abierta. El activador y la ventana emergente conservan su bloqueo predeterminado para click, mousedown, pointerdown, keydown y keyup. Anule un controlador individual mediante `triggerProps` o `popupProps` cuando la interfaz circundante deba recibir ese evento.
 

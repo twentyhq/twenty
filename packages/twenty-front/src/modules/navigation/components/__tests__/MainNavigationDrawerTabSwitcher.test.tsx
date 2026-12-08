@@ -228,6 +228,7 @@ describe('MainNavigationDrawerTabSwitcher', () => {
       .mocked(useActiveNavigationDrawerTab)
       .mockReturnValue(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
     jest.mocked(useSwitchNavigationDrawerTab).mockReturnValue({
+      closeSettings: jest.fn(),
       switchNavigationDrawerTab: mockSwitchNavigationDrawerTab,
       switchToNavigationMenu: jest.fn(),
       switchToNavigationMenuTab: mockSwitchToNavigationMenuTab,

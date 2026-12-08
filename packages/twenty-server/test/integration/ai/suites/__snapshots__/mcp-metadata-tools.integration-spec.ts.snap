@@ -403,7 +403,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "type": "string",
                 },
                 "expression": {
-                  "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                  "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
                   "type": "string",
                 },
               },
@@ -662,7 +662,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "type": "string",
                 },
                 "expression": {
-                  "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                  "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
                   "type": "string",
                 },
               },
@@ -876,7 +876,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                         "type": "string",
                       },
                       "expression": {
-                        "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                        "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
                         "type": "string",
                       },
                     },
@@ -1149,7 +1149,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                         "type": "string",
                       },
                       "expression": {
-                        "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
+                        "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules. Check the expression with validate_formula_expression first.",
                         "type": "string",
                       },
                     },
@@ -1382,7 +1382,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "string",
         },
         "expression": {
-          "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules.",
+          "description": "Formula computing the field value from other fields of the same record, read-only for record writes. Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name). Aggregate a one-to-many relation with count(relation, condition?), or with countUnique, sum, avg, min, max, join, first, last taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail). Same operators and functions as validation rules.",
           "type": "string",
         },
         "fieldName": {

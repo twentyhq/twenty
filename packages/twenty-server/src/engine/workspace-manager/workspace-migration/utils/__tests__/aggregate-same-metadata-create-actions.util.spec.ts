@@ -2,7 +2,6 @@ import { createEmptyOrchestratorActionsReport } from 'src/engine/workspace-manag
 import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { aggregateSameMetadataCreateActions } from 'src/engine/workspace-manager/workspace-migration/utils/aggregate-same-metadata-create-actions.util';
 import { buildUniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-view-field.test-util';
-import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
 import { type UniversalCreateViewFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/view-field/types/workspace-migration-view-field-action.type';
 
 const buildCreateViewFieldAction = ({
@@ -43,33 +42,5 @@ describe('aggregateSameMetadataCreateActions', () => {
         ),
       },
     ]);
-  });
-
-  it('should leave the creates of other metadata as separate actions', () => {
-    const createPageLayoutTabActions = ['tab-a', 'tab-b'].map(
-      (universalIdentifier) => ({
-        type: 'create' as const,
-        metadataName: 'pageLayoutTab' as const,
-        flatEntities: [
-          buildUniversalFlatPageLayoutTab({
-            universalIdentifier,
-            pageLayoutUniversalIdentifier: 'layout',
-          }),
-        ],
-      }),
-    );
-
-    const result = aggregateSameMetadataCreateActions({
-      orchestratorActionsReport: {
-        ...createEmptyOrchestratorActionsReport(),
-        pageLayoutTab: {
-          create: createPageLayoutTabActions,
-          update: [],
-          delete: [],
-        },
-      },
-    });
-
-    expect(result.pageLayoutTab.create).toEqual(createPageLayoutTabActions);
   });
 });

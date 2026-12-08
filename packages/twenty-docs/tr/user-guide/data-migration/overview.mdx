@@ -5,7 +5,7 @@ description: CSV dosyaları veya API aracılığıyla CRM verilerinizi içe ve d
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## İçe Aktarma Yöntemleri
+## İçe Aktarma Yöntemleri {#import-methods}
 
 Twenty, veri içe aktarmak için iki ana yöntemi destekler:
 
@@ -16,13 +16,13 @@ Twenty, veri içe aktarmak için iki ana yöntemi destekler:
 
 <Note>Çok büyük veri kümeleri (yüz binlerce kayıt) için API'yi kullanın. Gerekirse bu betiklerin çalıştırılmasına [uygulama ortaklarımız](/tr/user-guide/getting-started/capabilities/implementation-services) yardımcı olabilir.</Note>
 
-## CSV İçe Aktarmanın Temelleri
+## CSV İçe Aktarmanın Temelleri {#csv-import-basics}
 
 CSV, XLSX veya XLS dosyaları kullanarak herhangi bir nesnenin verilerini içe aktarabilirsiniz. Her dosya **yalnızca bir tür nesne** içermelidir (ör. yalnızca Kişiler kayıtları).
 
 <Note>**Alanlar içe aktarmadan önce mevcut olmalıdır.** Bir CSV dosyası yüklemek kayıtlar oluşturur, ancak alanları oluşturmaz. Gerekiyorsa özel alanları önce **Ayarlar → Veri Modeli** altında oluşturun.</Note>
 
-### Adımlar
+### Adımlar {#steps}
 
 1. Veri içe aktarmak istediğiniz nesneye gidin
 2. Sağ üstteki **⋮** simgesine tıklayın (bu Komut Menüsü'dür) ve **Kayıtları İçe Aktar**'a tıklayın
@@ -32,7 +32,7 @@ CSV, XLSX veya XLS dosyaları kullanarak herhangi bir nesnenin verilerini içe a
 6. Hataları (sarıyla vurgulanan) gözden geçirin ve kullanıcı arayüzünde doğrudan düzenleyerek düzeltin
 7. İçe aktarmayı onaylayın
 
-### Nesneler Arasındaki İlişkileri İçe Aktarma
+### Nesneler Arasındaki İlişkileri İçe Aktarma {#importing-relations-between-objects}
 
 CSV içe aktarma işlevini kullanarak nesneler arasındaki ilişkileri içe aktarabilirsiniz. İlgili nesneye, bu nesnedeki benzersiz bir alanı kullanarak referans vermeniz gerekir: `id`, People ve Çalışma Alanı Üyeleri için `email`, şirketler için `domain`, diğer nesneler için veri modelinde benzersiz olarak ayarlanmış herhangi bir başka alan.
 
@@ -52,11 +52,11 @@ Neden? Bire-çok ilişkinin "bir" tarafı, ona referans verebilmeden önce mevcu
 
 Nasıl ilerleyeceğinize ilişkin adım adım yönergeler için lütfen [bu makaleye](/tr/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) bakın.
 
-## Verileri Dışa Aktar
+## Verileri Dışa Aktar {#export-data}
 
 Yedekleme, raporlama veya geçiş için çalışma alanı verilerinizi dışa aktarın.
 
-### Adımlar
+### Adımlar {#steps-2}
 
 1. Dışa aktarmak istediğiniz nesneye gidin
 2. Görünümü ihtiyaç duyduğunuz sütunlarla yapılandırın
@@ -67,7 +67,7 @@ Yedekleme, raporlama veya geçiş için çalışma alanı verilerinizi dışa ak
 
 <Note>**Dışa aktarma sınırları**: Her dışa aktarma için en fazla 20.000 kayıt.</Note>
 
-## İzinler
+## İzinler {#permissions}
 
 Veri içe ve dışa aktarma belirli izinler gerektirir:
 
@@ -76,7 +76,7 @@ Veri içe ve dışa aktarma belirli izinler gerektirir:
 
 Bu izinlere sahip değilseniz çalışma alanı yöneticinizle iletişime geçin.
 
-## Sonraki Adımlar
+## Sonraki Adımlar {#next-steps}
 
 * [CSV dosyalarınızı hazırlayın](/tr/user-guide/data-migration/how-tos/prepare-your-csv-files)
 * [Nesneler arasındaki ilişkileri içe aktarın](/tr/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)

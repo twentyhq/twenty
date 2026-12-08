@@ -1,6 +1,5 @@
-import styled from '@emotion/styled';
 import { useTranslate } from 'twenty-sdk/front-component';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { Text } from 'twenty-ui/primitives/typography';
 
 import {
   TeamsTable,
@@ -11,22 +10,7 @@ import {
 import { UnlinkedTeamsUserRow } from 'src/features/chat/front-components/UnlinkedTeamsUserRow';
 import { type TeamsUserSearchOption } from 'src/features/chat/logic-functions/types/teams-user-search-option.type';
 
-const UNLINKED_GRID_TEMPLATE_COLUMNS = '2fr 2fr 3fr';
-
-const StyledEmptyState = styled.div`
-  color: ${() => themeCssVariables.font.color.tertiary};
-  font-family: ${() => themeCssVariables.font.family};
-  font-size: ${() => themeCssVariables.font.size.sm};
-  padding: ${() => themeCssVariables.spacing[2]};
-`;
-
-const StyledTruncationNote = styled.div`
-  color: ${() => themeCssVariables.font.color.tertiary};
-  font-family: ${() => themeCssVariables.font.family};
-  font-size: ${() => themeCssVariables.font.size.xs};
-  padding: ${() => themeCssVariables.spacing[1]}
-    ${() => themeCssVariables.spacing[2]};
-`;
+const UNLINKED_GRID_TEMPLATE_COLUMNS = 'minmax(0, 1fr) minmax(0, 1fr)';
 
 type UnlinkedTeamsUsersListProps = {
   unlinkedTeamsUsers: TeamsUserSearchOption[];
@@ -43,13 +27,13 @@ export const UnlinkedTeamsUsersList = ({
 
   if (unlinkedTeamsUsers.length === 0) {
     return (
-      <StyledEmptyState>
+      <Text size="sm" color="tertiary">
         {hasMore
           ? t(
               'The organization directory is too large to scan in one pass. Find a specific person with the search below.',
             )
           : t('Everyone in the organization directory is linked.')}
-      </StyledEmptyState>
+      </Text>
     );
   }
 
@@ -57,7 +41,6 @@ export const UnlinkedTeamsUsersList = ({
     <TeamsTable>
       <TeamsTableRow gridTemplateColumns={UNLINKED_GRID_TEMPLATE_COLUMNS}>
         <TeamsTableHeader>{t('Teams user')}</TeamsTableHeader>
-        <TeamsTableHeader>{t('Email')}</TeamsTableHeader>
         <TeamsTableHeader>{t('Workspace member')}</TeamsTableHeader>
       </TeamsTableRow>
       <TeamsTableBody>
@@ -70,11 +53,11 @@ export const UnlinkedTeamsUsersList = ({
           />
         ))}
         {hasMore && (
-          <StyledTruncationNote>
+          <Text size="xs" color="tertiary">
             {t(
               'There may be more unlinked users. Link some of these first, or find a specific person with the search below.',
             )}
-          </StyledTruncationNote>
+          </Text>
         )}
       </TeamsTableBody>
     </TeamsTable>

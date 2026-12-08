@@ -25,6 +25,14 @@ describe('getProtectedChatReferenceSegments', () => {
     ]);
   });
 
+  it('should remove the markers inside a label', () => {
+    const [reference] = getProtectedChatReferenceSegments(
+      `${PROTECTED_CHAT_REFERENCE_MARKER}[[record:workspaceMember:20202020-0687-4c41-b707-ed1bfca972a7:martin@twenty${PROTECTED_CHAT_REFERENCE_MARKER}.com]]`,
+    );
+
+    expect(reference).toMatchObject({ displayName: 'martin@twenty.com' });
+  });
+
   it('should drop a marker that precedes no reference', () => {
     expect(
       getProtectedChatReferenceSegments(

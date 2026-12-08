@@ -95,6 +95,7 @@ const BASE_FLAT_VIEW_FIELD: FlatViewField = {
   relationScope: null,
   universalRelationScope: null,
   label: null,
+  conditionalAvailability: null,
   isActive: true,
   isSystemSideEffect: false,
   isCanonical: true,

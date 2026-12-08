@@ -107,6 +107,22 @@ export const useSwitchNavigationDrawerTab = () => {
     }
   };
 
+  const closeSettings = () => {
+    const [memorizedPathname] = (navigationMemorizedUrl ?? '').split('?');
+
+    if (
+      !isDefined(navigationMemorizedUrl) ||
+      !isAiModePath(memorizedPathname)
+    ) {
+      switchToNavigationMenu();
+      return;
+    }
+
+    setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY);
+    leaveSettingsDrawer();
+    navigate(navigationMemorizedUrl, { replace: true });
+  };
+
   const openNavigationMenuPage = (path: string) => {
     setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
 
@@ -184,6 +200,7 @@ export const useSwitchNavigationDrawerTab = () => {
   };
 
   return {
+    closeSettings,
     switchNavigationDrawerTab,
     switchToNavigationMenu,
     switchToNavigationMenuTab,

@@ -31,6 +31,7 @@ import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hoo
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
+import { useNavigationMenuItemVisibilityOption } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
@@ -206,14 +207,18 @@ export const NavigationMenuItemActions = ({
       onClick: () =>
         onAdd({ parentId: item.parentId ?? undefined, position: index + 1 }),
     },
-    {
-      id: 'remove',
-      label: t`Remove from sidebar`,
-      Icon: IconTrash,
-      accent: 'danger',
-      onClick: () => run(() => remove(item.id)),
-    },
   ];
+  const removeAction: NavigationMenuItemOption = {
+    id: 'remove',
+    label: t`Remove from sidebar`,
+    Icon: IconTrash,
+    accent: 'danger',
+    onClick: () => run(() => remove(item.id)),
+  };
+  const workspaceItemVisibilityOption =
+    useNavigationMenuItemVisibilityOption(item);
+  const visibilityOption =
+    section === 'workspace' ? workspaceItemVisibilityOption : null;
   const addItemActionIds = ['before', 'after'];
   const visibleActions = isAtContainerTopLevel
     ? actions.filter((option) => !addItemActionIds.includes(option.id))
@@ -226,7 +231,19 @@ export const NavigationMenuItemActions = ({
           {visibleActions.map((option) => (
             <NavigationMenuItemSelectableItem key={option.id} item={option} />
           ))}
+          {!isDefined(visibilityOption) && (
+            <NavigationMenuItemSelectableItem item={removeAction} />
+          )}
         </Dropdown.Section>
+        {isDefined(visibilityOption) && (
+          <>
+            <Dropdown.Separator />
+            <Dropdown.Section>
+              <NavigationMenuItemSelectableItem item={visibilityOption} />
+              <NavigationMenuItemSelectableItem item={removeAction} />
+            </Dropdown.Section>
+          </>
+        )}
       </Dropdown.Page>
       <Dropdown.Page id="folders">
         <Dropdown.Back>{moveToLabel}</Dropdown.Back>

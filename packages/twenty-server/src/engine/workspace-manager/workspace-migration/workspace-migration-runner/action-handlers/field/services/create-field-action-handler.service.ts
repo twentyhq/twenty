@@ -186,15 +186,16 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     }
   }
 
-  override getDeferredOperation(
+  override getDeferredOperations(
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldAction>,
   ) {
-    return (
+    const deferredOperation =
       getDeferredForeignKeyValidation(context) ??
       getDeferredStoredFormulaFieldsComputation({
         flatFieldMetadata: context.flatAction.flatEntities[0],
-      })
-    );
+      });
+
+    return isDefined(deferredOperation) ? [deferredOperation] : [];
   }
 
   private async executeSingleFieldMetadataWorkspaceSchema({

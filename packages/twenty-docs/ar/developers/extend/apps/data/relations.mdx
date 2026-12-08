@@ -5,7 +5,7 @@ description: وصِل الكائنات معًا بعلاقات MANY_TO_ONE / ONE
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## كيف تعمل العلاقات
+## كيف تعمل العلاقات {#how-relations-work}
 
 تربط العلاقات كائنين معًا. في Twenty، تكون العلاقات دائمًا **ثنائية الاتجاه** — لكل علاقة جانبَان، ويُصرَّح عن كل جانب كحقل يُشير إلى الآخر.
 
@@ -21,7 +21,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 يستخدم كلا الحقلين `FieldType.RELATION` ويُحيل كلٌ منهما إلى الآخر عبر `relationTargetFieldMetadataUniversalIdentifier`.
 
-## مثال: البطاقة البريدية لديها العديد من المستلمين
+## مثال: البطاقة البريدية لديها العديد من المستلمين {#example-post-card-has-many-recipients}
 
 يمكن إرسال `PostCard` إلى العديد من سجلات `PostCardRecipient`. ينتمي كل مستلم إلى بطاقة بريدية واحدة بالضبط.
 
@@ -85,7 +85,7 @@ export default defineField({
 **الاستيرادات الدائرية:** كلا حقلي العلاقة يُشير كلٌّ منهما إلى `universalIdentifier` الخاص بالآخر. لتجنّب مشكلات الاستيراد الدائري، صدِّر معرّفات الحقول كثوابت مسمّاة من كل ملف، واستورِدها في الملف الآخر. يقوم نظام البناء بحلّها في وقت التجميع.
 </Note>
 
-## علاقات الربط
+## علاقات الربط {#junction-relations}
 
 يربط كائن الربط سجل مصدر واحدًا بسجل هدف واحد أو أكثر. على سبيل المثال، يمكن أن يحتوي `PostCardRecipient` على كلٍّ من علاقة `postCard` وعلاقة `recipient`. في حقل `ONE_TO_MANY` الخاص بالكائن المصدر، عيّن `junctionTargetFieldUniversalIdentifier` إلى حقل العلاقة في كائن الربط الذي يشير إلى الهدف:
 
@@ -108,7 +108,7 @@ export default defineField({
 
 يجب أن يحدد `RECIPIENT_FIELD_ID` علاقة `MANY_TO_ONE` أو علاقة morph في كائن الربط. يخبر Twenty بالسجل المرتبط الذي يمثل الهدف عندما تعبر ميزة مثل [توزيع نشاط المخطط الزمني](/ar/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events) كائن الربط.
 
-## الربط مع الكائنات القياسية
+## الربط مع الكائنات القياسية {#relating-to-standard-objects}
 
 لإنشاء علاقة مع كائن Twenty مضمّن (Person, Company, etc.)، استخدم `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`.
 
@@ -175,7 +175,7 @@ export default defineField({
 });
 ```
 
-## خصائص حقل العلاقة
+## خصائص حقل العلاقة {#relation-field-properties}
 
 | الخاصية                                                    | مطلوب                   | الوصف                                                                                  |
 | ---------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
@@ -187,7 +187,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | MANY_TO_ONE فقط         | اسم عمود قاعدة البيانات للمفتاح الخارجي (مثل `postCardId`)                             |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | `ONE_TO_MANY` للربط فقط | حقل العلاقة في كائن الربط الذي يشير إلى هدف التوزيع                                    |
 
-## حقول العلاقات المضمَّنة
+## حقول العلاقات المضمَّنة {#inline-relation-fields}
 
 يمكنك أيضًا إعلان علاقة مباشرة داخل [`defineObject`](/ar/developers/extend/apps/data/objects). عند كونها مضمَّنة، احذِف `objectUniversalIdentifier` — إذ يُورَّث من الكائن الأب:
 

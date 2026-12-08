@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SelectReference from '/snippets/ui/generated/input/select.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `Select` pentru o valoare de formular aleasă dintr-o listă. [Dropdown](/ro/ui/components/navigation/dropdown) rămâne API-ul principal de nivel superior pentru meniuri, selectoare, panouri și pagini care combină aceste fluxuri de lucru.
 
 <StoryEmbed storyId="ui-input-select--display" title="Exemplu Select" height={240} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată.
+### Stare necontrolată. {#uncontrolled-state}
 
 Utilizați `defaultValue` pentru a seta prioritatea inițială. Componenta select gestionează modificările ulterioare ale selecției.
 
@@ -57,7 +57,7 @@ export const PrioritySelect = () => (
 
 Furnizați `items` pentru `Root`, astfel încât `Value` să redea eticheta elementului selectat; fără acestea, declanșatorul afișează valoarea brută. Valoarea selectată poate fi `null` atunci când nu este selectat nimic.
 
-## Anatomie
+## Anatomie {#anatomy}
 
 Compuneți părțile publice în interiorul `Select.Root`. `Trigger` și `Item` redau doar elementele lor copil. Adăugați explicit `Icon`, `ItemText` și `ItemIndicator` atunci când doriți să utilizați simbolul chevron, eticheta și bifa implicite.
 
@@ -105,7 +105,7 @@ Select.Root
 
 `Portal`, `List`, `Backdrop`, săgețile și indicatorii sunt opționale. Utilizați `Positioner` în jurul `Popup` pentru poziționare, inclusiv atunci când redați pop-up-ul inline fără un portal.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmiteți `value` și actualizați-l cu `onValueChange` pentru a gestiona aceeași prioritate în starea React. Funcția callback primește următoarea valoare și detaliile evenimentului.
 
@@ -154,7 +154,7 @@ export const PrioritySelect = () => {
 };
 ```
 
-## Selecție multiplă
+## Selecție multiplă {#multiple-selection}
 
 ```tsx
 import { useState } from 'react';
@@ -203,7 +203,7 @@ export const LanguageSelect = () => {
 
 Cu `multiple`, valoarea este o matrice. Utilizați `defaultValue={['en']}` în loc de `value` și `onValueChange` pentru o selecție multiplă necontrolată. Tipurile generice ale rădăcinii reprezintă valoarea opțiunii și dacă selecția multiplă este activată.
 
-## Stare deschisă
+## Stare deschisă {#open-state}
 
 Selecția și vizibilitatea ferestrei pop-up sunt independente. Exemplele de mai sus lasă vizibilitatea ferestrei pop-up necontrolată. Selectarea unei singure valori închide fereastra pop-up; selecția multiplă o menține deschisă. Utilizați `defaultOpen` pentru a seta vizibilitatea inițială; valoarea implicită este `false`.
 
@@ -255,7 +255,7 @@ export const PrioritySelect = () => {
 };
 ```
 
-## Compunere cu un câmp
+## Compunere cu un câmp {#compose-with-a-field}
 
 Încadrați selectul în `Field.Root` pentru a asocia declanșatorul acestuia cu o etichetă vizibilă și text ajutător. Câmpul gestionează etichetarea și validarea; selectul își păstrează propria stare de selecție și de fereastră pop-up.
 
@@ -300,7 +300,7 @@ export const PriorityField = () => (
 );
 ```
 
-## Compoziția elementelor
+## Compoziția elementelor {#item-composition}
 
 Compuneți conținut arbitrar în interiorul `Item`. Puneți eticheta care poate fi căutată în `ItemText`; conținutul suplimentar nu devine eticheta sa pentru căutare pe măsură ce tastați. Furnizați elemente copil pentru `Icon` sau `ItemIndicator` pentru a înlocui pictogramele implicite ale acestora sau omiteți complet aceste părți.
 
@@ -334,7 +334,7 @@ export const PrioritySelect = () => (
 
 Toate părțile care redau elemente acceptă atribute native, referințe și API-urile de compunere `render`, `className` și `style` ale Base UI. De exemplu, utilizați `render={<Button />}` pe `Trigger` pentru a-l compune cu un buton Twenty UI. Pentru un element de randare care nu este un buton, setați și `nativeButton={false}`.
 
-## Amplasare
+## Amplasare {#placement}
 
 Setați `size="sm"` sau `size="md"` pe `Trigger`. Poziționarea aparține lui `Positioner`; destinația portalului aparține lui `Portal`.
 
@@ -403,7 +403,7 @@ export const PositionedPrioritySelect = () => {
 
 <StoryEmbed storyId="ui-input-select-portals--positioning-documentation" title="Selectare cu o ancoră personalizată și o listă derulabilă" height={480} />
 
-## Formulare native și detalii despre callback-uri
+## Formulare native și detalii despre callback-uri {#native-forms-and-callback-details}
 
 Setați `name` pe `Root` pentru a include valoarea selectată în `FormData`. Selecția multiplă trimite o intrare pentru fiecare valoare selectată. `form` asociază intrarea ascunsă cu un formular extern, iar `inputRef` oferă acces la acea intrare. `required`, `disabled` și `autoComplete` păstrează comportamentul formularului nativ al Base UI.
 
@@ -462,13 +462,13 @@ export const PrioritySelect = ({ canSetHighPriority }: PrioritySelectProps) => {
 
 Tipurile generice ale rădăcinii reprezintă valoarea opțiunii și dacă selecția multiplă este activată. Valorile obiectelor acceptă `itemToStringLabel`, `itemToStringValue` și `isItemEqualToValue`. Utilizați `null` pentru o selecție unică goală și un tablou gol pentru o selecție multiplă goală.
 
-## Tastatură
+## Tastatură {#keyboard}
 
 Utilizatorii tastaturii pot deschide lista din declanșator, pot naviga prin opțiuni cu tastele săgeată și pot tasta pentru a găsi o opțiune. Home și End sar la prima și la ultima opțiune. Enter selectează o opțiune; Escape închide pop-up-ul și restabilește focalizarea declanșatorului. Selecția multiplă păstrează pop-up-ul deschis în timp ce opțiunile sunt comutate.
 
 Etichetați declanșatorul cu `Select.Label`, un nume accesibil sau [Field](/ro/ui/primitives/input/field). Un substituent singur nu denumește controlul.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile componentei publice. Atributele native, inclusiv numele accesibile și gestionarii de evenimente, sunt acceptate și pentru părțile care redau elemente.
 

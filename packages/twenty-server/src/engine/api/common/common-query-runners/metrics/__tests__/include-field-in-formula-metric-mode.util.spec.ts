@@ -1,0 +1,45 @@
+import { type FieldMetadataFormula } from 'twenty-shared/types';
+
+import { type RecordQueryFormulaMode } from 'src/engine/api/common/common-query-runners/metrics/create-record-query-timer.util';
+import { includeFieldInFormulaMetricMode } from 'src/engine/api/common/common-query-runners/metrics/include-field-in-formula-metric-mode.util';
+
+describe('includeFieldInFormulaMetricMode', () => {
+  const tree = { type: 'LITERAL', value: 1 } as const;
+  const combine = (...formulas: (FieldMetadataFormula | null)[]) =>
+    formulas.reduce<RecordQueryFormulaMode>(
+      (mode, formula) => includeFieldInFormulaMetricMode({ mode, formula }),
+      'none',
+    );
+
+  it('distinguishes no fields from ordinary fields', () => {
+    expect(combine()).toBe('none');
+    expect(
+      combine(
+        null,
+        {},
+        { tree: {} },
+        { expression: '' },
+        { evaluation: 'STORED' },
+      ),
+    ).toBe('ordinary');
+  });
+
+  it('handles implicit query-time evaluation and expression metadata', () => {
+    expect(combine(null, { tree })).toBe('query_time');
+    expect(
+      combine({ tree: {}, expression: '1', evaluation: 'QUERY_TIME' }),
+    ).toBe('query_time');
+  });
+
+  it('treats background and synchronous writes as stored reads', () => {
+    expect(combine({ tree, evaluation: 'WRITE_TIME' }, null)).toBe('stored');
+    expect(combine(null, { tree, evaluation: 'STORED' })).toBe('stored');
+  });
+
+  it('retains both modes regardless of field order', () => {
+    const stored = { tree, evaluation: 'STORED' } as const;
+
+    expect(combine(stored, { tree }, stored)).toBe('mixed');
+    expect(combine({ tree }, stored, { tree })).toBe('mixed');
+  });
+});

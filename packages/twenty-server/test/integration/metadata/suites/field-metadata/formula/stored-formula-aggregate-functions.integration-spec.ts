@@ -318,4 +318,72 @@ describe('Stored formula aggregate functions', () => {
       });
     });
   });
+
+  describe('first and last', () => {
+    const FIRST_AND_LAST_GQL_FIELDS =
+      'firstNickname lastActiveEmail lastMemberIsActive';
+
+    beforeAll(async () => {
+      for (const [name, type, expression] of [
+        ['firstNickname', FieldMetadataType.TEXT, 'first(members.nickname)'],
+        [
+          'lastActiveEmail',
+          FieldMetadataType.TEXT,
+          'last(members.emails.primaryEmail, members.isActive)',
+        ],
+        [
+          'lastMemberIsActive',
+          FieldMetadataType.BOOLEAN,
+          'last(members.isActive)',
+        ],
+      ] as const) {
+        await createField({
+          objectMetadataId: teamObjectMetadataId,
+          name,
+          type,
+          expression,
+        });
+      }
+    });
+
+    it('should backfill the values of the oldest and newest related records that have one', async () => {
+      expect(
+        await findTeam({
+          id: firstTeamId,
+          gqlFields: FIRST_AND_LAST_GQL_FIELDS,
+        }),
+      ).toEqual({
+        firstNickname: 'Ada L.',
+        lastActiveEmail: 'grace@example.com',
+        lastMemberIsActive: true,
+      });
+    });
+
+    it('should move to the next value when the first one is emptied', async () => {
+      await updateMember({ id: firstMemberId, data: { nickname: '' } });
+
+      expect(
+        await findTeam({
+          id: firstTeamId,
+          gqlFields: FIRST_AND_LAST_GQL_FIELDS,
+        }),
+      ).toEqual({
+        firstNickname: 'Grace',
+        lastActiveEmail: 'grace@example.com',
+        lastMemberIsActive: true,
+      });
+    });
+
+    it('should leave a record without related values empty', async () => {
+      const teamId = await createTeam('Support');
+
+      expect(
+        await findTeam({ id: teamId, gqlFields: FIRST_AND_LAST_GQL_FIELDS }),
+      ).toEqual({
+        firstNickname: '',
+        lastActiveEmail: '',
+        lastMemberIsActive: false,
+      });
+    });
+  });
 });

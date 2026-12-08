@@ -84,7 +84,7 @@ const createCommandMenuItem = (
   conditionalAvailabilityExpression: null,
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   availabilityObjectMetadataId: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   payload: null,
   ...overrides,
 });

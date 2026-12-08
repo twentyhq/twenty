@@ -5,7 +5,7 @@ description: Declarați noi tipuri de înregistrări — tabele personalizate cu
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 **Obiectele** personalizate sunt tipuri noi de înregistrări pe care aplicația dvs. le adaugă într-un spațiu de lucru — carte poștală, factură, abonament, orice este specific domeniului dvs. Fiecare obiect își declară propria schemă (câmpuri, relații, valori implicite) și un identificator universal stabil, care este păstrat între sincronizări și implementări.
 
@@ -97,7 +97,7 @@ export default defineObject({
 });
 ```
 
-## Puncte cheie
+## Puncte cheie {#key-points}
 
 * `universalIdentifier` trebuie să fie unic și stabil între implementări.
 * Fiecare câmp necesită un `name`, un `type`, un `label` și propriul `universalIdentifier` stabil.
@@ -122,7 +122,7 @@ export default defineObject({
   câmp implicit declarând unul cu același nume, dar acest lucru este rareori o idee bună.
 </Note>
 
-## Tipuri de câmpuri
+## Tipuri de câmpuri {#field-types}
 
 Setul complet de valori `FieldType`, exportate din `twenty-sdk/define`:
 
@@ -138,7 +138,7 @@ Setul complet de valori `FieldType`, exportate din `twenty-sdk/define`:
 
 Tipurile compuse stochează mai multe sub‑câmpuri (de ex. `FULL_NAME` = prenume + nume de familie; `CURRENCY` = `amountMicros` + `currencyCode`). `SELECT` și `MULTI_SELECT` necesită un tablou `options`, ca în exemplul de mai sus.
 
-### Selectați opțiunile
+### Selectați opțiunile {#select-options}
 
 Pentru `SELECT` și `MULTI_SELECT`, furnizați o matrice `options` nevidă de obiecte. Fiecare opțiune are un `value`, un `label` și un `position`. `color` este opțională și are implicit valoarea `gray` atunci când este omisă sau nulă. Și `description` este opțională: până la 255 de caractere, afișate ca indiciu când utilizatorii aleg opțiunea.
 
@@ -146,7 +146,7 @@ Când este furnizată, `color` trebuie să fie una dintre: `red`, `ruby`, `crims
 
 Atât `defineObject()`, cât și `defineField()` returnează erori de validare pentru culori neacceptate sau intrări de opțiuni care sunt nule, primitive sau matrice.
 
-#### Modificările spațiului de lucru asupra opțiunilor tale
+#### Modificările spațiului de lucru asupra opțiunilor tale {#workspace-changes-to-your-options}
 
 Un spațiu de lucru poate redenumi, recolora, descrie, reordona și dezactiva opțiunile cu care este livrată aplicația ta și poate adăuga propriile opțiuni. Nu poate elimina opțiunile tale și nici modifica `value`-ul acestora.
 
@@ -157,7 +157,7 @@ Când citiți `options` ale unui câmp din API-ul de metadate, două proprietă�
 * `isActive: false` marchează o opțiune pe care spațiul de lucru a dezactivat-o. Înregistrările păstrează valoarea, dar aceasta nu mai este oferită la alegerea unei valori.
 * `applicationId` este prezent pe o opțiune care aparține unei alte aplicații decât cea căreia îi aparține câmpul, cum ar fi o opțiune pe care spațiul de lucru a adăugat-o câmpului dvs. Este doar pentru citire și este ignorat când scrieți opțiuni.
 
-## Valori implicite
+## Valori implicite {#default-values}
 
 Valorile implicite de tip șir literal trebuie să fie încadrate în ghilimele simple **în interiorul** șirului — `defaultValue: "'Draft'"`, nu `defaultValue: "Draft"`. De aceea câmpul `status` de mai sus folosește `` `'${PostCardStatus.DRAFT}'` ``.
 
@@ -168,7 +168,7 @@ Valorile implicite de tip șir literal trebuie să fie încadrate în ghilimele 
 
 Aceeași convenție se aplică și subcâmpurilor de tip șir de caractere ale valorilor implicite compuse (de ex. `{ source: "'MANUAL'" }` pe un câmp `ACTOR`) și valorilor `SELECT`/`MULTI_SELECT`. O valoare implicită literală de tip șir de caractere lăsată neîncadrată în ghilimele generează un avertisment atunci când aplicația este construită.
 
-## Acceptarea valorii NULL
+## Acceptarea valorii NULL {#nullability}
 
 `isNullable` controlează dacă un câmp acceptă `NULL`. Valoarea sa implicită este `true` — omiteți-l pentru câmpurile opționale. Setați `isNullable: false` pentru a face un câmp obligatoriu la nivel de bază de date.
 
@@ -194,7 +194,7 @@ Modificările aduse proprietății `isNullable` sunt aplicate la fiecare sincron
 }
 ```
 
-## Câmpuri de formulă
+## Câmpuri de formulă {#formula-fields}
 
 O `formula` face ca un câmp să fie calculat: valoarea sa provine dintr-o expresie bazată pe alte câmpuri, iar înregistrările nu îi pot scrie valoarea. Este o proprietate a câmpului, alături de `universalSettings`, nu în interiorul acestuia, și se aplică câmpurilor `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` și `CURRENCY`.
 
