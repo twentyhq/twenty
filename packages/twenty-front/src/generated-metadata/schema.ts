@@ -933,21 +933,31 @@ export type ApplicationMonitoringVersion = {
 
 export type ApplicationPendingObjectRecordsPermissions = {
   __typename?: 'ApplicationPendingObjectRecordsPermissions';
+  canCreateAllRecords: Scalars['Boolean']['output'];
+  canDestroyAllRecords: Scalars['Boolean']['output'];
+  canReadAllRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
+  canUpdateAllRecords: Scalars['Boolean']['output'];
   objectMetadataId: Scalars['UUID']['output'];
   objectUniversalIdentifier: Scalars['String']['output'];
-  recordsPermissions: Array<ApplicationRecordsPermission>;
 };
 
 export type ApplicationPendingPermissions = {
   __typename?: 'ApplicationPendingPermissions';
+  canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllTools: Scalars['Boolean']['output'];
+  canUpdateAllSettings: Scalars['Boolean']['output'];
   permissionFlagUniversalIdentifiers: Array<Scalars['String']['output']>;
   recordsPermissions: ApplicationPendingRecordsPermissions;
-  settings: Array<ApplicationSettingsPermission>;
 };
 
 export type ApplicationPendingRecordsPermissions = {
   __typename?: 'ApplicationPendingRecordsPermissions';
-  allRecords: Array<ApplicationRecordsPermission>;
+  canCreateAllRecords: Scalars['Boolean']['output'];
+  canDestroyAllRecords: Scalars['Boolean']['output'];
+  canReadAllRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
+  canUpdateAllRecords: Scalars['Boolean']['output'];
   objects: Array<ApplicationPendingObjectRecordsPermissions>;
 };
 
@@ -958,14 +968,6 @@ export type ApplicationPreferences = {
   settingsMenuItems: Array<SettingsMenuItem>;
   variables: Array<UserApplicationVariableValue>;
 };
-
-export enum ApplicationRecordsPermission {
-  CAN_CREATE_ALL_RECORDS = 'CAN_CREATE_ALL_RECORDS',
-  CAN_DESTROY_ALL_RECORDS = 'CAN_DESTROY_ALL_RECORDS',
-  CAN_READ_ALL_RECORDS = 'CAN_READ_ALL_RECORDS',
-  CAN_SOFT_DELETE_ALL_RECORDS = 'CAN_SOFT_DELETE_ALL_RECORDS',
-  CAN_UPDATE_ALL_RECORDS = 'CAN_UPDATE_ALL_RECORDS'
-}
 
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
@@ -1030,12 +1032,6 @@ export type ApplicationRegistrationVariable = {
   updatedAt: Scalars['DateTime']['output'];
   value?: Maybe<Scalars['String']['output']>;
 };
-
-export enum ApplicationSettingsPermission {
-  CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS = 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS',
-  CAN_ACCESS_ALL_TOOLS = 'CAN_ACCESS_ALL_TOOLS',
-  CAN_UPDATE_ALL_SETTINGS = 'CAN_UPDATE_ALL_SETTINGS'
-}
 
 export type ApplicationTokenPair = {
   __typename?: 'ApplicationTokenPair';

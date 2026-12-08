@@ -298,14 +298,9 @@ export type {
 } from './permissionFlagManifestType';
 export type { PermissionsApprovalLogicFunctionApplicationManifest } from './permissionsApprovalLogicFunctionApplicationType';
 export type {
-  ApprovedRecordsPermission,
-  ApprovedSettingsPermission,
+  ApprovedRecordsPermissions,
   ApprovedPermissions,
   PermissionsApprovalPayload,
-} from './permissionsApprovalPayloadType';
-export {
-  APPLICATION_RECORDS_PERMISSIONS,
-  APPLICATION_SETTINGS_PERMISSIONS,
 } from './permissionsApprovalPayloadType';
 export type { PostInstallLogicFunctionApplicationManifest } from './postInstallLogicFunctionApplicationType';
 export type { PreInstallLogicFunctionApplicationManifest } from './preInstallLogicFunctionApplicationType';
