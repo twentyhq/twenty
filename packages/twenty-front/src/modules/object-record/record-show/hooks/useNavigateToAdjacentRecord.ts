@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useContext } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
@@ -22,7 +22,6 @@ export const useNavigateToAdjacentRecord = ({
   const pane = useContext(PaneContext);
   const contextStoreInstanceId = useContextStoreInstanceId();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
   const workspaceSurface = useWorkspaceSurface();
   const isRoutedSidePanel =
     workspaceSurface.type === 'side-panel' &&
@@ -38,7 +37,8 @@ export const useNavigateToAdjacentRecord = ({
         instanceId: contextStoreInstanceId,
       }),
     );
-    const viewId = searchParams.get('viewId');
+    const sourceLocation = pane?.getLocation() ?? location;
+    const viewId = new URLSearchParams(sourceLocation.search).get('viewId');
     const pathParams = { objectNameSingular, objectRecordId: adjacentRecordId };
     const queryParams = {
       viewId: isNonEmptyString(viewId) ? viewId : undefined,
@@ -55,7 +55,7 @@ export const useNavigateToAdjacentRecord = ({
 
     if (isDefined(pane)) {
       pane.openInSamePane({
-        to: `${getAppPath(AppPath.RecordShowPage, pathParams, queryParams)}${location.hash}`,
+        to: `${getAppPath(AppPath.RecordShowPage, pathParams, queryParams)}${sourceLocation.hash}`,
         options: { onDestinationPageInitialization },
       });
 
@@ -64,7 +64,7 @@ export const useNavigateToAdjacentRecord = ({
 
     navigateApp(AppPath.RecordShowPage, pathParams, queryParams, {
       replace: isRoutedSidePanel,
-      hash: location.hash,
+      hash: sourceLocation.hash,
       onDestinationPageInitialization,
     });
   };

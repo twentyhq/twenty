@@ -5,7 +5,8 @@ import { createPaneContextValue } from '@/pane-page/utils/createPaneContextValue
 
 const createSecondPaneContextValue = ({
   panePageId,
-}: { panePageId?: string } = {}) => {
+  search = '',
+}: { panePageId?: string; search?: string } = {}) => {
   const store = createStore();
   const parentAppNavigator = { push: jest.fn(), replace: jest.fn() };
 
@@ -14,7 +15,7 @@ const createSecondPaneContextValue = ({
       {
         locationKey: 'split-view',
         pathname: '/objects/companies/split/object/company/acme',
-        search: '',
+        search,
         hash: '',
         panePageIds: { first: 'list-page-id', second: 'record-page-id' },
       },
@@ -62,6 +63,19 @@ describe('createPaneContextValue', () => {
       undefined,
       undefined,
     );
+  });
+
+  it('gives its own location, without the other pane', () => {
+    const { pane } = createSecondPaneContextValue({
+      search:
+        '?viewId=companies-view-id&split.query.viewId=acme-view-id&split.urlFragment=notes',
+    });
+
+    expect(pane.getLocation()).toMatchObject({
+      pathname: '/object/company/acme',
+      search: '?viewId=acme-view-id',
+      hash: '#notes',
+    });
   });
 
   it('opens a page outside the split view', () => {

@@ -9,6 +9,7 @@ import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/ut
 import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPaneCurrentLocation } from '@/pane-page/utils/getPaneCurrentLocation';
+import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { getPaneNavigationOptions } from '@/pane-page/utils/getPaneNavigationOptions';
 
 export const createPaneContextValue = ({
@@ -43,6 +44,13 @@ export const createPaneContextValue = ({
   return {
     panePosition,
     isInSplitView,
+    getLocation: () => {
+      const currentLocation = getCurrentLocation();
+
+      return isDefined(currentLocation)
+        ? getPaneLocation({ location: currentLocation, panePosition })
+        : null;
+    },
     openInSecondPane: ({ to, options }) => {
       const firstPaneLocation = getFirstPaneLocation();
       const splitViewPath = isDefined(firstPaneLocation)
