@@ -1,4 +1,7 @@
-import { type InboxAttentionLevel } from 'twenty-shared/ai';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 import { type BuiltInSectionKey } from 'twenty-shared/types';
 import { isBuiltInSectionKey } from 'twenty-shared/utils';
 
@@ -27,10 +30,10 @@ export const useNavigationMenuChatAttention = () => {
 
   return {
     inboxAttention: total,
-    hasRedChatAttention: total.level === 'RED',
+    hasRedChatAttention: total.level === INBOX_ATTENTION_LEVEL.RED,
     getTabChatAttentionLevel: (tabId: string | null): InboxAttentionLevel =>
       tabIdsWithAttentionSection.has(tabId)
         ? total.level
-        : 'NONE',
+        : INBOX_ATTENTION_LEVEL.NONE,
   };
 };

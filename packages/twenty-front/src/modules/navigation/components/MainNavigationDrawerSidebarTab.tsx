@@ -1,6 +1,9 @@
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
-import { type InboxAttentionLevel } from 'twenty-shared/ai';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
@@ -104,7 +107,7 @@ export const MainNavigationDrawerSidebarTab = ({
         attentionLevel,
       })}
       iconAccessory={
-        attentionLevel !== 'NONE' && (
+        attentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
           <StyledNavigationDrawerAttentionDot
             data-attention-level={attentionLevel}
             aria-hidden="true"

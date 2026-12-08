@@ -10,6 +10,7 @@ import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { Fragment } from 'react';
 import { useLocation } from 'react-router-dom';
+import { INBOX_ATTENTION_LEVEL } from 'twenty-shared/ai';
 import { IconButton } from 'twenty-ui/components/input';
 import { Separator } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -122,7 +123,7 @@ export const MobileNavigationBar = () => {
               name,
               label,
               onClick,
-              attentionLevel = 'NONE',
+              attentionLevel = INBOX_ATTENTION_LEVEL.NONE,
               hasDividerAfter,
             }) => (
               <Fragment key={name}>
@@ -137,7 +138,7 @@ export const MobileNavigationBar = () => {
                 >
                   <StyledIconContainer>
                     <Icon className={navigationIconClassName} aria-hidden />
-                    {attentionLevel !== 'NONE' && (
+                    {attentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
                       <StyledNavigationDrawerAttentionDot
                         data-attention-level={attentionLevel}
                         aria-hidden

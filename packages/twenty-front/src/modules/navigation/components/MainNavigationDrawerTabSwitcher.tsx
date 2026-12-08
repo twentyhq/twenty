@@ -1,3 +1,4 @@
+import { INBOX_ATTENTION_LEVEL } from 'twenty-shared/ai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -170,7 +171,7 @@ export const MainNavigationDrawerTabSwitcher = ({
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
           !isTabContentShown(isActive)
             ? getTabChatAttentionLevel(null)
-            : 'NONE';
+            : INBOX_ATTENTION_LEVEL.NONE;
 
         const isHomeTabInEditMode =
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
@@ -209,7 +210,7 @@ export const MainNavigationDrawerTabSwitcher = ({
             onClick={() => switchNavigationDrawerTab(drawerTab)}
             iconAccessory={
               <>
-                {homeChatAttentionLevel !== 'NONE' && (
+                {homeChatAttentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
                   <StyledNavigationDrawerAttentionDot
                     data-attention-level={homeChatAttentionLevel}
                     aria-hidden="true"
@@ -271,7 +272,7 @@ export const MainNavigationDrawerTabSwitcher = ({
                     isLabelHidden={isPinnedToBottom}
                     attentionLevel={
                       isTabContentShown(isTabActive)
-                        ? 'NONE'
+                        ? INBOX_ATTENTION_LEVEL.NONE
                         : getTabChatAttentionLevel(tab.id)
                     }
                   />

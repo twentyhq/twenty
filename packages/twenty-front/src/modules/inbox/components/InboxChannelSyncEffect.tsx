@@ -35,10 +35,10 @@ export const InboxChannelSyncEffect = () => {
 
   const isChannelSyncEnabled = isAiChatInboxEnabled && canSyncInbox;
 
-  const debouncedRefreshChannels = useDebouncedCallback(
-    () => void refreshInboxChannels(),
-    INBOX_CHANNELS_REFRESH_DEBOUNCE_MS,
-  );
+  const debouncedRefreshChannels = useDebouncedCallback(() => {
+    refreshInboxAttention();
+    void refreshInboxChannels();
+  }, INBOX_CHANNELS_REFRESH_DEBOUNCE_MS);
   const debouncedRefreshSummaries = useDebouncedCallback(
     () => {
       refreshInboxAttention();
@@ -83,20 +83,9 @@ export const InboxChannelSyncEffect = () => {
     isChannelSyncEnabled,
   ]);
 
-  const handleReconnect = useCallback(() => {
-    if (isChannelSyncEnabled) {
-      debouncedRefreshChannels();
-      debouncedRefreshSummaries();
-    }
-  }, [
-    debouncedRefreshChannels,
-    debouncedRefreshSummaries,
-    isChannelSyncEnabled,
-  ]);
-
   useListenToBrowserEvent({
     eventName: SSE_CLIENT_RECONNECTED_EVENT_NAME,
-    onBrowserEvent: handleReconnect,
+    onBrowserEvent: handleChannelOperation,
   });
 
   return null;

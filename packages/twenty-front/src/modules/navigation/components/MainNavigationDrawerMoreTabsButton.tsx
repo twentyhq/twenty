@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useCallback, useState } from 'react';
 import {
   getLoudestInboxAttentionLevel,
+  INBOX_ATTENTION_LEVEL,
   type InboxAttentionLevel,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -131,7 +132,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
               isLabelHidden={isLabelHidden}
               onClick={() => {}}
               iconAccessory={
-                attentionLevel !== 'NONE' && (
+                attentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
                   <StyledNavigationDrawerAttentionDot
                     data-attention-level={attentionLevel}
                     aria-hidden="true"

@@ -226,6 +226,7 @@ export const NavigationDrawerItem = ({
   accessibleSecondaryLabel,
   indentationLevel = DEFAULT_INDENTATION_LEVEL,
   Icon,
+  iconAccessory,
   trailingIcon,
   'aria-expanded': ariaExpanded,
   'aria-controls': ariaControls,
@@ -384,9 +385,10 @@ export const NavigationDrawerItem = ({
                         : 'currentColor'
                     }
                   />
-                  {isUnread && !isExpanded && (
-                    <StyledNavigationDrawerUnreadDot />
-                  )}
+                  {iconAccessory ??
+                    (isUnread && !isExpanded && (
+                      <StyledNavigationDrawerUnreadDot />
+                    ))}
                 </StyledIcon>
               )
             )}

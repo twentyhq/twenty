@@ -28,7 +28,10 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { type InboxAttentionLevel } from 'twenty-shared/ai';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -162,7 +165,9 @@ export const useMobileNavigationBarItems = (): {
 
   const activeItemName = getActiveItemName();
   const homeChatAttentionLevel =
-    activeItemName === 'home' ? 'NONE' : getTabChatAttentionLevel(null);
+    activeItemName === 'home'
+      ? INBOX_ATTENTION_LEVEL.NONE
+      : getTabChatAttentionLevel(null);
 
   const homeItem: MobileNavigationBarItem = {
     name: 'home',
@@ -182,7 +187,7 @@ export const useMobileNavigationBarItems = (): {
       ...navigationMenuTabs.map((tab, index): MobileNavigationBarItem => {
         const attentionLevel =
           activeItemName === `tab-${tab.id}`
-            ? 'NONE'
+            ? INBOX_ATTENTION_LEVEL.NONE
             : getTabChatAttentionLevel(tab.id);
 
         return {

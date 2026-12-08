@@ -1,5 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { type InboxAttentionLevel } from 'twenty-shared/ai';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 
 export const useGetNavigationMenuTabAttentionLabel = () => {
   const { t } = useLingui();
@@ -12,9 +15,9 @@ export const useGetNavigationMenuTabAttentionLabel = () => {
     attentionLevel: InboxAttentionLevel;
   }) => {
     switch (attentionLevel) {
-      case 'RED':
+      case INBOX_ATTENTION_LEVEL.RED:
         return t`${tabName}, needs your attention`;
-      case 'GRAY':
+      case INBOX_ATTENTION_LEVEL.GRAY:
         return t`${tabName}, has updates`;
       default:
         return tabName;

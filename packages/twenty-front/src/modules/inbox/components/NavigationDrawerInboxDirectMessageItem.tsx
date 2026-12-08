@@ -3,15 +3,11 @@ import { INBOX_ATTENTION_LEVEL_LABELS } from '@/inbox/constants/InboxAttentionLe
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type InboxAttentionLevel } from 'twenty-shared/ai';
-
-const StyledDirectMessageAttentionDot = styled(
-  StyledNavigationDrawerAttentionDot,
-)`
-  z-index: 1;
-`;
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 
 type NavigationDrawerInboxDirectMessageItemProps = {
   directMessage: InboxDirectMessageSidebarItem;
@@ -33,25 +29,25 @@ export const NavigationDrawerInboxDirectMessageItem = ({
     <NavigationDrawerItem
       label={peerName}
       Icon={
-        <>
-          <InboxDirectMessageAvatar
-            workspaceMemberId={directMessage.peer?.workspaceMemberId}
-            name={peerName}
-            avatarUrl={directMessage.peer?.avatarUrl}
-            colorSeed={
-              directMessage.peer?.workspaceMemberId ?? directMessage.threadId
-            }
+        <InboxDirectMessageAvatar
+          workspaceMemberId={directMessage.peer?.workspaceMemberId}
+          name={peerName}
+          avatarUrl={directMessage.peer?.avatarUrl}
+          colorSeed={
+            directMessage.peer?.workspaceMemberId ?? directMessage.threadId
+          }
+        />
+      }
+      iconAccessory={
+        attentionLevel === INBOX_ATTENTION_LEVEL.NONE ? undefined : (
+          <StyledNavigationDrawerAttentionDot
+            data-attention-level={attentionLevel}
+            aria-hidden="true"
           />
-          {attentionLevel !== 'NONE' && (
-            <StyledDirectMessageAttentionDot
-              data-attention-level={attentionLevel}
-              aria-hidden="true"
-            />
-          )}
-        </>
+        )
       }
       accessibleSecondaryLabel={
-        attentionLevel === 'NONE'
+        attentionLevel === INBOX_ATTENTION_LEVEL.NONE
           ? undefined
           : t(INBOX_ATTENTION_LEVEL_LABELS[attentionLevel])
       }

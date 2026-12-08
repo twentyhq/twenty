@@ -11,4 +11,9 @@ export const StyledNavigationDrawerAttentionDot = styled(
   &[data-attention-level='GRAY'] {
     background: ${themeCssVariables.font.color.tertiary};
   }
+
+  &[data-placement='inline'] {
+    flex-shrink: 0;
+    position: static;
+  }
 `;

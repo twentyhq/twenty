@@ -1,5 +1,8 @@
 import { styled } from '@linaria/react';
-import { type InboxAttentionLevel } from 'twenty-shared/ai';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 import { Badge } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -17,7 +20,7 @@ type NavigationDrawerInboxCountBadgeProps = {
 
 export const NavigationDrawerInboxCountBadge = ({
   count,
-  attentionLevel = 'NONE',
+  attentionLevel = INBOX_ATTENTION_LEVEL.NONE,
 }: NavigationDrawerInboxCountBadgeProps) => (
   <StyledCount>
     <Badge color={INBOX_ATTENTION_LEVEL_BADGE_COLORS[attentionLevel]}>
