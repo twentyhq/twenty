@@ -105,8 +105,7 @@ export const collectCallStandardUniversalIdentifiers = ({
     standardAllFlatEntityMaps.flatPageLayoutMaps.byUniversalIdentifier,
   )
     .filter(isDefined)
-    // Record pages bind to views this command does not create: they come with
-    // upgrade:2-72:sync-call-views-and-record-pages
+    // Record pages bind to views created later by sync-call-views-and-record-pages
     .filter(
       (flatPageLayout) =>
         flatPageLayout.type === PageLayoutType.RECORD_FORM &&

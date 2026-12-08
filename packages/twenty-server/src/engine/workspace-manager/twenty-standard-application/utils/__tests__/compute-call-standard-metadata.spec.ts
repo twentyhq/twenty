@@ -42,10 +42,13 @@ describe('Call standard metadata build', () => {
       .sort((optionA, optionB) => optionA.position - optionB.position)
       .map((option) => option.value);
 
-  const getViewFieldNames = (
-    objectName: 'call' | 'callParticipant',
-    viewUniversalIdentifier: string,
-  ) => {
+  const getViewFieldNames = ({
+    objectName,
+    viewUniversalIdentifier,
+  }: {
+    objectName: 'call' | 'callParticipant';
+    viewUniversalIdentifier: string;
+  }) => {
     const fieldNameByUniversalIdentifier = new Map(
       Object.entries(STANDARD_OBJECTS[objectName].fields).map(
         ([fieldName, { universalIdentifier }]) => [
@@ -95,10 +98,11 @@ describe('Call standard metadata build', () => {
       ],
     ).toMatchObject({ type: ViewType.TABLE, key: ViewKey.INDEX });
     expect(
-      getViewFieldNames(
-        'call',
-        STANDARD_OBJECTS.call.views.allCalls.universalIdentifier,
-      ),
+      getViewFieldNames({
+        objectName: 'call',
+        viewUniversalIdentifier:
+          STANDARD_OBJECTS.call.views.allCalls.universalIdentifier,
+      }),
     ).toEqual([
       'title',
       'direction',
@@ -113,11 +117,12 @@ describe('Call standard metadata build', () => {
 
   it('lists call participants starting with their phone number', () => {
     expect(
-      getViewFieldNames(
-        'callParticipant',
-        STANDARD_OBJECTS.callParticipant.views.allCallParticipants
-          .universalIdentifier,
-      ),
+      getViewFieldNames({
+        objectName: 'callParticipant',
+        viewUniversalIdentifier:
+          STANDARD_OBJECTS.callParticipant.views.allCallParticipants
+            .universalIdentifier,
+      }),
     ).toEqual([
       'handle',
       'call',
@@ -142,10 +147,11 @@ describe('Call standard metadata build', () => {
       ];
 
     expect(
-      getViewFieldNames(
-        'call',
-        STANDARD_OBJECTS.call.views.callRecordPageFields.universalIdentifier,
-      ),
+      getViewFieldNames({
+        objectName: 'call',
+        viewUniversalIdentifier:
+          STANDARD_OBJECTS.call.views.callRecordPageFields.universalIdentifier,
+      }),
     ).toEqual([
       'title',
       'direction',

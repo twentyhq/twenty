@@ -34,7 +34,9 @@ const CALL_PAGE_TABS = {
         universalIdentifier:
           STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage.tabs.home
             .widgets.participants.universalIdentifier,
-        title: 'Participants',
+        title: i18nLabel(
+          msg({ message: `Participants`, context: 'pageLayoutWidget.title' }),
+        ),
         type: WidgetType.FIELD,
         position: VERTICAL_LIST_LAYOUT_POSITIONS.SECOND,
         fieldUniversalIdentifier:
@@ -44,7 +46,12 @@ const CALL_PAGE_TABS = {
         universalIdentifier:
           STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage.tabs.home
             .widgets.callRecordings.universalIdentifier,
-        title: 'Call Recordings',
+        title: i18nLabel(
+          msg({
+            message: `Call Recordings`,
+            context: 'pageLayoutWidget.title',
+          }),
+        ),
         type: WidgetType.FIELD,
         position: VERTICAL_LIST_LAYOUT_POSITIONS.THIRD,
         fieldUniversalIdentifier:
