@@ -27,13 +27,13 @@ export class MetadataShareReachService {
     workspaceId,
     metadataName,
     privatableEntities,
+    authContext = workspaceAuthContextStorage.getStore(),
   }: {
     workspaceId: string;
     metadataName: ShareableMetadataName;
     privatableEntities: TPrivatableEntity[];
+    authContext?: WorkspaceAuthContext;
   }): Promise<{ visible: TPrivatableEntity[]; hidden: TPrivatableEntity[] }> {
-    const authContext = workspaceAuthContextStorage.getStore();
-
     const metadataIdsSharedWithCaller =
       await this.findMetadataIdsSharedWithCaller({
         workspaceId,

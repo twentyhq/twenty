@@ -1,4 +1,3 @@
-import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   ALL_METADATA_NAME,
@@ -6,8 +5,6 @@ import {
 } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ALL_MANY_TO_ONE_METADATA_RELATIONS } from 'src/engine/metadata-modules/flat-entity/constant/all-many-to-one-metadata-relations.constant';
 import {
   type AllFlatEntityOperationRecordByMetadataName,
@@ -16,22 +13,26 @@ import {
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type WorkspaceMigrationActionType } from 'src/engine/metadata-modules/flat-entity/types/metadata-workspace-migration-action.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
-import { PRIVATABLE_ENTITY_NOT_FOUND_CODE } from 'src/engine/permissions/metadata-permissions/constants/privatable-entity-not-found-code.constant';
+import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
-import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
 import { WORKSPACE_MIGRATION_ACTION_TYPE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/constants/workspace-migration-action-type.constant';
-import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
 type ReferencingEntity = {
   universalIdentifier: string;
   [key: string]: unknown;
 };
 
-type PrivatableEntityReference = {
+export type PrivatableEntityReference = {
   metadataName: PrivatableMetadataName;
+  privatableEntity: PrivatableEntity & { id: string };
+};
+
+export type PrivatableEntityReferencingOperation = {
+  type: WorkspaceMigrationActionType;
+  metadataName: AllMetadataName;
   universalIdentifier: string;
+  privatableEntityReferences: PrivatableEntityReference[];
 };
 
 const OPERATION_RECORD_KEY_BY_ACTION_TYPE = {
@@ -43,19 +44,13 @@ const OPERATION_RECORD_KEY_BY_ACTION_TYPE = {
   keyof FlatEntityOperationRecord<AllMetadataName>
 >;
 
-const isUnshareablePrivatableMetadataName = (
-  metadataName: AllMetadataName,
-): metadataName is PrivatableMetadataName =>
-  isPrivatableMetadataName(metadataName) &&
-  !Object.values<string>(ShareableMetadataName).includes(metadataName);
-
-const getPrivatableEntityReferences = ({
+const getReferencedPrivatableUniversalIdentifiers = ({
   metadataName,
   entity,
 }: {
   metadataName: AllMetadataName;
   entity: ReferencingEntity;
-}): PrivatableEntityReference[] => {
+}): { metadataName: PrivatableMetadataName; universalIdentifier: string }[] => {
   const parentReferences = Object.values<{
     metadataName: AllMetadataName;
     universalForeignKey: string;
@@ -63,7 +58,7 @@ const getPrivatableEntityReferences = ({
     (relation) => {
       if (
         !isDefined(relation) ||
-        !isUnshareablePrivatableMetadataName(relation.metadataName)
+        !isPrivatableMetadataName(relation.metadataName)
       ) {
         return [];
       }
@@ -81,7 +76,7 @@ const getPrivatableEntityReferences = ({
     },
   );
 
-  return isUnshareablePrivatableMetadataName(metadataName)
+  return isPrivatableMetadataName(metadataName)
     ? [
         { metadataName, universalIdentifier: entity.universalIdentifier },
         ...parentReferences,
@@ -89,37 +84,14 @@ const getPrivatableEntityReferences = ({
     : parentReferences;
 };
 
-export const validatePrivatableEntitiesVisibleToCaller = ({
+export const getPrivatableEntityReferencingOperations = ({
   allFlatEntityOperationRecordByMetadataName,
   allFlatEntityMaps,
-  authContext,
 }: {
   allFlatEntityOperationRecordByMetadataName: AllFlatEntityOperationRecordByMetadataName;
   allFlatEntityMaps: Partial<AllFlatEntityMaps>;
-  authContext: WorkspaceAuthContext | undefined;
-}): FailedFlatEntityValidation<
-  AllMetadataName,
-  WorkspaceMigrationActionType
->[] => {
-  if (!isDefined(authContext) || isSystemAuthContext(authContext)) {
-    return [];
-  }
-
-  const isReferenceVisibleToCaller = ({
-    metadataName,
-    universalIdentifier,
-  }: PrivatableEntityReference) => {
-    const privatableEntity =
-      allFlatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)]
-        ?.byUniversalIdentifier[universalIdentifier];
-
-    return (
-      !isDefined(privatableEntity) ||
-      isPrivatableEntityVisibleToCaller({ privatableEntity, authContext })
-    );
-  };
-
-  return Object.values(ALL_METADATA_NAME).flatMap((metadataName) => {
+}): PrivatableEntityReferencingOperation[] =>
+  Object.values(ALL_METADATA_NAME).flatMap((metadataName) => {
     const operationRecord:
       | FlatEntityOperationRecord<AllMetadataName>
       | undefined = allFlatEntityOperationRecordByMetadataName[metadataName];
@@ -142,34 +114,35 @@ export const validatePrivatableEntitiesVisibleToCaller = ({
             : allFlatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)]
                 ?.byUniversalIdentifier[requestedEntity.universalIdentifier];
 
-        const areReferencesVisibleToCaller = [requestedEntity, existingEntity]
+        const privatableEntityReferences = [requestedEntity, existingEntity]
           .filter(isDefined)
           .flatMap((entity) =>
-            getPrivatableEntityReferences({ metadataName, entity }),
+            getReferencedPrivatableUniversalIdentifiers({
+              metadataName,
+              entity,
+            }),
           )
-          .every(isReferenceVisibleToCaller);
+          .flatMap((reference) => {
+            const privatableEntity =
+              allFlatEntityMaps[
+                getMetadataFlatEntityMapsKey(reference.metadataName)
+              ]?.byUniversalIdentifier[reference.universalIdentifier];
 
-        if (areReferencesVisibleToCaller) {
-          return [];
-        }
+            return isDefined(privatableEntity)
+              ? [{ metadataName: reference.metadataName, privatableEntity }]
+              : [];
+          });
 
-        return [
-          {
-            type,
-            metadataName,
-            errors: [
+        return privatableEntityReferences.length > 0
+          ? [
               {
-                code: PRIVATABLE_ENTITY_NOT_FOUND_CODE,
-                message: `${metadataName} ${requestedEntity.universalIdentifier} not found`,
-                userFriendlyMessage: msg`Not found`,
+                type,
+                metadataName,
+                universalIdentifier: requestedEntity.universalIdentifier,
+                privatableEntityReferences,
               },
-            ],
-            flatEntityMinimalInformation: {
-              universalIdentifier: requestedEntity.universalIdentifier,
-            },
-          },
-        ];
+            ]
+          : [];
       }),
     );
   });
-};

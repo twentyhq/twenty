@@ -20,7 +20,7 @@ import { AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-module
 import { getFlatEntityMapsExceptionContext } from 'src/engine/metadata-modules/flat-entity/utils/get-flat-entity-maps-exception-context.util';
 import { transpileFlatEntityOperationArrayToRecord } from 'src/engine/metadata-modules/flat-entity/utils/transpile-flat-entity-operation-array-to-record.util';
 import { MetadataSideEffectEngineService } from 'src/engine/metadata-modules/metadata-side-effect/services/metadata-side-effect-engine.service';
-import { validatePrivatableEntitiesVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/validate-privatable-entities-visible-to-caller.util';
+import { PrivatableEntityVisibilityValidatorService } from 'src/engine/permissions/metadata-permissions/services/privatable-entity-visibility-validator.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { WorkspaceMigrationV2Exception } from 'src/engine/workspace-manager/workspace-migration.exception';
@@ -116,6 +116,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     private readonly logger: LoggerService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly privatableEntityVisibilityValidatorService: PrivatableEntityVisibilityValidatorService,
     twentyConfigService: TwentyConfigService,
   ) {
     const logLevels = twentyConfigService.get('LOG_LEVELS');
@@ -400,11 +401,14 @@ export class WorkspaceMigrationValidateBuildAndRunService {
 
     if (!isSystemBuild) {
       const privatableEntityVisibilityFailures =
-        validatePrivatableEntitiesVisibleToCaller({
-          allFlatEntityOperationRecordByMetadataName,
-          allFlatEntityMaps: allRelatedFlatEntityMaps,
-          authContext,
-        });
+        await this.privatableEntityVisibilityValidatorService.validatePrivatableEntitiesVisibleToCaller(
+          {
+            workspaceId,
+            allFlatEntityOperationRecordByMetadataName,
+            allFlatEntityMaps: allRelatedFlatEntityMaps,
+            authContext,
+          },
+        );
 
       if (privatableEntityVisibilityFailures.length > 0) {
         const report = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
