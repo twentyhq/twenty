@@ -63,29 +63,38 @@ const findReciprocalField = <TObject extends JunctionObject>({
   const objectMetadataItem = findObject(
     junctionRelation.targetObjectMetadata.id,
   );
+  if (
+    !isDefined(objectMetadataItem) ||
+    junctionRelation.sourceObjectMetadata.id !== junctionObjectMetadataId
+  ) {
+    return undefined;
+  }
+
   const fieldMetadataItem = findFieldMetadataItemByFieldMetadataId({
-    fieldMetadataItems: objectMetadataItem?.fields,
+    fieldMetadataItems: objectMetadataItem.fields,
     fieldMetadataId: junctionRelation.targetFieldMetadata.id,
   });
-  const reciprocalRelation = isDefined(fieldMetadataItem)
-    ? findRelationByFieldId({
-        field: fieldMetadataItem,
-        fieldMetadataId: junctionRelation.targetFieldMetadata.id,
-        targetObjectMetadataId: junctionObjectMetadataId,
-      })
-    : undefined;
+  if (!isDefined(fieldMetadataItem)) {
+    return undefined;
+  }
 
-  return isDefined(objectMetadataItem) &&
-    isDefined(fieldMetadataItem) &&
-    isDefined(reciprocalRelation) &&
-    junctionRelation.sourceObjectMetadata.id === junctionObjectMetadataId &&
-    reciprocalRelation.sourceObjectMetadata.id === objectMetadataItem.id &&
-    doesFieldMetadataItemMatchFieldMetadataId({
+  const reciprocalRelation = findRelationByFieldId({
+    field: fieldMetadataItem,
+    fieldMetadataId: junctionRelation.targetFieldMetadata.id,
+    targetObjectMetadataId: junctionObjectMetadataId,
+  });
+  if (
+    !isDefined(reciprocalRelation) ||
+    reciprocalRelation.sourceObjectMetadata.id !== objectMetadataItem.id ||
+    !doesFieldMetadataItemMatchFieldMetadataId({
       fieldMetadataItem: junctionField,
       fieldMetadataId: reciprocalRelation.targetFieldMetadata.id,
     })
-    ? { objectMetadataItem, fieldMetadataItem }
-    : undefined;
+  ) {
+    return undefined;
+  }
+
+  return { objectMetadataItem, fieldMetadataItem };
 };
 
 export const resolveReverseJunctionConfig = <TObject extends JunctionObject>({
