@@ -8,6 +8,7 @@ import {
   type PageDecoratorArgs,
 } from '~/testing/decorators/PageDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
 import { getSettingsPath } from 'twenty-shared/utils';
 
@@ -52,6 +53,13 @@ export const BillingEmail: Story = {
 };
 
 export const SeatCreditsTooltip: Story = {
+  beforeEach: async () => {
+    await mockedApolloClient.clearStore();
+
+    return async () => {
+      await mockedApolloClient.clearStore();
+    };
+  },
   parameters: {
     msw: {
       handlers: [
