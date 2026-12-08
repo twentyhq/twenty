@@ -155,32 +155,34 @@ export class AgentTurnRecorderService {
     usage: AgentTurnUsage;
   }): Promise<void> {
     try {
-      const turn = await this.turnRepository.findOne(workspaceId, {
-        where: { id: turnId },
-        select: [
-          'id',
-          'inputTokens',
-          'outputTokens',
-          'cacheReadTokens',
-          'cacheCreationTokens',
-          'inputCredits',
-          'outputCredits',
-        ],
-      });
-      const thread = isDefined(threadId)
-        ? await this.threadRepository.findOne(workspaceId, {
-            where: { id: threadId },
-            select: [
-              'id',
-              'totalInputTokens',
-              'totalOutputTokens',
-              'totalCacheReadTokens',
-              'totalCacheCreationTokens',
-              'totalInputCredits',
-              'totalOutputCredits',
-            ],
-          })
-        : null;
+      const [turn, thread] = await Promise.all([
+        this.turnRepository.findOne(workspaceId, {
+          where: { id: turnId },
+          select: [
+            'id',
+            'inputTokens',
+            'outputTokens',
+            'cacheReadTokens',
+            'cacheCreationTokens',
+            'inputCredits',
+            'outputCredits',
+          ],
+        }),
+        isDefined(threadId)
+          ? this.threadRepository.findOne(workspaceId, {
+              where: { id: threadId },
+              select: [
+                'id',
+                'totalInputTokens',
+                'totalOutputTokens',
+                'totalCacheReadTokens',
+                'totalCacheCreationTokens',
+                'totalInputCredits',
+                'totalOutputCredits',
+              ],
+            })
+          : null,
+      ]);
 
       await this.transactionService.run({
         workspaceId,
