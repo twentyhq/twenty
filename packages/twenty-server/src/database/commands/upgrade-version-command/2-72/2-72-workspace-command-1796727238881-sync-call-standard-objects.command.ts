@@ -263,7 +263,7 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
     }
 
     for (const flatObjectMetadata of objectRenameUpdates) {
-      await this.renameCollidingMetadata({
+      await this.renameCollidingMetadataOrThrow({
         workspaceId,
         applicationUniversalIdentifier:
           flatObjectMetadata.applicationUniversalIdentifier,
@@ -387,7 +387,7 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
       );
     }
 
-    await this.renameCollidingMetadata({
+    await this.renameCollidingMetadataOrThrow({
       workspaceId,
       applicationUniversalIdentifier:
         flatFieldMetadata.applicationUniversalIdentifier,
@@ -407,7 +407,7 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
   }
 
   // Collisions are custom metadata: the side-effect path keeps their companions in sync
-  private async renameCollidingMetadata({
+  private async renameCollidingMetadataOrThrow({
     workspaceId,
     applicationUniversalIdentifier,
     allFlatEntityOperationByMetadataName,
