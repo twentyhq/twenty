@@ -6,7 +6,6 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
-import { getPermissionsPrincipalsActingApplication } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-acting-application.util';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-limiting-role-ids.util';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { computePermissionIntersection } from 'src/engine/permissions/internal/role/utils/compute-permission-intersection.util';
@@ -38,16 +37,19 @@ export const computePrincipalsRecordsPermissions = ({
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   temporaryChannelWriteAccess?: TemporaryChannelWriteAccess;
 }): RoleRecordsPermissions => {
-  const actingApplication = getPermissionsPrincipalsActingApplication({
-    principals,
-  });
+  const { mainPrincipal, applicationPrincipal } = principals;
+  const actingApplication =
+    applicationPrincipal.type === 'application' &&
+    isDefined(applicationPrincipal.roleId)
+      ? applicationPrincipal
+      : undefined;
 
   // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
   const temporaryChannelWriteAccessRoleIds = isDefined(
     temporaryChannelWriteAccess,
   )
     ? findTemporaryChannelWriteAccessRoleIds({
-        mainPrincipal: principals.mainPrincipal,
+        mainPrincipal,
         temporaryChannelWriteAccess,
       })
     : [];
@@ -93,14 +95,17 @@ export const computePrincipalsRecordsPermissions = ({
         : roleRecordsPermissions,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-      actingApplicationId: actingApplication?.roleIds.includes(roleId)
-        ? actingApplication.applicationId
-        : undefined,
+      // A member or agent holding the app's role does not act as the app
+      actingApplicationId:
+        roleId === actingApplication?.roleId &&
+        (isLimitingRole || mainPrincipal.type === 'application')
+          ? actingApplication.applicationId
+          : undefined,
     });
   };
 
-  const mainRecordsPermissionsPerRole = principals.mainPrincipal.roleIds.map(
-    (roleId) => restrictToDisabledActions({ roleId, isLimitingRole: false }),
+  const mainRecordsPermissionsPerRole = mainPrincipal.roleIds.map((roleId) =>
+    restrictToDisabledActions({ roleId, isLimitingRole: false }),
   );
   const limitingRecordsPermissionsPerRole =
     getPermissionsPrincipalsLimitingRoleIds(principals).map((roleId) =>

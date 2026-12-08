@@ -73,16 +73,13 @@ const findActiveFlatApplication = ({
 
 const findApplicationRoleId = ({
   flatApplication,
-  workspaceId,
   roleMaps,
 }: {
   flatApplication: PermissionsPrincipalsFlatApplication;
-  workspaceId: string;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string | undefined =>
   resolveApplicationRoleId({
     application: flatApplication,
-    workspaceId,
     workspaceCustomApplicationId: roleMaps.workspaceCustomApplicationId,
     flatRoleTargetByApplicationIdMaps:
       roleMaps.flatRoleTargetByApplicationIdMaps,
@@ -122,11 +119,9 @@ const findWorkspaceMemberRoleIds = ({
 
 const findMainPrincipalRoleIds = ({
   mainPrincipal,
-  workspaceId,
   roleMaps,
 }: {
   mainPrincipal: PermissionsMainPrincipal;
-  workspaceId: string;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string[] => {
   switch (mainPrincipal.type) {
@@ -154,7 +149,7 @@ const findMainPrincipalRoleIds = ({
 
       return [
         isDefined(flatApplication)
-          ? findApplicationRoleId({ flatApplication, workspaceId, roleMaps })
+          ? findApplicationRoleId({ flatApplication, roleMaps })
           : undefined,
       ].filter(isDefined);
     }
@@ -189,12 +184,10 @@ const resolveLimitingPrincipal = ({
 const resolveApplicationPrincipal = ({
   applicationPrincipal,
   mainPrincipal,
-  workspaceId,
   roleMaps,
 }: {
   applicationPrincipal: PermissionsApplicationPrincipal;
   mainPrincipal: PermissionsMainPrincipalWithRole;
-  workspaceId: string;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): PermissionsApplicationPrincipalWithRole | undefined => {
   if (applicationPrincipal.type !== 'application') {
@@ -212,7 +205,6 @@ const resolveApplicationPrincipal = ({
 
   const applicationRoleId = findApplicationRoleId({
     flatApplication,
-    workspaceId,
     roleMaps,
   });
 
@@ -316,7 +308,6 @@ export const resolvePermissionsPrincipalsWithRoles = ({
   const workspaceId = authContext.workspace.id;
   const roleIds = findMainPrincipalRoleIds({
     mainPrincipal: identities.mainPrincipal,
-    workspaceId,
     roleMaps,
   });
 
@@ -332,7 +323,6 @@ export const resolvePermissionsPrincipalsWithRoles = ({
   const applicationPrincipal = resolveApplicationPrincipal({
     applicationPrincipal: identities.applicationPrincipal,
     mainPrincipal,
-    workspaceId,
     roleMaps,
   });
 

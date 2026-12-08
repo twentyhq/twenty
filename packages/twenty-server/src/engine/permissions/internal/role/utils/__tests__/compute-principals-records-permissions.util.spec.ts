@@ -713,6 +713,39 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
       },
       canDestroy: false,
     },
+    {
+      actor:
+        'the owning application with a user holding its default role among others',
+      principals: {
+        mainPrincipal: {
+          type: 'workspaceMember',
+          workspaceMemberId: 'member-id',
+          roleIds: ['user-role-id', 'owning-application-role-id'],
+        },
+        applicationPrincipal: {
+          type: 'application',
+          applicationId: 'owning-application-id',
+          roleId: 'owning-application-role-id',
+        },
+      },
+      canDestroy: false,
+    },
+    {
+      actor: 'an agent through the owning application',
+      principals: {
+        mainPrincipal: {
+          type: 'agent',
+          agentId: 'agent-id',
+          roleIds: ['user-role-id'],
+        },
+        applicationPrincipal: {
+          type: 'application',
+          applicationId: 'owning-application-id',
+          roleId: 'owning-application-role-id',
+        },
+      },
+      canDestroy: false,
+    },
   ])(
     'disabled actions allowed for $actor: $canDestroy',
     ({ principals, canDestroy }) => {
