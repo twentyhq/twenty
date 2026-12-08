@@ -20,7 +20,7 @@ const isOneToManyRelationTargetFieldReadable = ({
   field,
   objectPermissionsByObjectMetadataId,
 }: {
-  field: FieldMetadataItem;
+  field: Pick<FieldMetadataItem, 'relation'>;
   objectPermissionsByObjectMetadataId: ObjectPermissionsByObjectMetadataId;
 }): boolean => {
   if (
