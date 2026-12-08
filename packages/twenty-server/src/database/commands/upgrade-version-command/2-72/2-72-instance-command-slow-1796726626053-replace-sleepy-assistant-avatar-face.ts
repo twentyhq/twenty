@@ -4,7 +4,7 @@ import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/co
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/slow-instance-command.interface';
 
-@RegisteredInstanceCommand('2.72.0', 1796716351838, { type: 'slow' })
+@RegisteredInstanceCommand('2.72.0', 1796726626053, { type: 'slow' })
 export class ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand
   implements SlowInstanceCommand
 {
