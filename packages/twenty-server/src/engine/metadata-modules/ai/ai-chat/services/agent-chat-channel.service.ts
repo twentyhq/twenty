@@ -67,7 +67,7 @@ export class AgentChatChannelService {
     authContext: AgentInboxCallerAuthContext;
     canManageChannels: boolean;
   }): Promise<(FlatAgentChatChannelWithRoleIds & { isAccessible: boolean })[]> {
-    const [channels, roles] = await Promise.all([
+    const [channels, callerRoles] = await Promise.all([
       this.channelMetadataService.findChannels(authContext.workspace.id),
       this.channelAccessService.findCallerRoles(authContext),
     ]);
@@ -75,7 +75,10 @@ export class AgentChatChannelService {
     return channels
       .map((channel) => ({
         ...channel,
-        isAccessible: isAgentChatChannelOpenToRoles({ channel, roles }),
+        isAccessible: isAgentChatChannelOpenToRoles({
+          channel,
+          ...callerRoles,
+        }),
       }))
       .filter(({ isAccessible }) => canManageChannels || isAccessible);
   }

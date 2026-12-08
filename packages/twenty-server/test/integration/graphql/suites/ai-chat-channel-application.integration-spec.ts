@@ -50,6 +50,10 @@ const CHANNEL_CONVERSATIONS = parse(
   `query Conversations($channelId: UUID!, $assignment: AgentChatChannelAssignmentFilter, $filter: AgentChatChannelThreadFilter) { agentChatChannelThreadIds(channelId: $channelId, assignment: $assignment, filter: $filter) { threadIds } agentChatChannelSummaries { channelId openCount mentionedCount assignedToMeCount assignedCount hasUnreadOpen } agentChatChannels { id isAccessible } }`,
 );
 
+const VISIBLE_CHANNELS = parse(
+  `query VisibleChannels { agentChatChannels { id isAccessible } agentChatChannelSummaries { channelId } }`,
+);
+
 const MOVE_AND_MARK_THREAD_DONE = parse(
   `mutation MoveAndMarkThreadDone($threadId: UUID!, $channelId: UUID) { moveAgentChatThreadToChannel(threadId: $threadId, channelId: $channelId) markAgentChatThreadAsDoneInChannel(threadId: $threadId) }`,
 );
@@ -446,6 +450,71 @@ describe('Inbox channels for applications', () => {
       channelSnoozedUntil: null,
     });
     expect(await readThreadParticipants(threadId)).toEqual(participantsBefore);
+  });
+
+  it('narrows a member-bound application token to the channels its own role opens', async () => {
+    const channelId = await createChannelOrThrow({
+      input: { name: buildChannelName(), roleIds: [channelReader.roleId] },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+    const memberApplicationToken = (
+      await generateAppleAdminApplicationTokenPair({
+        applicationId: channelReader.application.id,
+      })
+    ).applicationAccessToken.token;
+
+    const findVisibleChannelIds = async (token: string) => {
+      const response = await makeMetadataApiRequest(
+        { query: VISIBLE_CHANNELS },
+        token,
+      );
+
+      assertGraphQLSuccessfulResponse(response);
+
+      return {
+        channelIds: response.body.data.agentChatChannels
+          .filter(({ isAccessible }: { isAccessible: boolean }) => isAccessible)
+          .map(({ id }: { id: string }) => id),
+        summaryChannelIds: response.body.data.agentChatChannelSummaries.map(
+          ({ channelId }: { channelId: string }) => channelId,
+        ),
+      };
+    };
+
+    const memberChannels = await findVisibleChannelIds(
+      APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    );
+    const memberApplicationChannels = await findVisibleChannelIds(
+      memberApplicationToken,
+    );
+
+    expect(memberChannels.channelIds).toEqual(
+      expect.arrayContaining([generalChannelId, channelId]),
+    );
+    expect(memberChannels.summaryChannelIds).toEqual(
+      expect.arrayContaining([generalChannelId, channelId]),
+    );
+    expect(memberApplicationChannels.channelIds).toContain(channelId);
+    expect(memberApplicationChannels.channelIds).not.toContain(
+      generalChannelId,
+    );
+    expect(memberApplicationChannels.summaryChannelIds).toContain(channelId);
+    expect(memberApplicationChannels.summaryChannelIds).not.toContain(
+      generalChannelId,
+    );
+
+    const generalChannelResponse = await makeMetadataApiRequest(
+      {
+        query: CHANNEL_CONVERSATIONS,
+        variables: { channelId: generalChannelId },
+      },
+      memberApplicationToken,
+    );
+
+    expect(generalChannelResponse.body.errors[0].extensions).toMatchObject({
+      code: 'NOT_FOUND',
+      subCode: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
+    });
   });
 
   it('refuses an application without access to the conversation', async () => {

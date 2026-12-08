@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-limiting-role-ids.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
@@ -14,6 +15,11 @@ import { isAgentChatChannelOpenToRoles } from 'src/engine/metadata-modules/ai/ai
 import { throwAgentChatChannelNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-channel-not-found.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
+type AgentChatChannelCallerRoles = {
+  roles: FlatRole[];
+  limitingRoles: FlatRole[];
+};
+
 @Injectable()
 export class AgentChatChannelAccessService {
   constructor(
@@ -25,13 +31,13 @@ export class AgentChatChannelAccessService {
   async findCallerAccessibleChannels(
     authContext: AgentInboxCallerAuthContext,
   ): Promise<FlatAgentChatChannelWithRoleIds[]> {
-    const [channels, roles] = await Promise.all([
+    const [channels, callerRoles] = await Promise.all([
       this.channelMetadataService.findChannels(authContext.workspace.id),
       this.findCallerRoles(authContext),
     ]);
 
     return channels.filter((channel) =>
-      isAgentChatChannelOpenToRoles({ channel, roles }),
+      isAgentChatChannelOpenToRoles({ channel, ...callerRoles }),
     );
   }
 
@@ -92,7 +98,7 @@ export class AgentChatChannelAccessService {
 
   async findCallerRoles(
     authContext: PermissionsAuthContext,
-  ): Promise<FlatRole[]> {
+  ): Promise<AgentChatChannelCallerRoles> {
     const [principals, { flatRoleMaps }] = await Promise.all([
       this.principalPermissionsReadService.resolvePermissionsPrincipals({
         authContext,
@@ -102,14 +108,30 @@ export class AgentChatChannelAccessService {
       ]),
     ]);
 
-    return (isDefined(principals) ? principals.mainPrincipal.roleIds : [])
-      .map((roleId) =>
+    if (!isDefined(principals)) {
+      return { roles: [], limitingRoles: [] };
+    }
+
+    const findFlatRoles = (roleIds: string[]) =>
+      roleIds.map((roleId) =>
         findFlatEntityByIdInFlatEntityMaps({
           flatEntityId: roleId,
           flatEntityMaps: flatRoleMaps,
         }),
-      )
-      .filter(isDefined);
+      );
+    const limitingRoles = findFlatRoles(
+      getPermissionsPrincipalsLimitingRoleIds(principals),
+    );
+
+    // Dropping a limiting role missing from the cache would widen access
+    if (!limitingRoles.every(isDefined)) {
+      return { roles: [], limitingRoles: [] };
+    }
+
+    return {
+      roles: findFlatRoles(principals.mainPrincipal.roleIds).filter(isDefined),
+      limitingRoles,
+    };
   }
 
   private async findChannelOpenToRolesOrThrow({
@@ -119,9 +141,9 @@ export class AgentChatChannelAccessService {
   }: {
     workspaceId: string;
     channelId: string;
-    findRoles: () => Promise<FlatRole[]>;
+    findRoles: () => Promise<AgentChatChannelCallerRoles>;
   }): Promise<FlatAgentChatChannelWithRoleIds> {
-    const [channel, roles] = await Promise.all([
+    const [channel, callerRoles] = await Promise.all([
       this.channelMetadataService.findChannelOrThrow({
         workspaceId,
         channelId,
@@ -129,7 +151,7 @@ export class AgentChatChannelAccessService {
       findRoles(),
     ]);
 
-    if (!isAgentChatChannelOpenToRoles({ channel, roles })) {
+    if (!isAgentChatChannelOpenToRoles({ channel, ...callerRoles })) {
       throwAgentChatChannelNotFound();
     }
 
