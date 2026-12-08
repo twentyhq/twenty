@@ -2249,6 +2249,11 @@ msgstr "Avatar"
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "La couleur de l'avatar doit être l'une des suivantes : {allowedColors}"
 
+#. js-lingui-id: 76APLT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
+msgid "Avatar face must be one of: {allowedFaces}"
+msgstr ""
+
 #. js-lingui-id: KEsv0p
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -7611,6 +7616,11 @@ msgstr "Adresses e-mail des participants non valides : {invalidAttendeeList}"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar color"
 msgstr "Couleur d'avatar invalide"
+
+#. js-lingui-id: ZxVcPX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
+msgid "Invalid avatar face"
+msgstr ""
 
 #. js-lingui-id: yXFZvO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
