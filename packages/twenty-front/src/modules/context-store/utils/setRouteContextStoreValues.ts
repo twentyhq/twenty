@@ -1,4 +1,4 @@
-import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
+import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -27,7 +27,7 @@ export const setRouteContextStoreValues = ({
   routeParams: Params | undefined;
 }) => {
   const {
-    coreObjectName,
+    nativePageKey,
     shouldComputeContextStore,
     objectMetadataItem,
     viewId,
@@ -50,10 +50,10 @@ export const setRouteContextStoreValues = ({
   });
 
   store.set(
-    contextStoreCurrentCoreObjectNameComponentState.atomFamily({
+    contextStoreCurrentNativePageKeyComponentState.atomFamily({
       instanceId: contextStoreInstanceId,
     }),
-    coreObjectName,
+    nativePageKey,
   );
 
   if (!shouldComputeContextStore) {
