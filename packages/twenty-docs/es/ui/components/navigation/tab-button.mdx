@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TabButtonReference from '/snippets/ui/generated/components/navigation/tab-button.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa `TabButton` para enlaces de ruta y acciones como añadir una pestaña o abrir un menú de desbordamiento. Comparte la apariencia de [Tabs](/es/ui/primitives/navigation/tabs) y usa [Button](/es/ui/primitives/input/button) para la interacción.
 
 <StoryEmbed storyId="ui-components-tabbutton--display" title="Ejemplo de TabButton" height={120} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { TabButton } from 'twenty-ui/components/navigation';
@@ -27,13 +27,13 @@ export const GeneralAction = ({ onOpen }: { onOpen: () => void }) => (
 );
 ```
 
-## Estado y semántica
+## Estado y semántica {#state-and-semantics}
 
 Tu aplicación proporciona `active` a partir de su estado actual de ruta o menú. Esta propiedad resalta el control. Establece `aria-current="page"` en el enlace de la ruta actual. Los enlaces de ruta y las acciones adyacentes conservan su semántica de enlace o botón, sin función de pestaña, `aria-selected` ni relación con el panel.
 
 Usa `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Panel` y el `Tabs.Indicator` opcional para alternar entre paneles de contenido relacionados. Mantén los controles de ruta y acción fuera de `Tabs.List`.
 
-## Navegación
+## Navegación {#navigation}
 
 Establece `href` para renderizar un enlace nativo. La ruta actual controla su apariencia `active` y su valor `aria-current`.
 
@@ -74,7 +74,7 @@ export const ComposedBillingLink = () => (
 
 Un `nativeButton` explícito controla el contrato de interacción incluso cuando `href` está presente. Haz que coincida con el elemento realmente renderizado. Los enlaces deshabilitados conservan su función de enlace y bloquean la activación.
 
-## Acciones
+## Acciones {#actions}
 
 Sin `href`, el control representa un botón nativo con `type="button"`. Los atributos nativos, las referencias, los estilos, los nombres de clase y los controladores de eventos se transfieren. `render` acepta un elemento o una función que recibe las props y el estado de Button. Las refs apuntan al botón o ancla realmente renderizados, incluidas las refs proporcionadas en un elemento compuesto.
 

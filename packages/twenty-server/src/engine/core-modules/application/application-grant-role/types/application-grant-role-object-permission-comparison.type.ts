@@ -1,7 +1,8 @@
-import { type ApplicationRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-records-permission.enum';
+import { type ApprovedRecordsPermissions } from 'twenty-shared/application';
+
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 
 export type ApplicationGrantRoleObjectPermissionComparison = {
-  pendingRecordsPermissions: ApplicationRecordsPermission[];
+  pendingRecordsPermissions: ApprovedRecordsPermissions;
   objectPermissionWithoutPending: GrantRolePermissions['objectPermissions'][number];
 };

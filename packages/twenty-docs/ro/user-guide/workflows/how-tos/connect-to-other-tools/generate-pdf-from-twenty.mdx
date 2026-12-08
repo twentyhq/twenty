@@ -5,7 +5,7 @@ description: Creați un flux de lucru pentru a genera și atașa un PDF (de exem
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Generați sau preluați automat un PDF și atașați-l la o înregistrare în Twenty. Aceasta este utilizată frecvent pentru a crea oferte, facturi sau rapoarte care sunt asociate cu Companii, Oportunități sau alte obiecte.
 
@@ -15,16 +15,16 @@ Acest flux de lucru folosește un **Manual Trigger** pentru ca utilizatorii să 
 2. Încărcarea fișierului în Twenty
 3. Crearea unui atașament asociat înregistrării
 
-## Cerințe
+## Cerințe {#prerequisites}
 
 Înainte de a configura fluxul de lucru:
 
 1. **Creați o cheie API**: Accesați **Settings → Developers → API** și creați o nouă cheie API. Vei avea nevoie de acest jeton pentru Funcția Logică.
 2. **Configurați un serviciu de generare PDF** (opțional): Dacă doriți să generați dinamic fișiere PDF (de ex., oferte), utilizați un serviciu precum Carbone, PDFMonkey sau DocuSeal pentru a crea PDF-ul și a obține un URL de descărcare.
 
-## Configurare pas cu pas
+## Configurare pas cu pas {#step-by-step-setup}
 
-### Pasul 1: Configurați declanșatorul
+### Pasul 1: Configurați declanșatorul {#step-1-configure-the-trigger}
 
 1. Accesați **Workflows** și creați un nou flux de lucru
 2. Selectați **Lansare manuală** ca declanșator, cu disponibilitatea **Single**
@@ -34,13 +34,13 @@ Acest flux de lucru folosește un **Manual Trigger** pentru ca utilizatorii să 
 Cu un declanșator manual, utilizatorii pot rula acest flux de lucru folosind un buton care apare în dreapta sus odată ce o înregistrare este selectată — aceasta rulează fluxul de lucru pentru a genera și atașează un PDF.
 </Tip>
 
-### Pasul 2: Adăugați o funcție logică
+### Pasul 2: Adăugați o funcție logică {#step-2-add-a-logic-function}
 
 1. Adauga o actiune **Codul** (Functie Logica)
 2. Creați o funcție nouă cu codul de mai jos
 3. Configurați parametrii de intrare
 
-#### Parametri de intrare
+#### Parametri de intrare {#input-parameters}
 
 | Parametru   | Valoare                  |
 | ----------- | ------------------------ |
@@ -50,7 +50,7 @@ Cu un declanșator manual, utilizatorii pot rula acest flux de lucru folosind un
 Dacă atașați la un alt obiect (Persoană, Oportunitate etc.), redenumiți parametrul în mod corespunzător (de ex., `personId`, `opportunityId`) și actualizați funcția logică.
 </Note>
 
-#### Codul funcției logice
+#### Codul funcției logice {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -247,9 +247,9 @@ export const main = async (
 };
 ```
 
-### Pasul 3: Personalizați pentru cazul dvs. de utilizare
+### Pasul 3: Personalizați pentru cazul dvs. de utilizare {#step-3-customize-for-your-use-case}
 
-#### Pentru a atașa la un alt obiect
+#### Pentru a atașa la un alt obiect {#to-attach-to-a-different-object}
 
 Înlocuiți `targetCompanyId` cu câmpul corespunzător:
 
@@ -262,7 +262,7 @@ export const main = async (
 
 Actualizați atât parametrul funcției, cât și obiectul `variables.data` în mutația de atașare.
 
-#### Pentru a utiliza un URL PDF dinamic
+#### Pentru a utiliza un URL PDF dinamic {#to-use-a-dynamic-pdf-url}
 
 Dacă utilizați un serviciu de generare PDF, puteți:
 
@@ -278,18 +278,18 @@ export const main = async (
 };
 ```
 
-### Pasul 4: Testați și activați
+### Pasul 4: Testați și activați {#step-4-test-and-activate}
 
 1. Activează fluxul de lucru (fluxurile de lucru manuale apar doar în înregistrări odată activate)
 2. Navigați la o înregistrare de tip Company
 3. Rulați fluxul de lucru din meniul de comandă (`Cmd+K`), sau din butonul său din bara de sus în cazul în care **Navbar** al triggerului este setat la fixat
 4. Verificați secțiunea **Attachments** din înregistrare pentru a confirma că PDF-ul a fost atașat
 
-## Combinare cu servicii de generare PDF
+## Combinare cu servicii de generare PDF {#combining-with-pdf-generation-services}
 
 Pentru crearea de oferte sau facturi dinamice:
 
-### Exemplu: Generați ofertă → Atașați PDF
+### Exemplu: Generați ofertă → Atașați PDF {#example-generate-quote-→-attach-pdf}
 
 | Pas | Acțiune                  | Scop                                                   |
 | --- | ------------------------ | ------------------------------------------------------ |
@@ -298,7 +298,7 @@ Pentru crearea de oferte sau facturi dinamice:
 | 3   | Solicitare HTTP          | Apelați API-ul de generare PDF cu datele înregistrării |
 | 4   | Funcție logică           | Descărcați și atașați PDF-ul generat                   |
 
-### Servicii populare de generare PDF
+### Servicii populare de generare PDF {#popular-pdf-generation-services}
 
 * **Carbone** - Generare de documente pe bază de șabloane
 * **PDFMonkey** - Creare dinamică de PDF-uri din șabloane
@@ -307,7 +307,7 @@ Pentru crearea de oferte sau facturi dinamice:
 
 Fiecare serviciu furnizează un API care returnează un URL PDF, pe care apoi îl puteți trece la Funcția Logică.
 
-## Depanare
+## Depanare {#troubleshooting}
 
 | Problemă                              | Soluție                                                                      |
 | ------------------------------------- | ---------------------------------------------------------------------------- |
@@ -315,7 +315,7 @@ Fiecare serviciu furnizează un API care returnează un URL PDF, pe care apoi î
 | "Nu s-a reușit încărcarea"            | Verificați că cheia API este validă și are permisiuni de scriere             |
 | "Nu s-a reușit crearea atașamentului" | Asigurați-vă că numele câmpului ID al obiectului corespunde obiectului țintă |
 
-## Conexe
+## Conexe {#related}
 
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
 * [Funcții logice](/ro/user-guide/workflows/capabilities/workflow-actions#code)

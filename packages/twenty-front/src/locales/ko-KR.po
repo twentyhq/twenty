@@ -689,7 +689,7 @@ msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName}은(는) 더 이상 귀하의 계정에 액세스할 수 없습니다"
 
 #. js-lingui-id: TVseJQ
-#: src/modules/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs.ts
+#: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
 msgstr "{applicationName}: {settingsMenuItemTitle}"
 
@@ -806,6 +806,11 @@ msgstr "{count, plural, other {예: 소수 #자리의 경우 {example}}}"
 msgid "{count} on {objectLabel}"
 msgstr "{objectLabel}의 {count}"
 
+#. js-lingui-id: giedSz
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
+msgid "{count} recipients"
+msgstr "수신자 {count}명"
+
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
@@ -918,6 +923,11 @@ msgstr "{fieldCount, plural, other {{allowedFieldCount}개 / 전체 #개 필드}
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObjectUpdated.tsx
 msgid "{fieldCount} fields on {recordLabel}"
 msgstr "{recordLabel}에 필드 {fieldCount}개"
+
+#. js-lingui-id: 0YGlR0
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
+msgid "{fieldLabel} · Visibility"
+msgstr "{fieldLabel} · 표시 여부"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1304,6 +1314,11 @@ msgstr "{remainingCount}개 더"
 msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
 msgstr "{remainingDraftCount, plural, =0 {이 초안 이후에는 더 이상 초안이 없습니다} other {이 초안 이후에 #개의 초안이 더 있습니다}}"
 
+#. js-lingui-id: KhH13M
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
+msgid "{removedChips} removed."
+msgstr "{removedChips}개가 제거되었습니다."
+
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
 msgid "{retentionInDays, plural, one {# day} other {# days}}"
@@ -1399,6 +1414,11 @@ msgstr "{seconds, plural, other {#초}}"
 #: src/modules/settings/applications/components/SettingsApplicationContentItemCell.tsx
 msgid "{seconds} s"
 msgstr "{seconds}초"
+
+#. js-lingui-id: QZl82y
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
+msgid "{selectedChips} selected. Press Backspace to remove."
+msgstr "{selectedChips}개가 선택되었습니다. Backspace 키를 눌러 제거하세요."
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -2758,6 +2778,11 @@ msgstr "노드 추가"
 msgid "Add object"
 msgstr "개체 추가"
 
+#. js-lingui-id: 29u7J1
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Add objects, views or links to this tab."
+msgstr "이 탭에 객체, 보기 또는 링크를 추가하세요."
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
@@ -2873,6 +2898,7 @@ msgid "Add rule group"
 msgstr "규칙 그룹 추가"
 
 #. js-lingui-id: RxFV0G
+#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionButton.tsx
 msgid "Add section"
@@ -4397,6 +4423,7 @@ msgid "App deleted successfully"
 msgstr "앱이 성공적으로 삭제되었습니다"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "앱 이벤트"
@@ -4870,7 +4897,6 @@ msgstr "워크스페이스 관리자에게 발신자를 추가해 달라고 요�
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
@@ -9876,8 +9902,8 @@ msgid "Customize sidebar"
 msgstr "사이드바 사용자 정의"
 
 #. js-lingui-id: CZs1kG
-#: src/modules/navigation-menu-item/display/containers/components/NavigationMenuTabContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent.tsx
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Customize tab"
 msgstr "탭 사용자 지정"
 
@@ -12412,6 +12438,7 @@ msgid "Empty Object"
 msgstr "빈 객체"
 
 #. js-lingui-id: 7A0K1Y
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 #: src/modules/page-layout/components/PageLayoutTabListNewTabDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Empty tab"
@@ -14372,11 +14399,6 @@ msgstr "\"{fileNameForError}\" 업로드 실패"
 msgid "Failed to upload file \"{fileNameForError}\": {errorMessage}"
 msgstr "파일 \"{fileNameForError}\" 업로드에 실패했습니다: {errorMessage}"
 
-#. js-lingui-id: cQPyHI
-#: src/modules/ai-chat/composer/hooks/useAiChatFileUpload.ts
-msgid "Failed to upload file: {fileName}"
-msgstr "파일 업로드 실패: {fileName}"
-
 #. js-lingui-id: Lx8/KQ
 #: src/modules/onboarding/components/OnboardingProfilePictureUploader.tsx
 #: src/modules/settings/workspace-member/components/WorkspaceMemberPictureUploader.tsx
@@ -16117,6 +16139,7 @@ msgid "Hexagon"
 msgstr "육각형"
 
 #. js-lingui-id: D+zLDD
+#: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
@@ -16987,7 +17010,6 @@ msgstr "입력"
 #. js-lingui-id: JE2tjr
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "입력은 카멜 케이스여야 하며 숫자로 시작할 수 없습니다"
 
@@ -18418,6 +18440,11 @@ msgstr "{host}에서 마이크를 사용하도록 허용"
 msgid "Let {host} use your microphone and camera"
 msgstr "{host}에서 마이크와 카메라를 사용하도록 허용"
 
+#. js-lingui-id: /szIV7
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let creators share their private workflows with other members."
+msgstr "제작자가 비공개 워크플로를 다른 멤버와 공유할 수 있도록 합니다."
+
 #. js-lingui-id: fq9KTG
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
@@ -19178,6 +19205,11 @@ msgstr "사랑"
 msgid "Low"
 msgstr "낮음"
 
+#. js-lingui-id: fTiISP
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr "소문자, 숫자 및 단일 하이픈만 사용하며, 최대 {SKILL_NAME_MAX_LENGTH}자까지 가능합니다"
+
 #. js-lingui-id: vsx0WY
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 msgid "Lowest first"
@@ -19624,10 +19656,10 @@ msgstr "나"
 msgid "Me (User ID)"
 msgstr "나(사용자 ID)"
 
-#. js-lingui-id: BDc6e1
+#. js-lingui-id: qnNnHK
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-msgid "Me / {workspaceMemberFieldLabel}"
-msgstr "나 / {workspaceMemberFieldLabel}"
+msgid "Me / {dynamicValueLabel}"
+msgstr ""
 
 #. js-lingui-id: HVaz6o
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -19873,6 +19905,11 @@ msgstr "메타데이터"
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
 msgid "Metadata file generation failed"
 msgstr "메타데이터 파일 생성 실패"
+
+#. js-lingui-id: xbtLNg
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Metadata sharing"
+msgstr "메타데이터 공유"
 
 #. js-lingui-id: fiPesM
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
@@ -20419,30 +20456,25 @@ msgstr "유효한 이메일의 배열이어야 합니다"
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "저장하려면 참이어야 합니다. 거짓이 되도록 하는 쓰기 작업은 거부됩니다."
 
-#. js-lingui-id: lPmo1u
+#. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
-msgid "my {workspaceMemberFieldLabel}"
-msgstr "내 {workspaceMemberFieldLabel}"
+msgid "my {dynamicValueLabel}"
+msgstr ""
 
 #. js-lingui-id: OJCJh9
 #: src/pages/settings/developers/tabs/SettingsDevelopersAppsTab.tsx
 msgid "My apps"
 msgstr "내 앱"
 
-#. js-lingui-id: oAOi31
-#: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
-msgid "my unknown field"
-msgstr "내 알 수 없는 필드"
-
 #. js-lingui-id: XTGSZU
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "My unlisted views"
 msgstr "내 비공개 보기"
 
-#. js-lingui-id: JUrq94
+#. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
-msgid "mySkill"
-msgstr "mySkill"
+msgid "my-skill"
+msgstr "내 스킬"
 
 #. js-lingui-id: fj5byd
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -25950,10 +25982,11 @@ msgid "Remove"
 msgstr "제거"
 
 #. js-lingui-id: w61W3L
+#. placeholder {0}: aiChatChannel.name
 #. placeholder {0}: file.name
 #. placeholder {0}: recipient.address
-#: src/modules/activities/emails/recipients/components/EmailRecipientsFieldChip.tsx
-#: src/modules/activities/emails/recipients/components/EmailRecipientsReadonlyFields.tsx
+#: src/modules/activities/emails/recipients/components/EmailRecipientChip.tsx
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/file/components/AttachmentChip.tsx
 msgid "Remove {0}"
 msgstr "{0} 제거"
@@ -25970,12 +26003,18 @@ msgstr "{0}개의 내비게이션 메뉴 항목을 제거하시겠습니까?"
 msgid "Remove {0} navigation menu items?"
 msgstr "{0}개의 내비게이션 메뉴 항목을 제거하시겠습니까?"
 
-#. js-lingui-id: boQErO
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Remove {displayName}"
-msgstr "{displayName} 제거"
+#. js-lingui-id: gFKU0p
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
+msgid "Remove {assistantName}"
+msgstr "{assistantName} 제거"
+
+#. js-lingui-id: 9iDzU8
+#: src/modules/chat/components/ChatAttachmentTile.tsx
+msgid "Remove {fileName}"
+msgstr "{fileName} 제거"
 
 #. js-lingui-id: HND1q3
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "{label} 제거"
@@ -26673,10 +26712,21 @@ msgstr "모든 실패 재시도"
 msgid "Retry on failure"
 msgstr "실패 시 재시도"
 
+#. js-lingui-id: g+ZRib
+#: src/modules/ai-chat/composer/hooks/useOpenNewAiChatAsDirectMessage.ts
+#: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
+msgid "Retry or remove the attachments that failed to upload."
+msgstr "업로드에 실패한 첨부 파일을 다시 시도하거나 제거하세요."
+
 #. js-lingui-id: F87htB
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerSearchResults.tsx
 msgid "Retry search"
 msgstr "검색 재시도"
+
+#. js-lingui-id: rVmBkI
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Retry uploading {fileName}"
+msgstr "{fileName} 업로드 다시 시도"
 
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -27196,7 +27246,7 @@ msgid "Save or cancel dashboard changes before editing the layout."
 msgstr "레이아웃을 편집하기 전에 대시보드 변경 사항을 저장하거나 취소하세요."
 
 #. js-lingui-id: haaI+P
-#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
+#: src/modules/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Save settings"
 msgstr "설정 저장"
@@ -28381,6 +28431,7 @@ msgstr "역할 선택"
 
 #. js-lingui-id: 9c44h0
 #: src/modules/object-core/components/CoreObjectTable.tsx
+#: src/modules/object-record/record-list/components/RecordListRow.tsx
 #: src/modules/object-record/record-table/record-table-cell/components/RecordTableCellCheckbox.tsx
 msgid "Select row"
 msgstr "행 선택"
@@ -29076,11 +29127,6 @@ msgstr "표시"
 #: src/modules/side-panel/pages/record-creation-form-settings/components/SidePanelRecordCreationFormSettingsPage.tsx
 msgid "Show {0}"
 msgstr "{0} 표시"
-
-#. js-lingui-id: TsjNI1
-#: src/modules/chat/components/ChatMessageImageGridTile.tsx
-msgid "Show {hiddenImageCount} more images"
-msgstr "이미지 {hiddenImageCount}개 더 표시"
 
 #. js-lingui-id: gmYDKt
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
@@ -30783,6 +30829,11 @@ msgstr "탭 작업"
 msgid "Tab name"
 msgstr "탭 이름"
 
+#. js-lingui-id: UXAPev
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Tab not shared"
+msgstr "탭이 공유되지 않음"
+
 #. js-lingui-id: zr20ox
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Tab Settings"
@@ -31330,6 +31381,11 @@ msgstr "첫 번째 날짜부터 두 번째 날짜까지의 정수 단위 수이�
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The number rounded to a number of decimals."
 msgstr "소수 자릿수에 맞게 반올림된 숫자입니다."
+
+#. js-lingui-id: EuJ6FX
+#: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
+msgid "The options could not be loaded"
+msgstr "옵션을 불러올 수 없습니다"
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
@@ -33404,6 +33460,7 @@ msgstr "알 수 없는 오류"
 #: src/modules/ai-chat/hooks/useGetBrowsingContext.ts
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
+#: src/modules/settings/roles/role-permissions/rule-conditions/utils/getRLSDynamicValueLabel.ts
 msgid "Unknown field"
 msgstr "알 수 없는 필드"
 
@@ -33416,11 +33473,6 @@ msgstr "알 수 없는 필드 \"{fieldName}\""
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "Unknown field \"{fieldName}\" on \"{relationFieldName}\""
 msgstr "\"{relationFieldName}\"의 알 수 없는 필드 \"{fieldName}\""
-
-#. js-lingui-id: +K1Lj4
-#: src/modules/chat/components/ChatFilePreview.tsx
-msgid "Unknown file"
-msgstr "알 수 없는 파일"
 
 #. js-lingui-id: rIOkYf
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
@@ -34049,6 +34101,11 @@ msgstr ".xlsx, .xls 또는 .csv 파일 업로드"
 msgid "Upload a file or an image"
 msgstr "파일 또는 이미지 업로드"
 
+#. js-lingui-id: b3Thhd
+#: src/modules/chat/components/ChatAttachmentTileUploadFailed.tsx
+msgid "Upload failed"
+msgstr "업로드 실패"
+
 #. js-lingui-id: 2IXDgU
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
@@ -34099,6 +34156,12 @@ msgstr "CRM 내보내기 파일 업로드"
 #: src/modules/apollo/services/ApolloFactory.ts
 msgid "Uploaded content is too large."
 msgstr "업로드한 콘텐츠의 용량이 너무 큽니다."
+
+#. js-lingui-id: KDuPiY
+#: src/modules/chat/components/ChatAttachmentTileFooter.tsx
+#: src/modules/chat/components/ChatAttachmentTileMediaUploadIndicator.tsx
+msgid "Uploading {fileName}"
+msgstr "{fileName} 업로드 중"
 
 #. js-lingui-id: GxkJXS
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
@@ -34289,6 +34352,11 @@ msgstr "인덱스를 신중하게 사용하기"
 #: src/modules/settings/domains/utils/getSubdomainValidationSchema.ts
 msgid "Use letter, number and dash only. Start and finish with a letter or a number"
 msgstr "문자, 숫자, 대시만 사용하세요. 문자 또는 숫자로 시작하고 끝내세요"
+
+#. js-lingui-id: RI6tlE
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "Use lowercase letters, digits and single hyphens"
+msgstr "소문자, 숫자 및 단일 하이픈을 사용하세요"
 
 #. js-lingui-id: cW4z4t
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
@@ -34867,6 +34935,7 @@ msgstr "바이올렛"
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
+#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
@@ -34888,6 +34957,11 @@ msgstr "가시성 제한"
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 msgid "Visibility Restriction"
 msgstr "가시성 제한"
+
+#. js-lingui-id: xrIwdi
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "Visibility rules hide this tab's content from your role."
+msgstr "표시 규칙으로 인해 이 탭의 콘텐츠가 역할에 따라 숨겨집니다."
 
 #. js-lingui-id: oh8+os
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
@@ -36252,6 +36326,11 @@ msgstr "워크플로우에 액세스할 권한이 없습니다."
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
 msgid "You do not have permission to view this widget"
 msgstr "이 위젯을 볼 권한이 없습니다"
+
+#. js-lingui-id: hLKKlJ
+#: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
+msgid "You don't have access to anything in this tab."
+msgstr "이 탭의 어떤 항목에도 접근할 수 없습니다."
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

@@ -933,21 +933,31 @@ export type ApplicationMonitoringVersion = {
 
 export type ApplicationPendingObjectRecordsPermissions = {
   __typename?: 'ApplicationPendingObjectRecordsPermissions';
+  canCreateAllRecords: Scalars['Boolean']['output'];
+  canDestroyAllRecords: Scalars['Boolean']['output'];
+  canReadAllRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
+  canUpdateAllRecords: Scalars['Boolean']['output'];
   objectMetadataId: Scalars['UUID']['output'];
   objectUniversalIdentifier: Scalars['String']['output'];
-  recordsPermissions: Array<ApplicationRecordsPermission>;
 };
 
 export type ApplicationPendingPermissions = {
   __typename?: 'ApplicationPendingPermissions';
+  canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllTools: Scalars['Boolean']['output'];
+  canUpdateAllSettings: Scalars['Boolean']['output'];
   permissionFlagUniversalIdentifiers: Array<Scalars['String']['output']>;
   recordsPermissions: ApplicationPendingRecordsPermissions;
-  settings: Array<ApplicationSettingsPermission>;
 };
 
 export type ApplicationPendingRecordsPermissions = {
   __typename?: 'ApplicationPendingRecordsPermissions';
-  allRecords: Array<ApplicationRecordsPermission>;
+  canCreateAllRecords: Scalars['Boolean']['output'];
+  canDestroyAllRecords: Scalars['Boolean']['output'];
+  canReadAllRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
+  canUpdateAllRecords: Scalars['Boolean']['output'];
   objects: Array<ApplicationPendingObjectRecordsPermissions>;
 };
 
@@ -958,14 +968,6 @@ export type ApplicationPreferences = {
   settingsMenuItems: Array<SettingsMenuItem>;
   variables: Array<UserApplicationVariableValue>;
 };
-
-export enum ApplicationRecordsPermission {
-  CAN_CREATE_ALL_RECORDS = 'CAN_CREATE_ALL_RECORDS',
-  CAN_DESTROY_ALL_RECORDS = 'CAN_DESTROY_ALL_RECORDS',
-  CAN_READ_ALL_RECORDS = 'CAN_READ_ALL_RECORDS',
-  CAN_SOFT_DELETE_ALL_RECORDS = 'CAN_SOFT_DELETE_ALL_RECORDS',
-  CAN_UPDATE_ALL_RECORDS = 'CAN_UPDATE_ALL_RECORDS'
-}
 
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
@@ -1030,12 +1032,6 @@ export type ApplicationRegistrationVariable = {
   updatedAt: Scalars['DateTime']['output'];
   value?: Maybe<Scalars['String']['output']>;
 };
-
-export enum ApplicationSettingsPermission {
-  CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS = 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS',
-  CAN_ACCESS_ALL_TOOLS = 'CAN_ACCESS_ALL_TOOLS',
-  CAN_UPDATE_ALL_SETTINGS = 'CAN_UPDATE_ALL_SETTINGS'
-}
 
 export type ApplicationTokenPair = {
   __typename?: 'ApplicationTokenPair';
@@ -1206,6 +1202,8 @@ export type BarChartData = {
 export type BarChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 /** Display mode for bar charts with secondary grouping */
@@ -2193,6 +2191,7 @@ export type CreateViewFieldGroupInput = {
 
 export type CreateViewFieldInput = {
   aggregateOperation?: InputMaybe<AggregateOperations>;
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   fieldMetadataId: Scalars['UUID']['input'];
   id?: InputMaybe<Scalars['UUID']['input']>;
   isCanonical?: InputMaybe<Scalars['Boolean']['input']>;
@@ -3260,6 +3259,38 @@ export type Impersonate = {
   workspace: WorkspaceUrlsAndId;
 };
 
+export enum InboxAttentionLevel {
+  GRAY = 'GRAY',
+  NONE = 'NONE',
+  RED = 'RED'
+}
+
+export type InboxAttentionPreferences = {
+  __typename?: 'InboxAttentionPreferences';
+  member: Array<InboxPreference>;
+};
+
+export type InboxPreference = {
+  __typename?: 'InboxPreference';
+  badge?: Maybe<InboxAttentionLevel>;
+  key: InboxPreferenceKey;
+  push?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type InboxPreferenceInput = {
+  badge?: InputMaybe<InboxAttentionLevel>;
+  key: InboxPreferenceKey;
+  push?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export enum InboxPreferenceKey {
+  ASSIGNED = 'ASSIGNED',
+  ASSIGNED_INPUT = 'ASSIGNED_INPUT',
+  DIRECT_MESSAGE = 'DIRECT_MESSAGE',
+  FOLLOWED = 'FOLLOWED',
+  MENTION = 'MENTION'
+}
+
 export type InboxThreadRecordInput = {
   objectNameSingular: Scalars['String']['input'];
   recordId: Scalars['UUID']['input'];
@@ -3417,6 +3448,8 @@ export type LineChartData = {
 export type LineChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 export type LineChartDataPoint = {
@@ -4119,6 +4152,7 @@ export type Mutation = {
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
   setEnterpriseKey: EnterpriseLicenseInfoDto;
+  setInboxAttentionPreferences: UserWorkspace;
   setMetadataShare: MetadataSharingDto;
   setRecordPrivate: RecordSharingDto;
   setRecordShare: RecordSharingDto;
@@ -5279,6 +5313,11 @@ export type MutationSetEnterpriseKeyArgs = {
 };
 
 
+export type MutationSetInboxAttentionPreferencesArgs = {
+  input: SetInboxAttentionPreferencesInput;
+};
+
+
 export type MutationSetMetadataShareArgs = {
   metadata: ShareableMetadataInput;
   sharedWithUserWorkspaceId: Scalars['UUID']['input'];
@@ -6121,6 +6160,12 @@ export enum OpenRecordIn {
   SPLIT_VIEW = 'SPLIT_VIEW'
 }
 
+export type PageFilterValueInput = {
+  operand: ViewFilterOperand;
+  pageLayoutFilterId: Scalars['UUID']['input'];
+  value: Scalars['String']['input'];
+};
+
 export type PageInfo = {
   __typename?: 'PageInfo';
   /** The cursor of the last returned record. */
@@ -6351,6 +6396,7 @@ export type PieChartConfiguration = {
 
 export type PieChartData = {
   __typename?: 'PieChartData';
+  centerMetricRawValue?: Maybe<Scalars['String']['output']>;
   data: Array<PieChartDataItem>;
   formattedToRawLookup: Scalars['JSON']['output'];
   hasTooManyGroups: Scalars['Boolean']['output'];
@@ -6362,6 +6408,8 @@ export type PieChartData = {
 export type PieChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 export type PieChartDataItem = {
@@ -7762,6 +7810,10 @@ export type SetAppKeyValueInput = {
   value?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type SetInboxAttentionPreferencesInput = {
+  preferences: Array<InboxPreferenceInput>;
+};
+
 export type SettingsMenuItem = {
   __typename?: 'SettingsMenuItem';
   applicationId: Scalars['UUID']['output'];
@@ -8604,6 +8656,7 @@ export type UpdateViewFieldInput = {
 
 export type UpdateViewFieldInputUpdates = {
   aggregateOperation?: InputMaybe<AggregateOperations>;
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   isVisible?: InputMaybe<Scalars['Boolean']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -8765,6 +8818,7 @@ export type UpsertFieldPermissionsInput = {
 };
 
 export type UpsertFieldsWidgetFieldInput = {
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   /** The id of the field metadata. Used to create a new view field when viewFieldId is not provided. */
   fieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   isVisible: Scalars['Boolean']['input'];
@@ -9125,6 +9179,7 @@ export type UserWorkspace = {
   createdAt: Scalars['DateTime']['output'];
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['UUID']['output'];
+  inboxAttentionPreferences: InboxAttentionPreferences;
   inboxNotificationLevel?: Maybe<Scalars['String']['output']>;
   isImpersonating?: Maybe<Scalars['Boolean']['output']>;
   isInboxNotificationPreviewEnabled?: Maybe<Scalars['Boolean']['output']>;
@@ -9248,6 +9303,7 @@ export type ViewField = {
   __typename?: 'ViewField';
   aggregateOperation?: Maybe<AggregateOperations>;
   applicationId: Scalars['UUID']['output'];
+  conditionalAvailability?: Maybe<Scalars['JSON']['output']>;
   createdAt: Scalars['DateTime']['output'];
   fieldMetadataId: Scalars['UUID']['output'];
   id: Scalars['UUID']['output'];

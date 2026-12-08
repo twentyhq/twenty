@@ -5,7 +5,7 @@ description: Controla el acceso a objetos, campos y ajustes con permisos basados
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 El sistema de permisos de Twenty te permite controlar el acceso a tres áreas principales:
 
@@ -13,7 +13,7 @@ El sistema de permisos de Twenty te permite controlar el acceso a tres áreas pr
 * **Configuraciones**: Gestiona el acceso a la configuración del espacio de trabajo y a las funciones administrativas
 * **Acciones**: Controla acciones generales del espacio de trabajo como importar datos o enviar correos electrónicos
 
-## Crear rol
+## Crear rol {#create-a-role}
 
 <Note>
 En Twenty Cloud, crear y asignar roles personalizados a miembros o claves de API requiere el plan **Organization**. En **Pro**, los miembros usan los roles integrados **Admin** y **Member**; los agentes de IA pueden tener roles personalizados en cualquier plan. Los planes **Pro (Early)** conservan los roles personalizados, y las instancias autohospedadas los incluyen en todos los planes.
@@ -27,7 +27,7 @@ Para crear un nuevo rol:
 4. En la pestaña predeterminada de **Permisos**, [configura los permisos](#customize-permissions)
 5. Haz clic en **Guardar** para finalizar
 
-## Eliminar un rol
+## Eliminar un rol {#delete-a-role}
 
 Para eliminar un rol:
 
@@ -40,15 +40,15 @@ Para eliminar un rol:
 Si se elimina un rol, cualquier miembro del espacio de trabajo asignado a él será reasignado automáticamente al rol predeterminado. Todos los roles excepto el rol **Administrador** pueden ser eliminados. Siempre debe haber al menos un miembro asignado al rol **Admin**.
 </Note>
 
-## Asignar roles a miembros
+## Asignar roles a miembros {#assign-roles-to-members}
 
-### Ver Asignaciones Actuales
+### Ver Asignaciones Actuales {#view-current-assignments}
 
 * Ve a **Ajustes → Miembros → Roles**
 * Ver todos los roles y cuántos miembros están asignados a cada uno
 * Ver qué miembros tienen qué roles
 
-### Asignar un rol a un miembro
+### Asignar un rol a un miembro {#assign-a-role-to-a-member}
 
 1. Ve a **Ajustes → Miembros → Roles**
 2. Haz clic en el rol que deseas asignar
@@ -57,7 +57,7 @@ Si se elimina un rol, cualquier miembro del espacio de trabajo asignado a él se
 5. Selecciona al miembro del espacio de trabajo de la lista
 6. Confirma la asignación
 
-### Establecer rol predeterminado
+### Establecer rol predeterminado {#set-default-role}
 
 1. Ve a **Ajustes → Miembros → Roles**
 2. En la sección **Opciones**, encuentra **Rol Predeterminado**
@@ -68,15 +68,15 @@ Si se elimina un rol, cualquier miembro del espacio de trabajo asignado a él se
 Solo puedes asignar roles a miembros existentes del espacio de trabajo. Para invitar a nuevos miembros, utiliza [Gestión de Miembros](/l/es/user-guide/settings/capabilities/member-management).
 </Note>
 
-## Personalizar Permisos
+## Personalizar Permisos {#customize-permissions}
 
 Los permisos determinan lo que cada rol puede acceder o modificar dentro de su espacio de trabajo, incluyendo objetos del área de trabajo, registros, ajustes y acciones.
 
-### Permisos de objetos
+### Permisos de objetos {#object-permissions}
 
 La sección **Objetos** controla lo que este rol puede hacer con los registros en todo tu espacio de trabajo.
 
-#### Establecer permisos predeterminados (todos los objetos)
+#### Establecer permisos predeterminados (todos los objetos) {#set-default-permissions-all-objects}
 
 Primero, configura los permisos base que se aplican a **todos los objetos** de forma predeterminada:
 
@@ -93,7 +93,7 @@ Selecciona o deselecciona según cuál deba ser el comportamiento predeterminado
 **Ejemplo — rol de becario**: Un becario debería poder ver todos los objetos, pero no editarlos de forma predeterminada. Activa "Ver registros en todos los objetos" pero deja "Editar registros en todos los objetos" sin marcar.
 </Note>
 
-#### Agregar excepciones a nivel de objeto
+#### Agregar excepciones a nivel de objeto {#add-object-level-exceptions}
 
 Después de establecer los valores predeterminados, usa la subsección **A nivel de objeto** para agregar reglas que anulen los valores predeterminados para objetos específicos.
 
@@ -106,7 +106,7 @@ Haz clic en **+ Agregar regla** y selecciona un objeto para crear una excepción
 | Oportunidades → desactivar "Ver registros" | El becario no puede ver el objeto Oportunidades en absoluto              |
 | Personas → activar "Editar registros"      | El becario puede editar registros de Personas (pero no de otros objetos) |
 
-### Permisos a nivel de fila
+### Permisos a nivel de fila {#row-level-permissions}
 
 <Note>
 Los permisos a nivel de fila son una **función Premium** disponible en el plan **Organization** (en la nube y autoalojado).
@@ -122,7 +122,7 @@ Los permisos a nivel de fila permiten restringir qué registros individuales pue
 
 Para configurar los permisos a nivel de fila, abre un rol, ve a la pestaña **Objetos** y usa la sección **Nivel de fila** para definir condiciones de filtro para un objeto específico.
 
-### Permisos de campos
+### Permisos de campos {#field-permissions}
 
 Dentro de cada regla a nivel de objeto, puedes ir más allá y configurar **permisos a nivel de campo** para controlar el acceso a campos específicos.
 
@@ -141,7 +141,7 @@ Para el rol de becario con acceso de edición en Personas, es posible que quiera
 
 Esto permite que el becario edite la mayoría de los campos de Personas mientras se protege la información sensible.
 
-### Cómo funciona la herencia de permisos
+### Cómo funciona la herencia de permisos {#how-permission-inheritance-works}
 
 Los permisos se aplican en cascada de lo general a lo específico:
 
@@ -151,7 +151,7 @@ Los permisos se aplican en cascada de lo general a lo específico:
 
 Las configuraciones más específicas siempre tienen prioridad.
 
-### Gestión de Excepciones de Permisos
+### Gestión de Excepciones de Permisos {#managing-permission-overrides}
 
 Para anular permisos heredados:
 
@@ -161,7 +161,7 @@ Para anular permisos heredados:
 
 Cuando termines, haz clic en **Finalizar**, luego en **Guardar** una vez que seas redirigido a la página del rol.
 
-### Permisos de Configuraciones del Espacio de Trabajo
+### Permisos de Configuraciones del Espacio de Trabajo {#workspace-settings-permissions}
 
 Controla el acceso a configuraciones del espacio de trabajo de dos maneras:
 
@@ -172,25 +172,25 @@ Controla el acceso a configuraciones del espacio de trabajo de dos maneras:
 **Limitación actual**: Actualmente se requiere acceso a la gestión de flujos de trabajo para activar manualmente los flujos de trabajo. Este comportamiento puede cambiar en versiones futuras.
 </Note>
 
-### Permisos de Acción del Espacio de Trabajo
+### Permisos de Acción del Espacio de Trabajo {#workspace-action-permissions}
 
 Controla el acceso a acciones generales del espacio de trabajo:
 
 * Activa **Acceso Completo a la Aplicación** para otorgar permisos completos
 * O habilita acciones individuales como **Enviar Email**, **Importar CSV** y **Exportar CSV**
 
-## Asignar roles a claves API y agentes AI
+## Asignar roles a claves API y agentes AI {#assign-roles-to-api-keys-and-ai-agents}
 
 Además de los miembros del espacio de trabajo, los roles también se pueden asignar a **claves de API** y **agentes de IA**. Esto es especialmente útil para los equipos que desean controlar exactamente "quién" puede hacer qué en su espacio de trabajo, incluidos los procesos automatizados y las integraciones.
 
-### ¿Por qué asignar roles a claves de API y agentes de IA?
+### ¿Por qué asignar roles a claves de API y agentes de IA? {#why-assign-roles-to-api-keys-and-ai-agents}
 
 * **Seguridad**: Limita a qué pueden acceder o qué pueden modificar los procesos automatizados
 * **Cumplimiento**: Garantiza que las integraciones solo interactúen con los datos que necesitan
 * **Control**: Evita cambios accidentales de datos por automatizaciones mal configuradas
 * **Auditabilidad**: Registra qué acciones realizó cada integración o agente
 
-### Asignar un rol a una clave de API
+### Asignar un rol a una clave de API {#assign-a-role-to-an-api-key}
 
 1. Ve a **Ajustes → Miembros → Roles**
 2. Haz clic en el rol que deseas asignar
@@ -205,7 +205,7 @@ La clave de API heredará ahora todos los permisos definidos por ese rol. Cualqu
 Las claves de API sin un rol asignado utilizan los permisos predeterminados. Para mayor seguridad, asigna siempre un rol específico a las claves de API de producción.
 </Note>
 
-### Asignar un rol a un agente de IA
+### Asignar un rol a un agente de IA {#assign-a-role-to-an-ai-agent}
 
 1. Ve a **Ajustes → Miembros → Roles**
 2. Haz clic en el rol que deseas asignar

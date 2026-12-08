@@ -5,7 +5,7 @@ description: Personalizza le pagine di dettaglio dei record — schede, widget e
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Un **layout di pagina** controlla come è organizzata la pagina di dettaglio di un record: quali schede compaiono e quali widget contengono. Usa `definePageLayout()` per dichiarare un layout per un oggetto di tua proprietà, `definePageLayoutTab()` per aggiungere una singola scheda a un layout già esistente (tuo o uno standard di Twenty one), oppure `definePageLayoutWidget()` per aggiungere un singolo widget a una scheda già esistente.
 
@@ -54,7 +54,7 @@ export default definePageLayout({
 });
 ```
 
-### Punti chiave
+### Punti chiave {#key-points}
 
 * `type` è uno tra `'RECORD_INDEX'`, `'RECORD_PAGE'`, `'DASHBOARD'`, `'STANDALONE_PAGE'` o `'RECORD_FORM'`. Usa `'RECORD_PAGE'` per personalizzare la vista dei dettagli di un oggetto specifico. `'RECORD_FORM'` descrive il modulo di creazione di un oggetto e contiene widget `FORM_FIELD`, ognuno dei quali visualizza un singolo campo. Twenty fornisce un layout `'RECORD_FORM'` per oggetto con un widget per ogni campo creabile, quindi raramente è necessario crearne uno; non esegue ancora il rendering dei moduli di record.
 * `objectUniversalIdentifier` specifica a quale oggetto si applica questo layout.
@@ -69,7 +69,7 @@ export default definePageLayout({
 * `position` sulle schede controlla il loro ordine. Usa valori più alti (ad es., 50) per posizionare le schede personalizzate dopo quelle integrate.
 * `twenty app pull` riscrive i layout di pagina con le relative schede e widget inclusi inline. Un widget che l'esportazione non può ancora gestire, ad esempio uno che fa riferimento a un componente frontale la cui origine non può essere recuperata, o uno del tipo `VIEW` deprecato, viene segnalato da pull anziché scritto; consulta [ciò che pull non scrive](/it/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
-### Visibilità delle schede e dei widget
+### Visibilità delle schede e dei widget {#tab-and-widget-visibility}
 
 Imposta `conditionalAvailability` su una scheda o un widget per renderlo visibile quando una regola corrisponde. La stessa proprietà funziona nelle definizioni autonome e negli array `tabs` e `widgets`. Questo esempio aggiunge una scheda **Proposal** con un promemoria che appare solo quando l'opportunità è nella fase Proposal.
 
@@ -137,7 +137,7 @@ Le regole di visibilità nascondono solo le schede e i widget. Utilizza [ruoli](
 
 La visibilità delle schede richiede il flag di funzionalità dell'area di lavoro `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. Se un widget dichiara sia `conditionalAvailability` sia JSON Logic legacy in `conditionalDisplay`, utilizza la regola nativa con il flag abilitato e la regola legacy con il flag disabilitato. Quando la regola nativa coincide con quella derivata da `conditionalDisplay`, `twenty app pull` scrive solo `conditionalDisplay`. La modifica di tale regola e l'applicazione dell'app rigenerano la regola nativa.
 
-### Widget dei campi
+### Widget dei campi {#field-widgets}
 
 Un widget `FIELD` esegue il rendering di un campo del record corrente. Per i campi di relazione, può anche incorporare una vista dei record correlati al record corrente.
 
@@ -163,7 +163,7 @@ Per incorporare una vista che non è limitata al record corrente, usa un [widget
 * `isUIEditable` si applica ai campi di relazione in modalità di visualizzazione `TABLE`. Per impostazione predefinita è `true`; impostalo su `false` per impedire la modifica dei record dalla tabella incorporata o dal kanban.
 * `nestedRelationFieldMetadataId` è facoltativo e accetta l'identificatore universale di un campo di relazione uno-a-molti sull'oggetto di destinazione della relazione, per elencare i record a due salti di relazione di distanza (ad es. una pagina Company che elenca le opportunità delle persone dell'azienda, o una pagina Person che elenca le opportunità dell'azienda della persona). Il primo salto può essere un campo di relazione uno-a-molti o molti-a-uno, il secondo deve essere uno-a-molti (le relazioni di giunzione non sono supportate) e richiede `fieldDisplayMode: 'TABLE'` — combinarlo con qualsiasi altra modalità di visualizzazione genera un errore di convalida, poiché un widget annidato viene sempre renderizzato come una vista incorporata.
 
-### Widget della tabella dei record
+### Widget della tabella dei record {#record-table-widgets}
 
 Un widget `RECORD_TABLE` incorpora una vista salvata in un dashboard, in una pagina del record o in una pagina autonoma. La vista salvata determina i record, i campi, i filtri, gli ordinamenti e il layout mostrati nel widget.
 
@@ -224,7 +224,7 @@ export default definePageLayoutTab({
 });
 ```
 
-### Punti chiave
+### Punti chiave {#key-points-2}
 
 * `pageLayoutUniversalIdentifier` è **obbligatorio** e deve puntare a un layout di pagina che esiste già al momento dell’installazione — oppure un layout standard di Twenty o uno definito dalla tua app. I riferimenti tra app a layout di proprietà di un’altra app installata non sono attualmente supportati. Quando il layout di pagina padre manca, l’installazione non va a buon fine e restituisce un chiaro errore di validazione.
 
@@ -299,7 +299,7 @@ export default definePageLayoutWidget({
 });
 ```
 
-### Punti chiave
+### Punti chiave {#key-points-3}
 
 * `pageLayoutTabUniversalIdentifier` è **obbligatorio** e deve puntare a una scheda già esistente al momento dell'installazione: una scheda Twenty standard (`STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.\<object>RecordPage.tabs.\<tab>.universalIdentifier`), una scheda di uno dei tuoi layout o una scheda della pagina del record che Twenty genera per uno dei tuoi oggetti. Le schede generate hanno identificatori deterministici, quindi puoi calcolarli:
 

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ChipLinkReference from '/snippets/ui/generated/components/data-display/chip-link.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `ChipLink` visualizza un collegamento come un [Chip](/it/ui/primitives/data-display/chip) arrotondato con contorno. Usalo per i valori di contatto e i siti web mostrati in tabelle, schede e righe di record.
 
 <StoryEmbed storyId="ui-data-display-chiplink--display" title="Esempio di collegamento Chip" height={80} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { ChipLink } from 'twenty-ui/components/data-display';
@@ -30,7 +30,7 @@ L'applicazione crea la destinazione e l'etichetta: URL `mailto:` e `tel:`, numer
 
 Un'etichetta vuota o mancante non visualizza nulla, quindi puoi eseguire il mapping sui valori facoltativi senza filtrarli prima.
 
-## Elenchi di collegamenti
+## Elenchi di collegamenti {#lists-of-links}
 
 Inserisci più chip in un [OverflowingList](/it/ui/components/layout/overflowing-list) per comprimere quelli che non entrano.
 
@@ -52,7 +52,7 @@ export const ContactPhones = ({ phones }: { phones: Phone[] }) => (
 );
 ```
 
-## Comportamento
+## Comportamento {#behavior}
 
 I collegamenti si aprono in una nuova scheda con `rel="noopener noreferrer"`. Alle destinazioni senza schema viene aggiunto `https://`. I protocolli non sicuri come `javascript:` visualizzano il chip senza un `href`.
 

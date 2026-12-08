@@ -19,6 +19,7 @@ export const buildUniversalFlatViewField = ({
   isSystemSideEffect: false,
   isCanonical: true,
   label: null,
+  conditionalAvailability: null,
   universalOverrides: null,
   universalRelationScope: null,
   createdAt: '2024-01-01T00:00:00.000Z',

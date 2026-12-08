@@ -3,7 +3,7 @@ title: Aktualizace existujících záznamů pomocí importu
 description: Kompletní podrobný průvodce hromadnou aktualizací záznamů pomocí importu CSV.
 ---
 
-## Přehled
+## Přehled {#overview}
 
 Potřebujete aktualizovat mnoho záznamů najednou? Místo ruční úpravy jednoho po druhém použijte import CSV k hromadné aktualizaci existujících záznamů.
 
@@ -14,7 +14,7 @@ Potřebujete aktualizovat mnoho záznamů najednou? Místo ruční úpravy jedno
 * Přidejte data do nových vlastních polí
 * Opravte chyby v datech napříč mnoha záznamy
 
-## Jak to funguje
+## Jak to funguje {#how-it-works}
 
 Když naimportujete soubor obsahující **jedinečný identifikátor**, který odpovídá existujícímu záznamu, Twenty tento záznam aktualizuje místo vytvoření duplicitního.
 
@@ -32,7 +32,7 @@ Pokud má záznam vybrané `Option A` a `Option B` a vy importujete `["Option C"
 Chcete-li zachovat stávající hodnoty, zahrňte je všechny do importu: `["Option A","Option B","Option C"]`
 </Warning>
 
-## Krok 1: Exportujte svá aktuální data
+## Krok 1: Exportujte svá aktuální data {#step-1-export-your-current-data}
 
 Nejprve exportujte záznamy, které chcete aktualizovat:
 
@@ -44,13 +44,13 @@ Nejprve exportujte záznamy, které chcete aktualizovat:
 
 <Note>**Proč nejdřív exportovat?** Exportovaný soubor má správný formát, obsahuje jedinečné identifikátory a během importu se mapuje automaticky.</Note>
 
-### Co se exportuje
+### Co se exportuje {#what-gets-exported}
 
 * Všechny viditelné sloupce v aktuálním zobrazení
 * Jedinečné identifikátory záznamu (`id`, `email`, `domain`)
 * Aktuální hodnoty polí, které můžete upravit
 
-## Krok 2: Upravte soubor CSV
+## Krok 2: Upravte soubor CSV {#step-2-edit-the-csv-file}
 
 Otevřete exportovaný soubor v tabulkovém editoru (Excel, Google Sheets apod.):
 
@@ -59,7 +59,7 @@ Otevřete exportovaný soubor v tabulkovém editoru (Excel, Google Sheets apod.)
 3. **Odstraňte sloupce, které není třeba aktualizovat** (volitelné, ale přehlednější)
 4. **Neměňte hodnoty jedinečných identifikátorů** — jinak Twenty vytvoří nové záznamy
 
-### Příklad: Aktualizace pracovních pozic
+### Příklad: Aktualizace pracovních pozic {#example-updating-job-titles}
 
 **Exportovaný soubor:**
 
@@ -85,7 +85,7 @@ id,email,firstName,lastName,jobTitle
 Pokud změníte `john@acme.com` na `john.smith@acme.com`, Twenty vytvoří nový záznam místo aktualizace stávajícího.
 </Warning>
 
-## Krok 3: Importujte aktualizovaný soubor
+## Krok 3: Importujte aktualizovaný soubor {#step-3-import-the-updated-file}
 
 1. Přejděte k objektu
 2. Klikněte na **⋮** → **Import records**
@@ -97,7 +97,7 @@ Pokud změníte `john@acme.com` na `john.smith@acme.com`, Twenty vytvoří nový
 
 Twenty porovnává záznamy podle jedinečného identifikátoru a aktualizuje je novými hodnotami.
 
-## Výběr správného jedinečného identifikátoru
+## Výběr správného jedinečného identifikátoru {#choosing-the-right-unique-identifier}
 
 | Objekt              | Doporučeno              | Alternativa | Poznámky                            |
 | ------------------- | ----------------------- | ----------- | ----------------------------------- |
@@ -107,7 +107,7 @@ Twenty porovnává záznamy podle jedinečného identifikátoru a aktualizuje je
 
 <Note>**Použijte pouze JEDEN jedinečný identifikátor.** Nemapujte současně `email` A `id`. To může způsobit nejasnosti a chyby.</Note>
 
-### Použití vlastních jedinečných polí
+### Použití vlastních jedinečných polí {#using-custom-unique-fields}
 
 Pokud máte vlastní pole označené jako jedinečné (například externí ID z jiného systému):
 
@@ -115,7 +115,7 @@ Pokud máte vlastní pole označené jako jedinečné (například externí ID z
 2. Namapujte jej během importu
 3. Twenty bude párovat podle tohoto pole
 
-## Krok 4: Ověřte aktualizace
+## Krok 4: Ověřte aktualizace {#step-4-verify-the-updates}
 
 Po importu:
 
@@ -123,7 +123,7 @@ Po importu:
 2. Ověřte, že byly změny použity
 3. Zkontrolujte, že nevznikly duplicitní záznamy
 
-## Co pole, která nejsou ve vašem souboru?
+## Co pole, která nejsou ve vašem souboru? {#what-about-fields-not-in-your-file}
 
 **Pole, která nejsou v importním souboru zahrnuta, zůstávají beze změny.**
 
@@ -134,7 +134,7 @@ Po importu:
 
 To znamená, že stačí zahrnout pouze pole, která chcete změnit (plus jedinečný identifikátor).
 
-## Kombinace aktualizací a nových záznamů
+## Kombinace aktualizací a nových záznamů {#combining-updates-and-new-records}
 
 V rámci jednoho importu můžete aktualizovat existující záznamy A také vytvářet nové:
 
@@ -144,7 +144,7 @@ john@acme.com,John,Smith,Senior Manager    ← Updates existing (email matches)
 newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 ```
 
-## Časté chyby, kterým se vyhnout
+## Časté chyby, kterým se vyhnout {#common-mistakes-to-avoid}
 
 | Chyba                                | Problém                                                       | Výsledek                              | Řešení                                             |
 | ------------------------------------ | ------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------- |
@@ -153,7 +153,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 | **Žádný jedinečný identifikátor**    | Soubor obsahuje pouze `firstName`, `lastName`, `jobTitle`     | Všechny řádky vytvoří nové záznamy    | Vždy zahrňte `email`, `domain` nebo `id`           |
 | **Rozdílná velikost písmen**         | V souboru je `John@acme.com`, ale v Twenty je `john@acme.com` | Vytvoří nový záznam                   | Exportujte z Twenty, abyste získali přesné hodnoty |
 
-## Časté dotazy
+## Časté dotazy {#faq}
 
 <AccordionGroup>
   <Accordion title="Co když některé záznamy ještě neexistují?">
@@ -181,7 +181,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 </AccordionGroup>
 
-## Osvědčené postupy
+## Osvědčené postupy {#best-practices}
 
 1. **Nejprve exportujte** — vždy začínejte exportem, abyste zajistili správný formát
 2. **Zálohujte před aktualizací** — před hromadnými změnami exportujte svá data
@@ -189,7 +189,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 4. **Používejte lidem srozumitelné identifikátory** — `email` a `domain` se ověřují snáze než `id`
 5. **Zahrňte pouze nezbytné sloupce** — méně sloupců znamená menší šanci na chyby
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 Máte potíže? Podívejte se na:
 

@@ -2,12 +2,8 @@
 import { isNonEmptyString, isObject, isString } from '@sniptt/guards';
 
 import { styled } from '@linaria/react';
-import { useContext, useMemo } from 'react';
-import {
-  FieldMetadataType,
-  RecordFilterOperand,
-  StandardObjectNameSingular,
-} from 'twenty-shared/types';
+import { useContext } from 'react';
+import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
 import {
   getFieldOrSubFieldType,
   isDefined,
@@ -16,13 +12,12 @@ import {
 import { type JsonValue } from 'type-fest';
 
 import { useFieldMetadataItemById } from '@/object-metadata/hooks/useFieldMetadataItemById';
-import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { useApplyObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useApplyObjectFilterDropdownFilterValue';
 import { useUpsertObjectFilterDropdownCurrentFilter } from '@/object-record/object-filter-dropdown/hooks/useUpsertObjectFilterDropdownCurrentFilter';
 import { configurableViewFilterOperands } from '@/object-record/object-filter-dropdown/utils/configurableViewFilterOperands';
-import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
 import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
@@ -32,14 +27,15 @@ import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-typ
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { type RLSDynamicValue } from '@/object-record/record-filter/types/RecordFilter';
-import { isValidSubFieldName } from '@/settings/data-model/utils/isValidSubFieldName';
 import { SettingsRoleRuleConditionVariablePicker } from '@/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionVariablePicker';
 import { RuleConditionVariablePickerContext } from '@/settings/roles/role-permissions/rule-conditions/contexts/RuleConditionVariablePickerContext';
+import { getRLSDynamicValueLabel } from '@/settings/roles/role-permissions/rule-conditions/utils/getRLSDynamicValueLabel';
 import { BaseChip } from '@/ui/input/components/BaseChip';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/stringifyRelativeDateFilter';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
@@ -144,10 +140,9 @@ export const SettingsRoleRuleConditionValueInput = ({
     recordFilter?.fieldMetadataId ?? '',
   );
 
-  const { objectMetadataItem: workspaceMemberMetadataItem } =
-    useObjectMetadataItem({
-      objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
-    });
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
 
   const { upsertObjectFilterDropdownCurrentFilter } =
     useUpsertObjectFilterDropdownCurrentFilter();
@@ -162,43 +157,9 @@ export const SettingsRoleRuleConditionValueInput = ({
     isDefined(recordFilter) &&
     !configurableViewFilterOperands.has(recordFilter.operand);
 
-  const workspaceMemberFieldLabel = useMemo(() => {
-    if (!isDefined(dynamicValue)) {
-      return null;
-    }
-
-    const workspaceMemberField = workspaceMemberMetadataItem?.fields.find(
-      (field) => field.id === dynamicValue.workspaceMemberFieldMetadataId,
-    );
-
-    if (isDefined(workspaceMemberField)) {
-      if (workspaceMemberField.name === 'id') {
-        return null;
-      }
-
-      const baseLabel = workspaceMemberField.label;
-
-      if (
-        isDefined(dynamicValue.workspaceMemberSubFieldName) &&
-        isValidSubFieldName(dynamicValue.workspaceMemberSubFieldName) &&
-        isCompositeFieldType(workspaceMemberField.type)
-      ) {
-        const subFieldLabel = getCompositeSubFieldLabel(
-          workspaceMemberField.type,
-          dynamicValue.workspaceMemberSubFieldName,
-        );
-
-        return subFieldLabel ? `${baseLabel} / ${subFieldLabel}` : baseLabel;
-      }
-
-      return baseLabel;
-    }
-
-    return (
-      dynamicValue.workspaceMemberSubFieldName ??
-      dynamicValue.workspaceMemberFieldMetadataId
-    );
-  }, [dynamicValue, workspaceMemberMetadataItem?.fields]);
+  const dynamicValueLabel = isDefined(dynamicValue)
+    ? getRLSDynamicValueLabel({ dynamicValue, fieldMetadataItemByIdMap })
+    : null;
 
   const handleSelectDynamicValue = ({
     workspaceMemberFieldMetadataId,
@@ -234,8 +195,8 @@ export const SettingsRoleRuleConditionValueInput = ({
   };
 
   if (isDynamicMode) {
-    const meLabel = isDefined(workspaceMemberFieldLabel)
-      ? t`Me / ${workspaceMemberFieldLabel}`
+    const meLabel = isDefined(dynamicValueLabel)
+      ? t`Me / ${dynamicValueLabel}`
       : t`Me`;
     const instanceId = `rule-condition-value-${recordFilterId}`;
 

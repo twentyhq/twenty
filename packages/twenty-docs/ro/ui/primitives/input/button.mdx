@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ButtonReference from '/snippets/ui/generated/input/button.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `Button` pentru o acțiune și furnizați eticheta sa vizibilă ca elemente copil. Utilizați [IconButton](/ro/ui/components/input/icon-button) pentru controale numai cu pictograme, cu un nume accesibil din `aria-label` sau `aria-labelledby`.
 
@@ -18,7 +18,7 @@ Ambele partajează proprietățile native, referințele, starea și comportament
 
 <StoryEmbed title="Afișare buton" storyId="ui-input-button-button--display" height={100} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -26,7 +26,7 @@ import { Button } from 'twenty-ui/primitives/input';
 export const SaveChanges = () => <Button>Save changes</Button>;
 ```
 
-## Aspect
+## Aspect {#appearance}
 
 Comparați separat variantele, culorile semantice, dimensiunile și stările obișnuite. Fiecare grup modifică o opțiune, păstrându-le pe celelalte neschimbate.
 
@@ -72,7 +72,7 @@ Aplicația dvs. gestionează formatarea progresului și eticheta tradusă. Trans
 
 <StoryEmbed title="Încărcare buton la final" storyId="ui-input-button-button--loading-at-end" height={100} />
 
-## Proprietatea asupra stării
+## Proprietatea asupra stării {#state-ownership}
 
 `Button` declanșează o acțiune și nu gestionează o valoare selectată, deci nu are un mod de selecție controlat sau necontrolat. Proprietatea sa nativă `value` furnizează date de formular, nu starea selecției.
 
@@ -114,7 +114,7 @@ export const SaveRecord = ({ onSave }: SaveRecordProps) => {
 
 Aplicația inițiază și oprește încărcarea în jurul operației de salvare. Butonul împiedică activarea în timpul încărcării și devine din nou disponibil când operația se încheie, inclusiv după o eroare. `MainButton` și `LightButton` utilizează același model de stare.
 
-## Declanșatoare de popup
+## Declanșatoare de popup {#popup-triggers}
 
 Compuneți un declanșator de popup cu `Button`, `LightButton` sau un alt wrapper pentru Button prin `render`. Declanșatorul furnizează `data-popup-open`, astfel încât butonul își păstrează fundalul la trecerea cursorului cât timp popupul este deschis și utilizează fundalul activ la trecerea cursorului sau la apăsare. Fiecare variantă și culoare își păstrează propria paletă. Fundalurile linkurilor rămân transparente, iar butoanele dezactivate sau în curs de încărcare își păstrează aspectul dezactivat. Butoanele cu `aria-pressed="true"` își păstrează stilul existent de comutare. Starea pop-upului nu setează `aria-pressed` și nu reprezintă o valoare selectată.
 
@@ -139,7 +139,7 @@ export const DetailsPopup = () => (
 );
 ```
 
-## Funcții viitoare
+## Funcții viitoare {#upcoming-features}
 
 Aplicația dvs. gestionează disponibilitatea funcției și eticheta acesteia. Compune un buton dezactivat cu `Badge` ca elemente copil, astfel încât eticheta să rămână parte din numele accesibil al butonului. Furnizați text localizat din aplicația dvs.
 
@@ -167,7 +167,7 @@ export const UpcomingAction = () => (
 
 Această compoziție funcționează și cu `MainButton` și `LightButton`. Înlocuiește proprietățile `soon` și `soonLabel` eliminate.
 
-## Pictograme animate
+## Pictograme animate {#animated-icons}
 
 Compuneți `Button` cu `AnimatedIconCrossfade` pentru a-i schimba pictograma când se modifică starea aplicației. Transmiteți elementul animat la `startIcon` și eticheta ca elemente copil.
 
@@ -203,7 +203,7 @@ Când o pictogramă este ea însăși o acțiune, utilizați `IconButton` sau `L
 
 <StoryEmbed title="Buton cu o pictogramă animată" storyId="ui-components-layout-animatediconcrossfade--display" height={100} />
 
-## Linkuri și formulare
+## Linkuri și formulare {#links-and-forms}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -240,11 +240,11 @@ Pentru un `\<button>` nativ personalizat, păstrați `nativeButton` la true. Pen
 
 Butoanele au implicit `type="button"`. Setați explicit `type="submit"` sau `type="reset"` pentru formulare. Atributele native, gestionarele de evenimente, detaliile evenimentelor și referințele ajung la rădăcina redată. O referință primește butonul, ancora sau elementul rădăcină personalizat efectiv. Gestionarele de tastatură păstrează metodele de evenimente Base UI, inclusiv `preventBaseUIHandler()` pentru a anula acțiunea de tastatură integrată. Callbackul de redare al Base UI primește atât proprietățile rădăcinii, cât și starea curentă de dezactivare; distribuiți proprietățile pe rădăcina dvs. pentru a păstra comportamentul de compunere.
 
-## Valori implicite ale grupului
+## Valori implicite ale grupului {#group-defaults}
 
 [ButtonGroup](/ro/ui/primitives/input/button-group) furnizează o variantă, o culoare și o dimensiune partajate. O proprietate explicită a unui element copil are prioritate față de valoarea implicită a grupului. Atunci când niciuna nu setează o proprietate, se aplică valoarea implicită a componentei.
 
-## Migrarea de la ClickToActionLink
+## Migrarea de la ClickToActionLink {#migration-from-clicktoactionlink}
 
 Importați `Button` din `twenty-ui/primitives/input` și înlocuiți `ClickToActionLink` cu `Button variant="link"`. Păstrați `href`, `target` și `rel` pentru navigare. Acțiunile fără `href` redau acum un buton nativ cu activare de la tastatură. Atributele, evenimentele și referințele native sunt transmise elementului rădăcină.
 
@@ -260,7 +260,7 @@ export const LogOut = ({ onLogOut }: LogOutProps) => (
 );
 ```
 
-## Proprietăți
+## Proprietăți {#props}
 
 <ButtonReference />
 

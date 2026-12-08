@@ -8,7 +8,7 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   AssistantAvatar,
   type AssistantAvatarSize,
-} from 'twenty-ui/components/data-display';
+} from 'twenty-ui/components/assistant-avatar';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 

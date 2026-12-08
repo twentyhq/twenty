@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AvatarGroupReference from '/snippets/ui/generated/components/data-display/avatar-group.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يتلقى `AvatarGroup` الصور الرمزية المعروضة ويستنتج العدد المخفي. يعدّ `maxVisible` الصور الرمزية الفعلية؛ ومؤشر التجاوز يكون إضافيًا. ثماني صور رمزية مقدمة مع `maxVisible={3}` تعرض ثلاث صور رمزية و`+5`.
 
 <StoryEmbed storyId="ui-data-display-avatargroup--display" title="ثماني صور رمزية مع ظهور ثلاث منها" height={100} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { AvatarGroup } from 'twenty-ui/components/data-display';
@@ -49,13 +49,13 @@ export const TeamAvatars = () => (
 
 وفّر مفاتيح مستقرة للحفاظ على تركيب الصور الرمزية المتبقية عند تغيّر الحد أو الإجمالي أو ترتيب العرض. الصور الرمزية زخرفية افتراضيا. عندما تكون المجموعة هي التمثيل الوحيد لأعضائها، وفّر اسم كل عضو عبر `imageProps.alt` لتسمية الصورة والبديل الافتراضي. أبقِ الصور الرمزية زخرفية عندما يكون النص المرئي أو تسمية المالك يوفران هذه الهوية بالفعل.
 
-## خيارات العرض
+## خيارات العرض {#visual-options}
 
 قارن بين الصور الرمزية الدائرية والمربعة في كل حجم. تحتفظ المجموعة بثلاثة أعضاء ظاهرين في هذه المقارنة.
 
 <StoryEmbed storyId="ui-data-display-avatargroup--catalog" title="قارن بين أشكال الصور الرمزية وأحجامها" height={850} />
 
-## المجموعات المحمّلة جزئيًا
+## المجموعات المحمّلة جزئيًا {#partially-loaded-collections}
 
 استخدم `total` لحجم المجموعة الكامل عندما لا تكون سوى بعض الصور الرمزية محمّلة. ثلاث صور رمزية مقدمة ومرئية مع `total={20}` تعرض `+17`. مرّر جميع الصور الرمزية المحمّلة ودع المجموعة تطبّق `maxVisible`.
 
@@ -80,7 +80,7 @@ export const LoadedTeamAvatars = () => (
 
 <StoryEmbed storyId="ui-data-display-avatargroup--partially-loaded" title="ثلاثة أعضاء محمّلين من فريق مكوّن من عشرين عضوًا" height={100} />
 
-## تجاوز مخصص
+## تجاوز مخصص {#custom-overflow}
 
 يتلقى `renderOverflow` العدد المخفي المشتق نفسه الذي يتلقاه مؤشر `+N` الافتراضي. لا يعمل إلا عندما يكون ذلك العدد موجبًا. أعد `null` لإخفاء المؤشر دون تغيير الصور الرمزية المرئية.
 
@@ -117,11 +117,11 @@ export const TeamAvatarsWithAction = ({
 
 <StoryEmbed storyId="ui-data-display-avatargroup--custom-overflow" title="زر تجاوز مخصص" height={100} />
 
-## المظهر
+## المظهر {#appearance}
 
 تُعرَض الصور الرمزية اللاحقة دائمًا فوق الصور السابقة. يختار `overlap` الهامش الفعلي، `left` أو `right`، الذي يحمل الإزاحة السالبة. يعيّن `overlapOffset` تلك الإزاحة كطول CSS. يعيّن `overflowShape` شكل المؤشر الرقمي الافتراضي.
 
-## تخصيص الجذر
+## تخصيص الجذر {#root-customization}
 
 تصل السمات الأصلية ومعالجات الأحداث و`className` و`style` إلى الجذر. عنصره الافتراضي هو `div`، بما في ذلك عند توفير `onClick`. استخدم العناصر التفاعلية الأصلية للإجراءات، مثل زر التجاوز أعلاه.
 
@@ -150,7 +150,7 @@ export const NamedTeamAvatars = () => {
 };
 ```
 
-## الخصائص
+## الخصائص {#props}
 
 يتم تصدير `AvatarGroupProps` من `twenty-ui/components/data-display`.
 

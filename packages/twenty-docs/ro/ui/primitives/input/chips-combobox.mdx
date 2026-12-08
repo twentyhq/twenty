@@ -1,0 +1,91 @@
+---
+title: ChipsCombobox
+description: O intrare de text care conține chipuri ce pot fi eliminate, cu selectare de la tastatură și anunțuri pentru cititoarele de ecran.
+---
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import ChipsComboboxReference from '/snippets/ui/generated/input/chips-combobox.mdx';
+
+`ChipsCombobox` plasează chipuri și o intrare de text pe un singur rând cu încadrare, pentru câmpuri precum destinatari, etichete sau valori de filtrare. Gestionează selectarea chipurilor, tastatura și anunțurile. Aplicația ta gestionează lista de chipuri, textul introdus, sugestiile și persistența.
+
+`ChipsCombobox` este un element de bază. Când o componentă acoperă deja câmpul tău, cum ar fi un câmp pentru destinatari, utilizează acea componentă în loc să asamblezi tu părțile.
+
+<StoryEmbed storyId="ui-input-chipscombobox--display" title="Combobox cu chipuri" height={90} />
+
+## Utilizare {#usage}
+
+Transmite cheile chipurilor în ordine vizuală către `ChipsCombobox.Root`, redă câte un `ChipsCombobox.Chip` pentru fiecare cheie, apoi `ChipsCombobox.Input`. Elimină din propria stare cheile pe care le primești în `onRemoveChips`.
+
+```tsx
+import { useState } from 'react';
+import { ChipsCombobox } from 'twenty-ui/primitives/input';
+
+const PEOPLE = [
+  { key: 'jane', label: 'Jane Austen' },
+  { key: 'phil', label: 'Phil Schiler' },
+];
+
+export const RecipientsInput = () => {
+  const [people, setPeople] = useState(PEOPLE);
+
+  const getLabels = (chipKeys: string[]) =>
+    people
+      .filter(({ key }) => chipKeys.includes(key))
+      .map(({ label }) => label)
+      .join(', ');
+
+  return (
+    <ChipsCombobox.Root
+      aria-label="Recipients"
+      chipKeys={people.map(({ key }) => key)}
+      onRemoveChips={(removedChipKeys) =>
+        setPeople((currentPeople) =>
+          currentPeople.filter(({ key }) => !removedChipKeys.includes(key)),
+        )
+      }
+      getSelectionAnnouncement={(chipKeys) =>
+        `${getLabels(chipKeys)} selected. Press Backspace to remove.`
+      }
+      getRemovalAnnouncement={(chipKeys) => `${getLabels(chipKeys)} removed.`}
+    >
+      {people.map(({ key, label }) => (
+        <ChipsCombobox.Chip key={key} chipKey={key} removeLabel={`Remove ${label}`}>
+          {label}
+        </ChipsCombobox.Chip>
+      ))}
+      <ChipsCombobox.Input aria-label="Add people" placeholder="Add people" />
+    </ChipsCombobox.Root>
+  );
+};
+```
+
+## Tastatură și selecție {#keyboard-and-selection}
+
+Focalizarea rămâne în intrarea de text; chipurile sunt selectate în jurul ei.
+
+| Intrare                                            | Rezultat                                                                                 |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Backspace într-o intrare goală                     | Selectează ultimul chip. O a doua apăsare îl elimină și selectează chipul dinaintea lui. |
+| Backspace sau Delete cu chipuri selectate          | Elimină chipurile selectate, chiar și atunci când este introdus text.                    |
+| Săgețile Stânga și Dreapta, cu cursorul la început | Mută selecția printre chipuri. Dreapta după ultimul chip revine la text.                 |
+| Shift cu o săgeată sau Shift-clic                  | Extinde selecția.                                                                        |
+| Clic sau Cmd/Ctrl-clic                             | Selectează un chip sau adaugă și elimină un chip din selecție.                           |
+| Esc                                                | Șterge selecția. O fereastră pop-up cu sugestii deschisă se închide mai întâi.           |
+
+O apăsare menținută pe Backspace sau Delete nu ajunge niciodată la chipuri, astfel încât ștergerea textului introdus nu le poate elimina. Introducerea de text sau părăsirea intrării șterge selecția. Într-un aspect de la dreapta la stânga, configurat prin [DirectionProvider](/ro/ui/primitives/layout/direction-provider), tastele săgeată sunt inversate.
+
+## Accesibilitate {#accessibility}
+
+Rădăcina este un grup; denumește-l cu `aria-label` sau `aria-labelledby` și etichetează intrarea separat. Selecția este anunțată printr-o regiune de stare neintruzivă. `getSelectionAnnouncement` și `getRemovalAnnouncement` returnează textul anunțat, astfel încât aplicația ta furnizează șirurile traduse. Fiecare buton de eliminare își preia numele accesibil din `removeLabel`, iar un chip fără `removeLabel` nu are buton de eliminare.
+
+Intrarea afișează conturul standard de focalizare. Transmite `hasFocusRing={false}` către `ChipsCombobox.Input` numai când câmpul înconjurător indică deja focalizarea.
+
+## Sugestii {#suggestions}
+
+Pentru a adăuga o listă de sugestii, redă rădăcina prin `Autocomplete.InputGroup` și transmite `ChipsCombobox.Input` către proprietatea `render` a lui `Autocomplete.Input`. Consultă [Autocomplete](/ro/ui/primitives/input/autocomplete).
+
+<StoryEmbed storyId="ui-input-chipscombobox--with-suggestions" title="Combobox cu chipuri și sugestii" height={220} />
+
+## Proprietăți {#props}
+
+<ChipsComboboxReference />

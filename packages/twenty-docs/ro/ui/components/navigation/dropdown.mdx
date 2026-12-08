@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DropdownReference from '/snippets/ui/generated/components/navigation/dropdown.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Dropdown` combină o fereastră pop-up poziționată, rânduri vizuale, navigare prin tastatură, focalizare și închidere. Aplicația dvs. gestionează datele, filtrarea, preluarea și paginarea. `SelectionGroup` gestionează valori de selecție independente în interiorul ferestrei popup. Importați-l din `twenty-ui/components`.
 
@@ -16,7 +16,7 @@ import DropdownReference from '/snippets/ui/generated/components/navigation/drop
 
 Dropdown.Content acceptă decalaje numerice sau funcții pentru `sideOffset` și `alignOffset`. Funcțiile de decalare primesc dimensiunile ancorei și ale ferestrei pop-up, latura și alinierea. Folosește-le pentru a păstra suprapunerea unui selector de câmp ancorat atunci când celula este scalată.
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -61,7 +61,7 @@ export const RecordActions = () => (
 );
 ```
 
-## Alegeți un tip de interacțiune
+## Alegeți un tip de interacțiune {#choose-an-interaction-type}
 
 Setați `type` în `Dropdown.Root` pentru a corespunde conținutului ferestrei pop-up.
 
@@ -77,7 +77,7 @@ Selectoarele permit acțiuni de creare și grupuri de selecție independente în
 
 [Select](/ro/ui/primitives/input/select) și [Popover](/ro/ui/primitives/surfaces/popover) rămân disponibile pentru compunere directă.
 
-## Anatomie
+## Anatomie {#anatomy}
 
 ```text
 Dropdown.Root
@@ -116,17 +116,17 @@ export const RecordActions = ({ onDuplicate }: { onDuplicate: () => void }) => (
 
 Transmiteți elemente de declanșare personalizate prin `render`, astfel încât declanșatorul să rămână un singur element interactiv. Componentele personalizate trebuie să redirecționeze props și ref furnizate. `ActionItem` acceptă, de asemenea, `render` pentru linkuri.
 
-## Acțiuni pentru elemente
+## Acțiuni pentru elemente {#item-actions}
 
 `ActionItem` și `OptionItem` acceptă `actions` pentru controalele de final, cum ar fi butonul de editare al unei file. Folosește-le numai în paginile `picker` și `panel`: un `menu` poate conține doar elemente de meniu, deci nu poate include alte controale. Setează `actionsVisibility="always"` pentru a le menține vizibile; valoarea implicită este `"hover"`. Controalele secundare sunt afișate lângă controlul rândului principal și se activează independent: nu închid fereastra pop-up, așadar închide-o din handlerul acțiunii atunci când este necesar. Proprietatea `render` și referința se aplică în continuare controlului principal, astfel încât acesta poate servi și ca mâner de glisare.
 
 Utilizează `tabIndex={-1}` pentru o acțiune secundară disponibilă doar cu indicatorul, care are o alternativă separată pentru tastatură. Navigarea cu tastatura continuă să focalizeze și să activeze controlul principal.
 
-## Anteturi
+## Anteturi {#headers}
 
 `Header` aranjează un rând în partea de sus a ferestrei pop-up. Introduceți un `Title` în acesta pentru a denumi fereastra pop-up după titlu, în loc de declanșator. `Close` închide fereastra pop-up în același mod ca o apăsare în exterior. În mod implicit, acesta redă un buton cu pictogramă X, așadar oferiți-i un `aria-label` sau transmiteți `render` și elemente copil pentru un alt control. Alte controale, cum ar fi un buton care revine la un pas anterior, pot fi în același rând. Utilizați `Dropdown.Back` când navigați în istoricul paginilor rădăcinii.
 
-## Căutare și selecție
+## Căutare și selecție {#search-and-selection}
 
 `Search` furnizează câmpul de introducere și navigarea către rândurile de rezultate. Transmiteți `value` și `onValueChange`; calculați sau preluați rezultatele potrivite în aplicația dvs. Redați `Loading` cât timp o solicitare este în așteptare și `Empty` când nu există rezultate potrivite. Ambele acceptă text de stare furnizat de apelant.
 
@@ -210,7 +210,7 @@ Enter nu face nimic pentru o interogare goală sau care conține doar spații al
 
 `OptionItem` independent acceptă în continuare `selected` și `onSelect` pentru apelanții care gestionează singuri selecția. Opțiunile grupate derivă selecția din valoarea grupului; nu duplicați acea stare în opțiune. Grupurile de selecție personalizate nu oferă trimitere nativă a formularelor, resetare, validare obligatorie, comportament doar în citire sau integrare Field. Utilizați [Select](/ro/ui/primitives/input/select) când sunt necesare aceste contracte native ale formularelor.
 
-## Grile de pictograme
+## Grile de pictograme {#icon-grids}
 
 <StoryEmbed storyId="ui-components-dropdown--icon-grid-documentation" title="Grilă de pictograme cu stilizarea celulei selectate" height={360} />
 
@@ -258,13 +258,13 @@ export const IconGrid = () => (
 );
 ```
 
-## Focalizare tastatură
+## Focalizare tastatură {#keyboard-focus}
 
 În paginile `menu` și `picker`, rândurile formează un singur punct de oprire Tab. Tastele săgeată mută focalizarea între secțiuni, acțiuni și opțiuni, iar Home și End o mută la primul și ultimul rând activat, cu excepția cazului în care câmpul de căutare are focalizarea. Mutarea focalizării nu selectează niciodată o opțiune; Enter sau Space activează rândul focalizat. Revenirea cu Tab la rânduri readuce focalizarea la ultimul rând focalizat sau la primul rând activat după ce acel rând nu mai există. Căutarea, `Back` de lângă o căutare, butoanele antetului și alte controale din fereastra pop-up își păstrează propriile puncte de oprire Tab.
 
 Tab și Shift+Tab închid un `menu`, împreună cu meniurile sale părinte atunci când focalizarea este într-un submeniu. Într-un `picker`, Tab parcurge controalele ferestrei pop-up și închide fereastra pop-up atunci când focalizarea o părăsește. Un `panel` păstrează ordinea Tab nativă a controalelor sale.
 
-## Pagini și submeniuri
+## Pagini și submeniuri {#pages-and-submenus}
 
 Utilizați `Page` pentru navigare care înlocuiește conținutul aceleiași ferestre pop-up. Încadrați prima pagină în `Page id="root"` sau alegeți o altă pagină inițială cu `defaultPage`. Setați `page` pentru o acțiune ca să navigați fără a închide. `Back` revine la pagina anterioară și restaurează focalizarea pe rândul care a invocat-o.
 
@@ -350,13 +350,13 @@ Dropdown.Content
         └── Dropdown.ActionItem
 ```
 
-## Selectoare imbricate independente
+## Selectoare imbricate independente {#independent-nested-pickers}
 
 Plasați un alt `Dropdown.Root` în `Content` când un control își deschide propriul selector, cum ar fi un selector pentru direcția de sortare. Selectarea unei opțiuni interioare închide numai acel selector și restaurează focalizarea pe declanșatorul său. Escape și apăsările în exterior închid câte un strat pe rând. Utilizați `Submenu` pentru comenzi care ar trebui să închidă întregul arbore de meniuri când sunt selectate.
 
 <StoryEmbed storyId="ui-components-dropdown--nested-documentation" title="Selector de sortare cu un selector de direcție imbricat" height={420} />
 
-## Panouri și stare controlată
+## Panouri și stare controlată {#panels-and-controlled-state}
 
 Utilizați `type="panel"` pentru câmpuri de formular. Interacțiunea cu câmpul de introducere menține panoul deschis; o acțiune de salvare îl poate închide. Gestionați `open` și `onOpenChange` când o altă componentă sau o comandă rapidă trebuie să deschidă dropdownul. Păstrați această stare împreună cu funcționalitatea care coordonează interacțiunea.
 
@@ -364,7 +364,7 @@ Utilizați `type="panel"` pentru câmpuri de formular. Interacțiunea cu câmpul
 
 Escape închide fereastra pop-up și restaurează focalizarea pe declanșatorul său. Interacțiunea în exterior o închide, de asemenea, iar clicul care o închide nu activează elementul pe care ajunge. Tastele apăsate în fereastra pop-up rămân în interiorul acesteia, cu excepția comenzilor rapide Ctrl sau Cmd pe care dropdownul nu le gestionează, astfel încât comenzile rapide la nivel de pagină să continue să funcționeze. `Content` acceptă opțiuni de focalizare și portal de la Popover, inclusiv o țintă explicită pentru revenirea focalizării în fluxurile de lucru ale editorului.
 
-## Închidere
+## Închidere {#dismissal}
 
 Escape, o apăsare în exteriorul ferestrei pop-up și ieșirea cu Tab din aceasta închid dropdownul. Transmiteți `onEscapeKeyDown` sau `onInteractOutside` la `Root` pentru a reacționa înainte de închidere și apelați `event.preventDefault()` pentru a o menține deschisă. `event.target` este elementul apăsat în exterior sau `null` când focalizarea părăsește elementul cu Tab, iar `event.type` este tipul evenimentului DOM care l-a declanșat, cum ar fi `touchmove` pentru o glisare în exteriorul ferestrei pop-up. O apăsare în exterior prevenită ajunge totuși la elementul pe care aterizează.
 
@@ -389,7 +389,7 @@ export const ViewSettings = ({ isEditing }: { isEditing: boolean }) => (
 );
 ```
 
-## Ancorare fără declanșator
+## Ancorare fără declanșator {#anchoring-without-a-trigger}
 
 O rădăcină se poate deschide fără un `Trigger`, de exemplu ca meniu contextual. Controlați-o cu `open` și `onOpenChange` și transmiteți `anchor` la `Content`: un element, un ref sau un element virtual care returnează un dreptunghi în coordonatele ferestrei de vizualizare. Oferiți lui `Content` un `aria-label`, deoarece nu există un declanșator după care să fie denumit. La închidere, focalizarea revine la elementul care era focalizat când s-a deschis fereastra pop-up.
 
@@ -433,11 +433,11 @@ Un clic dreapta în altă parte, cât timp meniul este deschis, îl mută în no
 
 Apelați `useDropdownPlacementOrThrow` în `Dropdown.Content` pentru a citi valorile rezolvate pentru `side` și `align`, inclusiv inversările cauzate de coliziuni. Folosiți latura rezolvată pentru a poziționa căutarea și controalele de creare ale unui selector lângă declanșatorul acestuia. Păstrați controalele în ordinea lor vizuală în DOM, astfel încât navigarea cu tastatura să urmeze aspectul. O căutare de sub rezultate primește focalizarea de la `ArrowDown` pe ultimul rezultat; `ArrowUp` din acea căutare revine la ultimul rezultat.
 
-## Etichete
+## Etichete {#labels}
 
 Fiecare parte își gestionează propriul text: furnizați `Search.placeholder` și nume accesibile native, atribute accesibile pentru `Close` și elemente copil pentru `Back`, `Loading` și `Empty`. `Back` are implicit valoarea `Back`; stările de încărcare și gol nu au mesaj integrat. Părțile elementului acceptă `shortcutJoinLabel` pentru a înlocui `then` implicit dintre pașii secvențiali ai unei comenzi rapide. `aria-labelledby` nativ are prioritate față de `aria-label`.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <DropdownReference />
 

@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Un pipeline de ventas en Twenty es una vista Kanban de tu objeto Oportunidades, donde cada columna representa una etapa de tu proceso de ventas.
 
-## Paso 1: Configura tus etapas
+## Paso 1: Configura tus etapas {#step-1-configure-your-stages}
 
 Las etapas se definen en el campo **Stage** del objeto Oportunidades.
 
@@ -22,7 +22,7 @@ Las etapas se definen en el campo **Stage** del objeto Oportunidades.
 
 <VimeoEmbed videoId="927890428" title="Demostración en video" />
 
-### Etapas recomendadas
+### Etapas recomendadas {#recommended-stages}
 
 | Etapa               | Propósito                                 |
 | ------------------- | ----------------------------------------- |
@@ -38,7 +38,7 @@ Las etapas se definen en el campo **Stage** del objeto Oportunidades.
 **5-7 stages es óptimo.** Demasiadas etapas hacen que el pipeline sea difícil de escanear; muy pocas pierden visibilidad en el progreso de la operación.
 </Note>
 
-## Paso 2: Crea una vista de pipeline
+## Paso 2: Crea una vista de pipeline {#step-2-create-a-pipeline-view}
 
 1. Ve a **Oportunidades**
 2. Haz clic en el menú desplegable de la vista → **+ Agregar vista**
@@ -48,15 +48,15 @@ Las etapas se definen en el campo **Stage** del objeto Oportunidades.
 
 La vista usa automáticamente el campo Stage para las columnas.
 
-## Paso 3: Configura tu vista
+## Paso 3: Configura tu vista {#step-3-configure-your-view}
 
-### Mostrar campos clave
+### Mostrar campos clave {#show-key-fields}
 
 1. Haz clic en **Opciones → Campos**
 2. Busca campos en la sección "Campos ocultos"
 3. Haz clic en el **icono de ojo** para mostrar: Empresa, Importe, Fecha de cierre, Propietario
 
-### Activa las agregaciones
+### Activa las agregaciones {#enable-aggregations}
 
 Muestra los totales en la parte superior de cada columna:
 
@@ -66,14 +66,14 @@ Muestra los totales en la parte superior de cada columna:
 
 **Ejemplo:** Muestra el valor total de los acuerdos por etapa agregando el campo Importe con Suma.
 
-### Usar vista compacta (opcional)
+### Usar vista compacta (opcional) {#use-compact-view-optional}
 
 Para una vista general con contenido mínimo en las tarjetas:
 
 1. Haz clic en **Opciones**
 2. Activa la opción de **Vista compacta**
 
-## Paso 4: Crea vistas personales y del equipo
+## Paso 4: Crea vistas personales y del equipo {#step-4-create-personal-and-team-views}
 
 ### "Mi pipeline"
 
@@ -91,34 +91,34 @@ Para una vista general con contenido mínimo en las tarjetas:
 * **Filtro**: Fecha de cierre = Este mes, Etapa ≠ Cerrado ganado, Etapa ≠ Cerrado perdido
 * **Orden**: Fecha de cierre ascendente
 
-## Trabajando con Oportunidades
+## Trabajando con Oportunidades {#working-with-opportunities}
 
-### Crear Oportunidades
+### Crear Oportunidades {#creating-opportunities}
 
 * Haz clic en **+ Nuevo** en la vista de Oportunidades
 * O haz clic en **+** en la columna de una etapa específica
 
-### Moverse por las etapas
+### Moverse por las etapas {#moving-through-stages}
 
 Arrastra y suelta las tarjetas de oportunidad entre columnas para actualizar su etapa.
 
 <VimeoEmbed videoId="927888627" title="Demostración en video" />
 
-## Mejores prácticas
+## Mejores prácticas {#best-practices}
 
-### Higiene del pipeline
+### Higiene del pipeline {#pipeline-hygiene}
 
 * Actualiza los acuerdos a diario conforme avancen
 * Mueve o cierra los acuerdos estancados con prontitud
 * Mantén realistas las fechas de cierre
 
-### Disciplina de las etapas
+### Disciplina de las etapas {#stage-discipline}
 
 * Define criterios claros para cada etapa
 * Mueve los acuerdos con prontitud cuando se cumplan los criterios
 * No dejes que los acuerdos permanezcan demasiado tiempo en las etapas
 
-## Relacionado
+## Relacionado {#related}
 
 * [Vistas Kanban](/es/user-guide/views-pipelines/capabilities/kanban-views) — agregaciones y vista compacta
 * [Filtros y ordenación](/es/user-guide/views-pipelines/capabilities/filters-and-sorting) — creación de vistas filtradas
