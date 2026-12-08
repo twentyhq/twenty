@@ -104,7 +104,7 @@ export const AiChatApprovalReviewDeck = ({
           aria-label={activeCard.title}
           contentVariant="plain"
           icon={
-            activeCard.isDestructive === true ? (
+            activeCard.isDestructive ? (
               <StyledDestructiveIcon>{activeCard.icon}</StyledDestructiveIcon>
             ) : (
               activeCard.icon

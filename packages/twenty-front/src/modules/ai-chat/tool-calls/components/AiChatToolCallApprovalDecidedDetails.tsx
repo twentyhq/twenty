@@ -9,7 +9,6 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatApprovalEmailReview } from '@/ai-chat/tool-calls/components/AiChatApprovalEmailReview';
-import { StyledAiChatApprovalCardFullBleed } from '@/ai-chat/tool-calls/components/StyledAiChatApprovalCardFullBleed';
 import { AiChatToolCallApprovalArgumentsEditor } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsEditor';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
@@ -129,13 +128,11 @@ export const AiChatToolCallApprovalDecidedDetails = ({
       }
     >
       {isEmail && (
-        <StyledAiChatApprovalCardFullBleed>
-          <AiChatApprovalEmailReview
-            draft={readEmailDraftFromToolArguments(proposal.arguments)}
-            onDraftChange={() => {}}
-            disabled
-          />
-        </StyledAiChatApprovalCardFullBleed>
+        <AiChatApprovalEmailReview
+          draft={readEmailDraftFromToolArguments(proposal.arguments)}
+          onDraftChange={() => {}}
+          disabled
+        />
       )}
       {isDefined(objectNameSingular) &&
         isDefined(recordId) &&

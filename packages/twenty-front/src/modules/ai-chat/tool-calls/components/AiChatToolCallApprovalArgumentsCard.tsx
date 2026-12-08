@@ -13,12 +13,14 @@ import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/component
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
 import { AiChatToolCallApprovalRecordCreateFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordCreateFields';
-import { AiChatToolFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolFrontComponent';
+import { AiChatToolCallApprovalFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponent';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
 import { getProposedToolCallRecordTarget } from '@/ai-chat/tool-calls/utils/getProposedToolCallRecordTarget';
 import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName';
 import { useIsAnyRecordCreateFieldInputInError } from '@/ai-chat/tool-calls/hooks/useIsAnyRecordCreateFieldInputInError';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { aiChatToolCallEditedArgumentsFamilyState } from '@/ai-chat/tool-calls/states/aiChatToolCallEditedArgumentsFamilyState';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 type AiChatToolCallApprovalArgumentsCardProps = {
   toolCallId: string;
@@ -33,10 +35,14 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
   const { pendingResponse, isAnswering, approve, reject } = approval;
 
+  const aiChatToolCallEditedArguments = useAtomFamilyStateValue(
+    aiChatToolCallEditedArgumentsFamilyState,
+    { toolCallId },
+  );
   const [toolArguments, setToolArguments] = useState<Record<
     string,
     unknown
-  > | null>(proposal.arguments);
+  > | null>(aiChatToolCallEditedArguments ?? proposal.arguments);
 
   const { template } = proposal;
   const { objectNameSingular, recordId } =
@@ -199,7 +205,9 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   }
 
   return (
-    <AiChatToolFrontComponent
+    <AiChatToolCallApprovalFrontComponent
+      title={proposal.toolLabel}
+      Icon={TitleIcon}
       frontComponentId={toolFrontComponentId}
       toolCall={{
         toolCallId,
@@ -212,9 +220,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
           ? approve({ arguments: response.arguments })
           : reject()
       }
-      unavailableFallback={card}
-      errorFallback={card}
-      isBoxed={false}
+      fallback={card}
     />
   );
 };

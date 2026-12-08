@@ -4,7 +4,6 @@ import { IconMail } from 'twenty-ui/icon';
 
 import { AiChatApprovalEmailReview } from '@/ai-chat/tool-calls/components/AiChatApprovalEmailReview';
 import { AiChatApprovalReviewDeck } from '@/ai-chat/tool-calls/components/AiChatApprovalReviewDeck';
-import { StyledAiChatApprovalCardFullBleed } from '@/ai-chat/tool-calls/components/StyledAiChatApprovalCardFullBleed';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
 import { type AiChatApprovalReviewEmail } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewEmail';
 import { type AiChatApprovalReviewEmailDraft } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewEmailDraft';
@@ -64,15 +63,14 @@ export const AiChatApprovalEmailReviewDeck = ({
         t`Add a recipient before sending`
       ),
       content: (
-        <StyledAiChatApprovalCardFullBleed key={email.id}>
-          <AiChatApprovalEmailReview
-            draft={email.draft}
-            disabled={disabled || email.status !== 'pending'}
-            onDraftChange={(update) =>
-              onDraftChange({ emailId: email.id, update })
-            }
-          />
-        </StyledAiChatApprovalCardFullBleed>
+        <AiChatApprovalEmailReview
+          key={email.id}
+          draft={email.draft}
+          disabled={disabled || email.status !== 'pending'}
+          onDraftChange={(update) =>
+            onDraftChange({ emailId: email.id, update })
+          }
+        />
       ),
     };
   });

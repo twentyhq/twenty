@@ -11,6 +11,7 @@ import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/Fo
 import { type AiChatApprovalReviewEmailDraft } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewEmailDraft';
 
 const StyledEmail = styled.div`
+  margin: calc(-1 * ${themeCssVariables.spacing[2]});
   min-width: 0;
   overflow: hidden;
 `;

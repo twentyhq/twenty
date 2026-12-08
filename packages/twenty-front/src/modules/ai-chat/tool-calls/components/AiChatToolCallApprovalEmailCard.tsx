@@ -11,7 +11,6 @@ import { Button } from 'twenty-ui/primitives/input';
 import { serializeEmailRecipients } from '@/activities/emails/recipients/utils/serializeEmailRecipients';
 import { AiChatApprovalEmailReview } from '@/ai-chat/tool-calls/components/AiChatApprovalEmailReview';
 import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardLayout';
-import { StyledAiChatApprovalCardFullBleed } from '@/ai-chat/tool-calls/components/StyledAiChatApprovalCardFullBleed';
 import { EMAIL_TOOL_NAMES } from '@/ai-chat/tool-calls/constants/EmailToolNames';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
 import { type AiChatApprovalReviewEmailDraft } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewEmailDraft';
@@ -103,13 +102,11 @@ export const AiChatToolCallApprovalEmailCard = ({
         </>
       }
     >
-      <StyledAiChatApprovalCardFullBleed>
-        <AiChatApprovalEmailReview
-          draft={draft}
-          onDraftChange={setDraft}
-          disabled={isAnswering}
-        />
-      </StyledAiChatApprovalCardFullBleed>
+      <AiChatApprovalEmailReview
+        draft={draft}
+        onDraftChange={setDraft}
+        disabled={isAnswering}
+      />
     </AiChatToolCallApprovalCardLayout>
   );
 };

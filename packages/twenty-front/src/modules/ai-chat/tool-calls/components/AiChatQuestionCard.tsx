@@ -1,14 +1,11 @@
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type KeyboardEvent, useState, useContext } from 'react';
-import {
-  type AskQuestionToolResult,
-  getChatReferencePlainText,
-} from 'twenty-shared/ai';
+import { type AskQuestionToolResult } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconHelpCircle } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
 
@@ -19,8 +16,12 @@ import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
-import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
+
+const StyledQuestionTitle = styled.span`
+  overflow-wrap: anywhere;
+  white-space: normal;
+`;
 
 type AiChatQuestionCardProps = {
   pendingQuestion: AiChatPendingQuestion;
@@ -135,12 +136,9 @@ export const AiChatQuestionCard = ({
   return (
     <ApprovalCard
       title={
-        <OverflowingTextWithTooltip
-          text={<TextWithChatReferences text={question.question} />}
-          tooltipContent={getChatReferencePlainText(question.question)}
-          tooltipDelay={TooltipDelay.shortDelay}
-          isTooltipMultiline
-        />
+        <StyledQuestionTitle>
+          <TextWithChatReferences text={question.question} />
+        </StyledQuestionTitle>
       }
       icon={<IconHelpCircle size={theme.icon.size.md} />}
       contentVariant="list"
