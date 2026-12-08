@@ -5,7 +5,6 @@ import { enqueueLogicFunctionJobs } from 'src/logic-functions/data/enqueue-logic
 import { type ScheduledRecallBotCancellation } from 'src/logic-functions/types/scheduled-recall-bot-cancellation.type';
 import { getBatches } from 'src/logic-functions/utils/get-batches.util';
 
-// Returns how many cancellations were enqueued; follow-ups cancel the rest.
 export const enqueueScheduledRecallBotCancellations = async (
   scheduledRecallBotCancellations: ScheduledRecallBotCancellation[],
 ): Promise<number> => {
