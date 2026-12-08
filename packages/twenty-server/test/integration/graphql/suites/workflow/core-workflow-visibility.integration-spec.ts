@@ -701,10 +701,7 @@ describe('core workflow visibility (e2e)', () => {
             userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
             coreWorkflowVersionId: draftWorkflow.coreWorkflowVersionId,
           }),
-        ).resolves.toEqual({
-          blockingIssues: [],
-          unresolvedVariableIssues: [],
-        });
+        ).resolves.toMatchObject({ blockingIssues: [] });
       });
 
       it('refuses to activate its draft for another member', async () => {

@@ -19,12 +19,19 @@ const unresolvedVariableIssue: WorkflowValidationIssue = {
   hint: 'Did you mean "{{loop.currentItem.pointOfContactId}}"?',
 };
 
+const unreachableStepIssue: WorkflowValidationIssue = {
+  severity: 'warning',
+  code: 'UNREACHABLE_STEP',
+  message: 'Step "Draft follow-up" is not reachable from the trigger.',
+  stepId: 'step-1',
+};
+
 describe('validate_workflow', () => {
   it('should list the variables that will be empty when the workflow runs', async () => {
     const tool = buildTool(
       jest.fn().mockResolvedValue({
         blockingIssues: [],
-        unresolvedVariableIssues: [unresolvedVariableIssue],
+        nonBlockingIssues: [unresolvedVariableIssue, unreachableStepIssue],
       }),
     );
 
@@ -55,7 +62,7 @@ describe('validate_workflow', () => {
     const tool = buildTool(
       jest.fn().mockResolvedValue({
         blockingIssues: [blockingIssue],
-        unresolvedVariableIssues: [unresolvedVariableIssue],
+        nonBlockingIssues: [unresolvedVariableIssue, unreachableStepIssue],
       }),
     );
 

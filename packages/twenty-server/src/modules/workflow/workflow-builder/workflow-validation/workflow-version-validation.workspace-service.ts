@@ -81,9 +81,7 @@ export class WorkflowVersionValidationWorkspaceService {
 
     return {
       blockingIssues: issues.filter(isBlockingActivation),
-      unresolvedVariableIssues: issues.filter(
-        ({ code }) => code === 'VARIABLE_PATH_NOT_FOUND',
-      ),
+      nonBlockingIssues: issues.filter((issue) => !isBlockingActivation(issue)),
     };
   }
 

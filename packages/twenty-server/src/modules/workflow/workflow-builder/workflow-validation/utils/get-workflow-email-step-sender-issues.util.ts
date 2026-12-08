@@ -3,8 +3,8 @@ import { EmailOperation } from 'twenty-shared/types';
 import { isDefined, isVariableReference } from 'twenty-shared/utils';
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
+import { type ConnectedAccountForWorkflowStepResolution } from 'src/engine/metadata-modules/connected-account/types/connected-account-for-workflow-step-resolution.type';
 import { getEmailOperationUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-email-operation-unavailable-reason.util';
-import { type WorkflowEmailStepSenderAccount } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-email-step-sender-account.type';
 import { isWorkflowDraftEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/guards/is-workflow-draft-email-action.guard';
 import { isWorkflowSendEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/guards/is-workflow-send-email-action.guard';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
@@ -21,7 +21,7 @@ const getSenderProblem = ({
   connectedAccount,
   operation,
 }: {
-  connectedAccount: WorkflowEmailStepSenderAccount;
+  connectedAccount: ConnectedAccountForWorkflowStepResolution;
   operation: EmailOperation;
 }): string | null => {
   if (isDefined(connectedAccount.archivedAt)) {
@@ -47,7 +47,7 @@ export const getWorkflowEmailStepSenderIssues = ({
   connectedAccounts,
 }: {
   steps: WorkflowAction[];
-  connectedAccounts: WorkflowEmailStepSenderAccount[];
+  connectedAccounts: ConnectedAccountForWorkflowStepResolution[];
 }): WorkflowValidationIssue[] =>
   steps.flatMap((step): WorkflowValidationIssue[] => {
     if (!isWorkflowSendEmailAction(step) && !isWorkflowDraftEmailAction(step)) {

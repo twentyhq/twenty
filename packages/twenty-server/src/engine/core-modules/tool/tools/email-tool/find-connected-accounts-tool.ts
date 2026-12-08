@@ -6,7 +6,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 
 import { FindConnectedAccountsToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/find-connected-accounts-tool.schema';
 import { type FindConnectedAccountsToolInput } from 'src/engine/core-modules/tool/tools/email-tool/types/find-connected-accounts-tool-input.type';
-import { getDraftEmailUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-draft-email-unavailable-reason.util';
+import { getEmailOperationUnavailableReason } from 'src/engine/metadata-modules/connected-account/utils/get-email-operation-unavailable-reason.util';
 import { filterConnectedAccountsByHandle } from 'src/engine/core-modules/tool/tools/email-tool/utils/filter-connected-accounts-by-handle.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -43,8 +43,10 @@ export class FindConnectedAccountsTool implements Tool {
       : mailboxAccounts;
 
     const records = matchingAccounts.map((connectedAccount) => {
-      const draftEmailUnavailableReason =
-        getDraftEmailUnavailableReason(connectedAccount);
+      const draftEmailUnavailableReason = getEmailOperationUnavailableReason({
+        connectedAccount,
+        operation: EmailOperation.DRAFT,
+      });
 
       return {
         id: connectedAccount.id,

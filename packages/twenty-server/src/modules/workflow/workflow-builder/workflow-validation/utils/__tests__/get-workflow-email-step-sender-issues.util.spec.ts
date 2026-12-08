@@ -1,8 +1,8 @@
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
+import { type ConnectedAccountForWorkflowStepResolution } from 'src/engine/metadata-modules/connected-account/types/connected-account-for-workflow-step-resolution.type';
 import { GMAIL_COMPOSE_SCOPE } from 'src/engine/metadata-modules/connected-account/constants/gmail-compose-scope.constant';
-import { type WorkflowEmailStepSenderAccount } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-email-step-sender-account.type';
 import { getWorkflowEmailStepSenderIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-email-step-sender-issues.util';
 import {
   type WorkflowDraftEmailAction,
@@ -36,14 +36,16 @@ const buildEmailStep = ({
 });
 
 const buildConnectedAccount = (
-  overrides: Partial<WorkflowEmailStepSenderAccount>,
-): WorkflowEmailStepSenderAccount => ({
+  overrides: Partial<ConnectedAccountForWorkflowStepResolution>,
+): ConnectedAccountForWorkflowStepResolution => ({
   id: 'account-1',
   handle: 'jane@example.com',
   provider: ConnectedAccountProvider.GOOGLE,
   scopes: [GMAIL_COMPOSE_SCOPE],
   connectionParameters: null,
   archivedAt: null,
+  scope: 'USER',
+  calendarChannels: [],
   ...overrides,
 });
 
@@ -54,7 +56,7 @@ const messagesFor = ({
 }: {
   type: WorkflowActionType.SEND_EMAIL | WorkflowActionType.DRAFT_EMAIL;
   connectedAccountId: string;
-  connectedAccounts: WorkflowEmailStepSenderAccount[];
+  connectedAccounts: ConnectedAccountForWorkflowStepResolution[];
 }): string[] =>
   getWorkflowEmailStepSenderIssues({
     steps: [buildEmailStep({ type, connectedAccountId })],

@@ -34,15 +34,15 @@ export const createValidateWorkflowTool = (
     inputSchema: validateWorkflowSchema,
     execute: async (parameters: ValidateWorkflowInput) => {
       try {
-        const { blockingIssues, unresolvedVariableIssues } =
+        const { blockingIssues, nonBlockingIssues } =
           await deps.coreWorkflowLifecycleService.validateCoreWorkflowVersion({
             workspaceId: context.workspaceId,
             coreWorkflowVersionId: parameters.coreWorkflowVersionId,
           });
 
-        const unresolvedVariables = unresolvedVariableIssues.map(
-          ({ message, stepId, hint }) => ({ message, stepId, hint }),
-        );
+        const unresolvedVariables = nonBlockingIssues
+          .filter(({ code }) => code === 'VARIABLE_PATH_NOT_FOUND')
+          .map(({ message, stepId, hint }) => ({ message, stepId, hint }));
         const unresolvedVariablesOutput =
           unresolvedVariables.length > 0 ? { unresolvedVariables } : {};
 
