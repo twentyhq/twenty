@@ -124,13 +124,28 @@ const checkImportingChat = async ({
     `${jobId}${JOB_FAILURE_HANDLER_JOB_ID_SUFFIX}`,
   );
 
-  // A job that failed without a retry left ends COMPLETED, and its onJobFailure would mark FAILED an attempt queued before it has run
-  if (
-    isDefined(failureHandlerJob) &&
-    failureHandlerJob.state !== 'COMPLETED' &&
-    failureHandlerJob.state !== 'FAILED'
-  ) {
-    return progress;
+  if (isDefined(failureHandlerJob)) {
+    // A job that failed without a retry left ends COMPLETED, and its onJobFailure would mark FAILED an attempt queued before it has run
+    if (
+      failureHandlerJob.state !== 'COMPLETED' &&
+      failureHandlerJob.state !== 'FAILED'
+    ) {
+      return progress;
+    }
+
+    // The handler may have settled the conversation after its progress was read
+    const latestProgress = await getWhatsappHistoryImportChatProgress({
+      ...run,
+      chatId,
+    });
+
+    if (
+      latestProgress?.status !== 'IMPORTING' ||
+      !isDefined(latestProgress.job) ||
+      getWhatsappHistoryImportChatJobId(latestProgress.job) !== jobId
+    ) {
+      return latestProgress ?? progress;
+    }
   }
 
   const recoveryCount = (progress.recoveryCount ?? 0) + 1;
