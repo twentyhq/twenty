@@ -1,0 +1,85 @@
+import { createUpdateFormFieldsTool } from 'src/engine/metadata-modules/ai/ai-form-flash-chat/utils/create-update-form-fields-tool.util';
+
+const FIELD_ID = '20202020-0000-4000-8000-000000000001';
+
+const buildTool = () => {
+  const onUpdate = jest.fn();
+  const tool = createUpdateFormFieldsTool({
+    editableFields: [
+      {
+        name: 'expression',
+        label: 'Condition',
+        type: 'TEXT',
+        isNullable: false,
+      },
+      {
+        name: 'errorFieldMetadataId',
+        label: 'Show on',
+        type: 'SELECT',
+        isNullable: true,
+        options: [{ value: FIELD_ID, label: 'Amount' }],
+      },
+    ],
+    onUpdate,
+  });
+
+  return { tool, onUpdate };
+};
+
+describe('createUpdateFormFieldsTool', () => {
+  it('should accept values for editable fields only', () => {
+    const { tool } = buildTool();
+
+    expect(
+      tool.inputSchema.safeParse({
+        expression: 'isDefined(amount)',
+        errorFieldMetadataId: FIELD_ID,
+      }).success,
+    ).toBe(true);
+    expect(tool.inputSchema.safeParse({ isActive: false }).success).toBe(false);
+  });
+
+  it('should accept only select options, or null on a nullable field', () => {
+    const { tool } = buildTool();
+
+    expect(
+      tool.inputSchema.safeParse({ errorFieldMetadataId: null }).success,
+    ).toBe(true);
+    expect(
+      tool.inputSchema.safeParse({ errorFieldMetadataId: 'unknown' }).success,
+    ).toBe(false);
+    expect(tool.inputSchema.safeParse({ expression: null }).success).toBe(
+      false,
+    );
+  });
+
+  it('should hand the passed fields to the form', async () => {
+    const { tool, onUpdate } = buildTool();
+
+    expect(
+      await tool.execute({ expression: 'true', errorFieldMetadataId: null }),
+    ).toMatchObject({ success: true });
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate).toHaveBeenCalledWith({
+      expression: 'true',
+      errorFieldMetadataId: null,
+    });
+  });
+
+  it('should clear a nullable field given an empty value', async () => {
+    const { tool, onUpdate } = buildTool();
+
+    await tool.execute({ errorFieldMetadataId: '' });
+
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+
+    expect(onUpdate).toHaveBeenCalledWith({ errorFieldMetadataId: null });
+  });
+
+  it('should fail when no field is passed', async () => {
+    const { tool, onUpdate } = buildTool();
+
+    expect(await tool.execute({})).toMatchObject({ success: false });
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+});

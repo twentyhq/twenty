@@ -1754,7 +1754,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FORM_FLASH_CHAT_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -1895,6 +1895,19 @@ export interface FormFieldConfiguration {
     configurationType: WidgetConfigurationType
     fieldMetadataId: Scalars['String']
     __typename: 'FormFieldConfiguration'
+}
+
+export type FormFlashChatFormType = 'VALIDATION_RULE'
+
+export interface FormFlashChatResult {
+    error?: Scalars['String']
+    formUpdate: Scalars['JSON']
+    object?: Scalars['JSON']
+    runId: Scalars['UUID']
+    success: Scalars['Boolean']
+    text?: Scalars['String']
+    usage: AiRunUsage
+    __typename: 'FormFlashChatResult'
 }
 
 export interface FrontComponent {
@@ -2822,6 +2835,7 @@ export interface Mutation {
     rotateApplicationRegistrationClientSecret: RotateClientSecret
     runAgent: RunAgentResult
     runApplicationHealthCheck?: ApplicationHealthCheckResult
+    runFormFlashChat: FormFlashChatResult
     runMyApplicationHealthCheck?: ApplicationHealthCheckResult
     saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess
     sendAppChannelMessage: SendAppChannelMessageOutput
@@ -7046,6 +7060,18 @@ export interface FormFieldConfigurationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface FormFlashChatResultGenqlSelection{
+    error?: boolean | number
+    formUpdate?: boolean | number
+    object?: boolean | number
+    runId?: boolean | number
+    success?: boolean | number
+    text?: boolean | number
+    usage?: AiRunUsageGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface FrontComponentGenqlSelection{
     applicationFunctionsBaseUrl?: boolean | number
     applicationGrantedCapabilities?: boolean | number
@@ -8015,6 +8041,7 @@ export interface MutationGenqlSelection{
     rotateApplicationRegistrationClientSecret?: (RotateClientSecretGenqlSelection & { __args: {id: Scalars['String']} })
     runAgent?: (RunAgentResultGenqlSelection & { __args: {input: RunAgentInput} })
     runApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
+    runFormFlashChat?: (FormFlashChatResultGenqlSelection & { __args: {input: RunFormFlashChatInput} })
     runMyApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     saveImapSmtpCaldavAccount?: (ImapSmtpCaldavConnectionSuccessGenqlSelection & { __args: {connectionParameters: EmailAccountConnectionParameters, handle: Scalars['String'], id?: (Scalars['UUID'] | null)} })
     sendAppChannelMessage?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: SendAppChannelMessageInput} })
@@ -9152,6 +9179,8 @@ export interface RunAgentResultGenqlSelection{
 }
 
 export interface RunAgentThreadInput {key: Scalars['String'],title?: (Scalars['String'] | null)}
+
+export interface RunFormFlashChatInput {form: Scalars['JSON'],formType: FormFlashChatFormType,messages: RunAgentMessageInput[],modelId?: (Scalars['String'] | null),runId: Scalars['UUID']}
 
 export interface SSOConnectionGenqlSelection{
     id?: boolean | number
@@ -11901,6 +11930,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const FormFlashChatResult_possibleTypes: string[] = ['FormFlashChatResult']
+    export const isFormFlashChatResult = (obj?: { __typename?: any } | null): obj is FormFlashChatResult => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isFormFlashChatResult"')
+      return FormFlashChatResult_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const FrontComponent_possibleTypes: string[] = ['FrontComponent']
     export const isFrontComponent = (obj?: { __typename?: any } | null): obj is FrontComponent => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isFrontComponent"')
@@ -14161,6 +14198,7 @@ export const enumFeatureFlagKey = {
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
    IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
    IS_FORMULA_FIELD_ENABLED: 'IS_FORMULA_FIELD_ENABLED' as const,
+   IS_FORM_FLASH_CHAT_ENABLED: 'IS_FORM_FLASH_CHAT_ENABLED' as const,
    IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED: 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
    IS_LOOKUP_COLUMNS_ENABLED: 'IS_LOOKUP_COLUMNS_ENABLED' as const,
@@ -14228,6 +14266,10 @@ export const enumFileFolder = {
    Source: 'Source' as const,
    Workflow: 'Workflow' as const,
    WorkspaceDataExport: 'WorkspaceDataExport' as const
+}
+
+export const enumFormFlashChatFormType = {
+   VALIDATION_RULE: 'VALIDATION_RULE' as const
 }
 
 export const enumGettingStartedStepActionKey = {

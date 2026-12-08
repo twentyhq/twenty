@@ -18,6 +18,7 @@ const DEFAULT_SEEDED_FEATURE_FLAGS: Partial<Record<FeatureFlagKey, boolean>> = {
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: true,
   [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: true,
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: true,
+  [FeatureFlagKey.IS_FORM_FLASH_CHAT_ENABLED]: true,
 };
 
 type SeedFeatureFlagsArgs = {

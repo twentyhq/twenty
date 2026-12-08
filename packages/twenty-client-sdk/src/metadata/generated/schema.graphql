@@ -2660,6 +2660,7 @@ enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FORMULA_FIELD_ENABLED
+  IS_FORM_FLASH_CHAT_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_LOOKUP_COLUMNS_ENABLED
@@ -2880,6 +2881,20 @@ input FindMessageSuppressionsInput {
 type FormFieldConfiguration {
   configurationType: WidgetConfigurationType!
   fieldMetadataId: String!
+}
+
+enum FormFlashChatFormType {
+  VALIDATION_RULE
+}
+
+type FormFlashChatResult {
+  error: String
+  formUpdate: JSON!
+  object: JSON
+  runId: UUID!
+  success: Boolean!
+  text: String
+  usage: AiRunUsage!
 }
 
 type FrontComponent {
@@ -3970,6 +3985,7 @@ type Mutation {
   rotateApplicationRegistrationClientSecret(id: String!): RotateClientSecret!
   runAgent(input: RunAgentInput!): RunAgentResult!
   runApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
+  runFormFlashChat(input: RunFormFlashChatInput!): FormFlashChatResult!
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
@@ -5228,6 +5244,14 @@ type RunAgentResult {
 input RunAgentThreadInput {
   key: String!
   title: String
+}
+
+input RunFormFlashChatInput {
+  form: JSON!
+  formType: FormFlashChatFormType!
+  messages: [RunAgentMessageInput!]!
+  modelId: String
+  runId: UUID!
 }
 
 type SSOConnection {

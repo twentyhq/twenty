@@ -35,6 +35,7 @@ import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-exe
 import { type AgentRunCallerHandler } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-handler.type';
 import { type AgentRunCallerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-outcome.type';
 import { type AgentRunContinuationCompletion } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-continuation-completion.type';
+import { type AgentRunToolsetOverride } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-toolset-override.type';
 import { type AgentRunStream } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-stream.type';
 import { type AgentRunSuspension } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-suspension.type';
 import { type AgentRunnerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-runner-outcome.type';
@@ -103,10 +104,12 @@ export class AgentRunnerService {
   async runInRequest({
     streamChannelId,
     abortSignal,
+    toolsetOverride,
     ...input
   }: Omit<AgentRunnerRunInput, 'conversation' | 'caller' | 'persona'> & {
     streamChannelId?: string;
     abortSignal?: AbortSignal;
+    toolsetOverride?: AgentRunToolsetOverride;
   }): Promise<InRequestAgentRun> {
     const persona = await this.agentRunPersonaService.resolveOrThrow({
       workspaceId: input.workspaceId,
@@ -133,6 +136,7 @@ export class AgentRunnerService {
           stream: null,
           streamChannelId,
           abortSignal,
+          toolsetOverride,
           openedTurn,
         }).then(
           (result): AgentRunnerOutcome => result.outcome,
@@ -326,6 +330,7 @@ export class AgentRunnerService {
     streamChannelId,
     // a claimed run is stopped through its thread; an unclaimed one only by the signal its caller passes
     abortSignal = stream?.abortSignal,
+    toolsetOverride,
     continuationWakeUpId,
     openedTurn: { turnId, priorMessages },
   }: {
@@ -334,6 +339,7 @@ export class AgentRunnerService {
     stream: AgentRunStream | null;
     streamChannelId?: string;
     abortSignal?: AbortSignal;
+    toolsetOverride?: AgentRunToolsetOverride;
     continuationWakeUpId?: string;
     openedTurn: OpenedAgentRunTurn;
   }): Promise<AgentRunnerResult> {
@@ -360,6 +366,7 @@ export class AgentRunnerService {
       threadId: input.conversation?.threadId,
       executionContext,
       toolLoadingStrategy: spec.toolLoadingStrategy,
+      toolsetOverride,
       abortSignal,
     };
 

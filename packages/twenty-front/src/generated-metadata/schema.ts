@@ -2799,6 +2799,7 @@ export enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
+  IS_FORM_FLASH_CHAT_ENABLED = 'IS_FORM_FLASH_CHAT_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_LOOKUP_COLUMNS_ENABLED = 'IS_LOOKUP_COLUMNS_ENABLED',
@@ -3031,6 +3032,21 @@ export type FormFieldConfiguration = {
   __typename?: 'FormFieldConfiguration';
   configurationType: WidgetConfigurationType;
   fieldMetadataId: Scalars['String']['output'];
+};
+
+export enum FormFlashChatFormType {
+  VALIDATION_RULE = 'VALIDATION_RULE'
+}
+
+export type FormFlashChatResult = {
+  __typename?: 'FormFlashChatResult';
+  error?: Maybe<Scalars['String']['output']>;
+  formUpdate: Scalars['JSON']['output'];
+  object?: Maybe<Scalars['JSON']['output']>;
+  runId: Scalars['UUID']['output'];
+  success: Scalars['Boolean']['output'];
+  text?: Maybe<Scalars['String']['output']>;
+  usage: AiRunUsage;
 };
 
 export type FrontComponent = {
@@ -4176,6 +4192,7 @@ export type Mutation = {
   rotateApplicationRegistrationClientSecret: RotateClientSecret;
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
+  runFormFlashChat: FormFlashChatResult;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
@@ -5266,6 +5283,11 @@ export type MutationRunAgentArgs = {
 
 export type MutationRunApplicationHealthCheckArgs = {
   applicationId: Scalars['UUID']['input'];
+};
+
+
+export type MutationRunFormFlashChatArgs = {
+  input: RunFormFlashChatInput;
 };
 
 
@@ -7675,6 +7697,14 @@ export type RunAgentResult = {
 export type RunAgentThreadInput = {
   key: Scalars['String']['input'];
   title?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type RunFormFlashChatInput = {
+  form: Scalars['JSON']['input'];
+  formType: FormFlashChatFormType;
+  messages: Array<RunAgentMessageInput>;
+  modelId?: InputMaybe<Scalars['String']['input']>;
+  runId: Scalars['UUID']['input'];
 };
 
 export type SsoConnection = {
