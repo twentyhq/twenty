@@ -10,7 +10,6 @@ import { useOpenInboxChannel } from '@/inbox/hooks/useOpenInboxChannel';
 import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import { type InboxChannelSummary } from '@/inbox/types/InboxChannelSummary';
 import { type InboxChannelView } from '@/inbox/types/InboxChannelView';
-import { getInboxChannelNavigationItemBadge } from '@/inbox/utils/getInboxChannelNavigationItemBadge';
 import { getInboxChannelNavigationItemOrThrow } from '@/inbox/utils/getInboxChannelNavigationItemOrThrow';
 import { getInboxChannelViewKey } from '@/inbox/utils/getInboxChannelViewKey';
 import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
@@ -120,24 +119,23 @@ export const NavigationDrawerInboxChannelNavigation = ({
       <Collapsible.Root open={areChildrenVisible}>
         <Collapsible.Panel id={childrenId} dimension="height">
           {INBOX_CHANNEL_NAVIGATION_ITEMS.map(
-            ({ channelStatus, label, Icon }, index) => {
-              const itemBadge = getInboxChannelNavigationItemBadge({
-                channelStatus,
-                summary,
-                attention,
-              });
-              const hasCount = isDefined(itemBadge) && itemBadge.count > 0;
+            ({ channelStatus, label, Icon, countKey }, index) => {
+              const count = isDefined(countKey)
+                ? summary?.[countKey]
+                : attention?.count;
+              const attentionLevel = isDefined(countKey)
+                ? InboxAttentionLevel.NONE
+                : (attention?.level ?? InboxAttentionLevel.NONE);
+              const hasCount = isDefined(count) && count > 0;
 
               return (
                 <NavigationDrawerItem
                   key={channelStatus}
                   label={t(label)}
-                  accessibleSecondaryLabel={
-                    hasCount ? `${itemBadge.count}` : undefined
-                  }
+                  accessibleSecondaryLabel={hasCount ? `${count}` : undefined}
                   Icon={Icon}
                   isUnread={
-                    hasCount && itemBadge.level !== InboxAttentionLevel.NONE
+                    hasCount && attentionLevel !== InboxAttentionLevel.NONE
                   }
                   active={index === selectedIndex}
                   indentationLevel={2}
@@ -157,8 +155,8 @@ export const NavigationDrawerInboxChannelNavigation = ({
                   rightOptions={
                     hasCount ? (
                       <NavigationDrawerInboxCountBadge
-                        count={itemBadge.count}
-                        attentionLevel={itemBadge.level}
+                        count={count}
+                        attentionLevel={attentionLevel}
                       />
                     ) : undefined
                   }
