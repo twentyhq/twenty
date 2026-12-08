@@ -1,5 +1,5 @@
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useGetRecordFilterDisplayValue } from '@/object-record/record-filter/hooks/useGetRecordFilterDisplayValue';
 import { convertPredicateToRecordFilter } from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
@@ -11,7 +11,9 @@ import { type RowLevelPermissionPredicate } from '~/generated-metadata/graphql';
 export const useRowLevelPermissionRuleLabel = (
   objectMetadataItem: EnrichedObjectMetadataItem,
 ) => {
-  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
 
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
@@ -37,9 +39,7 @@ export const useRowLevelPermissionRuleLabel = (
     getRowLevelPermissionRuleLabel({
       predicates,
       objectMetadataItem,
-      fieldMetadataItems: objectMetadataItems.flatMap(
-        (objectMetadataItem) => objectMetadataItem.fields,
-      ),
+      fieldMetadataItemByIdMap,
       recordLabelById: workspaceMemberNameById,
       getDateValueLabel,
     });

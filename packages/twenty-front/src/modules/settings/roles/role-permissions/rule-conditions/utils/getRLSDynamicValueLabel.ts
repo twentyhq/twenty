@@ -15,17 +15,18 @@ type RLSDynamicValueFieldMetadataItem = Pick<
   'id' | 'name' | 'label' | 'type' | 'options'
 >;
 
-// Path to the member value a condition compares against, e.g. "Name / First name"
-// or "Memberships (Role: Lead) / Company"; null when it is the member itself
+// e.g. "Name / First Name" or "Memberships (Role: Lead) / Company"; null for the member itself
 export const getRLSDynamicValueLabel = ({
   dynamicValue,
-  fieldMetadataItems,
+  fieldMetadataItemByIdMap,
 }: {
   dynamicValue: RLSDynamicValue;
-  fieldMetadataItems: RLSDynamicValueFieldMetadataItem[];
+  fieldMetadataItemByIdMap: Map<string, RLSDynamicValueFieldMetadataItem>;
 }): string | null => {
   const findField = (fieldMetadataId: string | null | undefined) =>
-    fieldMetadataItems.find((field) => field.id === fieldMetadataId);
+    isDefined(fieldMetadataId)
+      ? fieldMetadataItemByIdMap.get(fieldMetadataId)
+      : undefined;
 
   const getFieldLabel = (field: RLSDynamicValueFieldMetadataItem | undefined) =>
     field?.label ?? t`Unknown field`;
@@ -63,19 +64,27 @@ export const getRLSDynamicValueLabel = ({
     return `${getFieldLabel(relationField)} (${filterField.label}: ${filterValueLabels})`;
   };
 
-  const subFieldName = dynamicValue.workspaceMemberSubFieldName;
-  const subFieldLabel =
-    isDefined(comparedField) &&
-    isDefined(subFieldName) &&
-    isValidSubFieldName(subFieldName) &&
-    isCompositeFieldType(comparedField.type)
-      ? getCompositeSubFieldLabel(comparedField.type, subFieldName)
-      : null;
+  const getSubFieldLabel = () => {
+    const subFieldName = dynamicValue.workspaceMemberSubFieldName;
+
+    if (
+      !isDefined(comparedField) ||
+      !isCompositeFieldType(comparedField.type)
+    ) {
+      return null;
+    }
+
+    if (!isDefined(subFieldName) || !isValidSubFieldName(subFieldName)) {
+      return null;
+    }
+
+    return getCompositeSubFieldLabel(comparedField.type, subFieldName);
+  };
 
   return [
     isRelationPath ? getRelationSegment() : null,
     getFieldLabel(comparedField),
-    subFieldLabel,
+    getSubFieldLabel(),
   ]
     .filter(isNonEmptyString)
     .join(' / ');

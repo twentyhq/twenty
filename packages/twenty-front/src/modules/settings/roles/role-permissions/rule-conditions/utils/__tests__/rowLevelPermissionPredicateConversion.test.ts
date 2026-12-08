@@ -1,7 +1,5 @@
-import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import {
   convertPredicateToRecordFilter,
   convertRecordFilterToPredicate,
@@ -10,17 +8,18 @@ import {
   type RowLevelPermissionPredicate,
   RowLevelPermissionPredicateOperand,
 } from '~/generated-metadata/graphql';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
-const COMPANY_FIELD = {
-  id: 'company-id-field',
-  label: 'Id',
-  type: FieldMetadataType.UUID,
-} as FieldMetadataItem;
+const COMPANY_ID_FIELD = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: getMockObjectMetadataItemOrThrow('company'),
+  fieldName: 'id',
+});
 
 const MEMBERSHIP_PREDICATE: RowLevelPermissionPredicate = {
   __typename: 'RowLevelPermissionPredicate',
   id: 'predicate-id',
-  fieldMetadataId: 'company-id-field',
+  fieldMetadataId: COMPANY_ID_FIELD.id,
   objectMetadataId: 'company-object',
   roleId: 'role-id',
   operand: RowLevelPermissionPredicateOperand.IS,
@@ -36,7 +35,7 @@ describe('rowLevelPermissionPredicateConversion', () => {
   it('should keep the member relation of a dynamic value through an edit', () => {
     const recordFilter = convertPredicateToRecordFilter(
       MEMBERSHIP_PREDICATE,
-      COMPANY_FIELD,
+      COMPANY_ID_FIELD,
     );
 
     const predicate = isDefined(recordFilter)

@@ -2,61 +2,63 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import { getRLSDynamicValueLabel } from '@/settings/roles/role-permissions/rule-conditions/utils/getRLSDynamicValueLabel';
 
-const FIELD_METADATA_ITEMS = [
-  {
-    id: 'member-id-field',
-    name: 'id',
-    label: 'Id',
-    type: FieldMetadataType.UUID,
-  },
-  {
-    id: 'member-name-field',
-    name: 'name',
-    label: 'Name',
-    type: FieldMetadataType.FULL_NAME,
-  },
-  {
-    id: 'member-memberships-field',
-    name: 'memberships',
-    label: 'Memberships',
-    type: FieldMetadataType.RELATION,
-  },
-  {
-    id: 'membership-company-field',
-    name: 'company',
-    label: 'Company',
-    type: FieldMetadataType.RELATION,
-  },
-  {
-    id: 'membership-role-field',
-    name: 'role',
-    label: 'Role',
-    type: FieldMetadataType.SELECT,
-    options: [
-      {
-        id: 'lead-option',
-        value: 'LEAD',
-        label: 'Lead',
-        color: 'blue' as const,
-        position: 0,
-      },
-      {
-        id: 'member-option',
-        value: 'MEMBER',
-        label: 'Member',
-        color: 'gray' as const,
-        position: 1,
-      },
-    ],
-  },
-];
+const FIELD_METADATA_ITEM_BY_ID = new Map(
+  [
+    {
+      id: 'member-id-field',
+      name: 'id',
+      label: 'Id',
+      type: FieldMetadataType.UUID,
+    },
+    {
+      id: 'member-name-field',
+      name: 'name',
+      label: 'Name',
+      type: FieldMetadataType.FULL_NAME,
+    },
+    {
+      id: 'member-memberships-field',
+      name: 'memberships',
+      label: 'Memberships',
+      type: FieldMetadataType.RELATION,
+    },
+    {
+      id: 'membership-company-field',
+      name: 'company',
+      label: 'Company',
+      type: FieldMetadataType.RELATION,
+    },
+    {
+      id: 'membership-role-field',
+      name: 'role',
+      label: 'Role',
+      type: FieldMetadataType.SELECT,
+      options: [
+        {
+          id: 'lead-option',
+          value: 'LEAD',
+          label: 'Lead',
+          color: 'blue' as const,
+          position: 0,
+        },
+        {
+          id: 'member-option',
+          value: 'MEMBER',
+          label: 'Member',
+          color: 'gray' as const,
+          position: 1,
+        },
+      ],
+    },
+  ].map((field): [string, typeof field] => [field.id, field]),
+);
 
 describe('getRLSDynamicValueLabel', () => {
   it('should have no path for the member itself', () => {
     expect(
       getRLSDynamicValueLabel({
         dynamicValue: { workspaceMemberFieldMetadataId: 'member-id-field' },
-        fieldMetadataItems: FIELD_METADATA_ITEMS,
+        fieldMetadataItemByIdMap: FIELD_METADATA_ITEM_BY_ID,
       }),
     ).toBeNull();
   });
@@ -68,7 +70,7 @@ describe('getRLSDynamicValueLabel', () => {
           workspaceMemberFieldMetadataId: 'member-name-field',
           workspaceMemberSubFieldName: 'firstName',
         },
-        fieldMetadataItems: FIELD_METADATA_ITEMS,
+        fieldMetadataItemByIdMap: FIELD_METADATA_ITEM_BY_ID,
       }),
     ).toBe('Name / First Name');
   });
@@ -80,7 +82,7 @@ describe('getRLSDynamicValueLabel', () => {
           workspaceMemberFieldMetadataId: 'membership-company-field',
           workspaceMemberRelationFieldMetadataId: 'member-memberships-field',
         },
-        fieldMetadataItems: FIELD_METADATA_ITEMS,
+        fieldMetadataItemByIdMap: FIELD_METADATA_ITEM_BY_ID,
       }),
     ).toBe('Memberships / Company');
   });
@@ -94,7 +96,7 @@ describe('getRLSDynamicValueLabel', () => {
           workspaceMemberRelationFilterFieldMetadataId: 'membership-role-field',
           workspaceMemberRelationFilterValues: ['LEAD', 'MEMBER'],
         },
-        fieldMetadataItems: FIELD_METADATA_ITEMS,
+        fieldMetadataItemByIdMap: FIELD_METADATA_ITEM_BY_ID,
       }),
     ).toBe('Memberships (Role: Lead, Member) / Company');
   });
@@ -103,7 +105,7 @@ describe('getRLSDynamicValueLabel', () => {
     expect(
       getRLSDynamicValueLabel({
         dynamicValue: { workspaceMemberFieldMetadataId: 'deleted-field' },
-        fieldMetadataItems: FIELD_METADATA_ITEMS,
+        fieldMetadataItemByIdMap: FIELD_METADATA_ITEM_BY_ID,
       }),
     ).toBe('Unknown field');
   });

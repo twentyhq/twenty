@@ -141,20 +141,22 @@ describe('getRowLevelPermissionRuleLabel', () => {
           }),
         ],
         objectMetadataItem: OBJECT_METADATA_ITEM,
-        fieldMetadataItems: [
-          {
-            id: 'member-memberships-field',
-            name: 'memberships',
-            label: 'Memberships',
-            type: FieldMetadataType.RELATION,
-          },
-          {
-            id: 'membership-company-field',
-            name: 'company',
-            label: 'Company',
-            type: FieldMetadataType.RELATION,
-          },
-        ],
+        fieldMetadataItemByIdMap: new Map(
+          [
+            {
+              id: 'member-memberships-field',
+              name: 'memberships',
+              label: 'Memberships',
+              type: FieldMetadataType.RELATION,
+            },
+            {
+              id: 'membership-company-field',
+              name: 'company',
+              label: 'Company',
+              type: FieldMetadataType.RELATION,
+            },
+          ].map((field): [string, typeof field] => [field.id, field]),
+        ),
       }),
     ).toBe('Account Owner is my Memberships / Company');
   });

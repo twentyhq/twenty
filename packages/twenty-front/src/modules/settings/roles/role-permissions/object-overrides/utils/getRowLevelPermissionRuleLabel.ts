@@ -42,7 +42,7 @@ const getRelationValueLabel = ({
 const getPredicateValueLabel = ({
   predicate,
   field,
-  fieldMetadataItems,
+  fieldMetadataItemByIdMap,
   recordLabelById,
   dateValueLabel,
 }: {
@@ -57,7 +57,7 @@ const getPredicateValueLabel = ({
     | 'operand'
   >;
   field?: Pick<FieldMetadataItem, 'type'>;
-  fieldMetadataItems: RuleLabelFieldMetadataItem[];
+  fieldMetadataItemByIdMap: Map<string, RuleLabelFieldMetadataItem>;
   recordLabelById?: Map<string, string>;
   dateValueLabel?: string;
 }) => {
@@ -68,7 +68,7 @@ const getPredicateValueLabel = ({
         workspaceMemberFieldMetadataId:
           predicate.workspaceMemberFieldMetadataId,
       },
-      fieldMetadataItems,
+      fieldMetadataItemByIdMap,
     });
 
     return isDefined(dynamicValueLabel) ? t`my ${dynamicValueLabel}` : t`me`;
@@ -102,7 +102,7 @@ const getPredicateValueLabel = ({
 export const getRowLevelPermissionRuleLabel = ({
   predicates,
   objectMetadataItem,
-  fieldMetadataItems = [],
+  fieldMetadataItemByIdMap = new Map(),
   recordLabelById,
   getDateValueLabel,
 }: {
@@ -113,7 +113,7 @@ export const getRowLevelPermissionRuleLabel = ({
       'id' | 'label' | 'type' | 'relation' | 'morphRelations'
     >[];
   };
-  fieldMetadataItems?: RuleLabelFieldMetadataItem[];
+  fieldMetadataItemByIdMap?: Map<string, RuleLabelFieldMetadataItem>;
   recordLabelById?: Map<string, string>;
   getDateValueLabel?: (predicate: RowLevelPermissionPredicate) => string;
 }) => {
@@ -146,7 +146,7 @@ export const getRowLevelPermissionRuleLabel = ({
     getPredicateValueLabel({
       predicate: firstPredicate,
       field,
-      fieldMetadataItems,
+      fieldMetadataItemByIdMap,
       recordLabelById,
       dateValueLabel: isDateValue
         ? getDateValueLabel?.(firstPredicate)

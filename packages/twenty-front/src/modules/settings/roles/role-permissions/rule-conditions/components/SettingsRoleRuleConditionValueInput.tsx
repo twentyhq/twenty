@@ -2,7 +2,7 @@
 import { isNonEmptyString, isObject, isString } from '@sniptt/guards';
 
 import { styled } from '@linaria/react';
-import { useContext, useMemo } from 'react';
+import { useContext } from 'react';
 import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
 import {
   getFieldOrSubFieldType,
@@ -12,7 +12,7 @@ import {
 import { type JsonValue } from 'type-fest';
 
 import { useFieldMetadataItemById } from '@/object-metadata/hooks/useFieldMetadataItemById';
-import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { useApplyObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useApplyObjectFilterDropdownFilterValue';
@@ -140,7 +140,9 @@ export const SettingsRoleRuleConditionValueInput = ({
     recordFilter?.fieldMetadataId ?? '',
   );
 
-  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
 
   const { upsertObjectFilterDropdownCurrentFilter } =
     useUpsertObjectFilterDropdownCurrentFilter();
@@ -155,18 +157,9 @@ export const SettingsRoleRuleConditionValueInput = ({
     isDefined(recordFilter) &&
     !configurableViewFilterOperands.has(recordFilter.operand);
 
-  const dynamicValueLabel = useMemo(
-    () =>
-      isDefined(dynamicValue)
-        ? getRLSDynamicValueLabel({
-            dynamicValue,
-            fieldMetadataItems: objectMetadataItems.flatMap(
-              (objectMetadataItem) => objectMetadataItem.fields,
-            ),
-          })
-        : null,
-    [dynamicValue, objectMetadataItems],
-  );
+  const dynamicValueLabel = isDefined(dynamicValue)
+    ? getRLSDynamicValueLabel({ dynamicValue, fieldMetadataItemByIdMap })
+    : null;
 
   const handleSelectDynamicValue = ({
     workspaceMemberFieldMetadataId,
