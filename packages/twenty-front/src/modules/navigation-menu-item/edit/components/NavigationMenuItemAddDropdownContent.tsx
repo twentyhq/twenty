@@ -8,6 +8,7 @@ import { getNavigationMenuItemContainerId } from '@/navigation-menu-item/common/
 import { useWorkspaceSidebarRootContainerId } from '@/navigation-menu-item/display/hooks/useWorkspaceSidebarRootContainerId';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { NavigationMenuAddSectionHiddenItems } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems';
+import { NavigationMenuItemAgentSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemAgentSelectableItem';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -24,8 +25,6 @@ import {
   type NewNavigationMenuItemInput,
 } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { normalizeSearchText } from 'twenty-ui/utilities';
-
-import { useAgentPickerPreview } from '@/object-core/agents/hooks/useAgentPickerPreview';
 
 const VIEW_OBJECT_PAGE = 'view-object';
 
@@ -59,7 +58,6 @@ export const NavigationMenuItemAddDropdownContent = ({
   onClose,
 }: NavigationMenuItemAddDropdownContentProps) => {
   const { t } = useLingui();
-  const { previewId, previewEvents } = useAgentPickerPreview();
   const setSelectedNavigationMenuItemIdInEditMode = useSetAtomState(
     selectedNavigationMenuItemIdInEditModeState,
   );
@@ -269,13 +267,7 @@ export const NavigationMenuItemAddDropdownContent = ({
           placeholder={step === 'record' ? t`Search records...` : t`Search...`}
         />
         <Dropdown.Separator />
-        <Dropdown.Section
-          scrollable={!isItemTypeList}
-          onPointerMove={previewEvents.onPointerMove}
-          onPointerLeave={previewEvents.onPointerLeave}
-          onFocus={previewEvents.onFocus}
-          onBlur={previewEvents.onBlur}
-        >
+        <Dropdown.Section scrollable={!isItemTypeList}>
           {groups
             .filter((group) => isNonEmptyArray(group.items))
             .map((group, index) => (
@@ -288,13 +280,20 @@ export const NavigationMenuItemAddDropdownContent = ({
                     isNonEmptyString(group.label) ? group.label : undefined
                   }
                 >
-                  {group.items.map((item) => (
-                    <NavigationMenuItemSelectableItem
-                      key={item.id}
-                      isPreviewed={previewId === item.id}
-                      item={item}
-                    />
-                  ))}
+                  {group.items.map((item) =>
+                    isDefined(item.agentAvatar) ? (
+                      <NavigationMenuItemAgentSelectableItem
+                        key={item.id}
+                        item={item}
+                        agentAvatar={item.agentAvatar}
+                      />
+                    ) : (
+                      <NavigationMenuItemSelectableItem
+                        key={item.id}
+                        item={item}
+                      />
+                    ),
+                  )}
                 </Dropdown.Section>
               </Fragment>
             ))}

@@ -3,7 +3,6 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { type NewNavigationMenuItemInput } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
-import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
 import { getSortedNonSystemAgents } from '@/object-core/agents/utils/getSortedNonSystemAgents';
 import {
   FindManyAgentsDocument,
@@ -36,16 +35,12 @@ export const useNavigationMenuItemAgentOptions = ({
     return {
       id: agent.id,
       label: agent.label,
-      icon: (isPreviewed: boolean) => (
-        <CoreAgentIcon
-          activity={isPreviewed ? 'idle' : 'static'}
-          agentId={agent.id}
-          avatarColor={agent.avatarColor}
-          avatarShape={agent.avatarShape}
-          avatarFace={agent.avatarFace}
-          size={16}
-        />
-      ),
+      agentAvatar: {
+        agentId: agent.id,
+        avatarColor: agent.avatarColor,
+        avatarShape: agent.avatarShape,
+        avatarFace: agent.avatarFace,
+      },
       isAlreadyInSidebar,
       isDisabled: isAlreadyInSidebar,
       onClick: () =>

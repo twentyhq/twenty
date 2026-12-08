@@ -1,5 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { Dropdown } from 'twenty-ui/components/navigation';
+import {
+  Dropdown,
+  type DropdownOptionItemProps,
+} from 'twenty-ui/components/navigation';
 
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
@@ -8,12 +11,17 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type NavigationMenuItemSelectableItemProps = {
   item: NavigationMenuItemOption;
-  isPreviewed?: boolean;
-};
+} & Pick<
+  DropdownOptionItemProps,
+  'onPointerEnter' | 'onPointerLeave' | 'onFocus' | 'onBlur'
+>;
 
 export const NavigationMenuItemSelectableItem = ({
   item,
-  isPreviewed = false,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
 }: NavigationMenuItemSelectableItemProps) => {
   const { t } = useLingui();
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
@@ -25,14 +33,15 @@ export const NavigationMenuItemSelectableItem = ({
 
   return (
     <Dropdown.OptionItem
-      data-agent-preview-id={
-        typeof item.icon === 'function' ? item.id : undefined
-      }
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onFocus={onFocus}
+      onBlur={onBlur}
       color={item.accent === 'danger' ? 'danger' : 'neutral'}
       startIcon={
         <>
           <SelectOptionIcon Icon={item.Icon} />
-          {typeof item.icon === 'function' ? item.icon(isPreviewed) : item.icon}
+          {item.icon}
         </>
       }
       onSelect={item.onClick}
