@@ -6,7 +6,7 @@ import { type ReactNode } from 'react';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 
 import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUpload';
-import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
+import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { AppToaster } from '@/ui/feedback/toast/components/AppToaster';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -37,11 +37,16 @@ const putFile = jest.fn(
 global.fetch = putFile;
 
 const MetadataAndApolloMocksWrapper = getJestMetadataAndApolloMocksWrapper({
-  apolloMocks: [createFileUploadMock],
+  apolloMocks: [
+    createFileUploadMock,
+    createFileUploadMock,
+    createFileUploadMock,
+  ],
 });
 
 const DIRECT_MESSAGE_THREAD_ID = '20202020-0000-4000-8000-000000000001';
 const NEW_THREAD_ID = '20202020-0000-4000-8000-000000000002';
+const FAILED_UPLOAD_THREAD_ID = '20202020-0000-4000-8000-000000000003';
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <MetadataAndApolloMocksWrapper>
@@ -84,7 +89,7 @@ describe('useAiChatFileUpload', () => {
 
       await act(async () => {
         jotaiStore.set(
-          aiChatComposerUploadingFilesFamilyState.atomFamily({
+          aiChatComposerLocalFilesFamilyState.atomFamily({
             threadId: DIRECT_MESSAGE_THREAD_ID,
           }),
           [],
@@ -128,10 +133,49 @@ describe('useAiChatFileUpload', () => {
     ).toBeInTheDocument();
     expect(
       jotaiStore.get(
-        aiChatComposerUploadingFilesFamilyState.atomFamily({
+        aiChatComposerLocalFilesFamilyState.atomFamily({
           threadId: NEW_THREAD_ID,
         }),
       ),
     ).toEqual([]);
+  });
+
+  it('keeps a failed upload in the composer and retries it', async () => {
+    putFile.mockClear();
+    putFile.mockImplementationOnce(() =>
+      Promise.reject(new Error('Network error')),
+    );
+    const { result } = renderHook(() => useAiChatFileUpload(), {
+      wrapper: Wrapper,
+    });
+    const file = new File(['notes'], 'notes.pdf');
+    const localFilesAtom = aiChatComposerLocalFilesFamilyState.atomFamily({
+      threadId: FAILED_UPLOAD_THREAD_ID,
+    });
+
+    await act(async () => {
+      await result.current.uploadFiles({
+        files: [file],
+        threadId: FAILED_UPLOAD_THREAD_ID,
+      });
+    });
+
+    expect(jotaiStore.get(localFilesAtom)).toEqual([
+      expect.objectContaining({ file, status: 'failed' }),
+    ]);
+
+    act(() => {
+      result.current.retryUpload({ file, threadId: FAILED_UPLOAD_THREAD_ID });
+    });
+
+    expect(jotaiStore.get(localFilesAtom)).toEqual([
+      expect.objectContaining({ file, status: 'uploading' }),
+    ]);
+
+    await waitFor(() => expect(putFile).toHaveBeenCalledTimes(2));
+
+    act(() => {
+      jotaiStore.set(localFilesAtom, []);
+    });
   });
 });

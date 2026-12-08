@@ -7,8 +7,6 @@ import { saveWhatsappHistoryImportState } from 'src/logic-functions/utils/save-w
 import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-import-state.type';
 import { type WhatsappSettings } from 'src/types/whatsapp-settings.type';
 
-const WHATSAPP_PLAN_HISTORY_IMPORT_RETRY_LIMIT = 3;
-
 export const startWhatsappHistoryImport = async ({
   connectedAccountId,
   settings,
@@ -38,7 +36,6 @@ export const startWhatsappHistoryImport = async ({
         payload: { connectedAccountId, runId: state.runId },
       },
     ],
-    retryLimit: WHATSAPP_PLAN_HISTORY_IMPORT_RETRY_LIMIT,
     delayMs,
   });
 

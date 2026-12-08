@@ -100,7 +100,7 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
           <InboxNewDirectMessageButton shouldOpenInFullPage={false} />
         )
       }
-      alwaysShowRightIcon
+      alwaysShowRightIcon={isDefined(headerAction)}
     >
       {visibleDirectMessages.map(renderDirectMessage)}
       {visibleSuggestedMembers.map((member) => (

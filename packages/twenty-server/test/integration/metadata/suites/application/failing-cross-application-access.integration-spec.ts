@@ -527,6 +527,7 @@ const listEndpointTestCases: EachTestingContext<ListEndpointTestContext>[] = [
       expectedApplicationIds: ({ callingApplication }) => [
         callingApplication.id,
         callingApplication.id,
+        callingApplication.id,
       ],
     },
   },

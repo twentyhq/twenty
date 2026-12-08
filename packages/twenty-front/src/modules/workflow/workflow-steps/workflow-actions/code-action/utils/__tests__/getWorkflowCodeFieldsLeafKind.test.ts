@@ -31,6 +31,21 @@ describe('getWorkflowCodeFieldsLeafKind', () => {
     expect(getWorkflowCodeFieldsLeafKind({ type: 'string', enum: [] })).toBe(
       'text',
     );
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: 'string',
+        optionsLogicFunctionUniversalIdentifier: 'list-channels',
+      }),
+    ).toBe('enum');
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: 'array',
+        items: {
+          type: 'string',
+          optionsLogicFunctionUniversalIdentifier: 'list-channels',
+        },
+      }),
+    ).toBe('enum-array');
     expect(getWorkflowCodeFieldsLeafKind(undefined)).toBe('text');
   });
 

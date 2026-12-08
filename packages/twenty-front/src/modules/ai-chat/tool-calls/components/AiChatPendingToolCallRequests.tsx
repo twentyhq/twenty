@@ -38,13 +38,6 @@ const StyledBatchHint = styled.div`
   font-size: ${themeCssVariables.font.size.sm};
 `;
 
-const StyledAnsweredRequestScrollArea = styled.div`
-  margin: calc(-1 * ${themeCssVariables.spacing[1]});
-  max-height: calc(50dvh / var(--t-zoom, 1));
-  overflow-y: auto;
-  padding: ${themeCssVariables.spacing[1]};
-`;
-
 type RequestSelection = {
   toolCallId: string | null;
   isAnsweredWhenPicked: boolean;
@@ -133,12 +126,10 @@ export const AiChatPendingToolCallRequests = () => {
             />
           ) : (
             <ApprovalCard contentVariant="plain">
-              <StyledAnsweredRequestScrollArea>
-                <AiChatPausingToolStatusRenderer
-                  toolPart={toolCallRequest.toolPart}
-                  isStreaming={false}
-                />
-              </StyledAnsweredRequestScrollArea>
+              <AiChatPausingToolStatusRenderer
+                toolPart={toolCallRequest.toolPart}
+                isStreaming={false}
+              />
             </ApprovalCard>
           )}
         </div>

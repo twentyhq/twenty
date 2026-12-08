@@ -4,10 +4,12 @@ import {
   getConnection,
   listMessageChannels,
   type LogicFunctionExecutionContext,
+  type LogicFunctionJobFailure,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/whatsapp-attachment-deadline-margin-milliseconds.constant';
+import { WHATSAPP_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/whatsapp-history-import-chat-job-retry-limit.constant';
 import { WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/whatsapp-import-history-timeout-seconds.constant';
 import { WHATSAPP_IMPORT_CHAT_CONTACTS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type WhatsappHistoryImportChatJobResult } from 'src/logic-functions/types/whatsapp-history-import-chat-job-result.type';
@@ -22,6 +24,7 @@ import { resolveWhatsappChatPersons } from 'src/logic-functions/utils/resolve-wh
 import { setWhatsappChatPersonAvatars } from 'src/logic-functions/utils/set-whatsapp-chat-person-avatars.util';
 import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-chat-selected.util';
 import { isWhatsappGroupChat } from 'src/logic-functions/utils/is-whatsapp-group-chat.util';
+import { recordWhatsappHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-whatsapp-history-import-chat-job-failure.util';
 import { scheduleWhatsappHistoryImportChatJob } from 'src/logic-functions/utils/schedule-whatsapp-history-import-chat-job.util';
 import { scheduleNextWhatsappHistoryImportContacts } from 'src/logic-functions/utils/schedule-next-whatsapp-history-import-contacts.util';
 import { toWhatsappCounterparts } from 'src/logic-functions/utils/to-whatsapp-counterparts.util';
@@ -189,5 +192,14 @@ export default defineLogicFunction({
   description:
     'Matches or creates the people of one past WhatsApp conversation, queues the import of its messages when it has at least one person, then moves on to the next conversation.',
   timeoutSeconds: WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS,
+  retryLimit: WHATSAPP_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
   handler: whatsappImportChatContactsHandler,
+  onJobFailure: ({
+    payload,
+    error,
+  }: LogicFunctionJobFailure<WhatsappImportChatContactsJobPayload>) =>
+    recordWhatsappHistoryImportChatJobFailure({
+      job: { kind: 'CONTACTS', payload },
+      message: error.message,
+    }),
 });

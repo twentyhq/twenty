@@ -2,12 +2,27 @@ import { type ApplicationWithPreferences } from '@/settings/app-preferences/type
 import { getAccountGroupApplicationsWithSettings } from '@/settings/app-preferences/utils/getAccountGroupApplicationsWithSettings';
 import { SettingsMenuItemScope } from '~/generated-metadata/graphql';
 
+const AI_SUMMARY_VARIABLE = {
+  __typename: 'UserApplicationVariableValue' as const,
+  key: 'AI_SUMMARY_ENABLED',
+  value: 'true',
+  label: 'AI summaries',
+  description: '',
+  isSecret: false,
+  isDeprecated: false,
+  isRequired: false,
+  type: 'BOOLEAN',
+  options: null,
+};
+
 const buildApplicationWithPreferences = ({
   applicationId,
   hasSettingsMenuItem,
+  hasVariable = false,
 }: {
   applicationId: string;
   hasSettingsMenuItem: boolean;
+  hasVariable?: boolean;
 }): ApplicationWithPreferences => ({
   application: {
     id: applicationId,
@@ -33,7 +48,7 @@ const buildApplicationWithPreferences = ({
         },
       ]
     : [],
-  variables: [],
+  variables: hasVariable ? [AI_SUMMARY_VARIABLE] : [],
   missingRequiredVariables: [],
   connectionProviders: [],
 });
@@ -52,8 +67,13 @@ const applicationsWithPreferences = [
     hasSettingsMenuItem: true,
   }),
   buildApplicationWithPreferences({
+    applicationId: 'without-settings',
+    hasSettingsMenuItem: false,
+  }),
+  buildApplicationWithPreferences({
     applicationId: 'variables-only',
     hasSettingsMenuItem: false,
+    hasVariable: true,
   }),
 ];
 
@@ -67,6 +87,7 @@ describe('getAccountGroupApplicationsWithSettings', () => {
             applicationId: 'archived-notetaker',
             archivedAt: '2026-09-02T00:00:00.000Z',
           },
+          { applicationId: 'without-settings', archivedAt: null },
           { applicationId: 'variables-only', archivedAt: null },
         ],
       },
@@ -75,7 +96,7 @@ describe('getAccountGroupApplicationsWithSettings', () => {
 
     expect(
       applicationsWithSettings.map(({ application }) => application.id),
-    ).toEqual(['recorder']);
+    ).toEqual(['recorder', 'variables-only']);
   });
 
   it('returns nothing for an account without app connections', () => {
