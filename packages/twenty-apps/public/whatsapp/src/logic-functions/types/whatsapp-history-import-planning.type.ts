@@ -2,7 +2,7 @@ import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-impo
 
 export type WhatsappHistoryImportPlanning = {
   chatIds?: string[];
-  listedAt?: string;
+  listingStartedAt?: string;
   planJobId?: string;
   resumeAt?: string;
   error?: WhatsappHistoryImportState['error'];

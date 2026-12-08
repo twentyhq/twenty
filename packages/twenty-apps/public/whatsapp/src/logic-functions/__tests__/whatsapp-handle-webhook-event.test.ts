@@ -560,7 +560,7 @@ describe('whatsappHandleWebhookEventHandler', () => {
       case: 'a run that listed its conversations before',
       historyImport: {
         status: 'COMPLETED',
-        listedAt: '2026-10-29T07:40:00.000Z',
+        listingStartedAt: '2026-10-29T07:40:00.000Z',
       },
     },
     {
@@ -592,7 +592,7 @@ describe('whatsappHandleWebhookEventHandler', () => {
     mocks.refreshWhatsappHistoryImportState.mockResolvedValue({
       status: 'IMPORTING',
       startedAt: '2026-10-29T07:40:00.000Z',
-      listedAt: '2026-10-29T07:44:20.000Z',
+      listingStartedAt: '2026-10-29T07:44:20.000Z',
     });
 
     await expect(

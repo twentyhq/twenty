@@ -113,8 +113,8 @@ const restartHistoryImportAfterInitialSync = async ({
 
   // A run only counts once it has listed its conversations: one that was saved but never queued must start again
   if (
-    isDefined(historyImport?.listedAt) &&
-    Date.parse(historyImport.listedAt) > Date.parse(completedAt)
+    isDefined(historyImport?.listingStartedAt) &&
+    Date.parse(historyImport.listingStartedAt) > Date.parse(completedAt)
   ) {
     return {
       handled: false,

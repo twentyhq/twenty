@@ -276,7 +276,7 @@ describe('refreshWhatsappHistoryImportState', () => {
     setChats({ 'chat-1': { status: 'IMPORTED' } });
     mocks.kvStore.set(PLANNING_KEY, {
       chatIds: ['chat-1'],
-      listedAt: '2026-10-30T00:01:00.000Z',
+      listingStartedAt: '2026-10-30T00:01:00.000Z',
       planJobId: 'whatsapp-history-plan-run-1-0',
     });
 
@@ -285,7 +285,7 @@ describe('refreshWhatsappHistoryImportState', () => {
     expect(mocks.kvStore.get(STATE_KEY)).toEqual(
       expect.objectContaining({
         status: 'COMPLETED',
-        listedAt: '2026-10-30T00:01:00.000Z',
+        listingStartedAt: '2026-10-30T00:01:00.000Z',
       }),
     );
   });
