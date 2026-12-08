@@ -142,7 +142,7 @@ Ogni evento dichiarato dalla tua app viene visualizzato nel generatore di workfl
 * I passaggi leggono l'occorrenza come `{{trigger.id}}`, `{{trigger.occurredAt}}` e `{{trigger.properties.\<name>}}`. Il selettore di variabili elenca le proprietà dallo `schema` dell'evento, con il relativo `label`.
 * La tua app non sa quali workflow sono in ascolto. Inserisci in `properties` solo ciò che può vedere qualsiasi membro che crea un workflow; preferisci gli id dei record al contenuto, in modo che i workflow leggano i record tramite le proprie autorizzazioni.
 * Un'esecuzione che non può essere messa in coda viene registrata come esecuzione non riuscita di quel workflow e `emitEvent` continua a riuscire.
-* La tua app può anche distribuire un workflow per uno dei propri eventi: passa a `defineWorkflow` un trigger `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. Un trigger su un evento che la tua app non dichiara non riesce a sincronizzarsi. Questo richiede twenty-sdk 2.70.0 o successivo, applicato a un server con versione 2.70.0 o successiva (`"engines": { "twenty": ">=2.70.0" }`): i server meno recenti lo rifiutano come tipo di trigger non supportato.
+* La tua app può anche distribuire un workflow per uno dei propri eventi: passa a `defineWorkflow` un trigger `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. Un trigger su un evento che la tua app non dichiara non riesce a sincronizzarsi. Richiede twenty-sdk 2.71.0 o versione successiva, applicato a un server con versione 2.71.0 o successiva (`"engines": { "twenty": ">=2.71.0" }`): i server meno recenti lo rifiutano come tipo di trigger non supportato.
 
 ## Limiti {#limits}
 

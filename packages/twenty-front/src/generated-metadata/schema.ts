@@ -1726,7 +1726,9 @@ export type CollectionHash = {
 export type CommandMenuItem = {
   __typename?: 'CommandMenuItem';
   applicationId?: Maybe<Scalars['UUID']['output']>;
+  /** @deprecated Use availabilityNativePageKey instead. */
   availabilityCoreObjectName?: Maybe<Scalars['String']['output']>;
+  availabilityNativePageKey?: Maybe<Scalars['String']['output']>;
   availabilityObjectMetadataId?: Maybe<Scalars['UUID']['output']>;
   availabilityType: CommandMenuItemAvailabilityType;
   conditionalAvailabilityExpression?: Maybe<Scalars['String']['output']>;
@@ -1919,7 +1921,7 @@ export type CreateCalendarEventOutput = {
 };
 
 export type CreateCommandMenuItemInput = {
-  availabilityCoreObjectName?: InputMaybe<Scalars['String']['input']>;
+  availabilityNativePageKey?: InputMaybe<Scalars['String']['input']>;
   availabilityObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   availabilityType?: InputMaybe<CommandMenuItemAvailabilityType>;
   conditionalAvailabilityExpression?: InputMaybe<Scalars['String']['input']>;
@@ -2796,7 +2798,6 @@ export enum FeatureFlagKey {
   IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
-  IS_CUSTOMIZABLE_SIDEBAR_ENABLED = 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
@@ -3258,6 +3259,21 @@ export type Impersonate = {
   workspace: WorkspaceUrlsAndId;
 };
 
+export type InboxAttention = {
+  __typename?: 'InboxAttention';
+  channels: Array<InboxChannelAttention>;
+  directMessages: Array<InboxDirectMessageAttention>;
+  total: InboxAttentionCount;
+  triage: InboxAttentionCount;
+  triageCounts: InboxTriageCounts;
+};
+
+export type InboxAttentionCount = {
+  __typename?: 'InboxAttentionCount';
+  count: Scalars['Int']['output'];
+  level: InboxAttentionLevel;
+};
+
 export enum InboxAttentionLevel {
   GRAY = 'GRAY',
   NONE = 'NONE',
@@ -3267,6 +3283,19 @@ export enum InboxAttentionLevel {
 export type InboxAttentionPreferences = {
   __typename?: 'InboxAttentionPreferences';
   member: Array<InboxPreference>;
+};
+
+export type InboxChannelAttention = {
+  __typename?: 'InboxChannelAttention';
+  channelId: Scalars['UUID']['output'];
+  count: Scalars['Int']['output'];
+  level: InboxAttentionLevel;
+};
+
+export type InboxDirectMessageAttention = {
+  __typename?: 'InboxDirectMessageAttention';
+  level: InboxAttentionLevel;
+  threadId: Scalars['UUID']['output'];
 };
 
 export type InboxPreference = {
@@ -3294,6 +3323,16 @@ export type InboxThreadRecordInput = {
   objectNameSingular: Scalars['String']['input'];
   recordId: Scalars['UUID']['input'];
   threadId: Scalars['UUID']['input'];
+};
+
+export type InboxTriageCounts = {
+  __typename?: 'InboxTriageCounts';
+  assignedCount: Scalars['Int']['output'];
+  assignedToMeCount: Scalars['Int']['output'];
+  mentionedCount: Scalars['Int']['output'];
+  needsInputCount: Scalars['Int']['output'];
+  openCount: Scalars['Int']['output'];
+  unassignedCount: Scalars['Int']['output'];
 };
 
 export type Index = {
@@ -6645,6 +6684,7 @@ export type Query = {
   gettingStartedProgress: GettingStartedProgress;
   gettingStartedWorkflowPreviews: Array<GettingStartedWorkflowPreview>;
   githubClaimAuthorizationUrl: Scalars['String']['output'];
+  inboxAttention: InboxAttention;
   isApplicationStopped: Scalars['Boolean']['output'];
   lineChartData: LineChartData;
   /** @deprecated Use billingPlans instead. */
@@ -8293,7 +8333,7 @@ export type UpdateCalendarChannelInputUpdates = {
 };
 
 export type UpdateCommandMenuItemInput = {
-  availabilityCoreObjectName?: InputMaybe<Scalars['String']['input']>;
+  availabilityNativePageKey?: InputMaybe<Scalars['String']['input']>;
   availabilityObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   availabilityType?: InputMaybe<CommandMenuItemAvailabilityType>;
   engineComponentKey?: InputMaybe<EngineComponentKey>;

@@ -283,12 +283,74 @@ export const STANDARD_OBJECTS = {
     },
     views: {},
   },
+  call: {
+    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.call,
+    fields: STANDARD_OBJECT_FIELDS.call,
+    indexes: {
+      externalIdIndex: {
+        universalIdentifier: 'dab9ba51-b111-41a6-8b99-73677a955d3a',
+      },
+    },
+    views: {},
+  },
+  callParticipant: {
+    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callParticipant,
+    fields: STANDARD_OBJECT_FIELDS.callParticipant,
+    indexes: {
+      callIdIndex: {
+        universalIdentifier: 'c50d4060-3605-4c8e-a5c5-2de9509adbbb',
+      },
+      personIdIndex: {
+        universalIdentifier: '6e091290-9d58-4b50-82bb-182acdc1f797',
+      },
+      workspaceMemberIdIndex: {
+        universalIdentifier: 'cfadeecc-cc33-4db1-ad56-0ba3d59620ac',
+      },
+    },
+    views: {},
+  },
+  callTarget: {
+    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callTarget,
+    fields: STANDARD_OBJECT_FIELDS.callTarget,
+    morphIds: {
+      targetMorphId: {
+        morphId: STANDARD_OBJECT_FIELDS.callTarget.target.universalIdentifier,
+      },
+    },
+    indexes: {
+      callIdIndex: {
+        universalIdentifier: '4ab7e748-9b78-41c7-8aac-1132648ca04c',
+      },
+      personIdIndex: {
+        universalIdentifier: 'daa559f3-cad6-4a9a-a86c-7421bf73b08f',
+      },
+      companyIdIndex: {
+        universalIdentifier: '02f26faa-121b-47f4-9c4b-d052190b6cbc',
+      },
+      opportunityIdIndex: {
+        universalIdentifier: 'dde453cb-5d63-4f4e-ab03-648386409026',
+      },
+      callPersonUniqueIndex: {
+        universalIdentifier: 'c1717b4a-b010-44a4-8535-f48d02e30979',
+      },
+      callCompanyUniqueIndex: {
+        universalIdentifier: 'dcc50f48-5f0e-4f9a-88c0-ad7bca856302',
+      },
+      callOpportunityUniqueIndex: {
+        universalIdentifier: 'd30e8e85-2c24-4cf8-b058-0cd74bdee87b',
+      },
+    },
+    views: {},
+  },
   callRecording: {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording,
     fields: STANDARD_OBJECT_FIELDS.callRecording,
     indexes: {
       calendarEventIdIndex: {
         universalIdentifier: '8be3cc47-9352-4a1b-ad19-bb186bc0865d',
+      },
+      callIdIndex: {
+        universalIdentifier: '6a1d5e91-a8d2-4d7b-960d-2e01a063f68b',
       },
     },
     views: {

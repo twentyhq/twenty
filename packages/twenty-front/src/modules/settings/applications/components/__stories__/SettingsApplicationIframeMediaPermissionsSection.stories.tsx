@@ -56,6 +56,7 @@ const REFRESHED_APPLICATION: FindOneApplicationQuery['findOneApplication'] = {
     },
   ],
   grantedIframeMediaPermissions: [],
+  pendingPermissions: null,
   applicationVariables: [],
   agents: [],
   frontComponents: [],
