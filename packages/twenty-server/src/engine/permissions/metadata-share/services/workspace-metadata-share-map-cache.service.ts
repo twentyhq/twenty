@@ -41,15 +41,23 @@ export class WorkspaceMetadataShareMapCacheService extends WorkspaceCacheProvide
       sharedWithRoleId,
     } of rows.metadataShare) {
       if (isDefined(sharedWithUserWorkspaceId)) {
-        ((metadataIdsByUserWorkspaceIdAndMetadataName[
-          sharedWithUserWorkspaceId
-        ] ??= {})[metadataName] ??= []).push(metadataId);
+        this.addSharedMetadataId({
+          metadataIdsBySharedWithIdAndMetadataName:
+            metadataIdsByUserWorkspaceIdAndMetadataName,
+          sharedWithId: sharedWithUserWorkspaceId,
+          metadataName,
+          metadataId,
+        });
       }
 
       if (isDefined(sharedWithRoleId)) {
-        ((metadataIdsByRoleIdAndMetadataName[sharedWithRoleId] ??= {})[
-          metadataName
-        ] ??= []).push(metadataId);
+        this.addSharedMetadataId({
+          metadataIdsBySharedWithIdAndMetadataName:
+            metadataIdsByRoleIdAndMetadataName,
+          sharedWithId: sharedWithRoleId,
+          metadataName,
+          metadataId,
+        });
       }
     }
 
@@ -57,5 +65,21 @@ export class WorkspaceMetadataShareMapCacheService extends WorkspaceCacheProvide
       metadataIdsByUserWorkspaceIdAndMetadataName,
       metadataIdsByRoleIdAndMetadataName,
     };
+  }
+
+  private addSharedMetadataId({
+    metadataIdsBySharedWithIdAndMetadataName,
+    sharedWithId,
+    metadataName,
+    metadataId,
+  }: {
+    metadataIdsBySharedWithIdAndMetadataName: MetadataShareMaps['metadataIdsByRoleIdAndMetadataName'];
+    sharedWithId: string;
+    metadataName: string;
+    metadataId: string;
+  }): void {
+    ((metadataIdsBySharedWithIdAndMetadataName[sharedWithId] ??= {})[
+      metadataName
+    ] ??= []).push(metadataId);
   }
 }

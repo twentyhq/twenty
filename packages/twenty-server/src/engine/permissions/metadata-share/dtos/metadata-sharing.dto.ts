@@ -1,6 +1,7 @@
 /* @license Enterprise */
 
 import {
+  ArgsType,
   Field,
   InputType,
   ObjectType,
@@ -19,6 +20,18 @@ export class ShareableMetadataInput {
 
   @Field(() => UUIDScalarType)
   metadataId: string;
+}
+
+@ArgsType()
+export class MetadataShareInput {
+  @Field(() => ShareableMetadataInput)
+  metadata: ShareableMetadataInput;
+
+  @Field(() => UUIDScalarType, { nullable: true })
+  sharedWithUserWorkspaceId?: string | null;
+
+  @Field(() => UUIDScalarType, { nullable: true })
+  sharedWithRoleId?: string | null;
 }
 
 @ObjectType()
