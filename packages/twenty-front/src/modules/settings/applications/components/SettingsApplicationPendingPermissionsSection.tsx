@@ -1,7 +1,6 @@
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { fromApplicationPendingPermissionsToPermissionSummaryRole } from '@/settings/applications/utils/fromApplicationPendingPermissionsToPermissionSummaryRole';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useApolloClient, useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
@@ -55,9 +54,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
   }
 
   const permissionItems = buildPermissionSummaryFromRoleManifest(
-    fromApplicationPendingPermissionsToPermissionSummaryRole(
-      pendingPermissions,
-    ),
+    pendingPermissions,
     {
       objectLabelsByUniversalIdentifier: Object.fromEntries(
         objectMetadataItems.map(({ universalIdentifier, labelPlural }) => [

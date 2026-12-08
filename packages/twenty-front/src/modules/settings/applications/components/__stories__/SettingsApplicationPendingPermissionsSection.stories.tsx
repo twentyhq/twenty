@@ -7,11 +7,7 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { PermissionFlagsDecorator } from '~/testing/decorators/PermissionFlagsDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
-import {
-  ApplicationRecordsPermission,
-  ApplicationSettingsPermission,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 const meta: Meta<typeof SettingsApplicationPendingPermissionsSection> = {
   title:
@@ -30,21 +26,28 @@ const meta: Meta<typeof SettingsApplicationPendingPermissionsSection> = {
       __typename: 'ApplicationPendingPermissions',
       recordsPermissions: {
         __typename: 'ApplicationPendingRecordsPermissions',
-        allRecords: [],
+        canReadAllRecords: false,
+        canCreateAllRecords: false,
+        canUpdateAllRecords: false,
+        canSoftDeleteAllRecords: false,
+        canDestroyAllRecords: false,
         objects: [
           {
             __typename: 'ApplicationPendingObjectRecordsPermissions',
             objectMetadataId: '20202020-0000-4000-8000-000000000001',
             objectUniversalIdentifier:
               STANDARD_OBJECTS.company.universalIdentifier,
-            recordsPermissions: [
-              ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
-              ApplicationRecordsPermission.CAN_UPDATE_ALL_RECORDS,
-            ],
+            canReadAllRecords: true,
+            canCreateAllRecords: false,
+            canUpdateAllRecords: true,
+            canSoftDeleteAllRecords: false,
+            canDestroyAllRecords: false,
           },
         ],
       },
-      settings: [ApplicationSettingsPermission.CAN_ACCESS_ALL_TOOLS],
+      canUpdateAllSettings: false,
+      canAccessAllTools: true,
+      canAccessAllAgentChatChannels: false,
       permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
     },
   },

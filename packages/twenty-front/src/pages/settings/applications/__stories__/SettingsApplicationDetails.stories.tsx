@@ -22,9 +22,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type ApplicationPendingPermissions,
-  ApplicationRecordsPermission,
   ApplicationRegistrationSourceType,
-  ApplicationSettingsPermission,
   FeatureFlagKey,
   type FindMarketplaceAppDetailQuery,
   PermissionFlagType,
@@ -612,21 +610,28 @@ export const PendingPermissionsAwaitApproval: Story = {
           __typename: 'ApplicationPendingPermissions',
           recordsPermissions: {
             __typename: 'ApplicationPendingRecordsPermissions',
-            allRecords: [],
+            canReadAllRecords: false,
+            canCreateAllRecords: false,
+            canUpdateAllRecords: false,
+            canSoftDeleteAllRecords: false,
+            canDestroyAllRecords: false,
             objects: [
               {
                 __typename: 'ApplicationPendingObjectRecordsPermissions',
                 objectMetadataId: '20202020-0000-4000-8000-000000000001',
                 objectUniversalIdentifier:
                   STANDARD_OBJECTS.company.universalIdentifier,
-                recordsPermissions: [
-                  ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
-                  ApplicationRecordsPermission.CAN_UPDATE_ALL_RECORDS,
-                ],
+                canReadAllRecords: true,
+                canCreateAllRecords: false,
+                canUpdateAllRecords: true,
+                canSoftDeleteAllRecords: false,
+                canDestroyAllRecords: false,
               },
             ],
           },
-          settings: [ApplicationSettingsPermission.CAN_ACCESS_ALL_TOOLS],
+          canUpdateAllSettings: false,
+          canAccessAllTools: true,
+          canAccessAllAgentChatChannels: false,
           permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
         },
       }),
