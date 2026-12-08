@@ -117,13 +117,24 @@ export class CoreWorkflowAccessService {
       coreWorkflowIds,
     });
 
-    const undeletableCoreWorkflow = coreWorkflows.find(
+    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+      workspaceId,
+      coreWorkflows,
+    });
+
+    const sharedCoreWorkflow = coreWorkflows.find(
       (coreWorkflow) =>
         !isPrivatableEntityVisibleToCaller({ privatableEntity: coreWorkflow }),
     );
 
-    if (isDefined(undeletableCoreWorkflow)) {
-      throw this.buildPrivateCoreWorkflowException(undeletableCoreWorkflow.id);
+    if (isDefined(sharedCoreWorkflow)) {
+      throw new WorkflowQueryValidationException(
+        `Core workflow '${sharedCoreWorkflow.id}' can only be deleted by its creator`,
+        WorkflowQueryValidationExceptionCode.FORBIDDEN,
+        {
+          userFriendlyMessage: msg`Only the workspace member who created this workflow can delete it`,
+        },
+      );
     }
 
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
@@ -272,16 +283,13 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     coreWorkflowIds: string[];
   }): Promise<void> {
-    const [inaccessibleCoreWorkflow] = await this.findInaccessibleCoreWorkflows(
-      {
+    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+      workspaceId,
+      coreWorkflows: await this.findFlatWorkflows({
         workspaceId,
         coreWorkflowIds,
-      },
-    );
-
-    if (isDefined(inaccessibleCoreWorkflow)) {
-      throw this.buildPrivateCoreWorkflowException(inaccessibleCoreWorkflow.id);
-    }
+      }),
+    });
   }
 
   async assertCoreWorkflowVersionsAreAccessibleOrThrow({
@@ -321,16 +329,21 @@ export class CoreWorkflowAccessService {
       coreWorkflowVersionIds,
     });
 
-    const inaccessibleCoreWorkflows = await this.findInaccessibleCoreWorkflows({
-      workspaceId,
-      coreWorkflowIds: [
-        ...new Set(
-          coreWorkflowVersions
-            .map(({ coreWorkflowId }) => coreWorkflowId)
-            .filter(isDefined),
-        ),
-      ],
-    });
+    const { hidden: inaccessibleCoreWorkflows } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
+        workspaceId,
+        metadataName: ShareableMetadataName.WORKFLOW,
+        privatableEntities: await this.findFlatWorkflows({
+          workspaceId,
+          coreWorkflowIds: [
+            ...new Set(
+              coreWorkflowVersions
+                .map(({ coreWorkflowId }) => coreWorkflowId)
+                .filter(isDefined),
+            ),
+          ],
+        }),
+      });
 
     const inaccessibleCoreWorkflowIds = new Set(
       inaccessibleCoreWorkflows.map(({ id }) => id),
@@ -465,29 +478,6 @@ export class CoreWorkflowAccessService {
         userFriendlyMessage: msg`Workflow not found`,
       },
     );
-  }
-
-  private async findInaccessibleCoreWorkflows({
-    workspaceId,
-    coreWorkflowIds,
-  }: {
-    workspaceId: string;
-    coreWorkflowIds: string[];
-  }): Promise<FlatWorkflow[]> {
-    const coreWorkflows = await this.findFlatWorkflows({
-      workspaceId,
-      coreWorkflowIds,
-    });
-
-    // Unknown or deleted ids stay a no-op rather than a refusal.
-    const { hidden: inaccessibleCoreWorkflows } =
-      await this.metadataShareReachService.partitionByVisibilityToCaller({
-        workspaceId,
-        metadataName: ShareableMetadataName.WORKFLOW,
-        privatableEntities: coreWorkflows,
-      });
-
-    return inaccessibleCoreWorkflows;
   }
 
   private async findFlatWorkflows({

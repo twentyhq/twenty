@@ -4,11 +4,12 @@ import { randomUUID } from 'node:crypto';
 
 import {
   activateCoreWorkflowVersion,
-  coreWorkflowGraphqlRequest,
   createCoreWorkflowVersionStep,
   createDraftFromCoreWorkflowVersion,
   deleteCoreWorkflows,
   runCoreWorkflowVersion,
+  testWorkflowCodeStep,
+  updateCoreWorkflow,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { createManualCoreWorkflowDraft } from 'test/integration/graphql/suites/workflow/utils/create-manual-core-workflow-draft.util';
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
@@ -55,50 +56,6 @@ const createActiveManualWorkflowSharedWithJony =
 
     return { coreWorkflowId, coreWorkflowVersionId };
   };
-
-const updateCoreWorkflow = ({
-  input,
-  token,
-}: {
-  input: { coreWorkflowId: string; name?: string; isPrivate?: boolean };
-  token: string;
-}) =>
-  coreWorkflowGraphqlRequest({
-    query: `
-      mutation UpdateCoreWorkflow($input: UpdateCoreWorkflowInput!) {
-        updateCoreWorkflow(input: $input) {
-          id
-        }
-      }
-    `,
-    variables: { input },
-    token,
-  });
-
-const testCodeStep = ({
-  coreWorkflowVersionId,
-  token,
-}: {
-  coreWorkflowVersionId: string;
-  token: string;
-}) =>
-  coreWorkflowGraphqlRequest({
-    query: `
-      mutation TestWorkflowCodeStep($input: TestWorkflowCodeStepInput!) {
-        testWorkflowCodeStep(input: $input) {
-          status
-        }
-      }
-    `,
-    variables: {
-      input: {
-        workflowVersionId: coreWorkflowVersionId,
-        code: 'export const main = async () => ({});',
-        payload: {},
-      },
-    },
-    token,
-  });
 
 const listCommandMenuCoreWorkflowVersionIds = async (token: string) => {
   const { data } = await findCommandMenuItems({
@@ -190,7 +147,7 @@ describe('Editing and running a private workflow shared with a member', () => {
           coreWorkflowIds: [workflow.coreWorkflowId],
           token: granteeToken,
         }),
-      ).rejects.toThrow(PRIVATE_WORKFLOW_REFUSAL);
+      ).rejects.toThrow('can only be deleted by its creator');
     });
 
     it('does not let the grantee change its privacy', async () => {
@@ -216,8 +173,9 @@ describe('Editing and running a private workflow shared with a member', () => {
           }),
         ).rejects.toThrow(PRIVATE_WORKFLOW_REFUSAL);
         await expect(
-          testCodeStep({
+          testWorkflowCodeStep({
             coreWorkflowVersionId: workflow.coreWorkflowVersionId,
+            code: 'export const main = async () => ({});',
             token: granteeToken,
           }),
         ).rejects.toThrow(PRIVATE_WORKFLOW_REFUSAL);
