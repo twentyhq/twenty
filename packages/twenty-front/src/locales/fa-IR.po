@@ -1215,7 +1215,7 @@ msgstr "{p95DurationInMs} میلی‌ثانیه"
 #. js-lingui-id: 6vVlGR
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{packageCreditsDisplay} from your credit pack, roll over"
-msgstr ""
+msgstr "{packageCreditsDisplay} از بسته اعتبار شما، انتقال به دوره بعد"
 
 #. js-lingui-id: dKtfA2
 #: src/modules/ai-chat/composer/components/AiChatParticipantMentionBar.tsx
@@ -4900,7 +4900,7 @@ msgstr "از یک مدیر بخواهید محدودیت را افزایش ده�
 #. js-lingui-id: ZXQl3D
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Ask an admin who can manage apps and roles to approve."
-msgstr ""
+msgstr "از مدیری که می‌تواند برنامه‌ها و نقش‌ها را مدیریت کند بخواهید تأیید کند."
 
 #. js-lingui-id: fy+eXl
 #: src/modules/settings/privacy/components/SettingsPrivacyAiDataPolicyCard.tsx
@@ -19629,7 +19629,7 @@ msgstr "من (شناسه کاربر)"
 #. js-lingui-id: qnNnHK
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 msgid "Me / {dynamicValueLabel}"
-msgstr ""
+msgstr "من / {dynamicValueLabel}"
 
 #. js-lingui-id: HVaz6o
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -20429,7 +20429,7 @@ msgstr "برای ذخیره باید درست باشد. نوشتنی که آن �
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "my {dynamicValueLabel}"
-msgstr ""
+msgstr "{dynamicValueLabel} من"
 
 #. js-lingui-id: OJCJh9
 #: src/pages/settings/developers/tabs/SettingsDevelopersAppsTab.tsx
@@ -24140,7 +24140,7 @@ msgstr "مجوزها"
 #. js-lingui-id: KebShn
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Permissions approved"
-msgstr ""
+msgstr "مجوزها تأیید شدند"
 
 #. js-lingui-id: JFI3iH
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -25204,7 +25204,7 @@ msgstr "خواندن و حذف {target}"
 #. js-lingui-id: 93AmKP
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
 msgid "Read and reply in all channels"
-msgstr ""
+msgstr "خواندن و پاسخ دادن در همه کانال‌ها"
 
 #. js-lingui-id: sISMBu
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
@@ -31096,7 +31096,7 @@ msgstr "نقطه‌پایان API برای ارائه‌دهنده سازگار 
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
-msgstr ""
+msgstr "برنامه تا زمانی که یک مدیر تأیید کند، با دسترسی فعلی خود به کار ادامه می‌دهد."
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -34689,7 +34689,7 @@ msgstr "نسخه"
 #. js-lingui-id: yrl6A6
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Version {version} asks for more access"
-msgstr ""
+msgstr "نسخه {version} درخواست دسترسی بیشتری دارد"
 
 #. js-lingui-id: J709SW
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -35556,7 +35556,7 @@ msgstr "محل استقرار سرور"
 #. js-lingui-id: 2OYV2V
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "Where your credits come from"
-msgstr ""
+msgstr "اعتبارهای شما از کجا می‌آیند"
 
 #. js-lingui-id: PAbCsV
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
