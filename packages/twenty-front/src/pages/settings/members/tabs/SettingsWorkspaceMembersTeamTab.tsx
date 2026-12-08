@@ -96,10 +96,13 @@ const MANAGE_MEMBERS_SECTION =
     SETTINGS_MEMBERS_SECTION_IDS.MANAGE_MEMBERS
   ];
 
-const buildMemberIdsWithMatchingRoleByTermKey = (
-  roles: RoleWithPartialMembers[],
-  searchTerms: string[],
-) =>
+const buildMemberIdsWithMatchingRoleByTermKey = ({
+  roles,
+  searchTerms,
+}: {
+  roles: RoleWithPartialMembers[];
+  searchTerms: string[];
+}) =>
   searchTerms
     .map((term) =>
       roles
@@ -131,7 +134,10 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   // A string key, since useSettingsAllRoles returns a new array every render.
   const memberIdsWithMatchingRoleByTermKey =
     canReadRoles && isNonEmptyString(normalizedDebouncedSearchFilter)
-      ? buildMemberIdsWithMatchingRoleByTermKey(roles, debouncedSearchTerms)
+      ? buildMemberIdsWithMatchingRoleByTermKey({
+          roles,
+          searchTerms: debouncedSearchTerms,
+        })
       : '';
 
   const searchServerFilter = useMemo(() => {
