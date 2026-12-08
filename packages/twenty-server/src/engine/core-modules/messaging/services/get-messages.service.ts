@@ -79,6 +79,7 @@ export class GetMessagesService {
         messageThreads,
         userWorkspaceId,
         workspaceId,
+        hiddenMessageChannelIds,
       }),
       relatedPersonIds: personIds,
     };
@@ -114,7 +115,11 @@ export class GetMessagesService {
     const [
       personIds,
       targetFilter,
-      { ownedMessageChannelIds, subjectVisibleMessageChannelIds },
+      {
+        ownedMessageChannelIds,
+        subjectVisibleMessageChannelIds,
+        hiddenMessageChannelIds,
+      },
     ] = await Promise.all([
       this.relatedPersonIdsService.getRelatedPersonIds({
         workspaceId,
@@ -139,6 +144,7 @@ export class GetMessagesService {
         searchInput,
         messageChannelIds: subjectVisibleMessageChannelIds,
         recordFilter: { targetFilter, personIds },
+        hiddenMessageChannelIds,
       });
 
     // The fallback searches only the viewer's own mailboxes, as nothing else narrows it down
@@ -148,6 +154,7 @@ export class GetMessagesService {
         searchInput,
         messageChannelIds: ownedMessageChannelIds,
         excludedMessageThreadIds: recordMessageThreads.map(({ id }) => id),
+        hiddenMessageChannelIds,
       });
 
     const recordMessageThreadIds = new Set(
@@ -158,6 +165,7 @@ export class GetMessagesService {
       messageThreads: [...recordMessageThreads, ...otherMessageThreads],
       userWorkspaceId,
       workspaceId,
+      hiddenMessageChannelIds,
     });
 
     return {
@@ -174,10 +182,12 @@ export class GetMessagesService {
     messageThreads,
     userWorkspaceId,
     workspaceId,
+    hiddenMessageChannelIds,
   }: {
     messageThreads: Parameters<typeof formatThreads>[0];
     userWorkspaceId: string;
     workspaceId: string;
+    hiddenMessageChannelIds: string[];
   }): Promise<TimelineThreadDTO[]> {
     if (messageThreads.length === 0) {
       return [];
@@ -191,6 +201,7 @@ export class GetMessagesService {
       await this.timelineMessagingService.getThreadParticipantsByThreadId(
         messageThreadIds,
         workspaceId,
+        hiddenMessageChannelIds,
       );
 
     const { threadVisibilityByThreadId, threadChannelByThreadId } =
