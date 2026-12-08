@@ -21,7 +21,7 @@ import {
   IconFilter,
   IconVariablePlus,
 } from 'twenty-ui/icon';
-import { useTheme } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 const CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET = 4;
 
@@ -102,7 +102,7 @@ export const ChartDashboardDateFilterPicker = ({
               aria-label={t`Connect dashboard filter`}
               variant="ghost"
             >
-              <IconVariablePlus />
+              <IconVariablePlus color={themeCssVariables.font.color.tertiary} />
             </IconButton>
           }
         />
