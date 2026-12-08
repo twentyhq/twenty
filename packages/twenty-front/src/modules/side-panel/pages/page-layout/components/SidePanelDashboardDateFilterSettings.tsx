@@ -121,24 +121,21 @@ export const SidePanelDashboardDateFilterSettings = () => {
         />
         <StyledWidgets role="group" aria-label={t`Used by`}>
           <span>{t`Used by`}</span>
-          {isNonEmptyArray(boundChartWidgets) ? (
-            boundChartWidgets.map(({ id, title, graphType }) => {
-              const Icon = GRAPH_TYPE_INFORMATION[graphType].icon;
+          {boundChartWidgets.map(({ id, title, graphType }) => {
+            const Icon = GRAPH_TYPE_INFORMATION[graphType].icon;
 
-              return (
-                <ListItem
-                  key={id}
-                  render={<button type="button" />}
-                  startIcon={<Icon />}
-                  onClick={() =>
-                    handleChartWidgetClick({ widgetId: id, title })
-                  }
-                >
-                  {title}
-                </ListItem>
-              );
-            })
-          ) : (
+            return (
+              <ListItem
+                key={id}
+                render={<button type="button" />}
+                startIcon={<Icon />}
+                onClick={() => handleChartWidgetClick({ widgetId: id, title })}
+              >
+                {title}
+              </ListItem>
+            );
+          })}
+          {!isNonEmptyArray(boundChartWidgets) && (
             <StyledDescription>{t`No connected widgets`}</StyledDescription>
           )}
         </StyledWidgets>

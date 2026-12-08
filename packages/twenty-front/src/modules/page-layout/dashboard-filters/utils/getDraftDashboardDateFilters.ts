@@ -4,7 +4,7 @@ import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { PageLayoutFilterType } from '~/generated-metadata/graphql';
 
 export const getDraftDashboardDateFilters = (
-  draft: DraftPageLayout,
+  draft: Pick<DraftPageLayout, 'filters' | 'dateFilterEdits' | 'tabs'>,
 ): DashboardDateFilter[] =>
   getDraftPageLayoutFilters(draft)
     .filter(({ input }) => input.type === PageLayoutFilterType.DATE)

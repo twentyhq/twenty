@@ -10,7 +10,10 @@ export const getViewerDashboardDateFilters = ({
   filters,
   overrides,
 }: {
-  filters: PageLayoutFilter[];
+  filters: Pick<
+    PageLayoutFilter,
+    'id' | 'label' | 'icon' | 'type' | 'position' | 'bindings' | 'defaultValue'
+  >[];
   overrides: DashboardFilterOverrides;
 }): DashboardDateFilter[] =>
   filters

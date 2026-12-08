@@ -19,6 +19,8 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconCalendarEvent } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+const CHART_DASHBOARD_DATE_FILTER_CHIP_MAX_WIDTH = 220;
+
 const StyledValue = styled.div`
   align-items: center;
   background-color: ${themeCssVariables.background.transparent.lighter};
@@ -116,7 +118,7 @@ export const ChartDashboardDateFilterRule = ({
       <StyledValue>
         <BaseChip
           label={filterLabel}
-          maxWidth={220}
+          maxWidth={CHART_DASHBOARD_DATE_FILTER_CHIP_MAX_WIDTH}
           onRemove={() =>
             setChartDashboardDateFilterBinding({
               filterId,

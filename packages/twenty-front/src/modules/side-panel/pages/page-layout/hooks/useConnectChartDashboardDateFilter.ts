@@ -26,14 +26,16 @@ export const useConnectChartDashboardDateFilter = () => {
   }) => {
     closeDropdown(dropdownId);
 
-    if (filterId !== selectedFilterId) {
-      if (isDefined(selectedFilterId)) {
-        setChartDashboardDateFilterBinding({
-          filterId: selectedFilterId,
-          fieldMetadataId: null,
-        });
-      }
+    const isAnotherFilter = filterId !== selectedFilterId;
 
+    if (isAnotherFilter && isDefined(selectedFilterId)) {
+      setChartDashboardDateFilterBinding({
+        filterId: selectedFilterId,
+        fieldMetadataId: null,
+      });
+    }
+
+    if (isAnotherFilter) {
       setChartDashboardDateFilterBinding({ filterId, fieldMetadataId, label });
     }
 

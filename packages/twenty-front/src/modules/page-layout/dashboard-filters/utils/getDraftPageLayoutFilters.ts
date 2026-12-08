@@ -5,7 +5,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { PageLayoutFilterType } from '~/generated-metadata/graphql';
 
 export const getDraftPageLayoutFilters = (
-  draft: DraftPageLayout,
+  draft: Pick<DraftPageLayout, 'filters' | 'dateFilterEdits' | 'tabs'>,
 ): DraftPageLayoutFilter[] => {
   const savedFilters = draft.filters ?? [];
   const edits = draft.dateFilterEdits ?? {};

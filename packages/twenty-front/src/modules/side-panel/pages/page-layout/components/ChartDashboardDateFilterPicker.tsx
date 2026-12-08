@@ -21,6 +21,8 @@ import {
 } from 'twenty-ui/icon';
 import { useTheme } from 'twenty-ui/theme';
 
+const CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET = 4;
+
 type ChartDashboardDateFilterPickerProps = {
   dropdownId: string;
   fieldMetadataId: string;
@@ -83,7 +85,7 @@ export const ChartDashboardDateFilterPicker = ({
         </Dropdown.Trigger>
         <DropdownContent
           align="end"
-          sideOffset={4}
+          sideOffset={CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET}
           width={GenericDropdownContentWidth.ExtraLarge}
         >
           <Dropdown.Page id="root">
