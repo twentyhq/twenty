@@ -689,7 +689,7 @@ msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} はあなたのアカウントにアクセスできなくなりました"
 
 #. js-lingui-id: TVseJQ
-#: src/modules/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs.ts
+#: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
 msgstr "{applicationName}: {settingsMenuItemTitle}"
 
@@ -809,7 +809,7 @@ msgstr "{objectLabel} 上の {count}"
 #. js-lingui-id: giedSz
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{count} recipients"
-msgstr ""
+msgstr "{count} 人の受信者"
 
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
@@ -1317,7 +1317,7 @@ msgstr "{remainingDraftCount, plural, =0 {この下書きの後に下書きは�
 #. js-lingui-id: KhH13M
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
-msgstr ""
+msgstr "{removedChips} 件を削除しました。"
 
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
@@ -1418,7 +1418,7 @@ msgstr "{seconds} 秒"
 #. js-lingui-id: QZl82y
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{selectedChips} selected. Press Backspace to remove."
-msgstr ""
+msgstr "{selectedChips} 件を選択しました。削除するには Backspace キーを押してください。"
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -4423,6 +4423,7 @@ msgid "App deleted successfully"
 msgstr "アプリが正常に削除されました"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "アプリイベント"
@@ -26011,7 +26012,7 @@ msgstr "{0} 件のナビゲーションメニュー項目を削除しますか�
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 msgid "Remove {assistantName}"
-msgstr ""
+msgstr "{assistantName} を削除"
 
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
@@ -27251,7 +27252,7 @@ msgid "Save or cancel dashboard changes before editing the layout."
 msgstr "レイアウトを編集する前に、ダッシュボードの変更を保存するか取り消してください。"
 
 #. js-lingui-id: haaI+P
-#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
+#: src/modules/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Save settings"
 msgstr "設定を保存"
@@ -31389,7 +31390,7 @@ msgstr "指定した小数点以下の桁数に丸められた数値。"
 #. js-lingui-id: EuJ6FX
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
 msgid "The options could not be loaded"
-msgstr ""
+msgstr "オプションを読み込めませんでした"
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx

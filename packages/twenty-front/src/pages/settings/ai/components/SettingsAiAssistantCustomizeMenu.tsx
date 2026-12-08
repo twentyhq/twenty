@@ -3,7 +3,7 @@ import {
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   type AiChatAssistantProfile,
 } from 'twenty-shared/ai';
-import { AssistantAvatar } from 'twenty-ui/components/data-display';
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
   IconColorSwatch,
