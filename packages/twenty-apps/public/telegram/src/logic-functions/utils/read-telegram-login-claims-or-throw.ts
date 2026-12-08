@@ -1,4 +1,4 @@
-import { isNonEmptyString, isNumber, isObject } from '@sniptt/guards';
+import { isNonEmptyString, isNumber, isObject, isString } from '@sniptt/guards';
 
 import { TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME } from 'src/constants/telegram-login-client-id-server-variable-name';
 import { TELEGRAM_LOGIN_ISSUER } from 'src/constants/telegram-login-issuer';
@@ -12,14 +12,9 @@ type TelegramLoginAccount = {
 
 const decodeClaimsOrThrow = (idToken: string): TelegramLoginClaims => {
   const [, encodedClaims] = idToken.split('.');
-
-  if (!isNonEmptyString(encodedClaims)) {
-    throw new Error('Telegram returned a malformed id_token');
-  }
-
-  const claims: unknown = JSON.parse(
-    Buffer.from(encodedClaims, 'base64url').toString('utf8'),
-  );
+  const claims: unknown = isNonEmptyString(encodedClaims)
+    ? JSON.parse(Buffer.from(encodedClaims, 'base64url').toString('utf8'))
+    : undefined;
 
   if (!isObject(claims)) {
     throw new Error('Telegram returned a malformed id_token');
@@ -28,7 +23,6 @@ const decodeClaimsOrThrow = (idToken: string): TelegramLoginClaims => {
   return claims;
 };
 
-// OpenID Connect allows aud to be a list, and Telegram documents its client id as a number.
 const isAudienceClientId = ({
   audience,
   clientId,
@@ -38,11 +32,10 @@ const isAudienceClientId = ({
 }): boolean =>
   (Array.isArray(audience) ? audience : [audience]).some(
     (audienceEntry) =>
-      (isNonEmptyString(audienceEntry) || isNumber(audienceEntry)) &&
+      (isString(audienceEntry) || isNumber(audienceEntry)) &&
       String(audienceEntry) === clientId,
   );
 
-// Twenty receives the id_token straight from Telegram's token endpoint, so only its claims are checked.
 export const readTelegramLoginClaimsOrThrow = (
   idToken: string | undefined,
 ): TelegramLoginAccount => {
