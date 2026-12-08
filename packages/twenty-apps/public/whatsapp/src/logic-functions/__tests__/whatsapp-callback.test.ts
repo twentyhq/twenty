@@ -3,8 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getUnipileAccount: vi.fn(),
   getUnipileUser: vi.fn(),
+  kvGet: vi.fn(),
   updateAccount: vi.fn(),
 }));
+
+vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
 
 vi.mock('@unipile/sdk', () => ({
   UnipileAccounts: class {
@@ -57,6 +60,47 @@ describe('whatsappCallbackHandler', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('refuses a number Unipile reports as connected in another workspace', async () => {
+    mocks.kvGet.mockResolvedValue('other-workspace-id');
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_existing',
+          },
+        },
+        context,
+      ),
+    ).rejects.toThrow(
+      'This WhatsApp account is already connected in another workspace. Disconnect it there to connect it here.',
+    );
+    expect(mocks.kvGet).toHaveBeenCalledExactlyOnceWith(
+      'unipile-account:acc_existing',
+      { scope: 'SERVER' },
+    );
+    expect(mocks.getUnipileAccount).not.toHaveBeenCalled();
+  });
+
+  it('reports the Unipile error when the number is already connected in this workspace', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_existing',
+          },
+        },
+        context,
+      ),
+    ).rejects.toThrow('Account already exists: acc_existing');
   });
 
   it('names the connection after the account when Unipile gives it a name', async () => {
