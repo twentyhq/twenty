@@ -14,6 +14,7 @@ export const useNavigationDrawerTabOverflow = ({
   isExpanded,
   isLayoutCustomizationModeEnabled,
   isCustomizableSidebarEnabled,
+  isHomeNavigationMenuTabHidden,
 }: {
   drawerTabs: NavigationDrawerTabOption[];
   navigationMenuTabs: NamedNavigationMenuItem[];
@@ -21,6 +22,7 @@ export const useNavigationDrawerTabOverflow = ({
   isExpanded: boolean;
   isLayoutCustomizationModeEnabled: boolean;
   isCustomizableSidebarEnabled: boolean;
+  isHomeNavigationMenuTabHidden: boolean;
 }) => {
   const switcherRef = useRef<HTMLDivElement>(null);
   const [switcherWidth, setSwitcherWidth] = useState<number | null>(null);
@@ -49,7 +51,12 @@ export const useNavigationDrawerTabOverflow = ({
   const isAddTabButtonShown =
     isLayoutCustomizationModeEnabled && isCustomizableSidebarEnabled;
   const fixedItemCount = drawerTabs.filter(
-    ({ tab }) => tab !== NAVIGATION_DRAWER_TABS.SETTINGS,
+    ({ tab }) =>
+      tab !== NAVIGATION_DRAWER_TABS.SETTINGS &&
+      !(
+        tab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
+        isHomeNavigationMenuTabHidden
+      ),
   ).length;
   const overflowableItemCount =
     navigationMenuTabs.length +

@@ -1,0 +1,69 @@
+---
+title: ChipLink
+description: Mostra un link come un chip arrotondato compatto, ad esempio un indirizzo email, un numero di telefono o un sito web.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import ChipLinkReference from '/snippets/ui/generated/components/data-display/chip-link.mdx';
+
+## Panoramica
+
+`ChipLink` visualizza un collegamento come un [Chip](/it/ui/primitives/data-display/chip) arrotondato con contorno. Usalo per i valori di contatto e i siti web mostrati in tabelle, schede e righe di record.
+
+<StoryEmbed storyId="ui-data-display-chiplink--display" title="Esempio di collegamento Chip" height={80} />
+
+## Utilizzo
+
+```tsx
+import { ChipLink } from 'twenty-ui/components/data-display';
+
+export const ContactEmail = () => (
+  <ChipLink href="mailto:sarah.miller@initech.com">
+    sarah.miller@initech.com
+  </ChipLink>
+);
+```
+
+L'applicazione crea la destinazione e l'etichetta: URL `mailto:` e `tel:`, numeri di telefono formattati ed etichette di siti web abbreviate. Il chip si limita a visualizzarli.
+
+Un'etichetta vuota o mancante non visualizza nulla, quindi puoi eseguire il mapping sui valori facoltativi senza filtrarli prima.
+
+## Elenchi di collegamenti
+
+Inserisci più chip in un [OverflowingList](/it/ui/components/layout/overflowing-list) per comprimere quelli che non entrano.
+
+<StoryEmbed storyId="ui-data-display-chiplink--in-overflowing-list" title="Collegamenti Chip in un elenco con overflow" height={100} />
+
+```tsx
+import { ChipLink, OverflowingList } from 'twenty-ui/components';
+
+type Phone = { uri: string; label: string };
+
+export const ContactPhones = ({ phones }: { phones: Phone[] }) => (
+  <OverflowingList showOverflowCount overflowLabel="Show all phone numbers">
+    {phones.map((phone) => (
+      <ChipLink key={phone.uri} href={phone.uri} dir="ltr">
+        {phone.label}
+      </ChipLink>
+    ))}
+  </OverflowingList>
+);
+```
+
+## Comportamento
+
+I collegamenti si aprono in una nuova scheda con `rel="noopener noreferrer"`. Alle destinazioni senza schema viene aggiunto `https://`. I protocolli non sicuri come `javascript:` visualizzano il chip senza un `href`.
+
+I clic smettono di propagarsi, quindi un chip all'interno di una riga o cella selezionabile apre il collegamento senza selezionare anche la riga. `onClick` continua a essere eseguito; chiamalo `preventDefault()` al suo interno per gestire autonomamente la destinazione, ad esempio per copiarla.
+
+`dir` usa per impostazione predefinita `auto` e si applica al chip e alla sua etichetta. Passa `dir="ltr"` per i numeri di telefono e altri valori che devono mantenere il loro ordine nei layout da destra a sinistra. Le etichette lunghe vengono troncate con puntini di sospensione senza un tooltip.
+
+Gli attributi nativi dell'ancora, `className`, `style` e `ref` sono destinati al collegamento. `render` può sostituirlo, ad esempio con un collegamento del router.
+
+## Props
+
+<ChipLinkReference />
+
+<PageBanner illustration="dashboards" />

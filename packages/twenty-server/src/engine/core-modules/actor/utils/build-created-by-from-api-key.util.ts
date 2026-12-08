@@ -3,7 +3,7 @@ import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
 
 type BuildCreatedByFromApiKeyArgs = {
-  apiKey: FlatApiKey;
+  apiKey: Pick<FlatApiKey, 'id' | 'name'>;
 };
 export const buildCreatedByFromApiKey = ({
   apiKey,
@@ -11,5 +11,5 @@ export const buildCreatedByFromApiKey = ({
   source: FieldActorSource.API,
   name: apiKey.name,
   workspaceMemberId: null,
-  context: {},
+  context: { apiKeyId: apiKey.id },
 });

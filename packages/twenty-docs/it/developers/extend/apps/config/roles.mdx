@@ -354,6 +354,65 @@ Note:
 
 Il ruolo dell'applicazione è ciò che un workspace esamina quando installa la tua app, quindi deve coprire tutto ciò che l'app stessa può fare. Qualsiasi ruolo assegnato a un agente tramite `roleUniversalIdentifier` in `defineAgent()` non deve concedere più del ruolo dell'applicazione: nessuna azione su oggetti, accesso ai campi, flag di autorizzazione o ambito a livello di riga che il ruolo dell'applicazione non possiede. In caso contrario, la compilazione non riesce e viene visualizzato un errore che elenca le concessioni in eccesso. I ruoli che l'applicazione personalizzata dello spazio di lavoro fornisce per i membri dello spazio di lavoro o le chiavi API non sono soggetti a questa regola, poiché l'app non viene mai eseguita con essi. Il controllo richiede il ruolo dell'applicazione nel codice sorgente della tua app, quindi viene ignorato quando il ruolo predefinito è definito altrove.
 
+## Modifiche alle autorizzazioni durante l'aggiornamento
+
+Quando uno spazio di lavoro aggiorna un'app installata dal marketplace, la nuova versione non ottiene subito tutto ciò che richiede il suo [ruolo funzione predefinito](#the-default-function-role):
+
+* Le autorizzazioni più ristrette e l'accesso agli oggetti definiti dall'app stessa vengono applicati immediatamente.
+* Tutto ciò che è più ampio attende finché un membro dello spazio di lavoro con le autorizzazioni **App dello spazio di lavoro** e **Ruoli** non lo approva: accesso ad altri oggetti, una concessione "tutti i record", un'impostazione come `canAccessAllTools` o un nuovo flag di autorizzazione.
+
+L'aggiornamento stesso non viene mai bloccato, inclusi gli aggiornamenti automatici, e non viene approvato nulla automaticamente. Finché nessuno approva, l'app continua a funzionare con l'accesso che aveva già. Una prima installazione e un'app sincronizzata con `twenty app dev` ottengono ciò che richiede il loro ruolo.
+
+### Verificare prima di usare il nuovo accesso
+
+Un'app legge ciò che è ancora in attesa con il proprio token, tramite `findOneApplication`. `pendingPermissions` elenca ciò che un'approvazione aggiungerebbe ed è `null` quando viene concesso tutto ciò che richiede il ruolo:
+
+* `recordsPermissions.allRecords`: concessioni per ogni oggetto, come `CAN_READ_ALL_RECORDS`.
+* `recordsPermissions.objects`: concessioni per un oggetto, identificate da `objectUniversalIdentifier`.
+* `settings`: `CAN_UPDATE_ALL_SETTINGS`, `CAN_ACCESS_ALL_TOOLS` o `CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS`.
+* `permissionFlagUniversalIdentifiers`: flag di autorizzazione.
+
+Verificalo prima che una funzionalità utilizzi ciò che richiede una nuova versione e mantieni disattivata la funzionalità finché non viene approvata:
+
+```ts src/utils/is-opportunity-access-pending.ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
+
+const APPLICATION_UNIVERSAL_IDENTIFIER = '39783023-bcac-41e3-b0d2-ff1944d8465d';
+
+export const isOpportunityAccessPending = async (): Promise<boolean> => {
+  const { findOneApplication } = await new MetadataApiClient().query({
+    findOneApplication: {
+      __args: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
+      pendingPermissions: {
+        recordsPermissions: {
+          allRecords: true,
+          objects: { objectUniversalIdentifier: true },
+        },
+      },
+    },
+  });
+
+  const recordsPermissions =
+    findOneApplication.pendingPermissions?.recordsPermissions;
+
+  return (
+    (recordsPermissions?.allRecords.length ?? 0) > 0 ||
+    (recordsPermissions?.objects ?? []).some(
+      ({ objectUniversalIdentifier }) =>
+        objectUniversalIdentifier ===
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier,
+    )
+  );
+};
+```
+
+Quando restituisce `true`, ignora la funzionalità e comunica all'utente che un amministratore dello spazio di lavoro deve approvare le nuove autorizzazioni dell'app. Una chiamata che richiede un accesso che non è ancora stato concesso all'app non riesce e restituisce un errore `FORBIDDEN`: gestiscila allo stesso modo.
+
+### Hook di installazione
+
+Durante un aggiornamento, un [hook post-installazione](/it/developers/extend/apps/config/install-hooks) che imposta `shouldRunOnVersionUpgrade: true` viene eseguito prima che chiunque possa approvare. Non deve dipendere dall'accesso richiesto dalla nuova versione: sposta quel lavoro a un'esecuzione successiva, quando `pendingPermissions` è `null`.
+
 ## Migliori Pratiche
 
 * Iniziare dal ruolo impalcato, poi progressivamente limitarlo — le sovvenzioni di default leggere, aggiorna e cancella l'accesso su ogni oggetto, che raramente è quello che vuoi in produzione.

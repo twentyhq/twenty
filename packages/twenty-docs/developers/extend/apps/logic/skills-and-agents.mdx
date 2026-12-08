@@ -36,7 +36,7 @@ export default defineSkill({
 ```
 
 Key points:
-- `name` is a unique identifier string for the skill (kebab-case recommended).
+- `name` is a unique identifier for the skill: lowercase letters, digits and single hyphens (`sales-outreach`), up to 64 characters. The build and `twenty app apply` reject any other name, since MCP clients only load skills named this way.
 - `label` is the human-readable display name shown in the UI.
 - `content` contains the skill instructions — this is the text the AI agent uses.
 - `icon` (optional) sets the icon displayed in the UI.

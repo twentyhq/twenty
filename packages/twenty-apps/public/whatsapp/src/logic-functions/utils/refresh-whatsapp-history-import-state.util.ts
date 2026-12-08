@@ -21,6 +21,8 @@ import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-impo
 
 const WHATSAPP_HISTORY_IMPORT_MAX_RECOVERIES = 3;
 
+const JOB_FAILURE_HANDLER_JOB_ID_SUFFIX = '.on-failure';
+
 const STALLED_ERROR = {
   code: 'STALLED' as const,
   message: 'The import stopped making progress.',
@@ -69,6 +71,9 @@ const getPlanningError = async (
     : undefined;
 };
 
+const getJobStatuses = async (jobIds: string[]): Promise<JobStatusResult[]> =>
+  jobIds.length > 0 ? getJobs(jobIds) : [];
+
 const failChat = async ({
   run,
   chatId,
@@ -103,9 +108,8 @@ const checkImportingChat = async ({
     return failChat({ run, chatId, error: STALLED_ERROR });
   }
 
-  const job = jobStatusById.get(
-    getWhatsappHistoryImportChatJobId(progress.job),
-  );
+  const jobId = getWhatsappHistoryImportChatJobId(progress.job);
+  const job = jobStatusById.get(jobId);
 
   if (job?.state === 'FAILED') {
     return failChat({
@@ -117,6 +121,34 @@ const checkImportingChat = async ({
 
   if (isDefined(job) && job.state !== 'COMPLETED') {
     return progress;
+  }
+
+  const failureHandlerJob = jobStatusById.get(
+    `${jobId}${JOB_FAILURE_HANDLER_JOB_ID_SUFFIX}`,
+  );
+
+  if (isDefined(failureHandlerJob)) {
+    // A job that failed without a retry left ends COMPLETED, and its onJobFailure would mark FAILED an attempt queued before it has run
+    if (
+      failureHandlerJob.state !== 'COMPLETED' &&
+      failureHandlerJob.state !== 'FAILED'
+    ) {
+      return progress;
+    }
+
+    // The handler may have settled the conversation after its progress was read
+    const latestProgress = await getWhatsappHistoryImportChatProgress({
+      ...run,
+      chatId,
+    });
+
+    if (
+      latestProgress?.status !== 'IMPORTING' ||
+      !isDefined(latestProgress.job) ||
+      getWhatsappHistoryImportChatJobId(latestProgress.job) !== jobId
+    ) {
+      return latestProgress ?? progress;
+    }
   }
 
   const recoveryCount = (progress.recoveryCount ?? 0) + 1;
@@ -155,10 +187,18 @@ const getChatProgresses = async ({
       ? [getWhatsappHistoryImportChatJobId(progress.job)]
       : [],
   );
+  const jobStatuses = await getJobStatuses(importingJobIds);
+  const failureHandlerJobIds = jobStatuses.flatMap((job) =>
+    job.state === 'COMPLETED'
+      ? [`${job.jobId}${JOB_FAILURE_HANDLER_JOB_ID_SUFFIX}`]
+      : [],
+  );
+  const failureHandlerJobStatuses = await getJobStatuses(failureHandlerJobIds);
   const jobStatusById = new Map(
-    (importingJobIds.length > 0 ? await getJobs(importingJobIds) : []).map(
-      (job) => [job.jobId, job],
-    ),
+    [...jobStatuses, ...failureHandlerJobStatuses].map((job) => [
+      job.jobId,
+      job,
+    ]),
   );
 
   return Promise.all(

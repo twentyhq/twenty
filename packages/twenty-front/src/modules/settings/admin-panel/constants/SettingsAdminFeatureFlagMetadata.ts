@@ -86,10 +86,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Widget visibility rule tree`,
     description: msg`Read the visibility rule of page layout widgets from its tree form only. Enabled after the workspace upgrade copies the stored rules.`,
   },
-  [FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED]: {
-    label: msg`Inbox object names`,
-    description: msg`Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand.`,
-  },
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: {
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
@@ -105,5 +101,9 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
     label: msg`MCP Apps`,
     description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
+  },
+  [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
+    label: msg`Metadata sharing`,
+    description: msg`Let creators share their private workflows with other members.`,
   },
 };

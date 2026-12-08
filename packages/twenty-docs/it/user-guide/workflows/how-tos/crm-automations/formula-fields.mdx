@@ -1,13 +1,17 @@
 ---
 title: Campi formula
-description: Crea campi formula usando i flussi di lavoro finché il supporto nativo non sarà disponibile.
+description: Calcola i valori dei campi con workflow quando un campo formula nativo non è sufficiente.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Panoramica
 
-Venti non supportano ancora i campi di formula nativi (arrivando nel 2026), ma puoi ottenere lo stesso risultato usando i flussi di lavoro. Questa soluzione alternativa consente di calcolare e compilare automaticamente i valori dei campi — dalle semplici concatenazioni alla logica aziendale più complessa.
+<Tip>
+Twenty ora dispone di campi formula nativi, disponibili in Accesso anticipato. Attiva **Campi formula** in **Impostazioni → Community → Funzionalità** (consulta [Impostazioni della community](/it/user-guide/settings/capabilities/community-settings)), quindi aggiungi una formula nella sezione **Formula** delle impostazioni di un campo. Usa le formule native quando possibile: restano aggiornate senza un workflow.
+</Tip>
+
+I workflow restano utili quando un calcolo richiede più di quanto possa fare una formula, ad esempio chiamare un'API esterna, scrivere in un altro record o eseguire codice personalizzato. Questa pagina mostra come calcolare e compilare i valori dei campi con workflow, dalle semplici concatenazioni alla logica aziendale più complessa.
 
 ## Casi d'Uso Comuni
 

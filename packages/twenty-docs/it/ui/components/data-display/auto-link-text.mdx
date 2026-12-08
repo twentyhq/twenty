@@ -1,0 +1,44 @@
+---
+title: Testo con collegamento automatico
+description: Visualizza testo semplice con i relativi URL trasformati in collegamenti.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import AutoLinkTextReference from '/snippets/ui/generated/components/data-display/auto-link-text.mdx';
+
+## Panoramica
+
+`AutoLinkText` visualizza il testo inserito dall'utente e trasforma in un collegamento ogni URL `http` o `https` presente. Usalo per descrizioni, note e altro testo libero.
+
+<StoryEmbed storyId="ui-data-display-autolinktext--display" title="Esempio di testo con collegamenti automatici" height={100} />
+
+## Utilizzo
+
+```tsx
+import { AutoLinkText } from 'twenty-ui/components/data-display';
+
+export const MeetingDescription = () => (
+  <AutoLinkText>
+    Kickoff notes are at https://twenty.com/docs and the agenda is in the
+    invite.
+  </AutoLinkText>
+);
+```
+
+Passa il testo come stringa. Il testo vuoto non esegue alcun rendering.
+
+## Comportamento
+
+La punteggiatura finale, come un punto o una parentesi di chiusura, rimane fuori dal collegamento e gli URL racchiusi tra parentesi angolari vengono riconosciuti. Il testo non viene mai analizzato come HTML.
+
+I collegamenti si aprono in una nuova scheda con `rel="noopener noreferrer"` e utilizzano il colore di accento. I clic su un collegamento interrompono la propagazione, quindi il testo può trovarsi all'interno di una riga selezionabile.
+
+L'elemento radice è uno `span` inline, quindi il testo segue la tipografia, l'andata a capo e il troncamento circostanti. Gli attributi nativi, `className`, `style` e `ref` sono applicati a esso.
+
+## Props
+
+<AutoLinkTextReference />
+
+<PageBanner illustration="dashboards" />

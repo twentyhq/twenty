@@ -80,6 +80,8 @@ const MAX_LOCAL_ENTRIES_BY_KEY_NAME = new Map<string, number>([
 type CacheDataType = WorkspaceCacheDataMap[WorkspaceCacheKeyName];
 type StoredCacheDataType = WorkspaceCacheStoredDataMap[WorkspaceCacheKeyName];
 
+export type WorkspaceCacheReadOptions = { checkFreshness: boolean };
+
 type CacheEntriesResult = {
   data: Partial<WorkspaceCacheDataMap>;
   hashes: Partial<Record<WorkspaceCacheKeyName, string>>;
@@ -223,10 +225,15 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
 
   public async getOrRecompute<
     const K extends WorkspaceCacheOrDerivedCacheKeyName[],
-  >(workspaceId: string, cacheKeyNames: K): Promise<WorkspaceCacheResult<K>> {
+  >(
+    workspaceId: string,
+    cacheKeyNames: K,
+    options?: WorkspaceCacheReadOptions,
+  ): Promise<WorkspaceCacheResult<K>> {
     const { data } = await this.getOrRecomputeWithHashes(
       workspaceId,
       cacheKeyNames,
+      options,
     );
 
     return data;
@@ -237,12 +244,14 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
   >(
     workspaceId: string,
     cacheKeyNames: K,
+    options?: WorkspaceCacheReadOptions,
   ): Promise<WorkspaceCacheResultWithHashes<K>> {
     this.assertValidCacheParameters(workspaceId, cacheKeyNames);
 
     const providerEntries = await this.getOrRecomputeProviderEntries(
       workspaceId,
       this.getSourceCacheKeyNames(cacheKeyNames),
+      options?.checkFreshness,
     );
 
     if (!cacheKeyNames.some(isWorkspaceDerivedCacheKeyName)) {
@@ -314,61 +323,74 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
   private async getOrRecomputeProviderEntries(
     workspaceId: string,
     cacheKeyNames: WorkspaceCacheKeyName[],
+    checkFreshness = false,
   ): Promise<CacheEntriesResult> {
     const memoKey =
       `${workspaceId}-${[...cacheKeyNames].sort().join(',')}` as const;
 
+    const loadEntries = async (): Promise<CacheEntriesResult> => {
+      const { freshKeys, staleKeys } = checkFreshness
+        ? { freshKeys: [], staleKeys: cacheKeyNames }
+        : this.checkLocalTTL(workspaceId, cacheKeyNames);
+      const freshEntries = this.getFromLocalCache(workspaceId, freshKeys);
+
+      if (staleKeys.length === 0) {
+        return freshEntries;
+      }
+
+      const {
+        validatedEntries,
+        keysNeedingDataFromRedis,
+        keysNeedingRecompute,
+      } = await this.validateLocalHashAgainstRedisHash(workspaceId, staleKeys);
+
+      const hasStaleSnapshot = staleKeys.some(
+        (keyName) =>
+          !isDefined(validatedEntries.hashes[keyName]) &&
+          (checkFreshness ||
+            this.localCache.has(this.buildCacheKey(workspaceId, keyName))),
+      );
+
+      const { redisEntries, missingInRedis } = await this.fetchDataFromRedis(
+        workspaceId,
+        keysNeedingDataFromRedis,
+      );
+
+      const recomputedEntries = await this.recomputeDataFromProvider({
+        workspaceId,
+        keysToRecompute: [...keysNeedingRecompute, ...missingInRedis],
+      });
+
+      if (hasStaleSnapshot) {
+        // Other memoized key combinations can still contain the old version.
+        await this.memoizer.clearKeys(`${workspaceId}-`);
+      } else if (!checkFreshness && recomputedEntries.hasUnpublishedEntries) {
+        await this.memoizer.clearKey(memoKey);
+      }
+
+      return {
+        data: {
+          ...freshEntries.data,
+          ...validatedEntries.data,
+          ...redisEntries.data,
+          ...recomputedEntries.data,
+        },
+        hashes: {
+          ...freshEntries.hashes,
+          ...validatedEntries.hashes,
+          ...redisEntries.hashes,
+          ...recomputedEntries.hashes,
+        },
+      };
+    };
+
+    if (checkFreshness) {
+      return loadEntries();
+    }
+
     const result = await this.memoizer.memoizePromiseAndExecute(
       memoKey,
-      async () => {
-        const { freshKeys, staleKeys } = this.checkLocalTTL(
-          workspaceId,
-          cacheKeyNames,
-        );
-        const freshEntries = this.getFromLocalCache(workspaceId, freshKeys);
-
-        if (staleKeys.length === 0) {
-          return freshEntries;
-        }
-
-        const {
-          validatedEntries,
-          keysNeedingDataFromRedis,
-          keysNeedingRecompute,
-        } = await this.validateLocalHashAgainstRedisHash(
-          workspaceId,
-          staleKeys,
-        );
-
-        const { redisEntries, missingInRedis } = await this.fetchDataFromRedis(
-          workspaceId,
-          keysNeedingDataFromRedis,
-        );
-
-        const recomputedEntries = await this.recomputeDataFromProvider({
-          workspaceId,
-          keysToRecompute: [...keysNeedingRecompute, ...missingInRedis],
-        });
-
-        if (recomputedEntries.hasUnpublishedEntries) {
-          await this.memoizer.clearKey(memoKey);
-        }
-
-        return {
-          data: {
-            ...freshEntries.data,
-            ...validatedEntries.data,
-            ...redisEntries.data,
-            ...recomputedEntries.data,
-          },
-          hashes: {
-            ...freshEntries.hashes,
-            ...validatedEntries.hashes,
-            ...redisEntries.hashes,
-            ...recomputedEntries.hashes,
-          },
-        };
-      },
+      loadEntries,
     );
 
     return result as CacheEntriesResult;

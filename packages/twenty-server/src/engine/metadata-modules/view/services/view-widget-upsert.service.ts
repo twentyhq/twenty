@@ -553,6 +553,7 @@ export class ViewWidgetUpsertService {
         relationTargetFieldMetadataUniversalIdentifier: null,
         universalRelationScope: null,
         label: null,
+        conditionalAvailability: null,
         overrides: null,
         universalOverrides: null,
         isActive: true,

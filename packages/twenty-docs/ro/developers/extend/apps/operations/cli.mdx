@@ -156,10 +156,11 @@ Rulați o funcție logică implementată fără a o declanșa printr-o rută, un
 twenty app exec --name create-new-post-card
 twenty app exec --name create-new-post-card --payload '{"name": "Hello"}'
 
-# Install and uninstall hooks
+# Install, uninstall and permissions approval hooks
 twenty app exec --post-install
 twenty app exec --pre-install
 twenty app exec --uninstall-hook
+twenty app exec --permissions-approval
 ```
 
 Funcțiile executate necesită permisiuni de conectare la browser și **Aplicații Spațiu de lucru** și **Fluxuri de lucru**. Cheile API nu le pot executa.

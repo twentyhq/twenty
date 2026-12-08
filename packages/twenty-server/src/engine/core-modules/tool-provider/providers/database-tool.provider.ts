@@ -45,6 +45,7 @@ import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { buildDatabaseCrudToolName } from 'src/engine/core-modules/tool-provider/utils/build-database-crud-tool-name.util';
 import { buildExplicitObjectPermissionByObjectId } from 'src/engine/core-modules/tool-provider/utils/build-explicit-object-permission-by-object-id.util';
 import { getDatabaseCrudToolFlatObjects } from 'src/engine/core-modules/tool-provider/utils/get-database-crud-tool-flat-objects.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -366,7 +367,6 @@ export class DatabaseToolProvider implements ToolProvider {
 
     const resolveRelationTargets = this.buildRelationTargetsResolver({
       flatObjects: allFlatObjects,
-      resolveFields,
       principals,
       isReadExplicitlyGranted: (objectMetadataId) =>
         !requireExplicitObjectGrants ||
@@ -432,14 +432,17 @@ export class DatabaseToolProvider implements ToolProvider {
         isSystem: flatObject.isSystem,
       };
       const snakePlural = camelToSnakeCase(flatObject.namePlural);
-      const snakeSingular = camelToSnakeCase(flatObject.nameSingular);
       const availableTools = DATABASE_CRUD_TOOL_SPEC_ENTRIES.filter(
         ([, spec]) => spec.isAvailable(objectAccess),
       )
         .map(([operation, spec]) => ({
           operation: operation as DatabaseCrudOperation,
           spec,
-          name: `${operation}_${spec.isPlural ? snakePlural : snakeSingular}`,
+          name: buildDatabaseCrudToolName({
+            operation: operation as DatabaseCrudOperation,
+            nameSingular: flatObject.nameSingular,
+            namePlural: flatObject.namePlural,
+          }),
         }))
         .filter(({ name }) => !isDefined(toolNames) || toolNames.has(name));
 
@@ -559,12 +562,10 @@ export class DatabaseToolProvider implements ToolProvider {
   // Relation filters expose the target's fields, so only targets the role can read are offered
   private buildRelationTargetsResolver({
     flatObjects,
-    resolveFields,
     principals,
     isReadExplicitlyGranted,
   }: {
     flatObjects: FlatObjectMetadata[];
-    resolveFields: (flatObject: FlatObjectMetadata) => FlatFieldMetadata[];
     principals: PermissionsPrincipalsWithRolesContext;
     isReadExplicitlyGranted: (objectMetadataId: string) => boolean;
   }): (
@@ -587,20 +588,12 @@ export class DatabaseToolProvider implements ToolProvider {
 
       const relationTargetEntries = await Promise.all(
         [...targetFlatObjects].map(async (flatObject) => {
-          const objectQuestion = {
-            principals,
-            objectMetadataId: flatObject.id,
-          };
-          const [canReadRecords, unreadableFieldMetadataIds] =
-            await Promise.all([
-              this.recordPermissionsReadService.canAccessSomeRecords({
-                ...objectQuestion,
-                operationType: 'read',
-              }),
-              this.recordFieldPermissionsReadService.findUnreadableFields(
-                objectQuestion,
-              ),
-            ]);
+          const canReadRecords =
+            await this.recordPermissionsReadService.canAccessSomeRecords({
+              principals,
+              objectMetadataId: flatObject.id,
+              operationType: 'read',
+            });
 
           if (!canReadRecords) {
             return undefined;
@@ -611,8 +604,11 @@ export class DatabaseToolProvider implements ToolProvider {
             {
               nameSingular: flatObject.nameSingular,
               isSystem: flatObject.isSystem,
-              fields: resolveFields(flatObject),
-              unreadableFieldMetadataIds,
+              findManyToolName: buildDatabaseCrudToolName({
+                operation: 'find_many',
+                nameSingular: flatObject.nameSingular,
+                namePlural: flatObject.namePlural,
+              }),
             },
           ] as const;
         }),

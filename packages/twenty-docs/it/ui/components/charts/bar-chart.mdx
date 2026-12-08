@@ -1,0 +1,84 @@
+---
+title: Grafico a barre
+description: Confronta i valori tra categorie con barre verticali o orizzontali.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import BarChartReference from '/snippets/ui/generated/components/charts/bar-chart.mdx';
+
+## Panoramica
+
+`BarChart` disegna una barra per categoria e serie, raggruppata o impilata, con assi, una legenda e un tooltip. Riempie il proprio contenitore, quindi assegna un'altezza all'elemento padre. I grafici provengono da `twenty-ui/components/charts`, un punto di ingresso separato, quindi il resto di Twenty UI non carica i motori dei grafici.
+
+<StoryEmbed storyId="ui-components-charts-barchart--display" title="Esempio di grafico a barre" height={340} />
+
+## Utilizzo
+
+Passa una riga per categoria. Ogni riga contiene la categoria in `categoryKey` e un numero per ogni chiave di serie.
+
+```tsx
+import { BarChart } from 'twenty-ui/components/charts';
+
+const REVENUE_BY_QUARTER = [
+  { quarter: 'Q1', newBusiness: 42000, expansion: 12000 },
+  { quarter: 'Q2', newBusiness: 51000, expansion: 18000 },
+  { quarter: 'Q3', newBusiness: 38000, expansion: 21000 },
+];
+
+export const RevenueChart = () => (
+  <div style={{ height: 320 }}>
+    <BarChart
+      data={REVENUE_BY_QUARTER}
+      categoryKey="quarter"
+      series={[
+        { key: 'newBusiness', label: 'New business' },
+        { key: 'expansion', label: 'Expansion' },
+      ]}
+      stacked
+      valueAxisLabel="Revenue"
+    />
+  </div>
+);
+```
+
+## Colori
+
+Senza colori, le serie usano la tavolozza del grafico in ordine alfabetico delle relative chiavi, quindi i colori non dipendono dall'ordine di `series` e rimangono invariati quando la legenda nasconde una serie. Imposta `color` su una serie per fissarla a un colore del tema, oppure imposta `color` sul grafico per applicare una tonalità a ogni serie.
+
+Per mostrare gli stessi colori al di fuori di un grafico, ad esempio in un selettore di colori, chiama `useChartColors({ count, color })` da `twenty-ui/utilities`. Restituisce i valori `{ colorName, value }` che un grafico assegna a `count` serie senza un colore proprio, in ordine alfabetico delle relative chiavi.
+
+## Formattazione dei valori
+
+`formatValue` riceve il numero e il punto in cui viene visualizzato: `axis`, `label` o `tooltip`. Usa il contesto per mantenere compatti gli assi e precisi i tooltip.
+
+```tsx
+import {
+  BarChart,
+  type ChartValueFormatter,
+} from 'twenty-ui/components/charts';
+
+const formatRevenue: ChartValueFormatter = (value, context) =>
+  context === 'axis'
+    ? `$${value / 1000}k`
+    : `$${value.toLocaleString('en-US')}`;
+
+export const FormattedRevenueChart = () => (
+  <div style={{ height: 320 }}>
+    <BarChart
+      data={[{ quarter: 'Q1', revenue: 42000 }]}
+      categoryKey="quarter"
+      series={[{ key: 'revenue', label: 'Revenue' }]}
+      formatValue={formatRevenue}
+      showValueLabels
+    />
+  </div>
+);
+```
+
+## Etichette
+
+Il testo del grafico è in inglese per impostazione predefinita: `emptyLabel`, `clickHintLabel`, `previousLabel` e `nextLabel`. Passa stringhe tradotte quando la tua app è localizzata.
+
+<BarChartReference />

@@ -152,6 +152,8 @@ export class AgentChatResolver {
       nullable: true,
     })
     recipientWorkspaceMemberIds?: string[] | null,
+    @Args('quotedMessageId', { type: () => UUIDScalarType, nullable: true })
+    quotedMessageId?: string | null,
   ): Promise<SendChatMessageResultDTO> {
     const result = await this.memberMessageSenderService.sendMemberMessage({
       actor: { workspaceId: workspace.id, workspaceMemberId, userWorkspaceId },
@@ -160,6 +162,7 @@ export class AgentChatResolver {
         id: messageId,
         text,
         attachments: fileAttachments ?? undefined,
+        quotedMessageId: quotedMessageId ?? undefined,
       },
       addressing: {
         mentionedWorkspaceMemberIds: mentionedWorkspaceMemberIds ?? [],

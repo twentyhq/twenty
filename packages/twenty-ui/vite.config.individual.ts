@@ -26,9 +26,14 @@ const entries = Object.keys(packageJson.exports)
 
 export default defineConfig(() => {
   return {
+    base: './',
     resolve: {
       tsconfigPaths: true,
       alias: {
+        './loadAssistantAvatarPoseUrl': path.resolve(
+          __dirname,
+          'src/components/assistant-avatar/AssistantAvatar/internal/loadStandaloneAssistantAvatarPoseUrl.ts',
+        ),
         '@ui/': path.resolve(__dirname, 'src') + '/',
         '@assets/': path.resolve(__dirname, 'src/assets') + '/',
         '@styles/': path.resolve(__dirname, 'src/styles') + '/',
@@ -87,6 +92,10 @@ export default defineConfig(() => {
           preserveModules: true,
           preserveModulesRoot: 'src',
           entryFileNames: '[name].js',
+          assetFileNames: ({ names }) =>
+            names.some((name) => name.endsWith('.css'))
+              ? 'twenty-ui.css'
+              : 'assets/[name]-[hash][extname]',
         },
       },
     },

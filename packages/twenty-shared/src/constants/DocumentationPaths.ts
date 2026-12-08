@@ -144,13 +144,13 @@ export const DOCUMENTATION_PATHS = {
   GETTING_STARTED_KEY_FEATURES: '/getting-started/key-features',
   GETTING_STARTED_QUICKSTART: '/getting-started/quickstart',
   UI_ACCESSIBILITY: '/ui/accessibility',
+  UI_COMPONENTS_ASSISTANT_AVATAR_ASSISTANT_AVATAR:
+    '/ui/components/assistant-avatar/assistant-avatar',
   UI_COMPONENTS_CHARTS_BAR_CHART: '/ui/components/charts/bar-chart',
   UI_COMPONENTS_CHARTS_LINE_CHART: '/ui/components/charts/line-chart',
   UI_COMPONENTS_CHARTS_PIE_CHART: '/ui/components/charts/pie-chart',
   UI_COMPONENTS_CODE_EDITOR_CODE_EDITOR:
     '/ui/components/code-editor/code-editor',
-  UI_COMPONENTS_DATA_DISPLAY_ASSISTANT_AVATAR:
-    '/ui/components/data-display/assistant-avatar',
   UI_COMPONENTS_DATA_DISPLAY_AUTO_LINK_TEXT:
     '/ui/components/data-display/auto-link-text',
   UI_COMPONENTS_DATA_DISPLAY_AVATAR_GROUP:
@@ -222,6 +222,7 @@ export const DOCUMENTATION_PATHS = {
   UI_PRIMITIVES_INPUT_BUTTON: '/ui/primitives/input/button',
   UI_PRIMITIVES_INPUT_BUTTON_GROUP: '/ui/primitives/input/button-group',
   UI_PRIMITIVES_INPUT_CHECKBOX: '/ui/primitives/input/checkbox',
+  UI_PRIMITIVES_INPUT_CHIPS_COMBOBOX: '/ui/primitives/input/chips-combobox',
   UI_PRIMITIVES_INPUT_FIELD: '/ui/primitives/input/field',
   UI_PRIMITIVES_INPUT_INPUT: '/ui/primitives/input/input',
   UI_PRIMITIVES_INPUT_INPUT_GROUP: '/ui/primitives/input/input-group',

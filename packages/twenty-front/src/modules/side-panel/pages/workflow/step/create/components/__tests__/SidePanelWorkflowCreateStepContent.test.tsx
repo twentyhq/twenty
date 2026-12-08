@@ -4,8 +4,10 @@ import { flowComponentState } from '@/workflow/states/flowComponentState';
 import { workflowVisualizerWorkflowIdComponentState } from '@/workflow/states/workflowVisualizerWorkflowIdComponentState';
 import { type WorkflowIfElseAction } from '@/workflow/types/Workflow';
 import { WorkflowVisualizerComponentInstanceContext } from '@/workflow/workflow-diagram/states/contexts/WorkflowVisualizerComponentInstanceContext';
-import { type StartNodeCreationParams } from '@/workflow/workflow-diagram/types/WorkflowDiagram';
-import { workflowInsertStepIdsComponentState } from '@/workflow/workflow-steps/states/workflowInsertStepIdsComponentState';
+import {
+  type WorkflowInsertStepIdsState,
+  workflowInsertStepIdsComponentState,
+} from '@/workflow/workflow-steps/states/workflowInsertStepIdsComponentState';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider as JotaiProvider } from 'jotai';
@@ -13,10 +15,7 @@ import { createStore, Provider as JotaiProvider } from 'jotai';
 const mockCreateStep = jest.fn();
 const mockUpdateStep = jest.fn();
 const mockOpenWorkflowEditStep = jest.fn();
-let mockInsertStepIds: StartNodeCreationParams & {
-  parentStepId: string | undefined;
-  nextStepId: string | undefined;
-};
+let mockInsertStepIds: WorkflowInsertStepIdsState;
 let jotaiStore: ReturnType<typeof createStore>;
 const workflowVisualizerComponentInstanceId = 'workflow-visualizer-instance-id';
 const mockParentStep: WorkflowIfElseAction = {
@@ -127,6 +126,7 @@ describe('SidePanelWorkflowCreateStepContent', () => {
       type: 'FIND_RECORDS',
     });
     mockInsertStepIds = {
+      stepId: 'inserted',
       parentStepId: 'if-else',
       nextStepId: 'configured-action',
       position: { x: 100, y: 200 },
@@ -144,6 +144,7 @@ describe('SidePanelWorkflowCreateStepContent', () => {
     await waitFor(() => expect(mockOpenWorkflowEditStep).toHaveBeenCalled());
     expect(mockCreateStep).toHaveBeenCalledWith(
       expect.objectContaining({
+        id: 'inserted',
         parentStepId: 'if-else',
         nextStepId: 'configured-action',
         connectionOptions: {

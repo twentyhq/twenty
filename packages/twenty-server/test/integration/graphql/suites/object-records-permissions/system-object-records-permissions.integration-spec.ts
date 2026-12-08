@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
 import gql from 'graphql-tag';
-import { MESSAGE_GQL_FIELDS } from 'test/integration/constants/message-gql-fields.constants';
-import { PERSON_GQL_FIELDS } from 'test/integration/constants/person-gql-fields.constants';
+import { MESSAGE_GQL_FIELDS } from 'test/integration/constants/message-gql-fields.constant';
+import { PERSON_GQL_FIELDS } from 'test/integration/constants/person-gql-fields.constant';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { deleteOneOperationFactory } from 'test/integration/graphql/utils/delete-one-operation-factory.util';
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
