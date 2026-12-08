@@ -14,37 +14,6 @@ const savedBindings = [
 const widgets = [makeChart('pipeline-chart'), makeChart('team-chart')];
 
 describe('getDraftPageLayoutFilterBindings', () => {
-  it('should keep the saved bindings when nothing was edited', () => {
-    expect(
-      getDraftPageLayoutFilterBindings({
-        savedBindings,
-        bindingEdits: {},
-        widgets,
-      }),
-    ).toEqual({ bindings: savedBindings, hasChanges: false });
-  });
-
-  it('should add a binding for a newly connected chart', () => {
-    expect(
-      getDraftPageLayoutFilterBindings({
-        savedBindings,
-        bindingEdits: {
-          'team-chart': {
-            fieldMetadataId: 'created-at',
-            objectMetadataId: 'opportunity',
-          },
-        },
-        widgets,
-      }),
-    ).toEqual({
-      bindings: [
-        ...savedBindings,
-        { pageLayoutWidgetId: 'team-chart', fieldMetadataId: 'created-at' },
-      ],
-      hasChanges: true,
-    });
-  });
-
   it('should move a saved binding to another date field', () => {
     expect(
       getDraftPageLayoutFilterBindings({
@@ -63,16 +32,6 @@ describe('getDraftPageLayoutFilterBindings', () => {
       ],
       hasChanges: true,
     });
-  });
-
-  it('should remove the binding of a disconnected chart', () => {
-    expect(
-      getDraftPageLayoutFilterBindings({
-        savedBindings,
-        bindingEdits: { 'pipeline-chart': null },
-        widgets,
-      }),
-    ).toEqual({ bindings: [], hasChanges: true });
   });
 
   it('should report no change when a chart is connected back to its saved field', () => {

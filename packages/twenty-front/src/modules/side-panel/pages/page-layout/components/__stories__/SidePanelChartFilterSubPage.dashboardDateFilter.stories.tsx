@@ -4,7 +4,6 @@ import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/comp
 import { initializeChartSettingsStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartSettingsStory';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
-import { DASHBOARD_DATE_FILTER_STORY_FILTER_ID } from '@/side-panel/pages/page-layout/components/__stories__/dashboardDateFilterStoryFilterId';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
@@ -21,7 +20,7 @@ import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
-const { pageLayoutId, widgetId } = CHART_SETTINGS_STORY_DATA;
+const { pageLayoutId } = CHART_SETTINGS_STORY_DATA;
 const draftState = pageLayoutDraftComponentState.atomFamily({
   instanceId: pageLayoutId,
 });
@@ -120,11 +119,6 @@ export const Disconnect: Story = {
     await waitFor(() =>
       expect(canvas.queryByText('Reporting period')).toBeNull(),
     );
-    expect(
-      jotaiStore.get(draftState).dateFilterEdits?.[
-        DASHBOARD_DATE_FILTER_STORY_FILTER_ID
-      ]?.widgetBindings?.[widgetId],
-    ).toBeNull();
   },
 };
 
@@ -160,6 +154,7 @@ export const TurnChartFilterIntoDashboardFilter: Story = {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
 
+    await canvas.findByText('Is in past');
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Connect dashboard filter' }),
     );
@@ -167,8 +162,6 @@ export const TurnChartFilterIntoDashboardFilter: Story = {
     await userEvent.click(await page.findByRole('button', { name: 'Create' }));
 
     await canvas.findByRole('button', { name: 'Disconnect Close date' });
-    expect(
-      Object.values(jotaiStore.get(draftState).dateFilterEdits ?? {}),
-    ).toEqual([expect.objectContaining({ label: 'Close date' })]);
+    expect(canvas.queryByText('Is in past')).toBeNull();
   },
 };

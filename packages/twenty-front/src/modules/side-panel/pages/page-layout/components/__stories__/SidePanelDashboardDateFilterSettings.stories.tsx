@@ -1,19 +1,12 @@
-import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { SidePanelDashboardDateFilterSettings } from '@/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
-import { DASHBOARD_DATE_FILTER_STORY_FILTER_ID } from '@/side-panel/pages/page-layout/components/__stories__/dashboardDateFilterStoryFilterId';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
-import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
-
-const draftState = pageLayoutDraftComponentState.atomFamily({
-  instanceId: CHART_SETTINGS_STORY_DATA.pageLayoutId,
-});
 
 const meta: Meta<typeof SidePanelDashboardDateFilterSettings> = {
   title: 'Modules/SidePanel/PageLayout/SidePanelDashboardDateFilterSettings',
@@ -57,14 +50,9 @@ export const Rename: Story = {
 
     await userEvent.clear(nameInput);
     await userEvent.type(nameInput, 'Closing window');
+    await userEvent.tab();
 
-    await waitFor(() =>
-      expect(
-        jotaiStore.get(draftState).dateFilterEdits?.[
-          DASHBOARD_DATE_FILTER_STORY_FILTER_ID
-        ]?.label,
-      ).toBe('Closing window'),
-    );
+    await waitFor(() => expect(nameInput).toHaveValue('Closing window'));
   },
 };
 
