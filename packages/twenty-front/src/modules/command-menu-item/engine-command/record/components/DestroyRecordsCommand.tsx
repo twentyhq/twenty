@@ -5,6 +5,7 @@ import { useIncrementalDestroyManyRecords } from '@/object-record/hooks/useIncre
 import { useRemoveSelectedRecordsFromRecordBoard } from '@/object-record/record-board/hooks/useRemoveSelectedRecordsFromRecordBoard';
 import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import {
   AppPath,
@@ -15,6 +16,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { useLingui } from '@lingui/react/macro';
+import { useContext } from 'react';
 
 export const DestroyRecordsCommand = () => {
   const { t } = useLingui();
@@ -35,6 +37,7 @@ export const DestroyRecordsCommand = () => {
   const isSingleRecord = selectedRecords.length === 1;
 
   const navigateApp = useNavigateApp();
+  const pane = useContext(PaneContext);
   const { closeSidePanelMenu } = useSidePanelMenu();
 
   const { resetRecordSelection } = useResetRecordSelection(
@@ -86,6 +89,16 @@ export const DestroyRecordsCommand = () => {
       objectMetadataItem.nameSingular ===
         StandardObjectNameSingular.AgentChatThread
     ) {
+      return;
+    }
+
+    if (
+      isDefined(pane) &&
+      pane.isInSplitView &&
+      pane.panePosition === 'second'
+    ) {
+      pane.closeSecondPane();
+
       return;
     }
 
