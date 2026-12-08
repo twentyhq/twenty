@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CheckboxReference from '/snippets/ui/generated/input/checkbox.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Use `Checkbox` cuando cada opción pueda seleccionarse de forma independiente. Para una elección mutuamente excluyente, use [RadioGroup](/es/ui/primitives/input/radio-group).
 
 <StoryEmbed storyId="ui-input-checkbox-checkbox--display" title="Ejemplo de Checkbox" height={100} />
 
-## "Uso"
+## "Uso" {#usage}
 
-### Estado no controlado
+### Estado no controlado {#uncontrolled-state}
 
 Usa `defaultChecked` para establecer el estado inicial de selección. La casilla de verificación controla los cambios posteriores.
 
@@ -42,7 +42,7 @@ export const EmailPreference = () => {
 
 Una casilla de verificación marcada y con nombre aporta su valor a un formulario. Establezca `uncheckedValue` si el formulario también debe enviar un valor cuando esté desmarcada.
 
-## Apariencia e interacción
+## Apariencia e interacción {#appearance-and-interaction}
 
 Compare los estados seleccionado, indeterminado y deshabilitado y, a continuación, elija el color, el tamaño, la forma y la variante de forma independiente. Los ejemplos habilitados se pueden alternar.
 
@@ -57,7 +57,7 @@ Compare los estados seleccionado, indeterminado y deshabilitado y, a continuaci�
 
 Tab enfoca la casilla de verificación y Espacio cambia su estado. Al hacer clic en su etiqueta también cambia su estado. Use `disabled` para impedir la interacción, o `readOnly` cuando el valor deba permanecer sin cambios mientras el control siga pudiendo enfocarse. Mantenga el significado en la etiqueta en lugar de comunicarlo solo mediante el color.
 
-## Estado controlado
+## Estado controlado {#controlled-state}
 
 Pasa `checked` y actualízalo con `onCheckedChange` para controlar la misma preferencia en el estado de React. La devolución de llamada recibe el siguiente valor booleano y los detalles del evento.
 
@@ -88,7 +88,7 @@ export const EmailPreference = () => {
 };
 ```
 
-## Estado indeterminado
+## Estado indeterminado {#indeterminate-state}
 
 Una casilla de verificación indeterminada representa una selección parcial. Derívalo de las opciones secundarias independientemente del estado de selección de la casilla de verificación.
 
@@ -127,7 +127,7 @@ export const ColumnSelection = () => {
 };
 ```
 
-## Partes y contenido personalizado
+## Partes y contenido personalizado {#parts-and-custom-content}
 
 `Checkbox` ensambla la raíz con estilo y sus iconos predeterminados de marcado e indeterminado. Usa `Checkbox.Root` con `Checkbox.Indicator` para controlar el contenido del indicador. Root controla el estado y la apariencia de la caja; Indicator renderiza el contenido que proporcionas.
 

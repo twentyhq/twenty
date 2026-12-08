@@ -109,6 +109,7 @@ describe('fromFlatViewFieldToViewFieldManifest', () => {
       relationTargetFieldMetadataUniversalIdentifier: null,
       universalRelationScope: VIEW_FIELD_MANIFEST.relationScope,
       label: 'Open tasks',
+      conditionalAvailability: null,
       isActive: true,
       isSystemSideEffect: false,
       isCanonical: true,

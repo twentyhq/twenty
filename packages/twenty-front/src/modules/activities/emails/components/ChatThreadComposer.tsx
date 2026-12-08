@@ -24,7 +24,7 @@ import { useComposerDraft } from '@/activities/emails/hooks/useComposerDraft';
 import { chatThreadComposerDraftFamilyState } from '@/activities/emails/states/chatThreadComposerDraftFamilyState';
 import { type PendingChatMessage } from '@/activities/emails/types/PendingChatMessage';
 import { ChatComposerAttachments } from '@/chat/components/ChatComposerAttachments';
-import { ChatFilePreview } from '@/chat/components/ChatFilePreview';
+import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
@@ -118,7 +118,10 @@ export const ChatThreadComposer = ({
     draftKey,
     defaultDraft: '',
   });
-  const [files, setFiles] = useState<File[]>([]);
+  const [composerFiles, setComposerFiles] = useState<
+    { id: string; file: File }[]
+  >([]);
+  const files = composerFiles.map(({ file }) => file);
   const [pendingMessages, setPendingMessages] = useState<PendingChatMessage[]>(
     [],
   );
@@ -200,7 +203,7 @@ export const ChatThreadComposer = ({
       pendingMessage,
     ]);
     setDraft('');
-    setFiles([]);
+    setComposerFiles([]);
     send(pendingMessage);
   };
 
@@ -247,7 +250,10 @@ export const ChatThreadComposer = ({
       });
     }
 
-    setFiles((currentFiles) => [...currentFiles, ...acceptedFiles]);
+    setComposerFiles((currentComposerFiles) => [
+      ...currentComposerFiles,
+      ...acceptedFiles.map((file) => ({ id: v4(), file })),
+    ]);
   };
 
   const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -297,13 +303,16 @@ export const ChatThreadComposer = ({
       )}
       <StyledChatComposerBox>
         <ChatComposerAttachments hasAttachments={isNonEmptyArray(files)}>
-          {files.map((file, index) => (
-            <ChatFilePreview
-              key={`${index}-${file.name}`}
+          {composerFiles.map(({ id, file }) => (
+            <ChatAttachmentTile
+              key={id}
+              fileName={file.name}
               file={file}
               onRemove={() =>
-                setFiles((currentFiles) =>
-                  currentFiles.filter((currentFile) => currentFile !== file),
+                setComposerFiles((currentComposerFiles) =>
+                  currentComposerFiles.filter(
+                    (composerFile) => composerFile.id !== id,
+                  ),
                 )
               }
             />

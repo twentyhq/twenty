@@ -5,7 +5,7 @@ description: أتمتة الأنشطة بعد الفوز عند إغلاق ال�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## المشكلة
+## المشكلة {#the-problem}
 
 عند انتقال فرصة إلى "Closed Won":
 
@@ -16,30 +16,30 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 القيام بذلك يدويًا يستغرق وقتًا ومعرّض للأخطاء.
 
-## الحل
+## الحل {#the-solution}
 
 أنشئ سير عمل يتولى تلقائيًا جميع الأنشطة بعد الفوز.
 
-## إعداد سير العمل الكامل
+## إعداد سير العمل الكامل {#complete-workflow-setup}
 
-### الخطوة 1: إنشاء سير العمل
+### الخطوة 1: إنشاء سير العمل {#step-1-create-the-workflow}
 
 1. اذهب إلى **الإعدادات → سير العمل**
 2. انقر **+ سير عمل جديد**
 3. قم بتسميته "تم ربح الصفقة - أتمتة ما بعد الفوز"
 
-### الخطوة 2: تهيئة المشغّل
+### الخطوة 2: تهيئة المشغّل {#step-2-configure-the-trigger}
 
 1. اختر **Record is Updated**
 2. اختر **Opportunities**
 3. ضمن "Fields to monitor"، اختر **Stage**
 
-### الخطوة 3: إضافة عامل تصفية للمرحلة
+### الخطوة 3: إضافة عامل تصفية للمرحلة {#step-3-add-stage-filter}
 
 1. أضف إجراء **Filter**
 2. الشرط: `{{trigger.properties.after.stage}}` يساوي "Closed Won"
 
-### الخطوة 4: تحديث نوع الشركة
+### الخطوة 4: تحديث نوع الشركة {#step-4-update-company-type}
 
 1. أضف إجراء **Update Record**
 2. التكوين:
@@ -54,7 +54,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 سمِّ هذه الخطوة "Update Company". ناتجها هو الشركة المحدَّثة، لذا يمكن للخطوات اللاحقة إدراج حقولها من منتقي المتغيرات، كما هو موضح أدناه في `{{Update Company.name}}`. اخترها من المنتقي بدلًا من كتابتها: تشير المتغيرات إلى معرّف الخطوة، وليس اسمها.
 
-### الخطوة 5: إنشاء مهمة إعداد
+### الخطوة 5: إنشاء مهمة إعداد {#step-5-create-onboarding-task}
 
 1. أضف إجراء **Create Record**
 2. التكوين:
@@ -70,7 +70,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **الفرصة ذات الصلة** | `{{trigger.properties.after.id}}`                |
 | **الوصف**            | `إعداد عميل جديد لشركة {{Update Company.name}}.` |
 
-### الخطوة 6: إشعار فريق نجاح العملاء
+### الخطوة 6: إشعار فريق نجاح العملاء {#step-6-notify-customer-success}
 
 1. أضف إجراء **Send Email**
 2. التكوين:
@@ -97,7 +97,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### الخطوة 7: تأكيد لمندوب المبيعات
+### الخطوة 7: تأكيد لمندوب المبيعات {#step-7-confirm-to-sales-rep}
 
 1. أضف إجراء **البحث عن السجلات** باسم "Find Owner" للحصول على مندوب المبيعات:
 
@@ -117,7 +117,7 @@ Let's give them a great start!
 
 حدِّد قيمة **إلى** من منتقي المتغيرات ضمن خطوة "Find Owner".
 
-### الخطوة 8: الاختبار والتفعيل
+### الخطوة 8: الاختبار والتفعيل {#step-8-test-and-activate}
 
 1. اختبر بنقل فرصة اختبار إلى "Closed Won"
 2. التحقق:
@@ -127,21 +127,21 @@ Let's give them a great start!
    * تلقى مندوب المبيعات تأكيدًا
 3. فعّل عند الجاهزية
 
-## التعامل مع "Closed Lost"
+## التعامل مع "Closed Lost" {#handling-closed-lost}
 
 أنشئ سير عمل مشابهًا للصفقات الخاسرة:
 
-### المشغّل
+### المشغّل {#trigger}
 
 * تم تحديث السجل (Opportunities، Stage = "Closed Lost")
 
-### الإجراءات
+### الإجراءات {#actions}
 
 1. **Create Record**: مهمة "تحليل الصفقة الخاسرة"
 2. **Update Record**: أضِف سبب الخسارة إلى سجل الشركة
 3. **Send Email**: إخطار المدير بالصفقة الخاسرة
 
-## متقدم: إعداد متعدد الخطوات
+## متقدم: إعداد متعدد الخطوات {#advanced-multi-step-onboarding}
 
 لعمليات الإعداد المعقدة، أنشئ مهام متعددة:
 
@@ -160,13 +160,13 @@ export const main = async (params) => {
 
 استخدم **Iterator** لإنشاء كل مهمة من المصفوفة.
 
-## أفكار للتخصيص
+## أفكار للتخصيص {#customization-ideas}
 
-### أبقِ أدواتك الأخرى محدثة
+### أبقِ أدواتك الأخرى محدثة {#keep-your-other-tools-up-to-date}
 
 * أنشئ عميلًا في نظام الفوترة بواسطة **HTTP Request**
 
-### الإجراءات المشروطة
+### الإجراءات المشروطة {#conditional-actions}
 
 استخدم إجراءات **Filter** لـ:
 
@@ -174,7 +174,7 @@ export const main = async (params) => {
 * مُسندون مختلفون حسب المنطقة
 * تخطي الإشعارات للصفقات الصغيرة
 
-### تضمين تفاصيل الصفقة
+### تضمين تفاصيل الصفقة {#include-deal-details}
 
 استخدم إجراء **Code** للتنسيق:
 
@@ -182,7 +182,7 @@ export const main = async (params) => {
 * ملاحظات التسليم لفريق نجاح العملاء
 * قوائم تدقيق إعداد مخصصة
 
-## ذات صلة
+## ذات صلة {#related}
 
 * [إجراءات سير العمل](/ar/user-guide/workflows/capabilities/workflow-actions)
 * [إرسال رسائل البريد الإلكتروني من سير العمل](/ar/user-guide/workflows/capabilities/send-emails-from-workflows)

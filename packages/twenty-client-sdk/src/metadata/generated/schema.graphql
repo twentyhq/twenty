@@ -867,19 +867,29 @@ type ApplicationMonitoringVersion {
 }
 
 type ApplicationPendingObjectRecordsPermissions {
+  canCreateAllRecords: Boolean!
+  canDestroyAllRecords: Boolean!
+  canReadAllRecords: Boolean!
+  canSoftDeleteAllRecords: Boolean!
+  canUpdateAllRecords: Boolean!
   objectMetadataId: UUID!
   objectUniversalIdentifier: String!
-  recordsPermissions: [ApplicationRecordsPermission!]!
 }
 
 type ApplicationPendingPermissions {
+  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllTools: Boolean!
+  canUpdateAllSettings: Boolean!
   permissionFlagUniversalIdentifiers: [String!]!
   recordsPermissions: ApplicationPendingRecordsPermissions!
-  settings: [ApplicationSettingsPermission!]!
 }
 
 type ApplicationPendingRecordsPermissions {
-  allRecords: [ApplicationRecordsPermission!]!
+  canCreateAllRecords: Boolean!
+  canDestroyAllRecords: Boolean!
+  canReadAllRecords: Boolean!
+  canSoftDeleteAllRecords: Boolean!
+  canUpdateAllRecords: Boolean!
   objects: [ApplicationPendingObjectRecordsPermissions!]!
 }
 
@@ -888,14 +898,6 @@ type ApplicationPreferences {
   connectionProviders: [ApplicationConnectionProvider!]!
   settingsMenuItems: [SettingsMenuItem!]!
   variables: [UserApplicationVariableValue!]!
-}
-
-enum ApplicationRecordsPermission {
-  CAN_CREATE_ALL_RECORDS
-  CAN_DESTROY_ALL_RECORDS
-  CAN_READ_ALL_RECORDS
-  CAN_SOFT_DELETE_ALL_RECORDS
-  CAN_UPDATE_ALL_RECORDS
 }
 
 type ApplicationRegistration {
@@ -956,12 +958,6 @@ type ApplicationRegistrationVariable {
   type: String!
   updatedAt: DateTime!
   value: String
-}
-
-enum ApplicationSettingsPermission {
-  CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS
-  CAN_ACCESS_ALL_TOOLS
-  CAN_UPDATE_ALL_SETTINGS
 }
 
 type ApplicationTokenPair {
@@ -1116,6 +1112,8 @@ type BarChartData {
 input BarChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 """Display mode for bar charts with secondary grouping"""
@@ -2065,6 +2063,7 @@ input CreateViewFieldGroupInput {
 
 input CreateViewFieldInput {
   aggregateOperation: AggregateOperations
+  conditionalAvailability: JSON
   fieldMetadataId: UUID!
   id: UUID
   isCanonical: Boolean = true
@@ -3087,6 +3086,36 @@ type Impersonate {
   workspace: WorkspaceUrlsAndId!
 }
 
+enum InboxAttentionLevel {
+  GRAY
+  NONE
+  RED
+}
+
+type InboxAttentionPreferences {
+  member: [InboxPreference!]!
+}
+
+type InboxPreference {
+  badge: InboxAttentionLevel
+  key: InboxPreferenceKey!
+  push: Boolean
+}
+
+input InboxPreferenceInput {
+  badge: InboxAttentionLevel
+  key: InboxPreferenceKey!
+  push: Boolean
+}
+
+enum InboxPreferenceKey {
+  ASSIGNED
+  ASSIGNED_INPUT
+  DIRECT_MESSAGE
+  FOLLOWED
+  MENTION
+}
+
 input InboxThreadRecordInput {
   objectNameSingular: String!
   recordId: UUID!
@@ -3244,6 +3273,8 @@ type LineChartData {
 input LineChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 type LineChartDataPoint {
@@ -3918,6 +3949,7 @@ type Mutation {
   setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
+  setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
   setMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
@@ -4289,6 +4321,12 @@ enum OpenRecordIn {
   SPLIT_VIEW
 }
 
+input PageFilterValueInput {
+  operand: ViewFilterOperand!
+  pageLayoutFilterId: UUID!
+  value: String!
+}
+
 type PageInfo {
   """The cursor of the last returned record."""
   endCursor: ConnectionCursor
@@ -4502,6 +4540,7 @@ type PieChartConfiguration {
 }
 
 type PieChartData {
+  centerMetricRawValue: String
   data: [PieChartDataItem!]!
   formattedToRawLookup: JSON!
   hasTooManyGroups: Boolean!
@@ -4513,6 +4552,8 @@ type PieChartData {
 input PieChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 type PieChartDataItem {
@@ -5315,6 +5356,10 @@ input SetAppKeyValueInput {
   value: JSON
 }
 
+input SetInboxAttentionPreferencesInput {
+  preferences: [InboxPreferenceInput!]!
+}
+
 type SettingsMenuItem {
   applicationId: UUID!
   createdAt: DateTime!
@@ -6097,6 +6142,7 @@ input UpdateViewFieldInput {
 
 input UpdateViewFieldInputUpdates {
   aggregateOperation: AggregateOperations
+  conditionalAvailability: JSON
   isVisible: Boolean
   label: String
   position: Float
@@ -6268,6 +6314,8 @@ input UpsertFieldPermissionsInput {
 }
 
 input UpsertFieldsWidgetFieldInput {
+  conditionalAvailability: JSON
+
   """
   The id of the field metadata. Used to create a new view field when viewFieldId is not provided.
   """
@@ -6638,6 +6686,7 @@ type UserWorkspace {
   createdAt: DateTime!
   deletedAt: DateTime
   id: UUID!
+  inboxAttentionPreferences: InboxAttentionPreferences!
   inboxNotificationLevel: String
   isImpersonating: Boolean
   isInboxNotificationPreviewEnabled: Boolean
@@ -6750,6 +6799,7 @@ type ViewConfiguration {
 type ViewField {
   aggregateOperation: AggregateOperations
   applicationId: UUID!
+  conditionalAvailability: JSON
   createdAt: DateTime!
   fieldMetadataId: UUID!
   id: UUID!

@@ -5,7 +5,7 @@ description: Rulează douăzeci în producţie cu Docker Compose.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 <Warning>
 Containerele Docker sunt destinate găzduirii în producție sau auto-găzduirii. Pentru a contribui, consultați [Configurarea locală](/ro/developers/contribute/capabilities/local-setup).
@@ -17,12 +17,12 @@ Acest ghid oferă instrucțiuni pas cu pas pentru a instala și configura aplica
 
 Consultați [Setup Environment Variables](/ro/developers/self-host/capabilities/setup) pentru configurare avansată. Toate variabilele de mediu trebuie declarate în fișierul `docker-compose.yml` la nivel de server și/sau de lucru, în funcție de variabilă.
 
-## Cerințe de Sistem
+## Cerințe de Sistem {#system-requirements}
 
 * RAM: Asigurați-vă că mediul dvs. are cel puțin 2 GB de RAM. Memoria insuficientă poate provoca prăbușirea proceselor.
 * Docker & Docker Compose: Asigurați-vă că ambele sunt instalate și la zi.
 
-## Opțiunea 1: Script într-o singură linie
+## Opțiunea 1: Script într-o singură linie {#option-1-one-line-script}
 
 Instalați cea mai recentă versiune stabilă a Twenty cu o singură comandă:
 
@@ -47,11 +47,11 @@ BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.com/twentyhq/tw
 
 * Înlocuiți branch-name cu ramura din care să preluați `docker-compose.yml` și `.env.example`. Imaginea folosește în continuare implicit cea mai recentă versiune, cu excepția cazului în care este setată și `VERSION`.
 
-## Opțiunea 2: Pași manuali
+## Opțiunea 2: Pași manuali {#option-2-manual-steps}
 
 Urmați acești pași pentru o configurare manuală.
 
-### Pasul 1: Configurați Fișierul de Mediu
+### Pasul 1: Configurați Fișierul de Mediu {#step-1-set-up-the-environment-file}
 
 1. **Creați Fișierul .env**
 
@@ -97,7 +97,7 @@ Urmați acești pași pentru o configurare manuală.
 Variabilele pe care `docker-compose.yml` le transmite fără o valoare implicită `:-`, precum `SERVER_URL` și variabilele `STORAGE_S3_*`, ajung la server ca un șir gol atunci când sunt goale sau lipsesc din `.env`, iar serverul tratează un șir gol ca pe o valoare configurată, nu ca pe una nesetată. Mențineți `SERVER_URL` setată și, când `STORAGE_TYPE=S_3`, setați fiecare variabilă `STORAGE_S3_*` necesară: un `STORAGE_S3_NAME` gol întrerupe fiecare încărcare. Variabilele cu o valoare implicită în `docker-compose.yml`, precum părțile `PG_DATABASE_*` și `REDIS_URL`, revin la acea valoare implicită atunci când sunt goale sau lipsesc.
 </Note>
 
-### Pasul 2: Obțineți Fișierul Docker Compose
+### Pasul 2: Obțineți Fișierul Docker Compose {#step-2-obtain-the-docker-compose-file}
 
 Descărcați fișierul `docker-compose.yml` în directorul de lucru:
 
@@ -105,7 +105,7 @@ Descărcați fișierul `docker-compose.yml` în directorul de lucru:
 curl -o docker-compose.yml https://raw.githubusercontent.com/twentyhq/twenty/refs/heads/main/packages/twenty-docker/docker-compose.yml
 ```
 
-### Pasul 3: Lansați Aplicația
+### Pasul 3: Lansați Aplicația {#step-3-launch-the-application}
 
 Porniți containerele Docker:
 
@@ -113,7 +113,7 @@ Porniți containerele Docker:
 docker compose up -d
 ```
 
-### Pasul 4: Accesați Aplicația
+### Pasul 4: Accesați Aplicația {#step-4-access-the-application}
 
 Dacă găzduiți twentyCRM pe propriul computer, deschideți browserul și navigați la [http://localhost:3000](http://localhost:3000).
 
@@ -123,13 +123,13 @@ Dacă îl găzduiți pe un server, verificați că serverul rulează și că tot
 curl http://localhost:3000
 ```
 
-## Configurație
+## Configurație {#configuration}
 
-### Expuneți Twenty pentru Acces Extern
+### Expuneți Twenty pentru Acces Extern {#expose-twenty-to-external-access}
 
 Implicit, Twenty rulează pe `localhost` la portul `3000`. Interfața de utilizator accesează API-ul folosind originea proprie a browserului, astfel încât se poate încărca de pe orice nume de gazdă care ajunge la container — totuși setează `SERVER_URL` la URL-ul tău public: serverul îl folosește pentru linkuri generate (e-mailuri, callback-uri OAuth) și pentru a detecta utilizarea HTTPS, necesară pentru cookie-uri securizate.
 
-#### Înțelegerea `SERVER_URL`
+#### Înțelegerea `SERVER_URL` {#understanding-server_url}
 
 * **Protocol:** Utilizați `http` sau `https`, în funcție de configurarea dvs.
   * Utilizați `http` dacă nu ați configurat SSL.
@@ -137,7 +137,7 @@ Implicit, Twenty rulează pe `localhost` la portul `3000`. Interfața de utiliza
 * **Domeniu/IP:** Acesta este numele domeniului sau adresa IP unde aplicația dvs. este accesibilă.
 * **Port:** Includeți numărul portului dacă nu utilizați porturile implicite (`80` pentru `http`, `443` pentru `https`).
 
-### Cerințe SSL
+### Cerințe SSL {#ssl-requirements}
 
 SSL (HTTPS) este necesar pentru funcționarea corespunzătoare a anumitor funcții ale browserului. Deși aceste funcții pot funcționa în timpul dezvoltării locale (deoarece browserele tratează localhost diferit), o configurare SSL corespunzătoare este necesară când găzduiți Twenty pe un domeniu obișnuit.
 
@@ -147,7 +147,7 @@ Recomandăm cu tărie configurarea Twenty din spatele unui proxy revers cu termi
 
 <Tip>Înainte de a expune Twenty pe internet, citiți [Securizarea instanței dvs.](/ro/developers/self-host/capabilities/security). Majoritatea echipelor pot păstra aplicația privată și pot deschide doar câteva căi.</Tip>
 
-#### Configurarea `SERVER_URL`
+#### Configurarea `SERVER_URL` {#configuring-server_url}
 
 1. **Stabiliți Adresa dvs. de Acces**
    * **Fără Proxy Revers (Acces Direct):**
@@ -202,7 +202,7 @@ Recomandăm cu tărie configurarea Twenty din spatele unui proxy revers cu termi
    docker compose up -d
    ```
 
-#### Considerații
+#### Considerații {#considerations}
 
 * **Configurarea Proxy-ului Invers:**
 
@@ -216,7 +216,7 @@ Recomandăm cu tărie configurarea Twenty din spatele unui proxy revers cu termi
 
   `SERVER_URL` trebuie să corespundă modului în care utilizatorii accesează aplicația dvs. în browserele lor.
 
-#### Persistență
+#### Persistență {#persistence}
 
 * **Volume de Date:**
 
@@ -226,17 +226,17 @@ Recomandăm cu tărie configurarea Twenty din spatele unui proxy revers cu termi
 
   Dacă se utilizează un mediu fără stare (de ex., anumite servicii de cloud), configurați stocarea externă pentru a persista datele.
 
-## Copiere de rezervă și restaurare
+## Copiere de rezervă și restaurare {#backup-and-restore}
 
 Copiile de rezervă regulate vă protejează datele CRM împotriva pierderii.
 
-### Creați o copie de rezervă a bazei de date
+### Creați o copie de rezervă a bazei de date {#create-a-database-backup}
 
 ```bash
 docker exec twenty-db-1 pg_dump -U postgres default > backup_$(date +%Y%m%d).sql
 ```
 
-### Automatizați copiile de rezervă zilnice
+### Automatizați copiile de rezervă zilnice {#automate-daily-backups}
 
 Adăugați în crontab-ul dvs. (`crontab -e`):
 
@@ -244,7 +244,7 @@ Adăugați în crontab-ul dvs. (`crontab -e`):
 0 2 * * * docker exec twenty-db-1 pg_dump -U postgres default > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
-### Restaurare din copie de rezervă
+### Restaurare din copie de rezervă {#restore-from-backup}
 
 1. Opriți aplicația:
 
@@ -264,18 +264,18 @@ docker exec -i twenty-db-1 psql -U postgres default < backup_20240115.sql
 docker compose up -d
 ```
 
-### Cele mai bune practici pentru copiile de rezervă
+### Cele mai bune practici pentru copiile de rezervă {#backup-best-practices}
 
 * **Testați restaurările în mod regulat** — verificați că copiile de rezervă chiar funcționează
 * **Stocați copiile de rezervă în afara sediului** — utilizați stocarea în cloud (S3, GCS, etc.)
 * **Criptați datele sensibile** — protejați copiile de rezervă cu criptare
 * **Păstrați mai multe copii** — mențineți copii de rezervă zilnice, săptămânale și lunare
 
-## Depanare
+## Depanare {#troubleshooting}
 
 Dacă întâmpinați vreo problemă, verificați [Depanare](/ro/developers/self-host/capabilities/troubleshooting) pentru soluții.
 
-## Găzduire gestionată
+## Găzduire gestionată {#managed-hosting}
 
 <Tip>
   Preferiți să nu rulați și să nu întrețineți Twenty chiar dumneavoastră? [Găsiți un partener Twenty certificat pentru găzduire](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-docker-compose) care să vă implementeze, găzduiască și gestioneze instanța de la un capăt la altul. *(Sau contactați echipa noastră: [contact@twenty.com](mailto:contact@twenty.com).)*

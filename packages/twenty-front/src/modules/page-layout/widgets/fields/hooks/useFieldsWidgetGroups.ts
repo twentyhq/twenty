@@ -80,6 +80,7 @@ export const useFieldsWidgetGroups = ({
                 position: viewField.position,
                 isVisible: viewField.isVisible,
                 globalIndex: globalIndex++,
+                conditionalAvailability: viewField.conditionalAvailability,
               };
 
               return field;
@@ -120,6 +121,7 @@ export const useFieldsWidgetGroups = ({
             position: viewField.position,
             isVisible: viewField.isVisible,
             globalIndex: globalIndex++,
+            conditionalAvailability: viewField.conditionalAvailability,
           };
         })
         .filter(isDefined);

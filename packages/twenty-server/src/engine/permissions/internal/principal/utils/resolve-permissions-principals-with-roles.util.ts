@@ -43,7 +43,7 @@ export type PermissionsPrincipalsRoleMaps = {
   userWorkspaceRoleMap: UserWorkspaceRoleMap;
   apiKeyRoleMap: Record<string, string>;
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
-  apiKeysIndividualRoleId?: string;
+  apiKeysBaseAccessRoleId?: string;
   flatRoleTargetByAgentIdMaps: Partial<
     Record<string, Pick<FlatRoleTarget, 'roleId'>>
   >;
@@ -140,7 +140,7 @@ const findMainPrincipalRoleIds = ({
     case 'apiKey':
       return [
         roleMaps.apiKeyRoleMap[mainPrincipal.apiKeyId],
-        roleMaps.apiKeysIndividualRoleId,
+        roleMaps.apiKeysBaseAccessRoleId,
       ].filter(isDefined);
     case 'agent':
       return [

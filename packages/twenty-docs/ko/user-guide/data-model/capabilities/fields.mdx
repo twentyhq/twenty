@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## 필드 정보
+## 필드 정보 {#about-fields}
 
 필드는 스프레드시트의 열과 같습니다. 텍스트, 숫자 또는 날짜와 같은 다양한 유형의 데이터를 저장합니다. 필드는 기본 제공 표준 필드 또는 사용자 정의 필드(사용자가 생성한 필드)일 수 있습니다.
 
-### 표준 필드
+### 표준 필드 {#standard-fields}
 
 표준 필드는 일반적인 비즈니스 요구를 처리할 수 있도록 Twenty에 기본 제공됩니다.
 
@@ -23,7 +23,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/fields/standard-fields.png" style={{width:'100%'}} />
 
-### 사용자 정의 필드
+### 사용자 정의 필드 {#custom-fields}
 
 사용자 정의 필드는 모든 객체에 추가할 수 있습니다. 텍스트, 숫자, 날짜, 드롭다운 선택 항목 등을 저장할 수 있습니다. 비즈니스에 특화된 정보를 추적하기 위해 사용자 정의 필드를 사용하세요.
 
@@ -31,7 +31,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/fields/custom-fields.png" style={{width:'100%'}} />
 
-## 필드 유형
+## 필드 유형 {#field-types}
 
 Twenty는 다양한 필드 유형을 지원합니다:
 
@@ -56,7 +56,7 @@ Twenty는 다양한 필드 유형을 지원합니다:
 | 선택      | 미리 정의된 목록에서 단일 항목 선택               | 단계, 상태         |
 | 텍스트     | 한 줄 텍스트                            | 이름, 직함         |
 
-## 사용자 정의 필드 생성
+## 사용자 정의 필드 생성 {#create-a-custom-field}
 
 모든 객체에 사용자 정의 필드를 추가하려면 다음 단계를 따르세요:
 
@@ -73,7 +73,7 @@ Twenty는 다양한 필드 유형을 지원합니다:
 
 <img src="/images/user-guide/fields/quick-new-field.png" style={{width:'100%'}} />
 
-## 필드 비활성화
+## 필드 비활성화 {#deactivate-a-field}
 
 데이터를 잃지 않고 앱에서 필드를 숨기려면 필드를 비활성화할 수 있습니다. 삭제 대신 필드를 숨기는 것으로 생각하세요.
 
@@ -93,33 +93,33 @@ Twenty는 다양한 필드 유형을 지원합니다:
 
 표준 및 사용자 정의 필드를 다시 활성화하거나 영구적으로 삭제할 수 있는 옵션이 있습니다.
 
-## 필드를 고유하게 만들기
+## 필드를 고유하게 만들기 {#make-fields-unique}
 
 동일한 값을 가진 레코드가 없도록 필드를 고유하게 만드세요. 예를 들어, 이메일 주소는 각 사람마다 고유합니다.
 
 고유성을 설정할 때 오류가 발생하면 데이터(삭제된 레코드를 포함하여)에서 중복 값을 확인하세요.
 
-## 인덱스 (고급)
+## 인덱스 (고급) {#indexes-advanced}
 
 데이터베이스 인덱스는 자동으로 관리되며, 직접 추가해야 하는 경우는 드물고 실수하기 쉽습니다. 고급 모드를 켜면, 필요한 경우를 대비해 각 오브젝트의 `Settings → Data Model → <object>` 아래에 **Indexes** 섹션이 생깁니다.
 
-## 필드 구성 모범 사례
+## 필드 구성 모범 사례 {#field-configuration-best-practices}
 
-### 명명 규칙 및 제한 사항
+### 명명 규칙 및 제한 사항 {#naming-conventions-and-limitations}
 
 * **단수형 및 복수형 이름은 서로 달라야 합니다**: GraphQL API에는 변이를 위한 서로 다른 이름이 필요합니다.
 * **보호된 필드 이름**: 일부 이름은 시스템 용도로 예약되어 있습니다(예: `Type`, `Application`)
 
-### 통화 및 전화 필드
+### 통화 및 전화 필드 {#currency-and-phone-fields}
 
 * **기본 통화:** 데이터 모델을 통해 구성할 수 있습니다.
 * **기본 국가 코드:** 전화 필드를 위해 데이터 모델을 통해 구성할 수 있습니다.
 
-### 선택 필드
+### 선택 필드 {#select-fields}
 
 * **각 선택 필드에는 기본 옵션을 선택할 수 있습니다**.
 
-### 레코드 텍스트 필드
+### 레코드 텍스트 필드 {#record-text-fields}
 
 * **각 객체에는 하나의 메인 디스플레이 필드가 있습니다:** 이 필드는 가장 왼쪽 열에 나타나며 다른 객체와 링크될 때 레코드를 나타냅니다. 텍스트 필드여야 합니다. 예를 들어, 사람은 `이름`을 주요 필드로 사용하기 때문에 사람을 회사에 연결할 때 회사의 보기에서 이름을 볼 수 있습니다.
 

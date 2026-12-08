@@ -46,7 +46,7 @@ describe('TeamsUserLinksList', () => {
 
   afterEach(cleanup);
 
-  it('lists linked Teams accounts across pages sorted by name with their member and known source', async () => {
+  it('lists linked Teams accounts across pages sorted by name with both emails, their member and known source', async () => {
     restGetMock
       .mockResolvedValueOnce({
         data: {
@@ -54,8 +54,13 @@ describe('TeamsUserLinksList', () => {
             {
               id: 'link-2',
               name: 'Zoe Teams',
+              email: 'zoe@contoso.com',
               source: 'MANUAL',
-              workspaceMember: { name: { firstName: 'Zoe', lastName: 'Doe' } },
+              workspaceMember: {
+                id: 'member-zoe',
+                name: { firstName: 'Zoe', lastName: 'Doe' },
+                userEmail: 'zoe@twenty.com',
+              },
             },
             { id: null, name: 'Ignored' },
           ],
@@ -87,9 +92,9 @@ describe('TeamsUserLinksList', () => {
     const rows = await screen.findAllByRole('listitem');
 
     expect(rows.map((row) => row.textContent)).toEqual([
-      'Adam TeamsAdamMatched on emailRemove',
-      'Mia TeamsNo workspace memberRemove',
-      'Zoe TeamsZoe DoeSet manuallyRemove',
+      'AAdam TeamsAAdamMatched on emailRemove',
+      'MMia TeamsNo workspace memberRemove',
+      'ZZoe Teamszoe@contoso.comZZoe Doezoe@twenty.comSet manuallyRemove',
     ]);
     expect(restGetMock.mock.calls).toEqual([
       ['/rest/teamsUserLinks', { query: { depth: '1', limit: '200' } }],

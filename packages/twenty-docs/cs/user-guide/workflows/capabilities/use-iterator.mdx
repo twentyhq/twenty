@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Iterátor vám umožní procházet pole záznamů a provádět akce na každém z nich. Je zásadní pro pracovní postupy, které potřebují zpracovat více záznamů vrácených akcí Search Records nebo přijatých přes webhooky.
 
-## Kdy použít iterátor
+## Kdy použít iterátor {#when-to-use-iterator}
 
 | Scénář                         | Příklad                                            |
 | ------------------------------ | -------------------------------------------------- |
@@ -16,7 +16,7 @@ Iterátor vám umožní procházet pole záznamů a provádět akce na každém 
 | **Hromadné aktualizace**       | Aktualizujte více záznamů vypočtenými hodnotami    |
 | **Upozornění**                 | Upozorněte více osob na událost                    |
 
-## Porozumění iterátoru
+## Porozumění iterátoru {#understanding-iterator}
 
 Iterátor jako vstup očekává **pole**. Poté:
 
@@ -25,38 +25,38 @@ Iterátor jako vstup očekává **pole**. Poté:
 3. Přejde na další položku
 4. Opakuje, dokud nejsou zpracovány všechny položky
 
-### Výběr pole, přes které se bude iterovat
+### Výběr pole, přes které se bude iterovat {#selecting-the-array-to-loop-over}
 
 Většinu zdrojů polí (Search Records, vícehodnotové pole ve webhooku, hromadný ruční spouštěč) lze vybrat přímo v nástroji pro výběr proměnných.
 
 Když krok **Code** nebo **Logic Function** vrátí *pole nejvyšší úrovně*, jeho výstup se v nástroji pro výběr proměnných zobrazí jako indexované položky (`0`, `1`, `2`, …). Chcete-li iterovat přes celé pole, vyberte u daného kroku možnost **Whole list** — Iterator pak automaticky odvodí strukturu každé položky ze seznamu.
 
-## Základní nastavení
+## Základní nastavení {#basic-setup}
 
-### Příklad: Odeslání e-mailu všem ve výsledcích hledání
+### Příklad: Odeslání e-mailu všem ve výsledcích hledání {#example-email-everyone-in-search-results}
 
 **Cíl**: Najděte všechny kontakty v konkrétní společnosti a každému pošlete personalizovaný e-mail.
 
-### Krok 1: Vyhledejte záznamy
+### Krok 1: Vyhledejte záznamy {#step-1-search-for-records}
 
 1. Přidejte akci **Vyhledat záznamy**
 2. Objekt: **People**
 3. Filtr: Company se rovná "Acme Inc"
 4. To vrátí pole osob
 
-### Krok 2: Zkontrolujte, že existují výsledky
+### Krok 2: Zkontrolujte, že existují výsledky {#step-2-check-results-exist}
 
 1. Přidejte akci **Filtr**
 2. Podmínka: `{{searchRecords.length}}` je větší než 0
 3. Tím se zabrání chybám iterátoru při prázdných výsledcích
 
-### Krok 3: Přidejte iterátor
+### Krok 3: Přidejte iterátor {#step-3-add-iterator}
 
 1. Přidejte akci **Iterator**
 2. Vstup pole: Vyberte `{{searchRecords}}`
 3. Tím vytvoříte smyčku
 
-### Krok 4: Přidejte akce uvnitř iterátoru
+### Krok 4: Přidejte akce uvnitř iterátoru {#step-4-add-actions-inside-iterator}
 
 Akce umístěné za iterátorem se spustí pro každou položku:
 
@@ -65,7 +65,7 @@ Akce umístěné za iterátorem se spustí pro každou položku:
 3. Předmět: Dobrý den, `{{iterator.currentItem.firstName}}`!
 4. Tělo: Personalizovaná zpráva využívající pole aktuální položky
 
-### Výsledek
+### Výsledek {#result}
 
 Pokud Search Records vrátí 5 osob, iterátor:
 
@@ -73,7 +73,7 @@ Pokud Search Records vrátí 5 osob, iterátor:
 * Odešle e-mail osobě 2
 * ... pokračuje pro všech 5
 
-## Přístup k datům aktuální položky
+## Přístup k datům aktuální položky {#accessing-current-item-data}
 
 Uvnitř iterátoru použijte `{{iterator.currentItem}}` pro přístup k aktuálnímu záznamu:
 
@@ -87,9 +87,9 @@ Uvnitř iterátoru použijte `{{iterator.currentItem}}` pro přístup k aktuáln
 
 V nástroji pro výběr proměnných můžete buď přejít do konkrétního pole aktuální položky, nebo zvolit **Use the whole item** pro odkaz na celou aktuální položku (`{{iterator.currentItem}}`). Výběr celé položky je užitečný, když chcete předat celý záznam přímo do následujícího kroku, místo abyste ho znovu sestavovali pole po poli.
 
-## Běžné vzory
+## Běžné vzory {#common-patterns}
 
-### Aktualizace více záznamů
+### Aktualizace více záznamů {#update-multiple-records}
 
 **Cíl**: Označit všechny zpožděné úkoly jako "Late"
 
@@ -103,7 +103,7 @@ V nástroji pro výběr proměnných můžete buď přejít do konkrétního pol
        - Status: Late
 ```
 
-### Vytváření záznamů z pole
+### Vytváření záznamů z pole {#create-records-from-array}
 
 **Cíl**: Webhook přijme objednávku s více položkami, vytvořte záznam pro každou z nich
 
@@ -118,7 +118,7 @@ V nástroji pro výběr proměnných můžete buď přejít do konkrétního pol
        - Related Order: {{trigger.body.orderId}}
 ```
 
-### Podmíněné zpracování uvnitř smyčky
+### Podmíněné zpracování uvnitř smyčky {#conditional-processing-inside-loop}
 
 **Cíl**: Posílat e-mail pouze kontaktům s platnými e-mailovými adresami
 
@@ -130,7 +130,7 @@ V nástroji pro výběr proměnných můžete buď přejít do konkrétního pol
            - To: {{iterator.currentItem.email}}
 ```
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 ### "Iterátor očekává pole"
 
@@ -153,7 +153,7 @@ V nástroji pro výběr proměnných můžete buď přejít do konkrétního pol
 Filter: {{searchRecords.length}} > 0
 ```
 
-### Akce se spouštějí příliš mnohokrát
+### Akce se spouštějí příliš mnohokrát {#actions-run-too-many-times}
 
 **Příčina**: Search Records vrátil více záznamů, než se očekávalo.
 
@@ -163,14 +163,14 @@ Filter: {{searchRecords.length}} > 0
 * Nastavte limit v akci Search Records (max. 200)
 * Přidejte filtr uvnitř iterátoru pro doplňující podmínky
 
-## Aspekty výkonu
+## Aspekty výkonu {#performance-considerations}
 
 * **Spotřeba kreditů**: Každá iterace spotřebuje kredity za své akce
 * **Čas**: Zpracování velkých polí trvá déle
 * **Limity**: Zvažte dávkové zpracování velmi velkých operací
 * **Omezení rychlosti**: Volání externích API mohou při mnoha iteracích narazit na limity rychlosti
 
-## Osvědčené postupy
+## Osvědčené postupy {#best-practices}
 
 1. **Před iterátorem vždy zkontrolujte délku pole**, abyste předešli chybám
 2. **Přidávejte filtry uvnitř smyček**, pokud není potřeba zpracovat všechny položky
@@ -178,7 +178,7 @@ Filter: {{searchRecords.length}} > 0
 4. **Testujte s malými poli** před zpracováním velkých datových sad
 5. **Sledujte spuštění pracovních postupů**, abyste zajistili, že iterace proběhnou podle očekávání
 
-## Související
+## Související {#related}
 
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)
 * [Jak používat větve](/cs/user-guide/workflows/capabilities/use-branches-in-workflows)

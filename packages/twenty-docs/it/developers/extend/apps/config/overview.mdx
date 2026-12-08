@@ -6,7 +6,7 @@ description: Configura l'app stessa — la sua identità, le autorizzazioni pred
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Cosa copre il livello di configurazione
+## Cosa copre il livello di configurazione {#what-the-config-layer-covers}
 
 Il **config layer** di un'app Twenty è ciò che descrive l'app *alla piattaforma* — la sua identità, le autorizzazioni che detiene e il codice che viene eseguito durante l'installazione o l'aggiornamento. Queste dichiarazioni non aggiungono nuove strutture di dati o comportamenti a runtime; dicono a Twenty *chi è l'app* e *come configurarla*.
 
@@ -35,7 +35,7 @@ Il **config layer** di un'app Twenty è ciò che descrive l'app *alla piattaform
        └──────────────────────────────────┘
 ```
 
-## In questa sezione
+## In questa sezione {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/it/developers/extend/apps/config/application" img="/images/user-guide/halftone/card-page-application-config.svg">
@@ -52,7 +52,7 @@ Il **config layer** di un'app Twenty è ciò che descrive l'app *alla piattaform
   </Card>
 </CardGroup>
 
-## Come si relazionano gli elementi
+## Come si relazionano gli elementi {#how-the-pieces-relate}
 
 * L'**applicazione** è il punto di ingresso. Ogni app ha esattamente una chiamata a `defineApplication()` e punta a un **Ruolo** come predefinito.
 * Il **Ruolo** controlla ciò che le funzioni di logica e i componenti front-end dell'app possono leggere e scrivere. Segui il principio del privilegio minimo: concedi solo le autorizzazioni di cui il tuo codice ha effettivamente bisogno.

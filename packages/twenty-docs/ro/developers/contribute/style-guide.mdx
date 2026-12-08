@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## React
 
-### Doar componente funcționale
+### Doar componente funcționale {#functional-components-only}
 
 Folosește întotdeauna componente funcționale TSX cu exporturi denumite.
 
@@ -24,7 +24,7 @@ export function MyComponent() {
 };
 ```
 
-### Proprietăți
+### Proprietăți {#props}
 
 Creează un tip numit `{ComponentName}Props`. Folosește destructurarea. Nu folosi `React.FC`.
 
@@ -36,7 +36,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-### Fără spread al unei singure variabile de props
+### Fără spread al unei singure variabile de props {#no-single-variable-prop-spreading}
 
 ```tsx
 // ❌ Bad
@@ -46,9 +46,9 @@ const MyComponent = (props: MyComponentProps) => <Other {...props} />;
 const MyComponent = ({ prop1, prop2 }: MyComponentProps) => <Other {...{ prop1, prop2 }} />;
 ```
 
-## Managementul stării
+## Managementul stării {#state-management}
 
-### Atomi Jotai pentru starea globală
+### Atomi Jotai pentru starea globală {#jotai-atoms-for-global-state}
 
 ```tsx
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
@@ -64,7 +64,7 @@ export const myAtomState = createAtomState<string>({
 * Nu folosi `useRef` pentru stare — folosește `useState` sau atomi
 * Folosește familii de atomi și selectori pentru liste
 
-### Evită re-randări inutile
+### Evită re-randări inutile {#avoid-unnecessary-re-renders}
 
 * Extrage `useEffect` și preluarea datelor în componente surori de tip sidecar
 * Preferă handleri de evenimente (`handleClick`, `handleChange`) în locul lui `useEffect`
@@ -111,7 +111,7 @@ const value = process.env.MY_VALUE ?? 'default';
 onClick?.();
 ```
 
-## Denumiri
+## Denumiri {#naming}
 
 * **Variabile**: camelCase, descriptive (`email` nu `value`, `fieldMetadata` nu `fm`)
 * **Constante**: SCREAMING_SNAKE_CASE
@@ -121,7 +121,7 @@ onClick?.();
 * **Props de componentă**: prefixează cu numele componentei (`ButtonProps`)
 * **Componente stilizate**: prefixează cu `Styled` (`StyledTitle`)
 
-## Stilizare
+## Stilizare {#styling}
 
 Folosește componente stilizate [Linaria](https://github.com/callstack/linaria). Folosește valorile din temă — evită `px`, `rem` sau culori hardcodate.
 
@@ -144,7 +144,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## Importuri
+## Importuri {#imports}
 
 Folosește aliasuri în locul căilor relative:
 
@@ -157,7 +157,7 @@ import { Foo } from '~/testing/decorators/Foo';
 import { Bar } from '@/bar/components/Bar';
 ```
 
-## Structura folderelor
+## Structura folderelor {#folder-structure}
 
 ```
 front

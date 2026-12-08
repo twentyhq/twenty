@@ -5,7 +5,7 @@ description: Reglas a seguir al escribir código para Veinty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 El objetivo aquí es tener una base de código coherente, que sea fácil de leer y de mantener.
 
@@ -17,7 +17,7 @@ Hay muchas reglas que no están definidas aquí, pero que son verificadas autom�
 
 ## React
 
-### Usar componentes funcionales
+### Usar componentes funcionales {#use-functional-components}
 
 Siempre usa componentes funcionales TSX.
 
@@ -55,7 +55,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-#### Evita usar `React.FC` o `React.FunctionComponent` para definir tipos de props
+#### Evita usar `React.FC` o `React.FunctionComponent` para definir tipos de props {#refrain-from-using-react-fc-or-react-functioncomponent-to-define-prop-types}
 
 ```tsx
 /* ❌ - Bad, defines the component type annotations with `FC`
@@ -84,7 +84,7 @@ const EmailField = ({ value }: EmailFieldProps) => (
 );
 ```
 
-#### Sin Propagación de una sola variable de Props en Elementos JSX
+#### Sin Propagación de una sola variable de Props en Elementos JSX {#no-single-variable-prop-spreading-in-jsx-elements}
 
 Evita usar la propagación de una sola variable de props en elementos JSX, como `{...props}`. Esta práctica a menudo resulta en un código que es menos legible y más difícil de mantener porque no está claro qué props está recibiendo el componente.
 
@@ -113,7 +113,7 @@ Razonamiento:
 
 ## JavaScript
 
-### Usar el operador de fusión nula `??`
+### Usar el operador de fusión nula `??` {#use-nullish-coalescing-operator-}
 
 ```tsx
 // ❌ Bad, can return 'default' even if value is 0 or ''
@@ -123,7 +123,7 @@ const value = process.env.MY_VALUE || 'default';
 const value = process.env.MY_VALUE ?? 'default';
 ```
 
-### Usar encadenamiento opcional `?.`
+### Usar encadenamiento opcional `?.` {#use-optional-chaining-}
 
 ```tsx
 // ❌ Bad
@@ -135,7 +135,7 @@ onClick?.();
 
 ## TypeScript
 
-### Usar `type` en lugar de `interface`
+### Usar `type` en lugar de `interface` {#use-type-instead-of-interface}
 
 Siempre usa `type` en lugar de `interface`, porque casi siempre se superponen y `type` es más flexible.
 
@@ -151,7 +151,7 @@ type MyType = {
 };
 ```
 
-### Usar literales de cadena en lugar de enums
+### Usar literales de cadena en lugar de enums {#use-string-literals-instead-of-enums}
 
 [Los literales de cadena](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types) son la manera preferida para manejar valores tipo enum en TypeScript. Son más fáciles de extender con Pick y Omit, y ofrecen una mejor experiencia de desarrollo, especialmente con la autocompletación de código.
 
@@ -174,7 +174,7 @@ let color = Color.Red;
 let color: "red" | "green" | "blue" = "red";
 ```
 
-#### GraphQL y bibliotecas internas
+#### GraphQL y bibliotecas internas {#graphql-and-internal-libraries}
 
 Deberías usar enums que genera el codegen de GraphQL.
 
@@ -193,9 +193,9 @@ setHotkeyScopeAndMemorizePreviousScope(
 );
 ```
 
-## Estilo
+## Estilo {#styling}
 
-### Usar StyledComponents
+### Usar StyledComponents {#use-styledcomponents}
 
 Estiliza los componentes con [Linaria styled](https://github.com/callstack/linaria).
 
@@ -227,15 +227,15 @@ const StyledTitle = styled.div`
 `;
 ```
 
-### Tematización
+### Tematización {#theming}
 
 Utilizar el tema para la mayor parte de la estilización de los componentes es el enfoque preferido.
 
-#### Unidades de medida
+#### Unidades de medida {#units-of-measurement}
 
 Evita usar valores `px` o `rem` directamente dentro de los componentes estilizados. Los valores necesarios suelen estar ya definidos en el tema, por lo que se recomienda usar el tema para estos fines.
 
-#### Colores
+#### Colores {#colors}
 
 Abstente de introducir nuevos colores; en su lugar, utiliza la paleta existente del tema. Si hay una situación en la que la paleta no se ajusta, deja un comentario para que el equipo pueda corregirlo.
 
@@ -261,7 +261,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## Aplicando No-Type Imports
+## Aplicando No-Type Imports {#enforcing-no-type-imports}
 
 Evita las importaciones de tipo. Para reforzar este estándar, una regla de Oxlint verifica y reporta cualquier importación de tipo. Esto ayuda a mantener la consistencia y la legibilidad en el código TypeScript.
 
@@ -276,7 +276,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Meta, StoryObj } from '@storybook/react';
 ```
 
-### Por qué No-Type Imports
+### Por qué No-Type Imports {#why-no-type-imports}
 
 * **Consistencia**: Al evitar las importaciones de tipo y usar un solo enfoque tanto para las importaciones de tipo como de valor, la base de código se mantiene consistente en su estilo de importación de módulos.
 
@@ -284,7 +284,7 @@ import { Meta, StoryObj } from '@storybook/react';
 
 * **Mantenibilidad**: Mejora la mantenibilidad de la base de código porque los desarrolladores pueden identificar y localizar importaciones solo de tipo al revisar o modificar el código.
 
-### Regla de Oxlint
+### Regla de Oxlint {#oxlint-rule}
 
 Una regla de Oxlint, `typescript/consistent-type-imports`, impone el estándar de no usar "type" en las importaciones. Esta regla generará errores o advertencias sobre cualquier violación de importación de tipo.
 

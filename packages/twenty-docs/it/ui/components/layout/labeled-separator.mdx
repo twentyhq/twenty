@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import LabeledSeparatorReference from '/snippets/ui/generated/components/layout/labeled-separator.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `LabeledSeparator` compone [Separatore](/it/ui/primitives/layout/separator) e [Testo](/it/ui/primitives/typography/text) in un divisore orizzontale denominato. L'applicazione fornisce l'etichetta e la spaziatura circostante.
 
 <StoryEmbed storyId="ui-layout-labeledseparator--display" title="Separatore con etichetta tra le opzioni di importazione" height={180} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { LabeledSeparator } from 'twenty-ui/components/layout';
@@ -39,11 +39,11 @@ export const ImportOptions = () => (
 );
 ```
 
-## Posizionamento e tono dell'etichetta
+## Posizionamento e tono dell'etichetta {#label-placement-and-tone}
 
 `labelPosition` è impostato per impostazione predefinita su `center`, con una linea su ciascun lato dell'etichetta. Usa `end` per posizionare l'etichetta dopo la linea iniziale. L'etichetta accetta una stringa fornita e localizzata dall'applicazione.
 
-`tone` è impostato per impostazione predefinita su `neutral`. Usa `danger` per un indicatore rosso con un'etichetta di peso medio e una linea più spessa. Imposta `hasStartMarker` per aggiungere un piccolo terminale decorativo all'inizio della linea.
+`tone` è impostato per impostazione predefinita su `neutral`. Usa `accent` per un indicatore colorato con un'etichetta di peso medio. Usa `danger` per un indicatore rosso con un'etichetta di peso medio e una linea più spessa. Imposta `hasStartMarker` per aggiungere un piccolo terminale decorativo all'inizio della linea.
 
 Il terminale facoltativo segue il [design condiviso delle linee del calendario e della chat](https://www.figma.com/design/xt8O9mFeLl46C5InWwoMrN/Twenty?node-id=118289-146574).
 
@@ -64,19 +64,19 @@ export const UnreadMarker = () => (
 );
 ```
 
-## Spaziatura e stato dell'applicazione
+## Spaziatura e stato dell'applicazione {#spacing-and-application-state}
 
 Il componente riempie il relativo contenitore e non aggiunge alcun margine esterno. Usa la spaziatura del layout padre o `style` e `className` nativi per margini e allineamento. Mantieni nell'applicazione gli scostamenti per avatar adiacenti o posizioni del calendario.
 
 Il componente presenta l'etichetta fornita. L'applicazione decide dove collocare un confine di non letto o un indicatore del calendario e quando è visibile.
 
-## Accessibilità e composizione
+## Accessibilità e composizione {#accessibility-and-composition}
 
 L'elemento radice espone un separatore orizzontale denominato in base alla relativa etichetta. I segmenti della linea e l'indicatore iniziale facoltativo sono decorativi, quindi la tecnologia assistiva non annuncia separatori aggiuntivi. Gli attributi accessibili nativi possono fornire un nome o una descrizione diversi quando necessario.
 
 Gli attributi nativi, gli stili, i nomi delle classi e `ref` si applicano al `div` esterno. Usa `render` per comporre un altro elemento non interattivo inoltrando le props fornite e ref. `LabeledSeparatorProps` viene esportato da `twenty-ui/components/layout`.
 
-## Migrazione
+## Migrazione {#migration}
 
 Sostituisci il `LabeledDivider` del frontend con `LabeledSeparator`. Rinomina `textPosition` in `labelPosition` e usa `tone="danger"` per l'aspetto rosso dell'indicatore di non letto. Rimuovi `noMargin`, poiché i margini esterni sono impostati su zero per impostazione predefinita. Mantieni la precedente spaziatura predefinita con `style={{ marginBlock: 'var(--t-spacing-3)' }}` dove necessario.
 

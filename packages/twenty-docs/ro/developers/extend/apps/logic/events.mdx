@@ -3,15 +3,15 @@ title: Evenimente (beta)
 description: Declarați evenimentele proprii ale aplicației dvs. și emiteți-le din funcții logice.
 ---
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Un **eveniment** este ceva ce aplicația dvs. declară o singură dată și emite dintr-o funcție logică de fiecare dată când are loc.
 
 <Note>
-**Beta.** Evenimentele pot fi declarate, emise, verificate în raport cu definiția lor și utilizate pentru a declanșa funcțiile logice și agenții aplicației dvs., precum și orice flux de lucru din spațiul de lucru. Livrarea și stocarea în timp real sunt planificate.
+**Beta.** Evenimentele pot fi declarate, emise, verificate în raport cu definiția lor și utilizate pentru a declanșa funcțiile de logică, agenții și fluxurile de lucru ale aplicației tale, precum și orice flux de lucru din spațiul de lucru. Livrarea și stocarea în timp real sunt planificate.
 </Note>
 
-## Declararea unui eveniment
+## Declararea unui eveniment {#declaring-an-event}
 
 Un eveniment își descrie proprietățile folosind același format de schemă ca `inputSchema` al unui declanșator de instrument: o schemă de obiect, cu `type: 'record'` și `objectUniversalIdentifier` pentru o referință la o înregistrare.
 
@@ -59,7 +59,7 @@ Proprietățile sunt plate: obiectele imbricate și matricele sunt respinse.
 
 Sunt verificate și `enum`, `minimum` și `maximum`. `label` și `description` documentează o proprietate.
 
-## Emiterea
+## Emiterea {#emitting}
 
 ```ts src/logic-functions/handlers/post-message-handler.ts
 import { emitEvent } from 'twenty-sdk/logic-function';
@@ -77,7 +77,7 @@ Specificați evenimentul cu `event` sau cu `eventUniversalIdentifier: MESSAGE_AD
 
 Serverul verifică proprietățile în raport cu schema și respinge orice element nedeclarat sau cu tip greșit. Returnează `id`-ul apariției și momentul în care a fost înregistrată.
 
-## Declanșarea unei funcții logice
+## Declanșarea unei funcții logice {#triggering-a-logic-function}
 
 O funcție logică a aplicației dvs. rulează de fiecare dată când este emis unul dintre evenimentele aplicației dvs., dacă `eventTriggerSettings` specifică evenimentul:
 
@@ -106,7 +106,7 @@ export default defineLogicFunction({
 * Execuția este pusă în coadă ca o sarcină de fundal și respectă `retryLimit` al funcției. Nu are niciun membru: acționează cu propriul token al aplicației, ca o execuție cron.
 * Când Twenty nu poate pune execuțiile în coadă, de exemplu odată ce aplicația dvs. atinge limita de rată pentru sarcini, `emitEvent` eșuează indicând motivul.
 
-## Declanșarea unui agent
+## Declanșarea unui agent {#triggering-an-agent}
 
 Un agent al aplicației dvs. rulează de fiecare dată când este emis unul dintre evenimentele aplicației dvs., dacă unul dintre declanșatoarele sale specifică evenimentul:
 
@@ -135,15 +135,16 @@ export default defineAgent({
 * Doar evenimentele pe care le declară aplicația dvs. îi pot declanșa agenții; sincronizarea unui declanșator pentru orice alt eveniment eșuează.
 * Declanșatoarele fiecărui agent partajează limita sa de execuții. Odată ce aceasta este atinsă, agentul omite ocurența, iar `emitEvent` reușește în continuare.
 
-## Declanșarea unui flux de lucru
+## Declanșarea unui flux de lucru {#triggering-a-workflow}
 
 Fiecare eveniment pe care îl declară aplicația dvs. apare în generatorul de fluxuri de lucru, sub **Aplicații** în lista de declanșatoare, etichetat cu `label`. Un membru al spațiului de lucru îl alege ca declanșator al unui flux de lucru, iar fiecare ocurență emisă pornește o execuție.
 
 * Pașii citesc ocurența ca `{{trigger.id}}`, `{{trigger.occurredAt}}` și `{{trigger.properties.\<name>}}`. Selectorul de variabile listează proprietățile din `schema` evenimentului, împreună cu `label`-ul lor.
 * Aplicația dvs. nu știe ce fluxuri de lucru urmăresc. Introduceți în `properties` doar ceea ce poate vedea orice membru care creează un workflow; preferați ID-urile de înregistrări în locul conținutului, astfel încât workflow-urile să citească înregistrările prin propriile permisiuni.
 * O execuție care nu poate fi pusă în coadă este înregistrată ca o execuție eșuată a fluxului de lucru respectiv, iar `emitEvent` reușește în continuare.
+* Aplicația ta poate include, de asemenea, un flux de lucru pentru unul dintre propriile sale evenimente: oferă-i lui `defineWorkflow` un declanșator `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. Un declanșator pentru un eveniment pe care aplicația ta nu îl declară nu reușește să se sincronizeze. Aceasta necesită twenty-sdk 2.70.0 sau o versiune ulterioară, aplicată pe un server cu versiunea 2.70.0 sau ulterioară (`"engines": { "twenty": ">=2.70.0" }`): serverele mai vechi îl resping ca tip de declanșator neacceptat.
 
-## Limite
+## Limite {#limits}
 
 | Limită                               | Valoare |
 | ------------------------------------ | ------- |

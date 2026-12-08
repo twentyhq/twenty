@@ -4,7 +4,7 @@ title: Comenzi rapide
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Introducere
+## Introducere {#introduction}
 
 Atunci când aveți nevoie să ascultați o comandă rapidă, în mod normal ați folosi evenimentul `onKeyDown`.
 
@@ -17,7 +17,7 @@ Twenty rezolvă acest lucru cu o **stivă de focus** și două hook-uri bazate p
 * `useHotkeysOnFocusedElement`: se declanșează numai când un anumit element de focus se află în vârful stivei de focus.
 * `useGlobalHotkeys`: se declanșează indiferent de focus, cu excepția cazului în care elementul focalizat dezactivează comenzile rapide globale.
 
-## Stiva de focus
+## Stiva de focus {#the-focus-stack}
 
 Stiva de focus este un atom Jotai (`focusStackState`) care conține o listă ordonată de elemente de focus. Ultimul element este cel care are focus în prezent.
 
@@ -39,7 +39,7 @@ Nu scrieți niciodată direct în atom. Utilizați hook-urile din `@/ui/utilitie
 
 Paginile folosesc ID-urile din enum-ul `PageFocusId` (`RecordIndex`, `RecordShowPage`, `Settings`, ...) ca ID de focalizare.
 
-## Ascultarea comenzilor rapide pe un element focalizat
+## Ascultarea comenzilor rapide pe un element focalizat {#listening-to-hotkeys-on-a-focused-element}
 
 Adăugați un element de focus când elementul se deschide, eliberați-l când se închide și asociați comenzile rapide cu `focusId`-ul său:
 
@@ -97,7 +97,7 @@ Dacă se deschide un meniu derulant în modal, acesta adaugă propriul element d
 
 Meniurile derulante (`useOpenDropdown`) și dialogurile (`useDialog`) își gestionează deja elementele de focus. Trebuie să adăugați și să eliminați singur elemente de focus numai când construiți un nou element focusabil.
 
-## Comenzi rapide globale
+## Comenzi rapide globale {#global-hotkeys}
 
 Utilizați `useGlobalHotkeys` pentru comenzile rapide care ar trebui să funcționeze oriunde, cum ar fi deschiderea meniului de comenzi:
 
@@ -131,7 +131,7 @@ pushFocusItemToFocusStack({
 });
 ```
 
-## Depanare
+## Depanare {#debugging}
 
 Setați `DEBUG_FOCUS_STACK` la `true` în `@/ui/utilities/focus/constants/DebugFocusStack.ts` pentru a înregistra fiecare modificare a stivei de focus și motivul pentru care fiecare comandă rapidă s-a declanșat sau a fost ignorată.
 
