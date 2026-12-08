@@ -3,8 +3,6 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type NavigationMenuItemSelectableItemProps = { item: NavigationMenuItemOption };
 
@@ -12,12 +10,7 @@ export const NavigationMenuItemSelectableItem = ({
   item,
 }: NavigationMenuItemSelectableItemProps) => {
   const { t } = useLingui();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
-  const alreadyAddedText = isCustomizableSidebarEnabled
-    ? t`Already in this section`
-    : t`Already in sidebar`;
+  const alreadyAddedText = t`Already in this section`;
 
   return (
     <Dropdown.OptionItem
