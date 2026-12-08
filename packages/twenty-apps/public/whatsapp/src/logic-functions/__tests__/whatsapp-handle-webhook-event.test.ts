@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   query: vi.fn(),
   mutation: vi.fn(),
   restartWhatsappHistoryImport: vi.fn(),
+  refreshWhatsappHistoryImportState: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -47,6 +48,13 @@ vi.mock('twenty-client-sdk/core', () => ({
 vi.mock(
   'src/logic-functions/utils/restart-whatsapp-history-import.util',
   () => ({ restartWhatsappHistoryImport: mocks.restartWhatsappHistoryImport }),
+);
+
+vi.mock(
+  'src/logic-functions/utils/refresh-whatsapp-history-import-state.util',
+  () => ({
+    refreshWhatsappHistoryImportState: mocks.refreshWhatsappHistoryImportState,
+  }),
 );
 
 vi.mock('src/unipile/utils/get-unipile-chat.util', () => ({
@@ -547,34 +555,51 @@ describe('whatsappHandleWebhookEventHandler', () => {
     expect(mocks.ingestMessages).not.toHaveBeenCalled();
   });
 
-  it('imports the history again once WhatsApp has handed it over', async () => {
-    mocks.kvGet.mockImplementation(async (key: string) =>
-      key === 'whatsapp-settings:connection-id'
-        ? { importPolicy: 'ALL' }
-        : { status: 'COMPLETED', startedAt: '2026-10-29T07:40:00.000Z' },
-    );
+  it.each([
+    {
+      case: 'a run that listed its conversations before',
+      historyImport: {
+        status: 'COMPLETED',
+        listedAt: '2026-10-29T07:40:00.000Z',
+      },
+    },
+    {
+      case: 'a later run that was saved but never queued',
+      historyImport: {
+        status: 'FAILED',
+        startedAt: '2026-10-29T07:50:00.000Z',
+      },
+    },
+    { case: 'no run', historyImport: null },
+  ])(
+    'imports the history again once WhatsApp has handed it over, with $case',
+    async ({ historyImport }) => {
+      mocks.refreshWhatsappHistoryImportState.mockResolvedValue(historyImport);
 
-    await expect(
-      whatsappHandleWebhookEventHandler(INITIAL_SYNC_COMPLETED_EVENT),
-    ).resolves.toEqual({ handled: true });
-    expect(mocks.restartWhatsappHistoryImport).toHaveBeenCalledExactlyOnceWith({
-      connectedAccountId: 'connection-id',
-      settings: expect.objectContaining({ importPolicy: 'ALL' }),
+      await expect(
+        whatsappHandleWebhookEventHandler(INITIAL_SYNC_COMPLETED_EVENT),
+      ).resolves.toEqual({ handled: true });
+      expect(
+        mocks.restartWhatsappHistoryImport,
+      ).toHaveBeenCalledExactlyOnceWith({
+        connectedAccountId: 'connection-id',
+        settings: expect.objectContaining({ importPolicy: 'ALL' }),
+      });
+    },
+  );
+
+  it('keeps a run that listed its conversations after WhatsApp handed the history over', async () => {
+    mocks.refreshWhatsappHistoryImportState.mockResolvedValue({
+      status: 'IMPORTING',
+      startedAt: '2026-10-29T07:40:00.000Z',
+      listedAt: '2026-10-29T07:44:20.000Z',
     });
-  });
-
-  it('keeps a history import started after WhatsApp handed the history over', async () => {
-    mocks.kvGet.mockImplementation(async (key: string) =>
-      key === 'whatsapp-settings:connection-id'
-        ? { importPolicy: 'ALL' }
-        : { status: 'IMPORTING', startedAt: '2026-10-29T07:50:00.000Z' },
-    );
 
     await expect(
       whatsappHandleWebhookEventHandler(INITIAL_SYNC_COMPLETED_EVENT),
     ).resolves.toEqual({
       handled: false,
-      reason: 'History import started after the initial sync',
+      reason: 'History already listed after the initial sync',
     });
     expect(mocks.restartWhatsappHistoryImport).not.toHaveBeenCalled();
   });

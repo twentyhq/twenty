@@ -188,6 +188,7 @@ const planHistoryImport = async ({
     ...payload,
     planning: {
       chatIds: chats.map((chat) => chat.id),
+      listedAt: new Date().toISOString(),
       planJobId: getWhatsappPlanHistoryImportJobId(payload),
     },
   });

@@ -127,6 +127,7 @@ describe('whatsappPlanHistoryImportHandler', () => {
     ]);
     expect(mocks.kvStore.get(PLANNING_KEY)).toEqual({
       chatIds,
+      listedAt: expect.any(String),
       planJobId: 'whatsapp-history-plan-run-1-0',
     });
     expect(

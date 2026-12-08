@@ -272,6 +272,24 @@ describe('refreshWhatsappHistoryImportState', () => {
     expect(mocks.kvStore.has(getChatKey('chat-1'))).toBe(false);
   });
 
+  it('keeps when the conversations were listed once the run is over', async () => {
+    setChats({ 'chat-1': { status: 'IMPORTED' } });
+    mocks.kvStore.set(PLANNING_KEY, {
+      chatIds: ['chat-1'],
+      listedAt: '2026-10-30T00:01:00.000Z',
+      planJobId: 'whatsapp-history-plan-run-1-0',
+    });
+
+    await refreshWhatsappHistoryImportState('connection-id');
+
+    expect(mocks.kvStore.get(STATE_KEY)).toEqual(
+      expect.objectContaining({
+        status: 'COMPLETED',
+        listedAt: '2026-10-30T00:01:00.000Z',
+      }),
+    );
+  });
+
   it('fails the run when no conversation could be imported', async () => {
     setChats({
       'chat-1': { status: 'SKIPPED' },
