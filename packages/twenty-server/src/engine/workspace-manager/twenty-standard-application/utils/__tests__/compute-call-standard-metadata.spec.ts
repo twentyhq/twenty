@@ -115,7 +115,7 @@ describe('Call standard metadata build', () => {
     ]);
   });
 
-  it('lists call participants starting with their phone number', () => {
+  it('lists call participants starting with their display name', () => {
     expect(
       getViewFieldNames({
         objectName: 'callParticipant',
@@ -124,9 +124,9 @@ describe('Call standard metadata build', () => {
             .universalIdentifier,
       }),
     ).toEqual([
+      'displayName',
       'handle',
       'call',
-      'displayName',
       'role',
       'person',
       'workspaceMember',
@@ -275,6 +275,22 @@ describe('Call standard metadata build', () => {
 
     expect(indexMetadata).toMatchObject({ isUnique: false });
     expect(indexMetadata?.flatIndexFieldMetadatas).toHaveLength(1);
+  });
+
+  it('lists every call participant, including the ones linked to no person', () => {
+    expect(
+      getField(
+        STANDARD_OBJECTS.call.fields.callParticipants.universalIdentifier,
+      )?.universalSettings,
+    ).not.toHaveProperty('junctionTargetFieldUniversalIdentifier');
+    expect(
+      allFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
+        STANDARD_OBJECTS.callParticipant.universalIdentifier
+      ],
+    ).toMatchObject({
+      labelIdentifierFieldMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.callParticipant.fields.displayName.universalIdentifier,
+    });
   });
 
   it('configures call targets for the generic junction relation path', () => {
