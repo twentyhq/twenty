@@ -260,6 +260,8 @@ export const DynamicEnumKeepsStoredValueOverDefaultOption: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
+    await canvas.findByText('C123');
+
     jotaiStore.set(metadataStoreState.atomFamily('logicFunctions'), {
       current: [
         { id: 'list-channels-id', universalIdentifier: 'list-channels' },
