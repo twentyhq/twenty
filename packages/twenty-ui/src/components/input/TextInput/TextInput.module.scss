@@ -1,0 +1,199 @@
+.root {
+  --tw-text-input-height: 32px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  position: relative;
+  width: auto;
+
+  &[data-full-width] {
+    width: 100%;
+  }
+
+  &[data-size='xs'] {
+    --tw-text-input-height: 20px;
+  }
+
+  &[data-size='sm'] {
+    --tw-text-input-height: 24px;
+  }
+
+  &[data-size='md'] {
+    --tw-text-input-height: 28px;
+  }
+}
+
+.errorHelper {
+  position: absolute;
+  top: 100%;
+}
+
+.inputContainer {
+  align-items: center;
+  background-color: inherit;
+  display: flex;
+  flex-direction: row;
+  position: relative;
+}
+
+.adornment {
+  align-items: center;
+  background-color: var(--t-background-transparent-light);
+  border: 1px solid var(--t-border-color-medium);
+  box-sizing: border-box;
+  color: var(--t-font-color-tertiary);
+  display: flex;
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
+  height: var(--tw-text-input-height);
+  justify-content: center;
+  line-height: var(--tw-text-input-height);
+  min-width: fit-content;
+  padding: var(--t-spacing-2);
+  width: auto;
+
+  &[data-position='left'] {
+    border-radius: var(--t-border-radius-md) 0 0 var(--t-border-radius-md);
+    border-right-style: none;
+  }
+
+  &[data-position='right'] {
+    border-left-style: none;
+    border-radius: 0 var(--t-border-radius-md) var(--t-border-radius-md) 0;
+  }
+}
+
+.input {
+  background-color: var(--t-background-transparent-lighter);
+  border: 1px solid var(--t-border-color-medium);
+  border-radius: var(--t-border-radius-md);
+  box-sizing: border-box;
+  color: var(--t-font-color-primary);
+  display: flex;
+  flex-grow: 1;
+  font-family: var(--t-font-family);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-regular);
+  height: var(--tw-text-input-height);
+  max-width: none;
+  outline: none;
+  padding: var(--t-spacing-2);
+  text-overflow: ellipsis;
+  width: 100%;
+
+  &[data-fixed-width] {
+    width: calc(var(--tw-text-input-width) * 1px + var(--t-spacing-0_5));
+  }
+
+  &[data-left-icon] {
+    padding-left: calc(var(--t-spacing-3) + 16px);
+  }
+
+  &[data-right-icon] {
+    padding-right: calc(var(--t-spacing-3) + 16px);
+  }
+
+  &[data-auto-grow] {
+    max-width: 100%;
+    padding: 0 var(--t-spacing-1);
+  }
+
+  &[data-adornment='right'] {
+    border-radius: var(--t-border-radius-md) 0 0 var(--t-border-radius-md);
+  }
+
+  &[data-adornment='left'] {
+    border-radius: 0 var(--t-border-radius-md) var(--t-border-radius-md) 0;
+  }
+
+  &[data-inherit-font-styles] {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  &[data-error] {
+    border-color: var(--t-border-color-danger);
+  }
+
+  &::placeholder {
+    color: var(--t-font-color-light);
+    font-family: var(--t-font-family);
+    font-weight: var(--t-font-weight-medium);
+  }
+
+  &:disabled {
+    color: var(--t-font-color-tertiary);
+  }
+
+  &[readonly] {
+    pointer-events: none;
+  }
+
+  &:focus {
+    border-color: var(--t-accent-accent9);
+
+    &[data-error] {
+      border-color: var(--t-border-color-danger);
+    }
+  }
+
+  &[type='number']::-webkit-outer-spin-button,
+  &[type='number']::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  &[type='number'] {
+    appearance: textfield;
+  }
+}
+
+.leftIconContainer {
+  align-items: center;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  margin: auto 0;
+  padding-left: var(--t-spacing-2);
+  position: absolute;
+  top: 0;
+
+  &[data-size='xs'] {
+    padding-left: var(--t-spacing-0_5);
+  }
+
+  &[data-size='sm'],
+  &[data-size='md'] {
+    padding-left: var(--t-spacing-1);
+  }
+}
+
+.trailingIconContainer {
+  align-items: center;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  margin: auto 0;
+  padding-right: var(--t-spacing-2);
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.icon {
+  align-items: center;
+  color: var(--t-font-color-light);
+  cursor: default;
+  display: flex;
+  justify-content: center;
+
+  &[data-focused] {
+    color: var(--t-font-color-secondary);
+  }
+
+  &[data-clickable] {
+    cursor: pointer;
+  }
+}

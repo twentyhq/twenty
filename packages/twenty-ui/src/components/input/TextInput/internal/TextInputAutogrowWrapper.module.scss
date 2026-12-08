@@ -1,0 +1,35 @@
+.container {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 5px;
+  position: relative;
+}
+
+.xs {
+  height: 20px;
+}
+
+.sm {
+  height: 24px;
+}
+
+.md {
+  height: 28px;
+}
+
+.lg {
+  height: 32px;
+}
+
+.nodeWrapper {
+  pointer-events: none;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.childWrapper {
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}

@@ -1,6 +1,5 @@
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useRegisterInputEvents } from '@/ui/input/hooks/useRegisterInputEvents';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
 import { currentFocusIdSelector } from '@/ui/utilities/focus/states/currentFocusIdSelector';
@@ -9,6 +8,7 @@ import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
 import { useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { TextInput } from 'twenty-ui/components/input';
 import { type IconComponent } from 'twenty-ui/icon';
 import {
   canBeCastAsNumberOrNull,

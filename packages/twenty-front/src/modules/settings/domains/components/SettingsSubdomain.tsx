@@ -6,7 +6,6 @@ import {
   SUBDOMAIN_CHANGE_CONFIRMATION_MODAL_ID,
   useSettingsSubdomain,
 } from '@/settings/domains/hooks/useSettingsSubdomain';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -16,6 +15,7 @@ import { styled } from '@linaria/react';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
+import { TextInput } from 'twenty-ui/components/input';
 import { Section } from 'twenty-ui/components/layout';
 
 const StyledDomainFormWrapper = styled.div`

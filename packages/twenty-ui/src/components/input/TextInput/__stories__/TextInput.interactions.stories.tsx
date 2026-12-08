@@ -2,74 +2,35 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { TextInput } from '@/ui/input/components/TextInput';
-import { type TextInputComponentProps } from '@/ui/input/types/TextInputComponentProps';
-import { Text } from 'twenty-ui/primitives/typography';
-import { ComponentDecorator } from 'twenty-ui/testing';
+import { Text } from '@ui/primitives/typography/Text/Text';
+import { ComponentDecorator } from '@ui/testing';
 
-type RenderProps = TextInputComponentProps;
+import { TextInput } from '../TextInput';
+import { type TextInputProps } from '../types/TextInputProps';
 
-const Render = (args: RenderProps) => {
+const Render = (args: TextInputProps) => {
   const [value, setValue] = useState(args.value);
   const handleChange = (text: string) => {
     args.onChange?.(text);
     setValue(text);
   };
 
-  // oxlint-disable-next-line react/jsx-props-no-spreading
   return <TextInput {...args} value={value} onChange={handleChange} />;
 };
 
 const meta: Meta<typeof TextInput> = {
-  title: 'UI/Input/TextInput',
+  id: 'ui-input-textinput-interactions',
+  title: 'UI/Components/Input/TextInput/Interactions',
   component: TextInput,
+  tags: ['!autodocs'],
   decorators: [ComponentDecorator],
-  args: { placeholder: 'Tim' },
   render: Render,
 };
 
 export default meta;
 type Story = StoryObj<typeof TextInput>;
 
-export const Default: Story = {};
-
-export const Filled: Story = {
-  args: { value: 'Tim' },
-};
-
-export const Disabled: Story = {
-  args: { disabled: true, value: 'Tim' },
-};
-
-export const AutoGrow: Story = {
-  args: { autoGrow: true, value: 'Tim' },
-};
-
-export const AutoGrowWithPlaceholder: Story = {
-  args: { autoGrow: true, placeholder: 'Tim' },
-};
-
-export const Small: Story = {
-  args: { sizeVariant: 'sm', value: 'Tim' },
-};
-
-export const AutoGrowSmall: Story = {
-  args: { autoGrow: true, sizeVariant: 'sm', value: 'Tim' },
-};
-
-export const WithLeftAdornment: Story = {
-  args: {
-    leftAdornment: 'https://',
-  },
-};
-
-export const WithRightAdornment: Story = {
-  args: {
-    rightAdornment: '@twenty.com',
-  },
-};
-
-export const WithError: Story = {
+export const KeepsErrorBelowTheField: Story = {
   args: {
     value: 'moblank',
     label: 'Subdomain',
@@ -115,10 +76,7 @@ export const ForwardsNativeInputProps: Story = {
   render: (args) => (
     <>
       <Text id="address-field-context">Your billing location.</Text>
-      <Render
-        // oxlint-disable-next-line react/jsx-props-no-spreading
-        {...args}
-      />
+      <Render {...args} />
     </>
   ),
   play: async ({ args, canvasElement }) => {

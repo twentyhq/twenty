@@ -8,13 +8,13 @@ import { FormRawJsonFieldInput } from '@/object-record/record-field/ui/form-type
 import { FormRichTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormRichTextFieldInput';
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
 import { type FieldRichTextValue } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { TextInput } from '@/ui/input/components/TextInput';
 import {
   type ApplicationVariableOption,
   deserializeApplicationVariableValue,
 } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { TextInput } from 'twenty-ui/components/input';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { useLingui } from '@lingui/react/macro';
 

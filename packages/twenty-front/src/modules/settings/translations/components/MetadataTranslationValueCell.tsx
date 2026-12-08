@@ -1,9 +1,9 @@
 import { type MetadataTranslationRow } from '@/settings/translations/hooks/useMetadataTranslations';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { TextInput } from 'twenty-ui/components/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { MetadataTranslationProvenance } from '~/generated-metadata/graphql';
 

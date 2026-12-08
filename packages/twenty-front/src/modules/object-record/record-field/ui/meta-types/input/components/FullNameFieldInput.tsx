@@ -1,3 +1,4 @@
+import { TextInput } from 'twenty-ui/components/input';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useFullNameField } from '@/object-record/record-field/ui/meta-types/hooks/useFullNameField';
 import { addCharactersToAvoidPasswordManagers } from '@/object-record/record-field/ui/meta-types/input/utils/addCharactersToAvoidPasswordManagers';
@@ -10,7 +11,6 @@ import { FieldInputContainer } from '@/ui/field/input/components/FieldInputConta
 import { FieldInputDetailsToggleRow } from '@/ui/field/input/components/FieldInputDetailsToggleRow';
 import { StyledFieldInputDetails } from '@/ui/field/input/components/StyledFieldInputDetails';
 import { StyledTextInput } from '@/ui/field/input/components/TextInput';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { PASSWORD_MANAGER_IGNORE_ATTRIBUTES } from '@/ui/input/constants/PasswordManagerIgnoreAttributes';
 import { useRegisterInputEvents } from '@/ui/input/hooks/useRegisterInputEvents';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';

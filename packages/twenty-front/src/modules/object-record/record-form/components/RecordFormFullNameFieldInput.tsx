@@ -8,11 +8,11 @@ import { trimFullName } from '@/object-record/record-field/ui/meta-types/input/u
 import { splitFullNameInputText } from '@/object-record/record-field/ui/meta-types/input/utils/splitFullNameInputText';
 import { StyledTextInput } from '@/ui/field/input/components/TextInput';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { PASSWORD_MANAGER_IGNORE_ATTRIBUTES } from '@/ui/input/constants/PasswordManagerIgnoreAttributes';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useId, useState } from 'react';
+import { TextInput } from 'twenty-ui/components/input';
 import { Field } from 'twenty-ui/primitives/input';
 
 type RecordFormFullNameFieldInputProps = {

@@ -1,13 +1,12 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useRef } from 'react';
-import { LightIconButton } from 'twenty-ui/components/input';
+import { LightIconButton, TextInput } from 'twenty-ui/components/input';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
-import { TextInput } from '@/ui/input/components/TextInput';
 
 const StyledRow = styled.div`
   align-items: center;

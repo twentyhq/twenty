@@ -2,12 +2,11 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { IconFrame, IconSquare } from 'twenty-ui/icon';
-import { SegmentedControl } from 'twenty-ui/components/input';
+import { SegmentedControl, TextInput } from 'twenty-ui/components/input';
 import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
-import { TextInput } from '@/ui/input/components/TextInput';
 
 const StyledRow = styled.div`
   align-items: center;

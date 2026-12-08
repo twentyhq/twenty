@@ -1,3 +1,4 @@
+import { TextInput } from 'twenty-ui/components/input';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type KeyboardEvent, useRef, useState } from 'react';
@@ -7,7 +8,6 @@ import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MINIMUM } from '@/navigation
 import { NAVIGATION_MENU_SECTION_VISIBLE_ITEM_LIMIT_MAXIMUM } from '@/navigation-menu-item/common/constants/NavigationMenuSectionVisibleItemLimitMaximum';
 import { NavigationMenuSectionVisibleItemLimitInputFocusEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuSectionVisibleItemLimitInputFocusEffect';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 

@@ -1,3 +1,4 @@
+import { TextInput } from 'twenty-ui/components/input';
 import { useLingui } from '@lingui/react/macro';
 
 import { type AdvancedTextEditorBlockSetting } from '@/advanced-text-editor/types/AdvancedTextEditorBlockCatalog';
@@ -5,7 +6,6 @@ import { EmailAlignmentInput } from '@/side-panel/pages/email-block-settings/com
 import { EmailColorInput } from '@/side-panel/pages/email-block-settings/components/EmailColorInput';
 import { EmailSizeInput } from '@/side-panel/pages/email-block-settings/components/EmailSizeInput';
 import { TextArea } from '@/ui/input/components/TextArea';
-import { TextInput } from '@/ui/input/components/TextInput';
 
 type EmailBlockSettingsFieldInputProps = {
   field: Pick<

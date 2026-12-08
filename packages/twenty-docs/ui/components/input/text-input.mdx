@@ -1,0 +1,89 @@
+---
+title: TextInput
+description: A text field with its label, help text, error message, and adornments.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextInputReference from '/snippets/ui/generated/components/input/text-input.mdx';
+
+## Overview
+
+`TextInput` is the complete text field used across Twenty: a label, the input, a help text, and an error message. Use it instead of assembling `Field`, `Input`, and a label by hand.
+
+<StoryEmbed
+  storyId="ui-input-textinput--display"
+  title="TextInput example"
+  height={130}
+/>
+
+## Usage
+
+```tsx
+import { useState } from 'react';
+import { TextInput } from 'twenty-ui/components/input';
+
+export const WorkspaceNameField = () => {
+  const [name, setName] = useState('');
+
+  return (
+    <TextInput
+      label="Workspace name"
+      hint="Shown to everyone you invite."
+      placeholder="Acme"
+      value={name}
+      onChange={setName}
+      fullWidth
+    />
+  );
+};
+```
+
+`onChange` receives the text, not the event. Text made only of whitespace is reported as an empty string. Validation belongs to your application: pass the message to `error`.
+
+## Label, hint, and error
+
+`label` renders above the input and names it. `required` adds an asterisk to the label. `hint` renders under the input and is announced as its description.
+
+`error` turns the border red and shows the message under the field, without moving the content below it. Set `noErrorHelper` to keep the red border without the message.
+
+<StoryEmbed
+  storyId="ui-input-textinput--with-error"
+  title="TextInput with a label, a hint, an adornment and an error"
+  height={150}
+/>
+
+## Sizes
+
+`sizeVariant` sets the height: `xs` is 20px, `sm` is 24px, `md` is 28px, and `lg`, the default, is 32px.
+
+The field is as wide as its content by default. Set `fullWidth` to fill the container, `width` for a fixed width in pixels, or `autoGrow` to follow the length of the text.
+
+<StoryEmbed
+  storyId="ui-input-textinput--small"
+  title="Small TextInput"
+  height={90}
+/>
+
+## Icons and adornments
+
+`LeftIcon` and `RightIcon` render inside the input. `onRightIconClick` makes the right icon clickable. `leftAdornment` and `rightAdornment` attach fixed text to the input, such as a protocol or a domain.
+
+A `type="password"` input shows a button that reveals and hides the value.
+
+<StoryEmbed
+  storyId="ui-input-textinput--with-right-adornment"
+  title="TextInput with a right adornment"
+  height={90}
+/>
+
+## Native props
+
+`className` targets the field root. `ref`, `aria-label`, and `inputProps` target the input element; handlers in `inputProps` run together with `onChange`, `onFocus`, `onBlur`, and `onKeyDown`. Set `ignorePasswordManagers` on fields that password managers should leave alone.
+
+## Props
+
+<TextInputReference />
+
+<PageBanner illustration="page-cover-input" />

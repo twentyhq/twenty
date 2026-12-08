@@ -1,12 +1,12 @@
 import { styled } from '@linaria/react';
 import { useId } from 'react';
+import { TextInput } from 'twenty-ui/components/input';
 import { Field, type SelectOption } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { parseCssSizeValue } from '@/advanced-text-editor/utils/parseCssSizeValue';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { Select } from '@/ui/input/components/Select';
-import { TextInput } from '@/ui/input/components/TextInput';
 
 const StyledRow = styled.div`
   align-items: center;

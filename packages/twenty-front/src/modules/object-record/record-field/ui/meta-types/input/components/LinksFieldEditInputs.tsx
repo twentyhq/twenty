@@ -1,7 +1,7 @@
 import { getMultiItemInputKeyDownHandler } from '@/object-record/record-field/ui/meta-types/input/utils/getMultiItemInputKeyDownHandler';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { styled } from '@linaria/react';
 import { useCallback } from 'react';
+import { TextInput } from 'twenty-ui/components/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 

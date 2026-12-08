@@ -6,13 +6,13 @@ import { CheckCustomDomainValidRecordsEffect } from '@/settings/domains/componen
 import { SettingsDomainRecords } from '@/settings/domains/components/SettingsDomainRecords';
 import { useSettingsCustomDomain } from '@/settings/domains/hooks/useSettingsCustomDomain';
 import { customDomainRecordsState } from '@/settings/domains/states/customDomainRecordsState';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
+import { TextInput } from 'twenty-ui/components/input';
 import { Section } from 'twenty-ui/components/layout';
 import { IconReload, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';

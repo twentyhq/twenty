@@ -16781,6 +16781,230 @@
     ]
   },
   {
+    "name": "TextInput",
+    "entryPoint": "twenty-ui/components/input",
+    "slug": "components/input/text-input",
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Accessible name when there is no label."
+      },
+      {
+        "name": "autoComplete",
+        "type": "HTMLInputAutoCompleteAttribute",
+        "required": false,
+        "defaultValue": "off",
+        "description": "Native autocomplete hint."
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Focuses the input when mounted."
+      },
+      {
+        "name": "autoGrow",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Sizes the input to its text, up to the width of its container."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "CSS class applied to the field root."
+      },
+      {
+        "name": "dataTestId",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Test ID set on the input element."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Disables the input."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Error message shown under the field. Also turns the input border red and hides the right icon."
+      },
+      {
+        "name": "fullWidth",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Stretches the field to the width of its container."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Help text shown under the input and announced as its description."
+      },
+      {
+        "name": "ignorePasswordManagers",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Adds the opt-out attributes of common password managers."
+      },
+      {
+        "name": "inheritFontStyles",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Uses the font family, size and weight of the surrounding text."
+      },
+      {
+        "name": "inputProps",
+        "type": "DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Native props, ref and event handlers merged into the input element."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Label shown above the input. Required fields add an asterisk."
+      },
+      {
+        "name": "leftAdornment",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Fixed text attached before the input, such as a protocol."
+      },
+      {
+        "name": "LeftIcon",
+        "type": "IconComponent",
+        "required": false,
+        "defaultValue": null,
+        "description": "Icon shown inside the input, before the text."
+      },
+      {
+        "name": "maxLength",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Maximum number of characters."
+      },
+      {
+        "name": "noErrorHelper",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Keeps the error border but hides the error message."
+      },
+      {
+        "name": "onChange",
+        "type": "((text: string) => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called with the new text. Whitespace-only text is reported as an empty string."
+      },
+      {
+        "name": "onRightIconClick",
+        "type": "(() => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Makes the right icon clickable."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Hint shown when the input is empty."
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Shows the value without letting the user edit it."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Marks the input as required and adds an asterisk to the label."
+      },
+      {
+        "name": "rightAdornment",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Fixed text attached after the input, such as a domain."
+      },
+      {
+        "name": "RightIcon",
+        "type": "IconComponent",
+        "required": false,
+        "defaultValue": null,
+        "description": "Icon shown inside the input, after the text."
+      },
+      {
+        "name": "sizeVariant",
+        "type": "\"lg\" | \"md\" | \"sm\" | \"xs\"",
+        "required": false,
+        "defaultValue": "lg",
+        "description": "Height of the input: 20px, 24px, 28px or 32px."
+      },
+      {
+        "name": "tabIndex",
+        "type": "number",
+        "required": false,
+        "defaultValue": "0",
+        "description": "Tab order of the input."
+      },
+      {
+        "name": "textClickOutsideId",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Value of the data-click-outside-id attribute set on the field root."
+      },
+      {
+        "name": "type",
+        "type": "HTMLInputTypeAttribute",
+        "required": false,
+        "defaultValue": null,
+        "description": "Native input type. A password input gets a show and hide button."
+      },
+      {
+        "name": "value",
+        "type": "string | number | readonly string[]",
+        "required": false,
+        "defaultValue": null,
+        "description": "Current text."
+      },
+      {
+        "name": "width",
+        "type": "string | number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Fixed input width in pixels."
+      }
+    ]
+  },
+  {
     "name": "AnimatedIconCrossfade",
     "entryPoint": "twenty-ui/components/layout",
     "slug": "components/layout/animated-icon-crossfade",

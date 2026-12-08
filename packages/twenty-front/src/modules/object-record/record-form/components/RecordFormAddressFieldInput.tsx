@@ -7,7 +7,6 @@ import { StyledFieldInputDetails } from '@/ui/field/input/components/StyledField
 import { StyledTextInput } from '@/ui/field/input/components/TextInput';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { CountrySelect } from '@/ui/input/components/internal/country/components/CountrySelect';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { ADDRESS_DETAIL_SUB_FIELDS } from '@/ui/field/input/constants/AddressDetailSubFields';
 import { hasAddressDetailValue } from '@/ui/field/input/utils/hasAddressDetailValue';
 import { StyledFieldInputFullWidthDetail } from '@/ui/field/input/components/StyledFieldInputFullWidthDetail';
@@ -19,6 +18,7 @@ import { atom, useAtomValue, useStore } from 'jotai';
 import { useId, useState } from 'react';
 import { type AllowedAddressSubField } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { TextInput } from 'twenty-ui/components/input';
 import { Autocomplete, Field } from 'twenty-ui/primitives/input';
 
 type AddressTextSubField = Exclude<

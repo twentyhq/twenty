@@ -1,6 +1,6 @@
+import { TextInput } from 'twenty-ui/components/input';
 import { useApplyObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useApplyObjectFilterDropdownFilterValue';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { TextInput } from '@/ui/input/components/TextInput';
 import { useLingui } from '@lingui/react/macro';
 
 type AdvancedFilterDropdownTextInputProps = {
