@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as LogicFunctionRuntime from 'twenty-sdk/logic-function';
 
-import { LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
+  LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
@@ -329,5 +332,26 @@ describe.each([
       optionsLogicFunctionUniversalIdentifier:
         LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
     });
+  });
+});
+
+describe('LinkedIn message recipient dropdown configuration', () => {
+  it('keeps the recipient option source through SDK validation', () => {
+    expect(
+      messageAction.config.workflowActionTriggerSettings?.inputSchema?.[0]
+        .properties?.recipientProfileUrl,
+    ).toEqual({
+      type: 'string',
+      label: 'Recipient LinkedIn profile',
+      optionsLogicFunctionUniversalIdentifier:
+        LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER,
+    });
+  });
+
+  it('keeps the connection request recipient a free text input', () => {
+    expect(
+      connectionRequestAction.config.workflowActionTriggerSettings
+        ?.inputSchema?.[0].properties?.recipientProfileUrl,
+    ).toEqual({ type: 'string', label: 'Recipient LinkedIn profile' });
   });
 });

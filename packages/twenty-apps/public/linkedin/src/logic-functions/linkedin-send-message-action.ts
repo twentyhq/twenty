@@ -3,6 +3,7 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
+import { LINKEDIN_RECIPIENT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-recipient-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_WORKFLOW_ACTION_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-workflow-action-deadline-margin-milliseconds.constant';
 import { LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -90,10 +91,7 @@ export default defineLogicFunction({
         type: 'object',
         properties: {
           connectedAccountId: LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
-          recipientProfileUrl: {
-            type: 'string',
-            label: 'Recipient LinkedIn profile',
-          },
+          recipientProfileUrl: LINKEDIN_RECIPIENT_INPUT_SCHEMA_PROPERTY,
           messageText: { type: 'string', label: 'Message', multiline: true },
         },
       },
