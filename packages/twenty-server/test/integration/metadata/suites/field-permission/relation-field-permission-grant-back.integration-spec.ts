@@ -6,6 +6,8 @@ import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findRoles } from 'test/integration/metadata/suites/role/utils/find-roles.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -23,12 +25,37 @@ const ROLE_GQL_FIELDS_WITH_FIELD_PERMISSIONS = `
   }
 `;
 
+type FieldReference = { objectMetadataId: string; fieldMetadataId: string };
+
 describe('Relation field permission grant-back', () => {
   let createdRoleId: string;
   let sourceObjectMetadataId: string;
   let targetObjectMetadataId: string;
   let relationFieldMetadataId: string;
   let inverseRelationFieldMetadataId: string;
+  let morphRelationHead: FieldReference;
+  let morphRelationRocketTarget: FieldReference;
+  let rocketInverse: FieldReference;
+  let surveyResultInverse: FieldReference;
+
+  const findSeededField = async ({
+    objectNameSingular,
+    fieldName,
+  }: {
+    objectNameSingular: string;
+    fieldName: string;
+  }): Promise<FieldReference> => {
+    const objectMetadataId =
+      await findObjectMetadataIdByName(objectNameSingular);
+
+    return {
+      objectMetadataId,
+      fieldMetadataId: await findFieldMetadataIdByName({
+        objectMetadataId,
+        fieldName,
+      }),
+    };
+  };
 
   const findFieldPermissionsForRole = async () => {
     const { data } = await findRoles({
@@ -43,10 +70,7 @@ describe('Relation field permission grant-back', () => {
     return role.fieldPermissions ?? [];
   };
 
-  const restrictFieldUpdate = (field: {
-    objectMetadataId: string;
-    fieldMetadataId: string;
-  }) =>
+  const restrictFieldUpdate = (field: FieldReference) =>
     upsertFieldPermissions({
       expectToFail: false,
       input: {
@@ -55,10 +79,7 @@ describe('Relation field permission grant-back', () => {
       },
     });
 
-  const grantBackField = (field: {
-    objectMetadataId: string;
-    fieldMetadataId: string;
-  }) =>
+  const grantBackField = (field: FieldReference) =>
     upsertFieldPermissions({
       expectToFail: false,
       input: {
@@ -138,6 +159,27 @@ describe('Relation field permission grant-back', () => {
       relationField.relation.targetFieldMetadata.id;
     jestExpectToBeDefined(relationFieldMetadataId);
     jestExpectToBeDefined(inverseRelationFieldMetadataId);
+
+    [
+      morphRelationHead,
+      morphRelationRocketTarget,
+      rocketInverse,
+      surveyResultInverse,
+    ] = await Promise.all([
+      findSeededField({
+        objectNameSingular: 'pet',
+        fieldName: 'polymorphicOwner',
+      }),
+      findSeededField({
+        objectNameSingular: 'pet',
+        fieldName: 'polymorphicOwnerRocket',
+      }),
+      findSeededField({ objectNameSingular: 'rocket', fieldName: 'ownedPets' }),
+      findSeededField({
+        objectNameSingular: 'surveyResult',
+        fieldName: 'ownedPets',
+      }),
+    ]);
   });
 
   afterAll(async () => {
@@ -177,10 +219,12 @@ describe('Relation field permission grant-back', () => {
         objectMetadataId: sourceObjectMetadataId,
         fieldMetadataId: relationFieldMetadataId,
       }),
-      mirrored: () => ({
-        objectMetadataId: targetObjectMetadataId,
-        fieldMetadataId: inverseRelationFieldMetadataId,
-      }),
+      mirrored: () => [
+        {
+          objectMetadataId: targetObjectMetadataId,
+          fieldMetadataId: inverseRelationFieldMetadataId,
+        },
+      ],
     },
     {
       side: 'one-to-many',
@@ -188,42 +232,53 @@ describe('Relation field permission grant-back', () => {
         objectMetadataId: targetObjectMetadataId,
         fieldMetadataId: inverseRelationFieldMetadataId,
       }),
-      mirrored: () => ({
-        objectMetadataId: sourceObjectMetadataId,
-        fieldMetadataId: relationFieldMetadataId,
-      }),
+      mirrored: () => [
+        {
+          objectMetadataId: sourceObjectMetadataId,
+          fieldMetadataId: relationFieldMetadataId,
+        },
+      ],
+    },
+    {
+      side: 'morph head',
+      restricted: () => morphRelationHead,
+      mirrored: () => [rocketInverse, surveyResultInverse],
+    },
+    {
+      side: 'morph target',
+      restricted: () => morphRelationRocketTarget,
+      mirrored: () => [rocketInverse],
     },
   ])('restricting the $side side', ({ restricted, mirrored }) => {
     afterEach(async () => {
       await grantBackField(restricted());
     });
 
-    it('should mirror the edit restriction onto the inverse relation field', async () => {
+    it('should mirror the edit restriction onto the inverse relation fields', async () => {
       await restrictFieldUpdate(restricted());
 
       const fieldPermissions = await findFieldPermissionsForRole();
 
-      expect(fieldPermissions).toHaveLength(2);
+      expect(fieldPermissions).toHaveLength(mirrored().length + 1);
       expect(fieldPermissions).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            ...restricted(),
-            canReadFieldValue: null,
-            canUpdateFieldValue: false,
-          }),
-          expect.objectContaining({
-            ...mirrored(),
-            canReadFieldValue: null,
-            canUpdateFieldValue: false,
-          }),
-        ]),
+        expect.arrayContaining(
+          [restricted(), ...mirrored()].map((field) =>
+            expect.objectContaining({
+              ...field,
+              canReadFieldValue: null,
+              canUpdateFieldValue: false,
+            }),
+          ),
+        ),
       );
     });
 
-    it('should delete both rows when the restricted field is granted back', async () => {
+    it('should delete every row when the restricted field is granted back', async () => {
       await restrictFieldUpdate(restricted());
 
-      expect(await findFieldPermissionsForRole()).toHaveLength(2);
+      expect(await findFieldPermissionsForRole()).toHaveLength(
+        mirrored().length + 1,
+      );
 
       await grantBackField(restricted());
 
