@@ -123,7 +123,6 @@ export class AgentChatChannelAccessService {
       getPermissionsPrincipalsLimitingRoleIds(principals),
     );
 
-    // Dropping a limiting role missing from the cache would widen access
     if (!limitingRoles.every(isDefined)) {
       return { roles: [], limitingRoles: [] };
     }
