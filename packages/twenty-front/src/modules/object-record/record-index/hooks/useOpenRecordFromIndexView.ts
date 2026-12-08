@@ -9,6 +9,7 @@ import { currentRecordFilterGroupsComponentState } from '@/object-record/record-
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
+import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
@@ -16,12 +17,7 @@ import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromV
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback, useContext } from 'react';
-import {
-  AppPath,
-  ContextStorePageType,
-  OpenRecordIn,
-  SidePanelPages,
-} from 'twenty-shared/types';
+import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 import { getAppPath, isDefined, isWidgetViewType } from 'twenty-shared/utils';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
@@ -132,13 +128,17 @@ export const useOpenRecordFromIndexView = () => {
         closeSidePanelMenu();
       }
 
-      const shouldOpenInSecondPane =
-        openRecordIn === OpenRecordIn.SPLIT_VIEW &&
-        !store.get(isLayoutCustomizationModeEnabledState.atom) &&
-        pane?.panePosition === 'first' &&
-        store.get(contextStoreCurrentPageType) === ContextStorePageType.Index;
-
-      if (shouldOpenInSecondPane) {
+      if (
+        isDefined(pane) &&
+        shouldOpenRecordInSecondPane({
+          openRecordIn,
+          isLayoutCustomizationModeEnabled: store.get(
+            isLayoutCustomizationModeEnabledState.atom,
+          ),
+          panePosition: pane.panePosition,
+          pageType: store.get(contextStoreCurrentPageType),
+        })
+      ) {
         pane.openInSecondPane({
           to: getAppPath(AppPath.RecordShowPage, {
             objectNameSingular,
