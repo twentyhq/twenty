@@ -1,4 +1,4 @@
-import { ADD_FACE_TO_AGENT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-71/add-face-to-agent-upgrade-command-name.constant';
+import { ADD_FACE_TO_AGENT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-face-to-agent-upgrade-command-name.constant';
 import {
   Column,
   CreateDateColumn,
