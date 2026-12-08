@@ -5,7 +5,7 @@ description: Empfangen Sie Daten von externen Diensten, um Workflows auszulösen
 
 Webhook-Trigger ermöglichen es externen Diensten, Ihre Workflows zu starten, indem sie Daten an eine eindeutige URL senden. Verwenden Sie sie, um Formulare, Drittanbieter-Apps und benutzerdefinierte Integrationen zu verbinden.
 
-## Wann Sie Webhooks verwenden sollten
+## Wann Sie Webhooks verwenden sollten {#when-to-use-webhooks}
 
 | Anwendungsfall                       | Beispiel                                          |
 | ------------------------------------ | ------------------------------------------------- |
@@ -14,15 +14,15 @@ Webhook-Trigger ermöglichen es externen Diensten, Ihre Workflows zu starten, in
 | **Benutzerdefinierte Integrationen** | Ihre App → Twenty-Automatisierung                 |
 | **No-Code-Tools**                    | Zapier-, Make- und n8n-Verbindungen               |
 
-## Schritt-für-Schritt-Einrichtung
+## Schritt-für-Schritt-Einrichtung {#step-by-step-setup}
 
-### Schritt 1: Workflow erstellen
+### Schritt 1: Workflow erstellen {#step-1-create-the-workflow}
 
 1. Gehen Sie zu **Einstellungen → Workflows**
 2. Klicken Sie auf **+ Neuer Workflow**
 3. Benennen Sie ihn (z. B. „Website-Formularübermittlung“)
 
-### Schritt 2: Webhook-Trigger konfigurieren
+### Schritt 2: Webhook-Trigger konfigurieren {#step-2-configure-the-webhook-trigger}
 
 1. Klicken Sie auf den Trigger-Block
 2. Wählen Sie **Webhook** aus
@@ -32,7 +32,7 @@ Webhook-Trigger ermöglichen es externen Diensten, Ihre Workflows zu starten, in
    ```
 4. Kopieren Sie diese URL — Sie benötigen sie für Ihren externen Dienst
 
-### Schritt 3: Erwartete Datenstruktur definieren
+### Schritt 3: Erwartete Datenstruktur definieren {#step-3-define-expected-data-structure}
 
 Bei **POST**-Anfragen die erwartete Body-Struktur definieren:
 
@@ -51,7 +51,7 @@ Bei **POST**-Anfragen die erwartete Body-Struktur definieren:
 
 3. Klicken Sie auf **Speichern** — dadurch werden Variablen erstellt, die Sie in den nächsten Schritten verwenden können.
 
-### Schritt 4: Aktionen hinzufügen
+### Schritt 4: Aktionen hinzufügen {#step-4-add-actions}
 
 Fügen Sie nun Aktionen hinzu, die die Webhook-Daten verwenden:
 
@@ -68,7 +68,7 @@ Fügen Sie nun Aktionen hinzu, die die Webhook-Daten verwenden:
 | E-Mail      | `{{trigger.body.email}}`                                           |
 | Unternehmen | Suchen oder erstellen Sie basierend auf `{{trigger.body.company}}` |
 
-### Schritt 5: Den Webhook testen
+### Schritt 5: Den Webhook testen {#step-5-test-the-webhook}
 
 Testen Sie Ihren Webhook, bevor Sie ihn aktivieren:
 
@@ -87,13 +87,13 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 3. Fügen Sie Ihren Test-JSON-Body hinzu
 4. Senden und die Workflow-Ausführungen prüfen
 
-### Schritt 6: Aktivieren
+### Schritt 6: Aktivieren {#step-6-activate}
 
 Nach dem Testen klicken Sie auf **Aktivieren**, um den Workflow live zu schalten.
 
-## Umgang mit unterschiedlichen Datenstrukturen
+## Umgang mit unterschiedlichen Datenstrukturen {#handling-different-data-structures}
 
-### Verschachtelte Daten
+### Verschachtelte Daten {#nested-data}
 
 Wenn Ihr Webhook verschachtelte Daten sendet:
 
@@ -164,7 +164,7 @@ Jetzt können Sie `product.name` und `product.qty` in den folgenden Schritten je
 Weitere Details zum Umgang mit Arrays finden Sie unter [Arrays in Code-Aktionen verarbeiten](/de/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Trigger](/de/user-guide/workflows/capabilities/workflow-triggers)
 * [Workflow-Aktionen](/de/user-guide/workflows/capabilities/workflow-actions)

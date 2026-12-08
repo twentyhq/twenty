@@ -5,7 +5,7 @@ description: Notifica automaticamente i responsabili quando le opportunità non 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Il problema
+## Il problema {#the-problem}
 
 Le opportunità senza aggiornamenti comportano:
 
@@ -13,24 +13,24 @@ Le opportunità senza aggiornamenti comportano:
 * Previsioni inaffidabili
 * Perdita di ricavi
 
-## La soluzione
+## La soluzione {#the-solution}
 
 Crea un flusso di lavoro pianificato che individua le opportunità stagnanti e invia un'email ai loro responsabili.
 
-## Configurazione passo-passo
+## Configurazione passo-passo {#step-by-step-setup}
 
-### Passaggio 1: Crea il flusso di lavoro
+### Passaggio 1: Crea il flusso di lavoro {#step-1-create-the-workflow}
 
 1. Vai a **Flussi di lavoro** nella barra laterale
 2. Clicca Su **Nuovo Workflow**
 3. Assegna il nome "Avviso di opportunità stagnanti"
 
-### Passaggio 2: Configura il trigger
+### Passaggio 2: Configura il trigger {#step-2-configure-the-trigger}
 
 1. Seleziona **On a Schedule**
 2. Imposta l'esecuzione giornaliera (ad es., ogni giorno alle 8:00)
 
-### Passaggio 3: Cerca le opportunità stagnanti
+### Passaggio 3: Cerca le opportunità stagnanti {#step-3-search-for-stale-opportunities}
 
 1. Aggiungi un'azione **Search Records**
 2. Configura:
@@ -42,13 +42,13 @@ Crea un flusso di lavoro pianificato che individua le opportunità stagnanti e i
 | **Filtro**  | Stage non è "Closed Won" AND non "Closed Lost" |
 | **Limite**  | 100                                            |
 
-### Passaggio 4: Verifica se ne sono state trovate
+### Passaggio 4: Verifica se ne sono state trovate {#step-4-check-if-any-found}
 
 1. Aggiungi l'azione **Filter**
 2. Condizione: `{{searchRecords.length}}` è maggiore di 0
 3. Se non ci sono opportunità stagnanti, il flusso di lavoro si ferma qui
 
-### Passaggio 5: Formatta l'avviso (azione Code)
+### Passaggio 5: Formatta l'avviso (azione Code) {#step-5-format-the-alert-code-action}
 
 Aggiungi un'azione **Code** per formattare l'email:
 
@@ -88,7 +88,7 @@ export const main = async (params) => {
 };
 ```
 
-### Passaggio 6: Invia l'email di avviso
+### Passaggio 6: Invia l'email di avviso {#step-6-send-alert-email}
 
 Aggiungi l'azione **Send Email**:
 
@@ -98,15 +98,15 @@ Aggiungi l'azione **Send Email**:
 | **Oggetto** | `🚨 {{code.totalCount}} opportunità stagnanti richiedono attenzione` |
 | **Corpo**   | `{{code.summary}}`                                                   |
 
-### Passaggio 7: Testa e attiva
+### Passaggio 7: Testa e attiva {#step-7-test-and-activate}
 
 1. Fai clic su **Test** per eseguire il flusso di lavoro
 2. Verifica che l'email contenga i dati corretti
 3. Attiva quando sei pronto
 
-## Opzioni di personalizzazione
+## Opzioni di personalizzazione {#customization-options}
 
-### Modifica la soglia di stagnazione
+### Modifica la soglia di stagnazione {#change-staleness-threshold}
 
 Modifica il filtro di **Search Records** per passare da 7 giorni al periodo preferito:
 
@@ -114,11 +114,11 @@ Modifica il filtro di **Search Records** per passare da 7 giorni al periodo pref
 * 14 giorni per trattative enterprise
 * 30 giorni per cicli di vendita lunghi
 
-### Avvisa i singoli rappresentanti
+### Avvisa i singoli rappresentanti {#alert-individual-reps}
 
 Invece di un'unica email al responsabile, usa **Iterator** per inviare email personalizzate a ciascun rappresentante sulle proprie trattative stagnanti.
 
-### Aggiungi un'escalation
+### Aggiungi un'escalation {#add-escalation}
 
 Crea più flussi di lavoro con gravità crescente:
 
@@ -126,11 +126,11 @@ Crea più flussi di lavoro con gravità crescente:
 2. Giorno 14: Email al rappresentante + al responsabile
 3. Giorno 21: Crea un'attività per il responsabile affinché intervenga
 
-### Includi in Slack
+### Includi in Slack {#include-in-slack}
 
 Usa **HTTP Request** per inviare a un webhook Slack invece o in aggiunta all'email.
 
-## Correlati
+## Correlati {#related}
 
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions)
 * [Inviare email dai flussi di lavoro](/it/user-guide/workflows/capabilities/send-emails-from-workflows)

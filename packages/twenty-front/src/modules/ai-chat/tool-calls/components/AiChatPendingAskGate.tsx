@@ -13,6 +13,8 @@ const StyledInputStack = styled.div`
 
 const StyledBlockingToolInset = styled.div`
   box-sizing: border-box;
+  max-height: calc(50dvh / var(--t-zoom, 1));
+  overflow-y: auto;
   width: 100%;
 
   &[data-docked] {

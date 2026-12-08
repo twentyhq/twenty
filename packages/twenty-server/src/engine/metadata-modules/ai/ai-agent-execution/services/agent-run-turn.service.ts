@@ -24,7 +24,6 @@ import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 import { type Repository } from 'typeorm';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { getAuthContextApplication } from 'src/engine/core-modules/auth/utils/get-auth-context-application.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageSpenders } from 'src/engine/core-modules/usage/types/usage-spenders.type';
@@ -505,7 +504,7 @@ export class AgentRunTurnService {
       agentId: persona.agentId ?? undefined,
       threadId,
       authContext: runAuthContext,
-      application: getAuthContextApplication(runAuthContext),
+      application: persona.application,
       actorMetadata,
       excludedToolNames: new Set([
         ...OUTPUT_NAVIGATION_TOOL_NAMES,

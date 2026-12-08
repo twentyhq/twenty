@@ -689,7 +689,7 @@ msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} はあなたのアカウントにアクセスできなくなりました"
 
 #. js-lingui-id: TVseJQ
-#: src/modules/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs.ts
+#: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
 msgstr "{applicationName}: {settingsMenuItemTitle}"
 
@@ -807,9 +807,9 @@ msgid "{count} on {objectLabel}"
 msgstr "{objectLabel} 上の {count}"
 
 #. js-lingui-id: giedSz
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{count} recipients"
-msgstr ""
+msgstr "{count} 人の受信者"
 
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
@@ -1212,6 +1212,11 @@ msgstr "{otherRoleCount, plural, other {ワークスペース内の他のユー�
 msgid "{p95DurationInMs} ms"
 msgstr "{p95DurationInMs} ミリ秒"
 
+#. js-lingui-id: 6vVlGR
+#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
+msgid "{packageCreditsDisplay} from your credit pack, roll over"
+msgstr ""
+
 #. js-lingui-id: dKtfA2
 #: src/modules/ai-chat/composer/components/AiChatParticipantMentionBar.tsx
 msgid "{participantLabels} will be added as a participant and get access to this chat"
@@ -1315,9 +1320,9 @@ msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# m
 msgstr "{remainingDraftCount, plural, =0 {この下書きの後に下書きはありません} other {この下書きの後に # 件の下書きがあります}}"
 
 #. js-lingui-id: KhH13M
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
-msgstr ""
+msgstr "{removedChips} 件を削除しました。"
 
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
@@ -1385,20 +1390,10 @@ msgstr "{scopeLabel} — このワークスペースのデフォルトは{defaul
 msgid "{seatCreditsDisplay} from seats, reset each month"
 msgstr "シートによる{seatCreditsDisplay}、毎月リセット"
 
-#. js-lingui-id: QzeEhD
-#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
-msgid "{seatCreditsDisplay} from seats, reset each month · {packageCreditsDisplay} from your credit pack, roll over"
-msgstr "シートによる{seatCreditsDisplay}、毎月リセット · クレジットパックによる{packageCreditsDisplay}、繰り越し"
-
 #. js-lingui-id: d7aej9
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{seatCreditsDisplay} from seats, reset each year"
 msgstr "座席分の{seatCreditsDisplay}、毎年リセット"
-
-#. js-lingui-id: TfWeSD
-#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
-msgid "{seatCreditsDisplay} from seats, reset each year · {packageCreditsDisplay} from your credit pack, roll over"
-msgstr "座席分の{seatCreditsDisplay}、毎年リセット · クレジットパック分の{packageCreditsDisplay}、繰り越し"
 
 #. js-lingui-id: X/yTAr
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
@@ -1416,9 +1411,9 @@ msgid "{seconds} s"
 msgstr "{seconds} 秒"
 
 #. js-lingui-id: QZl82y
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{selectedChips} selected. Press Backspace to remove."
-msgstr ""
+msgstr "{selectedChips} 件を選択しました。削除するには Backspace キーを押してください。"
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -4423,6 +4418,7 @@ msgid "App deleted successfully"
 msgstr "アプリが正常に削除されました"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "アプリイベント"
@@ -4896,7 +4892,6 @@ msgstr "ワークスペース管理者に送信者を追加するよう依頼し
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
@@ -19656,10 +19651,10 @@ msgstr "自分"
 msgid "Me (User ID)"
 msgstr "自分 (ユーザーID)"
 
-#. js-lingui-id: BDc6e1
+#. js-lingui-id: qnNnHK
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-msgid "Me / {workspaceMemberFieldLabel}"
-msgstr "自分 / {workspaceMemberFieldLabel}"
+msgid "Me / {dynamicValueLabel}"
+msgstr ""
 
 #. js-lingui-id: HVaz6o
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -20456,20 +20451,15 @@ msgstr "有効なメールアドレスの配列でなければなりません"
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "保存するにはtrueである必要があります。falseになる書き込みは拒否されます。"
 
-#. js-lingui-id: lPmo1u
+#. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
-msgid "my {workspaceMemberFieldLabel}"
-msgstr "自分の{workspaceMemberFieldLabel}"
+msgid "my {dynamicValueLabel}"
+msgstr ""
 
 #. js-lingui-id: OJCJh9
 #: src/pages/settings/developers/tabs/SettingsDevelopersAppsTab.tsx
 msgid "My apps"
 msgstr "マイアプリ"
-
-#. js-lingui-id: oAOi31
-#: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
-msgid "my unknown field"
-msgstr "自分の不明なフィールド"
 
 #. js-lingui-id: XTGSZU
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
@@ -25987,10 +25977,11 @@ msgid "Remove"
 msgstr "削除"
 
 #. js-lingui-id: w61W3L
+#. placeholder {0}: aiChatChannel.name
 #. placeholder {0}: file.name
 #. placeholder {0}: recipient.address
-#: src/modules/activities/emails/recipients/components/EmailRecipientsFieldChip.tsx
-#: src/modules/activities/emails/recipients/components/EmailRecipientsReadonlyFields.tsx
+#: src/modules/activities/emails/recipients/components/EmailRecipientChip.tsx
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/file/components/AttachmentChip.tsx
 msgid "Remove {0}"
 msgstr "{0} を削除"
@@ -26007,12 +25998,18 @@ msgstr "{0} 件のナビゲーションメニュー項目を削除しますか�
 msgid "Remove {0} navigation menu items?"
 msgstr "{0} 件のナビゲーションメニュー項目を削除しますか？"
 
+#. js-lingui-id: gFKU0p
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
+msgid "Remove {assistantName}"
+msgstr "{assistantName} を削除"
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
 msgstr "{fileName} を削除"
 
 #. js-lingui-id: HND1q3
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "{label} を削除"
@@ -27244,7 +27241,7 @@ msgid "Save or cancel dashboard changes before editing the layout."
 msgstr "レイアウトを編集する前に、ダッシュボードの変更を保存するか取り消してください。"
 
 #. js-lingui-id: haaI+P
-#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
+#: src/modules/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Save settings"
 msgstr "設定を保存"
@@ -28429,6 +28426,7 @@ msgstr "役割を選択"
 
 #. js-lingui-id: 9c44h0
 #: src/modules/object-core/components/CoreObjectTable.tsx
+#: src/modules/object-record/record-list/components/RecordListRow.tsx
 #: src/modules/object-record/record-table/record-table-cell/components/RecordTableCellCheckbox.tsx
 msgid "Select row"
 msgstr "行を選択"
@@ -31382,7 +31380,7 @@ msgstr "指定した小数点以下の桁数に丸められた数値。"
 #. js-lingui-id: EuJ6FX
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
 msgid "The options could not be loaded"
-msgstr ""
+msgstr "オプションを読み込めませんでした"
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx
@@ -33457,6 +33455,7 @@ msgstr "不明なエラー"
 #: src/modules/ai-chat/hooks/useGetBrowsingContext.ts
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
+#: src/modules/settings/roles/role-permissions/rule-conditions/utils/getRLSDynamicValueLabel.ts
 msgid "Unknown field"
 msgstr "不明なフィールド"
 
@@ -35565,6 +35564,11 @@ msgstr "このオブジェクトのレコードを開く場所"
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 msgid "Where the server lives"
 msgstr "サーバーの場所"
+
+#. js-lingui-id: 2OYV2V
+#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
+msgid "Where your credits come from"
+msgstr ""
 
 #. js-lingui-id: PAbCsV
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx

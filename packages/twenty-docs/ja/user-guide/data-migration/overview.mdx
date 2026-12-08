@@ -5,7 +5,7 @@ description: CSVファイルまたはAPIを使用してCRMデータをインポ�
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## インポート方法
+## インポート方法 {#import-methods}
 
 Twenty では、データのインポート方法として主に次の2つをサポートしています。
 
@@ -16,13 +16,13 @@ Twenty では、データのインポート方法として主に次の2つをサ
 
 <Note>非常に大きなデータセット（数十万件のレコード）の場合は、API を使用してください。 必要に応じて、当社の[実装パートナー](/ja/user-guide/getting-started/capabilities/implementation-services)がこれらのスクリプトの実行を支援できます。</Note>
 
-## CSVインポートの基本
+## CSVインポートの基本 {#csv-import-basics}
 
 CSV、XLSX、または XLS ファイルを使用して、任意のオブジェクトのデータをインポートできます。 各ファイルには、**1種類のオブジェクトのみ**を含めてください（例：People レコードのみ）。
 
 <Note>**インポート前にフィールドが存在している必要があります。** CSV をアップロードするとレコードは作成されますが、フィールドは作成されません。 カスタムフィールドが必要な場合は、まず**Settings → Data Model**で作成してください。</Note>
 
-### 手順
+### 手順 {#steps}
 
 1. データをインポートする対象のオブジェクトに移動します。
 2. 右上の**⋮**アイコン（コマンドメニュー）をクリックし、**Import records**をクリックします。
@@ -32,7 +32,7 @@ CSV、XLSX、または XLS ファイルを使用して、任意のオブジェ�
 6. エラー（黄色でハイライト）を確認し、UI 上で直接編集して修正します。
 7. インポートを確定します。
 
-### オブジェクト間のリレーションをインポートする
+### オブジェクト間のリレーションをインポートする {#importing-relations-between-objects}
 
 CSV インポート機能を使用して、オブジェクト間のリレーションをインポートできます。 関連オブジェクトは、一意のフィールドを使って参照します。使用できる例：`id`、People と Workspace Members では `email`、Companies では `domain`、そのほかのオブジェクトではデータモデルで一意に設定した任意のフィールド。
 
@@ -52,11 +52,11 @@ CSV インポート機能を使用して、オブジェクト間のリレーシ�
 
 手順の詳細については、[こちらの記事](/ja/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)を参照してください。
 
-## データをエクスポート
+## データをエクスポート {#export-data}
 
 バックアップ、レポーティング、または移行のためにワークスペースのデータをエクスポートします。
 
-### 手順
+### 手順 {#steps-2}
 
 1. エクスポートしたいオブジェクトに移動します。
 2. 必要な列を含むようにビューを設定します。
@@ -67,7 +67,7 @@ CSV インポート機能を使用して、オブジェクト間のリレーシ�
 
 <Note>**エクスポートの上限**: 1回のエクスポートにつき最大20,000件。</Note>
 
-## 権限
+## 権限 {#permissions}
 
 データのインポートとエクスポートには特定の権限が必要です。
 
@@ -76,7 +76,7 @@ CSV インポート機能を使用して、オブジェクト間のリレーシ�
 
 これらの権限がない場合は、ワークスペース管理者に連絡してください。
 
-## 次のステップ
+## 次のステップ {#next-steps}
 
 * [CSV ファイルの準備](/ja/user-guide/data-migration/how-tos/prepare-your-csv-files)
 * [オブジェクト間の関係をインポート](/ja/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)

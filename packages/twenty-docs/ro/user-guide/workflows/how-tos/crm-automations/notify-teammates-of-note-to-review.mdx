@@ -6,7 +6,7 @@ description: Trimiteți notificări automate prin e-mail când atribuiți unui c
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Provocarea
+## Provocarea {#the-challenge}
 
 <Note>
 **Etichetarea colegilor direct în note nu este încă acceptată.** Această funcție este planificată pentru primul trimestru al anului 2027. Între timp, acest flux de lucru oferă o soluție practică de ocolire.
@@ -14,7 +14,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Doriți să etichetați un coleg într-o notă, astfel încât să primească o notificare pentru a o revizui. În prezent, Twenty nu suportă mențiuni cu @ în note sau sarcini.
 
-## Soluția de ocolire
+## Soluția de ocolire {#the-workaround}
 
 În loc să etichetați în textul notei, puteți:
 
@@ -26,9 +26,9 @@ Doriți să etichetați un coleg într-o notă, astfel încât să primească o 
 **Limitare**: Această abordare permite atribuirea unui singur recenzent per câmp. Dacă trebuie să notificați mai multe persoane, creați câmpuri de relație suplimentare (de ex., Reviewer 1, Reviewer 2). Aceasta nu scalează bine dacă trebuie să etichetați mulți colaboratori deodată.
 </Warning>
 
-## Configurare pas cu pas
+## Configurare pas cu pas {#step-by-step-setup}
 
-### Pasul 1: Creați câmpul Reviewer
+### Pasul 1: Creați câmpul Reviewer {#step-1-create-the-reviewer-field}
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
@@ -45,18 +45,18 @@ Doriți să etichetați un coleg într-o notă, astfel încât să primească o 
 
 4. Salvați câmpul
 
-### Pasul 2: Creați fluxul de lucru
+### Pasul 2: Creați fluxul de lucru {#step-2-create-the-workflow}
 
 <VimeoEmbed videoId="1151897168" title="Demonstrație video" />
 
-#### Creați declanșatorul fluxului de lucru
+#### Creați declanșatorul fluxului de lucru {#create-the-workflow-trigger}
 
 1. Accesați vizualizarea principală și creați un nou flux de lucru
 2. Selectați **Record Updated** ca declanșator
 3. Alegeți **Note** ca obiect și specificați câmpul Reviewer.
 4. Acesta se va declanșa ori de câte ori recenzentul unei note este actualizat.
 
-#### Adăugați un filtru pentru a verifica dacă recenzentul tocmai a fost atribuit
+#### Adăugați un filtru pentru a verifica dacă recenzentul tocmai a fost atribuit {#add-a-filter-to-check-reviewer-was-just-assigned}
 
 Adăugați o acțiune **Filter** pentru a vă asigura că fluxul de lucru continuă doar atunci când este atribuit un recenzent:
 
@@ -64,7 +64,7 @@ Adăugați o acțiune **Filter** pentru a vă asigura că fluxul de lucru contin
 | ------------ | ----------- |
 | **Reviewer** | nu este gol |
 
-#### Căutați membrul spațiului de lucru
+#### Căutați membrul spațiului de lucru {#search-for-the-workspace-member}
 
 1. Adăugați o acțiune **Search Records**
 2. Selectați **Workspace Member** (sub obiecte avansate)
@@ -76,7 +76,7 @@ Adăugați o acțiune **Filter** pentru a vă asigura că fluxul de lucru contin
 
 Aceasta preia înregistrarea completă a membrului spațiului de lucru, inclusiv adresa de e-mail și numele.
 
-#### Trimiteți e-mailul de notificare
+#### Trimiteți e-mailul de notificare {#send-the-notification-email}
 
 1. Adăugați o acțiune **Send Email**
 2. Configurați:
@@ -105,13 +105,13 @@ Twenty
 Înlocuiți `yourSubDomain` cu subdomeniul real al spațiului dvs. de lucru Twenty.
 </Note>
 
-#### Testați și activați
+#### Testați și activați {#test-and-activate}
 
 1. Activează fluxul de lucru (butonul **Test** nu este disponibil pentru record triggers)
 2. Creați sau editați o notă și atribuiți un recenzent
 3. Verificați căsuța de e-mail a recenzentului pentru e-mailul de notificare
 
-## Utilizare
+## Utilizare {#usage}
 
 După configurare, echipa dvs. poate utiliza acest flux de lucru astfel:
 
@@ -119,7 +119,7 @@ După configurare, echipa dvs. poate utiliza acest flux de lucru astfel:
 2. Selectând un coleg în câmpul **Reviewer**
 3. Colegul primește automat un e-mail cu un link direct către notă
 
-## Conexe
+## Conexe {#related}
 
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
 * [Trimiteți e-mailuri din fluxuri de lucru](/ro/user-guide/workflows/capabilities/send-emails-from-workflows)

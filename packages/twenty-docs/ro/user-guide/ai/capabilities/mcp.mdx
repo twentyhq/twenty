@@ -5,7 +5,7 @@ description: Conectați asistenți AI la spațiul dvs. de lucru Twenty folosind 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Twenty expune un server [MCP](https://modelcontextprotocol.io/) astfel încât asistenții AI — Claude Desktop, Claude Code, Cursor, ChatGPT și alții — să poată citi și scrie datele tale din CRM prin limbaj natural.
 
@@ -18,11 +18,11 @@ Folosește **URL-ul spațiului de lucru** (URL-ul pe care îl folosești pentru 
 
 Endpointul utilizează protocolul MCP `2026-07-28` și revizuirile anterioare până la `2024-11-05` prin HTTP streamabil. Clienții pe `2026-07-28` apelează `server/discover` și trimit fiecare solicitare separat; clienții mai vechi încep cu `initialize`, ca înainte.
 
-## Metode de autentificare
+## Metode de autentificare {#authentication-methods}
 
 Ai două moduri de a-ți autentifica clientul MCP: **OAuth** (recomandat) sau **Cheie API**.
 
-### Opțiunea A — OAuth (Recomandat)
+### Opțiunea A — OAuth (Recomandat) {#option-a-—-oauth-recommended}
 
 Cu OAuth, clientul tău MCP deschide o fereastră de browser pentru a te autentifica. Nicio informație secretă nu este stocată în fișierele de configurare, iar tokenurile se reîmprospătează automat.
 
@@ -52,7 +52,7 @@ Atât — nu este necesară nicio cheie API. Când clientul se conectează pentr
 
 Conexiunile ulterioare reutilizează tokenurile stocate și le reîmprospătează automat.
 
-### Opțiunea B — Cheie API
+### Opțiunea B — Cheie API {#option-b-—-api-key}
 
 Dacă clientul tău MCP nu suportă OAuth sau preferi acreditări statice, furnizează o cheie API în antetul `Authorization`:
 
@@ -76,9 +76,9 @@ Cheia ta API oferă acces la datele spațiului de lucru. Ține-o în afara contr
 
 Pentru a crea o cheie API, mergi la **Settings → Developers → API → Create API key**. Vezi [API-uri](/ro/developers/extend/api#create-an-api-key) pentru detalii.
 
-## Pornire rapidă
+## Pornire rapidă {#quick-start}
 
-### 1. Copiază configurația
+### 1. Copiază configurația {#1-copy-the-config}
 
 Mergi la **Settings → AI → MCP** în Twenty. Alege metoda de autentificare (OAuth sau Cheie API), copiază fragmentul JSON (va folosi deja URL-ul spațiului tău de lucru) și lipește-l în fișierul de configurare al clientului tău MCP.
 
@@ -89,11 +89,11 @@ Mergi la **Settings → AI → MCP** în Twenty. Alege metoda de autentificare (
 | **Cursor**         | `.cursor/mcp.json` în proiectul tău sau `~/.cursor/mcp.json` global                                                                                                                     |
 | **ChatGPT**        | Activează Modul pentru dezvoltatori în **Settings → Apps & Connectors → Advanced settings**, apoi folosește **Create** în **Settings → Apps & Connectors** pentru a adăuga serverul MCP |
 
-### 2. Conectează-te
+### 2. Conectează-te {#2-connect}
 
 Repornește clientul tău MCP (sau reîncarcă configurația). Dacă folosești OAuth, vei fi redirecționat către Twenty pentru a autoriza accesul. Dacă folosești o cheie API, conexiunea este imediată.
 
-### 3. Începe să-l folosești
+### 3. Începe să-l folosești {#3-start-using-it}
 
 Roagă-ți asistentul AI să interacționeze cu CRM-ul tău:
 
@@ -101,7 +101,7 @@ Roagă-ți asistentul AI să interacționeze cu CRM-ul tău:
 * *"Creează o persoană nouă numită Jane Doe la Acme Corp"*
 * *"Găsește toate oportunitățile deschise cu o valoare mai mare de $10k"*
 
-## Instrumente disponibile
+## Instrumente disponibile {#available-tools}
 
 Odată conectat, serverul MCP listează aceleași instrumente în fiecare spațiu de lucru:
 
@@ -117,13 +117,13 @@ Funcțiile aplicațiilor instalate și instrumentele serverelor MCP pe care le-a
 
 Lista conține aproximativ o sută de definiții de instrumente. Clienții care încarcă instrumente la cerere, așa cum fac implicit Claude, Claude Code, Codex și ChatGPT, gestionează bine acest lucru. Un client care încarcă de la început fiecare definiție de instrument poate utiliza o mare parte din contextul său: conectați-l în schimb la modul meta.
 
-### Mod direct
+### Mod direct {#direct-mode}
 
 Conectați-vă la `/mcp?mode=direct` pentru a lista în schimb câte un instrument pentru fiecare obiect și operațiune, fiecare cu schema de intrare exactă a obiectului respectiv: `find_many_companies`, `create_one_person` și câteva sute în plus. Modul direct listează și celelalte instrumente integrate, funcțiile aplicațiilor instalate și instrumentele serverelor MCP conectate. Instrumentele pentru obiectele create în timp ce sunteți conectat apar după reconectare.
 
 Este necesar un client care încarcă instrumente la cerere, așa cum fac implicit Claude, Claude Code, Codex și OpenCode. Un client care încarcă inițial fiecare definiție de instrument, inclusiv Claude Code cu căutarea de instrumente dezactivată, poate rămâne fără context.
 
-### Modul meta
+### Modul meta {#meta-mode}
 
 Conectați-vă la `/mcp?mode=meta` pentru a lista doar câteva meta-instrumente, care pot accesa fiecare instrument, inclusiv funcțiile aplicațiilor și serverele MCP conectate:
 
@@ -136,14 +136,14 @@ Numele operațiunilor de înregistrare respectă o gramatică, astfel încât un
 
 Pentru orice altceva, `get_tool_catalog` parcurge instrumentele rămase, câte o categorie odată. Este o soluție de rezervă: un apel nefiltrat returnează sute de operațiuni, iar majoritatea asistenților vor trunchia răspunsul.
 
-## Permisiuni
+## Permisiuni {#permissions}
 
 Conexiunile MCP moștenesc permisiunile utilizatorului autentificat (OAuth) sau rolul atribuit cheii API. Pentru a restricționa ce poate face serverul MCP:
 
 * **OAuth**: Se aplică rolul utilizatorului din spațiul de lucru.
 * **Cheie API**: Atribuie un rol cheii API în **Settings → Members → Roles**. Vezi [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions).
 
-## Configurație pentru auto-găzduire
+## Configurație pentru auto-găzduire {#self-hosted-configuration}
 
 Pentru instanțele auto-găzduite, înlocuiește `{your-workspace-url}` cu URL-ul serverului tău. Asigură-te că `SERVER_URL` din mediul tău corespunde URL-ului public al instanței tale Twenty — acesta este folosit pentru a genera metadatele de descoperire OAuth.
 
@@ -153,7 +153,7 @@ SERVER_URL=https://twenty.yourcompany.com
 
 Punctul final MCP, punctele finale OAuth și metadatele de descoperire derivă toate din această valoare.
 
-## Depanare
+## Depanare {#troubleshooting}
 
 **Erori "Unauthorized" sau 401**
 

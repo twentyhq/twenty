@@ -5,7 +5,7 @@ description: Stabiliți condițiile pe care înregistrările trebuie să le înd
 
 import { PageBanner } from '/snippets/page-banner.mdx';
 
-## Ce sunt regulile de validare?
+## Ce sunt regulile de validare? {#what-are-validation-rules}
 
 O regulă de validare este o condiție care trebuie să fie adevărată înainte ca o înregistrare să poată fi creată sau actualizată. Dacă condiția este falsă, Twenty blochează salvarea și afișează un mesaj care explică ce trebuie modificat.
 
@@ -16,7 +16,7 @@ Folosește reguli pentru a solicita informații la momentul potrivit, cum ar fi 
   de a edita modelul de date pentru a le gestiona.
 </Note>
 
-## Creează o regulă de validare
+## Creează o regulă de validare {#create-a-validation-rule}
 
 1. Accesează **Setări → Model de date** și selectează obiectul pe care vrei să îl configurezi.
 2. Deschide fila **Setări**, găsește **Reguli de validare** și fă clic pe **Adaugă o regulă**.
@@ -28,7 +28,7 @@ Folosește reguli pentru a solicita informații la momentul potrivit, cum ar fi 
 
 Regulile noi rămân inactive până le activezi. O regulă are nevoie de un nume, de o condiție validă și de un mesaj de eroare înainte de a putea fi activată.
 
-### Previzualizează regula
+### Previzualizează regula {#preview-your-rule}
 
 Previzualizarea folosește până la trei înregistrări recente din obiectul selectat. Folosește săgețile pentru a te deplasa între ele și a verifica valorile utilizate de condiție.
 
@@ -40,7 +40,7 @@ Previzualizarea folosește până la trei înregistrări recente din obiectul se
 
 Previzualizarea unei reguli nu modifică nicio înregistrare. Dacă obiectul nu are încă înregistrări, creează câteva pentru a încerca previzualizarea.
 
-## Scrie o condiție
+## Scrie o condiție {#write-a-condition}
 
 Scrie condiția care permite salvarea. De exemplu, `employees > 0` permite salvarea unei companii doar atunci când numărul său de angajați este mai mare decât zero.
 
@@ -57,7 +57,7 @@ Folosește nume de câmpuri precum `employees`, în loc de etichete de afișare 
 
 Puneți textul între ghilimele simple sau duble și utilizați paranteze pentru a grupa condițiile. Folosește `and` și `or` în loc de `&&` și `||`: `||` unește două valori într-un singur text, ignorând o valoare care nu este setată, la fel ca `concat`.
 
-### Verificați valorile lipsă
+### Verificați valorile lipsă {#check-for-missing-values}
 
 | Funcție                       | Folosiți                                                                                                                                     |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,7 +69,7 @@ Puneți textul între ghilimele simple sau duble și utilizați paranteze pentru
 
 Pentru a face obligatoriu un câmp, utilizați `not isEmpty(fieldName)`. Acest lucru funcționează și pentru câmpuri compuse, cum ar fi e-mailurile și adresele.
 
-### Comparați datele
+### Comparați datele {#compare-dates}
 
 | Funcție                                                | Folosiți                                                                                                                                                                                                                                                |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -79,7 +79,7 @@ Pentru a face obligatoriu un câmp, utilizați `not isEmpty(fieldName)`. Acest l
 | `datePart(date, part)`                                 | Obține o parte a datei ca număr, în UTC: `"YEAR"`, `"QUARTER"`, `"MONTH"`, `"WEEK"`, `"DAY"`, `"DAY_OF_WEEK"` (1 este luni), `"HOUR"` sau `"MINUTE"`.                                                                                                   |
 | `isInRelativeDateRange(date, direction, amount, unit)` | Verifică dacă o dată se încadrează într-o perioadă calculată de astăzi, în UTC. `direction` este `"PAST"`, `"NEXT"` sau `"THIS"`, iar `unit` este `"DAY"`, `"WEEK"`, `"MONTH"`, `"QUARTER"` sau `"YEAR"`. `"PAST"` și `"NEXT"` exclud perioada curentă. |
 
-### Calculează valorile
+### Calculează valorile {#compute-values}
 
 | Funcție                                              | Folosiți                                                                               |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -96,7 +96,7 @@ Comparările datelor utilizează ziua calendaristică UTC atunci când o dată n
 
 Unitățile sunt `"MINUTE"`, `"HOUR"`, `"DAY"`, `"WEEK"`, `"MONTH"`, `"QUARTER"` sau `"YEAR"`. De exemplu, `dateDiff(closeDate, now, "DAY") >= 0 and dateDiff(closeDate, now, "DAY") \<= 30` permite salvarea numai la data de închidere sau în cele 30 de zile de după aceasta.
 
-### Faceți referire la câmpuri compuse și asociate
+### Faceți referire la câmpuri compuse și asociate {#reference-composite-and-related-fields}
 
 Utilizați un punct pentru a citi o parte a unui câmp compus, cum ar fi `name.firstName` sau `amount.amountMicros`. De asemenea, puteți citi un câmp printr-o relație de tip mulți-la-unu, cum ar fi `company.name` pentru o persoană. Selectați câmpuri din asistent pentru a găsi căile disponibile.
 
@@ -104,7 +104,7 @@ Sumele monetare sunt stocate în micros: o unitate monetară este egală cu `100
 
 Pentru câmpurile de selecție, comparați valoarea stocată a opțiunii, cum ar fi `'CUSTOMER'`, nu eticheta sa afișată. Verificați exemplele din asistent pentru valorile disponibile în câmpul dvs.
 
-## Reguli exemplificative
+## Reguli exemplificative {#example-rules}
 
 Adaptați numele câmpurilor și valorile opțiunilor la modelul dvs. de date. Câmpurile `startDate`, `endDate` și `tags` de mai jos sunt exemple de câmpuri personalizate.
 
@@ -118,7 +118,7 @@ Adaptați numele câmpurilor și valorile opțiunilor la modelul dvs. de date. C
 
 Exemplul cu oportunitatea utilizează `or` pentru a face condițională cerința privind suma: celelalte etape pot fi salvate fără o sumă.
 
-## Când sunt verificate regulile
+## Când sunt verificate regulile {#when-rules-are-checked}
 
 Regulile active sunt verificate atunci când înregistrările sunt create sau actualizate, inclusiv pentru modificările efectuate prin API, importuri și Workflows. O înregistrare trebuie să respecte toate regulile active ale obiectului său pentru a putea fi salvată.
 
@@ -126,7 +126,7 @@ Activarea unei reguli nu modifică înregistrările existente. O înregistrare c
 
 O condiție care citește o înregistrare asociată este evaluată atunci când este salvată înregistrarea căreia îi aparține regula. Editarea numai a înregistrării asociate nu o verifică din nou.
 
-## Editați, dezactivați sau ștergeți o regulă
+## Editați, dezactivați sau ștergeți o regulă {#edit-disable-or-delete-a-rule}
 
 Reveniți la **Setări → Model de date → obiectul dvs. → Setări → Reguli de validare**, apoi faceți clic pe regulă.
 

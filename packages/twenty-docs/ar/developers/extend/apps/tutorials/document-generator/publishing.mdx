@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## إضافة بيانات التعريف للسوق
+## إضافة بيانات التعريف للسوق {#add-marketplace-metadata}
 
 [config](/ar/developers/extend/apps/config/application) يحمل الهوية
 التي تظهر في السوق: روابط المؤلف والفئة والشعار والدعم
@@ -42,7 +42,7 @@ export default defineApplication({
 { "keywords": ["twenty-app"] }
 ```
 
-## إضافة لقطات شاشة معرض الصور
+## إضافة لقطات شاشة معرض الصور {#add-gallery-screenshots}
 
 قائمة السوق تبيع نفسها مع لقطات شاشة. ضع بعض ملفات PNG في
 `public/gallery/` وارجع إليها باستخدام `galleryImages` — حيث يتم عرضها كمعرض
@@ -70,7 +70,7 @@ export default defineApplication({
 افتح مع اقتراح القيمة و لقطة شاشة، قائمة بميزات العنوان،
 ثم ابقي تفاصيل البناء تحت الطبع.
 
-## تحقق قبل الشحن
+## تحقق قبل الشحن {#check-before-you-ship}
 
 تشغيل نفس البوابات CI :
 
@@ -86,7 +86,7 @@ twenty app plan   # preview the metadata diff
 [Testing](/ar/developers/extend/apps/operations/testing) و
 [المزامنة والاسترداد](/ar/developers/extend/apps/operations/sync-and-recovery).
 
-## النشر
+## النشر {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -103,7 +103,7 @@ twenty app publish --private -r <remote>
 التفاصيل الكاملة وقائمة التحقق من الإصدار:
 [Publishing](/ar/developers/extend/apps/operations/publishing).
 
-## قمت ببناء تطبيق 🎉
+## قمت ببناء تطبيق 🎉 {#you-built-an-app-}
 
 في ستة فصول استخدمت معظم سطح SDK:
 
@@ -116,7 +116,7 @@ twenty app publish --private -r <remote>
 التطبيق النهائي هو في
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## من أين تذهب بعد
+## من أين تذهب بعد {#where-to-go-next}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ar/developers/extend/apps/data/overview" img="/images/documentation/section-overview-icons-v1/apps-data.svg">

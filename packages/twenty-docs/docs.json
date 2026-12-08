@@ -583,6 +583,7 @@
                           "ui/primitives/input/field",
                           "ui/primitives/input/input",
                           "ui/primitives/input/input-group",
+                          "ui/primitives/input/chips-combobox",
                           "ui/primitives/input/number-field",
                           "ui/primitives/input/textarea",
                           "ui/primitives/input/checkbox",
@@ -638,7 +639,6 @@
                       {
                         "group": "Data display",
                         "pages": [
-                          "ui/components/data-display/assistant-avatar",
                           "ui/components/data-display/auto-link-text",
                           "ui/components/data-display/avatar-group",
                           "ui/components/data-display/boolean-value",
@@ -699,6 +699,12 @@
                         "group": "Settings",
                         "pages": [
                           "ui/components/settings/settings-row"
+                        ]
+                      },
+                      {
+                        "group": "Assistant avatar",
+                        "pages": [
+                          "ui/components/assistant-avatar/assistant-avatar"
                         ]
                       },
                       {
@@ -1775,7 +1781,6 @@
                       {
                         "group": "عرض البيانات",
                         "pages": [
-                          "ar/ui/components/data-display/assistant-avatar",
                           "ar/ui/components/data-display/avatar-group",
                           "ar/ui/components/data-display/command-block",
                           "ar/ui/components/data-display/details-row",
@@ -3353,7 +3358,6 @@
                       {
                         "group": "Visualización de datos",
                         "pages": [
-                          "es/ui/components/data-display/assistant-avatar",
                           "es/ui/components/data-display/avatar-group",
                           "es/ui/components/data-display/command-block",
                           "es/ui/components/data-display/details-row",
@@ -3967,6 +3971,7 @@
                           "it/ui/primitives/input/field",
                           "it/ui/primitives/input/input",
                           "it/ui/primitives/input/input-group",
+                          "it/ui/primitives/input/chips-combobox",
                           "it/ui/primitives/input/number-field",
                           "it/ui/primitives/input/textarea",
                           "it/ui/primitives/input/checkbox",
@@ -4022,7 +4027,6 @@
                       {
                         "group": "Visualizzazione dati",
                         "pages": [
-                          "it/ui/components/data-display/assistant-avatar",
                           "it/ui/components/data-display/auto-link-text",
                           "it/ui/components/data-display/avatar-group",
                           "it/ui/components/data-display/boolean-value",
@@ -4083,6 +4087,12 @@
                         "group": "Impostazioni",
                         "pages": [
                           "it/ui/components/settings/settings-row"
+                        ]
+                      },
+                      {
+                        "group": "Avatar dell'assistente",
+                        "pages": [
+                          "it/ui/components/assistant-avatar/assistant-avatar"
                         ]
                       },
                       {
@@ -6017,6 +6027,7 @@
                           "ro/ui/primitives/input/field",
                           "ro/ui/primitives/input/input",
                           "ro/ui/primitives/input/input-group",
+                          "ro/ui/primitives/input/chips-combobox",
                           "ro/ui/primitives/input/number-field",
                           "ro/ui/primitives/input/textarea",
                           "ro/ui/primitives/input/checkbox",
@@ -6072,7 +6083,6 @@
                       {
                         "group": "Afișarea datelor",
                         "pages": [
-                          "ro/ui/components/data-display/assistant-avatar",
                           "ro/ui/components/data-display/auto-link-text",
                           "ro/ui/components/data-display/avatar-group",
                           "ro/ui/components/data-display/boolean-value",
@@ -6133,6 +6143,12 @@
                         "group": "Setări",
                         "pages": [
                           "ro/ui/components/settings/settings-row"
+                        ]
+                      },
+                      {
+                        "group": "Avatar asistent",
+                        "pages": [
+                          "ro/ui/components/assistant-avatar/assistant-avatar"
                         ]
                       },
                       {
@@ -8556,6 +8572,26 @@
     {
       "source": "/ui/components/card-picker",
       "destination": "/ui/primitives/input/radio#card-options"
+    },
+    {
+      "source": "/ui/components/data-display/assistant-avatar",
+      "destination": "/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/ar/ui/components/data-display/assistant-avatar",
+      "destination": "/ar/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/es/ui/components/data-display/assistant-avatar",
+      "destination": "/es/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/it/ui/components/data-display/assistant-avatar",
+      "destination": "/it/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/ro/ui/components/data-display/assistant-avatar",
+      "destination": "/ro/ui/components/assistant-avatar/assistant-avatar"
     },
     {
       "source": "/user-guide/functions/api-webhooks",

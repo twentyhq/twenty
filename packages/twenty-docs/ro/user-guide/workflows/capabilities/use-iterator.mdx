@@ -5,7 +5,7 @@ description: Parcurgeți array-uri de înregistrări pentru a executa acțiuni a
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Când să folosiți Iterator
+## Când să folosiți Iterator {#when-to-use-iterator}
 
 | Scenariu                              | Exemplu                                                |
 | ------------------------------------- | ------------------------------------------------------ |
@@ -14,7 +14,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **Actualizări în masă**               | Actualizați mai multe înregistrări cu valori calculate |
 | **Notificări**                        | Alertați mai multe persoane despre un eveniment        |
 
-## Înțelegerea Iteratorului
+## Înțelegerea Iteratorului {#understanding-iterator}
 
 Iterator așteaptă un **array** ca intrare. Apoi:
 
@@ -23,38 +23,38 @@ Iterator așteaptă un **array** ca intrare. Apoi:
 3. Trece la următorul element
 4. Repetă până când toate elementele sunt procesate
 
-### Selectarea tabloului peste care să se itereze
+### Selectarea tabloului peste care să se itereze {#selecting-the-array-to-loop-over}
 
 Majoritatea surselor de tablouri (Search Records, un câmp de tablou dintr-un webhook, un declanșator manual Bulk) pot fi selectate direct în selectorul de variabile.
 
 Când un pas de tip **Code** sau **Logic Function** returnează un *tablou de nivel superior*, rezultatul său apare în selectorul de variabile ca intrări indexate (`0`, `1`, `2`, …). Pentru a itera peste întregul tablou, selectează opțiunea **Whole list** pentru acel pas — Iteratorul deduce apoi automat structura fiecărui element din listă.
 
-## Configurare de bază
+## Configurare de bază {#basic-setup}
 
-### Exemplu: Trimiteți e-mail tuturor din rezultatele căutării
+### Exemplu: Trimiteți e-mail tuturor din rezultatele căutării {#example-email-everyone-in-search-results}
 
 **Obiectiv**: Găsiți toate contactele dintr-o companie specifică și trimiteți fiecăruia un e-mail personalizat.
 
-### Pasul 1: Căutați înregistrări
+### Pasul 1: Căutați înregistrări {#step-1-search-for-records}
 
 1. Adăugați acțiunea **Search Records**
 2. Obiect: **Persoane**
 3. Filtru: Compania este egală cu "Acme Inc"
 4. Aceasta returnează un array de persoane
 
-### Pasul 2: Verificați dacă există rezultate
+### Pasul 2: Verificați dacă există rezultate {#step-2-check-results-exist}
 
 1. Adăugați acțiunea **Filter**
 2. Condiție: `{{searchRecords.length}}` este mai mare decât 0
 3. Aceasta previne erorile Iteratorului când rezultatele sunt goale
 
-### Pasul 3: Adăugați un Iterator
+### Pasul 3: Adăugați un Iterator {#step-3-add-iterator}
 
 1. Adăugați acțiunea **Iterator**
 2. Intrare pentru array: selectați `{{searchRecords}}`
 3. Aceasta creează o buclă
 
-### Pasul 4: Adăugați acțiuni în interiorul Iteratorului
+### Pasul 4: Adăugați acțiuni în interiorul Iteratorului {#step-4-add-actions-inside-iterator}
 
 Acțiunile plasate după Iterator rulează pentru fiecare element:
 
@@ -63,7 +63,7 @@ Acțiunile plasate după Iterator rulează pentru fiecare element:
 3. Subiect: Salut `{{iterator.currentItem.firstName}}`!
 4. Conținut: Mesaj personalizat folosind câmpurile elementului curent
 
-### Rezultat
+### Rezultat {#result}
 
 Dacă Search Records returnează 5 persoane, Iteratorul:
 
@@ -71,7 +71,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
 * Trimite e-mail persoanei 2
 * ... continuă pentru toate cele 5
 
-## Accesarea datelor elementului curent
+## Accesarea datelor elementului curent {#accessing-current-item-data}
 
 În interiorul Iteratorului, folosiți `{{iterator.currentItem}}` pentru a accesa înregistrarea curentă:
 
@@ -85,9 +85,9 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
 
 În selectorul de variabile, poți fie să intri într-un câmp specific al elementului curent, fie să alegi **Use the whole item** pentru a face referire la întregul element curent (`{{iterator.currentItem}}`). Selectarea întregului element este utilă atunci când vrei să transmiți o înregistrare completă direct într-un pas ulterior, în loc să o reconstruiești câmp cu câmp.
 
-## Tipare comune
+## Tipare comune {#common-patterns}
 
-### Actualizați mai multe înregistrări
+### Actualizați mai multe înregistrări {#update-multiple-records}
 
 **Obiectiv**: Marcați toate sarcinile întârziate ca "Late"
 
@@ -101,7 +101,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
        - Status: Late
 ```
 
-### Creați înregistrări dintr-un array
+### Creați înregistrări dintr-un array {#create-records-from-array}
 
 **Obiectiv**: Webhook-ul primește o comandă cu mai multe articole, creați o înregistrare pentru fiecare
 
@@ -116,7 +116,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
        - Related Order: {{trigger.orderId}}
 ```
 
-### Procesare condițională în interiorul buclei
+### Procesare condițională în interiorul buclei {#conditional-processing-inside-loop}
 
 **Obiectiv**: Trimiteți e-mail doar contactelor cu adrese valide
 
@@ -128,7 +128,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
            - To: {{iterator.currentItem.email}}
 ```
 
-## Depanare
+## Depanare {#troubleshooting}
 
 ### "Elementele de intrare Iterator trebuie să fie o array"
 
@@ -151,7 +151,7 @@ Dacă Search Records returnează 5 persoane, Iteratorul:
 Filter: {{searchRecords.length}} > 0
 ```
 
-### Acțiunile rulează de prea multe ori
+### Acțiunile rulează de prea multe ori {#actions-run-too-many-times}
 
 **Cauză**: Search Records a returnat mai multe înregistrări decât era de așteptat.
 
@@ -161,14 +161,14 @@ Filter: {{searchRecords.length}} > 0
 * Setați o limită în Search Records (maxim 200)
 * Adăugați un Filter în interiorul Iteratorului pentru condiții suplimentare
 
-## Considerații de performanță
+## Considerații de performanță {#performance-considerations}
 
 * **Utilizarea creditelor**: Fiecare iterație consumă credite pentru acțiunile sale
 * **Timp**: Array-urile mari necesită mai mult timp pentru a fi procesate
 * **Limite**: Un Iterator a eșuat după 10.000 de iterații. Gândiți-vă la operațiuni foarte mari
 * **Limite de rată**: Apelurile către API-uri externe pot atinge limitele de rată la multe iterații
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
 1. **Verificați întotdeauna lungimea array-ului** înainte de Iterator pentru a evita erorile
 2. **Adăugați filtre în interiorul buclelor** când nu toate elementele trebuie procesate
@@ -176,7 +176,7 @@ Filter: {{searchRecords.length}} > 0
 4. **Testați cu array-uri mici** înainte de a procesa seturi mari de date
 5. **Monitorizați rulările fluxurilor de lucru** pentru a vă asigura că iterațiile se finalizează conform așteptărilor
 
-## Conexe
+## Conexe {#related}
 
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
 * [Cum să utilizați ramurile](/ro/user-guide/workflows/capabilities/use-branches-in-workflows)

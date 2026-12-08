@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ApprovalCardReference from '/snippets/ui/generated/components/feedback/approval-card.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `ApprovalCard` è la scheda mostrata dalla chat IA quando un'azione attende l'approvazione di una persona. La chat la usa anche per porre una domanda o mostrare un modulo. Ha un'intestazione con un titolo e un'icona facoltativa, un'area di contenuto che mostra ciò che la persona esamina e un piè di pagina con un suggerimento facoltativo e i pulsanti di risposta. I componenti front-end che disegnano una scheda di approvazione di uno strumento la usano affinché la loro scheda corrisponda a quelle integrate.
 
 <StoryEmbed storyId="ui-feedback-approvalcard--display" title="Esempio di ApprovalCard" height={220} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { ApprovalCard } from 'twenty-ui/components/feedback';
@@ -50,7 +50,7 @@ export const DeclineBookingCard = ({
 
 Questo copre la maggior parte delle schede. L'unica altra prop specifica del componente è `contentVariant`, per contenuti che non sono un semplice blocco.
 
-## Intestazione
+## Intestazione {#header}
 
 L'intestazione mostra `icon` e `title`. Un titolo lungo va a capo invece di essere troncato, quindi una domanda viene letta per intero. `title` accetta qualsiasi nodo: per mostrare il record modificato da un'azione, passa il testo e un chip insieme in una riga. Lascia entrambi vuoti per una scheda senza intestazione.
 
@@ -96,21 +96,21 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
 };
 ```
 
-## Contenuto
+## Contenuto {#content}
 
 Per impostazione predefinita, il contenuto si trova in un riquadro con bordo sullo sfondo principale, con spaziatura interna. Usa `contentVariant="list"` per un elenco che disegna le proprie righe da bordo a bordo all'interno del riquadro, e `contentVariant="plain"` per contenuti che disegnano la propria superficie, come un editor email. Più elementi figlio semplici sono spaziati come sezioni.
 
-## Piè di pagina
+## Piè di pagina {#footer}
 
 Il piè di pagina appare solo quando passi `hint` o `actions`. `hint` si trova all'inizio della riga: testo di supporto, l'esito di una decisione o un piccolo controllo come il paginatore sopra. Assegna al pulsante principale il nome dell'azione che esegue e posizionalo per ultimo. La tua applicazione gestisce le etichette, le relative traduzioni e gli stati di caricamento e disabilitazione.
 
 In un componente front-end, rispondi all'approvazione con `useToolCallApproval()` da `twenty-sdk/front-component`. Consulta le [funzioni logiche](/it/developers/extend/apps/logic/logic-functions).
 
-## Ancoraggio
+## Ancoraggio {#docking}
 
 `ApprovalCard` è basata su [Scheda](/it/ui/primitives/surfaces/card), quindi un host la aggancia alla superficie sottostante impostando `--dock-bottom-border-width` e `--dock-bottom-radius` su un elemento antenato. La chat IA esegue questa operazione sopra il proprio composer. Le schede annidate in un'`ApprovalCard` non si agganciano mai.
 
-## Integrazione nativa
+## Integrazione nativa {#native-integration}
 
 Gli attributi nativi, `className`, `style` e `ref` hanno come destinazione l'elemento radice `div`, un `Card.Root`. Usa `render` per comporre un elemento radice diverso. A differenza di un semplice `Card.Root`, la radice eredita il colore del testo e non ritaglia il proprio contenuto. L'icona è decorativa ed è nascosta alle tecnologie assistive.
 

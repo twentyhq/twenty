@@ -3,7 +3,7 @@ title: Atualizar Registos Existentes via Importação
 description: Guia completo passo a passo para atualizar em massa registos através da importação de CSV.
 ---
 
-## Visão Geral
+## Visão Geral {#overview}
 
 Precisa de atualizar muitos registos de uma só vez? Em vez de os editar um a um, utilize a importação CSV para atualizar em massa os registos existentes.
 
@@ -14,7 +14,7 @@ Precisa de atualizar muitos registos de uma só vez? Em vez de os editar um a um
 * Adicionar dados a novos campos personalizados
 * Corrigir erros de dados em muitos registos
 
-## Como Funciona
+## Como Funciona {#how-it-works}
 
 Quando importar um ficheiro que contenha um **identificador único** que corresponde a um registo existente, a Twenty atualiza esse registo em vez de criar um duplicado.
 
@@ -32,7 +32,7 @@ Se um registo tiver `Option A` e `Option B` selecionadas, e importar `["Option C
 Para manter os valores existentes, inclua-os todos na sua importação: `["Option A","Option B","Option C"]`
 </Warning>
 
-## Passo 1: Exportar os Seus Dados Atuais
+## Passo 1: Exportar os Seus Dados Atuais {#step-1-export-your-current-data}
 
 Primeiro, exporte os registos que pretende atualizar:
 
@@ -44,13 +44,13 @@ Primeiro, exporte os registos que pretende atualizar:
 
 <Note>**Porquê exportar primeiro?** O ficheiro exportado tem o formato correto, inclui identificadores únicos e é mapeado automaticamente durante a importação.</Note>
 
-### O Que É Exportado
+### O Que É Exportado {#what-gets-exported}
 
 * Todas as colunas visíveis na sua vista atual
 * Os identificadores únicos do registo (`id`, `email`, `domain`)
 * Valores atuais de campos que pode modificar
 
-## Passo 2: Editar o Ficheiro CSV
+## Passo 2: Editar o Ficheiro CSV {#step-2-edit-the-csv-file}
 
 Abra o ficheiro exportado na sua aplicação de folha de cálculo (Excel, Google Sheets, etc.):
 
@@ -59,7 +59,7 @@ Abra o ficheiro exportado na sua aplicação de folha de cálculo (Excel, Google
 3. **Remova as colunas que não precisa de atualizar** (opcional, mas mais limpo)
 4. **Não altere os valores do identificador único** — caso contrário a Twenty criará novos registos
 
-### Exemplo: Atualizar Cargos
+### Exemplo: Atualizar Cargos {#example-updating-job-titles}
 
 **Ficheiro exportado:**
 
@@ -85,7 +85,7 @@ id,email,firstName,lastName,jobTitle
 Se alterar `john@acme.com` para `john.smith@acme.com`, a Twenty criará um novo registo em vez de atualizar o existente.
 </Warning>
 
-## Passo 3: Importar o Ficheiro Atualizado
+## Passo 3: Importar o Ficheiro Atualizado {#step-3-import-the-updated-file}
 
 1. Navegue até ao objeto
 2. Clique em **⋮** → **Import records**
@@ -97,7 +97,7 @@ Se alterar `john@acme.com` para `john.smith@acme.com`, a Twenty criará um novo 
 
 A Twenty faz a correspondência dos registos pelo identificador único e atualiza-os com novos valores.
 
-## Escolher o Identificador Único Correto
+## Escolher o Identificador Único Correto {#choosing-the-right-unique-identifier}
 
 | Objeto                     | Recomendado          | Alternativa | Notas                               |
 | -------------------------- | -------------------- | ----------- | ----------------------------------- |
@@ -107,7 +107,7 @@ A Twenty faz a correspondência dos registos pelo identificador único e atualiz
 
 <Note>**Utilize apenas UM identificador único.** Não mapeie `email` E `id`. Isto pode causar confusão e erros.</Note>
 
-### Utilizar Campos Únicos Personalizados
+### Utilizar Campos Únicos Personalizados {#using-custom-unique-fields}
 
 Se tiver um campo personalizado marcado como único (como um ID externo de outro sistema):
 
@@ -115,7 +115,7 @@ Se tiver um campo personalizado marcado como único (como um ID externo de outro
 2. Mapeie-o durante a importação
 3. A Twenty fará a correspondência com base nesse campo
 
-## Passo 4: Verificar as Atualizações
+## Passo 4: Verificar as Atualizações {#step-4-verify-the-updates}
 
 Após a importação:
 
@@ -123,7 +123,7 @@ Após a importação:
 2. Verifique se as alterações foram aplicadas
 3. Confirme que não foram criados registos duplicados
 
-## E os Campos que Não Estão no seu Ficheiro?
+## E os Campos que Não Estão no seu Ficheiro? {#what-about-fields-not-in-your-file}
 
 **Os campos não incluídos no seu ficheiro de importação permanecem inalterados.**
 
@@ -134,7 +134,7 @@ Após a importação:
 
 Isto significa que só precisa de incluir os campos que pretende alterar (além do identificador único).
 
-## Combinar Atualizações e Novos Registos
+## Combinar Atualizações e Novos Registos {#combining-updates-and-new-records}
 
 Pode atualizar registos existentes e criar novos na mesma importação:
 
@@ -144,7 +144,7 @@ john@acme.com,John,Smith,Senior Manager    ← Updates existing (email matches)
 newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 ```
 
-## Erros Comuns a Evitar
+## Erros Comuns a Evitar {#common-mistakes-to-avoid}
 
 | Erro                                           | Problema                                                         | Resultado                                | Solução                                        |
 | ---------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------- |
@@ -153,7 +153,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 | **Sem identificador único**                    | O ficheiro tem apenas `firstName`, `lastName`, `jobTitle`        | Todas as linhas criam novos registos     | Inclua sempre `email`, `domain` ou `id`        |
 | **Incompatibilidade de maiúsculas/minúsculas** | O ficheiro tem `John@acme.com`, mas a Twenty tem `john@acme.com` | Cria novo registo                        | Exporte da Twenty para obter os valores exatos |
 
-## Perguntas Frequentes
+## Perguntas Frequentes {#faq}
 
 <AccordionGroup>
   <Accordion title="E se alguns registos ainda não existirem?">
@@ -181,7 +181,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 </AccordionGroup>
 
-## Melhores Práticas
+## Melhores Práticas {#best-practices}
 
 1. **Exporte primeiro** — comece sempre a partir de uma exportação para garantir o formato correto
 2. **Faça uma cópia de segurança antes de atualizar** — exporte os seus dados antes de fazer alterações em massa
@@ -189,7 +189,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 4. **Utilize identificadores legíveis por humanos** — `email` e `domain` são mais fáceis de verificar do que `id`
 5. **Inclua apenas as colunas necessárias** — menos colunas significa menor probabilidade de erros
 
-## Resolução de Problemas
+## Resolução de Problemas {#troubleshooting}
 
 Está a ter problemas? Consulte:
 

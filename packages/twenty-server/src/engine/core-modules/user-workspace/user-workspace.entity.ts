@@ -3,6 +3,7 @@ import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 import {
   AGENT_CHAT_INBOX_NOTIFICATION_LEVEL,
   type AgentChatInboxNotificationLevel,
+  type InboxAttentionPreferences,
 } from 'twenty-shared/ai';
 import {
   PermissionFlagType,
@@ -25,6 +26,7 @@ import {
 
 import { ADD_USER_WORKSPACE_INBOX_NOTIFICATION_SETTINGS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/add-user-workspace-inbox-notification-settings-upgrade-command-name.constant';
 import { ADD_USER_WORKSPACE_DEFAULT_AVATAR_FILE_ID_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-64/add-user-workspace-default-avatar-file-id-upgrade-command-name.constant';
+import { ADD_USER_WORKSPACE_INBOX_ATTENTION_PREFERENCES_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-user-workspace-inbox-attention-preferences-upgrade-command-name.constant';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { TwoFactorAuthenticationMethodSummaryDTO } from 'src/engine/core-modules/two-factor-authentication/dto/two-factor-authentication-method.dto';
@@ -96,6 +98,7 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
   @Column({ nullable: false, default: SOURCE_LOCALE, type: 'varchar' })
   locale: keyof typeof APP_LOCALES;
 
+  // TODO: remove this column and field once push and the notification settings page read inboxAttentionPreferences
   @Field(() => String, { nullable: true })
   @WasIntroducedInUpgrade({
     upgradeCommandName:
@@ -115,6 +118,13 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
   })
   @Column({ nullable: false, default: true, type: 'boolean' })
   isInboxNotificationPreviewEnabled: boolean;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_USER_WORKSPACE_INBOX_ATTENTION_PREFERENCES_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: false, default: {}, type: 'jsonb' })
+  inboxAttentionPreferences: InboxAttentionPreferences;
 
   @Field()
   @CreateDateColumn({ type: 'timestamptz' })

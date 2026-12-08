@@ -5,7 +5,7 @@ description: Livrați fișiere statice — imagini, pictograme, fonturi — împ
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Folderul `public/` din rădăcina aplicației conține fișiere statice — imagini, pictograme, fonturi sau orice alte resurse de care are nevoie aplicația la rulare. Aceste fișiere sunt incluse automat în build-uri, sincronizate în timpul modului de dezvoltare și încărcate pe server.
 
@@ -18,7 +18,7 @@ Fișierele plasate în `public/` sunt:
 * **Sincronizate automat în modul de dezvoltare** — când adăugați, actualizați sau ștergeți un fișier în `public/`, acesta este sincronizat automat cu serverul. Nu este nevoie de repornire.
 * **Incluse în build-uri** — `twenty app build` împachetează toate resursele publice în outputul de distribuție.
 
-## Accesarea resurselor publice cu `getPublicAssetUrl`
+## Accesarea resurselor publice cu `getPublicAssetUrl` {#accessing-public-assets-with-getpublicasseturl}
 
 Utilizați helperul `getPublicAssetUrl` din `twenty-sdk` pentru a obține URL-ul complet al unui fișier din directorul `public/`. Funcționează atât în funcții logice, cât și în componente frontend.
 

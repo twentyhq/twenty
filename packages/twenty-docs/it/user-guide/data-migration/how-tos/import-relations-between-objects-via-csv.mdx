@@ -5,13 +5,13 @@ description: Guida completa passo dopo passo per collegare i record durante l'im
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Questa guida ti accompagna nell'importazione delle relazioni tra oggetti — ad esempio, collegare Persone ad Aziende o Opportunità a Persone.
 
 <Note>**Cosa può essere importato:** Solo relazioni uno-a-molti che puntano a un singolo tipo di oggetto. Le relazioni che puntano a più tipi di oggetto (come Note collegate a Persone E Aziende) non sono ancora supportate per l'importazione.</Note>
 
-## Comprendere le relazioni
+## Comprendere le relazioni {#understanding-relations}
 
 ### Che cos'è una relazione "uno-a-molti"?
 
@@ -23,7 +23,7 @@ In una relazione uno-a-molti:
 
 Il lato "uno" è il **genitore**. Il lato "molti" è il **figlio**.
 
-### Relazioni comuni in Twenty
+### Relazioni comuni in Twenty {#common-relations-in-twenty}
 
 | Relazione             | Lato "uno" (genitore) | Lato "molti" (figlio) |
 | --------------------- | --------------------- | --------------------- |
@@ -41,7 +41,7 @@ Prima di importare, determina quale oggetto è il genitore e quale è il figlio.
 * Un'Azienda → Molte Persone ✓ (l'Azienda è il genitore)
 * Una Persona → Molte Aziende ✗ (Questo è sbagliato: una persona appartiene a un'azienda)
 
-## Passaggio 2: Importa prima i record genitore
+## Passaggio 2: Importa prima i record genitore {#step-2-import-the-parent-records-first}
 
 Il genitore (lato "uno") deve esistere in Twenty prima di potervi fare riferimento.
 
@@ -71,7 +71,7 @@ Devi fare riferimento al record genitore usando un **identificatore univoco**. O
 
 <Note>**Consigliato:** Usa `domain` per le Aziende ed `email` per le Persone. Sono leggibili e facili da verificare nel tuo foglio di calcolo.</Note>
 
-### Trovare l'identificatore
+### Trovare l'identificatore {#finding-the-identifier}
 
 Se ti serve l'`id`:
 
@@ -79,7 +79,7 @@ Se ti serve l'`id`:
 2. L'esportazione include la colonna `id`
 3. Usa questi ID nel file dei record figlio
 
-## Passaggio 4: Verifica che il campo di relazione esista
+## Passaggio 4: Verifica che il campo di relazione esista {#step-4-verify-the-relation-field-exists}
 
 Prima di importare, assicurati che esista il campo di relazione tra i tuoi oggetti.
 
@@ -93,11 +93,11 @@ Prima di importare, assicurati che esista il campo di relazione tra i tuoi ogget
    * Seleziona il tipo **Relazione**
    * Scegli l'oggetto genitore
 
-## Passaggio 5: Prepara il tuo file CSV
+## Passaggio 5: Prepara il tuo file CSV {#step-5-prepare-your-csv-file}
 
 Aggiungi al CSV dei record figlio una colonna che faccia riferimento al genitore usando il suo identificatore univoco.
 
-### Esempio: Persone collegate ad Aziende
+### Esempio: Persone collegate ad Aziende {#example-people-linking-to-companies}
 
 **Il tuo CSV delle Persone:**
 
@@ -110,7 +110,7 @@ Bob,Johnson,bob@techstart.io,Developer,https://techstart.io
 
 La colonna `companyDomain` fa riferimento al dominio dell'Azienda.
 
-### Requisiti di formato
+### Requisiti di formato {#format-requirements}
 
 | Identificatore | Formato                         | Esempio                                |
 | -------------- | ------------------------------- | -------------------------------------- |
@@ -122,13 +122,13 @@ La colonna `companyDomain` fa riferimento al dominio dell'Azienda.
 I domini sono normalizzati prima dell'abbinamento: `https://www.acme.com`, `www.acme.com` e `acme.com` tutti corrispondono all'azienda il cui dominio è `acme.com`.
 </Note>
 
-### Regole importanti
+### Regole importanti {#important-rules}
 
 1. **Corrispondenza esatta richiesta** — il valore deve corrispondere esattamente al record genitore
 2. **Mappa un solo identificatore univoco** — non includere sia `companyId` che `companyDomain`
 3. **Maiuscole/minuscole** — tranne per domini ed email, `Acme` ≠ `acme`
 
-## Passaggio 6: Carica e mappa la relazione
+## Passaggio 6: Carica e mappa la relazione {#step-6-upload-and-map-the-relation}
 
 1. Vai all'oggetto figlio (ad es., Persone)
 2. Fai clic su **⋮** → **Importa [oggetto]** (ad esempio, **Importa persone**)
@@ -141,7 +141,7 @@ I domini sono normalizzati prima dell'abbinamento: `https://www.acme.com`, `www.
 
 Twenty collegherà automaticamente ogni record figlio al genitore corrispondente.
 
-## Passaggio 7: Verifica l'importazione
+## Passaggio 7: Verifica l'importazione {#step-7-verify-the-import}
 
 Dopo l'importazione:
 
@@ -149,7 +149,7 @@ Dopo l'importazione:
 2. Verifica che il campo di relazione mostri il genitore corretto (ad es., Azienda)
 3. Apri un record genitore e controlla la sezione dei record correlati
 
-## Errori comuni da evitare
+## Errori comuni da evitare {#common-mistakes-to-avoid}
 
 | Errore                                    | Problema                                                                      | Soluzione                                                                          |
 | ----------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -159,7 +159,7 @@ Dopo l'importazione:
 | **Record inesistenti**                    | Il record genitore non esiste in Twenty                                       | Importa prima i record genitore oppure verifica la presenza di errori di battitura |
 | **Discrepanza tra maiuscole e minuscole** | `ACME-01` nel file ma `acme-01` in Twenty (per un campo unico personalizzato) | Assicurati che le maiuscole/minuscole corrispondano esattamente                    |
 
-## Collegamento ai membri del Workspace
+## Collegamento ai membri del Workspace {#linking-to-workspace-members}
 
 Quando colleghi i membri del Workspace (il tuo team):
 
@@ -214,7 +214,7 @@ Review proposal,jane@yourcompany.com
 Se stai ottenendo errori "non trovati", ma il record sembra esistere, controlla il Menu Comando → Vedi cancellato [Object]. Il genitore potrebbe essere stato eliminato in modo non definitivo.
 </Warning>
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 Hai problemi? Controlla:
 

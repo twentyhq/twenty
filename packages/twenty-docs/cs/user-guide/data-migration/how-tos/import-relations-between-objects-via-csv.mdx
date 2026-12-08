@@ -3,13 +3,13 @@ title: Import relací mezi objekty pomocí CSV
 description: Kompletní podrobný průvodce propojením záznamů během importu CSV.
 ---
 
-## Přehled
+## Přehled {#overview}
 
 Tento průvodce vás provede importem relací mezi objekty — například propojením lidí se společnostmi nebo příležitostí s lidmi.
 
 <Note>**Co lze importovat:** Pouze relace „jeden ku mnoha“ směřující k jednomu typu objektu. Relace směřující k více typům objektů (např. poznámky propojené s lidmi a společnostmi) zatím nejsou pro import podporovány.</Note>
 
-## Porozumění relacím
+## Porozumění relacím {#understanding-relations}
 
 ### Co je to relace „jeden ku mnoha“?
 
@@ -21,7 +21,7 @@ V relaci jeden ku mnoha:
 
 Strana „jedna“ je **nadřazená**. Strana „mnoho“ je **podřízená**.
 
-### Běžné relace v Twenty
+### Běžné relace v Twenty {#common-relations-in-twenty}
 
 | Vztah                      | Strana „jedna“ (nadřazený) | Strana „mnoho“ (podřízený) |
 | -------------------------- | -------------------------- | -------------------------- |
@@ -39,7 +39,7 @@ Před importem určete, který objekt je nadřazený a který podřízený.
 * Jedna společnost → Mnoho lidí ✓ (společnost je nadřazená)
 * Jedna osoba → Mnoho společností ✗ (To je špatně — osoba patří k jedné společnosti)
 
-## Krok 2: Nejprve importujte nadřazené záznamy
+## Krok 2: Nejprve importujte nadřazené záznamy {#step-2-import-the-parent-records-first}
 
 Nadřazený („jedna“ strana) musí v Twenty existovat, než na něj budete moci odkazovat.
 
@@ -69,7 +69,7 @@ Na nadřazený záznam musíte odkazovat pomocí **jedinečného identifikátoru
 
 <Note>**Doporučeno:** Pro společnosti použijte `domain` a pro lidi `email`. Jsou čitelné pro člověka a snadno ověřitelné ve vaší tabulce.</Note>
 
-### Jak zjistit identifikátor
+### Jak zjistit identifikátor {#finding-the-identifier}
 
 Pokud potřebujete `id`:
 
@@ -77,7 +77,7 @@ Pokud potřebujete `id`:
 2. Export obsahuje sloupec `id`
 3. Použijte tato ID v souboru s podřízenými záznamy
 
-## Krok 4: Ověřte, že existuje relační pole
+## Krok 4: Ověřte, že existuje relační pole {#step-4-verify-the-relation-field-exists}
 
 Před importem se ujistěte, že mezi vašimi objekty existuje relační pole.
 
@@ -91,11 +91,11 @@ Před importem se ujistěte, že mezi vašimi objekty existuje relační pole.
    * Vyberte typ **Relation**
    * Vyberte nadřazený objekt
 
-## Krok 5: Připravte svůj soubor CSV
+## Krok 5: Připravte svůj soubor CSV {#step-5-prepare-your-csv-file}
 
 Do podřízeného CSV přidejte sloupec, který odkazuje na nadřazený objekt pomocí jeho jedinečného identifikátoru.
 
-### Příklad: Propojení lidí se společnostmi
+### Příklad: Propojení lidí se společnostmi {#example-people-linking-to-companies}
 
 **Vaše CSV s lidmi:**
 
@@ -108,7 +108,7 @@ Bob,Johnson,bob@techstart.io,Developer,https://techstart.io
 
 Sloupec `companyDomain` odkazuje na doménu společnosti.
 
-### Požadavky na formát
+### Požadavky na formát {#format-requirements}
 
 | Identifikátor | Formát            | Příklad                                |
 | ------------- | ----------------- | -------------------------------------- |
@@ -122,13 +122,13 @@ Sloupec `companyDomain` odkazuje na doménu společnosti.
 Použijte `https://domain.com` (ne pouze `domain.com`). To odpovídá způsobu, jak Twenty ukládá domény společností, a předchází chybám při párování.
 </Warning>
 
-### Důležitá pravidla
+### Důležitá pravidla {#important-rules}
 
 1. **Je vyžadována přesná shoda** — hodnota se musí přesně shodovat s nadřazeným záznamem
 2. **Mapujte pouze JEDEN jedinečný identifikátor** — nezahrnujte současně `companyId` A `companyDomain`
 3. **Rozlišuje se velikost písmen** — `Acme.com` ≠ `acme.com`
 
-## Krok 6: Nahrajte a namapujte relaci
+## Krok 6: Nahrajte a namapujte relaci {#step-6-upload-and-map-the-relation}
 
 1. Přejděte k podřízenému objektu (např. Lidé)
 2. Klikněte na **⋮** → **Import records**
@@ -141,7 +141,7 @@ Použijte `https://domain.com` (ne pouze `domain.com`). To odpovídá způsobu, 
 
 Twenty automaticky propojí každý podřízený záznam s odpovídajícím nadřazeným.
 
-## Krok 7: Ověřte import
+## Krok 7: Ověřte import {#step-7-verify-the-import}
 
 Po importu:
 
@@ -149,7 +149,7 @@ Po importu:
 2. Ověřte, že relační pole zobrazuje správný nadřazený objekt (např. Společnost)
 3. Otevřete nadřazený záznam a zkontrolujte sekci souvisejících záznamů
 
-## Časté chyby, kterým se vyhnout
+## Časté chyby, kterým se vyhnout {#common-mistakes-to-avoid}
 
 | Chyba                        | Problém                                         | Řešení                                                          |
 | ---------------------------- | ----------------------------------------------- | --------------------------------------------------------------- |
@@ -160,7 +160,7 @@ Po importu:
 | **Neexistující záznamy**     | Nadřazený záznam v Twenty neexistuje            | Nejprve importujte nadřazené záznamy nebo zkontrolujte překlepy |
 | **Rozdílná velikost písmen** | `Acme.com` v souboru, ale v Twenty `acme.com`   | Zajistěte přesnou shodu velikosti písmen                        |
 
-## Propojování s členy pracovního prostoru
+## Propojování s členy pracovního prostoru {#linking-to-workspace-members}
 
 Při propojování s členy pracovního prostoru (vaším týmem):
 
@@ -173,7 +173,7 @@ Follow up with client,john@yourcompany.com
 Review proposal,jane@yourcompany.com
 ```
 
-## Časté dotazy
+## Časté dotazy {#faq}
 
 <AccordionGroup>
   <Accordion title="Co když můj nadřazený záznam nemá doménu ani e-mail?">
@@ -216,7 +216,7 @@ Review proposal,jane@yourcompany.com
 Pokud dostáváte chyby "not found", ale záznam se zdá existovat, zkontrolujte Command Menu → See deleted records. Nadřazený mohl být „soft-deleted“.
 </Warning>
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 Máte potíže? Podívejte se na:
 

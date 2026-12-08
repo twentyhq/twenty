@@ -237,11 +237,7 @@ export const AiChatMessage = ({
         />
       )}
       {isFirstUnread && !hasDaySeparator && (
-        <LabeledSeparator
-          labelPosition="end"
-          tone="danger"
-          hasStartMarker
-        >{t`New`}</LabeledSeparator>
+        <LabeledSeparator tone="accent">{t`New`}</LabeledSeparator>
       )}
     </>
   );
@@ -304,6 +300,7 @@ export const AiChatMessage = ({
         status ??
         waitingStatus
       }
+      avatarActivity={isWorking ? 'busy' : 'static'}
     />
   );
 

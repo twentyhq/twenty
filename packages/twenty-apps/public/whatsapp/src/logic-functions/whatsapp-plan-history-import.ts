@@ -28,8 +28,6 @@ import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
 import { listMostRecentUnipileChats } from 'src/unipile/utils/list-most-recent-unipile-chats.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
-const WHATSAPP_PLAN_HISTORY_IMPORT_RETRY_LIMIT = 3;
-
 type WhatsappPlanHistoryImportResult = {
   status: 'CANCELLED' | 'PAUSED' | 'PLANNED';
   conversationCount?: number;
@@ -59,7 +57,6 @@ const pausePlanning = async ({
     logicFunctionUniversalIdentifier:
       WHATSAPP_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER,
     jobs: [{ jobId: planJobId, payload: nextPayload }],
-    retryLimit: WHATSAPP_PLAN_HISTORY_IMPORT_RETRY_LIMIT,
     delayMs,
   });
 
@@ -211,5 +208,6 @@ export default defineLogicFunction({
   description:
     'Lists the past WhatsApp conversations of a connection, most recent first, and starts importing their contacts one conversation after another.',
   timeoutSeconds: WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS,
+  retryLimit: 3,
   handler: whatsappPlanHistoryImportHandler,
 });

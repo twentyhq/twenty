@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import FieldReference from '/snippets/ui/generated/input/field.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa `Field` para agrupar un control con su etiqueta accesible y texto de ayuda. Los componentes como [Input](/es/ui/primitives/input/input) se integran directamente con el campo.
 
 <StoryEmbed storyId="ui-input-field--display" title="Ejemplo de campo" height={180} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Field, Input } from 'twenty-ui/primitives/input';
@@ -34,7 +34,7 @@ export const EmailField = () => (
 
 `Field.Root` gestiona el nombre del control, el estado deshabilitado y la validez. `Field.Label` y `Field.Description` conectan su contenido con el control. Establece el momento de la validación con `validationMode`; usa `validate` para la validación personalizada.
 
-## Anatomía
+## Anatomía {#anatomy}
 
 Coloque un control y sus partes de apoyo dentro de `Field.Root`. Este árbol muestra un campo creado con el componente `Input` con estilos.
 
@@ -59,7 +59,7 @@ Field.Root
 
 `Input` y `Textarea` ya se integran con el campo. Colóquelos directamente dentro de `Root`; ellos mismos proporcionan el comportamiento del control. Los controles compuestos como [Select](/es/ui/primitives/input/select#compose-with-a-field) mantienen su propio elemento raíz y partes dentro del campo.
 
-## Errores externos
+## Errores externos {#external-errors}
 
 Usa `invalid` cuando tu aplicación gestiona el estado de error. Un `match` explícito hace visible el mensaje de error.
 
@@ -79,7 +79,7 @@ export const UsernameField = ({ error }: UsernameFieldProps) => (
 
 Mantén los mensajes de error orientados a la acción y proporciona una etiqueta visible incluso cuando el control tenga un marcador de posición.
 
-## Controles agrupados
+## Controles agrupados {#grouped-controls}
 
 Use `Field.Item` dentro de un grupo de botones de opción o casillas de verificación para asociar cada opción con su propia etiqueta y descripción. Mantenga la etiqueta del grupo fuera de los elementos. Un elemento puede deshabilitarse de forma independiente; un `Field.Root` deshabilitado deshabilita todos los elementos.
 
@@ -124,7 +124,7 @@ export const NotificationsField = () => (
 );
 ```
 
-## Integración nativa y tipos
+## Integración nativa y tipos {#native-integration-and-types}
 
 Field conserva el tiempo de validación de Base UI, la validación personalizada, los valores de controles controlados y no controlados, y los detalles del evento de cambio de valor. `Validity` expone el resultado de la validación mediante su función de elementos secundarios. Los controles integrados conservan su comportamiento de formulario nativo.
 

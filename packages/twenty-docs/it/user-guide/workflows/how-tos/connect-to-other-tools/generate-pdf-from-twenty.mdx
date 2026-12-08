@@ -5,7 +5,7 @@ description: Crea un flusso di lavoro per generare e allegare un PDF (ad esempio
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Genera o recupera automaticamente un PDF e allegalo a un record in Twenty. Questo viene comunemente utilizzato per creare preventivi, fatture o report collegati ad Aziende, Opportunità o altri oggetti.
 
@@ -15,16 +15,16 @@ Questo flusso di lavoro usa un **Attivatore manuale** così gli utenti possono g
 2. Caricare il file su Twenty
 3. Creare un allegato collegato al record
 
-## Prerequisiti
+## Prerequisiti {#prerequisites}
 
 Prima di configurare il flusso di lavoro:
 
 1. **Crea una chiave API**: vai su **Impostazioni → Sviluppatori → API** e crea una nuova chiave API. Avrai bisogno di questo token per la Funzione Logica.
 2. **Configura un servizio di generazione PDF** (opzionale): se vuoi generare dinamicamente PDF (ad es. preventivi), usa un servizio come Carbone, PDFMonkey o DocuSeal per creare il PDF e ottenere un URL di download.
 
-## Configurazione passo-passo
+## Configurazione passo-passo {#step-by-step-setup}
 
-### Passaggio 1: Configura il trigger
+### Passaggio 1: Configura il trigger {#step-1-configure-the-trigger}
 
 1. Vai su **Flussi di lavoro** e crea un nuovo flusso di lavoro
 2. Seleziona **Lancia manualmente** come trigger, con **Single** disponibilità
@@ -34,13 +34,13 @@ Prima di configurare il flusso di lavoro:
 Con un Trigger manuale, gli utenti possono eseguire questo flusso di lavoro utilizzando un pulsante che appare in alto a destra una volta selezionato un record: questo esegue il flusso di lavoro per generare e allegare un PDF.
 </Tip>
 
-### Passaggio 2: aggiungi una Funzione logica
+### Passaggio 2: aggiungi una Funzione logica {#step-2-add-a-logic-function}
 
 1. Aggiungi un'azione **Codice** (Funzione logica)
 2. Crea una nuova funzione con il codice seguente
 3. Configura i parametri di input
 
-#### Parametri di input
+#### Parametri di input {#input-parameters}
 
 | Parametro   | Valore                   |
 | ----------- | ------------------------ |
@@ -50,7 +50,7 @@ Con un Trigger manuale, gli utenti possono eseguire questo flusso di lavoro util
 Se alleghi a un oggetto diverso (Person, Opportunity, ecc.), rinomina di conseguenza il parametro (ad es. `personId`, `opportunityId`) e aggiorna la funzione logica.
 </Note>
 
-#### Codice della Funzione logica
+#### Codice della Funzione logica {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -247,9 +247,9 @@ export const main = async (
 };
 ```
 
-### Passaggio 3: personalizza per il tuo caso d'uso
+### Passaggio 3: personalizza per il tuo caso d'uso {#step-3-customize-for-your-use-case}
 
-#### Per allegare a un oggetto diverso
+#### Per allegare a un oggetto diverso {#to-attach-to-a-different-object}
 
 Sostituisci `targetCompanyId` con il campo appropriato:
 
@@ -262,7 +262,7 @@ Sostituisci `targetCompanyId` con il campo appropriato:
 
 Aggiorna sia il parametro della funzione sia l'oggetto `variables.data` nella mutation dell'allegato.
 
-#### Per usare un URL PDF dinamico
+#### Per usare un URL PDF dinamico {#to-use-a-dynamic-pdf-url}
 
 Se usi un servizio di generazione PDF, puoi:
 
@@ -278,18 +278,18 @@ export const main = async (
 };
 ```
 
-### Passaggio 4: Testa e attiva
+### Passaggio 4: Testa e attiva {#step-4-test-and-activate}
 
 1. Attivare il flusso di lavoro (i flussi di lavoro manuali appaiono solo sui record una volta attivati)
 2. Vai a un record di Company
 3. Esegui il flusso di lavoro dal menu dei comandi (`Cmd+K`), o dal suo pulsante nella barra superiore se la **Navbar del trigger** è impostata su Pinned
 4. Controlla la sezione **Attachments** nel record per verificare che il PDF sia stato allegato
 
-## Integrazione con servizi di generazione PDF
+## Integrazione con servizi di generazione PDF {#combining-with-pdf-generation-services}
 
 Per creare preventivi o fatture dinamici:
 
-### Esempio: Genera preventivo → Allega PDF
+### Esempio: Genera preventivo → Allega PDF {#example-generate-quote-→-attach-pdf}
 
 | Passaggio | Azione                       | Scopo                                                    |
 | --------- | ---------------------------- | -------------------------------------------------------- |
@@ -298,7 +298,7 @@ Per creare preventivi o fatture dinamici:
 | 3         | Richiesta HTTP               | Chiama l'API di generazione PDF con i dati del record    |
 | 4         | Funzione logica              | Scarica e allega il PDF generato                         |
 
-### Servizi di generazione PDF più diffusi
+### Servizi di generazione PDF più diffusi {#popular-pdf-generation-services}
 
 * **Carbone** - Generazione di documenti basata su modelli
 * **PDFMonkey** - Creazione dinamica di PDF da modelli
@@ -307,7 +307,7 @@ Per creare preventivi o fatture dinamici:
 
 Ogni servizio fornisce un'API che restituisce un URL PDF, che puoi poi passare alla Funzione Logica.
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 | Problema                               | Soluzione                                                                                |
 | -------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -315,7 +315,7 @@ Ogni servizio fornisce un'API che restituisce un URL PDF, che puoi poi passare a
 | "Caricamento non riuscito"             | Verifica che la tua chiave API sia valida e abbia i permessi di scrittura                |
 | "Creazione dell'allegato non riuscita" | Assicurati che il nome del campo ID dell'oggetto corrisponda all'oggetto di destinazione |
 
-## Correlati
+## Correlati {#related}
 
 * [Trigger dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-triggers)
 * [Funzioni logiche](/it/user-guide/workflows/capabilities/workflow-actions#code)

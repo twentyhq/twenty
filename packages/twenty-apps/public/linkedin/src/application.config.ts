@@ -17,6 +17,8 @@ export default defineApplication({
   termsUrl: 'https://github.com/twentyhq/twenty?tab=License-1-ov-file#readme',
   websiteUrl: 'https://www.twenty.com',
   galleryImages: ['public/gallery/linkedin-cover.png'],
+  // Profile pictures are downloaded from the LinkedIn CDN
+  allowedOutboundHosts: ['api.unipile.com', '*.licdn.com'],
   billing: {
     description: '$7 per month per connected LinkedIn account',
     prices: [

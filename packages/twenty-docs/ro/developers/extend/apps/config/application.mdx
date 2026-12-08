@@ -5,7 +5,7 @@ description: Declarați identitatea aplicației, rolul implicit, variabilele și
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Fiecare aplicație trebuie să aibă exact un apel `defineApplication`. Acesta declară:
 
@@ -58,7 +58,7 @@ Notițe:
 * Twenty setează aceste nume pentru fiecare rulare a funcției logice, deci sunt rezervate: `TWENTY_API_URL`, `TWENTY_INTERNAL_API_URL` (numai când operatorul setează `SERVER_INTERNAL_URL`), `TWENTY_APP_ACCESS_TOKEN`, `TWENTY_APP_APPLICATION_ACCESS_TOKEN`, `TWENTY_API_KEY`, `TWENTY_FUNCTIONS_URL`, `TWENTY_SERVER_ROUTES_URL` și `APPLICATION_ID`. Toate celelalte nume care încep cu `TWENTY_` sunt, de asemenea, rezervate, pentru variabilele pe care Twenty le adaugă ulterior. Un manifest care declară un nume rezervat ca variabilă de aplicație sau de server este respins atunci când aplicația este sincronizată sau publicată.
 * Pentru a adăuga propriile intrări în meniul de setări al aplicației (în locul paginii generate **Variables**), declară o componentă front și direcționează un [`defineSettingsMenuItem()`](/ro/developers/extend/apps/layout/front-components#settings-menu-items) către aceasta, într-un fișier separat. Declară oricâte ai nevoie și ordonează-le cu `position`; `scope` plasează un element în setările spațiului de lucru sau în setările proprii ale fiecărui membru. Elementul **Overview** gestionat de sistem (auto-upgrade, URL-ul aplicației, conexiunile) vine întotdeauna întâi, și URL-ul aplicației arată doar atunci când aplicația are funcții HTTP declanșate.
 
-## Capabilități media solicitate
+## Capabilități media solicitate {#requested-media-capabilities}
 
 Setați `requestedCapabilities` când o componentă front-end utilizează `navigator.mediaDevices.getUserMedia()`. Matricea opțională acceptă `'microphone'`, `'camera'` sau ambele. Omiteți-o sau utilizați o matrice goală când aplicația nu are nevoie de captură media.
 
@@ -79,7 +79,7 @@ O aplicație instalată fără acordarea necesară întrerupe captura și afișe
 
 Consultați [Captură media](/ro/developers/extend/apps/layout/front-components#media-capture) pentru comportamentul capturii și indicatorii de înregistrare.
 
-## Acces la conținut media pentru site-uri web încorporate
+## Acces la conținut media pentru site-uri web încorporate {#embedded-website-media-access}
 
 Setați `requestedIframeMediaPermissions` atunci când o componentă frontală sau un widget de dispunere a paginii `IFRAME` încorporează un site web care necesită microfonul sau camera, cum ar fi un instrument de telefonie sau video. Listați până la 20 de site-uri web, fiecare ca origine HTTPS exactă, cu accesul la microfon și cameră setat separat. Originile trebuie să fie unice, să nu conțină nicio cale sau caracter wildcard și să solicite acces la cel puțin unul dintre microfon sau cameră.
 
@@ -102,7 +102,7 @@ Actualizările aplicațiilor publicate păstrează permisiunile existente și nu
 
 Consultați [Site-uri web încorporate cu acces la conținut media](/ro/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) pentru cerințele iframe.
 
-## Gazde ieşire
+## Gazde ieşire {#outbound-hosts}
 
 Setați `allowedOutboundHosts` pentru a lista gazdele care vă sunt funcțiile logice. Odată ce este stabilit, o funcţie poate deschide doar conexiunile, execută interogări DNS şi trimite gazdele de pe listă, plus douăzeci în sine, la care ajunge SDK. Orice altceva nu reuşeşte cu `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP și conexiunile care își aduc propria lor căutare DNS sunt refuzate în totalitate.
 
@@ -125,7 +125,7 @@ Verificarea rulează în interiorul procesului funcției Node.js și acoperă `f
 Lista opreşte o dependenţă care trimite date în mod obişnuit. Nu protejează secretele tale de codul scris pentru a le ocoli. Codul în același proces poate începe un fir de lucru, un copil proces sau un supliment nativ pe care verificarea nu îl vede. Douăzeci de persoane în sine sunt întotdeauna accesibile, deci codul care deține cheia API a altcuiva ar putea trimite date într-un alt spațiu de lucru. Nu ține secretele în afara funcțiilor logice care execută codul de care nu ai încredere.
 </Warning>
 
-## Tipuri de variabile
+## Tipuri de variabile {#variable-types}
 
 Atât `applicationVariables`, cât și `serverVariables` acceptă un câmp opțional `type` (și, pentru `SELECT` / `MULTI_SELECT`, o listă `options`). Tipuri acceptate: `TEXT` (implicit), `BOOLEAN`, `NUMBER`, `NUMERIC`, `DATE`, `DATE_TIME`, `SELECT`, `MULTI_SELECT`, `ARRAY`, `RAW_JSON`, `RICH_TEXT`.
 
@@ -178,7 +178,7 @@ const config = JSON.parse(process.env.PROVIDER_CONFIG ?? '{}'); // '{"retries":3
 
 Același lucru se aplică și componentelor de interfață care citesc valori prin `getApplicationVariable('VARIABLE_NAME')` — valoarea returnată este un string; parseaz-o după cum este necesar.
 
-## Variabilele spațiului de lucru și ale utilizatorului
+## Variabilele spațiului de lucru și ale utilizatorului {#workspace-and-user-variables}
 
 Fiecare variabilă a aplicației are un `scope`:
 
@@ -239,7 +239,7 @@ Valorile sunt șiruri, în același format ca `process.env` (consultați [Tipuri
 
 Nu necesită permisiunea Workspace Apps, dar necesită User Apps: în rolul membrului și, atunci când tokenul aplicației tale efectuează apelul, și în rolul implicit al aplicației tale, dacă aceasta declară unul. Dacă aplicația ta salvează variabile ale utilizatorului, adaugă `SystemPermissionFlag.USER_APPS` la `permissionFlagUniversalIdentifiers` din [rolul](/ro/developers/extend/apps/config/roles).
 
-## Rol implicit pentru funcții
+## Rol implicit pentru funcții {#default-function-role}
 
 Rolul declarat cu [`defineApplicationRole()`](/ro/developers/extend/apps/config/roles) controlează la ce pot avea acces funcțiile logice și componentele de interfață ale aplicației:
 
@@ -249,7 +249,7 @@ Rolul declarat cu [`defineApplicationRole()`](/ro/developers/extend/apps/config/
 
 Cand schetezi o aplicatie noua, CLI creaza un fisier de rol starter la `src/default-role.ts`. Consultați [Roluri și permisiuni](/ro/developers/extend/apps/config/roles) pentru referința completă.
 
-## Metadate pentru marketplace
+## Metadate pentru marketplace {#marketplace-metadata}
 
 Dacă intenționați să [publicați aplicația](/ro/developers/extend/apps/operations/publishing), aceste câmpuri opționale controlează modul în care apare în marketplace:
 
