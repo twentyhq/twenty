@@ -265,6 +265,18 @@ describe('MCP agent tools (integration)', () => {
       expect(Object.keys(catalog)).not.toContain(ToolCategory.AGENT);
     });
 
+    it('should report the agent tools as not found, with no permission to ask for', async () => {
+      const result = await callMcpTool({
+        toolName: 'learn_tools',
+        toolArguments: { toolNames: AGENT_TOOL_NAMES },
+        token: API_KEY_ACCESS_TOKEN,
+      });
+      const payload = JSON.parse(result.content[0].text);
+
+      expect(payload.notFound).toEqual(AGENT_TOOL_NAMES);
+      expect(payload.permissionDenied).toBeUndefined();
+    });
+
     it.each(AGENT_TOOL_NAMES)('should refuse %s', async (toolName) => {
       await expectToolRefused({ toolName, token: API_KEY_ACCESS_TOKEN });
     });

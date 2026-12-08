@@ -54,6 +54,30 @@ type LearnToolsOptions = {
   maxInlineOutputBytes?: number;
 };
 
+const findPermissionDeniedEntries = async ({
+  toolRegistry,
+  context,
+  toolNames,
+}: {
+  toolRegistry: Pick<ToolRegistryService, 'findPermissionDeniedTools'>;
+  context: ToolContext;
+  toolNames: string[];
+}): Promise<LearnToolsPermissionDeniedEntry[]> => {
+  if (toolNames.length === 0) {
+    return [];
+  }
+
+  const permissionDeniedTools = await toolRegistry.findPermissionDeniedTools({
+    context,
+    toolNames,
+  });
+
+  return permissionDeniedTools.map(({ name, missingPermissionFlags }) => ({
+    name,
+    missingPermission: describeMissingPermissionFlags(missingPermissionFlags),
+  }));
+};
+
 export const createLearnToolsTool = (
   toolRegistry: Pick<
     ToolRegistryService,
@@ -80,23 +104,11 @@ export const createLearnToolsTool = (
     );
 
     const foundNames = new Set(toolInfos.map((toolInfo) => toolInfo.name));
-    const unresolvedAllowedNames = allowedNames.filter(
-      (name) => !foundNames.has(name),
-    );
-
-    const permissionDenied: LearnToolsPermissionDeniedEntry[] =
-      unresolvedAllowedNames.length > 0
-        ? (
-            await toolRegistry.findPermissionDeniedTools(context, {
-              toolNames: unresolvedAllowedNames,
-            })
-          ).map(({ name, missingPermissionFlags }) => ({
-            name,
-            missingPermission: describeMissingPermissionFlags(
-              missingPermissionFlags,
-            ),
-          }))
-        : [];
+    const permissionDenied = await findPermissionDeniedEntries({
+      toolRegistry,
+      context,
+      toolNames: allowedNames.filter((name) => !foundNames.has(name)),
+    });
     const permissionDeniedNames = new Set(
       permissionDenied.map(({ name }) => name),
     );

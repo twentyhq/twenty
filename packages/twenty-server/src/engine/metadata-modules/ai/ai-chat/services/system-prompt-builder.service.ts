@@ -60,13 +60,11 @@ export class SystemPromptBuilderService {
     };
 
     const [
-      toolCatalog,
-      permissionDeniedTools,
+      { toolCatalog, permissionDeniedTools },
       skillCatalog,
       isAiChatInboxEnabled,
     ] = await Promise.all([
-      this.toolRegistry.getCatalog(toolContext),
-      this.toolRegistry.findPermissionDeniedTools(toolContext),
+      this.toolRegistry.getCatalogWithPermissionDeniedTools(toolContext),
       this.skillService.findAllFlatSkills(workspaceId),
       this.featureFlagService.isFeatureEnabled(
         FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,

@@ -192,6 +192,23 @@ describe('MCP role tools (integration)', () => {
       expect(Object.keys(catalog)).not.toContain(ToolCategory.ROLE);
     });
 
+    it('should tell the model which permission the role tools need', async () => {
+      const result = await callMcpTool({
+        toolName: 'learn_tools',
+        toolArguments: { toolNames: ROLE_TOOL_NAMES },
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        tools: [],
+        notFound: [],
+        permissionDenied: ROLE_TOOL_NAMES.map((name) => ({
+          name,
+          missingPermission: 'the "Roles" permission',
+        })),
+      });
+    });
+
     it.each(ROLE_TOOL_NAMES)('should refuse %s', async (toolName) => {
       const result = await callMcpTool({
         toolName: 'execute_tool',

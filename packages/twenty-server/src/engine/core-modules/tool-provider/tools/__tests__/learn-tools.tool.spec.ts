@@ -248,10 +248,10 @@ describe('createLearnToolsTool', () => {
       aspects: ['description'],
     });
 
-    expect(toolRegistry.findPermissionDeniedTools).toHaveBeenCalledWith(
+    expect(toolRegistry.findPermissionDeniedTools).toHaveBeenCalledWith({
       context,
-      { toolNames: ['create_complete_dashboard', 'send_sms'] },
-    );
+      toolNames: ['create_complete_dashboard', 'send_sms'],
+    });
     expect(result.permissionDenied).toEqual([
       {
         name: 'create_complete_dashboard',

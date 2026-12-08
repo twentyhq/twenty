@@ -74,24 +74,6 @@ export class AccessPolicyService {
     }
   }
 
-  async isToolAccessPolicySatisfied({
-    accessPolicy,
-    authContext,
-    featureFlagsMap,
-  }: {
-    accessPolicy: AccessPolicy;
-    authContext: WorkspaceAuthContext | undefined;
-    featureFlagsMap: FeatureFlagMap;
-  }): Promise<boolean> {
-    const { status } = await this.evaluateToolAccessPolicy({
-      accessPolicy,
-      authContext,
-      featureFlagsMap,
-    });
-
-    return status === 'satisfied';
-  }
-
   async evaluateToolAccessPolicy({
     accessPolicy,
     authContext,

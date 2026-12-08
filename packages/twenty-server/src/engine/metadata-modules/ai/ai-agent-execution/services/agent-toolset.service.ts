@@ -174,10 +174,10 @@ export class AgentToolsetService {
 
     switch (registryAccess.type) {
       case 'assistant': {
-        const [toolCatalog, permissionDeniedTools] = await Promise.all([
-          this.toolRegistry.getCatalog(toolContext),
-          this.toolRegistry.findPermissionDeniedTools(toolContext),
-        ]);
+        const { toolCatalog, permissionDeniedTools } =
+          await this.toolRegistry.getCatalogWithPermissionDeniedTools(
+            toolContext,
+          );
         const chatOutputOptions = {
           compactOutput: true,
           spillLargeOutput: true,
@@ -342,7 +342,7 @@ export class AgentToolsetService {
           executeTool: async ({ toolName, args }) =>
             isToolAllowed(toolName)
               ? this.toolRegistry.resolveAndExecute(toolName, args, toolContext)
-              : buildToolNotAvailableOutput(toolName),
+              : buildToolNotAvailableOutput({ toolName }),
         });
       },
     });

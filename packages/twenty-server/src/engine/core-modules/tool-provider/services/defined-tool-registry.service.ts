@@ -4,7 +4,6 @@ import { DiscoveryService } from '@nestjs/core';
 import { isSnakeCaseToolName, type ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interfaces/feature-flag-map.interface';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { DEFINE_TOOL_METADATA_KEY } from 'src/engine/core-modules/tool-provider/constants/define-tool-metadata-key.constant';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
@@ -20,6 +19,7 @@ import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provid
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
+import { type ToolAccessPolicyVerdict } from 'src/engine/guards/types/tool-access-policy-verdict.type';
 
 @Injectable()
 export class DefinedToolRegistryService implements OnModuleInit {
@@ -52,35 +52,29 @@ export class DefinedToolRegistryService implements OnModuleInit {
     return this.definedToolsByName.get(toolName);
   }
 
-  async getAvailableDescriptors(
-    context: ToolContext,
-    {
-      categories,
-      includeSchemas,
-    }: { categories?: ToolCategory[]; includeSchemas: boolean },
-  ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
+  async getDescriptorsByAvailability({
+    context,
+    categories,
+    includeSchemas,
+  }: {
+    context: ToolContext;
+    categories?: ToolCategory[];
+    includeSchemas: boolean;
+  }): Promise<{
+    availableDescriptors: (ToolIndexEntry | ToolDescriptor)[];
+    permissionDeniedTools: PermissionDeniedTool[];
+  }> {
     const requestedTools = [...this.definedToolsByName.values()].filter(
       ({ options }) =>
         !isDefined(categories) || categories.includes(options.category),
     );
+    const verdicts = await this.evaluateAccessPolicies({
+      definedTools: requestedTools,
+      context,
+    });
 
-    const featureFlagsMap =
-      await this.featureFlagService.getWorkspaceFeatureFlagsMap(
-        context.workspaceId,
-      );
-
-    const isAvailableByTool = await Promise.all(
-      requestedTools.map((definedTool) =>
-        this.isToolAvailableToCaller({
-          definedTool,
-          context,
-          featureFlagsMap,
-        }),
-      ),
-    );
-
-    return requestedTools
-      .filter((_, index) => isAvailableByTool[index])
+    const availableDescriptors = requestedTools
+      .filter((_, index) => verdicts[index].status === 'satisfied')
       .map(
         ({
           options: {
@@ -109,49 +103,37 @@ export class DefinedToolRegistryService implements OnModuleInit {
             : entry;
         },
       );
+
+    return {
+      availableDescriptors,
+      permissionDeniedTools: this.toPermissionDeniedTools({
+        definedTools: requestedTools,
+        verdicts,
+      }),
+    };
   }
 
-  async findPermissionDeniedTools(
-    context: ToolContext,
-    { toolNames }: { toolNames?: string[] } = {},
-  ): Promise<PermissionDeniedTool[]> {
-    const requestedTools = isDefined(toolNames)
-      ? toolNames
-          .map((toolName) => this.definedToolsByName.get(toolName))
-          .filter(isDefined)
-      : [...this.definedToolsByName.values()];
+  async findPermissionDeniedTools({
+    context,
+    toolNames,
+  }: {
+    context: ToolContext;
+    toolNames: string[];
+  }): Promise<PermissionDeniedTool[]> {
+    const requestedTools = toolNames
+      .map((toolName) => this.definedToolsByName.get(toolName))
+      .filter(isDefined);
 
     if (requestedTools.length === 0) {
       return [];
     }
 
-    const featureFlagsMap =
-      await this.featureFlagService.getWorkspaceFeatureFlagsMap(
-        context.workspaceId,
-      );
-
-    const verdicts = await Promise.all(
-      requestedTools.map(({ options: { accessPolicy } }) =>
-        this.accessPolicyService.evaluateToolAccessPolicy({
-          accessPolicy,
-          authContext: context.authContext,
-          featureFlagsMap,
-        }),
-      ),
-    );
-
-    return requestedTools.flatMap(({ options: { name, category } }, index) => {
-      const verdict = verdicts[index];
-
-      return verdict.status === 'missingPermissionFlags'
-        ? [
-            {
-              name,
-              category,
-              missingPermissionFlags: verdict.missingPermissionFlags,
-            },
-          ]
-        : [];
+    return this.toPermissionDeniedTools({
+      definedTools: requestedTools,
+      verdicts: await this.evaluateAccessPolicies({
+        definedTools: requestedTools,
+        context,
+      }),
     });
   }
 
@@ -166,24 +148,19 @@ export class DefinedToolRegistryService implements OnModuleInit {
   }): Promise<ToolOutput> {
     const { options, tool } = definedTool;
 
-    const featureFlagsMap =
-      await this.featureFlagService.getWorkspaceFeatureFlagsMap(
-        context.workspaceId,
-      );
-
-    const verdict = await this.accessPolicyService.evaluateToolAccessPolicy({
-      accessPolicy: options.accessPolicy,
-      authContext: context.authContext,
-      featureFlagsMap,
+    const [verdict] = await this.evaluateAccessPolicies({
+      definedTools: [definedTool],
+      context,
     });
 
     if (verdict.status !== 'satisfied') {
-      return buildToolNotAvailableOutput(
-        options.name,
-        verdict.status === 'missingPermissionFlags'
-          ? verdict.missingPermissionFlags
-          : [],
-      );
+      return buildToolNotAvailableOutput({
+        toolName: options.name,
+        missingPermissionFlags:
+          verdict.status === 'missingPermissionFlags'
+            ? verdict.missingPermissionFlags
+            : [],
+      });
     }
 
     const parsedInput = await tool.inputSchema.safeParseAsync(args);
@@ -198,21 +175,48 @@ export class DefinedToolRegistryService implements OnModuleInit {
     return tool.execute({ input: parsedInput.data, context });
   }
 
-  private async isToolAvailableToCaller({
-    definedTool: {
-      options: { accessPolicy },
-    },
+  private async evaluateAccessPolicies({
+    definedTools,
     context,
-    featureFlagsMap,
   }: {
-    definedTool: DefinedTool;
+    definedTools: DefinedTool[];
     context: ToolContext;
-    featureFlagsMap: FeatureFlagMap;
-  }): Promise<boolean> {
-    return this.accessPolicyService.isToolAccessPolicySatisfied({
-      accessPolicy,
-      authContext: context.authContext,
-      featureFlagsMap,
+  }): Promise<ToolAccessPolicyVerdict[]> {
+    const featureFlagsMap =
+      await this.featureFlagService.getWorkspaceFeatureFlagsMap(
+        context.workspaceId,
+      );
+
+    return Promise.all(
+      definedTools.map(({ options: { accessPolicy } }) =>
+        this.accessPolicyService.evaluateToolAccessPolicy({
+          accessPolicy,
+          authContext: context.authContext,
+          featureFlagsMap,
+        }),
+      ),
+    );
+  }
+
+  private toPermissionDeniedTools({
+    definedTools,
+    verdicts,
+  }: {
+    definedTools: DefinedTool[];
+    verdicts: ToolAccessPolicyVerdict[];
+  }): PermissionDeniedTool[] {
+    return definedTools.flatMap(({ options: { name, category } }, index) => {
+      const verdict = verdicts[index];
+
+      return verdict.status === 'missingPermissionFlags'
+        ? [
+            {
+              name,
+              category,
+              missingPermissionFlags: verdict.missingPermissionFlags,
+            },
+          ]
+        : [];
     });
   }
 

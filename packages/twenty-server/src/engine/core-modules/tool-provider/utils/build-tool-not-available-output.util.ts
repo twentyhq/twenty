@@ -4,10 +4,13 @@ import { PERMISSION_GRANT_GUIDANCE } from 'src/engine/core-modules/tool-provider
 import { describeMissingPermissionFlags } from 'src/engine/core-modules/tool-provider/utils/describe-missing-permission-flags.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
-export const buildToolNotAvailableOutput = (
-  toolName: string,
-  missingPermissionFlags: PermissionFlagType[] = [],
-): ToolOutput => {
+export const buildToolNotAvailableOutput = ({
+  toolName,
+  missingPermissionFlags = [],
+}: {
+  toolName: string;
+  missingPermissionFlags?: PermissionFlagType[];
+}): ToolOutput => {
   if (missingPermissionFlags.length === 0) {
     return {
       success: false,

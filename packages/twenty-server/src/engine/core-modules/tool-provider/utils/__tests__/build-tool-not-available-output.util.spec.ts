@@ -4,7 +4,9 @@ import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provid
 
 describe('buildToolNotAvailableOutput', () => {
   it('should give no reason when no permission is missing', () => {
-    expect(buildToolNotAvailableOutput('create_complete_dashboard')).toEqual({
+    expect(
+      buildToolNotAvailableOutput({ toolName: 'create_complete_dashboard' }),
+    ).toEqual({
       success: false,
       message: 'Tool "create_complete_dashboard" is not available',
       error:
@@ -13,9 +15,10 @@ describe('buildToolNotAvailableOutput', () => {
   });
 
   it('should name the missing permission and who can grant it', () => {
-    const output = buildToolNotAvailableOutput('create_complete_dashboard', [
-      PermissionFlagType.LAYOUTS,
-    ]);
+    const output = buildToolNotAvailableOutput({
+      toolName: 'create_complete_dashboard',
+      missingPermissionFlags: [PermissionFlagType.LAYOUTS],
+    });
 
     expect(output.success).toBe(false);
     expect(output.message).toBe(
