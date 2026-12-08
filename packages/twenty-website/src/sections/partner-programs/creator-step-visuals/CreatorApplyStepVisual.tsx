@@ -9,7 +9,7 @@ import {
   IconUsers,
   IconSpeakerphone,
   IconSend,
-} from '@tabler/icons-react';
+} from '@/icons';
 import { clampProgress } from '@/platform/motion';
 import { color, fontSize, radius, spacing } from '@/tokens';
 import { STEP_CARD_CHROME } from '../integrator-step-visuals/step-card-chrome';

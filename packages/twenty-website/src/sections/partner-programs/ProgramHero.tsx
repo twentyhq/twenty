@@ -12,19 +12,8 @@ import {
   RHYTHM,
   spacing,
 } from '@/tokens';
-import { Body, Heading, HeadingPair, SectionShell } from '@/ui';
-
-const IntroStack = styled.div`
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-  width: 100%;
-
-  & > * + * {
-    margin-top: ${spacing(HERO_COMPOSITION.introGapSpacing)};
-  }
-`;
+import { SectionShell } from '@/ui';
+import { HeroIntro } from '@/ui/HeroIntro';
 
 const VisualStage = styled.div`
   margin-top: ${HERO_COMPOSITION.ctaToVisualGapPx}px;
@@ -65,26 +54,10 @@ const GradientBackdrop = styled.div`
   position: absolute;
 `;
 
-const HeadingMeasure = styled.div`
-  max-width: ${HERO_COMPOSITION.headingMeasurePx}px;
-  width: 100%;
-`;
-
-const BodyMeasure = styled.div`
-  margin-inline: auto;
-  max-width: ${HERO_COMPOSITION.bodyMeasurePx}px;
-`;
-
-const CtaRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${spacing(3)};
-  justify-content: center;
-`;
-
 type ProgramHeroProps = {
   heading: MessageDescriptor;
   body: MessageDescriptor;
+  bodyMeasurePx: number;
   actions: ReactNode;
   backdrop?: ReactNode;
   visual?: ReactNode;
@@ -95,6 +68,7 @@ type ProgramHeroProps = {
 export function ProgramHero({
   heading,
   body,
+  bodyMeasurePx,
   actions,
   backdrop,
   visual,
@@ -117,21 +91,12 @@ export function ProgramHero({
       rhythm="hero"
       scheme={scheme}
     >
-      <IntroStack data-halftone-exclude="">
-        <HeadingPair>
-          <HeadingMeasure>
-            <Heading as="h1" size="lg" weight="light">
-              {i18n._(heading)}
-            </Heading>
-          </HeadingMeasure>
-          <BodyMeasure>
-            <Body muted size="sm">
-              {i18n._(body)}
-            </Body>
-          </BodyMeasure>
-        </HeadingPair>
-        <CtaRow>{actions}</CtaRow>
-      </IntroStack>
+      <HeroIntro
+        actions={actions}
+        body={i18n._(body)}
+        bodyMeasurePx={bodyMeasurePx}
+        heading={i18n._(heading)}
+      />
       {isDefined(visual) ? (
         <VisualStage>{visual}</VisualStage>
       ) : (

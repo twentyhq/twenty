@@ -3,7 +3,7 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconSend } from '@tabler/icons-react';
+import { IconSend } from '@/icons';
 import { color, FONT_WEIGHT, fontSize, radius, spacing } from '@/tokens';
 
 const CREATOR_LINK = 'twenty.com/?via=opsletter';

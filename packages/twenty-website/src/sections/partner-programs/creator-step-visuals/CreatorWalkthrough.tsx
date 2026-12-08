@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { useLingui } from '@lingui/react';
 import { msg } from '@lingui/core/macro';
 import { styled } from '@linaria/react';
-import { IconCheck } from '@tabler/icons-react';
+import { IconCheck } from '@/icons';
 import { usePrefersReducedMotion } from '@/platform/motion';
 import { color, radius, spacing } from '@/tokens';
 import { cssVariableStyle } from '@/ui/css-variable-style';
