@@ -25,7 +25,7 @@ const RecipientField = () => {
   );
 };
 
-const LocationChangeDropdownCloser = () => {
+const LocationChangeDropdownCloseEffect = () => {
   const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
 
   useEffect(() => {
@@ -49,7 +49,7 @@ const renderNewDirectMessageFromThread = async () => {
   render(
     <Provider store={store}>
       <RecipientField />
-      <LocationChangeDropdownCloser />
+      <LocationChangeDropdownCloseEffect />
     </Provider>,
   );
 
