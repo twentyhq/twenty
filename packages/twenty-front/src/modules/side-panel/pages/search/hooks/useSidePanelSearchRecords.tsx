@@ -62,19 +62,29 @@ export const useSidePanelSearchRecords = ({
 
   const [hasSearchSettledSinceLastSkip, setHasSearchSettledSinceLastSkip] =
     useState(false);
+  const [displayedSearchInput, setDisplayedSearchInput] = useState(
+    deferredSidePanelSearch,
+  );
 
   const {
     hasSearchSettledSinceLastSkip: nextHasSearchSettledSinceLastSkip,
     searchRecordsToDisplay,
+    displayedSearchInput: nextDisplayedSearchInput,
   } = getSidePanelSearchRecordsToDisplay({
     searchRecords,
+    searchInput: deferredSidePanelSearch,
     isLoading: loading,
     isSearchSkipped,
     hasSearchSettledSinceLastSkip,
+    displayedSearchInput,
   });
 
   if (nextHasSearchSettledSinceLastSkip !== hasSearchSettledSinceLastSkip) {
     setHasSearchSettledSinceLastSkip(nextHasSearchSettledSinceLastSkip);
+  }
+
+  if (nextDisplayedSearchInput !== displayedSearchInput) {
+    setDisplayedSearchInput(nextDisplayedSearchInput);
   }
 
   const isWaitingForDebouncedSearch =
@@ -99,7 +109,7 @@ export const useSidePanelSearchRecords = ({
   }, [searchRecordsToDisplay, readableObjectMetadataItems]);
 
   return {
-    debouncedSearchInput: deferredSidePanelSearch,
+    displayedSearchInput: nextDisplayedSearchInput,
     error,
     hasNextPage,
     loading,

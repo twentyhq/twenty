@@ -30,7 +30,7 @@ const previewTooltipClass = css`
 export const SidePanelSearchRecordsPage = () => {
   const {
     searchResultItems,
-    debouncedSearchInput,
+    displayedSearchInput,
     loading,
     isWaitingForDebouncedSearch,
     noResults,
@@ -46,10 +46,10 @@ export const SidePanelSearchRecordsPage = () => {
     () =>
       getSidePanelSearchSuggestedResultItems({
         searchResultItems,
-        searchInput: debouncedSearchInput,
+        searchInput: displayedSearchInput,
         objectFilterNameSingular: sidePanelSearchObjectFilter,
       }),
-    [searchResultItems, debouncedSearchInput, sidePanelSearchObjectFilter],
+    [searchResultItems, displayedSearchInput, sidePanelSearchObjectFilter],
   );
 
   const searchResultItemGroups: SearchResultItemGroup[] = useMemo(

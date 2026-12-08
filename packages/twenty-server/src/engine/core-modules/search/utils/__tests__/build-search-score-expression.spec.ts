@@ -1,16 +1,13 @@
 import { buildSearchScoreExpression } from 'src/engine/core-modules/search/utils/build-search-score-expression';
 
-const PERSON_LABEL_COLUMNS = [
-  '"person"."nameFirstName"',
-  '"person"."nameLastName"',
-];
+const LABEL_TS_VECTOR = `to_tsvector('simple', COALESCE(public.unaccent_immutable("name"), ''))`;
 
 describe('buildSearchScoreExpression', () => {
   it('scores every record with the object weight when the search is empty', () => {
     expect(
       buildSearchScoreExpression({
         objectSearchWeight: 0.7,
-        labelIdentifierColumnExpressions: ['"note"."title"'],
+        labelTsVectorExpression: LABEL_TS_VECTOR,
         searchInput: '   ',
       }),
     ).toEqual({
@@ -19,16 +16,15 @@ describe('buildSearchScoreExpression', () => {
     });
   });
 
-  it('passes one label query per search word and an any-word query for the whole record', () => {
+  it('passes one label query per search word', () => {
     const { parameters } = buildSearchScoreExpression({
       objectSearchWeight: 1,
-      labelIdentifierColumnExpressions: PERSON_LABEL_COLUMNS,
+      labelTsVectorExpression: LABEL_TS_VECTOR,
       searchInput: ' John   Deere ',
     });
 
     expect(parameters).toEqual({
       searchScoreWeight: 1,
-      searchScoreAnyWord: 'John:* | Deere:*',
       searchScoreLabelWord0: 'John:*',
       searchScoreLabelWord1: 'Deere:*',
     });
@@ -37,24 +33,40 @@ describe('buildSearchScoreExpression', () => {
   it('adds the share of words found in the label to the bounded text rank, times the weight', () => {
     const { expression } = buildSearchScoreExpression({
       objectSearchWeight: 1,
-      labelIdentifierColumnExpressions: PERSON_LABEL_COLUMNS,
+      labelTsVectorExpression: LABEL_TS_VECTOR,
       searchInput: 'John Deere',
     });
 
-    const labelTsVector = `to_tsvector('simple', COALESCE(public.unaccent_immutable("person"."nameFirstName"::text), '') || ' ' || COALESCE(public.unaccent_immutable("person"."nameLastName"::text), ''))`;
-
     expect(expression).toBe(
       `CAST(:searchScoreWeight AS double precision) * (` +
-        `(CASE WHEN ${labelTsVector} @@ to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord0)) THEN 1 ELSE 0 END + ` +
-        `CASE WHEN ${labelTsVector} @@ to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord1)) THEN 1 ELSE 0 END)::double precision / 2 + ` +
-        `ts_rank("searchVector", to_tsquery('simple', public.unaccent_immutable(:searchScoreAnyWord)), 32)::double precision)`,
+        `(CASE WHEN ${LABEL_TS_VECTOR} @@ to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord0)) THEN 1 ELSE 0 END + ` +
+        `CASE WHEN ${LABEL_TS_VECTOR} @@ to_tsquery('simple', public.unaccent_immutable(:searchScoreLabelWord1)) THEN 1 ELSE 0 END)::double precision / 2 + ` +
+        `ts_rank("searchVector", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)), 32)::double precision)`,
     );
+  });
+
+  it('matches only the first five search words against the label', () => {
+    const { expression, parameters } = buildSearchScoreExpression({
+      objectSearchWeight: 1,
+      labelTsVectorExpression: LABEL_TS_VECTOR,
+      searchInput: 'one two three four five six seven',
+    });
+
+    expect(Object.keys(parameters)).toEqual([
+      'searchScoreWeight',
+      'searchScoreLabelWord0',
+      'searchScoreLabelWord1',
+      'searchScoreLabelWord2',
+      'searchScoreLabelWord3',
+      'searchScoreLabelWord4',
+    ]);
+    expect(expression).toContain('::double precision / 5 + ');
   });
 
   it('escapes tsquery operators in search words', () => {
     const { parameters } = buildSearchScoreExpression({
       objectSearchWeight: 1,
-      labelIdentifierColumnExpressions: ['"company"."name"'],
+      labelTsVectorExpression: LABEL_TS_VECTOR,
       searchInput: "O'Brien & Co",
     });
 

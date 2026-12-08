@@ -13,6 +13,7 @@ import {
   escapeForIlike,
   getLinkFaviconUrl,
   isDefined,
+  isSearchableFieldType,
 } from 'twenty-shared/utils';
 import { Brackets, type ObjectLiteral } from 'typeorm';
 
@@ -55,6 +56,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { getEffectiveImageIdentifierFieldMetadataId } from 'src/engine/metadata-modules/object-metadata/utils/get-effective-image-identifier-field-metadata-id.util';
 import { SEARCH_VECTOR_FIELD } from 'src/engine/metadata-modules/search-field-metadata/constants/search-vector-field.constants';
+import { getTsVectorColumnExpressionFromFields } from 'src/engine/workspace-manager/utils/get-ts-vector-column-expression.util';
 import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-entity-property.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
@@ -367,10 +369,13 @@ export class SearchService {
       flatFieldMetadataMaps,
     );
 
-    const labelIdentifierColumns = this.getLabelIdentifierColumns(
+    const labelIdentifierField = this.getLabelIdentifierField(
       flatObjectMetadata,
       flatFieldMetadataMaps,
     );
+
+    const labelIdentifierColumns =
+      this.getLabelIdentifierFieldColumns(labelIdentifierField);
 
     const fieldsToSelect = [
       'id',
@@ -389,8 +394,15 @@ export class SearchService {
       parameters: searchScoreParameters,
     } = buildSearchScoreExpression({
       objectSearchWeight: objectRank.weight,
-      labelIdentifierColumnExpressions: labelIdentifierColumns.map(
-        (column) => `"${flatObjectMetadata.nameSingular}"."${column}"`,
+      labelTsVectorExpression: getTsVectorColumnExpressionFromFields(
+        isSearchableFieldType(labelIdentifierField.type)
+          ? [
+              {
+                name: labelIdentifierField.name,
+                type: labelIdentifierField.type,
+              },
+            ]
+          : [],
       ),
       searchInput,
     });
@@ -636,6 +648,15 @@ export class SearchService {
     flatObjectMetadata: FlatObjectMetadata,
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
   ) {
+    return this.getLabelIdentifierFieldColumns(
+      this.getLabelIdentifierField(flatObjectMetadata, flatFieldMetadataMaps),
+    );
+  }
+
+  private getLabelIdentifierField(
+    flatObjectMetadata: FlatObjectMetadata,
+    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
+  ): FlatFieldMetadata {
     if (!flatObjectMetadata.labelIdentifierFieldMetadataId) {
       throw new SearchException(
         'Label identifier field not found',
@@ -655,6 +676,12 @@ export class SearchService {
       );
     }
 
+    return labelIdentifierField;
+  }
+
+  private getLabelIdentifierFieldColumns(
+    labelIdentifierField: FlatFieldMetadata,
+  ) {
     if (labelIdentifierField.type === FieldMetadataType.FULL_NAME) {
       return [
         `${labelIdentifierField.name}FirstName`,
