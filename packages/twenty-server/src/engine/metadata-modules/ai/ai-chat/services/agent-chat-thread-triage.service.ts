@@ -312,7 +312,6 @@ export class AgentChatThreadTriageService {
     });
   }
 
-  // Written in the member copy's transaction when both change
   private buildChannelCopyWrite({
     change,
     workspaceMemberId,
