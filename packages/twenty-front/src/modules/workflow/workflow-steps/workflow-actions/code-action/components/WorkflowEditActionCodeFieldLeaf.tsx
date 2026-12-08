@@ -220,6 +220,10 @@ export const WorkflowEditActionCodeFieldLeaf = ({
   }
 
   if (leafKind === 'enum') {
+    const storedEnumValue = isDefined(inputValue)
+      ? String(inputValue)
+      : undefined;
+
     return (
       <>
         {dynamicEnumOptionsEffect}
@@ -234,15 +238,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
           // The select keeps its own value, so it remounts to show the applied default
           key={appliedDynamicEnumDefaultValue}
           label={label}
-          defaultValue={
-            isDefined(appliedDynamicEnumDefaultValue)
-              ? appliedDynamicEnumDefaultValue
-              : !isDefined(inputValue)
-                ? undefined
-                : isString(inputValue)
-                  ? inputValue
-                  : String(inputValue)
-          }
+          defaultValue={appliedDynamicEnumDefaultValue ?? storedEnumValue}
           readonly={readonly}
           onChange={onChange}
           VariablePicker={VariablePicker}
