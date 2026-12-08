@@ -1,18 +1,21 @@
+import { type RefObject } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE } from '@/ai-chat/constants/AiChatComposerOverlapCssVariable';
 
-export const publishAiChatComposerOverlap = (
-  composerElement: HTMLElement | null,
-) => {
-  const containerElement = composerElement?.parentElement;
-
-  if (!isDefined(composerElement) || !isDefined(containerElement)) {
+export const publishAiChatComposerOverlap = ({
+  composerElement,
+  overlapContainerRef,
+}: {
+  composerElement: HTMLElement | null;
+  overlapContainerRef: RefObject<HTMLElement | null>;
+}) => {
+  if (!isDefined(composerElement)) {
     return;
   }
 
   const resizeObserver = new ResizeObserver(() =>
-    containerElement.style.setProperty(
+    overlapContainerRef.current?.style.setProperty(
       AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE,
       `${composerElement.offsetHeight}px`,
     ),
@@ -22,7 +25,7 @@ export const publishAiChatComposerOverlap = (
 
   return () => {
     resizeObserver.disconnect();
-    containerElement.style.removeProperty(
+    overlapContainerRef.current?.style.removeProperty(
       AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE,
     );
   };
