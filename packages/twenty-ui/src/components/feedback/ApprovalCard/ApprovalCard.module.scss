@@ -12,12 +12,16 @@
 }
 
 .header {
-  align-items: center;
+  align-items: flex-start;
   display: flex;
   gap: var(--t-spacing-2);
   min-height: var(--t-spacing-9);
   min-width: 0;
+  --header-line-height: var(--t-spacing-5);
   --header-radius: calc(var(--card-border-radius) - 1px);
+
+  box-sizing: border-box;
+  padding-block: var(--t-spacing-2);
 
   background-color: var(--t-background-secondary);
   border-radius: var(--header-radius) var(--header-radius) 0 0;
@@ -33,9 +37,11 @@
 }
 
 .icon {
+  align-items: center;
   color: var(--t-font-color-primary);
   display: inline-flex;
   flex-shrink: 0;
+  height: var(--header-line-height);
 }
 
 .title {
@@ -43,6 +49,7 @@
   flex: 1;
   font-size: var(--t-font-size-md);
   font-weight: var(--t-font-weight-medium);
+  line-height: var(--header-line-height);
   min-width: 0;
   white-space: nowrap;
 
@@ -57,6 +64,7 @@
   align-items: center;
   display: flex;
   flex-shrink: 0;
+  height: var(--header-line-height);
   margin-inline-end: calc(var(--t-spacing-3) / -2);
   margin-inline-start: auto;
 }
