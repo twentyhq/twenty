@@ -69,7 +69,19 @@ describe('recordLinkedinHistoryImportChatJobFailure', () => {
       status: 'IMPORTING',
       job: { kind: 'CONTACTS' },
     });
-    expect(mocks.enqueueJobs).toHaveBeenCalledTimes(1);
+    expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        jobs: [
+          expect.objectContaining({
+            payload: {
+              connectedAccountId: 'connection-id',
+              runId: 'run-1',
+              chat: { ...CHAT, id: 'chat-2' },
+            },
+          }),
+        ],
+      }),
+    );
   });
 
   it('should leave a conversation its handler already settled', async () => {

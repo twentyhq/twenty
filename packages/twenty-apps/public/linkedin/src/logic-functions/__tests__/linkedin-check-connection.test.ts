@@ -38,7 +38,9 @@ describe('linkedinCheckConnectionHandler', () => {
     await expect(linkedinCheckConnectionHandler(PAYLOAD)).resolves.toEqual({
       status: 'OK',
     });
-    expect(mocks.getUnipileAccount).toHaveBeenCalledWith('account-id');
+    expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith(
+      'account-id',
+    );
   });
 
   it('should ask the member to reconnect a signed out account', async () => {
