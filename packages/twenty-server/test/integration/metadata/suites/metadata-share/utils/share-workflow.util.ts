@@ -6,7 +6,7 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 export const shareWorkflow = ({
   coreWorkflowId,
   token,
-  ...principal
+  ...sharedWithPrincipalArgs
 }: {
   coreWorkflowId: string;
   token?: string;
@@ -35,7 +35,7 @@ export const shareWorkflow = ({
       `,
       variables: {
         metadata: { metadataName: 'WORKFLOW', metadataId: coreWorkflowId },
-        ...principal,
+        ...sharedWithPrincipalArgs,
       },
     },
     token,

@@ -30,7 +30,7 @@ import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/works
   { unique: true },
 )
 @Check(
-  'CHK_metadata_share_single_principal',
+  'CHK_metadata_share_single_shared_with_principal',
   '(("sharedWithUserWorkspaceId" IS NOT NULL)::int + ("sharedWithRoleId" IS NOT NULL)::int) = 1',
 )
 export class MetadataShareEntity extends WorkspaceRelatedEntity {
