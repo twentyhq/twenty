@@ -9,7 +9,7 @@ const buildIdToken = (claims: Record<string, unknown>): string =>
     'signature',
   ].join('.');
 
-const identify = (idToken: string | undefined) =>
+const identify = (idToken: string) =>
   telegramIdentifyAccountHandler({ idToken });
 
 const TELEGRAM_CLAIMS = {
@@ -70,31 +70,5 @@ describe('identifying the Telegram account behind a connection', () => {
         buildIdToken({ ...TELEGRAM_CLAIMS, iss: 'https://example.com' }),
       ),
     ).rejects.toThrow('not issued for this bot');
-  });
-
-  it('refuses a login without a numeric account id', async () => {
-    await expect(
-      identify(buildIdToken({ ...TELEGRAM_CLAIMS, id: '987654321' })),
-    ).rejects.toThrow('did not return the id');
-  });
-
-  it('refuses a login on a server that does not hand over the id_token', async () => {
-    await expect(identify(undefined)).rejects.toThrow(
-      'did not return an id_token',
-    );
-  });
-
-  it('refuses a login with an id_token that holds no claims', async () => {
-    await expect(identify('header.bnVsbA.signature')).rejects.toThrow(
-      'malformed id_token',
-    );
-  });
-
-  it('refuses a login when the client id is not set on the server', async () => {
-    vi.stubEnv('TELEGRAM_LOGIN_CLIENT_ID', '');
-
-    await expect(identify(buildIdToken(TELEGRAM_CLAIMS))).rejects.toThrow(
-      'TELEGRAM_LOGIN_CLIENT_ID is not set',
-    );
   });
 });

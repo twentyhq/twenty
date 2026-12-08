@@ -20,7 +20,6 @@ export default defineConnectionProvider({
   oauth: {
     authorizationEndpoint: `${TELEGRAM_LOGIN_ISSUER}/auth`,
     tokenEndpoint: `${TELEGRAM_LOGIN_ISSUER}/token`,
-    // telegram:bot_access lets the bot message a member who never pressed Start.
     scopes: ['openid', 'profile', 'telegram:bot_access'],
     clientIdVariable: TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME,
     clientSecretVariable: TELEGRAM_LOGIN_CLIENT_SECRET_SERVER_VARIABLE_NAME,
