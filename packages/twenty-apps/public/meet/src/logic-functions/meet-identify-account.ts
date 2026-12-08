@@ -13,6 +13,7 @@ import { MeetException } from 'src/logic-functions/types/meet-exception.type';
 import { type GoogleUserInfo } from 'src/logic-functions/types/google-user-info.type';
 import { fetchMeetJson } from 'src/logic-functions/utils/fetch-meet-json.util';
 import { findMeetEventSubscription } from 'src/logic-functions/utils/find-meet-event-subscription.util';
+import { hasMeetConnectionForGoogleAccount } from 'src/logic-functions/utils/has-meet-connection-for-google-account.util';
 import { isMeetEventSubscriptionClaimedByAnotherWorkspace } from 'src/logic-functions/utils/is-meet-event-subscription-claimed-by-another-workspace.util';
 
 export const meetIdentifyAccountHandler = async (
@@ -36,12 +37,15 @@ export const meetIdentifyAccountHandler = async (
     googleUserId: userInfo.sub,
   });
 
+  // Reconnects pass, so accounts connected in two workspaces before this
+  // check keep their daily import
   if (
     isDefined(existingSubscription) &&
     (await isMeetEventSubscriptionClaimedByAnotherWorkspace({
       subscriptionName: existingSubscription.name,
       workspaceId: context.workspaceId,
-    }))
+    })) &&
+    !(await hasMeetConnectionForGoogleAccount(userInfo.sub))
   ) {
     throw new MeetException({
       message:

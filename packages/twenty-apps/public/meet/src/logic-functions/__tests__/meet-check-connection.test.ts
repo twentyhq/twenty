@@ -86,6 +86,23 @@ describe('meetCheckConnectionHandler', () => {
     );
   });
 
+  it('should ask to reconnect a connection without Google account id', async () => {
+    vi.mocked(getConnection, { partial: true }).mockResolvedValue({
+      id: 'connected-account-id',
+      accessToken: 'token',
+      externalAccountId: null,
+    });
+
+    await expect(
+      meetCheckConnectionHandler(PAYLOAD, CONTEXT),
+    ).resolves.toMatchObject({
+      status: 'WARNING',
+      title: 'Reconnect this Google account',
+    });
+
+    expect(findMeetEventSubscription).not.toHaveBeenCalled();
+  });
+
   it('should report connected when the Google account has no subscription', async () => {
     vi.mocked(findMeetEventSubscription).mockResolvedValue(undefined);
 

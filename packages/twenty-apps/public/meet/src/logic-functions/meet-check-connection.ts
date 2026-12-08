@@ -24,6 +24,13 @@ const LIVE_EVENTS_SENT_TO_ANOTHER_WORKSPACE: CheckConnectionResult = {
     'Google sends live meeting updates for an account to one workspace only, and another workspace connected this account first.',
 };
 
+const ACCOUNT_NOT_IDENTIFIED: CheckConnectionResult = {
+  status: 'WARNING',
+  title: 'Reconnect this Google account',
+  description:
+    'Twenty does not know which Google account this connection belongs to, so its calls are not imported live.',
+};
+
 export const meetCheckConnectionHandler = async (
   { connectedAccountId }: CheckConnectionPayload,
   context: Pick<LogicFunctionExecutionContext, 'workspaceId'>,
@@ -40,7 +47,7 @@ export const meetCheckConnectionHandler = async (
   const googleUserId = connection.externalAccountId;
 
   if (!isNonEmptyString(googleUserId)) {
-    return CONNECTED;
+    return ACCOUNT_NOT_IDENTIFIED;
   }
 
   const existingSubscription = await findMeetEventSubscription({

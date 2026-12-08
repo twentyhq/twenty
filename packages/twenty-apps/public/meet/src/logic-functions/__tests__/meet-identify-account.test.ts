@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { meetIdentifyAccountHandler } from 'src/logic-functions/meet-identify-account';
 import { fetchMeetJson } from 'src/logic-functions/utils/fetch-meet-json.util';
 import { findMeetEventSubscription } from 'src/logic-functions/utils/find-meet-event-subscription.util';
+import { hasMeetConnectionForGoogleAccount } from 'src/logic-functions/utils/has-meet-connection-for-google-account.util';
 import { isMeetEventSubscriptionClaimedByAnotherWorkspace } from 'src/logic-functions/utils/is-meet-event-subscription-claimed-by-another-workspace.util';
 
 vi.mock('src/logic-functions/utils/fetch-meet-json.util', () => ({
@@ -12,6 +13,11 @@ vi.mock('src/logic-functions/utils/fetch-meet-json.util', () => ({
 vi.mock('src/logic-functions/utils/find-meet-event-subscription.util', () => ({
   findMeetEventSubscription: vi.fn(),
 }));
+
+vi.mock(
+  'src/logic-functions/utils/has-meet-connection-for-google-account.util',
+  () => ({ hasMeetConnectionForGoogleAccount: vi.fn() }),
+);
 
 vi.mock(
   'src/logic-functions/utils/is-meet-event-subscription-claimed-by-another-workspace.util',
@@ -32,6 +38,7 @@ describe('meetIdentifyAccountHandler', () => {
     vi.mocked(
       isMeetEventSubscriptionClaimedByAnotherWorkspace,
     ).mockResolvedValue(false);
+    vi.mocked(hasMeetConnectionForGoogleAccount).mockResolvedValue(false);
   });
 
   it('should return the Google account id, email and name of the token', async () => {
@@ -98,6 +105,24 @@ describe('meetIdentifyAccountHandler', () => {
       subscriptionName: 'subscriptions/existing',
       workspaceId: 'workspace-id',
     });
+    expect(hasMeetConnectionForGoogleAccount).toHaveBeenCalledExactlyOnceWith(
+      '1234567890',
+    );
+  });
+
+  it('should let a reconnect through when the account is already connected in this workspace', async () => {
+    vi.mocked(fetchMeetJson).mockResolvedValue({ sub: '1234567890' });
+    vi.mocked(findMeetEventSubscription).mockResolvedValue({
+      name: 'subscriptions/existing',
+    });
+    vi.mocked(
+      isMeetEventSubscriptionClaimedByAnotherWorkspace,
+    ).mockResolvedValue(true);
+    vi.mocked(hasMeetConnectionForGoogleAccount).mockResolvedValue(true);
+
+    await expect(
+      meetIdentifyAccountHandler(IDENTIFY_ACCOUNT_PAYLOAD, CONTEXT),
+    ).resolves.toEqual({ externalAccountId: '1234567890' });
   });
 
   it('should accept an account whose subscription this workspace already holds', async () => {
