@@ -4,7 +4,6 @@ import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { buildPermissionSummaryFromRoleManifest as buildPermissionSummaryFromSummaryRole } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 
-// Fixtures declare records permissions next to the other role properties, as a flat object
 type TestRole = RoleRecordsPermissionsManifest &
   Omit<PermissionSummaryRole, 'recordsPermissions'>;
 
@@ -143,6 +142,25 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
           { objectLabelsByUniversalIdentifier },
         ),
       ).toEqual(['Read and write all records']);
+    });
+
+    it('lists an object update grant when the all-record access only creates', () => {
+      expect(
+        getLabels(
+          {
+            ...baseRole,
+            canCreateAllRecords: true,
+            objects: [
+              {
+                universalIdentifier: 'perm-1',
+                objectUniversalIdentifier: COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
+                canUpdateAllRecords: true,
+              },
+            ],
+          },
+          { objectLabelsByUniversalIdentifier },
+        ),
+      ).toEqual(['Write all records', 'Write 1 object']);
     });
   });
 

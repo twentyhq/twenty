@@ -67,7 +67,6 @@ export const buildPermissionSummaryFromRoleManifest = (
       : []),
     ...buildObjectRecordsPermissionSummary({
       defaultRole: roleWithoutAppObjectPermissions,
-      roleAccess,
       objectLabelsByUniversalIdentifier,
     }),
     ...buildPermissionFlagSummary(
