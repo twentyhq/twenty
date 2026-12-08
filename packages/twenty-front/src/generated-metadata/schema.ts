@@ -3906,7 +3906,8 @@ export type MetadataShareDto = {
   __typename?: 'MetadataShareDTO';
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['UUID']['output'];
-  sharedWithUserWorkspaceId: Scalars['UUID']['output'];
+  sharedWithRoleId?: Maybe<Scalars['UUID']['output']>;
+  sharedWithUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
 };
 
 export type MetadataSharingDto = {
@@ -5163,7 +5164,8 @@ export type MutationRemoveAgentChatMessageReactionArgs = {
 
 export type MutationRemoveMetadataShareArgs = {
   metadata: ShareableMetadataInput;
-  sharedWithUserWorkspaceId: Scalars['UUID']['input'];
+  sharedWithRoleId?: InputMaybe<Scalars['UUID']['input']>;
+  sharedWithUserWorkspaceId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 
@@ -5379,7 +5381,8 @@ export type MutationSetInboxAttentionPreferencesArgs = {
 
 export type MutationSetMetadataShareArgs = {
   metadata: ShareableMetadataInput;
-  sharedWithUserWorkspaceId: Scalars['UUID']['input'];
+  sharedWithRoleId?: InputMaybe<Scalars['UUID']['input']>;
+  sharedWithUserWorkspaceId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 
