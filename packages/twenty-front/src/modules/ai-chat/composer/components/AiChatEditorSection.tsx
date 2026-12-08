@@ -53,17 +53,6 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
 }>`
   align-items: flex-end;
   background: ${themeCssVariables.background.primary};
-
-  &[data-floating] {
-    background: transparent;
-    margin-top: calc(-1 * var(${AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE}, 0px));
-    pointer-events: none;
-    z-index: 1;
-
-    > * {
-      pointer-events: auto;
-    }
-  }
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -76,6 +65,17 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
       ? AI_CHAT_PAGE_CONTENT_INLINE_PADDING
       : themeCssVariables.spacing[4]};
   position: relative;
+
+  &[data-floating] {
+    background: transparent;
+    margin-top: calc(-1 * var(${AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE}, 0px));
+    pointer-events: none;
+    z-index: 1;
+
+    > * {
+      pointer-events: auto;
+    }
+  }
 `;
 
 const StyledViewOnlyRow = styled.div`
@@ -96,7 +96,7 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
 `;
 
-const StyledComposerStack = styled.div`
+const StyledComposerStack = styled.div<{ isMobile: boolean }>`
   display: flex;
   flex-direction: column;
   position: relative;
@@ -105,7 +105,10 @@ const StyledComposerStack = styled.div`
 
   [data-floating] > &::after {
     background: ${themeCssVariables.background.primary};
-    bottom: calc(-1 * ${AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK});
+    bottom: ${({ isMobile }) =>
+      isMobile
+        ? '0'
+        : `calc(-1 * ${AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK})`};
     content: '';
     inset-inline: 0;
     pointer-events: none;
@@ -248,7 +251,7 @@ const EditableAiChatEditorSection = () => {
         )}
         {isAssistantInConversation && <AiChatUserCreditsExhaustedBanner />}
         {!isDirectMessage && <AiChatParticipantMentionBar editor={editor} />}
-        <StyledComposerStack>
+        <StyledComposerStack isMobile={isMobile}>
           <AiChatQueuedMessages />
           <AiChatPendingAskGate>{composer}</AiChatPendingAskGate>
         </StyledComposerStack>
