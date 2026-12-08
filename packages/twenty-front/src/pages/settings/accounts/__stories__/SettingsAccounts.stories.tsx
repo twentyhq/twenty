@@ -333,6 +333,7 @@ export const AccountsTabWithoutAccountsOffersConnectCards: Story = {
       providerName: 'linear',
       transientToken: MOCKED_TRANSIENT_TOKEN,
       redirectLocation: LINEAR_GENERAL_TAB_REDIRECT_LOCATION,
+      errorRedirectLocation: '/settings/app-preferences#accounts',
     });
   },
 };

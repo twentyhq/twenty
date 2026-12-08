@@ -1,4 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
+import { type ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 import { useStartAppConnection } from '@/settings/applications/hooks/useStartAppConnection';
 
@@ -12,14 +14,21 @@ jest.mock('~/hooks/useNavigateSettings', () => ({
   useNavigateSettings: () => jest.fn(),
 }));
 
+const Wrapper = ({ children }: { children: ReactNode }) => (
+  <MemoryRouter initialEntries={['/settings/app-preferences?tab=1#general']}>
+    {children}
+  </MemoryRouter>
+);
+
 describe('useStartAppConnection', () => {
   beforeEach(() => {
     mockTriggerAppOAuth.mockClear();
-    window.history.pushState({}, '', '/settings/app-preferences?tab=1#general');
   });
 
   it('sends the user back to the page they started from when the connection fails', async () => {
-    const { result } = renderHook(() => useStartAppConnection());
+    const { result } = renderHook(() => useStartAppConnection(), {
+      wrapper: Wrapper,
+    });
 
     await act(() =>
       result.current.startAppConnection({

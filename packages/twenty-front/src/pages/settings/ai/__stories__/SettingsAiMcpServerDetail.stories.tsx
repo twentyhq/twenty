@@ -174,6 +174,7 @@ export const MemberWithoutConnectionStartsTheSignIn: Story = {
       providerName: mockedMcpServerSignInConnectionProvider.name,
       transientToken: MOCKED_TRANSIENT_TOKEN,
       redirectLocation: `/settings/ai/mcp-servers/${mockedMcpServerWithSignIn.id}`,
+      errorRedirectLocation: `/settings/ai/mcp-servers/${mockedMcpServerWithSignIn.id}`,
     });
   },
 };

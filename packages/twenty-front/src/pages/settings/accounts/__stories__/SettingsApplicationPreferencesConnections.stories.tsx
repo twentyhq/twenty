@@ -18,6 +18,7 @@ import {
 } from '~/pages/settings/accounts/__stories__/mockedApplicationPreferences';
 import {
   LINEAR_APPLICATION_ID,
+  LINEAR_APPLICATION_PREFERENCES_PATH,
   LINEAR_GENERAL_TAB_REDIRECT_LOCATION,
   LINEAR_RECONNECT_NEEDED_ACCOUNT_ID,
   MOCKED_TRANSIENT_TOKEN,
@@ -150,6 +151,7 @@ export const AddConnectionStartsTheOAuthFlow: Story = {
       providerName: 'linear',
       transientToken: MOCKED_TRANSIENT_TOKEN,
       redirectLocation: LINEAR_GENERAL_TAB_REDIRECT_LOCATION,
+      errorRedirectLocation: LINEAR_APPLICATION_PREFERENCES_PATH,
     });
   },
 };
@@ -184,6 +186,7 @@ export const ReconnectStartsTheOAuthFlow: Story = {
       transientToken: MOCKED_TRANSIENT_TOKEN,
       reconnectingConnectedAccountId: LINEAR_RECONNECT_NEEDED_ACCOUNT_ID,
       redirectLocation: LINEAR_GENERAL_TAB_REDIRECT_LOCATION,
+      errorRedirectLocation: LINEAR_APPLICATION_PREFERENCES_PATH,
     });
   },
 };
@@ -292,6 +295,7 @@ export const ProviderWithoutConnectionsOffersAConnectCard: Story = {
       providerName: 'linear',
       transientToken: MOCKED_TRANSIENT_TOKEN,
       redirectLocation: LINEAR_GENERAL_TAB_REDIRECT_LOCATION,
+      errorRedirectLocation: LINEAR_APPLICATION_PREFERENCES_PATH,
     });
   },
 };

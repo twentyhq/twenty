@@ -205,6 +205,8 @@ describe('SettingsApplicationConnectionDetail', () => {
       providerName: 'google-calendar',
       reconnectingConnectedAccountId: 'account-1',
       redirectLocation: '/settings/applications/app-1/connections/account-1',
+      errorRedirectLocation:
+        '/settings/applications/app-1/connections/account-1',
     });
 
     const [removeButton] = screen.getAllByRole('button', { name: 'Remove' });

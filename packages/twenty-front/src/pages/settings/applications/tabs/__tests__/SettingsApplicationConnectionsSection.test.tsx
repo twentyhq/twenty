@@ -163,6 +163,7 @@ describe('SettingsApplicationConnectionsSection', () => {
     expect(mockTriggerAppOAuth).toHaveBeenCalledWith({
       applicationId: 'app-1',
       providerName: 'google-calendar',
+      errorRedirectLocation: '/',
     });
   });
 
@@ -208,6 +209,7 @@ describe('SettingsApplicationConnectionsSection', () => {
     expect(mockTriggerAppOAuth).toHaveBeenCalledWith({
       applicationId: 'app-1',
       providerName: 'linkedin',
+      errorRedirectLocation: '/',
     });
   });
 
