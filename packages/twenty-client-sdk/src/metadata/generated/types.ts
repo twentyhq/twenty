@@ -1038,6 +1038,9 @@ export default {
             "id": [
                 20
             ],
+            "logoUrl": [
+                4
+            ],
             "name": [
                 4
             ],
@@ -7565,6 +7568,9 @@ export default {
             "id": [
                 606
             ],
+            "sharedWithRoleId": [
+                606
+            ],
             "sharedWithUserWorkspaceId": [
                 606
             ],
@@ -9385,9 +9391,11 @@ export default {
                         563,
                         "ShareableMetadataInput!"
                     ],
+                    "sharedWithRoleId": [
+                        606
+                    ],
                     "sharedWithUserWorkspaceId": [
-                        606,
-                        "UUID!"
+                        606
                     ]
                 }
             ],
@@ -9809,9 +9817,11 @@ export default {
                         563,
                         "ShareableMetadataInput!"
                     ],
+                    "sharedWithRoleId": [
+                        606
+                    ],
                     "sharedWithUserWorkspaceId": [
-                        606,
-                        "UUID!"
+                        606
                     ]
                 }
             ],

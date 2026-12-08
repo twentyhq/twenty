@@ -527,6 +527,7 @@ export type AppConnection = {
   externalAccountId?: Maybe<Scalars['String']['output']>;
   handle: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  logoUrl?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   providerName: Scalars['String']['output'];
   providerType: Scalars['String']['output'];
@@ -2799,7 +2800,6 @@ export enum FeatureFlagKey {
   IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
-  IS_CUSTOMIZABLE_SIDEBAR_ENABLED = 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
@@ -3893,7 +3893,8 @@ export type MetadataShareDto = {
   __typename?: 'MetadataShareDTO';
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['UUID']['output'];
-  sharedWithUserWorkspaceId: Scalars['UUID']['output'];
+  sharedWithRoleId?: Maybe<Scalars['UUID']['output']>;
+  sharedWithUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
 };
 
 export type MetadataSharingDto = {
@@ -5149,7 +5150,8 @@ export type MutationRemoveAgentChatMessageReactionArgs = {
 
 export type MutationRemoveMetadataShareArgs = {
   metadata: ShareableMetadataInput;
-  sharedWithUserWorkspaceId: Scalars['UUID']['input'];
+  sharedWithRoleId?: InputMaybe<Scalars['UUID']['input']>;
+  sharedWithUserWorkspaceId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 
@@ -5360,7 +5362,8 @@ export type MutationSetInboxAttentionPreferencesArgs = {
 
 export type MutationSetMetadataShareArgs = {
   metadata: ShareableMetadataInput;
-  sharedWithUserWorkspaceId: Scalars['UUID']['input'];
+  sharedWithRoleId?: InputMaybe<Scalars['UUID']['input']>;
+  sharedWithUserWorkspaceId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 

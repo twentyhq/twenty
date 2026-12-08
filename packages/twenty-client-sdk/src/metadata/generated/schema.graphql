@@ -489,6 +489,7 @@ type AppConnection {
   externalAccountId: String
   handle: String!
   id: ID!
+  logoUrl: String
   name: String!
   providerName: String!
   providerType: String!
@@ -2660,7 +2661,6 @@ enum FeatureFlagKey {
   IS_APPLICATION_GRANT_APPROVAL_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
-  IS_CUSTOMIZABLE_SIDEBAR_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FORMULA_FIELD_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
@@ -3694,7 +3694,8 @@ enum MetadataEventAction {
 type MetadataShareDTO {
   createdAt: DateTime!
   id: UUID!
-  sharedWithUserWorkspaceId: UUID!
+  sharedWithRoleId: UUID
+  sharedWithUserWorkspaceId: UUID
 }
 
 type MetadataSharingDTO {
@@ -3946,7 +3947,7 @@ type Mutation {
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
-  removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID!): MetadataSharingDTO!
+  removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
   removeRecordShare(principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   removeRoleFromAgent(agentId: UUID!): Boolean!
@@ -3987,7 +3988,7 @@ type Mutation {
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
   setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
-  setMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID!): MetadataSharingDTO!
+  setMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!

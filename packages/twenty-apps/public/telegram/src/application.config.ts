@@ -28,5 +28,17 @@ export default defineApplication({
       isSecret: true,
       isRequired: false,
     },
+    TELEGRAM_LOGIN_CLIENT_ID: {
+      description:
+        'Client ID of the bot, from @BotFather > Login Widget after switching to OpenID Connect login. Lets members connect with "Log in with Telegram".',
+      isSecret: false,
+      isRequired: false,
+    },
+    TELEGRAM_LOGIN_CLIENT_SECRET: {
+      description:
+        'Client Secret shown next to the Client ID in @BotFather > Login Widget.',
+      isSecret: true,
+      isRequired: false,
+    },
   },
 });

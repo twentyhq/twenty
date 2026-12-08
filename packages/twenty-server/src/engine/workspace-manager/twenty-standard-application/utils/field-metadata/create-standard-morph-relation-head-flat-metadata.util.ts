@@ -11,6 +11,7 @@ type StandardObjectNameWithTargetMorphField =
   | 'agentChatThreadTarget'
   | 'attachment'
   | 'calendarEventTarget'
+  | 'callTarget'
   | 'messageThreadTarget'
   | 'noteTarget'
   | 'taskTarget'

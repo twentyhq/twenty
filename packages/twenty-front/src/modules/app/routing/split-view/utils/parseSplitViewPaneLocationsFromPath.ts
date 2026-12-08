@@ -23,7 +23,7 @@ export const parseSplitViewPaneLocationsFromPath = ({
 }: Path): SplitViewPaneLocations | null => {
   const pages = parseSplitViewPagesFromWorkspacePathname(pathname);
 
-  if (!isDefined(pages?.second)) {
+  if (!isDefined(pages)) {
     return null;
   }
 
