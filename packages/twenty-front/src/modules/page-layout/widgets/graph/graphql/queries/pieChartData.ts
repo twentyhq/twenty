@@ -10,6 +10,7 @@ export const PIE_CHART_DATA = gql`
       showLegend
       showDataLabels
       showCenterMetric
+      centerMetricRawValue
       hasTooManyGroups
       formattedToRawLookup
     }

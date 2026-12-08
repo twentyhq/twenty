@@ -20,6 +20,7 @@ type GraphWidgetPieChartProps = {
   onCategoryClick?: (category: string) => void;
   showDataLabels?: boolean;
   showCenterMetric?: boolean;
+  filteredCenterMetric?: string | null;
   tooltipDisplayType?: GraphValueFormatOptions['displayType'];
 } & Omit<GraphValueFormatOptions, 'formatNumberFn'>;
 
@@ -40,6 +41,7 @@ export const GraphWidgetPieChart = ({
   onCategoryClick,
   showDataLabels = false,
   showCenterMetric = true,
+  filteredCenterMetric,
 }: GraphWidgetPieChartProps) => {
   const { emptyLabel, clickHintLabel, previousLabel, nextLabel } =
     useGraphWidgetChartLabels();
@@ -56,6 +58,7 @@ export const GraphWidgetPieChart = ({
     objectMetadataItemId,
     configuration,
     skip: !showCenterMetric,
+    filteredCenterMetric,
   });
 
   const { color, items } = getChartColorProps({ colorMode, items: data });
