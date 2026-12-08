@@ -7,7 +7,6 @@ import { LazyRoute } from '@/app/components/LazyRoute';
 import { WorkspaceAppProviders } from '@/app/components/WorkspaceAppProviders';
 import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { createWorkspaceRouteObjects } from '@/app/routing/utils/createWorkspaceRouteObjects';
-import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
 import { VerifyEmail } from '@/auth/components/VerifyEmail';
 import { AppRouteErrorFallback } from '@/error-handler/components/AppRouteErrorFallback';
 import { MinimalMetadataGate } from '@/metadata-store/components/MinimalMetadataGate';
@@ -105,7 +104,7 @@ const createWorkspaceAppRouter = ({
     isAdminPageEnabled,
   });
 
-  return createBrowserRouter([
+  const router = createBrowserRouter([
     {
       element: (
         <WorkspaceRouteObjectsProvider routeObjects={workspaceRouteObjects} />
@@ -123,11 +122,8 @@ const createWorkspaceAppRouter = ({
                   element: <DefaultLayout />,
                   children: [
                     {
+                      path: '*',
                       element: <MainAppLayoutWithSidePanel />,
-                      children: getWorkspaceRouteObjectsForSurface(
-                        workspaceRouteObjects,
-                        'main',
-                      ),
                     },
                   ],
                 },
@@ -256,6 +252,8 @@ const createWorkspaceAppRouter = ({
       ],
     },
   ]);
+
+  return { router, workspaceRouteObjects };
 };
 
 export const useCreateWorkspaceAppRouter = ({
