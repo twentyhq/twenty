@@ -1503,12 +1503,12 @@ msgstr "عملیات زبانه {tabLabel}"
 #. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
 msgid "{tabName}, has updates"
-msgstr ""
+msgstr "{tabName}، به‌روزرسانی‌هایی دارد"
 
 #. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
 msgid "{tabName}, needs your attention"
-msgstr ""
+msgstr "{tabName}، به توجه شما نیاز دارد"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -15961,7 +15961,7 @@ msgstr "زمان آن تمام شده است"
 #. js-lingui-id: AJLzdl
 #: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
 msgid "Has updates"
-msgstr ""
+msgstr "به‌روزرسانی‌هایی دارد"
 
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
@@ -20644,7 +20644,7 @@ msgstr "به ورودی نیاز دارد"
 #. js-lingui-id: DQruXP
 #: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
 msgid "Needs your attention"
-msgstr ""
+msgstr "به توجه شما نیاز دارد"
 
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -34886,7 +34886,7 @@ msgstr "انواع نما"
 #. js-lingui-id: kfg0mb
 #: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
 msgid "View unavailable"
-msgstr ""
+msgstr "نمایش در دسترس نیست"
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx

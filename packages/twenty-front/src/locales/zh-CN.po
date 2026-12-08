@@ -1503,12 +1503,12 @@ msgstr "{tabLabel} 选项卡操作"
 #. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
 msgid "{tabName}, has updates"
-msgstr ""
+msgstr "{tabName}，有更新"
 
 #. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
 msgid "{tabName}, needs your attention"
-msgstr ""
+msgstr "{tabName}，需要您关注"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -15961,7 +15961,7 @@ msgstr "已超时"
 #. js-lingui-id: AJLzdl
 #: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
 msgid "Has updates"
-msgstr ""
+msgstr "有更新"
 
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
@@ -20644,7 +20644,7 @@ msgstr "需要输入"
 #. js-lingui-id: DQruXP
 #: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
 msgid "Needs your attention"
-msgstr ""
+msgstr "需要您关注"
 
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -34886,7 +34886,7 @@ msgstr "视图类型"
 #. js-lingui-id: kfg0mb
 #: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
 msgid "View unavailable"
-msgstr ""
+msgstr "视图不可用"
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
