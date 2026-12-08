@@ -14,12 +14,15 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AI_CHAT_COMPOSER_SURFACE_BACKGROUND } from '@/ai-chat/constants/AiChatComposerSurfaceBackground';
-
 const COLLAPSED_QUEUED_MESSAGE_COUNT = 3;
 
 const StyledQueue = styled.div`
-  background: ${AI_CHAT_COMPOSER_SURFACE_BACKGROUND};
+  background:
+    linear-gradient(
+      ${themeCssVariables.background.transparent.lighter},
+      ${themeCssVariables.background.transparent.lighter}
+    ),
+    ${themeCssVariables.background.primary};
   border: 1px solid ${themeCssVariables.border.color.medium};
   border-bottom: none;
   border-radius: ${themeCssVariables.border.radius.md}
