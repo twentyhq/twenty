@@ -453,7 +453,7 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
             <Body as="span" muted size="sm">
               {i18n._(msg`Your commission`)}
             </Body>
-            <FigureValue htmlFor="integrator-ledger-seats">
+            <FigureValue aria-hidden htmlFor="integrator-ledger-seats">
               {currency.format(shownCommission)}
             </FigureValue>
             <SettledTotal aria-live="polite">

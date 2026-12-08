@@ -228,7 +228,7 @@ export async function createBandSession({
   canvas.style.cursor = restCursor;
   canvas.style.display = 'block';
   canvas.style.height = '100%';
-  canvas.style.touchAction = 'none';
+  canvas.style.touchAction = canDrag ? 'none' : 'auto';
   canvas.style.width = '100%';
   container.appendChild(canvas);
 
