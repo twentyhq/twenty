@@ -1,8 +1,10 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
+import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
 import {
@@ -53,6 +55,14 @@ const TOOL_CATALOG: ToolIndexEntry[] = [
   buildCrudEntry({ operation: 'create_many' }),
 ];
 
+const PERMISSION_DENIED_TOOLS: PermissionDeniedTool[] = [
+  {
+    name: 'create_complete_dashboard',
+    category: ToolCategory.PAGE_LAYOUT,
+    missingPermissionFlags: [PermissionFlagType.LAYOUTS],
+  },
+];
+
 const TOOL_CONTEXT = { workspaceId: 'workspace-id' };
 
 const ASSISTANT_REGISTRY_ACCESS: AgentRegistryAccess = {
@@ -75,6 +85,9 @@ const buildToolset = async (registryAccess: AgentRegistryAccess) => {
       toolNames.map((name) => ({ name })),
     ),
     suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
+    findPermissionDeniedTools: jest
+      .fn()
+      .mockResolvedValue(PERMISSION_DENIED_TOOLS),
     resolveAndExecute: jest.fn().mockResolvedValue({
       success: true,
       message: 'Found 1 record',
@@ -90,7 +103,7 @@ const buildToolset = async (registryAccess: AgentRegistryAccess) => {
     {} as SkillService,
   );
 
-  const { tools } = await service.build({
+  const { tools, permissionDeniedTools } = await service.build({
     registryAccess,
     registeredModel: {} as RegisteredAiModel,
     aiDataPolicy: {
@@ -102,10 +115,18 @@ const buildToolset = async (registryAccess: AgentRegistryAccess) => {
     canProposeToolCalls: true,
   });
 
-  return { tools, toolRegistry };
+  return { tools, toolRegistry, permissionDeniedTools };
 };
 
 describe('AgentToolsetService assistant toolset', () => {
+  it('should carry the tools the member lacks a permission for', async () => {
+    const { permissionDeniedTools } = await buildToolset(
+      ASSISTANT_REGISTRY_ACCESS,
+    );
+
+    expect(permissionDeniedTools).toEqual(PERMISSION_DENIED_TOOLS);
+  });
+
   it('should offer the generic record tools directly', async () => {
     const { tools } = await buildToolset(ASSISTANT_REGISTRY_ACCESS);
 

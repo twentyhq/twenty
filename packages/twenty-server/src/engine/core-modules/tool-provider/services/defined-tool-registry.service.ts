@@ -11,6 +11,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type DefineToolOptions } from 'src/engine/core-modules/tool-provider/types/define-tool-options.type';
 import { type DefinedTool } from 'src/engine/core-modules/tool-provider/types/defined-tool.type';
+import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
@@ -110,6 +111,50 @@ export class DefinedToolRegistryService implements OnModuleInit {
       );
   }
 
+  async findPermissionDeniedTools(
+    context: ToolContext,
+    { toolNames }: { toolNames?: string[] } = {},
+  ): Promise<PermissionDeniedTool[]> {
+    const requestedTools = isDefined(toolNames)
+      ? toolNames
+          .map((toolName) => this.definedToolsByName.get(toolName))
+          .filter(isDefined)
+      : [...this.definedToolsByName.values()];
+
+    if (requestedTools.length === 0) {
+      return [];
+    }
+
+    const featureFlagsMap =
+      await this.featureFlagService.getWorkspaceFeatureFlagsMap(
+        context.workspaceId,
+      );
+
+    const verdicts = await Promise.all(
+      requestedTools.map(({ options: { accessPolicy } }) =>
+        this.accessPolicyService.evaluateToolAccessPolicy({
+          accessPolicy,
+          authContext: context.authContext,
+          featureFlagsMap,
+        }),
+      ),
+    );
+
+    return requestedTools.flatMap(({ options: { name, category } }, index) => {
+      const verdict = verdicts[index];
+
+      return verdict.status === 'missingPermissionFlags'
+        ? [
+            {
+              name,
+              category,
+              missingPermissionFlags: verdict.missingPermissionFlags,
+            },
+          ]
+        : [];
+    });
+  }
+
   async execute({
     definedTool,
     args,
@@ -126,14 +171,19 @@ export class DefinedToolRegistryService implements OnModuleInit {
         context.workspaceId,
       );
 
-    if (
-      !(await this.isToolAvailableToCaller({
-        definedTool,
-        context,
-        featureFlagsMap,
-      }))
-    ) {
-      return buildToolNotAvailableOutput(options.name);
+    const verdict = await this.accessPolicyService.evaluateToolAccessPolicy({
+      accessPolicy: options.accessPolicy,
+      authContext: context.authContext,
+      featureFlagsMap,
+    });
+
+    if (verdict.status !== 'satisfied') {
+      return buildToolNotAvailableOutput(
+        options.name,
+        verdict.status === 'missingPermissionFlags'
+          ? verdict.missingPermissionFlags
+          : [],
+      );
     }
 
     const parsedInput = await tool.inputSchema.safeParseAsync(args);

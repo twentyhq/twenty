@@ -29,6 +29,7 @@ export const buildSystemPromptSections = ({
   assistantDisplayName = DEFAULT_AI_CHAT_ASSISTANT_PROFILE.displayName,
   instructionSections,
   toolCatalog,
+  permissionDeniedTools = [],
   skillCatalog,
   referencedSkills = [],
   preloadedTools,
@@ -77,7 +78,11 @@ export const buildSystemPromptSections = ({
     },
     {
       title: 'Tool Catalog',
-      content: buildToolCatalogSection(catalogToolsToList, preloadedTools),
+      content: buildToolCatalogSection(
+        catalogToolsToList,
+        preloadedTools,
+        permissionDeniedTools,
+      ),
     },
     toolCatalog.some(
       (tool) => tool.name === PREVIEW_FRONT_COMPONENT_TOOL_NAME,

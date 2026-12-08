@@ -1,3 +1,6 @@
+import { ToolCategory } from 'twenty-shared/ai';
+import { PermissionFlagType } from 'twenty-shared/constants';
+
 import { createLearnToolsTool } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
@@ -10,6 +13,7 @@ describe('createLearnToolsTool', () => {
       suggestSimilarToolNames: jest
         .fn()
         .mockResolvedValue({ group_by_person: ['group_by_people'] }),
+      findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
     };
 
     const learnTools = createLearnToolsTool(toolRegistry, context);
@@ -37,6 +41,7 @@ describe('createLearnToolsTool', () => {
           { name: 'group_by_people', description: 'Group people' },
         ]),
       suggestSimilarToolNames,
+      findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
     };
 
     const learnTools = createLearnToolsTool(toolRegistry, context);
@@ -60,6 +65,7 @@ describe('createLearnToolsTool', () => {
           { name: 'group_by_people' },
         ]),
       suggestSimilarToolNames: jest.fn(),
+      findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
     };
 
     const learnTools = createLearnToolsTool(toolRegistry, context);
@@ -78,6 +84,7 @@ describe('createLearnToolsTool', () => {
     const toolRegistry = {
       getToolInfo: jest.fn().mockResolvedValue([]),
       suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
+      findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
     };
     const isToolAllowed = (toolName: string) =>
       !toolName.startsWith('code_interpreter');
@@ -112,6 +119,7 @@ describe('createLearnToolsTool', () => {
       suggestSimilarToolNames: jest.fn().mockResolvedValue({
         create_one_noteTarget: ['create_one_note_target'],
       }),
+      findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
     };
 
     const allowed = new Set(['create_one_note', 'create_one_note_target']);
@@ -150,6 +158,7 @@ describe('createLearnToolsTool', () => {
     const toolRegistry = {
       getToolInfo: jest.fn().mockResolvedValue([{ name: 'find_many_people' }]),
       suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
+      findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
     };
     const isToolAllowed = (toolName: string) => toolName === 'find_many_people';
 
@@ -195,6 +204,7 @@ describe('createLearnToolsTool', () => {
           .fn()
           .mockResolvedValue([firstToolInfo, secondToolInfo]),
         suggestSimilarToolNames: jest.fn(),
+        findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
       },
       context,
       { maxInlineOutputBytes: 1_000 },
@@ -210,5 +220,73 @@ describe('createLearnToolsTool', () => {
     expect(result.message).toBe(
       'Learned 1 tool: create_complete_workflow. Too large to return together, call learn_tools again for: update_workflow_version_step.',
     );
+  });
+
+  it('reports a tool the role is not permitted to use with the permission it needs', async () => {
+    const toolRegistry = {
+      getToolInfo: jest
+        .fn()
+        .mockResolvedValue([{ name: 'list_record_page_layouts' }]),
+      suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
+      findPermissionDeniedTools: jest.fn().mockResolvedValue([
+        {
+          name: 'create_complete_dashboard',
+          category: ToolCategory.PAGE_LAYOUT,
+          missingPermissionFlags: [PermissionFlagType.LAYOUTS],
+        },
+      ]),
+    };
+
+    const learnTools = createLearnToolsTool(toolRegistry, context);
+
+    const result = await learnTools.execute({
+      toolNames: [
+        'create_complete_dashboard',
+        'list_record_page_layouts',
+        'send_sms',
+      ],
+      aspects: ['description'],
+    });
+
+    expect(toolRegistry.findPermissionDeniedTools).toHaveBeenCalledWith(
+      context,
+      { toolNames: ['create_complete_dashboard', 'send_sms'] },
+    );
+    expect(result.permissionDenied).toEqual([
+      {
+        name: 'create_complete_dashboard',
+        missingPermission: 'the "Layouts" permission',
+      },
+    ]);
+    expect(result.notFound).toEqual(['send_sms']);
+    expect(toolRegistry.suggestSimilarToolNames).toHaveBeenCalledWith(
+      ['send_sms'],
+      context,
+      undefined,
+    );
+    expect(result.message).toBe(
+      'Learned 1 tool: list_record_page_layouts. Could not find: send_sms. Not permitted for the current role: create_complete_dashboard needs the "Layouts" permission. Do not look for another tool that does the same thing: tell the user which permission is missing and what you can still do. A workspace admin can grant it in Settings → Members → Roles.',
+    );
+  });
+
+  it('keeps a tool outside the allowed set under notFound whatever permission it needs', async () => {
+    const toolRegistry = {
+      getToolInfo: jest.fn().mockResolvedValue([]),
+      suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
+      findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
+    };
+
+    const learnTools = createLearnToolsTool(toolRegistry, context, {
+      isToolAllowed: () => false,
+    });
+
+    const result = await learnTools.execute({
+      toolNames: ['create_complete_dashboard'],
+      aspects: ['description'],
+    });
+
+    expect(toolRegistry.findPermissionDeniedTools).not.toHaveBeenCalled();
+    expect(result.permissionDenied).toBeUndefined();
+    expect(result.notFound).toEqual(['create_complete_dashboard']);
   });
 });

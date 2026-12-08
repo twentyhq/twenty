@@ -15,6 +15,7 @@ import { normalizeToolOutputToJsonValues } from 'src/engine/core-modules/tool-pr
 import { DefinedToolRegistryService } from 'src/engine/core-modules/tool-provider/services/defined-tool-registry.service';
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { type LearnToolsAspect } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
+import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolCatalogOptions } from 'src/engine/core-modules/tool-provider/types/tool-catalog-options.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
@@ -256,6 +257,21 @@ export class ToolRegistryService {
 
       return info;
     });
+  }
+
+  async findPermissionDeniedTools(
+    context: ToolContext,
+    options: { toolNames?: string[] } = {},
+  ): Promise<PermissionDeniedTool[]> {
+    const permissionDeniedTools =
+      await this.definedToolRegistryService.findPermissionDeniedTools(
+        await this.resolveExecutionContext(context),
+        options,
+      );
+
+    return permissionDeniedTools.filter(
+      ({ name }) => !context.excludedToolNames?.has(name),
+    );
   }
 
   async findCatalogEntry(
