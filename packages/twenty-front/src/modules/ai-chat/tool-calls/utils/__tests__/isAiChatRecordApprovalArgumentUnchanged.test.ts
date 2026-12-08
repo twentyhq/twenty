@@ -1,0 +1,44 @@
+import { type AiChatPendingRecordApproval } from '@/ai-chat/tool-calls/types/AiChatPendingRecordApproval';
+import { isAiChatRecordApprovalArgumentUnchanged } from '@/ai-chat/tool-calls/utils/isAiChatRecordApprovalArgumentUnchanged';
+
+const buildUpdateProposal = (
+  proposedArguments: Record<string, unknown>,
+  currentValues?: Record<string, unknown>,
+) =>
+  ({
+    template: 'recordUpdate',
+    arguments: proposedArguments,
+    currentValues,
+  }) as AiChatPendingRecordApproval['proposal'];
+
+describe('isAiChatRecordApprovalArgumentUnchanged', () => {
+  it('is true when the proposed value equals the current value', () => {
+    expect(
+      isAiChatRecordApprovalArgumentUnchanged({
+        proposal: buildUpdateProposal(
+          { address: { addressCity: 'Paris' } },
+          { address: { addressCity: 'Paris' } },
+        ),
+        argumentName: 'address',
+      }),
+    ).toBe(true);
+  });
+
+  it('is false when the proposed value differs', () => {
+    expect(
+      isAiChatRecordApprovalArgumentUnchanged({
+        proposal: buildUpdateProposal({ employees: 20 }, { employees: 10 }),
+        argumentName: 'employees',
+      }),
+    ).toBe(false);
+  });
+
+  it('is false when the current value is unknown', () => {
+    expect(
+      isAiChatRecordApprovalArgumentUnchanged({
+        proposal: buildUpdateProposal({ employees: 20 }),
+        argumentName: 'employees',
+      }),
+    ).toBe(false);
+  });
+});

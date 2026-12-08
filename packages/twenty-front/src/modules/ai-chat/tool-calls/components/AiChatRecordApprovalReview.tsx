@@ -1,18 +1,20 @@
 import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
 import { isString } from '@sniptt/guards';
 import { capitalize, isDefined } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatApprovalRecordReview } from '@/ai-chat/tool-calls/components/AiChatApprovalRecordReview';
+import { AiChatApprovalEmptyValue } from '@/ai-chat/tool-calls/components/AiChatApprovalEmptyValue';
 import { AiChatToolCallApprovalFieldDisplay } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFieldDisplay';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { UpsertRecordsInStoreEffect } from '@/object-record/record-store/components/UpsertRecordsInStoreEffect';
 import { AI_CHAT_RECORD_APPROVAL_REVIEW_COLUMN_WIDTH } from '@/ai-chat/tool-calls/constants/AiChatRecordApprovalReviewColumnWidth';
 import { useToolCallApprovalFieldDefinitions } from '@/ai-chat/tool-calls/hooks/useToolCallApprovalFieldDefinitions';
 import { type AiChatPendingRecordApproval } from '@/ai-chat/tool-calls/types/AiChatPendingRecordApproval';
+import { isAiChatRecordApprovalArgumentUnchanged } from '@/ai-chat/tool-calls/utils/isAiChatRecordApprovalArgumentUnchanged';
 import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
+import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
 
 const RECORD_COLUMN_ID = 'id';
 
@@ -41,7 +43,6 @@ export const AiChatRecordApprovalReview = ({
   onSelectedToolCallIdsChange,
   disabled,
 }: AiChatRecordApprovalReviewProps) => {
-  const { t } = useLingui();
   const theme = useTheme();
   const { getIcon } = useIcons();
   const { objectMetadataItem, fieldDefinitionsByArgumentName } =
@@ -53,7 +54,15 @@ export const AiChatRecordApprovalReview = ({
         Object.keys(proposal.arguments),
       ),
     ),
-  ].filter((argumentName) => argumentName !== RECORD_COLUMN_ID);
+  ].filter(
+    (argumentName) =>
+      argumentName !== RECORD_COLUMN_ID &&
+      recordApprovals.some(
+        ({ proposal }) =>
+          argumentName in proposal.arguments &&
+          !isAiChatRecordApprovalArgumentUnchanged({ proposal, argumentName }),
+      ),
+  );
 
   const columnIds =
     operation === 'create'
@@ -146,6 +155,13 @@ export const AiChatRecordApprovalReview = ({
             };
           }
 
+          const isPreviousValueEmpty =
+            proposal.template === 'recordUpdate' &&
+            isFieldValueEmpty({
+              fieldDefinition,
+              fieldValue: proposal.currentValues?.[columnId],
+            });
+
           return {
             value: isDefined(value) ? (
               <AiChatToolCallApprovalFieldDisplay
@@ -154,16 +170,26 @@ export const AiChatRecordApprovalReview = ({
                 fieldDefinition={fieldDefinition}
               />
             ) : (
-              <StyledRawValue>{t`Empty`}</StyledRawValue>
+              <AiChatApprovalEmptyValue />
             ),
-            previousValue: isDefined(proposedRecordId) ? (
+            previousValue: !isDefined(
+              proposedRecordId,
+            ) ? undefined : isPreviousValueEmpty ? (
+              <AiChatApprovalEmptyValue />
+            ) : (
               <AiChatToolCallApprovalFieldDisplay
                 objectNameSingular={objectNameSingular}
                 recordId={proposedRecordId}
                 fieldDefinition={fieldDefinition}
               />
-            ) : undefined,
-            isChanged: isDefined(proposedRecordId),
+            ),
+            isPreviousValueEmpty,
+            isChanged:
+              isDefined(proposedRecordId) &&
+              !isAiChatRecordApprovalArgumentUnchanged({
+                proposal,
+                argumentName: columnId,
+              }),
           };
         }}
       />
