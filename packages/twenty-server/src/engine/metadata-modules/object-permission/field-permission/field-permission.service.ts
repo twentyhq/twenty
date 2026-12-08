@@ -6,7 +6,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
-import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -17,6 +16,7 @@ import { fromCreateFieldPermissionInputToUniversalFlatFieldPermission } from 'sr
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type UpsertFieldPermissionsInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-field-permissions.input';
+import { findInverseRelationFieldsToMirrorFieldPermission } from 'src/engine/metadata-modules/object-permission/utils/find-inverse-relation-fields-to-mirror-field-permission.util';
 import { filterFieldPermissionsOfInput } from 'src/engine/metadata-modules/object-permission/utils/filter-field-permissions-of-input.util';
 import {
   PermissionsException,
@@ -170,6 +170,7 @@ export class FieldPermissionService {
     const mirroredFieldKeys = this.addRelatedFieldPermissionsToDesired({
       desiredMap,
       inputFieldPermissions: input.fieldPermissions,
+      flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     });
 
@@ -514,16 +515,19 @@ export class FieldPermissionService {
   private addRelatedFieldPermissionsToDesired({
     desiredMap,
     inputFieldPermissions,
+    flatObjectMetadataMaps,
     flatFieldMetadataMaps,
   }: {
     desiredMap: Map<string, DesiredFieldPermission>;
     inputFieldPermissions: UpsertFieldPermissionsInput['fieldPermissions'];
+    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   }): Set<string> {
-    const inputKeys = new Set(
-      inputFieldPermissions.map((inputFieldPermission) =>
+    const inputFieldPermissionByKey = new Map(
+      inputFieldPermissions.map((inputFieldPermission) => [
         keyFrom(inputFieldPermission),
-      ),
+        inputFieldPermission,
+      ]),
     );
     const mirroredKeys = new Set<string>();
 
@@ -537,56 +541,12 @@ export class FieldPermissionService {
         flatEntityId: fieldPermission.fieldMetadataId,
         flatEntityMaps: flatFieldMetadataMaps,
       });
-
-      if (
-        !isDefined(flatFieldMetadata) ||
-        flatFieldMetadata.type !== FieldMetadataType.RELATION
-      ) {
-        continue;
-      }
-
-      const relationType = (
-        flatFieldMetadata.settings as { relationType?: string } | undefined
-      )?.relationType;
-      if (
-        relationType !== RelationType.ONE_TO_MANY &&
-        relationType !== RelationType.MANY_TO_ONE
-      ) {
-        continue;
-      }
-
-      const targetObjectId =
-        flatFieldMetadata.relationTargetObjectMetadataId ?? undefined;
-      const targetFieldId =
-        flatFieldMetadata.relationTargetFieldMetadataId ?? undefined;
-
-      if (!targetObjectId || !targetFieldId) {
-        continue;
-      }
-
-      const targetKey = keyFrom({
-        objectMetadataId: targetObjectId,
-        fieldMetadataId: targetFieldId,
+      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: fieldPermission.objectMetadataId,
+        flatEntityMaps: flatObjectMetadataMaps,
       });
-      if (inputKeys.has(targetKey)) {
-        const targetInInput = inputFieldPermissions.find(
-          (inputFieldPermission) => keyFrom(inputFieldPermission) === targetKey,
-        );
-        if (isDefined(targetInInput)) {
-          const hasConflict =
-            fieldPermission.canReadFieldValue !==
-              targetInInput.canReadFieldValue ||
-            fieldPermission.canUpdateFieldValue !==
-              targetInInput.canUpdateFieldValue;
-          if (hasConflict) {
-            throw new UserInputError(
-              'Conflicting field permissions found for relation target field',
-              {
-                userFriendlyMessage: msg`Contradicting field permissions have been detected on a relation field.`,
-              },
-            );
-          }
-        }
+
+      if (!isDefined(flatFieldMetadata) || !isDefined(flatObjectMetadata)) {
         continue;
       }
 
@@ -595,18 +555,43 @@ export class FieldPermissionService {
         !isDefined(fieldPermission.canReadFieldValue) &&
         !isDefined(fieldPermission.canUpdateFieldValue);
 
-      desiredMap.set(targetKey, {
-        objectMetadataId: targetObjectId,
-        fieldMetadataId: targetFieldId,
-        rowLevelPermissionPredicateGroupId: null,
-        canReadFieldValue: sourceIsCleared
-          ? null
-          : fieldPermission.canReadFieldValue,
-        canUpdateFieldValue: sourceIsCleared
-          ? null
-          : fieldPermission.canUpdateFieldValue,
-      });
-      mirroredKeys.add(targetKey);
+      for (const inverseRelationField of findInverseRelationFieldsToMirrorFieldPermission(
+        { flatFieldMetadata, flatObjectMetadata, flatFieldMetadataMaps },
+      )) {
+        const targetKey = keyFrom(inverseRelationField);
+        const targetInInput = inputFieldPermissionByKey.get(targetKey);
+
+        if (isDefined(targetInInput)) {
+          const hasConflict =
+            fieldPermission.canReadFieldValue !==
+              targetInInput.canReadFieldValue ||
+            fieldPermission.canUpdateFieldValue !==
+              targetInInput.canUpdateFieldValue;
+
+          if (hasConflict) {
+            throw new UserInputError(
+              'Conflicting field permissions found for relation target field',
+              {
+                userFriendlyMessage: msg`Contradicting field permissions have been detected on a relation field.`,
+              },
+            );
+          }
+
+          continue;
+        }
+
+        desiredMap.set(targetKey, {
+          ...inverseRelationField,
+          rowLevelPermissionPredicateGroupId: null,
+          canReadFieldValue: sourceIsCleared
+            ? null
+            : fieldPermission.canReadFieldValue,
+          canUpdateFieldValue: sourceIsCleared
+            ? null
+            : fieldPermission.canUpdateFieldValue,
+        });
+        mirroredKeys.add(targetKey);
+      }
     }
 
     return mirroredKeys;
