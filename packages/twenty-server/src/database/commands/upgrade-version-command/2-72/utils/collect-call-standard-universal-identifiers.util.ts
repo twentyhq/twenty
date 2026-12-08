@@ -1,4 +1,5 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type TwentyStandardAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/types/twenty-standard-all-flat-entity-maps.type';
@@ -104,8 +105,11 @@ export const collectCallStandardUniversalIdentifiers = ({
     standardAllFlatEntityMaps.flatPageLayoutMaps.byUniversalIdentifier,
   )
     .filter(isDefined)
+    // Record pages bind to views this command does not create: they come with
+    // upgrade:2-72:sync-call-views-and-record-pages
     .filter(
       (flatPageLayout) =>
+        flatPageLayout.type === PageLayoutType.RECORD_FORM &&
         isDefined(flatPageLayout.objectMetadataUniversalIdentifier) &&
         objectUniversalIdentifiers.has(
           flatPageLayout.objectMetadataUniversalIdentifier,

@@ -1,7 +1,16 @@
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { FieldMetadataType, RelationOnDeleteAction } from 'twenty-shared/types';
+import {
+  STANDARD_OBJECTS,
+  STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-shared/metadata';
+import {
+  FieldMetadataType,
+  RelationOnDeleteAction,
+  ViewKey,
+  ViewType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 
 const WORKSPACE_ID = '20202020-1111-4111-8111-111111111111';
@@ -33,8 +42,39 @@ describe('Call standard metadata build', () => {
       .sort((optionA, optionB) => optionA.position - optionB.position)
       .map((option) => option.value);
 
+  const getViewFieldNames = (
+    objectName: 'call' | 'callParticipant',
+    viewUniversalIdentifier: string,
+  ) => {
+    const fieldNameByUniversalIdentifier = new Map(
+      Object.entries(STANDARD_OBJECTS[objectName].fields).map(
+        ([fieldName, { universalIdentifier }]) => [
+          universalIdentifier,
+          fieldName,
+        ],
+      ),
+    );
+
+    return Object.values(
+      allFlatEntityMaps.flatViewFieldMaps.byUniversalIdentifier,
+    )
+      .filter(isDefined)
+      .filter(
+        (viewField) =>
+          viewField.viewUniversalIdentifier === viewUniversalIdentifier,
+      )
+      .sort(
+        (viewFieldA, viewFieldB) => viewFieldA.position - viewFieldB.position,
+      )
+      .map((viewField) =>
+        fieldNameByUniversalIdentifier.get(
+          viewField.fieldMetadataUniversalIdentifier,
+        ),
+      );
+  };
+
   it.each(['call', 'callParticipant', 'callTarget'] as const)(
-    'builds %s as a system object without first-class views',
+    'builds %s as a system object',
     (objectName) => {
       expect(
         allFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
@@ -45,9 +85,119 @@ describe('Call standard metadata build', () => {
         isAuditLogged: false,
         isUICreatable: false,
       });
-      expect(Object.keys(STANDARD_OBJECTS[objectName].views)).toHaveLength(0);
     },
   );
+
+  it('lists calls with who was on them and where they are filed', () => {
+    expect(
+      allFlatEntityMaps.flatViewMaps.byUniversalIdentifier[
+        STANDARD_OBJECTS.call.views.allCalls.universalIdentifier
+      ],
+    ).toMatchObject({ type: ViewType.TABLE, key: ViewKey.INDEX });
+    expect(
+      getViewFieldNames(
+        'call',
+        STANDARD_OBJECTS.call.views.allCalls.universalIdentifier,
+      ),
+    ).toEqual([
+      'title',
+      'direction',
+      'status',
+      'outcome',
+      'startedAt',
+      'endedAt',
+      'callParticipants',
+      'callTargets',
+    ]);
+  });
+
+  it('lists call participants starting with their phone number', () => {
+    expect(
+      getViewFieldNames(
+        'callParticipant',
+        STANDARD_OBJECTS.callParticipant.views.allCallParticipants
+          .universalIdentifier,
+      ),
+    ).toEqual([
+      'handle',
+      'call',
+      'displayName',
+      'role',
+      'person',
+      'workspaceMember',
+      'createdAt',
+    ]);
+  });
+
+  it('keeps call targets without a list view, like calendar event targets', () => {
+    expect(Object.keys(STANDARD_OBJECTS.callTarget.views)).toHaveLength(0);
+  });
+
+  it('shows the call fields, participants and recordings on the call record page', () => {
+    const { home } =
+      STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage.tabs;
+    const getWidget = (universalIdentifier: string) =>
+      allFlatEntityMaps.flatPageLayoutWidgetMaps.byUniversalIdentifier[
+        universalIdentifier
+      ];
+
+    expect(
+      getViewFieldNames(
+        'call',
+        STANDARD_OBJECTS.call.views.callRecordPageFields.universalIdentifier,
+      ),
+    ).toEqual([
+      'title',
+      'direction',
+      'status',
+      'outcome',
+      'startedAt',
+      'answeredAt',
+      'endedAt',
+      'callTargets',
+      'externalId',
+      'createdAt',
+      'createdBy',
+    ]);
+    expect(
+      getWidget(home.widgets.fields.universalIdentifier)
+        ?.universalConfiguration,
+    ).toMatchObject({
+      configurationType: WidgetConfigurationType.FIELDS,
+      viewUniversalIdentifier:
+        STANDARD_OBJECTS.call.views.callRecordPageFields.universalIdentifier,
+    });
+    expect(
+      getWidget(home.widgets.participants.universalIdentifier)
+        ?.universalConfiguration,
+    ).toMatchObject({
+      configurationType: WidgetConfigurationType.FIELD,
+      fieldMetadataId:
+        STANDARD_OBJECTS.call.fields.callParticipants.universalIdentifier,
+    });
+    expect(
+      getWidget(home.widgets.callRecordings.universalIdentifier)
+        ?.universalConfiguration,
+    ).toMatchObject({
+      configurationType: WidgetConfigurationType.FIELD,
+      fieldMetadataId:
+        STANDARD_OBJECTS.call.fields.callRecordings.universalIdentifier,
+    });
+  });
+
+  it('links the call participant fields widget to its record-page fields view', () => {
+    expect(
+      allFlatEntityMaps.flatPageLayoutWidgetMaps.byUniversalIdentifier[
+        STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callParticipantRecordPage
+          .tabs.home.widgets.fields.universalIdentifier
+      ]?.universalConfiguration,
+    ).toMatchObject({
+      configurationType: WidgetConfigurationType.FIELDS,
+      viewUniversalIdentifier:
+        STANDARD_OBJECTS.callParticipant.views.callParticipantRecordPageFields
+          .universalIdentifier,
+    });
+  });
 
   it('stores the call timestamps instead of a duration', () => {
     for (const fieldName of ['startedAt', 'answeredAt', 'endedAt'] as const) {

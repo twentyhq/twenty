@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type CalendarEventParticipantDataSeed } from 'src/engine/workspace-manager/dev-seeder/data/constants/calendar-event-participant-data-seeds.constant';
+import { type CallParticipantDataSeed } from 'src/engine/workspace-manager/dev-seeder/data/constants/call-participant-data-seeds.constant';
 import { MESSAGE_DATA_SEEDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/message-data-seeds.constant';
 import { type MessageParticipantDataSeed } from 'src/engine/workspace-manager/dev-seeder/data/constants/message-participant-data-seeds.constant';
 import { OPPORTUNITY_DATA_SEEDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/opportunity-data-seeds.constant';
@@ -28,6 +29,13 @@ export type CalendarEventTargetDataSeed = TargetColumnsDataSeed & {
   isManuallyAssigned: boolean;
 };
 
+export type CallTargetDataSeed = TargetColumnsDataSeed & {
+  id: string;
+  callId: string;
+  isAutomaticallyAssigned: boolean;
+  isManuallyAssigned: boolean;
+};
+
 export const MESSAGE_THREAD_TARGET_DATA_SEED_COLUMNS: (keyof MessageThreadTargetDataSeed)[] =
   [
     'id',
@@ -49,6 +57,16 @@ export const CALENDAR_EVENT_TARGET_DATA_SEED_COLUMNS: (keyof CalendarEventTarget
     'isAutomaticallyAssigned',
     'isManuallyAssigned',
   ];
+
+export const CALL_TARGET_DATA_SEED_COLUMNS: (keyof CallTargetDataSeed)[] = [
+  'id',
+  'callId',
+  'targetPersonId',
+  'targetCompanyId',
+  'targetOpportunityId',
+  'isAutomaticallyAssigned',
+  'isManuallyAssigned',
+];
 
 const COMPANY_ID_BY_PERSON_ID = new Map(
   PERSON_DATA_SEEDS.map((person) => [person.id, person.companyId]),
@@ -223,6 +241,24 @@ export const getCalendarEventTargetDataSeeds = (
     createTargetSeed: ({ index, parentId, targetColumns }) => ({
       id: BUILD_TARGET_SEED_ID({ index, nodeSuffix: 'face56789abc' }),
       calendarEventId: parentId,
+      ...targetColumns,
+      isAutomaticallyAssigned: true,
+      isManuallyAssigned: false,
+    }),
+  });
+
+export const getCallTargetDataSeeds = (
+  callParticipantSeeds: CallParticipantDataSeed[],
+): CallTargetDataSeed[] =>
+  BUILD_TARGET_SEEDS({
+    personIdsByParentId: GROUP_PERSON_IDS_BY_PARENT_ID({
+      participants: callParticipantSeeds,
+      getParentId: (participant) => participant.callId,
+      getPersonId: (participant) => participant.personId,
+    }),
+    createTargetSeed: ({ index, parentId, targetColumns }) => ({
+      id: BUILD_TARGET_SEED_ID({ index, nodeSuffix: 'ca11ca11ca33' }),
+      callId: parentId,
       ...targetColumns,
       isAutomaticallyAssigned: true,
       isManuallyAssigned: false,

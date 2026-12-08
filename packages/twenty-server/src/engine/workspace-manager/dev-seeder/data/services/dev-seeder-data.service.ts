@@ -34,6 +34,14 @@ import {
   getCalendarEventParticipantDataSeeds,
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/calendar-event-participant-data-seeds.constant';
 import {
+  CALL_DATA_SEED_COLUMNS,
+  getCallDataSeeds,
+} from 'src/engine/workspace-manager/dev-seeder/data/constants/call-data-seeds.constant';
+import {
+  CALL_PARTICIPANT_DATA_SEED_COLUMNS,
+  CALL_PARTICIPANT_DATA_SEEDS,
+} from 'src/engine/workspace-manager/dev-seeder/data/constants/call-participant-data-seeds.constant';
+import {
   COMPANY_DATA_SEED_COLUMNS,
   COMPANY_DATA_SEEDS,
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/company-data-seeds.constant';
@@ -63,7 +71,9 @@ import {
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/message-list-member-data-seeds.constant';
 import {
   CALENDAR_EVENT_TARGET_DATA_SEED_COLUMNS,
+  CALL_TARGET_DATA_SEED_COLUMNS,
   getCalendarEventTargetDataSeeds,
+  getCallTargetDataSeeds,
   getMessageThreadTargetDataSeeds,
   MESSAGE_THREAD_TARGET_DATA_SEED_COLUMNS,
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/message-calendar-target-data-seeds.constant';
@@ -217,6 +227,11 @@ const getRecordSeedsBatches = (
       recordSeeds: CALENDAR_EVENT_DATA_SEEDS,
     },
     {
+      tableName: 'call',
+      pgColumns: CALL_DATA_SEED_COLUMNS,
+      recordSeeds: getCallDataSeeds(),
+    },
+    {
       tableName: 'messageThread',
       pgColumns: MESSAGE_THREAD_DATA_SEED_COLUMNS,
       recordSeeds: MESSAGE_THREAD_DATA_SEEDS,
@@ -265,6 +280,11 @@ const getRecordSeedsBatches = (
       recordSeeds: calendarEventParticipantSeeds,
     },
     {
+      tableName: 'callParticipant',
+      pgColumns: CALL_PARTICIPANT_DATA_SEED_COLUMNS,
+      recordSeeds: CALL_PARTICIPANT_DATA_SEEDS,
+    },
+    {
       tableName: 'message',
       pgColumns: MESSAGE_DATA_SEED_COLUMNS,
       recordSeeds: MESSAGE_DATA_SEEDS,
@@ -293,6 +313,11 @@ const getRecordSeedsBatches = (
       recordSeeds: getCalendarEventTargetDataSeeds(
         calendarEventParticipantSeeds,
       ),
+    },
+    {
+      tableName: 'callTarget',
+      pgColumns: CALL_TARGET_DATA_SEED_COLUMNS,
+      recordSeeds: getCallTargetDataSeeds(CALL_PARTICIPANT_DATA_SEEDS),
     },
     {
       tableName: 'attachment',
