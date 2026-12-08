@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { MetadataFlatEntityMapsCacheProvider } from 'src/engine/workspace-cache/interfaces/metadata-flat-entity-maps-cache-provider.service';
 
 import { type FlatCommandMenuItemMaps } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item-maps.type';
+import { fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItemMaps } from 'src/engine/metadata-modules/flat-command-menu-item/utils/fill-availability-native-page-key-of-cached-flat-command-menu-item-maps.util';
 import { fromCommandMenuItemEntityToFlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-entity-to-flat-command-menu-item.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
@@ -22,6 +23,14 @@ const FLAT_COMMAND_MENU_ITEM_ROWS_REQUIREMENT = {
 @WorkspaceCache('flatCommandMenuItemMaps', { packingPonderation: 4 })
 export class WorkspaceFlatCommandMenuItemMapCacheService extends MetadataFlatEntityMapsCacheProvider<'commandMenuItem'> {
   override readonly rowsRequirement = FLAT_COMMAND_MENU_ITEM_ROWS_REQUIREMENT;
+
+  override expandFromStorage(
+    flatCommandMenuItemMaps: FlatCommandMenuItemMaps,
+  ): FlatCommandMenuItemMaps {
+    return fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItemMaps(
+      flatCommandMenuItemMaps,
+    );
+  }
 
   computeForCache({
     rows,

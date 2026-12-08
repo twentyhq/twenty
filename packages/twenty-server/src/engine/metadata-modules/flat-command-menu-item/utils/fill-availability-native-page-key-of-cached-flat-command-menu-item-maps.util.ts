@@ -1,6 +1,8 @@
 import { isUndefined } from '@sniptt/guards';
 import { DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
+import { type FlatCommandMenuItemMaps } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item-maps.type';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 
 type CachedFlatCommandMenuItem = Omit<
@@ -11,8 +13,7 @@ type CachedFlatCommandMenuItem = Omit<
   availabilityCoreObjectName?: string | null;
 };
 
-// TODO(@thomtrp): remove with the availabilityCoreObjectName column; flat caches written before 2.72 only carry the legacy key
-export const fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem = ({
+const fillAvailabilityNativePageKey = ({
   availabilityNativePageKey,
   availabilityCoreObjectName,
   ...flatCommandMenuItem
@@ -30,3 +31,20 @@ export const fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem = ({
         : null,
   };
 };
+
+// TODO(@thomtrp): remove with the availabilityCoreObjectName column; flat caches written before 2.72 only carry the legacy key
+export const fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItemMaps = (
+  flatCommandMenuItemMaps: FlatCommandMenuItemMaps,
+): FlatCommandMenuItemMaps => ({
+  ...flatCommandMenuItemMaps,
+  byUniversalIdentifier: Object.fromEntries(
+    Object.entries(flatCommandMenuItemMaps.byUniversalIdentifier).map(
+      ([universalIdentifier, flatCommandMenuItem]) => [
+        universalIdentifier,
+        isDefined(flatCommandMenuItem)
+          ? fillAvailabilityNativePageKey(flatCommandMenuItem)
+          : flatCommandMenuItem,
+      ],
+    ),
+  ),
+});

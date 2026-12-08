@@ -54,36 +54,18 @@ const SEE_RUNS_COMMAND_MENU_ITEM: FlatCommandMenuItem = {
   universalOverrides: CLEARED_SCOPE_OVERRIDES,
 };
 
-const {
-  availabilityNativePageKey: _availabilityNativePageKey,
-  ...entryFields
-} = SEE_RUNS_COMMAND_MENU_ITEM;
-
-const ENTRY_CACHED_BEFORE_272 = JSON.parse(
-  JSON.stringify({
-    ...entryFields,
-    availabilityCoreObjectName: 'workflow',
-    overrides: {
-      [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
-        availabilityNativePageKey: null,
-        availabilityCoreObjectName: null,
-      },
-    },
-  }),
-);
-
-const restoreWorkflowsScope = (cachedEntry: FlatCommandMenuItem) => {
+const restoreWorkflowsScope = (flatCommandMenuItem: FlatCommandMenuItem) => {
   const flatCommandMenuItemMaps = createEmptyFlatEntityMaps();
 
   addFlatEntityToFlatEntityMapsThroughMutationOrThrow({
-    flatEntity: cachedEntry,
+    flatEntity: flatCommandMenuItem,
     flatEntityMapsToMutate: flatCommandMenuItemMaps,
   });
 
   return fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow({
     flatCommandMenuItemMaps,
     updateCommandMenuItemInput: {
-      id: cachedEntry.id,
+      id: flatCommandMenuItem.id,
       availabilityNativePageKey: 'workflows',
     },
     flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
@@ -100,9 +82,5 @@ describe('fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow', (
     expect(
       restoreWorkflowsScope(SEE_RUNS_COMMAND_MENU_ITEM).overrides,
     ).toBeNull();
-  });
-
-  it('should drop the scope override when the item was cached before 2.72', () => {
-    expect(restoreWorkflowsScope(ENTRY_CACHED_BEFORE_272).overrides).toBeNull();
   });
 });
