@@ -51,10 +51,10 @@ export const useAddDraftViewForFieldRelationTableWidget = (
           {
             id: v4(),
             relationTargetFieldMetadataId: null,
-            ...getCurrentRecordViewFilter(
+            ...getCurrentRecordViewFilter({
               inverseFieldMetadataId,
               relationTargetFieldMetadataId,
-            ),
+            }),
             viewId: baseSnapshot.view.id,
             viewFilterGroupId: null,
             positionInViewFilterGroup: null,

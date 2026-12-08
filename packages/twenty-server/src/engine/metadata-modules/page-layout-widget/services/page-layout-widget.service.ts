@@ -1,3 +1,4 @@
+import { v5 } from 'uuid';
 import { Injectable } from '@nestjs/common';
 
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
@@ -478,7 +479,8 @@ export class PageLayoutWidgetService {
       isDefined(relatedRecordsSourceObjectMetadataId) &&
       isDefined(fieldConfiguration)
         ? buildRelatedRecordsWidgetView({
-            widgetId: id,
+            // Concurrent switches share an ID until Edit Layout changes the widget again.
+            id: v5(existingWidget.updatedAt, id),
             sourceObjectMetadataId: relatedRecordsSourceObjectMetadataId,
             createdByUserWorkspaceId:
               getUserWorkspaceIdFromAuthContext(authContext),

@@ -3,11 +3,8 @@ import { FieldMetadataType, RelationType, ViewType } from 'twenty-shared/types';
 import {
   getCurrentRecordViewFilter,
   getDefaultRecordTableWidgetViewFields,
-  getFieldWidgetRelationFilterPath,
   isDefined,
-  isMorphRelationHead,
 } from 'twenty-shared/utils';
-import { v5 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -25,17 +22,17 @@ import {
   PageLayoutWidgetExceptionCode,
 } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
-import { findReverseJunctionTargetField } from 'src/engine/metadata-modules/page-layout-widget/utils/find-reverse-junction-target-field.util';
+import { getFlatFieldWidgetRelationTraversal } from 'src/engine/metadata-modules/page-layout-widget/utils/get-flat-field-widget-relation-traversal.util';
 
 export const buildRelatedRecordsWidgetView = ({
-  widgetId,
+  id,
   sourceObjectMetadataId,
   createdByUserWorkspaceId,
   configuration,
   flatApplication,
   ...maps
 }: {
-  widgetId: string;
+  id: string;
   sourceObjectMetadataId: string;
   createdByUserWorkspaceId?: string;
   configuration: FieldConfigurationDTO;
@@ -56,7 +53,7 @@ export const buildRelatedRecordsWidgetView = ({
       'Cannot create a related-records view without an unambiguous relation to the current record.',
       PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
     );
-  const findObject = (id: string) => {
+  const findActiveObjectOrThrow = (id: string) => {
     const object = resolveEffectiveFlatEntity({
       metadataName: 'objectMetadata',
       flatEntity: findFlatEntityByIdInFlatEntityMapsOrThrow({
@@ -79,69 +76,10 @@ export const buildRelatedRecordsWidgetView = ({
   ) {
     throw invalidRelation();
   }
-  const intermediate = findObject(source.relationTargetObjectMetadataId);
-  const inverse = findField(source.relationTargetFieldMetadataId);
-  if (!isDefined(inverse) || inverse.objectMetadataId !== intermediate.id) {
-    throw invalidRelation();
-  }
-  const intermediateFields = intermediate.fieldIds
-    .map(findField)
-    .filter(isDefined);
-  const secondHopId =
-    configuration.nestedRelationFieldMetadataId ??
-    source.settings.junctionTargetFieldId;
-  let secondHop = findField(secondHopId);
-  if (isDefined(secondHopId)) {
-    if (
-      !isDefined(secondHop) ||
-      secondHop.objectMetadataId !== intermediate.id ||
-      secondHop.type !== FieldMetadataType.RELATION
-    ) {
-      throw invalidRelation();
-    }
-  } else {
-    const reverseJunctionFields = intermediateFields.filter(
-      (field) =>
-        findReverseJunctionTargetField({
-          ownerFieldId: field.relationTargetFieldMetadataId,
-          inverseFieldId: inverse.id,
-          flatFieldMetadataMaps: maps.flatFieldMetadataMaps,
-        })?.id === field.id,
-    );
-    if (
-      reverseJunctionFields.length > 1 ||
-      (reverseJunctionFields.length === 0 &&
-        findField(intermediate.labelIdentifierFieldMetadataId)?.type ===
-          FieldMetadataType.UUID &&
-        intermediateFields.some(isMorphRelationHead))
-    ) {
-      throw invalidRelation();
-    }
-    secondHop = reverseJunctionFields[0] ?? null;
-  }
-
-  if (
-    isDefined(secondHop) &&
-    !isDefined(configuration.nestedRelationFieldMetadataId) &&
-    (!isFlatFieldMetadataOfType(secondHop, FieldMetadataType.RELATION) ||
-      secondHop.settings.relationType !== RelationType.MANY_TO_ONE)
-  ) {
-    throw invalidRelation();
-  }
-
-  const sourceInverse =
-    isDefined(secondHop) &&
-    !isDefined(configuration.nestedRelationFieldMetadataId) &&
-    isDefined(inverse.morphId)
-      ? (intermediateFields.find(
-          (field) =>
-            isMorphRelationHead(field) && field.morphId === inverse.morphId,
-        ) ?? inverse)
-      : inverse;
-  const path = getFieldWidgetRelationFilterPath({
-    sourceField: { ...source, relationTargetFieldMetadataId: sourceInverse.id },
-    sourceRelationType: source.settings.relationType,
-    secondHop,
+  const path = getFlatFieldWidgetRelationTraversal({
+    source,
+    nestedFieldMetadataId: configuration.nestedRelationFieldMetadataId,
+    ...maps,
   });
   if (
     !isDefined(path.targetObjectMetadataId) ||
@@ -151,7 +89,7 @@ export const buildRelatedRecordsWidgetView = ({
   ) {
     throw invalidRelation();
   }
-  const object = findObject(path.targetObjectMetadataId);
+  const object = findActiveObjectOrThrow(path.targetObjectMetadataId);
   const fields = findManyFlatEntityByIdInFlatEntityMaps({
     flatEntityIds: object.fieldIds,
     flatEntityMaps: maps.flatFieldMetadataMaps,
@@ -163,8 +101,6 @@ export const buildRelatedRecordsWidgetView = ({
         flatEntity: field,
       }),
     );
-  // Concurrent requests for the same widget must not create two backing views.
-  const id = v5('related-records-view', widgetId);
   const { flatViewToCreate } = fromCreateViewInputToFlatViewToCreate({
     createViewInput: {
       id,
@@ -186,10 +122,10 @@ export const buildRelatedRecordsWidgetView = ({
     },
   };
   const context = { ...maps, flatApplication, flatViewMaps };
-  const viewFields = getDefaultRecordTableWidgetViewFields(
+  const viewFields = getDefaultRecordTableWidgetViewFields({
     fields,
-    object.labelIdentifierFieldMetadataId,
-  ).map((field) =>
+    labelIdentifierFieldMetadataId: object.labelIdentifierFieldMetadataId,
+  }).map((field) =>
     fromCreateViewFieldInputToFlatViewFieldToCreate({
       ...context,
       createViewFieldInput: { ...field, viewId: id },
@@ -199,10 +135,10 @@ export const buildRelatedRecordsWidgetView = ({
     ...context,
     createViewFilterInput: {
       viewId: id,
-      ...getCurrentRecordViewFilter(
-        path.inverseFieldMetadataId,
-        path.relationTargetFieldMetadataId,
-      ),
+      ...getCurrentRecordViewFilter({
+        inverseFieldMetadataId: path.inverseFieldMetadataId,
+        relationTargetFieldMetadataId: path.relationTargetFieldMetadataId,
+      }),
     },
   });
   return {

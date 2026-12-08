@@ -1,26 +1,29 @@
+import { DEFAULT_VIEW_FIELD_SIZE } from '@/constants/DefaultViewFieldSize';
 import { filterFieldsForRecordTableViewCreation } from '@/utils/views/filterFieldsForRecordTableViewCreation';
 import { sortFieldsByRelevanceForRecordTableWidget } from '@/utils/views/sortFieldsByRelevanceForRecordTableWidget';
 import { type FieldMetadataType } from '@/types';
 
-const DEFAULT_VIEW_FIELD_SIZE = 180;
 const INITIAL_VISIBLE_FIELDS_COUNT_IN_WIDGET = 6;
 
-export const getDefaultRecordTableWidgetViewFields = (
+export const getDefaultRecordTableWidgetViewFields = ({
+  fields,
+  labelIdentifierFieldMetadataId,
+}: {
   fields: {
     id: string;
     type: FieldMetadataType;
     isActive?: boolean | null;
     isSystem?: boolean | null;
     settings?: object | null;
-  }[],
-  labelIdentifierFieldMetadataId: string | null,
-) =>
+  }[];
+  labelIdentifierFieldMetadataId: string | null;
+}) =>
   fields
     .filter((field) =>
-      filterFieldsForRecordTableViewCreation(
+      filterFieldsForRecordTableViewCreation({
         field,
         labelIdentifierFieldMetadataId,
-      ),
+      }),
     )
     .sort(
       sortFieldsByRelevanceForRecordTableWidget(labelIdentifierFieldMetadataId),

@@ -1,5 +1,5 @@
 import omit from 'lodash.omit';
-import { msg } from '@lingui/core/macro';
+import { msg, t } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
 import { WIDGET_TYPE_TO_RELATION_FIELD_NAME } from 'twenty-shared/constants';
 import {
@@ -19,6 +19,7 @@ import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-fiel
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
+import { getFlatFieldWidgetRelationTraversal } from 'src/engine/metadata-modules/page-layout-widget/utils/get-flat-field-widget-relation-traversal.util';
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-inline-editing-setting.util';
 import { isWidgetCurrentRecordFilter } from 'src/engine/metadata-modules/page-layout/tools/utils/is-widget-current-record-filter.util';
@@ -289,24 +290,43 @@ export class PageLayoutToolService {
   }): Promise<void> {
     if (!isDefined(view)) {
       throw buildInvalidDisplaySettingsException(
-        'No related-records view is available for this widget. Choose a Table layout in Edit Layout.',
+        t`No related-records view is available for this widget. Choose a Table layout in Edit Layout.`,
       );
     }
     if (fieldConfiguration.fieldDisplayMode === FieldDisplayMode.TABLE) {
       return;
     }
 
-    const { flatFieldMetadataMaps, flatViewFilterMaps } =
+    const {
+      flatFieldMetadataMaps,
+      flatViewFilterMaps,
+      flatObjectMetadataMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatFieldMetadataMaps', 'flatViewFilterMaps'],
+          flatMapsKeys: [
+            'flatFieldMetadataMaps',
+            'flatViewFilterMaps',
+            'flatObjectMetadataMaps',
+          ],
         },
       );
     const field = findActiveFlatFieldMetadataById(
       fieldConfiguration.fieldMetadataId,
       flatFieldMetadataMaps,
     );
+    const path =
+      isDefined(field) &&
+      isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION)
+        ? getFlatFieldWidgetRelationTraversal({
+            source: field,
+            nestedFieldMetadataId:
+              fieldConfiguration.nestedRelationFieldMetadataId,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+          })
+        : undefined;
     const filters = findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityIds: view.viewFilterIds,
       flatEntityMaps: flatViewFilterMaps,
@@ -314,7 +334,7 @@ export class PageLayoutToolService {
     if (
       !isRecordTableWidgetViewType(view.type) ||
       !isDefined(field) ||
-      !isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION) ||
+      !isDefined(path) ||
       !filters.some((filter) =>
         isWidgetCurrentRecordFilter({
           filter,
@@ -322,7 +342,7 @@ export class PageLayoutToolService {
           nestedFieldMetadataId:
             fieldConfiguration.nestedRelationFieldMetadataId,
           viewObjectMetadataId: view.objectMetadataId,
-          flatFieldMetadataMaps,
+          path,
         }),
       )
     ) {

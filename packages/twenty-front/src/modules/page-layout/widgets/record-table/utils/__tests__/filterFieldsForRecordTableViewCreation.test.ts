@@ -23,43 +23,46 @@ describe('filterFieldsForRecordTableViewCreation', () => {
 
   it('should include active non-system fields', () => {
     expect(
-      filterFieldsForRecordTableViewCreation(
-        nonSystemField,
+      filterFieldsForRecordTableViewCreation({
+        field: nonSystemField,
         labelIdentifierFieldMetadataId,
-      ),
+      }),
     ).toBe(true);
   });
 
   it('should exclude inactive fields', () => {
     expect(
-      filterFieldsForRecordTableViewCreation(
-        { ...nonSystemField, isActive: false },
+      filterFieldsForRecordTableViewCreation({
+        field: { ...nonSystemField, isActive: false },
         labelIdentifierFieldMetadataId,
-      ),
+      }),
     ).toBe(false);
   });
 
   it('should exclude system fields that are not the label identifier', () => {
     expect(
-      filterFieldsForRecordTableViewCreation(
-        systemField,
+      filterFieldsForRecordTableViewCreation({
+        field: systemField,
         labelIdentifierFieldMetadataId,
-      ),
+      }),
     ).toBe(false);
   });
 
   it('should include system fields when they are the label identifier', () => {
     expect(
-      filterFieldsForRecordTableViewCreation(systemField, systemField.id),
+      filterFieldsForRecordTableViewCreation({
+        field: systemField,
+        labelIdentifierFieldMetadataId: systemField.id,
+      }),
     ).toBe(true);
   });
 
   it('should include hidden system fields when they are the label identifier', () => {
     expect(
-      filterFieldsForRecordTableViewCreation(
-        hiddenSystemField,
-        hiddenSystemField.id,
-      ),
+      filterFieldsForRecordTableViewCreation({
+        field: hiddenSystemField,
+        labelIdentifierFieldMetadataId: hiddenSystemField.id,
+      }),
     ).toBe(true);
   });
 });

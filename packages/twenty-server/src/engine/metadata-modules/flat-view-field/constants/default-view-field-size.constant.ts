@@ -1,1 +1,1 @@
-export const DEFAULT_VIEW_FIELD_SIZE = 180;
+export { DEFAULT_VIEW_FIELD_SIZE } from 'twenty-shared/constants';

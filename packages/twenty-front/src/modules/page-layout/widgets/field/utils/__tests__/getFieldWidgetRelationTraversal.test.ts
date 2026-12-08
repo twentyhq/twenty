@@ -119,6 +119,28 @@ describe('getFieldWidgetRelationTraversal', () => {
     );
   });
 
+  it('rejects a polymorphic target but supports the reverse path to Notes', () => {
+    const note = getMockObjectMetadataItemOrThrow('note');
+    const noteTargets = note.fields.find(
+      (field) => field.name === 'noteTargets',
+    );
+    const companyTargets = companyObjectMetadataItem.fields.find(
+      (field) => field.name === 'noteTargets',
+    );
+    expect(
+      getFieldWidgetRelationTraversal({
+        sourceFieldMetadataItem: noteTargets,
+        objectMetadataItems,
+      }).targetObjectMetadataId,
+    ).toBeUndefined();
+    expect(
+      getFieldWidgetRelationTraversal({
+        sourceFieldMetadataItem: companyTargets,
+        objectMetadataItems,
+      }).targetObjectMetadataId,
+    ).toBe(note.id);
+  });
+
   it('should return an empty traversal without a source field', () => {
     expect(
       getFieldWidgetRelationTraversal({

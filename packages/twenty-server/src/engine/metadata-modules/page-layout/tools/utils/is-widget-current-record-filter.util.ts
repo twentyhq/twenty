@@ -1,23 +1,19 @@
-import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
+import { ViewFilterOperand } from 'twenty-shared/types';
 import {
-  getFieldWidgetRelationFilterPath,
+  type getFieldWidgetRelationFilterPath,
   isCurrentRecordViewFilter,
   isDefined,
-  isMorphRelationHead,
 } from 'twenty-shared/utils';
 
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { findReverseJunctionTargetField } from 'src/engine/metadata-modules/page-layout-widget/utils/find-reverse-junction-target-field.util';
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
-import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
 
 export const isWidgetCurrentRecordFilter = ({
   filter,
   sourceField,
   nestedFieldMetadataId,
   viewObjectMetadataId,
-  flatFieldMetadataMaps,
+  path,
 }: {
   filter: Pick<
     FlatViewFilter,
@@ -29,14 +25,12 @@ export const isWidgetCurrentRecordFilter = ({
     | 'value'
   >;
   sourceField: Pick<
-    FlatFieldMetadata<FieldMetadataType.RELATION>,
-    | 'relationTargetFieldMetadataId'
-    | 'relationTargetObjectMetadataId'
-    | 'settings'
+    FlatFieldMetadata,
+    'relationTargetFieldMetadataId' | 'relationTargetObjectMetadataId'
   >;
   nestedFieldMetadataId?: string | null;
   viewObjectMetadataId: string;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  path: ReturnType<typeof getFieldWidgetRelationFilterPath>;
 }) => {
   if (
     !isDefined(sourceField.relationTargetFieldMetadataId) ||
@@ -51,68 +45,23 @@ export const isWidgetCurrentRecordFilter = ({
     return false;
   }
 
-  const findField = (id: string | null | undefined) =>
-    findActiveFlatFieldMetadataById(id, flatFieldMetadataMaps);
-  let sourceInverseId = sourceField.relationTargetFieldMetadataId;
-  let secondHopId =
-    nestedFieldMetadataId ?? sourceField.settings.junctionTargetFieldId;
-
-  // On a reverse junction the filter's first field owns the junction setting.
+  // Older widgets can show the junction rows directly.
   if (
-    !isDefined(secondHopId) &&
-    isDefined(filter.relationTargetFieldMetadataId)
-  ) {
-    const target = findReverseJunctionTargetField({
-      ownerFieldId: filter.fieldMetadataId,
-      inverseFieldId: sourceInverseId,
-      flatFieldMetadataMaps,
-    });
-    if (!isDefined(target)) {
-      return false;
-    }
-
-    secondHopId = target.id;
-  }
-
-  if (isDefined(secondHopId) && !isDefined(nestedFieldMetadataId)) {
-    // Edit Layout can save the morph head while the relation points to a physical member.
-    const filterSource = findField(filter.relationTargetFieldMetadataId);
-    if (
-      isDefined(filterSource) &&
-      isMorphRelationHead(filterSource) &&
-      filterSource.morphId === findField(sourceInverseId)?.morphId
-    ) {
-      sourceInverseId = filterSource.id;
-    }
-  }
-
-  const secondHop = findField(secondHopId);
-  if (
-    isDefined(secondHopId) &&
-    (secondHop?.type !== FieldMetadataType.RELATION ||
-      secondHop.objectMetadataId !== sourceField.relationTargetObjectMetadataId)
-  ) {
-    return false;
-  }
-
-  // Older views list the junction records directly through the source field.
-  const usesDirectJunctionView =
     !isDefined(nestedFieldMetadataId) &&
     viewObjectMetadataId === sourceField.relationTargetObjectMetadataId &&
-    !isDefined(filter.relationTargetFieldMetadataId);
-  const path = getFieldWidgetRelationFilterPath({
-    sourceField: {
-      relationTargetObjectMetadataId:
-        sourceField.relationTargetObjectMetadataId,
-      relationTargetFieldMetadataId: sourceInverseId,
-    },
-    sourceRelationType: sourceField.settings.relationType,
-    secondHop: usesDirectJunctionView ? null : secondHop,
-  });
-
+    !isDefined(filter.relationTargetFieldMetadataId) &&
+    filter.fieldMetadataId === sourceField.relationTargetFieldMetadataId
+  ) {
+    return true;
+  }
   return (
     viewObjectMetadataId === path.targetObjectMetadataId &&
     filter.fieldMetadataId === path.inverseFieldMetadataId &&
-    filter.relationTargetFieldMetadataId === path.relationTargetFieldMetadataId
+    (filter.relationTargetFieldMetadataId ===
+      path.relationTargetFieldMetadataId ||
+      (isDefined(path.relationTargetFieldMetadataId) &&
+        !isDefined(nestedFieldMetadataId) &&
+        filter.relationTargetFieldMetadataId ===
+          sourceField.relationTargetFieldMetadataId))
   );
 };

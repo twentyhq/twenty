@@ -333,6 +333,20 @@ export { getUniqueConstraintsFields } from './indexMetadata/getUniqueConstraints
 export { isAutoSelectModelId } from './isAutoSelectModelId';
 export { isFieldValueRestricted } from './isFieldValueRestricted';
 export { fastDeepEqual } from './json/fast-deep-equal';
+export { doesFieldMetadataItemMatchFieldMetadataId } from './junction/doesFieldMetadataItemMatchFieldMetadataId';
+export { findFieldMetadataItemByFieldMetadataId } from './junction/findFieldMetadataItemByFieldMetadataId';
+export { getFieldRelations } from './junction/getFieldRelations';
+export { getJunctionConfig } from './junction/getJunctionConfig';
+export { hasJunctionTargetFieldId } from './junction/hasJunctionTargetFieldId';
+export { isValidJunctionTargetField } from './junction/isValidJunctionTargetField';
+export type {
+  JunctionRelation,
+  JunctionField,
+  JunctionObject,
+  JunctionConfig,
+} from './junction/JunctionMetadata';
+export { resolveJunctionConfig } from './junction/resolveJunctionConfig';
+export { resolveReverseJunctionConfig } from './junction/resolveReverseJunctionConfig';
 export { getAppPath } from './navigation/getAppPath';
 export { getSettingsPath } from './navigation/getSettingsPath';
 export { isBuiltInSectionKey } from './navigation/isBuiltInSectionKey';
@@ -511,6 +525,7 @@ export { getCurrentRecordViewFilter } from './views/getCurrentRecordViewFilter';
 export { getDefaultRecordTableWidgetViewFields } from './views/getDefaultRecordTableWidgetViewFields';
 export { getFieldWidgetDisplayModeConfig } from './views/getFieldWidgetDisplayModeConfig';
 export { getFieldWidgetRelationFilterPath } from './views/getFieldWidgetRelationFilterPath';
+export { getFieldWidgetRelationTraversal } from './views/getFieldWidgetRelationTraversal';
 export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';
 export type { RecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getRecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';

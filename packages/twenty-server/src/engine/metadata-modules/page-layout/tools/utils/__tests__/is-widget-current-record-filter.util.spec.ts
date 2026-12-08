@@ -1,12 +1,4 @@
-import {
-  FieldMetadataType,
-  RelationType,
-  ViewFilterOperand,
-} from 'twenty-shared/types';
-
-import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
-import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
-import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { ViewFilterOperand } from 'twenty-shared/types';
 import { isWidgetCurrentRecordFilter } from 'src/engine/metadata-modules/page-layout/tools/utils/is-widget-current-record-filter.util';
 
 const currentRecord = { isCurrentRecordSelected: true, selectedRecordIds: [] };
@@ -22,21 +14,8 @@ const filter = {
 const sourceField = {
   relationTargetObjectMetadataId: 'person',
   relationTargetFieldMetadataId: 'company',
-  settings: { relationType: RelationType.ONE_TO_MANY },
 };
 
-const opportunitiesField = getFlatFieldMetadataMock({
-  id: 'opportunities',
-  universalIdentifier: 'opportunities',
-  objectMetadataId: 'person',
-  type: FieldMetadataType.RELATION,
-  relationTargetObjectMetadataId: 'opportunity',
-  relationTargetFieldMetadataId: 'pointOfContact',
-});
-const flatFieldMetadataMaps = addAllFlatEntitiesToFlatEntityMaps({
-  flatEntities: [opportunitiesField],
-  flatEntityMaps: createEmptyFlatEntityMaps(),
-});
 const nestedFilter = {
   ...filter,
   fieldMetadataId: 'pointOfContact',
@@ -44,8 +23,12 @@ const nestedFilter = {
 };
 const nestedWidget = {
   sourceField,
-  flatFieldMetadataMaps,
-  nestedFieldMetadataId: opportunitiesField.id,
+  path: {
+    targetObjectMetadataId: 'opportunity',
+    inverseFieldMetadataId: 'pointOfContact',
+    relationTargetFieldMetadataId: 'company',
+  },
+  nestedFieldMetadataId: 'opportunities',
   viewObjectMetadataId: 'opportunity',
 };
 
@@ -73,26 +56,14 @@ describe('isWidgetCurrentRecordFilter', () => {
     expect(
       isWidgetCurrentRecordFilter({
         ...nestedWidget,
-        sourceField: {
-          ...sourceField,
-          settings: { relationType: RelationType.MANY_TO_ONE },
-        },
+        path: { ...nestedWidget.path, relationTargetFieldMetadataId: null },
         filter: { ...nestedFilter, relationTargetFieldMetadataId: null },
       }),
     ).toBe(true);
   });
 
   it('accepts a view of the junction target or the junction records themselves', () => {
-    const junctionWidget = {
-      sourceField: {
-        ...sourceField,
-        settings: {
-          ...sourceField.settings,
-          junctionTargetFieldId: opportunitiesField.id,
-        },
-      },
-      flatFieldMetadataMaps,
-    };
+    const junctionWidget = { sourceField, path: nestedWidget.path };
     expect(
       isWidgetCurrentRecordFilter({
         ...junctionWidget,
@@ -109,52 +80,24 @@ describe('isWidgetCurrentRecordFilter', () => {
     ).toBe(true);
   });
 
-  it.each([
-    ['company', 'company', true],
-    ['otherMember', 'morphHead', true],
-    ['otherMember', 'otherMember', false],
-    ['unrelated', 'company', false],
-  ] as const)(
-    'checks the reverse junction owner %s and saved field %s',
-    (marker, savedField, expected) => {
-      const owner = getFlatFieldMetadataMock({
-        id: nestedFilter.fieldMetadataId,
-        universalIdentifier: nestedFilter.fieldMetadataId,
-        objectMetadataId: nestedWidget.viewObjectMetadataId,
-        type: FieldMetadataType.RELATION,
-        settings: {
-          relationType: RelationType.ONE_TO_MANY,
-          junctionTargetFieldId: marker,
-        },
-        relationTargetFieldMetadataId: opportunitiesField.id,
-        relationTargetObjectMetadataId:
-          sourceField.relationTargetObjectMetadataId,
-      });
-      const morphFields = ['company', 'morphHead', 'otherMember'].map((id) =>
-        getFlatFieldMetadataMock({
-          id,
-          universalIdentifier: id,
-          morphId: 'morphHead',
-          objectMetadataId: sourceField.relationTargetObjectMetadataId,
-          type: FieldMetadataType.MORPH_RELATION,
-        }),
-      );
+  it('recognizes the saved morph head or the physical inverse of the configured relation', () => {
+    const widget = {
+      sourceField,
+      path: {
+        ...nestedWidget.path,
+        relationTargetFieldMetadataId: 'morphHead',
+      },
+      viewObjectMetadataId: 'opportunity',
+    };
+    for (const id of ['morphHead', 'company', 'unrelated']) {
       expect(
         isWidgetCurrentRecordFilter({
-          sourceField,
-          viewObjectMetadataId: nestedWidget.viewObjectMetadataId,
-          flatFieldMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
-            flatEntities: [owner, ...morphFields],
-            flatEntityMaps: flatFieldMetadataMaps,
-          }),
-          filter: {
-            ...nestedFilter,
-            relationTargetFieldMetadataId: savedField,
-          },
+          ...widget,
+          filter: { ...nestedFilter, relationTargetFieldMetadataId: id },
         }),
-      ).toBe(expected);
-    },
-  );
+      ).toBe(id !== 'unrelated');
+    }
+  });
 
   it.each([
     { operand: ViewFilterOperand.IS_NOT },
@@ -169,7 +112,11 @@ describe('isWidgetCurrentRecordFilter', () => {
       isWidgetCurrentRecordFilter({
         filter: { ...filter, ...change },
         sourceField,
-        flatFieldMetadataMaps,
+        path: {
+          targetObjectMetadataId: 'person',
+          inverseFieldMetadataId: 'company',
+          relationTargetFieldMetadataId: null,
+        },
         viewObjectMetadataId: 'person',
       }),
     ).toBe(false);

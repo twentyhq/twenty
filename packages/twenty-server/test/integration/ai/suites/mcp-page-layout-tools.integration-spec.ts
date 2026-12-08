@@ -22,6 +22,7 @@ import {
   ViewType,
   WidgetType,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
 import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layout-tab/entities/page-layout-tab.entity';
@@ -196,7 +197,7 @@ describe('MCP page layout tools (integration)', () => {
       });
     }
     await destroyOneView({ expectToFail: false, viewId });
-    if (createdViewId) {
+    if (isDefined(createdViewId)) {
       await destroyOneView({ expectToFail: false, viewId: createdViewId });
     }
     await destroyOnePageLayoutTab({
@@ -572,6 +573,73 @@ describe('MCP page layout tools (integration)', () => {
     expect(await readFilters()).toEqual([scope]);
   });
 
+  it('creates a new scoped view after Edit Layout changes the relation', async () => {
+    const company = await findObjectMetadataIdByName('company');
+    const people = await findFieldMetadataIdByName({
+      objectMetadataId: company,
+      fieldName: 'people',
+    });
+    const opportunities = await findFieldMetadataIdByName({
+      objectMetadataId: company,
+      fieldName: 'opportunities',
+    });
+    const widgetId = await createFieldWidget({
+      title: NAME_PREFIX + ' changing relation',
+      row: 3,
+      fieldMetadataId: people,
+      fieldDisplayMode: FieldDisplayMode.CARD,
+    });
+    const views = new Set<string>();
+    try {
+      for (const [fieldMetadataId, target] of [
+        [people, 'person'],
+        [opportunities, 'opportunity'],
+        [people, 'person'],
+      ] as const) {
+        await updateOnePageLayoutWidget({
+          expectToFail: false,
+          input: {
+            id: widgetId,
+            configuration: {
+              configurationType: WidgetConfigurationType.FIELD,
+              fieldDisplayMode: FieldDisplayMode.CARD,
+              fieldMetadataId,
+            },
+          },
+        });
+        const { configuration } = await runPageLayoutTool<{
+          configuration: { viewId: string };
+        }>({
+          toolName: 'update_page_layout_widget',
+          toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
+        });
+        views.add(configuration.viewId);
+        const objectMetadataId = await findObjectMetadataIdByName(target);
+        const { data } = await findViewFilters({
+          viewId: configuration.viewId,
+          expectToFail: false,
+          gqlFields: 'fieldMetadataId',
+        });
+        expect(data.getViewFilters).toEqual([
+          {
+            fieldMetadataId: await findFieldMetadataIdByName({
+              objectMetadataId,
+              fieldName: 'company',
+            }),
+          },
+        ]);
+      }
+    } finally {
+      await destroyOnePageLayoutWidget({
+        expectToFail: false,
+        input: { id: widgetId },
+      });
+      for (const viewId of views) {
+        await destroyOneView({ expectToFail: false, viewId });
+      }
+    }
+  });
+
   it.each([
     {
       source: 'people',
@@ -599,7 +667,13 @@ describe('MCP page layout tools (integration)', () => {
       throughObject,
       throughField,
     }) => {
-      const fieldId = async (object: string, fieldName: string) =>
+      const fieldId = async ({
+        object,
+        fieldName,
+      }: {
+        object: string;
+        fieldName: string;
+      }) =>
         findFieldMetadataIdByName({
           objectMetadataId: await findObjectMetadataIdByName(object),
           fieldName,
@@ -607,9 +681,12 @@ describe('MCP page layout tools (integration)', () => {
       const widgetId = await createFieldWidget({
         title: NAME_PREFIX + ' ' + source,
         row: 3,
-        fieldMetadataId: await fieldId('company', source),
+        fieldMetadataId: await fieldId({
+          object: 'company',
+          fieldName: source,
+        }),
         nestedRelationFieldMetadataId: nested
-          ? await fieldId('person', nested)
+          ? await fieldId({ object: 'person', fieldName: nested })
           : undefined,
         fieldDisplayMode: FieldDisplayMode.TABLE,
       });
@@ -629,11 +706,14 @@ describe('MCP page layout tools (integration)', () => {
         });
         expect(data.getViewFilters).toEqual([
           {
-            fieldMetadataId: await fieldId(target, filterField),
-            relationTargetFieldMetadataId: await fieldId(
-              throughObject,
-              throughField,
-            ),
+            fieldMetadataId: await fieldId({
+              object: target,
+              fieldName: filterField,
+            }),
+            relationTargetFieldMetadataId: await fieldId({
+              object: throughObject,
+              fieldName: throughField,
+            }),
           },
         ]);
       } finally {
@@ -641,7 +721,7 @@ describe('MCP page layout tools (integration)', () => {
           expectToFail: false,
           input: { id: widgetId },
         });
-        if (newViewId) {
+        if (isDefined(newViewId)) {
           await destroyOneView({ expectToFail: false, viewId: newViewId });
         }
       }

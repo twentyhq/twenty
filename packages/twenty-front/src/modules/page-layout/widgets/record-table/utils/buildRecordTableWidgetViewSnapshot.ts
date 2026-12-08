@@ -26,8 +26,11 @@ export const buildRecordTableWidgetViewSnapshot = (
   };
 
   const flatViewFields: FlatViewField[] = getDefaultRecordTableWidgetViewFields(
-    objectMetadataItem.fields,
-    objectMetadataItem.labelIdentifierFieldMetadataId,
+    {
+      fields: objectMetadataItem.fields,
+      labelIdentifierFieldMetadataId:
+        objectMetadataItem.labelIdentifierFieldMetadataId,
+    },
   ).map((field) => ({
     ...field,
     id: v4(),
