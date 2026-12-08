@@ -1,3 +1,4 @@
+import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -9,7 +10,7 @@ import { createStore } from 'jotai';
 import { ContextStorePageType } from 'twenty-shared/types';
 
 describe('targetRecordInRecordListHoveredRowContextStore', () => {
-  it('should target the record alone in the hovered row scope, on the object and view of the list', () => {
+  it('should target the record alone in the hovered row scope, on the object, native page and view of the list', () => {
     const store = createStore();
     const recordListInstanceKey = { instanceId: 'record-list' };
     const hoveredRowInstanceKey = {
@@ -21,6 +22,12 @@ describe('targetRecordInRecordListHoveredRowContextStore', () => {
         recordListInstanceKey,
       ),
       'object-metadata-item-id',
+    );
+    store.set(
+      contextStoreCurrentNativePageKeyComponentState.atomFamily(
+        recordListInstanceKey,
+      ),
+      'workflows',
     );
     store.set(
       contextStoreCurrentViewIdComponentState.atomFamily(recordListInstanceKey),
@@ -46,6 +53,13 @@ describe('targetRecordInRecordListHoveredRowContextStore', () => {
         ),
       ),
     ).toBe('object-metadata-item-id');
+    expect(
+      store.get(
+        contextStoreCurrentNativePageKeyComponentState.atomFamily(
+          hoveredRowInstanceKey,
+        ),
+      ),
+    ).toBe('workflows');
     expect(
       store.get(
         contextStoreCurrentViewIdComponentState.atomFamily(
