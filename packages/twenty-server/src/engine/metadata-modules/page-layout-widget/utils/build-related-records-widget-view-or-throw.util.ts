@@ -15,8 +15,10 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { isMorphRelationTargetFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-relation-target-flat-field-metadata.util';
+import { resolveRelationFromFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/resolve-relation-from-flat-field-metadata.util';
 import { fromCreateViewFieldInputToFlatViewFieldToCreate } from 'src/engine/metadata-modules/flat-view-field/utils/from-create-view-field-input-to-flat-view-field-to-create.util';
 import { fromCreateViewFilterInputToFlatViewFilterToCreate } from 'src/engine/metadata-modules/flat-view-filter/utils/from-create-view-filter-input-to-flat-view-filter-to-create.util';
 import { fromCreateViewInputToFlatViewToCreate } from 'src/engine/metadata-modules/flat-view/utils/from-create-view-input-to-flat-view-to-create.util';
@@ -76,19 +78,37 @@ export const buildRelatedRecordsWidgetViewOrThrow = ({
     secondHopFieldId,
     flatFieldMetadataMaps,
   );
+  const secondHopRelationField =
+    isDefined(secondHopField) &&
+    isFlatFieldMetadataOfType(secondHopField, FieldMetadataType.RELATION)
+      ? secondHopField
+      : undefined;
 
-  if (
-    isDefined(secondHopFieldId) &&
-    (!isDefined(secondHopField) ||
-      !isFlatFieldMetadataOfType(secondHopField, FieldMetadataType.RELATION))
-  ) {
+  if (isDefined(secondHopFieldId) && !isDefined(secondHopRelationField)) {
     throw buildUnsupportedFieldException();
   }
 
+  const getRelationHop = (
+    field: FlatFieldMetadata<FieldMetadataType.RELATION>,
+  ) => {
+    const relation = resolveRelationFromFlatFieldMetadata({
+      sourceFlatFieldMetadata: field,
+      flatFieldMetadataMaps,
+      flatObjectMetadataMaps,
+    });
+
+    return {
+      relationTargetObjectMetadataId: relation?.targetObjectMetadata.id,
+      relationTargetFieldMetadataId: relation?.targetFieldMetadata.id,
+    };
+  };
+
   const path = getFieldWidgetRelationFilterPath({
-    sourceField,
+    sourceField: getRelationHop(sourceField),
     sourceRelationType: sourceField.settings.relationType,
-    secondHop: secondHopField,
+    secondHop: isDefined(secondHopRelationField)
+      ? getRelationHop(secondHopRelationField)
+      : undefined,
   });
   const targetFlatObjectMetadata = isDefined(path.targetObjectMetadataId)
     ? findFlatEntityByIdInFlatEntityMaps({

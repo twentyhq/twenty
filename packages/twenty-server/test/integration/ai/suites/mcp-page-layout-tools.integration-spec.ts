@@ -25,6 +25,7 @@ import {
 import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
+import { type FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
 import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layout-tab/entities/page-layout-tab.entity';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -532,6 +533,49 @@ describe('MCP page layout tools (integration)', () => {
       }
     },
   );
+
+  it('scopes a view through a morph relation with the field Edit Layout uses', async () => {
+    const widgetId = await createFieldWidget({
+      title: `${NAME_PREFIX} attachments without view`,
+      row: 3,
+      fieldMetadataId: await findFieldMetadataIdByName({
+        objectMetadataId: companyObjectMetadataId,
+        fieldName: 'attachments',
+      }),
+      fieldDisplayMode: FieldDisplayMode.CARD,
+    });
+    let createdViewId: string | undefined;
+
+    try {
+      const { configuration } = await runPageLayoutTool<{
+        configuration: { viewId: string };
+      }>({
+        toolName: 'update_page_layout_widget',
+        toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
+      });
+      createdViewId = configuration.viewId;
+      const { data } = await findViewFilters({
+        viewId: createdViewId,
+        expectToFail: false,
+        gqlFields: 'fieldMetadataId',
+      });
+      const filterField = await getAppProviderByClassName<DataSource>(
+        'DataSource',
+      )
+        .getRepository<FieldMetadataEntity>('FieldMetadataEntity')
+        .findOneByOrFail({ id: data.getViewFilters[0].fieldMetadataId });
+
+      expect(filterField.morphId).toBe(filterField.universalIdentifier);
+    } finally {
+      await destroyOnePageLayoutWidget({
+        expectToFail: false,
+        input: { id: widgetId },
+      });
+      if (isDefined(createdViewId)) {
+        await destroyOneView({ expectToFail: false, viewId: createdViewId });
+      }
+    }
+  });
 
   it('creates no view when the widget update is rejected', async () => {
     const opportunityObjectMetadataId =
