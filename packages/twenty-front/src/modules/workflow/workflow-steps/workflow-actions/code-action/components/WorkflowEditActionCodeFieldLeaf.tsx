@@ -10,7 +10,9 @@ import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/c
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { WorkflowCodeFieldsDynamicEnumDefaultValueEffect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumDefaultValueEffect';
 import { WorkflowCodeFieldsDynamicEnumOptionsEffect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect';
+import { workflowCodeFieldsDynamicEnumDefaultValueFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumDefaultValueFamilyState';
 import { workflowCodeFieldsDynamicEnumOptionsFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumOptionsFamilyState';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
@@ -28,7 +30,7 @@ import {
   isStandaloneVariableString,
 } from 'twenty-shared/workflow';
 import { useLingui } from '@lingui/react/macro';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
 type WorkflowEditActionCodeFieldLeafProps = {
   label: string;
@@ -64,6 +66,29 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     workflowCodeFieldsDynamicEnumOptionsFamilyState,
     instanceId,
   );
+
+  const workflowCodeFieldsDynamicEnumDefaultValue = useAtomFamilyStateValue(
+    workflowCodeFieldsDynamicEnumDefaultValueFamilyState,
+    instanceId,
+  );
+
+  const isInputValueEmpty = !isDefined(inputValue) || inputValue === '';
+
+  // A value emptied by hand stays empty, so only a field that opens empty gets the default, once
+  const [canApplyDynamicEnumDefaultValue] = useState(isInputValueEmpty);
+  const [appliedDynamicEnumDefaultValue, setAppliedDynamicEnumDefaultValue] =
+    useState<string>();
+
+  const shouldApplyDynamicEnumDefaultValue =
+    canApplyDynamicEnumDefaultValue &&
+    !isDefined(appliedDynamicEnumDefaultValue) &&
+    isInputValueEmpty &&
+    readonly !== true;
+
+  const handleDynamicEnumDefaultValueApply = (defaultValue: string) => {
+    setAppliedDynamicEnumDefaultValue(defaultValue);
+    onChange(defaultValue);
+  };
 
   const dynamicEnumOptionsEffect = isNonEmptyString(
     optionsLogicFunctionUniversalIdentifier,
@@ -198,14 +223,25 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     return (
       <>
         {dynamicEnumOptionsEffect}
+        {shouldApplyDynamicEnumDefaultValue &&
+          isDefined(workflowCodeFieldsDynamicEnumDefaultValue) && (
+            <WorkflowCodeFieldsDynamicEnumDefaultValueEffect
+              defaultValue={workflowCodeFieldsDynamicEnumDefaultValue}
+              onApply={handleDynamicEnumDefaultValueApply}
+            />
+          )}
         <FormSelectFieldInput
+          // The select keeps its own value, so it remounts to show the applied default
+          key={appliedDynamicEnumDefaultValue}
           label={label}
           defaultValue={
-            !isDefined(inputValue)
-              ? undefined
-              : isString(inputValue)
-                ? inputValue
-                : String(inputValue)
+            isDefined(appliedDynamicEnumDefaultValue)
+              ? appliedDynamicEnumDefaultValue
+              : !isDefined(inputValue)
+                ? undefined
+                : isString(inputValue)
+                  ? inputValue
+                  : String(inputValue)
           }
           readonly={readonly}
           onChange={onChange}

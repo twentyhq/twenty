@@ -7,15 +7,18 @@ import { findOwnLinkedinConnections } from 'src/logic-functions/utils/find-own-l
 export const linkedinListAccountOptionsHandler = async (
   _input: Record<string, unknown>,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
-): Promise<{ value: string; label: string }[]> => {
+): Promise<{ value: string; label: string; isDefault?: true }[]> => {
   const { connections } = await findOwnLinkedinConnections({ context });
 
-  return connections
-    .filter((connection) => connection.scope === 'USER')
-    .map((connection) => ({
-      value: connection.id,
-      label: connection.name,
-    }));
+  const personalConnections = connections.filter(
+    (connection) => connection.scope === 'USER',
+  );
+
+  return personalConnections.map((connection) => ({
+    value: connection.id,
+    label: connection.name,
+    ...(personalConnections.length === 1 ? { isDefault: true as const } : {}),
+  }));
 };
 
 export default defineLogicFunction({

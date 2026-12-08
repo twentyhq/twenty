@@ -24,16 +24,16 @@ describe('linkedinListAccountOptionsHandler', () => {
     mocks.listConnections.mockResolvedValue([CONNECTION]);
   });
 
-  it('returns account names and IDs without connection credentials', async () => {
+  it('returns the only account as the default, without connection credentials', async () => {
     expect(await linkedinListAccountOptionsHandler({}, CONTEXT)).toEqual([
-      { value: 'my-account', label: 'Ada LinkedIn' },
+      { value: 'my-account', label: 'Ada LinkedIn', isDefault: true },
     ]);
     expect(mocks.listConnections).toHaveBeenCalledExactlyOnceWith({
       providerName: 'linkedin',
     });
   });
 
-  it('lists all personal accounts of the editing member in name order', async () => {
+  it('lists all personal accounts of the editing member in name order, without a default', async () => {
     mocks.listConnections.mockResolvedValue([
       { ...CONNECTION, id: 'second-account', name: 'Work LinkedIn' },
       { ...CONNECTION, id: 'other-member', userWorkspaceId: 'grace-member' },
@@ -53,7 +53,9 @@ describe('linkedinListAccountOptionsHandler', () => {
         { userWorkspaceId: 'grace-member', connectedAccountId: 'other-member' },
         CONTEXT,
       ),
-    ).toEqual([{ value: 'my-account', label: 'Ada LinkedIn' }]);
+    ).toEqual([
+      { value: 'my-account', label: 'Ada LinkedIn', isDefault: true },
+    ]);
   });
 
   it('returns no accounts without a requesting member', async () => {

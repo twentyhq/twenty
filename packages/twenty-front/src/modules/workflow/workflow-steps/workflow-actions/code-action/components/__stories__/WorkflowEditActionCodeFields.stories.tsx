@@ -206,3 +206,69 @@ export const DynamicEnumOptionsPerField: Story = {
     expect(body.queryByText('Sales channel')).not.toBeInTheDocument();
   },
 };
+
+export const DynamicEnumWithDefaultOption: Story = {
+  args: DynamicEnumWithSingleOption.args,
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.mutation('ExecuteOneLogicFunction', () =>
+          HttpResponse.json({
+            data: {
+              executeOneLogicFunction: {
+                __typename: 'LogicFunctionExecutionResult',
+                data: [
+                  { value: 'C123', label: 'Sales' },
+                  { value: 'C456', label: 'Support', isDefault: true },
+                ],
+                logs: '',
+                duration: 1,
+                status: 'SUCCESS',
+                error: null,
+              },
+            },
+          }),
+        ),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('No Channel');
+
+    jotaiStore.set(metadataStoreState.atomFamily('logicFunctions'), {
+      current: [
+        { id: 'list-channels-id', universalIdentifier: 'list-channels' },
+      ],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    expect(await canvas.findByText('Support')).toBeVisible();
+    expect(args.onInputChange).toHaveBeenLastCalledWith('C456', ['channelId']);
+  },
+};
+
+export const DynamicEnumKeepsStoredValueOverDefaultOption: Story = {
+  args: {
+    ...DynamicEnumWithSingleOption.args,
+    functionInput: { channelId: 'C123' },
+  },
+  parameters: DynamicEnumWithDefaultOption.parameters,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    jotaiStore.set(metadataStoreState.atomFamily('logicFunctions'), {
+      current: [
+        { id: 'list-channels-id', universalIdentifier: 'list-channels' },
+      ],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    expect(await canvas.findByText('Sales')).toBeVisible();
+    expect(args.onInputChange).not.toHaveBeenCalled();
+  },
+};
