@@ -5,7 +5,7 @@ description: Creați automat facturi în instrumente externe atunci când se în
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Structura fluxului de lucru
+## Structura fluxului de lucru {#workflow-structure}
 
 1. **Declanșator**: Înregistrarea este actualizată (Oportunitate)
 2. **Filtru**: Etapă = Closed Won
@@ -13,13 +13,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 4. **Cod** (opțional): Formatați payload-ul
 5. **Cerere HTTP**: Trimiteți către sistemul de facturare
 
-## Pasul 1: Configurați declanșatorul
+## Pasul 1: Configurați declanșatorul {#step-1-set-up-the-trigger}
 
 1. Creați un nou flux de lucru
 2. Selectați declanșatorul **Record is Updated**
 3. Alegeți **Opportunity** ca obiect
 
-## Pasul 2: Filtrați pentru Closed Won
+## Pasul 2: Filtrați pentru Closed Won {#step-2-filter-for-closed-won}
 
 Adăugați o acțiune **Filter** pentru a continua doar când oportunitatea este câștigată:
 
@@ -33,7 +33,7 @@ Adăugați o acțiune **Filter** pentru a continua doar când oportunitatea este
 Declanșatorul se activează la orice actualizare a unei Oportunități. Filtrul asigură că fluxul de lucru continuă doar când etapa se schimbă la Closed Won.
 </Tip>
 
-## Pasul 3: Obțineți detalii despre Companie
+## Pasul 3: Obțineți detalii despre Companie {#step-3-get-company-details}
 
 Înregistrarea Oportunității s-ar putea să nu includă toate câmpurile Companiei de care aveți nevoie pentru factură. Adaugă o **acțiune Căutare Records**:
 
@@ -44,7 +44,7 @@ Declanșatorul se activează la orice actualizare a unei Oportunități. Filtrul
 
 Aceasta preia înregistrarea completă a Companiei cu adresa de facturare, ID fiscal etc.
 
-## Pasul 4: Formatați payload-ul (opțional)
+## Pasul 4: Formatați payload-ul (opțional) {#step-4-format-the-payload-optional}
 
 Dacă sistemul dvs. de facturare așteaptă un format specific, adăugați o acțiune **Code**:
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## Pasul 5: Trimiteți către sistemul de facturare
+## Pasul 5: Trimiteți către sistemul de facturare {#step-5-send-to-invoicing-system}
 
 Adăugați o acțiune **HTTP Request**:
 
@@ -95,7 +95,7 @@ Adăugați o acțiune **HTTP Request**:
 | **Anteturi** | `Authorization: Bearer YOUR_API_KEY`                   |
 | **Corp**     | `{{code.invoice}}` sau mapați câmpurile direct         |
 
-### Exemplu: Factură Stripe
+### Exemplu: Factură Stripe {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### Exemplu: Factură QuickBooks
+### Exemplu: Factură QuickBooks {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## Rezumat complet al fluxului de lucru
+## Rezumat complet al fluxului de lucru {#complete-workflow-summary}
 
 | Pas | Acțiune                                     | Scop                                                       |
 | --- | ------------------------------------------- | ---------------------------------------------------------- |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4   | Cod                                         | Formatați datele pentru API-ul de facturare                |
 | 5   | Solicitare HTTP                             | Creați factura în sistemul extern                          |
 
-## Sfaturi
+## Sfaturi {#tips}
 
 * **Stocați ID-urile externe**: Salvați ID-ul facturii returnat de API înapoi în Oportunitate folosind o acțiune **Update Record**
 * **Gestionarea erorilor**: Adăugați o ramură pentru a trimite o notificare dacă cererea HTTP eșuează
 * **Testați mai întâi**: Utilizați modul sandbox/test al sistemului dvs. de facturare înainte de lansare
 
-## Conexe
+## Conexe {#related}
 
 * [Generați un PDF din Twenty](/ro/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — atașați PDF-uri generate la înregistrări
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)

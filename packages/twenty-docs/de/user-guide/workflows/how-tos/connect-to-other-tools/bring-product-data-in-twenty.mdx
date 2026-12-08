@@ -5,7 +5,7 @@ description: Synchronisieren Sie Produktkatalogdaten nach Zeitplan aus einem Dat
 
 Verwenden Sie dieses Muster, um Twenty mit Produktdaten aus Ihrem Data Warehouse (z. B. Snowflake, BigQuery, PostgreSQL) synchron zu halten.
 
-## Workflow-Struktur
+## Workflow-Struktur {#workflow-structure}
 
 1. **Auslöser**: Nach Zeitplan
 2. **Code**: Ihr Data Warehouse abfragen
@@ -15,7 +15,7 @@ Verwenden Sie dieses Muster, um Twenty mit Produktdaten aus Ihrem Data Warehouse
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
-## Schritt 1: Auslöser planen
+## Schritt 1: Auslöser planen {#step-1-schedule-the-trigger}
 
 Stellen Sie den Workflow so ein, dass er mit einer Häufigkeit läuft, die Ihren Anforderungen an die Datenaktualität entspricht:
 
@@ -23,7 +23,7 @@ Stellen Sie den Workflow so ein, dass er mit einer Häufigkeit läuft, die Ihren
 * Stündlich für weniger kritische Daten
 * Täglich für Batch-Updates
 
-## Schritt 2: Ihr Data Warehouse abfragen
+## Schritt 2: Ihr Data Warehouse abfragen {#step-2-query-your-data-warehouse}
 
 Fügen Sie eine **Code**-Aktion hinzu, um aktuelle Daten abzurufen:
 
@@ -57,11 +57,11 @@ export const main = async () => {
 Filtern Sie nach `updated_at >= last X minutes`, um nur kürzlich geänderte Datensätze abzurufen. So bleibt die Synchronisierung effizient.
 </Tip>
 
-## Schritt 3: Daten formatieren (optional)
+## Schritt 3: Daten formatieren (optional) {#step-3-format-data-optional}
 
 Wenn Ihr Data Warehouse Daten in einem Format zurückgibt, das transformiert werden muss, fügen Sie eine weitere **Code**-Aktion hinzu. Häufige Transformationen umfassen Typkonvertierungen, Feldumbenennungen und Datenbereinigung.
 
-### Beispiel: Benutzerdaten mit booleschen und Statusfeldern
+### Beispiel: Benutzerdaten mit booleschen und Statusfeldern {#example-user-data-with-boolean-and-status-fields}
 
 ```javascript
 export const main = async (params: {
@@ -86,7 +86,7 @@ export const main = async (params: {
 };
 ```
 
-### Beispiel: Produktdaten mit Typkonvertierungen
+### Beispiel: Produktdaten mit Typkonvertierungen {#example-product-data-with-type-conversions}
 
 ```javascript
 export const main = async (params: { products: any }) => {
@@ -107,7 +107,7 @@ export const main = async (params: { products: any }) => {
 };
 ```
 
-### Beispiel: Datums- und Währungsformatierung
+### Beispiel: Datums- und Währungsformatierung {#example-date-and-currency-formatting}
 
 ```javascript
 export const main = async (params: { deals: any }) => {
@@ -131,7 +131,7 @@ export const main = async (params: { deals: any }) => {
 };
 ```
 
-### Häufige Transformationen
+### Häufige Transformationen {#common-transformations}
 
 | Quellformat          | Zielformat       | Code                                     |
 | -------------------- | ---------------- | ---------------------------------------- |
@@ -142,7 +142,7 @@ export const main = async (params: { deals: any }) => {
 | `"$1,234.56"`        | `1234.56`        | `parseFloat(v.replace(/[^0-9.-]/g, ""))` |
 | `null` / `undefined` | `""`             | `value \|\| ""`                          |
 
-## Schritt 4: Durch die Produkte iterieren
+## Schritt 4: Durch die Produkte iterieren {#step-4-iterate-through-products}
 
 Fügen Sie eine **Iterator**-Aktion hinzu:
 
@@ -150,7 +150,7 @@ Fügen Sie eine **Iterator**-Aktion hinzu:
 
 Dies durchläuft jedes Produkt im Array.
 
-## Schritt 5: Jeden Datensatz upserten
+## Schritt 5: Jeden Datensatz upserten {#step-5-create-or-update-each-record}
 
 Fügen Sie innerhalb des Iterators eine **Upsert Record**-Aktion hinzu:
 
@@ -166,7 +166,7 @@ Fügen Sie innerhalb des Iterators eine **Upsert Record**-Aktion hinzu:
 Verwenden Sie **Upsert** (aktualisieren oder erstellen), anstatt separate Verzweigungen für Erstellen vs. Aktualisieren zu bauen. Das ist schneller aufzubauen und leichter zu debuggen.
 </Tip>
 
-## Beispielanwendungsfälle
+## Beispielanwendungsfälle {#example-use-cases}
 
 | Quelle                        | Daten                                         |
 | ----------------------------- | --------------------------------------------- |
@@ -175,7 +175,7 @@ Verwenden Sie **Upsert** (aktualisieren oder erstellen), anstatt separate Verzwe
 | **Data Warehouse**            | Aggregierte Metriken, angereicherte Daten     |
 | **Bestandsverwaltungssystem** | Bestandsmengen, Nachbestellwarnungen          |
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Trigger](/de/user-guide/workflows/capabilities/workflow-triggers)
 * [Workflow-Aktionen](/de/user-guide/workflows/capabilities/workflow-actions)

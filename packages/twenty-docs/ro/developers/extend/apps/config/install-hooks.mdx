@@ -5,7 +5,7 @@ description: Rulați logică în timpul ciclului de viață de instalare, actual
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Hook-urile de instalare sunt funcții logice speciale care rulează în timpul ciclului de viață de instalare, actualizare sau dezinstalare. Acestea folosesc același runtime de handler ca și [funcțiile logice](/ro/developers/extend/apps/logic/logic-functions) obișnuite, dar sunt declarate cu propriile lor funcții de definire și există în afara modelului obișnuit de declanșatori (HTTP, cron, evenimente de bază de date). Hook-urile de instalare primesc un `InstallPayload` (`{ previousVersion?: string; newVersion: string }` — `previousVersion` este `undefined` la o instalare nouă); hook-ul de dezinstalare primește un `UninstallPayload` (`{ version?: string }` — versiunea care este eliminată).
 
@@ -22,7 +22,7 @@ Fiecare aplicație poate defini **cel mult unul** din fiecare hook (pre-instalar
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Dintr-o privire
+## Dintr-o privire {#at-a-glance}
 
 |                  | `definePreInstallLogicFunction`                                                                               | `definePostInstallLogicFunction`                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,7 +42,7 @@ Fiecare aplicație poate defini **cel mult unul** din fiecare hook (pre-instalar
 | Respingeți o actualizare care ar corupe datele existente                              | `pre-install` (aruncați din handler)                               |
 | Reconciliere la fiecare upgrade                                                       | Oricare hook cu `shouldRunOnVersionUpgrade: true`                  |
 
-## Comportament partajat de ambele hook-uri
+## Comportament partajat de ambele hook-uri {#behavior-shared-by-both-hooks}
 
 * Configurația este o configurație `defineLogicFunction` minus setările de declanșare, plus `shouldRunOnVersionUpgrade`.
 * **Când rulează**: doar la instalări noi, în mod implicit. Setați `shouldRunOnVersionUpgrade: true` pentru a rula și la upgrade-uri. Folosiți `previousVersion` / `newVersion` pentru a ramifica în funcție de calea de upgrade.
@@ -161,7 +161,7 @@ export default definePreInstallLogicFunction({
 </Accordion>
 </AccordionGroup>
 
-## Hook de dezinstalare
+## Hook de dezinstalare {#uninstall-hook}
 
 `defineUninstallLogicFunction` declară un hook care rulează atunci când un utilizator dezinstalează aplicația ta. Acesta este executat **înainte** ca metadatele, datele și codul aplicației să fie eliminate — odată ce migrarea de ștergere rulează, nu mai rămâne nimic de executat — astfel încât handler-ul tău poate încă interoga obiectele și înregistrările aplicației. Folosește-l pentru curățarea resurselor externe: deprovisionarea resurselor API, ștergerea boților rămași, revocarea webhook-urilor.
 
@@ -208,7 +208,7 @@ export default defineUninstallLogicFunction({
 });
 ```
 
-## Hook de aprobare a permisiunilor
+## Hook de aprobare a permisiunilor {#permissions-approval-hook}
 
 Când o actualizare a unei aplicații din marketplace solicită permisiuni mai extinse decât cele acordate de spațiul de lucru, noul acces rămâne în așteptare până când un membru îl aprobă. `definePermissionsApprovalLogicFunction` declară un hook care rulează imediat după acea aprobare, având accesul aprobat activ. Folosiți-l pentru activitatea pe care hook-ul post-instalare al unei actualizări a trebuit să o omită deoarece `hasPendingPermissions` era `true`.
 

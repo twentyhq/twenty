@@ -5,7 +5,7 @@ description: Esegui la logica durante il ciclo di vita di installazione, aggiorn
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Gli hook di installazione sono funzioni logiche speciali che vengono eseguite durante il ciclo di vita di installazione, aggiornamento o disinstallazione. Condividono lo stesso runtime del gestore delle [logic functions](/it/developers/extend/apps/logic/logic-functions) normali, ma sono dichiarati con le proprie funzioni di definizione e vivono al di fuori del normale modello di trigger (HTTP, cron, eventi del database). Gli hook di installazione ricevono un `InstallPayload` (`{ previousVersion?: string; newVersion: string }` — `previousVersion` è `undefined` in caso di nuova installazione); l'hook di disinstallazione riceve un `UninstallPayload` (`{ version?: string }` — la versione che viene rimossa).
 
@@ -22,7 +22,7 @@ Ogni app può definire **al massimo un** hook per ciascun tipo (pre-install, pos
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## A colpo d'occhio
+## A colpo d'occhio {#at-a-glance}
 
 |                       | `definePreInstallLogicFunction`                                                                                                 | `definePostInstallLogicFunction`                                                                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -42,7 +42,7 @@ Ogni app può definire **al massimo un** hook per ciascun tipo (pre-install, pos
 | Rifiutare un aggiornamento che corromperebbe i dati esistenti                                                | `pre-install` (genera un'eccezione dall'handler)                  |
 | Riconciliazione a ogni aggiornamento                                                                         | Uno qualsiasi dei due hook con `shouldRunOnVersionUpgrade: true`  |
 
-## Comportamento condiviso da entrambi gli hook
+## Comportamento condiviso da entrambi gli hook {#behavior-shared-by-both-hooks}
 
 * La config è una config di `defineLogicFunction` meno le impostazioni di trigger, più `shouldRunOnVersionUpgrade`.
 * **Quando viene eseguito**: solo sulle nuove installazioni, per impostazione predefinita. Imposta `shouldRunOnVersionUpgrade: true` per eseguirlo anche sugli upgrade. Usa `previousVersion` / `newVersion` per ramificare in base al percorso di upgrade.
@@ -161,7 +161,7 @@ export default definePreInstallLogicFunction({
 </Accordion>
 </AccordionGroup>
 
-## Hook di disinstallazione
+## Hook di disinstallazione {#uninstall-hook}
 
 `defineUninstallLogicFunction` dichiara un hook che viene eseguito quando un utente disinstalla la tua app. Viene eseguito **prima** che i metadati, i dati e il codice dell'app vengano rimossi — una volta eseguita la migrazione di eliminazione non rimane più nulla da eseguire — quindi il tuo gestore può ancora interrogare gli oggetti e i record dell'app. Usalo per la pulizia delle risorse esterne: deprovisioning delle risorse API, eliminazione dei bot rimanenti, revoca dei webhook.
 
@@ -208,7 +208,7 @@ export default defineUninstallLogicFunction({
 });
 ```
 
-## Hook di approvazione delle autorizzazioni
+## Hook di approvazione delle autorizzazioni {#permissions-approval-hook}
 
 Quando un aggiornamento di un'app del marketplace richiede autorizzazioni più ampie di quelle concesse dallo spazio di lavoro, il nuovo accesso rimane in sospeso finché un membro non lo approva. `definePermissionsApprovalLogicFunction` dichiara un hook che viene eseguito subito dopo tale approvazione, con l'accesso approvato attivo. Usalo per il lavoro che l'hook post-install di un aggiornamento ha dovuto saltare perché `hasPendingPermissions` era `true`.
 

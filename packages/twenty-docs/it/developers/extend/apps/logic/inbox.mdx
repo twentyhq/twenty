@@ -5,13 +5,13 @@ description: Pubblica messaggi dalla tua app nella posta in arrivo dei membri o 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 La tua app può iniziare e continuare le conversazioni nella casella di posta dei membri del workspace, dove parlano anche con l'assistente di Twenty. Un messaggio può terminare con domande, moduli o modifiche da approvare, a cui il membro risponde dalla chat prima che la conversazione continui con l'assistente.
 
 Gli helper della posta in arrivo vengono esportati sia da `twenty-sdk/logic-function` che da `twenty-sdk/front-component`, quindi una esecuzione pianificata e un pulsante nella tua app postare allo stesso modo.
 
-## Invio di un messaggio
+## Invio di un messaggio {#sending-a-message}
 
 `sendInboxMessage()` pubblica un messaggio dalla tua app nelle chat di uno o più membri del workspace e restituisce il `threadId` della conversazione.
 
@@ -51,7 +51,7 @@ Punti chiave:
 * Solo il membro che possiede una conversazione può eliminarla, e una conversazione cancellata è andata per ogni membro: non è ricreato, e nulla è aggiunto ad esso. Gli altri membri possono annullare l'iscrizione per toglierla dalla propria casella di posta.
 * Ogni membro deve avere il permesso `AI` e la chiamata fallisce senza scrivere il messaggio quando uno di loro non può avere la conversazione. Il [ruolo predefinito](/it/developers/extend/apps/config/roles) della tua app deve concedere `SystemPermissionFlag.AI`.
 
-### Più azioni in un messaggio
+### Più azioni in un messaggio {#several-actions-in-one-message}
 
 `toolCalls` accetta fino a 10 chiamate, nell'ordine in cui il messaggio le mostra. Le chiamate a cui il membro risponde si accumulano come quelle che l'assistente propone in un'unica risposta: il membro approva, modifica o scarta ciascuna singolarmente e l'assistente riprende la conversazione dopo l'ultima risposta. Gli strumenti della tua app nell'elenco vengono visualizzati con il messaggio e non attendono nulla.
 
@@ -95,7 +95,7 @@ await sendInboxMessage({
 
 Un messaggio con più di 10 chiamate, o con entrambi `toolCall` e `toolCalls`, viene rifiutato senza scrivere nulla, così come un messaggio con una chiamata non valida.
 
-### Chi invia il messaggio
+### Chi invia il messaggio {#who-sends-the-message}
 
 Un messaggio è sempre scritto dalla tua app, qualunque cosa abbia innescato la chiamata. La chiamata stessa viene eseguita come [API clients](/it/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses):
 
@@ -106,7 +106,7 @@ La persona dietro la chiamata ha bisogno del permesso `AI` pure, come ogni desti
 
 Per inviare da un componente anteriore, importare gli stessi helper da `twenty-sdk/front-component`. [Pubblicazione nella posta in arrivo](/it/developers/extend/apps/layout/front-components#posting-to-the-inbox) mostra come aprire la conversazione in seguito.
 
-## Pubblicazione in un canale
+## Pubblicazione in un canale {#posting-to-a-channel}
 
 Dichiara un canale con `defineInboxChannel()` per offrire alle conversazioni della tua app uno spazio condiviso, ad esempio una coda di triage, invece di nominare i membri uno a uno.
 
@@ -151,7 +151,7 @@ await sendInboxMessage({
 * Una conversazione avviata senza membri non ha proprietario. Gli invii successivi non possono aggiungervi membri (non riescono e restituiscono `THREAD_NOT_FOUND`) e le relative menzioni non avvisano nessuno, quindi specifica i membri nel primo invio se devono esserne informati.
 * Il chiamante deve avere accesso al canale, tramite uno dei suoi ruoli o un ruolo che può accedere a tutti i canali; altrimenti la chiamata non riesce e restituisce `CHAT_CHANNEL_NOT_FOUND`, senza scrivere nulla.
 
-## Menzioni e riferimenti a record
+## Menzioni e riferimenti a record {#mentions-and-record-references}
 
 La casella di posta visualizza i token di riferimento in `text` come chip. Scriveteli con questi aiutanti piuttosto che a mano:
 
@@ -187,7 +187,7 @@ await sendInboxMessage({
 * Solo una menzione completa invia una notifica. Una menzione nel codice in linea o in un blocco di codice, una le cui parentesi quadre sono con escape (`\[\[`), e un `@name` digitato non notificano nessuno. Un riferimento a un record non invia mai notifiche e non condivide mai il record.
 * `INBOX_ASSISTANT_MENTION` scrive il riferimento canonico dell'assistente del compositore. La posta in arrivo lo visualizza come `@Ada`; la sua identità stabile è separata dalla sua etichetta. Questo riferimento da solo non richiede una risposta dell'assistente da un messaggio dell'applicazione.
 
-## Collegare record a una conversazione
+## Collegare record a una conversazione {#attaching-records-to-a-conversation}
 
 `attachRecordToInboxThread()` collega una conversazione a un record e `detachRecordFromInboxThread()` rimuove il collegamento.
 
@@ -217,7 +217,7 @@ await attachRecordToInboxThread({
 * La chiamata viene eseguita con lo stesso accesso dell'[invio di un messaggio](#who-sends-the-message), che richiede l'autorizzazione `AI`. Un membro deve poter modificare la conversazione e l'applicazione può agire su una conversazione che ha scritto essa stessa o su una a cui è stato concesso il relativo ruolo predefinito; in caso contrario, la chiamata non riesce con `THREAD_NOT_FOUND`.
 * Il record deve essere leggibile con tale accesso, altrimenti la chiamata non riesce con `RECORD_NOT_FOUND`.
 
-## Archiviare una conversazione
+## Archiviare una conversazione {#archiving-a-conversation}
 
 `archiveInboxThread()` archivia una conversazione scritta dalla tua applicazione, per i membri da te indicati, come se ciascuno di loro l'avesse archiviata dalla propria posta in arrivo. Usalo quando il lavoro relativo a un messaggio è stato completato altrove: l'email che hai proposto è stata inviata da Gmail, la riunione di cui hai chiesto è stata approvata nel calendario.
 

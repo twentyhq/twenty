@@ -5,7 +5,7 @@ description: Declarați ce obiecte și câmpuri pot citi și scrie funcțiile de
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Un **rol** este un set de permisiuni: ce obiecte poate citi sau scrie o aplicație, ce câmpuri poate vedea și ce capabilități la nivel de platformă poate folosi. Funcțiile de logică și componentele front-end ale fiecărei aplicații moștenesc permisiunile rolului marcat cu `defineApplicationRole()` (consultați [Rolul implicit pentru funcții](#the-default-function-role) mai jos).
 
@@ -54,7 +54,7 @@ export default defineRole({
   `unreadableFields` și `uneditableFields` (identificatori universali ai câmpurilor; un câmp care nu poate fi
   citit nu poate fi nici editat), precum și [permisiunile pentru înregistrări la nivel de rând](#row-level-security).
 
-## Roluri în afara aplicației personalizate a spațiului de lucru
+## Roluri în afara aplicației personalizate a spațiului de lucru {#roles-outside-the-workspace-custom-application}
 
 O aplicație instalată din marketplace, dintr-o arhivă tar sau cu `twenty app dev` rulează în spațiile de lucru ale altor
 persoane, astfel că rolurile sale descriu doar ce pot face aplicația și agenții săi:
@@ -90,7 +90,7 @@ descrise mai jos.
   `currentUserWorkspace.permissionFlags`.
 </Note>
 
-## Securitate la nivel de rând
+## Securitate la nivel de rând {#row-level-security}
 
 <Note>
   Doar aplicația personalizată a spațiului de lucru poate declara permisiuni la nivel de rând și câmp. Consultați
@@ -176,7 +176,7 @@ Un obiect poate declara mai multe reguli. O înregistrare este accesibilă pentr
 care acordă acea operațiune îi corespunde, astfel încât o regulă poate permite unui partener să citească conturile din regiunea sa
 în timp ce alta îi permite să actualizeze doar conturile pe care le deține.
 
-### Citirea valorilor membrilor printr-o relație
+### Citirea valorilor membrilor printr-o relație {#reading-member-values-through-a-relation}
 
 În mod implicit, `workspaceMemberFieldUniversalIdentifier` denumește un câmp al membrului curent al spațiului de lucru.
 Pentru a compara în schimb cu înregistrările asociate membrului, adăugați
@@ -212,7 +212,7 @@ numai pe cele confirmate:
   `engines.twenty` ca `>=2.68.0` în `package.json` atunci când aplicația dvs. se bazează pe ele.
 </Note>
 
-### Combinarea predicatelor cu grupuri
+### Combinarea predicatelor cu grupuri {#combining-predicates-with-groups}
 
 Predicatele unei reguli sunt combinate cu `AND`. Pentru a combina unele dintre ele cu `OR` (sau pentru a imbrica
 logica), adaugă `predicateGroups` la regulă: un grup are un `logicalOperator`, propriile `predicates`,
@@ -280,7 +280,7 @@ export default defineRole({
   `>=2.59.0` în `package.json` atunci când aplicația ta nu trebuie să se instaleze pe acestea.
 </Note>
 
-### Proprietăți învechite
+### Proprietăți învechite {#deprecated-properties}
 
 Înainte de `recordsPermissions`, un rol declara aceleași permisiuni cu proprietăți separate. Acestea
 încă funcționează, iar `defineRole` afișează un avertisment de depreciere care le numește pe cele pe care le utilizează un rol. Procesul de compilare
@@ -313,7 +313,7 @@ Notițe:
   dacă câmpul `rowLevelPermissionPredicates` este prezent în tipul `Role` atunci când inspectați
   schema.
 
-## Rolul implicit pentru funcții
+## Rolul implicit pentru funcții {#the-default-function-role}
 
 Când generați o aplicație nouă, CLI creează un fișier de rol implicit declarat cu `defineApplicationRole()`:
 
@@ -349,11 +349,11 @@ Notițe:
 * Utilizați `defineRole()` (nu `defineApplicationRole()`) pentru orice roluri **suplimentare** cu care este livrată aplicația.
 * Setarea explicită a `defaultRoleUniversalIdentifier` în `defineApplication()` este în continuare acceptată pentru compatibilitate retroactivă, dar este considerată învechită în favoarea `defineApplicationRole()`. De asemenea, poate denumi un rol pe care aplicația dvs. nu îl definește, cum ar fi rolul implicit integrat al aplicației personalizate din spațiul de lucru, păstrat de `twenty app pull`; compilarea nu poate verifica acel rol, așadar acesta trebuie să existe în spațiul de lucru țintă.
 
-### Roluri agent
+### Roluri agent {#agent-roles}
 
 Rolul aplicației este cel pe care un spațiu de lucru îl examinează atunci când îți instalează aplicația, deci trebuie să acopere tot ceea ce poate face aplicația însăși. Orice rol pe care îl atribui unui agent prin `roleUniversalIdentifier` în `defineAgent()` nu trebuie să acorde mai mult decât rolul aplicației: nicio acțiune asupra obiectelor, niciun acces la câmpuri, niciun indicator de permisiune sau domeniu de aplicare la nivel de rând pe care rolul aplicației nu le are. Dacă o face, compilarea eșuează cu o eroare care enumeră permisiunile acordate în exces. Rolurile pe care aplicația personalizată a spațiului de lucru le furnizează pentru membrii spațiului de lucru sau cheile API nu sunt supuse acestei reguli, deoarece aplicația nu rulează niciodată cu acestea. Verificarea necesită rolul aplicației în sursa aplicației dvs., așadar este omisă atunci când rolul implicit este definit în altă parte.
 
-## Modificări ale permisiunilor la actualizare
+## Modificări ale permisiunilor la actualizare {#permission-changes-on-upgrade}
 
 Când un spațiu de lucru actualizează o aplicație instalată din marketplace, noua versiune nu primește imediat tot ceea ce solicită [rolul său implicit de funcție](#the-default-function-role):
 
@@ -362,7 +362,7 @@ Când un spațiu de lucru actualizează o aplicație instalată din marketplace,
 
 Actualizarea în sine nu este niciodată blocată, inclusiv actualizările automate, și nimic nu este aprobat automat. Până când cineva aprobă, aplicația continuă să ruleze cu accesul pe care îl avea deja. O primă instalare și o aplicație sincronizată cu `twenty app dev` primesc ceea ce solicită rolul lor.
 
-### Verificarea înainte de a utiliza acces nou
+### Verificarea înainte de a utiliza acces nou {#checking-before-you-use-new-access}
 
 O aplicație citește ce este încă în așteptare folosind propriul token, prin `findOneApplication`. `pendingPermissions` enumeră ce ar adăuga o aprobare și este `null` după ce este acordat tot ceea ce solicită rolul:
 
@@ -408,11 +408,11 @@ export const isOpportunityAccessPending = async (): Promise<boolean> => {
 
 Când returnează `true`, omite funcționalitatea și informează utilizatorul că un administrator al spațiului de lucru trebuie să aprobe noile permisiuni ale aplicației. Un apel care necesită acces care nu a fost încă acordat aplicației eșuează cu o eroare `FORBIDDEN`: gestionează-l în același mod.
 
-### Hook-uri de instalare
+### Hook-uri de instalare {#install-hooks}
 
 La o actualizare, un [hook post-instalare](/ro/developers/extend/apps/config/install-hooks) care setează `shouldRunOnVersionUpgrade: true` rulează înainte ca oricine să poată aproba. Nu trebuie să se bazeze pe accesul solicitat de noua versiune: mută această activitate într-o execuție ulterioară, după ce `pendingPermissions` este `null`.
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
 * Începe de la rolul schele și apoi restricționează progresiv - granturile implicite citesc, actualizează și șterge accesul pentru fiecare obiect, care rareori este ceea ce doriți în producție.
 * Enumerați în `recordsPermissions.objects` doar obiectele de care funcțiile dvs. au nevoie efectiv.

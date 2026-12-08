@@ -5,7 +5,7 @@ description: Distribuisci la tua app in più lingue — traduci le etichette del
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Le app di Twenty sono scritte in **inglese**: le stringhe nel tuo sorgente e nel manifest
 sono il testo sorgente in inglese, `en` è la locale di origine da cui traduci *da*, e
@@ -22,7 +22,7 @@ Contrassegni le stringhe traducibili, le estrai in cataloghi per ciascuna lingua
 traduci tali cataloghi e la build offre la lingua corretta per l'
 utente corrente — senza configurazioni aggiuntive.
 
-## Contrassegnare le stringhe del front-component.
+## Contrassegnare le stringhe del front-component. {#marking-front-component-strings}
 
 Importa gli helper di traduzione da `twenty-sdk/front-component`:
 
@@ -60,7 +60,7 @@ const Card = ({ count, name }: { count: number; name: string }) => {
 };
 ```
 
-### Quando usare quale
+### Quando usare quale {#when-to-use-which}
 
 * **`Trans`** — testo statico in JSX. Usa le prop `message` e `values` per
   l'interpolazione, come in `Trans message="Hi {name}" values={{ name }}`;
@@ -72,7 +72,7 @@ const Card = ({ count, name }: { count: number; name: string }) => {
 * **`msg(...)`** — un descrittore lazy per le stringhe dichiarate come dati (costanti,
   configurazione). Risolvilo in seguito con `t(descriptor)`.
 
-### Contesto
+### Contesto {#context}
 
 Passa `context` per distinguere stringhe di origine identiche che vengono tradotte
 in modo diverso:
@@ -89,7 +89,7 @@ contestuali per costruzione — ognuna porta con sé il ruolo di metadato che sv
 (`objectMetadata.labelSingular`, `fieldMetadata.label`, `view.name`, …), quindi
 la stessa parola può essere tradotta in modo diverso come nome di oggetto e come nome di vista.
 
-## Estrazione e traduzione
+## Estrazione e traduzione {#extracting-and-translating}
 
 Esegui il comando di estrazione dalla directory della tua app:
 
@@ -123,7 +123,7 @@ etichetta del manifest — sono annidate sotto la loro chiave di contesto.
 I segnaposto come `{name}` vengono sostituiti in fase di esecuzione — mantienili nella
 traduzione. Qualsiasi stringa lasciata vuota ripiega sul testo di origine.
 
-## Come funziona
+## Come funziona {#how-it-runs}
 
 `twenty app build` compila i cataloghi e fornisce la lingua corretta per l'
 utente corrente: le etichette del manifest vengono risolte lato server e i cataloghi
@@ -139,7 +139,7 @@ sincronizzare è sufficiente per visualizzare il nuovo testo. I cataloghi dei co
 ogni bundle di componenti al momento della compilazione, quindi modificare uno di essi richiede comunque
 di rieseguire `twenty app build` (e di effettuare nuovamente il deployment).
 
-## Recupero delle traduzioni
+## Recupero delle traduzioni {#pulling-translations}
 
 `twenty app pull` riscrive le traduzioni pubblicate di un'applicazione in
 `locales/`. Un catalogo pubblicato è indicizzato tramite l'ID del messaggio, quindi pull recupera il

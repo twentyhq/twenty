@@ -3,15 +3,15 @@ title: Eventi (beta)
 description: Dichiara gli eventi della tua app ed emettili dalle funzioni logiche.
 ---
 
-## Panoramica
+## Panoramica {#overview}
 
 Un **evento** è qualcosa che la tua app dichiara una volta ed emette da una funzione logica ogni volta che si verifica.
 
 <Note>
-**Beta.** Gli eventi possono essere dichiarati, emessi, verificati rispetto alla relativa definizione e utilizzati per attivare le funzioni logiche e gli agenti della tua app, nonché qualsiasi workflow dello spazio di lavoro. La distribuzione e l'archiviazione in tempo reale sono pianificate.
+**Beta.** Gli eventi possono essere dichiarati, emessi, verificati rispetto alla loro definizione e utilizzati per attivare le funzioni logiche, gli agenti e i workflow della tua app, nonché qualsiasi workflow dello spazio di lavoro. La distribuzione e l'archiviazione in tempo reale sono pianificate.
 </Note>
 
-## Dichiarazione di un evento
+## Dichiarazione di un evento {#declaring-an-event}
 
 Un evento descrive le sue proprietà con lo stesso formato di schema dell'`inputSchema` di un trigger dello strumento: uno schema oggetto, con `type: 'record'` e `objectUniversalIdentifier` per un riferimento a un record.
 
@@ -59,7 +59,7 @@ Le proprietà sono piatte: gli oggetti e gli array annidati vengono rifiutati.
 
 Vengono controllati anche `enum`, `minimum` e `maximum`. `label` e `description` documentano una proprietà.
 
-## Emissione
+## Emissione {#emitting}
 
 ```ts src/logic-functions/handlers/post-message-handler.ts
 import { emitEvent } from 'twenty-sdk/logic-function';
@@ -77,7 +77,7 @@ Assegna un nome all'evento con `event` o con `eventUniversalIdentifier: MESSAGE_
 
 Il server controlla le proprietà rispetto allo schema e rifiuta tutto ciò che non è dichiarato o ha un tipo errato. Restituisce l'`id` dell'occorrenza e l'ora in cui è stata registrata.
 
-## Attivazione di una funzione logica
+## Attivazione di una funzione logica {#triggering-a-logic-function}
 
 Una funzione logica della tua app viene eseguita ogni volta che viene emesso uno degli eventi della tua app quando `eventTriggerSettings` indica l'evento:
 
@@ -106,7 +106,7 @@ export default defineLogicFunction({
 * L'esecuzione viene messa in coda come job in background e segue il `retryLimit` della funzione. Non ha alcun membro: agisce con il token dell'app stessa, come un'esecuzione cron.
 * Quando Twenty non può mettere in coda le esecuzioni, ad esempio una volta che la tua app raggiunge il limite di frequenza dei job, `emitEvent` non riesce indicando il motivo.
 
-## Attivazione di un agente
+## Attivazione di un agente {#triggering-an-agent}
 
 Un agente della tua app viene eseguito ogni volta che viene emesso uno degli eventi della tua app quando uno dei suoi trigger indica l'evento:
 
@@ -135,15 +135,16 @@ export default defineAgent({
 * Solo gli eventi dichiarati dalla tua app possono attivare i suoi agenti; la sincronizzazione di un trigger su qualsiasi altro evento non riesce.
 * I trigger di ciascun agente condividono il relativo limite di esecuzioni. Una volta raggiunto, l'agente ignora l'occorrenza e `emitEvent` continua a riuscire.
 
-## Attivazione di un workflow
+## Attivazione di un workflow {#triggering-a-workflow}
 
 Ogni evento dichiarato dalla tua app viene visualizzato nel generatore di workflow, in **Apps** nell'elenco dei trigger, con l'etichetta corrispondente al relativo `label`. Un membro dello spazio di lavoro lo seleziona come trigger di un workflow e ogni occorrenza emessa avvia un'esecuzione.
 
 * I passaggi leggono l'occorrenza come `{{trigger.id}}`, `{{trigger.occurredAt}}` e `{{trigger.properties.\<name>}}`. Il selettore di variabili elenca le proprietà dallo `schema` dell'evento, con il relativo `label`.
 * La tua app non sa quali workflow sono in ascolto. Inserisci in `properties` solo ciò che può vedere qualsiasi membro che crea un workflow; preferisci gli id dei record al contenuto, in modo che i workflow leggano i record tramite le proprie autorizzazioni.
 * Un'esecuzione che non può essere messa in coda viene registrata come esecuzione non riuscita di quel workflow e `emitEvent` continua a riuscire.
+* La tua app può anche distribuire un workflow per uno dei propri eventi: passa a `defineWorkflow` un trigger `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. Un trigger su un evento che la tua app non dichiara non riesce a sincronizzarsi. Questo richiede twenty-sdk 2.70.0 o successivo, applicato a un server con versione 2.70.0 o successiva (`"engines": { "twenty": ">=2.70.0" }`): i server meno recenti lo rifiutano come tipo di trigger non supportato.
 
-## Limiti
+## Limiti {#limits}
 
 | Limite                  | Valore |
 | ----------------------- | ------ |

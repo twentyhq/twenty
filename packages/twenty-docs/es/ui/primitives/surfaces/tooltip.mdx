@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TooltipReference from '/snippets/ui/generated/surfaces/tooltip.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa `Tooltip` para una explicación breve de un control o texto truncado. Mantén visible la información esencial, asigna a los controles un nombre accesible y usa [Popover](/es/ui/primitives/surfaces/popover) cuando el contenido contenga enlaces, botones u otros controles.
 
 <StoryEmbed storyId="ui-surfaces-tooltip--display" title="Ejemplo de tooltip" height={180} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -34,7 +34,7 @@ El componente de conveniencia acepta un elemento activador como `children`. Los 
 
 Al pasar el cursor se abre el tooltip después de `delay` milisegundos, cuyo valor predeterminado es `600`. El foco del teclado lo abre inmediatamente. `closeDelay` tiene como valor predeterminado `0`; al pasar el cursor sobre el emergente, permanece abierto a menos que se establezca `disableHoverablePopup`. Escape lo descarta.
 
-## Estado controlado
+## Estado controlado {#controlled-state}
 
 Use `open` y `onOpenChange` juntos cuando la aplicación controla la visibilidad. Use `defaultOpen` solo para establecer la visibilidad inicial de un tooltip no controlado.
 
@@ -61,7 +61,7 @@ export const ControlledExportHelp = () => {
 };
 ```
 
-## Contenido enriquecido y composición
+## Contenido enriquecido y composición {#rich-content-and-composition}
 
 La forma abreviada acepta `description` y `startIcon` junto con `content`. El contenido de nodo personalizado se representa tal como se proporciona, a menos que una descripción o un icono solicite el diseño de título.
 
@@ -127,13 +127,13 @@ Cada parte de DOM acepta props nativas, refs y composición de `render` mediante
 
 `Tooltip.createHandle\<TPayload>()` conecta activadores desacoplados con cualquiera de las dos formas mediante `handle`. Los elementos secundarios de Root compuesto o `content` de la forma abreviada pueden ser una función que reciba la carga útil activa tipada. `Tooltip.Handle` y el tipo público `TooltipHandle` exponen el contrato de identificador instalado. Los identificadores admiten `open(triggerId)` y `close()` imperativos mientras su Root está montado.
 
-## Migración
+## Migración {#migration}
 
 Reemplace `content={<Tooltip.Content description={description} startIcon={icon}>title</Tooltip.Content>}` por `content={title} description={description} startIcon={icon}`. En el uso compuesto, utiliza `Tooltip.Body` para el diseño compartido de título y descripción, o compón tu propio contenido. Se eliminan `Tooltip.Content` y `TooltipContentProps`.
 
 Las props de posicionamiento existentes de Popup compuesto se trasladan a Positioner. Envuélvelo en Portal, mueve `container` y `keepMounted` a Portal, conserva `maxWidth` en Popup y reemplaza `arrow` por un elemento secundario Arrow. Conserva explícitamente el espaciado anterior con `sideOffset={10}` cuando sea necesario. El posicionador compuesto conserva el `sideOffset={0}` de Base UI. Ambas formas limitan Popup a 300 píxeles de forma predeterminada.
 
-## Controles deshabilitados
+## Controles deshabilitados {#disabled-controls}
 
 Los botones nativos deshabilitados no pueden recibir el foco del teclado. Envuelva uno en un activador enfocable para que los usuarios puedan descubrir por qué la acción no está disponible.
 
@@ -152,7 +152,7 @@ export const UnavailableExport = () => (
 
 Establecer `disabled` en la forma abreviada o Root suprime el tooltip en sí. `disabled` del activador suprime la interacción del tooltip de ese activador. Deshabilite el control nativo mediante sus propias props o el elemento de representación de Trigger.
 
-## Ubicación y texto desbordado
+## Ubicación y texto desbordado {#placement-and-overflowing-text}
 
 La forma abreviada usa de forma predeterminada `side="top"`, `align="center"` y `sideOffset={10}`. Tanto las descripciones emergentes abreviadas como las compuestas tienen una anchura máxima de 300 píxeles, limitada por el espacio disponible junto al ancla. Pasa `maxWidth` a la abreviada o a `Tooltip.Popup` para elegir un máximo diferente, incluidas vistas previas más amplias. Los estilos de ventana emergente nativos siguen estando disponibles para tamaños personalizados. La ubicación se ajusta al espacio disponible. Un tooltip abierto se oculta mientras su ancla se desplaza fuera de la vista, incluso fuera de un contenedor de desplazamiento. Use `arrow` para una flecha y `container` para anular el destino del portal del tema; consulte [temas](/es/ui/theming).
 

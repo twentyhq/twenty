@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 La nostra app ha bisogno di due oggetti personalizzati: **modelli di documenti** (cosa scrivere) e
 **documenti** (il risultato generato). Le definiamo.
@@ -26,7 +26,7 @@ Di seguito mostriamo i file finiti.
   `src/constants/universal-identifiers.ts` ed è importata dove utilizzata. Gli snippet seguenti omettono tali importazioni per brevità: mantienile nei tuoi file.
 </Note>
 
-## L'oggetto del modello
+## L'oggetto del modello {#the-template-object}
 
 Un modello ha un `name`, un `body` con `{{placeholders}}`, e un `target` che
 dice se è scritto per una persona o un'azienda. Il `body` è un campo
@@ -93,13 +93,13 @@ export default defineObject({
   I **valori** dell'opzione `SELECT` devono essere in `UPPER_CASE` (`PERSON`, non `person`) e il valore `defaultValue` è racchiuso tra virgolette aggiuntive: `` `'PERSON'` ``. L'`label` è ciò che vedono gli utenti.
 </Warning>
 
-## L'oggetto del documento
+## L'oggetto del documento {#the-document-object}
 
 Il documento generato memorizza il `content` renderizzato e un `status`. Definisci
 allo stesso modo, con una selezione `status` di `DRAFT` / `GENERATED`. File completo:
 [`document.object.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/objects/document.object.ts).
 
-## Collegarli con una relazione
+## Collegarli con una relazione {#linking-them-with-a-relation}
 
 Ogni documento deve riportare il modello da cui proveniva. Le relazioni sono
 **bidirezionali** — si definiscono entrambi i lati, ciascuno nel proprio file di campo.
@@ -134,7 +134,7 @@ L'altro lato (`template-documents-relation.field.ts`) è un campo
 `RelationType.ONE_TO_MANY` chiamato `documents` che punta il senso opposto.
 Vedi [Relations](/it/developers/extend/apps/data/relations) per il modello completo.
 
-## Vedere in venti
+## Vedere in venti {#see-it-in-twenty}
 
 Con `twenty app dev` in esecuzione, apri **Impostazioni → Modello dati**. Entrambi gli oggetti
 appariranno, etichettati con la tua app.

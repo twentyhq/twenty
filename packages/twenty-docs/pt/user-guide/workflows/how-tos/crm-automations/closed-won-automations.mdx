@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Quando um negócio é encerrado, várias coisas precisam acontecer: atualizar o status da empresa, notificar os membros da equipe, criar tarefas de onboarding. Automatize tudo isso com um único fluxo de trabalho.
 
-## O Problema
+## O Problema {#the-problem}
 
 Quando uma oportunidade passa para "Closed Won":
 
@@ -18,30 +18,30 @@ Quando uma oportunidade passa para "Closed Won":
 
 Fazer isso manualmente consome tempo e é suscetível a erros.
 
-## A Solução
+## A Solução {#the-solution}
 
 Crie um fluxo de trabalho que trate automaticamente todas as atividades pós-ganho.
 
-## Configuração Completa do Fluxo de Trabalho
+## Configuração Completa do Fluxo de Trabalho {#complete-workflow-setup}
 
-### Etapa 1: Criar o fluxo de trabalho
+### Etapa 1: Criar o fluxo de trabalho {#step-1-create-the-workflow}
 
 1. Vá para **Configurações → Fluxos de trabalho**
 2. Clique em **+ Novo fluxo de trabalho**
 3. Nomeie como "Deal Won - Post-Win Automation"
 
-### Etapa 2: Configurar o gatilho
+### Etapa 2: Configurar o gatilho {#step-2-configure-the-trigger}
 
 1. Selecione **Record is Updated**
 2. Escolha **Oportunidades**
 3. Em "Campos para monitorar", selecione **Estágio**
 
-### Etapa 3: Adicionar filtro de estágio
+### Etapa 3: Adicionar filtro de estágio {#step-3-add-stage-filter}
 
 1. Adicione a ação **Filtro**
 2. Condição: `{{trigger.object.stage}}` é igual a "Closed Won"
 
-### Etapa 4: Atualizar o tipo de empresa
+### Etapa 4: Atualizar o tipo de empresa {#step-4-update-company-type}
 
 1. Adicione a ação **Atualizar registro**
 2. Configurar:
@@ -54,7 +54,7 @@ Crie um fluxo de trabalho que trate automaticamente todas as atividades pós-gan
 | **Data do primeiro negócio** | `{{trigger.object.closedAt}}`   |
 | **Proprietário da Conta**    | `{{trigger.object.owner.id}}`   |
 
-### Etapa 5: Criar tarefa de onboarding
+### Etapa 5: Criar tarefa de onboarding {#step-5-create-onboarding-task}
 
 1. Adicione a ação **Criar registro**
 2. Configurar:
@@ -70,7 +70,7 @@ Crie um fluxo de trabalho que trate automaticamente todas as atividades pós-gan
 | **Oportunidade relacionada** | `{{trigger.object.id}}`                                                                                        |
 | **Descrição**                | `Onboarding de novo cliente para {{trigger.object.company.name}}. Valor do negócio: {{trigger.object.amount}}` |
 
-### Etapa 6: Notificar Customer Success
+### Etapa 6: Notificar Customer Success {#step-6-notify-customer-success}
 
 1. Adicione a ação **Enviar e-mail**
 2. Configurar:
@@ -99,7 +99,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### Etapa 7: Confirmar para o representante de vendas
+### Etapa 7: Confirmar para o representante de vendas {#step-7-confirm-to-sales-rep}
 
 1. Adicione outra ação **Enviar e-mail**
 2. Configurar:
@@ -110,7 +110,7 @@ Let's give them a great start!
 | **Assunto** | `✅ Deal Closed: {{trigger.object.name}}`                                                                       |
 | **Corpo**   | Parabéns! Seu negócio foi processado. A equipe de Customer Success foi notificada e o onboarding foi iniciado. |
 
-### Etapa 8: Testar e ativar
+### Etapa 8: Testar e ativar {#step-8-test-and-activate}
 
 1. Teste movendo uma oportunidade de teste para "Closed Won"
 2. Verificar:
@@ -120,21 +120,21 @@ Let's give them a great start!
    * O representante de vendas recebeu a confirmação
 3. Ative quando estiver pronto
 
-## Tratamento de Closed Lost
+## Tratamento de Closed Lost {#handling-closed-lost}
 
 Crie um fluxo de trabalho semelhante para negócios perdidos:
 
-### Disparador
+### Disparador {#trigger}
 
 * Registro é atualizado (Oportunidades, Estágio = "Closed Lost")
 
-### Ações
+### Ações {#actions}
 
 1. **Criar registro**: Tarefa para "Análise de negócio perdido"
 2. **Atualizar registro**: Adicionar o motivo da perda ao registro da empresa
 3. **Enviar e-mail**: Notificar o gerente sobre o negócio perdido
 
-## Avançado: Onboarding em várias etapas
+## Avançado: Onboarding em várias etapas {#advanced-multi-step-onboarding}
 
 Para um onboarding complexo, crie várias tarefas:
 
@@ -153,13 +153,13 @@ export const main = async (params) => {
 
 Use **Iterator** para criar cada tarefa a partir do array.
 
-## Ideias de personalização
+## Ideias de personalização {#customization-ideas}
 
-### Mantenha suas outras ferramentas atualizadas
+### Mantenha suas outras ferramentas atualizadas {#keep-your-other-tools-up-to-date}
 
 * Crie o cliente no sistema de faturamento com uma **Requisição HTTP**
 
-### Ações condicionais
+### Ações condicionais {#conditional-actions}
 
 Use ações **Filtro** para:
 
@@ -167,7 +167,7 @@ Use ações **Filtro** para:
 * Responsáveis diferentes com base na região
 * Ignorar notificações para negócios pequenos
 
-### Incluir detalhes da oferta
+### Incluir detalhes da oferta {#include-deal-details}
 
 Use a ação **Código** para formatar:
 
@@ -175,7 +175,7 @@ Use a ação **Código** para formatar:
 * Notas de repasse para a equipe de CS
 * Checklists de onboarding personalizadas
 
-## Relacionados
+## Relacionados {#related}
 
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions)
 * [Enviar e-mails a partir de Fluxos de Trabalho](/pt/user-guide/workflows/capabilities/send-emails-from-workflows)

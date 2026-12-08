@@ -5,13 +5,13 @@ description: Esegue attività in background attraverso le code dei messaggi.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Le code eseguono le attività in modo asincrono nel processo worker, ad esempio inviando email, sincronizzando calendari o eseguendo workflow.
 
 Le code si basano su [BullMQ](https://bullmq.io/) su Redis. Il codice si trova in `packages/twenty-server/src/engine/core-modules/message-queue`.
 
-## Aggiunta di un job
+## Aggiunta di un job {#adding-a-job}
 
 La maggior parte delle funzionalità riutilizza una coda esistente. Ogni coda è elencata nell'enum `MessageQueue` in `message-queue.constants.ts` (`emailQueue`, `workflowQueue`, `calendarQueue`, ...).
 
@@ -55,14 +55,14 @@ Ogni job deve dichiarare il proprio ambito nelle opzioni: `{ workspaceId, isWork
 
 Per i job ricorrenti, scrivi un comando cron che chiami `messageQueueService.addCron()` e aggiungilo a `CronRegisterAllCommand` (`database/commands/cron-register-all.command.ts`), affinché `cron:register:all` lo rilevi.
 
-## Aggiunta di una coda
+## Aggiunta di una coda {#adding-a-queue}
 
 Aggiungi una coda solo quando un job necessita di concorrenza o limiti propri.
 
 1. Aggiungi il nome della coda all'enum `MessageQueue`.
 2. Aggiungi le relative impostazioni del worker (`concurrency`, `lockDuration`, `maxStalledCount`, ...) a `MESSAGE_QUEUE_WORKER_CONFIG` in `message-queue-worker-config.constant.ts`. La compilazione non riesce se una coda non è presente al suo interno.
 
-## Esecuzione del worker
+## Esecuzione del worker {#running-the-worker}
 
 I job vengono eseguiti solo quando un worker è in esecuzione:
 

@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Aplicația noastră are nevoie de două obiecte personalizate: **șabloane de documente** (ce să scrie) și
 **documente** (rezultatul generat). Să le definim.
@@ -26,7 +26,7 @@ Mai jos arătăm fișierele terminate.
   `src/constants/universal-identificfiers.ts` şi este importat unde este folosit. Fragmentele de cod de mai jos omit acele importuri pentru concizie — păstrați-le în propriile fișiere.
 </Note>
 
-## Obiectul şablonului
+## Obiectul şablonului {#the-template-object}
 
 Un şablon are un `name`, un `body` cu `{{placeholders}}`, şi un `target` care spune
 dacă este scris pentru o Persoană sau o companie. `body` este un câmp
@@ -95,13 +95,13 @@ export default defineObject({
   este ceea ce văd utilizatorii.
 </Warning>
 
-## Obiectul documentului
+## Obiectul documentului {#the-document-object}
 
 Documentul generat stochează `conținutul` și `status`. Definiţi-l
 în acelaşi mod, cu `status` selectează din `DRAFT` / `GENERATED`. Fişier complet:
 [`document.object.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/objects/document.object.ts).
 
-## Conectarea lor cu o relație
+## Conectarea lor cu o relație {#linking-them-with-a-relation}
 
 Fiecare document ar trebui să indice modelul de la care a venit. Relațiile sunt
 **bidirecționale** — definiți ambele părți, fiecare în propriul fișier de câmp.
@@ -136,7 +136,7 @@ Cealaltă parte (`template-documents-relation.field.ts`) este un câmp
 `RelationType.ONE_TO_MANY` numit `documents` care arată invers.
 Vezi [Relations](/ro/developers/extend/apps/data/relations) pentru întregul model.
 
-## Vezi în Douăzeci
+## Vezi în Douăzeci {#see-it-in-twenty}
 
 Cu `twenty app dev` în execuție, deschideți **Setări → Model de date**. Ambele obiecte
 apar, etichetate cu aplicația ta.

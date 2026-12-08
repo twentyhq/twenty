@@ -3,25 +3,25 @@ title: İş Akışı Çalıştırmaları
 description: İş akışı çalıştırmalarını izleyin ve yönetin.
 ---
 
-## Çalıştırmalar Hakkında
+## Çalıştırmalar Hakkında {#about-runs}
 
 Bir **Çalıştırma**, bir iş akışı çalıştırmasının kaydıdır. Bir iş akışı her tetiklendiğinde—bir kayıt olayı, zamanlama, manuel işlem veya bir webhook tarafından—yeni bir çalıştırma oluşturulur.
 
-## Çalıştırmaları Görüntüleme
+## Çalıştırmaları Görüntüleme {#viewing-runs}
 
-### İş Akışı Düzenleyicisinden
+### İş Akışı Düzenleyicisinden {#from-the-workflow-editor}
 
 1. İzlemek istediğiniz iş akışını açın
 2. Sağ taraftaki **Çalıştırmalar** paneline tıklayın
 3. Son çalıştırmaların, durumlarıyla birlikte listesini görün
 
-### İş Akışı Çalıştırmaları Görünümünden
+### İş Akışı Çalıştırmaları Görünümünden {#from-the-workflow-runs-view}
 
 1. Kenar çubuğunda **İş Akışı Çalıştırmaları**'na gidin
 2. Tüm iş akışlarındaki çalıştırmaları görüntüleyin
 3. Duruma, iş akışına veya tarihe göre filtreleyin
 
-## Çalıştırma Durumları
+## Çalıştırma Durumları {#run-statuses}
 
 | Durum              | Açıklama                                                                      |
 | ------------------ | ----------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ Bir **Çalıştırma**, bir iş akışı çalıştırmasının kaydıdır. Bir i
 | **Başarısız**      | İş akışı bir hatayla karşılaştı ve durdu                                      |
 | **Bekleniyor**     | İş akışı duraklatıldı (ör. bir Gecikme eylemi veya Form gönderimi bekleniyor) |
 
-## Çalıştırma Ayrıntıları
+## Çalıştırma Ayrıntıları {#run-details}
 
 Şunları görmek için herhangi bir çalıştırmaya tıklayın:
 
@@ -41,7 +41,7 @@ Bir **Çalıştırma**, bir iş akışı çalıştırmasının kaydıdır. Bir i
 * **Adım çıktıları**: Her adımın döndürdüğü veriler
 * **Hata iletileri**: Çalıştırma başarısız olduysa neyin ters gittiği
 
-## Adım Adım Yürütme
+## Adım Adım Yürütme {#step-by-step-execution}
 
 Her çalıştırma, iş akışınız boyunca ilerlemeyi gösterir:
 
@@ -50,7 +50,7 @@ Her çalıştırma, iş akışınız boyunca ilerlemeyi gösterir:
 3. Adımlar arasında aktarılan verileri görüntüleyin
 4. Adım girdilerini ve çıktılarını inceleyerek sorunlarda hata ayıklayın
 
-## Hata Yönetimi
+## Hata Yönetimi {#error-handling}
 
 Bir çalıştırma başarısız olduğunda:
 
@@ -65,7 +65,7 @@ Yaygın sorunlar:
 * Harici API hataları
 * İzin sorunları
 
-## İş Akışlarını Yeniden Çalıştırma
+## İş Akışlarını Yeniden Çalıştırma {#re-running-workflows}
 
 Bir çalıştırma başarısız olursa şunları yapabilirsiniz:
 
@@ -73,20 +73,20 @@ Bir çalıştırma başarısız olursa şunları yapabilirsiniz:
 * Manuel iş akışları için aynı veya güncellenmiş verilerle yeniden tetikleyin
 * Gelecekteki başarısızlıkları önlemek için iş akışı mantığını gözden geçirin
 
-## Performans İpuçları
+## Performans İpuçları {#performance-tips}
 
-### Çalıştırma Geçmişini Yönetme
+### Çalıştırma Geçmişini Yönetme {#managing-run-history}
 
 * Çalıştırmalar tarihsel referans için saklanır
 * Çok eski çalıştırmalar otomatik olarak arşivlenebilir
 * Kayıt tutmanız gerekiyorsa çalıştırma verilerini dışa aktarın
 
-### İzleme En İyi Uygulamaları
+### İzleme En İyi Uygulamaları {#monitoring-best-practices}
 
 * Yeni iş akışlarını etkinleştirdikten sonra çalıştırmaları düzenli olarak kontrol edin
 * Kalıpları belirlemek için başarısız olan çalıştırmaları gözden geçirin
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Tetikleyicileri](/tr/user-guide/workflows/capabilities/workflow-triggers)
 * [İş Akışı Eylemleri](/tr/user-guide/workflows/capabilities/workflow-actions)

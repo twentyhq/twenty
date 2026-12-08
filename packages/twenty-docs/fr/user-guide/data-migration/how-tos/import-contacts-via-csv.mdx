@@ -3,13 +3,13 @@ title: Importer des contacts via CSV
 description: Guide complet étape par étape pour importer des personnes/contacts dans Twenty.
 ---
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce guide vous accompagne pour importer vos contacts (Personnes) dans Twenty.
 
-## Avant de démarrer
+## Avant de démarrer {#before-you-start}
 
-### Liste de vérification des prérequis
+### Liste de vérification des prérequis {#prerequisites-checklist}
 
 <Check>
 Votre fichier est au format CSV, XLSX ou XLS
@@ -37,9 +37,9 @@ Tous les champs personnalisés existent dans **Paramètres → Modèle de donné
 Si vous souhaitez lier des personnes à des entreprises, importez d'abord les entreprises. L'entreprise doit exister avant que vous puissiez y faire référence.
 </Warning>
 
-## Étape 1 : Préparer vos données de contacts
+## Étape 1 : Préparer vos données de contacts {#step-1-prepare-your-contact-data}
 
-### Champs obligatoires et recommandés
+### Champs obligatoires et recommandés {#required-and-recommended-fields}
 
 | Champ                    | Obligatoire ? | Format             | Notes                                  |
 | ------------------------ | ------------- | ------------------ | -------------------------------------- |
@@ -51,7 +51,7 @@ Si vous souhaitez lier des personnes à des entreprises, importez d'abord les en
 | **Titre du poste**       | Facultatif    | Texte              |                                        |
 | **Champs personnalisés** | Facultatif    | Variable           | Doit exister dans le Modèle de données |
 
-### Format de l'e-mail
+### Format de l'e-mail {#email-format}
 
 * Doit être un format d'e-mail valide : `name@domain.com`
 * **Doit être unique** — aucun doublon dans votre fichier ni dans Twenty
@@ -61,7 +61,7 @@ Si vous souhaitez lier des personnes à des entreprises, importez d'abord les en
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Format du téléphone
+### Format du téléphone {#phone-format}
 
 Le téléphone est un **champ imbriqué** nécessitant plusieurs colonnes :
 
@@ -71,7 +71,7 @@ Le téléphone est un **champ imbriqué** nécessitant plusieurs colonnes :
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Lier aux entreprises
+### Lier aux entreprises {#linking-to-companies}
 
 Ajoutez une colonne contenant l'identifiant unique de l'entreprise :
 
@@ -84,7 +84,7 @@ Ajoutez une colonne contenant l'identifiant unique de l'entreprise :
 **Utilisez le format d'URL de domaine** (`https://acme.com`), pas le libellé. Cela correspond à la façon dont les entreprises sont stockées dans Twenty.
 </Note>
 
-### Exemple de structure CSV
+### Exemple de structure CSV {#sample-csv-structure}
 
 ```csv
 firstName,lastName,email,jobTitle,companyDomain,Phones / Primary Phone Number,Phones / Primary Phone Country Code
@@ -96,7 +96,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **Astuce :** Cliquez sur **Télécharger le fichier d'exemple** lors de l'importation ou exportez quelques personnes existantes pour voir les noms de colonnes exacts attendus par Twenty.
 </Note>
 
-## Étape 2 : Accéder à la fonction d'importation
+## Étape 2 : Accéder à la fonction d'importation {#step-2-access-the-import-feature}
 
 **Option 1 : Depuis la vue Personnes**
 
@@ -111,13 +111,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 3. Sélectionnez **Importer des enregistrements**
 4. Choisissez **Personnes**
 
-## Étape 3 : Téléverser votre fichier
+## Étape 3 : Téléverser votre fichier {#step-3-upload-your-file}
 
 1. Cliquez sur **Sélectionner un fichier**
 2. Choisissez votre fichier CSV, XLSX ou XLS
 3. Attendez que Twenty analyse votre fichier
 
-## Étape 4 : Associer vos colonnes
+## Étape 4 : Associer vos colonnes {#step-4-map-your-columns}
 
 Twenty tente automatiquement d'associer vos colonnes aux champs. Vérifiez et ajustez :
 
@@ -125,7 +125,7 @@ Twenty tente automatiquement d'associer vos colonnes aux champs. Vérifiez et aj
 2. **Corrigez les correspondances incorrectes** — cliquez sur la liste déroulante pour sélectionner le bon champ
 3. **Ignorer des colonnes** — sélectionnez **Do not map** pour les colonnes que vous ne souhaitez pas importer
 
-### Règles de mappage importantes
+### Règles de mappage importantes {#important-mapping-rules}
 
 | Type de colonne         | Associer à                       | Notes                                     |
 | ----------------------- | -------------------------------- | ----------------------------------------- |
@@ -136,7 +136,7 @@ Twenty tente automatiquement d'associer vos colonnes aux champs. Vérifiez et aj
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-### Mappage de la relation Entreprise
+### Mappage de la relation Entreprise {#mapping-the-company-relation}
 
 Lors du mappage de la colonne entreprise :
 
@@ -150,7 +150,7 @@ Lors du mappage de la colonne entreprise :
 Ne mappez pas à la fois `companyId` ET `companyDomain`. Choisissez-en un — de préférence le domaine, car il est lisible par un humain.
 </Warning>
 
-## Étape 5 : Faire correspondre les valeurs des champs de sélection
+## Étape 5 : Faire correspondre les valeurs des champs de sélection {#step-5-map-select-field-values}
 
 Si vous avez des champs Sélection ou Multi-sélection (comme Source du lead) :
 
@@ -162,7 +162,7 @@ Si vous avez des champs Sélection ou Multi-sélection (comme Source du lead) :
 Les options de sélection utilisent les **noms d'API**, pas les libellés d'affichage. Accédez à **Settings → Data Model** → activez **Advanced mode** pour voir les noms d'API.
 </Note>
 
-## Étape 6 : Examiner et corriger les erreurs
+## Étape 6 : Examiner et corriger les erreurs {#step-6-review-and-fix-errors}
 
 Avant de terminer l'import, Twenty valide vos données :
 
@@ -171,7 +171,7 @@ Avant de terminer l'import, Twenty valide vos données :
 3. **Corrigez les erreurs directement** — cliquez sur une cellule et modifiez la valeur
 4. **Supprimez les lignes problématiques** — cliquez sur le X pour ignorer cette ligne
 
-### Erreurs courantes lors de l'import de contacts
+### Erreurs courantes lors de l'import de contacts {#common-contact-import-errors}
 
 | Erreur                               | Cause                                                       | Solution                                                        |
 | ------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------- |
@@ -180,14 +180,14 @@ Avant de terminer l'import, Twenty valide vos données :
 | **Relation introuvable**             | L'entreprise n'existe pas                                   | Importez d'abord les entreprises ou corrigez la référence       |
 | **Champ obligatoire manquant**       | Le champ obligatoire est vide                               | Renseignez la valeur ou supprimez la ligne                      |
 
-## Étape 7 : Finaliser l'import
+## Étape 7 : Finaliser l'import {#step-7-complete-the-import}
 
 1. Vérifiez le récapitulatif de l'import
 2. Cliquez sur **Confirmer** pour importer
 3. Attendez la fin de l'import
 4. Vérifiez en consultant quelques enregistrements et leurs liens avec l'entreprise
 
-## Après l'import des contacts
+## Après l'import des contacts {#after-importing-contacts}
 
 Vos contacts sont maintenant dans Twenty ! Prochaines étapes :
 
@@ -195,7 +195,7 @@ Vos contacts sont maintenant dans Twenty ! Prochaines étapes :
 2. **Importez des opportunités** — si nécessaire, liez-les aux personnes et aux entreprises
 3. **Configurez la synchronisation des e-mails** — connectez votre boîte mail pour voir l'historique des e-mails sur les enregistrements de contacts
 
-## Mise à jour des contacts existants
+## Mise à jour des contacts existants {#updating-existing-contacts}
 
 Pour mettre à jour des contacts au lieu d'en créer de nouveaux :
 
@@ -233,7 +233,7 @@ Voir [Comment mettre à jour des enregistrements existants](/fr/user-guide/data-
   </Accordion>
 </AccordionGroup>
 
-## Résolution des problèmes
+## Résolution des problèmes {#troubleshooting}
 
 Des problèmes ? Consultez :
 
