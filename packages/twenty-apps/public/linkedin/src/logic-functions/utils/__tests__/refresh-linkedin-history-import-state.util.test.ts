@@ -374,6 +374,38 @@ describe('refreshLinkedinHistoryImportState', () => {
     );
   });
 
+  it('keeps what the failure handler settled while the import was being refreshed', async () => {
+    const jobId = `linkedin-history-contacts-run-1-${getLinkedinChatJobIdSegment('chat-1')}-0`;
+    const failedProgress: LinkedinHistoryImportChatProgress = {
+      status: 'FAILED',
+      error: { code: 'UNKNOWN', message: 'Timed out' },
+    };
+
+    setChats({
+      'chat-1': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-1' }),
+      },
+    });
+    mocks.getJobs.mockImplementation(async (jobIds: string[]) => {
+      if (jobIds.includes(`${jobId}.on-failure`)) {
+        mocks.kvStore.set(getChatKey('chat-1'), failedProgress);
+      }
+
+      return jobIds.map((id) => ({ jobId: id, state: 'COMPLETED' }));
+    });
+
+    await expect(
+      refreshLinkedinHistoryImportState('connection-id'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        status: 'FAILED',
+        error: failedProgress.error,
+      }),
+    );
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
   it('gives up on a conversation after three recoveries', async () => {
     mockJobStates({});
     setChats({
