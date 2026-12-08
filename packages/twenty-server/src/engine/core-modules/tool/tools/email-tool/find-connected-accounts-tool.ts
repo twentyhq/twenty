@@ -54,9 +54,7 @@ export class FindConnectedAccountsTool implements Tool {
         name: connectedAccount.name,
         scope: connectedAccount.scope,
         canDraftEmail: !isDefined(draftEmailUnavailableReason),
-        ...(isDefined(draftEmailUnavailableReason) && {
-          draftEmailUnavailableReason,
-        }),
+        draftEmailUnavailableReason,
       };
     });
 

@@ -20,7 +20,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 const WORKFLOW_BUILDING_SKILL_UNIVERSAL_IDENTIFIER =
   STANDARD_SKILL['workflow-building'].universalIdentifier;
 
-@RegisteredWorkspaceCommand('2.72.0', 1796725551219)
+@RegisteredWorkspaceCommand('2.72.0', 1796739943713)
 @Command({
   name: 'upgrade:2-72:update-workflow-building-skill-draft-mailbox-and-defaults',
   description:

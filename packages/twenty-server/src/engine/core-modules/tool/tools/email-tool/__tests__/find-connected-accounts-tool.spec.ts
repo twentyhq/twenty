@@ -64,6 +64,7 @@ describe('FindConnectedAccountsTool', () => {
           name: null,
           scope: 'USER',
           canDraftEmail: true,
+          draftEmailUnavailableReason: null,
         },
       ],
     });
