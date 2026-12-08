@@ -4,11 +4,11 @@ title: Osvědčené postupy
 
 Tento dokument popisuje osvědčené postupy, které byste měli dodržovat při práci na frontend.
 
-## Správa stavu
+## Správa stavu {#state-management}
 
 React a Jotai zajišťují správu stavu v kódu.
 
-### Použijte atomy Jotai k ukládání stavu
+### Použijte atomy Jotai k ukládání stavu {#use-jotai-atoms-to-store-state}
 
 Je dobrým zvykem vytvořit tolik atomů, kolik potřebujete ke správě stavu.
 
@@ -41,7 +41,7 @@ export const MyComponent = () => {
 }
 ```
 
-### Nepoužívejte `useRef` k ukládání stavu
+### Nepoužívejte `useRef` k ukládání stavu {#do-not-use-useref-to-store-state}
 
 Vyhněte se používání `useRef` k ukládání stavu.
 
@@ -49,7 +49,7 @@ Pokud chcete ukládat stav, měli byste použít `useState` nebo atomy Jotai s `
 
 Podívejte se, jak spravovat překreslení, pokud máte pocit, že potřebujete `useRef`, abyste zabránili některým překreslením.
 
-## Správa překreslení
+## Správa překreslení {#managing-re-renders}
 
 Překreslení může být obtížné spravovat v Reactu.
 
@@ -57,7 +57,7 @@ Zde jsou některá pravidla, která je třeba dodržovat, abyste se vyhnuli zbyt
 
 Pamatujte, že můžete **vždy** zabránit opakovanému renderování pochopením jejich příčiny.
 
-### Pracujte na úrovni kořene
+### Pracujte na úrovni kořene {#work-at-the-root-level}
 
 Vyhýbání se překreslení v nových funkcích je nyní snadné tím, že je eliminujete na úrovni kořene.
 
@@ -65,7 +65,7 @@ Komponenta "PageChangeEffect" obsahuje pouze jeden "useEffect", který drží ve
 
 Tímto způsobem víte, že existuje pouze jedno místo, které může spustit překreslování.
 
-### Vždy si dvakrát rozmyslete před přidáním `useEffect` do vaší kódové databáze
+### Vždy si dvakrát rozmyslete před přidáním `useEffect` do vaší kódové databáze {#always-think-twice-before-adding-useeffect-in-your-codebase}
 
 Opakované renderování jsou často způsobeny zbytečným `useEffect`.
 
@@ -75,7 +75,7 @@ Pro vás je obecně snadné přesunout logiku do funkce `handleClick` nebo `hand
 
 Můžete je také najít v knihovnách jako Apollo: `onCompleted`, `onError` atd.
 
-### Použij sourozeneckou komponentu k extrakci `useEffect` nebo logiky načítání dat
+### Použij sourozeneckou komponentu k extrakci `useEffect` nebo logiky načítání dat {#use-a-sibling-component-to-extract-useeffect-or-data-fetching-logic}
 
 Pokud máte pocit, že potřebujete přidat `useEffect` do základní komponenty, měli byste zvážit její extrakci v postranním vozíku.
 
@@ -132,7 +132,7 @@ export const App = () => (
 );
 ```
 
-### Použijte rodiny atomů a selektory
+### Použijte rodiny atomů a selektory {#use-atom-family-states-and-selectors}
 
 Rodiny atomů a selektory jsou skvělým způsobem, jak se vyhnout překreslování.
 
@@ -142,7 +142,7 @@ Jsou užitečné, když potřebujete uložit seznam položek.
 
 Vyhněte se používání `React.memo()`, protože to neřeší příčinu překreslování, ale spíše přeruší řetězec překreslování, což může vést k neočekávanému chování a ztěžuje refaktorování kódu.
 
-### Omezit použití `useCallback` nebo `useMemo`
+### Omezit použití `useCallback` nebo `useMemo` {#limit-usecallback-or-usememo-usage}
 
 Často nejsou nutné a kód ztěžují na čtení a údržbu pro nepodstatné zlepšení výkonu.
 
@@ -160,13 +160,13 @@ Příkazy `console.log` jsou hodnotné při vývoji, protože poskytují pohled 
 
 Ujistěte se, že odstraníte všechny `console.logs`, než uvedete kód do produkce.
 
-## Pojmenovávání
+## Pojmenovávání {#naming}
 
-### Pojmenování proměnných
+### Pojmenování proměnných {#variable-naming}
 
 Jména proměnných by měla přesně zobrazovat účel nebo funkci proměnné.
 
-#### Problém s generickými jmény
+#### Problém s generickými jmény {#the-issue-with-generic-names}
 
 Generická jména v programování nejsou ideální, protože postrádají specifikaci, což vede k nejednoznačnosti a snižuje čitelnost kódu. Taková jména neposkytnou informace o účelu proměnné nebo funkce, čímž ztěžují vývojářům pochopení záměru kódu bez hlubšího zkoumání. To může vést ke zvýšené době ladění, vyšší náchylnosti k chybám a obtížím při údržbě a spolupráci. Mezitím, použití popisných jmen činí kód samozřejmým a snadněji navigovatelným, čímž se zvyšuje jeho kvalita a produktivita vývojáře.
 
@@ -181,11 +181,11 @@ const [value, setValue] = useState('');
 const [email, setEmail] = useState('');
 ```
 
-#### Některá slova, kterým se vyhnout v názvech proměnných
+#### Některá slova, kterým se vyhnout v názvech proměnných {#some-words-to-avoid-in-variable-names}
 
 * dummy
 
-### Obsluhovače událostí
+### Obsluhovače událostí {#event-handlers}
 
 Jména obsluhovačů událostí by měla začínat `handle`, zatímco `on` je prefix používaný k pojmenování událostí v komponentech props.
 
@@ -203,7 +203,7 @@ const handleEmailChange = (val: string) => {
 };
 ```
 
-## Volitelné props
+## Volitelné props {#optional-props}
 
 Vyhněte se tomu, abyste pro volitelný props předávali výchozí hodnotu.
 
@@ -234,7 +234,7 @@ const Form = () => <EmailField value="username@email.com" disabled={false} />;
 const Form = () => <EmailField value="username@email.com" />;
 ```
 
-## Komponenta jako props
+## Komponenta jako props {#component-as-props}
 
 Pokuste se co nejvíce předávat neinstancované komponenty jako props, aby si děti mohly samy rozhodnout, které props potřebují předat.
 
@@ -257,7 +257,7 @@ const MyComponent = ({ MyIcon }: { MyIcon: IconComponent }) => {
 
 Aby React pochopil, že komponenta je komponenta, musíte použít PascalCase, aby později ji bylo možné instancovat pomocí `<MyIcon>`
 
-## Prop Drilling: Udržujte to minimální
+## Prop Drilling: Udržujte to minimální {#prop-drilling-keep-it-minimal}
 
 Prop drilling, v kontextu React, odkazuje na praktiku předávání stavových proměnných a jejich setterů skrze mnoho vrstev komponent, i když mezilehlé komponenty je nepoužívají. Zatímco občas je to nutné, přehnané prop drilling může vést k:
 
@@ -269,7 +269,7 @@ Prop drilling, v kontextu React, odkazuje na praktiku předávání stavových p
 
 Pokud máte pocit, že používáte přílišné prop drilling, podívejte se na osvědčené postupy správy stavu.
 
-## Importy
+## Importy {#imports}
 
 Při importu, upřednostněte určené aliasy před upřesňováním úplných či relativních cest.
 
@@ -303,7 +303,7 @@ import { CatalogDecorator } from '~/testing/decorators/CatalogDecorator';
 import { ComponentDecorator } from 'twenty-ui/testing';
 ```
 
-## Validace schématu
+## Validace schématu {#schema-validation}
 
 [Zod](https://github.com/colinhacks/zod) je validátor schémat pro netypová data:
 
@@ -323,6 +323,6 @@ const validationSchema = z
 type Form = z.infer<typeof validationSchema>;
 ```
 
-## Zlomové změny
+## Zlomové změny {#breaking-changes}
 
 Vždy proveďte důkladné manuální testování, abyste zajistili, že úpravy nezpůsobily problémy jinde, zejména pokud testy zatím nebyly široce integrovány.

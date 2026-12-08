@@ -77,6 +77,7 @@ export {
   isLayoutCustomizationModeEnabled,
   isNonEmptyString,
   isSelectAll,
+  nativePageKey,
   none,
   noneDefined,
   noneEquals,

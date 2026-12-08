@@ -5,19 +5,19 @@ description: Ghid pas cu pas pentru migrarea instanței Twenty auto-găzduite la
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Acest ghid vă ghidează prin migrarea datelor dvs. dintr-o instanță Twenty auto-găzduită către Twenty Cloud. Procesul presupune configurarea spațiului dvs. de lucru în cloud, exportarea datelor și reimportarea acestora.
 
 <Note>Vizualizările, fluxurile de lucru și rolurile trebuie recreate manual după migrare. Planificați timp pentru această muncă de configurare.</Note>
 
-## Pasul 1: Creați spațiul dvs. de lucru în cloud
+## Pasul 1: Creați spațiul dvs. de lucru în cloud {#step-1-create-your-cloud-workspace}
 
 1. Accesați [app.twenty.com](https://app.twenty.com) și creați un nou spațiu de lucru
 2. Finalizați asistentul de configurare inițială
 3. Notați URL-ul noului spațiu de lucru
 
-## Pasul 2: Recreați modelul de date
+## Pasul 2: Recreați modelul de date {#step-2-recreate-your-data-model}
 
 Înainte de a importa datele, recreați obiectele și câmpurile personalizate:
 
@@ -28,7 +28,7 @@ Acest ghid vă ghidează prin migrarea datelor dvs. dintr-o instanță Twenty au
 
 <Note>Faceți capturi de ecran ale modelului de date auto-găzduit pentru referință sau păstrați ambele instanțe deschise una lângă alta.</Note>
 
-## Pasul 3: Invitați toți utilizatorii
+## Pasul 3: Invitați toți utilizatorii {#step-3-invite-all-users}
 
 <Warning>
 **Important: Invitați utilizatorii ÎNAINTE de a importa datele.**
@@ -41,7 +41,7 @@ Utilizatorii trebuie să accepte invitațiile înainte de a importa orice înreg
 3. **Așteptați ca toți să accepte** invitațiile
 4. Verificați că toți utilizatorii apar în lista de Membri
 
-## Pasul 4: Exportați date din instanța auto-găzduită
+## Pasul 4: Exportați date din instanța auto-găzduită {#step-4-export-data-from-self-hosted}
 
 Exportați fiecare obiect din instanța auto-găzduită:
 
@@ -58,7 +58,7 @@ Exportați fiecare obiect din instanța auto-găzduită:
 4. Obiecte personalizate (urmând dependențele lor)
 5. Sarcini, Note
 
-## Pasul 5: Actualizați referințele la membrii spațiului de lucru
+## Pasul 5: Actualizați referințele la membrii spațiului de lucru {#step-5-update-workspace-member-references}
 
 CSV-urile exportate conțin ID-uri de utilizator din instanța dvs. auto-găzduită. Aceste ID-uri nu vor corespunde cu instanța din cloud, deci trebuie să le înlocuiți cu adrese de e-mail.
 
@@ -87,7 +87,7 @@ Acme Corp,https://acme.com,john@yourcompany.com
 
 <Note>Folosiți aceleași adrese de e-mail pe care utilizatorii le-au folosit pentru a accepta invitația la spațiul de lucru din cloud.</Note>
 
-## Pasul 6: Planificați ordinea de import
+## Pasul 6: Planificați ordinea de import {#step-6-plan-your-import-order}
 
 Importați fișierele în ordinea corectă pentru a păstra relațiile:
 
@@ -99,7 +99,7 @@ Importați fișierele în ordinea corectă pentru a păstra relațiile:
 
 Consultați [Cum să importați relații](/ro/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) pentru detalii despre menținerea relațiilor.
 
-## Pasul 7: Importați în cloud
+## Pasul 7: Importați în cloud {#step-7-import-to-cloud}
 
 Pentru fiecare fișier CSV, în ordine:
 
@@ -113,31 +113,31 @@ Pentru fiecare fișier CSV, în ordine:
 6. Confirmați importul
 7. Verificați câteva înregistrări înainte de a trece la următorul fișier
 
-## Pasul 8: Recreați configurația
+## Pasul 8: Recreați configurația {#step-8-recreate-configuration}
 
 După importarea datelor, recreați manual:
 
-### Vizualizări
+### Vizualizări {#views}
 
 * Recreați vizualizările salvate cu filtre, sortări și configurații de coloane
 * Configurați orice vizualizări kanban sau calendar
 
-### Fluxuri de lucru
+### Fluxuri de lucru {#workflows}
 
 * Recreaza automatiile din **fluxuri de lucru** in bara laterala stanga
 * Testați fiecare flux de lucru înainte de a vă baza pe el
 
-### Roluri și permisiuni
+### Roluri și permisiuni {#roles-and-permissions}
 
 * Configurați rolurile în **Setări → Membri → Roluri**
 * Atribuiți utilizatorilor rolurile corespunzătoare
 
-### Integrări
+### Integrări {#integrations}
 
 * Reconectați sincronizarea e-mailului și a calendarului pentru fiecare utilizator
 * Reconfigurați orice integrări API cu chei API noi
 
-## Lista de Verificare Post-Migrare
+## Lista de Verificare Post-Migrare {#post-migration-checklist}
 
 <Check>Toate datele importate cu succes</Check>
 <Check>Relațiile dintre obiecte funcționează corect</Check>
@@ -148,7 +148,7 @@ După importarea datelor, recreați manual:
 <Check>Sincronizarea e-mailului/calendarului reconectată</Check>
 <Check>Integrările API actualizate cu chei noi</Check>
 
-## Întrebări frecvente
+## Întrebări frecvente {#faq}
 
 <AccordionGroup>
   <Accordion title="Pot migra fluxurile de lucru automat?">
@@ -168,7 +168,7 @@ După importarea datelor, recreați manual:
   </Accordion>
 </AccordionGroup>
 
-## Ai nevoie de ajutor?
+## Ai nevoie de ajutor? {#need-help}
 
 <Tip>
   Migrați un spațiu de lucru mare sau complex? [Găsiți un partener Twenty certificat](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-migrate-cloud) care să gestioneze migrarea de la un capăt la altul. *(Sau implicați echipa noastră: [contact@twenty.com](mailto:contact@twenty.com).)*

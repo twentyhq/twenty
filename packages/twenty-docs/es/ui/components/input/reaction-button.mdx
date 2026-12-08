@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ReactionButtonReference from '/snippets/ui/generated/components/input/reaction-button.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `ReactionButton` compone [Button](/es/ui/primitives/input/button) en una reacción con emoji compacta con un recuento. Tu aplicación proporciona el estado presionado, el nombre accesible y el controlador de cambios.
 
 <StoryEmbed storyId="ui-components-reactionbutton--display" title="Reacción útil controlada con una descripción emergente y una acción de restablecimiento" height={160} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -72,7 +72,7 @@ export const ReactionButtonExample = ({
 };
 ```
 
-## Apariencia
+## Apariencia {#appearance}
 
 El control tiene 24px de alto, esquinas redondeadas, un emoji de 16px y un recuento pequeño. Las reacciones presionadas usan la superficie y el texto de acento del tema. Las reacciones no presionadas usan una superficie transparente y texto secundario.
 
@@ -80,7 +80,7 @@ El control tiene 24px de alto, esquinas redondeadas, un emoji de 16px y un recue
 
 <StoryEmbed storyId="ui-components-reactionbutton--catalog" title="Selección de reacciones, recuentos y estados no disponibles" height={300} />
 
-## Propiedad del estado
+## Propiedad del estado {#state-ownership}
 
 `pressed` es obligatorio y lo controla tu aplicación. La activación llama a `onPressedChange` con el siguiente valor solicitado. El componente sigue mostrando los valores proporcionados de `pressed` y `count` hasta que tu aplicación los actualiza.
 
@@ -88,7 +88,7 @@ Establece `loading` mientras haya una mutación pendiente para mostrar el indica
 
 El `onClick` nativo se ejecuta antes de la solicitud de cambio. Llamar a `event.preventDefault()` en ese controlador cancela la solicitud. Otros atributos, controladores, estilos, nombres de clase y refs del botón nativo se transfieren al botón. El control siempre usa `type="button"`.
 
-## Accesibilidad y descripciones emergentes
+## Accesibilidad y descripciones emergentes {#accessibility-and-tooltips}
 
 Proporciona `aria-label` o `aria-labelledby` con un nombre de reacción localizado. El emoji y el recuento son decorativos y están ocultos para la tecnología de asistencia, así que incluye información sobre el recuento o los participantes en el nombre o la descripción proporcionados cuando sea necesario. Mantén estable el nombre de la reacción a medida que cambia su estado; `aria-pressed` comunica la selección.
 

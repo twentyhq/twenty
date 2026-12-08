@@ -5,7 +5,7 @@ description: Calculează valorile câmpurilor cu fluxuri de lucru atunci când u
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 <Tip>
 Twenty are acum câmpuri de formulă native, disponibile în Acces timpuriu. Activează **Câmpuri de formulă** în **Setări → Comunitate → Funcționalități** (consultă [Setări comunitate](/ro/user-guide/settings/capabilities/community-settings)), apoi adaugă o formulă în secțiunea **Formulă** din setările unui câmp. Folosește formule native când poți: acestea rămân actualizate fără un flux de lucru.
@@ -13,7 +13,7 @@ Twenty are acum câmpuri de formulă native, disponibile în Acces timpuriu. Act
 
 Fluxurile de lucru rămân utile atunci când un calcul necesită mai mult decât poate face o formulă, cum ar fi apelarea unui API extern, scrierea într-o altă înregistrare sau rularea de cod personalizat. Această pagină arată cum să calculezi și să completezi valorile câmpurilor cu fluxuri de lucru, de la concatenări simple la logică de business complexă.
 
-## Cazuri de Utilizare Comune
+## Cazuri de Utilizare Comune {#common-use-cases}
 
 | Caz de utilizare          | Exemplu de formulă                 |
 | ------------------------- | ---------------------------------- |
@@ -27,13 +27,13 @@ Fluxurile de lucru rămân utile atunci când un calcul necesită mai mult decâ
 Pentru un exemplu complet de urmărire a timpului în stadiile din pipeline, vezi [Urmărește cât timp rămân oportunitățile în fiecare stadiu](/ro/user-guide/views-pipelines/how-tos/track-time-in-stage).
 </Tip>
 
-## Formulă de bază: Concatenare
+## Formulă de bază: Concatenare {#basic-formula-concatenation}
 
-### Exemplu: Autocompletare nume complet
+### Exemplu: Autocompletare nume complet {#example-auto-fill-full-name}
 
 **Obiectiv**: Combină automat prenumele și numele într-un câmp de nume complet.
 
-### Configurare
+### Configurare {#setup}
 
 1. **Declanșator**: Înregistrarea este creată sau actualizată (People)
 
@@ -55,15 +55,15 @@ export const main = async (params) => {
 
 4. **Actualizează înregistrarea**: Setează Nume complet la `{{code.fullName}}`
 
-## Formulă numerică: Sumă estimată
+## Formulă numerică: Sumă estimată {#numeric-formula-expected-amount}
 
-### Exemplu: Calculează venitul estimat
+### Exemplu: Calculează venitul estimat {#example-calculate-expected-revenue}
 
 **Obiectiv**: Înmulțește suma oportunității cu probabilitatea pentru a obține suma estimată.
 
 Vezi [Cum să afișezi suma estimată în pipeline](/ro/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline) pentru fluxul de lucru complet.
 
-### Configurare
+### Configurare {#setup-2}
 
 1. **Declanșator**: Înregistrarea este actualizată (Oportunități, câmpul Sumă SAU Probabilitate)
 
@@ -81,13 +81,13 @@ export const main = async (params) => {
 
 3. **Actualizează înregistrarea**: Setează Suma estimată la `{{code.expectedAmount}}`
 
-## Formulă de dată: Calculul zilelor
+## Formulă de dată: Calculul zilelor {#date-formula-days-calculation}
 
-### Exemplu: Zile până la scadența sarcinii
+### Exemplu: Zile până la scadența sarcinii {#example-days-until-task-due}
 
 **Obiectiv**: Calculează câte zile rămân până la data scadenței unei sarcini.
 
-### Configurare
+### Configurare {#setup-3}
 
 1. **Declanșator**: Înregistrarea este creată sau actualizată (Câmp cu data scadentă)
 
@@ -116,13 +116,13 @@ export const main = async (params) => {
 Valorile negative indică sarcini întârziate. Poți folosi acest câmp pentru a filtra sau sorta sarcinile după urgență.
 </Note>
 
-## Formulă condițională: Scor lead
+## Formulă condițională: Scor lead {#conditional-formula-lead-score}
 
-### Exemplu: Calculează scorul lead pe baza criteriilor
+### Exemplu: Calculează scorul lead pe baza criteriilor {#example-calculate-lead-score-based-on-criteria}
 
 **Obiectiv**: Punctează lead-urile pe baza dimensiunii companiei, industriei și nivelului de implicare.
 
-### Configurare
+### Configurare {#setup-4}
 
 1. **Declanșator**: Înregistrarea este actualizată (Persoane sau Companii)
 
@@ -157,13 +157,13 @@ export const main = async (params) => {
 
 3. **Actualizează înregistrarea**: Setează Scor lead la `{{code.leadScore}}`
 
-## Formulă de text: Extracția domeniului
+## Formulă de text: Extracția domeniului {#text-formula-domain-extraction}
 
-### Exemplu: Extrage domeniul din e-mail
+### Exemplu: Extrage domeniul din e-mail {#example-extract-domain-from-email}
 
 **Obiectiv**: Extrage și stochează automat domeniul e-mailului.
 
-### Configurare
+### Configurare {#setup-5}
 
 1. **Declanșator**: Înregistrarea este actualizată (Persoane, câmp E-mail)
 
@@ -183,27 +183,27 @@ export const main = async (params) => {
 
 3. **Actualizează înregistrarea**: Setează câmpul Domeniu la `{{code.domain}}`
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Performanță
+### Performanță {#performance}
 
 * Declanșează doar la modificări relevante ale câmpurilor
 * Folosește filtre pentru a omite înregistrările care nu necesită calcul
 * Evită calcule complexe în fluxurile de lucru cu volum mare
 
-### Gestionarea erorilor
+### Gestionarea erorilor {#error-handling}
 
 * Verifică valorile null/undefined înainte de calcule
 * Folosește valori implicite când lipsesc datele
 * Returnează mesaje de eroare clare când calculele eșuează
 
-### Testare
+### Testare {#testing}
 
 * Testează cu cazuri-limită (câmpuri goale, valori zero)
 * Verifică manual calculele înainte de activare
 * Monitorizează rulările fluxurilor de lucru pentru rezultate neașteptate
 
-## Conexe
+## Conexe {#related}
 
 * [Cum să afișezi suma estimată în pipeline](/ro/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline)
 * [Cum să urmărești timpul în stadiu](/ro/user-guide/views-pipelines/how-tos/track-time-in-stage)

@@ -5,7 +5,7 @@ description: "Monitora il comportamento della tua app in ogni spazio di lavoro i
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Una volta installata la tua app in altri spazi di lavoro, devi sapere quando smette di funzionare. Twenty registra ciò che accade alla tua app sulla piattaforma e lo mostra in due punti:
 
@@ -24,13 +24,13 @@ Una volta installata la tua app in altri spazi di lavoro, devi sapere quando sme
    all installs, aggregated         one workspace, row by row
 ```
 
-## Apri la pagina di monitoraggio
+## Apri la pagina di monitoraggio {#open-the-monitoring-page}
 
 Vai a **Impostazioni → Sviluppatori → App**, apri la tua app, quindi fai clic su **Visualizza monitoraggio** nella scheda **Generale**. Ti serve l'autorizzazione **Sviluppatori** (gestire chiavi API, webhook e app) nell'area di lavoro proprietaria della registrazione dell'app.
 
 Scegli un periodo nell'intestazione: ultime 2 ore, 24 ore, 7 giorni, 30 giorni o 90 giorni. I dati vengono conservati per **90 giorni**. Senza il diritto **Log di audit**, sono visibili solo le ultime 2 ore.
 
-## Cosa mostra la pagina
+## Cosa mostra la pagina {#what-the-page-shows}
 
 | Sezione                                             | Cosa indica                                                                                                                               |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,7 +44,7 @@ Scegli un periodo nell'intestazione: ultime 2 ore, 24 ore, 7 giorni, 30 giorni o
 
 I conteggi sono esatti: vengono conteggiati ogni richiesta rifiutata e ogni job ignorato, anche quando i log riportati di seguito conservano solo una riga al minuto.
 
-## Cosa viene registrato
+## Cosa viene registrato {#what-gets-recorded}
 
 Ogni evento seguente viene conteggiato nella pagina di monitoraggio. Ciascuno scrive anche i log dell'app nello spazio di lavoro in cui si è verificato, con una **origine** che indica da dove proviene:
 
@@ -60,13 +60,13 @@ Ogni evento seguente viene conteggiato nella pagina di monitoraggio. Ciascuno sc
 
 Gli errori relativi ai limiti di frequenza e alle route del server possono ripetersi molte volte al secondo, quindi i log conservano **una riga al minuto** per ogni installazione, funzione e codice di errore. La pagina di monitoraggio conta comunque ogni occorrenza.
 
-## Log dello spazio di lavoro
+## Log dello spazio di lavoro {#workspace-logs}
 
 Gli amministratori di uno spazio di lavoro che ha installato la tua app vedono gli stessi eventi, solo per il proprio spazio di lavoro, in **Impostazioni → Generale → Log**. Possono filtrare per origine, ad esempio per elencare solo gli errori `INSTALL` o i limiti di frequenza. Indirizza qui i tuoi utenti quando segnalano un problema: il codice e il messaggio di errore indicano dove cercare.
 
 Per il tuo server di sviluppo, `twenty app logs` trasmette in streaming i log delle funzioni in tempo reale nel terminale. Vedi [CLI](/it/developers/extend/apps/operations/cli#watching-function-logs).
 
-## Interpretare i segnali
+## Interpretare i segnali {#reading-the-signals}
 
 * **Gli errori aumentano subito dopo una versione**: confronta le versioni nella tabella **Versioni**, quindi correggi e pubblica una versione successiva. Consulta [Pubblicazione](/it/developers/extend/apps/operations/publishing).
 * **Le richieste API sono soggette a limiti di frequenza**: la tua app chiama l'API troppo spesso. Raggruppa in batch le letture e le scritture ed evita di chiamare l'API in cicli stretti.

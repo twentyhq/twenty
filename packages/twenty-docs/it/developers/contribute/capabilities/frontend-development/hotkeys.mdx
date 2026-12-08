@@ -4,7 +4,7 @@ title: Tasti di scelta rapida
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Introduzione
+## Introduzione {#introduction}
 
 Quando hai bisogno di ascoltare un tasto di scelta rapida, normalmente useresti l'evento `onKeyDown`.
 
@@ -17,7 +17,7 @@ Twenty risolve questo problema con uno **stack di focus** e due hook basati su [
 * `useHotkeysOnFocusedElement`: si attiva solo quando un determinato elemento di focus si trova in cima allo stack di focus.
 * `useGlobalHotkeys`: si attiva indipendentemente dal focus, a meno che l'elemento attivo non disabiliti i tasti di scelta rapida globali.
 
-## Lo stack di focus
+## Lo stack di focus {#the-focus-stack}
 
 Lo stack di focus è un atomo Jotai (`focusStackState`) che contiene un elenco ordinato di elementi di focus. L'ultimo elemento è quello che ha attualmente il focus.
 
@@ -39,7 +39,7 @@ Non scrivere mai direttamente nell'atomo. Usa gli hook in `@/ui/utilities/focus/
 
 Le pagine utilizzano gli ID dell'enumerazione `PageFocusId` (`RecordIndex`, `RecordShowPage`, `Settings`, ...) come ID di focus.
 
-## Ascoltare i tasti di scelta rapida su un elemento attivo
+## Ascoltare i tasti di scelta rapida su un elemento attivo {#listening-to-hotkeys-on-a-focused-element}
 
 Aggiungi un elemento di focus quando l'elemento si apre, rilascialo quando si chiude e associa i tasti di scelta rapida al suo `focusId`:
 
@@ -97,7 +97,7 @@ Se all'interno della finestra modale si apre un menu a discesa, questo aggiunge 
 
 I menu a discesa (`useOpenDropdown`) e le finestre di dialogo (`useDialog`) gestiscono già i propri elementi di focus. Devi aggiungere e rimuovere personalmente gli elementi di focus solo quando crei un nuovo elemento attivabile.
 
-## Tasti di scelta rapida globali
+## Tasti di scelta rapida globali {#global-hotkeys}
 
 Usa `useGlobalHotkeys` per le scorciatoie che devono funzionare ovunque, ad esempio per aprire il menu dei comandi:
 
@@ -131,7 +131,7 @@ pushFocusItemToFocusStack({
 });
 ```
 
-## Debug
+## Debug {#debugging}
 
 Imposta `DEBUG_FOCUS_STACK` su `true` in `@/ui/utilities/focus/constants/DebugFocusStack.ts` per registrare ogni modifica dello stack di focus e il motivo per cui ogni tasto di scelta rapida si è attivato o è stato ignorato.
 

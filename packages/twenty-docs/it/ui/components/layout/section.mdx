@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SectionReference from '/snippets/ui/generated/components/layout/section.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Section.Root` raggruppa contenuti correlati. `Section.Header` combina [Heading](/it/ui/primitives/typography/heading) con una descrizione e contenuto `actions` facoltativo. Le descrizioni sono testo normale associato all'intestazione, pertanto non aggiungono livelli alla struttura del documento.
 
 <StoryEmbed storyId="ui-components-section--display" title="Esempio di sezione" height={150} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Section } from 'twenty-ui/components/layout';
@@ -31,7 +31,7 @@ export const WorkspaceSection = () => (
 );
 ```
 
-## Aggiungere una descrizione e un'azione
+## Aggiungere una descrizione e un'azione {#add-a-description-and-action}
 
 ```tsx
 import { Section } from 'twenty-ui/components/layout';
@@ -54,7 +54,7 @@ export const WorkspaceSection = () => (
 
 `Section.Header` può essere utilizzato anche da solo. I relativi `level`, `size` e `color` configurano l'intestazione e per impostazione predefinita sono `2`, `md` e `primary`. Dopo l'intestazione è presente un margine spacing-4. Usa `style` o `className` nativi per regolare quella spaziatura.
 
-## Overflow della descrizione
+## Overflow della descrizione {#description-overflow}
 
 Le descrizioni delle stringhe mostrano fino a cinque righe. Imposta `descriptionLineClamp` su un numero intero positivo per scegliere un altro limite oppure su `false` per visualizzare la descrizione completa senza un tooltip di overflow. Al passaggio del mouse viene visualizzato il testo in eccesso. Per impostazione predefinita, le descrizioni non aggiungono una destinazione di tabulazione; imposta `isDescriptionFocusable` per abilitare l'accesso tramite stato attivo al tooltip. Esc chiude il tooltip.
 
@@ -62,7 +62,7 @@ L'intestazione accetta contenuti del nodo. Scegli `level` per la struttura del d
 
 Passa un nodo React per contenuti di supporto più ricchi. Le descrizioni avanzate vengono visualizzate come fornite, senza troncamento automatico né tooltip.
 
-## Composizione
+## Composizione {#composition}
 
 Entrambe le parti inoltrano attributi nativi, ref, nomi di classe, stili e `render` al proprio elemento esterno. Ad esempio, `Section.Root render={<section aria-label="Workspace settings" />}` fornisce una sezione denominata e `Section.Header render={<header />}` utilizza un contenitore header.
 

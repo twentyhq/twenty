@@ -5,7 +5,7 @@ description: Livrați vizualizări salvate preconfigurate — ordinea coloanelor
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 O **vizualizare** este o configurație salvată pentru modul în care sunt afișate înregistrările unui obiect: ce câmpuri apar, ordinea lor, dacă sunt vizibile și ce filtre sau grupuri sunt aplicate. Utilizați `defineView()` pentru a livra vizualizări preconfigurate împreună cu aplicația.
 
@@ -34,7 +34,7 @@ export default defineView({
 });
 ```
 
-## Puncte cheie
+## Puncte cheie {#key-points}
 
 * `objectUniversalIdentifier` specifică la ce obiect se aplică această vizualizare. Poate fi un obiect personalizat pe care l-ați definit sau un obiect standard Twenty.
 * Vizualizarea principală a listei obiectului aparține serverului: `key` este învechit și este ignorat, astfel încât o vizualizare din manifest nu o poate revendica niciodată. Livrați un element de navigare `VIEW` dacă doriți ca vizualizarea dvs. să fie la un singur clic distanță în bara laterală.
@@ -48,7 +48,7 @@ export default defineView({
 * Puteți declara, de asemenea, `filters`, `filterGroups`, `sorts`, `groups` și `fieldGroups` pentru configurații avansate.
 * `position` controlează ordonarea atunci când există mai multe vizualizări pentru același obiect.
 
-## Proprietăți opționale
+## Proprietăți opționale {#optional-properties}
 
 | Proprietate                                                                                                 | Valori                                                                               | Descriere                                                                                                                                                                                                                       |
 | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ export default defineView({
 
 Toate enum-urile de mai sus sunt exportate din `twenty-sdk/define`.
 
-## Filtre
+## Filtre {#filters}
 
 O vizualizare poate include filtre aplicate în prealabil. Fiecare filtru are trei coordonate: **câmpul** care este filtrat, **operandul** (cum se compară) și **valoarea** (față de ce se compară). Toate cele trei trebuie să se potrivească — folosirea unui operand care nu se aplică unui tip de câmp va fi respinsă în timpul sincronizării.
 
@@ -92,7 +92,7 @@ Trei proprietăți opționale rafinează un filtru:
 
 `twenty app pull` scrie toate cele trei înapoi exact așa cum le-a stocat spațiul de lucru.
 
-### Operanzi acceptați pentru fiecare tip de câmp
+### Operanzi acceptați pentru fiecare tip de câmp {#supported-operands-per-field-type}
 
 | Tipul câmpului                                                                             | Operanzi acceptați                                                                                                               |
 | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -113,7 +113,7 @@ Trei proprietăți opționale rafinează un filtru:
 
 > Tipurile de câmp cu nume similare pot folosi operanzi complet diferiți — `SELECT` și `MULTI_SELECT` fiind un caz comun.
 
-### Formă de valoare per operand
+### Formă de valoare per operand {#value-shape-per-operand}
 
 Câmpul `value` este întotdeauna o valoare serializabilă JSON, dar forma sa așteptată depinde de operand:
 
@@ -132,7 +132,7 @@ Câmpul `value` este întotdeauna o valoare serializabilă JSON, dar forma sa a�
 | `IS_EMPTY`, `IS_NOT_EMPTY`                            | șir gol                                                                                                                 | `''`                                         |
 | `IS` pe `BOOLEAN`                                     | `'true'` sau `'false'`                                                                                                  | `'true'`                                     |
 
-## Domeniu de relație
+## Domeniu de relație {#relation-scope}
 
 Un `relationScope` într-o coloană necanonică unu-la-mai-mulți, cum ar fi "Sarcini deschise" pentru companii, restrânge înregistrările asociate pe care le afișează coloana. Filtrele și sortările urmează structurile de filtrare și sortare ale vizualizării de mai sus, cu referințe la câmpuri ca identificatori universali:
 
@@ -176,7 +176,7 @@ fields: [
 
 Ștergerea sau dezactivarea unui câmp pe care îl utilizează un domeniu elimină coloana, în loc să elimine condiția și să afișeze mai multe înregistrări.
 
-## Cum apar vizualizările în interfața utilizatorului
+## Cum apar vizualizările în interfața utilizatorului {#how-views-show-up-in-the-ui}
 
 O vizualizare, de una singură, nu este accesibilă din bara laterală. Pentru a o face să apară acolo, asociați-o cu un [element de meniu de navigare](/ro/developers/extend/apps/layout/navigation-menu-items) de tip `VIEW` care indică către `universalIdentifier` al vizualizării. Acesta este tiparul canonic: fiecare obiect personalizat primește o vizualizare index implicită generată automat la creare, astfel încât trebuie doar să livrezi intrarea din bara laterală care o deschide.
 
