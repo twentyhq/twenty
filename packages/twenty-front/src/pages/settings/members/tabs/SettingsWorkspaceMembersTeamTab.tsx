@@ -114,46 +114,52 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   ).trim();
   const debouncedSearchTerms = normalizedDebouncedSearchFilter.split(/\s+/);
 
-  // A string key, since useSettingsAllRoles returns a new array every render.
-  const memberIdsWithMatchingRoleKey =
+  // One id list per search term, as a string key since useSettingsAllRoles
+  // returns a new array every render.
+  const memberIdsWithMatchingRoleByTermKey =
     canReadRoles && isNonEmptyString(normalizedDebouncedSearchFilter)
-      ? roles
-          .filter((role) =>
-            debouncedSearchTerms.some((term) =>
-              normalizeSearchText(role.label).includes(term),
-            ),
+      ? debouncedSearchTerms
+          .map((term) =>
+            roles
+              .filter((role) => normalizeSearchText(role.label).includes(term))
+              .flatMap((role) =>
+                role.workspaceMembers.map((member) => member.id),
+              )
+              .join(','),
           )
-          .flatMap((role) => role.workspaceMembers.map((member) => member.id))
-          .join(',')
+          .join('|')
       : '';
 
+  // Same rule as the page filter below: every term must match the name, the
+  // email or the role.
   const searchServerFilter = useMemo(() => {
     if (!isNonEmptyString(normalizedDebouncedSearchFilter)) {
       return undefined;
     }
 
-    const nameFilters = generateILikeFiltersForCompositeFields(
-      normalizedDebouncedSearchFilter,
-      'name',
-      ['firstName', 'lastName'],
-    );
-
-    const memberIdsWithMatchingRole = isNonEmptyString(
-      memberIdsWithMatchingRoleKey,
-    )
-      ? memberIdsWithMatchingRoleKey.split(',')
-      : [];
+    const memberIdsWithMatchingRoleByTerm =
+      memberIdsWithMatchingRoleByTermKey.split('|');
 
     return {
-      or: [
-        ...nameFilters,
-        { userEmail: { ilike: `%${normalizedDebouncedSearchFilter}%` } },
-        ...(memberIdsWithMatchingRole.length > 0
-          ? [{ id: { in: memberIdsWithMatchingRole } }]
-          : []),
-      ],
+      and: normalizedDebouncedSearchFilter.split(/\s+/).map((term, index) => {
+        const memberIdsWithMatchingRole =
+          memberIdsWithMatchingRoleByTerm[index];
+
+        return {
+          or: [
+            ...generateILikeFiltersForCompositeFields(term, 'name', [
+              'firstName',
+              'lastName',
+            ]),
+            { userEmail: { ilike: `%${term}%` } },
+            ...(isNonEmptyString(memberIdsWithMatchingRole)
+              ? [{ id: { in: memberIdsWithMatchingRole.split(',') } }]
+              : []),
+          ],
+        };
+      }),
     };
-  }, [normalizedDebouncedSearchFilter, memberIdsWithMatchingRoleKey]);
+  }, [normalizedDebouncedSearchFilter, memberIdsWithMatchingRoleByTermKey]);
 
   const {
     records: workspaceMembers,
