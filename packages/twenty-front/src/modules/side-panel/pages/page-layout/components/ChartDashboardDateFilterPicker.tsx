@@ -1,125 +1,70 @@
-import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRemoveRecordFilter';
+import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
+import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
+import { ChartDashboardDateFilterCreateForm } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm';
+import { useConnectChartDashboardDateFilter } from '@/side-panel/pages/page-layout/hooks/useConnectChartDashboardDateFilter';
+import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { chartDashboardDateFilterNewNameComponentFamilyState } from '@/side-panel/pages/page-layout/states/chartDashboardDateFilterNewNameComponentFamilyState';
 import { VariablePickerContainer } from '@/ui/input/components/VariablePickerContainer';
 import { VariablePickerTrigger } from '@/ui/input/components/VariablePickerTrigger';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
+import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { useLingui } from '@lingui/react/macro';
-import { styled } from '@linaria/react';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
-import { Dropdown, useDropdownPage } from 'twenty-ui/components/navigation';
+import { useContext, useState } from 'react';
+import { Dropdown } from 'twenty-ui/components/navigation';
 import {
   IconCalendarEvent,
   IconFilter,
   IconVariablePlus,
 } from 'twenty-ui/icon';
-import { Button, Input } from 'twenty-ui/primitives/input';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
-import { v4 } from 'uuid';
-import { type UpdatePageLayoutFilterInput } from '~/generated-metadata/graphql';
-
-const StyledForm = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[2]};
-  padding: ${themeCssVariables.spacing[2]};
-`;
-
-type ChartDashboardDateFilterCreateFormProps = {
-  name: string;
-  onNameChange: (value: string) => void;
-  onCreate: (label: string) => void;
-};
-
-const ChartDashboardDateFilterCreateForm = ({
-  name,
-  onNameChange,
-  onCreate,
-}: ChartDashboardDateFilterCreateFormProps) => {
-  const { t } = useLingui();
-  const { isActive } = useDropdownPage();
-  const nameInputRef = useRef<HTMLInputElement>(null);
-
-  useLayoutEffect(() => {
-    if (!isActive) {
-      return;
-    }
-
-    // Wait until the dropdown page has assigned its initial focus.
-    const frame = requestAnimationFrame(() => {
-      nameInputRef.current?.focus();
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [isActive]);
-
-  return (
-    <StyledForm
-      onSubmit={(event) => {
-        event.preventDefault();
-        const label = name.trim();
-
-        if (label.length > 0) {
-          onCreate(label);
-        }
-      }}
-    >
-      <Input
-        ref={nameInputRef}
-        size="sm"
-        aria-label={t`Filter name`}
-        value={name}
-        onChange={(event) => onNameChange(event.target.value)}
-      />
-      <Button
-        type="submit"
-        size="sm"
-        color="accent"
-        variant="solid"
-        disabled={name.trim().length === 0}
-      >
-        {t`Create`}
-      </Button>
-    </StyledForm>
-  );
-};
+import { useTheme } from 'twenty-ui/theme';
 
 type ChartDashboardDateFilterPickerProps = {
   dropdownId: string;
+  fieldMetadataId: string;
   recordFilterId?: string;
-  fieldLabel: string;
   selectedFilterId?: string;
-  filters: Pick<UpdatePageLayoutFilterInput, 'id' | 'label'>[];
-  onConnect: (filter: { id: string; label: string }) => void;
 };
 
 export const ChartDashboardDateFilterPicker = ({
   dropdownId,
+  fieldMetadataId,
   recordFilterId,
-  fieldLabel,
   selectedFilterId,
-  filters,
-  onConnect,
 }: ChartDashboardDateFilterPickerProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { closeDropdown } = useCloseDropdown();
-  const { removeRecordFilter } = useRemoveRecordFilter();
+  const { pageLayoutId } = usePageLayoutSidePanelTarget();
+  const { objectMetadataItem } = useContext(AdvancedFilterContext);
+  const dateFilters = useAtomComponentSelectorValue(
+    dashboardDraftDateFiltersComponentSelector,
+    pageLayoutId,
+  );
+  const setChartDashboardDateFilterNewName = useSetAtomComponentFamilyState(
+    chartDashboardDateFilterNewNameComponentFamilyState,
+    dropdownId,
+    pageLayoutId,
+  );
+  const { connectChartDashboardDateFilter } =
+    useConnectChartDashboardDateFilter();
   const [search, setSearch] = useState('');
-  const [name, setName] = useState(fieldLabel);
-  const visibleFilters = filters.filter(({ label }) =>
+
+  const fieldLabel =
+    objectMetadataItem.fields.find(({ id }) => id === fieldMetadataId)?.label ??
+    '';
+  const visibleDateFilters = dateFilters.filter(({ label }) =>
     label.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );
 
-  const connectFilter = (filter: { id: string; label: string }) => {
-    closeDropdown(dropdownId);
-    onConnect(filter);
-
-    if (isDefined(recordFilterId)) {
-      removeRecordFilter({ recordFilterId });
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      return;
     }
+
+    setSearch('');
+    setChartDashboardDateFilterNewName(fieldLabel);
   };
 
   return (
@@ -127,12 +72,7 @@ export const ChartDashboardDateFilterPicker = ({
       <DropdownRoot
         dropdownId={dropdownId}
         type="picker"
-        onOpenChange={(isOpen) => {
-          if (isOpen) {
-            setSearch('');
-            setName(fieldLabel);
-          }
-        }}
+        onOpenChange={handleOpenChange}
       >
         <Dropdown.Trigger
           aria-label={t`Connect dashboard filter`}
@@ -160,11 +100,20 @@ export const ChartDashboardDateFilterPicker = ({
             />
             <Dropdown.Separator />
             <Dropdown.Section scrollable>
-              {visibleFilters.map(({ id, label }) => (
+              {visibleDateFilters.map(({ id, label }) => (
                 <Dropdown.OptionItem
                   key={id}
                   selected={id === selectedFilterId}
-                  onSelect={() => connectFilter({ id, label })}
+                  onSelect={() =>
+                    connectChartDashboardDateFilter({
+                      dropdownId,
+                      filterId: id,
+                      label,
+                      fieldMetadataId,
+                      selectedFilterId,
+                      recordFilterId,
+                    })
+                  }
                   startIcon={<IconCalendarEvent />}
                 >
                   {label}
@@ -173,7 +122,7 @@ export const ChartDashboardDateFilterPicker = ({
               <Dropdown.ActionItem
                 page="create"
                 startIcon={<IconFilter />}
-                onClick={() => setName(fieldLabel)}
+                onClick={() => setChartDashboardDateFilterNewName(fieldLabel)}
               >
                 {t`New dashboard filter`}
               </Dropdown.ActionItem>
@@ -187,9 +136,10 @@ export const ChartDashboardDateFilterPicker = ({
               <Dropdown.Close aria-label={t`Close`} />
             </Dropdown.Header>
             <ChartDashboardDateFilterCreateForm
-              name={name}
-              onNameChange={setName}
-              onCreate={(label) => connectFilter({ id: v4(), label })}
+              dropdownId={dropdownId}
+              fieldMetadataId={fieldMetadataId}
+              recordFilterId={recordFilterId}
+              selectedFilterId={selectedFilterId}
             />
           </Dropdown.Page>
         </DropdownContent>

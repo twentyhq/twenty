@@ -1,14 +1,14 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type AdvancedFilterRootFilterValueInputContainerComponent } from '@/object-record/advanced-filter/types/AdvancedFilterRootFilterValueInputContainerComponent';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
-import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { createContext, type ReactNode } from 'react';
+import { createContext } from 'react';
 
 type AdvancedFilterContextType = {
   onUpdate?: () => void;
   isWorkflowFindRecords?: boolean;
   readonly?: boolean;
   VariablePicker?: VariablePickerComponent;
-  renderRootFilterValueAction?: (recordFilter: RecordFilter) => ReactNode;
+  RootFilterValueInputContainer?: AdvancedFilterRootFilterValueInputContainerComponent;
   objectMetadataItem: EnrichedObjectMetadataItem;
   shouldHideRelationFields?: boolean;
 };

@@ -24,19 +24,6 @@ const StyledContainer = styled.div`
   justify-content: space-between;
 `;
 
-const StyledValueInput = styled.div`
-  align-items: start;
-  display: flex;
-  gap: ${themeCssVariables.spacing[1]};
-  padding-right: ${themeCssVariables.spacing[8]};
-  position: relative;
-
-  > :first-child {
-    flex: 1;
-    min-width: 0;
-  }
-`;
-
 type AdvancedFilterSidePanelRecordFilterColumnProps = {
   recordFilterGroup: RecordFilterGroup;
   recordFilter: RecordFilter;
@@ -48,14 +35,12 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
   recordFilter,
   recordFilterIndex,
 }: AdvancedFilterSidePanelRecordFilterColumnProps) => {
-  const { readonly, renderRootFilterValueAction } = useContext(
+  const { readonly, RootFilterValueInputContainer } = useContext(
     AdvancedFilterContext,
   );
-  const valueAction =
+  const isRootAndFilter =
     !isDefined(recordFilterGroup.parentRecordFilterGroupId) &&
-    recordFilterGroup.logicalOperator === RecordFilterGroupLogicalOperator.AND
-      ? renderRootFilterValueAction?.(recordFilter)
-      : undefined;
+    recordFilterGroup.logicalOperator === RecordFilterGroupLogicalOperator.AND;
 
   return (
     <ObjectFilterDropdownComponentInstanceContext.Provider
@@ -89,13 +74,12 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
         <AdvancedFilterSidePanelRecordFilterOperandSelect
           recordFilterId={recordFilter.id}
         />
-        {isDefined(valueAction) ? (
-          <StyledValueInput>
+        {isDefined(RootFilterValueInputContainer) && isRootAndFilter ? (
+          <RootFilterValueInputContainer recordFilterId={recordFilter.id}>
             <AdvancedFilterSidePanelValueFormInput
               recordFilterId={recordFilter.id}
             />
-            {valueAction}
-          </StyledValueInput>
+          </RootFilterValueInputContainer>
         ) : (
           <AdvancedFilterSidePanelValueFormInput
             recordFilterId={recordFilter.id}

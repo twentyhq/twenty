@@ -1,28 +1,27 @@
-import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
-import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
-import { isWidgetConfigurationOfTypeGraph } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfTypeGraph';
 import { useUpdateDraftDashboardDateFilter } from '@/page-layout/dashboard-filters/hooks/useUpdateDraftDashboardDateFilter';
 import { dashboardDateFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardDateFilterEditingIdComponentState';
-import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilters';
+import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { SidePanelOptionsDropdown } from '@/side-panel/components/SidePanelOptionsDropdown';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { DashboardDateFilterNameInput } from '@/side-panel/pages/page-layout/components/DashboardDateFilterNameInput';
+import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
-import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
-import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { SidePanelPages } from 'twenty-shared/types';
-import { useUpdateSidePanelPageInfo } from '@/side-panel/hooks/useUpdateSidePanelPageInfo';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { getChartWidgetsBoundToDashboardDateFilter } from '@/side-panel/pages/page-layout/utils/getChartWidgetsBoundToDashboardDateFilter';
 import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
+import { SidePanelFooter } from '@/ui/layout/side-panel/components/SidePanelFooter';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
+import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconCalendarEvent, IconTrash } from 'twenty-ui/icon';
-import { Input } from 'twenty-ui/primitives/input';
+import { IconTrash } from 'twenty-ui/icon';
 import { ListItem } from 'twenty-ui/primitives/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -40,12 +39,6 @@ const StyledContent = styled.div`
   padding: ${themeCssVariables.spacing[3]};
 `;
 
-const StyledNameField = styled.label`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
-`;
-
 const StyledDescription = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
 `;
@@ -56,47 +49,15 @@ const StyledWidgets = styled.div`
   gap: ${themeCssVariables.spacing[1]};
 `;
 
-type DashboardDateFilterNameProps = {
-  initialName: string;
-  onRename: (name: string) => void;
-};
-
-const DashboardDateFilterName = ({
-  initialName,
-  onRename,
-}: DashboardDateFilterNameProps) => {
-  const { t } = useLingui();
-  const [name, setName] = useState(initialName);
-  const descriptionId = useId();
-
-  return (
-    <StyledNameField>
-      {t`Name`}
-      <Input
-        aria-label={t`Name`}
-        aria-describedby={descriptionId}
-        value={name}
-        onChange={(event) => {
-          const nextName = event.target.value;
-          setName(nextName);
-          if (nextName.trim().length > 0) {
-            onRename(nextName.trim());
-          }
-        }}
-        onBlur={() => setName(name.trim() || initialName)}
-      />
-      <StyledDescription
-        id={descriptionId}
-      >{t`Shown on its chip in the filter bar.`}</StyledDescription>
-    </StyledNameField>
-  );
-};
-
 export const SidePanelDashboardDateFilterSettings = () => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const pageLayoutDraft = useAtomComponentStateValue(
     pageLayoutDraftComponentState,
+    pageLayoutId,
+  );
+  const dateFilters = useAtomComponentSelectorValue(
+    dashboardDraftDateFiltersComponentSelector,
     pageLayoutId,
   );
   const dashboardDateFilterEditingId = useAtomComponentStateValue(
@@ -110,76 +71,73 @@ export const SidePanelDashboardDateFilterSettings = () => {
     pageLayoutEditingWidgetIdComponentState,
     pageLayoutId,
   );
-  const { updateSidePanelPageInfo } = useUpdateSidePanelPageInfo();
   const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const optionsDropdownId = useId();
 
-  const filter = getDraftPageLayoutFilters(pageLayoutDraft).find(
-    ({ input }) => input.id === dashboardDateFilterEditingId,
+  const dateFilter = dateFilters.find(
+    ({ id }) => id === dashboardDateFilterEditingId,
   );
 
-  if (!isDefined(filter)) {
+  if (!isDefined(dateFilter)) {
     return null;
   }
 
-  const widgetIds = new Set(
-    filter.bindings.map(({ pageLayoutWidgetId }) => pageLayoutWidgetId),
-  );
-  const widgets = pageLayoutDraft.tabs
-    .filter(({ isActive }) => isActive)
-    .flatMap(({ widgets }) => widgets)
-    .flatMap(({ id, title, isActive, configuration }) =>
-      isActive &&
-      widgetIds.has(id) &&
-      isWidgetConfigurationOfTypeGraph(configuration)
-        ? [
-            {
-              id,
-              title,
-              Icon: GRAPH_TYPE_INFORMATION[
-                getCurrentGraphTypeFromConfig(configuration)
-              ].icon,
-            },
-          ]
-        : [],
-    );
+  const boundChartWidgets = getChartWidgetsBoundToDashboardDateFilter({
+    dateFilter,
+    tabs: pageLayoutDraft.tabs,
+  });
+
+  const handleChartWidgetClick = ({
+    widgetId,
+    title,
+  }: {
+    widgetId: string;
+    title: string;
+  }) => {
+    closeAnyOpenDropdown();
+    setPageLayoutEditingWidgetId(widgetId);
+    navigatePageLayoutSidePanel({
+      sidePanelPage: SidePanelPages.DashboardChartSettings,
+      pageTitle: title,
+      resetNavigationStack: true,
+    });
+  };
+
+  const handleDelete = () => {
+    closeSidePanelMenu();
+    updateDraftDashboardDateFilter({
+      filterId: dateFilter.id,
+      edit: { isDeleted: true },
+    });
+  };
 
   return (
     <StyledContainer>
       <StyledContent>
-        <DashboardDateFilterName
-          key={filter.input.id}
-          initialName={filter.input.label}
-          onRename={(name) => {
-            updateDraftDashboardDateFilter(filter.input.id, { label: name });
-            updateSidePanelPageInfo({
-              pageTitle: name,
-              pageIcon: IconCalendarEvent,
-            });
-          }}
+        <DashboardDateFilterNameInput
+          key={dateFilter.id}
+          filterId={dateFilter.id}
         />
         <StyledWidgets role="group" aria-label={t`Used by`}>
           <span>{t`Used by`}</span>
-          {isNonEmptyArray(widgets) ? (
-            widgets.map(({ id, title, Icon }) => (
-              <ListItem
-                key={id}
-                render={<button type="button" />}
-                startIcon={<Icon />}
-                onClick={() => {
-                  closeAnyOpenDropdown();
-                  setPageLayoutEditingWidgetId(id);
-                  navigatePageLayoutSidePanel({
-                    sidePanelPage: SidePanelPages.DashboardChartSettings,
-                    pageTitle: title,
-                    resetNavigationStack: true,
-                  });
-                }}
-              >
-                {title}
-              </ListItem>
-            ))
+          {isNonEmptyArray(boundChartWidgets) ? (
+            boundChartWidgets.map(({ id, title, graphType }) => {
+              const Icon = GRAPH_TYPE_INFORMATION[graphType].icon;
+
+              return (
+                <ListItem
+                  key={id}
+                  render={<button type="button" />}
+                  startIcon={<Icon />}
+                  onClick={() =>
+                    handleChartWidgetClick({ widgetId: id, title })
+                  }
+                >
+                  {title}
+                </ListItem>
+              );
+            })
           ) : (
             <StyledDescription>{t`No connected widgets`}</StyledDescription>
           )}
@@ -192,12 +150,7 @@ export const SidePanelDashboardDateFilterSettings = () => {
             dropdownId={optionsDropdownId}
           >
             <Dropdown.ActionItem
-              onClick={() => {
-                closeSidePanelMenu();
-                updateDraftDashboardDateFilter(filter.input.id, {
-                  isDeleted: true,
-                });
-              }}
+              onClick={handleDelete}
               startIcon={<IconTrash />}
               color="danger"
             >

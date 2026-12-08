@@ -1,7 +1,6 @@
-import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilters';
-import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
-import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
+import { filterDashboardDateFiltersBoundToWidgets } from '@/page-layout/dashboard-filters/utils/filterDashboardDateFiltersBoundToWidgets';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
@@ -52,19 +51,16 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
   const isDashboardFiltersEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
-  const pageLayoutDraft = useAtomComponentStateValue(
-    pageLayoutDraftComponentState,
+  const draftDateFilters = useAtomComponentSelectorValue(
+    dashboardDraftDateFiltersComponentSelector,
     pageLayoutId,
   );
-  const connectedDateFilterCount =
-    isDashboardFiltersEnabled &&
-    isDashboardDateFilterChart(configuration.configurationType)
-      ? getDraftPageLayoutFilters(pageLayoutDraft).filter(({ bindings }) =>
-          bindings.some(
-            ({ pageLayoutWidgetId }) => widget.id === pageLayoutWidgetId,
-          ),
-        ).length
-      : 0;
+  const connectedDateFilterCount = isDashboardFiltersEnabled
+    ? filterDashboardDateFiltersBoundToWidgets({
+        dateFilters: draftDateFilters,
+        widgets: [widget],
+      }).length
+    : 0;
 
   const { getChartSettingsValues } = useChartSettingsValues({
     objectMetadataId: widget.objectMetadataId,
