@@ -30,7 +30,7 @@ export const getTsVectorColumnExpressionFromFields = (
     (accumulatedSegments, field) => {
       const isLabelIdentifier = field.isLabelIdentifier === true;
       const columnExpressions = getColumnExpressionsFromField(field);
-      const lastSegment = accumulatedSegments.at(-1);
+      const lastSegment = accumulatedSegments[accumulatedSegments.length - 1];
 
       if (lastSegment?.isLabelIdentifier === isLabelIdentifier) {
         lastSegment.columnExpressions.push(...columnExpressions);

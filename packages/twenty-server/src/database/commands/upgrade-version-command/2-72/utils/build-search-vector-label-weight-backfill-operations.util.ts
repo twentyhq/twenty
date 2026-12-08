@@ -27,44 +27,47 @@ export const buildSearchVectorLabelWeightBackfillOperations = ({
     flatSearchFieldMetadataMaps.byUniversalIdentifier,
   )
     .filter(isDefined)
-    .flatMap((flatSearchFieldMetadata) => {
-      const flatObjectMetadata =
-        flatObjectMetadataMaps.byUniversalIdentifier[
-          flatSearchFieldMetadata.objectMetadataUniversalIdentifier
-        ];
-      const indexedFlatFieldMetadata =
-        flatFieldMetadataMaps.byUniversalIdentifier[
-          flatSearchFieldMetadata.fieldMetadataUniversalIdentifier
-        ];
-      const tsVectorFlatFieldMetadata =
-        flatFieldMetadataMaps.byUniversalIdentifier[
-          flatSearchFieldMetadata.tsVectorFieldMetadataUniversalIdentifier
-        ];
+    .flatMap<SearchVectorLabelWeightBackfillOperation>(
+      (flatSearchFieldMetadata) => {
+        const flatObjectMetadata =
+          flatObjectMetadataMaps.byUniversalIdentifier[
+            flatSearchFieldMetadata.objectMetadataUniversalIdentifier
+          ];
+        const indexedFlatFieldMetadata =
+          flatFieldMetadataMaps.byUniversalIdentifier[
+            flatSearchFieldMetadata.fieldMetadataUniversalIdentifier
+          ];
+        const tsVectorFlatFieldMetadata =
+          flatFieldMetadataMaps.byUniversalIdentifier[
+            flatSearchFieldMetadata.tsVectorFieldMetadataUniversalIdentifier
+          ];
 
-      if (
-        !isDefined(flatObjectMetadata) ||
-        flatObjectMetadata.labelIdentifierFieldMetadataUniversalIdentifier !==
-          flatSearchFieldMetadata.fieldMetadataUniversalIdentifier ||
-        !isDefined(indexedFlatFieldMetadata) ||
-        !isSearchableFieldType(indexedFlatFieldMetadata.type) ||
-        tsVectorFlatFieldMetadata?.type !== FieldMetadataType.TS_VECTOR
-      ) {
-        return [];
-      }
+        if (
+          !isDefined(flatObjectMetadata) ||
+          flatObjectMetadata.labelIdentifierFieldMetadataUniversalIdentifier !==
+            flatSearchFieldMetadata.fieldMetadataUniversalIdentifier ||
+          !isDefined(indexedFlatFieldMetadata) ||
+          !isSearchableFieldType(indexedFlatFieldMetadata.type) ||
+          tsVectorFlatFieldMetadata?.type !== FieldMetadataType.TS_VECTOR
+        ) {
+          return [];
+        }
 
-      return [
-        {
-          tableName: computeObjectTargetTable(flatObjectMetadata),
-          action: {
-            type: WORKSPACE_MIGRATION_ACTION_TYPE.update,
-            metadataName: 'fieldMetadata',
-            universalIdentifier: tsVectorFlatFieldMetadata.universalIdentifier,
-            update: {},
-            rebuildSearchVector: true,
+        return [
+          {
+            tableName: computeObjectTargetTable(flatObjectMetadata),
+            action: {
+              type: WORKSPACE_MIGRATION_ACTION_TYPE.update,
+              metadataName: 'fieldMetadata',
+              universalIdentifier:
+                tsVectorFlatFieldMetadata.universalIdentifier,
+              update: {},
+              rebuildSearchVector: true,
+            },
           },
-        },
-      ];
-    });
+        ];
+      },
+    );
 
   return [
     ...new Map(
