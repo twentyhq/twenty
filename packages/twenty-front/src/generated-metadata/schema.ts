@@ -526,6 +526,7 @@ export type AppConnection = {
   externalAccountId?: Maybe<Scalars['String']['output']>;
   handle: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  logoUrl?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   providerName: Scalars['String']['output'];
   providerType: Scalars['String']['output'];

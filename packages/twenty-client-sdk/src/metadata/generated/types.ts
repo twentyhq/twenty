@@ -1035,6 +1035,9 @@ export default {
             "id": [
                 20
             ],
+            "logoUrl": [
+                4
+            ],
             "name": [
                 4
             ],

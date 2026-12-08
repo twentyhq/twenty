@@ -388,6 +388,7 @@ export interface AppConnection {
     externalAccountId?: Scalars['String']
     handle: Scalars['String']
     id: Scalars['ID']
+    logoUrl?: Scalars['String']
     name: Scalars['String']
     providerName: Scalars['String']
     providerType: Scalars['String']
@@ -5273,6 +5274,7 @@ export interface AppConnectionGenqlSelection{
     externalAccountId?: boolean | number
     handle?: boolean | number
     id?: boolean | number
+    logoUrl?: boolean | number
     name?: boolean | number
     providerName?: boolean | number
     providerType?: boolean | number
