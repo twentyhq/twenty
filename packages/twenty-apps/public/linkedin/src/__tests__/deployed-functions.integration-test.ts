@@ -27,10 +27,9 @@ describe('LinkedIn app deployed functions', () => {
         },
       });
 
-      expect(execution.status).toBe('SUCCESS');
-      expect(execution.data).toEqual({
-        success: false,
-        error:
+      expect(execution.status).toBe('ERROR');
+      expect(execution.error).toMatchObject({
+        errorMessage:
           'This LinkedIn account is unavailable to the member running the workflow. Personal accounts require a run as their owner.',
       });
     },
