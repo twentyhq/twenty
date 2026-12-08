@@ -4,7 +4,7 @@ import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer
 import { getSwitchedAiChatNewThreadRecipients } from '@/ai-chat/composer/utils/getSwitchedAiChatNewThreadRecipients';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 
-export const addressAiChatNewThreadToAssistant = ({
+export const resetAiChatNewThreadDirectMessageRecipients = ({
   store,
   shouldKeepChannel,
 }: {

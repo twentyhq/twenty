@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { IconButton } from 'twenty-ui/components/input';
 import { IconEdit } from 'twenty-ui/icon';
 
-import { addressAiChatNewThreadToAssistant } from '@/ai-chat/composer/utils/addressAiChatNewThreadToAssistant';
+import { resetAiChatNewThreadDirectMessageRecipients } from '@/ai-chat/composer/utils/resetAiChatNewThreadDirectMessageRecipients';
 import { aiChatComposerShouldFocusFamilyState } from '@/ai-chat/states/composer/aiChatComposerShouldFocusFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { useStore } from 'jotai';
@@ -18,7 +18,10 @@ export const SidePanelAskAiNewChatButton = () => {
   const handleClick = () => {
     const newAiChatThreadId = store.get(newAiChatThreadIdState.atom);
 
-    addressAiChatNewThreadToAssistant({ store, shouldKeepChannel: false });
+    resetAiChatNewThreadDirectMessageRecipients({
+      store,
+      shouldKeepChannel: false,
+    });
 
     setAskAiSidePanelThreadId(null);
     store.set(

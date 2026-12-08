@@ -1,4 +1,4 @@
-import { addressAiChatNewThreadToAssistant } from '@/ai-chat/composer/utils/addressAiChatNewThreadToAssistant';
+import { resetAiChatNewThreadDirectMessageRecipients } from '@/ai-chat/composer/utils/resetAiChatNewThreadDirectMessageRecipients';
 import { aiChatUISessionStartTimeState } from '@/ai-chat/states/aiChatUISessionStartTimeState';
 import { askAiSidePanelThreadIdComponentState } from '@/side-panel/states/askAiSidePanelThreadIdComponentState';
 import { useIsWorkspaceActivationStatusEqualsTo } from '@/workspace/hooks/useIsWorkspaceActivationStatusEqualsTo';
@@ -59,7 +59,10 @@ export const useOpenAskAiPageInSidePanel = () => {
       );
 
       if (!isDefined(threadId) && !isContinuedFromFullWidth) {
-        addressAiChatNewThreadToAssistant({ store, shouldKeepChannel: true });
+        resetAiChatNewThreadDirectMessageRecipients({
+          store,
+          shouldKeepChannel: true,
+        });
       }
 
       const pageId = v4();
