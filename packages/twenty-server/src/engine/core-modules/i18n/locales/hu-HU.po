@@ -8618,10 +8618,10 @@ msgstr "Szervező"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "Az IS_CONFIG_VARIABLES_IN_DB_ENABLED értéke false az Ön szerverén. Kérjük, adja hozzá az ENTERPRISE_KEY változót manuálisan a .env fájlhoz."
 
-#. js-lingui-id: mfS1Mr
+#. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member of this workspace."
-msgstr "Csak a munkaterület egy másik tagjával osztható meg."
+msgid "It can only be shared with another member or a role of this workspace."
+msgstr ""
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts

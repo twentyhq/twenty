@@ -34878,6 +34878,11 @@ msgstr "סוג תצוגה"
 msgid "View types"
 msgstr "סוגי תצוגה"
 
+#. js-lingui-id: kfg0mb
+#: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
+msgid "View unavailable"
+msgstr ""
+
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
 msgid "View update options"

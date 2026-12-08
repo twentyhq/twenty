@@ -8613,9 +8613,9 @@ msgstr ""
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr ""
 
-#. js-lingui-id: mfS1Mr
+#. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member of this workspace."
+msgid "It can only be shared with another member or a role of this workspace."
 msgstr ""
 
 #. js-lingui-id: rjyWPb
