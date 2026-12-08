@@ -1382,6 +1382,7 @@ enum CalendarChannelSyncStatus {
 
 enum CalendarChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
 }
 
@@ -3577,6 +3578,7 @@ enum MessageChannelType {
 
 enum MessageChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
   SUBJECT
 }

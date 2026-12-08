@@ -45,6 +45,18 @@ const inboxSettingsVisibilityOptions = [
       />
     ),
   },
+  {
+    title: msg`None`,
+    description: msg`Only you can see your messages.`,
+    value: MessageChannelVisibility.NONE,
+    cardMedia: (
+      <SettingsAccountsVisibilityIcon
+        metadata="inactive"
+        subject="inactive"
+        body="inactive"
+      />
+    ),
+  },
 ];
 
 export const SettingsAccountsMessageVisibilityCard = ({

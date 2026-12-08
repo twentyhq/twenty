@@ -48,6 +48,12 @@ export class GetMessagesService {
         )
       : undefined;
 
+    const { hiddenMessageChannelIds } =
+      await this.timelineMessagingService.getSearchableMessageChannelIds({
+        userWorkspaceId,
+        workspaceId,
+      });
+
     const { messageThreads, totalNumberOfThreads } =
       await this.timelineMessagingService.getAndCountMessageThreads({
         personIds,
@@ -56,6 +62,7 @@ export class GetMessagesService {
         pageSize,
         targetFilter,
         messageChannelIds,
+        hiddenMessageChannelIds,
       });
 
     if (!messageThreads) {

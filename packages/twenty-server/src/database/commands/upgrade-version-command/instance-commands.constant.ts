@@ -383,6 +383,7 @@ import { EmptyFastInstanceCommand } from 'src/database/commands/upgrade-version-
 import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796669781821-add-conditional-availability-to-view-field';
 import { MoveViewIsPrivateOverridesToColumnSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796688631978-move-view-is-private-overrides-to-column';
 import { AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796724692097-add-user-workspace-inbox-attention-preferences';
+import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796727584605-add-none-channel-visibility';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -768,4 +769,5 @@ export const INSTANCE_COMMANDS = [
   AddConditionalAvailabilityToViewFieldFastInstanceCommand,
   MoveViewIsPrivateOverridesToColumnSlowInstanceCommand,
   AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand,
+  AddNoneChannelVisibilityFastInstanceCommand,
 ];

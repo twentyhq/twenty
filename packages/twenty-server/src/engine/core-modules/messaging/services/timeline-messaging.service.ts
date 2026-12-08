@@ -60,6 +60,7 @@ export class TimelineMessagingService {
     pageSize,
     targetFilter,
     messageChannelIds,
+    hiddenMessageChannelIds = [],
   }: {
     personIds: string[];
     workspaceId: string;
@@ -67,6 +68,7 @@ export class TimelineMessagingService {
     pageSize: number;
     targetFilter?: TargetFilter;
     messageChannelIds?: string[];
+    hiddenMessageChannelIds?: string[];
   }): Promise<{
     messageThreads: TimelineMessageThread[];
     totalNumberOfThreads: number;
@@ -104,6 +106,15 @@ export class TimelineMessagingService {
           this.applyMessageChannelFilter(queryBuilder, {
             workspaceId,
             messageChannelIds,
+            operator: 'IN',
+          });
+        }
+
+        if (hiddenMessageChannelIds.length > 0) {
+          this.applyMessageChannelFilter(queryBuilder, {
+            workspaceId,
+            messageChannelIds: hiddenMessageChannelIds,
+            operator: 'NOT IN',
           });
         }
       }
@@ -212,6 +223,7 @@ export class TimelineMessagingService {
   }): Promise<{
     ownedMessageChannelIds: string[];
     subjectVisibleMessageChannelIds: string[];
+    hiddenMessageChannelIds: string[];
   }> {
     const [ownedConnectedAccounts, messageChannels] = await Promise.all([
       this.connectedAccountRepository.find({
@@ -230,6 +242,7 @@ export class TimelineMessagingService {
 
     const ownedMessageChannelIds: string[] = [];
     const subjectVisibleMessageChannelIds: string[] = [];
+    const hiddenMessageChannelIds: string[] = [];
 
     for (const messageChannel of messageChannels) {
       const isOwnedByCurrentUser = ownedConnectedAccountIds.has(
@@ -250,9 +263,17 @@ export class TimelineMessagingService {
       ) {
         subjectVisibleMessageChannelIds.push(messageChannel.id);
       }
+
+      if (visibility === MessageChannelVisibility.NONE) {
+        hiddenMessageChannelIds.push(messageChannel.id);
+      }
     }
 
-    return { ownedMessageChannelIds, subjectVisibleMessageChannelIds };
+    return {
+      ownedMessageChannelIds,
+      subjectVisibleMessageChannelIds,
+      hiddenMessageChannelIds,
+    };
   }
 
   public async findMessageChannelIdsMatchingChannel({
@@ -384,22 +405,28 @@ export class TimelineMessagingService {
     {
       workspaceId,
       messageChannelIds,
-    }: { workspaceId: string; messageChannelIds: string[] },
+      operator,
+    }: {
+      workspaceId: string;
+      messageChannelIds: string[];
+      operator: 'IN' | 'NOT IN';
+    },
   ): void {
     const schemaName = getWorkspaceSchemaName(workspaceId);
+    const alias = operator === 'IN' ? 'included' : 'notExcluded';
 
     queryBuilder.andWhere(
       `EXISTS (
         SELECT 1
-        FROM "${schemaName}"."message" "channelMessage"
-        INNER JOIN "${schemaName}"."messageChannelMessageAssociation" "channelMessageAssociation"
-          ON "channelMessageAssociation"."messageId" = "channelMessage"."id"
-          AND "channelMessageAssociation"."deletedAt" IS NULL
-        WHERE "channelMessage"."messageThreadId" = "messageThread"."id"
-          AND "channelMessage"."deletedAt" IS NULL
-          AND "channelMessageAssociation"."messageChannelId" IN (:...filteredMessageChannelIds)
+        FROM "${schemaName}"."message" "${alias}Message"
+        INNER JOIN "${schemaName}"."messageChannelMessageAssociation" "${alias}MessageAssociation"
+          ON "${alias}MessageAssociation"."messageId" = "${alias}Message"."id"
+          AND "${alias}MessageAssociation"."deletedAt" IS NULL
+        WHERE "${alias}Message"."messageThreadId" = "messageThread"."id"
+          AND "${alias}Message"."deletedAt" IS NULL
+          AND "${alias}MessageAssociation"."messageChannelId" ${operator} (:...${alias}MessageChannelIds)
       )`,
-      { filteredMessageChannelIds: messageChannelIds },
+      { [`${alias}MessageChannelIds`]: messageChannelIds },
     );
   }
 

@@ -38,6 +38,16 @@ const eventSettingsVisibilityOptions = [
       </StyledCardMediaContainer>
     ),
   },
+  {
+    title: msg`None`,
+    description: msg`Only you can see your events.`,
+    value: CalendarChannelVisibility.NONE,
+    cardMedia: (
+      <StyledCardMediaContainer>
+        <SettingsAccountsVisibilityIcon subject="inactive" body="inactive" />
+      </StyledCardMediaContainer>
+    ),
+  },
 ];
 
 export const SettingsAccountsEventVisibilitySettingsCard = ({
