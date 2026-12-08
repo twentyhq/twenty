@@ -16,10 +16,10 @@ const buildFieldValueSchema = ({
   'label' | 'description' | 'type' | 'isNullable' | 'options'
 >) => {
   const optionValues = options?.map(({ value }) => value) ?? [];
-  const valueSchema =
-    type === 'SELECT' && isNonEmptyArray(optionValues)
-      ? z.enum(optionValues)
-      : z.string();
+  const selectSchema = isNonEmptyArray(optionValues)
+    ? z.enum(optionValues)
+    : z.null();
+  const valueSchema = type === 'SELECT' ? selectSchema : z.string();
   const optionsDescription = isNonEmptyArray(options)
     ? ` Options: ${options.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`
     : '';

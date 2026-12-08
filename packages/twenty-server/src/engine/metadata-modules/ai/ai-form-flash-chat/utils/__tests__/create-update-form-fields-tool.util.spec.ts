@@ -2,7 +2,11 @@ import { createUpdateFormFieldsTool } from 'src/engine/metadata-modules/ai/ai-fo
 
 const FIELD_ID = '20202020-0000-4000-8000-000000000001';
 
-const buildTool = () => {
+const buildTool = ({
+  errorFieldOptions = [{ value: FIELD_ID, label: 'Amount' }],
+}: {
+  errorFieldOptions?: { value: string; label: string }[];
+} = {}) => {
   const onUpdate = jest.fn();
   const tool = createUpdateFormFieldsTool({
     editableFields: [
@@ -17,7 +21,7 @@ const buildTool = () => {
         label: 'Show on',
         type: 'SELECT',
         isNullable: true,
-        options: [{ value: FIELD_ID, label: 'Amount' }],
+        options: errorFieldOptions,
       },
     ],
     onUpdate,
@@ -51,6 +55,17 @@ describe('createUpdateFormFieldsTool', () => {
     expect(tool.inputSchema.safeParse({ expression: null }).success).toBe(
       false,
     );
+  });
+
+  it('should accept only null on a nullable select with no options', () => {
+    const { tool } = buildTool({ errorFieldOptions: [] });
+
+    expect(
+      tool.inputSchema.safeParse({ errorFieldMetadataId: null }).success,
+    ).toBe(true);
+    expect(
+      tool.inputSchema.safeParse({ errorFieldMetadataId: FIELD_ID }).success,
+    ).toBe(false);
   });
 
   it('should hand the passed fields to the form', async () => {
