@@ -23,39 +23,45 @@ describe('collectCallViewAndRecordPageUniversalIdentifiers', () => {
 
   const getStandardUniversalIdentifiers = <
     TFlatEntity extends { universalIdentifier: string },
-  >(
-    byUniversalIdentifier: Partial<Record<string, TFlatEntity>>,
-    predicate: (flatEntity: TFlatEntity) => boolean,
-  ) =>
+  >({
+    byUniversalIdentifier,
+    predicate,
+  }: {
+    byUniversalIdentifier: Partial<Record<string, TFlatEntity>>;
+    predicate: (flatEntity: TFlatEntity) => boolean;
+  }) =>
     Object.values(byUniversalIdentifier)
       .filter(isDefined)
       .filter(predicate)
       .map(({ universalIdentifier }) => universalIdentifier)
       .sort();
 
-  const standardViews = getStandardUniversalIdentifiers(
-    standardAllFlatEntityMaps.flatViewMaps.byUniversalIdentifier,
-    (flatView) =>
+  const standardViews = getStandardUniversalIdentifiers({
+    byUniversalIdentifier:
+      standardAllFlatEntityMaps.flatViewMaps.byUniversalIdentifier,
+    predicate: (flatView) =>
       callObjectUniversalIdentifiers.has(
         flatView.objectMetadataUniversalIdentifier,
       ),
-  );
-  const standardPageLayouts = getStandardUniversalIdentifiers(
-    standardAllFlatEntityMaps.flatPageLayoutMaps.byUniversalIdentifier,
-    (flatPageLayout) =>
+  });
+  const standardPageLayouts = getStandardUniversalIdentifiers({
+    byUniversalIdentifier:
+      standardAllFlatEntityMaps.flatPageLayoutMaps.byUniversalIdentifier,
+    predicate: (flatPageLayout) =>
       flatPageLayout.type === PageLayoutType.RECORD_PAGE &&
       isDefined(flatPageLayout.objectMetadataUniversalIdentifier) &&
       callObjectUniversalIdentifiers.has(
         flatPageLayout.objectMetadataUniversalIdentifier,
       ),
-  );
-  const standardPageLayoutTabs = getStandardUniversalIdentifiers(
-    standardAllFlatEntityMaps.flatPageLayoutTabMaps.byUniversalIdentifier,
-    (flatPageLayoutTab) =>
+  });
+  const standardPageLayoutTabs = getStandardUniversalIdentifiers({
+    byUniversalIdentifier:
+      standardAllFlatEntityMaps.flatPageLayoutTabMaps.byUniversalIdentifier,
+    predicate: (flatPageLayoutTab) =>
       standardPageLayouts.includes(
         flatPageLayoutTab.pageLayoutUniversalIdentifier,
       ),
-  );
+  });
 
   it('collects every view of the call and call participant objects', () => {
     expect(standardViews).toHaveLength(4);
@@ -64,18 +70,21 @@ describe('collectCallViewAndRecordPageUniversalIdentifiers', () => {
 
   it('collects every field and field group of those views', () => {
     expect([...universalIdentifiers.viewField].sort()).toEqual(
-      getStandardUniversalIdentifiers(
-        standardAllFlatEntityMaps.flatViewFieldMaps.byUniversalIdentifier,
-        (flatViewField) =>
+      getStandardUniversalIdentifiers({
+        byUniversalIdentifier:
+          standardAllFlatEntityMaps.flatViewFieldMaps.byUniversalIdentifier,
+        predicate: (flatViewField) =>
           standardViews.includes(flatViewField.viewUniversalIdentifier),
-      ),
+      }),
     );
     expect([...universalIdentifiers.viewFieldGroup].sort()).toEqual(
-      getStandardUniversalIdentifiers(
-        standardAllFlatEntityMaps.flatViewFieldGroupMaps.byUniversalIdentifier,
-        (flatViewFieldGroup) =>
+      getStandardUniversalIdentifiers({
+        byUniversalIdentifier:
+          standardAllFlatEntityMaps.flatViewFieldGroupMaps
+            .byUniversalIdentifier,
+        predicate: (flatViewFieldGroup) =>
           standardViews.includes(flatViewFieldGroup.viewUniversalIdentifier),
-      ),
+      }),
     );
   });
 
@@ -88,14 +97,15 @@ describe('collectCallViewAndRecordPageUniversalIdentifiers', () => {
       standardPageLayoutTabs,
     );
     expect([...universalIdentifiers.pageLayoutWidget].sort()).toEqual(
-      getStandardUniversalIdentifiers(
-        standardAllFlatEntityMaps.flatPageLayoutWidgetMaps
-          .byUniversalIdentifier,
-        (flatPageLayoutWidget) =>
+      getStandardUniversalIdentifiers({
+        byUniversalIdentifier:
+          standardAllFlatEntityMaps.flatPageLayoutWidgetMaps
+            .byUniversalIdentifier,
+        predicate: (flatPageLayoutWidget) =>
           standardPageLayoutTabs.includes(
             flatPageLayoutWidget.pageLayoutTabUniversalIdentifier,
           ),
-      ),
+      }),
     );
   });
 
