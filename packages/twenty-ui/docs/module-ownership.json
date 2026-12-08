@@ -11,6 +11,7 @@
     "Card",
     "Checkbox",
     "Chip",
+    "ChipsCombobox",
     "Collapsible",
     "ColorSample",
     "Dialog",

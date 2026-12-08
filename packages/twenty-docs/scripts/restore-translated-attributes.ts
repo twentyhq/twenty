@@ -3,16 +3,10 @@ import path from 'path';
 
 import { isString, isUndefined } from '@sniptt/guards';
 import {
-  mdxJsxFromMarkdown,
   type MdxJsxAttribute,
   type MdxJsxFlowElement,
   type MdxJsxTextElement,
 } from 'mdast-util-mdx-jsx';
-import { mdxJsx } from 'micromark-extension-mdx-jsx';
-import { mdxMd } from 'micromark-extension-mdx-md';
-import remarkFrontmatter from 'remark-frontmatter';
-import remarkParse from 'remark-parse';
-import { type Processor, unified } from 'unified';
 import { visit } from 'unist-util-visit';
 
 import { isDefined } from '../../twenty-shared/src/utils/validation/isDefined';
@@ -22,6 +16,7 @@ import {
   type SupportedLanguage,
 } from '../navigation/supported-languages';
 import { localizeLinks } from './fix-translated-links';
+import { mdxParser } from './mdx-parser';
 import { walkMdxFiles } from './walk-mdx-files';
 
 const DOCS_ROOT = path.resolve(__dirname, '..');
@@ -48,25 +43,13 @@ type Restoration = {
 
 const EMPTY_RESTORATION: Restoration = { replacements: [], unrestoredCount: 0 };
 
-function remarkMdxJsxWithoutAcorn(this: Processor) {
-  const data = this.data();
-
-  (data.micromarkExtensions ??= []).push(mdxJsx(), mdxMd());
-  (data.fromMarkdownExtensions ??= []).push(mdxJsxFromMarkdown());
-}
-
-const parser = unified()
-  .use(remarkParse)
-  .use(remarkFrontmatter)
-  .use(remarkMdxJsxWithoutAcorn);
-
 const isJsxElement = (node: { type: string }): node is JsxElement =>
   node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement';
 
 const collectElementsByName = (content: string): Map<string, JsxElement[]> => {
   const elementsByName = new Map<string, JsxElement[]>();
 
-  visit(parser.parse(content), (node) => {
+  visit(mdxParser.parse(content), (node) => {
     if (!isJsxElement(node)) {
       return;
     }

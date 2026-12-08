@@ -8,7 +8,6 @@ import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/serv
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
 import { buildCoreWorkflowVersionLabel } from 'src/engine/core-modules/workflow/utils/build-core-workflow-version-label.util';
 import { buildCoreWorkflowVersionSummaries } from 'src/engine/core-modules/workflow/utils/build-core-workflow-version-summaries.util';
-import { isFlatWorkflowVisibleToCaller } from 'src/engine/core-modules/workflow/utils/is-flat-workflow-visible-to-caller.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUuidPropertyInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-uuid-property-in-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -43,15 +42,12 @@ export class CoreWorkflowVersionListService {
 
     if (
       !isDefined(parentFlatWorkflow) ||
-      !isFlatWorkflowVisibleToCaller({
+      !(await this.coreWorkflowAccessService.isFlatWorkflowVisibleToCaller({
+        workspaceId,
         flatWorkflow: parentFlatWorkflow,
-        isVisibleToCaller:
-          await this.coreWorkflowAccessService.buildIsCoreWorkflowVisibleToCaller(
-            workspaceId,
-          ),
         callerApplication,
         workspaceCustomApplicationId,
-      })
+      }))
     ) {
       return [];
     }
@@ -74,10 +70,11 @@ export class CoreWorkflowVersionListService {
     coreWorkflowId: string;
   }): Promise<CoreWorkflowVersionDTO[]> {
     const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatWorkflowMaps',
-        'coreWorkflowVersionsByCoreWorkflowId',
-      ]);
+      await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        ['flatWorkflowMaps', 'coreWorkflowVersionsByCoreWorkflowId'],
+        { checkFreshness: true },
+      );
 
     const flatWorkflow = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: coreWorkflowId,
@@ -96,10 +93,9 @@ export class CoreWorkflowVersionListService {
       return [];
     }
 
-    await this.coreWorkflowAccessService.assertCoreWorkflowsAreReadableOrThrow({
-      workspaceId,
-      coreWorkflowIds: [flatWorkflow.id],
-    });
+    await this.coreWorkflowAccessService.assertLoadedCoreWorkflowsAreReadableOrThrow(
+      { workspaceId, coreWorkflows: [flatWorkflow] },
+    );
 
     return buildCoreWorkflowVersionSummaries({
       flatWorkflowVersionsInCreationOrder:
@@ -122,11 +118,15 @@ export class CoreWorkflowVersionListService {
       flatWorkflowMaps,
       flatWorkflowVersionMaps,
       coreWorkflowVersionsByCoreWorkflowId,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatWorkflowMaps',
-      'flatWorkflowVersionMaps',
-      'coreWorkflowVersionsByCoreWorkflowId',
-    ]);
+    } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      [
+        'flatWorkflowMaps',
+        'flatWorkflowVersionMaps',
+        'coreWorkflowVersionsByCoreWorkflowId',
+      ],
+      { checkFreshness: true },
+    );
 
     const flatWorkflowVersion = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: coreWorkflowVersionId,
@@ -145,9 +145,10 @@ export class CoreWorkflowVersionListService {
     });
 
     if (
+      !isDefined(flatWorkflow) ||
       !canCallerReachApplication({
         callingApplication: callerApplication,
-        applicationId: flatWorkflow?.applicationId,
+        applicationId: flatWorkflow.applicationId,
         operation: 'read',
         workspaceCustomApplicationId,
       })
@@ -155,10 +156,9 @@ export class CoreWorkflowVersionListService {
       return null;
     }
 
-    await this.coreWorkflowAccessService.assertCoreWorkflowsAreReadableOrThrow({
-      workspaceId,
-      coreWorkflowIds: [coreWorkflowId],
-    });
+    await this.coreWorkflowAccessService.assertLoadedCoreWorkflowsAreReadableOrThrow(
+      { workspaceId, coreWorkflows: [flatWorkflow] },
+    );
 
     const flatWorkflowVersionsInCreationOrder =
       coreWorkflowVersionsByCoreWorkflowId[coreWorkflowId]
@@ -174,7 +174,7 @@ export class CoreWorkflowVersionListService {
       coreWorkflowId,
       label: buildCoreWorkflowVersionLabel(versionRank),
       status: flatWorkflowVersion.status,
-      workspaceWorkflowId: flatWorkflow?.workspaceWorkflowId ?? null,
+      workspaceWorkflowId: flatWorkflow.workspaceWorkflowId,
       trigger: flatWorkflowVersion.triggers?.[0] ?? null,
       steps: flatWorkflowVersion.steps ?? null,
       createdAt: flatWorkflowVersion.createdAt,

@@ -11,6 +11,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_ROLE_TO_METADATA_SHARE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-role-to-metadata-share-upgrade-command-name.constant';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -59,8 +60,7 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
   @Index('IDX_METADATA_SHARE_SHARED_WITH_ROLE_ID')
   @Column({ type: 'uuid', nullable: true })
   @WasIntroducedInUpgrade({
-    upgradeCommandName:
-      '2.71.0_AddRoleToMetadataShareFastInstanceCommand_1796656369606',
+    upgradeCommandName: ADD_ROLE_TO_METADATA_SHARE_UPGRADE_COMMAND_NAME,
   })
   sharedWithRoleId: string | null;
 

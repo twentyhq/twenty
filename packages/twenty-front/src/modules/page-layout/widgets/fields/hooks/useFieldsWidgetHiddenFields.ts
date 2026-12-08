@@ -49,6 +49,7 @@ export const useFieldsWidgetHiddenFields = ({
               position: viewField.position,
               isVisible: viewField.isVisible,
               globalIndex: 0,
+              conditionalAvailability: viewField.conditionalAvailability,
             };
           })
           .filter(isDefined);
@@ -86,6 +87,7 @@ export const useFieldsWidgetHiddenFields = ({
             position: viewField.position,
             isVisible: false,
             globalIndex: globalIndex++,
+            conditionalAvailability: viewField.conditionalAvailability,
           };
         })
         .filter(isDefined);

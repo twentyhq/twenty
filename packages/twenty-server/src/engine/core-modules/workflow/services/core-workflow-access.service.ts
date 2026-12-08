@@ -2,13 +2,14 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
+import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
@@ -16,7 +17,6 @@ import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/typ
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { type PrivatableEntityVisibilityPredicate } from 'src/engine/permissions/metadata-permissions/types/privatable-entity-visibility-predicate.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
 import { MetadataShareReachService } from 'src/engine/permissions/metadata-share/services/metadata-share-reach.service';
@@ -24,10 +24,6 @@ import {
   WorkflowQueryValidationException,
   WorkflowQueryValidationExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-query-validation.exception';
-
-const isVisibleToCallerWithoutShares: PrivatableEntityVisibilityPredicate = (
-  privatableEntity,
-) => isPrivatableEntityVisibleToCaller({ privatableEntity });
 
 // Versions carry the whole definition, so they answer to the workflow's rule; both asserts live here so a private
 // workflow has one deny to audit.
@@ -43,30 +39,50 @@ export class CoreWorkflowAccessService {
     private readonly metadataShareReachService: MetadataShareReachService,
   ) {}
 
-  buildIsCoreWorkflowVisibleToCaller(
-    workspaceId: string,
-  ): Promise<PrivatableEntityVisibilityPredicate> {
-    return this.metadataShareReachService.buildIsVisibleToCaller({
-      workspaceId,
-      metadataName: ShareableMetadataName.WORKFLOW,
-    });
+  async filterFlatWorkflowsVisibleToCaller({
+    workspaceId,
+    flatWorkflows,
+    callerApplication,
+    workspaceCustomApplicationId,
+  }: CoreWorkflowReadCaller & {
+    workspaceId: string;
+    flatWorkflows: FlatWorkflow[];
+  }): Promise<FlatWorkflow[]> {
+    const { visible: flatWorkflowsVisibleToCaller } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
+        workspaceId,
+        metadataName: ShareableMetadataName.WORKFLOW,
+        privatableEntities: flatWorkflows,
+      });
+
+    return flatWorkflowsVisibleToCaller.filter(({ applicationId }) =>
+      canCallerReachApplication({
+        callingApplication: callerApplication,
+        applicationId,
+        operation: 'read',
+        workspaceCustomApplicationId,
+      }),
+    );
   }
 
-  async assertCoreWorkflowsAreReadableOrThrow({
+  async isFlatWorkflowVisibleToCaller({
     workspaceId,
-    coreWorkflowIds,
-  }: {
+    flatWorkflow,
+    callerApplication,
+    workspaceCustomApplicationId,
+  }: CoreWorkflowReadCaller & {
     workspaceId: string;
-    coreWorkflowIds: string[];
-  }): Promise<void> {
-    this.assertLoadedCoreWorkflowsAreVisibleOrThrow({
-      coreWorkflows: await this.findFlatWorkflows({
+    flatWorkflow: FlatWorkflow;
+  }): Promise<boolean> {
+    const flatWorkflowsVisibleToCaller =
+      await this.filterFlatWorkflowsVisibleToCaller({
         workspaceId,
-        coreWorkflowIds,
-      }),
-      isVisibleToCaller:
-        await this.buildIsCoreWorkflowVisibleToCaller(workspaceId),
-    });
+        flatWorkflows: [flatWorkflow],
+        callerApplication,
+        workspaceCustomApplicationId,
+      });
+
+    return flatWorkflowsVisibleToCaller.length > 0;
   }
 
   async assertCoreWorkflowsAreEditableOrThrow({
@@ -76,6 +92,10 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     coreWorkflowIds: string[];
   }): Promise<void> {
+    if (coreWorkflowIds.length === 0) {
+      return;
+    }
+
     await this.assertLoadedCoreWorkflowsAreEditableOrThrow({
       workspaceId,
       coreWorkflows: await this.findFlatWorkflows({
@@ -97,10 +117,25 @@ export class CoreWorkflowAccessService {
       coreWorkflowIds,
     });
 
-    this.assertLoadedCoreWorkflowsAreVisibleOrThrow({
+    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+      workspaceId,
       coreWorkflows,
-      isVisibleToCaller: isVisibleToCallerWithoutShares,
     });
+
+    const sharedCoreWorkflow = coreWorkflows.find(
+      (coreWorkflow) =>
+        !isPrivatableEntityVisibleToCaller({ privatableEntity: coreWorkflow }),
+    );
+
+    if (isDefined(sharedCoreWorkflow)) {
+      throw new WorkflowQueryValidationException(
+        `Core workflow '${sharedCoreWorkflow.id}' can only be deleted by its creator`,
+        WorkflowQueryValidationExceptionCode.FORBIDDEN,
+        {
+          userFriendlyMessage: msg`Only the workspace member who created this workflow can delete it`,
+        },
+      );
+    }
 
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
       workspaceId,
@@ -149,10 +184,9 @@ export class CoreWorkflowAccessService {
     }
 
     if (isDefined(loaded.coreWorkflow)) {
-      this.assertLoadedCoreWorkflowsAreVisibleOrThrow({
+      await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+        workspaceId,
         coreWorkflows: [loaded.coreWorkflow],
-        isVisibleToCaller:
-          await this.buildIsCoreWorkflowVisibleToCaller(workspaceId),
       });
     }
 
@@ -249,7 +283,7 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     coreWorkflowIds: string[];
   }): Promise<void> {
-    await this.assertLoadedCoreWorkflowsAreOperableOrThrow({
+    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
       workspaceId,
       coreWorkflows: await this.findFlatWorkflows({
         workspaceId,
@@ -295,24 +329,24 @@ export class CoreWorkflowAccessService {
       coreWorkflowVersionIds,
     });
 
-    const coreWorkflows = await this.findFlatWorkflows({
-      workspaceId,
-      coreWorkflowIds: [
-        ...new Set(
-          coreWorkflowVersions
-            .map(({ coreWorkflowId }) => coreWorkflowId)
-            .filter(isDefined),
-        ),
-      ],
-    });
-
-    const isOperableByCaller =
-      await this.buildIsCoreWorkflowOperableByCaller(workspaceId);
+    const { hidden: inaccessibleCoreWorkflows } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
+        workspaceId,
+        metadataName: ShareableMetadataName.WORKFLOW,
+        privatableEntities: await this.findFlatWorkflows({
+          workspaceId,
+          coreWorkflowIds: [
+            ...new Set(
+              coreWorkflowVersions
+                .map(({ coreWorkflowId }) => coreWorkflowId)
+                .filter(isDefined),
+            ),
+          ],
+        }),
+      });
 
     const inaccessibleCoreWorkflowIds = new Set(
-      coreWorkflows
-        .filter((coreWorkflow) => !isOperableByCaller(coreWorkflow))
-        .map(({ id }) => id),
+      inaccessibleCoreWorkflows.map(({ id }) => id),
     );
 
     return new Set(
@@ -367,7 +401,7 @@ export class CoreWorkflowAccessService {
       'id' | 'applicationId' | 'isPrivate' | 'createdByUserWorkspaceId'
     >[];
   }): Promise<void> {
-    await this.assertLoadedCoreWorkflowsAreOperableOrThrow({
+    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
       workspaceId,
       coreWorkflows,
     });
@@ -375,33 +409,6 @@ export class CoreWorkflowAccessService {
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
       workspaceId,
       coreWorkflows,
-    });
-  }
-
-  private async assertLoadedCoreWorkflowsAreOperableOrThrow({
-    workspaceId,
-    coreWorkflows,
-  }: {
-    workspaceId: string;
-    coreWorkflows: Pick<
-      WorkflowEntity,
-      'id' | 'isPrivate' | 'createdByUserWorkspaceId'
-    >[];
-  }): Promise<void> {
-    this.assertLoadedCoreWorkflowsAreVisibleOrThrow({
-      coreWorkflows,
-      isVisibleToCaller:
-        await this.buildIsCoreWorkflowOperableByCaller(workspaceId),
-    });
-  }
-
-  private buildIsCoreWorkflowOperableByCaller(
-    workspaceId: string,
-  ): Promise<PrivatableEntityVisibilityPredicate> {
-    return this.metadataShareReachService.buildIsOperableByCaller({
-      workspaceId,
-      metadataName: ShareableMetadataName.WORKFLOW,
-      permissionFlag: PermissionFlagType.WORKFLOWS,
     });
   }
 
@@ -438,22 +445,27 @@ export class CoreWorkflowAccessService {
     }
   }
 
-  private assertLoadedCoreWorkflowsAreVisibleOrThrow({
+  async assertLoadedCoreWorkflowsAreReadableOrThrow({
+    workspaceId,
     coreWorkflows,
-    isVisibleToCaller,
   }: {
+    workspaceId: string;
     coreWorkflows: Pick<
       WorkflowEntity,
       'id' | 'isPrivate' | 'createdByUserWorkspaceId'
     >[];
-    isVisibleToCaller: PrivatableEntityVisibilityPredicate;
-  }): void {
-    const inaccessibleCoreWorkflow = coreWorkflows.find(
-      (coreWorkflow) => !isVisibleToCaller(coreWorkflow),
-    );
+  }): Promise<void> {
+    const { hidden: unreadableCoreWorkflows } =
+      await this.metadataShareReachService.partitionByVisibilityToCaller({
+        workspaceId,
+        metadataName: ShareableMetadataName.WORKFLOW,
+        privatableEntities: coreWorkflows,
+      });
 
-    if (isDefined(inaccessibleCoreWorkflow)) {
-      throw this.buildPrivateCoreWorkflowException(inaccessibleCoreWorkflow.id);
+    const [unreadableCoreWorkflow] = unreadableCoreWorkflows;
+
+    if (isDefined(unreadableCoreWorkflow)) {
+      throw this.buildPrivateCoreWorkflowException(unreadableCoreWorkflow.id);
     }
   }
 

@@ -30,6 +30,7 @@ export const useCreateStep = () => {
     useGetUpdatableWorkflowVersionOrThrow();
 
   const createStep = async ({
+    id = v4(),
     newStepType,
     parentStepId,
     nextStepId,
@@ -38,6 +39,7 @@ export const useCreateStep = () => {
     workflowVersionId: providedWorkflowVersionId,
     defaultSettings,
   }: {
+    id?: string;
     newStepType: WorkflowActionType;
     parentStepId: string | undefined;
     nextStepId: string | undefined;
@@ -55,7 +57,6 @@ export const useCreateStep = () => {
     try {
       const workflowVersionId =
         providedWorkflowVersionId ?? (await getUpdatableWorkflowVersion());
-      const id = v4();
 
       const workflowVersionStepChanges = (
         await createWorkflowVersionStep({

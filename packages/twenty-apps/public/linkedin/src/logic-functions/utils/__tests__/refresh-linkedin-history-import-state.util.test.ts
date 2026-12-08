@@ -347,6 +347,65 @@ describe('refreshLinkedinHistoryImportState', () => {
     );
   });
 
+  it('leaves a conversation to the failure handler of its job until that has run', async () => {
+    const jobId = `linkedin-history-contacts-run-1-${getLinkedinChatJobIdSegment('chat-1')}-0`;
+    const progress: LinkedinHistoryImportChatProgress = {
+      status: 'IMPORTING',
+      job: buildContactsJob({ chatId: 'chat-1' }),
+    };
+
+    mockJobStates({ [jobId]: 'COMPLETED', [`${jobId}.on-failure`]: 'WAITING' });
+    setChats({ 'chat-1': progress });
+
+    await refreshLinkedinHistoryImportState('connection-id');
+
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(progress);
+
+    mockJobStates({
+      [jobId]: 'COMPLETED',
+      [`${jobId}.on-failure`]: 'COMPLETED',
+    });
+
+    await refreshLinkedinHistoryImportState('connection-id');
+
+    expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(
+      expect.objectContaining({ status: 'IMPORTING', recoveryCount: 1 }),
+    );
+  });
+
+  it('keeps what the failure handler settled while the import was being refreshed', async () => {
+    const jobId = `linkedin-history-contacts-run-1-${getLinkedinChatJobIdSegment('chat-1')}-0`;
+    const failedProgress: LinkedinHistoryImportChatProgress = {
+      status: 'FAILED',
+      error: { code: 'UNKNOWN', message: 'Timed out' },
+    };
+
+    setChats({
+      'chat-1': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-1' }),
+      },
+    });
+    mocks.getJobs.mockImplementation(async (jobIds: string[]) => {
+      if (jobIds.includes(`${jobId}.on-failure`)) {
+        mocks.kvStore.set(getChatKey('chat-1'), failedProgress);
+      }
+
+      return jobIds.map((id) => ({ jobId: id, state: 'COMPLETED' }));
+    });
+
+    await expect(
+      refreshLinkedinHistoryImportState('connection-id'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        status: 'FAILED',
+        error: failedProgress.error,
+      }),
+    );
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
   it('gives up on a conversation after three recoveries', async () => {
     mockJobStates({});
     setChats({

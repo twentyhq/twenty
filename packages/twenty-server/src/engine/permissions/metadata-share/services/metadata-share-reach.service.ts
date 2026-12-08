@@ -2,80 +2,71 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { type PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
-import { type PrivatableEntityVisibilityPredicate } from 'src/engine/permissions/metadata-permissions/types/privatable-entity-visibility-predicate.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
 export class MetadataShareReachService {
   constructor(
     private readonly featureFlagService: FeatureFlagService,
-    private readonly settingPermissionsService: SettingPermissionsService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  async buildIsVisibleToCaller({
+  async partitionByVisibilityToCaller<
+    TPrivatableEntity extends PrivatableEntity & { id: string },
+  >({
     workspaceId,
     metadataName,
+    privatableEntities,
   }: {
     workspaceId: string;
     metadataName: ShareableMetadataName;
-  }): Promise<PrivatableEntityVisibilityPredicate> {
-    return this.buildPredicateFromSharedMetadataIds(
-      await this.findMetadataIdsSharedWithCaller({ workspaceId, metadataName }),
-    );
-  }
+    privatableEntities: TPrivatableEntity[];
+  }): Promise<{ visible: TPrivatableEntity[]; hidden: TPrivatableEntity[] }> {
+    const authContext = workspaceAuthContextStorage.getStore();
 
-  async buildIsOperableByCaller({
-    workspaceId,
-    metadataName,
-    permissionFlag,
-  }: {
-    workspaceId: string;
-    metadataName: ShareableMetadataName;
-    permissionFlag: PermissionFlagType;
-  }): Promise<PrivatableEntityVisibilityPredicate> {
     const metadataIdsSharedWithCaller =
-      await this.findMetadataIdsSharedWithCaller({ workspaceId, metadataName });
+      await this.findMetadataIdsSharedWithCaller({
+        workspaceId,
+        metadataName,
+        authContext,
+      });
 
-    const callerCanOperateSharedMetadata =
-      metadataIdsSharedWithCaller.size > 0 &&
-      (await this.settingPermissionsService.hasPermissionFlag({
-        authContext: workspaceAuthContextStorage.getStore(),
-        permissionFlag,
-      }));
+    const visible: TPrivatableEntity[] = [];
+    const hidden: TPrivatableEntity[] = [];
 
-    return this.buildPredicateFromSharedMetadataIds(
-      callerCanOperateSharedMetadata ? metadataIdsSharedWithCaller : new Set(),
-    );
-  }
+    for (const privatableEntity of privatableEntities) {
+      if (
+        isPrivatableEntityVisibleToCaller({ privatableEntity, authContext }) ||
+        metadataIdsSharedWithCaller.has(privatableEntity.id)
+      ) {
+        visible.push(privatableEntity);
+      } else {
+        hidden.push(privatableEntity);
+      }
+    }
 
-  private buildPredicateFromSharedMetadataIds(
-    metadataIdsSharedWithCaller: ReadonlySet<string>,
-  ): PrivatableEntityVisibilityPredicate {
-    return (privatableEntity) =>
-      isPrivatableEntityVisibleToCaller({ privatableEntity }) ||
-      metadataIdsSharedWithCaller.has(privatableEntity.id);
+    return { visible, hidden };
   }
 
   private async findMetadataIdsSharedWithCaller({
     workspaceId,
     metadataName,
+    authContext,
   }: {
     workspaceId: string;
     metadataName: ShareableMetadataName;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ReadonlySet<string>> {
-    const authContext = workspaceAuthContextStorage.getStore();
-
     if (
       !isDefined(authContext) ||
       !isUserAuthContext(authContext) ||

@@ -144,7 +144,11 @@ export class WorkflowExecutionContextService {
           workspace,
           application,
         })
-      : buildApplicationAuthContext({ workspace, application });
+      : buildApplicationAuthContext({
+          workspace,
+          application,
+          actingWorkflow: { id: workflow.id, name: workflow.name },
+        });
 
     if (
       !isNonEmptyArray(

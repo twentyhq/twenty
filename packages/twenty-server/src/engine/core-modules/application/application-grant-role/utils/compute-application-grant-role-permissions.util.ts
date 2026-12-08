@@ -1,12 +1,14 @@
+import {
+  type ApprovedPermissions,
+  type ApprovedRecordsPermissions,
+} from 'twenty-shared/application';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-by-object-permission-column.constant';
 import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
 import { ROLE_SETTINGS_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-settings-columns.constant';
-import { SETTINGS_PERMISSION_BY_ROLE_SETTINGS_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/settings-permission-by-role-settings-column.constant';
 import { ROLE_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-permission-columns.constant';
 import { OBJECT_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-columns.constant';
-import { type ApplicationGrantRolePendingPermissions } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-pending-permissions.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { compareApplicationGrantRoleObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission.util';
@@ -20,20 +22,28 @@ const toObjectUniversalIdentifiers = (permissions: GrantRolePermissions) =>
       objectMetadataUniversalIdentifier,
   );
 
-const hasPendingPermissions = ({
-  recordsPermissions,
-  settings,
-  permissionFlagUniversalIdentifiers,
-}: ApplicationGrantRolePendingPermissions) =>
-  isNonEmptyArray(recordsPermissions.allRecords) ||
-  isNonEmptyArray(recordsPermissions.objects) ||
-  isNonEmptyArray(settings) ||
-  isNonEmptyArray(permissionFlagUniversalIdentifiers);
+const hasPendingRecordsPermissions = (
+  recordsPermissions: ApprovedRecordsPermissions,
+) =>
+  OBJECT_PERMISSION_COLUMNS.some(
+    (objectPermissionColumn) =>
+      recordsPermissions[
+        RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
+      ],
+  );
+
+const hasPendingPermissions = (pendingPermissions: ApprovedPermissions) =>
+  hasPendingRecordsPermissions(pendingPermissions.recordsPermissions) ||
+  isNonEmptyArray(pendingPermissions.recordsPermissions.objects) ||
+  ROLE_SETTINGS_COLUMNS.some(
+    (roleSettingsColumn) => pendingPermissions[roleSettingsColumn],
+  ) ||
+  isNonEmptyArray(pendingPermissions.permissionFlagUniversalIdentifiers);
 
 export const computeApplicationGrantRolePermissions = (
   comparison: ApplicationGrantRolePermissionsComparison,
 ): {
-  pendingPermissions: ApplicationGrantRolePendingPermissions | null;
+  pendingPermissions: ApprovedPermissions | null;
   requestedPermissionsWithoutPending: GrantRolePermissions;
 } => {
   const {
@@ -67,7 +77,7 @@ export const computeApplicationGrantRolePermissions = (
     ...ownObjectUniversalIdentifiers,
   ]);
 
-  const pendingObjectsRecordsPermissions: ApplicationGrantRolePendingPermissions['recordsPermissions']['objects'] =
+  const pendingObjectsRecordsPermissions: ApprovedPermissions['recordsPermissions']['objects'] =
     [];
   const objectPermissionsWithoutPending: GrantRoleObjectPermission[] = [];
 
@@ -80,10 +90,10 @@ export const computeApplicationGrantRolePermissions = (
         objectUniversalIdentifier,
       });
 
-    if (isNonEmptyArray(pendingRecordsPermissions)) {
+    if (hasPendingRecordsPermissions(pendingRecordsPermissions)) {
       pendingObjectsRecordsPermissions.push({
         objectUniversalIdentifier,
-        recordsPermissions: pendingRecordsPermissions,
+        ...pendingRecordsPermissions,
       });
     }
 
@@ -98,27 +108,23 @@ export const computeApplicationGrantRolePermissions = (
     }
   }
 
-  const pendingPermissions: ApplicationGrantRolePendingPermissions = {
+  const pendingPermissions: ApprovedPermissions = {
     recordsPermissions: {
-      allRecords: OBJECT_PERMISSION_COLUMNS.filter(
-        (objectPermissionColumn) =>
-          pendingRole[
-            ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
-          ],
-      ).map(
-        (objectPermissionColumn) =>
+      ...(Object.fromEntries(
+        OBJECT_PERMISSION_COLUMNS.map((objectPermissionColumn) => [
           RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN[
             objectPermissionColumn
           ],
-      ),
+          pendingRole[
+            ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
+          ],
+        ]),
+      ) as ApprovedRecordsPermissions),
       objects: pendingObjectsRecordsPermissions,
     },
-    settings: ROLE_SETTINGS_COLUMNS.filter(
-      (roleSettingsColumn) => pendingRole[roleSettingsColumn],
-    ).map(
-      (roleSettingsColumn) =>
-        SETTINGS_PERMISSION_BY_ROLE_SETTINGS_COLUMN[roleSettingsColumn],
-    ),
+    canUpdateAllSettings: pendingRole.canUpdateAllSettings,
+    canAccessAllTools: pendingRole.canAccessAllTools,
+    canAccessAllAgentChatChannels: pendingRole.canAccessAllAgentChatChannels,
     permissionFlagUniversalIdentifiers:
       requestedPermissions.permissionFlagUniversalIdentifiers.filter(
         (permissionFlagUniversalIdentifier) =>
