@@ -1,4 +1,4 @@
-import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
+import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -35,11 +35,11 @@ export const targetRecordInRecordListHoveredRowContextStore = ({
     ),
   );
   store.set(
-    contextStoreCurrentCoreObjectNameComponentState.atomFamily(
+    contextStoreCurrentNativePageKeyComponentState.atomFamily(
       hoveredRowInstanceKey,
     ),
     store.get(
-      contextStoreCurrentCoreObjectNameComponentState.atomFamily(
+      contextStoreCurrentNativePageKeyComponentState.atomFamily(
         recordListInstanceKey,
       ),
     ),
