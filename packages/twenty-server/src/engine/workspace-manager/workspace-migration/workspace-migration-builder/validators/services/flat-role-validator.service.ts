@@ -17,6 +17,7 @@ import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-man
 import { getMarketplaceApplicationRoleAssignabilityErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-belongs-to-caller-application.util';
+import { validateRoleLabelIsNotEmpty } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-label-is-not-empty.util';
 import { validateRoleLabelUniqueness } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-label-uniqueness.util';
 import { validateRoleReadWritePermissionsConsistency } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util';
 import { validateRoleRequiredPropertiesAreDefined } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util';
@@ -65,6 +66,12 @@ export class FlatRoleValidatorService {
       ...validateRoleBelongsToCallerApplication({
         referencedRole: flatEntityToValidate,
         buildOptions,
+      }),
+    );
+
+    validationResult.errors.push(
+      ...validateRoleLabelIsNotEmpty({
+        label: flatEntityToValidate.label,
       }),
     );
 
@@ -231,6 +238,12 @@ export class FlatRoleValidatorService {
       const existingRoles = Object.values(
         optimisticFlatRoleMaps.byUniversalIdentifier,
       ).filter(isDefined);
+
+      validationResult.errors.push(
+        ...validateRoleLabelIsNotEmpty({
+          label: flatRoleLabelUpdate,
+        }),
+      );
 
       validationResult.errors.push(
         ...validateRoleLabelUniqueness({
