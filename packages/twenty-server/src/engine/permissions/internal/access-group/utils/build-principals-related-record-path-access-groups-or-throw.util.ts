@@ -5,7 +5,6 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { type AccessGroupWithoutCompactId } from 'src/engine/permissions/internal/access-group/types/access-group-without-compact-id.type';
 import { buildRoleAccessGroupsOrThrow } from 'src/engine/permissions/internal/access-group/utils/build-role-access-groups-or-throw.util';
 import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
-import { getPermissionsPrincipalsMainRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-main-role-ids.util';
 import { findRelatedRecordPathsExtendingAccess } from 'src/engine/permissions/internal/related-record-path/utils/find-related-record-paths-extending-access.util';
 import { canRelatedRecordPathExtendAccessToObject } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access-to-object.util';
 import { areRecordIdsReadableByPrincipals } from 'src/engine/permissions/internal/role/utils/are-record-ids-readable-by-principals.util';
@@ -23,7 +22,7 @@ export const buildPrincipalsRelatedRecordPathAccessGroupsOrThrow = ({
   visitedObjectMetadataIds?: string[];
 }): AccessGroupWithoutCompactId[] => {
   const { principals, metadataMaps, flatObjectMetadata } = request;
-  const mainRoleIds = getPermissionsPrincipalsMainRoleIds(principals);
+  const mainRoleIds = principals.mainPrincipal.roleIds;
   const nextVisitedObjectMetadataIds = [
     ...visitedObjectMetadataIds,
     flatObjectMetadata.id,

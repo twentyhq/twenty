@@ -5,7 +5,6 @@ import {
   type PermissionsMetadataMaps,
   type PermissionsObjectAccessRequest,
 } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
-import { getPermissionsPrincipalsMainRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-main-role-ids.util';
 
 export type RelatedRecordPathUnreadableNestedField = {
   fieldMetadataId: string;
@@ -28,7 +27,7 @@ export const findRelatedRecordPathUnreadableNestedFields = ({
     RelatedRecordPathUnreadableNestedField
   >();
 
-  for (const roleId of getPermissionsPrincipalsMainRoleIds(principals)) {
+  for (const roleId of principals.mainPrincipal.roleIds) {
     const unreadableNestedFields =
       rolesPermissions[roleId]?.objects[flatObjectMetadata.id]
         ?.unreadableNestedFields ?? [];

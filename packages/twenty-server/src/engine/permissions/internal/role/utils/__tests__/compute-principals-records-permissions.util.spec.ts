@@ -607,6 +607,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         mainPrincipal: {
           type: 'application',
           applicationId: 'owning-application-id',
+          roleIds: ['owning-application-role-id'],
         },
         applicationPrincipal: {
           type: 'application',
@@ -622,6 +623,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         mainPrincipal: {
           type: 'application',
           applicationId: 'other-application-id',
+          roleIds: ['other-application-role-id'],
         },
         applicationPrincipal: {
           type: 'application',
@@ -689,7 +691,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         mainPrincipal: {
           type: 'agent',
           agentId: 'agent-id',
-          roleId: 'owning-application-role-id',
+          roleIds: ['owning-application-role-id'],
         },
         applicationPrincipal: { type: 'customApplication' },
       },
@@ -733,7 +735,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         mainPrincipal: {
           type: 'agent',
           agentId: 'agent-id',
-          roleId: 'user-role-id',
+          roleIds: ['user-role-id'],
         },
         applicationPrincipal: {
           type: 'application',
@@ -750,6 +752,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         mainPrincipal: {
           type: 'application',
           applicationId: 'owning-application-id',
+          roleIds: ['owning-application-role-id'],
         },
         limitingPrincipal: {
           type: 'agent',

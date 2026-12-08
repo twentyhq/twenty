@@ -14,7 +14,6 @@ import { type UserWorkspacePermissions } from 'src/engine/permissions/types/user
 import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-limiting-role-ids.util';
-import { getPermissionsPrincipalsMainRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-main-role-ids.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util';
 import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-role-permissions-principals.util';
@@ -145,9 +144,7 @@ export class SettingPermissionsService {
     return (
       (!isDefined(runtimeLimitingRole) ||
         (runtimeLimitingRole.permissionFlags[permissionFlag] ?? false)) &&
-      getPermissionsPrincipalsMainRoleIds(principals).some(
-        isPermissionFlagGrantedToRole,
-      ) &&
+      principals.mainPrincipal.roleIds.some(isPermissionFlagGrantedToRole) &&
       getPermissionsPrincipalsLimitingRoleIds(principals).every(
         isPermissionFlagGrantedToRole,
       )

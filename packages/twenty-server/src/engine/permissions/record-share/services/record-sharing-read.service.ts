@@ -19,7 +19,6 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { type PrivateRecordState } from 'src/engine/permissions/internal/private-record/types/private-record-state.type';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-limiting-role-ids.util';
-import { getPermissionsPrincipalsMainRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-main-role-ids.util';
 import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
 import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
 import { PrivateRecordRepository } from 'src/engine/permissions/internal/private-record/repositories/private-record.repository';
@@ -354,9 +353,7 @@ export class RecordSharingReadService {
       roleIdsWithAllRecordsAccess.includes(roleId);
     const canAccessAllRecords =
       isDefined(principals) &&
-      getPermissionsPrincipalsMainRoleIds(principals).some(
-        canRoleAccessAllRecords,
-      ) &&
+      principals.mainPrincipal.roleIds.some(canRoleAccessAllRecords) &&
       getPermissionsPrincipalsLimitingRoleIds(principals).every(
         canRoleAccessAllRecords,
       );

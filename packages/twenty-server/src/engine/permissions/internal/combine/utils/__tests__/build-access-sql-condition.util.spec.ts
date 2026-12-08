@@ -169,6 +169,7 @@ const owningApplication: PermissionsPrincipalsWithRolesContext = {
   workspaceId: 'workspace-id',
   mainPrincipal: {
     type: 'application',
+    roleIds: [APPLICATION_ROLE_ID],
     applicationId: APPLICATION_ID,
   },
   applicationPrincipal: {

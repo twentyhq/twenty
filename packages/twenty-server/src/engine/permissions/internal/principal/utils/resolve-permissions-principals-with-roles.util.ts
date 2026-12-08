@@ -29,7 +29,6 @@ import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-targe
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type UserWorkspaceRoleMap } from 'src/engine/metadata-modules/role-target/types/user-workspace-role-map.type';
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
-import { getPermissionsPrincipalsMainRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-main-role-ids.util';
 
 type PermissionsPrincipalsFlatApplication = Pick<
   FlatApplication,
@@ -121,56 +120,46 @@ const findWorkspaceMemberRoleIds = ({
     : [];
 };
 
-const withRoleIds = <TPrincipal extends PermissionsMainPrincipal>(
-  principal: TPrincipal,
-  roleIds: (string | undefined)[],
-): (TPrincipal & { roleIds: string[] }) | undefined => {
-  const definedRoleIds = roleIds.filter(isDefined);
-
-  return isNonEmptyArray(definedRoleIds)
-    ? { ...principal, roleIds: definedRoleIds }
-    : undefined;
-};
-
-const withRoleId = <TPrincipal extends PermissionsMainPrincipal>(
-  principal: TPrincipal,
-  roleId: string | undefined,
-): (TPrincipal & { roleId: string }) | undefined =>
-  isDefined(roleId) ? { ...principal, roleId } : undefined;
-
-const resolveMainPrincipal = ({
+const findMainPrincipalRoleIds = ({
   mainPrincipal,
+  workspaceId,
   roleMaps,
 }: {
   mainPrincipal: PermissionsMainPrincipal;
+  workspaceId: string;
   roleMaps: PermissionsPrincipalsRoleMaps;
-}): PermissionsMainPrincipalWithRole | undefined => {
+}): string[] => {
   switch (mainPrincipal.type) {
     case 'role':
-      return undefined;
+      return [];
     case 'workspaceMember':
-      return withRoleIds(
-        mainPrincipal,
-        findWorkspaceMemberRoleIds({
-          workspaceMemberId: mainPrincipal.workspaceMemberId,
-          roleMaps,
-        }),
-      );
+      return findWorkspaceMemberRoleIds({
+        workspaceMemberId: mainPrincipal.workspaceMemberId,
+        roleMaps,
+      });
     case 'apiKey':
-      return withRoleIds(mainPrincipal, [
+      return [
         roleMaps.apiKeyRoleMap[mainPrincipal.apiKeyId],
         roleMaps.apiKeysBaseAccessRoleId,
-      ]);
+      ].filter(isDefined);
     case 'agent':
-      return withRoleId(
-        mainPrincipal,
+      return [
         roleMaps.flatRoleTargetByAgentIdMaps[mainPrincipal.agentId]?.roleId,
-      );
-    case 'application':
-      return mainPrincipal;
+      ].filter(isDefined);
+    case 'application': {
+      const flatApplication = findActiveFlatApplication({
+        applicationId: mainPrincipal.applicationId,
+        roleMaps,
+      });
+
+      return [
+        isDefined(flatApplication)
+          ? findApplicationRoleId({ flatApplication, workspaceId, roleMaps })
+          : undefined,
+      ].filter(isDefined);
+    }
     case 'webhook':
-      return withRoleId(
-        mainPrincipal,
+      return [
         isDefined(roleMaps.flatRoleTargetMaps)
           ? findFlatRoleTargetFromForeignKey({
               flatRoleTargetMaps: roleMaps.flatRoleTargetMaps,
@@ -178,7 +167,7 @@ const resolveMainPrincipal = ({
               targetId: mainPrincipal.webhookId,
             })?.roleId
           : undefined,
-      );
+      ].filter(isDefined);
   }
 };
 
@@ -325,14 +314,20 @@ export const resolvePermissionsPrincipalsWithRoles = ({
   }
 
   const workspaceId = authContext.workspace.id;
-  const mainPrincipal = resolveMainPrincipal({
+  const roleIds = findMainPrincipalRoleIds({
     mainPrincipal: identities.mainPrincipal,
+    workspaceId,
     roleMaps,
   });
 
-  if (!isDefined(mainPrincipal)) {
+  if (!isNonEmptyArray(roleIds)) {
     return undefined;
   }
+
+  const mainPrincipal: PermissionsMainPrincipalWithRole = {
+    ...identities.mainPrincipal,
+    roleIds,
+  };
 
   const applicationPrincipal = resolveApplicationPrincipal({
     applicationPrincipal: identities.applicationPrincipal,
@@ -341,15 +336,7 @@ export const resolvePermissionsPrincipalsWithRoles = ({
     roleMaps,
   });
 
-  if (
-    !isDefined(applicationPrincipal) ||
-    !isNonEmptyArray(
-      getPermissionsPrincipalsMainRoleIds({
-        mainPrincipal,
-        applicationPrincipal,
-      }),
-    )
-  ) {
+  if (!isDefined(applicationPrincipal)) {
     return undefined;
   }
 
@@ -361,9 +348,7 @@ export const resolvePermissionsPrincipalsWithRoles = ({
   // A limiting role drops its row-level rules, so an application acting with
   // one of the main roles narrows them to that role rather than limiting them
   const actingMainPrincipal: PermissionsMainPrincipalWithRole =
-    isDefined(applicationRoleId) &&
-    'roleIds' in mainPrincipal &&
-    mainPrincipal.roleIds.includes(applicationRoleId)
+    isDefined(applicationRoleId) && roleIds.includes(applicationRoleId)
       ? { ...mainPrincipal, roleIds: [applicationRoleId] }
       : mainPrincipal;
 

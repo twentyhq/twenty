@@ -46,7 +46,11 @@ describe('getPermissionsPrincipalsActingApplication', () => {
   it('returns the application acting alone', () => {
     expect(
       getActingApplication({
-        mainPrincipal: { type: 'application', applicationId: APPLICATION_ID },
+        mainPrincipal: {
+          type: 'application',
+          applicationId: APPLICATION_ID,
+          roleIds: [APPLICATION_ROLE_ID],
+        },
         applicationPrincipal,
       }),
     ).toEqual(ACTING_APPLICATION);
@@ -84,7 +88,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
         mainPrincipal: {
           type: 'agent',
           agentId: 'agent-1',
-          roleId: 'agent-role',
+          roleIds: ['agent-role'],
         },
         applicationPrincipal,
       }),

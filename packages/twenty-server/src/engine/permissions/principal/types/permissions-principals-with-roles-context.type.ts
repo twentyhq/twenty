@@ -15,16 +15,14 @@ type WithRoleId<TPrincipal> = TPrincipal & { roleId: string };
 
 type WithRoleIds<TPrincipal> = TPrincipal & { roleIds: string[] };
 
-// An application acting alone holds no role here: it acts with its application principal's role
-export type PermissionsMainPrincipalWithRole =
-  | WithRoleIds<
-      | PermissionsWorkspaceMemberPrincipal
-      | PermissionsRolePrincipal
-      // a list only while the API key base access role exists
-      | PermissionsApiKeyPrincipal
-    >
-  | WithRoleId<PermissionsAgentPrincipal | PermissionsWebhookPrincipal>
-  | PermissionsApplicationIdPrincipal;
+export type PermissionsMainPrincipalWithRole = WithRoleIds<
+  | PermissionsWorkspaceMemberPrincipal
+  | PermissionsApiKeyPrincipal
+  | PermissionsAgentPrincipal
+  | PermissionsWebhookPrincipal
+  | PermissionsApplicationIdPrincipal
+  | PermissionsRolePrincipal
+>;
 
 export type PermissionsLimitingPrincipalWithRole =
   WithRoleId<PermissionsAgentPrincipal>;
