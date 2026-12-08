@@ -6,9 +6,11 @@ import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/Gene
 import { type WorkflowAppEventTrigger } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
+import { WorkflowEditTriggerAppEventInputSelect } from '@/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventInputSelect';
 import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
 import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/buildAppEventWorkflowTrigger';
 import { getAppEventSelectOptions } from '@/workflow/workflow-trigger/utils/getAppEventSelectOptions';
+import { getAppEventTriggerInputFields } from '@/workflow/workflow-trigger/utils/getAppEventTriggerInputFields';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
@@ -34,7 +36,13 @@ export const WorkflowEditTriggerAppEventForm = ({
   const { t } = useLingui();
   const { appEvents } = useAppEventsForWorkflowTrigger();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const { eventUniversalIdentifier } = trigger.settings;
+  const { eventUniversalIdentifier, input: triggerInput } = trigger.settings;
+
+  const inputFields = getAppEventTriggerInputFields(
+    appEvents.find(
+      (appEvent) => appEvent.universalIdentifier === eventUniversalIdentifier,
+    )?.schema,
+  );
 
   const eventOptions = getAppEventSelectOptions({
     appEvents,
@@ -71,6 +79,20 @@ export const WorkflowEditTriggerAppEventForm = ({
     });
   };
 
+  const handleInputChange = (name: string, value: string) => {
+    if (triggerOptions.readonly) {
+      return;
+    }
+
+    triggerOptions.onTriggerUpdate({
+      ...trigger,
+      settings: {
+        ...trigger.settings,
+        input: { ...triggerInput, [name]: value },
+      },
+    });
+  };
+
   return (
     <>
       <WorkflowStepBody>
@@ -87,6 +109,21 @@ export const WorkflowEditTriggerAppEventForm = ({
           dropdownSideOffset={4}
           dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
         />
+        {inputFields.map(
+          ({ name, label, optionsLogicFunctionUniversalIdentifier }) => (
+            <WorkflowEditTriggerAppEventInputSelect
+              key={`${eventUniversalIdentifier}-${name}`}
+              label={label}
+              optionsLogicFunctionUniversalIdentifier={
+                optionsLogicFunctionUniversalIdentifier
+              }
+              value={triggerInput?.[name]}
+              triggerInput={triggerInput}
+              readonly={triggerOptions.readonly === true}
+              onChange={(value) => handleInputChange(name, value)}
+            />
+          ),
+        )}
       </WorkflowStepBody>
       {!triggerOptions.readonly && (
         <WorkflowStepFooter stepId={TRIGGER_STEP_ID} />

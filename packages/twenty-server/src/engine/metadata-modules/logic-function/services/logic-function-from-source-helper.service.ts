@@ -9,6 +9,9 @@ import { Repository } from 'typeorm';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type FlatEventMetadata } from 'src/engine/metadata-modules/flat-event-metadata/types/flat-event-metadata.type';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { findFlatEntitiesByApplicationId } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entities-by-application-id.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import {
@@ -22,6 +25,7 @@ import {
 import { type FlatLogicFunctionMaps } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function-maps.type';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { findFlatLogicFunctionOrThrow } from 'src/engine/metadata-modules/logic-function/utils/find-flat-logic-function-or-throw.util';
+import { isAppEventPropertyOptionsLogicFunction } from 'src/engine/metadata-modules/logic-function/utils/is-app-event-property-options-logic-function.util';
 import { isWorkflowActionInputOptionsLogicFunction } from 'src/engine/metadata-modules/logic-function/utils/is-workflow-action-input-options-logic-function.util';
 import { getLogicFunctionSubfolderForFromSource } from 'src/engine/metadata-modules/logic-function/utils/get-logic-function-subfolder-for-from-source';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
@@ -46,12 +50,16 @@ export class LogicFunctionFromSourceHelperService {
     workspaceId: string;
   }) {
     const [
-      { flatLogicFunctionMaps, flatApplicationMaps },
+      { flatLogicFunctionMaps, flatApplicationMaps, flatEventMetadataMaps },
       { workspaceCustomFlatApplication },
     ] = await Promise.all([
       this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps({
         workspaceId,
-        flatMapsKeys: ['flatLogicFunctionMaps', 'flatApplicationMaps'],
+        flatMapsKeys: [
+          'flatLogicFunctionMaps',
+          'flatApplicationMaps',
+          'flatEventMetadataMaps',
+        ],
       }),
       this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
@@ -76,6 +84,7 @@ export class LogicFunctionFromSourceHelperService {
     return {
       flatLogicFunction,
       flatLogicFunctionMaps,
+      flatEventMetadataMaps,
       ownerFlatApplication,
       workspaceCustomFlatApplication,
     };
@@ -114,6 +123,7 @@ export class LogicFunctionFromSourceHelperService {
     const {
       flatLogicFunction,
       flatLogicFunctionMaps,
+      flatEventMetadataMaps,
       ownerFlatApplication,
       workspaceCustomFlatApplication,
     } = await this.findLogicFunctionAndApplicationOrThrow({ id, workspaceId });
@@ -121,6 +131,7 @@ export class LogicFunctionFromSourceHelperService {
     const isRunnableOnDemand = await this.isRunnableOnDemand({
       flatLogicFunction,
       flatLogicFunctionMaps,
+      flatEventMetadataMaps,
       ownerFlatApplication,
       workspaceCustomFlatApplication,
       workspaceId,
@@ -146,6 +157,7 @@ export class LogicFunctionFromSourceHelperService {
     const {
       flatLogicFunction,
       flatLogicFunctionMaps,
+      flatEventMetadataMaps,
       ownerFlatApplication,
       workspaceCustomFlatApplication,
     } = await this.findLogicFunctionAndApplicationOrThrow({ id, workspaceId });
@@ -153,6 +165,7 @@ export class LogicFunctionFromSourceHelperService {
     return this.isRunnableOnDemand({
       flatLogicFunction,
       flatLogicFunctionMaps,
+      flatEventMetadataMaps,
       ownerFlatApplication,
       workspaceCustomFlatApplication,
       workspaceId,
@@ -162,12 +175,14 @@ export class LogicFunctionFromSourceHelperService {
   private async isRunnableOnDemand({
     flatLogicFunction,
     flatLogicFunctionMaps,
+    flatEventMetadataMaps,
     ownerFlatApplication,
     workspaceCustomFlatApplication,
     workspaceId,
   }: {
     flatLogicFunction: FlatLogicFunction;
     flatLogicFunctionMaps: Pick<FlatLogicFunctionMaps, 'byUniversalIdentifier'>;
+    flatEventMetadataMaps: FlatEntityMaps<FlatEventMetadata>;
     ownerFlatApplication: FlatApplication;
     workspaceCustomFlatApplication: FlatApplication;
     workspaceId: string;
@@ -180,6 +195,13 @@ export class LogicFunctionFromSourceHelperService {
         workflowActionCandidates: Object.values(
           flatLogicFunctionMaps.byUniversalIdentifier,
         ).filter(isDefined),
+      }) ||
+      isAppEventPropertyOptionsLogicFunction({
+        flatLogicFunction,
+        applicationFlatEventMetadatas: findFlatEntitiesByApplicationId({
+          flatEntityMaps: flatEventMetadataMaps,
+          applicationId: flatLogicFunction.applicationId,
+        }),
       })
     ) {
       return true;

@@ -258,7 +258,7 @@ const fromAppEventTriggerManifestOrThrow = ({
   trigger: AppEventTriggerManifest;
   references: Pick<WorkflowManifestReferences, 'eventByUniversalIdentifier'>;
 }): WorkflowAppEventTrigger => {
-  const { eventUniversalIdentifier } = trigger.settings;
+  const { eventUniversalIdentifier, input } = trigger.settings;
   const eventByUniversalIdentifier =
     references.eventByUniversalIdentifier ?? new Map();
 
@@ -278,7 +278,11 @@ const fromAppEventTriggerManifestOrThrow = ({
   return {
     ...base,
     type: WorkflowTriggerType.APP_EVENT,
-    settings: { eventUniversalIdentifier, outputSchema },
+    settings: {
+      eventUniversalIdentifier,
+      ...(isDefined(input) ? { input } : {}),
+      outputSchema,
+    },
   } satisfies WorkflowAppEventTrigger;
 };
 

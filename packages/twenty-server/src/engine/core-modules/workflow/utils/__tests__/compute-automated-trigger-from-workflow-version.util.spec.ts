@@ -55,6 +55,25 @@ describe('computeAutomatedTriggerFromWorkflowVersion', () => {
     });
   });
 
+  it('should keep the input an app event trigger is narrowed to', () => {
+    const workflowVersion = buildWorkflowVersion({
+      type: WorkflowTriggerType.APP_EVENT,
+      name: 'Message added',
+      settings: {
+        eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        input: { channelId: 'channel-1' },
+        outputSchema: {},
+      },
+    });
+
+    expect(
+      computeAutomatedTriggerFromWorkflowVersion({ workflowVersion })?.settings,
+    ).toEqual({
+      eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+      input: { channelId: 'channel-1' },
+    });
+  });
+
   it('should return null for manual triggers', () => {
     const workflowVersion = buildWorkflowVersion({
       type: WorkflowTriggerType.MANUAL,

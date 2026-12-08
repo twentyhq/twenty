@@ -363,6 +363,30 @@ describe('reconstructWorkflowsManifest', () => {
     ]);
   });
 
+  it('keeps the input an app event trigger is narrowed to', () => {
+    const manifest = appEventWorkflow('d1000000-0000-4000-8000-000000000000');
+    const narrowedManifest: WorkflowManifest = {
+      ...manifest,
+      version: {
+        ...manifest.version,
+        trigger: {
+          universalIdentifier: TRIGGER_UID,
+          type: 'APP_EVENT',
+          settings: {
+            eventUniversalIdentifier: APP_EVENT_UID,
+            input: { text: 'Hello' },
+          },
+          nextStepIds: [STEP_UID],
+        },
+      },
+    };
+
+    expect(
+      reconstruct({ synced: [syncWorkflow({ manifest: narrowedManifest })] })
+        .workflows,
+    ).toEqual([narrowedManifest]);
+  });
+
   it('reports system and unsupported workflows', () => {
     const manifest = (universalIdentifier: string) =>
       createRecordWorkflow({

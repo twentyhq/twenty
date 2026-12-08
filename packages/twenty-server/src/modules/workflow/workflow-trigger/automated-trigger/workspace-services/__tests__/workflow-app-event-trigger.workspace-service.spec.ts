@@ -28,9 +28,11 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
   const buildCacheMaps = ({
     eventUniversalIdentifier = EVENT_UNIVERSAL_IDENTIFIER,
     isInstallPending = false,
+    input,
   }: {
     eventUniversalIdentifier?: string;
     isInstallPending?: boolean;
+    input?: Record<string, string>;
   } = {}) => ({
     workflowAutomatedTriggerMaps: {
       byWorkflowId: {
@@ -39,7 +41,7 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
           coreWorkflowVersionId: 'workflow-version-id',
           applicationId: APPLICATION_ID,
           type: AutomatedTriggerType.APP_EVENT,
-          settings: { eventUniversalIdentifier },
+          settings: { eventUniversalIdentifier, input },
         },
       },
     },
@@ -122,6 +124,26 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
     await triggerWorkflows();
 
     expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
+  });
+
+  it('should not start a workflow narrowed to another property value', async () => {
+    getOrRecompute.mockResolvedValue(
+      buildCacheMaps({ input: { text: 'Goodbye' } }),
+    );
+
+    await triggerWorkflows();
+
+    expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
+  });
+
+  it('should start a workflow narrowed to the occurrence property value', async () => {
+    getOrRecompute.mockResolvedValue(
+      buildCacheMaps({ input: { text: 'Hello' } }),
+    );
+
+    await triggerWorkflows();
+
+    expect(enqueueTriggerOrFailRun).toHaveBeenCalledTimes(1);
   });
 
   it('should not start a workflow whose application is still installing', async () => {

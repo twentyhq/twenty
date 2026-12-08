@@ -29,6 +29,7 @@ export type CronTriggerSettings = {
 
 export type AppEventTriggerSettings = {
   eventUniversalIdentifier: string;
+  input?: Record<string, string>;
 };
 
 export type AutomatedTriggerSettings =

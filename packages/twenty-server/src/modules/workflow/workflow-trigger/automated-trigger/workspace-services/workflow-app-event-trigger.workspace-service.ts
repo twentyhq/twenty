@@ -10,6 +10,7 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { isCachedAppEventTrigger } from 'src/engine/core-modules/workflow/utils/cached-workflow-automated-trigger.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { isAppEventOccurrenceMatchingTriggerInput } from 'src/modules/workflow/workflow-trigger/utils/is-app-event-occurrence-matching-trigger-input.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 @Injectable()
@@ -43,6 +44,10 @@ export class WorkflowAppEventTriggerWorkspaceService {
         !isCachedAppEventTrigger(trigger) ||
         trigger.settings.eventUniversalIdentifier !==
           eventUniversalIdentifier ||
+        !isAppEventOccurrenceMatchingTriggerInput({
+          input: trigger.settings.input,
+          properties: occurrence.properties,
+        }) ||
         isApplicationInstallPending(flatApplicationMaps, trigger.applicationId)
       ) {
         continue;

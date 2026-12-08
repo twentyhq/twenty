@@ -162,7 +162,10 @@ const fromAppEventTriggerSettings = ({
     );
   }
 
-  return { eventUniversalIdentifier: settings.eventUniversalIdentifier };
+  return {
+    eventUniversalIdentifier: settings.eventUniversalIdentifier,
+    ...(isDefined(settings.input) ? { input: settings.input } : {}),
+  };
 };
 
 const fromTriggerSettings = ({
