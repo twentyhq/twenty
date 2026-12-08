@@ -1,22 +1,15 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { useRef, useState } from 'react';
 import { type AskQuestionItem } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { ListItem } from 'twenty-ui/primitives/navigation';
-import {
-  OverflowingTextTooltipModeProvider,
-  OverflowingTextWithTooltip,
-} from 'twenty-ui/primitives/typography';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { Tooltip } from 'twenty-ui/primitives/surfaces';
+import { useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { getQuestionOptionNumberIcon } from '@/ai-chat/tool-calls/utils/getQuestionOptionNumberIcon';
-
-const StyledDescription = styled.span`
-  display: inline-block;
-  max-width: calc(100% - ${themeCssVariables.spacing[3]});
-  vertical-align: bottom;
-`;
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 type AiChatQuestionOptionItemProps = {
   option: AskQuestionItem['options'][number];
@@ -42,41 +35,55 @@ export const AiChatQuestionOptionItem = ({
   ]
     .filter(isNonEmptyString)
     .join(' · ');
+  const descriptionRef = useRef<HTMLSpanElement>(null);
+  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+
+  const handleTooltipOpenChange = (open: boolean) => {
+    const descriptionSlot = descriptionRef.current?.parentElement;
+    const isDescriptionCropped =
+      isDefined(descriptionSlot) &&
+      descriptionSlot.scrollWidth > descriptionSlot.clientWidth;
+
+    setIsTooltipOpen(open && isDescriptionCropped);
+  };
 
   return (
-    <ListItem
-      role="option"
-      aria-selected={isSelected}
-      tabIndex={0}
-      selected={isSelected}
-      indicator={isMultiSelect ? 'checkbox' : 'check'}
-      startIcon={
-        isMultiSelect ? undefined : <NumberIcon size={theme.icon.size.md} />
-      }
-      description={
-        isNonEmptyString(description) ? (
-          <OverflowingTextTooltipModeProvider mode="measure-on-open">
-            <OverflowingTextWithTooltip
-              text={description}
-              render={<StyledDescription />}
-            />
-          </OverflowingTextTooltipModeProvider>
-        ) : undefined
-      }
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={() => onSelect(optionIndex)}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) {
-          return;
-        }
-
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onSelect(optionIndex);
-        }
-      }}
+    <Tooltip
+      content={description}
+      open={isTooltipOpen}
+      onOpenChange={handleTooltipOpenChange}
+      delay={TooltipDelay.mediumDelay}
+      side="left"
     >
-      <TextWithChatReferences text={option.label} />
-    </ListItem>
+      <ListItem
+        role="option"
+        aria-selected={isSelected}
+        tabIndex={0}
+        selected={isSelected}
+        indicator={isMultiSelect ? 'checkbox' : 'check'}
+        startIcon={
+          isMultiSelect ? undefined : <NumberIcon size={theme.icon.size.md} />
+        }
+        description={
+          isNonEmptyString(description) ? (
+            <span ref={descriptionRef}>{description}</span>
+          ) : undefined
+        }
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => onSelect(optionIndex)}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) {
+            return;
+          }
+
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onSelect(optionIndex);
+          }
+        }}
+      >
+        <TextWithChatReferences text={option.label} />
+      </ListItem>
+    </Tooltip>
   );
 };
