@@ -807,9 +807,9 @@ msgid "{count} on {objectLabel}"
 msgstr "{objectLabel} üzerinde {count}"
 
 #. js-lingui-id: giedSz
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{count} recipients"
-msgstr ""
+msgstr "{count} alıcı"
 
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
@@ -1315,9 +1315,9 @@ msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# m
 msgstr "{remainingDraftCount, plural, =0 {Bundan sonra başka taslak yok} one {Bundan sonra # taslak daha var} other {Bundan sonra # taslak daha var}}"
 
 #. js-lingui-id: KhH13M
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
-msgstr ""
+msgstr "{removedChips} kaldırıldı."
 
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
@@ -1416,9 +1416,9 @@ msgid "{seconds} s"
 msgstr "{seconds} sn"
 
 #. js-lingui-id: QZl82y
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{selectedChips} selected. Press Backspace to remove."
-msgstr ""
+msgstr "{selectedChips} seçildi. Kaldırmak için Backspace tuşuna basın."
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -4423,6 +4423,7 @@ msgid "App deleted successfully"
 msgstr "Uygulama başarıyla silindi"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "Uygulama olayı"
@@ -25987,10 +25988,11 @@ msgid "Remove"
 msgstr "Kaldır"
 
 #. js-lingui-id: w61W3L
+#. placeholder {0}: aiChatChannel.name
 #. placeholder {0}: file.name
 #. placeholder {0}: recipient.address
-#: src/modules/activities/emails/recipients/components/EmailRecipientsFieldChip.tsx
-#: src/modules/activities/emails/recipients/components/EmailRecipientsReadonlyFields.tsx
+#: src/modules/activities/emails/recipients/components/EmailRecipientChip.tsx
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/file/components/AttachmentChip.tsx
 msgid "Remove {0}"
 msgstr "{0} öğesini kaldır"
@@ -26007,12 +26009,18 @@ msgstr "{0} gezinti menüsü öğesi kaldırılsın mı?"
 msgid "Remove {0} navigation menu items?"
 msgstr "{0} gezinti menüsü öğesi kaldırılsın mı?"
 
+#. js-lingui-id: gFKU0p
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
+msgid "Remove {assistantName}"
+msgstr "{assistantName} öğesini kaldır"
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
 msgstr "{fileName} öğesini kaldır"
 
 #. js-lingui-id: HND1q3
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "{label} öğesini kaldır"
@@ -31382,7 +31390,7 @@ msgstr "Belirli sayıda ondalık basamağa yuvarlanmış sayı."
 #. js-lingui-id: EuJ6FX
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
 msgid "The options could not be loaded"
-msgstr ""
+msgstr "Seçenekler yüklenemedi"
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx

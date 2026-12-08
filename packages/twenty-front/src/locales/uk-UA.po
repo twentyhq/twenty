@@ -807,9 +807,9 @@ msgid "{count} on {objectLabel}"
 msgstr "{count} на {objectLabel}"
 
 #. js-lingui-id: giedSz
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{count} recipients"
-msgstr ""
+msgstr "{count} одержувачів"
 
 #. js-lingui-id: JDT7KY
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
@@ -1315,9 +1315,9 @@ msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# m
 msgstr "{remainingDraftCount, plural, =0 {Після цього більше немає чернеток} one {Після цього ще # чернетка} few {Після цього ще # чернетки} many {Після цього ще # чернеток} other {Після цього ще # чернетки}}"
 
 #. js-lingui-id: KhH13M
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
-msgstr ""
+msgstr "{removedChips} видалено."
 
 #. js-lingui-id: r4MTJW
 #: src/modules/log-console/hooks/useLogConsoleRetention.ts
@@ -1416,9 +1416,9 @@ msgid "{seconds} s"
 msgstr "{seconds} с"
 
 #. js-lingui-id: QZl82y
-#: src/modules/ui/input/hooks/useChipSelectionAnnouncement.ts
+#: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{selectedChips} selected. Press Backspace to remove."
-msgstr ""
+msgstr "{selectedChips} вибрано. Натисніть Backspace, щоб видалити."
 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -4423,6 +4423,7 @@ msgid "App deleted successfully"
 msgstr "Застосунок успішно видалено"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
 msgstr "Подія застосунку"
@@ -25987,10 +25988,11 @@ msgid "Remove"
 msgstr "Видалити"
 
 #. js-lingui-id: w61W3L
+#. placeholder {0}: aiChatChannel.name
 #. placeholder {0}: file.name
 #. placeholder {0}: recipient.address
-#: src/modules/activities/emails/recipients/components/EmailRecipientsFieldChip.tsx
-#: src/modules/activities/emails/recipients/components/EmailRecipientsReadonlyFields.tsx
+#: src/modules/activities/emails/recipients/components/EmailRecipientChip.tsx
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/file/components/AttachmentChip.tsx
 msgid "Remove {0}"
 msgstr "Вилучити {0}"
@@ -26007,12 +26009,18 @@ msgstr "Видалити {0} пункт навігаційного меню?"
 msgid "Remove {0} navigation menu items?"
 msgstr "Видалити {0} пункти навігаційного меню?"
 
+#. js-lingui-id: gFKU0p
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
+msgid "Remove {assistantName}"
+msgstr "Вилучити {assistantName}"
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
 msgstr "Вилучити {fileName}"
 
 #. js-lingui-id: HND1q3
+#: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "Вилучити {label}"
@@ -31382,7 +31390,7 @@ msgstr "Число, округлене до певної кількості де
 #. js-lingui-id: EuJ6FX
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect.tsx
 msgid "The options could not be loaded"
-msgstr ""
+msgstr "Не вдалося завантажити параметри"
 
 #. js-lingui-id: L97sPr
 #: src/pages/not-found/NotFound.tsx

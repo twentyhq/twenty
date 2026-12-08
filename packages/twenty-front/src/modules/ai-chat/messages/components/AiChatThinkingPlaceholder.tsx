@@ -57,6 +57,7 @@ export const AiChatThinkingPlaceholder = ({
             createdAt: new Date().toISOString(),
             isBuiltInAssistant: true,
           }}
+          avatarActivity="busy"
           status={
             <ThinkingStepsStatus
               labelKey={THINKING_STEPS_THINKING_LABEL_KEY}

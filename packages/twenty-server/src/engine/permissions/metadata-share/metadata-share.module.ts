@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { MetadataShareReachModule } from 'src/engine/permissions/metadata-share/metadata-share-reach.module';
 import { MetadataSharingResolver } from 'src/engine/permissions/metadata-share/resolvers/metadata-sharing.resolver';
 import { MetadataSharingService } from 'src/engine/permissions/metadata-share/services/metadata-sharing.service';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -14,6 +15,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
   imports: [
     TypeOrmModule.forFeature([MetadataShareEntity, UserWorkspaceEntity]),
     WorkspaceCacheModule,
+    MetadataShareReachModule,
   ],
   providers: [
     MetadataSharingService,
