@@ -2,6 +2,7 @@ import { DEFAULT_WIDGET_SIZE } from 'twenty-shared/constants';
 
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
+import { convertPageLayoutFiltersToUpdateInput } from '@/page-layout/utils/convertPageLayoutFiltersToUpdateInput';
 import { getWidgetGridPosition } from '@/page-layout/utils/getWidgetGridPosition';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -49,42 +50,6 @@ const buildWidgetPosition = (
   }
 };
 
-const buildFiltersInput = ({
-  filters,
-  tabs,
-}: {
-  filters: NonNullable<DraftPageLayout['filters']>;
-  tabs: DraftPageLayout['tabs'];
-}): NonNullable<UpdatePageLayoutWithTabsInput['filters']> => {
-  const savedWidgetIds = new Set(
-    tabs
-      .filter((tab) => tab.isActive)
-      .flatMap(({ widgets }) => widgets.map(({ id }) => id)),
-  );
-
-  return filters.map((filter) => ({
-    id: filter.id,
-    type: filter.type,
-    label: filter.label,
-    position: filter.position,
-    icon: filter.icon ?? null,
-    defaultValue: isDefined(filter.defaultValue)
-      ? {
-          operand: filter.defaultValue.operand,
-          value: filter.defaultValue.value,
-        }
-      : null,
-    bindings: filter.bindings
-      .filter(({ pageLayoutWidgetId }) =>
-        savedWidgetIds.has(pageLayoutWidgetId),
-      )
-      .map(({ pageLayoutWidgetId, fieldMetadataId }) => ({
-        pageLayoutWidgetId,
-        fieldMetadataId,
-      })),
-  }));
-};
-
 export const convertPageLayoutDraftToUpdateInput = ({
   pageLayoutDraft,
   isDashboardFiltersEnabled = false,
@@ -129,7 +94,7 @@ export const convertPageLayoutDraftToUpdateInput = ({
       }),
     ...(isDashboardFiltersEnabled && isDefined(pageLayoutDraft.filters)
       ? {
-          filters: buildFiltersInput({
+          filters: convertPageLayoutFiltersToUpdateInput({
             filters: pageLayoutDraft.filters,
             tabs: pageLayoutDraft.tabs,
           }),
