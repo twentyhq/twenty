@@ -21,7 +21,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type UseGraphPieChartWidgetDataProps = {
-  widgetId?: string;
+  widgetId: string;
   objectMetadataItemId: string;
   configuration: PieChartConfiguration;
 };
@@ -50,7 +50,7 @@ export const useGraphPieChartWidgetData = ({
     objectId: objectMetadataItemId,
   });
 
-  const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
+  const dashboardChartFilterInput = useDashboardChartFilterInput(widgetId);
 
   const chartConfiguration = useDashboardChartConfiguration({
     widgetId,
@@ -71,7 +71,7 @@ export const useGraphPieChartWidgetData = ({
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,
-        ...dashboardFilterInput?.input,
+        ...dashboardChartFilterInput,
         configuration: dataConfiguration,
       },
     },
@@ -124,7 +124,7 @@ export const useGraphPieChartWidgetData = ({
     showLegend: configuration.displayLegend ?? true,
     showDataLabels: configuration.displayDataLabel ?? false,
     showCenterMetric: configuration.showCenterMetric ?? true,
-    filteredCenterMetric: isDefined(dashboardFilterInput)
+    filteredCenterMetric: isDefined(dashboardChartFilterInput)
       ? (queryData?.pieChartData?.centerMetricRawValue ?? null)
       : undefined,
     hasTooManyGroups: queryData?.pieChartData?.hasTooManyGroups ?? false,

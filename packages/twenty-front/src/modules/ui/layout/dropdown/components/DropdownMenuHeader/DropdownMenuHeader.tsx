@@ -40,24 +40,16 @@ const StyledChildrenWrapper = styled.span`
   white-space: nowrap;
 `;
 
-const StyledEndComponent = styled.span`
-  display: flex;
-  flex-shrink: 0;
-  margin-left: auto;
-`;
-
 type DropdownMenuHeaderProps = ComponentProps<'li'> & {
   onClick?: (event: MouseEvent<HTMLLIElement>) => void;
   testId?: string;
   className?: string;
   StartComponent?: React.ReactNode;
-  EndComponent?: React.ReactNode;
 };
 
 export const DropdownMenuHeader = ({
   children,
   StartComponent,
-  EndComponent,
   onClick,
   testId,
   className,
@@ -66,9 +58,6 @@ export const DropdownMenuHeader = ({
     <StyledHeader data-testid={testId} className={className} onClick={onClick}>
       {isDefined(StartComponent) && StartComponent}
       <StyledChildrenWrapper>{children}</StyledChildrenWrapper>
-      {isDefined(EndComponent) && (
-        <StyledEndComponent>{EndComponent}</StyledEndComponent>
-      )}
     </StyledHeader>
   );
 };

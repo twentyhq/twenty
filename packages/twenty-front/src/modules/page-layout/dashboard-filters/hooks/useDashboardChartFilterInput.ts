@@ -1,23 +1,21 @@
-import { DashboardFilterValuesContext } from '@/page-layout/dashboard-filters/contexts/DashboardFilterValuesContext';
-import { useContext } from 'react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { useViewerDashboardChartFilterValues } from '@/page-layout/dashboard-filters/hooks/useViewerDashboardChartFilterValues';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
-export const useDashboardChartFilterInput = (widgetId?: string) => {
-  const filterValuesByWidgetId = useContext(DashboardFilterValuesContext);
+export const useDashboardChartFilterInput = (widgetId: string) => {
+  const viewerChartFilterValues = useViewerDashboardChartFilterValues(widgetId);
 
-  if (!isDefined(widgetId)) {
-    return;
+  if (!isNonEmptyArray(viewerChartFilterValues)) {
+    return undefined;
   }
 
-  const pageFilterValues = filterValuesByWidgetId
-    ?.get(widgetId)
-    ?.map(({ pageLayoutFilterId, operand, value }) => ({
-      pageLayoutFilterId,
-      operand,
-      value,
-    }));
-
-  return isNonEmptyArray(pageFilterValues)
-    ? { input: { widgetId, pageFilterValues } }
-    : undefined;
+  return {
+    widgetId,
+    pageFilterValues: viewerChartFilterValues.map(
+      ({ pageLayoutFilterId, operand, value }) => ({
+        pageLayoutFilterId,
+        operand,
+        value,
+      }),
+    ),
+  };
 };

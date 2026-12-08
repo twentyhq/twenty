@@ -1,4 +1,3 @@
-import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { CalendarStartDay } from 'twenty-shared/constants';
 
@@ -22,26 +21,25 @@ import {
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { formatDateString } from '@/object-record/record-field/ui/utils/formatDateString';
 
-type ObjectFilterDropdownDateInputContentProps = {
-  instanceId: string;
-  filter?: Pick<RecordFilter, 'value' | 'operand'> | null;
-  onChange: (value: string, displayValue: string) => void;
-  operand: ViewFilterOperand | null | undefined;
-};
-
-export const ObjectFilterDropdownDateInputContent = ({
-  instanceId,
-  filter,
-  onChange,
-  operand,
-}: ObjectFilterDropdownDateInputContentProps) => {
+export const ObjectFilterDropdownDateInput = () => {
   const { dateFormat, timeZone } = useContext(UserContext);
   const dateLocale = useAtomStateValue(dateLocaleState);
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
 
+  const selectedOperandInDropdown = useAtomComponentStateValue(
+    selectedOperandInDropdownComponentState,
+  );
+
+  const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
+    objectFilterDropdownCurrentRecordFilterComponentState,
+  );
+
+  const { applyObjectFilterDropdownFilterValue } =
+    useApplyObjectFilterDropdownFilterValue();
+
   const handleAbsoluteDateChange = (newPlainDate: string | null) => {
     if (!isDefined(newPlainDate)) {
-      onChange('', '');
+      applyObjectFilterDropdownFilterValue('', '');
       return;
     }
 
@@ -57,7 +55,7 @@ export const ObjectFilterDropdownDateInputContent = ({
 
     const newDisplayValue = isDefined(newPlainDate) ? formattedDate : '';
 
-    onChange(newFilterValue, newDisplayValue);
+    applyObjectFilterDropdownFilterValue(newFilterValue, newDisplayValue);
   };
 
   const handleRelativeDateChange = (
@@ -87,10 +85,11 @@ export const ObjectFilterDropdownDateInputContent = ({
       ? getRelativeDateDisplayValue(relativeDate)
       : '';
 
-    onChange(newFilterValue, newDisplayValue);
+    applyObjectFilterDropdownFilterValue(newFilterValue, newDisplayValue);
   };
 
-  const isRelativeOperand = operand === ViewFilterOperand.IS_RELATIVE;
+  const isRelativeOperand =
+    selectedOperandInDropdown === ViewFilterOperand.IS_RELATIVE;
 
   const handleClear = () => {
     isRelativeOperand
@@ -98,7 +97,9 @@ export const ObjectFilterDropdownDateInputContent = ({
       : handleAbsoluteDateChange(null);
   };
 
-  const resolvedValue = filter ? resolveDateFilter(filter) : null;
+  const resolvedValue = objectFilterDropdownCurrentRecordFilter
+    ? resolveDateFilter(objectFilterDropdownCurrentRecordFilter)
+    : null;
 
   const relativeDate =
     isDefined(resolvedValue) && typeof resolvedValue === 'object'
@@ -112,34 +113,13 @@ export const ObjectFilterDropdownDateInputContent = ({
 
   return (
     <DatePicker
-      instanceId={instanceId}
+      instanceId={`object-filter-dropdown-date-input`}
       relativeDate={relativeDate}
       isRelative={isRelativeOperand}
       plainDateString={safePlainDateValue ?? null}
       onChange={handleAbsoluteDateChange}
       onRelativeDateChange={handleRelativeDateChange}
       onClear={handleClear}
-    />
-  );
-};
-
-export const ObjectFilterDropdownDateInput = () => {
-  const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
-    objectFilterDropdownCurrentRecordFilterComponentState,
-  );
-
-  const { applyObjectFilterDropdownFilterValue } =
-    useApplyObjectFilterDropdownFilterValue();
-  const selectedOperandInDropdown = useAtomComponentStateValue(
-    selectedOperandInDropdownComponentState,
-  );
-
-  return (
-    <ObjectFilterDropdownDateInputContent
-      instanceId="object-filter-dropdown-date-input"
-      filter={objectFilterDropdownCurrentRecordFilter}
-      onChange={applyObjectFilterDropdownFilterValue}
-      operand={selectedOperandInDropdown}
     />
   );
 };

@@ -1,16 +1,13 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { getDraftDashboardFilterRulesForChart } from '@/page-layout/dashboard-filters/utils/getDraftDashboardFilterRulesForChart';
-import { getDraftPageLayoutFilters } from '@/page-layout/dashboard-filters/utils/getDraftPageLayoutFilters';
+import { useIsDashboardFilteringEnabled } from '@/page-layout/dashboard-filters/hooks/useIsDashboardFilteringEnabled';
+import { dashboardDraftChartFilterValuesComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftChartFilterValuesComponentFamilySelector';
+import { buildDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/utils/buildDashboardChartRecordFilters';
+import { getDashboardChartConfiguration } from '@/page-layout/dashboard-filters/utils/getDashboardChartConfiguration';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
-import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
-import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { useMemo } from 'react';
 import { type ChartFilter } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { FeatureFlagKey, PageLayoutType } from '~/generated-metadata/graphql';
 
 export const useDashboardChartConfiguration = <
   TChartConfiguration extends {
@@ -22,63 +19,41 @@ export const useDashboardChartConfiguration = <
   fieldMetadataItems,
   configuration,
 }: {
-  widgetId?: string;
+  widgetId: string;
   fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive' | 'type'>[];
   configuration: TChartConfiguration;
 }): TChartConfiguration => {
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
-  const isDashboardFiltersEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
-  );
-  const { layoutType } = useLayoutRenderingContext();
+  const isDashboardFilteringEnabled = useIsDashboardFilteringEnabled();
   const { userTimezone } = useUserTimezone();
-  const shouldUseViewerTimezone =
-    isDashboardFiltersEnabled &&
-    (layoutType === PageLayoutType.DASHBOARD ||
-      layoutType === PageLayoutType.STANDALONE_PAGE);
-  const pageLayoutDraft = useAtomComponentStateValue(
-    pageLayoutDraftComponentState,
+  const draftChartFilterValues = useAtomComponentFamilySelectorValue(
+    dashboardDraftChartFilterValuesComponentFamilySelector,
+    widgetId,
   );
 
+  // Chart data hooks memoize on the configuration reference.
   return useMemo(() => {
-    if (!shouldUseViewerTimezone) {
+    if (!isDashboardFilteringEnabled) {
       return configuration;
     }
 
-    const viewerConfiguration = { ...configuration, timezone: userTimezone };
-
-    if (!isPageLayoutInEditMode || !isDefined(widgetId)) {
-      return viewerConfiguration;
-    }
-
-    const draftDashboardFilterRules = getDraftDashboardFilterRulesForChart({
-      widgetId,
+    return getDashboardChartConfiguration({
+      configuration,
       timeZone: userTimezone,
-      draftPageLayoutFilters: getDraftPageLayoutFilters(pageLayoutDraft),
-      fieldMetadataItems,
+      dashboardRecordFilters: isPageLayoutInEditMode
+        ? buildDashboardChartRecordFilters({
+            filterValues: draftChartFilterValues,
+            fieldMetadataItems,
+            timeZone: userTimezone,
+          })
+        : [],
     });
-
-    if (!isNonEmptyArray(draftDashboardFilterRules)) {
-      return viewerConfiguration;
-    }
-
-    return {
-      ...viewerConfiguration,
-      filter: {
-        ...configuration.filter,
-        recordFilters: [
-          ...(configuration.filter?.recordFilters ?? []),
-          ...draftDashboardFilterRules,
-        ],
-      },
-    };
   }, [
     configuration,
+    draftChartFilterValues,
     fieldMetadataItems,
+    isDashboardFilteringEnabled,
     isPageLayoutInEditMode,
-    pageLayoutDraft,
-    shouldUseViewerTimezone,
     userTimezone,
-    widgetId,
   ]);
 };

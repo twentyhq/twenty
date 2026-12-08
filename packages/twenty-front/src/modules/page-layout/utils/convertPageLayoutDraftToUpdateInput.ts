@@ -58,7 +58,7 @@ export const convertPageLayoutDraftToUpdateInput = (
     : [];
   const hasDeletedSavedFilter =
     pageLayoutDraft.filters?.some(
-      ({ id }) => pageLayoutDraft.dateFilterEdits?.[id]?.isDeleted === true,
+      ({ id }) => pageLayoutDraft.dateFilterEdits?.[id]?.isDeleted ?? false,
     ) ?? false;
 
   return {

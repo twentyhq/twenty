@@ -10,41 +10,9 @@ import {
   stringifyDateRangeFilterValue,
 } from 'twenty-shared/utils';
 
-type ObjectFilterDropdownDateRangeInputContentProps = {
-  instanceId: string;
-  filter?: { value: string } | null;
-  onChange: (value: string, displayValue: string) => void;
-};
-
-export const ObjectFilterDropdownDateRangeInputContent = ({
-  instanceId,
-  filter,
-  onChange,
-}: ObjectFilterDropdownDateRangeInputContentProps) => {
+export const ObjectFilterDropdownDateRangeInput = () => {
   const { userTimezone } = useUserTimezone();
 
-  const { getDateRangeFilterDisplayValue } =
-    useGetDateRangeFilterDisplayValue();
-
-  const handleChange = (dateRange: DateRangeFilterValue) => {
-    const newFilterValue = stringifyDateRangeFilterValue(dateRange);
-
-    onChange(newFilterValue, getDateRangeFilterDisplayValue(newFilterValue));
-  };
-
-  return (
-    <DateRangePicker
-      instanceId={instanceId}
-      dateRange={getDateRangeFilterValueFromDateFilterValue({
-        value: filter?.value,
-        timeZone: userTimezone,
-      })}
-      onChange={handleChange}
-    />
-  );
-};
-
-export const ObjectFilterDropdownDateRangeInput = () => {
   const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
     objectFilterDropdownCurrentRecordFilterComponentState,
   );
@@ -52,11 +20,26 @@ export const ObjectFilterDropdownDateRangeInput = () => {
   const { applyObjectFilterDropdownFilterValue } =
     useApplyObjectFilterDropdownFilterValue();
 
+  const { getDateRangeFilterDisplayValue } =
+    useGetDateRangeFilterDisplayValue();
+
+  const handleChange = (dateRange: DateRangeFilterValue) => {
+    const newFilterValue = stringifyDateRangeFilterValue(dateRange);
+
+    applyObjectFilterDropdownFilterValue(
+      newFilterValue,
+      getDateRangeFilterDisplayValue(newFilterValue),
+    );
+  };
+
   return (
-    <ObjectFilterDropdownDateRangeInputContent
+    <DateRangePicker
       instanceId="object-filter-dropdown-date-range-input"
-      filter={objectFilterDropdownCurrentRecordFilter}
-      onChange={applyObjectFilterDropdownFilterValue}
+      dateRange={getDateRangeFilterValueFromDateFilterValue({
+        value: objectFilterDropdownCurrentRecordFilter?.value,
+        timeZone: userTimezone,
+      })}
+      onChange={handleChange}
     />
   );
 };

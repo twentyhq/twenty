@@ -1,8 +1,8 @@
-import { DashboardDateFiltersEditor } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersEditor';
+import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
+import { useIsDashboardFilteringEnabled } from '@/page-layout/dashboard-filters/hooks/useIsDashboardFilteringEnabled';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 import { PageLayoutWidgetDndProvider } from '@/page-layout/components/dnd/PageLayoutWidgetDndProvider';
-import { DashboardFiltersProvider } from '@/page-layout/dashboard-filters/components/DashboardFiltersProvider';
 import { PageLayoutLeftPanel } from '@/page-layout/components/PageLayoutLeftPanel';
 import { PageLayoutPrerenderedTabIdsResetEffect } from '@/page-layout/components/PageLayoutPrerenderedTabIdsResetEffect';
 import { PageLayoutRecordIdentifierBar } from '@/page-layout/components/PageLayoutRecordIdentifierBar';
@@ -28,11 +28,10 @@ import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTab
 import { useIsMobile } from 'twenty-ui/utilities';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
-import { FeatureFlagKey, PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType } from '~/generated-metadata/graphql';
 
 const StyledRoot = styled.div`
   display: flex;
@@ -144,9 +143,7 @@ export const PageLayoutTabsRenderer = () => {
     useLayoutRenderingContext();
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
-  const isDashboardFiltersEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
-  );
+  const isDashboardFilteringEnabled = useIsDashboardFilteringEnabled();
 
   const isMobile = useIsMobile();
 
@@ -231,38 +228,6 @@ export const PageLayoutTabsRenderer = () => {
     />
   );
 
-  const tabContent = (
-    <StyledScrollWrapperContainer>
-      <ScrollWrapper
-        className="page-layout-scroll-wrapper"
-        componentInstanceId={scrollWrapperInstanceId}
-        defaultEnableXScroll={false}
-      >
-        {isDefined(activeTabId) &&
-          activeTabExistsInRenderableTabs &&
-          tabsToMount.map((tab) =>
-            hasTabPanels ? (
-              <Tabs.Panel
-                key={tab.id}
-                value={tab.id}
-                keepMounted
-                render={<StyledTabPanel />}
-              >
-                <PageLayoutMainContent tabId={tab.id} />
-              </Tabs.Panel>
-            ) : (
-              <StyledTabContentDisplay
-                key={tab.id}
-                isActiveTab={tab.id === activeTabId}
-              >
-                <PageLayoutMainContent tabId={tab.id} />
-              </StyledTabContentDisplay>
-            ),
-          )}
-      </ScrollWrapper>
-    </StyledScrollWrapperContainer>
-  );
-
   return (
     <PageLayoutWidgetDndProvider>
       <PageLayoutScrollResetEffect
@@ -305,35 +270,41 @@ export const PageLayoutTabsRenderer = () => {
               />
               {!shouldRenderRecordIdentifierBar && tabList}
 
-              {isDashboardFiltersEnabled &&
-                isPageLayoutInEditMode &&
-                (currentPageLayout.type === PageLayoutType.DASHBOARD ||
-                  currentPageLayout.type === PageLayoutType.STANDALONE_PAGE) &&
+              {isDashboardFilteringEnabled &&
                 isDefined(activeTabId) &&
                 activeTabExistsInRenderableTabs && (
-                  <DashboardDateFiltersEditor
-                    pageLayoutId={currentPageLayout.id}
-                    activeTabId={activeTabId}
-                  />
+                  <DashboardDateFiltersBar activeTabId={activeTabId} />
                 )}
 
-              {isDashboardFiltersEnabled &&
-              (currentPageLayout.type === PageLayoutType.DASHBOARD ||
-                currentPageLayout.type === PageLayoutType.STANDALONE_PAGE) &&
-              !isPageLayoutInEditMode &&
-              isDefined(activeTabId) &&
-              activeTabExistsInRenderableTabs &&
-              isNonEmptyArray(currentPageLayout.filters) ? (
-                <DashboardFiltersProvider
-                  pageLayoutId={currentPageLayout.id}
-                  activeTabId={activeTabId}
-                  filters={currentPageLayout.filters}
+              <StyledScrollWrapperContainer>
+                <ScrollWrapper
+                  className="page-layout-scroll-wrapper"
+                  componentInstanceId={scrollWrapperInstanceId}
+                  defaultEnableXScroll={false}
                 >
-                  {tabContent}
-                </DashboardFiltersProvider>
-              ) : (
-                tabContent
-              )}
+                  {isDefined(activeTabId) &&
+                    activeTabExistsInRenderableTabs &&
+                    tabsToMount.map((tab) =>
+                      hasTabPanels ? (
+                        <Tabs.Panel
+                          key={tab.id}
+                          value={tab.id}
+                          keepMounted
+                          render={<StyledTabPanel />}
+                        >
+                          <PageLayoutMainContent tabId={tab.id} />
+                        </Tabs.Panel>
+                      ) : (
+                        <StyledTabContentDisplay
+                          key={tab.id}
+                          isActiveTab={tab.id === activeTabId}
+                        >
+                          <PageLayoutMainContent tabId={tab.id} />
+                        </StyledTabContentDisplay>
+                      ),
+                    )}
+                </ScrollWrapper>
+              </StyledScrollWrapperContainer>
             </StyledTabsAndDashboardContainer>
           </StyledContainer>
         </StyledRoot>

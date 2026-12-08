@@ -24,7 +24,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type UseGraphBarChartWidgetDataProps = {
-  widgetId?: string;
+  widgetId: string;
   objectMetadataItemId: string;
   configuration: BarChartConfiguration;
 };
@@ -60,7 +60,7 @@ export const useGraphBarChartWidgetData = ({
     objectId: objectMetadataItemId,
   });
 
-  const dashboardFilterInput = useDashboardChartFilterInput(widgetId);
+  const dashboardChartFilterInput = useDashboardChartFilterInput(widgetId);
 
   const chartConfiguration = useDashboardChartConfiguration({
     widgetId,
@@ -82,7 +82,7 @@ export const useGraphBarChartWidgetData = ({
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,
-        ...dashboardFilterInput?.input,
+        ...dashboardChartFilterInput,
         configuration: dataConfiguration,
       },
     },

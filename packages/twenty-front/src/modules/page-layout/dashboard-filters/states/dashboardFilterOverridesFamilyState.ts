@@ -1,8 +1,8 @@
+import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
-import { type PageLayoutFilterDefaultValue } from '~/generated-metadata/graphql';
 
 export const dashboardFilterOverridesFamilyState = createAtomFamilyState<
-  Partial<Record<string, PageLayoutFilterDefaultValue | null>>,
+  DashboardFilterOverrides,
   string
 >({
   key: 'dashboardFilterOverridesFamilyState',

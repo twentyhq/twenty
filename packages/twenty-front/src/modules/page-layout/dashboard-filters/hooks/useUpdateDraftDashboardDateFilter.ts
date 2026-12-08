@@ -1,35 +1,26 @@
+import { addDateFilterEditToPageLayoutDraft } from '@/page-layout/dashboard-filters/utils/addDateFilterEditToPageLayoutDraft';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { type DraftPageLayoutDateFilterEdit } from '@/page-layout/types/DraftPageLayout';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 
-export const useUpdateDraftDashboardDateFilter = (pageLayoutId: string) => {
+export const useUpdateDraftDashboardDateFilter = (
+  pageLayoutIdFromProps?: string,
+) => {
   const setPageLayoutDraft = useSetAtomComponentState(
     pageLayoutDraftComponentState,
-    pageLayoutId,
+    pageLayoutIdFromProps,
   );
 
-  const updateDraftDashboardDateFilter = (
-    filterId: string,
-    edit: DraftPageLayoutDateFilterEdit,
-  ) => {
-    setPageLayoutDraft((draft) => {
-      const previousEdit = draft.dateFilterEdits?.[filterId];
-
-      return {
-        ...draft,
-        dateFilterEdits: {
-          ...draft.dateFilterEdits,
-          [filterId]: {
-            ...previousEdit,
-            ...edit,
-            widgetBindings: {
-              ...previousEdit?.widgetBindings,
-              ...edit.widgetBindings,
-            },
-          },
-        },
-      };
-    });
+  const updateDraftDashboardDateFilter = ({
+    filterId,
+    edit,
+  }: {
+    filterId: string;
+    edit: DraftPageLayoutDateFilterEdit;
+  }) => {
+    setPageLayoutDraft((draft) =>
+      addDateFilterEditToPageLayoutDraft({ draft, filterId, edit }),
+    );
   };
 
   return { updateDraftDashboardDateFilter };

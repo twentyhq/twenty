@@ -1,4 +1,3 @@
-import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { CalendarStartDay } from 'twenty-shared/constants';
 
@@ -26,22 +25,19 @@ import { Temporal } from 'temporal-polyfill';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { formatDateTimeString } from '@/object-record/record-field/ui/utils/formatDateTimeString';
 
-type ObjectFilterDropdownDateTimeInputContentProps = {
-  instanceId: string;
-  filter?: Pick<RecordFilter, 'value' | 'operand'> | null;
-  onChange: (value: string, displayValue: string) => void;
-};
-
-export const ObjectFilterDropdownDateTimeInputContent = ({
-  instanceId,
-  filter,
-  onChange,
-}: ObjectFilterDropdownDateTimeInputContentProps) => {
+export const ObjectFilterDropdownDateTimeInput = () => {
   const { dateFormat, timeFormat, timeZone } = useContext(UserContext);
   const dateLocale = useAtomStateValue(dateLocaleState);
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
 
   const { userTimezone } = useUserTimezone();
+
+  const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
+    objectFilterDropdownCurrentRecordFilterComponentState,
+  );
+
+  const { applyObjectFilterDropdownFilterValue } =
+    useApplyObjectFilterDropdownFilterValue();
 
   const handleAbsoluteDateChange = (newDate: Temporal.ZonedDateTime | null) => {
     const newFilterValue = newDate?.toInstant().toString() ?? '';
@@ -56,7 +52,7 @@ export const ObjectFilterDropdownDateTimeInputContent = ({
 
     const newDisplayValue = isDefined(newDate) ? formattedDateTime : '';
 
-    onChange(newFilterValue, newDisplayValue);
+    applyObjectFilterDropdownFilterValue(newFilterValue, newDisplayValue);
   };
 
   const handleRelativeDateChange = (
@@ -86,20 +82,23 @@ export const ObjectFilterDropdownDateTimeInputContent = ({
       ? getRelativeDateDisplayValue(relativeDate)
       : '';
 
-    onChange(newFilterValue, newDisplayValue);
+    applyObjectFilterDropdownFilterValue(newFilterValue, newDisplayValue);
   };
 
-  const resolvedValue = filter ? resolveDateTimeFilter(filter) : null;
+  const resolvedValue = objectFilterDropdownCurrentRecordFilter
+    ? resolveDateTimeFilter(objectFilterDropdownCurrentRecordFilter)
+    : null;
 
   const isRelativeDateFilter =
-    filter?.operand === ViewFilterOperand.IS_RELATIVE &&
+    objectFilterDropdownCurrentRecordFilter?.operand ===
+      ViewFilterOperand.IS_RELATIVE &&
     isDefined(resolvedValue) &&
     typeof resolvedValue === 'object';
 
   const relativeDate = isRelativeDateFilter ? resolvedValue : undefined;
   const stringFilterValue =
-    filter?.operand !== ViewFilterOperand.IS_RELATIVE &&
-    typeof resolvedValue === 'string'
+    objectFilterDropdownCurrentRecordFilter?.operand !==
+      ViewFilterOperand.IS_RELATIVE && typeof resolvedValue === 'string'
       ? resolvedValue
       : undefined;
 
@@ -117,30 +116,13 @@ export const ObjectFilterDropdownDateTimeInputContent = ({
 
   return (
     <DateTimePicker
-      instanceId={instanceId}
+      instanceId={`object-filter-dropdown-date-time-input`}
       relativeDate={relativeDate}
       isRelative={isRelativeDateFilter}
       date={internalZonedDateTime}
       onChange={handleAbsoluteDateChange}
       onRelativeDateChange={handleRelativeDateChange}
       clearable={false}
-    />
-  );
-};
-
-export const ObjectFilterDropdownDateTimeInput = () => {
-  const objectFilterDropdownCurrentRecordFilter = useAtomComponentStateValue(
-    objectFilterDropdownCurrentRecordFilterComponentState,
-  );
-
-  const { applyObjectFilterDropdownFilterValue } =
-    useApplyObjectFilterDropdownFilterValue();
-
-  return (
-    <ObjectFilterDropdownDateTimeInputContent
-      instanceId="object-filter-dropdown-date-time-input"
-      filter={objectFilterDropdownCurrentRecordFilter}
-      onChange={applyObjectFilterDropdownFilterValue}
     />
   );
 };
