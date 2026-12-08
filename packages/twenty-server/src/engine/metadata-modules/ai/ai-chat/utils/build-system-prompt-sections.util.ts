@@ -78,11 +78,11 @@ export const buildSystemPromptSections = ({
     },
     {
       title: 'Tool Catalog',
-      content: buildToolCatalogSection(
-        catalogToolsToList,
+      content: buildToolCatalogSection({
+        toolCatalog: catalogToolsToList,
         preloadedTools,
         permissionDeniedTools,
-      ),
+      }),
     },
     toolCatalog.some(
       (tool) => tool.name === PREVIEW_FRONT_COMPONENT_TOOL_NAME,

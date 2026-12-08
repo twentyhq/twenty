@@ -131,11 +131,15 @@ ${[...toolNamesByMissingPermission]
   .join('\n')}`;
 };
 
-export const buildToolCatalogSection = (
-  toolCatalog: ToolIndexEntry[],
-  preloadedTools: string[],
-  permissionDeniedTools: PermissionDeniedTool[] = [],
-): string => {
+export const buildToolCatalogSection = ({
+  toolCatalog,
+  preloadedTools,
+  permissionDeniedTools = [],
+}: {
+  toolCatalog: ToolIndexEntry[];
+  preloadedTools: string[];
+  permissionDeniedTools?: PermissionDeniedTool[];
+}): string => {
   const preloadedSet = new Set(preloadedTools);
 
   const toolsByCategory = new Map<string, ToolIndexEntry[]>();

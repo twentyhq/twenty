@@ -208,15 +208,17 @@ export class DefinedToolRegistryService implements OnModuleInit {
     return definedTools.flatMap(({ options: { name, category } }, index) => {
       const verdict = verdicts[index];
 
-      return verdict.status === 'missingPermissionFlags'
-        ? [
-            {
-              name,
-              category,
-              missingPermissionFlags: verdict.missingPermissionFlags,
-            },
-          ]
-        : [];
+      if (verdict.status !== 'missingPermissionFlags') {
+        return [];
+      }
+
+      return [
+        {
+          name,
+          category,
+          missingPermissionFlags: verdict.missingPermissionFlags,
+        },
+      ];
     });
   }
 

@@ -16,16 +16,19 @@ const TOOL_CATALOG: ToolIndexEntry[] = [
 
 describe('buildToolCatalogSection', () => {
   it('should not mention unusable tools when the role can use every tool', () => {
-    expect(buildToolCatalogSection(TOOL_CATALOG, [])).not.toContain(
-      'Tools the Current Role Cannot Use',
-    );
+    expect(
+      buildToolCatalogSection({
+        toolCatalog: TOOL_CATALOG,
+        preloadedTools: [],
+      }),
+    ).not.toContain('Tools the Current Role Cannot Use');
   });
 
   it('should list the tools the role cannot use under the permission they need', () => {
-    const section = buildToolCatalogSection(
-      TOOL_CATALOG,
-      [],
-      [
+    const section = buildToolCatalogSection({
+      toolCatalog: TOOL_CATALOG,
+      preloadedTools: [],
+      permissionDeniedTools: [
         {
           name: 'create_complete_dashboard',
           category: ToolCategory.PAGE_LAYOUT,
@@ -42,7 +45,7 @@ describe('buildToolCatalogSection', () => {
           missingPermissionFlags: [PermissionFlagType.DATA_MODEL],
         },
       ],
-    );
+    });
 
     expect(section).toContain('### Tools the Current Role Cannot Use');
     expect(section).toContain(
