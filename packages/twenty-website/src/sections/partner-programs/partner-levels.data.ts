@@ -8,9 +8,8 @@ import {
   IconPercentage,
   IconSend,
   IconUserCircle,
-} from '@tabler/icons-react';
-
-import { type IconComponent } from '@/icons';
+  type IconComponent,
+} from '@/icons';
 
 export type PartnerLevelPerk = {
   icon: IconComponent;

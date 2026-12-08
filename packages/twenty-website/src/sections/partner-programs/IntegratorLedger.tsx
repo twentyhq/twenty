@@ -4,7 +4,7 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Plural, Trans } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
-import { IconCalendar, IconRepeat, IconUsers } from '@tabler/icons-react';
+import { IconCalendar, IconRepeat, IconUsers } from '@/icons';
 import { type ChangeEvent, type ReactNode, useEffect, useState } from 'react';
 
 import { useAnimatedNumber } from '@/platform/motion';
@@ -22,6 +22,7 @@ import {
   semanticColor,
   spacing,
   typeRampDeclarations,
+  FOCUS_RING,
 } from '@/tokens';
 import { Body } from '@/ui';
 import { cssVariableStyle } from '@/ui/css-variable-style';
@@ -314,8 +315,7 @@ const Slider = styled.input`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 2px;
+    ${FOCUS_RING}
   }
 `;
 

@@ -60,6 +60,7 @@ export default async function IntegratorProgramPage({
       <Menu communityStats={communityStats} scheme="light" />
       <main>
         <ProgramHero
+          bodyMeasurePx={440}
           backdrop={<IntegratorNetworkScene />}
           actions={
             <>

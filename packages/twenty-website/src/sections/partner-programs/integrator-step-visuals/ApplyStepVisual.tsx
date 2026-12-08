@@ -14,7 +14,7 @@ import {
   IconMail,
   IconSend,
   IconUsers,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { clampProgress, usePrefersReducedMotion } from '@/platform/motion';
 import {
