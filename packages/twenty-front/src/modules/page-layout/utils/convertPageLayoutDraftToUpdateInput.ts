@@ -49,16 +49,49 @@ const buildWidgetPosition = (
   }
 };
 
-export const convertPageLayoutDraftToUpdateInput = (
-  pageLayoutDraft: DraftPageLayout,
-  isDashboardFiltersEnabled = false,
-): UpdatePageLayoutWithTabsInput => {
-  const activeTabWidgetIds = new Set(
-    pageLayoutDraft.tabs
+const buildFiltersInput = ({
+  filters,
+  tabs,
+}: {
+  filters: NonNullable<DraftPageLayout['filters']>;
+  tabs: DraftPageLayout['tabs'];
+}): NonNullable<UpdatePageLayoutWithTabsInput['filters']> => {
+  const savedWidgetIds = new Set(
+    tabs
       .filter((tab) => tab.isActive)
       .flatMap(({ widgets }) => widgets.map(({ id }) => id)),
   );
 
+  return filters.map((filter) => ({
+    id: filter.id,
+    type: filter.type,
+    label: filter.label,
+    position: filter.position,
+    icon: filter.icon ?? null,
+    defaultValue: isDefined(filter.defaultValue)
+      ? {
+          operand: filter.defaultValue.operand,
+          value: filter.defaultValue.value,
+        }
+      : null,
+    bindings: filter.bindings
+      .filter(({ pageLayoutWidgetId }) =>
+        savedWidgetIds.has(pageLayoutWidgetId),
+      )
+      .map(({ pageLayoutWidgetId, fieldMetadataId }) => ({
+        pageLayoutWidgetId,
+        fieldMetadataId,
+      })),
+  }));
+};
+
+export const convertPageLayoutDraftToUpdateInput = ({
+  pageLayoutDraft,
+  isDashboardFiltersEnabled = false,
+}: {
+  pageLayoutDraft: DraftPageLayout;
+  isDashboardFiltersEnabled?: boolean;
+}): UpdatePageLayoutWithTabsInput => {
   return {
     name: pageLayoutDraft.name,
     type: pageLayoutDraft.type,
@@ -96,27 +129,10 @@ export const convertPageLayoutDraftToUpdateInput = (
       }),
     ...(isDashboardFiltersEnabled && isDefined(pageLayoutDraft.filters)
       ? {
-          filters: pageLayoutDraft.filters.map((filter) => ({
-            id: filter.id,
-            type: filter.type,
-            label: filter.label,
-            position: filter.position,
-            icon: filter.icon ?? null,
-            defaultValue: isDefined(filter.defaultValue)
-              ? {
-                  operand: filter.defaultValue.operand,
-                  value: filter.defaultValue.value,
-                }
-              : null,
-            bindings: filter.bindings
-              .filter(({ pageLayoutWidgetId }) =>
-                activeTabWidgetIds.has(pageLayoutWidgetId),
-              )
-              .map(({ pageLayoutWidgetId, fieldMetadataId }) => ({
-                pageLayoutWidgetId,
-                fieldMetadataId,
-              })),
-          })),
+          filters: buildFiltersInput({
+            filters: pageLayoutDraft.filters,
+            tabs: pageLayoutDraft.tabs,
+          }),
         }
       : {}),
   };

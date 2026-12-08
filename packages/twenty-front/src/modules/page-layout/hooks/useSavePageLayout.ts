@@ -73,10 +73,10 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
       ),
     });
 
-    const updateInput = convertPageLayoutDraftToUpdateInput(
-      sanitizedPageLayoutDraft,
+    const updateInput = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: sanitizedPageLayoutDraft,
       isDashboardFiltersEnabled,
-    );
+    });
 
     const result = await updatePageLayoutWithTabsAndWidgets(
       pageLayoutId,

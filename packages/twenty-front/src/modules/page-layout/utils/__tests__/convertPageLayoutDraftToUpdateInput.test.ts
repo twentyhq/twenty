@@ -66,7 +66,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     const widget = makeWidget({ id: 'w1' });
     const draft = makeDraft([makeTab('tab-1', [widget])]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.name).toBe('Layout');
     expect(result.type).toBe(PageLayoutType.RECORD_PAGE);
@@ -113,9 +115,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       filters: [savedDateFilter],
     };
 
-    expect(convertPageLayoutDraftToUpdateInput(draft)).not.toHaveProperty(
-      'filters',
-    );
+    expect(
+      convertPageLayoutDraftToUpdateInput({ pageLayoutDraft: draft }),
+    ).not.toHaveProperty('filters');
   });
 
   it('should not send filters when the layout was loaded without them', () => {
@@ -123,9 +125,12 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-1', [makeDashboardChart('bar-chart')]),
     ]);
 
-    expect(convertPageLayoutDraftToUpdateInput(draft, true)).not.toHaveProperty(
-      'filters',
-    );
+    expect(
+      convertPageLayoutDraftToUpdateInput({
+        pageLayoutDraft: draft,
+        isDashboardFiltersEnabled: true,
+      }),
+    ).not.toHaveProperty('filters');
   });
 
   it('should send every draft filter with its default and bindings', () => {
@@ -134,7 +139,12 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       filters: [savedDateFilter],
     };
 
-    expect(convertPageLayoutDraftToUpdateInput(draft, true).filters).toEqual([
+    expect(
+      convertPageLayoutDraftToUpdateInput({
+        pageLayoutDraft: draft,
+        isDashboardFiltersEnabled: true,
+      }).filters,
+    ).toEqual([
       {
         id: 'saved-filter',
         type: PageLayoutFilterType.DATE,
@@ -184,7 +194,10 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     };
 
     const [filter] =
-      convertPageLayoutDraftToUpdateInput(draft, true).filters ?? [];
+      convertPageLayoutDraftToUpdateInput({
+        pageLayoutDraft: draft,
+        isDashboardFiltersEnabled: true,
+      }).filters ?? [];
 
     expect(filter.defaultValue).toBeNull();
     expect(filter.bindings).toEqual([
@@ -198,9 +211,12 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       filters: [],
     };
 
-    expect(convertPageLayoutDraftToUpdateInput(draft, true).filters).toEqual(
-      [],
-    );
+    expect(
+      convertPageLayoutDraftToUpdateInput({
+        pageLayoutDraft: draft,
+        isDashboardFiltersEnabled: true,
+      }).filters,
+    ).toEqual([]);
   });
 
   it('should send the visibility rules the draft holds', () => {
@@ -216,8 +232,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       ]),
     ]);
 
-    const [firstWidget, secondWidget] =
-      convertPageLayoutDraftToUpdateInput(draft).tabs[0].widgets;
+    const [firstWidget, secondWidget] = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    }).tabs[0].widgets;
 
     expect(firstWidget).toMatchObject({
       conditionalDisplay,
@@ -241,8 +258,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-2', []),
     ]);
 
-    const [firstTab, secondTab] =
-      convertPageLayoutDraftToUpdateInput(draft).tabs;
+    const [firstTab, secondTab] = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    }).tabs;
 
     expect(firstTab.conditionalAvailability).toEqual(conditionalAvailability);
     expect(secondTab.conditionalAvailability).toBeNull();
@@ -257,7 +275,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
 
     const draft = makeDraft([makeTab('tab-1', [fieldsWidget, timelineWidget])]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets).toHaveLength(2);
     expect(result.tabs[0].widgets.map((w) => w.id)).toEqual(['w1', 'w2']);
@@ -277,7 +297,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     });
     const draft = makeDraft([makeTab('tab-1', [widget])]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.GRID,
@@ -299,7 +321,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     const draft = makeDraft([makeTab('tab-1', [])]);
     draft.objectMetadataId = undefined;
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.objectMetadataId).toBeNull();
   });
@@ -311,7 +335,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       }),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].icon).toBe('IconHome');
   });
@@ -319,7 +345,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
   it('should send null icon when tab icon is undefined', () => {
     const draft = makeDraft([makeTab('tab-1', [])]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].icon).toBeNull();
   });
@@ -330,7 +358,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-2', [makeWidget({ id: 'w2' })]),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs).toHaveLength(2);
     expect(result.tabs[0].id).toBe('tab-1');
@@ -352,7 +382,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-1', [fieldsWidget, fieldWidget, timelineWidget]),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets).toHaveLength(3);
     expect(result.tabs[0].widgets.map((w) => w.id)).toEqual(['w1', 'w3', 'w2']);
@@ -371,7 +403,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-1', [widget], PageLayoutTabLayoutMode.VERTICAL_LIST),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -393,7 +427,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-1', [widget], PageLayoutTabLayoutMode.VERTICAL_LIST),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -418,7 +454,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       ),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[1].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -434,7 +472,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-1', [widget], PageLayoutTabLayoutMode.CANVAS),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.CANVAS,
@@ -454,7 +494,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-1', [widget], PageLayoutTabLayoutMode.CANVAS),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.CANVAS,
@@ -469,7 +511,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     });
     const draft = makeDraft([makeTab('tab-1', [widget])]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.GRID,
@@ -496,7 +540,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-1', [widget], PageLayoutTabLayoutMode.GRID),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.GRID,
@@ -519,7 +565,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-1', [widget], PageLayoutTabLayoutMode.GRID),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.GRID,
@@ -562,7 +610,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       makeTab('tab-grid', [gridWidget], PageLayoutTabLayoutMode.GRID),
     ]);
 
-    const result = convertPageLayoutDraftToUpdateInput(draft);
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
 
     expect(result.tabs[0].widgets[0].position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
