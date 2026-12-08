@@ -9,16 +9,21 @@ import {
 export const findUnipileUserChatId = async ({
   accountId,
   userId,
+  deadlineAtMs,
 }: {
   accountId: string;
   userId: string;
+  deadlineAtMs: number;
 }): Promise<string | null> => {
   try {
-    const { data } = await requestUnipile('get user chat', () =>
-      new UnipileMessaging().getUserChat({
-        ...getUnipileRequestOptions(),
-        path: { account_id: accountId, user_id: userId },
-      }),
+    const { data } = await requestUnipile(
+      'get user chat',
+      () =>
+        new UnipileMessaging().getUserChat({
+          ...getUnipileRequestOptions(),
+          path: { account_id: accountId, user_id: userId },
+        }),
+      { deadlineAtMs },
     );
 
     return data.data[0]?.chat_id ?? null;

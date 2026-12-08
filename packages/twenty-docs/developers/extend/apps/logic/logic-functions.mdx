@@ -890,25 +890,6 @@ Both `input` and `output` are typed `Record<string, unknown>`, so narrow each fi
   can only read and write what the app itself is allowed to.
 </Note>
 
-##### Dynamic account dropdowns
-
-Starting with Twenty 2.72.0, a workflow string input can load its options from the member's personal app connections. Set `optionsSource` on the property in `workflowActionTriggerSettings.inputSchema`:
-
-```ts
-connectedAccountId: {
-  type: 'string',
-  label: 'Send from',
-  optionsSource: {
-    type: 'myConnectedAccounts',
-    connectionProviderName: 'linkedin',
-  },
-}
-```
-
-The dropdown lists active personal accounts of the member configuring the step, filtered to the action's application and the named connection provider. It shows account names or handles and saves the selected account ID as a string. It does not offer a variable picker. An existing selection remains stored when another member edits the step, but an account outside that member's options cannot be selected again.
-
-This controls the editor only: the handler must still validate access to the selected account at execution time. Older versions ignore `optionsSource` and render the string as a text input, so an app can keep its existing server compatibility when it accepts the same connection ID at execution time.
-
 ##### A complete workflow action example
 
 `workflowActionTriggerSettings` accepts four fields:

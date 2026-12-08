@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as LogicFunctionRuntime from 'twenty-sdk/logic-function';
 
+import { LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
@@ -98,6 +100,7 @@ describe.each([
     expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'Grace-Hopper',
+      deadlineAtMs: expect.any(Number),
     });
   });
 
@@ -145,6 +148,7 @@ describe.each([
     expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'Grace-Hopper',
+      deadlineAtMs: expect.any(Number),
     });
   });
 
@@ -322,10 +326,8 @@ describe.each([
     ).toEqual({
       type: 'string',
       label: 'Send from',
-      optionsSource: {
-        type: 'myConnectedAccounts',
-        connectionProviderName: 'linkedin',
-      },
+      optionsLogicFunctionUniversalIdentifier:
+        LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
     });
   });
 });

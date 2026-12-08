@@ -6,14 +6,16 @@ import { findUnipileUserChatId } from 'src/unipile/utils/find-unipile-user-chat-
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';
 
-export const sendLinkedinMessageToProfile = async ({
+export const sendLinkedinMessageToProfileOrThrow = async ({
   unipileAccountId,
   profileIdentifier,
   text,
+  deadlineAtMs,
 }: {
   unipileAccountId: string;
   profileIdentifier: string;
   text: string;
+  deadlineAtMs: number;
 }): Promise<{ chatId: string; messageId: string }> => {
   await consumeLinkedinProfileLookupOrThrow({
     unipileAccountId,
@@ -23,10 +25,12 @@ export const sendLinkedinMessageToProfile = async ({
   const user = await getUnipileUser({
     accountId: unipileAccountId,
     userId: profileIdentifier,
+    deadlineAtMs,
   });
   const chatId = await findUnipileUserChatId({
     accountId: unipileAccountId,
     userId: user.id,
+    deadlineAtMs,
   });
 
   if (!isNonEmptyString(chatId)) {

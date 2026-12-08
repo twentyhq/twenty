@@ -4,10 +4,11 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
+import { LINKEDIN_WORKFLOW_ACTION_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-workflow-action-deadline-margin-milliseconds.constant';
 import { LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findLinkedinActionSender } from 'src/logic-functions/utils/find-linkedin-action-sender.util';
 import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
-import { sendLinkedinMessageToProfile } from 'src/logic-functions/utils/send-linkedin-message-to-profile.util';
+import { sendLinkedinMessageToProfileOrThrow } from 'src/logic-functions/utils/send-linkedin-message-to-profile-or-throw.util';
 
 type LinkedinSendMessageActionInput = {
   connectedAccountId?: unknown;
@@ -33,6 +34,11 @@ export const linkedinSendMessageActionHandler = async (
   }: LinkedinSendMessageActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<LinkedinSendMessageActionResult> => {
+  const deadlineAtMs =
+    Date.now() +
+    LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS * 1000 -
+    LINKEDIN_WORKFLOW_ACTION_DEADLINE_MARGIN_MILLISECONDS;
+
   if (!isString(messageText) || !isNonEmptyString(messageText.trim())) {
     return { success: false, error: 'messageText is required.' };
   }
@@ -57,10 +63,11 @@ export const linkedinSendMessageActionHandler = async (
       return { success: false, error: actionSender.error };
     }
 
-    const { chatId, messageId } = await sendLinkedinMessageToProfile({
+    const { chatId, messageId } = await sendLinkedinMessageToProfileOrThrow({
       ...actionSender,
       profileIdentifier: recipientProfileIdentifier,
       text: messageText,
+      deadlineAtMs,
     });
 
     return { success: true, chatId, messageId };

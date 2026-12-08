@@ -7,7 +7,6 @@ import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
-import { WorkflowEditActionAccountSelectFieldInput } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionAccountSelectFieldInput';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -38,7 +37,6 @@ type WorkflowEditActionCodeFieldLeafProps = {
   readonly?: boolean;
   onChange: (value: unknown) => void;
   VariablePicker?: VariablePickerComponent;
-  applicationId?: string;
   stepInput?: FunctionInput;
 };
 
@@ -49,7 +47,6 @@ export const WorkflowEditActionCodeFieldLeaf = ({
   readonly,
   onChange,
   VariablePicker,
-  applicationId,
   stepInput,
 }: WorkflowEditActionCodeFieldLeafProps) => {
   const { t } = useLingui();
@@ -79,21 +76,6 @@ export const WorkflowEditActionCodeFieldLeaf = ({
       stepInput={stepInput}
     />
   ) : null;
-
-  if (leafKind === 'dynamic-select') {
-    return (
-      <WorkflowEditActionAccountSelectFieldInput
-        label={label}
-        value={isNonEmptyString(inputValue) ? inputValue : undefined}
-        applicationId={applicationId}
-        connectionProviderName={
-          schemaProperty?.optionsSource?.connectionProviderName
-        }
-        readonly={readonly}
-        onChange={onChange}
-      />
-    );
-  }
 
   if (leafKind === 'record' || leafKind === 'record-array') {
     const objectUniversalIdentifier =

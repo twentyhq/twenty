@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { executeDeployedFunctionOrThrow } from './execute-deployed-function-or-throw';
 
 describe('LinkedIn app deployed functions', () => {
+  it('returns no personal account options for a run without a member', async () => {
+    const execution = await executeDeployedFunctionOrThrow({
+      functionName: 'linkedin-list-account-options',
+    });
+
+    expect(execution.status).toBe('SUCCESS');
+    expect(execution.data).toEqual([]);
+  });
+
   it.each([
     'linkedin-send-message-action',
     'linkedin-send-connection-request-action',
