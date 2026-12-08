@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
-import { UpdateWorkflowBuildingSkillDraftMailboxAndDefaultsCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-workspace-command-1796665588871-update-workflow-building-skill-draft-mailbox-and-defaults.command';
+import { UpdateWorkflowBuildingSkillDraftMailboxAndDefaultsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796725551219-update-workflow-building-skill-draft-mailbox-and-defaults.command';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 
@@ -13,4 +13,4 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
   ],
   providers: [UpdateWorkflowBuildingSkillDraftMailboxAndDefaultsCommand],
 })
-export class V2_71_UpgradeVersionCommandModule {}
+export class V2_72_UpgradeVersionCommandModule {}
