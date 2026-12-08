@@ -136,6 +136,12 @@ Numele operațiunilor de înregistrare respectă o gramatică, astfel încât un
 
 Pentru orice altceva, `get_tool_catalog` parcurge instrumentele rămase, câte o categorie odată. Este o soluție de rezervă: un apel nefiltrat returnează sute de operațiuni, iar majoritatea asistenților vor trunchia răspunsul.
 
+### Abilități {#skills}
+
+Serverul MCP acceptă, de asemenea, [extensia MCP Skills](https://modelcontextprotocol.io/seps/2640-skills-extension). Clienții care o acceptă, precum Claude și Claude Code, încarcă direct abilitățile active din spațiul dvs. de lucru, fiecare ca fișier `skill://\<name>/SKILL.md`. Serverul listează, de asemenea, aceste fișiere ca resurse MCP, astfel încât alți clienți pot atașa o abilitate ca resursă. `list_skills` și `load_skills` continuă să funcționeze în fiecare client.
+
+Extensia acceptă numai nume de abilități alcătuite din litere mici, cifre și cratime simple, de până la 64 de caractere, precum `meeting-prep`. Serverul omite o abilitate cu orice alt nume, dar `load_skills` tot o încarcă.
+
 ## Permisiuni {#permissions}
 
 Conexiunile MCP moștenesc permisiunile utilizatorului autentificat (OAuth) sau rolul atribuit cheii API. Pentru a restricționa ce poate face serverul MCP:
