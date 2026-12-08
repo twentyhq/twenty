@@ -371,6 +371,9 @@ export const deleteChannelBehindStaleCache = async (channelId: string) => {
     );
 
   jest
+    .spyOn(channelAccessService, 'assertChannelAccess')
+    .mockResolvedValue(staleChannel);
+  jest
     .spyOn(channelAccessService, 'assertCallerChannelAccessOrThrow')
     .mockResolvedValue(staleChannel);
 };

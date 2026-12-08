@@ -9,11 +9,13 @@ import {
 } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AGENT_CHAT_CHANNEL_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-access-policy.constant';
 import { AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-settings-access-policy.constant';
@@ -27,6 +29,7 @@ import { AgentChatChannelThreadStatus } from 'src/engine/metadata-modules/ai/ai-
 import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
 import { CreateAgentChatChannelInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/create-agent-chat-channel.input';
 import { UpdateAgentChatChannelInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/update-agent-chat-channel.input';
+import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
 import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 import { AgentChatChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-threads.service';
 import { AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
@@ -52,6 +55,7 @@ export class AgentChatChannelResolver {
     private readonly triageService: AgentChatThreadTriageService,
     private readonly channelThreadsService: AgentChatChannelThreadsService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly channelAccessService: AgentChatChannelAccessService,
   ) {}
 
   @ResolveField(() => Boolean, {
@@ -176,12 +180,20 @@ export class AgentChatChannelResolver {
       nullable: true,
     })
     destinationChannelId: string | null,
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<boolean> {
+    if (isDefined(destinationChannelId)) {
+      await this.channelAccessService.assertCallerChannelAccessOrThrow({
+        authContext: getAgentInboxCallerAuthContextOrThrow(),
+        channelId: destinationChannelId,
+      });
+    }
+
     await this.channelService.deleteChannel({
       channelId,
       destinationChannelId: destinationChannelId ?? null,
-      callerAuthContext: getAgentInboxCallerAuthContextOrThrow(),
+      workspaceMemberId,
       workspaceId,
     });
 

@@ -9,6 +9,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-settings-access-policy.constant';
+import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
 import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 
 const deleteInboxChannelInputSchema = z.object({
@@ -34,7 +35,10 @@ export class DeleteInboxChannelTool extends BaseTool<
 > {
   readonly inputSchema = deleteInboxChannelInputSchema;
 
-  constructor(private readonly channelService: AgentChatChannelService) {
+  constructor(
+    private readonly channelService: AgentChatChannelService,
+    private readonly channelAccessService: AgentChatChannelAccessService,
+  ) {
     super();
   }
 
@@ -50,12 +54,7 @@ export class DeleteInboxChannelTool extends BaseTool<
         ? authContext.workspaceMemberId
         : actorMetadata?.workspaceMemberId;
 
-    if (
-      !isDefined(workspaceMemberId) ||
-      !isDefined(authContext) ||
-      (!isUserAuthContext(authContext) &&
-        !isApplicationAuthContext(authContext))
-    ) {
+    if (!isDefined(workspaceMemberId)) {
       return {
         success: false,
         message: 'Failed to delete inbox channel',
@@ -64,9 +63,21 @@ export class DeleteInboxChannelTool extends BaseTool<
     }
 
     try {
+      if (
+        isDefined(input.destinationChannelId) &&
+        isDefined(authContext) &&
+        (isUserAuthContext(authContext) ||
+          isApplicationAuthContext(authContext))
+      ) {
+        await this.channelAccessService.assertCallerChannelAccessOrThrow({
+          authContext,
+          channelId: input.destinationChannelId,
+        });
+      }
+
       await this.channelService.deleteChannel({
         workspaceId,
-        callerAuthContext: authContext,
+        workspaceMemberId,
         channelId: input.id,
         destinationChannelId: input.destinationChannelId ?? null,
       });

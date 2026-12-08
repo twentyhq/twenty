@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type AgentChatThreadConversationType } from 'twenty-shared/ai';
@@ -174,13 +173,7 @@ export const createChatParticipationTestContext = async () => {
       id: threadId,
       workspaceId,
       workspaceMemberId,
-      channel: {
-        id: await findGeneralChannelIdOrThrow(),
-        callerAuthContext: await resolveWorkspaceMemberAuthContext({
-          workspaceId,
-          workspaceMemberId,
-        }),
-      },
+      channelId: await findGeneralChannelIdOrThrow(),
     });
 
     return threadId;

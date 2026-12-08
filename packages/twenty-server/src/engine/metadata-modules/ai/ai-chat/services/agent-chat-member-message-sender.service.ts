@@ -66,7 +66,6 @@ export class AgentChatMemberMessageSenderService {
 
   async sendMemberMessage({
     actor,
-    callerAuthContext,
     target,
     message,
     addressing,
@@ -109,9 +108,7 @@ export class AgentChatMemberMessageSenderService {
       mentionedWorkspaceMemberIds: addressing.mentionedWorkspaceMemberIds,
       recipientWorkspaceMemberIds:
         addressing.initialRecipientWorkspaceMemberIds,
-      channel: isDefined(target.channelId)
-        ? { id: target.channelId, callerAuthContext }
-        : undefined,
+      channelId: target.channelId ?? undefined,
       shouldApplyAssistantParticipation: false,
       shouldValidateRecipients,
       isReplyRequested: assistant.isReplyRequested,
@@ -180,7 +177,6 @@ export class AgentChatMemberMessageSenderService {
             ...threadAccess,
             thread: writableThread,
             channelId: target.channelId,
-            callerAuthContext,
           })
         : writableThread;
 

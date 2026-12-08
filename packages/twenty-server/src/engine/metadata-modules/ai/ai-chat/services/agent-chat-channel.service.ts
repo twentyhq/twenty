@@ -145,12 +145,12 @@ export class AgentChatChannelService {
   // move to another channel first
   async deleteChannel({
     workspaceId,
-    callerAuthContext,
+    workspaceMemberId,
     channelId,
     destinationChannelId,
   }: {
     workspaceId: string;
-    callerAuthContext: AgentInboxCallerAuthContext;
+    workspaceMemberId: string;
     channelId: string;
     destinationChannelId: string | null;
   }): Promise<void> {
@@ -172,8 +172,9 @@ export class AgentChatChannelService {
     }
 
     if (isDefined(destinationChannelId)) {
-      await this.channelAccessService.assertCallerChannelAccessOrThrow({
-        authContext: callerAuthContext,
+      await this.channelAccessService.assertChannelAccess({
+        workspaceId,
+        workspaceMemberId,
         channelId: destinationChannelId,
       });
     }
