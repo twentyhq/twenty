@@ -75,6 +75,18 @@ describe('Call standard metadata build', () => {
     ).toMatchObject({ type: FieldMetadataType.SELECT, isUIEditable: true });
   });
 
+  it('requires a direction and a status and leaves the outcome optional', () => {
+    expect(
+      getField(STANDARD_OBJECTS.call.fields.direction.universalIdentifier),
+    ).toMatchObject({ isNullable: false, defaultValue: "'INBOUND'" });
+    expect(
+      getField(STANDARD_OBJECTS.call.fields.status.universalIdentifier),
+    ).toMatchObject({ isNullable: false, defaultValue: "'RINGING'" });
+    expect(
+      getField(STANDARD_OBJECTS.call.fields.outcome.universalIdentifier),
+    ).toMatchObject({ isNullable: true, defaultValue: null });
+  });
+
   it('declares the select options of the call fields', () => {
     expect(
       getOptionValues(

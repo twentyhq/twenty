@@ -161,8 +161,9 @@ export const buildCallStandardFlatFieldMetadatas = ({
         }),
       ),
       icon: 'IconArrowsLeftRight',
-      isNullable: true,
+      isNullable: false,
       isUIEditable: false,
+      defaultValue: "'INBOUND'",
       options: [
         {
           id: 'd9917057-8b32-4a01-b002-9ee1f31c9db7',
@@ -205,8 +206,9 @@ export const buildCallStandardFlatFieldMetadatas = ({
         }),
       ),
       icon: 'IconProgress',
-      isNullable: true,
+      isNullable: false,
       isUIEditable: false,
+      defaultValue: "'RINGING'",
       options: [
         {
           id: '8865fba5-eabc-4a6f-b3b5-feb3feac7b1b',

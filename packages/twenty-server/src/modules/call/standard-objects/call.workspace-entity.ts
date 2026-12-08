@@ -16,8 +16,8 @@ export type CallStatus =
 
 export class CallWorkspaceEntity extends BaseWorkspaceEntity {
   title: string | null;
-  direction: CallDirection | null;
-  status: CallStatus | null;
+  direction: CallDirection;
+  status: CallStatus;
   // Workspaces can add their own outcome options
   outcome: string | null;
   startedAt: string | null;
