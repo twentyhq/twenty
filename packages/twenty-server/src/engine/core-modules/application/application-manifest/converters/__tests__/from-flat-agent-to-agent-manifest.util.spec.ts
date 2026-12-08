@@ -22,6 +22,7 @@ const AGENT_MANIFEST: Required<AgentManifest> = {
   icon: 'IconRobot',
   avatarColor: 'pink',
   avatarShape: 'pill',
+  avatarFace: 'playful',
   description: 'Scores new leads',
   prompt: 'Score the lead and explain your reasoning.',
   modelId: 'gpt-4o',

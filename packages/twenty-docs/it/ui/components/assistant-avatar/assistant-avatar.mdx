@@ -1,0 +1,95 @@
+---
+title: Avatar dell'assistente
+description: Un personaggio assistente con forma, espressione, colore, dimensione e animazione inattiva configurabili.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+
+import AssistantAvatarReference from '/snippets/ui/generated/components/assistant-avatar/assistant-avatar.mdx';
+
+## Panoramica {#overview}
+
+Visualizza un personaggio assistente a partire da una forma del corpo, un volto, un colore della palette e una dimensione. Il componente visualizza i valori forniti; la selezione e la persistenza sono gestite dall'applicazione.
+
+<StoryEmbed storyId="ui-components-assistant-avatar-assistantavatar--display" title="Personaggio assistente accanto al relativo nome" height={100} />
+
+## Utilizzo {#usage}
+
+```tsx
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
+import { Text } from 'twenty-ui/primitives/typography';
+
+export const AssistantLabel = () => (
+  <Text style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <AssistantAvatar shape="circle" face="default" color="blue" size={24} />
+    <Text>Workspace assistant</Text>
+  </Text>
+);
+```
+
+## Opzioni visive {#visual-options}
+
+Scegli le forme indipendentemente dalle espressioni e dai colori.
+
+| Proprietà        | Valori                                                                                     | Predefinito   |
+| ---------------- | ------------------------------------------------------------------------------------------ | ------------- |
+| `shape`          | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`      |
+| `face`           | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`            | `predefinito` |
+| `colore`         | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `blu`         |
+| `dimensione`     | `14`, `16`, `20`, `24`, `40` pixel                                                         | `24`          |
+| `attività`       | `static`, `idle`, `busy`                                                                   | `static`      |
+| `followsPointer` | `true`, `false`                                                                            | `falso`       |
+
+Il corpo e il volto utilizzano i token del tema della palette selezionata e seguono il tema chiaro o scuro circostante. Imposta `size` per un personaggio quadrato. Gli attributi nativi, gli eventi, `className`, `style` e `ref` hanno come destinazione lo span esterno; gli stili espliciti sovrascrivono le relative dimensioni e i valori predefiniti della palette.
+
+```tsx
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
+
+export const CustomAssistant = () => (
+  <AssistantAvatar
+    shape="cloud"
+    face="happy"
+    color="sky"
+    size={40}
+    aria-label="Workspace assistant"
+  />
+);
+```
+
+## Attività {#activity}
+
+Con `activity="idle"`, l'avatar mantiene il volto scelto tra ammiccamenti occasionali, occhiate e brevi espressioni. Usa `activity="busy"` sia per l'elaborazione sia per le chiamate agli strumenti. Gli occhi pulsano alternativamente mentre la testa ruota.
+
+```tsx
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
+
+export const AnimatedAssistant = () => (
+  <AssistantAvatar
+    face="happy"
+    activity="idle"
+    aria-label="Workspace assistant"
+  />
+);
+```
+
+<StoryEmbed storyId="ui-components-assistant-avatar-assistantavatar--idle-faces" title="Animazioni inattive per ogni espressione" height={180} />
+
+Il valore predefinito è `static`. Per compatibilità, `isAnimated` seleziona `idle` quando è true e `static` quando è false. Un valore esplicito di `activity` ha la precedenza.
+
+Abilita `followsPointer` per consentire agli occhi di guidare la testa verso il mouse. Con la riduzione del movimento abilitata, l'avatar visualizza il volto scelto senza movimento.
+
+## Accessibilità {#accessibility}
+
+Il personaggio è decorativo quando non ha un nome accessibile, come nell'esempio di utilizzo etichettato. Per un personaggio autonomo, fornisci `aria-label` o `aria-labelledby`; la radice espone quindi il ruolo di immagine. Il corpo e il volto rimangono nascosti alla tecnologia assistiva affinché il personaggio venga annunciato una sola volta.
+
+Imposta esplicitamente `aria-hidden` quando devi sovrascrivere il valore predefinito basato sul nome, ad esempio per nascondere un personaggio con nome accanto a testo visibile equivalente.
+
+Inserisci il personaggio all'interno di un pulsante o di un link con nome quando accompagna un'azione. L'applicazione gestisce il controllo, la relativa etichetta e il relativo comportamento.
+
+## Props
+
+<AssistantAvatarReference />
+
+<PageBanner illustration="page-cover-assistant-avatar" />

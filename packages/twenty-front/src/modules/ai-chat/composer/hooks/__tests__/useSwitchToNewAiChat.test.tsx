@@ -119,7 +119,7 @@ describe('useSwitchToNewAiChat', () => {
     expect(isComposerFocused).toBe(true);
   });
 
-  it('focuses the To field when the current draft has no recipient', () => {
+  it('addresses the assistant again when the current draft is a direct message', () => {
     const store = setUpStore();
 
     store.set(
@@ -127,15 +127,19 @@ describe('useSwitchToNewAiChat', () => {
       {
         channelId: null,
         isAssistantParticipant: false,
-        recipientWorkspaceMemberIds: [],
+        recipientWorkspaceMemberIds: ['teammate-id'],
       },
     );
 
-    const { isRecipientFieldFocused, isComposerFocused } = switchWith({
-      store,
-    });
+    const { recipients, isRecipientFieldFocused, isComposerFocused } =
+      switchWith({ store });
 
-    expect(isRecipientFieldFocused).toBe(true);
-    expect(isComposerFocused).toBe(false);
+    expect(recipients).toEqual({
+      channelId: null,
+      isAssistantParticipant: true,
+      recipientWorkspaceMemberIds: [],
+    });
+    expect(isRecipientFieldFocused).toBe(false);
+    expect(isComposerFocused).toBe(true);
   });
 });

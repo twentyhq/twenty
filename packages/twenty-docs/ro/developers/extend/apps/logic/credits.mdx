@@ -5,7 +5,7 @@ description: Declarați pentru ce facturează aplicația dvs. și taxați credit
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 <Warning>
   Încă nu este disponibilă. Taxarea creditelor pentru aplicații se lansează oficial în octombrie. Această pagină este publicată anticipat pentru partenerii care doresc să experimenteze cu aceasta.
@@ -36,13 +36,13 @@ export default defineApplication({
 
 Operațiunile sunt înregistrate în contorul de credite al spațiului de lucru și în detalierea acestuia din **Setări > Utilizare**.
 
-## Taxe recurente
+## Taxe recurente {#recurring-charges}
 
 <Warning>
   Eliminat în favoarea [prețurilor](#prices). Platforma nu mai generează taxe `recurring`, iar compilarea încă avertizează despre acestea. Declarați `billing.prices` în schimb.
 </Warning>
 
-## Prețuri
+## Prețuri {#prices}
 
 <Warning>
   Facturarea prețurilor este implementată treptat și este dezactivată în mod implicit: până când este activată pentru un spațiu de lucru, compilarea validează `billing.prices`, dar spațiul de lucru nu este taxat.
@@ -97,7 +97,7 @@ Tarifele nu sunt facturate pe un server fără facturare activată și nici pent
 
 Procesul de compilare respinge un `universalIdentifier` lipsă, duplicat sau nevalid, un `label` sau o `description` goale, un `type`, `billingPeriod` sau `per` necunoscute, un `amountCents` care nu este un număr întreg pozitiv sau depășește 8.333.333 (de 12 ori această valoare este maximul pe care îl acceptă Stripe pentru un singur preț), o `currency` diferită de `USD` și un preț `per: 'CONNECTED_ACCOUNT'` într-o aplicație care nu declară niciun furnizor de conexiune.
 
-## Operațiuni facturabile
+## Operațiuni facturabile {#billable-operations}
 
 O operațiune este ceea ce taxează aplicația dvs. pe măsură ce funcționează. Fiecare intrare denumește o operațiune pe care o alegeți și eticheta afișată administratorilor spațiului de lucru în **Settings > Usage** și vouă în graficul **Credits used** de monitorizare al aplicației voastre. Opțional, se poate mapa la una dintre categoriile de facturare ale platformei.
 
@@ -124,7 +124,7 @@ billing: {
 
 Compilarea respinge un `operationType` necunoscut, un `label` gol și un nume de operațiune care este, de asemenea, declarat în `billing.recurring` eliminat.
 
-## Taxare
+## Taxare {#charging}
 
 Taxați o operațiune declarată după nume:
 
@@ -148,7 +148,7 @@ Notițe:
 * Fără `operation`, taxa este încadrată în `APP_OPERATION` sau în categoria pe care o denumiți cu `operationType`, opțional cu un `resourceContext` în format liber. Cele două forme se exclud reciproc: `operation` conține eticheta, `operationType` nu.
 * Taxarea nu face niciodată ca funcția dvs. să eșueze. O eroare de facturare este înregistrată și ignorată, iar apelul nu face nimic în afara mediului de rulare al funcției logice, astfel încât rulările locale și testele să nu se blocheze.
 
-## Verificarea înainte de a cheltui
+## Verificarea înainte de a cheltui {#checking-before-you-spend}
 
 Un spațiu de lucru poate rămâne fără credite. Când se întâmplă acest lucru, funcția ta este refuzată înainte ca codul tău să pornească, iar activitatea proprie a platformei se oprește și ea: `runAgent` returnează o eroare în loc să ruleze, iar celelalte puncte de intrare AI refuză direct. `sendInboxMessage` nu rulează niciun model și nu adaugă niciun cost AI propriu, deși apelul de funcție care o invocă este facturat ca oricare altul; răspunsul unui membru este facturat ca orice tur de chat. Hookurile de dezinstalare și deconectare reprezintă excepția și rulează întotdeauna, astfel încât o aplicație să poată fi eliminată în continuare în mod curat. O execuție care se termină poate totuși să eșueze târziu, pe un apel pe platformă nu a scris, dacă spațiul de lucru se termină la mijloc; `ai. enerate` apoi rezolvă cu `succes: false` şi motivul din `error`.
 
@@ -173,7 +173,7 @@ Notițe:
 * Este o instantanee. Creditele se pot epuiza între verificare și lucrare — inclusiv din cauza propriilor debitări, deoarece fiecare debitare pe care o efectuați modifică același contor pe care îl citește acesta.
 * Restricția nu este aplicată uniform. Nu toate căile de e-mail de ieșire sunt condiționate de credite, astfel că un `false` aici vă indică faptul că aplicația dvs. nu ar trebui să cheltuiască acum, în loc să prezică exact care apeluri vor eșua.
 
-## Informarea utilizatorilor despre costuri
+## Informarea utilizatorilor despre costuri {#telling-people-what-it-costs}
 
 Declararea taxelor îi spune platformei cum să *contorizeze* aplicația dvs.; nu îi spune unui cumpărător cât va plăti. Setează `billing.description` pentru asta — un rând scurt și prietenos, afișat în listarea ta din marketplace, înainte ca cineva să instaleze.
 
@@ -187,7 +187,7 @@ Este text liber în mod intenționat: prețurile reale au niveluri, minime și t
 
 O aplicație care declară `operations` solicită, de asemenea, consimțământul administratorului care efectuează instalarea: ecranul de instalare afișează "Facturează credite spațiului tău de lucru", iar pagina aplicației afișează "Facturează credite", cu `description`-ul tău la trecerea cursorului.
 
-## Atribuire
+## Atribuire {#attribution}
 
 Cheltuiala este atribuită persoanei care a declanșat rularea, astfel încât apare în **Utilizare după utilizator**. Rulările fără nicio persoană în spatele lor (un webhook, un cron) nu au o persoană declanșatoare — transmiteți `userWorkspaceId` dacă aplicația dvs. știe cui îi aparține cheltuiala. Acesta trebuie să aparțină spațiului de lucru în care este instalată aplicația și este ignorat atunci când rularea are un utilizator declanșator.
 

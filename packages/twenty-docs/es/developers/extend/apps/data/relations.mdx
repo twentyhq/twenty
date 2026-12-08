@@ -5,7 +5,7 @@ description: Conecta objetos entre sí con relaciones bidireccionales MANY_TO_ON
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Cómo funcionan las relaciones
+## Cómo funcionan las relaciones {#how-relations-work}
 
 Las relaciones conectan dos objetos entre sí. En Twenty, las relaciones siempre son **bidireccionales**: cada relación tiene dos lados, y cada lado se declara como un campo que hace referencia al otro.
 
@@ -21,7 +21,7 @@ Cada relación requiere **dos campos** que se referencian entre sí:
 
 Ambos campos usan `FieldType.RELATION` y se hacen referencia cruzada mediante `relationTargetFieldMetadataUniversalIdentifier`.
 
-## Ejemplo: la tarjeta postal tiene muchos destinatarios
+## Ejemplo: la tarjeta postal tiene muchos destinatarios {#example-post-card-has-many-recipients}
 
 Un `PostCard` puede enviarse a muchos registros `PostCardRecipient`. Cada destinatario pertenece exactamente a una tarjeta postal.
 
@@ -85,7 +85,7 @@ export default defineField({
 **Importaciones circulares:** ambos campos de relación hacen referencia al `universalIdentifier` del otro. Para evitar problemas de importaciones circulares, exporta los ID de tus campos como constantes con nombre desde cada archivo e impórtalos en el otro. El sistema de compilación los resuelve en tiempo de compilación.
 </Note>
 
-## Relaciones de unión
+## Relaciones de unión {#junction-relations}
 
 Un objeto de unión conecta un registro de origen con uno o más registros de destino. Por ejemplo, `PostCardRecipient` puede contener tanto una relación `postCard` como una relación `recipient`. En el campo `ONE_TO_MANY` del objeto de origen, establece `junctionTargetFieldUniversalIdentifier` en el campo de relación del objeto de unión que apunta al destino:
 
@@ -108,7 +108,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` debe identificar una relación `MANY_TO_ONE` o morph en el objeto de unión. Indica a Twenty qué registro relacionado es el destino cuando una función como la [distribución de actividad de la cronología](/es/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events) atraviesa la unión.
 
-## Relacionar con objetos estándar
+## Relacionar con objetos estándar {#relating-to-standard-objects}
 
 Para crear una relación con un objeto integrado de Twenty (Person, Company, etc.), usa `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`.
 
@@ -175,7 +175,7 @@ export default defineField({
 });
 ```
 
-## Propiedades del campo de relación
+## Propiedades del campo de relación {#relation-field-properties}
 
 | Propiedad                                                  | Obligatorio               | Descripción                                                                                            |
 | ---------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -187,7 +187,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | Solo para MANY_TO_ONE     | Nombre de la columna de base de datos para la clave foránea (p. ej., `postCardId`)                     |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Solo ONE_TO_MANY de unión | Campo de relación del objeto de unión que apunta al destino de la distribución                         |
 
-## Campos de relación en línea
+## Campos de relación en línea {#inline-relation-fields}
 
 También puedes declarar una relación directamente dentro de [`defineObject`](/es/developers/extend/apps/data/objects). Cuando es en línea, omite `objectUniversalIdentifier` — se hereda del objeto padre:
 

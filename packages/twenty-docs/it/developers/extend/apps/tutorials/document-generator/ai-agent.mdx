@@ -7,13 +7,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Poiché `generate-document` è esposto come **strumento**, un agente AI può chiamarlo.
 Aggiungiamo un agente e un'abilità in modo che gli utenti possano solo dire *"generare una proposta per
 Jeffery Griffin"*.
 
-## L'abilità
+## L'abilità {#the-skill}
 
 A [skill](/it/developers/extend/apps/logic/skills-and-agents) è riutilizzabile
 istruzioni — conoscenza che si lega agli agenti. Il nostro insegna al modello come usare
@@ -38,7 +38,7 @@ export default defineSkill({
 });
 ```
 
-## L'agente
+## L'agente {#the-agent}
 
 Un [agent](/it/developers/extend/apps/logic/skills-and-agents) coppia un prompt con un modello
 . Imposta esplicitamente `responseFormat` per evitare un avviso di generazione.
@@ -68,7 +68,7 @@ L'agente può chiamare lo strumento solo se il suo ruolo lo permette. Abbiamo gi
 [Capitolo 2](/it/developers/extend/apps/tutorials/document-generator/generating-documents#grant-it-access).
 </Note>
 
-## Provalo
+## Provalo {#try-it}
 
 Apri una chat con **Document Assistant** e chiedi di redigere un documento per una persona
 nel tuo CRM. Trova il record, chiama `generate-document`, e riporta

@@ -5,7 +5,7 @@ description: Distribuye tu aplicación de Twenty en el marketplace o despliégal
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Una vez que tu aplicación esté [compilada y probada localmente](/es/developers/extend/apps/getting-started/concepts), tienes dos vías para distribuirla:
 
@@ -14,7 +14,7 @@ Una vez que tu aplicación esté [compilada y probada localmente](/es/developers
 
 Ambas rutas comienzan en el mismo paso de **build**.
 
-## Propiedad del registro
+## Propiedad del registro {#registration-ownership}
 
 La publicación de una aplicación crea un **registro de aplicación**: la identidad de la aplicación en la instancia, compartida por cada espacio de trabajo que la instala. Contiene la entrada de la aplicación en el marketplace, su cliente OAuth y su estado del lado del servidor: las `serverVariables` que configura un operador y las entradas con ámbito de `server` del [almacén de pares clave-valor](/es/developers/extend/apps/logic/key-value-store).
 
@@ -32,7 +32,7 @@ Dos situaciones provocan ese rechazo:
 * **El identificador pertenece a otro espacio de trabajo.** Cambia el `universalIdentifier` en la configuración de tu aplicación, que es la respuesta habitual cuando hiciste un fork de la aplicación de otra persona. Si necesitas conservar el identificador, el espacio de trabajo propietario debe transferir el registro al tuyo.
 * **El identificador no pertenece a ningún espacio de trabajo.** Las aplicaciones importadas por la sincronización del catálogo del marketplace comienzan sin propietario. [Reclama el tuyo con GitHub](#claiming-your-app) antes de desarrollarlo. La publicación con procedencia de npm proporciona prueba de autoría; no asigna automáticamente un espacio de trabajo propietario en Twenty.
 
-## Compilar tu aplicación
+## Compilar tu aplicación {#building-your-app}
 
 Ejecuta el comando de compilación para verificar los tipos y empaquetar tu aplicación:
 
@@ -44,19 +44,19 @@ Esto verifica los tipos y empaqueta la aplicación en una instantánea temporal 
 
 Las compilaciones conservan los archivos de entrada del frontend y de las funciones lógicas, sus asistentes y tipos locales importados, la configuración local de TypeScript y el CSS y los recursos anidados. Las rutas y los bytes originales se conservan en un inventario de fuentes. Las dependencias en `node_modules`, los archivos no relacionados y las importaciones fuera del directorio de la aplicación (incluidos los destinos de enlaces simbólicos) se excluyen del inventario. Estas exclusiones no impiden que se compilen las aplicaciones existentes. Si usas `package.json#files`, incluye estas fuentes conservadas o la publicación informará de los archivos que faltan. Los paquetes instalados más antiguos deben recompilarse y publicarse para obtener este inventario. `twenty app pull` restaura los componentes de frontend y sus dependencias locales inventariadas en servidores compatibles con la exportación de dependencias de origen. La extracción del código fuente de las funciones lógicas aún no es compatible.
 
-### Compatibilidad del inventario de código fuente
+### Compatibilidad del inventario de código fuente {#source-inventory-compatibility}
 
 La carga del inventario completo de código fuente requiere Twenty server **2.59.0 o posterior**. Actualice el servidor antes de usar `twenty app apply` o `twenty app dev` con CSS, JavaScript, imágenes o fuentes importados. Los servidores más antiguos solo aceptan `.ts`, `.tsx` y `.json` en la carpeta de código fuente y rechazan los tipos de archivo adicionales. Las compilaciones locales siguen funcionando sin un servidor; esta CLI no omite automáticamente los archivos fuente para servidores más antiguos.
 
-### Conflictos de rutas de código fuente y paquetes
+### Conflictos de rutas de código fuente y paquetes {#source-and-bundle-path-conflicts}
 
 Si una compilación informa `Application source \<path> collides with a built application file`, un archivo original sobrescribiría la salida generada. Por ejemplo, `src/run.ts` genera `src/run.mjs`, por lo que otra entrada no puede importar un archivo fuente existente en `src/run.mjs`. Cambie el nombre del archivo importado (por ejemplo, a `src/run-helper.mjs`) y actualice sus importaciones; luego, vuelva a compilar. La CLI se detiene antes de copiar el archivo conflictivo.
 
-## Despliegue en un servidor (tarball)
+## Despliegue en un servidor (tarball) {#deploying-to-a-server-tarball}
 
 Para aplicaciones que no quieres que estén disponibles públicamente — herramientas propietarias, integraciones solo para empresas o compilaciones experimentales — puedes desplegar un tarball directamente en un servidor de Twenty.
 
-### Prerrequisitos
+### Prerrequisitos {#prerequisites}
 
 Antes de desplegar, necesitas un remoto configurado que apunte al servidor de destino. Los remotos almacenan la URL del servidor y las credenciales de autenticación localmente en `~/.twenty/config.json`.
 
@@ -66,7 +66,7 @@ Agrega un remoto:
 twenty auth login --url https://your-twenty-server.com --name production
 ```
 
-### Despliegue
+### Despliegue {#deploying}
 
 Compila y sube tu aplicación al servidor en un solo paso:
 
@@ -76,7 +76,7 @@ twenty app publish --private --remote production
 
 El uso explícito de `--remote production` selecciona la conexión guardada anteriormente, aunque otro remoto sea el predeterminado. Guardar un remoto con nombre no cambia un valor predeterminado existente.
 
-### Compartir una aplicación desplegada
+### Compartir una aplicación desplegada {#sharing-a-deployed-app}
 
 Las aplicaciones en tarball no se listan en el marketplace público, por lo que otros espacios de trabajo en el mismo servidor no las descubrirán navegando. Para compartir una aplicación desplegada:
 
@@ -86,7 +86,7 @@ Las aplicaciones en tarball no se listan en el marketplace público, por lo que 
 
 El enlace para compartir usa la URL base del servidor (sin ningún subdominio de espacio de trabajo), por lo que funciona para cualquier espacio de trabajo en el servidor.
 
-### Gestión de versiones
+### Gestión de versiones {#version-management}
 
 Al actualizar una aplicación tarball ya desplegada, el servidor requiere que la `version` en `package.json` sea **estrictamente mayor** (según el orden de [semver](https://semver.org)) que la versión actualmente desplegada. Volver a desplegar la misma versión, o publicar una inferior, se rechaza cuando el servidor registra el archivo tarball cargado, que luego se descarta de nuevo. Verás un error `VERSION_ALREADY_EXISTS` de la CLI.
 
@@ -105,7 +105,7 @@ Para publicar una actualización:
 
 {/* TODO: add screenshot of the Upgrade button */}
 
-### Compatibilidad de la versión del servidor
+### Compatibilidad de la versión del servidor {#server-version-compatibility}
 
 Si tu app usa una función introducida en una versión específica del servidor Twenty (por ejemplo, proveedores de OAuth agregados en v2.3.0), debes declarar la versión mínima del servidor que tu app requiere usando el campo `engines.twenty` en `package.json`:
 
@@ -141,7 +141,7 @@ El valor es un [rango semver](https://github.com/npm/node-semver#ranges) estánd
   instalas desde el marketplace, el servidor sigue garantizando la compatibilidad.
 </Note>
 
-## CI/CD automatizado (flujos de trabajo preconfigurados)
+## CI/CD automatizado (flujos de trabajo preconfigurados) {#automated-ci/cd-scaffolded-workflows}
 
 Las aplicaciones generadas con `twenty app init` incluyen de forma predeterminada tres flujos de trabajo de GitHub Actions, en `.github/workflows/`. La CI se ejecuta sin configuración, la CD requiere un único secreto y la publicación en npm requiere una configuración por única vez de Trusted Publisher de npm.
 
@@ -193,7 +193,7 @@ Despliega tu aplicación en un servidor de Twenty configurado en cada push a `ma
 
 Añade la etiqueta `deploy` a un pull request. La condición `if:` en `cd.yml` ejecutará el trabajo para ese PR usando el commit head del PR, lo que te permitirá validar un cambio en el servidor de destino antes de hacer merge.
 
-### Publicar — `publish.yml`
+### Publicar — `publish.yml` {#publish-—-publish-yml}
 
 Publica tu aplicación en npm con procedencia cuando haces push de una etiqueta de versión (por ejemplo, `v1.0.0`), o cuando ejecutas el flujo de trabajo manualmente desde la pestaña Actions.
 
@@ -221,21 +221,21 @@ Sin procedencia de GitHub, el paquete no se puede reclamar mediante **Reclamar c
 
 </Note>
 
-### Fijar la versión de la CLI
+### Fijar la versión de la CLI {#pinning-the-cli-version}
 
 Los tres flujos de trabajo generados fijan la CLI independiente a la versión de `twenty` que ejecutó `twenty app init`. Los pasos **Instalar la CLI de Twenty** en `ci.yml` y `publish.yml` usan `npm install -g twenty@\<version>`. En `cd.yml`, tanto las acciones de implementación como de instalación reciben la misma versión mediante su entrada `cli-version`.
 
 Para actualizar, actualiza conjuntamente los dos comandos de instalación y ambas entradas `cli-version`. Estas fijaciones son independientes de la versión del servidor `TWENTY_VERSION` utilizada en CI y de las referencias a acciones reutilizables que aparecen a continuación.
 
-### Fijar las acciones reutilizables
+### Fijar las acciones reutilizables {#pinning-the-reusable-actions}
 
 Los flujos de trabajo `ci.yml` y `cd.yml` hacen referencia a acciones reutilizables en `@main`, por lo que las actualizaciones de acciones en el repositorio `twentyhq/twenty` se aplican automáticamente. Si quieres compilaciones deterministas, reemplaza `@main` por un SHA de commit o una etiqueta de versión en cada línea `uses:`.
 
-## Publicación en npm
+## Publicación en npm {#publishing-to-npm}
 
 Publicarla en npm hace que tu aplicación sea apta para el marketplace de Twenty. Tras la sincronización del catálogo y cualquier [configuración de rutas del servidor](#setting-up-server-routes) necesaria, los espacios de trabajo pueden buscarla, instalarla y actualizarla desde la interfaz de usuario una vez que supere la [revisión del marketplace](/es/developers/extend/apps/operations/marketplace-review).
 
-### Requisitos
+### Requisitos {#requirements}
 
 * Una cuenta de [npm](https://www.npmjs.com)
 * La palabra clave `twenty-app` en tu matriz `keywords` de `package.json` (agrégala manualmente — no se incluye de forma predeterminada en la plantilla `twenty app init`)
@@ -248,7 +248,7 @@ Publicarla en npm hace que tu aplicación sea apta para el marketplace de Twenty
 }
 ```
 
-### Metadatos del Marketplace
+### Metadatos del Marketplace {#marketplace-metadata}
 
 La configuración de `defineApplication()` admite campos opcionales que controlan cómo aparece tu aplicación en el marketplace. Usa `logo` y `galleryImages` para hacer referencia a imágenes de la carpeta `public/`:
 
@@ -264,7 +264,7 @@ export default defineApplication({
 
 Consulta el [acordeón de defineApplication](/es/developers/extend/apps/config/application#marketplace-metadata) en la página Building Apps para ver la lista completa de campos del marketplace (`author`, `category`, `aboutDescription`, `websiteUrl`, `termsUrl`, etc.).
 
-#### Dimensiones recomendadas de las imágenes de la galería
+#### Dimensiones recomendadas de las imágenes de la galería {#recommended-gallery-image-dimensions}
 
 El marketplace muestra `galleryImages` en un contenedor fijo de `8:5` (por ejemplo, `1600×1000 px`).
 
@@ -273,11 +273,11 @@ El marketplace muestra `galleryImages` en un contenedor fijo de `8:5` (por ejemp
   franjas vacías a los lados.
 </Note>
 
-#### Límite de tamaño de imagen
+#### Límite de tamaño de imagen {#image-size-limit}
 
 El `logo` y cada archivo de `galleryImages` no deben superar los **10 MB**. Los archivos más grandes se omiten cuando el marketplace vuelve a alojar tus recursos publicados, por lo que no se mostrarán.
 
-### Publicar
+### Publicar {#publish}
 
 ```bash filename="Terminal"
 twenty app publish
@@ -289,7 +289,7 @@ Para publicar con una dist-tag específica (p. ej., `beta` o `next`):
 twenty app publish --tag beta
 ```
 
-### Cómo funciona el descubrimiento en el marketplace
+### Cómo funciona el descubrimiento en el marketplace {#how-marketplace-discovery-works}
 
 El servidor de Twenty sincroniza su catálogo del marketplace desde el registro de npm **cada hora**.
 
@@ -304,7 +304,7 @@ La pestaña Acerca de solo muestra texto en markdown. Las imágenes no se muestr
 
 </Note>
 
-### Publicación en CI
+### Publicación en CI {#ci-publishing}
 
 El flujo de trabajo `publish.yml` generado automáticamente descrito arriba publica en npm de forma automática en las etiquetas de versión, con provenance. Como `twenty app publish` añade `--provenance` y `--access public` por ti cuando se ejecuta en CI, el flujo de trabajo no necesita indicadores de npm — solo la configuración única del publicador de confianza.
 
@@ -320,20 +320,20 @@ Para otros sistemas de CI (GitLab CI, CircleCI, etc.), ejecuta `yarn install` y 
 
 Después de que el paquete se haya sincronizado con el catálogo, continúa con [Reclamar tu aplicación](#claiming-your-app). El flujo de reclamación requiere una procedencia que apunte a un repositorio de **GitHub**.
 
-## Reclamar tu aplicación
+## Reclamar tu aplicación {#claiming-your-app}
 
 La reclamación asigna el registro de tu aplicación al espacio de trabajo de Twenty que la administrará. La reclamación de aplicaciones está disponible para todos los espacios de trabajo. Tu rol necesita los permisos de **Workspace Apps** y **Developers** para reclamar mediante la pestaña **Apps** de **Settings > Developers**.
 
 La propiedad es por instancia de Twenty: reclamar en Twenty Cloud no reclama la aplicación en un servidor autohospedado independiente. Otros espacios de trabajo de la misma instancia instalan tu aplicación sin tener que reclamarla por sí mismos.
 
-### Antes de reclamar
+### Antes de reclamar {#before-you-claim}
 
 * Publica tu paquete desde un **repositorio público de GitHub** mediante GitHub Actions y [publicación de confianza de npm con procedencia](#ci-publishing). La versión importada en el catálogo de Twenty debe incluir la certificación de procedencia.
 * Incluye la palabra clave `twenty-app` en `package.json` y espera la [sincronización del catálogo](#how-marketplace-discovery-works).
 * Elige el espacio de trabajo que será propietario de la aplicación. Para aplicaciones con rutas de servidor, este espacio de trabajo también ejecuta y paga el resolvedor compartido.
 * Inicia sesión en GitHub como la **cuenta personal propietaria del repositorio de origen** o como un **propietario de la organización** que es propietaria de él. El acceso como colaborador del repositorio o como responsable del paquete npm por sí solo no es suficiente.
 
-### Reclamar con GitHub
+### Reclamar con GitHub {#claim-with-github}
 
 1. En el espacio de trabajo del propietario previsto, ve a **Configuración > Desarrolladores > Aplicaciones** (`/settings/developers#apps`).
 2. En **Reclamar una aplicación**, introduce el nombre exacto del paquete npm, incluido su ámbito (por ejemplo, `@your-org/twenty-app`), o el `universalIdentifier` de la aplicación.
@@ -343,7 +343,7 @@ La propiedad es por instancia de Twenty: reclamar en Twenty Cloud no reclama la 
 
 Reclamar la aplicación no la instala. Si expone rutas de servidor, completa la configuración siguiente antes de que otros espacios de trabajo dependan de sus webhooks.
 
-### Configurar rutas de servidor
+### Configurar rutas de servidor {#setting-up-server-routes}
 
 Una [ruta de servidor](/es/developers/extend/apps/logic/logic-functions#server-route-trigger) recibe eventos de varios espacios de trabajo en una URL. Su resolvedor se ejecuta en el **espacio de trabajo propietario** del registro y luego distribuye el trabajo al espacio de trabajo instalado correspondiente.
 
@@ -359,17 +359,17 @@ Una [ruta de servidor](/es/developers/extend/apps/logic/logic-functions#server-r
   en el espacio de trabajo del propietario y se configuran con todas las variables de servidor requeridas.
 </Warning>
 
-### Costes y disponibilidad del espacio de trabajo propietario
+### Costes y disponibilidad del espacio de trabajo propietario {#owner-workspace-costs-and-availability}
 
 Consulta [cómo se miden las ejecuciones de funciones lógicas](/es/user-guide/billing/capabilities/credits#how-logic-function-runs-are-metered) para ver el consumo de créditos, los precios y qué espacio de trabajo recibe la facturación.
 
 Desinstalar la aplicación del espacio de trabajo propietario o eliminar ese espacio de trabajo elimina el resolvedor compartido e interrumpe los webhooks del servidor de todas las instalaciones de esa instancia.
 
-### Propiedad después de mover un repositorio
+### Propiedad después de mover un repositorio {#ownership-after-a-repository-move}
 
 Mover el repositorio de GitHub a otra cuenta personal u organización no transfiere ni elimina una reclamación existente de Twenty. El registro permanece vinculado a su espacio de trabajo propietario. Mantén el mismo paquete npm y `universalIdentifier` de la aplicación; cambiar el espacio de trabajo propietario de Twenty requiere una transferencia de propiedad independiente.
 
-### Solución de problemas de una reclamación
+### Solución de problemas de una reclamación {#troubleshooting-a-claim}
 
 Si tienes problemas para reclamar tu aplicación, contáctanos en [Discord](https://discord.gg/cx5n4Jzs57) o [abre una incidencia en GitHub](https://github.com/twentyhq/twenty/issues/new/choose).
 
@@ -382,7 +382,7 @@ Si tienes problemas para reclamar tu aplicación, contáctanos en [Discord](http
   Esta configuración ya está gestionada por ti en Twenty Cloud.
 </Accordion>
 
-## Visibilidad y revisión en Marketplace
+## Visibilidad y revisión en Marketplace {#marketplace-visibility-and-review}
 
 Todas las aplicaciones incluidas en Marketplace han superado la revisión de seguridad y calidad de Twenty. Una aplicación recién publicada permanece sin listar hasta que supera la [revisión del marketplace](/es/developers/extend/apps/operations/marketplace-review); reclamarla establece la propiedad, pero no la incluye en la lista.
 
@@ -390,7 +390,7 @@ Una aplicación sin listar aún se puede instalar. En **Configuración > Aplicac
 
 Si tu aplicación está incluida en la lista pero aún no aparece en Marketplace, confirma que la sincronización del catálogo se haya completado, que se hayan rellenado todas las variables de servidor necesarias y que se haya completado cualquier configuración de rutas del servidor.
 
-## Instalar aplicaciones
+## Instalar aplicaciones {#installing-apps}
 
 Una vez que una aplicación esté publicada (npm) o desplegada (tarball), los espacios de trabajo pueden instalarla a través de la interfaz de usuario.
 

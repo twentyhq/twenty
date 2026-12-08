@@ -165,16 +165,26 @@ describe('Application lifecycle hooks around a grant approval', () => {
         approvedVersion: '2.0.0',
         approvedPermissions: {
           recordsPermissions: {
-            allRecords: [],
+            canReadAllRecords: false,
+            canCreateAllRecords: false,
+            canUpdateAllRecords: false,
+            canSoftDeleteAllRecords: false,
+            canDestroyAllRecords: false,
             objects: [
               {
                 objectUniversalIdentifier:
                   STANDARD_OBJECTS.company.universalIdentifier,
-                recordsPermissions: ['CAN_READ_ALL_RECORDS'],
+                canReadAllRecords: true,
+                canCreateAllRecords: false,
+                canUpdateAllRecords: false,
+                canSoftDeleteAllRecords: false,
+                canDestroyAllRecords: false,
               },
             ],
           },
-          settings: [],
+          canUpdateAllSettings: false,
+          canAccessAllTools: false,
+          canAccessAllAgentChatChannels: false,
           permissionFlagUniversalIdentifiers: [],
         },
       },

@@ -9,7 +9,7 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import MainButtonReference from '/snippets/ui/generated/components/input/main-button.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa il componente condiviso `MainButton` per un'azione prominente. Compone
 [Button](/it/ui/primitives/input/button) con una superficie piena, elevazione, testo in semigrassetto
@@ -17,7 +17,7 @@ e spaziatura orizzontale di 12 px. Il colore predefinito è neutro e la dimensio
 
 <StoryEmbed storyId="ui-components-mainbutton--display" title="Esempio di MainButton" height={110} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { MainButton } from 'twenty-ui/components/input';
@@ -25,17 +25,17 @@ import { MainButton } from 'twenty-ui/components/input';
 export const SaveAction = () => <MainButton>Save changes</MainButton>;
 ```
 
-## Opzioni visive
+## Opzioni visive {#visual-options}
 
 Confronta gli aspetti pieni e con contorno nelle dimensioni predefinita e piccola, oltre agli stati disabilitato e di caricamento.
 
 <StoryEmbed storyId="ui-components-mainbutton--catalog" title="Varianti e stati del pulsante principale" height={230} />
 
-## Gestione dello stato
+## Gestione dello stato {#state-ownership}
 
 `MainButton` usa il modello di stato di Button e non aggiunge uno stato proprio. L'applicazione fornisce `loading` e `disabled`; non sono disponibili modalità di selezione controllata e non controllata. Consulta l'[esempio di gestione dello stato di Button](/it/ui/primitives/input/button#state-ownership) per gestire un'azione asincrona.
 
-## Forme e larghezza
+## Forme e larghezza {#forms-and-width}
 
 ```tsx
 import { MainButton } from 'twenty-ui/components/input';
@@ -55,7 +55,7 @@ Con `color="inherit"`, scegli esplicitamente una variante non solid oppure eredi
 
 Mantieni il layout della pagina nello stile dell'applicazione.
 
-## Interazione
+## Interazione {#interaction}
 
 `MainButton` accetta gli attributi nativi di Button, i gestori di eventi, le refs, gli slot delle icone,
 le props `loading` e `disabled`. Per impostazione predefinita, i pulsanti usano `type="button"`;

@@ -5,7 +5,7 @@ description: Dichiara nuovi tipi di record — tabelle personalizzate con i prop
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Gli **oggetti** personalizzati sono nuovi tipi di record che la tua app aggiunge a uno spazio di lavoro — Cartolina, Fattura, Abbonamento, qualsiasi cosa specifica per il tuo dominio. Ogni oggetto dichiara il proprio schema (campi, relazioni, valori predefiniti) e un identificatore universale stabile che persiste tra le sincronizzazioni e le distribuzioni.
 
@@ -97,7 +97,7 @@ export default defineObject({
 });
 ```
 
-## Punti chiave
+## Punti chiave {#key-points}
 
 * Il `universalIdentifier` deve essere univoco e stabile tra i deployment.
 * Ogni campo richiede un `name`, `type`, `label` e il proprio `universalIdentifier` stabile.
@@ -123,7 +123,7 @@ export default defineObject({
   idea.
 </Note>
 
-## Tipi di campo
+## Tipi di campo {#field-types}
 
 L’insieme completo dei valori di `FieldType`, esportati da `twenty-sdk/define`:
 
@@ -139,7 +139,7 @@ L’insieme completo dei valori di `FieldType`, esportati da `twenty-sdk/define`
 
 I tipi compositi memorizzano più sotto-campi (ad es. `FULL_NAME` = nome + cognome; `CURRENCY` = `amountMicros` + `currencyCode`). `SELECT` e `MULTI_SELECT` richiedono un array `options` come nell’esempio sopra.
 
-### Seleziona opzioni
+### Seleziona opzioni {#select-options}
 
 Per `SELECT` e `MULTI_SELECT`, fornisci un array `options` non vuoto di oggetti. Ogni opzione ha un `value`, un `label` e una `position`. Il relativo `color` è facoltativo e, se omesso o null, il valore predefinito è `gray`. Anche la relativa `description` è facoltativa: fino a 255 caratteri, mostrata come tooltip quando gli utenti selezionano l'opzione.
 
@@ -147,7 +147,7 @@ Se fornito, `color` deve essere uno dei seguenti: `red`, `ruby`, `crimson`, `tom
 
 Sia `defineObject()` sia `defineField()` restituiscono errori di convalida per colori non supportati o voci di opzione che sono null, primitive o array.
 
-#### Modifiche dello spazio di lavoro alle tue opzioni
+#### Modifiche dello spazio di lavoro alle tue opzioni {#workspace-changes-to-your-options}
 
 Uno spazio di lavoro può rinominare, ricolorare, descrivere, riordinare e disattivare le opzioni fornite dall'app, nonché aggiungere opzioni proprie. Non può rimuovere le tue opzioni né modificarne il `value`.
 
@@ -158,7 +158,7 @@ Quando leggi le `options` di un campo dall'API dei metadati, due proprietà desc
 * `isActive: false` contrassegna un'opzione che lo spazio di lavoro ha disattivato. I record mantengono il valore, ma non viene più offerto quando si seleziona un valore.
 * `applicationId` è presente in un'opzione di proprietà di un'applicazione diversa da quella del campo, come un'opzione che lo spazio di lavoro ha aggiunto al tuo campo. È di sola lettura e viene ignorato quando scrivi le opzioni.
 
-## Valori predefiniti
+## Valori predefiniti {#default-values}
 
 I valori predefiniti letterali devono essere racchiusi tra apici singoli **all'interno** della stringa — `defaultValue: "'Draft'"`, non `defaultValue: "Draft"`. Ecco perché il campo `status` sopra utilizza `` `'${PostCardStatus.DRAFT}'` ``.
 
@@ -169,7 +169,7 @@ Le stringhe senza virgolette sono riservate ai valori predefiniti calcolati, val
 
 La stessa convenzione si applica ai sotto-campi stringa dei valori compositi predefiniti (ad es. `{ source: "'MANUAL'" }` su un campo `ACTOR`) e ai valori `SELECT`/`MULTI_SELECT`. Una stringa letterale predefinita lasciata senza virgolette genera un avviso quando la tua app viene compilata.
 
-## Nullabilità
+## Nullabilità {#nullability}
 
 `isNullable` controlla se un campo accetta `NULL`. Il valore predefinito è `true` — omettilo per i campi facoltativi. Imposta `isNullable: false` per rendere un campo obbligatorio a livello di database.
 
@@ -195,7 +195,7 @@ Le modifiche a `isNullable` vengono applicate a ogni sincronizzazione, incluse q
 }
 ```
 
-## Campi formula
+## Campi formula {#formula-fields}
 
 Una `formula` rende un campo calcolato: il suo valore deriva da un'espressione su altri campi e i record non possono scriverlo. È una proprietà del campo, accanto a `universalSettings`, non al suo interno, e si applica ai campi `TEXT`, `NUMBER`, `BOOLEAN`, `DATE`, `DATE_TIME`, `SELECT`, `RATING` e `CURRENCY`.
 

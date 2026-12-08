@@ -5,7 +5,7 @@ description: Definește funcții TypeScript pe partea de server cu declanșatoar
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Funcțiile de logică sunt funcții TypeScript pe partea de server care rulează pe platforma Twenty. Acestea pot fi declanșate de solicitări HTTP, programări cron sau evenimente din baza de date — și pot fi, de asemenea, expuse ca instrumente pentru agenți AI.
 
@@ -1049,7 +1049,7 @@ Domeniul este comparat exact așa cum este scris, deci mai întâi transformă a
   **Hook-uri de instalare** — handlerii de pre-instalare, post-instalare, aprobare a permisiunilor și dezinstalare — partajează acest runtime, dar sunt declarați cu propriile funcții define și nu acceptă setări de declanșare. Consultați [Hook-uri de instalare](/ro/developers/extend/apps/config/install-hooks) pentru `definePreInstallLogicFunction`, `definePostInstallLogicFunction`, `definePermissionsApprovalLogicFunction` și `defineUninstallLogicFunction`.
 </Note>
 
-## Verificare de sănătate a aplicației.
+## Verificare de sănătate a aplicației. {#health-check}
 
 Declară o verificare de sănătate cu `defineHealthCheck` pentru a raporta dacă aplicația ta poate rula efectiv. Este pentru lucruri pe care numai aplicația le poate ști: o cheie prezentă, dar revocată, un cont cu planul greșit, un webhook care nu a fost niciodată înregistrat. Ceea ce Twenty poate vedea singur — o variabilă obligatorie pe care nimeni nu a completat-o — este acoperit de [`isRequired`](/ro/developers/extend/apps/config/application) și nu necesită cod.
 
@@ -1143,7 +1143,7 @@ O verificare a membrului rulează atunci când un membru deschide aplicația în
 
 O aplicație poate declara o singură funcție de verificare a stării, fie în modul spațiu de lucru, fie în modul membru. Declarațiile existente își păstrează handler-ul spațiului de lucru fără argumente. Declararea unei a doua funcții face ca compilarea să eșueze.
 
-## Creați o activitate pe cronologie
+## Creați o activitate pe cronologie {#create-a-timeline-activity}
 
 Utilizați `createTimelineActivity()` pentru a publica un eveniment de domeniu explicit dintr-o funcție logică. Definiți mai întâi evenimentul ca [tip de activitate pe cronologie](/ro/developers/extend/apps/data/timeline-activity-types), apoi faceți referire la tip și la obiecte prin identificatorii lor universali stabili:
 
@@ -1181,7 +1181,7 @@ await createTimelineActivity({
 
 Rolul funcției logice trebuie să aibă permisiunea de scriere pentru obiectul standard `timelineActivity`. Păstrați tipurile explicite de evenimente nelegate de o `action`; un tip legat de o acțiune primește deja evenimente de audit automate și, în caz contrar, ar produce rânduri duplicate.
 
-## Clienți API tipizați (twenty-client-sdk)
+## Clienți API tipizați (twenty-client-sdk) {#typed-api-clients-twenty-client-sdk}
 
 Pachetul `twenty-client-sdk` oferă doi clienți GraphQL tipați pentru a interacționa cu API-ul Twenty din funcțiile de logică și componentele Front.
 
@@ -1363,7 +1363,7 @@ Nu trebuie să transmiteți aceste valori clienților — aceștia citesc automa
 
 </Note>
 
-## Distribuiți un cron între spațiile de lucru
+## Distribuiți un cron între spațiile de lucru {#spread-a-cron-across-workspaces}
 
 O expresie cron se potrivește în același minut în fiecare spațiu de lucru care a instalat aplicația dvs. Adăugați `spreadMs` pentru a decala execuțiile fiecărui spațiu de lucru cu propriul său decalaj:
 

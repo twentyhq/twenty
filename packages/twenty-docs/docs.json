@@ -3971,6 +3971,7 @@
                           "it/ui/primitives/input/field",
                           "it/ui/primitives/input/input",
                           "it/ui/primitives/input/input-group",
+                          "it/ui/primitives/input/chips-combobox",
                           "it/ui/primitives/input/number-field",
                           "it/ui/primitives/input/textarea",
                           "it/ui/primitives/input/checkbox",
@@ -4086,6 +4087,12 @@
                         "group": "Impostazioni",
                         "pages": [
                           "it/ui/components/settings/settings-row"
+                        ]
+                      },
+                      {
+                        "group": "Avatar dell'assistente",
+                        "pages": [
+                          "it/ui/components/assistant-avatar/assistant-avatar"
                         ]
                       },
                       {
@@ -6020,6 +6027,7 @@
                           "ro/ui/primitives/input/field",
                           "ro/ui/primitives/input/input",
                           "ro/ui/primitives/input/input-group",
+                          "ro/ui/primitives/input/chips-combobox",
                           "ro/ui/primitives/input/number-field",
                           "ro/ui/primitives/input/textarea",
                           "ro/ui/primitives/input/checkbox",
@@ -6135,6 +6143,12 @@
                         "group": "Setări",
                         "pages": [
                           "ro/ui/components/settings/settings-row"
+                        ]
+                      },
+                      {
+                        "group": "Avatar asistent",
+                        "pages": [
+                          "ro/ui/components/assistant-avatar/assistant-avatar"
                         ]
                       },
                       {

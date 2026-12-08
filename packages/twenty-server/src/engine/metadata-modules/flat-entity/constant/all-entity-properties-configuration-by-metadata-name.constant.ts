@@ -448,7 +448,6 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
-      isOverridable: true,
     },
     mainGroupByFieldMetadataId: {
       toCompare: true,
@@ -1066,6 +1065,12 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
       isOverridable: true,
     },
+    avatarFace: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+      isOverridable: true,
+    },
     description: {
       toCompare: true,
       toStringify: false,
@@ -1565,11 +1570,16 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: 'availabilityObjectMetadataUniversalIdentifier',
       isOverridable: true,
     },
-    availabilityCoreObjectName: {
+    availabilityNativePageKey: {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
       isOverridable: true,
+    },
+    availabilityCoreObjectName: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
     },
     navigationTargetObjectMetadataId: {
       toCompare: true,

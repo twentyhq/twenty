@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import FormFieldRowReference from '/snippets/ui/generated/components/input/form-field-row.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 `FormFieldRow` يرتب تسمية الحقل والأيقونة الزخرفية الاختيارية ومحتوى الحقل وعناصر التحكم الختامية. استخدمه لحقول المؤلف أو مجموعات الحقول الأخرى المحاذاة. يتحكم تطبيقك في قيم الحقول والتحقق من الصحة والأذونات والاستمرارية.
 
 <StoryEmbed storyId="ui-input-formfieldrow--display" title="صف حقل النموذج" height={110} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -45,7 +45,7 @@ export const SubjectField = () => {
 };
 ```
 
-## التخطيط والتسميات
+## التخطيط والتسميات {#layout-and-labels}
 
 تكون القيمة الافتراضية لـ `labelWidth` هي 80 بكسل، ويقبل عرض CSS. استخدم القيمة نفسها في الصفوف الشقيقة لمحاذاة تسمياتها. يُحدَّد عمود التسمية بنسبة 40% من الصف، ويمكن أن يلتف المحتوى في التخطيطات الضيقة. `startIcon` للزينة؛ ويحدد المستدعي أبعاده. اضبط `hasDivider={false}` في الصف الأخير عندما يوفر السطح المحيط حدوده.
 
@@ -55,13 +55,13 @@ export const SubjectField = () => {
 
 <StoryEmbed storyId="ui-input-formfieldrow--without-label" title="صف المستلمين بدون تسمية مرئية" height={110} />
 
-## الأحداث والتخصيص
+## الأحداث والتخصيص {#events-and-customization}
 
 تُطبَّق السمات الأصلية ومعالجات الأحداث و`className` و`style` و`ref` و`render` على جذر المجموعة. مرّر props وref الموفَّرين عند استبدال الجذر عبر `render`. يعرض معالج `onClick` مؤشرًا على شكل سهم. يتحكم المستدعي في سلوك النقر للتركيز، ويحمي الأحداث من عناصر التحكم المتداخلة أو البوابات عند الحاجة. يتيح `isHoverable` بشكل مستقل خلفية تمرير محايدة.
 
 يطبّق `trailingProps` السمات الأصلية والمعالجات وref على الغلاف اللاحق الموجود. يُدمج `className` الخاص به مع فئة التخطيط المشتركة. استخدم معالج `onClick` الخاص به لمنع إجراء لاحق من تشغيل معالج النقر للصف. يوجد الغلاف فقط عندما يحتوي `trailing` على محتوى قابل للعرض.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <FormFieldRowReference />
 

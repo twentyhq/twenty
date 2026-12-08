@@ -6,7 +6,7 @@ description: Creați prima dvs. aplicație Twenty cu CLI-ul independent.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Înainte de a începe
+## Înainte de a începe {#before-you-start}
 
 Folosește Node.js 24 (24.5+) sau 26 (26.5.1+) și Yarn 4 (prin Corepack: `corepack enable`; pe Node 26, instalează-l mai întâi cu `npm install -g corepack`). Instalați CLI-ul la nivel global; aplicația dvs. își păstrează propriile dependențe SDK.
 
@@ -14,7 +14,7 @@ Folosește Node.js 24 (24.5+) sau 26 (26.5.1+) și Yarn 4 (prin Corepack: `corep
 Construirea aplicațiilor Twenty este acceptată oficial numai pe sistemele Unix (macOS și Linux). Pe Windows, lucrați în WSL 2.
 </Note>
 
-## Creați proiectul
+## Creați proiectul {#create-the-project}
 
 ```bash
 npm install -g twenty
@@ -25,7 +25,7 @@ yarn install
 
 `app init` scrie doar șablonul. Nu instalează dependențe, nu inițializează Git, nu pornește Docker, nu autentifică și nu sincronizează. Personalizați numele afișat și descrierea cu `--display-name` și `--description`; utilizați `--path` pentru o destinație diferită.
 
-## Conectați-vă la Twenty
+## Conectați-vă la Twenty {#connect-to-twenty}
 
 Folosiți un spațiu de lucru existent sau porniți un [server local](/ro/developers/extend/apps/getting-started/local-server), apoi autentificați-vă:
 
@@ -36,7 +36,7 @@ twenty auth status --remote dev
 
 `--name dev` salvează conexiunea ca `dev`; `--use` o setează ca implicită pentru comenzile de mai jos. Pentru a o viza în mod explicit, adaugă `--remote dev`. Variabilele de mediu pot suprascrie opțiunea implicită; consultă [selectarea spațiului de lucru](/ro/developers/extend/apps/operations/cli#connecting-to-a-workspace).
 
-## Sincronizați modificările
+## Sincronizați modificările {#sync-your-changes}
 
 Pentru prima sincronizare, permiteți explicit înregistrarea și instalarea:
 
@@ -61,7 +61,7 @@ twenty app apply
 
 `plan` previzualizează modificările. `apply` încarcă și sincronizează o singură dată. Folosește `--no-prune` pentru a păstra entitățile la distanță care lipsesc din sursă sau `--yes` pentru a permite ștergerea obiectelor și a câmpurilor fără o solicitare de confirmare. Toate cele trei comenzi necesită o conexiune la distanță autentificată și drepturi de proprietate asupra înregistrării.
 
-## Ce puteți construi
+## Ce puteți construi {#what-you-can-build}
 
 Aplicațiile sunt compuse din **entități** — fiecare definită într-un fișier TypeScript cu un singur `export default`:
 
@@ -76,7 +76,7 @@ Aplicațiile sunt compuse din **entități** — fiecare definită într-un fiș
 
 Referință completă: [Concepte](/ro/developers/extend/apps/getting-started/concepts).
 
-## Construiți cu abilități pentru agenți AI
+## Construiți cu abilități pentru agenți AI {#build-with-ai-agent-skills}
 
 [Abilitățile pentru agenți](https://skills.sh/) oficiale Twenty îi învață pe agenții de programare întregul flux de lucru al aplicației: generarea structurii inițiale, dezvoltarea entităților, operațiuni de sincronizare și implementare, precum și publicarea pe marketplace. Acestea se instalează în Claude Code, Codex, Cursor, Pi și orice alt mediu de execuție acceptat de CLI-ul `skills` și funcționează cu orice instanță Twenty, inclusiv cu domenii personalizate auto-găzduite și localhost.
 
@@ -91,7 +91,7 @@ npx skills add https://github.com/twentyhq/twenty/tree/agent-skills --skill deve
 
 Fiecare abilitate se instalează cu propria documentație de referință. Ramura `agent-skills` devine disponibilă după prima publicare reușită din `main`; înainte de aceasta, urmați [instrucțiunile pentru compilarea locală](https://github.com/twentyhq/twenty/tree/main/packages/twenty-agent-skills#local-development).
 
-## Pașii următori
+## Pașii următori {#next-steps}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ro/developers/extend/apps/config/overview" img="/images/documentation/section-overview-icons-v1/apps-config.svg">
