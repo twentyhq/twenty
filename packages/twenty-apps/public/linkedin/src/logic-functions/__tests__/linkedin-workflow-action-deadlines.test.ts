@@ -67,17 +67,16 @@ describe('LinkedIn workflow action deadlines', () => {
     ['message', linkedinSendMessageActionHandler],
     ['connection request', linkedinSendConnectionRequestActionHandler],
   ] as const)(
-    'returns a rate-limit error before the %s action times out',
+    'fails with a rate-limit error before the %s action times out',
     async (_name, runAction) => {
       mocks.getUserProfile.mockRejectedValue({
         status: 429,
         title: 'Too many requests',
       });
 
-      expect(await runAction(INPUT, CONTEXT)).toEqual({
-        success: false,
-        error: 'Unipile get user profile failed (429): Too many requests',
-      });
+      await expect(runAction(INPUT, CONTEXT)).rejects.toThrow(
+        'Unipile get user profile failed (429): Too many requests',
+      );
       expect(mocks.getUserProfile).toHaveBeenCalledOnce();
       expect(mocks.wait).not.toHaveBeenCalled();
       expect(mocks.sendMessage).not.toHaveBeenCalled();
@@ -91,10 +90,9 @@ describe('LinkedIn workflow action deadlines', () => {
       title: 'Too many requests',
     });
 
-    expect(await linkedinSendMessageActionHandler(INPUT, CONTEXT)).toEqual({
-      success: false,
-      error: 'Unipile get user chat failed (429): Too many requests',
-    });
+    await expect(
+      linkedinSendMessageActionHandler(INPUT, CONTEXT),
+    ).rejects.toThrow('Unipile get user chat failed (429): Too many requests');
     expect(mocks.getUserChat).toHaveBeenCalledOnce();
     expect(mocks.wait).not.toHaveBeenCalled();
     expect(mocks.sendMessage).not.toHaveBeenCalled();

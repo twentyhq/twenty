@@ -7,7 +7,7 @@ import { LINKEDIN_RECIPIENT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_WORKFLOW_ACTION_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-workflow-action-deadline-margin-milliseconds.constant';
 import { LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { findLinkedinActionSender } from 'src/logic-functions/utils/find-linkedin-action-sender.util';
+import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
 import { sendLinkedinMessageToProfileOrThrow } from 'src/logic-functions/utils/send-linkedin-message-to-profile-or-throw.util';
 
@@ -17,16 +17,6 @@ type LinkedinSendMessageActionInput = {
   messageText?: unknown;
 };
 
-type LinkedinSendMessageActionResult = {
-  success: boolean;
-  chatId?: string;
-  messageId?: string;
-  error?: string;
-};
-
-const toErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
 export const linkedinSendMessageActionHandler = async (
   {
     connectedAccountId,
@@ -34,47 +24,36 @@ export const linkedinSendMessageActionHandler = async (
     messageText,
   }: LinkedinSendMessageActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
-): Promise<LinkedinSendMessageActionResult> => {
+): Promise<{ chatId: string; messageId: string }> => {
   const deadlineAtMs =
     Date.now() +
     LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS * 1000 -
     LINKEDIN_WORKFLOW_ACTION_DEADLINE_MARGIN_MILLISECONDS;
 
   if (!isString(messageText) || !isNonEmptyString(messageText.trim())) {
-    return { success: false, error: 'messageText is required.' };
+    throw new Error('messageText is required.');
   }
 
   const recipientProfileIdentifier =
     getLinkedinActionRecipientIdentifier(recipientProfileUrl);
 
   if (!isNonEmptyString(recipientProfileIdentifier)) {
-    return {
-      success: false,
-      error: `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
-    };
+    throw new Error(
+      `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
+    );
   }
 
-  try {
-    const actionSender = await findLinkedinActionSender({
-      connectedAccountId,
-      context,
-    });
+  const actionSender = await findLinkedinActionSenderOrThrow({
+    connectedAccountId,
+    context,
+  });
 
-    if ('error' in actionSender) {
-      return { success: false, error: actionSender.error };
-    }
-
-    const { chatId, messageId } = await sendLinkedinMessageToProfileOrThrow({
-      ...actionSender,
-      profileIdentifier: recipientProfileIdentifier,
-      text: messageText,
-      deadlineAtMs,
-    });
-
-    return { success: true, chatId, messageId };
-  } catch (error) {
-    return { success: false, error: toErrorMessage(error) };
-  }
+  return sendLinkedinMessageToProfileOrThrow({
+    ...actionSender,
+    profileIdentifier: recipientProfileIdentifier,
+    text: messageText,
+    deadlineAtMs,
+  });
 };
 
 export default defineLogicFunction({
@@ -100,10 +79,8 @@ export default defineLogicFunction({
       {
         type: 'object',
         properties: {
-          success: { type: 'boolean' },
           chatId: { type: 'string' },
           messageId: { type: 'string' },
-          error: { type: 'string' },
         },
       },
     ],

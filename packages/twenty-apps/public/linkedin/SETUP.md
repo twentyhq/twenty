@@ -68,7 +68,7 @@ Personal accounts can only be used by a workflow running as their owner. A run w
 
 In **Send LinkedIn Message**, the recipient is a searchable dropdown too. It lists the people of the 100 most recent one-to-one conversations of the account chosen in **Send from**, with their LinkedIn picture, and saves their profile URL. It stays empty until an account of the member configuring the step is chosen. The list is kept for five minutes per account, so a conversation started in the meantime shows up after that. For anyone else, map the field to a previous step that holds a LinkedIn profile URL or identifier. The connection request recipient stays a text input: its recipients are not contacts yet.
 
-Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. The actions return `success` and `error` so the workflow can handle failures, and profile lookups count against the account's existing daily limit.
+Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. A failed action fails its workflow step with the error message, and profile lookups count against the account's existing daily limit.
 
 ## Development
 

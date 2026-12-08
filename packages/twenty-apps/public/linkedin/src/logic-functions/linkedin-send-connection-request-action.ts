@@ -8,7 +8,7 @@ import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-se
 import { LINKEDIN_WORKFLOW_ACTION_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-workflow-action-deadline-margin-milliseconds.constant';
 import { LINKEDIN_SEND_CONNECTION_REQUEST_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
-import { findLinkedinActionSender } from 'src/logic-functions/utils/find-linkedin-action-sender.util';
+import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
 import { createUnipileRelationRequest } from 'src/unipile/utils/create-unipile-relation-request.util';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
@@ -19,15 +19,6 @@ type LinkedinSendConnectionRequestActionInput = {
   note?: unknown;
 };
 
-type LinkedinSendConnectionRequestActionResult = {
-  success: boolean;
-  invitationId?: string;
-  error?: string;
-};
-
-const toErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
 export const linkedinSendConnectionRequestActionHandler = async (
   {
     connectedAccountId,
@@ -35,7 +26,7 @@ export const linkedinSendConnectionRequestActionHandler = async (
     note,
   }: LinkedinSendConnectionRequestActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
-): Promise<LinkedinSendConnectionRequestActionResult> => {
+): Promise<{ invitationId: string }> => {
   const deadlineAtMs =
     Date.now() +
     LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS * 1000 -
@@ -45,46 +36,35 @@ export const linkedinSendConnectionRequestActionHandler = async (
     getLinkedinActionRecipientIdentifier(recipientProfileUrl);
 
   if (!isNonEmptyString(recipientProfileIdentifier)) {
-    return {
-      success: false,
-      error: `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
-    };
+    throw new Error(
+      `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
+    );
   }
 
-  try {
-    const actionSender = await findLinkedinActionSender({
-      connectedAccountId,
-      context,
-    });
+  const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
+    connectedAccountId,
+    context,
+  });
 
-    if ('error' in actionSender) {
-      return { success: false, error: actionSender.error };
-    }
+  await consumeLinkedinProfileLookupOrThrow({
+    unipileAccountId,
+    dailyLimit: LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT,
+  });
 
-    const { unipileAccountId } = actionSender;
+  const recipient = await getUnipileUser({
+    accountId: unipileAccountId,
+    userId: recipientProfileIdentifier,
+    deadlineAtMs,
+  });
 
-    await consumeLinkedinProfileLookupOrThrow({
-      unipileAccountId,
-      dailyLimit: LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT,
-    });
+  const trimmedNote = isString(note) ? note.trim() : undefined;
+  const invitationId = await createUnipileRelationRequest({
+    accountId: unipileAccountId,
+    userId: recipient.id,
+    message: isNonEmptyString(trimmedNote) ? trimmedNote : undefined,
+  });
 
-    const recipient = await getUnipileUser({
-      accountId: unipileAccountId,
-      userId: recipientProfileIdentifier,
-      deadlineAtMs,
-    });
-
-    const trimmedNote = isString(note) ? note.trim() : undefined;
-    const invitationId = await createUnipileRelationRequest({
-      accountId: unipileAccountId,
-      userId: recipient.id,
-      message: isNonEmptyString(trimmedNote) ? trimmedNote : undefined,
-    });
-
-    return { success: true, invitationId };
-  } catch (error) {
-    return { success: false, error: toErrorMessage(error) };
-  }
+  return { invitationId };
 };
 
 export default defineLogicFunction({
@@ -114,9 +94,7 @@ export default defineLogicFunction({
       {
         type: 'object',
         properties: {
-          success: { type: 'boolean' },
           invitationId: { type: 'string' },
-          error: { type: 'string' },
         },
       },
     ],

@@ -91,12 +91,11 @@ describe.each([
   ['connection request', linkedinSendConnectionRequestActionHandler],
 ] as const)('LinkedIn %s account selection', (_name, runAction) => {
   it('uses the explicitly selected account even when it is not first', async () => {
-    const result = await runAction(
+    await runAction(
       { ...INPUT, connectedAccountId: `  ${CONNECTION.id}  ` },
       CONTEXT,
     );
 
-    expect(result.success).toBe(true);
     expect(mocks.listConnections).toHaveBeenCalledExactlyOnceWith({
       providerName: 'linkedin',
     });
@@ -110,12 +109,9 @@ describe.each([
   it.each([undefined, null, '', '  ', 42, [CONNECTION.id]])(
     'rejects a missing or invalid account ID (%j)',
     async (connectedAccountId) => {
-      expect(
-        await runAction({ ...INPUT, connectedAccountId }, CONTEXT),
-      ).toEqual({
-        success: false,
-        error: 'connectedAccountId is required.',
-      });
+      await expect(
+        runAction({ ...INPUT, connectedAccountId }, CONTEXT),
+      ).rejects.toThrow('connectedAccountId is required.');
       expect(mocks.listConnections).not.toHaveBeenCalled();
       expect(mocks.getUnipileUser).not.toHaveBeenCalled();
     },
@@ -124,9 +120,9 @@ describe.each([
   it.each(['unknown-account', OTHER_CONNECTION.id, CONNECTION.name])(
     'does not fall back when the account ID is unavailable (%s)',
     async (connectedAccountId) => {
-      const result = await runAction({ ...INPUT, connectedAccountId }, CONTEXT);
-
-      expect(result.success).toBe(false);
+      await expect(
+        runAction({ ...INPUT, connectedAccountId }, CONTEXT),
+      ).rejects.toThrow('This LinkedIn account is unavailable');
       expect(mocks.getUnipileUser).not.toHaveBeenCalled();
       expect(mocks.sendMessage).not.toHaveBeenCalled();
       expect(mocks.createRelationRequest).not.toHaveBeenCalled();
@@ -134,9 +130,9 @@ describe.each([
   );
 
   it('refuses a personal account when the run has no member', async () => {
-    const result = await runAction(INPUT, { userWorkspaceId: null });
-
-    expect(result.success).toBe(false);
+    await expect(runAction(INPUT, { userWorkspaceId: null })).rejects.toThrow(
+      'This LinkedIn account is unavailable',
+    );
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
   });
 
@@ -145,9 +141,8 @@ describe.each([
       { ...CONNECTION, scope: 'WORKSPACE' },
     ]);
 
-    const result = await runAction(INPUT, { userWorkspaceId: null });
+    await runAction(INPUT, { userWorkspaceId: null });
 
-    expect(result.success).toBe(true);
     expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
       accountId: 'acc_ada',
       userId: 'Grace-Hopper',
@@ -160,22 +155,22 @@ describe.each([
       { ...CONNECTION, externalAccountId: null },
     ]);
 
-    const result = await runAction(INPUT, CONTEXT);
-
-    expect(result.success).toBe(false);
+    await expect(runAction(INPUT, CONTEXT)).rejects.toThrow(
+      'This LinkedIn account has no Unipile account. Reconnect it.',
+    );
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
   });
 
   it('rejects a recipient that is not a LinkedIn profile', async () => {
-    const result = await runAction(
-      {
-        ...INPUT,
-        recipientProfileUrl: 'https://www.linkedin.com/company/twenty',
-      },
-      CONTEXT,
-    );
-
-    expect(result.success).toBe(false);
+    await expect(
+      runAction(
+        {
+          ...INPUT,
+          recipientProfileUrl: 'https://www.linkedin.com/company/twenty',
+        },
+        CONTEXT,
+      ),
+    ).rejects.toThrow('is not a LinkedIn profile URL.');
     expect(mocks.listConnections).not.toHaveBeenCalled();
   });
 
@@ -184,10 +179,9 @@ describe.each([
       new Error('Daily limit reached'),
     );
 
-    expect(await runAction(INPUT, CONTEXT)).toEqual({
-      success: false,
-      error: 'Daily limit reached',
-    });
+    await expect(runAction(INPUT, CONTEXT)).rejects.toThrow(
+      'Daily limit reached',
+    );
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
     expect(mocks.sendMessage).not.toHaveBeenCalled();
     expect(mocks.createRelationRequest).not.toHaveBeenCalled();
@@ -197,7 +191,6 @@ describe.each([
 describe('LinkedIn message action', () => {
   it('sends the message to the existing conversation', async () => {
     expect(await linkedinSendMessageActionHandler(INPUT, CONTEXT)).toEqual({
-      success: true,
       chatId: 'chat-1',
       messageId: 'message-1',
     });
@@ -217,15 +210,9 @@ describe('LinkedIn message action', () => {
   it.each([undefined, '', '   ', 42])(
     'rejects an invalid message (%j)',
     async (messageText) => {
-      expect(
-        await linkedinSendMessageActionHandler(
-          { ...INPUT, messageText },
-          CONTEXT,
-        ),
-      ).toEqual({
-        success: false,
-        error: 'messageText is required.',
-      });
+      await expect(
+        linkedinSendMessageActionHandler({ ...INPUT, messageText }, CONTEXT),
+      ).rejects.toThrow('messageText is required.');
       expect(mocks.listConnections).not.toHaveBeenCalled();
     },
   );
@@ -242,11 +229,11 @@ describe('LinkedIn message action', () => {
         mocks.getUserChat.mockResolvedValue({ data: { data: [] } });
       }
 
-      expect(await linkedinSendMessageActionHandler(INPUT, CONTEXT)).toEqual({
-        success: false,
-        error:
-          'No existing LinkedIn conversation with this profile. Start the conversation on LinkedIn first.',
-      });
+      await expect(
+        linkedinSendMessageActionHandler(INPUT, CONTEXT),
+      ).rejects.toThrow(
+        'No existing LinkedIn conversation with this profile. Start the conversation on LinkedIn first.',
+      );
       expect(mocks.sendMessage).not.toHaveBeenCalled();
     },
   );
@@ -254,23 +241,21 @@ describe('LinkedIn message action', () => {
   it('preserves lookup errors other than a missing conversation', async () => {
     mocks.getUserChat.mockRejectedValue({ status: 403, title: 'Forbidden' });
 
-    expect(await linkedinSendMessageActionHandler(INPUT, CONTEXT)).toEqual({
-      success: false,
-      error: 'Unipile get user chat failed (403): Forbidden',
-    });
+    await expect(
+      linkedinSendMessageActionHandler(INPUT, CONTEXT),
+    ).rejects.toThrow('Unipile get user chat failed (403): Forbidden');
     expect(mocks.sendMessage).not.toHaveBeenCalled();
   });
 
-  it('returns a failed send without retrying it', async () => {
+  it('fails on a failed send without retrying it', async () => {
     mocks.sendMessage.mockRejectedValue({
       status: 429,
       title: 'Too many requests',
     });
 
-    expect(await linkedinSendMessageActionHandler(INPUT, CONTEXT)).toEqual({
-      success: false,
-      error: 'Unipile send message failed (429): Too many requests',
-    });
+    await expect(
+      linkedinSendMessageActionHandler(INPUT, CONTEXT),
+    ).rejects.toThrow('Unipile send message failed (429): Too many requests');
     expect(mocks.sendMessage).toHaveBeenCalledOnce();
   });
 });
@@ -288,10 +273,7 @@ describe('LinkedIn connection request action', () => {
           { ...INPUT, note },
           CONTEXT,
         ),
-      ).toEqual({
-        success: true,
-        invitationId: 'invitation-1',
-      });
+      ).toEqual({ invitationId: 'invitation-1' });
       expect(mocks.createRelationRequest).toHaveBeenCalledExactlyOnceWith({
         auth: 'key',
         throwOnError: true,
@@ -301,18 +283,17 @@ describe('LinkedIn connection request action', () => {
     },
   );
 
-  it('returns a failed invitation without retrying it', async () => {
+  it('fails on a failed invitation without retrying it', async () => {
     mocks.createRelationRequest.mockRejectedValue({
       status: 429,
       title: 'Too many requests',
     });
 
-    expect(
-      await linkedinSendConnectionRequestActionHandler(INPUT, CONTEXT),
-    ).toEqual({
-      success: false,
-      error: 'Unipile send relation request failed (429): Too many requests',
-    });
+    await expect(
+      linkedinSendConnectionRequestActionHandler(INPUT, CONTEXT),
+    ).rejects.toThrow(
+      'Unipile send relation request failed (429): Too many requests',
+    );
     expect(mocks.createRelationRequest).toHaveBeenCalledOnce();
   });
 });
