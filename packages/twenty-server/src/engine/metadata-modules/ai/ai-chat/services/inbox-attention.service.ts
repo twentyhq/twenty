@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import {
+  AgentChatThreadConversationType,
+  INBOX_ATTENTION_THREAD_CHANNEL_FIELDS,
+  INBOX_ATTENTION_THREAD_FIELDS,
+} from 'twenty-shared/ai';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -28,22 +32,7 @@ const PARTICIPANT_COLUMN_NAMES = [
   'mentionsResolvedAt',
 ];
 
-const THREAD_COLUMN_NAMES = [
-  'id',
-  'conversationType',
-  'lastActivityAt',
-  'pendingQuestionMessageId',
-  'assigneeId',
-  'workspaceMemberId',
-  'directMessageFirstWorkspaceMemberId',
-  'directMessageSecondWorkspaceMemberId',
-];
-
-const THREAD_CHANNEL_COLUMN_NAMES = [
-  'channelId',
-  'channelArchivedAt',
-  'channelSnoozedUntil',
-];
+const THREAD_COLUMN_NAMES = ['id', ...INBOX_ATTENTION_THREAD_FIELDS];
 
 const IN_INBOX_CONDITION =
   'participant.archivedAt IS NULL OR thread.lastActivityAt > participant.archivedAt';
@@ -142,7 +131,7 @@ export class InboxAttentionService {
 
         for (const columnName of [
           ...THREAD_COLUMN_NAMES,
-          ...(hasChannels ? THREAD_CHANNEL_COLUMN_NAMES : []),
+          ...(hasChannels ? INBOX_ATTENTION_THREAD_CHANNEL_FIELDS : []),
         ]) {
           queryBuilder.addSelect(`thread.${columnName}`);
         }

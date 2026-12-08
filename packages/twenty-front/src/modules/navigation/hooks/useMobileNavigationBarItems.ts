@@ -4,7 +4,6 @@ import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNew
 import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { currentNavigationMenuItemFolderIdFamilyState } from '@/navigation-menu-item/common/states/currentNavigationMenuItemFolderIdFamilyState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
-import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { getNavigationMenuTabFolderKey } from '@/navigation-menu-item/common/utils/getNavigationMenuTabFolderKey';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
@@ -29,6 +28,10 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -54,7 +57,7 @@ type MobileNavigationBarItem = {
   label: string;
   Icon: IconComponent;
   onClick: () => void;
-  attention?: InboxChatAttention | null;
+  attentionLevel?: InboxAttentionLevel;
   hasDividerAfter?: boolean;
 };
 
@@ -83,7 +86,7 @@ export const useMobileNavigationBarItems = (): {
   });
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
   const isHomeNavigationMenuTabHidden = useIsHomeNavigationMenuTabHidden();
-  const { getTabChatAttention } = useNavigationMenuChatAttention();
+  const { getTabChatAttentionLevel } = useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
@@ -161,18 +164,20 @@ export const useMobileNavigationBarItems = (): {
   };
 
   const activeItemName = getActiveItemName();
-  const homeChatAttention =
-    activeItemName === 'home' ? null : getTabChatAttention(null);
+  const homeChatAttentionLevel =
+    activeItemName === 'home'
+      ? INBOX_ATTENTION_LEVEL.NONE
+      : getTabChatAttentionLevel(null);
 
   const homeItem: MobileNavigationBarItem = {
     name: 'home',
     label: getNavigationMenuTabAttentionLabel({
       tabName: homeNavigationMenuTabLabel,
-      attention: homeChatAttention,
+      attentionLevel: homeChatAttentionLevel,
     }),
     Icon: HomeNavigationMenuTabIcon,
     onClick: () => openHomePageOnTab(null),
-    attention: homeChatAttention,
+    attentionLevel: homeChatAttentionLevel,
   };
 
   return {
@@ -180,20 +185,20 @@ export const useMobileNavigationBarItems = (): {
     items: [
       ...(isHomeNavigationMenuTabHidden ? [] : [homeItem]),
       ...navigationMenuTabs.map((tab, index): MobileNavigationBarItem => {
-        const attention =
+        const attentionLevel =
           activeItemName === `tab-${tab.id}`
-            ? null
-            : getTabChatAttention(tab.id);
+            ? INBOX_ATTENTION_LEVEL.NONE
+            : getTabChatAttentionLevel(tab.id);
 
         return {
           name: `tab-${tab.id}`,
           label: getNavigationMenuTabAttentionLabel({
             tabName: getNavigationMenuTabLabel(tab),
-            attention,
+            attentionLevel,
           }),
           Icon: getNavigationMenuTabDisplay(tab).Icon,
           onClick: () => openHomePageOnTab(tab.id),
-          attention,
+          attentionLevel,
           hasDividerAfter: index === navigationMenuTabs.length - 1,
         };
       }),
