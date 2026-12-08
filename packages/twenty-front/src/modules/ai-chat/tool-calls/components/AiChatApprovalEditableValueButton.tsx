@@ -9,7 +9,7 @@ const StyledValueBox = styled.span`
   align-items: center;
   border-radius: ${themeCssVariables.border.radius.md};
   display: flex;
-  min-height: 16px;
+  min-height: ${themeCssVariables.spacing[4]};
   min-width: 0;
   overflow: hidden;
   padding: 0 ${themeCssVariables.spacing[1]};
@@ -23,7 +23,7 @@ const StyledValueContent = styled.span`
   display: inline-flex;
   min-width: 0;
   overflow: hidden;
-  padding: 2px 0;
+  padding: ${themeCssVariables.spacing['0.5']} 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 `;

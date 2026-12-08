@@ -1,8 +1,6 @@
 import { styled } from '@linaria/react';
 import { type ReactNode, useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
-import { type JsonValue } from 'type-fest';
 
 import { AiChatApprovalEditableValueButton } from '@/ai-chat/tool-calls/components/AiChatApprovalEditableValueButton';
 import { FieldInput } from '@/object-record/record-field/ui/components/FieldInput';
@@ -17,7 +15,6 @@ import { useOpenFieldInputEditMode } from '@/object-record/record-field/ui/hooks
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
 import { RecordInlineCellContext } from '@/object-record/record-inline-cell/components/RecordInlineCellContext';
 import { RecordInlineCellEditMode } from '@/object-record/record-inline-cell/components/RecordInlineCellEditMode';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
@@ -36,7 +33,7 @@ type AiChatApprovalRecordChangeInlineValueProps = {
   fieldDefinition: FieldDefinition<FieldMetadata>;
   ariaLabel: string;
   EditIcon?: IconComponent;
-  onChange: (value: JsonValue) => void;
+  onChange: (value: unknown) => void;
   onEditingChange?: (isEditing: boolean) => void;
   children: ReactNode;
 };
@@ -85,24 +82,12 @@ export const AiChatApprovalRecordChangeInlineValue = ({
     onEditingChange?.(false);
   };
 
-  const applyValue = (newValue: unknown) => {
-    if (isFieldRelationManyToOne(fieldDefinition)) {
-      const relatedRecordId =
-        isDefined(newValue) && typeof newValue === 'object' && 'id' in newValue
-          ? (newValue.id as string)
-          : null;
-
-      onChange(relatedRecordId);
-
-      return;
-    }
-
-    onChange((newValue ?? null) as JsonValue);
-  };
-
-  const applyAndClose: FieldInputEvent = ({ newValue, skipPersist }) => {
-    if (skipPersist !== true) {
-      applyValue(newValue);
+  const applyAndClose: FieldInputEvent = ({
+    newValue,
+    skipPersist = false,
+  }) => {
+    if (!skipPersist) {
+      onChange(newValue ?? null);
     }
 
     closeEditMode();
@@ -110,24 +95,24 @@ export const AiChatApprovalRecordChangeInlineValue = ({
 
   const handleSubmit: FieldInputEvent = ({
     newValue,
-    skipPersist,
-    skipClose,
+    skipPersist = false,
+    skipClose = false,
   }) => {
-    if (skipPersist !== true) {
-      applyValue(newValue);
+    if (!skipPersist) {
+      onChange(newValue ?? null);
     }
 
-    if (skipClose !== true) {
+    if (!skipClose) {
       closeEditMode();
     }
   };
 
   const handleClickOutside: FieldInputClickOutsideEvent = ({
     newValue,
-    skipPersist,
+    skipPersist = false,
   }) => {
-    if (skipPersist !== true) {
-      applyValue(newValue);
+    if (!skipPersist) {
+      onChange(newValue ?? null);
     }
 
     closeEditMode();
@@ -153,7 +138,11 @@ export const AiChatApprovalRecordChangeInlineValue = ({
             onCloseEditMode: closeEditMode,
           }}
         >
-          <StyledAnchor id={instanceId}>
+          <StyledAnchor
+            id={instanceId}
+            onFocus={(event) => event.stopPropagation()}
+            onBlur={(event) => event.stopPropagation()}
+          >
             <AiChatApprovalEditableValueButton
               ariaLabel={ariaLabel}
               EditIcon={EditIcon}

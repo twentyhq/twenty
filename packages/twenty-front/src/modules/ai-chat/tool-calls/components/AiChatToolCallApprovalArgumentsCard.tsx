@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconTool } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
-import { type JsonValue } from 'type-fest';
 
 import { ACTION_TOOL_APPROVE_LABELS } from '@/ai/constants/ActionToolApproveLabels';
 import { AiChatToolCallApprovalArgumentsEditor } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsEditor';
@@ -64,7 +63,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     ? getIcon(objectIconName)
     : IconTool;
 
-  const handleRecordFieldChange = (fieldName: string, value: JsonValue) => {
+  const handleRecordFieldChange = (fieldName: string, value: unknown) => {
     setToolArguments((previousArguments) => ({
       ...previousArguments,
       [fieldName]: value,

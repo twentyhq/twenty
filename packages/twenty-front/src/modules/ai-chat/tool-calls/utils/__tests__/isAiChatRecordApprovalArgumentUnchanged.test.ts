@@ -4,12 +4,16 @@ import { isAiChatRecordApprovalArgumentUnchanged } from '@/ai-chat/tool-calls/ut
 const buildUpdateProposal = (
   proposedArguments: Record<string, unknown>,
   currentValues?: Record<string, unknown>,
-) =>
-  ({
-    template: 'recordUpdate',
-    arguments: proposedArguments,
-    currentValues,
-  }) as AiChatPendingRecordApproval['proposal'];
+): AiChatPendingRecordApproval['proposal'] => ({
+  toolName: 'update_company',
+  toolLabel: 'Update company',
+  summary: 'Update the company',
+  template: 'recordUpdate',
+  objectNameSingular: 'company',
+  recordId: 'company-id',
+  arguments: proposedArguments,
+  currentValues,
+});
 
 describe('isAiChatRecordApprovalArgumentUnchanged', () => {
   it('is true when the proposed value equals the current value', () => {

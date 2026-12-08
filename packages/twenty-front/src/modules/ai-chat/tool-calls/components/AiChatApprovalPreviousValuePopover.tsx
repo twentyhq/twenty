@@ -17,6 +17,18 @@ const StyledHoverTarget = styled.span`
   &[data-static] > * {
     pointer-events: none;
   }
+
+  &[data-static] a {
+    pointer-events: auto;
+  }
+
+  &[data-fill] {
+    align-self: stretch;
+    flex: 1;
+    justify-content: inherit;
+    margin: 0 calc(-1 * ${themeCssVariables.spacing[2]});
+    padding: 0 ${themeCssVariables.spacing[2]};
+  }
 `;
 
 const StyledPopupContent = styled.div`
@@ -52,6 +64,7 @@ type AiChatApprovalPreviousValuePopoverProps = {
   isPreviousValueEmpty?: boolean;
   isSuppressed?: boolean;
   fullValue?: ReactNode;
+  isFillingContainer?: boolean;
   children: ReactNode;
 };
 
@@ -60,6 +73,7 @@ export const AiChatApprovalPreviousValuePopover = ({
   isPreviousValueEmpty = false,
   isSuppressed = false,
   fullValue,
+  isFillingContainer = false,
   children,
 }: AiChatApprovalPreviousValuePopoverProps) => {
   const { t } = useLingui();
@@ -68,10 +82,8 @@ export const AiChatApprovalPreviousValuePopover = ({
   const [isValueTruncated, setIsValueTruncated] = useState(false);
   const hasFullValue = isDefined(fullValue);
 
-  const handleOpenChange = (open: boolean, reason: string) => {
-    const isOpening = open && reason === 'trigger-hover';
-
-    if (isOpening && hasFullValue && isDefined(hoverTargetRef.current)) {
+  const show = () => {
+    if (hasFullValue && isDefined(hoverTargetRef.current)) {
       setIsValueTruncated(
         [
           hoverTargetRef.current,
@@ -80,8 +92,10 @@ export const AiChatApprovalPreviousValuePopover = ({
       );
     }
 
-    setIsShown(isOpening);
+    setIsShown(true);
   };
+
+  const hide = () => setIsShown(false);
 
   return (
     <>
@@ -91,7 +105,7 @@ export const AiChatApprovalPreviousValuePopover = ({
       <Popover.Root
         open={isShown && !isSuppressed}
         onOpenChange={(open, eventDetails) =>
-          handleOpenChange(open, eventDetails.reason)
+          open && eventDetails.reason === 'trigger-hover' ? show() : hide()
         }
       >
         <Popover.Trigger
@@ -101,6 +115,13 @@ export const AiChatApprovalPreviousValuePopover = ({
             <StyledHoverTarget
               ref={hoverTargetRef}
               data-static={hasFullValue ? '' : undefined}
+              data-fill={isFillingContainer ? '' : undefined}
+              onFocus={(event) => {
+                if (event.target.matches(':focus-visible')) {
+                  show();
+                }
+              }}
+              onBlur={hide}
             />
           }
         >

@@ -162,19 +162,23 @@ export const AiChatRecordApprovalReview = ({
               fieldValue: proposal.currentValues?.[columnId],
             });
 
+          const proposedValue = isDefined(value) ? (
+            <AiChatToolCallApprovalFieldDisplay
+              objectNameSingular={objectNameSingular}
+              recordId={toolCallId}
+              fieldDefinition={fieldDefinition}
+            />
+          ) : (
+            <AiChatApprovalEmptyValue />
+          );
+
+          if (!isDefined(proposedRecordId)) {
+            return { value: proposedValue };
+          }
+
           return {
-            value: isDefined(value) ? (
-              <AiChatToolCallApprovalFieldDisplay
-                objectNameSingular={objectNameSingular}
-                recordId={toolCallId}
-                fieldDefinition={fieldDefinition}
-              />
-            ) : (
-              <AiChatApprovalEmptyValue />
-            ),
-            previousValue: !isDefined(
-              proposedRecordId,
-            ) ? undefined : isPreviousValueEmpty ? (
+            value: proposedValue,
+            previousValue: isPreviousValueEmpty ? (
               <AiChatApprovalEmptyValue />
             ) : (
               <AiChatToolCallApprovalFieldDisplay
@@ -184,12 +188,10 @@ export const AiChatRecordApprovalReview = ({
               />
             ),
             isPreviousValueEmpty,
-            isChanged:
-              isDefined(proposedRecordId) &&
-              !isAiChatRecordApprovalArgumentUnchanged({
-                proposal,
-                argumentName: columnId,
-              }),
+            isChanged: !isAiChatRecordApprovalArgumentUnchanged({
+              proposal,
+              argumentName: columnId,
+            }),
           };
         }}
       />

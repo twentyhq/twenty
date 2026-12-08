@@ -4,8 +4,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
-import { AiChatApprovalPreviousValuePopover } from '@/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover';
+import { AiChatApprovalRecordReviewCellValue } from '@/ai-chat/tool-calls/components/AiChatApprovalRecordReviewCellValue';
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
 import { type AiChatApprovalReviewCell } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCell';
 import { type AiChatApprovalReviewColumn } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewColumn';
@@ -97,15 +96,6 @@ const StyledValue = styled.div`
   gap: ${themeCssVariables.spacing[1]};
   justify-content: inherit;
   min-width: 0;
-
-  > [aria-haspopup] {
-    align-items: center;
-    align-self: stretch;
-    flex: 1;
-    justify-content: inherit;
-    margin: 0 calc(-1 * ${themeCssVariables.spacing[2]});
-    padding: 0 ${themeCssVariables.spacing[2]};
-  }
 `;
 
 const StyledEmptyCell = styled.td`
@@ -229,9 +219,6 @@ export const AiChatApprovalRecordReview = ({
                   columnId: column.id,
                   isReadOnly,
                 });
-                const hasPreviousValue =
-                  cell.isChanged && isDefined(cell.previousValue);
-
                 return (
                   <StyledCell key={column.id}>
                     <StyledCellContent alignment={column.align}>
@@ -251,22 +238,7 @@ export const AiChatApprovalRecordReview = ({
                         </StyledSelectionControl>
                       )}
                       <StyledValue>
-                        {hasPreviousValue ? (
-                          <AiChatApprovalPreviousValuePopover
-                            previousValue={cell.previousValue}
-                            isPreviousValueEmpty={cell.isPreviousValueEmpty}
-                            fullValue={cell.value}
-                          >
-                            {cell.isPreviousValueEmpty !== true && (
-                              <AiChatApprovalInlinePreviousValue>
-                                {cell.previousValue}
-                              </AiChatApprovalInlinePreviousValue>
-                            )}
-                            {cell.value}
-                          </AiChatApprovalPreviousValuePopover>
-                        ) : (
-                          cell.value
-                        )}
+                        <AiChatApprovalRecordReviewCellValue cell={cell} />
                       </StyledValue>
                     </StyledCellContent>
                   </StyledCell>
