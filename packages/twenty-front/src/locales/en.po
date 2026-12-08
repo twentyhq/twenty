@@ -1096,11 +1096,6 @@ msgstr "{label} (deprecated)"
 msgid "{label}, {statusLabel}"
 msgstr "{label}, {statusLabel}"
 
-#. js-lingui-id: g4xrfh
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "{label}, {unreadOpenThreadCount} unread"
-msgstr "{label}, {unreadOpenThreadCount} unread"
-
 #. js-lingui-id: B+e4L5
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
@@ -1500,15 +1495,15 @@ msgstr "{storedToolName} (not available to you)"
 msgid "{tabLabel} tab actions"
 msgstr "{tabLabel} tab actions"
 
-#. js-lingui-id: VfeUjs
+#. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, needs your input"
-msgstr "{tabName}, needs your input"
+msgid "{tabName}, has updates"
+msgstr "{tabName}, has updates"
 
-#. js-lingui-id: REc4fO
+#. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, unread"
-msgstr "{tabName}, unread"
+msgid "{tabName}, needs your attention"
+msgstr "{tabName}, needs your attention"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -2326,7 +2321,6 @@ msgstr "Actor"
 
 #. js-lingui-id: m16xKo
 #: src/modules/navigation-menu-item/display/sections/favorites/components/FavoritesSection.tsx
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionHeaderAddDropdown.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
@@ -3395,7 +3389,6 @@ msgstr "Aggregates related records, so it is always updated in the background"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
-#: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
@@ -4028,11 +4021,6 @@ msgstr "alphabetical"
 #: src/modules/object-record/record-group/constants/RecordGroupSortLabels.ts
 msgid "Alphabetical"
 msgstr "Alphabetical"
-
-#. js-lingui-id: evXcqr
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem.tsx
-msgid "Already in sidebar"
-msgstr "Already in sidebar"
 
 #. js-lingui-id: CaKZeT
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem.tsx
@@ -4891,7 +4879,6 @@ msgstr "Ask a workspace admin to add a sender."
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
-#: src/modules/validation-rules/components/SettingsValidationRuleAskAiButton.tsx
 msgid "Ask AI"
 msgstr "Ask AI"
 
@@ -8417,11 +8404,6 @@ msgstr "Conversation list"
 msgid "Conversation title"
 msgstr "Conversation title"
 
-#. js-lingui-id: EnJuK0
-#: src/modules/inbox/components/MobileHomeInboxSection.tsx
-msgid "Conversations"
-msgstr "Conversations"
-
 #. js-lingui-id: gM204O
 #: src/modules/inbox/components/InboxPageListPane.tsx
 msgid "Conversations in this channel will appear here."
@@ -9820,11 +9802,6 @@ msgstr "customer_satisfaction"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 msgid "Customise the fields available in the {objectLabelSingular} views and their display order in the {objectLabelSingular} detail view and menus."
 msgstr "Customise the fields available in the {objectLabelSingular} views and their display order in the {objectLabelSingular} detail view and menus."
-
-#. js-lingui-id: 5GgtFa
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Customizable sidebar"
-msgstr "Customizable sidebar"
 
 #. js-lingui-id: rdArre
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
@@ -11972,11 +11949,6 @@ msgstr "Edit matching {objectLabelPlural}"
 #: src/modules/ai-chat/messages/components/AiChatMessageActions.tsx
 msgid "Edit message"
 msgstr "Edit message"
-
-#. js-lingui-id: PWLkwC
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSection.tsx
-msgid "Edit navigation"
-msgstr "Edit navigation"
 
 #. js-lingui-id: IaSCqp
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -15981,6 +15953,11 @@ msgstr "Has Processed All Items"
 msgid "Has Timed Out"
 msgstr "Has Timed Out"
 
+#. js-lingui-id: AJLzdl
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Has updates"
+msgstr "Has updates"
+
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
@@ -16136,7 +16113,6 @@ msgstr "Hexagon"
 
 #. js-lingui-id: D+zLDD
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupsContent.tsx
@@ -16866,8 +16842,6 @@ msgstr "Inactive Skill Options"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
-#: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
-#: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 msgid "Inbox"
 msgstr "Inbox"
 
@@ -20662,6 +20636,11 @@ msgstr "Needs a Select field"
 msgid "Needs input"
 msgstr "Needs input"
 
+#. js-lingui-id: DQruXP
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Needs your attention"
+msgstr "Needs your attention"
+
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
@@ -23497,11 +23476,6 @@ msgstr "Organization License"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Organization license activated successfully"
 msgstr "Organization license activated successfully"
-
-#. js-lingui-id: 50DOI7
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Organize the sidebar in tabs and sections, including built-in sections for favorites, chats and agents, and customize it in place."
-msgstr "Organize the sidebar in tabs and sections, including built-in sections for favorites, chats and agents, and customize it in place."
 
 #. js-lingui-id: G5RhpL
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -27386,7 +27360,6 @@ msgstr "SDK"
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
-#: src/modules/navigation/components/NavigationDrawerHeader.tsx
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata.ts
@@ -28917,7 +28890,6 @@ msgstr "Setting up your <0>database</0>..."
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
-#: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -34908,6 +34880,11 @@ msgstr "View type"
 msgid "View types"
 msgstr "View types"
 
+#. js-lingui-id: kfg0mb
+#: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
+msgid "View unavailable"
+msgstr "View unavailable"
+
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
 msgid "View update options"
@@ -35836,7 +35813,6 @@ msgstr "Working hours start"
 
 #. js-lingui-id: pmUArF
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSection.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

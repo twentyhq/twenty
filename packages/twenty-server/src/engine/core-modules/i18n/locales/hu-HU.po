@@ -77,6 +77,12 @@ msgstr "A(z) {0} egy egy-sok vagy sok-egy relációs mező kell, hogy legyen."
 msgid "{0} must be a one-to-many relation field."
 msgstr "A(z) {0} egy egy-sok relációs mező kell, hogy legyen."
 
+#. js-lingui-id: eGJhle
+#. placeholder {0}: targetObject.labelPlural
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "{0} Table"
+msgstr ""
+
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-grants-no-disabled-action.util.ts
@@ -198,7 +204,7 @@ msgstr "Naptári esemény célpontja"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A call target"
-msgstr ""
+msgstr "Egy hívás célja"
 
 #. js-lingui-id: K4qBJM
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
@@ -240,7 +246,7 @@ msgstr "Az oszlop neve nem lehet üres"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "A command menu item cannot target both an object and a native page"
-msgstr ""
+msgstr "Egy parancsmenüelem nem célozhat egyszerre objektumot és natív oldalt"
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -566,7 +572,7 @@ msgstr "Személy tagsága egy listában"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A phone call"
-msgstr ""
+msgstr "Egy telefonhívás"
 
 #. js-lingui-id: T6Bc2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -1107,6 +1113,12 @@ msgctxt "fieldMetadata.description"
 msgid "Address of the company"
 msgstr "A cég címe"
 
+#. js-lingui-id: OlifU4
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Admin Panel"
+msgstr "Adminisztrációs Panel"
+
 #. js-lingui-id: /fcRNd
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1294,6 +1306,12 @@ msgstr "Ügynöki fordulók"
 msgid "Agent with name \"{name}\" already exists"
 msgstr "A \"{name}\" nevű ügynök már létezik"
 
+#. js-lingui-id: At8z/i
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Agents"
+msgstr "Ügynökök"
+
 #. js-lingui-id: 6KWIu6
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1325,6 +1343,12 @@ msgstr "Az összesítési művelet kötelező a(z) \"{widgetTitle}\" grafikon wi
 msgctxt "objectMetadata.description"
 msgid "Aggregated / filtered event to be displayed on the timeline"
 msgstr "Az idővonalon megjelenítendő összesített / szűrt esemény"
+
+#. js-lingui-id: mMu0QB
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "AI"
+msgstr "MI"
 
 #. js-lingui-id: 9cFndZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1671,13 +1695,13 @@ msgstr "Egy másik idővonal-tevékenységtípus már kezeli ezt a művelet-, ob
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered"
-msgstr ""
+msgstr "Megválaszolt"
 
 #. js-lingui-id: DCABhP
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered At"
-msgstr ""
+msgstr "Megválaszolás időpontja"
 
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -1890,11 +1914,23 @@ msgstr "A jóváhagyott hozzáférési tartomány már ellenőrizve van"
 msgid "Approved access domain not found."
 msgstr "Jóváhagyott hozzáférési tartomány nem található."
 
+#. js-lingui-id: sTEeZ6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Apps"
+msgstr "Alkalmazások"
+
 #. js-lingui-id: zMMTZj
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Apps"
 msgstr "Alkalmazások"
+
+#. js-lingui-id: 7B2LmF
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Apps preferences"
+msgstr "Alkalmazásbeállítások"
 
 #. js-lingui-id: 8tmqLx
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2200,7 +2236,7 @@ msgstr "Automatizációk"
 #. js-lingui-id: GdiwLS
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "Az availabilityNativePageKey és az availabilityCoreObjectName értékének egyeznie kell. Az availabilityCoreObjectName elavult, helyette az availabilityNativePageKey használatos."
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -2245,6 +2281,12 @@ msgstr "Egy adatbázis-eseményindító kötegelt módjának true vagy false ér
 msgctxt "fieldMetadata.label"
 msgid "Bcc"
 msgstr "Bcc"
+
+#. js-lingui-id: pL4ADK
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Billing"
+msgstr "Számlázás"
 
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2448,7 +2490,7 @@ msgstr "Üzleti"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Busy"
-msgstr ""
+msgstr "Foglalt"
 
 #. js-lingui-id: Q6cUtT
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-opportunity-views.util.ts
@@ -2787,7 +2829,7 @@ msgstr "A naptárnézetnek rendelkeznie kell egy naptárelrendezéssel"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call"
-msgstr ""
+msgstr "Hívás"
 
 #. js-lingui-id: ixk8Zn
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
@@ -2795,63 +2837,63 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call"
-msgstr ""
+msgstr "Hívás"
 
 #. js-lingui-id: JINXib
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call"
-msgstr ""
+msgstr "Hívás"
 
 #. js-lingui-id: RrCWgd
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call participant"
-msgstr ""
+msgstr "Hívás résztvevője"
 
 #. js-lingui-id: QrhDjs
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participant record position"
-msgstr ""
+msgstr "Hívásrésztvevő rekord pozíciója"
 
 #. js-lingui-id: 1tneUz
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "Hívás résztvevői"
 
 #. js-lingui-id: LKeSb1
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "Hívás résztvevői"
 
 #. js-lingui-id: V8YUjV
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call participants"
-msgstr ""
+msgstr "Hívás résztvevői"
 
 #. js-lingui-id: WRvaE8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call Participants"
-msgstr ""
+msgstr "Hívás résztvevői"
 
 #. js-lingui-id: +yrJ3v
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call Participants"
-msgstr ""
+msgstr "Hívás résztvevői"
 
 #. js-lingui-id: 944vjB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call record position"
-msgstr ""
+msgstr "Hívás rekord pozíciója"
 
 #. js-lingui-id: WwTvrh
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2906,37 +2948,37 @@ msgstr "Hívás kérve"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call Target"
-msgstr ""
+msgstr "Hívás célpontja"
 
 #. js-lingui-id: +opq6B
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call target call"
-msgstr ""
+msgstr "A hívási célhoz tartozó hívás"
 
 #. js-lingui-id: 7SFwlW
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call targets"
-msgstr ""
+msgstr "Hívás célpontjai"
 
 #. js-lingui-id: jkOFh6
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call Targets"
-msgstr ""
+msgstr "Hívás célpontjai"
 
 #. js-lingui-id: 8ismp2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call title"
-msgstr ""
+msgstr "Hívás címe"
 
 #. js-lingui-id: ISpAPQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Callback requested"
-msgstr ""
+msgstr "Visszahívás kérése"
 
 #. js-lingui-id: tG+ioN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
@@ -2944,31 +2986,31 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Calls"
-msgstr ""
+msgstr "Hívások"
 
 #. js-lingui-id: QnM0PE
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Calls"
-msgstr ""
+msgstr "Hívások"
 
 #. js-lingui-id: 2eZ+0S
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the company"
-msgstr ""
+msgstr "A céghez kapcsolódó hívások"
 
 #. js-lingui-id: jzO1P+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the contact"
-msgstr ""
+msgstr "A kapcsolathoz kapcsolódó hívások"
 
 #. js-lingui-id: vqe7bB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the opportunity"
-msgstr ""
+msgstr "A lehetőséghez kapcsolódó hívások"
 
 #. js-lingui-id: swt/ln
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3104,6 +3146,11 @@ msgstr "Rendszerobjektumokhoz nem adhatók engedélyek."
 #: src/engine/api/graphql/workspace-query-runner/workspace-query-runner.exception.ts
 msgid "Cannot complete operation due to related records."
 msgstr "A művelet nem fejezhető be kapcsolódó rekordok miatt."
+
+#. js-lingui-id: RITFxu
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
+msgstr ""
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -3704,6 +3751,12 @@ msgstr "Ugyanazzal az univerzális azonosítóval rendelkező parancsmenüelem m
 msgctxt "fieldMetadata.label"
 msgid "Commas and dot"
 msgstr "Vesszők és pont"
+
+#. js-lingui-id: 9Alb5j
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Community"
+msgstr "Közösség"
 
 #. js-lingui-id: snetsR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4693,6 +4746,12 @@ msgctxt "skill.label"
 msgid "Data Manipulation"
 msgstr "Adatkezelés"
 
+#. js-lingui-id: VrnA2t
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Data Model"
+msgstr "Adatmodell"
+
 #. js-lingui-id: zU5mL2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -5161,6 +5220,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Destroy"
 msgstr "Megsemmisítés"
 
+#. js-lingui-id: JykNB7
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Developers"
+msgstr "Fejlesztők"
+
 #. js-lingui-id: oh1JzR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -5264,6 +5329,12 @@ msgstr "A tartomány már nyilvános tartományként van regisztrálva."
 msgctxt "fieldMetadata.label"
 msgid "Domain Name"
 msgstr "Domain név"
+
+#. js-lingui-id: kPXusq
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Domains"
+msgstr "Domainek"
 
 #. js-lingui-id: Vhbzaf
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5975,6 +6046,12 @@ msgstr "Végrehajtotta"
 msgid "Expected the same constraint fields to be used consistently across all operations for {connectFieldName}."
 msgstr "Elvárt, hogy ugyanazokat a megszorítási mezőket következetesen használják az összes művelet során a(z) {connectFieldName} esetében."
 
+#. js-lingui-id: Lb5ElN
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Experience"
+msgstr "Élmény"
+
 #. js-lingui-id: Xu8Qin
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -6015,7 +6092,7 @@ msgstr "Külső botazonosító"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "External ID"
-msgstr ""
+msgstr "Külső azonosító"
 
 #. js-lingui-id: UUFPvo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -6988,6 +7065,12 @@ msgstr "A függvények nem futtathatók, amíg a munkaterület fel van függeszt
 msgid "General"
 msgstr "Általános"
 
+#. js-lingui-id: Dsrf/m
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "General"
+msgstr "Általános"
+
 #. js-lingui-id: xCHHEH
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -7030,114 +7113,6 @@ msgstr "A GIN indexek többválasztós, tömb, JSON és keresővektor-oszlopokon
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "GitHub authentication failed. Try connecting your GitHub account again."
 msgstr "A GitHub-hitelesítés sikertelen. Próbálja meg újra csatlakoztatni a GitHub-fiókját."
-
-#. js-lingui-id: crn/PJ
-#: src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-universal-flat-command-menu-item.util.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to {objectLabelPlural}"
-msgstr "Ugrás a(z) {objectLabelPlural} oldalára"
-
-#. js-lingui-id: RQG1+p
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Admin Panel"
-msgstr "Ugrás az Adminisztrációs panelre"
-
-#. js-lingui-id: zPVvLp
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Agents"
-msgstr "Ugrás az ügynökökhöz"
-
-#. js-lingui-id: EiL/A6
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to AI"
-msgstr "Ugrás az AI-hoz"
-
-#. js-lingui-id: OVO+nS
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Apps"
-msgstr "Ugrás az Alkalmazásokhoz"
-
-#. js-lingui-id: TndVqR
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Apps preferences"
-msgstr "Ugrás az alkalmazásbeállításokhoz"
-
-#. js-lingui-id: zsFm1q
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Billing"
-msgstr "Ugrás a számlázáshoz"
-
-#. js-lingui-id: xk8nZG
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Community"
-msgstr "Ugrás a közösséghez"
-
-#. js-lingui-id: TMv4vU
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Data Model"
-msgstr "Ugrás az adatmodellhez"
-
-#. js-lingui-id: nvVoDQ
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Developers"
-msgstr "Ugrás a fejlesztőkhöz"
-
-#. js-lingui-id: YTMzOA
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Domains"
-msgstr "Ugrás a domainekhez"
-
-#. js-lingui-id: 8V43iD
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Experience"
-msgstr "Ugrás az élményhez"
-
-#. js-lingui-id: YA1mxo
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to General"
-msgstr "Ugrás az általános beállításokhoz"
-
-#. js-lingui-id: bSctn/
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Members"
-msgstr "Ugrás a tagokhoz"
-
-#. js-lingui-id: F15zBM
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Roles"
-msgstr "Ugrás a szerepkörökhöz"
-
-#. js-lingui-id: R1fbZB
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Security"
-msgstr "Ugrás a biztonsághoz"
-
-#. js-lingui-id: Rrvufq
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Settings"
-msgstr "Ugrás a beállításokhoz"
-
-#. js-lingui-id: 7rUSjX
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Workflows"
-msgstr "Munkafolyamatokhoz"
 
 #. js-lingui-id: cvJ2e6
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -7433,7 +7408,7 @@ msgstr "Folyamatban"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Inbound"
-msgstr ""
+msgstr "Bejövő"
 
 #. js-lingui-id: V5c2LO
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -7550,7 +7525,7 @@ msgstr "Az a telepített forrásalkalmazás, amely ezt a felvételt kezeli vagy 
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Installed source app that wrote this call"
-msgstr ""
+msgstr "Az a telepített forrásalkalmazás, amely létrehozta ezt a hívást"
 
 #. js-lingui-id: 9sx+WQ
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7571,7 +7546,7 @@ msgstr "Elégtelen jogosultság."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Interested"
-msgstr ""
+msgstr "Érdekli"
 
 #. js-lingui-id: dE2rg+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -8654,10 +8629,10 @@ msgstr "Szervező"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "Az IS_CONFIG_VARIABLES_IN_DB_ENABLED értéke false az Ön szerverén. Kérjük, adja hozzá az ENTERPRISE_KEY változót manuálisan a .env fájlhoz."
 
-#. js-lingui-id: mfS1Mr
+#. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member of this workspace."
-msgstr "Csak a munkaterület egy másik tagjával osztható meg."
+msgid "It can only be shared with another member or a role of this workspace."
+msgstr ""
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -9397,7 +9372,7 @@ msgstr "Megbeszélés"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Meeting booked"
-msgstr ""
+msgstr "Találkozó lefoglalva"
 
 #. js-lingui-id: 1+VlC9
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -9416,6 +9391,12 @@ msgstr "A naptári eseményből származó találkozó címe"
 msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "Tagmezők értékei"
+
+#. js-lingui-id: ShvN1D
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Members"
+msgstr "Tagok"
 
 #. js-lingui-id: sMsvyG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -10280,7 +10261,7 @@ msgstr "Egyetlen AI-modell sem felel meg ennek a munkaterületnek az adatvédelm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "No answer"
-msgstr ""
+msgstr "Nincs válasz"
 
 #. js-lingui-id: EFohyC
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -10449,7 +10430,7 @@ msgstr "Nem található."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Not interested"
-msgstr ""
+msgstr "Nem érdekli"
 
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11044,7 +11025,7 @@ msgstr "Csak a munkaterület egyéni alkalmazása rendelhet szerepköröket az a
 #. js-lingui-id: MD1/gU
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "Only the workspace member who created this workflow can delete it"
-msgstr ""
+msgstr "Csak a munkafolyamatot létrehozó munkaterületi tag törölheti azt"
 
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
@@ -11338,13 +11319,13 @@ msgstr "Más munkaterületek erre a munkaterületre támaszkodnak az alkalmazás
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outbound"
-msgstr ""
+msgstr "Kimenő"
 
 #. js-lingui-id: WScZTF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outcome"
-msgstr ""
+msgstr "Eredmény"
 
 #. js-lingui-id: CN5Up3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -11875,7 +11856,7 @@ msgstr "Személy rekord pozíciója"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Phone number"
-msgstr ""
+msgstr "Telefonszám"
 
 #. js-lingui-id: JrteyL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -13057,7 +13038,7 @@ msgstr "Bevétel idővonala"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Ringing"
-msgstr ""
+msgstr "Kicsengés"
 
 #. js-lingui-id: DBEHo4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
@@ -13253,6 +13234,12 @@ msgstr "Ezzel az univerzális azonosítóval rendelkező szerepcél már létezi
 msgctxt "fieldMetadata.description"
 msgid "Role whose members can belong to the group"
 msgstr "Az a szerepkör, რომლის tagjai a csoporthoz tartozhatnak"
+
+#. js-lingui-id: t3i0/I
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Roles"
+msgstr "Szerepkörök"
 
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13612,6 +13599,12 @@ msgstr "A második közvetlen üzenet tagjának azonosítója"
 msgid "Secret application variable cannot have a default value"
 msgstr "A titkos alkalmazásváltozó nem rendelkezhet alapértelmezett értékkel"
 
+#. js-lingui-id: AXabtH
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Security"
+msgstr "Biztonság"
+
 #. js-lingui-id: 0Hcw3b
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13845,6 +13838,12 @@ msgstr "Állítson be kétfaktoros hitelesítést, mielőtt más munkaterületen
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Set up two-factor authentication on your own account before generating a recovery code."
 msgstr "Helyreállítási kód generálása előtt állítsa be a kétfaktoros hitelesítést a saját fiókján."
+
+#. js-lingui-id: vJq85m
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Settings"
+msgstr "Beállítások"
 
 #. js-lingui-id: vGWuPM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14156,7 +14155,7 @@ msgstr "Forrásalkalmazás bot-/munkamenet-azonosítója, ha a forrás támogatj
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source app call id"
-msgstr ""
+msgstr "Forrásalkalmazás hívásazonosítója"
 
 #. js-lingui-id: xkRCzV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -17526,12 +17525,12 @@ msgstr "Ismeretlen"
 #. js-lingui-id: 7c/TaP
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "Ismeretlen availabilityCoreObjectName. Elavult, használja az availabilityNativePageKey értéket."
 
 #. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
-msgstr ""
+msgstr "Ismeretlen availabilityNativePageKey: {availabilityNativePageKey}"
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17551,7 +17550,7 @@ msgstr "Ismeretlen képletkiértékelés: használja a QUERY_TIME, WRITE_TIME va
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown native page for this command menu item"
-msgstr ""
+msgstr "Ismeretlen natív oldal ehhez a parancsmenü-menüponthoz"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -18561,7 +18560,7 @@ msgstr "A láthatósági korlátozások csak egy mezőket tartalmazó widget né
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Voicemail"
-msgstr ""
+msgstr "Hangposta"
 
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
@@ -18741,13 +18740,13 @@ msgstr "Üdvözöljük a Twenty-ben: Kérjük, erősítse meg e-mail-címét"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What happened on the line"
-msgstr ""
+msgstr "Mi történt a hívás során"
 
 #. js-lingui-id: rYtxP3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What the call achieved"
-msgstr ""
+msgstr "Amit a hívás elért"
 
 #. js-lingui-id: lKboI8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18777,19 +18776,19 @@ msgstr "Amikor a csatornájában elnémított beszélgetésszál visszatér oda"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call ended"
-msgstr ""
+msgstr "Mikor ért véget a hívás"
 
 #. js-lingui-id: TvMGyD
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call started"
-msgstr ""
+msgstr "Mikor kezdődött a hívás"
 
 #. js-lingui-id: EacvXj
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call was picked up"
-msgstr ""
+msgstr "Mikor fogadták a hívást"
 
 #. js-lingui-id: ofdfh5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18861,7 +18860,7 @@ msgstr "Részt vesz-e az asszisztens ebben a beszélgetésben"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the call was received or placed"
-msgstr ""
+msgstr "A hívás bejövő vagy kimenő volt-e"
 
 #. js-lingui-id: shMrkl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -19216,6 +19215,12 @@ msgstr "A másolandó munkafolyamat-verzió nem található"
 msgctxt "fieldMetadata.label"
 msgid "WorkflowRun"
 msgstr "WorkflowRun"
+
+#. js-lingui-id: 22QoJD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflows"
+msgstr "Munkafolyamatok"
 
 #. js-lingui-id: RWPUPQ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19576,7 +19581,7 @@ msgstr "Helytelen fájlkiterjesztés."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Wrong number"
-msgstr ""
+msgstr "Téves szám"
 
 #. js-lingui-id: RksBK0
 #: src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util.ts

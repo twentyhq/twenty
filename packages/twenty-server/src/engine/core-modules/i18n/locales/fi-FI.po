@@ -77,6 +77,12 @@ msgstr "{0}:n on oltava yksi-moneen- tai moni-yhteen-relaatiokenttä."
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0}:n on oltava yksi-moneen-relaatiokenttä."
 
+#. js-lingui-id: eGJhle
+#. placeholder {0}: targetObject.labelPlural
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "{0} Table"
+msgstr ""
+
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-grants-no-disabled-action.util.ts
@@ -198,7 +204,7 @@ msgstr "Kalenteritapahtuman kohde"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A call target"
-msgstr ""
+msgstr "Puhelun kohde"
 
 #. js-lingui-id: K4qBJM
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
@@ -240,7 +246,7 @@ msgstr "Sarakkeen nimi ei saa olla tyhjä"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "A command menu item cannot target both an object and a native page"
-msgstr ""
+msgstr "Komennon valikkokohde ei voi kohdistua sekä objektiin että natiiviin sivuun"
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -566,7 +572,7 @@ msgstr "Henkilön jäsenyys listassa"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A phone call"
-msgstr ""
+msgstr "Puhelu"
 
 #. js-lingui-id: T6Bc2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -1107,6 +1113,12 @@ msgctxt "fieldMetadata.description"
 msgid "Address of the company"
 msgstr "Yrityksen osoite"
 
+#. js-lingui-id: OlifU4
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Admin Panel"
+msgstr "Ylläpitopaneeli"
+
 #. js-lingui-id: /fcRNd
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1294,6 +1306,12 @@ msgstr "Agentin vuorot"
 msgid "Agent with name \"{name}\" already exists"
 msgstr "Agentti nimellä \"{name}\" on jo olemassa"
 
+#. js-lingui-id: At8z/i
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Agents"
+msgstr "Agentit"
+
 #. js-lingui-id: 6KWIu6
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1325,6 +1343,12 @@ msgstr "Kaavio-widget \"{widgetTitle}\" edellyttää koontioperaatiota"
 msgctxt "objectMetadata.description"
 msgid "Aggregated / filtered event to be displayed on the timeline"
 msgstr "Aikajanalla näytettävä koottu / suodatettu tapahtuma"
+
+#. js-lingui-id: mMu0QB
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "AI"
+msgstr "AI"
 
 #. js-lingui-id: 9cFndZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1671,13 +1695,13 @@ msgstr "Toinen aikajanatoimintotyyppi käsittelee jo tämän toiminnon, objektin
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered"
-msgstr ""
+msgstr "Vastatut"
 
 #. js-lingui-id: DCABhP
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered At"
-msgstr ""
+msgstr "Vastattu klo"
 
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -1890,11 +1914,23 @@ msgstr "Hyväksytty pääsytunnus on jo vahvistettu"
 msgid "Approved access domain not found."
 msgstr "Hyväksyttyä käyttöaluetta ei löytynyt."
 
+#. js-lingui-id: sTEeZ6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Apps"
+msgstr "Sovellukset"
+
 #. js-lingui-id: zMMTZj
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Apps"
 msgstr "Sovellukset"
+
+#. js-lingui-id: 7B2LmF
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Apps preferences"
+msgstr "Sovellusten asetukset"
 
 #. js-lingui-id: 8tmqLx
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2200,7 +2236,7 @@ msgstr "Automaatiot"
 #. js-lingui-id: GdiwLS
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "availabilityNativePageKey- ja availabilityCoreObjectName-arvojen on vastattava toisiaan. availabilityCoreObjectName on vanhentunut, käytä availabilityNativePageKey-arvoa."
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -2245,6 +2281,12 @@ msgstr "Tietokantatapahtuman laukaisimen erätilan on oltava true tai false"
 msgctxt "fieldMetadata.label"
 msgid "Bcc"
 msgstr "Piilokopio"
+
+#. js-lingui-id: pL4ADK
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Billing"
+msgstr "Laskutus"
 
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2448,7 +2490,7 @@ msgstr "Liiketoiminta"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Busy"
-msgstr ""
+msgstr "Varattu"
 
 #. js-lingui-id: Q6cUtT
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-opportunity-views.util.ts
@@ -2787,7 +2829,7 @@ msgstr "Kalenterinäkymässä on oltava kalenteriasettelu"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call"
-msgstr ""
+msgstr "Puhelu"
 
 #. js-lingui-id: ixk8Zn
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
@@ -2795,63 +2837,63 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call"
-msgstr ""
+msgstr "Puhelu"
 
 #. js-lingui-id: JINXib
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call"
-msgstr ""
+msgstr "Puhelu"
 
 #. js-lingui-id: RrCWgd
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call participant"
-msgstr ""
+msgstr "Puhelun osallistuja"
 
 #. js-lingui-id: QrhDjs
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participant record position"
-msgstr ""
+msgstr "Puhelun osallistujan tietueen sijainti"
 
 #. js-lingui-id: 1tneUz
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "Puhelun osallistujat"
 
 #. js-lingui-id: LKeSb1
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "Puhelun osallistujat"
 
 #. js-lingui-id: V8YUjV
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call participants"
-msgstr ""
+msgstr "Puhelun osallistujat"
 
 #. js-lingui-id: WRvaE8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call Participants"
-msgstr ""
+msgstr "Puhelun osallistujat"
 
 #. js-lingui-id: +yrJ3v
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call Participants"
-msgstr ""
+msgstr "Puhelun osallistujat"
 
 #. js-lingui-id: 944vjB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call record position"
-msgstr ""
+msgstr "Puhelun tietueen sijainti"
 
 #. js-lingui-id: WwTvrh
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2906,37 +2948,37 @@ msgstr "Puhelupyyntö lähetetty"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call Target"
-msgstr ""
+msgstr "Puhelukohde"
 
 #. js-lingui-id: +opq6B
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call target call"
-msgstr ""
+msgstr "Puhelukohteen puhelu"
 
 #. js-lingui-id: 7SFwlW
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call targets"
-msgstr ""
+msgstr "Puhelukohteet"
 
 #. js-lingui-id: jkOFh6
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call Targets"
-msgstr ""
+msgstr "Puhelukohteet"
 
 #. js-lingui-id: 8ismp2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call title"
-msgstr ""
+msgstr "Puhelun otsikko"
 
 #. js-lingui-id: ISpAPQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Callback requested"
-msgstr ""
+msgstr "Takaisinsoittopyyntö"
 
 #. js-lingui-id: tG+ioN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
@@ -2944,31 +2986,31 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Calls"
-msgstr ""
+msgstr "Puhelut"
 
 #. js-lingui-id: QnM0PE
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Calls"
-msgstr ""
+msgstr "Puhelut"
 
 #. js-lingui-id: 2eZ+0S
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the company"
-msgstr ""
+msgstr "Yritykseen liittyvät puhelut"
 
 #. js-lingui-id: jzO1P+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the contact"
-msgstr ""
+msgstr "Yhteyshenkilöön liittyvät puhelut"
 
 #. js-lingui-id: vqe7bB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the opportunity"
-msgstr ""
+msgstr "Mahdollisuuteen liittyvät puhelut"
 
 #. js-lingui-id: swt/ln
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3104,6 +3146,11 @@ msgstr "Käyttöoikeuksia ei voi lisätä järjestelmäkohteisiin."
 #: src/engine/api/graphql/workspace-query-runner/workspace-query-runner.exception.ts
 msgid "Cannot complete operation due to related records."
 msgstr "Toimintoa ei voi suorittaa loppuun liittyvien tietueiden vuoksi."
+
+#. js-lingui-id: RITFxu
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
+msgstr ""
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -3704,6 +3751,12 @@ msgstr "Komentovalikon kohde, jolla on sama universaalitunniste, on jo olemassa"
 msgctxt "fieldMetadata.label"
 msgid "Commas and dot"
 msgstr "Pilkut ja piste"
+
+#. js-lingui-id: 9Alb5j
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Community"
+msgstr "Yhteisö"
 
 #. js-lingui-id: snetsR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4693,6 +4746,12 @@ msgctxt "skill.label"
 msgid "Data Manipulation"
 msgstr "Tietojen käsittely"
 
+#. js-lingui-id: VrnA2t
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Data Model"
+msgstr "Tietomalli"
+
 #. js-lingui-id: zU5mL2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -5161,6 +5220,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Destroy"
 msgstr "Tuhota"
 
+#. js-lingui-id: JykNB7
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Developers"
+msgstr "Kehittäjät"
+
 #. js-lingui-id: oh1JzR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -5264,6 +5329,12 @@ msgstr "Toimialue on jo rekisteröity julkiseksi toimialueeksi."
 msgctxt "fieldMetadata.label"
 msgid "Domain Name"
 msgstr "Verkkotunnus"
+
+#. js-lingui-id: kPXusq
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Domains"
+msgstr "Verkkotunnukset"
 
 #. js-lingui-id: Vhbzaf
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5975,6 +6046,12 @@ msgstr "Suorittanut"
 msgid "Expected the same constraint fields to be used consistently across all operations for {connectFieldName}."
 msgstr "Odotettiin, että samoja rajoitekenttiä käytetään johdonmukaisesti kaikissa toiminnoissa kohteelle {connectFieldName}."
 
+#. js-lingui-id: Lb5ElN
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Experience"
+msgstr "Kokemus"
+
 #. js-lingui-id: Xu8Qin
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -6015,7 +6092,7 @@ msgstr "Ulkoisen botin ID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "External ID"
-msgstr ""
+msgstr "Ulkoinen ID"
 
 #. js-lingui-id: UUFPvo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -6988,6 +7065,12 @@ msgstr "Funktiot eivät voi suorittaa, kun työtila on keskeytetty."
 msgid "General"
 msgstr "Yleiset"
 
+#. js-lingui-id: Dsrf/m
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "General"
+msgstr "Yleiset"
+
 #. js-lingui-id: xCHHEH
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -7030,114 +7113,6 @@ msgstr "GIN-indeksit toimivat monivalinta-, array-, JSON- ja search-vector-sarak
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "GitHub authentication failed. Try connecting your GitHub account again."
 msgstr "GitHub-todennus epäonnistui. Yritä yhdistää GitHub-tilisi uudelleen."
-
-#. js-lingui-id: crn/PJ
-#: src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-universal-flat-command-menu-item.util.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to {objectLabelPlural}"
-msgstr "Siirry kohtaan {objectLabelPlural}"
-
-#. js-lingui-id: RQG1+p
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Admin Panel"
-msgstr "Siirry hallintapaneeliin"
-
-#. js-lingui-id: zPVvLp
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Agents"
-msgstr "Siirry agentteihin"
-
-#. js-lingui-id: EiL/A6
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to AI"
-msgstr "Siirry tekoälyyn"
-
-#. js-lingui-id: OVO+nS
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Apps"
-msgstr "Siirry sovelluksiin"
-
-#. js-lingui-id: TndVqR
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Apps preferences"
-msgstr "Siirry sovellusten asetuksiin"
-
-#. js-lingui-id: zsFm1q
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Billing"
-msgstr "Siirry laskutukseen"
-
-#. js-lingui-id: xk8nZG
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Community"
-msgstr "Siirry yhteisöön"
-
-#. js-lingui-id: TMv4vU
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Data Model"
-msgstr "Siirry tietomalliin"
-
-#. js-lingui-id: nvVoDQ
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Developers"
-msgstr "Siirry kehittäjiin"
-
-#. js-lingui-id: YTMzOA
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Domains"
-msgstr "Siirry verkkotunnuksiin"
-
-#. js-lingui-id: 8V43iD
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Experience"
-msgstr "Siirry kokemukseen"
-
-#. js-lingui-id: YA1mxo
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to General"
-msgstr "Siirry yleisiin asetuksiin"
-
-#. js-lingui-id: bSctn/
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Members"
-msgstr "Siirry jäseniin"
-
-#. js-lingui-id: F15zBM
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Roles"
-msgstr "Siirry rooleihin"
-
-#. js-lingui-id: R1fbZB
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Security"
-msgstr "Siirry tietoturvaan"
-
-#. js-lingui-id: Rrvufq
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Settings"
-msgstr "Siirry asetuksiin"
-
-#. js-lingui-id: 7rUSjX
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Workflows"
-msgstr "Siirry työnkulkuihin"
 
 #. js-lingui-id: cvJ2e6
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -7433,7 +7408,7 @@ msgstr "Käynnissä"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Inbound"
-msgstr ""
+msgstr "Saapuva"
 
 #. js-lingui-id: V5c2LO
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -7550,7 +7525,7 @@ msgstr "Asennettu lähdesovellus, joka hallinnoi tai toi tämän tallenteen"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Installed source app that wrote this call"
-msgstr ""
+msgstr "Asennettu lähdesovellus, joka loi tämän puhelun"
 
 #. js-lingui-id: 9sx+WQ
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7571,7 +7546,7 @@ msgstr "Riittämättömät oikeudet."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Interested"
-msgstr ""
+msgstr "Kiinnostunut"
 
 #. js-lingui-id: dE2rg+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -8654,10 +8629,10 @@ msgstr "Onko järjestäjä"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED on palvelimellasi asetettu arvoon false. Lisää ENTERPRISE_KEY manuaalisesti tiedostoon .env."
 
-#. js-lingui-id: mfS1Mr
+#. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member of this workspace."
-msgstr "Se voidaan jakaa vain tämän työtilan toiselle jäsenelle."
+msgid "It can only be shared with another member or a role of this workspace."
+msgstr ""
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -9397,7 +9372,7 @@ msgstr "Tapaaminen"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Meeting booked"
-msgstr ""
+msgstr "Tapaaminen varattu"
 
 #. js-lingui-id: 1+VlC9
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -9416,6 +9391,12 @@ msgstr "Kokouksen otsikko kalenteritapahtumasta"
 msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "Jäsenkenttien arvot"
+
+#. js-lingui-id: ShvN1D
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Members"
+msgstr "Jäsenet"
 
 #. js-lingui-id: sMsvyG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -10280,7 +10261,7 @@ msgstr "Yksikään tekoälymalli ei täytä tämän työtilan tietosuoja-asetuks
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "No answer"
-msgstr ""
+msgstr "Ei vastausta"
 
 #. js-lingui-id: EFohyC
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -10449,7 +10430,7 @@ msgstr "Ei löytynyt."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Not interested"
-msgstr ""
+msgstr "Ei kiinnostunut"
 
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11044,7 +11025,7 @@ msgstr "Vain työtilan mukautettu sovellus voi liittää rooleja sovelluksiin"
 #. js-lingui-id: MD1/gU
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "Only the workspace member who created this workflow can delete it"
-msgstr ""
+msgstr "Vain työtilan jäsen, joka loi tämän työnkulun, voi poistaa sen"
 
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
@@ -11338,13 +11319,13 @@ msgstr "Muut työtilat ovat riippuvaisia tämän sovelluksen palvelinreitistä, 
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outbound"
-msgstr ""
+msgstr "Lähtevä"
 
 #. js-lingui-id: WScZTF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outcome"
-msgstr ""
+msgstr "Lopputulos"
 
 #. js-lingui-id: CN5Up3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -11875,7 +11856,7 @@ msgstr "Henkilötietueen tehtävänimike"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Phone number"
-msgstr ""
+msgstr "Puhelinnumero"
 
 #. js-lingui-id: JrteyL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -13057,7 +13038,7 @@ msgstr "Liikevaihdon aikajana"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Ringing"
-msgstr ""
+msgstr "Soimassa"
 
 #. js-lingui-id: DBEHo4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
@@ -13253,6 +13234,12 @@ msgstr "Tällä universaalitunnisteella oleva roolikohde on jo olemassa"
 msgctxt "fieldMetadata.description"
 msgid "Role whose members can belong to the group"
 msgstr "Rooli, jonka jäsenet voivat kuulua ryhmään"
+
+#. js-lingui-id: t3i0/I
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Roles"
+msgstr "Roolit"
 
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13612,6 +13599,12 @@ msgstr "Toisen suoraviestin jäsenen tunnus"
 msgid "Secret application variable cannot have a default value"
 msgstr "Salaisella sovellusmuuttujalla ei voi olla oletusarvoa"
 
+#. js-lingui-id: AXabtH
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Security"
+msgstr "Turvallisuus"
+
 #. js-lingui-id: 0Hcw3b
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13845,6 +13838,12 @@ msgstr "Määritä kaksivaiheinen todennus ennen kuin tekeydyt toisen työtilan 
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Set up two-factor authentication on your own account before generating a recovery code."
 msgstr "Määritä kaksivaiheinen todennus omalle tilillesi ennen palautuskoodin luomista."
+
+#. js-lingui-id: vJq85m
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Settings"
+msgstr "Asetukset"
 
 #. js-lingui-id: vGWuPM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14156,7 +14155,7 @@ msgstr "Lähdesovelluksen botin/istunnon ID, kun lähde tukee botteja"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source app call id"
-msgstr ""
+msgstr "Lähdesovelluksen puhelutunnus"
 
 #. js-lingui-id: xkRCzV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -17526,12 +17525,12 @@ msgstr "Tuntematon"
 #. js-lingui-id: 7c/TaP
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "Tuntematon availabilityCoreObjectName. Se on vanhentunut, käytä availabilityNativePageKey:tä."
 
 #. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
-msgstr ""
+msgstr "Tuntematon availabilityNativePageKey {availabilityNativePageKey}"
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17551,7 +17550,7 @@ msgstr "Tuntematon kaavan arviointi: käytä QUERY_TIME, WRITE_TIME tai STORED"
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown native page for this command menu item"
-msgstr ""
+msgstr "Tuntematon natiivisivu tälle komentovalikon valikkokohdalle"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -18561,7 +18560,7 @@ msgstr "Näkyvyysrajoituksia tuetaan vain kenttäwidgetin näkymäkentissä"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Voicemail"
-msgstr ""
+msgstr "Vastaajaviesti"
 
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
@@ -18741,13 +18740,13 @@ msgstr "Tervetuloa Twentyyn: Vahvista sähköpostisi"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What happened on the line"
-msgstr ""
+msgstr "Mitä puhelussa tapahtui"
 
 #. js-lingui-id: rYtxP3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What the call achieved"
-msgstr ""
+msgstr "Mitä puhelulla saavutettiin"
 
 #. js-lingui-id: lKboI8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18777,19 +18776,19 @@ msgstr "Kun kanavassaan torkutettu keskusteluketju palaa siihen"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call ended"
-msgstr ""
+msgstr "Milloin puhelu päättyi"
 
 #. js-lingui-id: TvMGyD
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call started"
-msgstr ""
+msgstr "Milloin puhelu alkoi"
 
 #. js-lingui-id: EacvXj
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call was picked up"
-msgstr ""
+msgstr "Milloin puheluun vastattiin"
 
 #. js-lingui-id: ofdfh5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18861,7 +18860,7 @@ msgstr "Osallistuuko avustaja tähän keskusteluun"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the call was received or placed"
-msgstr ""
+msgstr "Onko puhelu vastaanotettu vai soitettu"
 
 #. js-lingui-id: shMrkl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -19216,6 +19215,12 @@ msgstr "Kopioitavaa työnkulkuversiota ei löytynyt"
 msgctxt "fieldMetadata.label"
 msgid "WorkflowRun"
 msgstr "WorkflowRun"
+
+#. js-lingui-id: 22QoJD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflows"
+msgstr "Työnkulut"
 
 #. js-lingui-id: RWPUPQ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19576,7 +19581,7 @@ msgstr "Tiedostolla on väärä tiedostopääte."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Wrong number"
-msgstr ""
+msgstr "Väärä numero"
 
 #. js-lingui-id: RksBK0
 #: src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util.ts

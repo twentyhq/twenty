@@ -10,8 +10,7 @@ export const parseSplitViewPagesFromWorkspacePathname = (pathname: string) => {
     matchPath(SPLIT_VIEW_ROUTE_PATHS.record, pathname);
 
   if (!isDefined(splitViewMatch)) {
-    const first = parseSplitViewPageFromPanePathname(pathname);
-    return isDefined(first) ? { first, second: null } : null;
+    return null;
   }
 
   const { pathnameBase } = splitViewMatch;
@@ -23,5 +22,5 @@ export const parseSplitViewPagesFromWorkspacePathname = (pathname: string) => {
   const first = parseSplitViewPageFromPanePathname(firstPanePathname);
   const second = parseSplitViewPageFromPanePathname(secondPanePathname);
 
-  return isDefined(first) ? { first, second } : null;
+  return isDefined(first) && isDefined(second) ? { first, second } : null;
 };

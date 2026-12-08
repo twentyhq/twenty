@@ -13,7 +13,6 @@ export const useNavigationDrawerTabOverflow = ({
   isPinnedToBottom,
   isExpanded,
   isLayoutCustomizationModeEnabled,
-  isCustomizableSidebarEnabled,
   isHomeNavigationMenuTabHidden,
 }: {
   drawerTabs: NavigationDrawerTabOption[];
@@ -21,7 +20,6 @@ export const useNavigationDrawerTabOverflow = ({
   isPinnedToBottom: boolean;
   isExpanded: boolean;
   isLayoutCustomizationModeEnabled: boolean;
-  isCustomizableSidebarEnabled: boolean;
   isHomeNavigationMenuTabHidden: boolean;
 }) => {
   const switcherRef = useRef<HTMLDivElement>(null);
@@ -48,8 +46,7 @@ export const useNavigationDrawerTabOverflow = ({
   const isSettingsTabShown =
     !isLayoutCustomizationModeEnabled &&
     drawerTabs.some(({ tab }) => tab === NAVIGATION_DRAWER_TABS.SETTINGS);
-  const isAddTabButtonShown =
-    isLayoutCustomizationModeEnabled && isCustomizableSidebarEnabled;
+  const isAddTabButtonShown = isLayoutCustomizationModeEnabled;
   const fixedItemCount = drawerTabs.filter(
     ({ tab }) =>
       tab !== NAVIGATION_DRAWER_TABS.SETTINGS &&

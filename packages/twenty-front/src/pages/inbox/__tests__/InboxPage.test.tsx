@@ -142,18 +142,16 @@ jest.mock('@/inbox/hooks/useLoadInboxThreadList', () => ({
   }),
 }));
 
-jest.mock('@/inbox/hooks/useInboxOpenThreadsSummary', () => ({
-  useInboxOpenThreadsSummary: () => ({
-    openThreadCount: 0,
-    unreadOpenThreadCount: 0,
-    needsInputThreadCount: 0,
-    mentionThreadCount: 0,
-    assignedToMeThreadCount: 0,
-    assignedThreadCount: 0,
-    unassignedThreadCount: 0,
-    hasUnreadOpenThread: false,
-    hasUnreadMentionThread: false,
-    hasUnreadAssignedThread: false,
+jest.mock('@/inbox/hooks/useInboxAttention', () => ({
+  useInboxAttention: () => ({
+    triageCounts: {
+      openCount: 0,
+      needsInputCount: 0,
+      mentionedCount: 0,
+      assignedToMeCount: 0,
+      assignedCount: 0,
+      unassignedCount: 0,
+    },
   }),
 }));
 
