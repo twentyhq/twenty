@@ -232,40 +232,40 @@ describe('Metadata sharing', () => {
 
   it.each([
     {
-      recipient: 'the creator',
-      getRecipient: () => ({
+      principal: 'the creator',
+      getPrincipal: () => ({
         sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
       }),
     },
     {
-      recipient: 'a member of another workspace',
-      getRecipient: () => ({
+      principal: 'a member of another workspace',
+      getPrincipal: () => ({
         sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE_ACME,
       }),
     },
     {
-      recipient: 'a role that does not exist',
-      getRecipient: () => ({ sharedWithRoleId: randomUUID() }),
+      principal: 'a role that does not exist',
+      getPrincipal: () => ({ sharedWithRoleId: randomUUID() }),
     },
     {
-      recipient: 'a role members cannot hold',
-      getRecipient: () => ({ sharedWithRoleId: agentRoleId }),
+      principal: 'a role members cannot hold',
+      getPrincipal: () => ({ sharedWithRoleId: agentRoleId }),
     },
     {
-      recipient: 'both a member and a role',
-      getRecipient: () => ({
+      principal: 'both a member and a role',
+      getPrincipal: () => ({
         sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
         sharedWithRoleId: memberRoleId,
       }),
     },
     {
-      recipient: 'nobody',
-      getRecipient: () => ({}),
+      principal: 'nobody',
+      getPrincipal: () => ({}),
     },
-  ])('refuses to share with $recipient', async ({ getRecipient }) => {
+  ])('refuses to share with $principal', async ({ getPrincipal }) => {
     const response = await shareWorkflow({
       coreWorkflowId: privateWorkflowId,
-      ...getRecipient(),
+      ...getPrincipal(),
     });
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');

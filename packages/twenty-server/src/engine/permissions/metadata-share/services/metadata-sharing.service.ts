@@ -27,14 +27,14 @@ type MetadataSharingArgs = {
   authContext: UserWorkspaceAuthContext;
 };
 
-type MetadataShareRecipientArgs = {
+type MetadataSharePrincipalArgs = {
   sharedWithUserWorkspaceId?: string | null;
   sharedWithRoleId?: string | null;
 };
 
-type MetadataShareArgs = MetadataSharingArgs & MetadataShareRecipientArgs;
+type MetadataShareArgs = MetadataSharingArgs & MetadataSharePrincipalArgs;
 
-type MetadataShareRecipient =
+type MetadataSharePrincipal =
   | { sharedWithUserWorkspaceId: string }
   | { sharedWithRoleId: string };
 
@@ -63,10 +63,10 @@ export class MetadataSharingService {
   async setMetadataShare({
     metadata,
     authContext,
-    ...recipientArgs
+    ...principalArgs
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
-    const recipient = this.getRecipientOrThrow(recipientArgs);
+    const principal = this.getPrincipalOrThrow(principalArgs);
     const manageableMetadata = await this.findManageableMetadataOrThrow({
       metadata,
       authContext,
@@ -79,8 +79,8 @@ export class MetadataSharingService {
       );
     }
 
-    await this.assertRecipientIsValidOrThrow({
-      recipient,
+    await this.assertPrincipalIsValidOrThrow({
+      principal,
       workspaceId,
       callerUserWorkspaceId: authContext.userWorkspaceId,
     });
@@ -90,7 +90,7 @@ export class MetadataSharingService {
       {
         metadataName: metadata.metadataName,
         metadataId: metadata.metadataId,
-        ...recipient,
+        ...principal,
         applicationId: authContext.workspace.workspaceCustomApplicationId,
         createdByUserWorkspaceId: authContext.userWorkspaceId,
       },
@@ -99,7 +99,7 @@ export class MetadataSharingService {
           'workspaceId',
           'metadataName',
           'metadataId',
-          'sharedWithRoleId' in recipient
+          'sharedWithRoleId' in principal
             ? 'sharedWithRoleId'
             : 'sharedWithUserWorkspaceId',
         ],
@@ -117,17 +117,17 @@ export class MetadataSharingService {
   async removeMetadataShare({
     metadata,
     authContext,
-    ...recipientArgs
+    ...principalArgs
   }: MetadataShareArgs): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
-    const recipient = this.getRecipientOrThrow(recipientArgs);
+    const principal = this.getPrincipalOrThrow(principalArgs);
 
     await this.findManageableMetadataOrThrow({ metadata, authContext });
 
     await this.metadataShareRepository.delete(workspaceId, {
       metadataName: metadata.metadataName,
       metadataId: metadata.metadataId,
-      ...recipient,
+      ...principal,
     });
 
     await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
@@ -183,10 +183,10 @@ export class MetadataSharingService {
     }
   }
 
-  private getRecipientOrThrow({
+  private getPrincipalOrThrow({
     sharedWithUserWorkspaceId,
     sharedWithRoleId,
-  }: MetadataShareRecipientArgs): MetadataShareRecipient {
+  }: MetadataSharePrincipalArgs): MetadataSharePrincipal {
     if (isDefined(sharedWithUserWorkspaceId) && !isDefined(sharedWithRoleId)) {
       return { sharedWithUserWorkspaceId };
     }
@@ -197,34 +197,34 @@ export class MetadataSharingService {
 
     throw new MetadataShareException(
       'Exactly one of sharedWithUserWorkspaceId and sharedWithRoleId is required',
-      MetadataShareExceptionCode.INVALID_SHARE_RECIPIENT,
+      MetadataShareExceptionCode.INVALID_SHARE_PRINCIPAL,
     );
   }
 
-  private async assertRecipientIsValidOrThrow({
-    recipient,
+  private async assertPrincipalIsValidOrThrow({
+    principal,
     workspaceId,
     callerUserWorkspaceId,
   }: {
-    recipient: MetadataShareRecipient;
+    principal: MetadataSharePrincipal;
     workspaceId: string;
     callerUserWorkspaceId: string;
   }): Promise<void> {
-    if ('sharedWithRoleId' in recipient) {
+    if ('sharedWithRoleId' in principal) {
       const { flatRoleMaps } = await this.workspaceCacheService.getOrRecompute(
         workspaceId,
         ['flatRoleMaps'],
       );
 
       const flatRole = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: recipient.sharedWithRoleId,
+        flatEntityId: principal.sharedWithRoleId,
         flatEntityMaps: flatRoleMaps,
       });
 
       if (!isDefined(flatRole) || !flatRole.canBeAssignedToUsers) {
         throw new MetadataShareException(
-          `Role ${recipient.sharedWithRoleId} is not a member role of the workspace`,
-          MetadataShareExceptionCode.INVALID_SHARE_RECIPIENT,
+          `Role ${principal.sharedWithRoleId} is not a member role of the workspace`,
+          MetadataShareExceptionCode.INVALID_SHARE_PRINCIPAL,
         );
       }
 
@@ -232,15 +232,15 @@ export class MetadataSharingService {
     }
 
     const isAnotherMember =
-      recipient.sharedWithUserWorkspaceId !== callerUserWorkspaceId &&
+      principal.sharedWithUserWorkspaceId !== callerUserWorkspaceId &&
       (await this.userWorkspaceRepository.existsBy(workspaceId, {
-        id: recipient.sharedWithUserWorkspaceId,
+        id: principal.sharedWithUserWorkspaceId,
       }));
 
     if (!isAnotherMember) {
       throw new MetadataShareException(
-        `User workspace ${recipient.sharedWithUserWorkspaceId} is not another member of the workspace`,
-        MetadataShareExceptionCode.INVALID_SHARE_RECIPIENT,
+        `User workspace ${principal.sharedWithUserWorkspaceId} is not another member of the workspace`,
+        MetadataShareExceptionCode.INVALID_SHARE_PRINCIPAL,
       );
     }
   }

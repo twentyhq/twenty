@@ -22,7 +22,7 @@ export class AddRoleToMetadataShareFastInstanceCommand implements FastInstanceCo
       'CREATE UNIQUE INDEX "IDX_METADATA_SHARE_ROLE_UNIQUE" ON "core"."metadataShare" ("workspaceId", "metadataName", "metadataId", "sharedWithRoleId") ',
     );
     await queryRunner.query(
-      'ALTER TABLE "core"."metadataShare" ADD CONSTRAINT "CHK_metadata_share_single_recipient" CHECK ((("sharedWithUserWorkspaceId" IS NOT NULL)::int + ("sharedWithRoleId" IS NOT NULL)::int) = 1)',
+      'ALTER TABLE "core"."metadataShare" ADD CONSTRAINT "CHK_metadata_share_single_principal" CHECK ((("sharedWithUserWorkspaceId" IS NOT NULL)::int + ("sharedWithRoleId" IS NOT NULL)::int) = 1)',
     );
     await queryRunner.query(
       'ALTER TABLE "core"."metadataShare" ADD CONSTRAINT "FK_METADATA_SHARE_SHARED_WITH_ROLE_ID" FOREIGN KEY ("sharedWithRoleId") REFERENCES "core"."role"("id") ON DELETE CASCADE ON UPDATE NO ACTION',
@@ -37,7 +37,7 @@ export class AddRoleToMetadataShareFastInstanceCommand implements FastInstanceCo
       'ALTER TABLE "core"."metadataShare" DROP CONSTRAINT "FK_METADATA_SHARE_SHARED_WITH_ROLE_ID"',
     );
     await queryRunner.query(
-      'ALTER TABLE "core"."metadataShare" DROP CONSTRAINT "CHK_metadata_share_single_recipient"',
+      'ALTER TABLE "core"."metadataShare" DROP CONSTRAINT "CHK_metadata_share_single_principal"',
     );
     await queryRunner.query('DROP INDEX "core"."IDX_METADATA_SHARE_ROLE_UNIQUE"');
     await queryRunner.query(
