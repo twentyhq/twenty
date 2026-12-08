@@ -17,6 +17,7 @@ import { ApplicationOAuthModule } from 'src/engine/core-modules/application/appl
 import { ApplicationRegistrationModule } from 'src/engine/core-modules/application/application-registration/application-registration.module';
 import { ApplicationUpgradeModule } from 'src/engine/core-modules/application/application-upgrade/application-upgrade.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
+import { ApplicationPendingPermissionsNotificationModule } from 'src/engine/core-modules/application/application-pending-permissions-notification/application-pending-permissions-notification.module';
 import { ConnectedAccountBillingNotificationModule } from 'src/engine/core-modules/application/connected-account-billing-notification/connected-account-billing-notification.module';
 import { PreInstalledAppsModule } from 'src/engine/core-modules/application/pre-installed-apps/pre-installed-apps.module';
 import { ApprovedAccessDomainModule } from 'src/engine/core-modules/approved-access-domain/approved-access-domain.module';
@@ -120,6 +121,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     ApplicationModule,
     ApplicationInstallModule,
     ConnectedAccountBillingNotificationModule,
+    ApplicationPendingPermissionsNotificationModule,
     ApplicationUpgradeModule,
     ApplicationDevelopmentModule,
     FrontComponentSharedDependenciesModule,
