@@ -83,7 +83,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     canApplyDynamicEnumDefaultValue &&
     !isDefined(appliedDynamicEnumDefaultValue) &&
     isInputValueEmpty &&
-    readonly !== true;
+    !readonly;
 
   const handleDynamicEnumDefaultValueApply = (defaultValue: string) => {
     setAppliedDynamicEnumDefaultValue(defaultValue);
