@@ -506,6 +506,7 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
+export { getDefaultRecordTableWidgetViewFields } from './views/getDefaultRecordTableWidgetViewFields';
 export { getFieldWidgetDisplayModeConfig } from './views/getFieldWidgetDisplayModeConfig';
 export { getFieldWidgetRelationFilterPath } from './views/getFieldWidgetRelationFilterPath';
 export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';
