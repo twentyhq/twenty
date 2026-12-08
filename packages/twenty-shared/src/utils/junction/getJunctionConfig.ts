@@ -77,23 +77,27 @@ export const getJunctionConfig = <TObject extends JunctionObject>({
     isValid: false,
   };
 
-  // Legacy workspaces can lack the target marker; only infer a pure junction (unlabeled, one morph target).
-  const inferredMorphTargetFields = hasConfiguredTargetField
-    ? []
-    : junctionObjectMetadata.fields.filter(
-        (field) => field.type === FieldMetadataType.MORPH_RELATION,
-      );
-  const labelIdentifierField = junctionObjectMetadata.fields.find(
-    (field) =>
-      field.id === junctionObjectMetadata.labelIdentifierFieldMetadataId,
-  );
-  const targetField =
-    configuredTargetField ??
-    (sourceField?.type === FieldMetadataType.RELATION &&
-    labelIdentifierField?.type === FieldMetadataType.UUID &&
-    inferredMorphTargetFields.length === 1
-      ? inferredMorphTargetFields[0]
-      : undefined);
+  let targetField = configuredTargetField;
+
+  if (
+    !hasConfiguredTargetField &&
+    sourceField?.type === FieldMetadataType.RELATION
+  ) {
+    // Older workspaces can lack the target marker on an unlabeled junction.
+    const labelIdentifierField = junctionObjectMetadata.fields.find(
+      (field) =>
+        field.id === junctionObjectMetadata.labelIdentifierFieldMetadataId,
+    );
+    const morphFields = junctionObjectMetadata.fields.filter(
+      (field) => field.type === FieldMetadataType.MORPH_RELATION,
+    );
+    if (
+      labelIdentifierField?.type === FieldMetadataType.UUID &&
+      morphFields.length === 1
+    ) {
+      targetField = morphFields[0];
+    }
+  }
 
   if (!isDefined(targetField)) {
     return hasConfiguredTargetField ? invalidConfiguredJunction : null;

@@ -2,7 +2,6 @@ import { ViewFilterOperand, type ViewSortDirection } from 'twenty-shared/types';
 import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
 
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
@@ -33,6 +32,7 @@ export type CompleteViewSortSpec = {
 
 type BuildCompleteViewChildrenFlatOperationsArgs = {
   viewId: string;
+  existingViewFilterIds: string[];
   flatApplication: FlatApplication;
   fields?: CompleteViewFieldSpec[];
   filters?: CompleteViewFilterSpec[];
@@ -57,6 +57,7 @@ type CompleteViewChildrenFlatOperations = {
 
 export const buildCompleteViewChildrenFlatOperations = ({
   viewId,
+  existingViewFilterIds,
   flatApplication,
   flatFieldMetadataMaps,
   flatViewMaps,
@@ -103,13 +104,9 @@ export const buildCompleteViewChildrenFlatOperations = ({
   }
 
   if (isDefined(filters)) {
-    const view = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: viewId,
-      flatEntityMaps: flatViewMaps,
-    });
     const existingFlatViewFilters = findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityMaps: flatViewFilterMaps,
-      flatEntityIds: view?.viewFilterIds ?? [],
+      flatEntityIds: existingViewFilterIds,
     });
     const scopeFilters = existingFlatViewFilters.filter((filter) =>
       scopeFilterIds?.has(filter.id),

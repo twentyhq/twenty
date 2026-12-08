@@ -361,7 +361,7 @@ export class ViewFilterService {
     view,
     workspaceId,
   }: {
-    view?: Pick<ViewDTO, 'id' | 'type' | 'objectMetadataId'> | null;
+    view?: Pick<ViewDTO, 'id' | 'type'> | null;
     workspaceId: string;
   }): Promise<Set<string>> {
     const ids = new Set<string>();
@@ -434,7 +434,7 @@ export class ViewFilterService {
             filter,
             sourceField,
             nestedFieldMetadataId: configuration.nestedRelationFieldMetadataId,
-            viewObjectMetadataId: view.objectMetadataId,
+            viewObjectMetadataId: flatView.objectMetadataId,
             path,
           })
         ) {
@@ -445,14 +445,14 @@ export class ViewFilterService {
     return ids;
   }
 
-  async assertFilterEditableByTool({
+  async assertFilterEditableByToolOrThrow({
     id,
     workspaceId,
     view,
   }: {
     id: string;
     workspaceId: string;
-    view: ViewDTO | null;
+    view: Pick<ViewDTO, 'id' | 'type'> | null;
   }) {
     const scopeFilterIds = await this.getWidgetScopeFilterIds({
       workspaceId,

@@ -124,16 +124,17 @@ export const resolveJunctionConfig = <TObject extends JunctionObject>({
   }
 
   if (isDefined(forwardJunctionConfig)) {
-    return !forwardJunctionConfig.isValid
-      ? getInvalidResolvedJunctionConfig({
-          junctionObjectMetadataId: relationObjectMetadataId,
-          direction: 'forward',
-          findObject,
-        })
-      : toValidResolvedJunctionConfig<TObject>({
-          config: forwardJunctionConfig,
-          direction: 'forward',
-        });
+    if (!forwardJunctionConfig.isValid) {
+      return getInvalidResolvedJunctionConfig({
+        junctionObjectMetadataId: relationObjectMetadataId,
+        direction: 'forward',
+        findObject,
+      });
+    }
+    return toValidResolvedJunctionConfig<TObject>({
+      config: forwardJunctionConfig,
+      direction: 'forward',
+    });
   }
 
   if (isDefined(reverseJunctionConfig)) {

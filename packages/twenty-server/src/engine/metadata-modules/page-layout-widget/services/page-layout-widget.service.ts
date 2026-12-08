@@ -470,52 +470,52 @@ export class PageLayoutWidgetService {
       ),
     ]);
 
-    const fieldConfiguration =
-      updateData.configuration?.configurationType ===
-      WidgetConfigurationType.FIELD
-        ? updateData.configuration
-        : undefined;
-    const relatedView =
+    let relatedView:
+      | ReturnType<typeof buildRelatedRecordsWidgetView>
+      | undefined;
+    let configuration = updateData.configuration;
+
+    if (
       isDefined(relatedRecordsSourceObjectMetadataId) &&
-      isDefined(fieldConfiguration)
-        ? buildRelatedRecordsWidgetView({
-            // Concurrent switches share an ID until Edit Layout changes the widget again.
-            id: v5(existingWidget.updatedAt, id),
-            sourceObjectMetadataId: relatedRecordsSourceObjectMetadataId,
-            createdByUserWorkspaceId:
-              getUserWorkspaceIdFromAuthContext(authContext),
-            configuration: fieldConfiguration,
-            flatApplication: workspaceCustomFlatApplication,
-            flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
-            flatObjectMetadataMaps: existingFlatObjectMetadataMaps,
-            flatViewMaps: existingFlatViewMaps,
-            flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
-            ...(await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-              {
-                workspaceId,
-                flatMapsKeys: [
-                  'flatFieldMetadataOptionMaps',
-                  'flatViewFilterGroupMaps',
-                ],
-              },
-            )),
-          })
-        : undefined;
+      configuration?.configurationType === WidgetConfigurationType.FIELD
+    ) {
+      const { flatFieldMetadataOptionMaps, flatViewFilterGroupMaps } =
+        await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+          {
+            workspaceId,
+            flatMapsKeys: [
+              'flatFieldMetadataOptionMaps',
+              'flatViewFilterGroupMaps',
+            ],
+          },
+        );
+      relatedView = buildRelatedRecordsWidgetView({
+        // Concurrent switches share an ID until Edit Layout changes the widget again.
+        id: v5(existingWidget.updatedAt, id),
+        sourceObjectMetadataId: relatedRecordsSourceObjectMetadataId,
+        createdByUserWorkspaceId:
+          getUserWorkspaceIdFromAuthContext(authContext),
+        configuration,
+        flatApplication: workspaceCustomFlatApplication,
+        flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+        flatObjectMetadataMaps: existingFlatObjectMetadataMaps,
+        flatViewMaps: existingFlatViewMaps,
+        flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
+        flatFieldMetadataOptionMaps,
+        flatViewFilterGroupMaps,
+      });
+      configuration = { ...configuration, viewId: relatedView.id };
+    }
 
     const isConfigurationBeingUpdated = Object.prototype.hasOwnProperty.call(
       updateData,
       'configuration',
     );
-
     const processedUpdateData =
-      isConfigurationBeingUpdated && isDefined(updateData.configuration)
+      isConfigurationBeingUpdated && isDefined(configuration)
         ? {
             ...updateData,
-            configuration: this.enrichRichTextConfigurationBody(
-              isDefined(relatedView) && isDefined(fieldConfiguration)
-                ? { ...fieldConfiguration, viewId: relatedView.id }
-                : updateData.configuration,
-            ),
+            configuration: this.enrichRichTextConfigurationBody(configuration),
           }
         : updateData;
 

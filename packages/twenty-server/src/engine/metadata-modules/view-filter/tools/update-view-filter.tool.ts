@@ -61,7 +61,7 @@ export class UpdateViewFilterTool extends BaseTool<
       accessContext: { workspaceId, userWorkspaceId, authContext },
     });
 
-    await this.viewFilterService.assertFilterEditableByTool({
+    await this.viewFilterService.assertFilterEditableByToolOrThrow({
       id: input.id,
       workspaceId,
       view,

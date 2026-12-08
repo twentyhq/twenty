@@ -1,7 +1,9 @@
 import { DEFAULT_VIEW_FIELD_SIZE } from '@/constants/DefaultViewFieldSize';
 import { filterFieldsForRecordTableViewCreation } from '@/utils/views/filterFieldsForRecordTableViewCreation';
-import { sortFieldsByRelevanceForRecordTableWidget } from '@/utils/views/sortFieldsByRelevanceForRecordTableWidget';
-import { type FieldMetadataType } from '@/types';
+import {
+  type RecordTableWidgetField,
+  sortFieldsByRelevanceForRecordTableWidget,
+} from '@/utils/views/sortFieldsByRelevanceForRecordTableWidget';
 
 const INITIAL_VISIBLE_FIELDS_COUNT_IN_WIDGET = 6;
 
@@ -9,13 +11,10 @@ export const getDefaultRecordTableWidgetViewFields = ({
   fields,
   labelIdentifierFieldMetadataId,
 }: {
-  fields: {
-    id: string;
-    type: FieldMetadataType;
+  fields: (RecordTableWidgetField & {
     isActive?: boolean | null;
     isSystem?: boolean | null;
-    settings?: object | null;
-  }[];
+  })[];
   labelIdentifierFieldMetadataId: string | null;
 }) =>
   fields

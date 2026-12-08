@@ -316,40 +316,40 @@ export class PageLayoutToolService {
       fieldConfiguration.fieldMetadataId,
       flatFieldMetadataMaps,
     );
-    const path =
+    if (
+      isRecordTableWidgetViewType(view.type) &&
       isDefined(field) &&
       isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION)
-        ? getFlatFieldWidgetRelationTraversal({
-            source: field,
+    ) {
+      const path = getFlatFieldWidgetRelationTraversal({
+        source: field,
+        nestedFieldMetadataId: fieldConfiguration.nestedRelationFieldMetadataId,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      });
+      const filters = findManyFlatEntityByIdInFlatEntityMaps({
+        flatEntityIds: view.viewFilterIds,
+        flatEntityMaps: flatViewFilterMaps,
+      });
+      if (
+        filters.some((filter) =>
+          isWidgetCurrentRecordFilter({
+            filter,
+            sourceField: field,
             nestedFieldMetadataId:
               fieldConfiguration.nestedRelationFieldMetadataId,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-          })
-        : undefined;
-    const filters = findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityIds: view.viewFilterIds,
-      flatEntityMaps: flatViewFilterMaps,
-    });
-    if (
-      !isRecordTableWidgetViewType(view.type) ||
-      !isDefined(field) ||
-      !isDefined(path) ||
-      !filters.some((filter) =>
-        isWidgetCurrentRecordFilter({
-          filter,
-          sourceField: field,
-          nestedFieldMetadataId:
-            fieldConfiguration.nestedRelationFieldMetadataId,
-          viewObjectMetadataId: view.objectMetadataId,
-          path,
-        }),
-      )
-    ) {
-      throw buildInvalidDisplaySettingsException(
-        'Choose a Table layout in Edit Layout to create a view scoped to the current record.',
-      );
+            viewObjectMetadataId: view.objectMetadataId,
+            path,
+          }),
+        )
+      ) {
+        return;
+      }
     }
+
+    throw buildInvalidDisplaySettingsException(
+      t`Choose a Table layout in Edit Layout to create a view scoped to the current record.`,
+    );
   }
 
   private async findActivePageLayoutForTabOrThrow({

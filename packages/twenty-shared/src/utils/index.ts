@@ -536,4 +536,5 @@ export { isRecordTableWidgetViewType } from './views/isRecordTableWidgetViewType
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';
 export { normalizeRecordTableWidgetViewFields } from './views/normalizeRecordTableWidgetViewFields';
+export type { RecordTableWidgetField } from './views/sortFieldsByRelevanceForRecordTableWidget';
 export { sortFieldsByRelevanceForRecordTableWidget } from './views/sortFieldsByRelevanceForRecordTableWidget';

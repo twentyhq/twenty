@@ -27,21 +27,21 @@ export const getFieldWidgetRelationTraversal = ({
   nestedRelationFieldMetadataItem?: JunctionField;
   findObject: (id: string) => JunctionObject | undefined;
 }) => {
-  const junction =
+  let junction: ReturnType<typeof resolveJunctionConfig> = null;
+  if (
+    !isDefined(nestedRelationFieldMetadataItem) &&
     sourceFieldMetadataItem?.type === FieldMetadataType.RELATION &&
-    isDefined(sourceFieldMetadataItem.relation) &&
-    !isDefined(nestedRelationFieldMetadataItem)
-      ? resolveJunctionConfig({
-          settings: sourceFieldMetadataItem.settings,
-          relationObjectMetadataId:
-            sourceFieldMetadataItem.relation.targetObjectMetadata.id,
-          relationTargetFieldMetadataId:
-            sourceFieldMetadataItem.relation.targetFieldMetadata.id,
-          sourceObjectMetadataId:
-            sourceFieldMetadataItem.relation.sourceObjectMetadata.id,
-          findObject,
-        })
-      : null;
+    isDefined(sourceFieldMetadataItem.relation)
+  ) {
+    const { relation } = sourceFieldMetadataItem;
+    junction = resolveJunctionConfig({
+      settings: sourceFieldMetadataItem.settings,
+      relationObjectMetadataId: relation.targetObjectMetadata.id,
+      relationTargetFieldMetadataId: relation.targetFieldMetadata.id,
+      sourceObjectMetadataId: relation.sourceObjectMetadata.id,
+      findObject,
+    });
+  }
 
   if (
     isDefined(junction) &&

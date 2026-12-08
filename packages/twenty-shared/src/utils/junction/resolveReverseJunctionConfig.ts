@@ -88,7 +88,6 @@ const findReciprocalField = <TObject extends JunctionObject>({
     : undefined;
 };
 
-// Following the named inverse fields keeps unrelated workspace fields out of resolution.
 export const resolveReverseJunctionConfig = <TObject extends JunctionObject>({
   junctionObjectMetadataId,
   relationTargetFieldMetadataId,

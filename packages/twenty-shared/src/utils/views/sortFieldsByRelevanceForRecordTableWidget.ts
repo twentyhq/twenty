@@ -1,14 +1,19 @@
-import { FieldMetadataType, RelationType } from '@/types';
+import {
+  FieldMetadataType,
+  type PartialFieldMetadataItem,
+  RelationType,
+} from '@/types';
 
 import { isDefined } from '@/utils/validation/isDefined';
 
-type WidgetField = {
-  id: string;
-  type: FieldMetadataType;
+export type RecordTableWidgetField = Pick<
+  PartialFieldMetadataItem,
+  'id' | 'type'
+> & {
   settings?: object | null;
 };
 
-const isReverseRelation = (field: WidgetField) =>
+const isReverseRelation = (field: RecordTableWidgetField) =>
   field.type === FieldMetadataType.RELATION &&
   isDefined(field.settings) &&
   'relationType' in field.settings &&
@@ -17,7 +22,10 @@ const isReverseRelation = (field: WidgetField) =>
 export const sortFieldsByRelevanceForRecordTableWidget = (
   labelIdentifierFieldMetadataId: string | null,
 ) => {
-  return (fieldA: WidgetField, fieldB: WidgetField): number => {
+  return (
+    fieldA: RecordTableWidgetField,
+    fieldB: RecordTableWidgetField,
+  ): number => {
     if (fieldA.id === labelIdentifierFieldMetadataId) {
       return -1;
     }
