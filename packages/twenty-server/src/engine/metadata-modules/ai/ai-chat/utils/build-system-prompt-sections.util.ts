@@ -29,7 +29,7 @@ export const buildSystemPromptSections = ({
   assistantDisplayName = DEFAULT_AI_CHAT_ASSISTANT_PROFILE.displayName,
   instructionSections,
   toolCatalog,
-  permissionDeniedTools = [],
+  permissionDeniedTools,
   skillCatalog,
   referencedSkills = [],
   preloadedTools,

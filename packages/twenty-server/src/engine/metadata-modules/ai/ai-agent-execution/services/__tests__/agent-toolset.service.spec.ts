@@ -74,7 +74,6 @@ const buildToolset = async (registryAccess: AgentRegistryAccess) => {
       toolCatalog: TOOL_CATALOG,
       permissionDeniedTools: [],
     }),
-    findPermissionDeniedTools: jest.fn().mockResolvedValue([]),
     getToolsByName: jest.fn().mockResolvedValue({}),
     getToolInfo: jest.fn(async (toolNames: string[]) =>
       toolNames.map((name) => ({ name })),

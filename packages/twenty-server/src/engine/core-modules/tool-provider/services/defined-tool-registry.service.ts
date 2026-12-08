@@ -124,10 +124,6 @@ export class DefinedToolRegistryService implements OnModuleInit {
       .map((toolName) => this.definedToolsByName.get(toolName))
       .filter(isDefined);
 
-    if (requestedTools.length === 0) {
-      return [];
-    }
-
     return this.toPermissionDeniedTools({
       definedTools: requestedTools,
       verdicts: await this.evaluateAccessPolicies({
