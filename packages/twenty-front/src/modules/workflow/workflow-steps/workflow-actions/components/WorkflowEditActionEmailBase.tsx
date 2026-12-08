@@ -41,6 +41,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { useLingui } from '@lingui/react/macro';
+import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 
 type WorkflowEditActionEmailBaseProps = {
   action: WorkflowEmailAction;
@@ -239,222 +240,224 @@ export const WorkflowEditActionEmailBase = ({
     };
   }, [saveAction]);
 
+  if (loading) {
+    return <SidePanelSkeletonLoader />;
+  }
+
   return (
-    !loading && (
-      <>
-        <WorkflowStepBody>
-          <FormSelectFieldInput
-            key={`sender-${selectedSenderValue ?? 'none'}`}
-            label={t`From`}
-            hint={t`Pick an address to send from or set a workspace member as variable`}
-            defaultValue={selectedSenderValue}
-            options={senderOptions}
-            onChange={handleSenderChange}
-            VariablePicker={WorkflowVariablePicker}
-            readonly={actionOptions.readonly}
-            callToActionButton={
-              hasConnectedAccountsPermission
-                ? {
-                    onClick: () => {
-                      closeSidePanelMenu();
-                      navigate(SettingsPath.AppPreferencesNewAccount);
-                    },
-                    Icon: IconPlus,
-                    text: t`Add account`,
-                  }
-                : undefined
-            }
-          />
-          {isDefined(missingScopes) && (
-            <>
-              <Callout
-                status={'error'}
-                title={t`Missing email draft permission.`}
-                description={
-                  hasConnectedAccountsPermission
-                    ? t`This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access.`
-                    : t`Ask a workspace admin for the User Apps permission to reconnect this account.`
+    <>
+      <WorkflowStepBody>
+        <FormSelectFieldInput
+          key={`sender-${selectedSenderValue ?? 'none'}`}
+          label={t`From`}
+          hint={t`Pick an address to send from or set a workspace member as variable`}
+          defaultValue={selectedSenderValue}
+          options={senderOptions}
+          onChange={handleSenderChange}
+          VariablePicker={WorkflowVariablePicker}
+          readonly={actionOptions.readonly}
+          callToActionButton={
+            hasConnectedAccountsPermission
+              ? {
+                  onClick: () => {
+                    closeSidePanelMenu();
+                    navigate(SettingsPath.AppPreferencesNewAccount);
+                  },
+                  Icon: IconPlus,
+                  text: t`Add account`,
                 }
-                action={
-                  hasConnectedAccountsPermission ? (
-                    <Callout.Action
-                      type="button"
-                      onClick={handleReauthorize}
-                    >{t`Reauthorize`}</Callout.Action>
-                  ) : undefined
-                }
-              />
-            </>
-          )}
-          {isOwnAccountDisconnected && (
+              : undefined
+          }
+        />
+        {isDefined(missingScopes) && (
+          <>
             <Callout
               status={'error'}
-              title={t`This account is disconnected.`}
+              title={t`Missing email draft permission.`}
               description={
                 hasConnectedAccountsPermission
-                  ? t`Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it.`
-                  : t`Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account.`
+                  ? t`This account is connected, but we don't have permission to draft emails on your behalf yet. You'll be redirected to approve this access.`
+                  : t`Ask a workspace admin for the User Apps permission to reconnect this account.`
               }
               action={
-                canReconnectOwnAccount ? (
+                hasConnectedAccountsPermission ? (
                   <Callout.Action
                     type="button"
-                    onClick={handleReconnect}
-                  >{t`Reconnect`}</Callout.Action>
+                    onClick={handleReauthorize}
+                  >{t`Reauthorize`}</Callout.Action>
                 ) : undefined
               }
             />
-          )}
+          </>
+        )}
+        {isOwnAccountDisconnected && (
+          <Callout
+            status={'error'}
+            title={t`This account is disconnected.`}
+            description={
+              hasConnectedAccountsPermission
+                ? t`Emails can't be sent from this address until the account is reconnected. Pick another address or reconnect it.`
+                : t`Pick another address, or ask a workspace admin for the User Apps permission to reconnect this account.`
+            }
+            action={
+              canReconnectOwnAccount ? (
+                <Callout.Action
+                  type="button"
+                  onClick={handleReconnect}
+                >{t`Reconnect`}</Callout.Action>
+              ) : undefined
+            }
+          />
+        )}
+        <FormMultiTextFieldInput
+          label={t`To`}
+          placeholder={t`Enter emails, comma-separated`}
+          readonly={actionOptions.readonly}
+          defaultValue={formData.recipients.to}
+          onChange={(value) => {
+            handleFieldChange('recipients', {
+              ...formData.recipients,
+              to: value,
+            });
+          }}
+          VariablePicker={WorkflowVariablePicker}
+        />
+        {visibleAdvancedFields.cc && (
           <FormMultiTextFieldInput
-            label={t`To`}
-            placeholder={t`Enter emails, comma-separated`}
+            label={t`CC`}
+            placeholder={t`Enter CC emails, comma-separated`}
             readonly={actionOptions.readonly}
-            defaultValue={formData.recipients.to}
+            defaultValue={formData.recipients.cc}
             onChange={(value) => {
               handleFieldChange('recipients', {
                 ...formData.recipients,
-                to: value,
+                cc: value,
               });
             }}
             VariablePicker={WorkflowVariablePicker}
           />
-          {visibleAdvancedFields.cc && (
-            <FormMultiTextFieldInput
-              label={t`CC`}
-              placeholder={t`Enter CC emails, comma-separated`}
-              readonly={actionOptions.readonly}
-              defaultValue={formData.recipients.cc}
-              onChange={(value) => {
-                handleFieldChange('recipients', {
-                  ...formData.recipients,
-                  cc: value,
-                });
-              }}
-              VariablePicker={WorkflowVariablePicker}
-            />
-          )}
-          {visibleAdvancedFields.bcc && (
-            <FormMultiTextFieldInput
-              label={t`BCC`}
-              placeholder={t`Enter BCC emails, comma-separated`}
-              readonly={actionOptions.readonly}
-              defaultValue={formData.recipients.bcc}
-              onChange={(value) => {
-                handleFieldChange('recipients', {
-                  ...formData.recipients,
-                  bcc: value,
-                });
-              }}
-              VariablePicker={WorkflowVariablePicker}
-            />
-          )}
-          {visibleAdvancedFields.inReplyTo && (
-            <FormTextFieldInput
-              label={t`In-Reply-To`}
-              placeholder={t`Enter Message-ID to reply to`}
-              readonly={actionOptions.readonly}
-              defaultValue={formData.inReplyTo}
-              onChange={(value) => {
-                handleFieldChange('inReplyTo', value);
-              }}
-              VariablePicker={WorkflowVariablePicker}
-            />
-          )}
-          {!actionOptions.readonly && hasAvailableAdvancedOptions && (
-            <DropdownRoot dropdownId={advancedOptionsDropdownId} type="menu">
-              <Dropdown.Trigger render={<Button size="sm" variant="outline" />}>
-                {t`Advanced options`}
-              </Dropdown.Trigger>
-              <DropdownContent
-                width={GenericDropdownContentWidth.Medium}
-                align="start"
-              >
-                <Dropdown.Section>
-                  {!visibleAdvancedFields.cc && (
-                    <Dropdown.ActionItem
-                      onClick={() => {
-                        setVisibleAdvancedFields((previousFields) => ({
-                          ...previousFields,
-                          cc: true,
-                        }));
-                      }}
-                    >{t`Add CC`}</Dropdown.ActionItem>
-                  )}
-                  {!visibleAdvancedFields.bcc && (
-                    <Dropdown.ActionItem
-                      onClick={() => {
-                        setVisibleAdvancedFields((previousFields) => ({
-                          ...previousFields,
-                          bcc: true,
-                        }));
-                      }}
-                    >{t`Add BCC`}</Dropdown.ActionItem>
-                  )}
-                  {!visibleAdvancedFields.inReplyTo && (
-                    <Dropdown.ActionItem
-                      onClick={() => {
-                        setVisibleAdvancedFields((previousFields) => ({
-                          ...previousFields,
-                          inReplyTo: true,
-                        }));
-                      }}
-                    >{t`Add In-Reply-To`}</Dropdown.ActionItem>
-                  )}
-                </Dropdown.Section>
-              </DropdownContent>
-            </DropdownRoot>
-          )}
+        )}
+        {visibleAdvancedFields.bcc && (
+          <FormMultiTextFieldInput
+            label={t`BCC`}
+            placeholder={t`Enter BCC emails, comma-separated`}
+            readonly={actionOptions.readonly}
+            defaultValue={formData.recipients.bcc}
+            onChange={(value) => {
+              handleFieldChange('recipients', {
+                ...formData.recipients,
+                bcc: value,
+              });
+            }}
+            VariablePicker={WorkflowVariablePicker}
+          />
+        )}
+        {visibleAdvancedFields.inReplyTo && (
           <FormTextFieldInput
-            label={t`Subject`}
-            placeholder={t`Enter email subject`}
+            label={t`In-Reply-To`}
+            placeholder={t`Enter Message-ID to reply to`}
             readonly={actionOptions.readonly}
-            defaultValue={formData.subject}
-            onChange={(subject) => {
-              handleFieldChange('subject', subject);
+            defaultValue={formData.inReplyTo}
+            onChange={(value) => {
+              handleFieldChange('inReplyTo', value);
             }}
             VariablePicker={WorkflowVariablePicker}
           />
-          <FormAdvancedTextFieldInput
-            label={t`Body`}
-            readonly={actionOptions.readonly}
-            defaultValue={formData.body}
-            onChange={(body: string) => {
-              handleFieldChange('body', body);
-            }}
-            VariablePicker={WorkflowVariablePicker}
-            enableFullScreen={true}
-            fullScreenBreadcrumbs={[
-              {
-                children: workflow?.name?.trim() || t`Untitled Workflow`,
-                href: '#',
-              },
-              {
-                children: isDefined(action.name)
-                  ? getWorkflowStepDisplayName({
-                      name: action.name,
-                      type: action.type,
-                    })
-                  : t`Email`,
-                href: '#',
-              },
-              {
-                children: t`Email Editor`,
-              },
-            ]}
-            profile={WORKFLOW_EMAIL_BODY_EDITOR_PROFILE}
-          />
-          <WorkflowSendEmailAttachments
-            label={t`Attachments`}
-            files={formData.files}
-            readonly={actionOptions.readonly}
-            onChange={(files) => {
-              handleFieldChange('files', files);
-            }}
-            VariablePicker={WorkflowVariablePicker}
-          />
-        </WorkflowStepBody>
-        {!actionOptions.readonly && <WorkflowStepFooter stepId={action.id} />}
-      </>
-    )
+        )}
+        {!actionOptions.readonly && hasAvailableAdvancedOptions && (
+          <DropdownRoot dropdownId={advancedOptionsDropdownId} type="menu">
+            <Dropdown.Trigger render={<Button size="sm" variant="outline" />}>
+              {t`Advanced options`}
+            </Dropdown.Trigger>
+            <DropdownContent
+              width={GenericDropdownContentWidth.Medium}
+              align="start"
+            >
+              <Dropdown.Section>
+                {!visibleAdvancedFields.cc && (
+                  <Dropdown.ActionItem
+                    onClick={() => {
+                      setVisibleAdvancedFields((previousFields) => ({
+                        ...previousFields,
+                        cc: true,
+                      }));
+                    }}
+                  >{t`Add CC`}</Dropdown.ActionItem>
+                )}
+                {!visibleAdvancedFields.bcc && (
+                  <Dropdown.ActionItem
+                    onClick={() => {
+                      setVisibleAdvancedFields((previousFields) => ({
+                        ...previousFields,
+                        bcc: true,
+                      }));
+                    }}
+                  >{t`Add BCC`}</Dropdown.ActionItem>
+                )}
+                {!visibleAdvancedFields.inReplyTo && (
+                  <Dropdown.ActionItem
+                    onClick={() => {
+                      setVisibleAdvancedFields((previousFields) => ({
+                        ...previousFields,
+                        inReplyTo: true,
+                      }));
+                    }}
+                  >{t`Add In-Reply-To`}</Dropdown.ActionItem>
+                )}
+              </Dropdown.Section>
+            </DropdownContent>
+          </DropdownRoot>
+        )}
+        <FormTextFieldInput
+          label={t`Subject`}
+          placeholder={t`Enter email subject`}
+          readonly={actionOptions.readonly}
+          defaultValue={formData.subject}
+          onChange={(subject) => {
+            handleFieldChange('subject', subject);
+          }}
+          VariablePicker={WorkflowVariablePicker}
+        />
+        <FormAdvancedTextFieldInput
+          label={t`Body`}
+          readonly={actionOptions.readonly}
+          defaultValue={formData.body}
+          onChange={(body: string) => {
+            handleFieldChange('body', body);
+          }}
+          VariablePicker={WorkflowVariablePicker}
+          enableFullScreen={true}
+          fullScreenBreadcrumbs={[
+            {
+              children: workflow?.name?.trim() || t`Untitled Workflow`,
+              href: '#',
+            },
+            {
+              children: isDefined(action.name)
+                ? getWorkflowStepDisplayName({
+                    name: action.name,
+                    type: action.type,
+                  })
+                : t`Email`,
+              href: '#',
+            },
+            {
+              children: t`Email Editor`,
+            },
+          ]}
+          profile={WORKFLOW_EMAIL_BODY_EDITOR_PROFILE}
+        />
+        <WorkflowSendEmailAttachments
+          label={t`Attachments`}
+          files={formData.files}
+          readonly={actionOptions.readonly}
+          onChange={(files) => {
+            handleFieldChange('files', files);
+          }}
+          VariablePicker={WorkflowVariablePicker}
+        />
+      </WorkflowStepBody>
+      {!actionOptions.readonly && <WorkflowStepFooter stepId={action.id} />}
+    </>
   );
 };

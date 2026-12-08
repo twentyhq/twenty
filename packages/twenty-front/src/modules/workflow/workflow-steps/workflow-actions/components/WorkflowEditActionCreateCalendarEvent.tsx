@@ -26,6 +26,7 @@ import { type SelectOption } from 'twenty-ui/primitives/input';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { useLingui } from '@lingui/react/macro';
+import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 
 type WorkflowEditActionCreateCalendarEventProps = {
   action: WorkflowCreateCalendarEventAction;
@@ -100,7 +101,7 @@ export const WorkflowEditActionCreateCalendarEvent = ({
   }, [saveAction]);
 
   if (loading) {
-    return null;
+    return <SidePanelSkeletonLoader />;
   }
 
   return (
