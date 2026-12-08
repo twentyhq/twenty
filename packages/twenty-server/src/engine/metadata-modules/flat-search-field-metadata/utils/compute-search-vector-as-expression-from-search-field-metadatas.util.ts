@@ -13,21 +13,25 @@ export type SearchVectorTargetField = {
   position: number;
   // Tie-break for rows sharing a position (searchFieldMetadata universalIdentifier).
   sortKey: string;
+  isLabelIdentifier: boolean;
 };
 
 export const buildSearchVectorTargetField = ({
   field,
   position,
   sortKey,
+  isLabelIdentifier,
 }: {
   field: { name: string; type: FieldMetadataType };
   position: number;
   sortKey: string;
+  isLabelIdentifier: boolean;
 }): SearchVectorTargetField => ({
   name: field.name,
   type: field.type,
   position,
   sortKey,
+  isLabelIdentifier,
 });
 
 // Builds the searchVector to_tsvector asExpression from an object's targeted fields.
@@ -49,7 +53,13 @@ export const computeSearchVectorAsExpressionFromSearchFieldMetadatas = (
     })
     .flatMap((targetField) =>
       isSearchableFieldType(targetField.type)
-        ? [{ name: targetField.name, type: targetField.type }]
+        ? [
+            {
+              name: targetField.name,
+              type: targetField.type,
+              isLabelIdentifier: targetField.isLabelIdentifier,
+            },
+          ]
         : [],
     );
 

@@ -433,6 +433,8 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       const searchVectorAsExpression =
         resolveSearchVectorAsExpressionForTsVectorField({
           tsVectorFieldMetadataId: optimisticFlatFieldMetadata.id,
+          labelIdentifierFieldMetadataId:
+            flatObjectMetadata.labelIdentifierFieldMetadataId,
           objectFlatFieldMetadatas: findManyFlatEntityByIdInFlatEntityMaps({
             flatEntityMaps: flatFieldMetadataMaps,
             flatEntityIds: flatObjectMetadata.fieldIds,

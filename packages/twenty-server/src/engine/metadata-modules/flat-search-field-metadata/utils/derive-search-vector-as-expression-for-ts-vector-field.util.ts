@@ -10,12 +10,14 @@ import { type FlatSearchFieldMetadata } from 'src/engine/metadata-modules/flat-s
 export const deriveSearchVectorAsExpressionForTsVectorField = ({
   targetSearchFieldMetadatas,
   indexedFieldById,
+  labelIdentifierFieldMetadataId,
 }: {
   targetSearchFieldMetadatas: FlatSearchFieldMetadata[];
   indexedFieldById: ReadonlyMap<
     string,
     { name: string; type: FieldMetadataType }
   >;
+  labelIdentifierFieldMetadataId: string | null | undefined;
 }): string => {
   const targetSearchableFields = targetSearchFieldMetadatas.flatMap(
     (flatSearchFieldMetadata) => {
@@ -32,6 +34,10 @@ export const deriveSearchVectorAsExpressionForTsVectorField = ({
           field: indexedField,
           position: flatSearchFieldMetadata.position,
           sortKey: flatSearchFieldMetadata.universalIdentifier,
+          isLabelIdentifier:
+            isDefined(labelIdentifierFieldMetadataId) &&
+            flatSearchFieldMetadata.fieldMetadataId ===
+              labelIdentifierFieldMetadataId,
         }),
       ];
     },

@@ -26,6 +26,7 @@ import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-run
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
 import { OTHER_STANDARD_OBJECT_SEARCH_RANK } from 'src/engine/core-modules/search/constants/standard-objects-search-rank.constant';
+import { UNIFORM_TS_RANK_WEIGHTS } from 'src/engine/core-modules/search/constants/uniform-ts-rank-weights.constant';
 import { type ObjectRecordFilterInput } from 'src/engine/core-modules/search/dtos/object-record-filter-input';
 import { type SearchArgs } from 'src/engine/core-modules/search/dtos/search-args';
 import { type SearchRecordDTO } from 'src/engine/core-modules/search/dtos/search-record.dto';
@@ -386,9 +387,9 @@ export class SearchService {
       ...imageIdentifierColumns,
     ];
 
-    const tsRankCDExpr = `ts_rank_cd("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTerms)))`;
+    const tsRankCDExpr = `ts_rank_cd('${UNIFORM_TS_RANK_WEIGHTS}', "${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTerms)))`;
 
-    const tsRankExpr = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
+    const tsRankExpr = `ts_rank('${UNIFORM_TS_RANK_WEIGHTS}', "${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
 
     const cursorWhereCondition =
       isDefined(cursor) &&

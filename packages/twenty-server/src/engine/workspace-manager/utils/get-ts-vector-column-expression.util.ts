@@ -15,20 +15,47 @@ import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migrati
 export type FieldTypeAndNameMetadata = {
   name: string;
   type: SearchableFieldType;
+  isLabelIdentifier?: boolean;
+};
+
+type TsVectorSegment = {
+  isLabelIdentifier: boolean;
+  columnExpressions: string[];
 };
 
 export const getTsVectorColumnExpressionFromFields = (
   fieldsUsedForSearch: FieldTypeAndNameMetadata[],
 ): string => {
-  const columnExpressions = fieldsUsedForSearch.flatMap(
-    getColumnExpressionsFromField,
-  );
-  const concatenatedExpression =
-    columnExpressions.length > 0
-      ? columnExpressions.join(" || ' ' || ")
-      : 'NULL';
+  const segments = fieldsUsedForSearch.reduce<TsVectorSegment[]>(
+    (accumulatedSegments, field) => {
+      const isLabelIdentifier = field.isLabelIdentifier === true;
+      const columnExpressions = getColumnExpressionsFromField(field);
+      const lastSegment = accumulatedSegments.at(-1);
 
-  return `to_tsvector('simple', ${concatenatedExpression})`;
+      if (lastSegment?.isLabelIdentifier === isLabelIdentifier) {
+        lastSegment.columnExpressions.push(...columnExpressions);
+
+        return accumulatedSegments;
+      }
+
+      return [...accumulatedSegments, { isLabelIdentifier, columnExpressions }];
+    },
+    [],
+  );
+
+  if (segments.length === 0) {
+    return `to_tsvector('simple', NULL)`;
+  }
+
+  return segments
+    .map(({ isLabelIdentifier, columnExpressions }) => {
+      const tsVectorExpression = `to_tsvector('simple', ${columnExpressions.join(" || ' ' || ")})`;
+
+      return isLabelIdentifier
+        ? `setweight(${tsVectorExpression}, 'A')`
+        : tsVectorExpression;
+    })
+    .join(' || ');
 };
 
 const getColumnExpressionsFromField = (

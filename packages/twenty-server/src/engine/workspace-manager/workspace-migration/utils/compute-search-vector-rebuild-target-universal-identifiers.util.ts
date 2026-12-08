@@ -32,6 +32,31 @@ export const computeSearchVectorRebuildTargetUniversalIdentifiers = ({
           })?.searchFieldMetadataUniversalIdentifiers ?? [],
       );
 
+  const relabeledObjectUniversalIdentifiers = new Set(
+    orchestratorActionsReport.objectMetadata.update
+      .filter(
+        (updateAction) =>
+          updateAction.update.labelIdentifierFieldMetadataUniversalIdentifier !==
+          undefined,
+      )
+      .map((updateAction) => updateAction.universalIdentifier),
+  );
+
+  const relabeledObjectVectorUniversalIdentifiers =
+    relabeledObjectUniversalIdentifiers.size > 0
+      ? Object.values(toFlatSearchFieldMetadataMaps.byUniversalIdentifier)
+          .filter(isDefined)
+          .filter((flatSearchFieldMetadata) =>
+            relabeledObjectUniversalIdentifiers.has(
+              flatSearchFieldMetadata.objectMetadataUniversalIdentifier,
+            ),
+          )
+          .map(
+            (flatSearchFieldMetadata) =>
+              flatSearchFieldMetadata.tsVectorFieldMetadataUniversalIdentifier,
+          )
+      : [];
+
   const candidateFieldMetadataVectorUniversalIdentifiers = new Set<string>(
     [
       ...searchFieldMetadataActions.create.map(
@@ -61,6 +86,7 @@ export const computeSearchVectorRebuildTargetUniversalIdentifiers = ({
             universalIdentifier: searchFieldMetadataUniversalIdentifier,
           })?.tsVectorFieldMetadataUniversalIdentifier,
       ),
+      ...relabeledObjectVectorUniversalIdentifiers,
     ].filter(isDefined),
   );
 

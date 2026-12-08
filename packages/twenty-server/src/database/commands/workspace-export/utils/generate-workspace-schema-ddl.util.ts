@@ -134,6 +134,8 @@ export const generateWorkspaceSchemaDdl = (
                   flatSearchFieldMetadataMaps,
                 }),
               indexedFieldById,
+              labelIdentifierFieldMetadataId:
+                flatObjectMetadata.labelIdentifierFieldMetadataId,
             })
           : undefined,
       }),

@@ -219,4 +219,69 @@ describe('getTsVectorColumnExpressionFromFields', () => {
       expect(secondaryLinksCoalesce).toBe(true);
     });
   });
+
+  describe('label identifier weight', () => {
+    it('should keep a single unweighted vector when no field is the label identifier', () => {
+      const result = getTsVectorColumnExpressionFromFields([
+        { ...jobTitleTextField, isLabelIdentifier: false },
+        { name: 'body', type: FieldMetadataType.TEXT },
+      ] as FieldTypeAndNameMetadata[]);
+
+      expect(result).toBe(
+        "to_tsvector('simple', COALESCE(public.unaccent_immutable(\"jobTitle\"), '') || ' ' || COALESCE(public.unaccent_immutable(\"body\"), ''))",
+      );
+    });
+
+    it('should give a TEXT label identifier weight A', () => {
+      const result = getTsVectorColumnExpressionFromFields([
+        { ...nameTextField, isLabelIdentifier: true },
+      ] as FieldTypeAndNameMetadata[]);
+
+      expect(result).toBe(
+        "setweight(to_tsvector('simple', COALESCE(public.unaccent_immutable(\"name\"), '')), 'A')",
+      );
+    });
+
+    it('should weight every searchable sub-field of a FULL_NAME label identifier', () => {
+      const result = getTsVectorColumnExpressionFromFields([
+        { ...nameFullNameField, isLabelIdentifier: true },
+        emailsEmailsField,
+      ] as FieldTypeAndNameMetadata[]);
+
+      expect(result).toMatch(
+        /^setweight\(to_tsvector\('simple', COALESCE\(public\.unaccent_immutable\("nameFirstName"\), ''\) \|\| ' ' \|\| COALESCE\(public\.unaccent_immutable\("nameLastName"\), ''\)\), 'A'\) \|\| to_tsvector\('simple', [\s\S]*"emailsPrimaryEmail"/,
+      );
+      expect(result.match(/setweight\(/g)).toHaveLength(1);
+    });
+
+    it('should give a UUID label identifier weight A', () => {
+      const result = getTsVectorColumnExpressionFromFields([
+        { name: 'externalId', type: FieldMetadataType.UUID, isLabelIdentifier: true },
+      ] as FieldTypeAndNameMetadata[]);
+
+      expect(result).toBe(
+        "setweight(to_tsvector('simple', COALESCE(\"externalId\"::text, '')), 'A')",
+      );
+    });
+
+    it('should keep field order so positions match the unweighted vector', () => {
+      const result = getTsVectorColumnExpressionFromFields([
+        jobTitleTextField,
+        { ...nameTextField, isLabelIdentifier: true },
+        { name: 'body', type: FieldMetadataType.TEXT },
+      ] as FieldTypeAndNameMetadata[]);
+
+      expect(result).toBe(
+        "to_tsvector('simple', COALESCE(public.unaccent_immutable(\"jobTitle\"), '')) || " +
+          "setweight(to_tsvector('simple', COALESCE(public.unaccent_immutable(\"name\"), '')), 'A') || " +
+          "to_tsvector('simple', COALESCE(public.unaccent_immutable(\"body\"), ''))",
+      );
+    });
+
+    it('should return a NULL vector when there is no field', () => {
+      expect(getTsVectorColumnExpressionFromFields([])).toBe(
+        "to_tsvector('simple', NULL)",
+      );
+    });
+  });
 });

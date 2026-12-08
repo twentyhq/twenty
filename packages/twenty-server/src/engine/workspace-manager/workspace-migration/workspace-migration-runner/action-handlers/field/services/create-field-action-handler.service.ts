@@ -245,6 +245,8 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       )
         ? resolveSearchVectorAsExpressionForTsVectorField({
             tsVectorFieldMetadataId: flatFieldMetadata.id,
+            labelIdentifierFieldMetadataId:
+              flatObjectMetadata.labelIdentifierFieldMetadataId,
             objectFlatFieldMetadatas,
             flatSearchFieldMetadataMaps,
             getSearchFieldMetadatasByTsVectorFieldId,

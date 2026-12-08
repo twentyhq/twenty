@@ -13,11 +13,13 @@ type ResolvableFlatFieldMetadata = {
 
 export const resolveSearchVectorAsExpressionForTsVectorField = ({
   tsVectorFieldMetadataId,
+  labelIdentifierFieldMetadataId,
   objectFlatFieldMetadatas,
   flatSearchFieldMetadataMaps,
   getSearchFieldMetadatasByTsVectorFieldId,
 }: {
   tsVectorFieldMetadataId: string;
+  labelIdentifierFieldMetadataId: string | null | undefined;
   objectFlatFieldMetadatas: ResolvableFlatFieldMetadata[];
   flatSearchFieldMetadataMaps: FlatEntityMaps<FlatSearchFieldMetadata>;
   getSearchFieldMetadatasByTsVectorFieldId?: (
@@ -40,4 +42,5 @@ export const resolveSearchVectorAsExpressionForTsVectorField = ({
         },
       ]),
     ),
+    labelIdentifierFieldMetadataId,
   });
