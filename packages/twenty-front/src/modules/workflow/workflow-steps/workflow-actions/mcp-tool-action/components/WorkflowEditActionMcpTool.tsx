@@ -36,7 +36,6 @@ import { IconChevronDown, IconPlayerPlay, IconSettings } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 
 const SETTINGS_TAB_ID: WorkflowMcpToolTabId = 'settings';
 const TEST_TAB_ID: WorkflowMcpToolTabId = 'test';
@@ -177,7 +176,7 @@ export const WorkflowEditActionMcpTool = ({
   };
 
   if (loading) {
-    return <SidePanelSkeletonLoader />;
+    return null;
   }
 
   const hasInputFields = Object.keys(toolInput).length > 0;

@@ -31,7 +31,6 @@ import { Callout } from 'twenty-ui/components/feedback';
 import { IconPlayerPlay, IconSettingsAutomation } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
-import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 
 const INPUT_TAB_ID = 'input';
 const TEST_TAB_ID = 'test';
@@ -199,7 +198,7 @@ export const WorkflowEditActionLogicFunction = ({
   };
 
   if (loading) {
-    return <SidePanelSkeletonLoader />;
+    return null;
   }
 
   const hasInputFields = Object.keys(functionInput).length > 0;
