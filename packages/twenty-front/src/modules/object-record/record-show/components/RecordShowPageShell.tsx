@@ -1,5 +1,5 @@
 import { type ErrorLike } from '@apollo/client';
-import { type ReactNode } from 'react';
+import { type ReactNode, useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { TimelineActivityContext } from '@/activities/timeline-activities/contexts/TimelineActivityContext';
@@ -11,6 +11,7 @@ import { RecordComponentInstanceContextsWrapper } from '@/object-record/componen
 import { PageLayoutRecordPageRenderer } from '@/object-record/record-show/components/PageLayoutRecordPageRenderer';
 import { RecordShowPageResourceEffect } from '@/object-record/record-show/components/RecordShowPageResourceEffect';
 import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { RecordShowPageSSESubscribeEffect } from '@/object-record/record-show/components/RecordShowPageSSESubscribeEffect';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
@@ -18,6 +19,7 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
+import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
@@ -51,6 +53,7 @@ export const RecordShowPageShell = ({
   isRecordIdentifierBarHidden = false,
 }: RecordShowPageShellProps) => {
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
+  const pane = useContext(PaneContext);
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
@@ -72,7 +75,15 @@ export const RecordShowPageShell = ({
     return (
       <>
         {resourceEffect}
-        <WorkspaceRouteUnavailable />
+        {pane?.panePosition === 'second' ? (
+          <PageCardLayout
+            header={<PageCardHeader actionButton={<SecondPaneCloseButton />} />}
+          >
+            <WorkspaceRouteUnavailable />
+          </PageCardLayout>
+        ) : (
+          <WorkspaceRouteUnavailable />
+        )}
       </>
     );
   }

@@ -12,7 +12,7 @@ import {
   StandardObjectNameSingular,
   type RecordGqlOperationFilter,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { useLingui } from '@lingui/react/macro';
@@ -92,18 +92,24 @@ export const DestroyRecordsCommand = () => {
       return;
     }
 
-    if (
-      isDefined(pane) &&
-      pane.isInSplitView &&
-      pane.panePosition === 'second'
-    ) {
+    const recordIndexPathParams = {
+      objectNamePlural: objectMetadataItem.namePlural,
+    };
+
+    if (!isDefined(pane) || !pane.isInSplitView) {
+      navigateApp(AppPath.RecordIndexPage, recordIndexPathParams);
+
+      return;
+    }
+
+    if (pane.panePosition === 'second') {
       pane.closeSecondPane();
 
       return;
     }
 
-    navigateApp(AppPath.RecordIndexPage, {
-      objectNamePlural: objectMetadataItem.namePlural,
+    pane.openInSamePane({
+      to: getAppPath(AppPath.RecordIndexPage, recordIndexPathParams),
     });
   };
 
