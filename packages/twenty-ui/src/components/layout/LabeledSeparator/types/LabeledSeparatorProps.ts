@@ -6,6 +6,6 @@ export type LabeledSeparatorProps = Omit<
 > & {
   children: string;
   labelPosition?: 'center' | 'end';
-  tone?: 'neutral' | 'danger';
+  tone?: 'neutral' | 'accent' | 'danger';
   hasStartMarker?: boolean;
 };

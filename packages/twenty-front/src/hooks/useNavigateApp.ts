@@ -3,8 +3,12 @@ import { type AppPath, type NavigateOptions } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, getAppPath } from 'twenty-shared/utils';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
+import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
 
-type NavigateAppOptions = NavigateOptions;
+type NavigateAppOptions = NavigateOptions & {
+  hash?: string;
+  onDestinationPageInitialization?: OnDestinationPageInitialization;
+};
 
 // Stable across renders so effects can depend on it.
 export const useNavigateApp = () => {
@@ -19,7 +23,7 @@ export const useNavigateApp = () => {
     ) => {
       assertIsDefinedOrThrow(appNavigator);
 
-      const path = getAppPath(to, params, queryParams);
+      const path = `${getAppPath(to, params, queryParams)}${options?.hash ?? ''}`;
 
       if (options?.replace === true) {
         appNavigator.replace(path, options.state, options);

@@ -135,7 +135,7 @@ describe('getToolDisplayMessage', () => {
       ).toBe('Upserted people');
     });
 
-    it('should fall back to the tool name until the object is known', () => {
+    it('should fall back to the humanized tool name until the object is known', () => {
       expect(
         getToolDisplayMessage({
           input: {},
@@ -143,7 +143,7 @@ describe('getToolDisplayMessage', () => {
           isFinished: false,
           displayContext,
         }),
-      ).toBe('Running find_records');
+      ).toBe('Running Find records');
     });
 
     it('should only read a per-object record tool from the tool index', () => {
@@ -154,7 +154,7 @@ describe('getToolDisplayMessage', () => {
           isFinished: true,
           displayContext,
         }),
-      ).toBe('Ran find_many_people');
+      ).toBe('Ran Find many people');
     });
   });
 
@@ -450,9 +450,7 @@ describe('getToolDisplayMessage', () => {
         displayContext: emptyDisplayContext,
       });
 
-      expect(message).not.toBe('Some status');
-      expect(message).toContain('Running');
-      expect(message).toContain('some_tool');
+      expect(message).toBe('Running Some tool');
     });
   });
 
@@ -599,7 +597,7 @@ describe('getToolDisplayMessage', () => {
       expect(message).toContain('Create Dashboard');
     });
 
-    it('should fall back to tool name when label map has no entry', () => {
+    it('should humanize the tool name when label map has no entry', () => {
       const message = getToolDisplayMessage({
         input: {},
         toolName: 'create_complete_dashboard',
@@ -607,8 +605,7 @@ describe('getToolDisplayMessage', () => {
         displayContext: emptyDisplayContext,
       });
 
-      expect(message).toContain('Ran');
-      expect(message).toContain('create_complete_dashboard');
+      expect(message).toBe('Ran Create complete dashboard');
     });
 
     it('should use default Ran/Running for action tools without custom status labels', () => {
@@ -754,7 +751,7 @@ describe('getToolDisplayMessage', () => {
       expect(message).toBe('Ran Search Companies');
     });
 
-    it('should unwrap execute_tool and fall back to tool name without label', () => {
+    it('should unwrap execute_tool and humanize the inner tool name', () => {
       const message = getToolDisplayMessage({
         input: { toolName: 'find_many_companies', arguments: { limit: 10 } },
         toolName: 'execute_tool',
@@ -762,7 +759,31 @@ describe('getToolDisplayMessage', () => {
         displayContext: emptyDisplayContext,
       });
 
-      expect(message).toBe('Ran find_many_companies');
+      expect(message).toBe('Ran Find many companies');
+    });
+
+    it('should unwrap execute_tool called with a functions. prefix', () => {
+      const message = getToolDisplayMessage({
+        input: { toolName: 'find_many_companies', arguments: {} },
+        toolName: 'functions.execute_tool',
+        isFinished: true,
+        displayContext: makeDisplayContext({
+          labels: [['find_many_companies', 'Search Companies']],
+        }),
+      });
+
+      expect(message).toBe('Ran Search Companies');
+    });
+
+    it('should not show execute_tool while its input is still streaming', () => {
+      const message = getToolDisplayMessage({
+        input: {},
+        toolName: 'execute_tool',
+        isFinished: false,
+        displayContext: emptyDisplayContext,
+      });
+
+      expect(message).toBe('Using a tool');
     });
 
     it('should not recurse infinitely on nested execute_tool payloads', () => {

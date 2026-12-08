@@ -38,18 +38,21 @@ export const computeFieldMetadataOptionEnumChanges = ({
     ) {
       fieldMetadataUniversalIdentifiersWithFieldAction.add(
         action.type === 'create'
-          ? action.flatEntity.universalIdentifier
+          ? action.flatEntities[0].universalIdentifier
           : action.universalIdentifier,
       );
     } else if (
       action.metadataName === 'fieldMetadataOption' &&
       action.type === 'create'
     ) {
-      toOptionRowByUniversalIdentifier[action.flatEntity.universalIdentifier] =
-        action.flatEntity;
-      touchedFieldMetadataUniversalIdentifiers.add(
-        action.flatEntity.fieldMetadataUniversalIdentifier,
-      );
+      for (const universalFlatFieldMetadataOption of action.flatEntities) {
+        toOptionRowByUniversalIdentifier[
+          universalFlatFieldMetadataOption.universalIdentifier
+        ] = universalFlatFieldMetadataOption;
+        touchedFieldMetadataUniversalIdentifiers.add(
+          universalFlatFieldMetadataOption.fieldMetadataUniversalIdentifier,
+        );
+      }
     } else if (action.metadataName === 'fieldMetadataOption') {
       const optionRow =
         toOptionRowByUniversalIdentifier[action.universalIdentifier];

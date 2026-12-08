@@ -5,7 +5,6 @@ import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/P
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
 import { GraphWidgetChartHasTooManyGroupsEffect } from '@/page-layout/widgets/graph/components/GraphWidgetChartHasTooManyGroupsEffect';
 import { useGraphBarChartWidgetData } from '@/page-layout/widgets/graph/graph-widget-bar-chart/hooks/useGraphBarChartWidgetData';
-import { type BarChartSlice } from '@/page-layout/widgets/graph/graph-widget-bar-chart/types/BarChartSlice';
 import { assertBarChartWidgetOrThrow } from '@/page-layout/widgets/graph/utils/assertBarChartWidget';
 import { buildChartDrilldownQueryParams } from '@/page-layout/widgets/graph/utils/buildChartDrilldownQueryParams';
 import { generateChartAggregateFilterKey } from '@/page-layout/widgets/graph/utils/generateChartAggregateFilterKey';
@@ -109,9 +108,8 @@ export const GraphWidgetBarChartRenderer = () => {
   const canRedirectToFilteredView =
     isFilteredViewRedirectionSupported(primaryGroupByField);
 
-  const handleSliceClick = (slice: BarChartSlice) => {
-    const displayValue = slice.indexValue;
-    const rawValue = formattedToRawLookup.get(displayValue) ?? null;
+  const handleCategoryClick = (category: string) => {
+    const rawValue = formattedToRawLookup.get(category) ?? null;
 
     const queryParams = buildChartDrilldownQueryParams({
       objectMetadataItem,
@@ -172,10 +170,10 @@ export const GraphWidgetBarChartRenderer = () => {
         rangeMin={configuration.rangeMin ?? undefined}
         rangeMax={configuration.rangeMax ?? undefined}
         omitNullValues={configuration.omitNullValues ?? false}
-        onSliceClick={
+        onCategoryClick={
           isPageLayoutInEditMode || !canRedirectToFilteredView
             ? undefined
-            : handleSliceClick
+            : handleCategoryClick
         }
       />
     </Suspense>

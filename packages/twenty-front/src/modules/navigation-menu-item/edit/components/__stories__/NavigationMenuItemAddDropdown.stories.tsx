@@ -8,6 +8,7 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
+import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { NavigationMenuItemAddDropdown } from '@/navigation-menu-item/edit/components/NavigationMenuItemAddDropdown';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
@@ -191,5 +192,44 @@ export const WorkspaceHeaderShowsEveryItemTypeWithoutScrolling: Story = {
 
       await expect(item.closest('[data-scrollable]')).toBeNull();
     }
+  },
+};
+
+export const AddingAnItemSelectsOnlyFoldersAndLinks: Story = {
+  args: { section: 'workspace' },
+  play: async ({ canvasElement }) => {
+    jotaiStore.set(selectedNavigationMenuItemIdInEditModeState.atom, null);
+
+    const automationsPicker = await openAddItemPicker(canvasElement);
+
+    await userEvent.click(await automationsPicker.findByText('Automations'));
+    await userEvent.click(
+      await automationsPicker.findByText(MOCKED_AGENT_LABEL),
+    );
+
+    await waitFor(() =>
+      expect(jotaiStore.get(navigationMenuItemsDraftState.atom)).toHaveLength(
+        1,
+      ),
+    );
+    await expect(
+      jotaiStore.get(selectedNavigationMenuItemIdInEditModeState.atom),
+    ).toBeNull();
+
+    const folderPicker = await openAddItemPicker(canvasElement);
+
+    await userEvent.click(await folderPicker.findByText('Folder'));
+
+    await waitFor(() =>
+      expect(
+        jotaiStore
+          .get(navigationMenuItemsDraftState.atom)
+          ?.find(
+            ({ id }) =>
+              id ===
+              jotaiStore.get(selectedNavigationMenuItemIdInEditModeState.atom),
+          )?.type,
+      ).toBe(NavigationMenuItemType.FOLDER),
+    );
   },
 };

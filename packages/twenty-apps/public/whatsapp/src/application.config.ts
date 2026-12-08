@@ -17,6 +17,8 @@ export default defineApplication({
   termsUrl: 'https://github.com/twentyhq/twenty?tab=License-1-ov-file#readme',
   websiteUrl: 'https://www.twenty.com',
   galleryImages: ['public/gallery/whatsapp-cover.png'],
+  // Profile pictures are downloaded from the WhatsApp CDN
+  allowedOutboundHosts: ['api.unipile.com', '*.whatsapp.net'],
   billing: {
     description: '$7 per month per connected WhatsApp account',
     prices: [

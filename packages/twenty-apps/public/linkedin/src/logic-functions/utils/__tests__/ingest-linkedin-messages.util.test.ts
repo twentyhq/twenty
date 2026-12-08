@@ -2,6 +2,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_LINKEDIN_SETTINGS } from 'src/constants/default-linkedin-settings.constant';
+import { type LinkedinSettings } from 'src/types/linkedin-settings.type';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 
@@ -118,14 +119,19 @@ const GROUP_CHAT = {
   participants: [{ is_self: false, user: PRIYA }],
 };
 
+const ALL_CHATS_SETTINGS: LinkedinSettings = {
+  ...DEFAULT_LINKEDIN_SETTINGS,
+  importPolicy: 'ALL',
+};
+
 const ingest = ({
-  settings = DEFAULT_LINKEDIN_SETTINGS,
+  settings = ALL_CHATS_SETTINGS,
   messages = [buildMessage(true)],
   chat = ONE_TO_ONE_CHAT,
   counterparts = [PRIYA],
 }: {
   counterparts?: UnipileUser[];
-  settings?: typeof DEFAULT_LINKEDIN_SETTINGS;
+  settings?: LinkedinSettings;
   messages?: UnipileMessage[];
   chat?: typeof ONE_TO_ONE_CHAT | typeof GROUP_CHAT;
 } = {}) =>

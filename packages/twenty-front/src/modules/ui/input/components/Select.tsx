@@ -302,6 +302,8 @@ export const Select = <TValue extends SelectValue>({
                           <Dropdown.OptionItem
                             value={getSelectOptionIdentifier(option.value)}
                             disabled={option.disabled}
+                            // React drops mouse events on natively disabled buttons, which blocks the tooltip
+                            focusableWhenDisabled
                             indicator={
                               isColoredTag || needIconCheck ? 'check' : 'none'
                             }

@@ -16,7 +16,7 @@
 
 1. Install **LinkedIn** from **Settings → Apps**, then connect it in [Apps preferences](/settings/app-preferences).
 
-By default, your 50 most recent conversations are imported right away, and new messages follow as they arrive.
+Nothing is imported until you pick conversations in **Import → Selected chats**, or switch to **All chats** or **Contacts only** to bring in your 50 most recent conversations. New messages follow as they arrive.
 
 ## Privacy
 

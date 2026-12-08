@@ -260,7 +260,8 @@
                     "group": "How-Tos",
                     "pages": [
                       "user-guide/ai/how-tos/ai-faq",
-                      "user-guide/ai/how-tos/inbox-notifications"
+                      "user-guide/ai/how-tos/inbox-notifications",
+                      "user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
                 ]
@@ -582,6 +583,7 @@
                           "ui/primitives/input/field",
                           "ui/primitives/input/input",
                           "ui/primitives/input/input-group",
+                          "ui/primitives/input/chips-combobox",
                           "ui/primitives/input/number-field",
                           "ui/primitives/input/textarea",
                           "ui/primitives/input/checkbox",
@@ -637,13 +639,16 @@
                       {
                         "group": "Data display",
                         "pages": [
-                          "ui/components/data-display/assistant-avatar",
+                          "ui/components/data-display/auto-link-text",
                           "ui/components/data-display/avatar-group",
+                          "ui/components/data-display/boolean-value",
+                          "ui/components/data-display/chip-link",
                           "ui/components/data-display/command-block",
                           "ui/components/data-display/details-row",
                           "ui/components/data-display/json-tree",
                           "ui/components/data-display/metric-row",
                           "ui/components/data-display/stack-icon",
+                          "ui/components/data-display/text-link",
                           "ui/components/data-display/tinted-icon-tile"
                         ]
                       },
@@ -697,9 +702,23 @@
                         ]
                       },
                       {
+                        "group": "Assistant avatar",
+                        "pages": [
+                          "ui/components/assistant-avatar/assistant-avatar"
+                        ]
+                      },
+                      {
                         "group": "Code editor",
                         "pages": [
                           "ui/components/code-editor/code-editor"
+                        ]
+                      },
+                      {
+                        "group": "Charts",
+                        "pages": [
+                          "ui/components/charts/bar-chart",
+                          "ui/components/charts/line-chart",
+                          "ui/components/charts/pie-chart"
                         ]
                       }
                     ]
@@ -1762,7 +1781,6 @@
                       {
                         "group": "عرض البيانات",
                         "pages": [
-                          "ar/ui/components/data-display/assistant-avatar",
                           "ar/ui/components/data-display/avatar-group",
                           "ar/ui/components/data-display/command-block",
                           "ar/ui/components/data-display/details-row",
@@ -3340,7 +3358,6 @@
                       {
                         "group": "Visualización de datos",
                         "pages": [
-                          "es/ui/components/data-display/assistant-avatar",
                           "es/ui/components/data-display/avatar-group",
                           "es/ui/components/data-display/command-block",
                           "es/ui/components/data-display/details-row",
@@ -3631,7 +3648,8 @@
                     "group": "Guide pratiche",
                     "pages": [
                       "it/user-guide/ai/how-tos/ai-faq",
-                      "it/user-guide/ai/how-tos/inbox-notifications"
+                      "it/user-guide/ai/how-tos/inbox-notifications",
+                      "it/user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
                 ]
@@ -4008,13 +4026,16 @@
                       {
                         "group": "Visualizzazione dati",
                         "pages": [
-                          "it/ui/components/data-display/assistant-avatar",
+                          "it/ui/components/data-display/auto-link-text",
                           "it/ui/components/data-display/avatar-group",
+                          "it/ui/components/data-display/boolean-value",
+                          "it/ui/components/data-display/chip-link",
                           "it/ui/components/data-display/command-block",
                           "it/ui/components/data-display/details-row",
                           "it/ui/components/data-display/json-tree",
                           "it/ui/components/data-display/metric-row",
                           "it/ui/components/data-display/stack-icon",
+                          "it/ui/components/data-display/text-link",
                           "it/ui/components/data-display/tinted-icon-tile"
                         ]
                       },
@@ -4071,6 +4092,14 @@
                         "group": "Editor di codice",
                         "pages": [
                           "it/ui/components/code-editor/code-editor"
+                        ]
+                      },
+                      {
+                        "group": "Grafici",
+                        "pages": [
+                          "it/ui/components/charts/bar-chart",
+                          "it/ui/components/charts/line-chart",
+                          "it/ui/components/charts/pie-chart"
                         ]
                       }
                     ]
@@ -5668,7 +5697,8 @@
                     "group": "How-Tos",
                     "pages": [
                       "ro/user-guide/ai/how-tos/ai-faq",
-                      "ro/user-guide/ai/how-tos/inbox-notifications"
+                      "ro/user-guide/ai/how-tos/inbox-notifications",
+                      "ro/user-guide/ai/how-tos/use-twenty-in-slack"
                     ]
                   }
                 ]
@@ -6045,13 +6075,16 @@
                       {
                         "group": "Afișarea datelor",
                         "pages": [
-                          "ro/ui/components/data-display/assistant-avatar",
+                          "ro/ui/components/data-display/auto-link-text",
                           "ro/ui/components/data-display/avatar-group",
+                          "ro/ui/components/data-display/boolean-value",
+                          "ro/ui/components/data-display/chip-link",
                           "ro/ui/components/data-display/command-block",
                           "ro/ui/components/data-display/details-row",
                           "ro/ui/components/data-display/json-tree",
                           "ro/ui/components/data-display/metric-row",
                           "ro/ui/components/data-display/stack-icon",
+                          "ro/ui/components/data-display/text-link",
                           "ro/ui/components/data-display/tinted-icon-tile"
                         ]
                       },
@@ -6108,6 +6141,14 @@
                         "group": "Editor de cod",
                         "pages": [
                           "ro/ui/components/code-editor/code-editor"
+                        ]
+                      },
+                      {
+                        "group": "Grafice",
+                        "pages": [
+                          "ro/ui/components/charts/bar-chart",
+                          "ro/ui/components/charts/line-chart",
+                          "ro/ui/components/charts/pie-chart"
                         ]
                       }
                     ]
@@ -8517,6 +8558,26 @@
     {
       "source": "/ui/components/card-picker",
       "destination": "/ui/primitives/input/radio#card-options"
+    },
+    {
+      "source": "/ui/components/data-display/assistant-avatar",
+      "destination": "/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/ar/ui/components/data-display/assistant-avatar",
+      "destination": "/ar/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/es/ui/components/data-display/assistant-avatar",
+      "destination": "/es/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/it/ui/components/data-display/assistant-avatar",
+      "destination": "/it/ui/components/assistant-avatar/assistant-avatar"
+    },
+    {
+      "source": "/ro/ui/components/data-display/assistant-avatar",
+      "destination": "/ro/ui/components/assistant-avatar/assistant-avatar"
     },
     {
       "source": "/user-guide/functions/api-webhooks",

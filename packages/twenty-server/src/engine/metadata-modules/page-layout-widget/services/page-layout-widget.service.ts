@@ -33,7 +33,7 @@ import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modul
 import { fromFlatPageLayoutWidgetToPageLayoutWidgetDto } from 'src/engine/metadata-modules/page-layout-widget/utils/from-flat-page-layout-widget-to-page-layout-widget-dto.util';
 import { getVerticalListWidgetInsertionPositions } from 'src/engine/metadata-modules/page-layout-widget/utils/get-vertical-list-widget-insertion-positions.util';
 import { validateChartConfigurationFieldReferencesOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-chart-configuration-field-references.util';
-import { validateFieldConfigurationNestedRelationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util';
+import { validateFieldConfigurationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util';
 import { validateRichTextWidgetBodyOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-rich-text-widget-body-or-throw.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -148,11 +148,13 @@ export class PageLayoutWidgetService {
 
   private async validateConfigurationFieldReferences({
     configuration,
+    previousConfiguration,
     objectMetadataId,
     widgetTitle,
     workspaceId,
   }: {
     configuration: AllPageLayoutWidgetConfiguration;
+    previousConfiguration?: AllPageLayoutWidgetConfiguration | null;
     objectMetadataId?: string | null;
     widgetTitle?: string | null;
     workspaceId: string;
@@ -182,7 +184,8 @@ export class PageLayoutWidgetService {
       flatObjectMetadataMaps,
     });
 
-    validateFieldConfigurationNestedRelationOrThrow({
+    validateFieldConfigurationOrThrow({
+      previousConfiguration,
       widgetConfiguration: configuration,
       widgetObjectMetadataId: objectMetadataId,
       widgetTitle,
@@ -510,6 +513,10 @@ export class PageLayoutWidgetService {
       if (isDefined(effectiveConfiguration)) {
         await this.validateConfigurationFieldReferences({
           configuration: effectiveConfiguration,
+          previousConfiguration:
+            effectiveObjectMetadataId === existingWidget.objectMetadataId
+              ? existingWidget.configuration
+              : undefined,
           objectMetadataId: effectiveObjectMetadataId,
           widgetTitle: effectiveWidgetTitle,
           workspaceId,

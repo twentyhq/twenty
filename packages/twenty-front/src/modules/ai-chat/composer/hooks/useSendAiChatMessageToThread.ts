@@ -16,7 +16,6 @@ import { isAiChatInstanceShowingThread } from '@/ai-chat/composer/utils/isAiChat
 import { restoreAiChatComposerAfterFailedSend } from '@/ai-chat/composer/utils/restoreAiChatComposerAfterFailedSend';
 import { useGetBrowsingContext } from '@/ai-chat/hooks/useGetBrowsingContext';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
-import { aiChatSentMessageHandOffState } from '@/ai-chat/states/aiChatSentMessageHandOffState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
@@ -111,11 +110,6 @@ export const useSendAiChatMessageToThread = () => {
         );
       };
 
-      store.set(aiChatSentMessageHandOffState.atom, (sentMessageHandOff) =>
-        isDefined(sentMessageHandOff)
-          ? { ...sentMessageHandOff, messageId }
-          : null,
-      );
       store.set(messagesAtom, (messages) => [
         ...messages,
         createOptimisticAiChatUserMessage({
@@ -175,6 +169,7 @@ export const useSendAiChatMessageToThread = () => {
                   ({ workspaceMemberId }) => workspaceMemberId,
                 )
               : undefined,
+            quotedMessageId,
           },
         });
 

@@ -42,6 +42,7 @@ import { SettingsApplicationDetailAbout } from '~/pages/settings/applications/co
 import { SettingsApplicationLoadErrorBanner } from '@/settings/applications/components/SettingsApplicationLoadErrorBanner';
 import { SettingsApplicationNotFound } from '~/pages/settings/applications/components/SettingsApplicationNotFound';
 import { CUSTOM_APPLICATION_ILLUSTRATIONS } from '@/settings/applications/constants/CustomApplicationIllustrations';
+import { SETTINGS_APPLICATIONS_TABS } from '@/settings/applications/constants/SettingsApplicationsTabs';
 import { STANDARD_APPLICATION_ILLUSTRATIONS } from '@/settings/applications/constants/StandardApplicationIllustrations';
 import { getApplicationLookupStatus } from '~/pages/settings/applications/utils/getApplicationLookupStatus';
 import { isUuidFormat } from '~/pages/settings/applications/utils/isUuidFormat';
@@ -178,7 +179,7 @@ export const SettingsAvailableApplicationDetails = () => {
             SettingsPath.Applications,
             undefined,
             undefined,
-            'marketplace',
+            SETTINGS_APPLICATIONS_TABS.TABS_IDS.MARKETPLACE,
           )}
           linkLabel={t`Browse the marketplace`}
           LinkIcon={IconShoppingBag}

@@ -183,14 +183,15 @@ Dovresti usare gli enum che il codegen GraphQL genera.
 Esempio:
 
 ```TSX
-const {
-  setHotkeyScopeAndMemorizePreviousScope,
-  goBackToPreviousHotkeyScope,
-} = usePreviousHotkeyScope();
+const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
 
-setHotkeyScopeAndMemorizePreviousScope(
-  RelationPickerHotkeyScope.RelationPicker,
-);
+pushFocusItemToFocusStack({
+  focusId: dropdownId,
+  component: {
+    type: FocusComponentType.DROPDOWN,
+    instanceId: dropdownId,
+  },
+});
 ```
 
 ## Stile
