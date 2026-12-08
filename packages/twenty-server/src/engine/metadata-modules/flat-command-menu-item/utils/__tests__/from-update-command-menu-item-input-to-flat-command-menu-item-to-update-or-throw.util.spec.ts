@@ -59,7 +59,7 @@ const {
   ...entryFields
 } = SEE_RUNS_COMMAND_MENU_ITEM;
 
-const ENTRY_CACHED_BY_267 = JSON.parse(
+const ENTRY_CACHED_BEFORE_272 = JSON.parse(
   JSON.stringify({
     ...entryFields,
     availabilityCoreObjectName: 'workflow',
@@ -102,7 +102,7 @@ describe('fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow', (
     ).toBeNull();
   });
 
-  it('should drop the scope override when the item was cached by 2.67', () => {
-    expect(restoreWorkflowsScope(ENTRY_CACHED_BY_267).overrides).toBeNull();
+  it('should drop the scope override when the item was cached before 2.72', () => {
+    expect(restoreWorkflowsScope(ENTRY_CACHED_BEFORE_272).overrides).toBeNull();
   });
 });

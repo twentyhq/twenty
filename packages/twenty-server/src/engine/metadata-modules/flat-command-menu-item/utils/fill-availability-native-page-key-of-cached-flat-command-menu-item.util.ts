@@ -11,7 +11,7 @@ type CachedFlatCommandMenuItem = Omit<
   availabilityCoreObjectName?: string | null;
 };
 
-// TODO(@thomtrp): remove with the availabilityCoreObjectName column; flat caches written by 2.67 servers only carry the legacy key
+// TODO(@thomtrp): remove with the availabilityCoreObjectName column; flat caches written before 2.72 only carry the legacy key
 export const fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem = ({
   availabilityNativePageKey,
   availabilityCoreObjectName,

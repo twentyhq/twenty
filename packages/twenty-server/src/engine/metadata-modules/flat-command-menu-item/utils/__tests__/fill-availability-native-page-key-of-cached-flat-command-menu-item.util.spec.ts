@@ -44,23 +44,23 @@ const FLAT_COMMAND_MENU_ITEM: FlatCommandMenuItem = {
 
 const {
   availabilityNativePageKey: _availabilityNativePageKey,
-  ...entryCachedBy267
+  ...entryCachedBefore272
 } = FLAT_COMMAND_MENU_ITEM;
 
 describe('fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem', () => {
-  it('should derive the native page key from the legacy key of an entry cached by 2.67', () => {
+  it('should derive the native page key from the legacy key of an entry cached before 2.72', () => {
     expect(
       fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem({
-        ...entryCachedBy267,
+        ...entryCachedBefore272,
         availabilityCoreObjectName: 'workflow',
       }),
     ).toEqual(FLAT_COMMAND_MENU_ITEM);
   });
 
-  it('should leave an unscoped entry cached by 2.67 unscoped', () => {
+  it('should leave an unscoped entry cached before 2.72 unscoped', () => {
     expect(
       fillAvailabilityNativePageKeyOfCachedFlatCommandMenuItem({
-        ...entryCachedBy267,
+        ...entryCachedBefore272,
         availabilityCoreObjectName: null,
       }),
     ).toEqual({ ...FLAT_COMMAND_MENU_ITEM, availabilityNativePageKey: null });
