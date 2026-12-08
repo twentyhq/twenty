@@ -444,13 +444,7 @@ export class TimelineMessagingService {
     const schemaName = getWorkspaceSchemaName(workspaceId);
 
     queryBuilder.andWhere(
-      `EXISTS (
-        SELECT 1
-        FROM "${schemaName}"."message" "visibleMessage"
-        WHERE "visibleMessage"."messageThreadId" = "messageThread"."id"
-          AND "visibleMessage"."deletedAt" IS NULL
-          AND ${buildVisibleMessageCondition({ schemaName, messageAlias: 'visibleMessage' })}
-      )`,
+      buildVisibleMessageCondition({ schemaName, messageAlias: 'messages' }),
       { hiddenMessageChannelIds },
     );
   }
