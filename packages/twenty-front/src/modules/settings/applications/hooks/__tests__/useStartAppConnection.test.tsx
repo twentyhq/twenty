@@ -30,6 +30,7 @@ describe('useStartAppConnection', () => {
       }),
     );
 
+    expect(mockTriggerAppOAuth).toHaveBeenCalledTimes(1);
     expect(mockTriggerAppOAuth).toHaveBeenCalledWith({
       applicationId: 'app-1',
       providerName: 'google-meet-user',

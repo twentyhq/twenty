@@ -161,10 +161,13 @@ export class ConnectionProviderAuthorizationStateService {
     errorRedirectLocation: string | null;
   } | null> {
     try {
-      const { workspaceId, errorRedirectLocation } =
+      const { workspaceId, redirectLocation, errorRedirectLocation } =
         await this.verifyOrThrow(state);
 
-      return { workspaceId, errorRedirectLocation };
+      return {
+        workspaceId,
+        errorRedirectLocation: errorRedirectLocation ?? redirectLocation,
+      };
     } catch (error) {
       this.logger.warn(
         `Could not read the OAuth state for the redirect: ${error instanceof Error ? error.message : String(error)}`,
