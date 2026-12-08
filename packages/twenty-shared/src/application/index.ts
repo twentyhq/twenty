@@ -307,6 +307,12 @@ export type {
   ApprovedPermissions,
   PermissionsApprovalPayload,
 } from './permissionsApprovalPayloadType';
+export type {
+  PermissionSummaryRole,
+  PermissionSummaryRecordAccess,
+  PermissionSummarySetting,
+  PermissionSummaryEntry,
+} from './permissionSummaryType';
 export type { PostInstallLogicFunctionApplicationManifest } from './postInstallLogicFunctionApplicationType';
 export type { PreInstallLogicFunctionApplicationManifest } from './preInstallLogicFunctionApplicationType';
 export type { RecordEventTriggerManifestAction } from './recordEventTriggerManifestActionType';
@@ -404,6 +410,7 @@ export {
   deserializeApplicationVariableValue,
 } from './utils/applicationVariableValueSerialization';
 export { buildEventPropertyTestValues } from './utils/buildEventPropertyTestValues';
+export { buildPermissionSummaryEntries } from './utils/buildPermissionSummaryEntries';
 export type {
   ApplicationManifestRoleKind,
   ClassifiedApplicationManifestRoles,
