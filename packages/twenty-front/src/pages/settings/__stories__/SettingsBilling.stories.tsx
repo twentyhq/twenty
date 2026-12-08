@@ -89,7 +89,7 @@ export const SeatCreditsTooltip: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const creditsHeading = await canvas.findByText(/ credits$/);
+    const creditsHeading = await canvas.findByText('26 credits');
 
     expect(canvas.queryByText(/from seats, reset each/)).toBeNull();
 
