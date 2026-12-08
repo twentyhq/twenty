@@ -1,5 +1,6 @@
 import { isArray, isString } from '@sniptt/guards';
-import { isPlainObject } from 'twenty-shared/utils';
+import { isHttpUrl, isPlainObject } from 'twenty-shared/utils';
+import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 
 export const parseWorkflowCodeFieldsDynamicEnumOptions = (
@@ -19,7 +20,24 @@ export const parseWorkflowCodeFieldsDynamicEnumOptions = (
       isString(option.value) &&
       isString(option.label)
     ) {
-      return [{ value: option.value, label: option.label }];
+      if (!isString(option.logoUrl) || !isHttpUrl(option.logoUrl)) {
+        return [{ value: option.value, label: option.label }];
+      }
+
+      return [
+        {
+          value: option.value,
+          label: option.label,
+          LeftComponent: (
+            <Avatar
+              shape="square"
+              size="md"
+              name={option.label}
+              src={option.logoUrl}
+            />
+          ),
+        },
+      ];
     }
 
     return [];
