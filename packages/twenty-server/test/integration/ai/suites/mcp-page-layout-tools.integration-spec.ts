@@ -522,6 +522,43 @@ describe('MCP page layout tools (integration)', () => {
             isExclusiveSelectionRequired: true,
           }),
         ).toBe(true);
+
+        const [scopeFilter] = data.getViewFilters;
+        const replaceFilters = async (filters: Record<string, unknown>[]) => {
+          await runPageLayoutTool({
+            toolName: 'upsert_complete_view',
+            toolArguments: { id: createdViewId, filters },
+          });
+
+          return (
+            await findViewFilters({
+              viewId: createdViewId,
+              expectToFail: false,
+              gqlFields: 'fieldMetadataId operand',
+            })
+          ).data.getViewFilters;
+        };
+
+        expect(
+          await replaceFilters([
+            {
+              fieldMetadataId: scopeFilter.fieldMetadataId,
+              operand: ViewFilterOperand.IS,
+              value: scopeFilter.value,
+            },
+            {
+              fieldName: 'name',
+              operand: ViewFilterOperand.CONTAINS,
+              value: 'Renewal',
+            },
+          ]),
+        ).toHaveLength(2);
+        expect(await replaceFilters([])).toEqual([
+          {
+            fieldMetadataId: scopeFilter.fieldMetadataId,
+            operand: ViewFilterOperand.IS,
+          },
+        ]);
       } finally {
         await destroyOnePageLayoutWidget({
           expectToFail: false,
