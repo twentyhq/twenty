@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Über Felder
+## Über Felder {#about-fields}
 
 Felder sind wie Spalten in einer Tabelle. Sie speichern verschiedene Datentypen wie Text, Zahlen oder Daten. Felder können standardmäßig (eingebaut) oder benutzerdefiniert (selbst erstellt) sein.
 
-### Standardfelder
+### Standardfelder {#standard-fields}
 
 Standardfelder sind in Twenty integriert, um gängige geschäftliche Anforderungen abzudecken.
 
@@ -23,7 +23,7 @@ Sie können auch die Optionen der standardmäßigen Felder vom Typ `SELECT` anpa
 
 <img src="/images/user-guide/fields/standard-fields.png" style={{width:'100%'}} />
 
-### Benutzerdefinierte Felder
+### Benutzerdefinierte Felder {#custom-fields}
 
 Benutzerdefinierte Felder können zu jedem Objekt hinzugefügt werden. Sie können Text, Zahlen, Daten, Dropdown-Auswahlen und mehr speichern. Verwenden Sie benutzerdefinierte Felder, um Informationen zu verfolgen, die für Ihr Unternehmen spezifisch sind.
 
@@ -31,7 +31,7 @@ Ein benutzerdefiniertes Feld für SpaceX könnte zum Beispiel `Rakete Aktivstatu
 
 <img src="/images/user-guide/fields/custom-fields.png" style={{width:'100%'}} />
 
-## Feldtypen
+## Feldtypen {#field-types}
 
 Twenty unterstützt verschiedene Feldtypen:
 
@@ -56,7 +56,7 @@ Twenty unterstützt verschiedene Feldtypen:
 | Auswahl           | Einzelauswahl aus einer vordefinierten Liste                            | Phase, Status                |
 | Text              | Einzeiliger Text                                                        | Name, Titel                  |
 
-## Ein benutzerdefiniertes Feld erstellen
+## Ein benutzerdefiniertes Feld erstellen {#create-a-custom-field}
 
 Um ein benutzerdefiniertes Feld zu einem Objekt hinzuzufügen, folgen Sie diesen Schritten:
 
@@ -73,7 +73,7 @@ Ihr neu erstelltes Feld ist jetzt in den Feldern der Applikation verfügbar. Um 
 
 <img src="/images/user-guide/fields/quick-new-field.png" style={{width:'100%'}} />
 
-## Ein Feld deaktivieren
+## Ein Feld deaktivieren {#deactivate-a-field}
 
 Sie können ein Feld deaktivieren, um es in der App zu verbergen, ohne Ihre Daten zu verlieren. Denken Sie an ein Verstecken des Feldes, anstatt es zu löschen.
 
@@ -93,33 +93,33 @@ Was passiert, wenn Sie ein Feld deaktivieren?
 
 Sie können Standard- und benutzerdefinierte Felder reaktivieren oder sie dauerhaft löschen.
 
-## Felder einzigartig machen
+## Felder einzigartig machen {#make-fields-unique}
 
 Machen Sie ein Feld einzigartig, um sicherzustellen, dass sich keine verschiedenen Datensätze mit demselben Wert befinden. sind E-Mail-Adressen für jede Person einzigartig.
 
 Wenn beim Einstellen der Einzigartigkeit ein Fehler auftritt, überprüfen Sie auf doppelte Werte in Ihren Daten (einschließlich gelöschter Datensätze).
 
-## Indizes (Erweitert)
+## Indizes (Erweitert) {#indexes-advanced}
 
 Datenbankindizes werden automatisch verwaltet – eigene hinzuzufügen ist selten erforderlich und kann leicht schiefgehen. Wenn der Erweiterte Modus aktiviert ist, hat jedes Objekt unter `Einstellungen → Datenmodell → <object>` einen Abschnitt **Indizes** für die Fälle, in denen du weißt, dass du einen brauchst.
 
-## Beste Praktiken zur Feldkonfiguration
+## Beste Praktiken zur Feldkonfiguration {#field-configuration-best-practices}
 
-### Benennungskonventionen und Einschränkungen
+### Benennungskonventionen und Einschränkungen {#naming-conventions-and-limitations}
 
 * **Singular- und Pluralnamen müssen unterschiedlich sein**: Unsere GraphQL API benötigt unterschiedliche Namen für Mutationen
 * **Geschützte Feldnamen**: Einige Namen sind für die Systemnutzung reserviert (z. B. `Type`, `Application`)
 
-### Währungs- und Telefonfelder
+### Währungs- und Telefonfelder {#currency-and-phone-fields}
 
 * **Standardwährung**: kann über das Datenmodell konfiguriert werden
 * **Standardlandesvorwahlen**: können für Telefonfelder über das Datenmodell konfiguriert werden
 
-### Auswahlfelder
+### Auswahlfelder {#select-fields}
 
 * **Eine Standardoption kann ausgewählt werden** für jedes Auswahlfeld
 
-### Feld für Aufzeichnungstext
+### Feld für Aufzeichnungstext {#record-text-fields}
 
 * **Jedes Objekt hat ein Hauptanzeigefeld**: Dieses Feld erscheint in der ganz linken Spalte und stellt den Datensatz dar, wenn er mit anderen Objekten verknüpft ist. Es muss ein Textfeld sein. Zum Beispiel verwendet `Personen` `Name` als Hauptfeld, so dass Sie, wenn Sie eine Person mit einem Unternehmen verknüpfen, deren Namen in der Unternehmensansicht sehen.
 

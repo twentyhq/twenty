@@ -5,7 +5,7 @@ description: Controlați accesul la obiecte, câmpuri și setări cu permisiuni 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Sistemul de permisiuni al Twenty vă permite să controlați accesul la trei domenii principale:
 
@@ -13,7 +13,7 @@ Sistemul de permisiuni al Twenty vă permite să controlați accesul la trei dom
 * **Setări**: Gestionați accesul la configurația workspace-ului și funcțiile administrative
 * **Acțiuni**: Controlați acțiunile generale ale workspace-ului cum ar fi importarea datelor sau trimiterea e-mailurilor
 
-## Creează Rol
+## Creează Rol {#create-a-role}
 
 <Note>
 Pe Twenty Cloud, crearea și atribuirea de roluri personalizate membrilor sau cheilor API necesită planul **Organization**. Pe **Pro**, membrii folosesc rolurile integrate **Admin** și **Member**; agenții AI pot avea roluri personalizate pe orice plan. Planurile **Pro (Early)** păstrează rolurile personalizate, iar instanțele găzduite independent le includ în fiecare plan.
@@ -27,7 +27,7 @@ Pentru a crea un rol nou:
 4. În fila implicită **Permisiuni**, [configurați permisiunile](#customize-permissions)
 5. Faceți clic pe **Salvare** pentru a termina
 
-## Ștergeți un Rol
+## Ștergeți un Rol {#delete-a-role}
 
 Pentru a șterge un rol:
 
@@ -40,15 +40,15 @@ Pentru a șterge un rol:
 Dacă un rol este șters, orice membru al workspace-ului alocat acestuia va fi reatribuit automat rolului implicit. Rolurile **Administrator** si **Member** si rolul implicit curent nu pot fi sterse. Trebuie să existe întotdeauna cel puțin un membru alocat rolului **Admin**.
 </Note>
 
-## Atribuiți Roluri Membrilor
+## Atribuiți Roluri Membrilor {#assign-roles-to-members}
 
-### Vizualizați Atribuirile Curente
+### Vizualizați Atribuirile Curente {#view-current-assignments}
 
 * Accesați **Setări → Membri → Roluri**
 * Vedeți toate rolurile și câți membri sunt alocați fiecăruia
 * Vizualizați ce membri au ce roluri
 
-### Atribuiți un Rol unui Membru
+### Atribuiți un Rol unui Membru {#assign-a-role-to-a-member}
 
 1. Accesați **Setări → Membri → Roluri**
 2. Faceți clic pe rolul pe care doriți să-l atribuiți
@@ -57,7 +57,7 @@ Dacă un rol este șters, orice membru al workspace-ului alocat acestuia va fi r
 5. Selectați membrul workspace-ului din listă
 6. Confirmați atribuirea
 
-### Setați Rolul Implicit
+### Setați Rolul Implicit {#set-default-role}
 
 1. Mergeți la **Setări → General → Securitate** (necesită permisiunea **Securitate** )
 2. În secțiunea **Altele\*\*\*\*Altele**, găsește **Roluri implicite**
@@ -68,15 +68,15 @@ Dacă un rol este șters, orice membru al workspace-ului alocat acestuia va fi r
 Puteți atribui roluri doar membrilor existenți ai workspace-ului. Pentru a invita noi membri, utilizați [Gestionarea Membrelor](/ro/user-guide/settings/capabilities/member-management).
 </Note>
 
-## Personalizați Permisiunile
+## Personalizați Permisiunile {#customize-permissions}
 
 Permisiunile determină ce fiecare rol poate accesa sau modifica în spațiul de lucru, inclusiv obiectele din spațiul de lucru, înregistrările, setările și acțiunile.
 
-### Permisiuni pentru obiecte
+### Permisiuni pentru obiecte {#object-permissions}
 
 Secțiunea **Obiecte** controlează ce poate face acest rol cu înregistrările din întreg workspace-ul.
 
-#### Stabiliți permisiunile implicite (Toate obiectele)
+#### Stabiliți permisiunile implicite (Toate obiectele) {#set-default-permissions-all-objects}
 
 În primul rând, pe cardul **Toate obiectele**, folosește **Acțiuni permise** pentru a alege valoarea de referință care se aplică fiecărui obiect:
 
@@ -93,7 +93,7 @@ Selectați sau deselectați în funcție de comportamentul implicit dorit pentru
 **Exemplu — rol Intern**: Un intern ar trebui să poată vedea toate obiectele, dar să nu le poată edita în mod implicit. Selectați **vedere** dar lăsați **Editarea** deselectat.
 </Note>
 
-#### Adăugați excepții la nivel de obiect
+#### Adăugați excepții la nivel de obiect {#add-object-level-exceptions}
 
 După setare implicită, utilizați tabelul **Suprascrieri** pentru a suprascrie valorile implicite pentru anumite obiecte.
 
@@ -108,7 +108,7 @@ Lista include și obiecte de sistem, cum ar fi mesaje, evenimente din calendar �
 | Oportunități → debifați **Vedeți** | Internul nu poate vedea deloc obiectul Opportunities                |
 | Persoane → verifică **Editarea**   | Internul poate edita înregistrările People (dar nu și alte obiecte) |
 
-### Permisiuni la Nivel de Rând
+### Permisiuni la Nivel de Rând {#row-level-permissions}
 
 <Note>
 Permisiunile la nivel de rând sunt o **funcționalitate Premium** disponibilă în planul **Organization** (Cloud și Self-Hosted).
@@ -124,7 +124,7 @@ Permisiunile la nivel de rând îți permit să restricționezi ce înregistrăr
 
 Pentru a configura permisiunile de la nivelul rândurilor, deschide un rol, extinde un obiect în tabelul **Suprascrieri** al filei **Permisiuni** şi apasă pe **Regulă nouă**. Definiți **Condiția** pe care înregistrările care se potrivesc trebuie să le îndeplinească și ce regulă **permite**, apoi faceți clic pe **Terminare**.
 
-### Permisiuni pentru câmpuri
+### Permisiuni pentru câmpuri {#field-permissions}
 
 În cadrul fiecărei suprascrieri de obiect, puteţi merge mai departe şi configura **permisiunile nivelului-câmp** pentru a controla accesul la anumite câmpuri. Pe rândurile **vezi** și **Editează**, deschide câmpurile picker (**Câmpuri pentru a vedea** sau **Câmpuri pentru editare**) și alege ce câmpuri poate vedea sau edita. Câmpurile rămase din **Câmpuri pentru a vedea** sunt ascunse; câmpurile rămase din **Câmpuri de editat** sunt doar pentru citire.
 
@@ -137,7 +137,7 @@ Pentru rolul Intern cu acces de editare la People, este posibil să doriți să 
 
 Acest lucru îi permite internului să editeze majoritatea câmpurilor People, protejând în același timp informațiile sensibile.
 
-### Cum funcționează moștenirea permisiunilor
+### Cum funcționează moștenirea permisiunilor {#how-permission-inheritance-works}
 
 Permisiunile se propagă în cascadă de la general la specific:
 
@@ -147,13 +147,13 @@ Permisiunile se propagă în cascadă de la general la specific:
 
 Setările mai specifice au întotdeauna prioritate.
 
-### Gestionați Suprascrierile de Permisiuni
+### Gestionați Suprascrierile de Permisiuni {#managing-permission-overrides}
 
 Pentru a elimina o suprascriere, extindeți-o în tabelul **Suprascrieri** și faceți clic pe pictograma de gunoi (**Eliminați suprascriere**). Obiectul urmează apoi din nou **Toate obiectele**.
 
 Când terminați, apăsați **Salvează** pe pagina rolului.
 
-### Permisiuni pentru Setările Workspace-ului
+### Permisiuni pentru Setările Workspace-ului {#workspace-settings-permissions}
 
 Controlați accesul la setările spațiului de lucru în secțiunea **Layout**, în două moduri:
 
@@ -166,25 +166,25 @@ Permisiunea **Dezvoltatori** (gestionarea cheilor API, webhookurilor și aplica�
 **Limitare actuală**: Accesul la gestionarea fluxurilor de lucru este în prezent necesar pentru a declanșa manual fluxurile de lucru. Acest comportament se poate schimba în versiunile viitoare.
 </Note>
 
-### Permisiuni de Acțiune în Workspace
+### Permisiuni de Acțiune în Workspace {#workspace-action-permissions}
 
 Controlați accesul la acțiunile generale din spațiul de lucru în secțiunea **Logic**:
 
 * Comută **Logic All Access** pentru a acorda permisiuni complete
 * Sau activați acțiuni individuale cum ar fi **Ask AI**, **Upload Files**, **Download Files**, **Send Email**, **Create Calendar Event**, **Interpretare Cod**, **Import CSV**, **Export CSV**, **Aplicații Utilizator**, **Editare Profil** și **Gestionare vizualizări**
 
-## Atribuiți roluri cheilor API și AI Agenți
+## Atribuiți roluri cheilor API și AI Agenți {#assign-roles-to-api-keys-and-ai-agents}
 
 Pe lângă membrii workspace-ului, rolurile pot fi atribuite și cheilor API și agenților AI. Acest lucru este deosebit de util pentru echipele care doresc să controleze exact "cine" poate face ce în workspace-ul lor — inclusiv procese automate și integrări.
 
-### De ce să atribuiți roluri cheilor API și agenților AI?
+### De ce să atribuiți roluri cheilor API și agenților AI? {#why-assign-roles-to-api-keys-and-ai-agents}
 
 * **Securitate**: Limitați ceea ce pot accesa sau modifica procesele automate
 * **Conformitate**: Asigurați-vă că integrările accesează doar datele de care au nevoie
 * **Control**: Preveniți modificările accidentale ale datelor cauzate de automatizări configurate greșit
 * **Auditabilitate**: Urmăriți ce acțiuni au fost efectuate de fiecare integrare sau agent
 
-### Atribuiți un rol unei chei API
+### Atribuiți un rol unei chei API {#assign-a-role-to-an-api-key}
 
 Fiecare cheie API are un rol: îl alegi când creezi cheia în **Setări → Dezvoltatori → API** și îl poți schimba ulterior din pagina cheii. Pot fi selectate numai rolurile cu **Atribuibil cheilor API** activat.
 
@@ -203,7 +203,7 @@ Cheia API va moșteni acum toate permisiunile definite de acel rol. Orice apelur
 Pentru a crea sau edita obiecte și câmpuri prin Metadata API, rolul cheii necesită permisiunea de setări **Model de date**. Pentru o securitate mai strictă, oferă cheilor de producție un rol limitat la ceea ce are nevoie efectiv integrarea.
 </Note>
 
-### Atribuiți un rol unui agent AI
+### Atribuiți un rol unui agent AI {#assign-a-role-to-an-ai-agent}
 
 1. Accesați **Setări → Membri → Roluri**
 2. Faceți clic pe rolul pe care doriți să-l atribuiți

@@ -1605,7 +1605,8 @@ type CollectionHash {
 
 type CommandMenuItem {
   applicationId: UUID
-  availabilityCoreObjectName: String
+  availabilityCoreObjectName: String @deprecated(reason: "Use availabilityNativePageKey instead.")
+  availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType!
   conditionalAvailabilityExpression: String
@@ -1794,7 +1795,8 @@ type CreateCalendarEventOutput {
 }
 
 input CreateCommandMenuItemInput {
-  availabilityCoreObjectName: String
+  availabilityCoreObjectName: String @deprecated(reason: "Use availabilityNativePageKey instead.")
+  availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
   conditionalAvailabilityExpression: String
@@ -5775,7 +5777,8 @@ input UpdateCalendarChannelInputUpdates {
 }
 
 input UpdateCommandMenuItemInput {
-  availabilityCoreObjectName: String
+  availabilityCoreObjectName: String @deprecated(reason: "Use availabilityNativePageKey instead.")
+  availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
   engineComponentKey: EngineComponentKey

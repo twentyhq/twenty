@@ -1,14 +1,11 @@
 import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
+import { getNativePageKeyFromPathname } from '@/navigation-menu-item/display/native-page/utils/getNativePageKeyFromPathname';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type View } from '@/views/types/View';
 import { computeObjectViewTargetIds } from '@/views/utils/computeObjectViewTargetIds';
 import { isUsableLastVisitedView } from '@/views/utils/isUsableLastVisitedView';
 import { type Params } from 'react-router-dom';
-import {
-  AppPath,
-  type CommandMenuCoreObjectName,
-  StandardObjectNameSingular,
-} from 'twenty-shared/types';
+import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { ViewType } from '~/generated-metadata/graphql';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
@@ -108,12 +105,8 @@ export const getRouteContextStoreValues = ({
     firstSelectableViewId ??
     indexViewId;
 
-  const coreObjectName: CommandMenuCoreObjectName | null = isCoreWorkflowPage
-    ? 'workflow'
-    : null;
-
   return {
-    coreObjectName,
+    nativePageKey: getNativePageKeyFromPathname(pathname),
     shouldComputeContextStore:
       (isRecordIndexPage ||
         isRecordShowPage ||

@@ -5,19 +5,19 @@ description: Creați căi paralele și logică condițională în fluxurile dvs.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Ramificațiile vă permit să împărțiți fluxul de lucru în mai multe căi care pot rula simultan sau condițional, în funcție de datele dvs.
 
 <img src="/images/user-guide/workflows/branches.png" style={{width:'100%'}} />
 
-## Cum funcționează ramificațiile
+## Cum funcționează ramificațiile {#how-branches-work}
 
 Când creați mai multe conexiuni dintr-un singur nod, fiecare cale devine o ramificație. În mod implicit, **toate ramificațiile se execută în paralel**—nu se așteaptă una pe alta.
 
-## Crearea ramificațiilor
+## Crearea ramificațiilor {#creating-branches}
 
-### Adăugați o ramificație nouă
+### Adăugați o ramificație nouă {#add-a-new-branch}
 
 1. **Faceți clic dreapta pe pânza principală** a fluxului de lucru (nu pe un nod existent)
 2. Faceți clic pe **Adăugați nod**
@@ -29,11 +29,11 @@ Când creați mai multe conexiuni dintr-un singur nod, fiecare cale devine o ram
 Fiecare ramificație este independentă. Adăugarea unei ramificații nu afectează celelalte căi existente din acel nod.
 </Note>
 
-### Machetă vizuală
+### Machetă vizuală {#visual-layout}
 
 Ramificațiile apar ca căi paralele în editorul de fluxuri de lucru. Puteți glisa noduri pentru a rearanja macheta vizuală fără a afecta execuția.
 
-## Ramuri If/Else
+## Ramuri If/Else {#if/else-branches}
 
 Pentru căi care se exclud reciproc — unde dorești să ruleze exact o ramură, nu mai multe — adaugă o acțiune **If/else** în loc să divizezi manual pânza.
 
@@ -45,7 +45,7 @@ Pentru căi care se exclud reciproc — unde dorești să ruleze exact o ramură
 
 **Cum funcționează**: Condițiile sunt evaluate în ordine, de sus în jos. Fluxul de lucru continuă pe prima ramură a cărei condiție se potrivește; toate celelalte ramuri sunt omise.
 
-## Ramuri condiționale (manual, cu filtru)
+## Ramuri condiționale (manual, cu filtru) {#conditional-branches-manual-with-filter}
 
 Dacă/altfel acoperă majoritatea cazurilor, dar puteți construi același model și manual: deoarece toate ramurile create manual rulează în mod implicit, utilizați noduri **Filtru** pentru a controla căile care se execută efectiv:
 
@@ -62,7 +62,7 @@ Dacă/altfel acoperă majoritatea cazurilor, dar puteți construi același model
 
 Doar ramificațiile în care condiția filtrului este îndeplinită vor continua să se execute.
 
-## Îmbinarea ramificațiilor
+## Îmbinarea ramificațiilor {#merging-branches}
 
 **Ramificațiile nu se îmbină automat.** Fiecare ramificație rulează independent până când se încheie. Aveți flexibilitate completă în modul în care gestionați acest lucru:
 
@@ -76,7 +76,7 @@ Doar ramificațiile în care condiția filtrului este îndeplinită vor continua
 Deși puteți utiliza un nod [Întârziere](/ro/user-guide/workflows/capabilities/workflow-actions#delay) pentru a întrerupe execuția, în prezent nu poate fi configurat să aștepte "până când se termină o altă ramificație".
 </Note>
 
-## Conexe
+## Conexe {#related}
 
 * [Cum să utilizați ramificațiile în fluxuri de lucru](/ro/user-guide/workflows/capabilities/use-branches-in-workflows) - Ghid pas cu pas
 * [Acțiuni ale fluxului de lucru](/ro/user-guide/workflows/capabilities/workflow-actions) - Acțiuni disponibile, inclusiv Filtru

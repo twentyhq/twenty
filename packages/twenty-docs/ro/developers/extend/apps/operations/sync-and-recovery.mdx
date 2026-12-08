@@ -5,11 +5,11 @@ description: Ce comandă să folosești și când, cum să citești rezultatul s
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Dezvoltarea locală de aplicații se învârte în jurul **sincronizării**: CLI-ul reconstruiește manifestul și serverul aplică doar diferența dintre acesta și metadatele deja existente în spațiul tău de lucru. Această pagină explică ce comandă să folosești, cum să citești ce a modificat o sincronizare și ce să faci — în ordine — atunci când starea locală pare inconsistentă.
 
-## Ce comandă și când
+## Ce comandă și când {#which-command-when}
 
 <Note>
   Pentru iterațiile locale de zi cu zi vei dori aproape întotdeauna `twenty app dev`.
@@ -29,11 +29,11 @@ Dezvoltarea locală de aplicații se învârte în jurul **sincronizării**: CLI
 | Publică în marketplace (npm)                                   | `twenty app publish`           | —                                                                                                                                                                              |
 | Instalează / actualizează o versiune deja implementată         | `twenty app install`           | Instalează versiunea implementată în prezent.                                                                                                                                  |
 
-### Sincronizarea locală nu are nevoie de incrementarea versiunii
+### Sincronizarea locală nu are nevoie de incrementarea versiunii {#local-sync-does-not-need-a-version-bump}
 
 Regula de `version` strict crescătoare (`VERSION_ALREADY_EXISTS` la deploy, `APP_ALREADY_INSTALLED` / `CANNOT_DOWNGRADE_APPLICATION` la instalare) se aplică pentru **`twenty app publish` / `twenty app install`** — calea de release. `twenty app dev` sincronizează manifestul pe loc și nu necesită niciodată schimbarea versiunii, astfel încât nu trebuie să atingi `package.json` pentru a itera. Dacă ajungi să crești versiunea ca să testezi o modificare locală, folosești calea de release atunci când ai nevoie de bucla de dezvoltare.
 
-## Citirea rezultatului sincronizării
+## Citirea rezultatului sincronizării {#reading-the-sync-output}
 
 Fiecare sincronizare afișează modificările de metadate pe care le-a aplicat (sau le-ar aplica, cu `plan`), în stil Terraform — un bloc per entitate cu atributele sale, apoi o linie de rezumat:
 
@@ -67,7 +67,7 @@ Migration action 'create' for 'fieldMetadata' (universalIdentifier: 2020...4337)
 
 Folosește acel identificator pentru a găsi entitatea în manifest (și, dacă este nevoie, în spațiul de lucru) în loc să ghicești care intră în conflict.
 
-## Previzualizarea modificărilor (plan)
+## Previzualizarea modificărilor (plan) {#previewing-changes-plan}
 
 `twenty app plan` construiește manifestul, cere serverului planul de migrare și îl afișează — **fără a aplica nimic**. Este modalitatea sigură de a răspunde la întrebarea „ce ar schimba această sincronizare?” înainte de a te angaja la ea.
 
@@ -99,7 +99,7 @@ Un plan:
   astfel încât planul listează tot ce ar crea sursa ta.
 </Note>
 
-## Extragerea unei aplicații instalate înapoi în sursă
+## Extragerea unei aplicații instalate înapoi în sursă {#pulling-an-installed-app-back-to-source}
 
 <Warning>
   `twenty app pull` este **experimental**. În prezent, acoperă doar o parte a unei aplicații,
@@ -186,7 +186,7 @@ Raportul pull grupează intrările de acoperire după tip și motiv. Tot ce indi
 
 **Fișierul de bază.** Pull înregistrează ceea ce a preluat în `.twenty/cli/pull-base.json`, care este ignorat de git și specific fiecărei copii de lucru. Acel fișier este cel cu care un pull ulterior compară pentru a lăsa neatinse fișierele a căror entitate nu s-a modificat și pentru a șterge definiția locală a unei entități care a fost ștearsă sau făcută privată în spațiul de lucru. Un checkout fără acesta scrie pur și simplu totul și nu șterge nimic.
 
-## Plan de recuperare în trepte
+## Plan de recuperare în trepte {#recovery-ladder}
 
 Când metadatele locale par greșite, escaladează în această ordine și oprește-te de îndată ce ești deblocat. Fiecare pas este mai disruptiv decât precedentul.
 
@@ -208,13 +208,13 @@ Când metadatele locale par greșite, escaladează în această ordine și opre�
   rezultatul `Metadata changes` din sincronizare și comenzile pe care le-ai rulat.
 </Note>
 
-## Evită sincronizările concurente pe același spațiu de lucru
+## Evită sincronizările concurente pe același spațiu de lucru {#avoid-concurrent-syncs-on-one-workspace}
 
 Sincronizarea aplică migrațiile de metadate. Rularea mai multor operațiuni de sincronizare, deploy sau instalare împotriva aceluiași spațiu de lucru în același timp — de exemplu, mai multe terminale sau agenți AI care iterează în paralel — poate intercala acele migrații și poate lăsa metadatele într-o stare aplicată parțial.
 
 Serverul serializează sincronizările per spațiu de lucru pentru a preveni acest lucru, dar ar trebui totuși să treci operațiunile sensibile de metadate printr-un proces **unic**, în loc să le declanșezi concurent. Dacă orchestrezi dezvoltarea cu mai mulți agenți, rutează apelurile lor de sync/deploy/install printr-o singură coadă, astfel încât să ruleze doar unul la un moment dat.
 
-## Deosebirea tipurilor de erori
+## Deosebirea tipurilor de erori {#telling-failures-apart}
 
 Când ceva nu merge bine, diff-ul de metadate și erorile nominalizate îți permit să localizezi eșecul:
 

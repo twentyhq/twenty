@@ -5,7 +5,7 @@ description: الدليل للمساهمين (أو المطورين الفضول
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## المتطلبات الأساسية
+## المتطلبات الأساسية {#prerequisites}
 
 <Tabs>
 <Tab title="Linux و macOS">
@@ -72,7 +72,7 @@ corepack enable
 
 ---
 
-## الخطوة 1: استنساخ Git
+## الخطوة 1: استنساخ Git {#step-1-git-clone}
 
 في الطرفية الخاصة بك، قم بتشغيل الأمر التالي.
 
@@ -92,7 +92,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## الخطوة 2: انتقل إلى جذر المشروع
+## الخطوة 2: انتقل إلى جذر المشروع {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -100,7 +100,7 @@ cd twenty
 
 يجب تشغيل جميع الأوامر في الخطوات التالية من جذر المشروع.
 
-## الخطوة 3: إعداد قاعدة بيانات PostgreSQL
+## الخطوة 3: إعداد قاعدة بيانات PostgreSQL {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="Linux">
@@ -195,7 +195,7 @@ cd twenty
 
 إذا استخدمت خيار Docker أعلاه، فإن بيانات الاعتماد الافتراضية هي اسم المستخدم `postgres` وكلمة المرور `postgres`. بالنسبة لتثبيتات PostgreSQL الأصلية، استخدم بيانات الاعتماد والأدوار المُكوَّنة على جهازك.
 
-## الخطوة 4: إعداد قاعدة بيانات Redis (للتخزين المؤقت)
+## الخطوة 4: إعداد قاعدة بيانات Redis (للتخزين المؤقت) {#step-4-set-up-a-redis-database-cache}
 
 يتطلب Twenty مخزن بيانات Redis لتقديم أفضل أداء.
 
@@ -237,7 +237,7 @@ cd twenty
 
 إذا كنت بحاجة إلى واجهة رسومية للعميل، نوصي بـ [Redis Insight](https://redis.io/insight/) (يتوفر إصدار مجاني).
 
-## الخطوة 5: إعداد متغيرات البيئة
+## الخطوة 5: إعداد متغيرات البيئة {#step-5-set-up-environment-variables}
 
 استخدم متغيرات البيئة أو ملفات `.env` لتكوين مشروعك. المزيد من المعلومات [هنا](/ar/developers/self-host/capabilities/setup).
 
@@ -252,7 +252,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **وضع تعدد مساحات العمل:** بشكل افتراضي، يعمل Twenty في وضع مساحة عمل واحدة حيث يمكن إنشاء مساحة عمل واحدة فقط. لتمكين دعم تعدد مساحات العمل (مفيد لاختبار الميزات المعتمدة على النطاقات الفرعية)، عيّن `IS_MULTIWORKSPACE_ENABLED=true` في ملف الخادم `.env`. راجع [وضع تعدد مساحات العمل](/ar/developers/self-host/capabilities/setup#multi-workspace-mode) للحصول على التفاصيل.
 </Info>
 
-## الخطوة 6: تثبيت التبعيات
+## الخطوة 6: تثبيت التبعيات {#step-6-installing-dependencies}
 
 لبناء خادم Twenty وزرع بعض البيانات في قاعدة البيانات الخاصة بك، قم بتشغيل الأمر التالي:
 
@@ -262,7 +262,7 @@ yarn
 
 لاحظ أن `npm` أو `pnpm` لن تعملا
 
-## الخطوة 7: تشغيل المشروع
+## الخطوة 7: تشغيل المشروع {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="Linux">
@@ -301,7 +301,7 @@ npx nx start twenty-front
 npx nx start
 ```
 
-## الخطوة الثامنة: استخدم Twenty
+## الخطوة الثامنة: استخدم Twenty {#step-8-use-twenty}
 
 **الواجهة الأمامية**
 
@@ -314,7 +314,7 @@ npx nx start
 * يمكن الوصول إلى واجهة برمجة التطبيقات GraphQL في [http://localhost:3000/graphql](http://localhost:3000/graphql)
 * يمكن الوصول إلى واجهة برمجة التطبيقات REST في [http://localhost:3000/rest](http://localhost:3000/rest)
 
-## استكشاف الأخطاء وإصلاحها
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
 إذا واجهت أي مشكلة، فارجع إلى [استكشاف الأخطاء وإصلاحها](/ar/developers/self-host/capabilities/troubleshooting) للحصول على الحلول.
 

@@ -6,11 +6,11 @@ description: Come Twenty applica l'unicità dei dati durante l'importazione.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Twenty applica l'unicità su determinati campi per prevenire record duplicati e garantire l'integrità dei dati. Comprendere questi vincoli è essenziale per importazioni riuscite.
 
-## Campi univoci predefiniti
+## Campi univoci predefiniti {#default-unique-fields}
 
 | Oggetto                    | Campi univoci                            |
 | -------------------------- | ---------------------------------------- |
@@ -20,7 +20,7 @@ Twenty applica l'unicità su determinati campi per prevenire record duplicati e 
 
 <Note>Il campo `id` è l'identificatore interno di Twenty, generato automaticamente per ciascun record. Utilizza il formato UUID (ad es., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-## Campi univoci personalizzati
+## Campi univoci personalizzati {#custom-unique-fields}
 
 Puoi definire campi univoci aggiuntivi in **Impostazioni → Modello dati**:
 
@@ -29,7 +29,7 @@ Puoi definire campi univoci aggiuntivi in **Impostazioni → Modello dati**:
 3. Fai clic su un campo
 4. Abilita **Univoco** nelle impostazioni del campo
 
-### Casi d'uso per campi univoci personalizzati
+### Casi d'uso per campi univoci personalizzati {#use-cases-for-custom-unique-fields}
 
 * **ID esterni**: Memorizza ID provenienti da altri sistemi (Salesforce ID, HubSpot ID)
 * **Identificativi aziendali**: numeri dei dipendenti, codici cliente
@@ -37,18 +37,18 @@ Puoi definire campi univoci aggiuntivi in **Impostazioni → Modello dati**:
 
 <Note>Il nome del campo `id` è riservato all'ID interno di Twenty. Usa un nome diverso come `externalId` o `legacyId` per gli identificatori esterni.</Note>
 
-## Comportamento dell'importazione
+## Comportamento dell'importazione {#import-behavior}
 
-### Creazione di nuovi record
+### Creazione di nuovi record {#creating-new-records}
 
 Se il valore di un campo univoco non esiste, viene creato un nuovo record.
 
-### Aggiornamento dei record esistenti
+### Aggiornamento dei record esistenti {#updating-existing-records}
 
 Se il valore di un campo univoco corrisponde a un record esistente, quel record viene **aggiornato** con i nuovi dati.
 <Warning>Per **aggiornare i record esistenti**, si consiglia di **associare un solo campo univoco**.</Warning>
 
-### Record eliminati in modo non definitivo
+### Record eliminati in modo non definitivo {#soft-deleted-records}
 
 <Warning>
 **I record eliminati contano ai fini dell'unicità.**
@@ -56,7 +56,7 @@ Se il valore di un campo univoco corrisponde a un record esistente, quel record 
 I record Soft-deleted (visibili in Menu Comando → Vedi cancellati [Object]) sono inclusi nei controlli di unicità. Se importi un record con lo stesso valore univoco di un record eliminato, il record eliminato verrà **ripristinato** con i nuovi dati.
 </Warning>
 
-## Rilevamento dei duplicati durante l'importazione
+## Rilevamento dei duplicati durante l'importazione {#duplicate-detection-during-import}
 
 Durante la fase di convalida:
 
@@ -65,7 +65,7 @@ Durante la fase di convalida:
 
 <VimeoEmbed videoId="1145246326" title="Dimostrazione video" />
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
 1. **Rimuovi i duplicati** dal tuo file prima di importare
 2. **Verifica la presenza di record esistenti** in Twenty prima di importare

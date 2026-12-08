@@ -11,13 +11,13 @@ import ToastReference from '/snippets/ui/generated/components/feedback/toast.mdx
 import ToastProviderReference from '/snippets/ui/generated/components/feedback/toast-provider.mdx';
 import ToasterReference from '/snippets/ui/generated/components/feedback/toaster.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Toast` muestra una notificación. Tu aplicación controla cuándo aparece, su posición y cuándo se elimina.
 
 <StoryEmbed storyId="ui-feedback-toast--display" title="Ejemplo de Toast" height={120} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -40,7 +40,7 @@ export const SavedNotification = () => {
 };
 ```
 
-## Opciones visuales
+## Opciones visuales {#visual-options}
 
 Compare los mensajes de retroalimentación neutrales, de éxito, de error, de información y de advertencia con el mismo mensaje y progreso.
 
@@ -48,7 +48,7 @@ Compare los mensajes de retroalimentación neutrales, de éxito, de error, de in
 
 Para las notificaciones de la aplicación, envuelva la aplicación en `ToastProvider`, monte un `Toaster` dentro de él y use `useToast()` desde los descendientes. Cada proveedor posee un almacén de notificaciones independiente, cuentas regresivas y un ciclo de vida de descarte. Varios Toaster pueden reflejar el mismo proveedor.
 
-## Notificaciones de la aplicación
+## Notificaciones de la aplicación {#application-notifications}
 
 ```tsx
 import { useState } from 'react';
@@ -95,7 +95,7 @@ export const Notifications = () => {
 
 El proveedor muestra de forma predeterminada tres notificaciones visibles. `limit` debe ser un entero positivo y puede cambiar mientras el proveedor está montado. Reducirlo o añadir por encima de él descarta primero las notificaciones visibles más antiguas. Al aumentarlo, las notificaciones existentes no cambian y no se restauran las notificaciones descartadas. Los cambios de configuración conservan el almacenamiento, los ID supervivientes, el orden y el tiempo restante de la cuenta regresiva.
 
-## Ciclo de vida del proveedor
+## Ciclo de vida del proveedor {#provider-lifecycle}
 
 <StoryEmbed storyId="ui-feedback-toaster-lifecycle--documentation" title="Ciclo de vida compartido de las notificaciones" height={430} />
 
@@ -111,7 +111,7 @@ Las notificaciones descartadas quedan inertes durante las animaciones de salida.
 
 <StoryEmbed storyId="ui-feedback-toaster-lifecycle--portal-documentation" title="Portal de notificaciones con ámbito" height={430} />
 
-## Actualizar una notificación en tiempo real
+## Actualizar una notificación en tiempo real {#update-a-live-notification}
 
 Usa el ID devuelto por `enqueueToast` para actualizar el contenido, el estado de comentarios, las acciones o las devoluciones de llamada en el mismo lugar. Las actualizaciones conservan el ID y la posición de la notificación. Los ID desconocidos o descartados no tienen efecto, incluso mientras se ejecuta la animación de descarte. Cada llamada a `useToast()` se dirige a su proveedor más cercano.
 
@@ -161,7 +161,7 @@ export const SaveButton = ({ saveRecord, onViewRecord }: SaveButtonProps) => {
 
 `ToastUpdate` requiere `id` y acepta opciones parciales de Toast. Los campos omitidos conservan sus valores actuales. Un valor `undefined` explícito borra un campo opcional o restaura el valor predeterminado de su componente, como `progress: undefined` o `status: undefined`. Pasa `null` para eliminar un espacio de contenido, incluidos `description`, `icon` o `action`. Establecer `cancelLabel: null` oculta el control de cancelación mientras conserva su callback. Los cambios de callback se aplican a la notificación existente. `dedupeKey` pertenece a la puesta en cola y no se puede actualizar.
 
-## Tiempo hasta el cierre
+## Tiempo hasta el cierre {#dismissal-timing}
 
 La cuenta regresiva tiene un valor predeterminado de 6000 milisegundos. Se pausa mientras el puntero está sobre la notificación emergente o el foco del teclado está dentro de ella, y se reanuda solo después de que ambos se alejen. Con varios Toasters, el estado de pausa se comparte entre sus réplicas. La cuenta regresiva visual sigue el tiempo restante hasta el cierre. El cierre automático también funciona cuando el movimiento reducido desactiva la animación.
 
@@ -179,7 +179,7 @@ La cuenta regresiva tiene un valor predeterminado de 6000 milisegundos. Se pausa
 
 Por ejemplo, `updateToast({ id, children: 'Still saving' })` conserva el tiempo restante, mientras que `updateToast({ id, duration: 6000 })` le da al lector otros seis segundos. Estas reglas se aplican a la notificación existente sin cambiar su ID ni su posición.
 
-## Notificación descartable
+## Notificación descartable {#dismissible-notification}
 
 ```tsx
 import { useState } from 'react';
@@ -209,7 +209,7 @@ export const SaveNotification = () => {
 
 `onClose` se llama una vez mediante el botón de cierre o cuando termina la cuenta regresiva. Elimina el toast en esa devolución de llamada. Use `duration={0}` para una notificación que permanezca abierta hasta que se descarte.
 
-## Progreso y cancelación
+## Progreso y cancelación {#progress-and-cancellation}
 
 ```tsx
 import { Toast } from 'twenty-ui/components/feedback';
@@ -231,7 +231,7 @@ export const ImportProgress = ({ progress, onCancel }: ImportProgressProps) => (
 
 Pasar `progress` proporciona un porcentaje y desactiva la cuenta regresiva. Elimínelo después de que finalice la operación para iniciar una nueva duración. La cancelación invoca `onCancel`; el elemento principal gestiona la cancelación y la eliminación. `cancelLabel` acepta un nodo de React para el contenido del botón. Los elementos secundarios, `description`, `icon` y `action` también aceptan nodos de React propiedad de quien realiza la llamada. Usa controles de Twenty para acciones interactivas y proporciona sus nombres accesibles.
 
-## Apariencia y anuncios
+## Apariencia y anuncios {#appearance-and-announcements}
 
 `status` acepta `neutral`, `info`, `success`, `warning` o `error` y tiene como valor predeterminado `neutral`. Expresa el significado de la retroalimentación y selecciona el icono y la paleta del tema. Toast tiene una apariencia compatible, por lo que no expone ninguna opción de `variant` de apariencia ni de `color` de paleta. Usa `icon` para reemplazar el icono, `icon={null}` para omitirlo y `iconLabel` cuando el icono predeterminado necesita su propio nombre accesible.
 

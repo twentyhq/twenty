@@ -5,7 +5,7 @@ description: Ricevi dati da servizi esterni per attivare i flussi di lavoro.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Quando utilizzare i webhook
+## Quando utilizzare i webhook {#when-to-use-webhooks}
 
 | Caso d'uso                      | Esempio                                      |
 | ------------------------------- | -------------------------------------------- |
@@ -14,15 +14,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **Integrazioni personalizzate** | La tua app → automazione Twenty              |
 | **Strumenti no-code**           | Connessioni Zapier, Make, n8n                |
 
-## Configurazione passo-passo
+## Configurazione passo-passo {#step-by-step-setup}
 
-### Passaggio 1: Crea il flusso di lavoro
+### Passaggio 1: Crea il flusso di lavoro {#step-1-create-the-workflow}
 
 1. Vai a **Flussi di lavoro** nella barra laterale
 2. Fai clic su **Nuovo flusso di lavoro**
 3. Assegnagli un nome (ad es., "Invio modulo sito web")
 
-### Passaggio 2: Configura il trigger webhook
+### Passaggio 2: Configura il trigger webhook {#step-2-configure-the-webhook-trigger}
 
 1. Fai clic sul blocco del trigger
 2. Seleziona **Webhook**
@@ -33,7 +33,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 4. Copia questo URL—ti servirà per il tuo servizio esterno
 5. Imposta **metodo HTTP** su **POST** (o **GET** se il tuo servizio non invia alcun corpo)
 
-### Passaggio 3: Definisci la struttura dati attesa
+### Passaggio 3: Definisci la struttura dati attesa {#step-3-define-expected-data-structure}
 
 Per le richieste **POST**, definisci la struttura del corpo prevista:
 
@@ -52,7 +52,7 @@ Per le richieste **POST**, definisci la struttura del corpo prevista:
 
 3. Le modifiche vengono salvate automaticamente e creano variabili che puoi usare nei passaggi successivi
 
-### Passaggio 4: Aggiungi azioni
+### Passaggio 4: Aggiungi azioni {#step-4-add-actions}
 
 Ora aggiungi azioni che utilizzano i dati del webhook:
 
@@ -69,7 +69,7 @@ Ora aggiungi azioni che utilizzano i dati del webhook:
 | Email   | `{{trigger.email}}`                          |
 | Azienda | Cerca o crea in base a `{{trigger.company}}` |
 
-### Passaggio 5: Testa il webhook
+### Passaggio 5: Testa il webhook {#step-5-test-the-webhook}
 
 Prima di attivarlo, fai clic su **Test** per eseguire il flusso di lavoro con il corpo previsto come dati di esempio. L'URL webhook stesso avvia le esecuzioni solo dopo l'attivazione del flusso di lavoro (Passaggio 6), quindi invia richieste reali dopo:
 
@@ -88,13 +88,13 @@ curl -X POST https://your-twenty-server/webhooks/workflows/{workspace-id}/{workf
 3. Aggiungi il body JSON di test
 4. Invia e controlla le esecuzioni del flusso di lavoro
 
-### Passaggio 6: Attiva
+### Passaggio 6: Attiva {#step-6-activate}
 
 Una volta testato, fai clic su **Attiva** per rendere operativo il flusso di lavoro. Quindi invia una richiesta di test come mostrato nel Passaggio 5.
 
-## Gestione di strutture dati diverse
+## Gestione di strutture dati diverse {#handling-different-data-structures}
 
-### Dati annidati
+### Dati annidati {#nested-data}
 
 Se il tuo webhook invia dati annidati:
 
@@ -110,7 +110,7 @@ Se il tuo webhook invia dati annidati:
 
 Fai riferimento con: `{{trigger.contact.email}}`
 
-### Array
+### Array {#arrays}
 
 Se i dati includono array:
 
@@ -165,7 +165,7 @@ Ora puoi selezionare `product.name` e `product.qty` singolarmente nei passaggi s
 Per maggiori dettagli sulla gestione degli array, vedi [Gestire gli array nelle azioni Code](/it/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-## Correlati
+## Correlati {#related}
 
 * [Trigger dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-triggers)
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions)
