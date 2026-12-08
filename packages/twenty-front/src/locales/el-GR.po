@@ -1212,6 +1212,11 @@ msgstr "{otherRoleCount, plural, one {Ορίστε τι θα είναι ορατ
 msgid "{p95DurationInMs} ms"
 msgstr "{p95DurationInMs} ms"
 
+#. js-lingui-id: 6vVlGR
+#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
+msgid "{packageCreditsDisplay} from your credit pack, roll over"
+msgstr ""
+
 #. js-lingui-id: dKtfA2
 #: src/modules/ai-chat/composer/components/AiChatParticipantMentionBar.tsx
 msgid "{participantLabels} will be added as a participant and get access to this chat"
@@ -1385,20 +1390,10 @@ msgstr "{scopeLabel} — η προεπιλογή για αυτόν τον χώρ
 msgid "{seatCreditsDisplay} from seats, reset each month"
 msgstr "{seatCreditsDisplay} από θέσεις, επαναφορά κάθε μήνα"
 
-#. js-lingui-id: QzeEhD
-#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
-msgid "{seatCreditsDisplay} from seats, reset each month · {packageCreditsDisplay} from your credit pack, roll over"
-msgstr "{seatCreditsDisplay} από θέσεις, επαναφορά κάθε μήνα · {packageCreditsDisplay} από το πακέτο πιστώσεών σας, μεταφέρονται"
-
 #. js-lingui-id: d7aej9
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{seatCreditsDisplay} from seats, reset each year"
 msgstr "{seatCreditsDisplay} από θέσεις, επαναφέρονται κάθε έτος"
-
-#. js-lingui-id: TfWeSD
-#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
-msgid "{seatCreditsDisplay} from seats, reset each year · {packageCreditsDisplay} from your credit pack, roll over"
-msgstr "{seatCreditsDisplay} από θέσεις, επαναφέρονται κάθε έτος · {packageCreditsDisplay} από το πακέτο πιστώσεών σας, μεταφέρονται"
 
 #. js-lingui-id: X/yTAr
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
@@ -35571,6 +35566,11 @@ msgstr "Πού ανοίγουν οι εγγραφές αυτού του αντι
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 msgid "Where the server lives"
 msgstr "Η τοποθεσία του διακομιστή"
+
+#. js-lingui-id: 2OYV2V
+#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
+msgid "Where your credits come from"
+msgstr ""
 
 #. js-lingui-id: PAbCsV
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
