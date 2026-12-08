@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -41,9 +42,11 @@ export class ViewFilterGroupService {
   async createOne({
     createViewFilterGroupInput,
     workspaceId,
+    authContext,
   }: {
     createViewFilterGroupInput: CreateViewFilterGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -62,22 +65,6 @@ export class ViewFilterGroupService {
           flatMapsKeys: ['flatViewMaps', 'flatViewFilterGroupMaps'],
         },
       );
-
-    if (
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: createViewFilterGroupInput.viewId,
-          flatViewMaps: existingFlatViewMaps,
-        }),
-      )
-    ) {
-      throw new ViewFilterGroupException(
-        generateViewFilterGroupExceptionMessage(
-          ViewFilterGroupExceptionMessageKey.VIEW_NOT_FOUND,
-        ),
-        ViewFilterGroupExceptionCode.VIEW_NOT_FOUND,
-      );
-    }
 
     const flatViewFilterGroupToCreate =
       fromCreateViewFilterGroupInputToFlatViewFilterGroupToCreate({
@@ -99,6 +86,7 @@ export class ViewFilterGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -133,10 +121,12 @@ export class ViewFilterGroupService {
     id,
     updateViewFilterGroupInput,
     workspaceId,
+    authContext,
   }: {
     id: string;
     workspaceId: string;
     updateViewFilterGroupInput: UpdateViewFilterGroupInput;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -145,21 +135,17 @@ export class ViewFilterGroupService {
         },
       );
 
-    const {
-      flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
-      flatViewMaps,
-    } =
+    const { flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps'],
         },
       );
 
     const optimisticallyUpdatedFlatViewFilterGroup =
       fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow({
         flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
-        flatViewMaps,
         updateViewFilterGroupInput: { id, ...updateViewFilterGroupInput },
       });
 
@@ -175,6 +161,7 @@ export class ViewFilterGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -209,11 +196,14 @@ export class ViewFilterGroupService {
   async deleteOne({
     deleteViewFilterGroupInput,
     workspaceId,
+    authContext,
   }: {
     deleteViewFilterGroupInput: DeleteViewFilterGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
     return this.destroyOne({
+      authContext,
       destroyViewFilterGroupInput: deleteViewFilterGroupInput,
       workspaceId,
     });
@@ -222,9 +212,11 @@ export class ViewFilterGroupService {
   async destroyOne({
     destroyViewFilterGroupInput,
     workspaceId,
+    authContext,
   }: {
     destroyViewFilterGroupInput: DestroyViewFilterGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -233,14 +225,11 @@ export class ViewFilterGroupService {
         },
       );
 
-    const {
-      flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
-      flatViewMaps,
-    } =
+    const { flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps'],
         },
       );
 
@@ -248,7 +237,6 @@ export class ViewFilterGroupService {
       fromDestroyViewFilterGroupInputToFlatViewFilterGroupOrThrow({
         destroyViewFilterGroupInput,
         flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
-        flatViewMaps,
       });
 
     const existingFlatViewFilterGroup =
@@ -270,6 +258,7 @@ export class ViewFilterGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },

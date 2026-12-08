@@ -9,7 +9,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -63,9 +63,9 @@ export const fromUpdateViewInputToFlatViewToUpdateOrThrow = ({
 
   validateViewGroupLoadLimitOrThrow(rawUpdateViewInput.groupLoadLimit);
 
-  const existingFlatViewToUpdate = findFlatViewVisibleToCaller({
-    viewId: viewToUpdateId,
-    flatViewMaps,
+  const existingFlatViewToUpdate = findFlatEntityByIdInFlatEntityMaps({
+    flatEntityId: viewToUpdateId,
+    flatEntityMaps: flatViewMaps,
   });
 
   if (!isDefined(existingFlatViewToUpdate)) {

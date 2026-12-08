@@ -15,8 +15,6 @@ import { mergeUpdateInExistingRecord } from 'src/utils/merge-update-in-existing-
 import { type UniversalFlatViewSort } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-sort.type';
 import { type FlatViewSortMaps } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 
@@ -24,11 +22,9 @@ export const fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow = ({
   updateViewSortInput: rawUpdateViewSortInput,
   flatViewSortMaps,
   flatFieldMetadataMaps,
-  flatViewMaps,
 }: {
   updateViewSortInput: UpdateViewSortInput;
   flatViewSortMaps: FlatViewSortMaps;
-  flatViewMaps: FlatViewMaps;
 } & Pick<
   AllFlatEntityMaps,
   'flatFieldMetadataMaps'
@@ -44,15 +40,7 @@ export const fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow = ({
     flatEntityMaps: flatViewSortMaps,
   });
 
-  if (
-    !isDefined(existingFlatViewSortToUpdate) ||
-    !isDefined(
-      findFlatViewVisibleToCaller({
-        viewId: existingFlatViewSortToUpdate.viewId,
-        flatViewMaps,
-      }),
-    )
-  ) {
+  if (!isDefined(existingFlatViewSortToUpdate)) {
     throw new ViewSortException(
       t`View sort not found`,
       ViewSortExceptionCode.VIEW_SORT_NOT_FOUND,

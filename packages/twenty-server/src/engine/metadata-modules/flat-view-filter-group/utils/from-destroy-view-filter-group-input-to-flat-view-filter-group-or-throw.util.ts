@@ -5,8 +5,6 @@ import {
 
 import { type FlatViewFilterGroupMaps } from 'src/engine/metadata-modules/flat-view-filter-group/types/flat-view-filter-group-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { type DestroyViewFilterGroupInput } from 'src/engine/metadata-modules/view-filter-group/dtos/inputs/destroy-view-filter-group.input';
 import {
   ViewFilterGroupException,
@@ -17,11 +15,9 @@ import { type UniversalFlatViewFilterGroup } from 'src/engine/workspace-manager/
 export const fromDestroyViewFilterGroupInputToFlatViewFilterGroupOrThrow = ({
   destroyViewFilterGroupInput,
   flatViewFilterGroupMaps,
-  flatViewMaps,
 }: {
   destroyViewFilterGroupInput: DestroyViewFilterGroupInput;
   flatViewFilterGroupMaps: FlatViewFilterGroupMaps;
-  flatViewMaps: FlatViewMaps;
 }): UniversalFlatViewFilterGroup => {
   const { id: viewFilterGroupId } = extractAndSanitizeObjectStringFields(
     destroyViewFilterGroupInput,
@@ -34,15 +30,7 @@ export const fromDestroyViewFilterGroupInputToFlatViewFilterGroupOrThrow = ({
       flatEntityMaps: flatViewFilterGroupMaps,
     });
 
-  if (
-    !isDefined(existingFlatViewFilterGroupToDestroy) ||
-    !isDefined(
-      findFlatViewVisibleToCaller({
-        viewId: existingFlatViewFilterGroupToDestroy.viewId,
-        flatViewMaps,
-      }),
-    )
-  ) {
+  if (!isDefined(existingFlatViewFilterGroupToDestroy)) {
     throw new ViewFilterGroupException(
       'View filter group not found',
       ViewFilterGroupExceptionCode.VIEW_FILTER_GROUP_NOT_FOUND,

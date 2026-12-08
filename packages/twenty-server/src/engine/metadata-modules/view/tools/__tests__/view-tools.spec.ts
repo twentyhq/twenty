@@ -498,6 +498,7 @@ describe('View tools', () => {
             },
           ],
           workspaceId: mockWorkspaceId,
+          authContext: expect.objectContaining({ type: 'user' }),
         });
       });
 
@@ -1168,6 +1169,7 @@ describe('View tools', () => {
         expect(viewService.deleteOne).toHaveBeenCalledWith({
           deleteViewInput: { id: mockViewId },
           workspaceId: mockWorkspaceId,
+          authContext: expect.objectContaining({ type: 'user' }),
         });
         expect(result).toEqual({
           id: mockViewId,
@@ -1252,6 +1254,7 @@ describe('View tools', () => {
             update: { direction: ViewSortDirection.DESC },
           },
           workspaceId: mockWorkspaceId,
+          authContext: expect.objectContaining({ type: 'user' }),
         });
         expect(result).toMatchObject({ direction: ViewSortDirection.DESC });
       });

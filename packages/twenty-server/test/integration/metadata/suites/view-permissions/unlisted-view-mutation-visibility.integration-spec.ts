@@ -238,7 +238,7 @@ describe('unlisted view mutation visibility (integration)', () => {
   });
 
   describe.each(getViewNonCreatorCallers())('for $caller', ({ token }) => {
-    it('should not find the view to update or destroy', async () => {
+    it('should refuse to update or destroy the view', async () => {
       const responses = [
         await updateOneView({
           viewId: unlistedViewId,
@@ -255,13 +255,13 @@ describe('unlisted view mutation visibility (integration)', () => {
       ];
 
       expect(responses.map(getErrorCode)).toEqual([
-        ErrorCode.NOT_FOUND,
-        ErrorCode.NOT_FOUND,
+        ErrorCode.METADATA_VALIDATION_FAILED,
+        ErrorCode.METADATA_VALIDATION_FAILED,
       ]);
     });
 
     it.each(VIEW_CHILD_MUTATIONS)(
-      'should not find the view to create, update or destroy a $childName',
+      'should refuse to create, update or destroy a $childName of the view',
       async ({ childName, create, update, destroy }) => {
         const id = childIdByChildName[childName];
         const responses = [
@@ -275,9 +275,9 @@ describe('unlisted view mutation visibility (integration)', () => {
         ];
 
         expect(responses.map(getErrorCode)).toEqual([
-          ErrorCode.NOT_FOUND,
-          ErrorCode.NOT_FOUND,
-          ErrorCode.NOT_FOUND,
+          ErrorCode.METADATA_VALIDATION_FAILED,
+          ErrorCode.METADATA_VALIDATION_FAILED,
+          ErrorCode.METADATA_VALIDATION_FAILED,
         ]);
       },
     );

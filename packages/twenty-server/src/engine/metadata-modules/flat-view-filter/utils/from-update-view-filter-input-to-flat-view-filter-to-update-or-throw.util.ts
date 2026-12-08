@@ -7,8 +7,6 @@ import {
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { FLAT_VIEW_FILTER_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-view-filter/constants/flat-view-filter-editable-properties.constant';
 import { type FlatViewFilterMaps } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter-maps.type';
@@ -25,11 +23,9 @@ export const fromUpdateViewFilterInputToFlatViewFilterToUpdateOrThrow = ({
   flatViewFilterMaps,
   flatFieldMetadataMaps,
   flatViewFilterGroupMaps,
-  flatViewMaps,
 }: {
   updateViewFilterInput: UpdateViewFilterInput;
   flatViewFilterMaps: FlatViewFilterMaps;
-  flatViewMaps: FlatViewMaps;
 } & Pick<
   AllFlatEntityMaps,
   'flatFieldMetadataMaps' | 'flatViewFilterGroupMaps'
@@ -45,15 +41,7 @@ export const fromUpdateViewFilterInputToFlatViewFilterToUpdateOrThrow = ({
     flatEntityMaps: flatViewFilterMaps,
   });
 
-  if (
-    !isDefined(existingFlatViewFilterToUpdate) ||
-    !isDefined(
-      findFlatViewVisibleToCaller({
-        viewId: existingFlatViewFilterToUpdate.viewId,
-        flatViewMaps,
-      }),
-    )
-  ) {
+  if (!isDefined(existingFlatViewFilterToUpdate)) {
     throw new ViewFilterException(
       t`View filter to update not found`,
       ViewFilterExceptionCode.VIEW_FILTER_NOT_FOUND,

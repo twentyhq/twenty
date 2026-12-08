@@ -5,7 +5,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type DestroyViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/destroy-view.input';
 import {
   ViewException,
@@ -25,9 +25,9 @@ export const fromDestroyViewInputToFlatViewOrThrow = ({
     ['id'],
   );
 
-  const existingFlatViewToDestroy = findFlatViewVisibleToCaller({
-    viewId: viewId,
-    flatViewMaps,
+  const existingFlatViewToDestroy = findFlatEntityByIdInFlatEntityMaps({
+    flatEntityId: viewId,
+    flatEntityMaps: flatViewMaps,
   });
 
   if (!isDefined(existingFlatViewToDestroy)) {

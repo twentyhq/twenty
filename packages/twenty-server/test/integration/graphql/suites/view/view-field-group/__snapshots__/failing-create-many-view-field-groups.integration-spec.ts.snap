@@ -4,9 +4,10 @@ exports[`View Field Group Resolver - Failing Create Many Operations should fail 
 {
   "extensions": {
     "code": "NOT_FOUND",
+    "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
     "userFriendlyMessage": "An error occurred.",
   },
-  "message": "View not found",
+  "message": "Could not find view for given viewId",
   "name": "NotFoundError",
 }
 `;

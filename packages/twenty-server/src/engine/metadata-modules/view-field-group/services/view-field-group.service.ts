@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
@@ -35,11 +36,14 @@ export class ViewFieldGroupService {
   async createOne({
     createViewFieldGroupInput,
     workspaceId,
+    authContext,
   }: {
     createViewFieldGroupInput: CreateViewFieldGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldGroupDTO> {
     const [createdViewFieldGroup] = await this.createMany({
+      authContext,
       workspaceId,
       createViewFieldGroupInputs: [createViewFieldGroupInput],
     });
@@ -57,9 +61,11 @@ export class ViewFieldGroupService {
   async createMany({
     createViewFieldGroupInputs,
     workspaceId,
+    authContext,
   }: {
     createViewFieldGroupInputs: CreateViewFieldGroupInput[];
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldGroupDTO[]> {
     if (createViewFieldGroupInputs.length === 0) {
       return [];
@@ -79,18 +85,6 @@ export class ViewFieldGroupService {
           flatMapsKeys: ['flatViewMaps'],
         },
       );
-
-    if (
-      createViewFieldGroupInputs.some(
-        ({ viewId }) =>
-          !isDefined(findFlatViewVisibleToCaller({ viewId, flatViewMaps })),
-      )
-    ) {
-      throw new ViewFieldGroupException(
-        'View not found',
-        ViewFieldGroupExceptionCode.VIEW_NOT_FOUND,
-      );
-    }
 
     const flatViewFieldGroupsToCreate = createViewFieldGroupInputs.map(
       (createViewFieldGroupInput) =>
@@ -113,6 +107,7 @@ export class ViewFieldGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -142,9 +137,11 @@ export class ViewFieldGroupService {
   async updateOne({
     updateViewFieldGroupInput,
     workspaceId,
+    authContext,
   }: {
     workspaceId: string;
     updateViewFieldGroupInput: UpdateViewFieldGroupInput;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldGroupDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -153,21 +150,17 @@ export class ViewFieldGroupService {
         },
       );
 
-    const {
-      flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
-      flatViewMaps,
-    } =
+    const { flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFieldGroupMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFieldGroupMaps'],
         },
       );
 
     const optimisticallyUpdatedFlatViewFieldGroup =
       fromUpdateViewFieldGroupInputToFlatViewFieldGroupToUpdateOrThrow({
         flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
-        flatViewMaps,
         updateViewFieldGroupInput,
         callerApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
@@ -187,6 +180,7 @@ export class ViewFieldGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -219,11 +213,14 @@ export class ViewFieldGroupService {
   async deleteOne({
     deleteViewFieldGroupInput,
     workspaceId,
+    authContext,
   }: {
     deleteViewFieldGroupInput: DeleteViewFieldGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldGroupDTO> {
     return this.destroyOne({
+      authContext,
       destroyViewFieldGroupInput: deleteViewFieldGroupInput,
       workspaceId,
     });
@@ -232,9 +229,11 @@ export class ViewFieldGroupService {
   async destroyOne({
     destroyViewFieldGroupInput,
     workspaceId,
+    authContext,
   }: {
     destroyViewFieldGroupInput: DestroyViewFieldGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldGroupDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -243,14 +242,11 @@ export class ViewFieldGroupService {
         },
       );
 
-    const {
-      flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
-      flatViewMaps,
-    } =
+    const { flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFieldGroupMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFieldGroupMaps'],
         },
       );
 
@@ -258,7 +254,6 @@ export class ViewFieldGroupService {
       fromDestroyViewFieldGroupInputToFlatViewFieldGroupOrThrow({
         destroyViewFieldGroupInput,
         flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
-        flatViewMaps,
       });
 
     const existingFlatViewFieldGroup =
@@ -279,6 +274,7 @@ export class ViewFieldGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },

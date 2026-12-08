@@ -5,8 +5,6 @@ import {
 } from 'twenty-shared/utils';
 
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { FLAT_VIEW_FILTER_GROUP_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-view-filter-group/constants/flat-view-filter-group-editable-properties.constant';
 import { type FlatViewFilterGroupMaps } from 'src/engine/metadata-modules/flat-view-filter-group/types/flat-view-filter-group-maps.type';
@@ -22,11 +20,9 @@ export const fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow 
   ({
     updateViewFilterGroupInput: rawUpdateViewFilterGroupInput,
     flatViewFilterGroupMaps,
-    flatViewMaps,
   }: {
     updateViewFilterGroupInput: UpdateViewFilterGroupInput & { id: string };
     flatViewFilterGroupMaps: FlatViewFilterGroupMaps;
-    flatViewMaps: FlatViewMaps;
   }): UniversalFlatViewFilterGroup => {
     const { id: viewFilterGroupToUpdateId } =
       trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties(
@@ -40,15 +36,7 @@ export const fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow 
         flatEntityMaps: flatViewFilterGroupMaps,
       });
 
-    if (
-      !isDefined(existingFlatViewFilterGroupToUpdate) ||
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: existingFlatViewFilterGroupToUpdate.viewId,
-          flatViewMaps,
-        }),
-      )
-    ) {
+    if (!isDefined(existingFlatViewFilterGroupToUpdate)) {
       throw new ViewFilterGroupException(
         'View filter group not found',
         ViewFilterGroupExceptionCode.VIEW_FILTER_GROUP_NOT_FOUND,

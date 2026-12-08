@@ -245,6 +245,7 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
           }),
         ),
         workspaceId,
+        authContext,
       });
     }
 

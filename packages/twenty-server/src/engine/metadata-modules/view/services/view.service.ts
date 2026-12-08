@@ -235,22 +235,27 @@ export class ViewService {
   async deleteOne({
     deleteViewInput,
     workspaceId,
+    authContext,
   }: {
     deleteViewInput: DeleteViewInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewDTO> {
     return this.destroyOne({
       destroyViewInput: deleteViewInput,
       workspaceId,
+      authContext,
     });
   }
 
   async destroyOne({
     destroyViewInput,
     workspaceId,
+    authContext,
   }: {
     destroyViewInput: DestroyViewInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -315,6 +320,7 @@ export class ViewService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
