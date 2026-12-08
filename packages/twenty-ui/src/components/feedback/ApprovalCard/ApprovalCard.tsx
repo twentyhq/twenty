@@ -9,6 +9,7 @@ import { type ApprovalCardProps } from './types/ApprovalCardProps';
 export const ApprovalCard = ({
   title,
   icon,
+  headerAction,
   contentVariant = 'boxed',
   hint,
   actions,
@@ -16,20 +17,20 @@ export const ApprovalCard = ({
   children,
   ...props
 }: ApprovalCardProps) => {
-  const hasHeader = isRenderableSlot(title) || isRenderableSlot(icon);
+  const hasHeader =
+    isRenderableSlot(title) ||
+    isRenderableSlot(icon) ||
+    isRenderableSlot(headerAction);
   const hasContent = isRenderableSlot(children);
   const hasFooter = isRenderableSlot(hint) || isRenderableSlot(actions);
 
   const renderContent = () => {
-    if (contentVariant === 'plain') {
-      return children;
-    }
-
     return (
       <div
         className={clsx(
           styles.content,
           contentVariant === 'list' && styles.contentList,
+          contentVariant === 'plain' && styles.contentPlain,
         )}
       >
         {children}
@@ -49,6 +50,9 @@ export const ApprovalCard = ({
             )}
             {isRenderableSlot(title) && (
               <div className={styles.title}>{title}</div>
+            )}
+            {isRenderableSlot(headerAction) && (
+              <div className={styles.headerAction}>{headerAction}</div>
             )}
           </div>
         )}

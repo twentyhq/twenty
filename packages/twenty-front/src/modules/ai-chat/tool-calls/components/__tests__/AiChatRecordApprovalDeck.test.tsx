@@ -86,7 +86,7 @@ describe('AiChatRecordApprovalDeck', () => {
 
     renderDeck();
 
-    await user.click(screen.getByRole('button', { name: 'Deny' }));
+    await user.click(screen.getByRole('button', { name: 'Skip' }));
 
     await waitFor(() =>
       expect(getAnswers()).toEqual([

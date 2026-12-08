@@ -11,9 +11,6 @@ import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/Fo
 import { type AiChatApprovalReviewEmailDraft } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewEmailDraft';
 
 const StyledEmail = styled.div`
-  background: ${themeCssVariables.background.primary};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.sm};
   min-width: 0;
   overflow: hidden;
 `;
