@@ -60,6 +60,8 @@ import { MessagePruningService } from 'src/engine/metadata-modules/ai/ai-chat/se
 import { SystemPromptBuilderService } from 'src/engine/metadata-modules/ai/ai-chat/services/system-prompt-builder.service';
 import { AgentInboxThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox-thread.resolver';
 import { InboxAttentionPreferencesResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-attention-preferences.resolver';
+import { InboxAttentionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-attention.resolver';
+import { InboxAttentionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-attention.service';
 import { AgentInboxAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-access.service';
 import { TabPresenceModule } from 'src/engine/core-modules/tab-presence/tab-presence.module';
 import { WebPushModule } from 'src/engine/core-modules/web-push/web-push.module';
@@ -136,6 +138,8 @@ import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules
     AgentInboxThreadResolver,
     AgentInboxAccessService,
     InboxAttentionPreferencesResolver,
+    InboxAttentionResolver,
+    InboxAttentionService,
   ],
   exports: [
     AgentChatThreadModule,

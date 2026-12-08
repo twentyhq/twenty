@@ -3088,6 +3088,19 @@ type Impersonate {
   workspace: WorkspaceUrlsAndId!
 }
 
+type InboxAttention {
+  channels: [InboxChannelAttention!]!
+  directMessages: [InboxDirectMessageAttention!]!
+  total: InboxAttentionCount!
+  triage: InboxAttentionCount!
+  triageCounts: InboxTriageCounts!
+}
+
+type InboxAttentionCount {
+  count: Int!
+  level: InboxAttentionLevel!
+}
+
 enum InboxAttentionLevel {
   GRAY
   NONE
@@ -3096,6 +3109,17 @@ enum InboxAttentionLevel {
 
 type InboxAttentionPreferences {
   member: [InboxPreference!]!
+}
+
+type InboxChannelAttention {
+  channelId: UUID!
+  count: Int!
+  level: InboxAttentionLevel!
+}
+
+type InboxDirectMessageAttention {
+  level: InboxAttentionLevel!
+  threadId: UUID!
 }
 
 type InboxPreference {
@@ -3122,6 +3146,15 @@ input InboxThreadRecordInput {
   objectNameSingular: String!
   recordId: UUID!
   threadId: UUID!
+}
+
+type InboxTriageCounts {
+  assignedCount: Int!
+  assignedToMeCount: Int!
+  mentionedCount: Int!
+  needsInputCount: Int!
+  openCount: Int!
+  unassignedCount: Int!
 }
 
 type Index {
@@ -4792,6 +4825,7 @@ type Query {
   gettingStartedProgress: GettingStartedProgress!
   gettingStartedWorkflowPreviews: [GettingStartedWorkflowPreview!]!
   githubClaimAuthorizationUrl(applicationRegistrationId: String!): String!
+  inboxAttention: InboxAttention!
   isApplicationStopped(applicationUniversalIdentifier: String!): Boolean!
   lineChartData(input: LineChartDataInput!): LineChartData!
   listPlans: [BillingPlan!]! @deprecated(reason: "Use billingPlans instead.")

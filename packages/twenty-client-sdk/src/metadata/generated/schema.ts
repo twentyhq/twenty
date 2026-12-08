@@ -2069,11 +2069,39 @@ export interface Impersonate {
     __typename: 'Impersonate'
 }
 
+export interface InboxAttention {
+    channels: InboxChannelAttention[]
+    directMessages: InboxDirectMessageAttention[]
+    total: InboxAttentionCount
+    triage: InboxAttentionCount
+    triageCounts: InboxTriageCounts
+    __typename: 'InboxAttention'
+}
+
+export interface InboxAttentionCount {
+    count: Scalars['Int']
+    level: InboxAttentionLevel
+    __typename: 'InboxAttentionCount'
+}
+
 export type InboxAttentionLevel = 'GRAY' | 'NONE' | 'RED'
 
 export interface InboxAttentionPreferences {
     member: InboxPreference[]
     __typename: 'InboxAttentionPreferences'
+}
+
+export interface InboxChannelAttention {
+    channelId: Scalars['UUID']
+    count: Scalars['Int']
+    level: InboxAttentionLevel
+    __typename: 'InboxChannelAttention'
+}
+
+export interface InboxDirectMessageAttention {
+    level: InboxAttentionLevel
+    threadId: Scalars['UUID']
+    __typename: 'InboxDirectMessageAttention'
 }
 
 export interface InboxPreference {
@@ -2084,6 +2112,16 @@ export interface InboxPreference {
 }
 
 export type InboxPreferenceKey = 'ASSIGNED' | 'ASSIGNED_INPUT' | 'DIRECT_MESSAGE' | 'FOLLOWED' | 'MENTION'
+
+export interface InboxTriageCounts {
+    assignedCount: Scalars['Int']
+    assignedToMeCount: Scalars['Int']
+    mentionedCount: Scalars['Int']
+    needsInputCount: Scalars['Int']
+    openCount: Scalars['Int']
+    unassignedCount: Scalars['Int']
+    __typename: 'InboxTriageCounts'
+}
 
 export interface Index {
     applicationId: Scalars['UUID']
@@ -3534,6 +3572,7 @@ export interface Query {
     gettingStartedProgress: GettingStartedProgress
     gettingStartedWorkflowPreviews: GettingStartedWorkflowPreview[]
     githubClaimAuthorizationUrl: Scalars['String']
+    inboxAttention: InboxAttention
     isApplicationStopped: Scalars['Boolean']
     lineChartData: LineChartData
     /** @deprecated Use billingPlans instead. */
@@ -7198,8 +7237,40 @@ export interface ImpersonateGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface InboxAttentionGenqlSelection{
+    channels?: InboxChannelAttentionGenqlSelection
+    directMessages?: InboxDirectMessageAttentionGenqlSelection
+    total?: InboxAttentionCountGenqlSelection
+    triage?: InboxAttentionCountGenqlSelection
+    triageCounts?: InboxTriageCountsGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxAttentionCountGenqlSelection{
+    count?: boolean | number
+    level?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface InboxAttentionPreferencesGenqlSelection{
     member?: InboxPreferenceGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxChannelAttentionGenqlSelection{
+    channelId?: boolean | number
+    count?: boolean | number
+    level?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxDirectMessageAttentionGenqlSelection{
+    level?: boolean | number
+    threadId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -7215,6 +7286,17 @@ export interface InboxPreferenceGenqlSelection{
 export interface InboxPreferenceInput {badge?: (InboxAttentionLevel | null),key: InboxPreferenceKey,push?: (Scalars['Boolean'] | null)}
 
 export interface InboxThreadRecordInput {objectNameSingular: Scalars['String'],recordId: Scalars['UUID'],threadId: Scalars['UUID']}
+
+export interface InboxTriageCountsGenqlSelection{
+    assignedCount?: boolean | number
+    assignedToMeCount?: boolean | number
+    mentionedCount?: boolean | number
+    needsInputCount?: boolean | number
+    openCount?: boolean | number
+    unassignedCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
 
 export interface IndexGenqlSelection{
     applicationId?: boolean | number
@@ -8738,6 +8820,7 @@ export interface QueryGenqlSelection{
     gettingStartedProgress?: GettingStartedProgressGenqlSelection
     gettingStartedWorkflowPreviews?: GettingStartedWorkflowPreviewGenqlSelection
     githubClaimAuthorizationUrl?: { __args: {applicationRegistrationId: Scalars['String']} }
+    inboxAttention?: InboxAttentionGenqlSelection
     isApplicationStopped?: { __args: {applicationUniversalIdentifier: Scalars['String']} }
     lineChartData?: (LineChartDataGenqlSelection & { __args: {input: LineChartDataInput} })
     /** @deprecated Use billingPlans instead. */
@@ -11970,6 +12053,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const InboxAttention_possibleTypes: string[] = ['InboxAttention']
+    export const isInboxAttention = (obj?: { __typename?: any } | null): obj is InboxAttention => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxAttention"')
+      return InboxAttention_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxAttentionCount_possibleTypes: string[] = ['InboxAttentionCount']
+    export const isInboxAttentionCount = (obj?: { __typename?: any } | null): obj is InboxAttentionCount => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxAttentionCount"')
+      return InboxAttentionCount_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const InboxAttentionPreferences_possibleTypes: string[] = ['InboxAttentionPreferences']
     export const isInboxAttentionPreferences = (obj?: { __typename?: any } | null): obj is InboxAttentionPreferences => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInboxAttentionPreferences"')
@@ -11978,10 +12077,34 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const InboxChannelAttention_possibleTypes: string[] = ['InboxChannelAttention']
+    export const isInboxChannelAttention = (obj?: { __typename?: any } | null): obj is InboxChannelAttention => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxChannelAttention"')
+      return InboxChannelAttention_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxDirectMessageAttention_possibleTypes: string[] = ['InboxDirectMessageAttention']
+    export const isInboxDirectMessageAttention = (obj?: { __typename?: any } | null): obj is InboxDirectMessageAttention => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxDirectMessageAttention"')
+      return InboxDirectMessageAttention_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const InboxPreference_possibleTypes: string[] = ['InboxPreference']
     export const isInboxPreference = (obj?: { __typename?: any } | null): obj is InboxPreference => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInboxPreference"')
       return InboxPreference_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxTriageCounts_possibleTypes: string[] = ['InboxTriageCounts']
+    export const isInboxTriageCounts = (obj?: { __typename?: any } | null): obj is InboxTriageCounts => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxTriageCounts"')
+      return InboxTriageCounts_possibleTypes.includes(obj.__typename)
     }
     
 
