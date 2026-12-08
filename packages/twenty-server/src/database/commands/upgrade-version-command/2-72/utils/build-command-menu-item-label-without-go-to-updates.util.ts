@@ -32,7 +32,10 @@ const FORMER_STANDARD_GO_TO_LABEL_BY_UNIVERSAL_IDENTIFIER: Record<
 };
 
 const isFormerStandardGoToLabel = (
-  commandMenuItem: FlatCommandMenuItem,
+  commandMenuItem: Pick<
+    FlatCommandMenuItem,
+    'applicationUniversalIdentifier' | 'universalIdentifier' | 'label'
+  >,
 ): boolean =>
   commandMenuItem.applicationUniversalIdentifier ===
     TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER &&
@@ -41,7 +44,10 @@ const isFormerStandardGoToLabel = (
   ] === commandMenuItem.label;
 
 const isFormerObjectNavigationLabel = (
-  commandMenuItem: FlatCommandMenuItem,
+  commandMenuItem: Pick<
+    FlatCommandMenuItem,
+    'engineComponentKey' | 'navigationTargetObjectMetadataId' | 'label'
+  >,
 ): boolean =>
   commandMenuItem.engineComponentKey === EngineComponentKey.NAVIGATION &&
   isDefined(commandMenuItem.navigationTargetObjectMetadataId) &&
