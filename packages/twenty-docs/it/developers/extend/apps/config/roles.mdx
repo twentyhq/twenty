@@ -365,11 +365,11 @@ L'aggiornamento stesso non viene mai bloccato, inclusi gli aggiornamenti automat
 
 ### Verificare prima di usare il nuovo accesso {#checking-before-you-use-new-access}
 
-Un'app legge ciò che è ancora in attesa con il proprio token, tramite `findOneApplication`. `pendingPermissions` elenca ciò che un'approvazione aggiungerebbe ed è `null` quando viene concesso tutto ciò che richiede il ruolo:
+Un'app legge ciò che è ancora in attesa con il proprio token, tramite `findOneApplication`. `pendingPermissions` ha la struttura di un ruolo, dove `true` indica ciò che un'approvazione aggiungerebbe, ed è `null` una volta concesso tutto ciò che il ruolo richiede:
 
-* `recordsPermissions.allRecords`: concessioni per ogni oggetto, come `CAN_READ_ALL_RECORDS`.
-* `recordsPermissions.objects`: concessioni per un oggetto, identificate da `objectUniversalIdentifier`.
-* `settings`: `CAN_UPDATE_ALL_SETTINGS`, `CAN_ACCESS_ALL_TOOLS` o `CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS`.
+* `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: autorizzazioni su ogni oggetto.
+* `recordsPermissions.objects`: autorizzazioni su un oggetto, indicizzato da `objectUniversalIdentifier`, con gli stessi campi `can…AllRecords`.
+* `canUpdateAllSettings`, `canAccessAllTools` e `canAccessAllAgentChatChannels`.
 * `permissionFlagUniversalIdentifiers`: flag di autorizzazione.
 
 Verificalo prima che una funzionalità utilizzi ciò che richiede una nuova versione e mantieni disattivata la funzionalità finché non viene approvata:
@@ -386,8 +386,13 @@ export const isOpportunityAccessPending = async (): Promise<boolean> => {
       __args: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
       pendingPermissions: {
         recordsPermissions: {
-          allRecords: true,
-          objects: { objectUniversalIdentifier: true },
+          canReadAllRecords: true,
+          canUpdateAllRecords: true,
+          objects: {
+            objectUniversalIdentifier: true,
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+          },
         },
       },
     },
@@ -397,11 +402,14 @@ export const isOpportunityAccessPending = async (): Promise<boolean> => {
     findOneApplication.pendingPermissions?.recordsPermissions;
 
   return (
-    (recordsPermissions?.allRecords.length ?? 0) > 0 ||
+    recordsPermissions?.canReadAllRecords === true ||
+    recordsPermissions?.canUpdateAllRecords === true ||
     (recordsPermissions?.objects ?? []).some(
-      ({ objectUniversalIdentifier }) =>
-        objectUniversalIdentifier ===
-        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier,
+      (objectRecordsPermissions) =>
+        objectRecordsPermissions.objectUniversalIdentifier ===
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier &&
+        (objectRecordsPermissions.canReadAllRecords ||
+          objectRecordsPermissions.canUpdateAllRecords),
     )
   );
 };
