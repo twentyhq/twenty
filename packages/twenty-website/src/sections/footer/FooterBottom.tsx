@@ -10,6 +10,7 @@ import {
   mediaUp,
   semanticColor,
   spacing,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { ExternalLink, VerticalDivider } from '@/ui';
@@ -79,8 +80,7 @@ const SocialAnchor = styled(ExternalLink)`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 

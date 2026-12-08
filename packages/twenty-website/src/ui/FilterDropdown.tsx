@@ -4,7 +4,7 @@ import { Popover } from '@base-ui/react/popover';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconChevronDown } from '@tabler/icons-react';
+import { IconChevronDown } from '@/icons';
 
 import {
   color,
@@ -17,6 +17,7 @@ import {
   SHADOW,
   spacing,
   Z_INDEX,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { type FilterFacet } from './filter-facet';
@@ -57,8 +58,7 @@ const Trigger = styled(Popover.Trigger)`
   }
 
   &:focus-visible {
-    outline: 2px solid ${color('blue')};
-    outline-offset: 2px;
+    ${FOCUS_RING}
   }
 
   &[data-popup-open] ${Chevron} {

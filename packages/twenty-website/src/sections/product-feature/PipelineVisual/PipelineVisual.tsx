@@ -1,11 +1,7 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import {
-  IconChevronDown,
-  IconLayoutKanban,
-  IconPlus,
-} from '@tabler/icons-react';
+import { IconChevronDown, IconLayoutKanban, IconPlus } from '@/icons';
 import {
   type PointerEvent as ReactPointerEvent,
   useRef,

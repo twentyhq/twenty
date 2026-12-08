@@ -16,15 +16,11 @@ import { SERVED_GEOS } from '@/partners-marketplace/served-geos';
 import { SPOKEN_LANGUAGE_LABELS } from '@/partners-marketplace/spoken-language-labels';
 import { SPOKEN_LANGUAGES } from '@/partners-marketplace/spoken-languages';
 import { PARTNER_DIRECTORY_ANCHOR_ID } from '@/platform/routing/partner-directory-anchor-id';
-import {
-  mediaUp,
-  MENU_HEIGHT_PX,
-  radius,
-  semanticColor,
-  spacing,
-} from '@/tokens';
+import { MENU_HEIGHT_PX, spacing, SECTION_HEADER_MEASURE_PX } from '@/tokens';
 import {
   Body,
+  CardGrid,
+  EmptyState,
   Eyebrow,
   FilterBar,
   FilterEmptyState,
@@ -40,7 +36,7 @@ import { PartnerCard } from './PartnerCard';
 import { PartnerCardSkeleton } from './PartnerCardSkeleton';
 
 const Header = styled.div`
-  max-width: 640px;
+  max-width: ${SECTION_HEADER_MEASURE_PX}px;
   scroll-margin-top: ${MENU_HEIGHT_PX}px;
 
   &:focus {
@@ -49,20 +45,6 @@ const Header = styled.div`
 `;
 
 const SKELETON_CARD_COUNT = 6;
-
-const Grid = styled.div`
-  display: grid;
-  gap: ${spacing(3)};
-  grid-template-columns: minmax(0, 1fr);
-
-  ${mediaUp('sm')} {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  ${mediaUp('md')} {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-`;
 
 const PARTNER_FILTER_VALUES = {
   regions: SERVED_GEOS,
@@ -93,24 +75,6 @@ const Listing = styled.div`
 
 const Results = styled.div`
   margin-top: ${spacing(6)};
-`;
-
-const Offer = styled.div`
-  border: 1px solid ${semanticColor.line};
-  border-radius: ${radius(2)};
-  padding: ${spacing(10)} ${spacing(6)};
-
-  & > * + * {
-    margin-top: ${spacing(4)};
-  }
-
-  ${mediaUp('md')} {
-    padding: ${spacing(14)} ${spacing(12)};
-  }
-`;
-
-const OfferAction = styled.div`
-  padding-top: ${spacing(2)};
 `;
 
 type PartnersDirectoryProps = {
@@ -190,11 +154,11 @@ export function PartnersDirectory({
     }
 
     return (
-      <Grid>
+      <CardGrid>
         {visiblePartners.map((partner) => (
           <PartnerCard key={partner.slug} partner={partner} />
         ))}
-      </Grid>
+      </CardGrid>
     );
   };
 
@@ -202,27 +166,23 @@ export function PartnersDirectory({
     if (isLoading) {
       return (
         <Listing>
-          <Grid>
+          <CardGrid>
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
               <PartnerCardSkeleton key={index} />
             ))}
-          </Grid>
+          </CardGrid>
         </Listing>
       );
     }
     if (partners.length === 0) {
       return (
-        <Offer>
-          <Heading as="h3" size="sm" weight="light">
-            {i18n._(msg`Let us *match* you`)}
-          </Heading>
-          <Body muted size="md">
-            {i18n._(
-              msg`Share your project in a few minutes. We pair you with a certified partner who fits.`,
-            )}
-          </Body>
-          <OfferAction>{matchCta}</OfferAction>
-        </Offer>
+        <EmptyState
+          action={matchCta}
+          body={i18n._(
+            msg`Share your project in a few minutes. We pair you with a certified partner who fits.`,
+          )}
+          title={i18n._(msg`Let us match you`)}
+        />
       );
     }
 

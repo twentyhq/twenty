@@ -10,7 +10,8 @@ import {
   IconReceipt,
   IconWorld,
   IconWorldWww,
-} from '@tabler/icons-react';
+  ArrowUpRight,
+} from '@/icons';
 import { type ReactNode } from 'react';
 import {
   isDefined,
@@ -19,7 +20,6 @@ import {
 } from 'twenty-shared/utils';
 
 import { AppStory } from '@/apps-marketplace/AppStory';
-import { ArrowUpRight } from '@/icons';
 import { collectPartnerLinkUrls } from '@/partners-marketplace/collect-partner-link-urls';
 import { collectPartnerLinks } from '@/partners-marketplace/collect-partner-links';
 import { formatUsdRate } from '@/partners-marketplace/format-usd-rate';
@@ -34,28 +34,21 @@ import { titleCaseFallback } from '@/partners-marketplace/title-case-fallback';
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import {
   color,
-  DURATION,
-  EASING,
-  fontFamily,
   HERO_COMPOSITION,
-  mediaUp,
-  MENU_HEIGHT_PX,
   type PaletteToken,
   radius,
-  REDUCED_MOTION,
-  RHYTHM,
-  semanticColor,
   spacing,
-  typeRampDeclarations,
 } from '@/tokens';
 import {
   BackLink,
   Body,
+  DETAIL_MARK_SIZE_PX,
+  DetailPageLayout,
+  DetailSideGroup,
+  DetailSideLink,
+  FactRow,
   Button,
-  ExternalLink,
   Heading,
-  SectionShell,
-  SectionStack,
   Signoff,
 } from '@/ui';
 
@@ -63,8 +56,6 @@ import { PartnerMark } from './PartnerMark';
 import { partnerBaseRegion } from './partner-base-region';
 import { PartnersGlobe } from './PartnersGlobe';
 import { resolvePartnerCoordinates } from './resolve-partner-coordinates';
-
-const MARK_SIZE_PX = 72;
 
 const REGION_ACCENT: Record<ServedGeo, PaletteToken> = {
   AFRICA: 'yellow',
@@ -82,77 +73,10 @@ const MapFill = styled.div`
   position: absolute;
 `;
 
-const BandRoom = styled.div`
-  height: ${spacing(50)};
-  position: relative;
-
-  ${mediaUp('md')} {
-    height: ${spacing(100)};
-  }
-`;
-
-const BandMark = styled.div`
-  border-radius: ${radius(1.5)};
+const MarkRing = styled.div`
+  border-radius: ${radius(2)};
   box-shadow: 0 0 0 ${spacing(1)} ${color('white')};
   display: flex;
-  bottom: 0;
-  left: 0;
-  position: absolute;
-  transform: translateY(50%);
-`;
-
-const Header = styled.div`
-  margin-top: calc(
-    ${MARK_SIZE_PX / 2}px + ${spacing(6)} - ${spacing(RHYTHM.section.top.base)}
-  );
-  max-width: ${HERO_COMPOSITION.bodyMeasurePx}px;
-
-  ${mediaUp('md')} {
-    margin-top: calc(
-      ${MARK_SIZE_PX / 2}px + ${spacing(6)} - ${spacing(RHYTHM.section.top.md)}
-    );
-  }
-
-  & > * + * {
-    margin-top: ${spacing(2)};
-  }
-`;
-
-const HeaderAction = styled.div`
-  && {
-    margin-top: ${spacing(6)};
-  }
-
-  ${mediaUp('md')} {
-    display: none;
-  }
-`;
-
-const SideAction = styled.div`
-  display: none;
-
-  ${mediaUp('md')} {
-    display: block;
-  }
-`;
-
-const Columns = styled.div`
-  display: grid;
-  gap: ${spacing(12)};
-
-  ${mediaUp('md')} {
-    align-items: start;
-    gap: ${spacing(16)};
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
-`;
-
-const Main = styled.div`
-  min-width: 0;
-
-  & > * + * {
-    margin-top: ${spacing(16)};
-  }
 `;
 
 const Part = styled.div`
@@ -175,43 +99,6 @@ const Rows = styled.ul`
     margin-top: ${spacing(2)};
   }
 `;
-
-const Side = styled.aside`
-  & > * + * {
-    margin-top: ${spacing(8)};
-  }
-
-  ${mediaUp('md')} {
-    position: sticky;
-    top: calc(${MENU_HEIGHT_PX}px + ${spacing(8)});
-  }
-`;
-
-const FactRow = styled.div`
-  column-gap: ${spacing(3)};
-  display: grid;
-  grid-template-columns: ${spacing(4)} minmax(0, 1fr);
-
-  & > svg {
-    color: ${color('blue')};
-    margin-top: ${spacing(1)};
-  }
-`;
-
-const Fact = ({
-  children,
-  icon: FactIcon,
-  label,
-}: {
-  children: ReactNode;
-  icon: Icon;
-  label: string;
-}) => (
-  <FactRow aria-label={label} role="group">
-    <FactIcon aria-hidden size={16} stroke={1.5} />
-    {children}
-  </FactRow>
-);
 
 type IsOnDomainArgs = {
   host: string;
@@ -237,44 +124,6 @@ const linkIcon = (href: string): Icon => {
   }
   return IconWorldWww;
 };
-
-const SideGroup = styled.div`
-  & > * + * {
-    margin-top: ${spacing(3)};
-  }
-`;
-
-const SideLink = styled(ExternalLink)`
-  ${typeRampDeclarations('bodySm')}
-  align-items: center;
-  align-self: flex-start;
-  color: ${semanticColor.inkMuted};
-  display: inline-flex;
-  font-family: ${fontFamily('sans')};
-  gap: ${spacing(1.5)};
-  overflow-wrap: anywhere;
-  text-decoration: none;
-  transition: color ${DURATION.xxs} ${EASING.gentle};
-
-  & > svg {
-    color: ${semanticColor.inkSubtle};
-    flex-shrink: 0;
-  }
-
-  &:hover,
-  &:hover > svg {
-    color: ${semanticColor.ink};
-  }
-
-  &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 2px;
-  }
-
-  ${REDUCED_MOTION} {
-    transition: none;
-  }
-`;
 
 type PartnerDetailProps = {
   matchCta: ReactNode;
@@ -332,7 +181,8 @@ export function PartnerDetail({
 
   return (
     <>
-      <SectionShell
+      <DetailPageLayout
+        action={primary}
         background={
           <MapFill>
             <PartnersGlobe
@@ -342,23 +192,10 @@ export function PartnerDetail({
             />
           </MapFill>
         }
-        fullBleedBackground
-        rhythm="flush"
-        scheme="dark"
-      >
-        <BandRoom>
-          <BandMark>
-            <PartnerMark
-              markUrl={partner.profilePictureUrl}
-              name={partner.name}
-              sizePx={MARK_SIZE_PX}
-            />
-          </BandMark>
-        </BandRoom>
-      </SectionShell>
-      <SectionShell connectsUp rhythm="section" scheme="light">
-        <SectionStack>
-          <Header>
+        bandScheme="dark"
+        footer={related}
+        heading={
+          <>
             <BackLink href="/partners">{i18n._(msg`All partners`)}</BackLink>
             <Heading as="h1" size="md" weight="light" wrap="normal">
               {partner.name}
@@ -368,115 +205,125 @@ export function PartnerDetail({
                 {place}
               </Body>
             )}
-            <HeaderAction>{primary}</HeaderAction>
-          </Header>
-          <Columns>
-            <Main>
-              <AppStory markdown={partner.description} />
-              {scopes.length > 0 && (
-                <Part>
-                  <Heading as="h2" family="sans" size="xs" weight="medium">
-                    {i18n._(MARKETPLACE_COPY.partnerScopeHeading)}
-                  </Heading>
-                  <Rows data-dense="">
-                    {scopes.map((scope) => (
-                      <li key={scope}>
-                        <Body size="sm">{scope}</Body>
-                      </li>
-                    ))}
-                  </Rows>
-                </Part>
-              )}
-              {partner.services.length > 0 && (
-                <Part>
-                  <Heading as="h2" family="sans" size="xs" weight="medium">
-                    {i18n._(msg`Services`)}
-                  </Heading>
-                  <Rows>
-                    {partner.services.map((service) => (
-                      <li key={service.title}>
-                        <Body size="sm">{service.title}</Body>
-                        <Body muted size="sm">
-                          {service.description}
-                        </Body>
-                      </li>
-                    ))}
-                  </Rows>
-                </Part>
-              )}
-              {partner.portfolio.length > 0 && (
-                <Part>
-                  <Heading as="h2" family="sans" size="xs" weight="medium">
-                    {i18n._(msg`Case studies`)}
-                  </Heading>
-                  <Rows>
-                    {partner.portfolio.map((caseStudy) => (
-                      <li key={`${caseStudy.client}-${caseStudy.title}`}>
-                        <Body muted size="xs">
-                          {caseStudy.client}
-                        </Body>
-                        <Body size="sm">{caseStudy.title}</Body>
-                      </li>
-                    ))}
-                  </Rows>
-                </Part>
-              )}
-            </Main>
-            <Side aria-label={i18n._(msg`Partner facts and contact`)}>
-              <SideAction>{primary}</SideAction>
-              <SideGroup>
-                {regions.length > 0 && (
-                  <Fact icon={IconWorld} label={i18n._(msg`Regions served`)}>
-                    <Body size="sm">{regions}</Body>
-                  </Fact>
-                )}
-                {languages.length > 0 && (
-                  <Fact icon={IconLanguage} label={i18n._(msg`Languages`)}>
-                    <Body size="sm">{languages}</Body>
-                  </Fact>
-                )}
-              </SideGroup>
-              {(isDefined(hourly) ||
-                (isDefined(minimum) && minimum !== '$0')) && (
-                <SideGroup>
-                  {isDefined(hourly) && (
-                    <Fact icon={IconClock} label={i18n._(msg`Hourly rate`)}>
-                      <Body size="sm">{i18n._(msg`${hourly} an hour`)}</Body>
-                    </Fact>
-                  )}
-                  {isDefined(minimum) && minimum !== '$0' && (
-                    <Fact
-                      icon={IconReceipt}
-                      label={i18n._(msg`Project minimum`)}
-                    >
-                      <Body size="sm">
-                        {i18n._(msg`Projects from ${minimum}`)}
-                      </Body>
-                    </Fact>
-                  )}
-                </SideGroup>
-              )}
-              {links.length > 0 && (
-                <SideGroup aria-label={i18n._(msg`Reach out`)} role="group">
-                  {links.map((link) => (
-                    <Fact
-                      icon={linkIcon(link.href)}
-                      key={link.href}
-                      label={link.label}
-                    >
-                      <SideLink href={link.href}>
-                        {link.label}
-                        <ArrowUpRight />
-                      </SideLink>
-                    </Fact>
+          </>
+        }
+        main={
+          <>
+            <AppStory markdown={partner.description} />
+            {scopes.length > 0 && (
+              <Part>
+                <Heading as="h2" family="sans" size="xs" weight="medium">
+                  {i18n._(MARKETPLACE_COPY.partnerScopeHeading)}
+                </Heading>
+                <Rows data-dense="">
+                  {scopes.map((scope) => (
+                    <li key={scope}>
+                      <Body size="sm">{scope}</Body>
+                    </li>
                   ))}
-                </SideGroup>
+                </Rows>
+              </Part>
+            )}
+            {partner.services.length > 0 && (
+              <Part>
+                <Heading as="h2" family="sans" size="xs" weight="medium">
+                  {i18n._(msg`Services`)}
+                </Heading>
+                <Rows>
+                  {partner.services.map((service) => (
+                    <li key={service.title}>
+                      <Body size="sm">{service.title}</Body>
+                      <Body muted size="sm">
+                        {service.description}
+                      </Body>
+                    </li>
+                  ))}
+                </Rows>
+              </Part>
+            )}
+            {partner.portfolio.length > 0 && (
+              <Part>
+                <Heading as="h2" family="sans" size="xs" weight="medium">
+                  {i18n._(msg`Case studies`)}
+                </Heading>
+                <Rows>
+                  {partner.portfolio.map((caseStudy) => (
+                    <li key={`${caseStudy.client}-${caseStudy.title}`}>
+                      <Body muted size="xs">
+                        {caseStudy.client}
+                      </Body>
+                      <Body size="sm">{caseStudy.title}</Body>
+                    </li>
+                  ))}
+                </Rows>
+              </Part>
+            )}
+          </>
+        }
+        mark={
+          <MarkRing>
+            <PartnerMark
+              markUrl={partner.profilePictureUrl}
+              name={partner.name}
+              sizePx={DETAIL_MARK_SIZE_PX}
+            />
+          </MarkRing>
+        }
+        side={
+          <>
+            <DetailSideGroup>
+              {regions.length > 0 && (
+                <FactRow icon={IconWorld} label={i18n._(msg`Regions served`)}>
+                  <Body size="sm">{regions}</Body>
+                </FactRow>
               )}
-            </Side>
-          </Columns>
-          {related}
-        </SectionStack>
-      </SectionShell>
+              {languages.length > 0 && (
+                <FactRow icon={IconLanguage} label={i18n._(msg`Languages`)}>
+                  <Body size="sm">{languages}</Body>
+                </FactRow>
+              )}
+            </DetailSideGroup>
+            {(isDefined(hourly) ||
+              (isDefined(minimum) && minimum !== '$0')) && (
+              <DetailSideGroup>
+                {isDefined(hourly) && (
+                  <FactRow icon={IconClock} label={i18n._(msg`Hourly rate`)}>
+                    <Body size="sm">{i18n._(msg`${hourly} an hour`)}</Body>
+                  </FactRow>
+                )}
+                {isDefined(minimum) && minimum !== '$0' && (
+                  <FactRow
+                    icon={IconReceipt}
+                    label={i18n._(msg`Project minimum`)}
+                  >
+                    <Body size="sm">
+                      {i18n._(msg`Projects from ${minimum}`)}
+                    </Body>
+                  </FactRow>
+                )}
+              </DetailSideGroup>
+            )}
+            {links.length > 0 && (
+              <DetailSideGroup aria-label={i18n._(msg`Reach out`)} role="group">
+                {links.map((link) => (
+                  <FactRow
+                    icon={linkIcon(link.href)}
+                    key={link.href}
+                    label={link.label}
+                  >
+                    <DetailSideLink href={link.href}>
+                      {link.label}
+                      <ArrowUpRight />
+                    </DetailSideLink>
+                  </FactRow>
+                ))}
+              </DetailSideGroup>
+            )}
+          </>
+        }
+        sideLabel={i18n._(msg`Partner facts and contact`)}
+      />
+
       <Signoff
         body={i18n._(
           msg`Tell us what you need and we'll match you with a certified Twenty partner.`,

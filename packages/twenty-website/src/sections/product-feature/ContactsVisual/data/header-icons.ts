@@ -7,7 +7,7 @@ import {
   IconTarget,
   IconUser,
   IconUserCircle,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { type ContactColumnId } from '../types/contact-column-id';
 

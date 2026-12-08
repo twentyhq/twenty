@@ -11,6 +11,8 @@ import {
   Heading,
   HeadingPair,
   SectionShell,
+  Measure,
+  ButtonRow,
 } from '@/ui';
 
 import { CompareCostTable } from './CompareCostTable';
@@ -32,12 +34,8 @@ const HeroStack = styled.div`
   width: 100%;
 `;
 
-const HeadingMeasure = styled.div`
+const HeadingMeasure = styled(Measure)`
   white-space: pre-line;
-
-  ${mediaUp('md')} {
-    max-width: 720px;
-  }
 `;
 
 const IntroMeasure = styled.div`
@@ -48,10 +46,7 @@ const IntroMeasure = styled.div`
   }
 `;
 
-const CtaRow = styled.div`
-  display: flex;
-  gap: ${spacing(3)};
-  justify-content: center;
+const CtaRow = styled(ButtonRow)`
   margin-top: ${spacing(8)};
 `;
 
@@ -77,7 +72,7 @@ export function ComparePage({
         <HeroStack>
           <HeadingPair>
             <Eyebrow>{i18n._(comparison.eyebrow)}</Eyebrow>
-            <HeadingMeasure>
+            <HeadingMeasure maxPx={720}>
               <Heading as="h1" size="lg" weight="light">
                 {i18n._(comparison.heading)}
               </Heading>

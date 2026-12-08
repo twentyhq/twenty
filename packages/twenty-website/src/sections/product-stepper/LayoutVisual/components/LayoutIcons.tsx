@@ -24,7 +24,7 @@ import {
   IconUserCircle,
   IconUsers,
   IconVersions,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { PRODUCT_STEPPER_SCENE } from '@/tokens/feature-scenes/product-stepper-scene';
 

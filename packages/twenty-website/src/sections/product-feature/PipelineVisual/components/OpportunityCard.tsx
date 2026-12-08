@@ -5,7 +5,7 @@ import {
   IconCreativeCommonsSa,
   IconCurrencyDollar,
   IconUser,
-} from '@tabler/icons-react';
+} from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
 import { previewFontSize } from '@/app-preview/preview-font-size';
@@ -16,6 +16,7 @@ import { CompanyChip } from './CompanyChip';
 import { CreatedByChip } from './CreatedByChip';
 import { DealPersonChip } from './DealPersonChip';
 import { FieldRow } from './FieldRow';
+import { DURATION } from '@/tokens';
 
 const CardHeader = styled.div`
   align-items: center;
@@ -55,7 +56,7 @@ const CardCheckbox = styled.div`
   overflow: hidden;
   padding: 5px;
   pointer-events: none;
-  transition: all ease-in-out 160ms;
+  transition: all ease-in-out ${DURATION.xxs};
 `;
 
 const CheckboxBox = styled.div`

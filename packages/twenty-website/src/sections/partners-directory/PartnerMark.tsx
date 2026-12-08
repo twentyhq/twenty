@@ -1,36 +1,7 @@
 import { styled } from '@linaria/react';
 
 import { isSafeHttpUrl } from '@/partners-marketplace/is-safe-http-url';
-import {
-  color,
-  FONT_WEIGHT,
-  fontFamily,
-  radius,
-  semanticColor,
-} from '@/tokens';
-import { cssVariableStyle } from '@/ui';
-
-const MarkFrame = styled.span`
-  align-items: center;
-  background-color: ${color('white')};
-  border-radius: ${radius(1.5)};
-  color: ${color('black')};
-  display: inline-flex;
-  flex-shrink: 0;
-  font-family: ${fontFamily('serif')};
-  font-weight: ${FONT_WEIGHT.light};
-  height: var(--partners-mark-size);
-  justify-content: center;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  overflow: hidden;
-  width: var(--partners-mark-size);
-
-  &[data-initials] {
-    background-color: color-mix(in srgb, ${semanticColor.ink} 8%, transparent);
-    color: ${semanticColor.ink};
-  }
-`;
+import { LogoTile } from '@/ui';
 
 const MarkImage = styled.img`
   display: block;
@@ -62,19 +33,12 @@ export function PartnerMark({ markUrl, name, sizePx }: PartnerMarkProps) {
   const hasImage = isRenderableMark(markUrl);
 
   return (
-    <MarkFrame
-      aria-hidden
-      data-initials={hasImage ? undefined : ''}
-      style={cssVariableStyle({
-        '--partners-mark-size': `${sizePx}px`,
-        fontSize: `${Math.round(sizePx * 0.4)}px`,
-      })}
-    >
+    <LogoTile sizePx={sizePx} surface={hasImage ? 'paper' : 'tint'}>
       {hasImage ? (
         <MarkImage alt="" loading="lazy" src={markUrl} />
       ) : (
         pickInitials(name)
       )}
-    </MarkFrame>
+    </LogoTile>
   );
 }

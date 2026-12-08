@@ -12,7 +12,7 @@ import {
   IconMail,
   IconNotes,
   IconSearch,
-} from '@tabler/icons-react';
+} from '@/icons';
 import { useState } from 'react';
 
 import { EASING } from '@/tokens';

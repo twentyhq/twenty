@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { IconX } from '@tabler/icons-react';
+import { IconX } from '@/icons';
 
 import { APP_PREVIEW_STAGE } from '@/tokens/app-preview/app-preview-stage';
 import { APP_PREVIEW_TONES } from '@/tokens/app-preview/app-preview-tones';

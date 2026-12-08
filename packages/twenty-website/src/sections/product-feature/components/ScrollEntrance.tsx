@@ -5,14 +5,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { getReducedMotionSnapshot } from '@/platform/motion';
 import { observeElementVisibility } from '@/platform/visuals/engine/observe-element-visibility';
-import { REDUCED_MOTION } from '@/tokens';
+import { REDUCED_MOTION, EASING, DURATION } from '@/tokens';
 
 const VIEWPORT_THRESHOLD = 0.1;
 
 const Entrance = styled.div`
   height: 100%;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity ${DURATION.xl} ${EASING.gentle};
   width: 100%;
 
   &[data-visible] {

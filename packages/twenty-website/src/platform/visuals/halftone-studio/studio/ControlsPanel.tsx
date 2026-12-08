@@ -1,6 +1,6 @@
 'use client';
 
-import { IconLayoutSidebarRightCollapse } from '@tabler/icons-react';
+import { IconLayoutSidebarRightCollapse } from '@/icons';
 import { styled } from '@linaria/react';
 
 import type {

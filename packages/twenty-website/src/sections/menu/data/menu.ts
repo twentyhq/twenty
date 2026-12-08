@@ -10,9 +10,10 @@ import {
   IconMovie,
   IconTag,
   IconUsers,
-} from '@tabler/icons-react';
+  DiscordMark,
+  GitHubMark,
+} from '@/icons';
 
-import { DiscordMark, GitHubMark } from '@/icons';
 import { LATEST_RELEASE } from '@/platform/releases';
 import { SITE_URLS } from '@/platform/site-urls';
 

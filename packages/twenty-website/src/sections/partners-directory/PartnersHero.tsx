@@ -8,7 +8,7 @@ import { type ReactNode } from 'react';
 
 import { type MarketplacePartner } from '@/partners-marketplace/marketplace-partner';
 import { GUTTER, HERO_COMPOSITION, mediaUp, RHYTHM, spacing } from '@/tokens';
-import { Body, Heading, HeadingPair, SectionShell } from '@/ui';
+import { SectionShell, HeroIntro } from '@/ui';
 
 import { PartnersGlobe } from './PartnersGlobe';
 
@@ -36,35 +36,6 @@ const GlobeBox = styled.div`
   width: var(--partners-globe-size);
 `;
 
-const Copy = styled.div`
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-  width: 100%;
-
-  & > * + * {
-    margin-top: ${spacing(HERO_COMPOSITION.introGapSpacing)};
-  }
-`;
-
-const HeadingMeasure = styled.div`
-  max-width: ${HERO_COMPOSITION.headingMeasurePx}px;
-  width: 100%;
-`;
-
-const BodyMeasure = styled.div`
-  margin-inline: auto;
-  max-width: ${HERO_COMPOSITION.bodyMeasurePx}px;
-`;
-
-const Actions = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${spacing(3)};
-  justify-content: center;
-`;
-
 type PartnersHeroProps = {
   actions: ReactNode;
   partners: readonly MarketplacePartner[];
@@ -75,23 +46,14 @@ export function PartnersHero({ actions, partners }: PartnersHeroProps) {
 
   return (
     <SectionShell rhythm="hero" scheme="muted">
-      <Copy data-halftone-exclude="">
-        <HeadingPair>
-          <HeadingMeasure>
-            <Heading as="h1" size="lg" weight="light">
-              {i18n._(msg`Hire the people who *build on Twenty*`)}
-            </Heading>
-          </HeadingMeasure>
-          <BodyMeasure>
-            <Body muted size="sm">
-              {i18n._(
-                msg`Certified partners who set up your CRM to match how your company works, from the migration to the custom apps.`,
-              )}
-            </Body>
-          </BodyMeasure>
-        </HeadingPair>
-        <Actions>{actions}</Actions>
-      </Copy>
+      <HeroIntro
+        actions={actions}
+        body={i18n._(
+          msg`Certified partners who set up your CRM to match how your company works, from the migration to the custom apps.`,
+        )}
+        bodyMeasurePx={520}
+        heading={i18n._(msg`Hire the people who *build on Twenty*`)}
+      />
       <GlobeBanner aria-hidden>
         <GlobeBox>
           <PartnersGlobe partners={partners} />

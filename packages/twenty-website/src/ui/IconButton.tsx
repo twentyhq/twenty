@@ -1,7 +1,8 @@
 import { css } from '@linaria/core';
-import { type CSSProperties, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
-import { color, radius, semanticColor } from '@/tokens';
+import { color, radius, semanticColor, FOCUS_RING } from '@/tokens';
+import { cssVariableStyle } from './css-variable-style';
 
 const iconButtonClassName = css`
   align-items: center;
@@ -34,8 +35,7 @@ const iconButtonClassName = css`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 
@@ -60,7 +60,7 @@ export function IconButton({
       className={iconButtonClassName}
       disabled={disabled}
       onClick={onClick}
-      style={{ '--icon-button-size': `${sizePx}px` } as CSSProperties}
+      style={cssVariableStyle({ '--icon-button-size': `${sizePx}px` })}
       type="button"
     >
       {children}

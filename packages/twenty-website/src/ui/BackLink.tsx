@@ -1,7 +1,7 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { IconArrowLeft } from '@tabler/icons-react';
+import { IconArrowLeft } from '@/icons';
 import { useRouter } from 'next/navigation';
 import { type MouseEvent, type ReactNode } from 'react';
 import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
@@ -60,11 +60,12 @@ const isPreviousEntry = (pathname: string): boolean => {
 };
 
 type BackLinkProps = {
+  className?: string;
   href: string;
   children: ReactNode;
 };
 
-export function BackLink({ href, children }: BackLinkProps) {
+export function BackLink({ className, href, children }: BackLinkProps) {
   const router = useRouter();
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -81,7 +82,7 @@ export function BackLink({ href, children }: BackLinkProps) {
   };
 
   return (
-    <StyledBackLink href={href} onClick={handleClick}>
+    <StyledBackLink className={className} href={href} onClick={handleClick}>
       <IconArrowLeft aria-hidden size={16} stroke={1.5} />
       {children}
     </StyledBackLink>
