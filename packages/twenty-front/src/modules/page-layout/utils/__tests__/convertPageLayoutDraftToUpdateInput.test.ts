@@ -77,13 +77,20 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
   });
 
   const savedDateFilter = {
+    __typename: 'PageLayoutFilter' as const,
     id: 'saved-filter',
     type: PageLayoutFilterType.DATE,
     label: 'Reporting period',
+    icon: null,
     position: 4,
-    defaultValue: { operand: ViewFilterOperand.IS, value: '2026-12-04' },
+    defaultValue: {
+      __typename: 'PageLayoutFilterDefaultValue' as const,
+      operand: ViewFilterOperand.IS,
+      value: '2026-12-04',
+    },
     bindings: [
       {
+        __typename: 'PageLayoutFilterBinding' as const,
         id: 'saved-binding',
         pageLayoutWidgetId: 'bar-chart',
         fieldMetadataId: 'close-date',
@@ -100,37 +107,20 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       configuration: buildDefaultBarChartConfiguration({}),
     });
 
-  it('should omit filter changes when saving a layout with no filter edits', () => {
-    const draft = {
-      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
-      filters: [savedDateFilter],
-    };
+  it('should not send filters when the layout was loaded without them', () => {
+    const draft = makeDraft([
+      makeTab('tab-1', [makeDashboardChart('bar-chart')]),
+    ]);
 
     expect(convertPageLayoutDraftToUpdateInput(draft)).not.toHaveProperty(
       'filters',
     );
   });
 
-  it('should append a new date filter without resending the saved filter bindings or defaults', () => {
+  it('should send every draft filter with its default and bindings', () => {
     const draft = {
-      ...makeDraft([
-        makeTab('tab-1', [
-          makeDashboardChart('bar-chart'),
-          makeDashboardChart('second-chart'),
-        ]),
-      ]),
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
       filters: [savedDateFilter],
-      dateFilterEdits: {
-        'new-filter': {
-          label: 'Created during',
-          widgetBindings: {
-            'second-chart': {
-              fieldMetadataId: 'created-at',
-              objectMetadataId: 'opportunity',
-            },
-          },
-        },
-      },
     };
 
     expect(convertPageLayoutDraftToUpdateInput(draft).filters).toEqual([
@@ -138,174 +128,62 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
         id: 'saved-filter',
         type: PageLayoutFilterType.DATE,
         label: 'Reporting period',
+        icon: null,
         position: 4,
-      },
-      {
-        id: 'new-filter',
-        type: PageLayoutFilterType.DATE,
-        label: 'Created during',
-        position: 5,
+        defaultValue: { operand: ViewFilterOperand.IS, value: '2026-12-04' },
         bindings: [
-          { pageLayoutWidgetId: 'second-chart', fieldMetadataId: 'created-at' },
+          { pageLayoutWidgetId: 'bar-chart', fieldMetadataId: 'close-date' },
         ],
       },
     ]);
   });
 
-  it('should rename a filter and save a default without rewriting its saved connections', () => {
-    const defaultValue = {
-      operand: ViewFilterOperand.IS_AFTER,
-      value: '2026-12-04T09:00:00Z',
-    };
-    const draft = {
-      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
-      filters: [savedDateFilter],
-      dateFilterEdits: {
-        'saved-filter': { label: 'Closing window', defaultValue },
-      },
-    };
-
-    expect(convertPageLayoutDraftToUpdateInput(draft).filters).toEqual([
-      {
-        id: 'saved-filter',
-        type: PageLayoutFilterType.DATE,
-        label: 'Closing window',
-        position: 4,
-        defaultValue,
-      },
-    ]);
-  });
-
-  it('should send null when clearing a saved default', () => {
-    const draft = {
-      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
-      filters: [savedDateFilter],
-      dateFilterEdits: { 'saved-filter': { defaultValue: null } },
-    };
-
-    expect(
-      convertPageLayoutDraftToUpdateInput(draft).filters?.[0],
-    ).toHaveProperty('defaultValue', null);
-  });
-
-  it('should keep a saved connection when connecting another chart to the same filter', () => {
+  it('should send a null default and leave out bindings to widgets that are not saved', () => {
     const draft = {
       ...makeDraft([
-        makeTab('tab-1', [
-          makeDashboardChart('bar-chart'),
-          makeDashboardChart('second-chart'),
-        ]),
+        makeTab('tab-1', [makeDashboardChart('bar-chart')]),
+        makeTab(
+          'inactive-tab',
+          [makeDashboardChart('inactive-tab-chart')],
+          undefined,
+          { isActive: false },
+        ),
       ]),
-      filters: [savedDateFilter],
-      dateFilterEdits: {
-        'saved-filter': {
-          label: 'Reporting period',
-          widgetBindings: {
-            'second-chart': {
+      filters: [
+        {
+          ...savedDateFilter,
+          defaultValue: null,
+          bindings: [
+            ...savedDateFilter.bindings,
+            {
+              __typename: 'PageLayoutFilterBinding' as const,
+              id: 'inactive-tab-binding',
+              pageLayoutWidgetId: 'inactive-tab-chart',
               fieldMetadataId: 'close-date',
-              objectMetadataId: 'opportunity',
             },
-          },
+            {
+              __typename: 'PageLayoutFilterBinding' as const,
+              id: 'removed-widget-binding',
+              pageLayoutWidgetId: 'removed-chart',
+              fieldMetadataId: 'close-date',
+            },
+          ],
         },
-      },
+      ],
     };
 
-    expect(
-      convertPageLayoutDraftToUpdateInput(draft).filters?.[0].bindings,
-    ).toEqual([
+    const [filter] = convertPageLayoutDraftToUpdateInput(draft).filters ?? [];
+
+    expect(filter.defaultValue).toBeNull();
+    expect(filter.bindings).toEqual([
       { pageLayoutWidgetId: 'bar-chart', fieldMetadataId: 'close-date' },
-      { pageLayoutWidgetId: 'second-chart', fieldMetadataId: 'close-date' },
     ]);
   });
 
-  it('should not save a blank filter name', () => {
-    const draft = {
-      ...makeDraft([
-        makeTab('tab-1', [
-          makeDashboardChart('bar-chart'),
-          makeDashboardChart('second-chart'),
-        ]),
-      ]),
-      filters: [savedDateFilter],
-      dateFilterEdits: {
-        'saved-filter': { label: ' ' },
-        'new-filter': {
-          label: '',
-          widgetBindings: {
-            'second-chart': {
-              fieldMetadataId: 'created-at',
-              objectMetadataId: 'opportunity',
-            },
-          },
-        },
-      },
-    };
-
-    expect(convertPageLayoutDraftToUpdateInput(draft)).not.toHaveProperty(
-      'filters',
-    );
-  });
-
-  it('should omit a new filter if its draft chart was deleted before save', () => {
-    const draft = {
-      ...makeDraft([makeTab('tab-1', [])]),
-      dateFilterEdits: {
-        'new-filter': {
-          label: 'Reporting period',
-          widgetBindings: {
-            'removed-chart': {
-              fieldMetadataId: 'close-date',
-              objectMetadataId: 'opportunity',
-            },
-          },
-        },
-      },
-    };
-
-    expect(convertPageLayoutDraftToUpdateInput(draft)).not.toHaveProperty(
-      'filters',
-    );
-  });
-
-  it('should disconnect a saved binding when the last connection is removed', () => {
+  it('should send an empty list once every filter is removed', () => {
     const draft = {
       ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
-      filters: [savedDateFilter],
-      dateFilterEdits: {
-        'saved-filter': {
-          label: 'Reporting period',
-          widgetBindings: { 'bar-chart': null },
-        },
-      },
-    };
-
-    expect(
-      convertPageLayoutDraftToUpdateInput(draft).filters?.[0].bindings,
-    ).toEqual([]);
-  });
-
-  it('should leave a deleted filter out of the saved filters so it is removed', () => {
-    const otherSavedDateFilter = {
-      ...savedDateFilter,
-      id: 'other-saved-filter',
-      position: 1,
-    };
-    const draft = {
-      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
-      filters: [savedDateFilter, otherSavedDateFilter],
-      dateFilterEdits: { 'saved-filter': { isDeleted: true } },
-    };
-
-    expect(
-      convertPageLayoutDraftToUpdateInput(draft).filters?.map(({ id }) => id),
-    ).toEqual(['other-saved-filter']);
-  });
-
-  it('should send no filters when the only saved filter is deleted', () => {
-    const draft = {
-      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
-      filters: [savedDateFilter],
-      dateFilterEdits: { 'saved-filter': { isDeleted: true } },
+      filters: [],
     };
 
     expect(convertPageLayoutDraftToUpdateInput(draft).filters).toEqual([]);
