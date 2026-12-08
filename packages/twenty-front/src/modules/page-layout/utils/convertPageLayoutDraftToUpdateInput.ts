@@ -54,7 +54,15 @@ export const convertPageLayoutDraftToUpdateInput = ({
   pageLayoutDraft,
   isDashboardFiltersEnabled = false,
 }: {
-  pageLayoutDraft: DraftPageLayout;
+  pageLayoutDraft: Pick<
+    DraftPageLayout,
+    | 'name'
+    | 'type'
+    | 'objectMetadataId'
+    | 'isFirstTabPinned'
+    | 'tabs'
+    | 'filters'
+  >;
   isDashboardFiltersEnabled?: boolean;
 }): UpdatePageLayoutWithTabsInput => {
   return {
