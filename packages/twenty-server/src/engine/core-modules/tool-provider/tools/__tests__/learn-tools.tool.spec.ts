@@ -1,4 +1,3 @@
-import { ToolCategory } from 'twenty-shared/ai';
 import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { createLearnToolsTool } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
@@ -231,7 +230,6 @@ describe('createLearnToolsTool', () => {
       findPermissionDeniedTools: jest.fn().mockResolvedValue([
         {
           name: 'create_complete_dashboard',
-          category: ToolCategory.PAGE_LAYOUT,
           missingPermissionFlags: [PermissionFlagType.LAYOUTS],
         },
       ]),

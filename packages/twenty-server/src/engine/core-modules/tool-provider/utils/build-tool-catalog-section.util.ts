@@ -1,3 +1,4 @@
+import groupBy from 'lodash.groupby';
 import { EXECUTE_TOOL_TOOL_NAME, ToolCategory } from 'twenty-shared/ai';
 import { assertUnreachable } from 'twenty-shared/utils';
 
@@ -108,25 +109,19 @@ const buildDatabaseCrudCatalogSection = (
 const buildPermissionDeniedToolsSection = (
   permissionDeniedTools: PermissionDeniedTool[],
 ): string => {
-  const toolNamesByMissingPermission = new Map<string, string[]>();
-
-  for (const { name, missingPermissionFlags } of permissionDeniedTools) {
-    const missingPermission = describeMissingPermissionFlags(
-      missingPermissionFlags,
-    );
-    const toolNames = toolNamesByMissingPermission.get(missingPermission) ?? [];
-
-    toolNames.push(name);
-    toolNamesByMissingPermission.set(missingPermission, toolNames);
-  }
+  const toolsByMissingPermission = groupBy(
+    permissionDeniedTools,
+    ({ missingPermissionFlags }) =>
+      describeMissingPermissionFlags(missingPermissionFlags),
+  );
 
   return `
 ### Tools the Current Role Cannot Use
 These tools exist, but the current user's role lacks the permission they need, so they are not in the catalog above and cannot be learned or executed. ${PERMISSION_GRANT_GUIDANCE}. When a request needs one of them, tell the user which permission is missing and what you can still do, before planning or promising the work.
-${[...toolNamesByMissingPermission]
+${Object.entries(toolsByMissingPermission)
   .map(
-    ([missingPermission, toolNames]) =>
-      `- Needs ${missingPermission}: ${toolNames.map((toolName) => `\`${toolName}\``).join(', ')}`,
+    ([missingPermission, tools]) =>
+      `- Needs ${missingPermission}: ${tools.map(({ name }) => `\`${name}\``).join(', ')}`,
   )
   .join('\n')}`;
 };

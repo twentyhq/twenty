@@ -31,17 +31,14 @@ describe('buildToolCatalogSection', () => {
       permissionDeniedTools: [
         {
           name: 'create_complete_dashboard',
-          category: ToolCategory.PAGE_LAYOUT,
           missingPermissionFlags: [PermissionFlagType.LAYOUTS],
         },
         {
           name: 'get_dashboard',
-          category: ToolCategory.PAGE_LAYOUT,
           missingPermissionFlags: [PermissionFlagType.LAYOUTS],
         },
         {
           name: 'update_field_metadata',
-          category: ToolCategory.METADATA,
           missingPermissionFlags: [PermissionFlagType.DATA_MODEL],
         },
       ],

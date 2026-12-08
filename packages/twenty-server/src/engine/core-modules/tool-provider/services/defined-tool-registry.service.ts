@@ -153,13 +153,14 @@ export class DefinedToolRegistryService implements OnModuleInit {
       context,
     });
 
-    if (verdict.status !== 'satisfied') {
+    if (verdict.status === 'closedToCaller') {
+      return buildToolNotAvailableOutput({ toolName: options.name });
+    }
+
+    if (verdict.status === 'missingPermissionFlags') {
       return buildToolNotAvailableOutput({
         toolName: options.name,
-        missingPermissionFlags:
-          verdict.status === 'missingPermissionFlags'
-            ? verdict.missingPermissionFlags
-            : [],
+        missingPermissionFlags: verdict.missingPermissionFlags,
       });
     }
 
@@ -205,7 +206,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
     definedTools: DefinedTool[];
     verdicts: ToolAccessPolicyVerdict[];
   }): PermissionDeniedTool[] {
-    return definedTools.flatMap(({ options: { name, category } }, index) => {
+    return definedTools.flatMap(({ options: { name } }, index) => {
       const verdict = verdicts[index];
 
       if (verdict.status !== 'missingPermissionFlags') {
@@ -215,7 +216,6 @@ export class DefinedToolRegistryService implements OnModuleInit {
       return [
         {
           name,
-          category,
           missingPermissionFlags: verdict.missingPermissionFlags,
         },
       ];
