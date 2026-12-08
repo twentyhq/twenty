@@ -667,8 +667,8 @@ export class AgentChatSharingService {
 
     const { workspaceId, threadId } = args;
     const { workspaceMemberId } = authContext;
-    const participantObjectMetadata =
-      await this.getParticipantObjectMetadata(workspaceId);
+    const participantObjectMetadataId =
+      await this.getParticipantObjectMetadataId(workspaceId);
     const isRuleAccessEnabled =
       await this.threadAccessService.isRuleAccessEnabled(workspaceId);
 
@@ -751,7 +751,7 @@ export class AgentChatSharingService {
           workspaceMemberId,
           threadIds: [threadId],
           participantIds: insertedParticipants.map(({ id }) => id),
-          participantObjectMetadata,
+          participantObjectMetadataId,
         });
 
         return true;
@@ -821,7 +821,7 @@ export class AgentChatSharingService {
       workspaceMemberId,
       threadIds: setUpThreadIds,
       participantIds: insertedParticipants.map(({ id }) => id),
-      participantObjectMetadata,
+      participantObjectMetadataId: participantObjectMetadata.id,
     });
 
     return setUpThreadIds;
@@ -833,14 +833,14 @@ export class AgentChatSharingService {
     workspaceMemberId,
     threadIds,
     participantIds,
-    participantObjectMetadata,
+    participantObjectMetadataId,
   }: {
     transactionScope: WorkspaceTransactionScope;
     workspaceId: string;
     workspaceMemberId: string;
     threadIds: string[];
     participantIds: string[];
-    participantObjectMetadata: FlatObjectMetadata;
+    participantObjectMetadataId: string;
   }): Promise<void> {
     if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
       await this.threadAccessService.recomputeThreadsAccess({
@@ -856,7 +856,7 @@ export class AgentChatSharingService {
     // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     await this.privateRecordSystemWriteService.setRecordsPrivacy({
       workspaceId,
-      objectMetadataId: participantObjectMetadata.id,
+      objectMetadataId: participantObjectMetadataId,
       recordIds: participantIds,
       isPrivate: true,
       transactionScope,
@@ -866,7 +866,7 @@ export class AgentChatSharingService {
       workspaceId,
       recordShares: buildAgentChatThreadParticipantOwnerShares({
         participants: participantIds.map((id) => ({ id, workspaceMemberId })),
-        objectMetadataId: participantObjectMetadata.id,
+        objectMetadataId: participantObjectMetadataId,
       }),
       transactionScope,
     });
