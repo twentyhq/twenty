@@ -91,7 +91,7 @@ const StyledRow = styled.div`
   padding: 0 6px;
 `;
 
-const StyledTitleContainer = styled.div`
+const StyledRecordIdentifierContainer = styled.div`
   align-items: center;
   display: flex;
   flex: 1 1 ${RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH}px;
@@ -299,8 +299,8 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
   const hasSecondLine =
     displayedRecordFields.length > 0 || hiddenFieldCount > 0;
 
-  const title = (
-    <StyledTitleContainer>
+  const recordIdentifier = (
+    <StyledRecordIdentifierContainer>
       <StyledLeadingSlot>
         <RecordListRowAvatar record={recordStore} />
         <StyledSelectionCheckboxContainer
@@ -331,7 +331,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
           triggerEvent={'CLICK'}
         />
       </StyledRecordChipContainer>
-    </StyledTitleContainer>
+    </StyledRecordIdentifierContainer>
   );
 
   const overflowChip = isNonEmptyString(linkToRecord) ? (
@@ -396,7 +396,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     >
       {recordIndexIsCompact ? (
         <StyledRow>
-          {title}
+          {recordIdentifier}
           <StyledFieldsContainer>
             {displayedRecordFields.map(({ recordField, fieldDefinition }) => (
               <RecordListRowField
@@ -417,7 +417,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
         </StyledRow>
       ) : (
         <StyledTwoLineRow $hasPinnedField={isListPinnedFieldDisplayedAtRowEnd}>
-          {title}
+          {recordIdentifier}
           {pinnedField}
           {hasSecondLine && (
             <StyledSecondLine>
