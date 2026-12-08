@@ -876,11 +876,7 @@ export class AgentChatSharingService {
     args: AgentChatThreadAccessArgs,
   ): Promise<AgentChatThreadWorkspaceEntity> {
     const authContext = await this.getAuthContextOrThrow(args);
-    const findThreadOrThrow = async () =>
-      (await this.threadRepository.findOne(args.workspaceId, {
-        where: { id: args.threadId },
-      })) ?? throwAgentChatThreadNotFound();
-    const thread = await findThreadOrThrow();
+    const thread = await this.findThreadOrThrow(args);
 
     await this.assertOperationAllowedForCallerOrThrow({
       authContext,
@@ -892,11 +888,23 @@ export class AgentChatSharingService {
       return thread;
     }
 
-    await this.threadRepository.restore(args.workspaceId, {
-      id: args.threadId,
-    });
+    // Restored as the caller, so access revoked since the check restores nothing
+    const { affected: restoredThreadCount } =
+      await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          this.workspaceOrmManager
+            .getRepository<AgentChatThreadWorkspaceEntity>('inboxThread', {
+              shouldSkipEventEmission: true,
+            })
+            .restore({ id: args.threadId }),
+        authContext,
+      );
 
-    return findThreadOrThrow();
+    if (restoredThreadCount === 0) {
+      return throwAgentChatThreadNotFound();
+    }
+
+    return this.findThreadOrThrow(args);
   }
 
   async getAuthContextOrThrow(
