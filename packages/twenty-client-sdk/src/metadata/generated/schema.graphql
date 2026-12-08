@@ -488,6 +488,7 @@ type AppConnection {
   externalAccountId: String
   handle: String!
   id: ID!
+  logoUrl: String
   name: String!
   providerName: String!
   providerType: String!

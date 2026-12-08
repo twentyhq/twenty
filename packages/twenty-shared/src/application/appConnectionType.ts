@@ -20,6 +20,8 @@ type AppConnectionBase = {
   handle: string;
   // Upstream account id from identifyAccountLogicFunction; not unique, apps dedupe on it themselves.
   externalAccountId: string | null;
+  // Absolute URL of the connection provider's `logo`, null when it declares none.
+  logoUrl: string | null;
   scope: 'USER' | 'WORKSPACE';
   /** @deprecated Use `scope` instead. */
   visibility: 'user' | 'workspace';
