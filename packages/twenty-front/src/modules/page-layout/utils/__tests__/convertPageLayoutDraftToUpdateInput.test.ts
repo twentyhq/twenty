@@ -107,12 +107,23 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       configuration: buildDefaultBarChartConfiguration({}),
     });
 
+  it('should not send filters when dashboard filters are disabled', () => {
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [savedDateFilter],
+    };
+
+    expect(convertPageLayoutDraftToUpdateInput(draft)).not.toHaveProperty(
+      'filters',
+    );
+  });
+
   it('should not send filters when the layout was loaded without them', () => {
     const draft = makeDraft([
       makeTab('tab-1', [makeDashboardChart('bar-chart')]),
     ]);
 
-    expect(convertPageLayoutDraftToUpdateInput(draft)).not.toHaveProperty(
+    expect(convertPageLayoutDraftToUpdateInput(draft, true)).not.toHaveProperty(
       'filters',
     );
   });
@@ -123,7 +134,7 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       filters: [savedDateFilter],
     };
 
-    expect(convertPageLayoutDraftToUpdateInput(draft).filters).toEqual([
+    expect(convertPageLayoutDraftToUpdateInput(draft, true).filters).toEqual([
       {
         id: 'saved-filter',
         type: PageLayoutFilterType.DATE,
@@ -172,7 +183,8 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       ],
     };
 
-    const [filter] = convertPageLayoutDraftToUpdateInput(draft).filters ?? [];
+    const [filter] =
+      convertPageLayoutDraftToUpdateInput(draft, true).filters ?? [];
 
     expect(filter.defaultValue).toBeNull();
     expect(filter.bindings).toEqual([
@@ -186,7 +198,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       filters: [],
     };
 
-    expect(convertPageLayoutDraftToUpdateInput(draft).filters).toEqual([]);
+    expect(convertPageLayoutDraftToUpdateInput(draft, true).filters).toEqual(
+      [],
+    );
   });
 
   it('should send the visibility rules the draft holds', () => {

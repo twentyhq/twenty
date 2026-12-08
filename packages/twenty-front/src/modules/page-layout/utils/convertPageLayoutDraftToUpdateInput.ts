@@ -51,6 +51,7 @@ const buildWidgetPosition = (
 
 export const convertPageLayoutDraftToUpdateInput = (
   pageLayoutDraft: DraftPageLayout,
+  isDashboardFiltersEnabled = false,
 ): UpdatePageLayoutWithTabsInput => {
   const activeTabWidgetIds = new Set(
     pageLayoutDraft.tabs
@@ -93,7 +94,7 @@ export const convertPageLayoutDraftToUpdateInput = (
           })),
         };
       }),
-    ...(isDefined(pageLayoutDraft.filters)
+    ...(isDashboardFiltersEnabled && isDefined(pageLayoutDraft.filters)
       ? {
           filters: pageLayoutDraft.filters.map((filter) => ({
             id: filter.id,

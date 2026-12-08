@@ -13,9 +13,11 @@ import { sanitizeChartFiltersInPageLayoutDraft } from '@/page-layout/utils/sanit
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
@@ -49,6 +51,9 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
     useCreatePendingRecordTableWidgetViews();
 
   const { objectMetadataItems } = useObjectMetadataItems();
+  const isDashboardFiltersEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
+  );
 
   const store = useStore();
 
@@ -70,6 +75,7 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
 
     const updateInput = convertPageLayoutDraftToUpdateInput(
       sanitizedPageLayoutDraft,
+      isDashboardFiltersEnabled,
     );
 
     const result = await updatePageLayoutWithTabsAndWidgets(
@@ -97,6 +103,7 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
   }, [
     createPendingFieldsWidgetViews,
     createPendingRecordTableWidgetViews,
+    isDashboardFiltersEnabled,
     objectMetadataItems,
     pageLayoutCurrentLayoutsCallbackState,
     pageLayoutDraftCallbackState,
