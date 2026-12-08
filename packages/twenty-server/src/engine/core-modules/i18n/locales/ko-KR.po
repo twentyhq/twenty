@@ -81,7 +81,7 @@ msgstr "{0}은(는) 일대다 관계 필드여야 합니다."
 #. placeholder {0}: targetObject.labelPlural
 #: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
 msgid "{0} Table"
-msgstr ""
+msgstr "{0} 테이블"
 
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
@@ -3150,7 +3150,7 @@ msgstr "관련 레코드 때문에 작업을 완료할 수 없습니다."
 #. js-lingui-id: RITFxu
 #: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
 msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
-msgstr ""
+msgstr "이 필드에 대한 관련 레코드 보기를 만들 수 없습니다. 레이아웃 편집에서 테이블 레이아웃을 선택하세요."
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -8632,7 +8632,7 @@ msgstr "서버에서 IS_CONFIG_VARIABLES_IN_DB_ENABLED 값이 false입니다. .e
 #. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
-msgstr ""
+msgstr "이 워크스페이스의 다른 멤버 또는 역할과만 공유할 수 있습니다."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts

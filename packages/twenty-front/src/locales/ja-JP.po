@@ -1503,12 +1503,12 @@ msgstr "{tabLabel} タブの操作"
 #. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
 msgid "{tabName}, has updates"
-msgstr ""
+msgstr "{tabName}、更新があります"
 
 #. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
 msgid "{tabName}, needs your attention"
-msgstr ""
+msgstr "{tabName}、確認が必要です"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -15961,7 +15961,7 @@ msgstr "タイムアウトしました"
 #. js-lingui-id: AJLzdl
 #: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
 msgid "Has updates"
-msgstr ""
+msgstr "更新があります"
 
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
@@ -20644,7 +20644,7 @@ msgstr "入力が必要"
 #. js-lingui-id: DQruXP
 #: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
 msgid "Needs your attention"
-msgstr ""
+msgstr "確認が必要です"
 
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -34886,7 +34886,7 @@ msgstr "ビュータイプ"
 #. js-lingui-id: kfg0mb
 #: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
 msgid "View unavailable"
-msgstr ""
+msgstr "ビューは利用できません"
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx

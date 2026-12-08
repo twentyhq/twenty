@@ -81,7 +81,7 @@ msgstr "{0} skal være et 1-til-mange-relationsfelt."
 #. placeholder {0}: targetObject.labelPlural
 #: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
 msgid "{0} Table"
-msgstr ""
+msgstr "{0}-tabel"
 
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
@@ -3150,7 +3150,7 @@ msgstr "Kan ikke fuldføre handlingen på grund af relaterede poster."
 #. js-lingui-id: RITFxu
 #: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
 msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
-msgstr ""
+msgstr "Kan ikke oprette en visning af relaterede poster for dette felt. Vælg et tabellayout i Rediger layout."
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -8632,7 +8632,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED er false på din server. Tilføj venli
 #. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
-msgstr ""
+msgstr "Den kan kun deles med et andet medlem eller en rolle i dette arbejdsområde."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts

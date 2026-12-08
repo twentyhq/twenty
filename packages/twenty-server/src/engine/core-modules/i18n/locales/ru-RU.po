@@ -81,7 +81,7 @@ msgstr "{0} должен быть полем связи «один-ко-мног
 #. placeholder {0}: targetObject.labelPlural
 #: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
 msgid "{0} Table"
-msgstr ""
+msgstr "Таблица {0}"
 
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
@@ -3150,7 +3150,7 @@ msgstr "Невозможно завершить операцию из-за св�
 #. js-lingui-id: RITFxu
 #: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
 msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
-msgstr ""
+msgstr "Не удается создать представление связанных записей для этого поля. Выберите макет таблицы в разделе «Редактировать макет»."
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -8632,7 +8632,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED имеет значение false на
 #. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
-msgstr ""
+msgstr "Его можно предоставить только другому участнику или роли этого рабочего пространства."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
