@@ -77,6 +77,12 @@ msgstr "{0} trebuie să fie un câmp de relație de tip one-to-many sau many-to-
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} trebuie să fie un câmp de relație de tip one-to-many."
 
+#. js-lingui-id: eGJhle
+#. placeholder {0}: targetObject.labelPlural
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "{0} Table"
+msgstr "Tabel {0}"
+
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-grants-no-disabled-action.util.ts
@@ -198,7 +204,7 @@ msgstr "O țintă de eveniment din calendar"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A call target"
-msgstr ""
+msgstr "O țintă a apelului"
 
 #. js-lingui-id: K4qBJM
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
@@ -240,7 +246,7 @@ msgstr "Numele unei coloane nu poate fi gol"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "A command menu item cannot target both an object and a native page"
-msgstr ""
+msgstr "Un element de meniu de comandă nu poate viza simultan un obiect și o pagină nativă"
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -566,7 +572,7 @@ msgstr "Apartenența unei persoane la o listă"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A phone call"
-msgstr ""
+msgstr "Un apel telefonic"
 
 #. js-lingui-id: T6Bc2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -1111,7 +1117,7 @@ msgstr "Adresa companiei"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Admin Panel"
-msgstr ""
+msgstr "Panoul de administrare"
 
 #. js-lingui-id: /fcRNd
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1304,7 +1310,7 @@ msgstr "Un agent cu numele \"{name}\" există deja"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Agents"
-msgstr ""
+msgstr "Agenți"
 
 #. js-lingui-id: 6KWIu6
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1342,7 +1348,7 @@ msgstr "Eveniment agregat / filtrat ce trebuie afișat pe cronologie"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "AI"
-msgstr ""
+msgstr "AI"
 
 #. js-lingui-id: 9cFndZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1689,13 +1695,13 @@ msgstr "Un alt tip de activitate din cronologie gestionează deja această acți
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered"
-msgstr ""
+msgstr "Cu răspuns"
 
 #. js-lingui-id: DCABhP
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered At"
-msgstr ""
+msgstr "Răspuns la"
 
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -1912,7 +1918,7 @@ msgstr "Domeniul de acces aprobat nu a fost găsit."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Apps"
-msgstr ""
+msgstr "Aplicații"
 
 #. js-lingui-id: zMMTZj
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1924,7 +1930,7 @@ msgstr "Aplicații"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Apps preferences"
-msgstr ""
+msgstr "Preferințe pentru aplicații"
 
 #. js-lingui-id: 8tmqLx
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2230,7 +2236,7 @@ msgstr "Automatizări"
 #. js-lingui-id: GdiwLS
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "availabilityNativePageKey și availabilityCoreObjectName trebuie să corespundă. availabilityCoreObjectName este depreciat, utilizați availabilityNativePageKey."
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -2280,7 +2286,7 @@ msgstr "Bcc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Billing"
-msgstr ""
+msgstr "Facturare"
 
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2484,7 +2490,7 @@ msgstr "Business"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Busy"
-msgstr ""
+msgstr "Ocupat"
 
 #. js-lingui-id: Q6cUtT
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-opportunity-views.util.ts
@@ -2823,7 +2829,7 @@ msgstr "Vizualizarea de tip calendar trebuie să aibă o dispunere de calendar"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call"
-msgstr ""
+msgstr "Apel"
 
 #. js-lingui-id: ixk8Zn
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
@@ -2831,63 +2837,63 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call"
-msgstr ""
+msgstr "Apel"
 
 #. js-lingui-id: JINXib
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call"
-msgstr ""
+msgstr "Apel"
 
 #. js-lingui-id: RrCWgd
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call participant"
-msgstr ""
+msgstr "Participant la apel"
 
 #. js-lingui-id: QrhDjs
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participant record position"
-msgstr ""
+msgstr "Poziția înregistrării participantului la apel"
 
 #. js-lingui-id: 1tneUz
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "Participanți la apel"
 
 #. js-lingui-id: LKeSb1
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "Participanți la apel"
 
 #. js-lingui-id: V8YUjV
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call participants"
-msgstr ""
+msgstr "Participanți la apel"
 
 #. js-lingui-id: WRvaE8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call Participants"
-msgstr ""
+msgstr "Participanți la apel"
 
 #. js-lingui-id: +yrJ3v
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call Participants"
-msgstr ""
+msgstr "Participanți la apel"
 
 #. js-lingui-id: 944vjB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call record position"
-msgstr ""
+msgstr "Poziția înregistrării apelului"
 
 #. js-lingui-id: WwTvrh
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2942,37 +2948,37 @@ msgstr "Apel solicitat"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call Target"
-msgstr ""
+msgstr "Țintă apel"
 
 #. js-lingui-id: +opq6B
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call target call"
-msgstr ""
+msgstr "Apelul țintei apelului"
 
 #. js-lingui-id: 7SFwlW
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call targets"
-msgstr ""
+msgstr "Țintele apelului"
 
 #. js-lingui-id: jkOFh6
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call Targets"
-msgstr ""
+msgstr "Ținte ale apelurilor"
 
 #. js-lingui-id: 8ismp2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call title"
-msgstr ""
+msgstr "Titlul apelului"
 
 #. js-lingui-id: ISpAPQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Callback requested"
-msgstr ""
+msgstr "Solicitare de reapelare"
 
 #. js-lingui-id: tG+ioN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
@@ -2980,31 +2986,31 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Calls"
-msgstr ""
+msgstr "Apeluri"
 
 #. js-lingui-id: QnM0PE
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Calls"
-msgstr ""
+msgstr "Apeluri"
 
 #. js-lingui-id: 2eZ+0S
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the company"
-msgstr ""
+msgstr "Apeluri legate de companie"
 
 #. js-lingui-id: jzO1P+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the contact"
-msgstr ""
+msgstr "Apeluri legate de contact"
 
 #. js-lingui-id: vqe7bB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the opportunity"
-msgstr ""
+msgstr "Apeluri asociate oportunității"
 
 #. js-lingui-id: swt/ln
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3140,6 +3146,11 @@ msgstr "Nu se pot adăuga permisiuni pe obiectele de sistem."
 #: src/engine/api/graphql/workspace-query-runner/workspace-query-runner.exception.ts
 msgid "Cannot complete operation due to related records."
 msgstr "Operațiunea nu poate fi finalizată din cauza înregistrărilor asociate."
+
+#. js-lingui-id: RITFxu
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
+msgstr "Nu se poate crea o vizualizare a înregistrărilor asociate pentru acest câmp. Alegeți un aspect Tabel în Editare aspect."
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -3745,7 +3756,7 @@ msgstr "Virgule și punct"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Community"
-msgstr ""
+msgstr "Comunitate"
 
 #. js-lingui-id: snetsR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4739,7 +4750,7 @@ msgstr "Manipulare date"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Data Model"
-msgstr ""
+msgstr "Model de date"
 
 #. js-lingui-id: zU5mL2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5213,7 +5224,7 @@ msgstr "Distrugere"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Developers"
-msgstr ""
+msgstr "Dezvoltatori"
 
 #. js-lingui-id: oh1JzR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5323,7 +5334,7 @@ msgstr "Nume domeniu"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Domains"
-msgstr ""
+msgstr "Domenii"
 
 #. js-lingui-id: Vhbzaf
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6039,7 +6050,7 @@ msgstr "Se aștepta ca aceleași câmpuri de constrângere să fie folosite în 
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Experience"
-msgstr ""
+msgstr "Experiență"
 
 #. js-lingui-id: Xu8Qin
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6081,7 +6092,7 @@ msgstr "ID bot extern"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "External ID"
-msgstr ""
+msgstr "ID extern"
 
 #. js-lingui-id: UUFPvo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -7058,7 +7069,7 @@ msgstr "General"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "General"
-msgstr ""
+msgstr "General"
 
 #. js-lingui-id: xCHHEH
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -7397,7 +7408,7 @@ msgstr "În progres"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Inbound"
-msgstr ""
+msgstr "De intrare"
 
 #. js-lingui-id: V5c2LO
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -7514,7 +7525,7 @@ msgstr "Aplicația sursă instalată care gestionează sau a preluat această î
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Installed source app that wrote this call"
-msgstr ""
+msgstr "Aplicația sursă instalată care a creat acest apel"
 
 #. js-lingui-id: 9sx+WQ
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7535,7 +7546,7 @@ msgstr "Permisiuni insuficiente."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Interested"
-msgstr ""
+msgstr "Interesat"
 
 #. js-lingui-id: dE2rg+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -8618,10 +8629,10 @@ msgstr "Este organizator"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED este setat la false pe serverul dvs. Adăugați manual ENTERPRISE_KEY în fișierul dvs. .env."
 
-#. js-lingui-id: mfS1Mr
+#. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member of this workspace."
-msgstr "Poate fi partajat numai cu un alt membru al acestui spațiu de lucru."
+msgid "It can only be shared with another member or a role of this workspace."
+msgstr "Poate fi partajat numai cu un alt membru sau cu un rol din acest spațiu de lucru."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -9361,7 +9372,7 @@ msgstr "Întâlnire"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Meeting booked"
-msgstr ""
+msgstr "Întâlnire programată"
 
 #. js-lingui-id: 1+VlC9
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -9385,7 +9396,7 @@ msgstr "Valori ale câmpurilor membrului"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Members"
-msgstr ""
+msgstr "Membri"
 
 #. js-lingui-id: sMsvyG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -10250,7 +10261,7 @@ msgstr "Niciun model AI nu îndeplinește setările de confidențialitate ale ac
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "No answer"
-msgstr ""
+msgstr "Fără răspuns"
 
 #. js-lingui-id: EFohyC
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -10419,7 +10430,7 @@ msgstr "Nu a fost găsit."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Not interested"
-msgstr ""
+msgstr "Neinteresat"
 
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11014,7 +11025,7 @@ msgstr "Numai aplicația personalizată a spațiului de lucru poate atribui rolu
 #. js-lingui-id: MD1/gU
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "Only the workspace member who created this workflow can delete it"
-msgstr ""
+msgstr "Doar membrul spațiului de lucru care a creat acest flux de lucru îl poate șterge"
 
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
@@ -11308,13 +11319,13 @@ msgstr "Alte spații de lucru depind de ruta de server a acestei aplicații, car
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outbound"
-msgstr ""
+msgstr "De ieșire"
 
 #. js-lingui-id: WScZTF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outcome"
-msgstr ""
+msgstr "Rezultat"
 
 #. js-lingui-id: CN5Up3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -11845,7 +11856,7 @@ msgstr "Poziția înregistrării persoanei"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Phone number"
-msgstr ""
+msgstr "Număr de telefon"
 
 #. js-lingui-id: JrteyL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -13027,7 +13038,7 @@ msgstr "Cronologia veniturilor"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Ringing"
-msgstr ""
+msgstr "Sună"
 
 #. js-lingui-id: DBEHo4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
@@ -13228,7 +13239,7 @@ msgstr "Rol ai cărui membri pot aparține grupului"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Roles"
-msgstr ""
+msgstr "Roluri"
 
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13592,7 +13603,7 @@ msgstr "Variabila secretă a aplicației nu poate avea o valoare implicită"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Security"
-msgstr ""
+msgstr "Securitate"
 
 #. js-lingui-id: 0Hcw3b
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13832,7 +13843,7 @@ msgstr "Configurați autentificarea cu doi factori pe propriul cont înainte de 
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Settings"
-msgstr ""
+msgstr "Setări"
 
 #. js-lingui-id: vGWuPM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14144,7 +14155,7 @@ msgstr "ID-ul botului/sesiunii aplicației sursă, atunci când sursa acceptă b
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source app call id"
-msgstr ""
+msgstr "ID apel aplicație sursă"
 
 #. js-lingui-id: xkRCzV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -17514,12 +17525,12 @@ msgstr "Necunoscut"
 #. js-lingui-id: 7c/TaP
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "Necunoscut availabilityCoreObjectName. Este depreciat, utilizați availabilityNativePageKey."
 
 #. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
-msgstr ""
+msgstr "Necunoscut availabilityNativePageKey {availabilityNativePageKey}"
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17539,7 +17550,7 @@ msgstr "Evaluare necunoscută a formulei: utilizați QUERY_TIME, WRITE_TIME sau 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown native page for this command menu item"
-msgstr ""
+msgstr "Pagină nativă necunoscută pentru acest element din meniul de comenzi"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -18549,7 +18560,7 @@ msgstr "Restricțiile de vizibilitate sunt acceptate doar pentru câmpurile de v
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Voicemail"
-msgstr ""
+msgstr "Mesagerie vocală"
 
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
@@ -18729,13 +18740,13 @@ msgstr "Bine ați venit la Twenty: Vă rugăm să confirmați adresa de e-mail"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What happened on the line"
-msgstr ""
+msgstr "Ce s-a întâmplat pe linie"
 
 #. js-lingui-id: rYtxP3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What the call achieved"
-msgstr ""
+msgstr "Ce a realizat apelul"
 
 #. js-lingui-id: lKboI8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18765,19 +18776,19 @@ msgstr "Când un fir de discuție amânat în canalul său revine în acesta"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call ended"
-msgstr ""
+msgstr "Când s-a încheiat apelul"
 
 #. js-lingui-id: TvMGyD
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call started"
-msgstr ""
+msgstr "Când a început apelul"
 
 #. js-lingui-id: EacvXj
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call was picked up"
-msgstr ""
+msgstr "Când s-a răspuns la apel"
 
 #. js-lingui-id: ofdfh5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18849,7 +18860,7 @@ msgstr "Dacă asistentul participă la această conversație"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the call was received or placed"
-msgstr ""
+msgstr "Dacă apelul a fost primit sau efectuat"
 
 #. js-lingui-id: shMrkl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -19209,7 +19220,7 @@ msgstr "WorkflowRun"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Workflows"
-msgstr ""
+msgstr "Fluxuri de lucru"
 
 #. js-lingui-id: RWPUPQ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19570,7 +19581,7 @@ msgstr "Extensie incorectă pentru fișier."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Wrong number"
-msgstr ""
+msgstr "Număr greșit"
 
 #. js-lingui-id: RksBK0
 #: src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util.ts

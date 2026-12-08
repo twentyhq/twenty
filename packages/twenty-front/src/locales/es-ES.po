@@ -1101,11 +1101,6 @@ msgstr "{label} (obsoleto)"
 msgid "{label}, {statusLabel}"
 msgstr "{label}, {statusLabel}"
 
-#. js-lingui-id: g4xrfh
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "{label}, {unreadOpenThreadCount} unread"
-msgstr "{label}, {unreadOpenThreadCount} sin leer"
-
 #. js-lingui-id: B+e4L5
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
@@ -1215,7 +1210,7 @@ msgstr "{p95DurationInMs} ms"
 #. js-lingui-id: 6vVlGR
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{packageCreditsDisplay} from your credit pack, roll over"
-msgstr ""
+msgstr "{packageCreditsDisplay} de tu paquete de créditos se transfieren"
 
 #. js-lingui-id: dKtfA2
 #: src/modules/ai-chat/composer/components/AiChatParticipantMentionBar.tsx
@@ -1505,15 +1500,15 @@ msgstr "{storedToolName} (no disponible para ti)"
 msgid "{tabLabel} tab actions"
 msgstr "Acciones de la pestaña {tabLabel}"
 
-#. js-lingui-id: VfeUjs
+#. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, needs your input"
-msgstr "{tabName}, necesita tu atención"
+msgid "{tabName}, has updates"
+msgstr "{tabName}, tiene actualizaciones"
 
-#. js-lingui-id: REc4fO
+#. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, unread"
-msgstr "{tabName}, sin leer"
+msgid "{tabName}, needs your attention"
+msgstr "{tabName}, necesita tu atención"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -4900,7 +4895,7 @@ msgstr "Pide a un administrador que aumente el límite."
 #. js-lingui-id: ZXQl3D
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Ask an admin who can manage apps and roles to approve."
-msgstr ""
+msgstr "Pide aprobación a un administrador que pueda gestionar aplicaciones y roles."
 
 #. js-lingui-id: fy+eXl
 #: src/modules/settings/privacy/components/SettingsPrivacyAiDataPolicyCard.tsx
@@ -15963,6 +15958,11 @@ msgstr "Ha procesado todos los elementos"
 msgid "Has Timed Out"
 msgstr "Se ha agotado el tiempo"
 
+#. js-lingui-id: AJLzdl
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Has updates"
+msgstr "Tiene actualizaciones"
+
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
@@ -19629,7 +19629,7 @@ msgstr "Yo (ID de usuario)"
 #. js-lingui-id: qnNnHK
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 msgid "Me / {dynamicValueLabel}"
-msgstr ""
+msgstr "Yo / {dynamicValueLabel}"
 
 #. js-lingui-id: HVaz6o
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -20429,7 +20429,7 @@ msgstr "Debe ser verdadero para guardar. Se rechaza una escritura que lo haga fa
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "my {dynamicValueLabel}"
-msgstr ""
+msgstr "mi {dynamicValueLabel}"
 
 #. js-lingui-id: OJCJh9
 #: src/pages/settings/developers/tabs/SettingsDevelopersAppsTab.tsx
@@ -20640,6 +20640,11 @@ msgstr "Necesita un campo de selección"
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Needs input"
 msgstr "Necesita información"
+
+#. js-lingui-id: DQruXP
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Needs your attention"
+msgstr "Necesita tu atención"
 
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -24140,7 +24145,7 @@ msgstr "Permisos"
 #. js-lingui-id: KebShn
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Permissions approved"
-msgstr ""
+msgstr "Permisos aprobados"
 
 #. js-lingui-id: JFI3iH
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -25204,7 +25209,7 @@ msgstr "Leer y eliminar {target}"
 #. js-lingui-id: 93AmKP
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
 msgid "Read and reply in all channels"
-msgstr ""
+msgstr "Leer y responder en todos los canales"
 
 #. js-lingui-id: sISMBu
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
@@ -31096,7 +31101,7 @@ msgstr "El endpoint de la API para tu proveedor compatible con OpenAI"
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
-msgstr ""
+msgstr "La aplicación sigue funcionando con su acceso actual hasta que un administrador la apruebe."
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -34691,7 +34696,7 @@ msgstr "Versión"
 #. js-lingui-id: yrl6A6
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Version {version} asks for more access"
-msgstr ""
+msgstr "La versión {version} solicita más acceso"
 
 #. js-lingui-id: J709SW
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -34879,6 +34884,11 @@ msgstr "Tipo de vista"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "View types"
 msgstr "Tipos de vista"
+
+#. js-lingui-id: kfg0mb
+#: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
+msgid "View unavailable"
+msgstr "Vista no disponible"
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
@@ -35558,7 +35568,7 @@ msgstr "Dónde se encuentra el servidor"
 #. js-lingui-id: 2OYV2V
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "Where your credits come from"
-msgstr ""
+msgstr "De dónde provienen tus créditos"
 
 #. js-lingui-id: PAbCsV
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx

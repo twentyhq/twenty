@@ -1,4 +1,4 @@
-import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
+import { parseSplitViewPageFromPanePathname } from '@/app/routing/split-view/utils/parseSplitViewPageFromPanePathname';
 import { getNativePageKeyFromPathname } from '@/navigation-menu-item/display/native-page/utils/getNativePageKeyFromPathname';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type View } from '@/views/types/View';
@@ -28,8 +28,7 @@ export const getRouteContextStoreValues = ({
   lastVisitedViewPerObjectMetadataItem: Record<string, string> | null;
   isViewsMetadataUpToDate: boolean;
 }) => {
-  // TODO(bosiraphael): read the page of the pane being filled once split view is mounted
-  const recordPage = parseSplitViewPagesFromWorkspacePathname(pathname)?.first;
+  const recordPage = parseSplitViewPageFromPanePathname(pathname);
   const isCoreWorkflowIndexPage = isMatchingPathname(
     pathname,
     AppPath.WorkflowIndexPage,

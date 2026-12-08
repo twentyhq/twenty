@@ -17,6 +17,7 @@ const sharedConnection: AppConnectionWithoutVisibility = {
   name: 'Linear #1',
   handle: 'octocat@example.com',
   externalAccountId: null,
+  logoUrl: null,
   scope: 'WORKSPACE',
   userWorkspaceId: 'uws-me',
   workspaceMemberId: 'wm-me',

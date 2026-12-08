@@ -27,6 +27,7 @@
       "AssistantAvatar": "components/assistant-avatar/AssistantAvatar/AssistantAvatar"
     },
     "types": {
+      "AssistantAvatarActivity": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarActivity",
       "AssistantAvatarColor": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarColor",
       "AssistantAvatarFace": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarFace",
       "AssistantAvatarProps": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarProps",
