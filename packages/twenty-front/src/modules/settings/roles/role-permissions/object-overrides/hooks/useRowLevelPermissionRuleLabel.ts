@@ -1,21 +1,17 @@
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useGetRecordFilterDisplayValue } from '@/object-record/record-filter/hooks/useGetRecordFilterDisplayValue';
 import { convertPredicateToRecordFilter } from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
 import { getWorkspaceMemberNameById } from '@/settings/roles/role-permissions/object-overrides/utils/getWorkspaceMemberNameById';
 import { getRowLevelPermissionRuleLabel } from '@/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { type RowLevelPermissionPredicate } from '~/generated-metadata/graphql';
 
 export const useRowLevelPermissionRuleLabel = (
   objectMetadataItem: EnrichedObjectMetadataItem,
 ) => {
-  const { objectMetadataItem: workspaceMemberObjectMetadataItem } =
-    useObjectMetadataItem({
-      objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
-    });
+  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
 
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
@@ -41,7 +37,9 @@ export const useRowLevelPermissionRuleLabel = (
     getRowLevelPermissionRuleLabel({
       predicates,
       objectMetadataItem,
-      workspaceMemberObjectMetadataItem,
+      fieldMetadataItems: objectMetadataItems.flatMap(
+        (objectMetadataItem) => objectMetadataItem.fields,
+      ),
       recordLabelById: workspaceMemberNameById,
       getDateValueLabel,
     });
