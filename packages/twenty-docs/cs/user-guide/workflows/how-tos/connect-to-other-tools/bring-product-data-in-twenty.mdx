@@ -5,7 +5,7 @@ description: Synchronizujte data produktového katalogu z datového skladu do sv
 
 Použijte tento vzor k udržení synchronizace Twenty s produktovými daty z vašeho datového skladu (např. Snowflake, BigQuery, PostgreSQL).
 
-## Struktura pracovního postupu
+## Struktura pracovního postupu {#workflow-structure}
 
 1. **Spouštěč**: Podle plánu
 2. **Code**: Spusťte dotaz na svůj datový sklad
@@ -15,7 +15,7 @@ Použijte tento vzor k udržení synchronizace Twenty s produktovými daty z va�
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
-## Krok 1: Naplánujte spouštěč
+## Krok 1: Naplánujte spouštěč {#step-1-schedule-the-trigger}
 
 Nastavte pracovní postup tak, aby běžel s frekvencí odpovídající vašim požadavkům na aktuálnost dat:
 
@@ -23,7 +23,7 @@ Nastavte pracovní postup tak, aby běžel s frekvencí odpovídající vašim p
 * Každou hodinu pro méně kritická data
 * Denně pro dávkové aktualizace
 
-## Krok 2: Proveďte dotaz na svůj datový sklad
+## Krok 2: Proveďte dotaz na svůj datový sklad {#step-2-query-your-data-warehouse}
 
 Přidejte akci **Code** pro načtení nejnovějších dat:
 
@@ -57,11 +57,11 @@ export const main = async () => {
 Filtrováním podle `updated_at >= last X minutes` získáte pouze nedávno změněné záznamy. Díky tomu zůstane synchronizace efektivní.
 </Tip>
 
-## Krok 3: Formátování dat (volitelné)
+## Krok 3: Formátování dat (volitelné) {#step-3-format-data-optional}
 
 Pokud váš datový sklad vrací data ve formátu, který vyžaduje transformaci, přidejte další akci **Code**. Mezi běžné transformace patří převody typů, přejmenování polí a čištění dat.
 
-### Příklad: Uživatelská data s logickými a stavovými poli
+### Příklad: Uživatelská data s logickými a stavovými poli {#example-user-data-with-boolean-and-status-fields}
 
 ```javascript
 export const main = async (params: {
@@ -86,7 +86,7 @@ export const main = async (params: {
 };
 ```
 
-### Příklad: Produktová data s převody typů
+### Příklad: Produktová data s převody typů {#example-product-data-with-type-conversions}
 
 ```javascript
 export const main = async (params: { products: any }) => {
@@ -107,7 +107,7 @@ export const main = async (params: { products: any }) => {
 };
 ```
 
-### Příklad: Formátování dat a měn
+### Příklad: Formátování dat a měn {#example-date-and-currency-formatting}
 
 ```javascript
 export const main = async (params: { deals: any }) => {
@@ -131,7 +131,7 @@ export const main = async (params: { deals: any }) => {
 };
 ```
 
-### Běžné transformace
+### Běžné transformace {#common-transformations}
 
 | Zdrojový formát      | Cílový formát        | Kód                                      |
 | -------------------- | -------------------- | ---------------------------------------- |
@@ -142,7 +142,7 @@ export const main = async (params: { deals: any }) => {
 | `"$1,234.56"`        | `1234.56`            | `parseFloat(v.replace(/[^0-9.-]/g, ""))` |
 | `null` / `undefined` | `""`                 | `value \|\| ""`                          |
 
-## Krok 4: Projděte produkty
+## Krok 4: Projděte produkty {#step-4-iterate-through-products}
 
 Přidejte akci **Iterator**:
 
@@ -150,7 +150,7 @@ Přidejte akci **Iterator**:
 
 Tímto projdete každý produkt v poli.
 
-## Krok 5: Proveďte upsert pro každý záznam
+## Krok 5: Proveďte upsert pro každý záznam {#step-5-create-or-update-each-record}
 
 Uvnitř iterátoru přidejte akci **Upsert Record**:
 
@@ -166,7 +166,7 @@ Uvnitř iterátoru přidejte akci **Upsert Record**:
 Použijte **Upsert** (aktualizace nebo vytvoření) místo vytváření samostatných větví pro vytvoření vs. aktualizaci. Je to rychlejší na vytvoření a snazší na ladění.
 </Tip>
 
-## Příklady použití
+## Příklady použití {#example-use-cases}
 
 | Zdroj                    | Data                                        |
 | ------------------------ | ------------------------------------------- |
@@ -175,7 +175,7 @@ Použijte **Upsert** (aktualizace nebo vytvoření) místo vytváření samostat
 | **Datový sklad**         | Agregované metriky, obohacená data          |
 | **Skladový systém**      | Stavy zásob, upozornění na doobjednání      |
 
-## Související
+## Související {#related}
 
 * [Spouštěče pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-triggers)
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)

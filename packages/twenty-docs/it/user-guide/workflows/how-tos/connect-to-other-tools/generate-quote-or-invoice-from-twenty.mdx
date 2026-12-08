@@ -5,7 +5,7 @@ description: Crea automaticamente fatture negli strumenti esterni quando le oppo
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Struttura del flusso di lavoro
+## Struttura del flusso di lavoro {#workflow-structure}
 
 1. **Trigger**: Il Record è Aggiornato (Opportunità)
 2. **Filtro**: Fase = Closed Won
@@ -13,13 +13,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 4. **Code** (opzionale): Formatta il payload
 5. **HTTP Request**: Invia al sistema di fatturazione
 
-## Passaggio 1: Configura il trigger
+## Passaggio 1: Configura il trigger {#step-1-set-up-the-trigger}
 
 1. Crea un nuovo flusso di lavoro
 2. Seleziona il trigger **Record is Updated**
 3. Scegli **Opportunity** come oggetto
 
-## Passaggio 2: Filtra per Closed Won
+## Passaggio 2: Filtra per Closed Won {#step-2-filter-for-closed-won}
 
 Aggiungi un'azione **Filtro** per proseguire solo quando l'opportunità è chiusa come vinta:
 
@@ -33,7 +33,7 @@ Aggiungi un'azione **Filtro** per proseguire solo quando l'opportunità è chius
 Il trigger si attiva a ogni aggiornamento di un'Opportunità. Il filtro garantisce che il flusso di lavoro prosegua solo quando la fase cambia in Closed Won.
 </Tip>
 
-## Passaggio 3: Ottieni i dettagli dell'azienda
+## Passaggio 3: Ottieni i dettagli dell'azienda {#step-3-get-company-details}
 
 Il record Opportunity potrebbe non includere tutti i campi dell'azienda necessari per la fattura. Aggiungi un'azione **Search Records**:
 
@@ -44,7 +44,7 @@ Il record Opportunity potrebbe non includere tutti i campi dell'azienda necessar
 
 Questo recupera il record completo dell'azienda con indirizzo di fatturazione, partita IVA, ecc.
 
-## Passaggio 4: Formatta il payload (opzionale)
+## Passaggio 4: Formatta il payload (opzionale) {#step-4-format-the-payload-optional}
 
 Se il tuo sistema di fatturazione richiede un formato specifico, aggiungi un'azione **Code**:
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## Passaggio 5: Invia al sistema di fatturazione
+## Passaggio 5: Invia al sistema di fatturazione {#step-5-send-to-invoicing-system}
 
 Aggiungi un'azione **HTTP Request**:
 
@@ -95,7 +95,7 @@ Aggiungi un'azione **HTTP Request**:
 | **Intestazioni** | `Authorization: Bearer YOUR_API_KEY`            |
 | **Corpo**        | `{{code.invoice}}` o mappa direttamente i campi |
 
-### Esempio: Fattura Stripe
+### Esempio: Fattura Stripe {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### Esempio: Fattura QuickBooks
+### Esempio: Fattura QuickBooks {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## Riepilogo completo del flusso di lavoro
+## Riepilogo completo del flusso di lavoro {#complete-workflow-summary}
 
 | Passaggio | Azione                  | Scopo                                                     |
 | --------- | ----------------------- | --------------------------------------------------------- |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4         | Codice                  | Formatta i dati per l'API di fatturazione                 |
 | 5         | Richiesta HTTP          | Crea la fattura in un sistema esterno                     |
 
-## Suggerimenti
+## Suggerimenti {#tips}
 
 * **Memorizza gli ID esterni**: Salva l'ID della fattura restituito dall'API nell'Opportunity utilizzando un'azione **Update Record**
 * **Gestione degli errori**: Aggiungi un ramo per inviare una notifica se la richiesta HTTP non riesce
 * **Prima prova**: Usa la modalità sandbox/test del tuo sistema di fatturazione prima di andare in produzione
 
-## Correlati
+## Correlati {#related}
 
 * [Generare un PDF da Twenty](/it/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — allegare i PDF generati ai record
 * [Trigger dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-triggers)

@@ -5,7 +5,7 @@ description: Cum să dezvolți o aplicație care funcționează și se extinde e
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 API-ul Twenty acceptă **500 de solicitări pe minut per înregistrare a aplicației** pentru solicitările pe care le efectuează o aplicație în nume propriu: execuții fără o persoană în spatele lor (cron, webhooks, hook-uri de instalare) și clienți creați cu `runAs: 'application'`. Bugetul este partajat de fiecare spațiu de lucru care a instalat aplicația, iar solicitările care îl depășesc sunt respinse cu un `429`. Solicitările efectuate ca persoana care a declanșat o execuție sunt contorizate în schimb pentru limitele acelei persoane. Practicile de mai jos mențin o aplicație în cadrul acelui buget pe măsură ce numărul instalărilor sale crește și în limitele serviciilor pe care le apelează.
 

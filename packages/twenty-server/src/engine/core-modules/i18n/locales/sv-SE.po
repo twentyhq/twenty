@@ -230,11 +230,11 @@ msgstr "Ett diagramfilter i widgeten \"{widgetTitle}\" har ingen universell iden
 msgid "A column name cannot be empty"
 msgstr "Ett kolumnnamn får inte vara tomt"
 
-#. js-lingui-id: aFbjy7
+#. js-lingui-id: GVg2y4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "A command menu item cannot target both an object and a core object"
-msgstr "Ett kommando-menyalternativ kan inte rikta sig mot både ett objekt och ett kärnobjekt"
+msgid "A command menu item cannot target both an object and a native page"
+msgstr ""
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2171,6 +2171,11 @@ msgstr "Tilldelas automatiskt"
 msgctxt "navigationMenuItem.name"
 msgid "Automations"
 msgstr "Automationer"
+
+#. js-lingui-id: GdiwLS
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
+msgstr ""
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -10796,6 +10801,11 @@ msgstr "Endast arbetsytan kan tilldela roller till applikationer"
 msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Endast arbetsytans anpassade applikation kan tilldela roller till applikationer"
 
+#. js-lingui-id: MD1/gU
+#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+msgid "Only the workspace member who created this workflow can delete it"
+msgstr ""
+
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
 msgctxt "view.name"
@@ -12545,6 +12555,16 @@ msgstr "Relationer"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Relationer"
+
+#. js-lingui-id: KN8rzQ
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+msgid "Relative dates are not supported on dashboard filters"
+msgstr "Relativa datum stöds inte i instrumentpanelsfilter"
+
+#. js-lingui-id: ulymtj
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+msgid "Relative dates are not supported on page layout filters."
+msgstr "Relativa datum stöds inte i sidlayoutfilter."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -17219,15 +17239,15 @@ msgstr "Universell identifierare är reserverad för systemhanterad metadata"
 msgid "Unknown"
 msgstr "Okänd"
 
-#. js-lingui-id: jR10dh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown availabilityCoreObjectName {availabilityCoreObjectName}"
-msgstr "Okänt availabilityCoreObjectName {availabilityCoreObjectName}"
+#. js-lingui-id: 7c/TaP
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
+msgstr ""
 
-#. js-lingui-id: U1gpBt
+#. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown core object for this command menu item"
-msgstr "Okänt kärnobjekt för detta kommando-menyalternativ"
+msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
+msgstr ""
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17243,6 +17263,11 @@ msgstr "Okänd inaktiverad objektbehörighetsåtgärd"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "Okänd formelutvärdering: använd QUERY_TIME, WRITE_TIME eller STORED"
+
+#. js-lingui-id: PvE7Ak
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Unknown native page for this command menu item"
+msgstr ""
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

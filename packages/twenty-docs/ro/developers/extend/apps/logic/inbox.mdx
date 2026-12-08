@@ -5,13 +5,13 @@ description: Publică mesaje din aplicația ta în inboxul membrilor sau într-u
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Aplicația ta poate începe și continua conversațiile în căsuța poștală a membrilor spațiului de lucru, unde și ei vorbesc cu asistentul Twenty. Un mesaj se poate încheia cu întrebări, formulare sau modificări de aprobat, la care membrul răspunde din chat înainte ca conversația să continue cu asistentul.
 
 Ajutoarele de intrare sunt exportate atât din `douăzeci de aplicații/logic-funcție" cât și din `douăzeci de aplicații/componenta frontală\`, astfel încât un buton rulează programat și un buton din aplicație să posteze în același mod.
 
-## Trimiterea unui mesaj
+## Trimiterea unui mesaj {#sending-a-message}
 
 `sendInboxMessage()` postează un mesaj de la aplicația ta în conversațiile unuia sau mai multor membri ai spațiului de lucru și returnează `threadId` conversației.
 
@@ -51,7 +51,7 @@ Puncte principale:
 * Numai membrul care deține o conversație îl poate șterge, şi o conversaţie ştearsă pentru fiecare membru: nu este recreată şi nu se adaugă nimic la ea. Ceilalți membri se pot dezabona să o scoată din propria căsuță poștală.
 * Fiecare membru trebuie să aibă permisiunea `AI`, iar apelul eşuează fără a scrie mesajul când unul dintre ei nu poate purta conversaţia. Aplicația ta [rolul implicit](/ro/developers/extend/apps/config/roles) trebuie să acorde `SystemPermissionFlag.AI`.
 
-### Mai multe acțiuni într-un singur mesaj
+### Mai multe acțiuni într-un singur mesaj {#several-actions-in-one-message}
 
 `toolCalls` acceptă până la 10 apeluri, în ordinea în care le afișează mesajul. Apelurile la care răspunde membrul se acumulează la fel ca cele pe care asistentul le propune într-un singur răspuns: membrul le aprobă, editează sau respinge pe fiecare în parte, iar asistentul preia conversația după ultimul răspuns. Instrumentele proprii ale aplicației dvs. din listă se afișează odată cu mesajul și nu așteaptă nimic.
 
@@ -95,7 +95,7 @@ await sendInboxMessage({
 
 Un mesaj cu mai mult de 10 apeluri sau cu ambele `toolCall` și `toolCalls` este respins fără a scrie nimic, la fel ca un mesaj cu un apel nevalid.
 
-### Cine trimite mesajul
+### Cine trimite mesajul {#who-sends-the-message}
 
 Un mesaj este întotdeauna scris de aplicația ta, indiferent de ce a declanșat apelul. Apelul în sine funcționează ca [clienții API implici](/ro/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses):
 
@@ -106,7 +106,7 @@ Persoana din spatele apelului are nevoie și de permisiunea `AI`, ca orice desti
 
 Pentru a posta de pe o componentă din faţă, importă acelaşi ajutor din `twenty-sdk/front-component`. [Postarea în căsuța poștală](/ro/developers/extend/apps/layout/front-components#posting-to-the-inbox) arată cum să deschidă conversația după aceea.
 
-## Publicarea într-un canal
+## Publicarea într-un canal {#posting-to-a-channel}
 
 Declară un canal cu `defineInboxChannel()` pentru a oferi conversațiilor aplicației tale un loc comun, cum ar fi o coadă de triaj, în loc să numești membrii unul câte unul.
 
@@ -151,7 +151,7 @@ await sendInboxMessage({
 * O conversație începută fără niciun membru nu are proprietar. Trimiterile ulterioare nu pot adăuga membri la aceasta (eșuează cu `THREAD_NOT_FOUND`), iar mențiunile sale nu notifică pe nimeni, așa că specifică membrii la prima trimitere dacă trebuie să afle despre aceasta.
 * Apelantul are nevoie de acces la canal, prin unul dintre rolurile sale sau printr-un rol care poate accesa fiecare canal; în caz contrar, apelul eșuează cu `CHAT_CHANNEL_NOT_FOUND` și nu scrie nimic.
 
-## Mențiuni și referințe ale înregistrărilor
+## Mențiuni și referințe ale înregistrărilor {#mentions-and-record-references}
 
 Căsuța poștală redă tokeni de referință în `text` ca cipuri. Scrieţi-le cu aceste ajutoare, nu de mână:
 
@@ -187,7 +187,7 @@ await sendInboxMessage({
 * Doar o mențiune completă notifică. O mențiune în cod inline sau într-un bloc de cod, una ale cărei paranteze sunt escape-uite (`\[\[`), și un `@name` tastat nu notifică pe nimeni. O referință la înregistrare nu notifică niciodată și nu partajează niciodată înregistrarea.
 * `INBOX_ASSISTANT_MENTION` scrie referința canonică a asistentului din editor. Căsuța de primire o afișează ca `@Ada`; identitatea sa stabilă este separată de eticheta sa. Această referință singură nu solicită un răspuns al asistentului dintr-un mesaj al aplicației.
 
-## Atașarea înregistrărilor la o conversație
+## Atașarea înregistrărilor la o conversație {#attaching-records-to-a-conversation}
 
 `attachRecordToInboxThread()` asociază o conversație cu o înregistrare, iar `detachRecordFromInboxThread()` elimină asocierea.
 
@@ -217,7 +217,7 @@ await attachRecordToInboxThread({
 * Apelul rulează cu același acces ca [trimiterea unui mesaj](#who-sends-the-message), care necesită permisiunea `AI`. Un membru trebuie să poată edita conversația, iar aplicația dvs. poate acționa asupra unei conversații pe care a scris-o ea însăși sau asupra uneia care a fost acordată rolului său implicit; în caz contrar, apelul eșuează cu `THREAD_NOT_FOUND`.
 * Înregistrarea trebuie să poată fi citită cu acel acces, altfel apelul eșuează cu `RECORD_NOT_FOUND`.
 
-## Arhivarea unei conversații
+## Arhivarea unei conversații {#archiving-a-conversation}
 
 `archiveInboxThread()` arhivează o conversație creată de aplicația dvs., pentru membrii pe care îi specificați, ca și cum fiecare dintre ei ar fi arhivat-o din căsuța sa de primire. Utilizați-o atunci când activitatea din spatele unui mesaj a fost finalizată în altă parte: e-mailul pe care l-ați propus a fost trimis din Gmail, întâlnirea despre care ați întrebat a fost aprobată în calendar.
 

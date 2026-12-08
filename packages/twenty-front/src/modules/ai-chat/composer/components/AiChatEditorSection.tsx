@@ -10,6 +10,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
 import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
+import { AI_CHAT_COMPOSER_OVERLAP } from '@/ai-chat/constants/AiChatComposerOverlap';
 import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
@@ -63,6 +64,14 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
       ? AI_CHAT_PAGE_CONTENT_INLINE_PADDING
       : themeCssVariables.spacing[4]};
   position: relative;
+
+  &[data-floating] {
+    background: linear-gradient(
+      to bottom,
+      transparent ${AI_CHAT_COMPOSER_OVERLAP},
+      ${themeCssVariables.background.primary} ${AI_CHAT_COMPOSER_OVERLAP}
+    );
+  }
 `;
 
 const StyledViewOnlyRow = styled.div`
@@ -72,6 +81,12 @@ const StyledViewOnlyRow = styled.div`
 `;
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
+  background:
+    linear-gradient(
+      ${themeCssVariables.background.transparent.lighter},
+      ${themeCssVariables.background.transparent.lighter}
+    ),
+    ${themeCssVariables.background.primary};
   box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
   min-height: ${({ isMobile }) =>
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
@@ -200,6 +215,7 @@ const EditableAiChatEditorSection = () => {
       )}
 
       <StyledInputArea
+        data-floating
         isMobile={isMobile}
         hasPageContentInset={hasPageContentInset}
       >

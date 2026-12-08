@@ -5,11 +5,11 @@ description: Guida completa passo passo per formattare i tuoi dati per l'importa
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Questa guida ti accompagna nella preparazione del tuo file CSV per un'importazione riuscita. Segui questi passaggi per evitare errori.
 
-## Passaggio 1: Controlla i requisiti del file
+## Passaggio 1: Controlla i requisiti del file {#step-1-check-file-requirements}
 
 Prima di iniziare, assicurati che il tuo file soddisfi questi requisiti:
 
@@ -22,7 +22,7 @@ Prima di iniziare, assicurati che il tuo file soddisfi questi requisiti:
 
 <Note>Per set di dati superiori a 10.000 record, suddividi in più file oppure usa l'[importazione tramite API](/it/user-guide/data-migration/how-tos/import-data-via-api).</Note>
 
-## Passaggio 2: Scarica il file di esempio
+## Passaggio 2: Scarica il file di esempio {#step-2-download-the-sample-file}
 
 **Questo è il passaggio più importante.** Il file di esempio ti mostra i nomi delle colonne e il formato esatti che Twenty si aspetta.
 
@@ -33,7 +33,7 @@ Prima di iniziare, assicurati che il tuo file soddisfi questi requisiti:
 
 <Note>**Suggerimento avanzato:** Esporta invece alcuni record esistenti. Questo ti fornisce esempi reali di come i dati devono essere formattati e i nomi delle colonne verranno mappati automaticamente durante l'importazione.</Note>
 
-## Passaggio 3: Rimuovi i valori duplicati
+## Passaggio 3: Rimuovi i valori duplicati {#step-3-remove-duplicate-values}
 
 Twenty impone l'unicità su alcuni campi. I duplicati causeranno errori di importazione.
 
@@ -51,16 +51,16 @@ Twenty impone l'unicità su alcuni campi. I duplicati causeranno errori di impor
 
 <Warning>**I record eliminati temporaneamente contribuiscono all'univocità.** Se una riga ha lo stesso valore univoco di un record in Menu comandi → Visualizza [Oggetto] eliminati, l'importazione ripristina quel record eliminato con i nuovi dati. Eliminalo prima definitivamente se non vuoi ripristinarlo.</Warning>
 
-## Passaggio 4: Formattta correttamente ogni tipo di campo
+## Passaggio 4: Formattta correttamente ogni tipo di campo {#step-4-format-each-field-type-correctly}
 
 Tipi di campo diversi richiedono formati specifici. Ecco il riferimento completo:
 
-### Campi di testo
+### Campi di testo {#text-fields}
 
 * Non è richiesta una formattazione speciale
 * Gli spazi iniziali/finali vengono rimossi automaticamente
 
-### Campi email
+### Campi email {#email-fields}
 
 * Deve avere un formato email valido: `name@domain.com`
 * Deve essere univoco (nessun duplicato nel file o in Twenty)
@@ -70,13 +70,13 @@ Tipi di campo diversi richiedono formati specifici. Ecco il riferimento completo
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Campi del dominio
+### Campi del dominio {#domain-fields}
 
 * Il campo **Nome dominio** delle Aziende memorizza solo il dominio: `https://www.domain.com/about` viene importato come `domain.com`
 * Mappa il tuo dominio su **Nome dominio / URL del link**. **Nome dominio / Etichetta del link** è facoltativo
 * Deve essere univoco all'interno del tuo file e in Twenty
 
-### Campi telefono
+### Campi telefono {#phone-fields}
 
 Il telefono è un **campo annidato** che richiede più colonne:
 
@@ -86,7 +86,7 @@ Il telefono è un **campo annidato** che richiede più colonne:
 | **Telefoni / Codice paese del telefono principale**            | `US`         |
 | **Telefoni / Prefisso internazionale del telefono principale** | `+1`         |
 
-### Campi indirizzo
+### Campi indirizzo {#address-fields}
 
 Indirizzo è un **campo annidato** con più colonne (alcune possono essere lasciate vuote):
 
@@ -97,20 +97,20 @@ Indirizzo è un **campo annidato** con più colonne (alcune possono essere lasci
 * **Indirizzo / Paese**: Nome paese
 * **Indirizzo / Codice postale**: Codice postale/CAP
 
-### Campi data
+### Campi data {#date-fields}
 
 Usa un formato coerente in tutto il file:
 
 * `YYYY-MM-DD` (consigliato): `2024-03-15`
 * ISO 8601: `2024-03-15T10:30:00Z`
 
-### Campi numerici
+### Campi numerici {#number-fields}
 
 * Solo numeri (nessun testo)
 * Usa il punto per i decimali: `1234.56`
 * Nessun separatore delle migliaia (non `1,234.56`)
 
-### Campi valuta
+### Campi valuta {#currency-fields}
 
 Valuta è un **campo annidato** che richiede due colonne che **devono essere entrambe compilate**:
 
@@ -119,11 +119,11 @@ Valuta è un **campo annidato** che richiede due colonne che **devono essere ent
 | **Importo / Importo** | `1234.56` |
 | **Importo / Valuta**  | `USD`     |
 
-### Campi booleani
+### Campi booleani {#boolean-fields}
 
 Usa `true` o `false` (anche `yes` e `no` funzionano). Le maiuscole e le minuscole non contano. Qualsiasi altro valore viene importato come `false`.
 
-### Campi Selezione
+### Campi Selezione {#select-fields}
 
 Usa il **nome API** dell'opzione o la relativa etichetta di visualizzazione esatta. I valori che non corrispondono a nessuna opzione possono essere associati manualmente nel passaggio di mappatura delle colonne.
 
@@ -136,7 +136,7 @@ Usa il **nome API** dell'opzione o la relativa etichetta di visualizzazione esat
 
 <Note>Le nuove opzioni di selezione non vengono create automaticamente. Aggiungile in **Impostazioni → Modello dati** prima dell'importazione.</Note>
 
-### Campi selezione multipla
+### Campi selezione multipla {#multi-select-fields}
 
 Usa i nomi API nel formato array:
 
@@ -144,7 +144,7 @@ Usa i nomi API nel formato array:
 ["VALUE1","VALUE2"]
 ```
 
-### Campi array
+### Campi array {#array-fields}
 
 Usa il formato array JSON:
 
@@ -152,11 +152,11 @@ Usa il formato array JSON:
 ["value1","value2"]
 ```
 
-### Campi valutazione
+### Campi valutazione {#rating-fields}
 
 Usa il formato: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` o `RATING_5`
 
-### Campi link/URL
+### Campi link/URL {#links/url-fields}
 
 Compila entrambe le colonne:
 
@@ -169,7 +169,7 @@ Per i link secondari, usa la colonna **Link / Link secondari**:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Campi JSON
+### Campi JSON {#json-fields}
 
 Usa un formato JSON valido:
 
@@ -177,13 +177,13 @@ Usa un formato JSON valido:
 {"key":"value","key2":"value2"}
 ```
 
-### Campi ID
+### Campi ID {#id-fields}
 
 * **Facoltativo**: Twenty genera automaticamente gli ID se non vengono forniti
 * **Formato**: UUID (ad es., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
 * **Caso d'uso**: includi l'ID per aggiornare i record esistenti anziché crearne di nuovi
 
-## Passaggio 5: aggiungi colonne di relazione (se colleghi record)
+## Passaggio 5: aggiungi colonne di relazione (se colleghi record) {#step-5-add-relation-columns-if-linking-records}
 
 Per collegare record ad altri oggetti (ad es., Persone ad Aziende), aggiungi una colonna con l'identificatore univoco del record correlato.
 
@@ -217,7 +217,7 @@ Il record padre deve esistere prima di potervi fare riferimento.
 
 Consulta [Come importare le relazioni](/it/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) per istruzioni dettagliate.
 
-## Passaggio 6: verifica che i campi esistano in Twenty
+## Passaggio 6: verifica che i campi esistano in Twenty {#step-6-ensure-fields-exist-in-twenty}
 
 L'importazione crea **record**, non **campi**. Tutti i campi che vuoi importare devono già esistere nel tuo modello dati.
 
@@ -228,7 +228,7 @@ L'importazione crea **record**, non **campi**. Tutti i campi che vuoi importare 
 3. Crea tutti i campi personalizzati di cui hai bisogno
 4. Prendi nota dei nomi dei campi (le colonne con intestazioni corrispondenti vengono mappate automaticamente)
 
-## Passaggio 7: checklist finale
+## Passaggio 7: checklist finale {#step-7-final-checklist}
 
 Prima di caricare il file, verifica:
 
@@ -243,7 +243,7 @@ Prima di caricare il file, verifica:
 <Check>I record padre vengono importati prima dei record figlio</Check>
 <Check>Le colonne di relazione fanno riferimento a record esistenti</Check>
 
-## Errori comuni da evitare
+## Errori comuni da evitare {#common-mistakes-to-avoid}
 
 | Errore                                          | Soluzione                                            |
 | ----------------------------------------------- | ---------------------------------------------------- |
@@ -251,7 +251,7 @@ Prima di caricare il file, verifica:
 | Codice valuta mancante per i campi di valuta    | Compila sia la colonna Importo sia la colonna Valuta |
 | Mappatura di più campi univoci per le relazioni | Mappa solo UNO (dominio O id, non entrambi)          |
 
-## Prossimi Passi
+## Prossimi Passi {#next-steps}
 
 Il tuo file è pronto! Ora:
 

@@ -1,7 +1,6 @@
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { LINKEDIN_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/linkedin-history-import-chat-job-retry-limit.constant';
 import { LINKEDIN_HISTORY_IMPORT_CONTACTS_JOB_LIMITER } from 'src/constants/linkedin-history-import-contacts-job-limiter.constant';
 import { LINKEDIN_IMPORT_CHAT_CONTACTS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinImportChatContactsJobPayload } from 'src/logic-functions/types/linkedin-import-chat-contacts-job-payload.type';
@@ -23,7 +22,6 @@ export const enqueueLinkedinImportChatContactsJob = async ({
         payload,
       },
     ],
-    retryLimit: LINKEDIN_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
     ...(isDefined(delayMs) && delayMs > 0
       ? { delayMs }
       : { limiter: LINKEDIN_HISTORY_IMPORT_CONTACTS_JOB_LIMITER }),

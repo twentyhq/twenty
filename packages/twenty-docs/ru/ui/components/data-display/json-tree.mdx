@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import JsonTreeReference from '/snippets/ui/generated/components/data-display/json-tree.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `JsonTree` отображает либо JSON `value`, либо массив именованных `entries`. Передавайте все метки пустых значений и разворачивания/сворачивания, чтобы ваше приложение управляло текстом.
 
 <StoryEmbed storyId="ui-jsonvisualizer-jsontree--display" title="Раскрываемые сведения о записи" height={320} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { JsonTree } from 'twenty-ui/components/data-display';
@@ -38,7 +38,7 @@ export const RecordDetails = () => (
 
 Когда предоставлен `onNodeValueClick`, значения являются нативными кнопками, названными по их отображаемому тексту. Клавиша Tab перемещает фокус на значение; Enter, Space или щелчок указателем активирует его. Без обратного вызова значения остаются неинтерактивным текстом. Кнопки значений не отправляют содержащие их формы.
 
-## Свойства
+## Свойства {#props}
 
 <JsonTreeReference />
 

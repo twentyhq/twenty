@@ -5,7 +5,7 @@ description: Comprendere il consumo e la gestione dei crediti dei flussi di lavo
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Allocazione dei crediti
+## Allocazione dei crediti {#credit-allocation}
 
 I workflow utilizzano i crediti del tuo spazio di lavoro, assegnati in base al tuo piano e al numero di utenti:
 
@@ -19,11 +19,11 @@ I workflow utilizzano i crediti del tuo spazio di lavoro, assegnati in base al t
 I crediti inclusi sono più che sufficienti per le automazioni standard: un credito copre circa 10.000 passaggi di workflow standard. La maggior parte dei team non supererà questo limite con un utilizzo tipico dei flussi di lavoro. I crediti aggiuntivi sono necessari principalmente per le azioni Code avanzate e i flussi di lavoro basati sull'AI. Consulta [Crediti](/it/user-guide/billing/capabilities/credits) per informazioni sul riporto e sui pacchetti di crediti.
 </Note>
 
-## Come Funziona il Consumo dei Crediti
+## Come Funziona il Consumo dei Crediti {#how-credit-consumption-works}
 
 I crediti vengono consumati quando i flussi di lavoro vengono eseguiti, non quando li crei. Ogni azione del flusso di lavoro consuma crediti in base alla sua complessità:
 
-### Consumo di Crediti per Tipo di Azione
+### Consumo di Crediti per Tipo di Azione {#credit-consumption-by-action-type}
 
 * **Operazioni interne di base**: Consumo di crediti molto basso
   * Cerca Record
@@ -45,7 +45,7 @@ I crediti vengono consumati quando i flussi di lavoro vengono eseguiti, non quan
   * **Nessun credito viene consumato** durante il periodo di attesa
   * Un ritardo di 5 minuti costa quanto un ritardo di 5 giorni
 
-### Deduzione in Tempo Reale
+### Deduzione in Tempo Reale {#real-time-deduction}
 
 I crediti vengono detratti in tempo reale quando i flussi di lavoro vengono eseguiti. Ciò significa:
 
@@ -53,19 +53,19 @@ I crediti vengono detratti in tempo reale quando i flussi di lavoro vengono eseg
 * Solo i flussi di lavoro attivi e in esecuzione utilizzano la tua allocazione di crediti
 * I flussi di lavoro falliti consumano comunque crediti per i passaggi completati
 
-## Gestione dei Crediti
+## Gestione dei Crediti {#managing-credits}
 
 <Note>
 **Impostazioni → Fatturazione** appare solo quando la fatturazione è abilitata (Twenty Cloud) e il tuo ruolo ha il permesso **Fatturazione**.
 </Note>
 
-### Verifica l'Uso dei Crediti
+### Verifica l'Uso dei Crediti {#check-credit-usage}
 
 1. Vai a **Impostazioni → Fatturazione**
 2. Visualizza il tuo attuale consumo di crediti e il saldo rimanente
 3. Monitora i modelli di utilizzo per ottimizzare i tuoi flussi di lavoro
 
-### Acquisto di Crediti Aggiuntivi
+### Acquisto di Crediti Aggiuntivi {#purchasing-additional-credits}
 
 Se hai bisogno di più crediti oltre alla tua assegnazione del piano:
 
@@ -73,7 +73,7 @@ Se hai bisogno di più crediti oltre alla tua assegnazione del piano:
 2. Clicca sull'opzione per acquistare crediti aggiuntivi. Sono disponibili pacchetti di diverse dimensioni.
 3. I crediti vengono aggiunti al tuo saldo attuale
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
 * **Elaborazione batch**: Utilizza in modo efficiente le operazioni di massa e le azioni di Iteratore per ridurre le singole chiamate di azione
 * **Ottimizzazione del trigger manuale**: Per i trigger manuali, scegli la disponibilità `Bulk` per elaborare più record in una singola esecuzione del flusso di lavoro

@@ -5,11 +5,11 @@ description: Wie Twenty während des Imports die Dateneindeutigkeit erzwingt.
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Überblick
+## Überblick {#overview}
 
 Twenty erzwingt die Eindeutigkeit bei bestimmten Feldern, um doppelte Datensätze zu verhindern und die Datenintegrität sicherzustellen. Das Verständnis dieser Einschränkungen ist für erfolgreiche Importe entscheidend.
 
-## Standardmäßige eindeutige Felder
+## Standardmäßige eindeutige Felder {#default-unique-fields}
 
 | Objekt                         | Eindeutige Felder        |
 | ------------------------------ | ------------------------ |
@@ -19,7 +19,7 @@ Twenty erzwingt die Eindeutigkeit bei bestimmten Feldern, um doppelte Datensätz
 
 <Note>Das Feld `id` ist die interne Kennung von Twenty und wird für jeden Datensatz automatisch generiert. Es verwendet das UUID-Format (z. B. `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-## Benutzerdefinierte eindeutige Felder
+## Benutzerdefinierte eindeutige Felder {#custom-unique-fields}
 
 Sie können unter **Einstellungen → Datenmodell** zusätzliche eindeutige Felder definieren:
 
@@ -28,7 +28,7 @@ Sie können unter **Einstellungen → Datenmodell** zusätzliche eindeutige Feld
 3. Klicken Sie auf ein Feld
 4. Aktivieren Sie **Eindeutig** in den Feldeinstellungen
 
-### Anwendungsfälle für benutzerdefinierte eindeutige Felder
+### Anwendungsfälle für benutzerdefinierte eindeutige Felder {#use-cases-for-custom-unique-fields}
 
 * **Externe IDs**: IDs aus anderen Systemen speichern (Salesforce-ID, HubSpot-ID)
 * **Geschäftskennungen**: Mitarbeiternummern, Kundencodes
@@ -36,18 +36,18 @@ Sie können unter **Einstellungen → Datenmodell** zusätzliche eindeutige Feld
 
 <Note>Der Feldname `id` ist für die interne ID von Twenty reserviert. Verwenden Sie für externe Kennungen einen anderen Namen wie `externalId` oder `legacyId`.</Note>
 
-## Importverhalten
+## Importverhalten {#import-behavior}
 
-### Erstellen neuer Datensätze
+### Erstellen neuer Datensätze {#creating-new-records}
 
 Wenn ein eindeutiger Feldwert nicht existiert, wird ein neuer Datensatz erstellt.
 
-### Aktualisieren vorhandener Datensätze
+### Aktualisieren vorhandener Datensätze {#updating-existing-records}
 
 Wenn ein eindeutiger Feldwert mit einem vorhandenen Datensatz übereinstimmt, wird dieser Datensatz mit den neuen Daten **aktualisiert**.
 <Warning>Um **vorhandene Datensätze zu aktualisieren**, wird empfohlen, **nur ein eindeutiges Feld abzugleichen**.</Warning>
 
-### Soft-gelöschte Datensätze
+### Soft-gelöschte Datensätze {#soft-deleted-records}
 
 <Warning>
 **Gelöschte Datensätze zählen für die Eindeutigkeit.**
@@ -55,7 +55,7 @@ Wenn ein eindeutiger Feldwert mit einem vorhandenen Datensatz übereinstimmt, wi
 Soft-gelöschte Datensätze (sichtbar unter Befehlsmenü → Gelöschte Datensätze anzeigen) werden in die Eindeutigkeitsprüfungen einbezogen. Wenn Sie einen Datensatz mit demselben eindeutigen Wert wie ein gelöschter Datensatz importieren, wird der gelöschte Datensatz mit den neuen Daten **wiederhergestellt**.
 </Warning>
 
-## Duplikaterkennung während des Imports
+## Duplikaterkennung während des Imports {#duplicate-detection-during-import}
 
 Während der Validierungsphase:
 
@@ -64,7 +64,7 @@ Während der Validierungsphase:
 
 <VimeoEmbed videoId="1145246326" title="Video-Demonstration" />
 
-## Beste Praktiken
+## Beste Praktiken {#best-practices}
 
 1. **Entfernen Sie Duplikate** aus Ihrer Datei vor dem Import
 2. **Prüfen Sie vorhandene Datensätze** in Twenty vor dem Import
