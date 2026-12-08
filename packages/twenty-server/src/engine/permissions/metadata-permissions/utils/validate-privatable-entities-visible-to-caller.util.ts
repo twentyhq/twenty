@@ -89,7 +89,7 @@ const getPrivatableEntityReferences = ({
     : parentReferences;
 };
 
-export const getHiddenPrivatableEntityReferenceFailures = ({
+export const validatePrivatableEntitiesVisibleToCaller = ({
   allFlatEntityOperationRecordByMetadataName,
   allFlatEntityMaps,
   authContext,
@@ -105,7 +105,7 @@ export const getHiddenPrivatableEntityReferenceFailures = ({
     return [];
   }
 
-  const isHiddenFromCaller = ({
+  const isReferenceVisibleToCaller = ({
     metadataName,
     universalIdentifier,
   }: PrivatableEntityReference) => {
@@ -114,8 +114,8 @@ export const getHiddenPrivatableEntityReferenceFailures = ({
         ?.byUniversalIdentifier[universalIdentifier];
 
     return (
-      isDefined(privatableEntity) &&
-      !isPrivatableEntityVisibleToCaller({ privatableEntity, authContext })
+      !isDefined(privatableEntity) ||
+      isPrivatableEntityVisibleToCaller({ privatableEntity, authContext })
     );
   };
 
@@ -142,14 +142,14 @@ export const getHiddenPrivatableEntityReferenceFailures = ({
             : allFlatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)]
                 ?.byUniversalIdentifier[requestedEntity.universalIdentifier];
 
-        const isReferencingHiddenEntity = [requestedEntity, existingEntity]
+        const areReferencesVisibleToCaller = [requestedEntity, existingEntity]
           .filter(isDefined)
           .flatMap((entity) =>
             getPrivatableEntityReferences({ metadataName, entity }),
           )
-          .some(isHiddenFromCaller);
+          .every(isReferenceVisibleToCaller);
 
-        if (!isReferencingHiddenEntity) {
+        if (areReferencesVisibleToCaller) {
           return [];
         }
 

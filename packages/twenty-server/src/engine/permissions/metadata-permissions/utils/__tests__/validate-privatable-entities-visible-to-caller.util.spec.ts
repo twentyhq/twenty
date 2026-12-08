@@ -8,7 +8,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { type WorkspaceMigrationActionType } from 'src/engine/metadata-modules/flat-entity/types/metadata-workspace-migration-action.type';
 import { PRIVATABLE_ENTITY_NOT_FOUND_CODE } from 'src/engine/permissions/metadata-permissions/constants/privatable-entity-not-found-code.constant';
-import { getHiddenPrivatableEntityReferenceFailures } from 'src/engine/permissions/metadata-permissions/utils/get-hidden-privatable-entity-reference-failures.util';
+import { validatePrivatableEntitiesVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/validate-privatable-entities-visible-to-caller.util';
 
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace';
 const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
@@ -99,12 +99,12 @@ const buildViewSortOnView = (viewUniversalIdentifier: string) => ({
   viewUniversalIdentifier,
 });
 
-describe('getHiddenPrivatableEntityReferenceFailures', () => {
+describe('validatePrivatableEntitiesVisibleToCaller', () => {
   it.each(['create', 'update', 'delete'] as const)(
     'refuses to %s a child of a private view the caller does not see',
     (type) => {
       expect(
-        getHiddenPrivatableEntityReferenceFailures({
+        validatePrivatableEntitiesVisibleToCaller({
           allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
             metadataName: 'viewSort',
             type,
@@ -130,7 +130,7 @@ describe('getHiddenPrivatableEntityReferenceFailures', () => {
     'refuses to %s a private view the caller does not see',
     (type) => {
       expect(
-        getHiddenPrivatableEntityReferenceFailures({
+        validatePrivatableEntitiesVisibleToCaller({
           allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
             metadataName: 'view',
             type,
@@ -148,7 +148,7 @@ describe('getHiddenPrivatableEntityReferenceFailures', () => {
 
   it('refuses API keys on a private view', () => {
     expect(
-      getHiddenPrivatableEntityReferenceFailures({
+      validatePrivatableEntitiesVisibleToCaller({
         allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
           metadataName: 'viewSort',
           type: 'update',
@@ -191,7 +191,7 @@ describe('getHiddenPrivatableEntityReferenceFailures', () => {
     },
   ])('accepts $caller', ({ viewUniversalIdentifier, authContext }) => {
     expect(
-      getHiddenPrivatableEntityReferenceFailures({
+      validatePrivatableEntitiesVisibleToCaller({
         allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
           metadataName: 'viewSort',
           type: 'update',
@@ -205,7 +205,7 @@ describe('getHiddenPrivatableEntityReferenceFailures', () => {
 
   it('leaves shareable parents to the sharing check', () => {
     expect(
-      getHiddenPrivatableEntityReferenceFailures({
+      validatePrivatableEntitiesVisibleToCaller({
         allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
           metadataName: 'workflowVersion',
           type: 'update',

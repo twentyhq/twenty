@@ -20,7 +20,7 @@ import { AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-module
 import { getFlatEntityMapsExceptionContext } from 'src/engine/metadata-modules/flat-entity/utils/get-flat-entity-maps-exception-context.util';
 import { transpileFlatEntityOperationArrayToRecord } from 'src/engine/metadata-modules/flat-entity/utils/transpile-flat-entity-operation-array-to-record.util';
 import { MetadataSideEffectEngineService } from 'src/engine/metadata-modules/metadata-side-effect/services/metadata-side-effect-engine.service';
-import { getHiddenPrivatableEntityReferenceFailures } from 'src/engine/permissions/metadata-permissions/utils/get-hidden-privatable-entity-reference-failures.util';
+import { validatePrivatableEntitiesVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/validate-privatable-entities-visible-to-caller.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { WorkspaceMigrationV2Exception } from 'src/engine/workspace-manager/workspace-migration.exception';
@@ -399,17 +399,17 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       );
 
     if (!isSystemBuild) {
-      const hiddenPrivatableEntityReferenceFailures =
-        getHiddenPrivatableEntityReferenceFailures({
+      const privatableEntityVisibilityFailures =
+        validatePrivatableEntitiesVisibleToCaller({
           allFlatEntityOperationRecordByMetadataName,
           allFlatEntityMaps: allRelatedFlatEntityMaps,
           authContext,
         });
 
-      if (hiddenPrivatableEntityReferenceFailures.length > 0) {
+      if (privatableEntityVisibilityFailures.length > 0) {
         const report = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
 
-        for (const failure of hiddenPrivatableEntityReferenceFailures) {
+        for (const failure of privatableEntityVisibilityFailures) {
           pushToOrchestratorFailureReport({
             report,
             metadataName: failure.metadataName,
