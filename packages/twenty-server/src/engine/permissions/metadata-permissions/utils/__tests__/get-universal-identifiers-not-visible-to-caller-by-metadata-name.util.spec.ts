@@ -7,8 +7,7 @@ import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-u
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { type WorkspaceMigrationActionType } from 'src/engine/metadata-modules/flat-entity/types/metadata-workspace-migration-action.type';
-import { PRIVATABLE_ENTITY_NOT_FOUND_CODE } from 'src/engine/permissions/metadata-permissions/constants/privatable-entity-not-found-code.constant';
-import { validatePrivatableEntitiesVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/validate-privatable-entities-visible-to-caller.util';
+import { getUniversalIdentifiersNotVisibleToCallerByMetadataName } from 'src/engine/permissions/metadata-permissions/utils/get-universal-identifiers-not-visible-to-caller-by-metadata-name.util';
 
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace';
 const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
@@ -99,12 +98,12 @@ const buildViewSortOnView = (viewUniversalIdentifier: string) => ({
   viewUniversalIdentifier,
 });
 
-describe('validatePrivatableEntitiesVisibleToCaller', () => {
+describe('getUniversalIdentifiersNotVisibleToCallerByMetadataName', () => {
   it.each(['create', 'update', 'delete'] as const)(
     'refuses to %s a child of a private view the caller does not see',
     (type) => {
       expect(
-        validatePrivatableEntitiesVisibleToCaller({
+        getUniversalIdentifiersNotVisibleToCallerByMetadataName({
           allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
             metadataName: 'viewSort',
             type,
@@ -113,16 +112,7 @@ describe('validatePrivatableEntitiesVisibleToCaller', () => {
           allFlatEntityMaps: ALL_FLAT_ENTITY_MAPS,
           authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),
         }),
-      ).toEqual([
-        expect.objectContaining({
-          type,
-          metadataName: 'viewSort',
-          errors: [
-            expect.objectContaining({ code: PRIVATABLE_ENTITY_NOT_FOUND_CODE }),
-          ],
-          flatEntityMinimalInformation: { universalIdentifier: 'view-sort-1' },
-        }),
-      ]);
+      ).toEqual({ viewSort: new Set(['view-sort-1']) });
     },
   );
 
@@ -130,7 +120,7 @@ describe('validatePrivatableEntitiesVisibleToCaller', () => {
     'refuses to %s a private view the caller does not see',
     (type) => {
       expect(
-        validatePrivatableEntitiesVisibleToCaller({
+        getUniversalIdentifiersNotVisibleToCallerByMetadataName({
           allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
             metadataName: 'view',
             type,
@@ -142,13 +132,13 @@ describe('validatePrivatableEntitiesVisibleToCaller', () => {
           allFlatEntityMaps: ALL_FLAT_ENTITY_MAPS,
           authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),
         }),
-      ).toHaveLength(1);
+      ).toEqual({ view: new Set([PRIVATE_VIEW_UNIVERSAL_IDENTIFIER]) });
     },
   );
 
   it('refuses API keys on a private view', () => {
     expect(
-      validatePrivatableEntitiesVisibleToCaller({
+      getUniversalIdentifiersNotVisibleToCallerByMetadataName({
         allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
           metadataName: 'viewSort',
           type: 'update',
@@ -160,7 +150,7 @@ describe('validatePrivatableEntitiesVisibleToCaller', () => {
           apiKey: { id: 'api-key-1' } as NonNullable<RawAuthContext['apiKey']>,
         }),
       }),
-    ).toHaveLength(1);
+    ).toEqual({ viewSort: new Set(['view-sort-1']) });
   });
 
   it.each([
@@ -191,7 +181,7 @@ describe('validatePrivatableEntitiesVisibleToCaller', () => {
     },
   ])('accepts $caller', ({ viewUniversalIdentifier, authContext }) => {
     expect(
-      validatePrivatableEntitiesVisibleToCaller({
+      getUniversalIdentifiersNotVisibleToCallerByMetadataName({
         allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
           metadataName: 'viewSort',
           type: 'update',
@@ -200,12 +190,12 @@ describe('validatePrivatableEntitiesVisibleToCaller', () => {
         allFlatEntityMaps: ALL_FLAT_ENTITY_MAPS,
         authContext,
       }),
-    ).toEqual([]);
+    ).toEqual({});
   });
 
   it('leaves shareable parents to the sharing check', () => {
     expect(
-      validatePrivatableEntitiesVisibleToCaller({
+      getUniversalIdentifiersNotVisibleToCallerByMetadataName({
         allFlatEntityOperationRecordByMetadataName: buildOperationRecord({
           metadataName: 'workflowVersion',
           type: 'update',
@@ -218,6 +208,6 @@ describe('validatePrivatableEntitiesVisibleToCaller', () => {
         allFlatEntityMaps: ALL_FLAT_ENTITY_MAPS,
         authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),
       }),
-    ).toEqual([]);
+    ).toEqual({});
   });
 });
