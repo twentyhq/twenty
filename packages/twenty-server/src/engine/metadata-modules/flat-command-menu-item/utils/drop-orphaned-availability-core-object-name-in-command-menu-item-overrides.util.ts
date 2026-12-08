@@ -25,8 +25,9 @@ const dropOrphanedLegacyAvailability = (
   return rest;
 };
 
-const isEmptyEntry = (entry: unknown): boolean =>
-  isPlainObject(entry) && Object.keys(entry).length === 0;
+const isEmptyEntry = (
+  entry: CommandMenuItemOverridesWithLegacyAvailability | undefined,
+): boolean => isPlainObject(entry) && Object.keys(entry).length === 0;
 
 // TODO(@thomtrp): remove with the availabilityCoreObjectName column and its sync trigger
 export const dropOrphanedAvailabilityCoreObjectNameInCommandMenuItemOverrides =
