@@ -62,6 +62,8 @@ Pick the most stable identifier the provider offers. A handle that changes when 
 | `SUBJECT` | the above, plus the subject |
 | `SHARE_EVERYTHING` | the above, plus the message body |
 
+Apps and API keys with role-wide access can still see redacted records from channels set to `NONE`.
+
 The member who owns the underlying connection always reads their own messages in full, whatever this is set to.
 
 Choose based on how private the provider's messages are, not on what is convenient to display. Personal inboxes (LinkedIn DMs, personal WhatsApp) want `METADATA`; shared ones (a support inbox, a team number) want `SHARE_EVERYTHING`.

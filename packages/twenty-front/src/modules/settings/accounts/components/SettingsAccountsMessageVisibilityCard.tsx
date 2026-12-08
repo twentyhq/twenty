@@ -47,7 +47,7 @@ const inboxSettingsVisibilityOptions = [
   },
   {
     title: msg`None`,
-    description: msg`Only you can see your messages.`,
+    description: msg`Other workspace members won’t see messages from this mailbox.`,
     value: MessageChannelVisibility.NONE,
     cardMedia: (
       <SettingsAccountsVisibilityIcon

@@ -40,7 +40,7 @@ const eventSettingsVisibilityOptions = [
   },
   {
     title: msg`None`,
-    description: msg`Only you can see your events.`,
+    description: msg`Other workspace members won’t see events from this calendar.`,
     value: CalendarChannelVisibility.NONE,
     cardMedia: (
       <StyledCardMediaContainer>
