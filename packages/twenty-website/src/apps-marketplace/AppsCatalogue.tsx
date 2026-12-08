@@ -6,9 +6,10 @@ import { styled } from '@linaria/react';
 import { useMemo } from 'react';
 import { isNonEmptyString } from 'twenty-shared/utils';
 
-import { MENU_HEIGHT_PX, radius, semanticColor, spacing } from '@/tokens';
+import { MENU_HEIGHT_PX, spacing, SECTION_HEADER_MEASURE_PX } from '@/tokens';
 import {
   Body,
+  EmptyState,
   Eyebrow,
   FilterBar,
   FilterEmptyState,
@@ -28,7 +29,7 @@ const FEATURED_APP_NAMES: readonly string[] = ['slack', 'granola', 'teams'];
 
 // The partners directory's header.
 const Header = styled.div`
-  max-width: 640px;
+  max-width: ${SECTION_HEADER_MEASURE_PX}px;
   scroll-margin-top: ${MENU_HEIGHT_PX}px;
 
   &:focus {
@@ -48,13 +49,6 @@ const Listing = styled.div`
 // The partners directory's spacing between the filters and the results.
 const Results = styled.div`
   margin-top: ${spacing(6)};
-`;
-
-const EmptyState = styled.div`
-  border: 1px solid ${semanticColor.line};
-  border-radius: ${radius(2)};
-  padding: ${spacing(12)} ${spacing(6)};
-  text-align: center;
 `;
 
 const featuredRank = (app: MarketplaceApp) => {
@@ -127,17 +121,18 @@ export function AppsCatalogue({ apps, isUnavailable }: AppsCatalogueProps) {
           </SectionIntro>
         </Header>
         {ordered.length === 0 ? (
-          <EmptyState>
-            <Body muted size="sm">
-              {isUnavailable
-                ? i18n._(
-                    msg`Apps can't be loaded right now. Try again in a few minutes.`,
-                  )
-                : i18n._(
-                    msg`No apps are available right now. Check back soon.`,
-                  )}
-            </Body>
-          </EmptyState>
+          <EmptyState
+            body={
+              isUnavailable
+                ? i18n._(msg`Try again in a few minutes.`)
+                : i18n._(msg`Check back soon.`)
+            }
+            title={
+              isUnavailable
+                ? i18n._(msg`Apps can't be loaded right now`)
+                : i18n._(msg`No apps are available right now`)
+            }
+          />
         ) : (
           <Listing>
             <FilterBar

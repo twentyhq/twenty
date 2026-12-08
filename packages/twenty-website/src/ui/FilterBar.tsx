@@ -3,7 +3,7 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconX } from '@tabler/icons-react';
+import { IconX } from '@/icons';
 
 import {
   color,
@@ -14,6 +14,7 @@ import {
   radius,
   semanticColor,
   spacing,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { type FilterFacet, type FilterToggleTarget } from './filter-facet';
@@ -78,8 +79,7 @@ const RemoveButton = styled.button`
 
   &:focus-visible {
     border-radius: ${radius(0.5)};
-    outline: 2px solid ${color('blue')};
-    outline-offset: 2px;
+    ${FOCUS_RING}
   }
   color: ${semanticColor.inkSubtle};
   flex-shrink: 0;
@@ -100,8 +100,7 @@ const ClearAll = styled.button`
 
   &:focus-visible {
     border-radius: ${radius(0.5)};
-    outline: 2px solid ${color('blue')};
-    outline-offset: 2px;
+    ${FOCUS_RING}
   }
   color: ${semanticColor.inkMuted};
   font-family: ${fontFamily('sans')};

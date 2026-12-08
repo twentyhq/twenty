@@ -1,7 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { styled } from '@linaria/react';
 import {
-  type Icon,
   IconBug,
   IconCode,
   IconDatabase,
@@ -12,23 +11,14 @@ import {
   IconMail,
   IconRobot,
   IconWorldWww,
-} from '@tabler/icons-react';
-import { type ReactNode } from 'react';
+  ArrowUpRight,
+} from '@/icons';
 import { isDefined } from 'twenty-shared/utils';
 
-import { ArrowUpRight } from '@/icons';
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import { SITE_URLS } from '@/platform/site-urls';
 import {
-  color,
-  DURATION,
-  EASING,
   fontFamily,
-  HERO_COMPOSITION,
-  mediaUp,
-  MENU_HEIGHT_PX,
-  REDUCED_MOTION,
-  RHYTHM,
   semanticColor,
   spacing,
   typeRampDeclarations,
@@ -36,11 +26,13 @@ import {
 import {
   BackLink,
   Button,
-  ExternalLink,
+  DETAIL_MARK_SIZE_PX,
+  DetailPageLayout,
+  DetailSideGroup,
+  DetailSideLink,
+  FactRow,
   Body,
   Heading,
-  SectionShell,
-  SectionStack,
   Signoff,
 } from '@/ui';
 
@@ -55,22 +47,9 @@ import {
   type MarketplaceAppDetail,
 } from './marketplace-app';
 
-const ICON_SIZE_PX = 72;
-
 // The backdrop twenty-cli draws under the covers it generates: the band of an
 // app that ships no image.
 const DEFAULT_COVER_URL = '/images/apps/default-cover.png';
-
-// The cover runs edge to edge as the band's full-bleed background; this box
-// only gives it its height and holds the icon on its lower edge.
-const CoverRoom = styled.div`
-  height: ${spacing(50)};
-  position: relative;
-
-  ${mediaUp('md')} {
-    height: ${spacing(100)};
-  }
-`;
 
 const CoverImage = styled.img`
   border-bottom: 1px solid ${semanticColor.line};
@@ -80,72 +59,6 @@ const CoverImage = styled.img`
   object-position: center top;
   position: absolute;
   width: 100%;
-`;
-
-// On the band's lower edge at the content's left edge, half over the cover.
-const CoverIcon = styled.div`
-  bottom: 0;
-  left: 0;
-  position: absolute;
-  transform: translateY(50%);
-`;
-
-// Under the band, the title sits a fixed step below the icon at every width:
-// the section's own top padding minus the icon's half that hangs into it.
-const Header = styled.div`
-  margin-top: calc(
-    ${ICON_SIZE_PX / 2}px + ${spacing(6)} - ${spacing(RHYTHM.section.top.base)}
-  );
-  max-width: ${HERO_COMPOSITION.bodyMeasurePx}px;
-
-  ${mediaUp('md')} {
-    margin-top: calc(
-      ${ICON_SIZE_PX / 2}px + ${spacing(6)} - ${spacing(RHYTHM.section.top.md)}
-    );
-  }
-
-  & > * + * {
-    margin-top: ${spacing(2)};
-  }
-`;
-
-// Below md the side column comes after the content, so the header keeps
-// Install; from md it heads the side column.
-const HeaderAction = styled.div`
-  && {
-    margin-top: ${spacing(6)};
-  }
-
-  ${mediaUp('md')} {
-    display: none;
-  }
-`;
-
-const SideAction = styled.div`
-  display: none;
-
-  ${mediaUp('md')} {
-    display: block;
-  }
-`;
-
-const Columns = styled.div`
-  display: grid;
-  gap: ${spacing(12)};
-
-  ${mediaUp('md')} {
-    align-items: start;
-    gap: ${spacing(16)};
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
-`;
-
-const Main = styled.div`
-  min-width: 0;
-
-  & > * + * {
-    margin-top: ${spacing(16)};
-  }
 `;
 
 // One value list per field, at the value's size: what install adds reads
@@ -165,96 +78,6 @@ const ValueList = styled.ul`
 
   & > li + li {
     margin-top: ${spacing(1.5)};
-  }
-`;
-
-// Groups apart by space alone, no rules between them.
-const Side = styled.aside`
-  & > * + * {
-    margin-top: ${spacing(8)};
-  }
-
-  ${mediaUp('md')} {
-    position: sticky;
-    top: calc(${MENU_HEIGHT_PX}px + ${spacing(8)});
-  }
-`;
-
-// Label above its value, as a role sits under a name in Testimonials: the
-// label is muted small text so the value carries the weight.
-// A fact told by its icon, as the case studies' reading time: the icon
-// stands for the label, which stays for screen readers.
-const SideFieldRow = styled.div`
-  column-gap: ${spacing(3)};
-  display: grid;
-  grid-template-columns: ${spacing(4)} minmax(0, 1fr);
-
-  /* centred on the text's first line (bodySm) */
-  & > svg {
-    color: ${color('blue')};
-    margin-top: ${spacing(1)};
-  }
-`;
-
-const SideField = ({
-  children,
-  icon: FieldIcon,
-  label,
-}: {
-  children: ReactNode;
-  icon: Icon;
-  label: string;
-}) => (
-  <SideFieldRow aria-label={label} role="group">
-    <FieldIcon aria-hidden size={16} stroke={1.5} />
-    {children}
-  </SideFieldRow>
-);
-
-const SideGroup = styled.div`
-  & > * + * {
-    margin-top: ${spacing(3)};
-  }
-`;
-
-const SideLink = styled(ExternalLink)`
-  align-items: center;
-  align-self: flex-start;
-  color: ${semanticColor.inkMuted};
-  display: inline-flex;
-  font-family: ${fontFamily('sans')};
-  ${typeRampDeclarations('bodySm')}
-  gap: ${spacing(1.5)};
-  text-decoration: none;
-  transition: color ${DURATION.xxs} ${EASING.gentle};
-
-  & > svg {
-    color: ${semanticColor.inkSubtle};
-    transition:
-      color ${DURATION.xxs} ${EASING.gentle},
-      transform ${DURATION.xs} ${EASING.standard};
-  }
-
-  &:hover {
-    color: ${semanticColor.ink};
-  }
-
-  &:hover > svg {
-    color: ${semanticColor.ink};
-    transform: translate(2px, -2px);
-  }
-
-  &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 2px;
-  }
-
-  ${REDUCED_MOTION} {
-    transition: none;
-
-    & > svg {
-      transition: none;
-    }
   }
 `;
 
@@ -408,21 +231,24 @@ export function AppDetail({ app, apps, locale }: AppDetailProps) {
 
   return (
     <>
-      <SectionShell
+      <DetailPageLayout
+        action={install}
         background={<CoverImage alt="" src={cover ?? DEFAULT_COVER_URL} />}
-        fullBleedBackground
-        rhythm="flush"
-        scheme="light"
-      >
-        <CoverRoom>
-          <CoverIcon>
-            <AppIcon app={app} sizePx={ICON_SIZE_PX} />
-          </CoverIcon>
-        </CoverRoom>
-      </SectionShell>
-      <SectionShell connectsUp rhythm="section" scheme="light">
-        <SectionStack>
-          <Header>
+        bandScheme="light"
+        footer={
+          <>
+            {related.length > 0 && (
+              <Related>
+                <Heading as="h2" size="sm" weight="light">
+                  {i18n._(msg`You might also like`)}
+                </Heading>
+                <AppCards apps={related} />
+              </Related>
+            )}
+          </>
+        }
+        heading={
+          <>
             <BackLink href="/apps">{i18n._(msg`All apps`)}</BackLink>
             <Heading as="h1" size="md" weight="light" wrap="normal">
               {app.name}
@@ -432,117 +258,96 @@ export function AppDetail({ app, apps, locale }: AppDetailProps) {
             <Body muted size="sm">
               {leadSentence(app.tagline)}
             </Body>
-            <HeaderAction>{install}</HeaderAction>
-          </Header>
+          </>
+        }
+        main={<>{overview}</>}
+        mark={<AppIcon app={app} sizePx={DETAIL_MARK_SIZE_PX} />}
+        side={
+          <>
+            <DetailSideGroup>
+              <FactRow icon={IconCode} label={i18n._(msg`Developer`)}>
+                <Body size="sm">{i18n._(msg`By ${app.author}`)}</Body>
+              </FactRow>
+              {isDefined(installs) && (
+                <FactRow icon={IconDownload} label={i18n._(msg`Installed by`)}>
+                  <Body size="sm">
+                    {i18n._(msg`Installed by ${installs} workspaces`)}
+                  </Body>
+                </FactRow>
+              )}
+            </DetailSideGroup>
 
-          <Columns>
-            <Main>{overview}</Main>
+            {addsSections.length > 0 && (
+              <DetailSideGroup>
+                {addsSections.map((section) => {
+                  const lines = [...new Set(section.lines)];
 
-            <Side>
-              <SideAction>{install}</SideAction>
-              <SideGroup>
-                <SideField icon={IconCode} label={i18n._(msg`Developer`)}>
-                  <Body size="sm">{i18n._(msg`By ${app.author}`)}</Body>
-                </SideField>
-                {isDefined(installs) && (
-                  <SideField
-                    icon={IconDownload}
-                    label={i18n._(msg`Installed by`)}
-                  >
-                    <Body size="sm">
-                      {i18n._(msg`Installed by ${installs} workspaces`)}
-                    </Body>
-                  </SideField>
+                  return (
+                    <FactRow
+                      icon={section.icon}
+                      key={section.id}
+                      label={section.title}
+                    >
+                      <ValueList>
+                        {lines.slice(0, SHOWN_NAMES).map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                        {lines.length > SHOWN_NAMES && (
+                          <li>
+                            {i18n._(msg`+${lines.length - SHOWN_NAMES} more`)}
+                          </li>
+                        )}
+                      </ValueList>
+                    </FactRow>
+                  );
+                })}
+              </DetailSideGroup>
+            )}
+
+            {[
+              app.websiteUrl,
+              app.termsUrl,
+              app.issueReportUrl,
+              app.emailSupport,
+            ].some(isDefined) && (
+              <DetailSideGroup aria-label={i18n._(msg`Resources`)} role="group">
+                {isDefined(app.websiteUrl) && (
+                  <FactRow icon={IconWorldWww} label={i18n._(msg`Website`)}>
+                    <DetailSideLink href={app.websiteUrl}>
+                      {i18n._(msg`Website`)}
+                      <ArrowUpRight />
+                    </DetailSideLink>
+                  </FactRow>
                 )}
-              </SideGroup>
-
-              {addsSections.length > 0 && (
-                <SideGroup>
-                  {addsSections.map((section) => {
-                    const lines = [...new Set(section.lines)];
-
-                    return (
-                      <SideField
-                        icon={section.icon}
-                        key={section.id}
-                        label={section.title}
-                      >
-                        <ValueList>
-                          {lines.slice(0, SHOWN_NAMES).map((line) => (
-                            <li key={line}>{line}</li>
-                          ))}
-                          {lines.length > SHOWN_NAMES && (
-                            <li>
-                              {i18n._(msg`+${lines.length - SHOWN_NAMES} more`)}
-                            </li>
-                          )}
-                        </ValueList>
-                      </SideField>
-                    );
-                  })}
-                </SideGroup>
-              )}
-
-              {[
-                app.websiteUrl,
-                app.termsUrl,
-                app.issueReportUrl,
-                app.emailSupport,
-              ].some(isDefined) && (
-                <SideGroup aria-label={i18n._(msg`Resources`)} role="group">
-                  {isDefined(app.websiteUrl) && (
-                    <SideField icon={IconWorldWww} label={i18n._(msg`Website`)}>
-                      <SideLink href={app.websiteUrl}>
-                        {i18n._(msg`Website`)}
-                        <ArrowUpRight />
-                      </SideLink>
-                    </SideField>
-                  )}
-                  {isDefined(app.termsUrl) && (
-                    <SideField icon={IconFileText} label={i18n._(msg`Terms`)}>
-                      <SideLink href={app.termsUrl}>
-                        {i18n._(msg`Terms`)}
-                        <ArrowUpRight />
-                      </SideLink>
-                    </SideField>
-                  )}
-                  {isDefined(app.issueReportUrl) && (
-                    <SideField
-                      icon={IconBug}
-                      label={i18n._(msg`Report an issue`)}
-                    >
-                      <SideLink href={app.issueReportUrl}>
-                        {i18n._(msg`Report an issue`)}
-                        <ArrowUpRight />
-                      </SideLink>
-                    </SideField>
-                  )}
-                  {isDefined(app.emailSupport) && (
-                    <SideField
-                      icon={IconMail}
-                      label={i18n._(msg`Email support`)}
-                    >
-                      <SideLink href={`mailto:${app.emailSupport}`}>
-                        {i18n._(msg`Email support`)}
-                        <ArrowUpRight />
-                      </SideLink>
-                    </SideField>
-                  )}
-                </SideGroup>
-              )}
-            </Side>
-          </Columns>
-
-          {related.length > 0 && (
-            <Related>
-              <Heading as="h2" size="sm" weight="light">
-                {i18n._(msg`You might also like`)}
-              </Heading>
-              <AppCards apps={related} />
-            </Related>
-          )}
-        </SectionStack>
-      </SectionShell>
+                {isDefined(app.termsUrl) && (
+                  <FactRow icon={IconFileText} label={i18n._(msg`Terms`)}>
+                    <DetailSideLink href={app.termsUrl}>
+                      {i18n._(msg`Terms`)}
+                      <ArrowUpRight />
+                    </DetailSideLink>
+                  </FactRow>
+                )}
+                {isDefined(app.issueReportUrl) && (
+                  <FactRow icon={IconBug} label={i18n._(msg`Report an issue`)}>
+                    <DetailSideLink href={app.issueReportUrl}>
+                      {i18n._(msg`Report an issue`)}
+                      <ArrowUpRight />
+                    </DetailSideLink>
+                  </FactRow>
+                )}
+                {isDefined(app.emailSupport) && (
+                  <FactRow icon={IconMail} label={i18n._(msg`Email support`)}>
+                    <DetailSideLink href={`mailto:${app.emailSupport}`}>
+                      {i18n._(msg`Email support`)}
+                      <ArrowUpRight />
+                    </DetailSideLink>
+                  </FactRow>
+                )}
+              </DetailSideGroup>
+            )}
+          </>
+        }
+      />
 
       <Signoff
         body={i18n._(

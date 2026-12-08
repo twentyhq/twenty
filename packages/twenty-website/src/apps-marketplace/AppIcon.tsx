@@ -4,29 +4,10 @@ import { styled } from '@linaria/react';
 import { useMemo } from 'react';
 import { isNonEmptyString } from 'twenty-shared/utils';
 
-import { color, radius, semanticColor } from '@/tokens';
-import { cssVariableStyle } from '@/ui';
+import { LogoTile } from '@/ui';
 
 import { type MarketplaceApp } from './marketplace-app';
 import { useAppLogoInks } from './use-app-logo-inks';
-
-// A logo that ships its own square fills the tile, so no tile sits in a tile.
-const Tile = styled.div`
-  align-items: center;
-  background-color: ${semanticColor.surface};
-  border-radius: ${radius(2)};
-  box-shadow: inset 0 0 0 1px ${semanticColor.line};
-  display: flex;
-  flex-shrink: 0;
-  height: var(--apps-icon-size);
-  justify-content: center;
-  overflow: hidden;
-  width: var(--apps-icon-size);
-
-  &[data-kind='glyph'] {
-    background-color: ${color('neutral')};
-  }
-`;
 
 const Logo = styled.img`
   height: 58%;
@@ -54,13 +35,15 @@ export function AppIcon({ app, sizePx }: AppIconProps) {
   const apps = useMemo(() => [app], [app]);
   const inks = useAppLogoInks(apps);
 
+  const kind = inks[app.slug]?.kind ?? 'unknown';
+
   return (
-    <Tile
-      aria-hidden
-      data-kind={inks[app.slug]?.kind ?? 'unknown'}
-      style={cssVariableStyle({ '--apps-icon-size': `${sizePx}px` })}
+    <LogoTile
+      kind={kind}
+      sizePx={sizePx}
+      surface={kind === 'glyph' ? 'neutral' : 'glass'}
     >
       {isNonEmptyString(app.logoUrl) && <Logo alt="" src={app.logoUrl} />}
-    </Tile>
+    </LogoTile>
   );
 }
