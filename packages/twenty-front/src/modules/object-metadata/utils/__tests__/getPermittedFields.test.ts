@@ -1,7 +1,7 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { getPermittedFields } from '@/object-metadata/utils/getPermittedFields';
-import { isDefined } from 'twenty-shared/utils';
+import { CustomError, isDefined } from 'twenty-shared/utils';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
@@ -103,7 +103,10 @@ describe('getPermittedFields', () => {
     const peopleRelation = peopleField.relation;
 
     if (!isDefined(peopleRelation)) {
-      throw new Error('The people field of the company mock has no relation');
+      throw new CustomError(
+        'The people field of the company mock has no relation',
+        'MOCK_RELATION_NOT_FOUND',
+      );
     }
 
     const personObjectMetadataId = peopleRelation.targetObjectMetadata.id;

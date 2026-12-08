@@ -1,4 +1,5 @@
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 
@@ -29,10 +30,9 @@ const buildMorphRelationField = ({
     morphId: MORPH_ID,
     settings: { relationType: RelationType.MANY_TO_ONE },
     relationTargetObjectMetadataId: inverseObjectMetadataId,
-    relationTargetFieldMetadataId:
-      inverseObjectMetadataId === null
-        ? null
-        : `${inverseObjectMetadataId}-calendar-event-targets`,
+    relationTargetFieldMetadataId: isDefined(inverseObjectMetadataId)
+      ? `${inverseObjectMetadataId}-calendar-event-targets`
+      : null,
   });
 
 const headField = buildMorphRelationField({
