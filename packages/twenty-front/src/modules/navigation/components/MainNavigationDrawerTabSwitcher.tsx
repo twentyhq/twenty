@@ -8,9 +8,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel';
+import { useIsHomeNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsHomeNavigationMenuTabHidden';
 import { useNavigationMenuChatAttention } from '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { MainNavigationDrawerAddTabButton } from '@/navigation/components/MainNavigationDrawerAddTabButton';
+import { MainNavigationDrawerHomeTabMenu } from '@/navigation/components/MainNavigationDrawerHomeTabMenu';
 import { MainNavigationDrawerMoreTabsButton } from '@/navigation/components/MainNavigationDrawerMoreTabsButton';
 import { MainNavigationDrawerSidebarTab } from '@/navigation/components/MainNavigationDrawerSidebarTab';
 import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
@@ -86,15 +88,13 @@ export const MainNavigationDrawerTabSwitcher = ({
     containerId: null,
   });
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
+  const isHomeNavigationMenuTabHidden = useIsHomeNavigationMenuTabHidden();
   const { getTabChatAttention, unreadOpenThreadCount } =
     useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
   const {
     switcherRef,
@@ -111,7 +111,7 @@ export const MainNavigationDrawerTabSwitcher = ({
     isPinnedToBottom,
     isExpanded,
     isLayoutCustomizationModeEnabled,
-    isCustomizableSidebarEnabled,
+    isHomeNavigationMenuTabHidden,
   });
 
   const disabledAiTabTooltip = isAiChatInboxEnabled
@@ -141,10 +141,8 @@ export const MainNavigationDrawerTabSwitcher = ({
       role="group"
       aria-label={t`Navigation modes`}
     >
-      {isCustomizableSidebarEnabled && <MainNavigationDrawerTabReorder />}
-      {isCustomizableSidebarEnabled && (
-        <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
-      )}
+      <MainNavigationDrawerTabReorder />
+      <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
       {isPinnedToBottom && (
         <NodeDimensionEffect
           elementRef={switcherRef}
@@ -173,6 +171,17 @@ export const MainNavigationDrawerTabSwitcher = ({
             ? getTabChatAttention(null)
             : null;
 
+        const isHomeTabInEditMode =
+          drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
+          isLayoutCustomizationModeEnabled;
+        const getDrawerTabTooltip = () => {
+          if (isDisabled) {
+            return disabledAiTabTooltip;
+          }
+
+          return isHomeTabInEditMode ? t`Standard tab` : label;
+        };
+
         const drawerTabButton = (
           <MainNavigationDrawerTab
             key={drawerTab}
@@ -182,8 +191,13 @@ export const MainNavigationDrawerTabSwitcher = ({
             isActive={isActive}
             isExpanded={isExpanded}
             isDisabled={isDisabled}
-            tooltip={isDisabled ? disabledAiTabTooltip : label}
-            shouldShowTooltip={shouldShowTooltips}
+            tooltip={getDrawerTabTooltip()}
+            tooltipDescription={
+              isHomeTabInEditMode
+                ? t`Customizable, but can't be deleted or reordered`
+                : undefined
+            }
+            shouldShowTooltip={shouldShowTooltips || isHomeTabInEditMode}
             isLabelHidden={isPinnedToBottom}
             ariaLabel={
               isUnread
@@ -224,10 +238,18 @@ export const MainNavigationDrawerTabSwitcher = ({
           return drawerTabButton;
         }
 
-        return [
+        const homeTabButton = !isHomeNavigationMenuTabHidden && (
           <MainNavigationDrawerTabDropTarget key={drawerTab} tabId={null}>
-            {drawerTabButton}
-          </MainNavigationDrawerTabDropTarget>,
+            <MainNavigationDrawerHomeTabMenu
+              tabButton={drawerTabButton}
+              isActive={isActive}
+              onSelect={() => switchNavigationDrawerTab(drawerTab)}
+            />
+          </MainNavigationDrawerTabDropTarget>
+        );
+
+        return [
+          homeTabButton,
           ...visibleNavigationMenuTabs.map((tab, index) => {
             const isTabActive = activeNavigationMenuTab?.id === tab.id;
 

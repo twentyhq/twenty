@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Alan Eşlemesi Nasıl Çalışır
+## Alan Eşlemesi Nasıl Çalışır {#how-field-mapping-works}
 
 Bir dosya yüklediğinizde, Twenty sütunlarınızı analiz eder ve bunları mevcut alanlarla eşleştirmeye çalışır.
 
-### Otomatik Eşleme
+### Otomatik Eşleme {#automatic-mapping}
 
 Twenty, sütunları aşağıdakilere göre eşleştirmeye çalışır:
 
@@ -21,7 +21,7 @@ Twenty, sütunları aşağıdakilere göre eşleştirmeye çalışır:
 
 <Note>**Hızlı ipucu:** İçe aktarmak istediğiniz nesneden birkaç satır dışa aktarın. Dışa aktarılan dosya, Twenty'nin beklediği sütun adlarını tam olarak içerir; bu da içe aktarma sırasında otomatik eşlemeyi sorunsuz hale getirir.</Note>
 
-### Manuel Eşleme Seçenekleri
+### Manuel Eşleme Seçenekleri {#manual-mapping-options}
 
 Her sütun için şunları yapabilirsiniz:
 
@@ -30,7 +30,7 @@ Her sütun için şunları yapabilirsiniz:
 
 <Note>**Alanlar, içe aktarmadan önce mevcut olmalıdır.** İçe aktarma alanları değil, kayıtları oluşturur. İçe aktarmadan önce özel alanları **Ayarlar → Veri Modeli** altında oluşturun.</Note>
 
-## Alan Türü Uyumluluğu
+## Alan Türü Uyumluluğu {#field-type-compatibility}
 
 Veri Modelinde mevcut olan tüm alan türleri içe aktarma için desteklenir.
 
@@ -38,11 +38,11 @@ Veri Modelinde mevcut olan tüm alan türleri içe aktarma için desteklenir.
 
 <img src="/images/user-guide/fields/all-field-types.png" style={{width:'100%'}} />
 
-## Veri Biçimi Gereksinimleri
+## Veri Biçimi Gereksinimleri {#data-format-requirements}
 
 <Note>**Bazı alanların özel bir sözdizimi vardır.** İçe aktarmayı hazırlamadan önce her alan türü için beklenen sözdizimini görmek adına örnek dosyayı indirmenizi öneririz.</Note>
 
-### Adres Alanları
+### Adres Alanları {#address-fields}
 
 Adres, birden çok sütuna sahip iç içe bir alandır. Bazıları boş bırakılabilir.
 
@@ -53,7 +53,7 @@ Adres, birden çok sütuna sahip iç içe bir alandır. Bazıları boş bırakı
 * **Address / Country**: Ülke adı
 * **Address / Post Code**: Posta/ZIP kodu
 
-### Dizi Alanları
+### Dizi Alanları {#array-fields}
 
 Aşağıdaki biçimi kullanın:
 
@@ -61,18 +61,18 @@ Aşağıdaki biçimi kullanın:
 ["value1","value2"]
 ```
 
-### Boole Alanları
+### Boole Alanları {#boolean-fields}
 
 `TRUE` veya `FALSE` kullanın (büyük harf) - `true` ya da `false` kullanmayın
 
-### Para Birimi Alanları
+### Para Birimi Alanları {#currency-fields}
 
 Para birimi, her ikisi de doldurulması gereken iki sütundan oluşan iç içe bir alandır:
 
 * **Amount / Amount**: Sayısal değer (örn. `1234.56`)
 * **Amount / Currency**: Para birimi kodu (örn. `USD`, `EUR`)
 
-### Tarih Alanları
+### Tarih Alanları {#date-fields}
 
 Desteklenen biçimler:
 
@@ -81,14 +81,14 @@ Desteklenen biçimler:
 * `DD/MM/YYYY`
 * ISO 8601 biçimi
 
-### Alan Adı Alanları
+### Alan Adı Alanları {#domain-fields}
 
 * Kopyalar oluşmasını önlemek için `https://domain.com` biçiminin kullanılması önerilir; çünkü posta kutusu ve takvim eşzamanlaştırmalarıyla oluşturulan Şirketler için kullanılan biçim budur
 * Bir `Domain Label` ve `Domain URL` doldurulabilir: en iyi uygulama olarak etikete `domain.com`, URL'ye `https://domain.com` yazmaktır
 * Alan adları, Şirketler nesnesi içinde benzersiz olmalıdır
 * **İçe aktarılacak dosya içinde alan adlarının benzersiz olması gerekir**
 
-### E-posta Alanları
+### E-posta Alanları {#email-fields}
 
 * Geçerli e-posta biçiminde olmalıdır
 * E-postalar, Kişiler nesnesi içinde benzersiz olmalıdır
@@ -99,7 +99,7 @@ Desteklenen biçimler:
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### ID Alanları
+### ID Alanları {#id-fields}
 
 İçe aktarma sırasında bir `id` belirtmek isteğe bağlıdır. Sağlanmazsa Twenty bir tane otomatik olarak oluşturur.
 
@@ -110,7 +110,7 @@ Desteklenen biçimler:
 
 <Note>Bir `id` sağlarsanız, UUID biçiminde olmalıdır (ör. `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-### JSON Alanları
+### JSON Alanları {#json-fields}
 
 Geçerli JSON biçimini kullanın:
 
@@ -118,7 +118,7 @@ Geçerli JSON biçimini kullanın:
 {"key":"value","key2":"value2"}
 ```
 
-### Bağlantı Alanları
+### Bağlantı Alanları {#links-fields}
 
 Alan Adı alanlarına benzer:
 
@@ -130,7 +130,7 @@ Alan Adı alanlarına benzer:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Çoklu Seçim Alanları
+### Çoklu Seçim Alanları {#multi-select-fields}
 
 **Görünen etiketleri** değil, **API adlarını** aşağıdaki biçimde kullanın:
 
@@ -148,13 +148,13 @@ API adlarının nerede bulunacağını [buradan](#finding-api-names-for-select-f
 Bir kayıtta halihazırda `VALUE2` ve `VALUE3` seçiliyse ve siz `["VALUE1"]` içe aktarırsanız, içe aktarmadan sonra kayıtta yalnızca `VALUE1` bulunur. Önceki seçimler birleştirilmez, değiştirilir.
 </Warning>
 
-### Sayı Alanları
+### Sayı Alanları {#number-fields}
 
 * Yalnızca sayılar
 * Ondalıklar nokta kullanır: `1234.56`
 * Binlik ayırıcı kullanmayın
 
-### Telefon Alanları
+### Telefon Alanları {#phone-fields}
 
 Telefon, birden çok sütundan oluşan ve **doldurulması gereken** iç içe bir alandır
 
@@ -162,15 +162,15 @@ Telefon, birden çok sütundan oluşan ve **doldurulması gereken** iç içe bir
 * **Phones / Primary Phone Country Code**: Ülke kodu (örn. `US`)
 * **Phones / Primary Phone Calling Code**: Arama kodu (örn. `+1`)
 
-### Puanlama Alanları
+### Puanlama Alanları {#rating-fields}
 
 Şu API adı biçimini kullanın: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4`, `RATING_5`
 
-### İlişki Alanları
+### İlişki Alanları {#relation-fields}
 
 Lütfen şu özel makalemize bakın: [Nesneler Arasındaki İlişkileri İçe Aktarma](/tr/user-guide/data-migration/capabilities/import-relations)
 
-### Seçim Alanları
+### Seçim Alanları {#select-fields}
 
 **Görünen etiketi** değil, seçeneğin **API adını** kullanın:
 
@@ -181,16 +181,16 @@ VALUE1
 API adlarının nerede bulunacağını [buradan](#finding-api-names-for-select-fields) görün.
 <Note>Yeni seçim seçenekleri içe aktarma tarafından otomatik olarak oluşturulmaz. İçe aktarmadan önce **Ayarlar → Veri Modeli** altında eklenmelidir.</Note>
 
-### Metin Alanları
+### Metin Alanları {#text-fields}
 
 * Özel biçimlendirme gerekmez
 * Baştaki/sondaki boşluklar kırpılır
 
-## API Adlarını Bulma
+## API Adlarını Bulma {#finding-api-names}
 
 Önceden tanımlı seçeneklere sahip Select, Multi-Select ve Array alanları için, görünen etiketler değil, **API adlarını** kullanmalısınız.
 
-### API Adları Nasıl Bulunur
+### API Adları Nasıl Bulunur {#how-to-find-api-names}
 
 1. **Ayarlar → Veri Modeli** bölümüne gidin
 2. Nesneyi ve alanı seçin

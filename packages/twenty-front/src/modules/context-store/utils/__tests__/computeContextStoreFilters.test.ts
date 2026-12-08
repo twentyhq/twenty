@@ -1,4 +1,4 @@
-import { type ContextStoreTargetedRecordsRule } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
+import { type ContextStoreTargetedRecordsRule } from '@/context-store/types/ContextStoreTargetedRecordsRule';
 import { computeContextStoreFilters } from '@/context-store/utils/computeContextStoreFilters';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import {

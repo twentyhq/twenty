@@ -1,3 +1,4 @@
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
@@ -67,6 +68,7 @@ export class AgentInboxService {
     private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
     private readonly inboxParticipantWriterService: AgentChatInboxParticipantWriterService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
     private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
@@ -79,6 +81,7 @@ export class AgentInboxService {
     sender,
     input,
     buildAwaitingToolCall,
+    fileThreadInChannel,
     resolveProposal = async (proposeToolCallInput) =>
       resolveEmailToolCallProposal(proposeToolCallInput),
   }: {
@@ -90,6 +93,7 @@ export class AgentInboxService {
     };
     // without a resolver, only emails can be proposed: they need no tool of the sender's
     resolveProposal?: ResolveInboxProposal;
+    fileThreadInChannel?: (threadId: string) => Promise<void>;
     // a pausing call the server resolves, with its pending output, only when the message is written,
     // so a message delivered earlier is found even once the call could no longer be resolved
     buildAwaitingToolCall?: (postedCall: {
@@ -119,14 +123,37 @@ export class AgentInboxService {
 
     // opened on every send, so members a later send lists join the
     // conversation, even when the message it repeats was already written
-    const openThread = () =>
-      this.openThread({
+    const openThread = async () => {
+      const openedThread = await this.openThread({
         workspaceId,
         sender,
-        workspaceMemberIds: input.workspaceMemberIds,
+        workspaceMemberIds: input.workspaceMemberIds ?? [],
         threadKey: input.threadKey,
         title: input.title,
       });
+      const { thread } = openedThread;
+
+      // A retry files a conversation no one owns too, since outside a channel no one reads it
+      const shouldFileInChannel =
+        isDefined(fileThreadInChannel) &&
+        !isDefined(thread.deletedAt) &&
+        (openedThread.isCreated ||
+          (!isDefined(thread.channelId) &&
+            !isDefined(thread.workspaceMemberId)));
+
+      if (!shouldFileInChannel) {
+        return openedThread;
+      }
+
+      await fileThreadInChannel(thread.id);
+
+      return {
+        ...openedThread,
+        thread:
+          (await this.findThread({ workspaceId, threadId })) ??
+          throwAgentChatThreadNotFound(),
+      };
+    };
 
     if (await this.messageExists({ workspaceId, id: messageId })) {
       await openThread();
@@ -309,6 +336,10 @@ export class AgentInboxService {
     threadId: string;
     flatApplication: FlatApplication;
   }): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      return;
+    }
+
     const { flatObjectMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
@@ -535,10 +566,14 @@ export class AgentInboxService {
     threadId: string;
     title: string;
   }): Promise<AgentChatThreadWorkspaceEntity> {
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
+    const isPrivate =
+      !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
+
     await this.threadRepository.query(workspaceId, ({ manager, table }) =>
       manager.query(
-        `INSERT INTO ${table('agentChatThread')} (id, title, "${IS_PRIVATE_COLUMN_NAME}") VALUES ($1, $2, true)`,
-        [threadId, title],
+        `INSERT INTO ${table('agentChatThread')} (id, title, "${IS_PRIVATE_COLUMN_NAME}") VALUES ($1, $2, $3)`,
+        [threadId, title, isPrivate],
       ),
     );
 

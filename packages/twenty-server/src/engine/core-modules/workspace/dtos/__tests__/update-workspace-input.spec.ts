@@ -116,3 +116,22 @@ describe('workspace appearance inputs', () => {
     },
   );
 });
+
+describe('workspace custom domain', () => {
+  it('accepts a padded, mixed-case domain', async () => {
+    expect(
+      await validate(
+        plainToInstance(UpdateWorkspaceInput, {
+          customDomain: ' Crm.Example.COM ',
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('keeps null so the custom domain can be removed', () => {
+    expect(
+      plainToInstance(UpdateWorkspaceInput, { customDomain: null })
+        .customDomain,
+    ).toBeNull();
+  });
+});

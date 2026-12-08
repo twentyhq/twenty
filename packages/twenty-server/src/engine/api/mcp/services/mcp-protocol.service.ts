@@ -1,16 +1,27 @@
 import { Injectable } from '@nestjs/common';
 
+import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
 import {
   type CallToolRequest,
   type CallToolResult,
   type ListToolsResult,
   createMcpHandler,
   ProtocolError,
+  ProtocolErrorCode,
   Server,
   type ServerContext,
 } from '@modelcontextprotocol/server';
+import {
+  GetSkillRequestParamsSchema,
+  ListSkillsRequestParamsSchema,
+} from '@modelcontextprotocol/core/ext/skills';
+import {
+  SKILLS_GET_METHOD,
+  SKILLS_LIST_METHOD,
+} from '@modelcontextprotocol/server/ext/skills';
 import * as Sentry from '@sentry/node';
 import {
+  EXECUTE_TOOL_TOOL_NAME,
   GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
@@ -20,15 +31,20 @@ import { isDefined } from 'twenty-shared/utils';
 import { MCP_EXCLUDED_TOOL_NAMES } from 'src/engine/api/mcp/constants/mcp-excluded-tool-names.constant';
 import { MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES } from 'src/engine/api/mcp/constants/mcp-generic-mode-listed-tool-categories.constant';
 import { MCP_METHODS_RETURNING_INSTRUCTIONS } from 'src/engine/api/mcp/constants/mcp-methods-returning-instructions.constant';
+import { MCP_MODERN_PROTOCOL_VERSION } from 'src/engine/api/mcp/constants/mcp-modern-protocol-version.constant';
+import { MCP_PRIVATE_RESULT_CACHE_HINT } from 'src/engine/api/mcp/constants/mcp-private-result-cache-hint.constant';
 import { MCP_RESULT_CACHE_HINTS } from 'src/engine/api/mcp/constants/mcp-result-cache-hints.constant';
 import { MCP_SERVER_CAPABILITIES } from 'src/engine/api/mcp/constants/mcp-server-capabilities.constant';
 import { MCP_PROGRESS_NOTIFICATION_METHOD } from 'src/engine/api/mcp/constants/mcp-progress-notification.constant';
 import { MCP_SERVER_INFO } from 'src/engine/api/mcp/constants/mcp-server-info.constant';
+import { MCP_SKILL_RESOURCE_URI_PREFIX } from 'src/engine/api/mcp/constants/mcp-skill-resource-uri-prefix.constant';
 import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
+import { McpAppService } from 'src/engine/api/mcp/services/mcp-app.service';
 import { McpInstructionBuilderService } from 'src/engine/api/mcp/services/mcp-instruction-builder.service';
+import { McpSkillService } from 'src/engine/api/mcp/services/mcp-skill.service';
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
 import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import {
@@ -62,10 +78,7 @@ import {
   createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
-import {
-  createExecuteToolTool,
-  EXECUTE_TOOL_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import { createExecuteToolTool } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import {
   createGetToolCatalogTool,
   GET_TOOL_CATALOG_TOOL_NAME,
@@ -95,6 +108,8 @@ export class McpProtocolService {
     private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
+    private readonly mcpAppService: McpAppService,
+    private readonly mcpSkillService: McpSkillService,
   ) {}
 
   private async buildActorMetadata(
@@ -169,7 +184,7 @@ export class McpProtocolService {
       excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
     };
 
-    const preloadedTools = this.annotateRegistryTools({
+    const preloadedTools = await this.annotateRegistryTools({
       descriptors: await this.toolRegistry.getDescriptorsByName({
         names: COMMON_PRELOAD_TOOLS,
         context: toolContext,
@@ -230,6 +245,7 @@ export class McpProtocolService {
         ...createLearnToolsTool(this.toolRegistry, toolContext),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
+      ...(await this.mcpAppService.buildSessionToolSet(toolContext)),
     };
 
     return { toolSet, toolContext };
@@ -275,35 +291,105 @@ export class McpProtocolService {
     });
 
     server.setRequestHandler('tools/list', () =>
-      this.runToolRequest({
+      this.runWorkspaceMemberRequest({
         context,
-        handleToolRequest: () => this.handleToolsList(context),
+        handleRequest: () => this.handleToolsList(context),
       }),
     );
     server.setRequestHandler('tools/call', (request, serverContext) =>
-      this.runToolRequest({
+      this.runWorkspaceMemberRequest({
         context,
-        handleToolRequest: () =>
+        handleRequest: () =>
           this.handleToolsCall({ request, serverContext, context }),
       }),
     );
-    server.setRequestHandler('resources/list', async () => ({
-      resources: [],
-    }));
+    server.setRequestHandler('resources/list', () =>
+      this.runWorkspaceMemberRequest({
+        context,
+        handleRequest: async () => ({
+          resources: await this.mcpSkillService.listSkillResources(
+            context.workspace.id,
+          ),
+        }),
+      }),
+    );
+    server.setRequestHandler('resources/templates/list', () =>
+      this.mcpAppService.listResourceTemplates(context.workspace.id),
+    );
+    server.setRequestHandler('resources/read', (request) =>
+      this.runWorkspaceMemberRequest({
+        context,
+        handleRequest: () => {
+          if (request.params.uri.startsWith(MCP_SKILL_RESOURCE_URI_PREFIX)) {
+            return this.mcpSkillService.readSkillFile({
+              uri: request.params.uri,
+              workspaceId: context.workspace.id,
+            });
+          }
+
+          return this.mcpAppService.readResource({
+            uri: request.params.uri,
+            context,
+          });
+        },
+      }),
+    );
+    server.setRequestHandler(
+      SKILLS_LIST_METHOD,
+      { params: ListSkillsRequestParamsSchema },
+      () =>
+        this.runWorkspaceMemberRequest({
+          context,
+          handleRequest: async () => ({
+            skills: await this.mcpSkillService.listSkills(context.workspace.id),
+            ...this.buildExtensionCacheFields(server),
+          }),
+        }),
+    );
+    server.setRequestHandler(
+      SKILLS_GET_METHOD,
+      { params: GetSkillRequestParamsSchema },
+      ({ uri }) =>
+        this.runWorkspaceMemberRequest({
+          context,
+          handleRequest: async () => {
+            const skill = await this.mcpSkillService.findSkill({
+              uri,
+              workspaceId: context.workspace.id,
+            });
+
+            if (!isDefined(skill)) {
+              throw new ProtocolError(
+                ProtocolErrorCode.InvalidParams,
+                `No skill is served at ${uri}`,
+              );
+            }
+
+            return { skill, ...this.buildExtensionCacheFields(server) };
+          },
+        }),
+    );
     server.setRequestHandler('prompts/list', async () => ({ prompts: [] }));
 
     return server;
   }
 
-  private async runToolRequest<TResult>({
+  // The SDK fills ttlMs and cacheScope for core methods only, so extension results carry their own
+  private buildExtensionCacheFields(server: Server) {
+    return server.getNegotiatedProtocolVersion() === MCP_MODERN_PROTOCOL_VERSION
+      ? MCP_PRIVATE_RESULT_CACHE_HINT
+      : {};
+  }
+
+  private async runWorkspaceMemberRequest<TResult>({
     context,
-    handleToolRequest,
+    handleRequest,
   }: {
     context: McpCoreQueryContext;
-    handleToolRequest: () => Promise<TResult>;
+    handleRequest: () => Promise<TResult>;
   }): Promise<TResult> {
     try {
-      // No tool runs without a workspace member, so a user still onboarding is refused upfront
+      // Tools and front components act as a workspace member, so a user still onboarding is refused upfront
       if (context.authContext.type === 'pendingActivationUser') {
         throw new McpException(
           'Finish signing up before using MCP',
@@ -311,8 +397,12 @@ export class McpProtocolService {
         );
       }
 
-      return await handleToolRequest();
+      return await handleRequest();
     } catch (error) {
+      if (error instanceof ProtocolError) {
+        throw error;
+      }
+
       const exception = this.reportException({ context, error });
 
       // The SDK would send any other error's message as is, internal details included
@@ -373,16 +463,51 @@ export class McpProtocolService {
       ...nativeTools
     } = toolSet;
 
-    return this.mcpToolExecutorService.handleToolsListing({
-      ...(await this.listRegistryTools({
+    if (context.toolMode === 'direct') {
+      return this.mcpToolExecutorService.handleToolsListing({
+        ...(await this.listRegistryTools({ toolContext })),
+        ...nativeTools,
+      });
+    }
+
+    const [registryTools, mcpAppTools] = await Promise.all([
+      this.listRegistryTools({
         toolContext,
-        categories:
-          context.toolMode === 'generic'
-            ? MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES
-            : undefined,
-      })),
+        categories: MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES,
+      }),
+      this.listMcpAppTools(toolContext),
+    ]);
+
+    return this.mcpToolExecutorService.handleToolsListing({
+      ...registryTools,
+      ...mcpAppTools,
       ...nativeTools,
     });
+  }
+
+  // Hosts only render a view for a tool they listed, so workspace-specific tools that display one are listed anyway
+  private async listMcpAppTools(toolContext: ToolContext): Promise<McpToolSet> {
+    if (!(await this.mcpAppService.canDisplayViews(toolContext))) {
+      return {};
+    }
+
+    const logicFunctionTools = await this.toolRegistry.getCatalog(toolContext, {
+      includeSchemas: true,
+      categories: [ToolCategory.LOGIC_FUNCTION],
+    });
+
+    const annotatedTools = await this.annotateRegistryTools({
+      descriptors: logicFunctionTools.filter((descriptor) =>
+        isDefined(descriptor.frontComponentId),
+      ),
+      toolContext,
+    });
+
+    return Object.fromEntries(
+      Object.entries(annotatedTools).filter(([, tool]) =>
+        isDefined(tool._meta?.ui.resourceUri),
+      ),
+    );
   }
 
   private async handleToolsCall({
@@ -397,7 +522,7 @@ export class McpProtocolService {
     const { name: toolName, arguments: toolArguments } = request.params;
     const progressToken = request.params._meta?.progressToken;
 
-    const { toolSet } = await this.resolveMcpToolSet(context);
+    const { toolSet, toolContext } = await this.resolveMcpToolSet(context);
 
     // Also keeps per-object names working for clients that snapshotted an earlier tools/list
     const shouldForwardToExecuteTool =
@@ -405,6 +530,9 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
+      uiMeta: shouldForwardToExecuteTool
+        ? await this.getRegistryToolUiMeta({ toolName, toolContext })
+        : toolSet[toolName]?._meta?.ui,
       ...(shouldForwardToExecuteTool
         ? {
             toolName: EXECUTE_TOOL_TOOL_NAME,
@@ -463,6 +591,27 @@ export class McpProtocolService {
     };
   }
 
+  // Called by name, a registry tool is not in the tool set, so its binding is resolved as tools/list does
+  private async getRegistryToolUiMeta({
+    toolName,
+    toolContext,
+  }: {
+    toolName: string;
+    toolContext: ToolContext;
+  }): Promise<McpUiToolMeta | undefined> {
+    const catalogEntry = await this.toolRegistry.findCatalogEntry(
+      toolName,
+      toolContext,
+    );
+
+    const toolMeta = await this.mcpAppService.buildToolMeta({
+      frontComponentId: catalogEntry?.frontComponentId,
+      toolContext,
+    });
+
+    return toolMeta?.ui;
+  }
+
   private listRegistryTools({
     toolContext,
     categories,
@@ -483,27 +632,35 @@ export class McpProtocolService {
     );
   }
 
-  private annotateRegistryTools({
+  private async annotateRegistryTools({
     descriptors,
     toolContext,
   }: {
     descriptors: ToolDescriptor[];
     toolContext: ToolContext;
-  }): McpToolSet {
+  }): Promise<McpToolSet> {
     const registryTools = this.toolRegistry.hydrateToolSet(
       descriptors,
       toolContext,
     );
 
     return Object.fromEntries(
-      descriptors.map((descriptor): [string, McpAnnotatedTool] => [
-        descriptor.name,
-        {
-          ...registryTools[descriptor.name],
-          title: descriptor.label,
-          annotations: getMcpToolAnnotations(descriptor),
-        },
-      ]),
+      await Promise.all(
+        descriptors.map(
+          async (descriptor): Promise<[string, McpAnnotatedTool]> => [
+            descriptor.name,
+            {
+              ...registryTools[descriptor.name],
+              title: descriptor.label,
+              annotations: getMcpToolAnnotations(descriptor),
+              _meta: await this.mcpAppService.buildToolMeta({
+                frontComponentId: descriptor.frontComponentId,
+                toolContext,
+              }),
+            },
+          ],
+        ),
+      ),
     );
   }
 }

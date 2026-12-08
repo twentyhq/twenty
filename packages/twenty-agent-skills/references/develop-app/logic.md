@@ -85,6 +85,7 @@ When adding AI behavior:
 - Keep instructions grounded in available app data and tools.
 - State when the agent should ask for missing workspace or record context.
 - Avoid exposing raw IDs, timestamps, or nested API output to end users when a readable answer is possible.
+- A `defineSkill` `name` must be lowercase letters, digits and single hyphens (`meeting-prep`), up to 64 characters; the build and `twenty app apply` reject any other name.
 - A `defineAgent` `roleUniversalIdentifier` must reference a role the app defines, and the application role (`defineApplicationRole` or `defaultRoleUniversalIdentifier`) must cover every permission that agent role grants. The build and `twenty app apply` fail otherwise, listing the excess grants.
 
 ### Following An Agent Conversation
@@ -162,9 +163,9 @@ const { object } = await ai.generate({
 
 ## Inbox Messages
 
-`sendInboxMessage` posts a message from the app in the chats of one or more workspace members. Import it from `twenty-sdk/logic-function` in a logic function and from `twenty-sdk/front-component` in a front component; the inbox helpers are the same in both.
+`sendInboxMessage` posts a message from the app in the chats of one or more workspace members, in an inbox channel the app ships, or both. Import it from `twenty-sdk/logic-function` in a logic function and from `twenty-sdk/front-component` in a front component; the inbox helpers are the same in both.
 
-- `workspaceMemberIds` lists the members who receive it (at least one), and `text` is the message, in markdown. The first member of a new conversation owns it and the others follow it; a later send with the same key that lists new members adds them.
+- `workspaceMemberIds` lists the members who receive it, and `text` is the message, in markdown. List at least one member unless `inboxChannelUniversalIdentifier` names a channel; a send with neither is refused. The first member of a new conversation owns it and the others follow it; a later send with the same key that lists new members adds them.
 - `threadKey` picks the conversation per app, shared by every member it is sent to: a new key starts one titled `title`, a known key adds to it. `idempotencyKey` identifies the message in it, so sending again with the same keys writes nothing and retries never duplicate it.
 - `toolCalls` (optional) ends the message on up to 10 actions, in order, each `ask_question` (one multiple-choice question), `request_form` or `propose_tool_call`, which pause the conversation until the member answers, or one of the app's own tools by `logicFunctionUniversalIdentifier`, rendered by its front component without pausing. The member answers each call on its own, like a stack the assistant proposes, and the assistant takes over after the last answer. A message with more than 10 calls or one invalid call is refused without writing anything.
 - `toolCall` is deprecated and will be removed: it takes a single action, like `toolCalls` with one entry. Use `toolCalls`, and never set both.
@@ -179,6 +180,15 @@ const { object } = await ai.generate({
 - `await attachRecordToInboxThread({ threadId, objectNameSingular, recordId })` links a conversation to a person, company, opportunity or custom object record, and `detachRecordFromInboxThread` with the same input removes the link. Both are idempotent and run with the same access as `sendInboxMessage`: a member must be able to edit the conversation, and the app can act on one it wrote in or one its default role was granted (`THREAD_NOT_FOUND` otherwise). The record must be readable with that access (`RECORD_NOT_FOUND` otherwise).
 - `await archiveInboxThread({ threadId, workspaceMemberIds })` archives a conversation the app wrote for those members, as if each archived it from their inbox, for work done elsewhere (an email sent from Gmail). App tokens only; every member must be able to read the conversation, or it fails with `THREAD_NOT_FOUND` and archives it for nobody. A new message brings it back. Without `workspaceMemberIds` it marks the conversation done in its channel instead, leaving members' inboxes alone (`CHAT_THREAD_NOT_IN_CHANNEL` if it is in none).
 
+### Inbox Channels
+
+`defineInboxChannel({ universalIdentifier, name, icon, color, roleUniversalIdentifiers })` from `twenty-sdk/define` declares a channel, a shared place for the app's conversations such as a triage queue, in `src/inbox-channels/`.
+
+- `roleUniversalIdentifiers` opens it to roles the app ships; list the app's default role so the app can post to it. Workspaces open it to their own roles in Settings.
+- Workspaces can rename, recolor and reorder it, and later syncs keep their changes. They cannot delete it. Removing it from the app, or uninstalling the app, deletes it and moves its conversations to General.
+- `sendInboxMessage({ inboxChannelUniversalIdentifier, ... })` files a new conversation in the channel, as well as an earlier one under the same `threadKey` that is in no channel and has no owner; one that a member moved stays where it is. List `workspaceMemberIds` as well to also bring it to their inbox. A conversation started with no member has no owner, so later sends cannot add members to it (`THREAD_NOT_FOUND`) and its mentions notify no one: name the members on the first send.
+- The caller needs access to the channel, through one of its roles or a role that can access every channel; otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
+
 ## Events
 
 Events are in beta. To record that something happened in the app's domain, declare the event with `defineEvent` from `twenty-sdk/define` and emit it with `emitEvent` from `twenty-sdk/logic-function`. See the [events guide](https://docs.twenty.com/developers/extend/apps/logic/events.md).
@@ -188,7 +198,7 @@ Events are in beta. To record that something happened in the app's domain, decla
 - `emitEvent({ event, properties, id })` names the event by `event` or by `eventUniversalIdentifier`, never both. Set `id` (jobId rules) when a retry could emit the same occurrence twice. It is refused when the event is not the app's, a property is undeclared or mistyped, or the payload exceeds 32 KB, and returns the occurrence `id` and `occurredAt`.
 - To run a logic function of the same app on each occurrence, set its `eventTriggerSettings` to `{ on: 'appEvent', eventUniversalIdentifier }`. It receives the occurrence (`AppEventPayload`: `{ id, type, occurredAt, properties }`) as a queued job with no member, like a cron run. A trigger on an event the app does not declare fails to sync.
 - To run an agent of the same app on each occurrence, give it a trigger `{ type: 'EVENT', settings: { on: 'appEvent', eventUniversalIdentifier } }`. The run gets the event type, time and properties, and counts toward the agent's run limit.
-- Every declared event is also offered as a workflow trigger under **Apps** in the builder; runs receive the occurrence as `{{trigger.properties.<name>}}`. Any member who builds a workflow can see the properties, so include only what they may see and prefer record IDs to content.
+- To ship a workflow on an event of the same app, give `defineWorkflow` an `APP_EVENT` trigger (see `workflows.md`); this needs twenty-sdk 2.70.0 or later and `"engines": { "twenty": ">=2.70.0" }`. Every declared event is also offered as a workflow trigger under **Apps** in the builder; runs receive the occurrence as `{{trigger.properties.<name>}}`. Any member who builds a workflow can see the properties, so include only what they may see and prefer record IDs to content.
 - Nothing else receives an occurrence yet: do not use an event to notify a person or a front component.
 
 Requires `"engines": { "twenty": ">=2.66.0" }`.
@@ -248,6 +258,24 @@ twenty app exec
 ```
 
 Run again after rebuilding to verify idempotency.
+
+Handlers receive `PostInstallPayload` (`{ previousVersion?: string; newVersion: string; hasPendingPermissions?: boolean }`). `hasPendingPermissions` is `true` when an upgrade requests wider access than the workspace has approved: the hook runs with the previous access, so skip the work that needs the new access and do it in the permissions approval hook below.
+
+## Permissions Approval Hook
+
+Use `definePermissionsApprovalLogicFunction` for work that needs access an upgrade requested but the workspace has not approved yet, such as a backfill over an object the app could not read before. It runs once a member approves the pending permissions, with that access in place.
+
+Permissions approval hook files live alongside other logic functions (typically `src/logic-functions/permissions-approval.ts`). Kebab-case filename, one export per file.
+
+It only runs after an approval: a fresh install, an upgrade with nothing pending and dev sync never run it, so keep the same work in the post-install hook for those cases. It always runs asynchronously with retries, and a failure never undoes the approval.
+
+Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` has the role manifest shape (`recordsPermissions.canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), where `true` marks access the approval added; see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
+
+Invoke locally:
+
+```bash
+twenty app exec --permissions-approval
+```
 
 ## Uninstall Hook
 

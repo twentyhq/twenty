@@ -45,7 +45,7 @@ export const CREATE_CHANNEL = parse(
   `mutation CreateChannel($input: CreateAgentChatChannelInput!) { createAgentChatChannel(input: $input) { id name icon color roleIds applicationId } }`,
 );
 
-const UPDATE_CHANNEL = parse(
+export const UPDATE_CHANNEL = parse(
   `mutation UpdateChannel($channelId: UUID!, $input: UpdateAgentChatChannelInput!) { updateAgentChatChannel(channelId: $channelId, input: $input) { id name roleIds } }`,
 );
 
@@ -363,15 +363,13 @@ export const deleteChannelBehindStaleCache = async (channelId: string) => {
       variables: { channelId },
     }),
   );
+  await waitForChannelGrantRewrites();
 
   const channelAccessService =
     getAppProviderByClassName<AgentChatChannelAccessService>(
       'AgentChatChannelAccessService',
     );
 
-  jest
-    .spyOn(channelAccessService, 'assertChannelAccess')
-    .mockResolvedValue(staleChannel);
   jest
     .spyOn(channelAccessService, 'assertCallerChannelAccessOrThrow')
     .mockResolvedValue(staleChannel);

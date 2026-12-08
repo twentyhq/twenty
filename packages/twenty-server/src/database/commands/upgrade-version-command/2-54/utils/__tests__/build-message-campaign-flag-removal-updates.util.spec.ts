@@ -43,7 +43,7 @@ const buildCommandMenuItem = ({
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   conditionalAvailabilityExpression,
   conditionalPinnedExpression: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
   navigationTargetObjectMetadataId: null,

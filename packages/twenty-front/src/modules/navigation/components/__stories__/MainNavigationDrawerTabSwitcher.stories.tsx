@@ -4,16 +4,15 @@ import { createStore, Provider } from 'jotai';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, userEvent, within } from 'storybook/test';
-import { Button } from 'twenty-ui/primitives/input';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { MainNavigationDrawerTabSwitcher } from '@/navigation/components/MainNavigationDrawerTabSwitcher';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import {
-  FeatureFlagKey,
   GetAgentChatOpenThreadsSummaryDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
@@ -24,44 +23,44 @@ import {
 } from '~/testing/mock-data/users';
 
 type TabSwitcherStoryProps = {
-  unreadOpenThreadCount: number;
   isExpanded: boolean;
-  isInboxEnabled: boolean;
-  routePath: string;
+  isEditingLayout: boolean;
 };
 
-const TabSwitcherWithCollapseControl = () => {
-  const [isExpanded, setIsExpanded] = useAtomState(
-    isNavigationDrawerExpandedState,
-  );
-
-  return (
-    <>
-      <MainNavigationDrawerTabSwitcher />
-      <Button onClick={() => setIsExpanded(!isExpanded)}>
-        {isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-      </Button>
-    </>
-  );
+const OPEN_THREADS_SUMMARY_MOCK = {
+  request: { query: GetAgentChatOpenThreadsSummaryDocument },
+  result: {
+    data: {
+      agentChatOpenThreadsSummary: {
+        __typename: 'AgentChatOpenThreadsSummary' as const,
+        openThreadCount: 0,
+        unreadOpenThreadCount: 0,
+        needsInputThreadCount: 0,
+        hasUnreadOpenThread: false,
+        hasUnreadMentionThread: false,
+        hasUnreadAssignedThread: false,
+      },
+    },
+  },
 };
 
 const TabSwitcherStory = ({
-  unreadOpenThreadCount,
   isExpanded,
-  isInboxEnabled,
-  routePath,
+  isEditingLayout,
 }: TabSwitcherStoryProps) => {
   const [store] = useState(() => {
     const initialStore = createStore();
 
     initialStore.set(isNavigationDrawerExpandedState.atom, isExpanded);
-    initialStore.set(currentWorkspaceState.atom, {
-      ...mockCurrentWorkspace,
-      featureFlags: [
-        ...mockCurrentWorkspace.featureFlags,
-        { key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED, value: isInboxEnabled },
-      ],
-    });
+    initialStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
+    initialStore.set(
+      isLayoutCustomizationModeEnabledState.atom,
+      isEditingLayout,
+    );
+    initialStore.set(
+      navigationMenuItemsDraftState.atom,
+      isEditingLayout ? [] : null,
+    );
     initialStore.set(currentUserWorkspaceState.atom, {
       ...mockedUserData.currentUserWorkspace,
       permissionFlags: [PermissionFlagType.AI],
@@ -70,28 +69,11 @@ const TabSwitcherStory = ({
     return initialStore;
   });
 
-  const summaryMock = {
-    request: { query: GetAgentChatOpenThreadsSummaryDocument },
-    result: {
-      data: {
-        agentChatOpenThreadsSummary: {
-          __typename: 'AgentChatOpenThreadsSummary' as const,
-          openThreadCount: unreadOpenThreadCount + 3,
-          unreadOpenThreadCount,
-          needsInputThreadCount: 0,
-          hasUnreadOpenThread: unreadOpenThreadCount > 0,
-          hasUnreadMentionThread: false,
-          hasUnreadAssignedThread: false,
-        },
-      },
-    },
-  };
-
   return (
     <Provider store={store}>
-      <MockedProvider mocks={[summaryMock]}>
-        <MemoryRouter initialEntries={[routePath]}>
-          <TabSwitcherWithCollapseControl />
+      <MockedProvider mocks={[OPEN_THREADS_SUMMARY_MOCK]}>
+        <MemoryRouter initialEntries={['/']}>
+          <MainNavigationDrawerTabSwitcher />
         </MemoryRouter>
       </MockedProvider>
     </Provider>
@@ -103,96 +85,55 @@ const meta: Meta<TabSwitcherStoryProps> = {
   decorators: [ComponentDecorator, ToastDecorator],
   parameters: { container: { width: 240, height: 180 } },
   args: {
-    unreadOpenThreadCount: 3,
     isExpanded: true,
-    isInboxEnabled: true,
-    routePath: '/',
+    isEditingLayout: false,
   },
   render: (args) => (
     <TabSwitcherStory
-      key={`${args.unreadOpenThreadCount}-${args.isExpanded}-${args.isInboxEnabled}-${args.routePath}`}
-      unreadOpenThreadCount={args.unreadOpenThreadCount}
+      key={`${args.isExpanded}-${args.isEditingLayout}`}
       isExpanded={args.isExpanded}
-      isInboxEnabled={args.isInboxEnabled}
-      routePath={args.routePath}
+      isEditingLayout={args.isEditingLayout}
     />
   ),
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const label = args.isInboxEnabled ? 'Inbox' : 'AI';
-    const shouldShowUnreadCount =
-      args.isInboxEnabled &&
-      args.unreadOpenThreadCount > 0 &&
-      args.routePath !== '/inbox';
-    const inboxButton = await canvas.findByRole('button', {
-      name: shouldShowUnreadCount
-        ? `${label}, ${args.unreadOpenThreadCount} unread`
-        : label,
-    });
-
-    if (shouldShowUnreadCount) {
-      await expect(
-        within(inboxButton).getByText(String(args.unreadOpenThreadCount)),
-      ).toBeVisible();
-      return;
-    }
-
-    await expect(
-      within(inboxButton).queryByText(String(args.unreadOpenThreadCount)),
-    ).not.toBeInTheDocument();
-  },
 };
 
 export default meta;
 type Story = StoryObj<TabSwitcherStoryProps>;
 
-export const UnreadCount: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const inboxButton = await canvas.findByRole('button', {
-      name: 'Inbox, 3 unread',
-    });
+const expectHomeAndSettingsTabsOnly = async (canvasElement: HTMLElement) => {
+  const canvas = within(canvasElement);
 
-    await expect(within(inboxButton).getByText('3')).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Collapse sidebar' }),
-    );
-    await expect(within(inboxButton).getByText('3')).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Expand sidebar' }),
-    );
-    await expect(within(inboxButton).getByText('3')).toBeVisible();
-  },
+  await expect(
+    await canvas.findByRole('button', { name: 'Home' }),
+  ).toBeVisible();
+  await expect(canvas.getByRole('button', { name: 'Settings' })).toBeVisible();
+  await expect(
+    canvas.queryByRole('button', { name: /^(AI|Inbox)/ }),
+  ).not.toBeInTheDocument();
 };
 
-export const DoubleDigitCount: Story = {
-  args: { unreadOpenThreadCount: 24 },
-};
-
-export const LargeCount: Story = {
-  args: { unreadOpenThreadCount: 128 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const inboxButton = await canvas.findByRole('button', {
-      name: 'Inbox, 128 unread',
-    });
-
-    await expect(within(inboxButton).getByText('99+')).toBeVisible();
-  },
+export const Default: Story = {
+  play: async ({ canvasElement }) =>
+    expectHomeAndSettingsTabsOnly(canvasElement),
 };
 
 export const Collapsed: Story = {
   args: { isExpanded: false },
+  play: async ({ canvasElement }) =>
+    expectHomeAndSettingsTabsOnly(canvasElement),
 };
 
-export const AllRead: Story = {
-  args: { unreadOpenThreadCount: 0 },
-};
+export const HomeTabOffersResetInEditMode: Story = {
+  args: { isEditingLayout: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
 
-export const InboxActive: Story = {
-  args: { routePath: '/inbox' },
-};
+    await userEvent.click(await canvas.findByRole('button', { name: 'Home' }));
+    await userEvent.click(await body.findByText('Reset Home'));
 
-export const InboxDisabled: Story = {
-  args: { isInboxEnabled: false },
+    await expect(
+      await body.findByText('Reset Home to default'),
+    ).toBeInTheDocument();
+  },
 };

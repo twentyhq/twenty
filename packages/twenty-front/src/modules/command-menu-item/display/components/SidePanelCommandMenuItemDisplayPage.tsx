@@ -21,12 +21,15 @@ import { interpolateCommandMenuItemFields } from '@/command-menu-item/display/ut
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
 import { getCommandMenuItemSectionPreview } from '@/command-menu-item/utils/getCommandMenuItemSectionPreview';
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
+import { getCommandMenuItemNavigationPaths } from '@/command-menu-item/utils/getCommandMenuItemNavigationPaths';
 import { groupCommandMenuItemsBySection } from '@/command-menu-item/utils/groupCommandMenuItemsBySection';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { CoreObjectsCommands } from '@/object-core/commands/components/CoreObjectsCommands';
 import { useCoreObjectsCommands } from '@/object-core/commands/hooks/useCoreObjectsCommands';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { SettingsSearchCommandMenuItems } from '@/settings/search/components/SettingsSearchCommandMenuItems';
+import { useSettingsSearchCommandMenuEntries } from '@/settings/search/hooks/useSettingsSearchCommandMenuEntries';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useFilterCommandMenuItemsWithSidePanelSearch } from '@/side-panel/pages/root/hooks/useFilterCommandMenuItemsWithSidePanelSearch';
@@ -37,7 +40,6 @@ import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useContext, useMemo, useState } from 'react';
@@ -60,7 +62,6 @@ import {
 import {
   CommandMenuItemAvailabilityType,
   EngineComponentKey,
-  FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
@@ -123,9 +124,6 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     coreObjectSectionContext ?? metadataObjectSectionContext;
   const workspaceSectionContext = useCommandMenuItemWorkspaceSectionContext();
   const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
-  const isInlineRecordSearchEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
 
   const [sectionsToggleState, setSectionsToggleState] = useState(
     INITIAL_SECTIONS_TOGGLE_STATE,
@@ -138,7 +136,6 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     isWaitingForDebouncedSearch,
     error: searchRecordsError,
   } = useSidePanelSearchRecords({
-    shouldSkip: !isInlineRecordSearchEnabled,
     shouldSkipEmptySearch: true,
     shouldIgnoreObjectFilter: true,
     limit: MAX_SEARCH_RESULTS,
@@ -183,15 +180,19 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
 
   const shouldDisplayAskAiPrompt = isSearchActive && hasAiPermission;
 
-  const isInlineRecordSearchActive =
-    isSearchActive && isInlineRecordSearchEnabled;
-
   const matchingItems = filterCommandMenuItemsWithSidePanelSearch(
     nonFallbackCommandMenuItems,
   );
 
   const commandMenuItemsBySection =
     groupCommandMenuItemsBySection(matchingItems);
+
+  const settingsSearchEntries = useSettingsSearchCommandMenuEntries({
+    search: sidePanelSearch,
+    excludedLinks: getCommandMenuItemNavigationPaths(
+      commandMenuItemsBySection.GO_TO,
+    ),
+  });
 
   const {
     inlineSearchResultItems,
@@ -200,7 +201,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     shouldDisplayNoRecordsFound,
   } = getCommandMenuInlineSearchRecordRows({
     searchResultItems,
-    isInlineRecordSearchActive,
+    isInlineRecordSearchActive: isSearchActive,
     isSearchingRecords,
   });
 
@@ -292,6 +293,13 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
       return coreSelectionCommandIds;
     }
 
+    if (section === 'GO_TO') {
+      return [
+        ...getSectionAppActions(section).map((item) => item.id),
+        ...settingsSearchEntries.map((entry) => entry.id),
+      ];
+    }
+
     return getSectionAppActions(section).map((item) => item.id);
   };
 
@@ -305,9 +313,8 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     isSearchActive && !hasMatchingCommand
       ? fallbackCommandMenuItems.filter(
           (item) =>
-            !isInlineRecordSearchActive ||
             item.engineComponentKey !==
-              EngineComponentKey.SEARCH_RECORDS_FALLBACK,
+            EngineComponentKey.SEARCH_RECORDS_FALLBACK,
         )
       : [];
 
@@ -384,12 +391,18 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     getCommandMenuItemSectionPreview({
       section,
       sectionHeading: getSectionHeading(section),
-      commandMenuItems: commandMenuItemsBySection[section].map((item) => ({
-        label: interpolateCommandMenuItemFields(item, commandMenuContextApi)
-          .label,
-        creationTargetObjectMetadataId: item.creationTargetObjectMetadataId,
-        navigationTargetObjectMetadataId: item.navigationTargetObjectMetadataId,
-      })),
+      commandMenuItems: [
+        ...commandMenuItemsBySection[section].map((item) => ({
+          label: interpolateCommandMenuItemFields(item, commandMenuContextApi)
+            .label,
+          creationTargetObjectMetadataId: item.creationTargetObjectMetadataId,
+          navigationTargetObjectMetadataId:
+            item.navigationTargetObjectMetadataId,
+        })),
+        ...(section === 'GO_TO'
+          ? settingsSearchEntries.map(({ label }) => ({ label }))
+          : []),
+      ],
       objectMetadataItems,
     });
 
@@ -473,6 +486,9 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           </SelectableListItem>
         );
       })}
+      {section === 'GO_TO' && (
+        <SettingsSearchCommandMenuItems entries={settingsSearchEntries} />
+      )}
     </>
   );
 

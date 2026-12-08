@@ -5,7 +5,7 @@ description: حدّد الشروط التي يجب أن يفي بها السجل
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 قاعدة التحقق هي شرط على سجل. عندما تُقيَّم إلى خطأ، يرفض Twenty السجل ويعرض رسالة القاعدة.
 
@@ -50,7 +50,7 @@ twenty app add validation-rule --name invoice-has-amount --object <object-uuid>
 | `description`                   | لا    | وصف أطول                                                                         |
 | `icon`                          | لا    | اسم الأيقونة                                                                     |
 
-## كتابة التعبيرات
+## كتابة التعبيرات {#writing-expressions}
 
 يوفر `ruleExpression` ما يلي:
 
@@ -86,7 +86,7 @@ expression: 'stage != "PROPOSAL" or previous.stage in ["MEETING", "PROPOSAL"]',
 
 يمكن للقاعدة قراءة الحقول التي تعلنها، و[حقول النظام](/ar/developers/extend/apps/data/system-fields) التي يوفرها Twenty، مثل `createdAt`. تتحقق واجهة سطر الأوامر CLI من التعبيرات مقارنةً بكائنات تطبيقك نفسها. بالنسبة إلى كائن خارج تطبيقك، لا تتحقق إلا من البنية النحوية، ويتحقق الخادم من الحقول وقت المزامنة.
 
-## الحقول التي تصبح غير متاحة
+## الحقول التي تصبح غير متاحة {#fields-that-become-unavailable}
 
 | الحالة                                                         | النتيجة                                                                           |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |

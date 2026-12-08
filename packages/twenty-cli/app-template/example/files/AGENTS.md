@@ -58,7 +58,7 @@ Read the [front component guide](https://docs.twenty.com/developers/extend/apps/
 
 ## Common Pitfalls
 
-- Creating a view without a navigationMenuItem associated. This will make the view available on the left sidebar.
+- Creating a view without a navigationMenuItem associated. This will make the view unavailable on the left sidebar.
 - Creating a front component that overflows its widget. Fit the available width and let content determine height, unless the component is the tab's single `heightBehavior: 'TAB_VIEWPORT'` widget and owns internal scrolling.
 
 ## Best practice

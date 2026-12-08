@@ -1,7 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { jsonSchema } from 'ai';
 import { type JSONSchema7 } from 'json-schema';
-import { isDefined } from 'twenty-shared/utils';
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
@@ -9,8 +10,6 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-
-export const EXECUTE_TOOL_TOOL_NAME = 'execute_tool';
 
 const executeToolInputZodSchema = z.object({
   toolName: z.string().describe('Tool name, as confirmed by learn_tools.'),
@@ -21,7 +20,34 @@ const executeToolInputZodSchema = z.object({
 
 export type ExecuteToolInput = z.infer<typeof executeToolInputZodSchema>;
 
-const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
+const acceptedExecuteToolInputZodSchema = executeToolInputZodSchema.partial({
+  toolName: true,
+});
+
+type AcceptedExecuteToolInput = z.infer<
+  typeof acceptedExecuteToolInputZodSchema
+>;
+
+const nestedExecuteToolInputZodSchema = z.object({
+  arguments: executeToolInputZodSchema,
+});
+
+const hasToolName = (parameters: unknown): parameters is ExecuteToolInput =>
+  isPlainObject(parameters) && isNonEmptyString(parameters.toolName);
+
+export const unwrapNestedExecuteToolInput = (
+  parameters: unknown,
+): Partial<ExecuteToolInput> => {
+  if (hasToolName(parameters)) {
+    return parameters;
+  }
+
+  const nestedInput = nestedExecuteToolInputZodSchema.safeParse(parameters);
+
+  return nestedInput.success ? nestedInput.data.arguments : {};
+};
+
+const executeToolInputSchema = jsonSchema<AcceptedExecuteToolInput>(
   () => {
     const schema = z.toJSONSchema(executeToolInputZodSchema, {
       target: 'draft-7',
@@ -34,7 +60,10 @@ const executeToolInputSchema = jsonSchema<ExecuteToolInput>(
   },
   {
     validate: async (value) => {
-      const result = await z.safeParseAsync(executeToolInputZodSchema, value);
+      const result = await z.safeParseAsync(
+        acceptedExecuteToolInputZodSchema,
+        value,
+      );
 
       return result.success
         ? { success: true, value: result.data }
@@ -56,17 +85,19 @@ export const createExecuteToolTool = (
   description:
     'Execute a tool by name with arguments. Call learn_tools first to discover the required input schema.',
   inputSchema: executeToolInputSchema,
-  execute: async (parameters: ExecuteToolInput): Promise<ToolOutput> => {
-    if (!isNonEmptyString(parameters?.toolName)) {
+  execute: async (
+    parameters: AcceptedExecuteToolInput | undefined,
+  ): Promise<ToolOutput> => {
+    const { toolName, arguments: toolArguments = {} } =
+      unwrapNestedExecuteToolInput(parameters);
+
+    if (!isNonEmptyString(toolName)) {
       return {
         success: false,
         message: 'Tool name is required',
-        error:
-          'Tool name is required. Pass the tool name confirmed by learn_tools as toolName.',
+        error: `toolName is missing. Call ${EXECUTE_TOOL_TOOL_NAME} again as { "toolName": "<tool name confirmed by learn_tools>", "arguments": { ... } }, keeping the same arguments.`,
       };
     }
-
-    const { toolName, arguments: args = {} } = parameters;
 
     const isToolAllowed = options?.isToolAllowed?.(toolName);
 
@@ -74,7 +105,7 @@ export const createExecuteToolTool = (
       return buildToolNotCallableOutput(toolName);
     }
 
-    return toolRegistry.resolveAndExecute(toolName, args, context, {
+    return toolRegistry.resolveAndExecute(toolName, toolArguments, context, {
       compactOutput: options?.compactOutput,
       spillLargeOutput: options?.spillLargeOutput,
     });

@@ -7,16 +7,19 @@ import { type UneditableFieldsOnMatchingRecords } from 'src/engine/permissions/i
 import { findRlsRuleInaccessibleFields } from 'src/engine/permissions/internal/field-access/utils/find-rls-rule-inaccessible-fields.util';
 import { resolveInaccessibleFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/utils/resolve-inaccessible-fields-on-matching-records.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 export const resolveUneditableFieldsOnMatchingRecords = ({
   principals,
   metadataMaps,
+  computedRecordPermissions,
   flatObjectMetadata,
   records,
   findRelationJoinValues,
 }: {
   principals: PermissionsPrincipalsWithRolesContext;
   metadataMaps: PermissionsMetadataMaps;
+  computedRecordPermissions: RoleRecordsPermissions;
   flatObjectMetadata: FlatObjectMetadata;
   records: object[];
   findRelationJoinValues: RowAccessEvaluationContext['findRelationJoinValues'];
@@ -26,8 +29,7 @@ export const resolveUneditableFieldsOnMatchingRecords = ({
     metadataMaps,
     flatObjectMetadata,
     rlsRuleInaccessibleFields: findRlsRuleInaccessibleFields({
-      principals,
-      metadataMaps,
+      computedRecordPermissions,
       objectMetadataId: flatObjectMetadata.id,
       inaccessibleFieldsKey: 'uneditableFields',
     }),

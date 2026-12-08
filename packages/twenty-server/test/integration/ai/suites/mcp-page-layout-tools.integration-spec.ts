@@ -6,6 +6,7 @@ import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/pag
 import { updateOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/update-one-page-layout-widget.util';
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
+import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
@@ -15,6 +16,7 @@ import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  ViewFilterOperand,
   ViewType,
   WidgetType,
 } from 'twenty-shared/types';
@@ -256,6 +258,161 @@ describe('MCP page layout tools (integration)', () => {
     expect(fields).toMatchObject({ viewFields: expect.any(Array) });
   });
 
+  it('restores a related-records view only when it is scoped to the current record', async () => {
+    const updateDisplay = (displaySettings: Record<string, unknown>) =>
+      executeToolThroughMcp({
+        toolName: 'update_page_layout_widget',
+        toolArguments: { widgetId: relatedRecordsWidgetId, ...displaySettings },
+      });
+    const readWidget = () =>
+      runPageLayoutTool<GetPageLayoutWidgetResult>({
+        toolName: 'get_page_layout_widget',
+        toolArguments: { widgetId: relatedRecordsWidgetId },
+      });
+
+    expect(await readWidget()).toMatchObject({
+      widget: { isUIEditable: true },
+    });
+    const card = await updateDisplay({
+      fieldDisplayMode: FieldDisplayMode.CARD,
+    });
+    expect(card).toMatchObject({ success: true });
+    expect(card.result).not.toHaveProperty('configuration.viewId');
+    const renamed = await updateDisplay({
+      title: NAME_PREFIX + ' opportunity cards',
+    });
+    expect(renamed).toMatchObject({ success: true });
+    expect(renamed.result).not.toHaveProperty('configuration.viewId');
+    expect(await readWidget()).toMatchObject({
+      widget: { layout: 'CARD', isUIEditable: null },
+      view: null,
+    });
+
+    const tableSettings = {
+      fieldDisplayMode: FieldDisplayMode.TABLE,
+      isUIEditable: false,
+    };
+    expect(await updateDisplay(tableSettings)).toMatchObject({
+      success: false,
+      error: expect.stringContaining('scoped to the current record'),
+    });
+    const opportunityObjectMetadataId =
+      await findObjectMetadataIdByName('opportunity');
+    const companyFieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: opportunityObjectMetadataId,
+      fieldName: 'company',
+    });
+    await createOneViewFilter({
+      expectToFail: false,
+      input: {
+        viewId,
+        fieldMetadataId: companyFieldMetadataId,
+        operand: ViewFilterOperand.IS,
+        value: JSON.stringify({
+          isCurrentRecordSelected: true,
+          selectedRecordIds: [],
+        }),
+      },
+    });
+    expect(await updateDisplay(tableSettings)).toMatchObject({ success: true });
+    expect(await readWidget()).toMatchObject({
+      widget: { layout: 'KANBAN', isUIEditable: false },
+      view: { id: viewId, mainGroupByFieldMetadataId: stageFieldMetadataId },
+    });
+  });
+
+  it.each([
+    [
+      { fieldDisplayMode: FieldDisplayMode.EDITOR },
+      'supports these display modes',
+    ],
+    [{ isUIEditable: true }, 'Allow editing applies'],
+    [{ fieldDisplayMode: FieldDisplayMode.TABLE }, 'Choose a Table layout'],
+    [
+      {
+        fieldDisplayMode: FieldDisplayMode.FIELD,
+        type: WidgetType.RECORD_TABLE,
+      },
+      'configuration type',
+    ],
+  ] as const)(
+    'rejects unsupported settings %j on a relation card',
+    async (settings, message) => {
+      expect(
+        await executeToolThroughMcp({
+          toolName: 'update_page_layout_widget',
+          toolArguments: { widgetId: cardWidgetId, ...settings },
+        }),
+      ).toMatchObject({
+        success: false,
+        error: expect.stringContaining(message),
+      });
+    },
+  );
+
+  it('applies Allow editing and record-table configuration in a single update', async () => {
+    const { data } = await createOnePageLayoutWidget({
+      expectToFail: false,
+      input: {
+        title: NAME_PREFIX + ' record table',
+        type: WidgetType.RECORD_TABLE,
+        pageLayoutTabId,
+        position: {
+          layoutMode: PageLayoutTabLayoutMode.GRID,
+          row: 3,
+          column: 0,
+          rowSpan: 1,
+          columnSpan: 1,
+        },
+        configuration: {
+          configurationType: WidgetConfigurationType.RECORD_TABLE,
+          viewId,
+          recordLimit: 12,
+        },
+      },
+    });
+    const widgetId = data.createPageLayoutWidget.id;
+    try {
+      const updated = await runPageLayoutTool({
+        toolName: 'update_page_layout_widget',
+        toolArguments: {
+          widgetId,
+          isUIEditable: false,
+          configuration: {
+            configurationType: WidgetConfigurationType.RECORD_TABLE,
+            viewId,
+            recordLimit: 15,
+          },
+        },
+      });
+      expect(updated).toMatchObject({
+        configuration: { viewId, recordLimit: 15, isUIEditable: false },
+      });
+      expect(
+        await runPageLayoutTool({
+          toolName: 'update_page_layout_widget',
+          toolArguments: { widgetId, title: NAME_PREFIX + ' renamed table' },
+        }),
+      ).toMatchObject({
+        configuration: { viewId, recordLimit: 15, isUIEditable: false },
+      });
+      expect(
+        await runPageLayoutTool({
+          toolName: 'get_page_layout_widget',
+          toolArguments: { widgetId },
+        }),
+      ).toMatchObject({
+        widget: { isUIEditable: false, configuration: { recordLimit: 15 } },
+        view: { id: viewId },
+      });
+    } finally {
+      await destroyOnePageLayoutWidget({
+        expectToFail: false,
+        input: { id: widgetId },
+      });
+    }
+  });
+
   it('reads a card widget without an embedded table view', async () => {
     expect(
       await runPageLayoutTool({
@@ -295,6 +452,18 @@ describe('MCP page layout tools (integration)', () => {
       ).toMatchObject({
         success: false,
         error: 'PAGE_LAYOUT_WIDGET_NOT_FOUND',
+      });
+      expect(
+        await executeToolThroughMcp({
+          toolName: 'update_page_layout_widget',
+          toolArguments: {
+            widgetId: cardWidgetId,
+            fieldDisplayMode: FieldDisplayMode.FIELD,
+          },
+        }),
+      ).toMatchObject({
+        success: false,
+        error: 'Page layout widget not found.',
       });
     } finally {
       await tabs.update(tab.id, { overrides: tab.overrides });

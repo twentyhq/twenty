@@ -1,7 +1,5 @@
-import {
-  getRecordTableWidgetLayoutViewType,
-  isRecordTableWidgetContentEditingSupported,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { getRecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { isRecordTableWidgetContentEditingSupported } from 'twenty-shared/utils';
 import { ViewType } from '~/generated-metadata/graphql';
 
 describe('getRecordTableWidgetLayoutViewType', () => {

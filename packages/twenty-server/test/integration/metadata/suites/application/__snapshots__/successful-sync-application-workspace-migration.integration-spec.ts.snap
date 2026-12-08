@@ -43,6 +43,7 @@ exports[`syncApplication should create a TEXT field on the standard Company obje
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -69,6 +70,7 @@ exports[`syncApplication should create a TEXT field on the standard Company obje
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1083,6 +1085,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1109,6 +1112,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1135,6 +1139,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1161,6 +1166,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1187,6 +1193,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1213,6 +1220,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1239,6 +1247,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1265,6 +1274,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1291,6 +1301,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1317,6 +1328,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1343,6 +1355,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1833,6 +1846,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1860,6 +1874,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1886,6 +1901,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -1912,6 +1928,7 @@ exports[`syncApplication should delete old field and create equivalent one when 
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -2935,6 +2952,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -2961,6 +2979,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -2987,6 +3006,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -3013,6 +3033,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -3039,6 +3060,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -3065,6 +3087,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -3091,6 +3114,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -3117,6 +3141,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -3143,6 +3168,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -3169,6 +3195,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,
@@ -3195,6 +3222,7 @@ exports[`syncApplication should return workspace migration actions on initial sy
         "flatEntity": {
           "aggregateOperation": null,
           "applicationUniversalIdentifier": Any<String>,
+          "conditionalAvailability": null,
           "createdAt": Any<String>,
           "deletedAt": null,
           "fieldMetadataUniversalIdentifier": Any<String>,

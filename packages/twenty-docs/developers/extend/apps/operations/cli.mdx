@@ -156,10 +156,11 @@ Run a deployed logic function without triggering it through a route, a cron or a
 twenty app exec --name create-new-post-card
 twenty app exec --name create-new-post-card --payload '{"name": "Hello"}'
 
-# Install and uninstall hooks
+# Install, uninstall and permissions approval hooks
 twenty app exec --post-install
 twenty app exec --pre-install
 twenty app exec --uninstall-hook
+twenty app exec --permissions-approval
 ```
 
 Executing functions requires a browser sign-in and the **Workspace Apps** and **Workflows** permissions. API keys cannot execute them.

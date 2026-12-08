@@ -1,4 +1,4 @@
-import { VIEW_CHILD_READS } from 'test/integration/constants/view-child-reads.constants';
+import { VIEW_CHILD_READS } from 'test/integration/constants/view-child-reads.constant';
 import { createOneViewFieldGroup } from 'test/integration/metadata/suites/view-field-group/utils/create-one-view-field-group.util';
 import { destroyOneViewFieldGroup } from 'test/integration/metadata/suites/view-field-group/utils/destroy-one-view-field-group.util';
 import { updateOneViewFieldGroup } from 'test/integration/metadata/suites/view-field-group/utils/update-one-view-field-group.util';

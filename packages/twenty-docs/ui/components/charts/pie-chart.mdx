@@ -1,0 +1,43 @@
+---
+title: PieChart
+description: Show how a total splits across categories in a donut.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import PieChartReference from '/snippets/ui/generated/components/charts/pie-chart.mdx';
+
+## Overview
+
+`PieChart` draws a donut with one slice per category, a legend, and a tooltip with each slice's share. It fills its container, so give the parent a height. Colors and `formatValue` work as in [BarChart](/ui/components/charts/bar-chart).
+
+<StoryEmbed
+  storyId="ui-components-charts-piechart--display"
+  title="Pie chart example"
+  height={340}
+/>
+
+## Usage
+
+```tsx
+import { PieChart } from 'twenty-ui/components/charts';
+
+const DEALS_BY_STAGE = [
+  { category: 'Qualification', value: 18 },
+  { category: 'Proposal', value: 11 },
+  { category: 'Won', value: 5, color: 'green' as const },
+];
+
+export const DealsChart = () => (
+  <div style={{ height: 320 }}>
+    <PieChart data={DEALS_BY_STAGE} centerValue="34" centerLabel="Deals" />
+  </div>
+);
+```
+
+## Center metric
+
+`centerValue` and `centerLabel` show a summary in the middle of the donut, such as the total. Format `centerValue` yourself; the chart shows it as given.
+
+<PieChartReference />

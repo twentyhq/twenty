@@ -13,12 +13,11 @@ const DEFAULT_SEEDED_FEATURE_FLAGS: Partial<Record<FeatureFlagKey, boolean>> = {
   [FeatureFlagKey.IS_RECORD_GROUP_TABS_ENABLED]: true,
   [FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED]: true,
   [FeatureFlagKey.IS_INTERNAL_IMPORT_COLUMN_ENABLED]: true,
-  [FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED]: false,
   [FeatureFlagKey.IS_FORMULA_FIELD_ENABLED]: true,
   [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: true,
-  [FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED]: true,
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: true,
-  [FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED]: true,
+  [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: true,
+  [FeatureFlagKey.IS_MCP_APPS_ENABLED]: true,
 };
 
 type SeedFeatureFlagsArgs = {

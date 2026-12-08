@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DatePickerReference from '/snippets/ui/generated/components/input/date-picker.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `DatePicker` condivide il motore di calendario `react-datepicker` utilizzato dagli input di data e data-ora di Twenty. Fornisce valori di sola data e un controllo indipendente sulla data selezionata e sul mese visualizzato.
 
 <StoryEmbed storyId="ui-components-datepicker--display" title="Esempio di DatePicker" height={330} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -43,7 +43,7 @@ export const ChooseDate = () => {
 };
 ```
 
-## Selezione e navigazione
+## Selezione e navigazione {#selection-and-browsing}
 
 La modifica del mese o dell'anno chiama `onViewedMonthChange` e lascia invariato `value`. La scelta di un giorno disponibile chiama `onValueChange` quando cambia la data selezionata.
 
@@ -51,7 +51,7 @@ Usa `onValueSelect` per confermare una data o chiudere un selettore di prodotto.
 
 Aggiorna ogni prop controllata nel relativo callback. Le modifiche alle prop non selezionano una data sostitutiva. L'intestazione predefinita fornisce selettori di mese e anno e pulsanti precedente e successivo; il relativo selettore dell'anno elenca fino a 100 anni prima e dopo l'anno visualizzato.
 
-## Valori di data e localizzazione
+## Valori di data e localizzazione {#date-values-and-localization}
 
 Passa stringhe canoniche di sola data gregoriana: `YYYY-MM-DD` per `value` e i limiti dell'intervallo evidenziato e `YYYY-MM` per `viewedMonth`. Imposta `value={null}` per nessuna selezione. Questi valori non contengono né ora né fuso orario. Gli anni supportati vanno da 0001 a 9999.
 
@@ -61,7 +61,7 @@ Passa stringhe canoniche di sola data gregoriana: `YYYY-MM-DD` per `value` e i l
 
 La presentazione del giorno corrente segue il comportamento dell'orologio del browser del motore del calendario. Gli adattatori di prodotto gestiscono la conversione del fuso orario, i fallback della data iniziale, le preferenze dei membri e i dati di pianificazione.
 
-## Comportamento esistente del calendario
+## Comportamento esistente del calendario {#existing-calendar-behavior}
 
 Il rendering dei giorni, il markup di accessibilità, la navigazione da tastiera delle date e la gestione delle date non disponibili utilizzano `react-datepicker`. I giorni visibili dei mesi adiacenti restano selezionabili quando disponibili.
 
@@ -69,13 +69,13 @@ Imposta `isDateUnavailable` per impedire la selezione delle date in base alla po
 
 `isKeyboardNavigationDisabled` è impostato su `false` per impostazione predefinita. Gli adattatori di input di prodotto esistenti possono impostarlo per preservare il proprio comportamento da tastiera. I controlli dell'intestazione mantengono la loro interazione nativa da tastiera.
 
-## Intervalli evidenziati e viste di sola lettura
+## Intervalli evidenziati e viste di sola lettura {#highlighted-ranges-and-read-only-views}
 
 Passa `highlightedRange={{ start: '2026-10-05', end: '2026-10-11' }}` per evidenziare un intervallo di date inclusivo. L'applicazione calcola l'intervallo; l'evidenziazione non seleziona più date né modifica `value`.
 
 Usa `readOnly` per visualizzare un intervallo calcolato o una data selezionata consentendo al contempo la navigazione tra mesi e anni. Usa `isGridHidden` per un navigatore di soli mesi che mantiene la stessa intestazione.
 
-## Intestazioni personalizzate
+## Intestazioni personalizzate {#custom-headers}
 
 Usa `renderHeader` per comporre un'intestazione di prodotto esistente con input per date, input per ore o controlli specifici dell'applicazione. Il relativo argomento `DatePickerHeaderProps` fornisce questi valori e azioni:
 
@@ -141,7 +141,7 @@ export const CalendarWithProductHeader = () => {
 };
 ```
 
-## Composizione e adattatori di prodotto
+## Composizione e adattatori di prodotto {#composition-and-product-adapters}
 
 Fornisci un nome di gruppo con `aria-label` o `aria-labelledby`. Gli attributi nativi, `className`, `style` e `ref` si applicano alla radice. Usa `render` per comporre una radice diversa preservando le prop e il ref forniti.
 

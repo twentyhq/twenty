@@ -5,11 +5,11 @@ description: Afișați date din înregistrări asociate (de ex., informații des
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Afișați date din înregistrări asociate direct pe înregistrările dvs. — de exemplu, afișați numărul de angajați al unei Companii pe Oportunitățile sale. Această soluție de ocolire prin fluxuri de lucru este utilă până când câmpurile imbricate vor fi disponibile nativ.
 
-## Cazuri de Utilizare Comune
+## Cazuri de Utilizare Comune {#common-use-cases}
 
 | Sursa        | Destinație   | Câmpuri de copiat                                          |
 | ------------ | ------------ | ---------------------------------------------------------- |
@@ -17,20 +17,20 @@ Afișați date din înregistrări asociate direct pe înregistrările dvs. — d
 | Persoană     | Oportunitate | Email, Telefon, Funcție                                    |
 | Oportunitate | Companie     | Suma ultimei tranzacții, Data ultimei tranzacții câștigate |
 
-## Copiere de câmpuri de bază
+## Copiere de câmpuri de bază {#basic-field-copy}
 
-### Exemplu: Copiați Emailul Contactului în Oportunitate
+### Exemplu: Copiați Emailul Contactului în Oportunitate {#example-copy-contact-email-to-opportunity}
 
 **Obiectiv**: Atunci când setați un Punct de Contact pe o oportunitate, copiați emailul persoanei în oportunitate pentru acces facil.
 
-### Condiție prealabilă
+### Condiție prealabilă {#prerequisite}
 
 Creați câmpurile de destinație în **Setări → Modelul de date → Oportunități** înainte de a construi fluxul de lucru:
 
 * Email Contact (tip: Email)
 * Telefon Contact (tip: Phone)
 
-### Configurare
+### Configurare {#setup}
 
 1. **Declanșator**: Înregistrarea este actualizată (Oportunități, câmp Punct de Contact)
 
@@ -46,13 +46,13 @@ Creați câmpurile de destinație în **Setări → Modelul de date → Oportuni
    * Email Contact: `{{searchRecords[0].email}}`
    * Telefon Contact: `{{searchRecords[0].phone}}`
 
-## Copierea mai multor câmpuri
+## Copierea mai multor câmpuri {#copy-multiple-fields}
 
-### Exemplu: Sincronizați informațiile Companiei cu toate Oportunitățile asociate
+### Exemplu: Sincronizați informațiile Companiei cu toate Oportunitățile asociate {#example-sync-company-info-to-all-related-opportunities}
 
 **Obiectiv**: Când se schimbă detaliile companiei, actualizați toate oportunitățile asociate.
 
-### Configurare
+### Configurare {#setup-2}
 
 1. **Declanșator**: Înregistrarea este actualizată (Companii)
    * Câmpuri: Industrie, Dimensiunea Companiei, Venit Anual
@@ -70,20 +70,20 @@ Creați câmpurile de destinație în **Setări → Modelul de date → Oportuni
    * Dimensiunea Companiei: `{{trigger.properties.after.companySize}}`
    * ARR al Companiei: `{{trigger.properties.after.annualRevenue}}`
 
-## Copiere la crearea înregistrării
+## Copiere la crearea înregistrării {#copy-on-record-creation}
 
-### Exemplu: Precompletați Oportunitatea cu datele Companiei
+### Exemplu: Precompletați Oportunitatea cu datele Companiei {#example-pre-fill-opportunity-with-company-data}
 
 **Obiectiv**: La crearea unei oportunități legate de o companie, copiați automat informațiile esențiale ale companiei.
 
-### Condiție prealabilă
+### Condiție prealabilă {#prerequisite-2}
 
 Creaţi câmpurile de destinaţie în **Setări → Modelul de date → Oportunităţi**:
 
 * Industria Companiei (tip: Text)
 * Dimensiunea Companiei (tip: Number)
 
-### Configurare
+### Configurare {#setup-3}
 
 1. **Declanșator**: Înregistrarea este creată (Oportunități)
    * Filtru: Compania nu este goală
@@ -102,20 +102,20 @@ Creaţi câmpurile de destinaţie în **Setări → Modelul de date → Oportuni
 **Limitare Tasks and Notes**: Relațiile pentru Tasks și Notes sunt codificate ca many-to-many și nu sunt încă disponibile în declanșatoare sau acțiuni de flux de lucru. Pentru a accesa aceste relații, utilizați [API-ul](/ro/developers/extend/api) în schimb.
 </Note>
 
-## Sincronizare bidirecțională
+## Sincronizare bidirecțională {#bidirectional-sync}
 
-### Exemplu: Mențineți contactul principal sincronizat
+### Exemplu: Mențineți contactul principal sincronizat {#example-keep-primary-contact-in-sync}
 
 **Obiectiv**: Când se schimbă contactul principal al unei companii, actualizați contactul. Când o persoană devine principală, actualizați compania.
 
-### Flux de lucru 1: Companie → Persoană
+### Flux de lucru 1: Companie → Persoană {#workflow-1-company-→-person}
 
 1. **Declanșator**: Înregistrarea este actualizată (Companii, câmp Contact principal)
 2. **Actualizați Înregistrarea**: Setați "Is Primary Contact" al persoanei la true
 3. **Căutare înregistrări**: Găsiți contactul principal anterior
 4. **Actualizați Înregistrarea**: Setați "Is Primary Contact" al contactului anterior la false
 
-### Flux de lucru 2: Persoană → Companie
+### Flux de lucru 2: Persoană → Companie {#workflow-2-person-→-company}
 
 1. **Declanșator**: Înregistrarea este actualizată (Persoane, Is Primary Contact = true)
 2. **Actualizați Înregistrarea**: Setați Contactul principal al companiei la această persoană
@@ -124,9 +124,9 @@ Creaţi câmpurile de destinaţie în **Setări → Modelul de date → Oportuni
 Aveți grijă cu sincronizările bidirecționale pentru a evita buclele infinite. Folosiți filtre pentru a verifica dacă valoarea chiar s-a schimbat înainte de a actualiza.
 </Note>
 
-## Utilizarea codului pentru mapare complexă
+## Utilizarea codului pentru mapare complexă {#using-code-for-complex-mapping}
 
-### Exemplu: Transformați datele în timpul copierii
+### Exemplu: Transformați datele în timpul copierii {#example-transform-data-during-copy}
 
 **Obiectiv**: Copiați și formatați numărul de telefon de la persoană în oportunitate.
 
@@ -148,27 +148,27 @@ export const main = async (params) => {
 };
 ```
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Evitați buclele
+### Evitați buclele {#avoid-loops}
 
 * Nu creați fluxuri de lucru care se declanșează reciproc la nesfârșit
 * Folosiți condiții specifice pe câmpuri
 * Adăugați verificări pentru a vedea dacă valoarea chiar s-a schimbat
 
-### Gestionați datele lipsă
+### Gestionați datele lipsă {#handle-missing-data}
 
 * Verificați întotdeauna dacă înregistrarea sursă există înainte de copiere
 * Furnizați valori implicite pentru câmpurile opționale
 * Folosiți filtre pentru a omite atunci când câmpul sursă este gol
 
-### Performanță
+### Performanță {#performance}
 
 * Grupați actualizările când copiați către multe înregistrări
 * Utilizați fluxuri de lucru programate pentru operațiuni de sincronizare în masă
 * Luați în considerare utilizarea Iterator pentru actualizări multiple ale înregistrărilor
 
-## Conexe
+## Conexe {#related}
 
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)

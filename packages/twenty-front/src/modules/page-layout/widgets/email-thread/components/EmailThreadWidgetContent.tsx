@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { CustomResolverFetchMoreLoader } from '@/activities/components/CustomResolverFetchMoreLoader';
 import { EmailThreadMessage } from '@/activities/emails/components/EmailThreadMessage';
 import { useComposerDraft } from '@/activities/emails/hooks/useComposerDraft';
+import { useForwardEmailCommandMenuItem } from '@/activities/emails/hooks/useForwardEmailCommandMenuItem';
 import { useReplyContext } from '@/activities/emails/hooks/useReplyContext';
 import { type EmailDraftPrefill } from '@/activities/emails/types/EmailDraftPrefill';
 import { type EmailReplyMode } from '@/activities/emails/types/EmailReplyMode';
@@ -11,6 +12,7 @@ import { emailComposerDraftFamilyState } from '@/activities/emails/states/emailC
 import { getEmailDraftPrefillFromMessage } from '@/activities/emails/utils/getEmailDraftPrefillFromMessage';
 import { WidgetRelationsHeader } from '@/page-layout/widgets/components/WidgetRelationsHeader';
 import { EmailThreadComposer } from '@/page-layout/widgets/email-thread/components/EmailThreadComposer';
+import { EmailThreadComposerCommandMenuItemsEffect } from '@/page-layout/widgets/email-thread/components/EmailThreadComposerCommandMenuItemsEffect';
 import { EmailThreadIntermediaryMessages } from '@/page-layout/widgets/email-thread/components/EmailThreadIntermediaryMessages';
 import { getAppReplyTarget } from '@/activities/emails/utils/getAppReplyTarget';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -92,6 +94,16 @@ export const EmailThreadWidgetContent = ({
 
   const canReply = isDefined(replyContext) && !replyContext.loading;
 
+  const forwardCommandMenuItem = useForwardEmailCommandMenuItem({
+    messages,
+    threadConnectedAccountId: canReply ? replyContext.connectedAccountId : null,
+  });
+
+  const forwardOnlyCommandMenuItems = useMemo(
+    () => (isDefined(forwardCommandMenuItem) ? [forwardCommandMenuItem] : []),
+    [forwardCommandMenuItem],
+  );
+
   const appReplyTarget = getAppReplyTarget({
     replyContext,
     messageChannelId,
@@ -146,7 +158,7 @@ export const EmailThreadWidgetContent = ({
           onLastRowVisible={onFetchMoreMessages}
         />
       </StyledWidgetScrollContainer>
-      {canReply && (
+      {canReply ? (
         <EmailThreadComposer
           key={`${draftPrefill?.messageId ?? targetRecord.id}-${replyMode}`}
           replyContext={replyContext}
@@ -159,7 +171,15 @@ export const EmailThreadWidgetContent = ({
           draftPrefill={draftPrefill}
           draftKey={isDefined(draftPrefill) ? undefined : emailComposerDraftKey}
           appReplyTarget={appReplyTarget}
+          forwardCommandMenuItem={forwardCommandMenuItem}
         />
+      ) : (
+        isDefined(forwardCommandMenuItem) && (
+          <EmailThreadComposerCommandMenuItemsEffect
+            commandMenuItems={forwardOnlyCommandMenuItems}
+            isInSidePanel={isInSidePanel}
+          />
+        )
       )}
     </StyledWidgetContentContainer>
   );

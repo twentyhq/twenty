@@ -46,6 +46,7 @@ import {
   type EventManifest,
   type FieldManifest,
   type FrontComponentManifest,
+  type InboxChannelManifest,
   type IndexManifest,
   type ValidationRuleManifest,
   type LogicFunctionManifest,
@@ -55,6 +56,7 @@ import {
   type PageLayoutManifest,
   type PageLayoutTabManifest,
   type PermissionFlagManifest,
+  type PermissionsApprovalLogicFunctionApplicationManifest,
   type PostInstallLogicFunctionApplicationManifest,
   type PreInstallLogicFunctionApplicationManifest,
   type UninstallLogicFunctionApplicationManifest,
@@ -125,6 +127,7 @@ export const buildManifest = async (
   const messagingProviders: MessagingProviderManifest[] = [];
   const mcpServers: McpServerManifest[] = [];
   const relatedRecordPaths: RelatedRecordPathManifest[] = [];
+  const inboxChannels: InboxChannelManifest[] = [];
   const events: EventManifest[] = [];
   const logicFunctions: LogicFunctionManifest[] = [];
   const frontComponents: FrontComponentManifest[] = [];
@@ -144,6 +147,8 @@ export const buildManifest = async (
     [];
   const uninstallLogicFunctions: UninstallLogicFunctionApplicationManifest[] =
     [];
+  const permissionsApprovalLogicFunctions: PermissionsApprovalLogicFunctionApplicationManifest[] =
+    [];
   const healthCheckLogicFunctions: HealthCheckLogicFunctionApplicationManifest[] =
     [];
   const settingsFrontComponentUniversalIdentifiers: string[] = [];
@@ -162,6 +167,7 @@ export const buildManifest = async (
   const messagingProvidersFilePaths: string[] = [];
   const mcpServersFilePaths: string[] = [];
   const relatedRecordPathsFilePaths: string[] = [];
+  const inboxChannelsFilePaths: string[] = [];
   const eventsFilePaths: string[] = [];
   const logicFunctionsFilePaths: string[] = [];
   const frontComponentsFilePaths: string[] = [];
@@ -346,6 +352,17 @@ export const buildManifest = async (
         relatedRecordPathsFilePaths.push(relativePath);
         break;
       }
+      case 'inboxChannels': {
+        const extract = await extractManifestFromFile<InboxChannelManifest>({
+          appPath,
+          filePath,
+        });
+        inboxChannels.push(extract.config);
+        errors.push(...extract.errors);
+        warnings.push(...(extract.warnings ?? []));
+        inboxChannelsFilePaths.push(relativePath);
+        break;
+      }
       case 'events': {
         const extract = await extractManifestFromFile<EventManifest>({
           appPath,
@@ -417,6 +434,12 @@ export const buildManifest = async (
 
         if (targetFunctionName === 'defineUninstallLogicFunction') {
           uninstallLogicFunctions.push({
+            universalIdentifier: extract.config.universalIdentifier,
+          });
+        }
+
+        if (targetFunctionName === 'definePermissionsApprovalLogicFunction') {
+          permissionsApprovalLogicFunctions.push({
             universalIdentifier: extract.config.universalIdentifier,
           });
         }
@@ -678,6 +701,12 @@ export const buildManifest = async (
     errors.push('Only one uninstall logic function is allowed per application');
   }
 
+  if (permissionsApprovalLogicFunctions.length > 1) {
+    errors.push(
+      'Only one permissions approval logic function is allowed per application',
+    );
+  }
+
   if (healthCheckLogicFunctions.length > 1) {
     errors.push('Only one health check is allowed per application');
   }
@@ -761,6 +790,12 @@ export const buildManifest = async (
             ...(uninstallLogicFunctions.length >= 1
               ? { uninstallLogicFunction: uninstallLogicFunctions[0] }
               : {}),
+            ...(permissionsApprovalLogicFunctions.length >= 1
+              ? {
+                  permissionsApprovalLogicFunction:
+                    permissionsApprovalLogicFunctions[0],
+                }
+              : {}),
             ...(isDefined(healthCheckLogicFunction)
               ? { healthCheckLogicFunction }
               : {}),
@@ -819,6 +854,7 @@ export const buildManifest = async (
         settingsMenuItems: settingsMenuItems.sort(byId),
         validationRules: validationRules.sort(byId),
         relatedRecordPaths: relatedRecordPaths.sort(byId),
+        inboxChannels: inboxChannels.sort(byId),
       };
 
   const entityFilePaths: EntityFilePaths = {
@@ -836,6 +872,7 @@ export const buildManifest = async (
     messagingProviders: messagingProvidersFilePaths,
     mcpServers: mcpServersFilePaths,
     relatedRecordPaths: relatedRecordPathsFilePaths,
+    inboxChannels: inboxChannelsFilePaths,
     events: eventsFilePaths,
     logicFunctions: logicFunctionsFilePaths,
     frontComponents: frontComponentsFilePaths,

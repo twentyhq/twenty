@@ -8,6 +8,8 @@ import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiC
 import { type AiChatPrepromptMode } from '@/ai-chat/types/AiChatPrepromptMode';
 import { useWorkspaceAiModelTiers } from '@/ai/hooks/useWorkspaceAiModelTiers';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
+import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
+import { hasAiChatComposerLocalFileWithStatus } from '@/ai-chat/composer/utils/hasAiChatComposerLocalFileWithStatus';
 import { aiChatRequiredThreadListenersState } from '@/ai-chat/states/aiChatRequiredThreadListenersState';
 import { aiChatUserSelectedModelTierState } from '@/ai-chat/states/aiChatUserSelectedModelTierState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -77,14 +79,30 @@ export const useOpenAskAiPageWithPreprompt = () => {
             (uploadedFile) => !uploadedFiles.includes(uploadedFile),
           ),
       );
+      store.set(
+        aiChatComposerLocalFilesFamilyState.atomFamily({
+          threadId: newAiChatThreadId,
+        }),
+        (previousLocalFiles) =>
+          previousLocalFiles.filter(
+            (localFile) => !files.includes(localFile.file),
+          ),
+      );
 
       return null;
     }
 
+    const hasFailedUpload = hasAiChatComposerLocalFileWithStatus({
+      store,
+      threadId: newAiChatThreadId,
+      status: 'failed',
+    });
+
     await applyAiChatPreprompt({
       threadId: newAiChatThreadId,
       serializedDocument,
-      mode: isNonEmptyArray(uploadedFiles) ? mode : 'PREFILL',
+      mode:
+        isNonEmptyArray(uploadedFiles) && !hasFailedUpload ? mode : 'PREFILL',
     });
 
     return newAiChatThreadId;

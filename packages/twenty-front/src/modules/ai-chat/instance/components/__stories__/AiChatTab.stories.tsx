@@ -6,7 +6,6 @@ import { graphql, HttpResponse } from 'msw';
 import { Suspense, useEffect, useState } from 'react';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ThemeProvider } from 'twenty-ui/theme';
 
@@ -18,6 +17,7 @@ import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatCompo
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
+import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusFamilyState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
@@ -102,19 +102,10 @@ const newChatParameters = {
 
 const expectNewChatWelcome = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
-  const heading = await canvas.findByRole('heading', {
-    name: 'How can I help you?',
-  });
+  const heading = await canvas.findByRole('heading', { name: 'Ada' });
 
   await expect(heading).toBeVisible();
-
-  const avatar = heading.previousElementSibling;
-
-  assertIsDefinedOrThrow(avatar);
-
-  const avatarStyle = getComputedStyle(avatar);
-
-  await expect(avatarStyle.width).toBe(avatarStyle.height);
+  await expect(canvas.getByText('Your AI assistant')).toBeVisible();
 
   await expect(
     canvas.getByRole('button', { name: 'Create a workflow' }),
@@ -246,12 +237,14 @@ export const InboxNewChat: Story = {
       ),
     );
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(
-      await focusRecipientRemoval({ recipients, label: 'Jane Doe' }),
-    );
+    await expect(addRecipients).toHaveFocus();
+    await userEvent.keyboard('{Backspace}');
+    await expect(within(recipients).getByText('Jane Doe')).toBeVisible();
+    await userEvent.keyboard('{Backspace}');
     await expect(
       within(recipients).queryByText('Jane Doe'),
     ).not.toBeInTheDocument();
+    await expect(within(recipients).getByText('Ada')).toBeVisible();
     await expect(addRecipients).toHaveValue('');
     const isSendingMessageAtom =
       aiChatThreadReplyIsSendingFamilyState.atomFamily({
@@ -281,6 +274,54 @@ export const InboxNewChatDark: Story = {
     </ThemeProvider>
   ),
   play: FullPageNewChat.play,
+};
+
+export const InboxNewDirectMessage: Story = {
+  ...FullPageNewChat,
+  beforeEach: () => {
+    initializeNewAiChatStory({ isInboxEnabled: true });
+
+    const threadId = jotaiStore.get(newAiChatThreadIdState.atom);
+
+    jotaiStore.set(
+      aiChatComposerNewThreadRecipientsFamilyState.atomFamily(threadId),
+      {
+        channelId: null,
+        isAssistantParticipant: false,
+        recipientWorkspaceMemberIds: [],
+      },
+    );
+    jotaiStore.set(
+      aiChatNewThreadRecipientFieldShouldFocusFamilyState.atomFamily({
+        threadId,
+      }),
+      true,
+    );
+  },
+  parameters: {
+    ...newChatParameters,
+    container: { width: 660, height: 784 },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const recipients = await canvas.findByRole('group', { name: 'Recipients' });
+    const addRecipients = within(recipients).getByRole('combobox', {
+      name: 'Add people or a channel',
+    });
+
+    await waitFor(() => expect(addRecipients).toHaveFocus());
+    await expect(
+      await body.findByRole('listbox', { name: 'Select recipients' }),
+    ).toBeVisible();
+    await expect(
+      jotaiStore.get(
+        aiChatNewThreadRecipientFieldShouldFocusFamilyState.atomFamily({
+          threadId: jotaiStore.get(newAiChatThreadIdState.atom),
+        }),
+      ),
+    ).toBe(false);
+  },
 };
 
 export const NewChatSuggestedPrompt: Story = {

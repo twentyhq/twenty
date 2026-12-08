@@ -2,14 +2,14 @@ import { Children, isValidElement, type ReactNode } from 'react';
 
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
+import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 
-const containsRouteContextStoreProvider = (node: ReactNode): boolean =>
+const containsRouteContextStoreEffects = (node: ReactNode): boolean =>
   Children.toArray(node).some(
     (child) =>
       isValidElement(child) &&
-      (child.type === RouteContextStoreProvider ||
-        containsRouteContextStoreProvider(
+      (child.type === RouteContextStoreEffects ||
+        containsRouteContextStoreEffects(
           (child.props as { children?: ReactNode }).children,
         )),
   );
@@ -28,7 +28,7 @@ const routeObjects: WorkspaceRouteObject[] = [
 ];
 
 describe('getWorkspaceRouteObjectsForSurface', () => {
-  it('leaves main-surface route elements without a route context store provider', () => {
+  it('leaves main-surface route elements without route context store effects', () => {
     const mainRouteObjects = getWorkspaceRouteObjectsForSurface(
       routeObjects,
       'main',
@@ -37,12 +37,12 @@ describe('getWorkspaceRouteObjectsForSurface', () => {
     expect(mainRouteObjects).toHaveLength(2);
     expect(
       mainRouteObjects.some((routeObject) =>
-        containsRouteContextStoreProvider(routeObject.element),
+        containsRouteContextStoreEffects(routeObject.element),
       ),
     ).toBe(false);
   });
 
-  it('wraps side-panel route elements with a route context store provider', () => {
+  it('wraps side-panel route elements with route context store effects', () => {
     const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface(
       routeObjects,
       'side-panel',
@@ -51,7 +51,7 @@ describe('getWorkspaceRouteObjectsForSurface', () => {
     expect(sidePanelRouteObjects).toHaveLength(2);
     expect(
       sidePanelRouteObjects.every((routeObject) =>
-        containsRouteContextStoreProvider(routeObject.element),
+        containsRouteContextStoreEffects(routeObject.element),
       ),
     ).toBe(true);
   });

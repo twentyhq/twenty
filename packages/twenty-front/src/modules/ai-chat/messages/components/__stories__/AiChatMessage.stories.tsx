@@ -432,6 +432,47 @@ const mockTeammateMessage: ExtendedUIMessage = {
   },
 };
 
+const mockRequestsAnsweredByTeammate: ExtendedUIMessage = {
+  id: 'msg-requests-answered-by-teammate',
+  role: 'assistant',
+  parts: [
+    {
+      type: 'tool-ask_question',
+      toolCallId: 'tool-ask-question-teammate',
+      input: ONBOARDING_OWNER_QUESTION,
+      output: {
+        success: true,
+        result: {
+          question: ONBOARDING_OWNER_QUESTION,
+          status: 'answered',
+          answer: { selectedOptionIndices: [1] },
+          decidedByWorkspaceMemberId: mockTeammate.id,
+        },
+      },
+      state: 'output-available',
+    },
+    {
+      type: 'tool-request_form',
+      toolCallId: 'tool-request-form-teammate',
+      input: {
+        fields: [{ name: 'summary', label: 'Summary', type: 'TEXT' }],
+      },
+      output: {
+        success: true,
+        result: {
+          status: 'answered',
+          values: { summary: 'Pipeline import first, SSO the week after.' },
+          decidedByWorkspaceMemberId: mockTeammate.id,
+        },
+      },
+      state: 'output-available',
+    },
+  ],
+  metadata: {
+    createdAt: MOCKED_DATE,
+  },
+};
+
 const mockFormerMemberMessage: ExtendedUIMessage = {
   ...mockTeammateMessage,
   id: 'msg-former-member',
@@ -588,6 +629,7 @@ const allMockMessages = [
   mockAnsweredForm,
   mockAnsweredQuestion,
   mockApprovedToolCall,
+  mockRequestsAnsweredByTeammate,
   mockTeammateMessage,
   mockFormerMemberMessage,
   mockUnknownSenderMessage,
@@ -955,7 +997,7 @@ export const AnsweredQuestionExpanded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const row = await canvas.findByRole('button', {
-      name: 'Who should own the Linear onboarding?',
+      name: 'Question answered: Who should own the Linear onboarding?',
     });
 
     await expect(row).toHaveAttribute('aria-expanded', 'false');
@@ -963,6 +1005,22 @@ export const AnsweredQuestionExpanded: Story = {
 
     await expect(await canvas.findByText('Jony')).toBeVisible();
     await expect(canvas.getByLabelText('Selected')).toBeVisible();
+  },
+};
+
+export const RequestsAnsweredByTeammate: Story = {
+  render: () => <AiChatMessage messageId={mockRequestsAnsweredByTeammate.id} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByRole('button', {
+        name: 'Question answered by Marco Rossi: Who should own the Linear onboarding?',
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Form filled in by Marco Rossi' }),
+    ).toBeVisible();
   },
 };
 
@@ -1483,7 +1541,7 @@ export const UserMessageWithImage: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      await canvas.findByRole('img', { name: 'dashboard.png' }),
+      await canvas.findByRole('button', { name: 'dashboard.png' }),
     ).toBeVisible();
     await expect(canvas.getByText('brief.pdf')).toBeVisible();
   },
@@ -1547,15 +1605,13 @@ export const UserMessageWithManyImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(
-      await canvas.findByRole('button', { name: 'Show 3 more images' }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole('button', { name: 'photo-3.png' }),
-    ).toBeVisible();
-    await expect(
-      canvas.queryByRole('button', { name: 'photo-5.png' }),
-    ).not.toBeInTheDocument();
+    for (const photoNumber of [1, 2, 3, 4, 5, 6]) {
+      await expect(
+        await canvas.findByRole('button', {
+          name: `photo-${photoNumber}.png`,
+        }),
+      ).toBeVisible();
+    }
   },
 };
 
@@ -1652,13 +1708,15 @@ export const MessagesWithImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    for (const [text, lastImageName] of [
-      ['Portrait screenshot from the mobile app', 'portrait.png'],
-      ['Landscape', 'landscape.png'],
-      ['Small logo for the company record', 'small.png'],
-      ['Two', 'second.png'],
+    for (const [text, lastImageName, lastImageRole] of [
+      ['Portrait screenshot from the mobile app', 'portrait.png', 'img'],
+      ['Landscape', 'landscape.png', 'img'],
+      ['Small logo for the company record', 'small.png', 'img'],
+      ['Two', 'second.png', 'button'],
     ]) {
-      const image = await canvas.findByRole('img', { name: lastImageName });
+      const image = await canvas.findByRole(lastImageRole, {
+        name: lastImageName,
+      });
 
       await expect(image).toBeVisible();
 
