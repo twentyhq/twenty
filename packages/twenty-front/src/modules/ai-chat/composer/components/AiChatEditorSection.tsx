@@ -10,6 +10,8 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
 import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
+import { AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE } from '@/ai-chat/constants/AiChatComposerOverlapCssVariable';
+import { publishAiChatComposerOverlap } from '@/ai-chat/composer/utils/publishAiChatComposerOverlap';
 import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
@@ -51,6 +53,17 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
 }>`
   align-items: flex-end;
   background: ${themeCssVariables.background.primary};
+
+  &[data-floating] {
+    background: transparent;
+    margin-top: calc(-1 * var(${AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE}, 0px));
+    pointer-events: none;
+    z-index: 1;
+
+    > * {
+      pointer-events: auto;
+    }
+  }
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -72,6 +85,12 @@ const StyledViewOnlyRow = styled.div`
 `;
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
+  background:
+    linear-gradient(
+      ${themeCssVariables.background.transparent.lighter},
+      ${themeCssVariables.background.transparent.lighter}
+    ),
+    ${themeCssVariables.background.primary};
   box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
   min-height: ${({ isMobile }) =>
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
@@ -80,7 +99,20 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
 const StyledComposerStack = styled.div`
   display: flex;
   flex-direction: column;
+  position: relative;
   width: 100%;
+  z-index: 0;
+
+  [data-floating] > &::after {
+    background: ${themeCssVariables.background.primary};
+    bottom: calc(-1 * ${AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK});
+    content: '';
+    inset-inline: 0;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    z-index: -1;
+  }
 `;
 
 const StyledEditorWrapper = styled.div<{ isMobile: boolean }>`
@@ -200,6 +232,8 @@ const EditableAiChatEditorSection = () => {
       )}
 
       <StyledInputArea
+        ref={aiChatHasMessage ? publishAiChatComposerOverlap : undefined}
+        data-floating={aiChatHasMessage || undefined}
         isMobile={isMobile}
         hasPageContentInset={hasPageContentInset}
       >

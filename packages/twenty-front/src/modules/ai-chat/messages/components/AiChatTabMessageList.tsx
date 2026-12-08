@@ -5,6 +5,7 @@ import { MarkdownLoadingSkeleton } from '@/ai-chat/message-content/components/La
 import { StyledAiChatContentContainer } from '@/ai-chat/components/StyledAiChatContentContainer';
 import { AiChatErrorUnderMessageList } from '@/ai-chat/messages/components/AiChatErrorUnderMessageList';
 import { AiChatLastMessageWithStreamingState } from '@/ai-chat/messages/components/AiChatLastMessageWithStreamingState';
+import { AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE } from '@/ai-chat/constants/AiChatComposerOverlapCssVariable';
 import { CHAT_MESSAGE_LIST_GAP } from '@/chat/constants/ChatMessageListGap';
 import { AiChatNonLastMessageIdsList } from '@/ai-chat/messages/components/AiChatNonLastMessageIdsList';
 import { AiChatPendingResponseIndicator } from '@/ai-chat/messages/components/AiChatPendingResponseIndicator';
@@ -60,6 +61,16 @@ const StyledMessageListContent = styled(StyledAiChatContentContainer)<{
     hasPageContentInset
       ? `${themeCssVariables.spacing[4]} ${AI_CHAT_PAGE_CONTENT_INLINE_PADDING}`
       : themeCssVariables.spacing[4]};
+  padding-bottom: calc(
+    ${themeCssVariables.spacing[4]} +
+      var(${AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE}, 0px)
+  );
+`;
+
+const StyledScrollToBottomButtonArea = styled.div`
+  inset: 0 0 var(${AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE}, 0px) 0;
+  pointer-events: none;
+  position: absolute;
 `;
 
 export const AiChatTabMessageList = () => {
@@ -158,7 +169,9 @@ export const AiChatTabMessageList = () => {
               <AiChatThreadStatusNotice />
             </StyledMessageListContent>
           </ScrollWrapper>
-          <AiChatScrollToBottomButton />
+          <StyledScrollToBottomButtonArea>
+            <AiChatScrollToBottomButton />
+          </StyledScrollToBottomButtonArea>
         </StyledScrollWrapperContainer>
       </Suspense>
     </ScrollWrapperComponentInstanceContext.Provider>
