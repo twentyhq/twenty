@@ -68,8 +68,6 @@ const VisualMeasure = styled.div`
   }
 `;
 
-// What a page's own visual is drawn from: the step in view and, while the
-// stepper scrolls (md and up), how far the reader is through it.
 export type HomeStepperVisualState = {
   activeStepIndex: number;
   localProgress: number | undefined;
@@ -77,7 +75,6 @@ export type HomeStepperVisualState = {
 
 type HomeStepperProps = {
   anchorId?: string;
-  // Another page's visual in the same frame; the home's Lottie by default.
   renderVisual?: (state: HomeStepperVisualState) => ReactNode;
   steps?: readonly StepperStep[];
 };
@@ -123,7 +120,7 @@ export function HomeStepper({
         <VisualColumn>
           <VisualMeasure>
             <HomeStepperVisualFrame>
-              {renderVisual === undefined ? (
+              {!isDefined(renderVisual) ? (
                 <HomeStepperLottie scrollProgress={visualScrollProgress} />
               ) : (
                 renderVisual({

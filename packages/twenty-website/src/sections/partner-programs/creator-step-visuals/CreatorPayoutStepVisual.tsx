@@ -50,7 +50,9 @@ for (const referral of REFERRALS) {
 }
 
 const EARNINGS_CURVE = chartPoints.reduce((path, point, index) => {
-  if (index === 0) return `M${point.x} ${point.y}`;
+  if (index === 0) {
+    return `M${point.x} ${point.y}`;
+  }
   const start = chartPoints[index - 1];
   const third = (point.x - start.x) / 3;
   return `${path} C${start.x + third} ${start.y} ${point.x - third} ${point.y} ${point.x} ${point.y}`;
@@ -58,7 +60,9 @@ const EARNINGS_CURVE = chartPoints.reduce((path, point, index) => {
 
 function getCurveHeight(x: number) {
   const endIndex = chartPoints.findIndex((point) => point.x >= x);
-  if (endIndex <= 0) return chartPoints[0].y;
+  if (endIndex <= 0) {
+    return chartPoints[0].y;
+  }
   const start = chartPoints[endIndex - 1];
   const end = chartPoints[endIndex];
   const t = (x - start.x) / (end.x - start.x);

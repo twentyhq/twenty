@@ -7,8 +7,6 @@ type CreatorAudience = {
   model: 'megaphone' | 'speech-bubbles' | 'pocket-compass' | 'code-keycap';
 };
 
-// Same audiences and strings as sections/affiliate-program.
-// One 3D model per audience.
 export const CREATOR_AUDIENCES: readonly CreatorAudience[] = [
   {
     title: msg`Content creators`,

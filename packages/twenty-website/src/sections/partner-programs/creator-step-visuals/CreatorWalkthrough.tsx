@@ -1,5 +1,7 @@
 'use client';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { useLingui } from '@lingui/react';
 import { msg } from '@lingui/core/macro';
 import { styled } from '@linaria/react';
@@ -129,14 +131,14 @@ function Scene({ active, progress, stepOffset = 0 }: CreatorWalkthroughProps) {
   const { i18n } = useLingui();
   const reduced = usePrefersReducedMotion();
   const autoplay = useStepAutoplayTime(
-    active && progress === undefined && !reduced,
+    active && !isDefined(progress) && !reduced,
     STEP_MS,
   );
   const swipeStart = stepOffset === 0 ? 0 : stepOffset - 1 + SWIPE_END;
   const end = stepOffset + SWIPE_END;
   const position = reduced
     ? end
-    : progress === undefined
+    : !isDefined(progress)
       ? swipeStart + ((end - swipeStart) * autoplay) / STEP_MS
       : stepOffset + progress;
   const newsletterExpandedAt = 1.05;
@@ -187,7 +189,7 @@ function Scene({ active, progress, stepOffset = 0 }: CreatorWalkthroughProps) {
 export function CreatorWalkthrough(props: CreatorWalkthroughProps) {
   return (
     <Scene
-      key={props.progress === undefined ? props.stepOffset : 'scroll'}
+      key={!isDefined(props.progress) ? props.stepOffset : 'scroll'}
       {...props}
     />
   );

@@ -33,8 +33,6 @@ const List = styled.ul`
   }
 `;
 
-// The /partners services recipe (itself the home cards'): the object on a
-// stage at the top, the text under it, outlined on white.
 const Item = styled.li`
   border: 1px solid ${semanticColor.line};
   border-radius: ${radius(2)};

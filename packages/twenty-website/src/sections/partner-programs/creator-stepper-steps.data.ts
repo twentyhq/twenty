@@ -4,7 +4,6 @@ import { CreatorWalkthrough } from './creator-step-visuals/CreatorWalkthrough';
 
 import { type ProgramStepperStep } from './program-stepper-step';
 
-// The home stepper's form: a heading with its accent, one line under it.
 export const CREATOR_STEPPER_STEPS: readonly ProgramStepperStep[] = [
   {
     heading: msg`Apply to *the program*`,

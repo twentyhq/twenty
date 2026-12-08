@@ -83,8 +83,7 @@ const PUBLIC_SVG_BRAND_FILES = new Set([
   // The halftone studio's default image input: fetched at runtime as an
   // <img> and fed through the halftone shader, not rendered as an icon glyph.
   'public/images/shared/halftone/twenty-logo.svg',
-  // The creator payout visual's made-up referred teams: mock brand marks in
-  // their own colours, loaded as <img> like real company logos.
+  // Mock brand marks of the creator payout visual's made-up teams.
   'public/images/partners/creator-referrals/aperture.svg',
   'public/images/partners/creator-referrals/archway.svg',
   'public/images/partners/creator-referrals/daybreak.svg',
