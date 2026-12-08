@@ -18,8 +18,8 @@ import {
 
 type SettingsApplicationPendingPermissionsSectionProps = {
   applicationId: string;
-  version?: string | null;
-  pendingPermissions?: ApplicationPendingPermissions | null;
+  version: string;
+  pendingPermissions: ApplicationPendingPermissions;
 };
 
 const StyledPermissionList = styled.ul`
@@ -49,10 +49,6 @@ export const SettingsApplicationPendingPermissionsSection = ({
     ApproveApplicationPendingPermissionsDocument,
   );
 
-  if (!isDefined(pendingPermissions)) {
-    return null;
-  }
-
   const permissionItems = buildPermissionSummaryFromRoleManifest(
     pendingPermissions,
     {
@@ -66,10 +62,6 @@ export const SettingsApplicationPendingPermissionsSection = ({
   );
 
   const handleApprove = async () => {
-    if (!isDefined(version)) {
-      return;
-    }
-
     try {
       await approvePendingPermissions({
         variables: { applicationId, applicationVersion: version },
@@ -89,9 +81,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
 
   const canApprove = canManageApplications && canManageRoles;
 
-  const title = isDefined(version)
-    ? t`Version ${version} asks for more access`
-    : t`This version asks for more access`;
+  const title = t`Version ${version} asks for more access`;
 
   return (
     <Callout
@@ -124,7 +114,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
             type="button"
             startIcon={<IconCheck />}
             onClick={handleApprove}
-            disabled={isApproving || !isDefined(version)}
+            disabled={isApproving}
           >{t`Approve`}</Callout.Action>
         ) : undefined
       }

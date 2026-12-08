@@ -219,13 +219,15 @@ export const SettingsApplicationDetailGeneralTab = ({
         />
       </Section.Root>
       {healthCheckBanner}
-      {isApplicationGrantApprovalEnabled && (
-        <SettingsApplicationPendingPermissionsSection
-          applicationId={application.id}
-          version={application.version}
-          pendingPermissions={application.pendingPermissions}
-        />
-      )}
+      {isApplicationGrantApprovalEnabled &&
+        isDefined(application.version) &&
+        isDefined(application.pendingPermissions) && (
+          <SettingsApplicationPendingPermissionsSection
+            applicationId={application.id}
+            version={application.version}
+            pendingPermissions={application.pendingPermissions}
+          />
+        )}
       {isNonEmptyArray(configurationLinks) && (
         <SettingsApplicationConfigurationSection
           applicationName={displayName}
