@@ -1,0 +1,143 @@
+import { once } from 'node:events';
+import { connect } from 'node:net';
+import { connect as connectTls } from 'node:tls';
+
+import { MAX_ALLOWED_OUTBOUND_HOSTS } from 'twenty-shared/constants';
+import { describe, expect, it } from 'vitest';
+
+import { drainEgressProxyServer } from '../utils/drain-egress-proxy-server';
+import {
+  ALLOWED_HOST,
+  RUN_IDENTITY,
+  sendClientHelloUntilClosed,
+  startEgressProxy,
+} from './utils/start-egress-proxy';
+
+describe('Egress proxy lets runs reach their declared hosts (integration)', () => {
+  it('tunnels a declared host to its checked address and logs the run', async () => {
+    const {
+      sendConnect,
+      signToken,
+      upstreamPort,
+      upstreamReceivedData,
+      logEvents,
+    } = await startEgressProxy();
+
+    const { statusCode, socket } = await sendConnect({
+      token: await signToken(),
+    });
+
+    expect(statusCode).toBe(200);
+
+    await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
+
+    expect(upstreamReceivedData[0]?.[0]).toBe(0x16);
+    expect(logEvents).toEqual([
+      {
+        event: 'opened',
+        ...RUN_IDENTITY,
+        host: ALLOWED_HOST,
+        port: upstreamPort,
+        address: '127.0.0.1',
+      },
+      expect.objectContaining({
+        event: 'closed',
+        ...RUN_IDENTITY,
+        host: ALLOWED_HOST,
+        port: upstreamPort,
+        address: '127.0.0.1',
+        closeReason: 'ended',
+      }),
+    ]);
+  });
+
+  it('accepts a token carrying the longest host list an app can declare', async () => {
+    const { sendConnect, signToken } = await startEgressProxy();
+    const longHosts = Array.from(
+      { length: MAX_ALLOWED_OUTBOUND_HOSTS },
+      (_, index) =>
+        `${index}${'a'.repeat(60)}.${'b'.repeat(60)}.${'c'.repeat(60)}.${'d'.repeat(60)}.test`,
+    );
+
+    const { statusCode, socket } = await sendConnect({
+      token: await signToken({
+        allowedOutboundHosts: [ALLOWED_HOST, ...longHosts],
+      }),
+    });
+
+    socket.destroy();
+
+    expect(statusCode).toBe(200);
+  });
+
+  it('closes a tunnel when its token expires', async () => {
+    const { sendConnect, signToken, logEvents } = await startEgressProxy({
+      isUpstreamKeptOpen: true,
+    });
+
+    const { socket } = await sendConnect({
+      token: await signToken({ exp: Math.floor(Date.now() / 1_000) + 1 }),
+    });
+
+    await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
+
+    expect(logEvents.at(-1)).toEqual(
+      expect.objectContaining({
+        event: 'closed',
+        closeReason: 'token-expired',
+      }),
+    );
+  });
+
+  it('closes a tunnel that stays idle', async () => {
+    const { sendConnect, signToken, logEvents } = await startEgressProxy({
+      isUpstreamKeptOpen: true,
+      idleTimeoutMs: 50,
+    });
+
+    const { socket } = await sendConnect({ token: await signToken() });
+
+    await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
+
+    expect(logEvents.at(-1)).toEqual(
+      expect.objectContaining({ event: 'closed', closeReason: 'idle' }),
+    );
+  });
+
+  it('stops accepting connections on drain but lets open tunnels finish', async () => {
+    const { sendConnect, signToken, proxyServer, proxyPort } =
+      await startEgressProxy({ isUpstreamKeptOpen: true });
+
+    const { socket } = await sendConnect({ token: await signToken() });
+    const tlsSocket = connectTls({ socket, servername: ALLOWED_HOST });
+
+    tlsSocket.on('error', () => tlsSocket.destroy());
+
+    let isDrained = false;
+    const drained = drainEgressProxyServer({
+      server: proxyServer,
+      gracePeriodMs: 60_000,
+    }).then(() => {
+      isDrained = true;
+    });
+
+    const newConnection = connect({ host: '127.0.0.1', port: proxyPort });
+    const [newConnectionError] = await once(newConnection, 'error');
+
+    expect(newConnectionError).toMatchObject({ code: 'ECONNREFUSED' });
+    expect(isDrained).toBe(false);
+
+    socket.destroy();
+    await drained;
+
+    expect(isDrained).toBe(true);
+  });
+
+  it('answers health checks', async () => {
+    const { proxyPort } = await startEgressProxy();
+
+    const response = await fetch(`http://127.0.0.1:${proxyPort}/health`);
+
+    expect(response.status).toBe(200);
+  });
+});
