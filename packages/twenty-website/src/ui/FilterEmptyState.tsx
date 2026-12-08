@@ -14,9 +14,6 @@ import {
 
 import { Button } from './Button';
 
-// What a FilterBar's list shows when no item matches: the partners
-// directory's production empty state, worded by the page.
-
 const Wrapper = styled.div`
   align-items: center;
   display: flex;
@@ -43,7 +40,6 @@ const Subtitle = styled.p`
 
 type FilterEmptyStateProps = {
   onClearAll: () => void;
-  // "No partners match your filters".
   title: string;
 };
 

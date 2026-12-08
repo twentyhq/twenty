@@ -16,13 +16,8 @@ import {
   spacing,
 } from '@/tokens';
 
-import { type FilterFacet } from './filter-facet';
+import { type FilterFacet, type FilterToggleTarget } from './filter-facet';
 import { FilterDropdown } from './FilterDropdown';
-
-// One filter for every list on the site (partners, apps): a menu per facet
-// with the result count beside them, then the active values as removable
-// pills with a single "Clear all". A facet with fewer than two values has
-// nothing to filter and is left out; with none left, the bar is not drawn.
 
 const Root = styled.div`
   display: flex;
@@ -125,8 +120,7 @@ type FilterBarProps = {
   ariaLabel: string;
   facets: readonly FilterFacet[];
   onClearAll: () => void;
-  onToggle: (facetKey: string, value: string) => void;
-  // "49 partners", "7 of 49 apps": worded by the page.
+  onToggle: (target: FilterToggleTarget) => void;
   resultCount: string;
 };
 
@@ -157,7 +151,7 @@ export function FilterBar({
             <FilterDropdown
               facet={facet}
               key={facet.key}
-              onToggle={(value) => onToggle(facet.key, value)}
+              onToggle={(value) => onToggle({ facetKey: facet.key, value })}
             />
           ))}
         </Menus>
@@ -170,7 +164,7 @@ export function FilterBar({
               {option.label}
               <RemoveButton
                 aria-label={i18n._(msg`Remove ${option.label} filter`)}
-                onClick={() => onToggle(facetKey, option.value)}
+                onClick={() => onToggle({ facetKey, value: option.value })}
                 type="button"
               >
                 <IconX aria-hidden size={12} strokeWidth={2} />
