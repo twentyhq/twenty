@@ -1,181 +1,310 @@
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { CALL_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/database/commands/upgrade-version-command/2-72/utils/collect-call-standard-universal-identifiers.util';
-import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
+import { appendSuffixWithinIdentifierLength } from 'src/database/commands/upgrade-version-command/2-66/utils/append-suffix-within-identifier-length.util';
+import { getFlatFieldMetadataNameAndColumnNames } from 'src/database/commands/upgrade-version-command/2-66/utils/get-flat-field-metadata-name-and-column-names.util';
+import { renameFlatFieldMetadata } from 'src/database/commands/upgrade-version-command/2-66/utils/rename-flat-field-metadata.util';
+import { resolveAvailableOldNameSuffixes } from 'src/database/commands/upgrade-version-command/2-66/utils/resolve-available-old-name-suffixes.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
+import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { renameRelatedMorphFieldOnObjectNamesUpdate } from 'src/engine/metadata-modules/flat-object-metadata/utils/rename-related-morph-field-on-object-names-update.util';
 
 const MAX_RENAME_ATTEMPTS = 100;
 
-const CALL_OBJECT_NAMES = new Set<string>([
-  'call',
-  'calls',
-  'callParticipant',
-  'callParticipants',
-  'callTarget',
-  'callTargets',
-]);
-
-// callId is the join column of callRecording.call, so a field with that name blocks it too
-const CALL_RELATION_FIELD_DEFINITIONS = [
-  ...['call', 'callId'].map((name) => ({
-    objectUniversalIdentifier:
-      STANDARD_OBJECTS.callRecording.universalIdentifier,
-    universalIdentifier:
-      STANDARD_OBJECTS.callRecording.fields.call.universalIdentifier,
-    name,
-  })),
-  ...(['person', 'company', 'opportunity'] as const).map((objectName) => ({
-    objectUniversalIdentifier: STANDARD_OBJECTS[objectName].universalIdentifier,
-    universalIdentifier:
-      STANDARD_OBJECTS[objectName].fields.callTargets.universalIdentifier,
-    name: 'callTargets',
-  })),
-  ...(['person', 'workspaceMember'] as const).map((objectName) => ({
-    objectUniversalIdentifier: STANDARD_OBJECTS[objectName].universalIdentifier,
-    universalIdentifier:
-      STANDARD_OBJECTS[objectName].fields.callParticipants.universalIdentifier,
-    name: 'callParticipants',
-  })),
-];
-
-const hasJoinColumn = (fieldMetadata: FlatFieldMetadata): boolean =>
-  isMorphOrRelationFlatFieldMetadata(fieldMetadata) &&
-  fieldMetadata.settings?.relationType === RelationType.MANY_TO_ONE;
-
-const findAvailableNameOrThrow = ({
-  baseName,
-  takenNames,
-  shouldReserveJoinColumnName = false,
+const resolveAvailableOldNameSuffixesOrThrow = ({
+  name,
+  isNameSuffixTaken,
 }: {
-  baseName: string;
-  takenNames: Set<string>;
-  shouldReserveJoinColumnName?: boolean;
-}): string => {
-  for (let attempt = 0; attempt < MAX_RENAME_ATTEMPTS; attempt++) {
-    const suffix = attempt === 0 ? 'Old' : `Old${attempt + 1}`;
-    const candidate = `${baseName}${suffix}`;
-    const candidateNames = shouldReserveJoinColumnName
-      ? [
-          candidate,
-          computeMorphOrRelationFieldJoinColumnName({ name: candidate }),
-        ]
-      : [candidate];
+  name: string;
+  isNameSuffixTaken: (nameSuffix: string) => boolean;
+}): ReturnType<typeof resolveAvailableOldNameSuffixes> => {
+  let attemptCount = 0;
 
-    if (candidateNames.every((name) => !takenNames.has(name))) {
-      candidateNames.forEach((name) => takenNames.add(name));
+  return resolveAvailableOldNameSuffixes({
+    isNameSuffixTaken: (nameSuffix) => {
+      attemptCount++;
 
-      return candidate;
-    }
-  }
+      if (attemptCount > MAX_RENAME_ATTEMPTS) {
+        throw new Error(
+          `Could not find an available old name for ${name} after ${MAX_RENAME_ATTEMPTS} attempts`,
+        );
+      }
 
-  throw new Error(
-    `Could not find an available old name for ${baseName} after ${MAX_RENAME_ATTEMPTS} attempts`,
+      return isNameSuffixTaken(nameSuffix);
+    },
+  });
+};
+
+const getOrCreateTakenFieldNames = (
+  takenFieldNamesByObjectUniversalIdentifier: Map<string, Set<string>>,
+  objectUniversalIdentifier: string,
+): Set<string> => {
+  const takenFieldNames =
+    takenFieldNamesByObjectUniversalIdentifier.get(objectUniversalIdentifier) ??
+    new Set<string>();
+
+  takenFieldNamesByObjectUniversalIdentifier.set(
+    objectUniversalIdentifier,
+    takenFieldNames,
   );
+
+  return takenFieldNames;
+};
+
+const buildTakenFieldNamesByObjectUniversalIdentifier = (
+  flatFieldMetadataMaps: Pick<
+    FlatEntityMaps<FlatFieldMetadata>,
+    'byUniversalIdentifier'
+  >,
+): Map<string, Set<string>> => {
+  const takenFieldNamesByObjectUniversalIdentifier = new Map<
+    string,
+    Set<string>
+  >();
+
+  Object.values(flatFieldMetadataMaps.byUniversalIdentifier)
+    .filter(isDefined)
+    .forEach((flatFieldMetadata) =>
+      getFlatFieldMetadataNameAndColumnNames(flatFieldMetadata).forEach(
+        (takenFieldName) =>
+          getOrCreateTakenFieldNames(
+            takenFieldNamesByObjectUniversalIdentifier,
+            flatFieldMetadata.objectMetadataUniversalIdentifier,
+          ).add(takenFieldName),
+      ),
+    );
+
+  return takenFieldNamesByObjectUniversalIdentifier;
 };
 
 export const buildCallObjectCollisionRenameUpdates = ({
   flatObjectMetadataMaps,
+  flatFieldMetadataMaps,
+  flatIndexMaps,
+  callFlatObjectMetadatasToCreate,
   now,
 }: {
-  flatObjectMetadataMaps: Pick<
-    FlatEntityMaps<FlatObjectMetadata>,
-    'byUniversalIdentifier'
-  >;
+  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  flatIndexMaps: FlatEntityMaps<FlatIndexMetadata>;
+  callFlatObjectMetadatasToCreate: Pick<
+    FlatObjectMetadata,
+    'nameSingular' | 'namePlural'
+  >[];
   now: string;
 }): FlatObjectMetadata[] => {
-  const allObjects = Object.values(
+  const flatObjectMetadatas = Object.values(
     flatObjectMetadataMaps.byUniversalIdentifier,
   ).filter(isDefined);
-  const takenNames = new Set(
-    allObjects.flatMap(({ nameSingular, namePlural }) => [
+  const callObjectNames = new Set(
+    callFlatObjectMetadatasToCreate.flatMap(({ nameSingular, namePlural }) => [
       nameSingular,
       namePlural,
     ]),
   );
+  const takenObjectNames = new Set(
+    flatObjectMetadatas.flatMap(({ nameSingular, namePlural }) => [
+      nameSingular,
+      namePlural,
+    ]),
+  );
+  const takenFieldNamesByObjectUniversalIdentifier =
+    buildTakenFieldNamesByObjectUniversalIdentifier(flatFieldMetadataMaps);
 
-  return allObjects
+  return flatObjectMetadatas
     .filter(
-      (objectMetadata) =>
-        !CALL_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.includes(
-          objectMetadata.universalIdentifier,
-        ) &&
-        [objectMetadata.nameSingular, objectMetadata.namePlural].some((name) =>
-          CALL_OBJECT_NAMES.has(name),
-        ),
+      ({ nameSingular, namePlural }) =>
+        callObjectNames.has(nameSingular) || callObjectNames.has(namePlural),
     )
-    .map((objectMetadata) => ({
-      ...objectMetadata,
-      nameSingular: findAvailableNameOrThrow({
-        baseName: objectMetadata.nameSingular,
-        takenNames,
-      }),
-      namePlural: findAvailableNameOrThrow({
-        baseName: objectMetadata.namePlural,
-        takenNames,
-      }),
-      labelSingular: `${objectMetadata.labelSingular} (Old)`,
-      labelPlural: `${objectMetadata.labelPlural} (Old)`,
-      isLabelSyncedWithName: false,
-      updatedAt: now,
-    }));
+    .map((collidingFlatObjectMetadata) => {
+      // Only the colliding name changes: a long singular name would no longer fit
+      // in the system relation names derived from it once suffixed.
+      const suffixCollidingName = (name: string, nameSuffix: string): string =>
+        callObjectNames.has(name)
+          ? appendSuffixWithinIdentifierLength({
+              value: name,
+              suffix: nameSuffix,
+            })
+          : name;
+      const buildSuffixedFlatObjectMetadata = (
+        nameSuffix: string,
+      ): FlatObjectMetadata => ({
+        ...collidingFlatObjectMetadata,
+        nameSingular: suffixCollidingName(
+          collidingFlatObjectMetadata.nameSingular,
+          nameSuffix,
+        ),
+        namePlural: suffixCollidingName(
+          collidingFlatObjectMetadata.namePlural,
+          nameSuffix,
+        ),
+      });
+
+      // The engine renames the system relations pointing to the object along with it
+      const buildEngineRenamedSystemRelationNames = (
+        suffixedFlatObjectMetadata: FlatObjectMetadata,
+      ) =>
+        suffixedFlatObjectMetadata.nameSingular ===
+        collidingFlatObjectMetadata.nameSingular
+          ? []
+          : renameRelatedMorphFieldOnObjectNamesUpdate({
+              fromFlatObjectMetadata: collidingFlatObjectMetadata,
+              toFlatObjectMetadata: suffixedFlatObjectMetadata,
+              flatFieldMetadataMaps,
+              flatObjectMetadataMaps,
+              flatIndexMaps,
+              systemSideEffectMorphFieldsOnly: true,
+            }).morphFlatFieldMetadatasToUpdate.map(
+              ({
+                objectMetadataUniversalIdentifier,
+                name,
+                universalSettings,
+              }) => ({
+                objectMetadataUniversalIdentifier,
+                names: [name, universalSettings.joinColumnName].filter(
+                  isDefined,
+                ),
+              }),
+            );
+
+      const { nameSuffix, labelSuffix } =
+        resolveAvailableOldNameSuffixesOrThrow({
+          name: collidingFlatObjectMetadata.nameSingular,
+          isNameSuffixTaken: (candidateNameSuffix) => {
+            const suffixedFlatObjectMetadata =
+              buildSuffixedFlatObjectMetadata(candidateNameSuffix);
+
+            return (
+              [
+                suffixedFlatObjectMetadata.nameSingular,
+                suffixedFlatObjectMetadata.namePlural,
+              ].some(
+                (name) =>
+                  name !== collidingFlatObjectMetadata.nameSingular &&
+                  name !== collidingFlatObjectMetadata.namePlural &&
+                  takenObjectNames.has(name),
+              ) ||
+              buildEngineRenamedSystemRelationNames(
+                suffixedFlatObjectMetadata,
+              ).some(({ objectMetadataUniversalIdentifier, names }) =>
+                names.some((name) =>
+                  getOrCreateTakenFieldNames(
+                    takenFieldNamesByObjectUniversalIdentifier,
+                    objectMetadataUniversalIdentifier,
+                  ).has(name),
+                ),
+              )
+            );
+          },
+        });
+      const suffixedFlatObjectMetadata =
+        buildSuffixedFlatObjectMetadata(nameSuffix);
+
+      takenObjectNames.add(suffixedFlatObjectMetadata.nameSingular);
+      takenObjectNames.add(suffixedFlatObjectMetadata.namePlural);
+      buildEngineRenamedSystemRelationNames(suffixedFlatObjectMetadata).forEach(
+        ({ objectMetadataUniversalIdentifier, names }) =>
+          names.forEach((name) =>
+            getOrCreateTakenFieldNames(
+              takenFieldNamesByObjectUniversalIdentifier,
+              objectMetadataUniversalIdentifier,
+            ).add(name),
+          ),
+      );
+
+      return {
+        ...suffixedFlatObjectMetadata,
+        labelSingular: appendSuffixWithinIdentifierLength({
+          value: collidingFlatObjectMetadata.labelSingular,
+          suffix: labelSuffix,
+        }),
+        labelPlural: appendSuffixWithinIdentifierLength({
+          value: collidingFlatObjectMetadata.labelPlural,
+          suffix: labelSuffix,
+        }),
+        isLabelSyncedWithName: false,
+        updatedAt: now,
+      };
+    });
 };
 
 export const buildCallFieldCollisionRenameUpdates = ({
   flatFieldMetadataMaps,
+  callFlatFieldMetadatasToCreate,
   now,
 }: {
   flatFieldMetadataMaps: Pick<
     FlatEntityMaps<FlatFieldMetadata>,
     'byUniversalIdentifier'
   >;
+  callFlatFieldMetadatasToCreate: FlatFieldMetadata[];
   now: string;
 }): FlatFieldMetadata[] => {
-  const allFields = Object.values(
+  const flatFieldMetadatas = Object.values(
     flatFieldMetadataMaps.byUniversalIdentifier,
   ).filter(isDefined);
-  const takenNamesByObjectUniversalIdentifier = new Map<string, Set<string>>();
+  const takenFieldNamesByObjectUniversalIdentifier =
+    buildTakenFieldNamesByObjectUniversalIdentifier(flatFieldMetadataMaps);
+  const renamedUniversalIdentifiers = new Set<string>();
 
-  for (const fieldMetadata of allFields) {
-    const takenNames =
-      takenNamesByObjectUniversalIdentifier.get(
-        fieldMetadata.objectMetadataUniversalIdentifier,
-      ) ?? new Set<string>();
-
-    takenNames.add(fieldMetadata.name);
-    takenNamesByObjectUniversalIdentifier.set(
-      fieldMetadata.objectMetadataUniversalIdentifier,
-      takenNames,
+  return callFlatFieldMetadatasToCreate.flatMap((callFlatFieldMetadata) => {
+    const reservedNames = new Set(
+      getFlatFieldMetadataNameAndColumnNames(callFlatFieldMetadata),
     );
-  }
+    const takenNames = getOrCreateTakenFieldNames(
+      takenFieldNamesByObjectUniversalIdentifier,
+      callFlatFieldMetadata.objectMetadataUniversalIdentifier,
+    );
 
-  return CALL_RELATION_FIELD_DEFINITIONS.flatMap((definition) =>
-    allFields
+    return flatFieldMetadatas
       .filter(
-        (fieldMetadata) =>
-          fieldMetadata.objectMetadataUniversalIdentifier ===
-            definition.objectUniversalIdentifier &&
-          fieldMetadata.universalIdentifier !==
-            definition.universalIdentifier &&
-          fieldMetadata.name === definition.name,
+        (flatFieldMetadata) =>
+          flatFieldMetadata.objectMetadataUniversalIdentifier ===
+            callFlatFieldMetadata.objectMetadataUniversalIdentifier &&
+          !renamedUniversalIdentifiers.has(
+            flatFieldMetadata.universalIdentifier,
+          ) &&
+          getFlatFieldMetadataNameAndColumnNames(flatFieldMetadata).some(
+            (occupiedName) => reservedNames.has(occupiedName),
+          ),
       )
-      .map((fieldMetadata) => ({
-        ...fieldMetadata,
-        name: findAvailableNameOrThrow({
-          baseName: definition.name,
-          takenNames:
-            takenNamesByObjectUniversalIdentifier.get(
-              definition.objectUniversalIdentifier,
-            ) ?? new Set<string>(),
-          shouldReserveJoinColumnName: hasJoinColumn(fieldMetadata),
-        }),
-        label: `${fieldMetadata.label} (Old)`,
-        isLabelSyncedWithName: false,
-        updatedAt: now,
-      })),
-  );
+      .map((collidingFlatFieldMetadata) => {
+        const buildSuffixedName = (nameSuffix: string): string =>
+          appendSuffixWithinIdentifierLength({
+            value: collidingFlatFieldMetadata.name,
+            suffix: nameSuffix,
+          });
+        const { nameSuffix, labelSuffix } =
+          resolveAvailableOldNameSuffixesOrThrow({
+            name: collidingFlatFieldMetadata.name,
+            isNameSuffixTaken: (candidateNameSuffix) =>
+              getFlatFieldMetadataNameAndColumnNames({
+                ...collidingFlatFieldMetadata,
+                name: buildSuffixedName(candidateNameSuffix),
+              }).some((candidateName) => takenNames.has(candidateName)),
+          });
+        const renamedFlatFieldMetadata = renameFlatFieldMetadata({
+          flatFieldMetadata: collidingFlatFieldMetadata,
+          name: buildSuffixedName(nameSuffix),
+          now,
+        });
+
+        getFlatFieldMetadataNameAndColumnNames(
+          renamedFlatFieldMetadata,
+        ).forEach((occupiedName) => takenNames.add(occupiedName));
+        renamedUniversalIdentifiers.add(
+          collidingFlatFieldMetadata.universalIdentifier,
+        );
+
+        return {
+          ...renamedFlatFieldMetadata,
+          label: appendSuffixWithinIdentifierLength({
+            value: collidingFlatFieldMetadata.label,
+            suffix: labelSuffix,
+          }),
+          isLabelSyncedWithName: false,
+        };
+      });
+  });
 };

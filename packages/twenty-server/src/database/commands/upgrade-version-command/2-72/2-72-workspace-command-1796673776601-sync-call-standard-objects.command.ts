@@ -1,27 +1,39 @@
+import { InjectDataSource } from '@nestjs/typeorm';
+
 import { Command } from 'nest-commander';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { isDefined } from 'twenty-shared/utils';
+import { DataSource } from 'typeorm';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { getStandardFlatEntitiesToCreateOrThrow } from 'src/database/commands/upgrade-version-command/2-10/utils/get-standard-flat-entities-to-create-or-throw.util';
+import { isManyToOneFlatFieldMetadata } from 'src/database/commands/upgrade-version-command/2-66/utils/is-many-to-one-flat-field-metadata.util';
 import {
   buildCallFieldCollisionRenameUpdates,
   buildCallObjectCollisionRenameUpdates,
 } from 'src/database/commands/upgrade-version-command/2-72/utils/build-call-metadata-collision-renames.util';
 import { collectCallStandardUniversalIdentifiers } from 'src/database/commands/upgrade-version-command/2-72/utils/collect-call-standard-universal-identifiers.util';
+import { releaseForeignKeyNameForColumn } from 'src/database/commands/upgrade-version-command/2-72/utils/release-foreign-key-name-for-column.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
+import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadataOption } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option.type';
+import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { handleIndexChangesDuringFieldUpdate } from 'src/engine/metadata-modules/flat-field-metadata/utils/handle-index-changes-during-field-update.util';
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { type FlatSearchFieldMetadata } from 'src/engine/metadata-modules/flat-search-field-metadata/types/flat-search-field-metadata.type';
+import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -46,6 +58,7 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
+    @InjectDataSource() private readonly coreDataSource: DataSource,
   ) {
     super(workspaceIteratorService);
   }
@@ -104,14 +117,6 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
       });
     const universalIdentifiers = collectCallStandardUniversalIdentifiers({
       standardAllFlatEntityMaps,
-    });
-    const objectRenameUpdates = buildCallObjectCollisionRenameUpdates({
-      flatObjectMetadataMaps,
-      now,
-    });
-    const fieldRenameUpdates = buildCallFieldCollisionRenameUpdates({
-      flatFieldMetadataMaps,
-      now,
     });
     const allFlatEntityOperationByMetadataName = {
       objectMetadata: {
@@ -213,6 +218,21 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
         flatEntityToUpdate: [],
       },
     };
+    const callFlatFieldMetadatasToCreate =
+      allFlatEntityOperationByMetadataName.fieldMetadata.flatEntityToCreate;
+    const objectRenameUpdates = buildCallObjectCollisionRenameUpdates({
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      flatIndexMaps,
+      callFlatObjectMetadatasToCreate:
+        allFlatEntityOperationByMetadataName.objectMetadata.flatEntityToCreate,
+      now,
+    });
+    const fieldRenameUpdates = buildCallFieldCollisionRenameUpdates({
+      flatFieldMetadataMaps,
+      callFlatFieldMetadatasToCreate,
+      now,
+    });
     const createOperationCount = Object.values(
       allFlatEntityOperationByMetadataName,
     ).reduce(
@@ -256,19 +276,14 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
     }
 
     for (const flatFieldMetadata of fieldRenameUpdates) {
-      await this.renameCollidingMetadata({
-        workspaceId,
-        applicationUniversalIdentifier:
-          flatFieldMetadata.applicationUniversalIdentifier,
-        allFlatEntityOperationByMetadataName: {
-          fieldMetadata: {
-            flatEntityToCreate: [],
-            flatEntityToDelete: [],
-            flatEntityToUpdate: [flatFieldMetadata],
-          },
-        },
-      });
+      await this.renameCollidingField({ workspaceId, flatFieldMetadata });
     }
+
+    await this.releaseCallRelationForeignKeyNames({
+      workspaceId,
+      flatObjectMetadataMaps,
+      callFlatFieldMetadatasToCreate,
+    });
 
     if (createOperationCount > 0) {
       const result =
@@ -294,6 +309,99 @@ export class SyncCallStandardObjectsCommand extends ProvisionedWorkspaceCommandR
     this.logger.log(
       `Created ${createOperationCount} call metadata entities for workspace ${workspaceId}`,
     );
+  }
+
+  private async releaseCallRelationForeignKeyNames({
+    workspaceId,
+    flatObjectMetadataMaps,
+    callFlatFieldMetadatasToCreate,
+  }: {
+    workspaceId: string;
+    flatObjectMetadataMaps: Pick<
+      FlatEntityMaps<FlatObjectMetadata>,
+      'byUniversalIdentifier'
+    >;
+    callFlatFieldMetadatasToCreate: FlatFieldMetadata[];
+  }): Promise<void> {
+    for (const callFlatFieldMetadata of callFlatFieldMetadatasToCreate) {
+      const flatObjectMetadata =
+        flatObjectMetadataMaps.byUniversalIdentifier[
+          callFlatFieldMetadata.objectMetadataUniversalIdentifier
+        ];
+
+      if (
+        !isDefined(flatObjectMetadata) ||
+        !isManyToOneFlatFieldMetadata(callFlatFieldMetadata)
+      ) {
+        continue;
+      }
+
+      const tableName = computeObjectTargetTable(flatObjectMetadata);
+      const columnName = computeMorphOrRelationFieldJoinColumnName({
+        name: callFlatFieldMetadata.name,
+      });
+      const hasReleasedForeignKeyName = await releaseForeignKeyNameForColumn({
+        dataSource: this.coreDataSource,
+        schemaName: getWorkspaceSchemaName(workspaceId),
+        tableName,
+        columnName,
+      });
+
+      if (hasReleasedForeignKeyName) {
+        this.logger.log(
+          `Renamed the foreign key holding the ${tableName}.${columnName} name for workspace ${workspaceId}`,
+        );
+      }
+    }
+  }
+
+  private async renameCollidingField({
+    workspaceId,
+    flatFieldMetadata,
+  }: {
+    workspaceId: string;
+    flatFieldMetadata: FlatFieldMetadata;
+  }): Promise<void> {
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps, flatIndexMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+        'flatIndexMaps',
+      ]);
+    const indexChanges = handleIndexChangesDuringFieldUpdate({
+      fromFlatFieldMetadata: findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityMaps: flatFieldMetadataMaps,
+        flatEntityId: flatFieldMetadata.id,
+      }),
+      toFlatFieldMetadata: flatFieldMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      flatIndexMaps,
+    });
+
+    if (indexChanges.status === 'fail') {
+      throw new Error(
+        `Failed to compute the index renames of field ${flatFieldMetadata.name} for workspace ${workspaceId}`,
+      );
+    }
+
+    await this.renameCollidingMetadata({
+      workspaceId,
+      applicationUniversalIdentifier:
+        flatFieldMetadata.applicationUniversalIdentifier,
+      allFlatEntityOperationByMetadataName: {
+        fieldMetadata: {
+          flatEntityToCreate: [],
+          flatEntityToDelete: [],
+          flatEntityToUpdate: [flatFieldMetadata],
+        },
+        index: {
+          flatEntityToCreate: [],
+          flatEntityToDelete: [],
+          flatEntityToUpdate: indexChanges.result.flatIndexMetadatasToUpdate,
+        },
+      },
+    });
   }
 
   // Collisions are custom metadata: the side-effect path keeps their companions in sync
