@@ -1,20 +1,7 @@
-import { t } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
 
-import { FieldMetadataType } from 'twenty-shared/types';
-import {
-  isCurrentRecordViewFilter,
-  isDefined,
-  isRecordTableWidgetViewType,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
-import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
-import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
-import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
-import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
-import { getFlatFieldWidgetRelationTraversal } from 'src/engine/metadata-modules/page-layout-widget/utils/get-flat-field-widget-relation-traversal.util';
-import { isWidgetCurrentRecordFilter } from 'src/engine/metadata-modules/page-layout/tools/utils/is-widget-current-record-filter.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -355,115 +342,6 @@ export class ViewFilterService {
         viewId,
       }),
     );
-  }
-
-  async getWidgetScopeFilterIds({
-    view,
-    workspaceId,
-  }: {
-    view?: Pick<ViewDTO, 'id' | 'type'> | null;
-    workspaceId: string;
-  }): Promise<Set<string>> {
-    const ids = new Set<string>();
-    if (!isDefined(view) || !isRecordTableWidgetViewType(view.type)) {
-      return ids;
-    }
-
-    const {
-      flatViewMaps,
-      flatViewFilterMaps,
-      flatPageLayoutWidgetMaps,
-      flatFieldMetadataMaps,
-      flatObjectMetadataMaps,
-    } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: [
-            'flatViewMaps',
-            'flatViewFilterMaps',
-            'flatPageLayoutWidgetMaps',
-            'flatFieldMetadataMaps',
-            'flatObjectMetadataMaps',
-          ],
-        },
-      );
-    const flatView = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityId: view.id,
-      flatEntityMaps: flatViewMaps,
-    });
-    const candidates = findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityIds: flatView.viewFilterIds,
-      flatEntityMaps: flatViewFilterMaps,
-    }).filter(isCurrentRecordViewFilter);
-    if (candidates.length === 0) {
-      return ids;
-    }
-    for (const widget of Object.values(
-      flatPageLayoutWidgetMaps.byUniversalIdentifier,
-    )) {
-      if (!isDefined(widget) || isDefined(widget.deletedAt)) {
-        continue;
-      }
-      const { configuration } = widget;
-      if (
-        configuration.configurationType !== WidgetConfigurationType.FIELD ||
-        configuration.viewId !== view.id
-      ) {
-        continue;
-      }
-      const sourceField = findActiveFlatFieldMetadataById(
-        configuration.fieldMetadataId,
-        flatFieldMetadataMaps,
-      );
-      if (
-        !isDefined(sourceField) ||
-        !isFlatFieldMetadataOfType(sourceField, FieldMetadataType.RELATION)
-      ) {
-        continue;
-      }
-      const path = getFlatFieldWidgetRelationTraversal({
-        source: sourceField,
-        nestedFieldMetadataId: configuration.nestedRelationFieldMetadataId,
-        flatFieldMetadataMaps,
-        flatObjectMetadataMaps,
-      });
-      for (const filter of candidates) {
-        if (
-          isWidgetCurrentRecordFilter({
-            filter,
-            sourceField,
-            nestedFieldMetadataId: configuration.nestedRelationFieldMetadataId,
-            viewObjectMetadataId: flatView.objectMetadataId,
-            path,
-          })
-        ) {
-          ids.add(filter.id);
-        }
-      }
-    }
-    return ids;
-  }
-
-  async assertFilterEditableByToolOrThrow({
-    id,
-    workspaceId,
-    view,
-  }: {
-    id: string;
-    workspaceId: string;
-    view: Pick<ViewDTO, 'id' | 'type'> | null;
-  }) {
-    const scopeFilterIds = await this.getWidgetScopeFilterIds({
-      workspaceId,
-      view,
-    });
-    if (scopeFilterIds.has(id)) {
-      throw new ViewFilterException(
-        t`The widget filter that scopes records to the current record cannot be edited.`,
-        ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
-      );
-    }
   }
 
   async findByIdOrThrow({

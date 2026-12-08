@@ -1,10 +1,13 @@
-import { type JunctionField } from './JunctionMetadata';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 
 export const doesFieldMetadataItemMatchFieldMetadataId = ({
   fieldMetadataItem,
   fieldMetadataId,
 }: {
-  fieldMetadataItem: Pick<JunctionField, 'id' | 'relation' | 'morphRelations'>;
+  fieldMetadataItem: Pick<
+    FieldMetadataItem,
+    'id' | 'relation' | 'morphRelations'
+  >;
   fieldMetadataId: string;
 }): boolean =>
   fieldMetadataItem.id === fieldMetadataId ||

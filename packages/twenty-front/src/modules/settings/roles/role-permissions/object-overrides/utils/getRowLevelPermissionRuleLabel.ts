@@ -1,4 +1,5 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { doesFieldMetadataItemMatchFieldMetadataId } from '@/object-metadata/utils/doesFieldMetadataItemMatchFieldMetadataId';
 import { getRelativeDateDisplayValue } from '@/object-record/object-filter-dropdown/utils/getRelativeDateDisplayValue';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { getRLSDynamicValueLabel } from '@/settings/roles/role-permissions/rule-conditions/utils/getRLSDynamicValueLabel';
@@ -6,7 +7,6 @@ import { t } from '@lingui/core/macro';
 import { isArray, isNonEmptyString, isNumber, isString } from '@sniptt/guards';
 import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
 import {
-  doesFieldMetadataItemMatchFieldMetadataId,
   isDefined,
   mapRLSOperandToRecordFilterOperand,
   resolveRelativeDateFilterStringified,

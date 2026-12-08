@@ -1,6 +1,6 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { getFieldRelations } from '@/object-record/record-field/ui/utils/junction/getFieldRelations';
 import { RelationType } from '~/generated-metadata/graphql';
-import { getFieldRelations } from 'twenty-shared/utils';
 
 export const isJunctionLikeObject = (
   fields: Pick<

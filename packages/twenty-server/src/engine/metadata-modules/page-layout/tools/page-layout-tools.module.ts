@@ -20,8 +20,8 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     WorkspaceCacheModule,
     PageLayoutModule,
     PageLayoutTabModule,
-    ViewPermissionsModule,
     PageLayoutWidgetModule,
+    ViewPermissionsModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
   ],
   providers: [

@@ -3,6 +3,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isEmptyObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -49,7 +50,7 @@ const updatePageLayoutWidgetSchema = z.object({
     .exclude(['VIEW'])
     .optional()
     .describe(
-      'Display a field as Field, Card, or Editor, or use TABLE to create or restore its related-records view scoped to the open record.',
+      'Display a field as Field, Card, or Editor, or use TABLE to show its related records scoped to the open record. TABLE creates the view if the widget has none.',
     ),
   isUIEditable: z
     .boolean()
@@ -165,26 +166,24 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         }
       }
 
-      let relatedRecordsSourceObjectMetadataId: string | undefined;
-      if (hasDisplaySettings) {
-        const displayUpdate =
-          await this.pageLayoutToolService.getWidgetDisplayUpdateOrThrow({
-            widgetId,
-            accessContext: context,
-            configuration: resolvedConfiguration,
-            fieldDisplayMode,
-            isUIEditable,
-          });
-        resolvedConfiguration = displayUpdate.configuration;
-        relatedRecordsSourceObjectMetadataId =
-          displayUpdate.relatedRecordsSourceObjectMetadataId;
-      }
+      const displayConfiguration = hasDisplaySettings
+        ? await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
+            {
+              widgetId,
+              accessContext: context,
+              configuration: resolvedConfiguration,
+              fieldDisplayMode,
+              isUIEditable,
+            },
+          )
+        : undefined;
 
       const updateData = Object.fromEntries(
         Object.entries({
           ...rest,
           objectMetadataId: resolvedObjectMetadataId,
-          configuration: resolvedConfiguration,
+          configuration:
+            displayConfiguration?.configuration ?? resolvedConfiguration,
         }).filter(([key, value]) => {
           if (!isDefined(value)) {
             return false;
@@ -201,10 +200,11 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         id: widgetId,
         workspaceId: context.workspaceId,
         updateData,
-        ...(isDefined(relatedRecordsSourceObjectMetadataId) && {
-          relatedRecordsSourceObjectMetadataId,
-          authContext: context.authContext,
-        }),
+        shouldCreateRelatedRecordsView:
+          displayConfiguration?.shouldCreateRelatedRecordsView,
+        createdByUserWorkspaceId: getUserWorkspaceIdFromAuthContext(
+          context.authContext,
+        ),
       });
 
       return {

@@ -1,7 +1,7 @@
+import { doesFieldMetadataItemMatchFieldMetadataId } from '@/object-metadata/utils/doesFieldMetadataItemMatchFieldMetadataId';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useTargetRecord } from '@/ui/layout/contexts/useTargetRecord';
 import { useMemo } from 'react';
-import { doesFieldMetadataItemMatchFieldMetadataId } from 'twenty-shared/utils';
 
 export const useResolveFieldMetadataIdFromNameOrId = (
   fieldMetadataIdOrName: string,

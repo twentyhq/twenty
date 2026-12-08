@@ -410,32 +410,6 @@ describe('MCP view tools (integration)', () => {
     expect(await listViewIds('company')).not.toContain(viewId);
   });
 
-  it('should create a view and its initial filter in one upsert', async () => {
-    const view = await runViewTool<ViewSummary>({
-      toolName: 'upsert_complete_view',
-      toolArguments: {
-        name: `${VIEW_NAME_PREFIX} filtered companies`,
-        objectNameSingular: 'company',
-        filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
-      },
-    });
-
-    jestExpectToBeDefined(view);
-    expect(
-      await runViewTool({
-        toolName: 'get_view_filters',
-        toolArguments: { viewId: view.id },
-      }),
-    ).toMatchObject({
-      viewFilters: [{ operand: 'CONTAINS', value: 'acme' }],
-    });
-
-    await runViewTool({
-      toolName: 'delete_view',
-      toolArguments: { id: view.id },
-    });
-  });
-
   it('should create a kanban view grouped by a select field', async () => {
     const viewName = `${VIEW_NAME_PREFIX} pipeline`;
 

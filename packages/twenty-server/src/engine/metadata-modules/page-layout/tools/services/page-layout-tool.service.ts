@@ -1,5 +1,5 @@
 import omit from 'lodash.omit';
-import { msg, t } from '@lingui/core/macro';
+import { msg } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
 import { WIDGET_TYPE_TO_RELATION_FIELD_NAME } from 'twenty-shared/constants';
 import {
@@ -19,14 +19,13 @@ import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-fiel
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
-import { getFlatFieldWidgetRelationTraversal } from 'src/engine/metadata-modules/page-layout-widget/utils/get-flat-field-widget-relation-traversal.util';
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-inline-editing-setting.util';
 import { isWidgetCurrentRecordFilter } from 'src/engine/metadata-modules/page-layout/tools/utils/is-widget-current-record-filter.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FieldConfigurationDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/field-configuration.dto';
-import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { type ViewAccessContext } from 'src/engine/metadata-modules/view/types/view-permissions.type';
+import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { buildFieldByObjectIdAndNameKey } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-by-object-id-and-name-key.util';
@@ -134,7 +133,7 @@ export class PageLayoutToolService {
     return isDefined(view) ? configuration : omit(configuration, 'viewId');
   }
 
-  async getWidgetDisplayUpdateOrThrow({
+  async getWidgetDisplayConfigurationOrThrow({
     widgetId,
     accessContext,
     configuration: updatedConfiguration,
@@ -148,7 +147,7 @@ export class PageLayoutToolService {
     isUIEditable?: boolean;
   }): Promise<{
     configuration: AllPageLayoutWidgetConfiguration;
-    relatedRecordsSourceObjectMetadataId?: string;
+    shouldCreateRelatedRecordsView: boolean;
   }> {
     const { workspaceId } = accessContext;
     const activeWidget = await this.findActiveWidgetWithPageLayout({
@@ -184,17 +183,17 @@ export class PageLayoutToolService {
     if (
       fieldDisplayMode === FieldDisplayMode.TABLE &&
       configuration.configurationType === WidgetConfigurationType.FIELD &&
-      !isDefined(configuration.viewId) &&
-      pageLayout.type === PageLayoutType.RECORD_PAGE &&
-      isDefined(pageLayout.objectMetadataId)
+      !isDefined(view) &&
+      pageLayout.type === PageLayoutType.RECORD_PAGE
     ) {
       await this.viewAccessService.canUserCreateView({
         isPrivate: false,
         accessContext,
       });
+
       return {
         configuration: nextConfiguration,
-        relatedRecordsSourceObjectMetadataId: pageLayout.objectMetadataId,
+        shouldCreateRelatedRecordsView: true,
       };
     }
 
@@ -223,7 +222,11 @@ export class PageLayoutToolService {
         workspaceId,
       });
     }
-    return { configuration: nextConfiguration };
+
+    return {
+      configuration: nextConfiguration,
+      shouldCreateRelatedRecordsView: false,
+    };
   }
 
   async computePageLayoutIdentifierMaps({
@@ -290,66 +293,47 @@ export class PageLayoutToolService {
   }): Promise<void> {
     if (!isDefined(view)) {
       throw buildInvalidDisplaySettingsException(
-        t`No related-records view is available for this widget. Choose a Table layout in Edit Layout.`,
+        'Choose a Table layout in Edit Layout first to create a related-records view.',
       );
     }
     if (fieldConfiguration.fieldDisplayMode === FieldDisplayMode.TABLE) {
       return;
     }
 
-    const {
-      flatFieldMetadataMaps,
-      flatViewFilterMaps,
-      flatObjectMetadataMaps,
-    } =
+    const { flatFieldMetadataMaps, flatViewFilterMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: [
-            'flatFieldMetadataMaps',
-            'flatViewFilterMaps',
-            'flatObjectMetadataMaps',
-          ],
+          flatMapsKeys: ['flatFieldMetadataMaps', 'flatViewFilterMaps'],
         },
       );
     const field = findActiveFlatFieldMetadataById(
       fieldConfiguration.fieldMetadataId,
       flatFieldMetadataMaps,
     );
+    const filters = findManyFlatEntityByIdInFlatEntityMaps({
+      flatEntityIds: view.viewFilterIds,
+      flatEntityMaps: flatViewFilterMaps,
+    });
     if (
-      isRecordTableWidgetViewType(view.type) &&
-      isDefined(field) &&
-      isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION)
+      !isRecordTableWidgetViewType(view.type) ||
+      !isDefined(field) ||
+      !isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION) ||
+      !filters.some((filter) =>
+        isWidgetCurrentRecordFilter({
+          filter,
+          sourceField: field,
+          nestedFieldMetadataId:
+            fieldConfiguration.nestedRelationFieldMetadataId,
+          viewObjectMetadataId: view.objectMetadataId,
+          flatFieldMetadataMaps,
+        }),
+      )
     ) {
-      const path = getFlatFieldWidgetRelationTraversal({
-        source: field,
-        nestedFieldMetadataId: fieldConfiguration.nestedRelationFieldMetadataId,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      });
-      const filters = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: view.viewFilterIds,
-        flatEntityMaps: flatViewFilterMaps,
-      });
-      if (
-        filters.some((filter) =>
-          isWidgetCurrentRecordFilter({
-            filter,
-            sourceField: field,
-            nestedFieldMetadataId:
-              fieldConfiguration.nestedRelationFieldMetadataId,
-            viewObjectMetadataId: view.objectMetadataId,
-            path,
-          }),
-        )
-      ) {
-        return;
-      }
+      throw buildInvalidDisplaySettingsException(
+        'Choose a Table layout in Edit Layout to create a view scoped to the current record.',
+      );
     }
-
-    throw buildInvalidDisplaySettingsException(
-      t`Choose a Table layout in Edit Layout to create a view scoped to the current record.`,
-    );
   }
 
   private async findActivePageLayoutForTabOrThrow({

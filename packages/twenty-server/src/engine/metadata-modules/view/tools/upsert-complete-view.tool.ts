@@ -15,7 +15,6 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-write-by-visibility-access-policy.constant';
 import { CREATABLE_VIEW_TYPES } from 'src/engine/metadata-modules/view/tools/constants/creatable-view-types.constant';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
-import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
@@ -66,12 +65,6 @@ const upsertCompleteViewFilterSchema = z.object({
     ])
     .describe(
       'Filter value. Array of option values for SELECT/MULTI_SELECT (e.g. ["WON"]), number for NUMBER/CURRENCY, "" for IS_EMPTY/IS_NOT_EMPTY.',
-    ),
-  relationTargetFieldMetadataId: z
-    .uuid()
-    .optional()
-    .describe(
-      'Target relation field ID for a filter through a related record.',
     ),
   subFieldName: z
     .string()
@@ -159,7 +152,7 @@ const upsertCompleteViewInputSchema = z.object({
     .array(upsertCompleteViewFilterSchema)
     .optional()
     .describe(
-      'Replaces editable filters. An empty array clears them. Omit to keep existing filters. Widget current-record filters are preserved.',
+      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched.',
     ),
   sorts: z
     .array(upsertCompleteViewSortSchema)
@@ -181,8 +174,8 @@ IDENTITY: Omit "id" to CREATE a new view (requires objectNameSingular). Provide 
 FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
 
 DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
-- A provided array replaces the editable entries of that kind in the supplied order.
-- An empty array [] clears all editable entries of that kind. Widget filters that scope the view to the open record are always preserved.
+- A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
+- An empty array [] CLEARS all entries of that kind.
 - Omitting the key leaves existing entries untouched.
 This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
 
@@ -195,7 +188,6 @@ export class UpsertCompleteViewTool extends BaseTool<
 
   constructor(
     private readonly completeViewUpsertService: CompleteViewUpsertService,
-    private readonly viewFilterService: ViewFilterService,
     private readonly viewAccessService: ViewAccessService,
     private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
@@ -261,7 +253,6 @@ export class UpsertCompleteViewTool extends BaseTool<
             operand: filter.operand,
             value: filter.value,
             subFieldName: filter.subFieldName,
-            relationTargetFieldMetadataId: filter.relationTargetFieldMetadataId,
           })),
         )
       : undefined;
@@ -298,12 +289,6 @@ export class UpsertCompleteViewTool extends BaseTool<
       fields,
       filters,
       sorts,
-      scopeFilterIds: isDefined(filters)
-        ? await this.viewFilterService.getWidgetScopeFilterIds({
-            view: existingView,
-            workspaceId,
-          })
-        : undefined,
     });
 
     return {

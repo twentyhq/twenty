@@ -1,14 +1,14 @@
-import { type JunctionField } from './JunctionMetadata';
-import { doesFieldMetadataItemMatchFieldMetadataId } from './doesFieldMetadataItemMatchFieldMetadataId';
-import { getFieldRelations } from './getFieldRelations';
-import { isDefined } from '@/utils/validation/isDefined';
-import { RelationType } from '@/types';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { doesFieldMetadataItemMatchFieldMetadataId } from '@/object-metadata/utils/doesFieldMetadataItemMatchFieldMetadataId';
+import { getFieldRelations } from '@/object-record/record-field/ui/utils/junction/getFieldRelations';
+import { isDefined } from 'twenty-shared/utils';
+import { RelationType } from '~/generated-metadata/graphql';
 
 export const isValidJunctionTargetField = ({
   fieldMetadataItem,
   sourceFieldMetadataId,
 }: {
-  fieldMetadataItem: JunctionField;
+  fieldMetadataItem: FieldMetadataItem;
   sourceFieldMetadataId?: string;
 }): boolean => {
   // Keep relation direction and source-group exclusion aligned with the server's validateJunctionTargetSettings.

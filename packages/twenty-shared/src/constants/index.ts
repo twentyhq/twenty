@@ -28,7 +28,6 @@ export { DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE } from './DefaultFieldWidgetIsUIEdi
 export { DEFAULT_NUMBER_OF_GROUPS_LIMIT } from './DefaultNumberOfGroupsLimit';
 export { DEFAULT_RELATIVE_DATE_FILTER_VALUE } from './DefaultRelativeDateFilterValue';
 export { DEFAULT_SELECT_OPTION_COLOR } from './DefaultSelectOptionColor';
-export { DEFAULT_VIEW_FIELD_SIZE } from './DefaultViewFieldSize';
 export { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from './DefaultViewGroupLoadLimit';
 export { DEFAULT_VISIBLE_ADDRESS_SUBFIELDS } from './DefaultVisibleAddressSubfields';
 export { DEFAULT_WIDGET_SIZE } from './DefaultWidgetSize';

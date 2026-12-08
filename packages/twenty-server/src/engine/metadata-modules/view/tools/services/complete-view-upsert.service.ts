@@ -13,7 +13,6 @@ import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import {
@@ -78,7 +77,6 @@ export class CompleteViewUpsertService {
     fields,
     filters,
     sorts,
-    scopeFilterIds,
   }: {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
@@ -97,7 +95,6 @@ export class CompleteViewUpsertService {
     fields?: CompleteViewFieldSpec[];
     filters?: CompleteViewFilterSpec[];
     sorts?: CompleteViewSortSpec[];
-    scopeFilterIds?: Set<string>;
   }): Promise<ViewDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -186,18 +183,8 @@ export class CompleteViewUpsertService {
           }
         : flatViewMaps;
 
-    let existingViewFilterIds: string[] = [];
-    if (isDefined(existingViewId) && isDefined(filters)) {
-      const existingView = findFlatEntityByIdInFlatEntityMapsOrThrow({
-        flatEntityId: existingViewId,
-        flatEntityMaps: flatViewMaps,
-      });
-      existingViewFilterIds = existingView.viewFilterIds;
-    }
-
     const childrenOperations = buildCompleteViewChildrenFlatOperations({
       viewId,
-      existingViewFilterIds,
       flatApplication: workspaceCustomFlatApplication,
       flatFieldMetadataMaps,
       flatViewMaps: flatViewMapsForChildren,
@@ -209,7 +196,6 @@ export class CompleteViewUpsertService {
       fields,
       filters,
       sorts,
-      scopeFilterIds,
     });
 
     const allFlatEntityOperationByMetadataName: ViewUpsertFlatEntityOperations =

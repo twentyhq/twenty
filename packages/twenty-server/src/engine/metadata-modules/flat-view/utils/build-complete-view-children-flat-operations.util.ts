@@ -1,7 +1,9 @@
-import { ViewFilterOperand, type ViewSortDirection } from 'twenty-shared/types';
-import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
+import {
+  type ViewFilterOperand,
+  type ViewSortDirection,
+} from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
-import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
@@ -22,7 +24,6 @@ export type CompleteViewFilterSpec = {
   operand: ViewFilterOperand;
   value: ViewFilterValue;
   subFieldName?: string;
-  relationTargetFieldMetadataId?: string;
 };
 
 export type CompleteViewSortSpec = {
@@ -32,12 +33,10 @@ export type CompleteViewSortSpec = {
 
 type BuildCompleteViewChildrenFlatOperationsArgs = {
   viewId: string;
-  existingViewFilterIds: string[];
   flatApplication: FlatApplication;
   fields?: CompleteViewFieldSpec[];
   filters?: CompleteViewFilterSpec[];
   sorts?: CompleteViewSortSpec[];
-  scopeFilterIds?: Set<string>;
 } & Pick<
   AllFlatEntityMaps,
   | 'flatFieldMetadataMaps'
@@ -57,7 +56,6 @@ type CompleteViewChildrenFlatOperations = {
 
 export const buildCompleteViewChildrenFlatOperations = ({
   viewId,
-  existingViewFilterIds,
   flatApplication,
   flatFieldMetadataMaps,
   flatViewMaps,
@@ -69,7 +67,6 @@ export const buildCompleteViewChildrenFlatOperations = ({
   fields,
   filters,
   sorts,
-  scopeFilterIds,
 }: BuildCompleteViewChildrenFlatOperationsArgs): CompleteViewChildrenFlatOperations => {
   const operations: CompleteViewChildrenFlatOperations = {};
 
@@ -104,50 +101,31 @@ export const buildCompleteViewChildrenFlatOperations = ({
   }
 
   if (isDefined(filters)) {
-    const existingFlatViewFilters = findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityMaps: flatViewFilterMaps,
-      flatEntityIds: existingViewFilterIds,
-    });
-    const scopeFilters = existingFlatViewFilters.filter((filter) =>
-      scopeFilterIds?.has(filter.id),
+    const existingFlatViewFilters = Object.values(
+      flatViewFilterMaps.byUniversalIdentifier,
+    )
+      .filter(isDefined)
+      .filter((flatViewFilter) => flatViewFilter.viewId === viewId);
+
+    const flatViewFiltersToCreate = filters.map((filter) =>
+      fromCreateViewFilterInputToFlatViewFilterToCreate({
+        createViewFilterInput: {
+          viewId,
+          fieldMetadataId: filter.fieldMetadataId,
+          operand: filter.operand,
+          value: filter.value,
+          subFieldName: filter.subFieldName,
+        },
+        flatApplication,
+        flatFieldMetadataMaps,
+        flatViewMaps,
+        flatViewFilterGroupMaps,
+      }),
     );
-    const flatViewFiltersToCreate = filters
-      .filter(
-        (filter) =>
-          !scopeFilters.some(
-            (scope) =>
-              scope.fieldMetadataId === filter.fieldMetadataId &&
-              (scope.relationTargetFieldMetadataId ?? undefined) ===
-                filter.relationTargetFieldMetadataId &&
-              filter.operand === ViewFilterOperand.IS &&
-              isCurrentRecordViewFilter({
-                value: filter.value,
-                isExclusiveSelectionRequired: true,
-              }),
-          ),
-      )
-      .map((filter) =>
-        fromCreateViewFilterInputToFlatViewFilterToCreate({
-          createViewFilterInput: {
-            viewId,
-            fieldMetadataId: filter.fieldMetadataId,
-            operand: filter.operand,
-            value: filter.value,
-            subFieldName: filter.subFieldName,
-            relationTargetFieldMetadataId: filter.relationTargetFieldMetadataId,
-          },
-          flatApplication,
-          flatFieldMetadataMaps,
-          flatViewMaps,
-          flatViewFilterGroupMaps,
-        }),
-      );
 
     operations.viewFilter = {
       flatEntityToCreate: flatViewFiltersToCreate,
-      flatEntityToDelete: existingFlatViewFilters.filter(
-        (filter) => !scopeFilterIds?.has(filter.id),
-      ),
+      flatEntityToDelete: existingFlatViewFilters,
       flatEntityToUpdate: [],
     };
   }

@@ -5,7 +5,8 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { getCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
+import { ViewFilterOperand } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 export const useAddDraftViewForFieldRelationTableWidget = (
@@ -50,15 +51,18 @@ export const useAddDraftViewForFieldRelationTableWidget = (
         viewFilters: [
           {
             id: v4(),
-            relationTargetFieldMetadataId: null,
-            ...getCurrentRecordViewFilter({
-              inverseFieldMetadataId,
-              relationTargetFieldMetadataId,
+            fieldMetadataId: inverseFieldMetadataId,
+            operand: ViewFilterOperand.IS,
+            value: JSON.stringify({
+              selectedRecordIds: [],
+              isCurrentRecordSelected: true,
             }),
             viewId: baseSnapshot.view.id,
             viewFilterGroupId: null,
             positionInViewFilterGroup: null,
             subFieldName: null,
+            relationTargetFieldMetadataId:
+              relationTargetFieldMetadataId ?? null,
           },
         ],
       };

@@ -37,7 +37,6 @@ describe('View tools', () => {
   let testingModule: TestingModule;
   let viewService: jest.Mocked<ViewService>;
   let completeViewUpsertService: jest.Mocked<CompleteViewUpsertService>;
-  let viewFilterService: jest.Mocked<ViewFilterService>;
   let viewFieldService: jest.Mocked<ViewFieldService>;
   let viewSortService: jest.Mocked<ViewSortService>;
   let viewQueryParamsService: jest.Mocked<ViewQueryParamsService>;
@@ -178,7 +177,6 @@ describe('View tools', () => {
         {
           provide: ViewFilterService,
           useValue: {
-            getWidgetScopeFilterIds: jest.fn().mockResolvedValue(new Set()),
             createOne: jest.fn(),
             findByViewId: jest.fn().mockResolvedValue([]),
             deleteOne: jest.fn(),
@@ -214,7 +212,6 @@ describe('View tools', () => {
 
     testingModule = module;
     viewService = module.get(ViewService);
-    viewFilterService = module.get(ViewFilterService);
     completeViewUpsertService = module.get(CompleteViewUpsertService);
     viewFieldService = module.get(ViewFieldService);
     viewSortService = module.get(ViewSortService);
@@ -997,14 +994,9 @@ describe('View tools', () => {
       it('should delegate filter replacement to upsertCompleteView when updating', async () => {
         const existingView = {
           ...mockView,
-          type: ViewType.TABLE_WIDGET,
           isPrivate: false,
         };
 
-        const scopeFilterIds = new Set(['current-record-filter-id']);
-        viewFilterService.getWidgetScopeFilterIds.mockResolvedValue(
-          scopeFilterIds,
-        );
         viewService.findById.mockResolvedValue(existingView as any);
         completeViewUpsertService.upsertCompleteView.mockResolvedValue({
           ...existingView,
@@ -1026,7 +1018,6 @@ describe('View tools', () => {
         ).toHaveBeenCalledWith(
           expect.objectContaining({
             existingViewId: mockViewId,
-            scopeFilterIds,
             objectMetadataId: mockObjectMetadataId,
             filters: [
               {

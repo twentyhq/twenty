@@ -1,7 +1,7 @@
 import { getJunctionConfig } from '@/object-record/record-field/ui/utils/junction/getJunctionConfig';
+import { getFieldRelations } from '@/object-record/record-field/ui/utils/junction/getFieldRelations';
 import { isUsableJunctionConfig } from '@/object-record/record-field/ui/utils/junction/isUsableJunctionConfig';
 import { type JunctionObjectMetadataItem } from '@/object-record/record-field/ui/utils/junction/types/JunctionObjectMetadataItem';
-import { getFieldRelations } from 'twenty-shared/utils';
 
 // A junction object carries no marker of its own, so walk the relation graph.
 export const getJunctionObjectMetadataIds = (

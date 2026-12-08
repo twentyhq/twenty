@@ -1,8 +1,6 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import {
-  findFieldMetadataItemByFieldMetadataId,
-  isDefined,
-} from 'twenty-shared/utils';
+import { findFieldMetadataItemByFieldMetadataId } from '@/object-metadata/utils/findFieldMetadataItemByFieldMetadataId';
+import { isDefined } from 'twenty-shared/utils';
 
 export const findChartGroupByFieldMetadataItem = ({
   fieldMetadataItems,

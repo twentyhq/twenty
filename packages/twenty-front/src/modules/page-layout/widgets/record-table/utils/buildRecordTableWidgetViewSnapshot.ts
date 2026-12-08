@@ -7,6 +7,8 @@ import { t } from '@lingui/core/macro';
 import { v4 } from 'uuid';
 import { ViewType } from '~/generated-metadata/graphql';
 
+const DEFAULT_VIEW_FIELD_SIZE = 180;
+
 export const buildRecordTableWidgetViewSnapshot = (
   objectMetadataItem: EnrichedObjectMetadataItem,
 ): RecordTableWidgetViewSnapshot => {
@@ -31,10 +33,11 @@ export const buildRecordTableWidgetViewSnapshot = (
       labelIdentifierFieldMetadataId:
         objectMetadataItem.labelIdentifierFieldMetadataId,
     },
-  ).map((field) => ({
-    ...field,
+  ).map((viewField) => ({
+    ...viewField,
     id: v4(),
     viewId: newViewId,
+    size: DEFAULT_VIEW_FIELD_SIZE,
     isActive: true,
   }));
 

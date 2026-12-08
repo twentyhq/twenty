@@ -6,8 +6,8 @@ import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/pag
 import { updateOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/update-one-page-layout-widget.util';
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
-import { findViewFilters } from 'test/integration/metadata/suites/view-filter/utils/find-view-filters.util';
 import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
+import { findViewFilters } from 'test/integration/metadata/suites/view-filter/utils/find-view-filters.util';
 import { findViews } from 'test/integration/metadata/suites/view/utils/find-views.util';
 import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
@@ -22,7 +22,7 @@ import {
   ViewType,
   WidgetType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
 import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layout-tab/entities/page-layout-tab.entity';
@@ -71,7 +71,6 @@ describe('MCP page layout tools (integration)', () => {
   let relatedRecordsWidgetId: string;
   let cardWidgetId: string;
   let inactiveWidgetId: string;
-  let createdViewId: string | undefined;
 
   const createFieldWidget = async ({
     title,
@@ -197,9 +196,6 @@ describe('MCP page layout tools (integration)', () => {
       });
     }
     await destroyOneView({ expectToFail: false, viewId });
-    if (isDefined(createdViewId)) {
-      await destroyOneView({ expectToFail: false, viewId: createdViewId });
-    }
     await destroyOnePageLayoutTab({
       expectToFail: false,
       input: { id: pageLayoutTabId },
@@ -432,19 +428,123 @@ describe('MCP page layout tools (integration)', () => {
     ).toMatchObject({ widget: { layout: 'CARD' }, view: null });
   });
 
-  it('leaves no backing view when the widget update fails', async () => {
-    const objectMetadataId = await findObjectMetadataIdByName('opportunity');
-    const readViewIds = async () =>
+  it.each([
+    {
+      relation: 'opportunities',
+      nestedRelation: undefined,
+      filterField: 'company',
+      filterRelationTarget: undefined,
+    },
+    {
+      relation: 'people',
+      nestedRelation: 'pointOfContactForOpportunities',
+      filterField: 'pointOfContact',
+      filterRelationTarget: 'company',
+    },
+  ])(
+    'creates a view scoped to the open record when $relation switches to Table',
+    async ({ relation, nestedRelation, filterField, filterRelationTarget }) => {
+      const opportunityObjectMetadataId =
+        await findObjectMetadataIdByName('opportunity');
+      const personObjectMetadataId = await findObjectMetadataIdByName('person');
+      const widgetId = await createFieldWidget({
+        title: `${NAME_PREFIX} ${relation} without view`,
+        row: 3,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: companyObjectMetadataId,
+          fieldName: relation,
+        }),
+        nestedRelationFieldMetadataId: isDefined(nestedRelation)
+          ? await findFieldMetadataIdByName({
+              objectMetadataId: personObjectMetadataId,
+              fieldName: nestedRelation,
+            })
+          : undefined,
+        fieldDisplayMode: isDefined(nestedRelation)
+          ? FieldDisplayMode.TABLE
+          : FieldDisplayMode.CARD,
+      });
+      const switchToTable = () =>
+        runPageLayoutTool<{ configuration: { viewId: string } }>({
+          toolName: 'update_page_layout_widget',
+          toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
+        });
+      let createdViewId: string | undefined;
+
+      try {
+        createdViewId = (await switchToTable()).configuration.viewId;
+        expect((await switchToTable()).configuration.viewId).toBe(
+          createdViewId,
+        );
+
+        const { viewFields } = await runPageLayoutTool<{
+          viewFields: { fieldMetadataId: string; position: number }[];
+        }>({
+          toolName: 'get_view_fields',
+          toolArguments: { viewId: createdViewId },
+        });
+        expect(viewFields).toContainEqual(
+          expect.objectContaining({
+            fieldMetadataId: await findFieldMetadataIdByName({
+              objectMetadataId: opportunityObjectMetadataId,
+              fieldName: 'name',
+            }),
+            position: 0,
+          }),
+        );
+
+        const { data } = await findViewFilters({
+          viewId: createdViewId,
+          expectToFail: false,
+          gqlFields:
+            'fieldMetadataId operand value relationTargetFieldMetadataId',
+        });
+        expect(data.getViewFilters).toEqual([
+          {
+            fieldMetadataId: await findFieldMetadataIdByName({
+              objectMetadataId: opportunityObjectMetadataId,
+              fieldName: filterField,
+            }),
+            operand: ViewFilterOperand.IS,
+            value: expect.anything(),
+            relationTargetFieldMetadataId: isDefined(filterRelationTarget)
+              ? await findFieldMetadataIdByName({
+                  objectMetadataId: personObjectMetadataId,
+                  fieldName: filterRelationTarget,
+                })
+              : null,
+          },
+        ]);
+        expect(
+          isCurrentRecordViewFilter({
+            value: data.getViewFilters[0].value,
+            isExclusiveSelectionRequired: true,
+          }),
+        ).toBe(true);
+      } finally {
+        await destroyOnePageLayoutWidget({
+          expectToFail: false,
+          input: { id: widgetId },
+        });
+        if (isDefined(createdViewId)) {
+          await destroyOneView({ expectToFail: false, viewId: createdViewId });
+        }
+      }
+    },
+  );
+
+  it('creates no view when the widget update is rejected', async () => {
+    const opportunityObjectMetadataId =
+      await findObjectMetadataIdByName('opportunity');
+    const listViewIds = async () =>
       (
         await findViews({
-          objectMetadataId,
+          objectMetadataId: opportunityObjectMetadataId,
           gqlFields: 'id',
           expectToFail: false,
         })
-      ).data.getViews
-        .map((view) => view.id)
-        .sort();
-    const before = await readViewIds();
+      ).data.getViews.map(({ id }) => id);
+    const viewIdsBefore = await listViewIds();
 
     expect(
       await executeToolThroughMcp({
@@ -459,343 +559,8 @@ describe('MCP page layout tools (integration)', () => {
       success: false,
       error: expect.stringContaining('configuration type'),
     });
-    expect(await readViewIds()).toEqual(before);
+    expect(await listViewIds()).toEqual(viewIdsBefore);
   });
-
-  it('creates a scoped view once and preserves its current-record filter through filter edits', async () => {
-    const switchToTable = () =>
-      runPageLayoutTool<{ configuration: { viewId: string } }>({
-        toolName: 'update_page_layout_widget',
-        toolArguments: {
-          widgetId: cardWidgetId,
-          fieldDisplayMode: FieldDisplayMode.TABLE,
-          isUIEditable: false,
-        },
-      });
-    const { configuration } = await switchToTable();
-    createdViewId = configuration.viewId;
-    expect((await switchToTable()).configuration.viewId).toBe(createdViewId);
-
-    const objectMetadataId = await findObjectMetadataIdByName('opportunity');
-    const companyFieldId = await findFieldMetadataIdByName({
-      objectMetadataId,
-      fieldName: 'company',
-    });
-    const nameFieldId = await findFieldMetadataIdByName({
-      objectMetadataId,
-      fieldName: 'name',
-    });
-    const { viewFields } = await runPageLayoutTool<{
-      viewFields: {
-        fieldMetadataId: string;
-        isVisible: boolean;
-        position: number;
-      }[];
-    }>({
-      toolName: 'get_view_fields',
-      toolArguments: { viewId: createdViewId },
-    });
-    expect(viewFields).toContainEqual(
-      expect.objectContaining({
-        fieldMetadataId: nameFieldId,
-        isVisible: true,
-        position: 0,
-      }),
-    );
-    const readFilters = async () =>
-      (
-        await runPageLayoutTool<{
-          viewFilters: {
-            id: string;
-            fieldMetadataId: string;
-            operand: ViewFilterOperand;
-            value: string;
-          }[];
-        }>({
-          toolName: 'get_view_filters',
-          toolArguments: { viewId: createdViewId },
-        })
-      ).viewFilters;
-    const [scope] = await readFilters();
-    expect(scope).toMatchObject({
-      fieldMetadataId: companyFieldId,
-      operand: ViewFilterOperand.IS,
-    });
-    expect(JSON.parse(scope.value)).toEqual({
-      selectedRecordIds: [],
-      isCurrentRecordSelected: true,
-    });
-
-    await runPageLayoutTool({
-      toolName: 'upsert_complete_view',
-      toolArguments: {
-        id: createdViewId,
-        filters: [
-          {
-            fieldMetadataId: scope.fieldMetadataId,
-            operand: scope.operand,
-            value: scope.value,
-          },
-          {
-            fieldName: 'name',
-            operand: ViewFilterOperand.CONTAINS,
-            value: 'Renewal',
-          },
-        ],
-      },
-    });
-    const updatedFilters = await readFilters();
-    expect(updatedFilters).toHaveLength(2);
-    expect(updatedFilters).toEqual(
-      expect.arrayContaining([
-        scope,
-        expect.objectContaining({
-          fieldMetadataId: nameFieldId,
-          value: 'Renewal',
-        }),
-      ]),
-    );
-    const pointOfContact = await findFieldMetadataIdByName({
-      objectMetadataId,
-      fieldName: 'pointOfContact',
-    });
-    const ordinary = await runPageLayoutTool<{ id: string }>({
-      toolName: 'create_view_filter',
-      toolArguments: {
-        viewId: createdViewId,
-        fieldMetadataId: pointOfContact,
-        operand: ViewFilterOperand.IS,
-        value: scope.value,
-      },
-    });
-    await runPageLayoutTool({
-      toolName: 'update_view_filter',
-      toolArguments: { id: ordinary.id, operand: ViewFilterOperand.IS_NOT },
-    });
-    await runPageLayoutTool({
-      toolName: 'delete_view_filter',
-      toolArguments: { id: ordinary.id },
-    });
-    await runPageLayoutTool({
-      toolName: 'upsert_complete_view',
-      toolArguments: {
-        id: createdViewId,
-        filters: [
-          {
-            fieldMetadataId: scope.fieldMetadataId,
-            operand: ViewFilterOperand.IS_NOT,
-            value: scope.value,
-          },
-          {
-            fieldMetadataId: pointOfContact,
-            operand: ViewFilterOperand.IS,
-            value: scope.value,
-          },
-        ],
-      },
-    });
-    expect(await readFilters()).toHaveLength(3);
-    await runPageLayoutTool({
-      toolName: 'upsert_complete_view',
-      toolArguments: { id: createdViewId, filters: [] },
-    });
-    for (const [toolName, args] of [
-      [
-        'update_view_filter',
-        { id: scope.id, operand: ViewFilterOperand.IS_NOT },
-      ],
-      ['delete_view_filter', { id: scope.id }],
-    ] as const) {
-      expect(
-        await executeToolThroughMcp({ toolName, toolArguments: args }),
-      ).toMatchObject({ success: false });
-    }
-    expect(await readFilters()).toEqual([scope]);
-  });
-
-  it('creates a new scoped view after Edit Layout changes the relation', async () => {
-    const company = await findObjectMetadataIdByName('company');
-    const people = await findFieldMetadataIdByName({
-      objectMetadataId: company,
-      fieldName: 'people',
-    });
-    const opportunities = await findFieldMetadataIdByName({
-      objectMetadataId: company,
-      fieldName: 'opportunities',
-    });
-    const widgetId = await createFieldWidget({
-      title: NAME_PREFIX + ' changing relation',
-      row: 3,
-      fieldMetadataId: people,
-      fieldDisplayMode: FieldDisplayMode.CARD,
-    });
-    const views = new Set<string>();
-    try {
-      for (const [fieldMetadataId, target] of [
-        [people, 'person'],
-        [opportunities, 'opportunity'],
-        [people, 'person'],
-      ] as const) {
-        await updateOnePageLayoutWidget({
-          expectToFail: false,
-          input: {
-            id: widgetId,
-            configuration: {
-              configurationType: WidgetConfigurationType.FIELD,
-              fieldDisplayMode: FieldDisplayMode.CARD,
-              fieldMetadataId,
-            },
-          },
-        });
-        const { configuration } = await runPageLayoutTool<{
-          configuration: { viewId: string };
-        }>({
-          toolName: 'update_page_layout_widget',
-          toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
-        });
-        views.add(configuration.viewId);
-        const objectMetadataId = await findObjectMetadataIdByName(target);
-        const { data } = await findViewFilters({
-          viewId: configuration.viewId,
-          expectToFail: false,
-          gqlFields: 'fieldMetadataId',
-        });
-        expect(data.getViewFilters).toEqual([
-          {
-            fieldMetadataId: await findFieldMetadataIdByName({
-              objectMetadataId,
-              fieldName: 'company',
-            }),
-          },
-        ]);
-      }
-    } finally {
-      await destroyOnePageLayoutWidget({
-        expectToFail: false,
-        input: { id: widgetId },
-      });
-      for (const viewId of views) {
-        await destroyOneView({ expectToFail: false, viewId });
-      }
-    }
-  });
-
-  it.each([
-    {
-      source: 'people',
-      nested: 'pointOfContactForOpportunities',
-      target: 'opportunity',
-      filterField: 'pointOfContact',
-      throughObject: 'person',
-      throughField: 'company',
-    },
-    {
-      source: 'noteTargets',
-      nested: null,
-      target: 'note',
-      filterField: 'noteTargets',
-      throughObject: 'noteTarget',
-      throughField: 'target',
-    },
-  ])(
-    'creates a view on $target through $source',
-    async ({
-      source,
-      nested,
-      target,
-      filterField,
-      throughObject,
-      throughField,
-    }) => {
-      const fieldId = async ({
-        object,
-        fieldName,
-      }: {
-        object: string;
-        fieldName: string;
-      }) =>
-        findFieldMetadataIdByName({
-          objectMetadataId: await findObjectMetadataIdByName(object),
-          fieldName,
-        });
-      const widgetId = await createFieldWidget({
-        title: NAME_PREFIX + ' ' + source,
-        row: 3,
-        fieldMetadataId: await fieldId({
-          object: 'company',
-          fieldName: source,
-        }),
-        nestedRelationFieldMetadataId: nested
-          ? await fieldId({ object: 'person', fieldName: nested })
-          : undefined,
-        fieldDisplayMode: FieldDisplayMode.TABLE,
-      });
-      let newViewId: string | undefined;
-      try {
-        const { configuration } = await runPageLayoutTool<{
-          configuration: { viewId: string };
-        }>({
-          toolName: 'update_page_layout_widget',
-          toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
-        });
-        newViewId = configuration.viewId;
-        const { viewFilters } = await runPageLayoutTool<{
-          viewFilters: {
-            id: string;
-            fieldMetadataId: string;
-            operand: ViewFilterOperand;
-            value: string;
-            relationTargetFieldMetadataId: string;
-          }[];
-        }>({
-          toolName: 'get_view_filters',
-          toolArguments: { viewId: newViewId },
-        });
-        const [scope] = viewFilters;
-        await runPageLayoutTool({
-          toolName: 'upsert_complete_view',
-          toolArguments: {
-            id: newViewId,
-            filters: [
-              {
-                fieldMetadataId: scope.fieldMetadataId,
-                relationTargetFieldMetadataId:
-                  scope.relationTargetFieldMetadataId,
-                operand: scope.operand,
-                value: scope.value,
-              },
-            ],
-          },
-        });
-        const { data } = await findViewFilters({
-          viewId: newViewId,
-          expectToFail: false,
-          gqlFields: 'id fieldMetadataId relationTargetFieldMetadataId',
-        });
-        expect(data.getViewFilters).toEqual([
-          {
-            id: scope.id,
-            fieldMetadataId: await fieldId({
-              object: target,
-              fieldName: filterField,
-            }),
-            relationTargetFieldMetadataId: await fieldId({
-              object: throughObject,
-              fieldName: throughField,
-            }),
-          },
-        ]);
-      } finally {
-        await destroyOnePageLayoutWidget({
-          expectToFail: false,
-          input: { id: widgetId },
-        });
-        if (isDefined(newViewId)) {
-          await destroyOneView({ expectToFail: false, viewId: newViewId });
-        }
-      }
-    },
-  );
 
   it('hides an active widget when its tab is deactivated by an override', async () => {
     const tabs = getAppProviderByClassName<DataSource>(

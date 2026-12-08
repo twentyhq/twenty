@@ -7,7 +7,6 @@ import { syncApplication } from 'test/integration/metadata/suites/application/ut
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { findViewFields } from 'test/integration/metadata/suites/view-field/utils/find-view-fields.util';
 import { findViews } from 'test/integration/metadata/suites/view/utils/find-views.util';
-import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type ObjectManifest } from 'twenty-shared/application';
 import { FieldMetadataType, ViewKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -140,11 +139,9 @@ describe('Manifest sync - relabel label identifier onto a newly introduced field
       description: 'App for testing label identifier relabel on manifest sync',
       sourcePath: 'test-relabel-onto-new-field',
     });
-    jest.useRealTimers();
   }, 60000);
 
   afterEach(async () => {
-    await waitForAllJobsToFinish();
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: TEST_APP_ID,
     });
@@ -185,7 +182,6 @@ describe('Manifest sync - relabel label identifier onto a newly introduced field
       labelFieldMetadataId: nameField.id,
     });
 
-    await waitForAllJobsToFinish();
     await syncApplication({
       manifest: buildManifest(
         buildTicketObject({
@@ -227,7 +223,6 @@ describe('Manifest sync - relabel label identifier onto a newly introduced field
       expectToFail: false,
     });
 
-    await waitForAllJobsToFinish();
     await syncApplication({
       manifest: buildManifest(
         buildTicketObject({
@@ -238,7 +233,6 @@ describe('Manifest sync - relabel label identifier onto a newly introduced field
       expectToFail: false,
     });
 
-    await waitForAllJobsToFinish();
     await syncApplication({
       manifest: buildManifest(
         buildTicketObject({
