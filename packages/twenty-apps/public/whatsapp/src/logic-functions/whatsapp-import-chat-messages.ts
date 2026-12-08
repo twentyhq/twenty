@@ -4,10 +4,12 @@ import {
   getConnection,
   listMessageChannels,
   type LogicFunctionExecutionContext,
+  type LogicFunctionJobFailure,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/whatsapp-attachment-deadline-margin-milliseconds.constant';
+import { WHATSAPP_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/whatsapp-history-import-chat-job-retry-limit.constant';
 import { WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/whatsapp-import-history-timeout-seconds.constant';
 import { WHATSAPP_IMPORT_CHAT_MESSAGES_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type WhatsappHistoryImportChatJobResult } from 'src/logic-functions/types/whatsapp-history-import-chat-job-result.type';
@@ -17,6 +19,7 @@ import { finishWhatsappHistoryImportChat } from 'src/logic-functions/utils/finis
 import { getActiveWhatsappHistoryImportState } from 'src/logic-functions/utils/get-active-whatsapp-history-import-state.util';
 import { handleWhatsappHistoryImportChatJobError } from 'src/logic-functions/utils/handle-whatsapp-history-import-chat-job-error.util';
 import { ingestWhatsappChatMessages } from 'src/logic-functions/utils/ingest-whatsapp-chat-messages.util';
+import { recordWhatsappHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-whatsapp-history-import-chat-job-failure.util';
 import { scheduleWhatsappHistoryImportChatJob } from 'src/logic-functions/utils/schedule-whatsapp-history-import-chat-job.util';
 import { listUnipileChatMessagesPage } from 'src/unipile/utils/list-unipile-chat-messages-page.util';
 
@@ -132,5 +135,19 @@ export default defineLogicFunction({
   description:
     'Imports one page of messages of a past WhatsApp conversation, most recent first, then queues the next page.',
   timeoutSeconds: WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS,
+  retryLimit: WHATSAPP_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
   handler: whatsappImportChatMessagesHandler,
+  onJobFailure: async ({
+    payload,
+    error,
+  }: LogicFunctionJobFailure<
+    WhatsappImportChatMessagesJobPayload | WhatsappLegacyImportHistoryJobPayload
+  >) => {
+    if ('chat' in payload) {
+      await recordWhatsappHistoryImportChatJobFailure({
+        job: { kind: 'MESSAGES', payload },
+        message: error.message,
+      });
+    }
+  },
 });
