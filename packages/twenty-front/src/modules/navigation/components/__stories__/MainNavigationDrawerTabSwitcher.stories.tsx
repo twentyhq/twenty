@@ -100,10 +100,27 @@ const meta: Meta<TabSwitcherStoryProps> = {
 export default meta;
 type Story = StoryObj<TabSwitcherStoryProps>;
 
-export const Default: Story = {};
+const expectHomeAndSettingsTabsOnly = async (canvasElement: HTMLElement) => {
+  const canvas = within(canvasElement);
+
+  await expect(
+    await canvas.findByRole('button', { name: 'Home' }),
+  ).toBeVisible();
+  await expect(canvas.getByRole('button', { name: 'Settings' })).toBeVisible();
+  await expect(
+    canvas.queryByRole('button', { name: /^(AI|Inbox)/ }),
+  ).not.toBeInTheDocument();
+};
+
+export const Default: Story = {
+  play: async ({ canvasElement }) =>
+    expectHomeAndSettingsTabsOnly(canvasElement),
+};
 
 export const Collapsed: Story = {
   args: { isExpanded: false },
+  play: async ({ canvasElement }) =>
+    expectHomeAndSettingsTabsOnly(canvasElement),
 };
 
 export const HomeTabOffersResetInEditMode: Story = {

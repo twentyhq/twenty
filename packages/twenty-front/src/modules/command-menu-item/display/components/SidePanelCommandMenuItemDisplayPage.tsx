@@ -180,8 +180,6 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
 
   const shouldDisplayAskAiPrompt = isSearchActive && hasAiPermission;
 
-  const isInlineRecordSearchActive = isSearchActive;
-
   const matchingItems = filterCommandMenuItemsWithSidePanelSearch(
     nonFallbackCommandMenuItems,
   );
@@ -203,7 +201,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     shouldDisplayNoRecordsFound,
   } = getCommandMenuInlineSearchRecordRows({
     searchResultItems,
-    isInlineRecordSearchActive,
+    isInlineRecordSearchActive: isSearchActive,
     isSearchingRecords,
   });
 
@@ -315,9 +313,8 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     isSearchActive && !hasMatchingCommand
       ? fallbackCommandMenuItems.filter(
           (item) =>
-            !isInlineRecordSearchActive ||
             item.engineComponentKey !==
-              EngineComponentKey.SEARCH_RECORDS_FALLBACK,
+            EngineComponentKey.SEARCH_RECORDS_FALLBACK,
         )
       : [];
 
