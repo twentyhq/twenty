@@ -21,7 +21,7 @@ import { type AgentChatThreadTriageChange } from 'src/engine/metadata-modules/ai
 import { type AgentChatThreadWriteStep } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-write-step.type';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { buildAgentChatThreadTriageChange } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-triage-change.util';
-import { findAgentChatSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-snooze-remaining-delay.util';
+import { computeInboxThreadSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-snooze-remaining-delay.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -219,13 +219,8 @@ export class AgentChatThreadTriageService {
     threadId,
     snoozedUntil,
   }: EndAgentChatChannelSnoozeJobData): Promise<void> {
-    const remainingDelay = await this.threadRepository.query(
-      workspaceId,
-      ({ manager }) =>
-        findAgentChatSnoozeRemainingDelay({ manager, snoozedUntil }),
-    );
+    const remainingDelay = computeInboxThreadSnoozeRemainingDelay(snoozedUntil);
 
-    // This server's clock ran ahead of the database's
     if (remainingDelay > 0) {
       await this.scheduleChannelSnoozeEnd({
         workspaceId,
@@ -249,23 +244,17 @@ export class AgentChatThreadTriageService {
     }
 
     // A snooze the channel replaced or cleared since has nothing to end
-    const endedThreadIds = await this.threadRepository.query(
+    const { affected: endedThreadCount } = await this.threadRepository.update(
       workspaceId,
-      ({ manager, table }) =>
-        manager.query<{ id: string }[]>(
-          `WITH ended_thread AS (
-             UPDATE ${table('agentChatThread')}
-             SET "channelArchivedAt" = NULL, "updatedAt" = now()
-             WHERE id = $1 AND "channelSnoozedUntil" = $2
-               AND "channelArchivedAt" IS NOT NULL
-             RETURNING id
-           )
-           SELECT id FROM ended_thread`,
-          [threadId, snoozedUntil],
-        ),
+      {
+        id: threadId,
+        channelSnoozedUntil: snoozedUntil,
+        channelArchivedAt: Not(IsNull()),
+      },
+      { channelArchivedAt: null },
     );
 
-    if (endedThreadIds.length === 0) {
+    if (endedThreadCount === 0) {
       return;
     }
 
