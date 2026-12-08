@@ -21,6 +21,7 @@ import { type AgentChatThreadTriageChange } from 'src/engine/metadata-modules/ai
 import { type AgentChatThreadWriteStep } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-write-step.type';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { buildAgentChatThreadTriageChange } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-triage-change.util';
+import { computeInboxThreadArchivedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-archived-at.util';
 import { computeInboxThreadSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-snooze-remaining-delay.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
@@ -311,8 +312,7 @@ export class AgentChatThreadTriageService {
     });
   }
 
-  // Stamped by Postgres like a member's copy, and in its transaction when both
-  // change, so the two copies share one clock and never disagree
+  // Written in the member copy's transaction when both change
   private buildChannelCopyWrite({
     change,
     workspaceMemberId,
@@ -329,6 +329,10 @@ export class AgentChatThreadTriageService {
   } {
     const channelThreadIds = new Set(threadIds);
     const threadsAfter = new Map<string, AgentChatThreadWorkspaceEntity>();
+    const channelSnoozedUntil =
+      change.action === AgentChatInboxAction.SNOOZE
+        ? change.snoozedUntil
+        : null;
 
     const write: AgentChatThreadWriteStep = async ({
       manager,
@@ -344,11 +348,7 @@ export class AgentChatThreadTriageService {
       >(
         `WITH filed_thread AS (
            UPDATE ${table('agentChatThread')}
-           SET "channelArchivedAt" = CASE
-               WHEN NOT $2::boolean THEN NULL
-               WHEN $3::timestamptz <= clock_timestamp() THEN NULL
-               ELSE clock_timestamp()
-             END,
+           SET "channelArchivedAt" = $2::timestamptz,
              "channelSnoozedUntil" = $3,
              "updatedAt" = now()
            WHERE id = $1 AND "channelId" IS NOT NULL
@@ -358,10 +358,13 @@ export class AgentChatThreadTriageService {
          SELECT * FROM filed_thread`,
         [
           threadId,
-          change.action !== AgentChatInboxAction.MOVE_TO_INBOX,
-          change.action === AgentChatInboxAction.SNOOZE
-            ? change.snoozedUntil
-            : null,
+          change.action === AgentChatInboxAction.MOVE_TO_INBOX
+            ? null
+            : computeInboxThreadArchivedAt({
+                snoozedUntil: channelSnoozedUntil,
+                writtenAt: new Date(),
+              }),
+          channelSnoozedUntil,
           workspaceMemberId,
           isAssigneeOnly,
         ],
