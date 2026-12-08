@@ -17,13 +17,6 @@ export const getDraftPageLayoutFilterBindings = ({
     'id' | 'objectMetadataId' | 'configuration'
   >[];
 }) => {
-  const findChart = (widgetId: string) =>
-    widgets.find(
-      ({ id, configuration }) =>
-        id === widgetId &&
-        isDashboardDateFilterChart(configuration.configurationType),
-    );
-
   const savedFieldMetadataIdByWidgetId = new Map(
     savedBindings.map(({ pageLayoutWidgetId, fieldMetadataId }) => [
       pageLayoutWidgetId,
@@ -33,12 +26,13 @@ export const getDraftPageLayoutFilterBindings = ({
 
   const changedBindings = Object.entries(bindingEdits).flatMap(
     ([widgetId, bindingEdit]) => {
-      const chart = findChart(widgetId);
+      const widget = widgets.find(({ id }) => id === widgetId);
 
       if (
         !isDefined(bindingEdit) ||
-        !isDefined(chart) ||
-        chart.objectMetadataId !== bindingEdit.objectMetadataId ||
+        !isDefined(widget) ||
+        widget.objectMetadataId !== bindingEdit.objectMetadataId ||
+        !isDashboardDateFilterChart(widget.configuration.configurationType) ||
         savedFieldMetadataIdByWidgetId.get(widgetId) ===
           bindingEdit.fieldMetadataId
       ) {
@@ -66,7 +60,7 @@ export const getDraftPageLayoutFilterBindings = ({
   const keptSavedBindings = savedBindings.filter(
     ({ pageLayoutWidgetId }) =>
       !isDisconnected(pageLayoutWidgetId) &&
-      isDefined(findChart(pageLayoutWidgetId)),
+      widgets.some(({ id }) => id === pageLayoutWidgetId),
   );
 
   return {
@@ -82,8 +76,6 @@ export const getDraftPageLayoutFilterBindings = ({
           !savedFieldMetadataIdByWidgetId.has(pageLayoutWidgetId),
       ),
     ],
-    // A chart removed or changed to another type is not a filter edit:
-    // the server drops its binding along with the widget change.
     hasChanges:
       savedBindings.some(({ pageLayoutWidgetId }) =>
         isDisconnected(pageLayoutWidgetId),

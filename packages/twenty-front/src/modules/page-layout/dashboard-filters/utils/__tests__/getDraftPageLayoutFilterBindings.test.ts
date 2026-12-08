@@ -12,15 +12,6 @@ const savedBindings = [
   { pageLayoutWidgetId: 'pipeline-chart', fieldMetadataId: 'close-date' },
 ];
 const widgets = [makeChart('pipeline-chart'), makeChart('team-chart')];
-const richTextWidget = {
-  id: 'rich-text',
-  objectMetadataId: 'opportunity',
-  configuration: {
-    __typename: 'StandaloneRichTextConfiguration' as const,
-    configurationType: WidgetConfigurationType.STANDALONE_RICH_TEXT,
-    body: {},
-  },
-};
 
 describe('getDraftPageLayoutFilterBindings', () => {
   it('should move a saved binding to another date field', () => {
@@ -78,13 +69,21 @@ describe('getDraftPageLayoutFilterBindings', () => {
         },
         widgets: [
           { ...makeChart('company-chart'), objectMetadataId: 'company' },
-          richTextWidget,
+          {
+            id: 'rich-text',
+            objectMetadataId: 'opportunity',
+            configuration: {
+              __typename: 'StandaloneRichTextConfiguration',
+              configurationType: WidgetConfigurationType.STANDALONE_RICH_TEXT,
+              body: {},
+            },
+          },
         ],
       }),
     ).toEqual({ bindings: [], hasChanges: false });
   });
 
-  it('should drop a saved binding whose chart was removed or is no longer a date filter chart without reporting a change', () => {
+  it('should keep a saved binding on any active widget and drop one whose widget was removed without reporting a change', () => {
     expect(
       getDraftPageLayoutFilterBindings({
         savedBindings: [
@@ -93,11 +92,27 @@ describe('getDraftPageLayoutFilterBindings', () => {
             pageLayoutWidgetId: 'removed-chart',
             fieldMetadataId: 'close-date',
           },
-          { pageLayoutWidgetId: 'rich-text', fieldMetadataId: 'close-date' },
+          { pageLayoutWidgetId: 'record-table', fieldMetadataId: 'close-date' },
         ],
         bindingEdits: {},
-        widgets: [...widgets, richTextWidget],
+        widgets: [
+          ...widgets,
+          {
+            id: 'record-table',
+            objectMetadataId: 'opportunity',
+            configuration: {
+              __typename: 'RecordTableConfiguration',
+              configurationType: WidgetConfigurationType.RECORD_TABLE,
+            },
+          },
+        ],
       }),
-    ).toEqual({ bindings: savedBindings, hasChanges: false });
+    ).toEqual({
+      bindings: [
+        ...savedBindings,
+        { pageLayoutWidgetId: 'record-table', fieldMetadataId: 'close-date' },
+      ],
+      hasChanges: false,
+    });
   });
 });

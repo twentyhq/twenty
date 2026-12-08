@@ -219,25 +219,37 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     ]);
   });
 
-  it('should not resend a saved connection whose chart is no longer a date filter chart', () => {
+  it('should keep a saved connection to a record table when connecting another chart', () => {
     const draft = {
       ...makeDraft([
         makeTab('tab-1', [
+          makeDashboardChart('bar-chart'),
           makeWidget({
-            id: 'bar-chart',
+            id: 'record-table',
             isActive: true,
-            type: WidgetType.STANDALONE_RICH_TEXT,
+            type: WidgetType.RECORD_TABLE,
             objectMetadataId: 'opportunity',
             configuration: {
-              __typename: 'StandaloneRichTextConfiguration',
-              configurationType: WidgetConfigurationType.STANDALONE_RICH_TEXT,
-              body: {},
+              __typename: 'RecordTableConfiguration',
+              configurationType: WidgetConfigurationType.RECORD_TABLE,
             },
           }),
           makeDashboardChart('second-chart'),
         ]),
       ]),
-      filters: [savedDateFilter],
+      filters: [
+        {
+          ...savedDateFilter,
+          bindings: [
+            ...savedDateFilter.bindings,
+            {
+              id: 'record-table-binding',
+              pageLayoutWidgetId: 'record-table',
+              fieldMetadataId: 'close-date',
+            },
+          ],
+        },
+      ],
       dateFilterEdits: {
         'saved-filter': {
           widgetBindings: {
@@ -253,6 +265,8 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     expect(
       convertPageLayoutDraftToUpdateInput(draft).filters?.[0].bindings,
     ).toEqual([
+      { pageLayoutWidgetId: 'bar-chart', fieldMetadataId: 'close-date' },
+      { pageLayoutWidgetId: 'record-table', fieldMetadataId: 'close-date' },
       { pageLayoutWidgetId: 'second-chart', fieldMetadataId: 'close-date' },
     ]);
   });
