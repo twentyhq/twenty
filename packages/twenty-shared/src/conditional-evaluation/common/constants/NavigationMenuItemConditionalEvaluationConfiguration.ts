@@ -10,6 +10,7 @@ export const NAVIGATION_MENU_ITEM_CONDITIONAL_EVALUATION_CONFIGURATION = {
     currentRole: true,
     currentWorkspaceMember: true,
   },
+  recordVariables: [],
   functions: CONDITIONAL_EVALUATION_FUNCTIONS,
   comparisonOperators: expressionComparisonOperatorSchema.options,
 } as const satisfies ConditionalEvaluationConfiguration;
