@@ -1215,7 +1215,7 @@ msgstr "{p95DurationInMs} ms"
 #. js-lingui-id: 6vVlGR
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{packageCreditsDisplay} from your credit pack, roll over"
-msgstr ""
+msgstr "{packageCreditsDisplay} van je kredietpakket, meenemen"
 
 #. js-lingui-id: dKtfA2
 #: src/modules/ai-chat/composer/components/AiChatParticipantMentionBar.tsx
@@ -4900,7 +4900,7 @@ msgstr "Vraag een beheerder om de limiet te verhogen."
 #. js-lingui-id: ZXQl3D
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Ask an admin who can manage apps and roles to approve."
-msgstr ""
+msgstr "Vraag een beheerder die apps en rollen kan beheren om goedkeuring."
 
 #. js-lingui-id: fy+eXl
 #: src/modules/settings/privacy/components/SettingsPrivacyAiDataPolicyCard.tsx
@@ -19629,7 +19629,7 @@ msgstr "Ik (Gebruikers-ID)"
 #. js-lingui-id: qnNnHK
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 msgid "Me / {dynamicValueLabel}"
-msgstr ""
+msgstr "Ik / {dynamicValueLabel}"
 
 #. js-lingui-id: HVaz6o
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -20429,7 +20429,7 @@ msgstr "Moet waar zijn om op te slaan. Een schrijfbewerking die dit onwaar maakt
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "my {dynamicValueLabel}"
-msgstr ""
+msgstr "mijn {dynamicValueLabel}"
 
 #. js-lingui-id: OJCJh9
 #: src/pages/settings/developers/tabs/SettingsDevelopersAppsTab.tsx
@@ -24140,7 +24140,7 @@ msgstr "Permissies"
 #. js-lingui-id: KebShn
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Permissions approved"
-msgstr ""
+msgstr "Machtigingen goedgekeurd"
 
 #. js-lingui-id: JFI3iH
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -25204,7 +25204,7 @@ msgstr "{target} lezen en verwijderen"
 #. js-lingui-id: 93AmKP
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
 msgid "Read and reply in all channels"
-msgstr ""
+msgstr "Lezen en antwoorden in alle kanalen"
 
 #. js-lingui-id: sISMBu
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
@@ -31096,7 +31096,7 @@ msgstr "Het API-eindpunt voor je OpenAI-compatibele aanbieder"
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
-msgstr ""
+msgstr "De app blijft met de huidige toegang werken totdat een beheerder goedkeurt."
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -34691,7 +34691,7 @@ msgstr "Versie"
 #. js-lingui-id: yrl6A6
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Version {version} asks for more access"
-msgstr ""
+msgstr "Versie {version} vraagt om meer toegang"
 
 #. js-lingui-id: J709SW
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -34879,6 +34879,11 @@ msgstr "Bekijk type"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "View types"
 msgstr "Weergavetypen"
+
+#. js-lingui-id: kfg0mb
+#: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
+msgid "View unavailable"
+msgstr ""
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
@@ -35558,7 +35563,7 @@ msgstr "Waar de server zich bevindt"
 #. js-lingui-id: 2OYV2V
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "Where your credits come from"
-msgstr ""
+msgstr "Waar je kredieten vandaan komen"
 
 #. js-lingui-id: PAbCsV
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx

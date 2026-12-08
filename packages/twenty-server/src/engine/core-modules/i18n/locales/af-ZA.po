@@ -198,7 +198,7 @@ msgstr "'n Kalendergebeurtenisteiken"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A call target"
-msgstr ""
+msgstr "'n Oproep-teiken"
 
 #. js-lingui-id: K4qBJM
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
@@ -240,7 +240,7 @@ msgstr "'n Kolomnaam kan nie leeg wees nie"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "A command menu item cannot target both an object and a native page"
-msgstr ""
+msgstr "’n Opdragkieslysitem kan nie tegelyk op ’n voorwerp en ’n inheemse bladsy gerig wees nie"
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -566,7 +566,7 @@ msgstr "’n Persoon se lidmaatskap in ’n lys"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A phone call"
-msgstr ""
+msgstr "'n Telefoonoproep"
 
 #. js-lingui-id: T6Bc2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -1111,7 +1111,7 @@ msgstr "Adres van die maatskappy"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Admin Panel"
-msgstr ""
+msgstr "Adminpaneel"
 
 #. js-lingui-id: /fcRNd
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1304,7 +1304,7 @@ msgstr "Agent met die naam \"{name}\" bestaan reeds"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Agents"
-msgstr ""
+msgstr "Agente"
 
 #. js-lingui-id: 6KWIu6
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1342,7 +1342,7 @@ msgstr "Saamgevoegde / gefiltreerde gebeurtenis wat op die tydlyn vertoon moet w
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "AI"
-msgstr ""
+msgstr "KI"
 
 #. js-lingui-id: 9cFndZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1689,13 +1689,13 @@ msgstr "’n Ander tydlynaktiwiteitstipe hanteer reeds hierdie aksie, objek en t
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered"
-msgstr ""
+msgstr "Beantwoord"
 
 #. js-lingui-id: DCABhP
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered At"
-msgstr ""
+msgstr "Beantwoord op"
 
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -1912,7 +1912,7 @@ msgstr "Goedgekeurde toegangsdomein nie gevind nie."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Apps"
-msgstr ""
+msgstr "Apps"
 
 #. js-lingui-id: zMMTZj
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1924,7 +1924,7 @@ msgstr "Apps"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Apps preferences"
-msgstr ""
+msgstr "Toepvoorkeure"
 
 #. js-lingui-id: 8tmqLx
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2230,7 +2230,7 @@ msgstr "Outomatisasies"
 #. js-lingui-id: GdiwLS
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "availabilityNativePageKey en availabilityCoreObjectName moet ooreenstem. availabilityCoreObjectName is verouderd; gebruik availabilityNativePageKey."
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -2280,7 +2280,7 @@ msgstr "Bcc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Billing"
-msgstr ""
+msgstr "Fakturering"
 
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2484,7 +2484,7 @@ msgstr "Besigheid"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Busy"
-msgstr ""
+msgstr "Besig"
 
 #. js-lingui-id: Q6cUtT
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-opportunity-views.util.ts
@@ -2823,7 +2823,7 @@ msgstr "Kalenderaansig moet 'n kalenderuitleg hê"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call"
-msgstr ""
+msgstr "Oproep"
 
 #. js-lingui-id: ixk8Zn
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
@@ -2831,63 +2831,63 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call"
-msgstr ""
+msgstr "Oproep"
 
 #. js-lingui-id: JINXib
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call"
-msgstr ""
+msgstr "Oproep"
 
 #. js-lingui-id: RrCWgd
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call participant"
-msgstr ""
+msgstr "Oproepdeelnemer"
 
 #. js-lingui-id: QrhDjs
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participant record position"
-msgstr ""
+msgstr "Oproepdeelnemer-rekordposisie"
 
 #. js-lingui-id: 1tneUz
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "Oproepdeelnemers"
 
 #. js-lingui-id: LKeSb1
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "Oproepdeelnemers"
 
 #. js-lingui-id: V8YUjV
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call participants"
-msgstr ""
+msgstr "Oproepdeelnemers"
 
 #. js-lingui-id: WRvaE8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call Participants"
-msgstr ""
+msgstr "Oproepdeelnemers"
 
 #. js-lingui-id: +yrJ3v
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call Participants"
-msgstr ""
+msgstr "Oproepdeelnemers"
 
 #. js-lingui-id: 944vjB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call record position"
-msgstr ""
+msgstr "Oproep-rekordposisie"
 
 #. js-lingui-id: WwTvrh
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2942,37 +2942,37 @@ msgstr "Oproep aangevra"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call Target"
-msgstr ""
+msgstr "Oproepteiken"
 
 #. js-lingui-id: +opq6B
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call target call"
-msgstr ""
+msgstr "Oproepteiken-oproep"
 
 #. js-lingui-id: 7SFwlW
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call targets"
-msgstr ""
+msgstr "Oproepteikens"
 
 #. js-lingui-id: jkOFh6
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call Targets"
-msgstr ""
+msgstr "Oproepteikens"
 
 #. js-lingui-id: 8ismp2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call title"
-msgstr ""
+msgstr "Oproeptitel"
 
 #. js-lingui-id: ISpAPQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Callback requested"
-msgstr ""
+msgstr "Terugbel versoek"
 
 #. js-lingui-id: tG+ioN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
@@ -2980,31 +2980,31 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Calls"
-msgstr ""
+msgstr "Oproepe"
 
 #. js-lingui-id: QnM0PE
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Calls"
-msgstr ""
+msgstr "Oproepe"
 
 #. js-lingui-id: 2eZ+0S
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the company"
-msgstr ""
+msgstr "Oproepe gekoppel aan die maatskappy"
 
 #. js-lingui-id: jzO1P+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the contact"
-msgstr ""
+msgstr "Oproepe gekoppel aan die kontak"
 
 #. js-lingui-id: vqe7bB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the opportunity"
-msgstr ""
+msgstr "Oproepe gekoppel aan die geleentheid"
 
 #. js-lingui-id: swt/ln
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3745,7 +3745,7 @@ msgstr "Kommas en punt"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Community"
-msgstr ""
+msgstr "Gemeenskap"
 
 #. js-lingui-id: snetsR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4739,7 +4739,7 @@ msgstr "Datamanipulasie"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Data Model"
-msgstr ""
+msgstr "Datamodel"
 
 #. js-lingui-id: zU5mL2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5213,7 +5213,7 @@ msgstr "Vernietig"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Developers"
-msgstr ""
+msgstr "Ontwikkelaars"
 
 #. js-lingui-id: oh1JzR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5323,7 +5323,7 @@ msgstr "Domeinnaam"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Domains"
-msgstr ""
+msgstr "Domeine"
 
 #. js-lingui-id: Vhbzaf
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6039,7 +6039,7 @@ msgstr "Verwag dat dieselfde beperkingsvelde konsekwent gebruik sal word oor al 
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Experience"
-msgstr ""
+msgstr "Ervaring"
 
 #. js-lingui-id: Xu8Qin
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6081,7 +6081,7 @@ msgstr "Eksterne Bot-ID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "External ID"
-msgstr ""
+msgstr "Eksterne ID"
 
 #. js-lingui-id: UUFPvo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -7058,7 +7058,7 @@ msgstr "Algemeen"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "General"
-msgstr ""
+msgstr "Algemeen"
 
 #. js-lingui-id: xCHHEH
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -7397,7 +7397,7 @@ msgstr "In proses"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Inbound"
-msgstr ""
+msgstr "Inkomend"
 
 #. js-lingui-id: V5c2LO
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -7514,7 +7514,7 @@ msgstr "Geïnstalleerde bron-toep wat hierdie opname bestuur of ingevoer het"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Installed source app that wrote this call"
-msgstr ""
+msgstr "Geïnstalleerde bron-toep wat hierdie oproep geskryf het"
 
 #. js-lingui-id: 9sx+WQ
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7535,7 +7535,7 @@ msgstr "Onvoldoende toestemmings."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Interested"
-msgstr ""
+msgstr "Geïnteresseerd"
 
 #. js-lingui-id: dE2rg+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -8618,10 +8618,10 @@ msgstr "Is Organiseerder"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false op jou bediener. Voeg ENTERPRISE_KEY asseblief handmatig by jou .env-lêer."
 
-#. js-lingui-id: mfS1Mr
+#. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member of this workspace."
-msgstr "Dit kan slegs met 'n ander lid van hierdie werkruimte gedeel word."
+msgid "It can only be shared with another member or a role of this workspace."
+msgstr ""
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -9361,7 +9361,7 @@ msgstr "Vergadering"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Meeting booked"
-msgstr ""
+msgstr "Vergadering bespreek"
 
 #. js-lingui-id: 1+VlC9
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -9385,7 +9385,7 @@ msgstr "Lidveldwaardes"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Members"
-msgstr ""
+msgstr "Lede"
 
 #. js-lingui-id: sMsvyG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -10250,7 +10250,7 @@ msgstr "Geen KI-model voldoen aan hierdie werksruimte se privaatheidinstellings 
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "No answer"
-msgstr ""
+msgstr "Geen antwoord"
 
 #. js-lingui-id: EFohyC
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -10419,7 +10419,7 @@ msgstr "Nie gevind nie."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Not interested"
-msgstr ""
+msgstr "Nie geïnteresseerd nie"
 
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11014,7 +11014,7 @@ msgstr "Slegs die werkruimte se pasgemaakte toepassing kan rolle aan toepassings
 #. js-lingui-id: MD1/gU
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "Only the workspace member who created this workflow can delete it"
-msgstr ""
+msgstr "Slegs die werkruimtelid wat hierdie werkvloei geskep het, kan dit uitvee"
 
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
@@ -11308,13 +11308,13 @@ msgstr "Ander werkruimtes maak staat op hierdie toepassing se bedienerroete, wat
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outbound"
-msgstr ""
+msgstr "Uitgaande"
 
 #. js-lingui-id: WScZTF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outcome"
-msgstr ""
+msgstr "Uitkoms"
 
 #. js-lingui-id: CN5Up3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -11845,7 +11845,7 @@ msgstr "Persoon rekord posisie"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Phone number"
-msgstr ""
+msgstr "Telefoonnommer"
 
 #. js-lingui-id: JrteyL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -13027,7 +13027,7 @@ msgstr "Inkomstetydlyn"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Ringing"
-msgstr ""
+msgstr "Lui"
 
 #. js-lingui-id: DBEHo4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
@@ -13228,7 +13228,7 @@ msgstr "Rol wie se lede aan die groep kan behoort"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Roles"
-msgstr ""
+msgstr "Rolle"
 
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13592,7 +13592,7 @@ msgstr "Geheime toepassingsveranderlike kan nie ’n standaardwaarde hê nie"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Security"
-msgstr ""
+msgstr "Sekuriteit"
 
 #. js-lingui-id: 0Hcw3b
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13832,7 +13832,7 @@ msgstr "Stel twee-faktor-outentikasie op jou eie rekening op voordat jy ’n her
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Settings"
-msgstr ""
+msgstr "Instellings"
 
 #. js-lingui-id: vGWuPM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14144,7 +14144,7 @@ msgstr "Bron-toep bot-/sessie-ID, wanneer die bron bots ondersteun"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source app call id"
-msgstr ""
+msgstr "Bronapp-oproep-ID"
 
 #. js-lingui-id: xkRCzV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -17514,12 +17514,12 @@ msgstr "Onbekend"
 #. js-lingui-id: 7c/TaP
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "Onbekende availabilityCoreObjectName. Dit is verouderd; gebruik availabilityNativePageKey."
 
 #. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
-msgstr ""
+msgstr "Onbekende availabilityNativePageKey {availabilityNativePageKey}"
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17539,7 +17539,7 @@ msgstr "Onbekende formule-evaluering: gebruik QUERY_TIME, WRITE_TIME of STORED"
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown native page for this command menu item"
-msgstr ""
+msgstr "Onbekende inheemse bladsy vir hierdie opdragkieslysitem"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -18549,7 +18549,7 @@ msgstr "Sigbaarheidsbeperkings word slegs op aansigvelde van ’n velde-widget o
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Voicemail"
-msgstr ""
+msgstr "Stempos"
 
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
@@ -18729,13 +18729,13 @@ msgstr "Welkom by Twenty: Bevestig Asseblief Jou E-pos"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What happened on the line"
-msgstr ""
+msgstr "Wat op die lyn gebeur het"
 
 #. js-lingui-id: rYtxP3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What the call achieved"
-msgstr ""
+msgstr "Wat die oproep bereik het"
 
 #. js-lingui-id: lKboI8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18765,19 +18765,19 @@ msgstr "Wanneer ’n draad wat in sy kanaal uitgestel is, daarna terugkeer"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call ended"
-msgstr ""
+msgstr "Wanneer die oproep geëindig het"
 
 #. js-lingui-id: TvMGyD
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call started"
-msgstr ""
+msgstr "Wanneer die oproep begin het"
 
 #. js-lingui-id: EacvXj
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call was picked up"
-msgstr ""
+msgstr "Wanneer die oproep beantwoord is"
 
 #. js-lingui-id: ofdfh5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18849,7 +18849,7 @@ msgstr "Of die assistent aan hierdie gesprek deelneem"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the call was received or placed"
-msgstr ""
+msgstr "Of die oproep ontvang of gemaak is"
 
 #. js-lingui-id: shMrkl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -19209,7 +19209,7 @@ msgstr "WorkflowRun"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Workflows"
-msgstr ""
+msgstr "Werksvloeie"
 
 #. js-lingui-id: RWPUPQ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19570,7 +19570,7 @@ msgstr "Verkeerde lêeruitbreiding."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Wrong number"
-msgstr ""
+msgstr "Verkeerde nommer"
 
 #. js-lingui-id: RksBK0
 #: src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util.ts

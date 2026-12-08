@@ -1,7 +1,7 @@
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { WorkspaceRoutesLayout } from '@/app/routing/components/WorkspaceRoutesLayout';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
-import { RouteContextStoreEffects } from '@/context-store/components/RouteContextStoreEffects';
 import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import { MemoryRouter, Outlet, useRoutes } from 'react-router-dom';
@@ -177,32 +177,36 @@ const routeObjects: WorkspaceRouteObject[] = [
   },
 ];
 
-const mainSurfaceRouteObjects = getWorkspaceRouteObjectsForSurface(
+const mainSurfaceRouteObjects = getWorkspaceRouteObjectsForSurface({
   routeObjects,
-  'main',
-);
+  surface: 'main',
+});
 
-const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface(
+const sidePanelRouteObjects = getWorkspaceRouteObjectsForSurface({
   routeObjects,
-  'side-panel',
-);
-
-const MainSurfaceLayout = () => (
-  <>
-    <RouteContextStoreEffects />
-    <Outlet />
-  </>
-);
+  surface: 'side-panel',
+});
 
 const MainSurfaceRoutes = () =>
   useRoutes([
-    { element: <MainSurfaceLayout />, children: mainSurfaceRouteObjects },
+    {
+      element: <WorkspaceRoutesLayout />,
+      children: mainSurfaceRouteObjects,
+    },
   ]);
 
 const SidePanelHostLayout = () => (
   <>
     <Outlet />
-    {useRoutes(sidePanelRouteObjects, '/object/person/record-1')}
+    {useRoutes(
+      [
+        {
+          element: <WorkspaceRoutesLayout />,
+          children: sidePanelRouteObjects,
+        },
+      ],
+      '/object/person/record-1',
+    )}
   </>
 );
 

@@ -62,6 +62,8 @@ export { INBOX_ATTENTION_LEVELS } from './constants/inbox-attention-levels.const
 export { INBOX_ATTENTION_REASON_DEFINITIONS } from './constants/inbox-attention-reason-definitions.const';
 export type { InboxAttentionReason } from './constants/inbox-attention-reasons.const';
 export { INBOX_ATTENTION_REASONS } from './constants/inbox-attention-reasons.const';
+export { INBOX_ATTENTION_THREAD_CHANNEL_FIELDS } from './constants/inbox-attention-thread-channel-fields.const';
+export { INBOX_ATTENTION_THREAD_FIELDS } from './constants/inbox-attention-thread-fields.const';
 export { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from './constants/inbox-object-names-by-legacy-name.const';
 export { INBOX_PREFERENCE_DEFINITIONS } from './constants/inbox-preference-definitions.const';
 export { INBOX_PREFERENCE_KEY } from './constants/inbox-preference-key.const';

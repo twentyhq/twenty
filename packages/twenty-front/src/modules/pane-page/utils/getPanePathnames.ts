@@ -7,7 +7,7 @@ export const getPanePathnames = (pathname: string | undefined) => {
     ? parseSplitViewPagesFromWorkspacePathname(pathname)
     : null;
 
-  if (!isDefined(splitViewPages?.second)) {
+  if (!isDefined(splitViewPages)) {
     return { first: pathname, second: null };
   }
 
