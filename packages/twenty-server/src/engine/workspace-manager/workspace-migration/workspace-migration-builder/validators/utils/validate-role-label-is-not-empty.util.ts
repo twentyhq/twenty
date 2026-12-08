@@ -1,4 +1,5 @@
 import { msg, t } from '@lingui/core/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
@@ -9,7 +10,7 @@ export const validateRoleLabelIsNotEmpty = ({
 }: {
   label: string;
 }): FlatEntityValidationError[] => {
-  if (isDefined(label) && label.trim() === '') {
+  if (isDefined(label) && !isNonEmptyString(label.trim())) {
     return [
       {
         code: PermissionsExceptionCode.INVALID_ARG,
