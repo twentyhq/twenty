@@ -1,11 +1,14 @@
 import { AdvancedFilterSidePanelColumn } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelColumn';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
+import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
+import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
 import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
 import { ChartDashboardDateFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { useSetChartDashboardDateFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardDateFilterBinding';
 import { BaseChip } from '@/ui/input/components/BaseChip';
+import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { SelectControl } from '@/ui/input/components/SelectControl';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -21,16 +24,11 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 const CHART_DASHBOARD_DATE_FILTER_CHIP_MAX_WIDTH = 220;
 
-const StyledValue = styled.div`
+const StyledChipContainer = styled.div`
   align-items: center;
-  background-color: ${themeCssVariables.background.transparent.lighter};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.md};
-  box-sizing: border-box;
   display: flex;
-  height: ${themeCssVariables.spacing[8]};
-  padding: 0 ${themeCssVariables.spacing[9]} 0 ${themeCssVariables.spacing[2]};
-  position: relative;
+  margin-left: ${themeCssVariables.spacing[2]};
+  min-width: 0;
 `;
 
 type ChartDashboardDateFilterRuleProps = {
@@ -115,24 +113,34 @@ export const ChartDashboardDateFilterRule = ({
           </Dropdown.Section>
         </DropdownContent>
       </DropdownRoot>
-      <StyledValue>
-        <BaseChip
-          label={filterLabel}
-          maxWidth={CHART_DASHBOARD_DATE_FILTER_CHIP_MAX_WIDTH}
-          onRemove={() =>
-            setChartDashboardDateFilterBinding({
-              filterId,
-              fieldMetadataId: null,
-            })
-          }
-          removeAriaLabel={t`Disconnect ${filterLabel}`}
-        />
-        <ChartDashboardDateFilterPicker
-          dropdownId={dropdownId}
-          fieldMetadataId={fieldMetadataId}
-          selectedFilterId={filterId}
-        />
-      </StyledValue>
+      <FormFieldInputContainer>
+        <FormFieldInputRowContainer>
+          <FormFieldInputInnerContainer
+            formFieldInputInstanceId={dropdownId}
+            hasRightElement
+          >
+            <StyledChipContainer>
+              <BaseChip
+                label={filterLabel}
+                maxWidth={CHART_DASHBOARD_DATE_FILTER_CHIP_MAX_WIDTH}
+                onRemove={() =>
+                  setChartDashboardDateFilterBinding({
+                    filterId,
+                    fieldMetadataId: null,
+                  })
+                }
+                removeAriaLabel={t`Disconnect ${filterLabel}`}
+              />
+            </StyledChipContainer>
+          </FormFieldInputInnerContainer>
+          <ChartDashboardDateFilterPicker
+            dropdownId={dropdownId}
+            fieldMetadataId={fieldMetadataId}
+            selectedFilterId={filterId}
+            isAttachedToInput
+          />
+        </FormFieldInputRowContainer>
+      </FormFieldInputContainer>
     </AdvancedFilterSidePanelColumn>
   );
 };

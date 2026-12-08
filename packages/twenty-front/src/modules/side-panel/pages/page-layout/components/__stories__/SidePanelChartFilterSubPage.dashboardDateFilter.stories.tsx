@@ -25,7 +25,13 @@ const draftState = pageLayoutDraftComponentState.atomFamily({
   instanceId: pageLayoutId,
 });
 
-const initializeChartWithCloseDateFilter = () => {
+const initializeChartWithCloseDateFilter = ({
+  operand,
+  value,
+}: {
+  operand: ViewFilterOperand;
+  value: string;
+}) => {
   const closeDateField = getMockFieldMetadataItemOrThrow({
     objectMetadataItem: getMockObjectMetadataItemOrThrow('opportunity'),
     fieldName: 'closeDate',
@@ -48,8 +54,8 @@ const initializeChartWithCloseDateFilter = () => {
               {
                 id: 'close-date-filter',
                 fieldMetadataId: closeDateField.id,
-                operand: ViewFilterOperand.IS_IN_PAST,
-                value: '',
+                operand,
+                value,
                 recordFilterGroupId: 'root-group',
               },
             ],
@@ -146,22 +152,51 @@ export const ReplaceWithNewDashboardFilter: Story = {
   },
 };
 
+const turnChartFilterIntoDashboardFilter = async ({
+  canvasElement,
+  operandLabel,
+}: {
+  canvasElement: HTMLElement;
+  operandLabel: string;
+}) => {
+  const canvas = within(canvasElement);
+  const page = within(canvasElement.ownerDocument.body);
+
+  await canvas.findByText(operandLabel);
+  await userEvent.click(
+    await canvas.findByRole('button', { name: 'Connect dashboard filter' }),
+  );
+  await userEvent.click(await page.findByText('New dashboard filter'));
+  await userEvent.click(await page.findByRole('button', { name: 'Create' }));
+
+  await canvas.findByRole('button', { name: 'Disconnect Close date' });
+  expect(canvas.queryByText(operandLabel)).toBeNull();
+};
+
 export const TurnChartFilterIntoDashboardFilter: Story = {
   beforeEach: () => {
-    initializeChartWithCloseDateFilter();
+    initializeChartWithCloseDateFilter({
+      operand: ViewFilterOperand.IS_IN_PAST,
+      value: '',
+    });
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const page = within(canvasElement.ownerDocument.body);
+  play: ({ canvasElement }) =>
+    turnChartFilterIntoDashboardFilter({
+      canvasElement,
+      operandLabel: 'Is in past',
+    }),
+};
 
-    await canvas.findByText('Is in past');
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Connect dashboard filter' }),
-    );
-    await userEvent.click(await page.findByText('New dashboard filter'));
-    await userEvent.click(await page.findByRole('button', { name: 'Create' }));
-
-    await canvas.findByRole('button', { name: 'Disconnect Close date' });
-    expect(canvas.queryByText('Is in past')).toBeNull();
+export const TurnChartFilterWithValueIntoDashboardFilter: Story = {
+  beforeEach: () => {
+    initializeChartWithCloseDateFilter({
+      operand: ViewFilterOperand.IS_BEFORE,
+      value: '2026-12-04',
+    });
   },
+  play: ({ canvasElement }) =>
+    turnChartFilterIntoDashboardFilter({
+      canvasElement,
+      operandLabel: 'Is before',
+    }),
 };

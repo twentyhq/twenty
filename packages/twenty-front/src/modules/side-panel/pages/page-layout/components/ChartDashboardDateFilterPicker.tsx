@@ -13,6 +13,7 @@ import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { useLingui } from '@lingui/react/macro';
 import { useContext, useState } from 'react';
+import { IconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
   IconCalendarEvent,
@@ -28,6 +29,7 @@ type ChartDashboardDateFilterPickerProps = {
   fieldMetadataId: string;
   recordFilterId?: string;
   selectedFilterId?: string;
+  isAttachedToInput?: boolean;
 };
 
 export const ChartDashboardDateFilterPicker = ({
@@ -35,6 +37,7 @@ export const ChartDashboardDateFilterPicker = ({
   fieldMetadataId,
   recordFilterId,
   selectedFilterId,
+  isAttachedToInput,
 }: ChartDashboardDateFilterPickerProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -70,82 +73,95 @@ export const ChartDashboardDateFilterPicker = ({
   };
 
   return (
-    <VariablePickerContainer multiline>
-      <DropdownRoot
-        dropdownId={dropdownId}
-        type="picker"
-        onOpenChange={handleOpenChange}
-      >
+    <DropdownRoot
+      dropdownId={dropdownId}
+      type="picker"
+      onOpenChange={handleOpenChange}
+    >
+      {isAttachedToInput ? (
+        <VariablePickerContainer>
+          <Dropdown.Trigger
+            aria-label={t`Connect dashboard filter`}
+            render={<VariablePickerTrigger />}
+            nativeButton={false}
+          >
+            <IconVariablePlus size={theme.icon.size.md} />
+          </Dropdown.Trigger>
+        </VariablePickerContainer>
+      ) : (
         <Dropdown.Trigger
-          aria-label={t`Connect dashboard filter`}
-          render={<VariablePickerTrigger />}
-          nativeButton={false}
-        >
-          <IconVariablePlus size={theme.icon.size.md} />
-        </Dropdown.Trigger>
-        <DropdownContent
-          align="end"
-          sideOffset={CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET}
-          width={GenericDropdownContentWidth.ExtraLarge}
-        >
-          <Dropdown.Page id="root">
-            <Dropdown.Header>
-              <Dropdown.Title>{t`Dashboard filters`}</Dropdown.Title>
-              <Dropdown.Close aria-label={t`Close`} />
-            </Dropdown.Header>
-            <Dropdown.Search
-              autoFocus
-              placeholder={t`Search filters`}
-              aria-label={t`Search filters`}
-              value={search}
-              onValueChange={setSearch}
-            />
-            <Dropdown.Separator />
-            <Dropdown.Section scrollable>
-              {visibleDateFilters.map(({ id, label }) => (
-                <Dropdown.OptionItem
-                  key={id}
-                  selected={id === selectedFilterId}
-                  onSelect={() =>
-                    connectChartDashboardDateFilter({
-                      dropdownId,
-                      filterId: id,
-                      label,
-                      fieldMetadataId,
-                      selectedFilterId,
-                      recordFilterId,
-                    })
-                  }
-                  startIcon={<IconCalendarEvent />}
-                >
-                  {label}
-                </Dropdown.OptionItem>
-              ))}
-              <Dropdown.ActionItem
-                page="create"
-                startIcon={<IconFilter />}
-                onClick={() => setChartDashboardDateFilterNewName(fieldLabel)}
+          render={
+            <IconButton
+              aria-label={t`Connect dashboard filter`}
+              variant="ghost"
+            >
+              <IconVariablePlus />
+            </IconButton>
+          }
+        />
+      )}
+      <DropdownContent
+        align="end"
+        sideOffset={CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET}
+        width={GenericDropdownContentWidth.ExtraLarge}
+      >
+        <Dropdown.Page id="root">
+          <Dropdown.Header>
+            <Dropdown.Title>{t`Dashboard filters`}</Dropdown.Title>
+            <Dropdown.Close aria-label={t`Close`} />
+          </Dropdown.Header>
+          <Dropdown.Search
+            autoFocus
+            placeholder={t`Search filters`}
+            aria-label={t`Search filters`}
+            value={search}
+            onValueChange={setSearch}
+          />
+          <Dropdown.Separator />
+          <Dropdown.Section scrollable>
+            {visibleDateFilters.map(({ id, label }) => (
+              <Dropdown.OptionItem
+                key={id}
+                selected={id === selectedFilterId}
+                onSelect={() =>
+                  connectChartDashboardDateFilter({
+                    dropdownId,
+                    filterId: id,
+                    label,
+                    fieldMetadataId,
+                    selectedFilterId,
+                    recordFilterId,
+                  })
+                }
+                startIcon={<IconCalendarEvent />}
               >
-                {t`New dashboard filter`}
-              </Dropdown.ActionItem>
-            </Dropdown.Section>
-          </Dropdown.Page>
-          <Dropdown.Page id="create" type="panel">
-            <Dropdown.Header>
-              <Dropdown.Back aria-label={t`Back to dashboard filters`}>
-                {t`New dashboard filter`}
-              </Dropdown.Back>
-              <Dropdown.Close aria-label={t`Close`} />
-            </Dropdown.Header>
-            <ChartDashboardDateFilterCreateForm
-              dropdownId={dropdownId}
-              fieldMetadataId={fieldMetadataId}
-              recordFilterId={recordFilterId}
-              selectedFilterId={selectedFilterId}
-            />
-          </Dropdown.Page>
-        </DropdownContent>
-      </DropdownRoot>
-    </VariablePickerContainer>
+                {label}
+              </Dropdown.OptionItem>
+            ))}
+            <Dropdown.ActionItem
+              page="create"
+              startIcon={<IconFilter />}
+              onClick={() => setChartDashboardDateFilterNewName(fieldLabel)}
+            >
+              {t`New dashboard filter`}
+            </Dropdown.ActionItem>
+          </Dropdown.Section>
+        </Dropdown.Page>
+        <Dropdown.Page id="create" type="panel">
+          <Dropdown.Header>
+            <Dropdown.Back aria-label={t`Back to dashboard filters`}>
+              {t`New dashboard filter`}
+            </Dropdown.Back>
+            <Dropdown.Close aria-label={t`Close`} />
+          </Dropdown.Header>
+          <ChartDashboardDateFilterCreateForm
+            dropdownId={dropdownId}
+            fieldMetadataId={fieldMetadataId}
+            recordFilterId={recordFilterId}
+            selectedFilterId={selectedFilterId}
+          />
+        </Dropdown.Page>
+      </DropdownContent>
+    </DropdownRoot>
   );
 };

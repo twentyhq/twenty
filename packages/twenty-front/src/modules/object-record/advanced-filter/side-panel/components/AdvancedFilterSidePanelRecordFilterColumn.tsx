@@ -35,12 +35,20 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
   recordFilter,
   recordFilterIndex,
 }: AdvancedFilterSidePanelRecordFilterColumnProps) => {
-  const { readonly, RootFilterValueInputContainer } = useContext(
+  const { readonly, RootFilterOperandAndValueContainer } = useContext(
     AdvancedFilterContext,
   );
   const isRootAndFilter =
     !isDefined(recordFilterGroup.parentRecordFilterGroupId) &&
     recordFilterGroup.logicalOperator === RecordFilterGroupLogicalOperator.AND;
+  const operandSelect = (
+    <AdvancedFilterSidePanelRecordFilterOperandSelect
+      recordFilterId={recordFilter.id}
+    />
+  );
+  const valueInput = (
+    <AdvancedFilterSidePanelValueFormInput recordFilterId={recordFilter.id} />
+  );
 
   return (
     <ObjectFilterDropdownComponentInstanceContext.Provider
@@ -71,19 +79,17 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
             recordFilterId={recordFilter.id}
           />
         )}
-        <AdvancedFilterSidePanelRecordFilterOperandSelect
-          recordFilterId={recordFilter.id}
-        />
-        {isDefined(RootFilterValueInputContainer) && isRootAndFilter ? (
-          <RootFilterValueInputContainer recordFilterId={recordFilter.id}>
-            <AdvancedFilterSidePanelValueFormInput
-              recordFilterId={recordFilter.id}
-            />
-          </RootFilterValueInputContainer>
-        ) : (
-          <AdvancedFilterSidePanelValueFormInput
+        {isDefined(RootFilterOperandAndValueContainer) && isRootAndFilter ? (
+          <RootFilterOperandAndValueContainer
             recordFilterId={recordFilter.id}
+            operandSelect={operandSelect}
+            valueInput={valueInput}
           />
+        ) : (
+          <>
+            {operandSelect}
+            {valueInput}
+          </>
         )}
       </AdvancedFilterSidePanelColumn>
     </ObjectFilterDropdownComponentInstanceContext.Provider>

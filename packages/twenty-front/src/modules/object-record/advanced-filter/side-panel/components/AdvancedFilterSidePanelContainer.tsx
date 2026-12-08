@@ -6,7 +6,7 @@ import { AdvancedFilterAddFilterRuleSelect } from '@/object-record/advanced-filt
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { type AdvancedFilterAdditionalRootFiltersComponent } from '@/object-record/advanced-filter/types/AdvancedFilterAdditionalRootFiltersComponent';
-import { type AdvancedFilterRootFilterValueInputContainerComponent } from '@/object-record/advanced-filter/types/AdvancedFilterRootFilterValueInputContainerComponent';
+import { type AdvancedFilterRootFilterOperandAndValueContainerComponent } from '@/object-record/advanced-filter/types/AdvancedFilterRootFilterOperandAndValueContainerComponent';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { isRecordFilterGroupChildARecordFilterGroup } from '@/object-record/advanced-filter/utils/isRecordFilterGroupChildARecordFilterGroup';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
@@ -34,7 +34,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   onUpdate?: () => void;
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
-  RootFilterValueInputContainer?: AdvancedFilterRootFilterValueInputContainerComponent;
+  RootFilterOperandAndValueContainer?: AdvancedFilterRootFilterOperandAndValueContainerComponent;
   AdditionalRootFilters?: AdvancedFilterAdditionalRootFiltersComponent;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
@@ -45,7 +45,7 @@ export const AdvancedFilterSidePanelContainer = ({
   onUpdate,
   objectMetadataItem,
   VariablePicker,
-  RootFilterValueInputContainer,
+  RootFilterOperandAndValueContainer,
   AdditionalRootFilters,
   isWorkflowFindRecords,
   shouldHideRelationFields,
@@ -66,9 +66,9 @@ export const AdvancedFilterSidePanelContainer = ({
         isWorkflowFindRecords,
         readonly,
         VariablePicker,
-        RootFilterValueInputContainer: readonly
+        RootFilterOperandAndValueContainer: readonly
           ? undefined
-          : RootFilterValueInputContainer,
+          : RootFilterOperandAndValueContainer,
         objectMetadataItem,
         shouldHideRelationFields,
       }}
