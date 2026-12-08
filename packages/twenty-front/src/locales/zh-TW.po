@@ -2331,7 +2331,6 @@ msgstr "參與者"
 
 #. js-lingui-id: m16xKo
 #: src/modules/navigation-menu-item/display/sections/favorites/components/FavoritesSection.tsx
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionHeaderAddDropdown.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
@@ -3400,7 +3399,6 @@ msgstr "彙總相關記錄，因此一律在背景中更新"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
-#: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
@@ -4033,11 +4031,6 @@ msgstr "依字母順序"
 #: src/modules/object-record/record-group/constants/RecordGroupSortLabels.ts
 msgid "Alphabetical"
 msgstr "依字母順序"
-
-#. js-lingui-id: evXcqr
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem.tsx
-msgid "Already in sidebar"
-msgstr "已在側邊欄中"
 
 #. js-lingui-id: CaKZeT
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem.tsx
@@ -4896,7 +4889,6 @@ msgstr "請工作區管理員新增寄件者。"
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
-#: src/modules/validation-rules/components/SettingsValidationRuleAskAiButton.tsx
 msgid "Ask AI"
 msgstr "詢問 AI"
 
@@ -8422,11 +8414,6 @@ msgstr "對話清單"
 msgid "Conversation title"
 msgstr "對話標題"
 
-#. js-lingui-id: EnJuK0
-#: src/modules/inbox/components/MobileHomeInboxSection.tsx
-msgid "Conversations"
-msgstr "對話"
-
 #. js-lingui-id: gM204O
 #: src/modules/inbox/components/InboxPageListPane.tsx
 msgid "Conversations in this channel will appear here."
@@ -9825,11 +9812,6 @@ msgstr "customer_satisfaction"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 msgid "Customise the fields available in the {objectLabelSingular} views and their display order in the {objectLabelSingular} detail view and menus."
 msgstr "自訂 {objectLabelSingular} 檢視中可用的欄位，以及它們在 {objectLabelSingular} 詳細檢視與選單中的顯示順序。"
-
-#. js-lingui-id: 5GgtFa
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Customizable sidebar"
-msgstr "可自訂側邊欄"
 
 #. js-lingui-id: rdArre
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
@@ -11977,11 +11959,6 @@ msgstr "編輯符合條件的 {objectLabelPlural}"
 #: src/modules/ai-chat/messages/components/AiChatMessageActions.tsx
 msgid "Edit message"
 msgstr "編輯訊息"
-
-#. js-lingui-id: PWLkwC
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSection.tsx
-msgid "Edit navigation"
-msgstr "編輯導覽列"
 
 #. js-lingui-id: IaSCqp
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -16141,7 +16118,6 @@ msgstr "六角形"
 
 #. js-lingui-id: D+zLDD
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupsContent.tsx
@@ -16871,8 +16847,6 @@ msgstr ""
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
-#: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
-#: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 msgid "Inbox"
 msgstr "收件箱"
 
@@ -23503,11 +23477,6 @@ msgstr "組織授權"
 msgid "Organization license activated successfully"
 msgstr "組織授權已成功啟用"
 
-#. js-lingui-id: 50DOI7
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Organize the sidebar in tabs and sections, including built-in sections for favorites, chats and agents, and customize it in place."
-msgstr "將側邊欄整理為分頁和區段，包括內建的我的最愛、聊天和代理程式區段，並可直接在原處進行自訂。"
-
 #. js-lingui-id: G5RhpL
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Organizer"
@@ -27391,7 +27360,6 @@ msgstr "SDK"
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
-#: src/modules/navigation/components/NavigationDrawerHeader.tsx
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata.ts
@@ -28922,7 +28890,6 @@ msgstr "正在設定您的<0>資料庫</0>..."
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
-#: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -35839,7 +35806,6 @@ msgstr "工作時間開始"
 
 #. js-lingui-id: pmUArF
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSection.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

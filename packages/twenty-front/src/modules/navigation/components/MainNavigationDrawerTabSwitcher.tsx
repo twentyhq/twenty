@@ -96,9 +96,6 @@ export const MainNavigationDrawerTabSwitcher = ({
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const {
     switcherRef,
     handleSwitcherDimensionChange,
@@ -114,7 +111,6 @@ export const MainNavigationDrawerTabSwitcher = ({
     isPinnedToBottom,
     isExpanded,
     isLayoutCustomizationModeEnabled,
-    isCustomizableSidebarEnabled,
     isHomeNavigationMenuTabHidden,
   });
 
@@ -145,10 +141,8 @@ export const MainNavigationDrawerTabSwitcher = ({
       role="group"
       aria-label={t`Navigation modes`}
     >
-      {isCustomizableSidebarEnabled && <MainNavigationDrawerTabReorder />}
-      {isCustomizableSidebarEnabled && (
-        <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
-      )}
+      <MainNavigationDrawerTabReorder />
+      <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
       {isPinnedToBottom && (
         <NodeDimensionEffect
           elementRef={switcherRef}
@@ -178,7 +172,6 @@ export const MainNavigationDrawerTabSwitcher = ({
             : null;
 
         const isHomeTabInEditMode =
-          isCustomizableSidebarEnabled &&
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
           isLayoutCustomizationModeEnabled;
         const getDrawerTabTooltip = () => {

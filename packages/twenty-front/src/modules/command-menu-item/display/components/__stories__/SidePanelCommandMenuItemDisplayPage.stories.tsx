@@ -40,7 +40,6 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   CommandMenuItemAvailabilityType,
   EngineComponentKey,
-  FeatureFlagKey,
   PermissionFlagType,
   type CommandMenuItemFieldsFragment,
 } from '~/generated-metadata/graphql';
@@ -221,13 +220,7 @@ const createDecorator = ({
     jotaiStore.set(sidePanelSearchState.atom, sidePanelSearch);
     jotaiStore.set(isSidePanelOpenedState.atom, true);
     jotaiStore.set(currentUserWorkspaceState.atom, currentUserWorkspace);
-    jotaiStore.set(currentWorkspaceState.atom, {
-      ...mockCurrentWorkspace,
-      featureFlags: [
-        ...mockCurrentWorkspace.featureFlags,
-        { key: FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED, value: true },
-      ],
-    });
+    jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
     jotaiStore.set(currentWorkspaceMemberState.atom, {
       ...mockedWorkspaceMemberData,
       colorScheme,
