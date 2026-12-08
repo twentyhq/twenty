@@ -12,7 +12,7 @@ import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/dis
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
-import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
+import { CoreAgentRowIcon } from '@/object-core/agents/components/CoreAgentRowIcon';
 import { useCreateCoreAgent } from '@/object-core/agents/hooks/useCreateCoreAgent';
 import { getCoreAgentLink } from '@/object-core/agents/utils/getCoreAgentLink';
 import { getSortedNonSystemAgents } from '@/object-core/agents/utils/getSortedNonSystemAgents';
@@ -75,8 +75,7 @@ export const NavigationMenuAiAgentsSection = ({
           label={agent.label}
           to={isLayoutCustomizationModeEnabled ? undefined : agentLink}
           Icon={() => (
-            <CoreAgentIcon
-              isIdleOnRowHover
+            <CoreAgentRowIcon
               agentId={agent.id}
               avatarColor={agent.avatarColor}
               avatarShape={agent.avatarShape}

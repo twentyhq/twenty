@@ -21,7 +21,7 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { getNavigationMenuItemColor } from '@/navigation-menu-item/common/utils/getNavigationMenuItemColor';
 import { recordIdentifierToObjectRecordIdentifier } from '@/navigation-menu-item/common/utils/recordIdentifierToObjectRecordIdentifier';
 import { NavigationMenuItemAgentIcon } from '@/navigation-menu-item/display/automation/components/NavigationMenuItemAgentIcon';
-import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
+import { CoreAgentRowIcon } from '@/object-core/agents/components/CoreAgentRowIcon';
 import { NavigationMenuItemWorkflowIcon } from '@/navigation-menu-item/display/automation/components/NavigationMenuItemWorkflowIcon';
 import { LinkIconWithLinkOverlay } from '@/navigation-menu-item/display/link/components/LinkIconWithLinkOverlay';
 import { getNavigationMenuItemObjectNameSingular } from '@/navigation-menu-item/display/object/utils/getNavigationMenuItemObjectNameSingular';
@@ -136,11 +136,7 @@ export const NavigationMenuItemIcon = ({
       !isDefined(navigationMenuItem.icon)
     ) {
       return (
-        <CoreAgentIcon
-          isIdleOnRowHover
-          avatarColor={navigationMenuItem.color}
-          size={16}
-        />
+        <CoreAgentRowIcon avatarColor={navigationMenuItem.color} size={16} />
       );
     }
 

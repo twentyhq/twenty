@@ -4,7 +4,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
+import { CoreAgentRowIcon } from '@/object-core/agents/components/CoreAgentRowIcon';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 
 const StyledContainer = styled.div`
@@ -34,8 +34,7 @@ export const CoreAgentNameCell = ({ agent }: CoreAgentNameCellProps) => {
   return (
     <StyledContainer>
       <StyledIconContainer>
-        <CoreAgentIcon
-          isIdleOnRowHover
+        <CoreAgentRowIcon
           agentId={agent.id}
           avatarColor={agent.avatarColor}
           avatarShape={agent.avatarShape}

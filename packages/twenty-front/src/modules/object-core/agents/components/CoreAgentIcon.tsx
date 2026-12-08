@@ -1,22 +1,20 @@
-import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { type Ref } from 'react';
 import {
   AssistantAvatar,
   type AssistantAvatarActivity,
   type AssistantAvatarSize,
 } from 'twenty-ui/components/assistant-avatar';
 
-import { CoreAgentRowHoverEffect } from '@/object-core/agents/components/CoreAgentRowHoverEffect';
 import { getCoreAgentAvatar } from '@/object-core/agents/utils/getCoreAgentAvatar';
 
-type CoreAgentIconProps = {
+export type CoreAgentIconProps = {
   agentId?: string;
   avatarColor?: string | null;
   avatarShape?: string | null;
   avatarFace?: string | null;
   size: AssistantAvatarSize;
   activity?: AssistantAvatarActivity;
-  isIdleOnRowHover?: boolean;
+  ref?: Ref<HTMLSpanElement>;
 };
 
 export const CoreAgentIcon = ({
@@ -25,13 +23,9 @@ export const CoreAgentIcon = ({
   avatarShape,
   avatarFace,
   activity,
-  isIdleOnRowHover = false,
   size,
+  ref,
 }: CoreAgentIconProps) => {
-  const [avatar, setAvatar] = useState<HTMLSpanElement | null>(null);
-  const [isRowHovered, setIsRowHovered] = useState(false);
-  const rowHoverActivity = isRowHovered ? 'idle' : 'static';
-
   const { color, shape, face } = getCoreAgentAvatar({
     agentId,
     avatarColor,
@@ -40,21 +34,13 @@ export const CoreAgentIcon = ({
   });
 
   return (
-    <>
-      <AssistantAvatar
-        ref={isIdleOnRowHover ? setAvatar : undefined}
-        activity={isIdleOnRowHover ? rowHoverActivity : activity}
-        color={color}
-        shape={shape}
-        face={face}
-        size={size}
-      />
-      {isIdleOnRowHover && isDefined(avatar) && (
-        <CoreAgentRowHoverEffect
-          avatar={avatar}
-          onRowHoverChange={setIsRowHovered}
-        />
-      )}
-    </>
+    <AssistantAvatar
+      ref={ref}
+      activity={activity}
+      color={color}
+      shape={shape}
+      face={face}
+      size={size}
+    />
   );
 };
