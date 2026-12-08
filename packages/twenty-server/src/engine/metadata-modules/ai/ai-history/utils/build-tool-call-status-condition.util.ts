@@ -1,6 +1,11 @@
 import { Raw } from 'typeorm';
 
-export const buildToolCallStatusCondition = (status: string) =>
-  Raw((alias) => `${alias}->'result'->>'status' = :toolCallStatus`, {
-    toolCallStatus: status,
+let toolCallStatusParameterSequence = 0;
+
+export const buildToolCallStatusCondition = (status: string) => {
+  const parameterName = `toolCallStatus${toolCallStatusParameterSequence++}`;
+
+  return Raw((alias) => `${alias}->'result'->>'status' = :${parameterName}`, {
+    [parameterName]: status,
   });
+};

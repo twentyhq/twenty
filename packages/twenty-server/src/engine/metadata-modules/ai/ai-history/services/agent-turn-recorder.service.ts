@@ -178,27 +178,6 @@ export class AgentTurnRecorderService {
         workspaceId,
         threadId,
         work: async (scope) => {
-          if (isDefined(turn)) {
-            await scope.update({
-              name: 'agentTurn',
-              where: { id: turn.id },
-              values: {
-                inputTokens: Number(turn.inputTokens ?? 0) + usage.inputTokens,
-                outputTokens:
-                  Number(turn.outputTokens ?? 0) + usage.outputTokens,
-                cacheReadTokens:
-                  Number(turn.cacheReadTokens ?? 0) + usage.cacheReadTokens,
-                cacheCreationTokens:
-                  Number(turn.cacheCreationTokens ?? 0) +
-                  usage.cacheCreationTokens,
-                inputCredits:
-                  Number(turn.inputCredits ?? 0) + usage.inputCredits,
-                outputCredits:
-                  Number(turn.outputCredits ?? 0) + usage.outputCredits,
-              },
-            });
-          }
-
           if (isDefined(thread)) {
             await scope.update({
               name: 'agentChatThread',
@@ -217,6 +196,27 @@ export class AgentTurnRecorderService {
                   Number(thread.totalInputCredits) + usage.inputCredits,
                 totalOutputCredits:
                   Number(thread.totalOutputCredits) + usage.outputCredits,
+              },
+            });
+          }
+
+          if (isDefined(turn)) {
+            await scope.update({
+              name: 'agentTurn',
+              where: { id: turn.id },
+              values: {
+                inputTokens: Number(turn.inputTokens ?? 0) + usage.inputTokens,
+                outputTokens:
+                  Number(turn.outputTokens ?? 0) + usage.outputTokens,
+                cacheReadTokens:
+                  Number(turn.cacheReadTokens ?? 0) + usage.cacheReadTokens,
+                cacheCreationTokens:
+                  Number(turn.cacheCreationTokens ?? 0) +
+                  usage.cacheCreationTokens,
+                inputCredits:
+                  Number(turn.inputCredits ?? 0) + usage.inputCredits,
+                outputCredits:
+                  Number(turn.outputCredits ?? 0) + usage.outputCredits,
               },
             });
           }

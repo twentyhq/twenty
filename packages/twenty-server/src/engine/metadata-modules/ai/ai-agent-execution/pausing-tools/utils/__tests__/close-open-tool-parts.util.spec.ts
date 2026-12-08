@@ -6,6 +6,15 @@ import {
 import { closeOpenToolParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/close-open-tool-parts.util';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
 
+jest.mock(
+  'src/engine/metadata-modules/ai/ai-history/utils/build-tool-call-status-condition.util',
+  () => ({
+    buildToolCallStatusCondition: (status: string) => ({
+      toolCallStatus: status,
+    }),
+  }),
+);
+
 const PROPOSAL = {
   toolName: 'update_one_company',
   toolLabel: 'Update company',
@@ -41,9 +50,8 @@ const closeParts = async (
   });
 
   return messagePartRepository.update.mock.calls.map(([, where, values]) => ({
-    id: where.id,
+    where,
     toolOutput: values.toolOutput,
-    expectedStatus: where.toolOutput.objectLiteralParameters.toolCallStatus,
   }));
 };
 
@@ -60,11 +68,10 @@ describe('closeOpenToolParts', () => {
       ]),
     ).toEqual([
       {
-        id: 'questions',
+        where: { id: 'questions', toolOutput: { toolCallStatus: 'pending' } },
         toolOutput: expect.objectContaining({
           result: expect.objectContaining({ status: 'skipped' }),
         }),
-        expectedStatus: 'pending',
       },
     ]);
   });
@@ -81,7 +88,7 @@ describe('closeOpenToolParts', () => {
       ]),
     ).toEqual([
       {
-        id: 'proposal',
+        where: { id: 'proposal', toolOutput: { toolCallStatus: 'running' } },
         toolOutput: expect.objectContaining({
           result: {
             status: 'failed',
@@ -90,7 +97,6 @@ describe('closeOpenToolParts', () => {
               'Interrupted before its outcome was recorded. It may or may not have run.',
           },
         }),
-        expectedStatus: 'running',
       },
     ]);
   });
@@ -115,12 +121,11 @@ describe('closeOpenToolParts', () => {
       ]),
     ).toEqual([
       {
-        id: 'queued',
+        where: { id: 'queued', toolOutput: { toolCallStatus: 'queued' } },
         toolOutput: expect.objectContaining({
           result: { status: 'skipped', proposal: PROPOSAL },
           queuedAnswer,
         }),
-        expectedStatus: 'queued',
       },
     ]);
   });
