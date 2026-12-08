@@ -1112,6 +1112,8 @@ type BarChartData {
 input BarChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 """Display mode for bar charts with secondary grouping"""
@@ -3084,6 +3086,36 @@ type Impersonate {
   workspace: WorkspaceUrlsAndId!
 }
 
+enum InboxAttentionLevel {
+  GRAY
+  NONE
+  RED
+}
+
+type InboxAttentionPreferences {
+  member: [InboxPreference!]!
+}
+
+type InboxPreference {
+  badge: InboxAttentionLevel
+  key: InboxPreferenceKey!
+  push: Boolean
+}
+
+input InboxPreferenceInput {
+  badge: InboxAttentionLevel
+  key: InboxPreferenceKey!
+  push: Boolean
+}
+
+enum InboxPreferenceKey {
+  ASSIGNED
+  ASSIGNED_INPUT
+  DIRECT_MESSAGE
+  FOLLOWED
+  MENTION
+}
+
 input InboxThreadRecordInput {
   objectNameSingular: String!
   recordId: UUID!
@@ -3241,6 +3273,8 @@ type LineChartData {
 input LineChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 type LineChartDataPoint {
@@ -3915,6 +3949,7 @@ type Mutation {
   setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
+  setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
   setMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
@@ -4286,6 +4321,12 @@ enum OpenRecordIn {
   SPLIT_VIEW
 }
 
+input PageFilterValueInput {
+  operand: ViewFilterOperand!
+  pageLayoutFilterId: UUID!
+  value: String!
+}
+
 type PageInfo {
   """The cursor of the last returned record."""
   endCursor: ConnectionCursor
@@ -4499,6 +4540,7 @@ type PieChartConfiguration {
 }
 
 type PieChartData {
+  centerMetricRawValue: String
   data: [PieChartDataItem!]!
   formattedToRawLookup: JSON!
   hasTooManyGroups: Boolean!
@@ -4510,6 +4552,8 @@ type PieChartData {
 input PieChartDataInput {
   configuration: JSON!
   objectMetadataId: UUID!
+  pageFilterValues: [PageFilterValueInput!]
+  widgetId: UUID
 }
 
 type PieChartDataItem {
@@ -5310,6 +5354,10 @@ input SetAppKeyValueInput {
   key: String!
   scope: AppKeyValueScope = WORKSPACE
   value: JSON
+}
+
+input SetInboxAttentionPreferencesInput {
+  preferences: [InboxPreferenceInput!]!
 }
 
 type SettingsMenuItem {
@@ -6638,6 +6686,7 @@ type UserWorkspace {
   createdAt: DateTime!
   deletedAt: DateTime
   id: UUID!
+  inboxAttentionPreferences: InboxAttentionPreferences!
   inboxNotificationLevel: String
   isImpersonating: Boolean
   isInboxNotificationPreviewEnabled: Boolean

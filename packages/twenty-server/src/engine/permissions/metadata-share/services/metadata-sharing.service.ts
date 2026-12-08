@@ -96,6 +96,10 @@ export class MetadataSharingService {
       },
     );
 
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'metadataShareMaps',
+    ]);
+
     return this.findSharesOfMetadata({ metadata, workspaceId });
   }
 
@@ -113,6 +117,10 @@ export class MetadataSharingService {
       metadataId: metadata.metadataId,
       sharedWithUserWorkspaceId,
     });
+
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'metadataShareMaps',
+    ]);
 
     return this.findSharesOfMetadata({ metadata, workspaceId });
   }

@@ -90,6 +90,7 @@ A reference Twenty can't resolve fails the install.
 | `CRON` | On a schedule | `type`: `DAYS`, `HOURS` or `MINUTES` with a `schedule`, or `CUSTOM` with a cron `pattern`. |
 | `DATABASE_EVENT` | A record changes | `objectUniversalIdentifier`, `action` (`created`, `updated`, `deleted`, `upserted`), optional `fieldUniversalIdentifiers` to watch (updates and upserts only) and `filter`. |
 | `WEBHOOK` | An HTTP request reaches the workflow URL | `httpMethod` (`GET` or `POST`), and `expectedBody` for `POST`. |
+| `APP_EVENT` | Your app [emits one of its events](/developers/extend/apps/logic/events) | `eventUniversalIdentifier`: an event your app declares. Steps read the occurrence as `{{trigger.properties.<name>}}`. |
 
 A manual workflow without `availability` gets no command menu entry.
 
@@ -144,7 +145,7 @@ Their inputs match the steps of the [workflow builder](/user-guide/workflows/cap
 
 The workspace Custom application owns the workflows built in the workflow builder, and code is as authoritative for them as the builder:
 - `twenty app pull` writes each one from its active version, the one the builder last published. A workflow whose active version uses settings a `defineWorkflow()` file can't express, such as a record filter on a field of a related record, is reported and left in place. So is a Code step created before steps stored their source, until it is edited once in the builder or upgraded.
-- A pulled workflow keeps what the builder stored: a trigger without a `universalIdentifier`, the trigger's builder name, a `position` of `null` for a node the builder never placed, and an `outputSchema` that differs from the computed one. These fields need twenty-sdk 2.53.0 or later, applied to a server on 2.53.0 or later: older versions reject them as unknown keys. Code steps need twenty-sdk 2.56.0 or later, applied to a server on 2.56.0 or later: older versions reject them as an unsupported step type.
+- A pulled workflow keeps what the builder stored: a trigger without a `universalIdentifier`, the trigger's builder name, a `position` of `null` for a node the builder never placed, and an `outputSchema` that differs from the computed one. These fields need twenty-sdk 2.53.0 or later, applied to a server on 2.53.0 or later: older versions reject them as unknown keys. Code steps need twenty-sdk 2.56.0 or later, applied to a server on 2.56.0 or later: older versions reject them as an unsupported step type. `APP_EVENT` triggers need twenty-sdk 2.70.0 or later, applied to a server on 2.70.0 or later: older versions reject them as an unsupported trigger type.
 - `twenty app apply` publishes like the builder. A workflow whose definition matches its active version is left alone. Otherwise the active version is archived and the definition becomes a new active version, so past runs keep the version they ran.
 - Users keep editing these workflows in the builder, and the next pull brings their changes back.
 

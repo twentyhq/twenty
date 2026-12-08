@@ -965,6 +965,48 @@ export default defineLogicFunction({
 
 Odată ce aplicația este instalată, **Enrich Company** apare în selectorul de acțiuni al constructorului de fluxuri de lucru. Constructorul afișează `companyName` și `domain` ca câmpuri de intrare (fiecare putând prelua valori din pașii anteriori), iar pașii ulteriori pot face referire la ieșirile `taskId` și `enriched` ale pasului.
 
+##### Încărcarea opțiunilor de selectare dintr-o funcție logică
+
+O intrare de tip șir cu un `enum` este redată ca un selector cu opțiuni fixe. Când opțiunile sunt cunoscute numai în timpul execuției (canalele unui spațiu de lucru de chat, fluxurile unui instrument extern), setați în schimb `optionsLogicFunctionUniversalIdentifier`: builder-ul execută acea funcție logică atunci când pasul este deschis și afișează ceea ce aceasta returnează.
+
+```ts src/logic-functions/list-channels.logic-function.ts
+export default defineLogicFunction({
+  universalIdentifier: '3f0c6a52-7b1e-4d8a-9c35-6e2f1a4b8d07',
+  name: 'list-channels',
+  timeoutSeconds: 10,
+  handler: async (stepInput: { teamId?: string }) => {
+    const channels = await fetchChannels(stepInput.teamId);
+
+    return channels.map((channel) => ({
+      value: channel.id,
+      label: channel.name,
+    }));
+  },
+});
+```
+
+```ts
+workflowActionTriggerSettings: {
+  label: 'Post to channel',
+  inputSchema: [
+    {
+      type: 'object',
+      properties: {
+        teamId: { type: 'string', label: 'Team' },
+        channelId: {
+          type: 'string',
+          label: 'Channel',
+          optionsLogicFunctionUniversalIdentifier:
+            '3f0c6a52-7b1e-4d8a-9c35-6e2f1a4b8d07',
+        },
+      },
+    },
+  ],
+},
+```
+
+Funcția options returnează o matrice de obiecte `{ value, label }` sau de șiruri simple atunci când valoarea este propria sa etichetă. Primește intrările curente ale pasului ca payload și rulează din nou când acestea se modifică, astfel încât opțiunile unei intrări pot depinde de alta; o intrare mapată la un pas anterior sosește ca textul său `{{variable}}`, nu ca valoare. [Acționează ca persoana](#whose-access-a-call-uses) care a deschis pasul. Adăugați proprietatea la `items` ale unei intrări `array` pentru a obține o selecție multiplă. Funcția trebuie să aparțină aceleiași aplicații ca acțiunea fluxului de lucru; nu are nevoie de propriul declanșator, iar oricine poate edita fluxuri de lucru o poate rula.
+
 <Note>
   **Scrieți o `description` bună.** Agenții AI se bazează pe câmpul `description`
   al funcției pentru a decide când să folosească instrumentul. Fiți specifici cu privire la ce face instrumentul și

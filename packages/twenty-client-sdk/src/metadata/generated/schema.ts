@@ -2067,6 +2067,22 @@ export interface Impersonate {
     __typename: 'Impersonate'
 }
 
+export type InboxAttentionLevel = 'GRAY' | 'NONE' | 'RED'
+
+export interface InboxAttentionPreferences {
+    member: InboxPreference[]
+    __typename: 'InboxAttentionPreferences'
+}
+
+export interface InboxPreference {
+    badge?: InboxAttentionLevel
+    key: InboxPreferenceKey
+    push?: Scalars['Boolean']
+    __typename: 'InboxPreference'
+}
+
+export type InboxPreferenceKey = 'ASSIGNED' | 'ASSIGNED_INPUT' | 'DIRECT_MESSAGE' | 'FOLLOWED' | 'MENTION'
+
 export interface Index {
     applicationId: Scalars['UUID']
     createdAt: Scalars['DateTime']
@@ -2779,6 +2795,7 @@ export interface Mutation {
     setApplicationPrimaryPublicDomain: PublicDomain
     setBillingPartnerCode: BillingPartnerCode
     setEnterpriseKey: EnterpriseLicenseInfoDTO
+    setInboxAttentionPreferences: UserWorkspace
     setMetadataShare: MetadataSharingDTO
     setRecordPrivate: RecordSharingDTO
     setRecordShare: RecordSharingDTO
@@ -3283,6 +3300,7 @@ export interface PieChartConfiguration {
 }
 
 export interface PieChartData {
+    centerMetricRawValue?: Scalars['String']
     data: PieChartDataItem[]
     formattedToRawLookup: Scalars['JSON']
     hasTooManyGroups: Scalars['Boolean']
@@ -4332,6 +4350,7 @@ export interface UserWorkspace {
     createdAt: Scalars['DateTime']
     deletedAt?: Scalars['DateTime']
     id: Scalars['UUID']
+    inboxAttentionPreferences: InboxAttentionPreferences
     inboxNotificationLevel?: Scalars['String']
     isImpersonating?: Scalars['Boolean']
     isInboxNotificationPreviewEnabled?: Scalars['Boolean']
@@ -5846,7 +5865,7 @@ export interface BarChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface BarChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface BarChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface BarChartSeriesGenqlSelection{
     key?: boolean | number
@@ -7175,6 +7194,22 @@ export interface ImpersonateGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface InboxAttentionPreferencesGenqlSelection{
+    member?: InboxPreferenceGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxPreferenceGenqlSelection{
+    badge?: boolean | number
+    key?: boolean | number
+    push?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxPreferenceInput {badge?: (InboxAttentionLevel | null),key: InboxPreferenceKey,push?: (Scalars['Boolean'] | null)}
+
 export interface InboxThreadRecordInput {objectNameSingular: Scalars['String'],recordId: Scalars['UUID'],threadId: Scalars['UUID']}
 
 export interface IndexGenqlSelection{
@@ -7312,7 +7347,7 @@ export interface LineChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface LineChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface LineChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface LineChartDataPointGenqlSelection{
     x?: boolean | number
@@ -7907,6 +7942,7 @@ export interface MutationGenqlSelection{
     setApplicationPrimaryPublicDomain?: (PublicDomainGenqlSelection & { __args: {applicationId: Scalars['String'], publicDomainId: Scalars['String']} })
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
+    setInboxAttentionPreferences?: (UserWorkspaceGenqlSelection & { __args: {input: SetInboxAttentionPreferencesInput} })
     setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithUserWorkspaceId: Scalars['UUID']} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
@@ -8247,6 +8283,8 @@ export interface OnboardingStepSuccessGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface PageFilterValueInput {operand: ViewFilterOperand,pageLayoutFilterId: Scalars['UUID'],value: Scalars['String']}
+
 export interface PageInfoGenqlSelection{
     /** The cursor of the last returned record. */
     endCursor?: boolean | number
@@ -8437,6 +8475,7 @@ export interface PieChartConfigurationGenqlSelection{
 }
 
 export interface PieChartDataGenqlSelection{
+    centerMetricRawValue?: boolean | number
     data?: PieChartDataItemGenqlSelection
     formattedToRawLookup?: boolean | number
     hasTooManyGroups?: boolean | number
@@ -8447,7 +8486,7 @@ export interface PieChartDataGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface PieChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID']}
+export interface PieChartDataInput {configuration: Scalars['JSON'],objectMetadataId: Scalars['UUID'],pageFilterValues?: (PageFilterValueInput[] | null),widgetId?: (Scalars['UUID'] | null)}
 
 export interface PieChartDataItemGenqlSelection{
     key?: boolean | number
@@ -9147,6 +9186,8 @@ export interface SentryGenqlSelection{
 }
 
 export interface SetAppKeyValueInput {key: Scalars['String'],scope?: (AppKeyValueScope | null),value?: (Scalars['JSON'] | null)}
+
+export interface SetInboxAttentionPreferencesInput {preferences: InboxPreferenceInput[]}
 
 export interface SettingsMenuItemGenqlSelection{
     applicationId?: boolean | number
@@ -9875,6 +9916,7 @@ export interface UserWorkspaceGenqlSelection{
     createdAt?: boolean | number
     deletedAt?: boolean | number
     id?: boolean | number
+    inboxAttentionPreferences?: InboxAttentionPreferencesGenqlSelection
     inboxNotificationLevel?: boolean | number
     isImpersonating?: boolean | number
     isInboxNotificationPreviewEnabled?: boolean | number
@@ -11920,6 +11962,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isImpersonate = (obj?: { __typename?: any } | null): obj is Impersonate => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isImpersonate"')
       return Impersonate_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxAttentionPreferences_possibleTypes: string[] = ['InboxAttentionPreferences']
+    export const isInboxAttentionPreferences = (obj?: { __typename?: any } | null): obj is InboxAttentionPreferences => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxAttentionPreferences"')
+      return InboxAttentionPreferences_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxPreference_possibleTypes: string[] = ['InboxPreference']
+    export const isInboxPreference = (obj?: { __typename?: any } | null): obj is InboxPreference => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxPreference"')
+      return InboxPreference_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14076,6 +14134,20 @@ export const enumGraphOrderBy = {
 export const enumIdentityProviderType = {
    OIDC: 'OIDC' as const,
    SAML: 'SAML' as const
+}
+
+export const enumInboxAttentionLevel = {
+   GRAY: 'GRAY' as const,
+   NONE: 'NONE' as const,
+   RED: 'RED' as const
+}
+
+export const enumInboxPreferenceKey = {
+   ASSIGNED: 'ASSIGNED' as const,
+   ASSIGNED_INPUT: 'ASSIGNED_INPUT' as const,
+   DIRECT_MESSAGE: 'DIRECT_MESSAGE' as const,
+   FOLLOWED: 'FOLLOWED' as const,
+   MENTION: 'MENTION' as const
 }
 
 export const enumIndexType = {
