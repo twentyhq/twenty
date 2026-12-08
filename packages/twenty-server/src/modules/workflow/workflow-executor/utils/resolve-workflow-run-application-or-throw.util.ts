@@ -16,13 +16,11 @@ export const resolveWorkflowRunApplicationOrThrow = <
 >({
   applicationId,
   applicationsById,
-  workspaceId,
   workspaceCustomApplicationId,
   flatRoleTargetByApplicationIdMaps,
 }: {
   applicationId: string;
   applicationsById: Partial<Record<string, TApplication>>;
-  workspaceId: string;
   workspaceCustomApplicationId: string;
   flatRoleTargetByApplicationIdMaps: Partial<
     Record<string, Pick<FlatRoleTarget, 'roleId'>>
@@ -39,7 +37,6 @@ export const resolveWorkflowRunApplicationOrThrow = <
 
   const grantRoleId = resolveApplicationGrantRoleId({
     flatApplication: application,
-    workspaceId,
     workspaceCustomApplicationId,
     flatRoleTargetByApplicationIdMaps,
   });
