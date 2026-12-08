@@ -1,17 +1,16 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { type IdentifyAccountResult } from 'twenty-sdk/logic-function';
+import {
+  type IdentifyAccountPayload,
+  type IdentifyAccountResult,
+} from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { TELEGRAM_IDENTIFY_ACCOUNT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { readTelegramLoginClaimsOrThrow } from 'src/logic-functions/utils/read-telegram-login-claims-or-throw';
 
-type TelegramIdentifyAccountPayload = {
-  idToken?: string | null;
-};
-
 export const telegramIdentifyAccountHandler = async ({
   idToken,
-}: TelegramIdentifyAccountPayload): Promise<IdentifyAccountResult> => {
+}: Pick<IdentifyAccountPayload, 'idToken'>): Promise<IdentifyAccountResult> => {
   const { telegramUserId, name, username } =
     readTelegramLoginClaimsOrThrow(idToken);
   const handle = isDefined(username) ? `@${username}` : name;
@@ -19,6 +18,7 @@ export const telegramIdentifyAccountHandler = async ({
   return {
     externalAccountId: telegramUserId,
     ...(isDefined(handle) ? { handle } : {}),
+    ...(isDefined(name) ? { name } : {}),
   };
 };
 

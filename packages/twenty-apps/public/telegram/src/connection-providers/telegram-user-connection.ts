@@ -1,11 +1,9 @@
 import { defineConnectionProvider } from 'twenty-sdk/define';
 
-import {
-  TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME,
-  TELEGRAM_LOGIN_CLIENT_SECRET_SERVER_VARIABLE_NAME,
-  TELEGRAM_LOGIN_ISSUER,
-  TELEGRAM_USER_CONNECTION_PROVIDER_NAME,
-} from 'src/constants/telegram-login';
+import { TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME } from 'src/constants/telegram-login-client-id-server-variable-name';
+import { TELEGRAM_LOGIN_CLIENT_SECRET_SERVER_VARIABLE_NAME } from 'src/constants/telegram-login-client-secret-server-variable-name';
+import { TELEGRAM_LOGIN_ISSUER } from 'src/constants/telegram-login-issuer';
+import { TELEGRAM_USER_CONNECTION_PROVIDER_NAME } from 'src/constants/telegram-user-connection-provider-name';
 import {
   TELEGRAM_IDENTIFY_ACCOUNT_UNIVERSAL_IDENTIFIER,
   TELEGRAM_USER_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
