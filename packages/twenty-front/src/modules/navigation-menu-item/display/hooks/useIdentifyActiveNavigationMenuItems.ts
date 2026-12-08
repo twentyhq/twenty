@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { matchRoutes, useLocation } from 'react-router-dom';
 import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
+import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { lastClickedNavigationMenuItemIdState } from '@/navigation-menu-item/common/states/lastClickedNavigationMenuItemIdState';
@@ -15,6 +16,8 @@ import { isNativePageNavigationMenuItemActive } from '@/navigation-menu-item/dis
 import { getObjectMetadataForNavigationMenuItem } from '@/navigation-menu-item/display/object/utils/getObjectMetadataForNavigationMenuItem';
 import { getNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/utils/getNavigationMenuItemComputedLink';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
@@ -36,14 +39,20 @@ export const useIdentifyActiveNavigationMenuItems = (): {
     useFilteredObjectMetadataItems();
 
   const location = useLocation();
+  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
+  const focusedPaneLocation = getPaneLocation({
+    location,
+    panePosition: focusedPanePosition,
+  });
+  const routeObjects = useWorkspaceRouteObjects();
   const {
     objectNamePlural: currentObjectNamePlural,
     objectNameSingular: currentObjectNameSingular,
-  } = useParams();
+  } = matchRoutes(routeObjects, focusedPaneLocation)?.at(-1)?.params ?? {};
 
-  const currentPath = location.pathname;
-  const currentSearch = location.search;
-  const currentPathWithSearch = location.pathname + location.search;
+  const currentPath = focusedPaneLocation.pathname;
+  const currentSearch = focusedPaneLocation.search;
+  const currentPathWithSearch = currentPath + currentSearch;
 
   const currentObjectMetadataItem = activeObjectMetadataItems.find(
     (item) =>
