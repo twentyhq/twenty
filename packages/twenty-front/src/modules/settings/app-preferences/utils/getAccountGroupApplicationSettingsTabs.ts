@@ -13,10 +13,13 @@ export const getAccountGroupApplicationSettingsTabs = ({
 }: {
   applicationsWithSettings: ApplicationWithPreferences[];
   currentWorkspace: Pick<CurrentWorkspace, 'workspaceCustomApplication'> | null;
-  getIcon: (
-    iconKey?: string | null,
-    customDefaultIcon?: string,
-  ) => IconComponent;
+  getIcon: ({
+    iconKey,
+    defaultIconKey,
+  }: {
+    iconKey: string | null;
+    defaultIconKey: string;
+  }) => IconComponent;
 }): AccountGroupApplicationSettingsTab[] =>
   applicationsWithSettings.flatMap(
     (applicationWithPreferences): AccountGroupApplicationSettingsTab[] => {
@@ -35,8 +38,8 @@ export const getAccountGroupApplicationSettingsTabs = ({
       ) {
         return [
           {
+            kind: 'variables',
             applicationWithPreferences,
-            frontComponentId: null,
             tab: {
               id: application.universalIdentifier,
               title: applicationName,
@@ -50,6 +53,7 @@ export const getAccountGroupApplicationSettingsTabs = ({
         const settingsMenuItemTitle = settingsMenuItem.title;
 
         return {
+          kind: 'customSettings',
           applicationWithPreferences,
           frontComponentId: settingsMenuItem.frontComponentId,
           tab: {
@@ -58,7 +62,10 @@ export const getAccountGroupApplicationSettingsTabs = ({
               settingsMenuItems.length > 1
                 ? t`${applicationName}: ${settingsMenuItemTitle}`
                 : applicationName,
-            Icon: getIcon(settingsMenuItem.icon, 'IconAdjustments'),
+            Icon: getIcon({
+              iconKey: settingsMenuItem.icon,
+              defaultIconKey: 'IconAdjustments',
+            }),
           },
         };
       });

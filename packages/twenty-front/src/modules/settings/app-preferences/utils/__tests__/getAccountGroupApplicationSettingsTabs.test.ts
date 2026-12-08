@@ -1,6 +1,10 @@
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { getAccountGroupApplicationSettingsTabs } from '@/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs';
-import { IconAdjustments, IconSettings } from 'twenty-ui/icon';
+import {
+  IconAdjustments,
+  IconSettings,
+  type IconComponent,
+} from 'twenty-ui/icon';
 import { SettingsMenuItemScope } from '~/generated-metadata/graphql';
 
 const RECORD_MY_MEETINGS_VARIABLE = {
@@ -19,10 +23,12 @@ const RECORD_MY_MEETINGS_VARIABLE = {
 const buildApplicationWithPreferences = ({
   name,
   settingsMenuItemTitles = [],
+  settingsMenuItemIcon = 'IconSettings',
   hasVariable = false,
 }: {
   name: string;
   settingsMenuItemTitles?: string[];
+  settingsMenuItemIcon?: string | null;
   hasVariable?: boolean;
 }): ApplicationWithPreferences => ({
   application: {
@@ -40,7 +46,7 @@ const buildApplicationWithPreferences = ({
     applicationId: `${name}-id`,
     frontComponentId: `${name}-${position}-front-component-id`,
     title,
-    icon: 'IconSettings',
+    icon: settingsMenuItemIcon,
     position,
     scope: SettingsMenuItemScope.USER,
     slug: null,
@@ -50,8 +56,18 @@ const buildApplicationWithPreferences = ({
   connectionProviders: [],
 });
 
-const getIcon = (iconKey?: string | null) =>
-  iconKey === 'IconSettings' ? IconSettings : IconAdjustments;
+const ICONS_BY_KEY: Record<string, IconComponent> = {
+  IconSettings,
+  IconAdjustments,
+};
+
+const getIcon = ({
+  iconKey,
+  defaultIconKey,
+}: {
+  iconKey: string | null;
+  defaultIconKey: string;
+}) => ICONS_BY_KEY[iconKey ?? defaultIconKey];
 
 describe('getAccountGroupApplicationSettingsTabs', () => {
   it('gives an app without a settings page one tab listing its variables', () => {
@@ -63,7 +79,7 @@ describe('getAccountGroupApplicationSettingsTabs', () => {
       getIcon,
     });
 
-    expect(variablesTab.frontComponentId).toBeNull();
+    expect(variablesTab.kind).toBe('variables');
     expect(variablesTab.tab).toEqual({
       id: 'Meet-universal-identifier',
       title: 'Meet',
@@ -88,28 +104,38 @@ describe('getAccountGroupApplicationSettingsTabs', () => {
       getIcon,
     });
 
-    expect(
-      tabs.map(({ tab, frontComponentId }) => ({
-        title: tab.title,
-        Icon: tab.Icon,
-        frontComponentId,
-      })),
-    ).toEqual([
+    expect(tabs).toMatchObject([
       {
-        title: 'Recorder',
-        Icon: IconSettings,
+        kind: 'customSettings',
         frontComponentId: 'Recorder-0-front-component-id',
+        tab: { title: 'Recorder', Icon: IconSettings },
       },
       {
-        title: 'Notetaker: Notes',
-        Icon: IconSettings,
+        kind: 'customSettings',
         frontComponentId: 'Notetaker-0-front-component-id',
+        tab: { title: 'Notetaker: Notes', Icon: IconSettings },
       },
       {
-        title: 'Notetaker: Sharing',
-        Icon: IconSettings,
+        kind: 'customSettings',
         frontComponentId: 'Notetaker-1-front-component-id',
+        tab: { title: 'Notetaker: Sharing', Icon: IconSettings },
       },
     ]);
+  });
+
+  it('falls back to the adjustments icon for a settings page without an icon', () => {
+    const [settingsTab] = getAccountGroupApplicationSettingsTabs({
+      applicationsWithSettings: [
+        buildApplicationWithPreferences({
+          name: 'Recorder',
+          settingsMenuItemTitles: ['Recording'],
+          settingsMenuItemIcon: null,
+        }),
+      ],
+      currentWorkspace: null,
+      getIcon,
+    });
+
+    expect(settingsTab.tab.Icon).toBe(IconAdjustments);
   });
 });

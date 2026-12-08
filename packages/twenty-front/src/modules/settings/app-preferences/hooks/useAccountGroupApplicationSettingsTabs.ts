@@ -22,7 +22,8 @@ export const useAccountGroupApplicationSettingsTabs = (
           applicationsWithPreferences,
         }),
         currentWorkspace,
-        getIcon,
+        getIcon: ({ iconKey, defaultIconKey }) =>
+          getIcon(iconKey, defaultIconKey),
       })
     : [];
 
