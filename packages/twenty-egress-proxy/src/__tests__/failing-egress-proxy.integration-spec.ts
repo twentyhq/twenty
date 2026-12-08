@@ -5,93 +5,92 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ALLOWED_HOST,
+  type EgressProxyTestContext,
   RUN_IDENTITY,
   sendClientHelloUntilClosed,
   startEgressProxy,
 } from './utils/start-egress-proxy';
 
+type RefusedConnectTestCase = {
+  title: string;
+  host?: string;
+  isAllowedAddress?: (address: string) => boolean;
+  buildToken: (
+    signToken: EgressProxyTestContext['signToken'],
+  ) => Promise<string | null>;
+};
+
+const refusedConnectTestCases: RefusedConnectTestCase[] = [
+  {
+    title: 'a missing token',
+    buildToken: async () => null,
+  },
+  {
+    title: 'an expired token',
+    buildToken: (signToken) =>
+      signToken({ exp: Math.floor(Date.now() / 1_000) - 1 }),
+  },
+  {
+    title: 'a token signed with another key',
+    buildToken: async () =>
+      signEgressProxyToken({
+        claims: {
+          ...RUN_IDENTITY,
+          allowedOutboundHosts: [ALLOWED_HOST],
+          exp: 2 ** 31,
+        },
+        privateKey: (
+          await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify'])
+        ).privateKey,
+      }),
+  },
+  {
+    title: 'a host the token does not allow',
+    host: 'other.example.test',
+    buildToken: (signToken) => signToken(),
+  },
+  {
+    title: 'a host that does not resolve',
+    host: 'unresolved.example.com',
+    buildToken: (signToken) =>
+      signToken({ allowedOutboundHosts: ['unresolved.example.com'] }),
+  },
+  {
+    title: 'a non-public address',
+    isAllowedAddress: () => false,
+    buildToken: (signToken) => signToken(),
+  },
+];
+
+const TUNNEL_TARGET_MATCHER = {
+  logEvents: [{ target: expect.stringContaining(`${ALLOWED_HOST}:`) }],
+};
+
 describe('Egress proxy refuses what a run is not allowed to reach (integration)', () => {
-  it('asks for credentials when the token is missing, expired or forged', async () => {
-    const { sendConnect, signToken, logEvents } = await startEgressProxy();
-    const forgedToken = await signEgressProxyToken({
-      claims: {
-        ...RUN_IDENTITY,
-        allowedOutboundHosts: [ALLOWED_HOST],
-        exp: 2 ** 31,
-      },
-      privateKey: (
-        await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify'])
-      ).privateKey,
-    });
-
-    for (const token of [
-      null,
-      await signToken({ exp: Math.floor(Date.now() / 1_000) - 1 }),
-      forgedToken,
-    ]) {
-      expect((await sendConnect({ token })).statusCode).toBe(407);
-    }
-
-    expect(logEvents).toEqual(
-      Array(3).fill(
-        expect.objectContaining({ event: 'refused', reason: 'invalid-token' }),
-      ),
-    );
-  });
-
-  it.each([
-    {
-      reason: 'host-not-allowed',
-      statusCode: 403,
-      request: { host: 'other.example.test' },
-    },
-    {
-      reason: 'dns-failure',
-      statusCode: 502,
-      request: { host: 'unresolved.example.com' },
-      allowedOutboundHosts: ['unresolved.example.com'],
-    },
-  ])(
-    'refuses with $statusCode for $reason',
-    async ({ reason, statusCode, request, allowedOutboundHosts }) => {
-      const { sendConnect, signToken, logEvents } = await startEgressProxy();
-
-      const response = await sendConnect({
-        ...request,
-        token: await signToken(
-          allowedOutboundHosts ? { allowedOutboundHosts } : {},
-        ),
+  it.each(refusedConnectTestCases)(
+    'refuses $title',
+    async ({ host, isAllowedAddress, buildToken }) => {
+      const { sendConnect, signToken, logEvents } = await startEgressProxy({
+        isAllowedAddress,
       });
 
-      expect(response.statusCode).toBe(statusCode);
-      expect(logEvents).toEqual([
-        expect.objectContaining({ event: 'refused', reason, ...RUN_IDENTITY }),
-      ]);
+      const { responseLines } = await sendConnect({
+        host,
+        port: 443,
+        token: await buildToken(signToken),
+      });
+
+      expect({ responseLines, logEvents }).toMatchSnapshot();
     },
   );
-
-  it('refuses a host that resolves to a non-public address', async () => {
-    const { sendConnect, signToken, logEvents } = await startEgressProxy({
-      isAllowedAddress: () => false,
-    });
-
-    const { statusCode } = await sendConnect({ token: await signToken() });
-
-    expect(statusCode).toBe(403);
-    expect(logEvents).toEqual([
-      expect.objectContaining({ reason: 'address-not-allowed' }),
-    ]);
-  });
 
   it('closes the tunnel when the TLS server name is not the requested host', async () => {
     const { sendConnect, signToken, upstreamReceivedData, logEvents } =
       await startEgressProxy();
 
-    const { statusCode, socket } = await sendConnect({
+    const { responseLines, socket } = await sendConnect({
       token: await signToken(),
     });
-
-    expect(statusCode).toBe(200);
 
     await sendClientHelloUntilClosed({
       socket,
@@ -99,27 +98,21 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     });
 
     expect(upstreamReceivedData).toEqual([]);
-    expect(logEvents).toEqual([
-      expect.objectContaining({ reason: 'server-name-mismatch' }),
-    ]);
+    expect({ responseLines, logEvents }).toMatchSnapshot(TUNNEL_TARGET_MATCHER);
   });
 
   it('closes a tunnel that does not start with TLS', async () => {
     const { sendConnect, signToken, upstreamReceivedData, logEvents } =
       await startEgressProxy();
 
-    const { statusCode, socket } = await sendConnect({
+    const { responseLines, socket } = await sendConnect({
       token: await signToken(),
     });
-
-    expect(statusCode).toBe(200);
 
     socket.write('EHLO twenty.example.test\r\n');
     await once(socket, 'close');
 
     expect(upstreamReceivedData).toEqual([]);
-    expect(logEvents).toEqual([
-      expect.objectContaining({ reason: 'server-name-mismatch' }),
-    ]);
+    expect({ responseLines, logEvents }).toMatchSnapshot(TUNNEL_TARGET_MATCHER);
   });
 });

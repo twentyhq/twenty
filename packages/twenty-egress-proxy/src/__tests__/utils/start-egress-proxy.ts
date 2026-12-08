@@ -31,7 +31,11 @@ export type EgressProxyTestContext = {
     host?: string;
     port?: number;
     token: string | null;
-  }) => Promise<{ statusCode: number; socket: Socket }>;
+  }) => Promise<{
+    statusCode: number;
+    responseLines: string[];
+    socket: Socket;
+  }>;
 };
 
 export const sendClientHelloUntilClosed = async ({
@@ -127,8 +131,13 @@ export const startEgressProxy = async ({
     );
 
     const [response]: Buffer[] = await once(socket, 'data');
+    const responseLines = response.toString().split('\r\n');
 
-    return { statusCode: Number(response.toString().split(' ')[1]), socket };
+    return {
+      statusCode: Number(responseLines[0].split(' ')[1]),
+      responseLines,
+      socket,
+    };
   };
 
   return {
