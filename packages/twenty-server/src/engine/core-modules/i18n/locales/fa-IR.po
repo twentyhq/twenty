@@ -2252,7 +2252,7 @@ msgstr "رنگ آواتار باید یکی از این موارد باشد: {al
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar face must be one of: {allowedFaces}"
-msgstr ""
+msgstr "چهره آواتار باید یکی از موارد زیر باشد: {allowedFaces}"
 
 #. js-lingui-id: KEsv0p
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -7620,7 +7620,7 @@ msgstr "رنگ آواتار نامعتبر است"
 #. js-lingui-id: ZxVcPX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar face"
-msgstr ""
+msgstr "چهره آواتار نامعتبر است"
 
 #. js-lingui-id: yXFZvO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts

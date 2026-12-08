@@ -9520,7 +9520,7 @@ msgstr "تراكمي"
 #. js-lingui-id: 0b6Sjf
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Curious"
-msgstr ""
+msgstr "فضولي"
 
 #. js-lingui-id: R3PLzn
 #: src/modules/object-record/object-filter-dropdown/utils/getCurrencyFilterDisplayValue.ts
@@ -24402,7 +24402,7 @@ msgstr "فشل التشغيل"
 #. js-lingui-id: jzYyPY
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Playful"
-msgstr ""
+msgstr "مرح"
 
 #. js-lingui-id: VUi6Nf
 #: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
@@ -26498,7 +26498,7 @@ msgstr "إعادة تعيين تخطيط صفحة السجل"
 #. js-lingui-id: SlhKgH
 #: src/pages/settings/ai/components/SettingsAiAssistantCustomizeMenu.tsx
 msgid "Reset to {AGENT_CHAT_ASSISTANT_NAME}"
-msgstr ""
+msgstr "إعادة التعيين إلى {AGENT_CHAT_ASSISTANT_NAME}"
 
 #. js-lingui-id: L+rMC9
 #: src/modules/command-menu-item/edit/components/CommandMenuItemOptionsDropdown.tsx
