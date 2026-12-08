@@ -1,7 +1,8 @@
+export { CREATOR_STEPPER_STEPS } from './creator-stepper-steps.data';
+export { CreatorApplyButton } from './CreatorApplyButton';
+export { CreatorAudiences } from './CreatorAudiences';
+export { CreatorReferralScene } from './CreatorReferralScene';
 export { ProgramExplainer } from './ProgramExplainer';
-export { ProgramStrip } from './ProgramStrip';
-export { ProgramStripSection } from './ProgramStripSection';
-export { CREATOR_STEPS } from './creator-steps.data';
 export { ProgramHero } from './ProgramHero';
 export { INTEGRATOR_STEPPER_STEPS } from './integrator-stepper-steps.data';
 export { IntegratorApplyButton } from './IntegratorApplyButton';
