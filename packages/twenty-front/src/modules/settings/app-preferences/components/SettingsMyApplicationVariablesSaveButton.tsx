@@ -5,21 +5,23 @@ import { IconDeviceFloppy } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
 type SettingsMyApplicationVariablesSaveButtonProps = {
-  applicationWithPreferences: Pick<
-    ApplicationWithPreferences,
-    'application' | 'variables'
-  >;
+  application: ApplicationWithPreferences['application'];
+  variables: ApplicationWithPreferences['variables'];
 };
 
 export const SettingsMyApplicationVariablesSaveButton = ({
-  applicationWithPreferences,
+  application,
+  variables,
 }: SettingsMyApplicationVariablesSaveButtonProps) => {
   const { t } = useLingui();
   const {
     hasUnsavedApplicationVariables,
     isSavingApplicationVariables,
     saveApplicationVariablesAndRecheckHealth,
-  } = useMyApplicationVariablesForm(applicationWithPreferences);
+  } = useMyApplicationVariablesForm({
+    application,
+    variables,
+  });
 
   return (
     <Button

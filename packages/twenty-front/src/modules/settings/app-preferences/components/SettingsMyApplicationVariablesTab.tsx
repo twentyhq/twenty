@@ -3,20 +3,22 @@ import { type ApplicationWithPreferences } from '@/settings/app-preferences/type
 import { SettingsApplicationDetailVariablesTab } from '@/settings/applications/components/SettingsApplicationDetailVariablesTab';
 
 type SettingsMyApplicationVariablesTabProps = {
-  applicationWithPreferences: Pick<
-    ApplicationWithPreferences,
-    'application' | 'variables'
-  >;
+  application: ApplicationWithPreferences['application'];
+  variables: ApplicationWithPreferences['variables'];
 };
 
 export const SettingsMyApplicationVariablesTab = ({
-  applicationWithPreferences,
+  application,
+  variables,
 }: SettingsMyApplicationVariablesTabProps) => {
   const {
     draftApplicationVariables,
     setApplicationVariableValue,
     clearApplicationVariableValue,
-  } = useMyApplicationVariablesForm(applicationWithPreferences);
+  } = useMyApplicationVariablesForm({
+    application,
+    variables,
+  });
 
   return (
     <SettingsApplicationDetailVariablesTab

@@ -157,7 +157,8 @@ export const SettingsApplicationPreferencesDetail = ({
       actionButton={
         activeTabId === SETTINGS_VARIABLES_TAB_ID ? (
           <SettingsMyApplicationVariablesSaveButton
-            applicationWithPreferences={{ application, variables }}
+            application={application}
+            variables={variables}
           />
         ) : undefined
       }
@@ -200,7 +201,8 @@ export const SettingsApplicationPreferencesDetail = ({
       )}
       {activeTabId === SETTINGS_VARIABLES_TAB_ID && (
         <SettingsMyApplicationVariablesTab
-          applicationWithPreferences={{ application, variables }}
+          application={application}
+          variables={variables}
         />
       )}
       {isDefined(activeSettingsMenuItem) && (

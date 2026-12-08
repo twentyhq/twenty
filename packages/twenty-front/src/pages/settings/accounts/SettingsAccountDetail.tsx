@@ -98,8 +98,9 @@ export const SettingsAccountDetail = () => {
     }
 
     if (isDefined(activeVariablesTab)) {
-      const { applicationWithPreferences } = activeVariablesTab;
-      const applicationId = applicationWithPreferences.application.id;
+      const { application, variables } =
+        activeVariablesTab.applicationWithPreferences;
+      const applicationId = application.id;
 
       return (
         <>
@@ -116,7 +117,8 @@ export const SettingsAccountDetail = () => {
             )}
           />
           <SettingsMyApplicationVariablesTab
-            applicationWithPreferences={applicationWithPreferences}
+            application={application}
+            variables={variables}
           />
         </>
       );
@@ -153,9 +155,10 @@ export const SettingsAccountDetail = () => {
       actionButton={
         isDefined(activeVariablesTab) ? (
           <SettingsMyApplicationVariablesSaveButton
-            applicationWithPreferences={
-              activeVariablesTab.applicationWithPreferences
+            application={
+              activeVariablesTab.applicationWithPreferences.application
             }
+            variables={activeVariablesTab.applicationWithPreferences.variables}
           />
         ) : undefined
       }
