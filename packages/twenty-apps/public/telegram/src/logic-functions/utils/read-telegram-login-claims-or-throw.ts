@@ -36,6 +36,14 @@ const isAudienceClientId = ({
       String(audienceEntry) === clientId,
   );
 
+const readTelegramUserId = (id: unknown): string | undefined => {
+  const telegramUserId = isNumber(id) ? String(id) : id;
+
+  return isString(telegramUserId) && /^\d+$/.test(telegramUserId)
+    ? telegramUserId
+    : undefined;
+};
+
 export const readTelegramLoginClaimsOrThrow = (
   idToken: string | undefined,
 ): TelegramLoginAccount => {
@@ -60,12 +68,14 @@ export const readTelegramLoginClaimsOrThrow = (
     throw new Error('The Telegram id_token was not issued for this bot');
   }
 
-  if (!isNumber(claims.id)) {
+  const telegramUserId = readTelegramUserId(claims.id);
+
+  if (!isNonEmptyString(telegramUserId)) {
     throw new Error('Telegram did not return the id of the connected account');
   }
 
   return {
-    telegramUserId: String(claims.id),
+    telegramUserId,
     name: isNonEmptyString(claims.name) ? claims.name : undefined,
     username: isNonEmptyString(claims.preferred_username)
       ? claims.preferred_username
