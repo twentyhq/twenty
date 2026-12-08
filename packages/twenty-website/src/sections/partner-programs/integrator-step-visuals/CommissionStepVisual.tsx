@@ -37,8 +37,8 @@ const CLIENTS = [
   { name: 'Stripe', logo: 'stripe.webp', seats: 30 },
 ];
 
-const commissionFor = (seats: number) =>
-  Math.round(seats * SEAT_PRICE_USD * COMMISSION_SHARE);
+const commissionFor = (seatCount: number) =>
+  Math.round(seatCount * SEAT_PRICE_USD * COMMISSION_SHARE);
 
 const USD = new Intl.NumberFormat('en-US', {
   currency: 'USD',
@@ -157,11 +157,11 @@ export function CommissionStepVisual({
     : progress === undefined
       ? swipeTime
       : clampProgress(progress / SCROLL_COMPLETE_AT) * TIMELINE_MS;
-  const clients = CLIENTS.map(({ name, logo, seats }, index) => ({
-    name,
-    logo,
-    seats,
-    commission: commissionFor(seats),
+  const clients = CLIENTS.map((client, index) => ({
+    name: client.name,
+    logo: client.logo,
+    seats: client.seats,
+    commission: commissionFor(client.seats),
     reveal: clampProgress((elapsed - index * ROW_INTERVAL_MS) / ROW_REVEAL_MS),
   }));
   const total = clients.reduce(
