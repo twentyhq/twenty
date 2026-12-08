@@ -1,9 +1,7 @@
-import { isNonEmptyString, isNumber } from '@sniptt/guards';
+import { isNonEmptyString, isNumber, isObject } from '@sniptt/guards';
 
-import {
-  TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME,
-  TELEGRAM_LOGIN_ISSUER,
-} from 'src/constants/telegram-login';
+import { TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME } from 'src/constants/telegram-login-client-id-server-variable-name';
+import { TELEGRAM_LOGIN_ISSUER } from 'src/constants/telegram-login-issuer';
 import { type TelegramLoginClaims } from 'src/logic-functions/types/telegram-login-claims.type';
 
 type TelegramLoginAccount = {
@@ -12,32 +10,59 @@ type TelegramLoginAccount = {
   username: string | undefined;
 };
 
-const decodeClaims = (idToken: string): TelegramLoginClaims => {
+const decodeClaimsOrThrow = (idToken: string): TelegramLoginClaims => {
   const [, encodedClaims] = idToken.split('.');
 
   if (!isNonEmptyString(encodedClaims)) {
     throw new Error('Telegram returned a malformed id_token');
   }
 
-  return JSON.parse(Buffer.from(encodedClaims, 'base64url').toString('utf8'));
+  const claims: unknown = JSON.parse(
+    Buffer.from(encodedClaims, 'base64url').toString('utf8'),
+  );
+
+  if (!isObject(claims)) {
+    throw new Error('Telegram returned a malformed id_token');
+  }
+
+  return claims;
 };
+
+// OpenID Connect allows aud to be a list, and Telegram documents its client id as a number.
+const isAudienceClientId = ({
+  audience,
+  clientId,
+}: {
+  audience: unknown;
+  clientId: string;
+}): boolean =>
+  (Array.isArray(audience) ? audience : [audience]).some(
+    (audienceEntry) =>
+      (isNonEmptyString(audienceEntry) || isNumber(audienceEntry)) &&
+      String(audienceEntry) === clientId,
+  );
 
 // Twenty receives the id_token straight from Telegram's token endpoint, so only its claims are checked.
 export const readTelegramLoginClaimsOrThrow = (
-  idToken: string | null | undefined,
+  idToken: string | undefined,
 ): TelegramLoginAccount => {
   if (!isNonEmptyString(idToken)) {
     throw new Error('Telegram did not return an id_token');
   }
 
-  const claims = decodeClaims(idToken);
-
   const clientId = process.env[TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME];
 
+  if (!isNonEmptyString(clientId)) {
+    throw new Error(
+      `${TELEGRAM_LOGIN_CLIENT_ID_SERVER_VARIABLE_NAME} is not set on the server`,
+    );
+  }
+
+  const claims = decodeClaimsOrThrow(idToken);
+
   if (
-    !isNonEmptyString(clientId) ||
     claims.iss !== TELEGRAM_LOGIN_ISSUER ||
-    claims.aud !== clientId
+    !isAudienceClientId({ audience: claims.aud, clientId })
   ) {
     throw new Error('The Telegram id_token was not issued for this bot');
   }

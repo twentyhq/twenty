@@ -4,7 +4,7 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { listConnections } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_USER_CONNECTION_PROVIDER_NAME } from 'src/constants/telegram-login';
+import { TELEGRAM_USER_CONNECTION_PROVIDER_NAME } from 'src/constants/telegram-user-connection-provider-name';
 import { TELEGRAM_ON_DISCONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { destroyTelegramUserLink } from 'src/logic-functions/data/destroy-telegram-user-link';
 import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
