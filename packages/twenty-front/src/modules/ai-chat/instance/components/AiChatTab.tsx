@@ -1,6 +1,6 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { styled } from '@linaria/react';
-import { type DragEvent, useRef, useState } from 'react';
+import { type DragEvent, useState } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { DropZone } from '@/activities/files/components/DropZone';
@@ -23,7 +23,6 @@ const StyledContainer = styled.div<{ isDraggingFile: boolean }>`
 
 export const AiChatTab = () => {
   const [isDraggingFile, setIsDraggingFile] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
   const { threadId } = useAiChatInstanceOrThrow();
 
   const { uploadFiles } = useAiChatFileUpload();
@@ -46,7 +45,6 @@ export const AiChatTab = () => {
 
   return (
     <StyledContainer
-      ref={containerRef}
       isDraggingFile={isDraggingFile}
       onDragEnter={() => setIsDraggingFile(true)}
       onDragLeave={handleDragLeave}
@@ -63,10 +61,7 @@ export const AiChatTab = () => {
         <>
           <AiChatNewThreadRecipientBar />
           <AiChatTabMessageList />
-          <AiChatEditorSection
-            key={threadId}
-            overlapContainerRef={containerRef}
-          />
+          <AiChatEditorSection key={threadId} />
         </>
       )}
     </StyledContainer>

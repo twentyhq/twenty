@@ -1,7 +1,7 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useCurrentAiChatThreadAccess } from '@/ai-chat/threads/hooks/useCurrentAiChatThreadAccess';
 import { StyledAiChatContentContainer } from '@/ai-chat/components/StyledAiChatContentContainer';
-import { type RefObject, useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { styled } from '@linaria/react';
 import { EditorContent } from '@tiptap/react';
@@ -10,8 +10,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
 import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
-import { AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE } from '@/ai-chat/constants/AiChatComposerOverlapCssVariable';
-import { publishAiChatComposerOverlap } from '@/ai-chat/composer/utils/publishAiChatComposerOverlap';
+import { AI_CHAT_COMPOSER_OVERLAP } from '@/ai-chat/constants/AiChatComposerOverlap';
 import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
@@ -42,7 +41,6 @@ import { useHasReachedAiChatUsageLimit } from '@/ai-chat/usage/hooks/useHasReach
 import { aiChatHasMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatHasMessageFamilySelector';
 import { aiModelsState } from '@/client-config/states/aiModelsState';
 import { useIsMobile } from 'twenty-ui/utilities';
-import { isDefined } from 'twenty-shared/utils';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useCanSendAiChatMessage } from '@/ai-chat/composer/hooks/useCanSendAiChatMessage';
 import { aiChatThreadIsDirectMessageFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadIsDirectMessageFamilySelector';
@@ -68,14 +66,11 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
   position: relative;
 
   &[data-floating] {
-    background: transparent;
-    margin-top: calc(-1 * var(${AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE}, 0px));
-    pointer-events: none;
-    z-index: 1;
-
-    > * {
-      pointer-events: auto;
-    }
+    background: linear-gradient(
+      to bottom,
+      transparent ${AI_CHAT_COMPOSER_OVERLAP},
+      ${themeCssVariables.background.primary} ${AI_CHAT_COMPOSER_OVERLAP}
+    );
   }
 `;
 
@@ -97,26 +92,10 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
 `;
 
-const StyledComposerStack = styled.div<{ isMobile: boolean }>`
+const StyledComposerStack = styled.div`
   display: flex;
   flex-direction: column;
-  position: relative;
   width: 100%;
-  z-index: 0;
-
-  [data-floating] > &::after {
-    background: ${themeCssVariables.background.primary};
-    bottom: ${({ isMobile }) =>
-      isMobile
-        ? '0'
-        : `calc(-1 * ${AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK})`};
-    content: '';
-    inset-inline: 0;
-    pointer-events: none;
-    position: absolute;
-    top: 50%;
-    z-index: -1;
-  }
 `;
 
 const StyledEditorWrapper = styled.div<{ isMobile: boolean }>`
@@ -164,15 +143,7 @@ const StyledMessageListPlaceholder = styled.div`
   position: relative;
 `;
 
-type AiChatEditorSectionProps = {
-  overlapContainerRef?: RefObject<HTMLElement | null>;
-};
-
-type EditableAiChatEditorSectionProps = AiChatEditorSectionProps;
-
-const EditableAiChatEditorSection = ({
-  overlapContainerRef,
-}: EditableAiChatEditorSectionProps) => {
+const EditableAiChatEditorSection = () => {
   const { t } = useLingui();
   const isMobile = useIsMobile();
   const hasPageContentInset = useHasAiChatPageContentInset();
@@ -228,21 +199,6 @@ const EditableAiChatEditorSection = ({
     threadId,
   );
 
-  const isFloating = aiChatHasMessage && isDefined(overlapContainerRef);
-  const publishComposerOverlap = useCallback(
-    (composerElement: HTMLDivElement | null) => {
-      if (!isDefined(overlapContainerRef)) {
-        return;
-      }
-
-      return publishAiChatComposerOverlap({
-        composerElement,
-        overlapContainerRef,
-      });
-    },
-    [overlapContainerRef],
-  );
-
   return (
     <>
       {!isDirectMessage && (
@@ -259,8 +215,7 @@ const EditableAiChatEditorSection = ({
       )}
 
       <StyledInputArea
-        ref={isFloating ? publishComposerOverlap : undefined}
-        data-floating={isFloating || undefined}
+        data-floating
         isMobile={isMobile}
         hasPageContentInset={hasPageContentInset}
       >
@@ -275,7 +230,7 @@ const EditableAiChatEditorSection = ({
         )}
         {isAssistantInConversation && <AiChatUserCreditsExhaustedBanner />}
         {!isDirectMessage && <AiChatParticipantMentionBar editor={editor} />}
-        <StyledComposerStack isMobile={isMobile}>
+        <StyledComposerStack>
           <AiChatQueuedMessages />
           <AiChatPendingAskGate>{composer}</AiChatPendingAskGate>
         </StyledComposerStack>
@@ -284,9 +239,7 @@ const EditableAiChatEditorSection = ({
   );
 };
 
-export const AiChatEditorSection = ({
-  overlapContainerRef,
-}: AiChatEditorSectionProps) => {
+export const AiChatEditorSection = () => {
   const { t } = useLingui();
   const isMobile = useIsMobile();
   const access = useCurrentAiChatThreadAccess();
@@ -323,7 +276,5 @@ export const AiChatEditorSection = ({
       </StyledInputArea>
     );
   }
-  return (
-    <EditableAiChatEditorSection overlapContainerRef={overlapContainerRef} />
-  );
+  return <EditableAiChatEditorSection />;
 };

@@ -5,7 +5,7 @@ import { MarkdownLoadingSkeleton } from '@/ai-chat/message-content/components/La
 import { StyledAiChatContentContainer } from '@/ai-chat/components/StyledAiChatContentContainer';
 import { AiChatErrorUnderMessageList } from '@/ai-chat/messages/components/AiChatErrorUnderMessageList';
 import { AiChatLastMessageWithStreamingState } from '@/ai-chat/messages/components/AiChatLastMessageWithStreamingState';
-import { AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE } from '@/ai-chat/constants/AiChatComposerOverlapCssVariable';
+import { AI_CHAT_COMPOSER_OVERLAP } from '@/ai-chat/constants/AiChatComposerOverlap';
 import { CHAT_MESSAGE_LIST_GAP } from '@/chat/constants/ChatMessageListGap';
 import { AiChatNonLastMessageIdsList } from '@/ai-chat/messages/components/AiChatNonLastMessageIdsList';
 import { AiChatPendingResponseIndicator } from '@/ai-chat/messages/components/AiChatPendingResponseIndicator';
@@ -37,6 +37,7 @@ const StyledScrollWrapperContainer = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
+  margin-bottom: calc(-1 * ${AI_CHAT_COMPOSER_OVERLAP});
   overflow-y: auto;
   position: relative;
   width: 100%;
@@ -61,17 +62,13 @@ const StyledMessageListContent = styled(StyledAiChatContentContainer)<{
     hasPageContentInset
       ? `${themeCssVariables.spacing[4]} ${AI_CHAT_PAGE_CONTENT_INLINE_PADDING}`
       : themeCssVariables.spacing[4]};
-
-  &::after {
-    content: '';
-    flex-shrink: 0;
-    height: var(${AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE}, 0px);
-    margin-top: calc(-1 * ${CHAT_MESSAGE_LIST_GAP});
-  }
+  padding-bottom: calc(
+    ${themeCssVariables.spacing[4]} + ${AI_CHAT_COMPOSER_OVERLAP}
+  );
 `;
 
 const StyledScrollToBottomButtonArea = styled.div`
-  inset: 0 0 var(${AI_CHAT_COMPOSER_OVERLAP_CSS_VARIABLE}, 0px) 0;
+  inset: 0 0 ${AI_CHAT_COMPOSER_OVERLAP} 0;
   pointer-events: none;
   position: absolute;
 `;
