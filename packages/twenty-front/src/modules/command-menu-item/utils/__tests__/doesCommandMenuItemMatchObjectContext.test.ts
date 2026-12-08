@@ -3,11 +3,11 @@ import { CommandMenuItemAvailabilityType } from '~/generated-metadata/graphql';
 
 const buildCommandMenuItem = ({
   availabilityType,
-  availabilityCoreObjectName = null,
+  availabilityNativePageKey = null,
 }: {
   availabilityType: CommandMenuItemAvailabilityType;
-  availabilityCoreObjectName?: 'workflow' | null;
-}) => ({ availabilityType, availabilityCoreObjectName });
+  availabilityNativePageKey?: 'workflows' | null;
+}) => ({ availabilityType, availabilityNativePageKey });
 
 describe('doesCommandMenuItemMatchObjectContext', () => {
   it('should hide an object command on a page without an object', () => {
@@ -39,7 +39,7 @@ describe('doesCommandMenuItemMatchObjectContext', () => {
   it('should keep a core object command on a page without an object', () => {
     const item = buildCommandMenuItem({
       availabilityType: CommandMenuItemAvailabilityType.GLOBAL_OBJECT_CONTEXT,
-      availabilityCoreObjectName: 'workflow',
+      availabilityNativePageKey: 'workflows',
     });
 
     expect(doesCommandMenuItemMatchObjectContext(undefined)(item)).toBe(true);

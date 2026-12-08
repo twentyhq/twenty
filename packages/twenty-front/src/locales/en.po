@@ -684,7 +684,7 @@ msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} can no longer access your account"
 
 #. js-lingui-id: TVseJQ
-#: src/modules/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs.ts
+#: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
 msgstr "{applicationName}: {settingsMenuItemTitle}"
 
@@ -1096,11 +1096,6 @@ msgstr "{label} (deprecated)"
 msgid "{label}, {statusLabel}"
 msgstr "{label}, {statusLabel}"
 
-#. js-lingui-id: g4xrfh
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "{label}, {unreadOpenThreadCount} unread"
-msgstr "{label}, {unreadOpenThreadCount} unread"
-
 #. js-lingui-id: B+e4L5
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
@@ -1206,6 +1201,11 @@ msgstr "{otherRoleCount, plural, one {Define what will be visible to other users
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "{p95DurationInMs} ms"
 msgstr "{p95DurationInMs} ms"
+
+#. js-lingui-id: 6vVlGR
+#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
+msgid "{packageCreditsDisplay} from your credit pack, roll over"
+msgstr "{packageCreditsDisplay} from your credit pack, roll over"
 
 #. js-lingui-id: dKtfA2
 #: src/modules/ai-chat/composer/components/AiChatParticipantMentionBar.tsx
@@ -1380,20 +1380,10 @@ msgstr "{scopeLabel} — the default for this workspace is {defaultText}. Saving
 msgid "{seatCreditsDisplay} from seats, reset each month"
 msgstr "{seatCreditsDisplay} from seats, reset each month"
 
-#. js-lingui-id: QzeEhD
-#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
-msgid "{seatCreditsDisplay} from seats, reset each month · {packageCreditsDisplay} from your credit pack, roll over"
-msgstr "{seatCreditsDisplay} from seats, reset each month · {packageCreditsDisplay} from your credit pack, roll over"
-
 #. js-lingui-id: d7aej9
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{seatCreditsDisplay} from seats, reset each year"
 msgstr "{seatCreditsDisplay} from seats, reset each year"
-
-#. js-lingui-id: TfWeSD
-#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
-msgid "{seatCreditsDisplay} from seats, reset each year · {packageCreditsDisplay} from your credit pack, roll over"
-msgstr "{seatCreditsDisplay} from seats, reset each year · {packageCreditsDisplay} from your credit pack, roll over"
 
 #. js-lingui-id: X/yTAr
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
@@ -1505,15 +1495,15 @@ msgstr "{storedToolName} (not available to you)"
 msgid "{tabLabel} tab actions"
 msgstr "{tabLabel} tab actions"
 
-#. js-lingui-id: VfeUjs
+#. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, needs your input"
-msgstr "{tabName}, needs your input"
+msgid "{tabName}, has updates"
+msgstr "{tabName}, has updates"
 
-#. js-lingui-id: REc4fO
+#. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, unread"
-msgstr "{tabName}, unread"
+msgid "{tabName}, needs your attention"
+msgstr "{tabName}, needs your attention"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -2331,7 +2321,6 @@ msgstr "Actor"
 
 #. js-lingui-id: m16xKo
 #: src/modules/navigation-menu-item/display/sections/favorites/components/FavoritesSection.tsx
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionHeaderAddDropdown.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
@@ -3400,7 +3389,6 @@ msgstr "Aggregates related records, so it is always updated in the background"
 
 #. js-lingui-id: jsQZMk
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
-#: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
@@ -4034,11 +4022,6 @@ msgstr "alphabetical"
 msgid "Alphabetical"
 msgstr "Alphabetical"
 
-#. js-lingui-id: evXcqr
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem.tsx
-msgid "Already in sidebar"
-msgstr "Already in sidebar"
-
 #. js-lingui-id: CaKZeT
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem.tsx
 msgid "Already in this section"
@@ -4595,6 +4578,7 @@ msgstr "Approval review"
 
 #. js-lingui-id: Z7ZXbT
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
+#: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Approve"
 msgstr "Approve"
 
@@ -4892,11 +4876,9 @@ msgstr "Ask a workspace admin to add a sender."
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
-#: src/modules/validation-rules/components/SettingsValidationRuleAskAiButton.tsx
 msgid "Ask AI"
 msgstr "Ask AI"
 
@@ -4904,6 +4886,11 @@ msgstr "Ask AI"
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
 msgid "Ask an admin to raise the limit."
 msgstr "Ask an admin to raise the limit."
+
+#. js-lingui-id: ZXQl3D
+#: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
+msgid "Ask an admin who can manage apps and roles to approve."
+msgstr "Ask an admin who can manage apps and roles to approve."
 
 #. js-lingui-id: fy+eXl
 #: src/modules/settings/privacy/components/SettingsPrivacyAiDataPolicyCard.tsx
@@ -8417,11 +8404,6 @@ msgstr "Conversation list"
 msgid "Conversation title"
 msgstr "Conversation title"
 
-#. js-lingui-id: EnJuK0
-#: src/modules/inbox/components/MobileHomeInboxSection.tsx
-msgid "Conversations"
-msgstr "Conversations"
-
 #. js-lingui-id: gM204O
 #: src/modules/inbox/components/InboxPageListPane.tsx
 msgid "Conversations in this channel will appear here."
@@ -9820,11 +9802,6 @@ msgstr "customer_satisfaction"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 msgid "Customise the fields available in the {objectLabelSingular} views and their display order in the {objectLabelSingular} detail view and menus."
 msgstr "Customise the fields available in the {objectLabelSingular} views and their display order in the {objectLabelSingular} detail view and menus."
-
-#. js-lingui-id: 5GgtFa
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Customizable sidebar"
-msgstr "Customizable sidebar"
 
 #. js-lingui-id: rdArre
 #: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
@@ -11972,11 +11949,6 @@ msgstr "Edit matching {objectLabelPlural}"
 #: src/modules/ai-chat/messages/components/AiChatMessageActions.tsx
 msgid "Edit message"
 msgstr "Edit message"
-
-#. js-lingui-id: PWLkwC
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSection.tsx
-msgid "Edit navigation"
-msgstr "Edit navigation"
 
 #. js-lingui-id: IaSCqp
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -15981,6 +15953,11 @@ msgstr "Has Processed All Items"
 msgid "Has Timed Out"
 msgstr "Has Timed Out"
 
+#. js-lingui-id: AJLzdl
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Has updates"
+msgstr "Has updates"
+
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
@@ -16136,7 +16113,6 @@ msgstr "Hexagon"
 
 #. js-lingui-id: D+zLDD
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings.tsx
-#: src/modules/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownHiddenRecordGroupsContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownRecordGroupsContent.tsx
@@ -16866,8 +16842,6 @@ msgstr "Inactive Skill Options"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
-#: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
-#: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 msgid "Inbox"
 msgstr "Inbox"
 
@@ -16968,11 +16942,6 @@ msgstr "Inferred version"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Info"
 msgstr "Info"
-
-#. js-lingui-id: nSkB8g
-#: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
-msgid "Information"
-msgstr "Information"
 
 #. js-lingui-id: iaXnN5
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
@@ -19652,10 +19621,10 @@ msgstr "Me"
 msgid "Me (User ID)"
 msgstr "Me (User ID)"
 
-#. js-lingui-id: BDc6e1
+#. js-lingui-id: qnNnHK
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-msgid "Me / {workspaceMemberFieldLabel}"
-msgstr "Me / {workspaceMemberFieldLabel}"
+msgid "Me / {dynamicValueLabel}"
+msgstr "Me / {dynamicValueLabel}"
 
 #. js-lingui-id: HVaz6o
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -20452,20 +20421,15 @@ msgstr "must be an array of valid emails"
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "Must be true to save. A write that makes it false is rejected."
 
-#. js-lingui-id: lPmo1u
+#. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
-msgid "my {workspaceMemberFieldLabel}"
-msgstr "my {workspaceMemberFieldLabel}"
+msgid "my {dynamicValueLabel}"
+msgstr "my {dynamicValueLabel}"
 
 #. js-lingui-id: OJCJh9
 #: src/pages/settings/developers/tabs/SettingsDevelopersAppsTab.tsx
 msgid "My apps"
 msgstr "My apps"
-
-#. js-lingui-id: oAOi31
-#: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
-msgid "my unknown field"
-msgstr "my unknown field"
 
 #. js-lingui-id: XTGSZU
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
@@ -20671,6 +20635,11 @@ msgstr "Needs a Select field"
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Needs input"
 msgstr "Needs input"
+
+#. js-lingui-id: DQruXP
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Needs your attention"
+msgstr "Needs your attention"
 
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -23508,11 +23477,6 @@ msgstr "Organization License"
 msgid "Organization license activated successfully"
 msgstr "Organization license activated successfully"
 
-#. js-lingui-id: 50DOI7
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Organize the sidebar in tabs and sections, including built-in sections for favorites, chats and agents, and customize it in place."
-msgstr "Organize the sidebar in tabs and sections, including built-in sections for favorites, chats and agents, and customize it in place."
-
 #. js-lingui-id: G5RhpL
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Organizer"
@@ -24172,6 +24136,11 @@ msgstr "Permission flags"
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
 msgid "Permissions"
 msgstr "Permissions"
+
+#. js-lingui-id: KebShn
+#: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
+msgid "Permissions approved"
+msgstr "Permissions approved"
 
 #. js-lingui-id: JFI3iH
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -25231,6 +25200,11 @@ msgstr "Read {target}"
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
 msgid "Read and delete {target}"
 msgstr "Read and delete {target}"
+
+#. js-lingui-id: 93AmKP
+#: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
+msgid "Read and reply in all channels"
+msgstr "Read and reply in all channels"
 
 #. js-lingui-id: sISMBu
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
@@ -27247,7 +27221,7 @@ msgid "Save or cancel dashboard changes before editing the layout."
 msgstr "Save or cancel dashboard changes before editing the layout."
 
 #. js-lingui-id: haaI+P
-#: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
+#: src/modules/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Save settings"
 msgstr "Save settings"
@@ -27386,7 +27360,6 @@ msgstr "SDK"
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
-#: src/modules/navigation/components/NavigationDrawerHeader.tsx
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata.ts
@@ -28432,6 +28405,7 @@ msgstr "Select roles"
 
 #. js-lingui-id: 9c44h0
 #: src/modules/object-core/components/CoreObjectTable.tsx
+#: src/modules/object-record/record-list/components/RecordListRow.tsx
 #: src/modules/object-record/record-table/record-table-cell/components/RecordTableCellCheckbox.tsx
 msgid "Select row"
 msgstr "Select row"
@@ -28916,7 +28890,6 @@ msgstr "Setting up your <0>database</0>..."
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
-#: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 #: src/modules/navigation/hooks/useNavigationDrawerTabs.ts
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -31119,6 +31092,11 @@ msgstr "The agent this step runs could not be loaded. It may have been deleted."
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "The API endpoint for your OpenAI-compatible provider"
 msgstr "The API endpoint for your OpenAI-compatible provider"
+
+#. js-lingui-id: FZYeVf
+#: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
+msgid "The app keeps running with its current access until an admin approves."
+msgstr "The app keeps running with its current access until an admin approves."
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -33462,6 +33440,7 @@ msgstr "Unknown error"
 #: src/modules/ai-chat/hooks/useGetBrowsingContext.ts
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
+#: src/modules/settings/roles/role-permissions/rule-conditions/utils/getRLSDynamicValueLabel.ts
 msgid "Unknown field"
 msgstr "Unknown field"
 
@@ -34709,6 +34688,11 @@ msgstr "Verifying your email"
 msgid "Version"
 msgstr "Version"
 
+#. js-lingui-id: yrl6A6
+#: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
+msgid "Version {version} asks for more access"
+msgstr "Version {version} asks for more access"
+
 #. js-lingui-id: J709SW
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 msgid "Version installed"
@@ -34895,6 +34879,11 @@ msgstr "View type"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "View types"
 msgstr "View types"
+
+#. js-lingui-id: kfg0mb
+#: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
+msgid "View unavailable"
+msgstr "View unavailable"
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx
@@ -35571,6 +35560,11 @@ msgstr "Where records of this object open"
 msgid "Where the server lives"
 msgstr "Where the server lives"
 
+#. js-lingui-id: 2OYV2V
+#: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
+msgid "Where your credits come from"
+msgstr "Where your credits come from"
+
 #. js-lingui-id: PAbCsV
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Whether this model supports chain-of-thought reasoning"
@@ -35819,7 +35813,6 @@ msgstr "Working hours start"
 
 #. js-lingui-id: pmUArF
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/navigation-menu-item/display/sections/workspace/components/WorkspaceSection.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

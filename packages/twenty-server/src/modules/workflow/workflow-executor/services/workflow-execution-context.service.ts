@@ -129,7 +129,6 @@ export class WorkflowExecutionContextService {
     const application = resolveWorkflowRunApplicationOrThrow({
       applicationId: workflow.applicationId,
       applicationsById: flatApplicationMaps.byId,
-      workspaceId: workspace.id,
       workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
       flatRoleTargetByApplicationIdMaps,
     });

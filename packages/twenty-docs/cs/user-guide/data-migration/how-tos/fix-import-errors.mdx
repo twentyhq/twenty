@@ -3,11 +3,11 @@ title: Oprava chyb importu
 description: Kompletní průvodce odstraňováním chyb při importu CSV.
 ---
 
-## Přehled
+## Přehled {#overview}
 
 Nefunguje import? Tato příručka vám krok za krokem pomůže identifikovat a opravit běžné chyby při importu.
 
-## Jak funguje validace importu
+## Jak funguje validace importu {#how-import-validation-works}
 
 Po nahrání souboru a namapování sloupců Twenty vaše data ověří:
 
@@ -18,9 +18,9 @@ Po nahrání souboru a namapování sloupců Twenty vaše data ověří:
 
 <Note>**Opravujte chyby v rozhraní.** Nemusíte se vracet do své tabulky. Úpravou buněk přímo během importu ušetříte čas.</Note>
 
-## Řešení problémů krok za krokem
+## Řešení problémů krok za krokem {#step-by-step-troubleshooting}
 
-### Krok 1: Určete typ chyby
+### Krok 1: Určete typ chyby {#step-1-identify-the-error-type}
 
 Klikněte na zvýrazněný řádek a zobrazí se konkrétní chybová zpráva. Běžné typy chyb:
 
@@ -32,26 +32,26 @@ Klikněte na zvýrazněný řádek a zobrazí se konkrétní chybová zpráva. B
 | `Can't connect to {object}. No unique record found...` (import selže) | Odkazovaný záznam neexistuje                                             |
 | `Too many records. Up to 10000 allowed` (nahrávání zablokováno)       | Soubor obsahuje více než 10 000 záznamů                                  |
 
-### Krok 2: Opravte chybu
+### Krok 2: Opravte chybu {#step-2-fix-the-error}
 
 Postupujte podle níže uvedených pokynů pro jednotlivé typy chyb.
 
 ---
 
-## Chyba: Duplicitní hodnota
+## Chyba: Duplicitní hodnota {#error-duplicate-value}
 
 ### Co uvidíte
 
 Řádky s duplicitními hodnotami jsou v rozhraní importu před zahájením importu **zvýrazněny žlutě**.
 
-### Co to znamená
+### Co to znamená {#what-it-means}
 
 Jedinečné pole (e-mail, doména):
 
 * Již existuje v Twenty
 * Se ve vašem souboru vyskytuje dvakrát
 
-### Jak to opravit
+### Jak to opravit {#how-to-fix}
 
 **Možnost 1: Upravit duplicitní hodnotu**
 
@@ -79,7 +79,7 @@ Jedinečné pole (e-mail, doména):
 Pokud se shoduje alespoň jeden jedinečný identifikátor, Twenty záznam aktualizuje.
 </Note>
 
-### Jak této chybě předejít
+### Jak této chybě předejít {#how-to-prevent-this-error}
 
 Před importem:
 
@@ -97,7 +97,7 @@ Více podrobností: [Omezení jedinečnosti](/cs/user-guide/data-migration/capab
 
 ---
 
-## Chyba: Neplatný formát
+## Chyba: Neplatný formát {#error-invalid-format}
 
 ### Co uvidíte
 
@@ -107,11 +107,11 @@ Hodnota buňky je zvýrazněna žlutě. Najetím myší zobrazíte chybovou zpr�
 {field name} is not a valid {field type}
 ```
 
-### Co to znamená
+### Co to znamená {#what-it-means-2}
 
 Data neodpovídají očekávanému formátu pro tento typ pole.
 
-### Jak to opravit — podle typu pole
+### Jak to opravit — podle typu pole {#how-to-fix-—-by-field-type}
 
 #### Email
 
@@ -124,7 +124,7 @@ Data neodpovídají očekávanému formátu pro tento typ pole.
 ✓ john.smith@acme.com
 ```
 
-#### Doména
+#### Doména {#domain}
 
 **Problém:** Nekonzistentní formát může způsobit duplicity
 **Řešení:** Použijte formát `https://domain.com` (doporučeno)
@@ -137,7 +137,7 @@ Data neodpovídají očekávanému formátu pro tento typ pole.
 
 <Note>Všechny formáty jsou platné, ale `https://domain.com` je doporučený, protože odpovídá formátu používanému synchronizací e-mailu/kalendáře. Použití jiných formátů může vytvářet duplicitní společnosti.</Note>
 
-#### Datum
+#### Datum {#date}
 
 **Problém:** Nerozpoznaný formát data
 **Řešení:** Používejte formát `YYYY-MM-DD` jednotně v celém souboru
@@ -148,7 +148,7 @@ Data neodpovídají očekávanému formátu pro tento typ pole.
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
-#### Telefon
+#### Telefon {#phone}
 
 **Problém:** Chybí požadované sloupce
 **Řešení:** Zahrňte všechny telefonní sloupce
@@ -159,7 +159,7 @@ Data neodpovídají očekávanému formátu pro tento typ pole.
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-#### Booleovská hodnota
+#### Booleovská hodnota {#boolean}
 
 **Problém:** Nesprávná booleovská hodnota
 **Řešení:** Použijte velká písmena `TRUE` nebo `FALSE`
@@ -172,7 +172,7 @@ Data neodpovídají očekávanému formátu pro tento typ pole.
 ✓ FALSE
 ```
 
-#### Výběr / Vícevýběr
+#### Výběr / Vícevýběr {#select-/-multi-select}
 
 **Problém:** Hodnota neodpovídá existujícím možnostem
 **Řešení:** Používejte **názvy API**, ne zobrazované štítky
@@ -189,7 +189,7 @@ Jak najít názvy API:
 ✓ HIGH_PRIORITY
 ```
 
-#### Měna
+#### Měna {#currency}
 
 **Problém:** Chybí částka nebo kód měny
 **Řešení:** Vyplňte oba sloupce
@@ -199,7 +199,7 @@ Jak najít názvy API:
 | **Amount / Amount**   | `1234.56` |
 | **Amount / Currency** | `USD`     |
 
-#### Číslo
+#### Číslo {#number}
 
 **Problém:** Nečíselné znaky
 **Řešení:** Pouze čísla, tečka pro desetinná místa
@@ -214,17 +214,17 @@ Jak najít názvy API:
 
 ---
 
-## Chyba: Chybí povinné pole
+## Chyba: Chybí povinné pole {#error-required-field-missing}
 
 ### Co uvidíte
 
 Řádek je zvýrazněn žlutě a buňka povinného pole je označena.
 
-### Co to znamená
+### Co to znamená {#what-it-means-3}
 
 U tohoto řádku je povinné pole prázdné.
 
-### Jak to opravit
+### Jak to opravit {#how-to-fix-2}
 
 **Možnost 1: Zadejte hodnotu**
 
@@ -236,7 +236,7 @@ U tohoto řádku je povinné pole prázdné.
 
 1. Pokud data nemáte, klikněte na X a řádek přeskočte
 
-### Jak této chybě předejít
+### Jak této chybě předejít {#how-to-prevent-this-error-2}
 
 Před importem si určete povinná pole:
 
@@ -246,7 +246,7 @@ Před importem si určete povinná pole:
 
 ---
 
-## Chyba: Vztah nebyl nalezen
+## Chyba: Vztah nebyl nalezen {#error-relation-not-found}
 
 ### Co uvidíte
 
@@ -260,11 +260,11 @@ To znamená, že v Twenty neexistuje společnost s tímto konkrétním identifik
 
 <Note>Na rozdíl od jiných chyb tato není zachycena během kroku kontroly dat. Import se spustí a poté selže, jakmile narazí na chybějící relaci.</Note>
 
-### Co to znamená
+### Co to znamená {#what-it-means-4}
 
 Pokoušíte se propojit se záznamem, který v Twenty neexistuje.
 
-### Jak to opravit
+### Jak to opravit {#how-to-fix-3}
 
 **Možnost 1: Nejprve importujte nadřazené záznamy**
 
@@ -283,7 +283,7 @@ Pokoušíte se propojit se záznamem, který v Twenty neexistuje.
 1. Vymažte buňku a importujte bez relace
 2. Relaci přidejte později ručně
 
-### Jak této chybě předejít
+### Jak této chybě předejít {#how-to-prevent-this-error-3}
 
 1. **Importujte ve správném pořadí:**
    * Nejprve společnosti
@@ -305,7 +305,7 @@ Více podrobností: [Import relací](/cs/user-guide/data-migration/capabilities/
 
 ---
 
-## Chyba: Soubor je příliš velký
+## Chyba: Soubor je příliš velký {#error-file-too-large}
 
 ### Co uvidíte
 
@@ -317,11 +317,11 @@ Too many records. Up to 10000 allowed
 
 Dokud nezmenšíte velikost souboru, nebudete moci pokračovat ke kroku kontroly dat.
 
-### Co to znamená
+### Co to znamená {#what-it-means-5}
 
 Váš soubor má více než 10 000 záznamů.
 
-### Jak to opravit
+### Jak to opravit {#how-to-fix-4}
 
 **Možnost 1: Rozdělte na více souborů**
 
@@ -335,13 +335,13 @@ Viz: [Jak importovat data přes API](/cs/user-guide/data-migration/how-tos/impor
 
 ---
 
-## Chyba: Pole nebylo rozpoznáno
+## Chyba: Pole nebylo rozpoznáno {#error-field-not-recognized}
 
-### Co to znamená
+### Co to znamená {#what-it-means-6}
 
 Sloupec ve vašem souboru nelze namapovat, protože pole v Twenty neexistuje.
 
-### Jak to opravit
+### Jak to opravit {#how-to-fix-5}
 
 1. Přejděte na **Nastavení → Datový model**
 2. Vyberte objekt, který importujete
@@ -353,19 +353,19 @@ Sloupec ve vašem souboru nelze namapovat, protože pole v Twenty neexistuje.
 
 ---
 
-## Chyba: Prázdná relace uživatele
+## Chyba: Prázdná relace uživatele {#error-user-relation-empty}
 
-### Co to znamená
+### Co to znamená {#what-it-means-7}
 
 Pokoušíte se přiřadit záznam uživateli (Owner, Assignee), ale relace se nemapuje.
 
-### Časté příčiny
+### Časté příčiny {#common-causes}
 
 1. **Uživatel nepřijal pozvánku** — uživatel zatím v Twenty neexistuje
 2. **Používáte uživatelské ID ze starého systému** — Twenty nedokáže spárovat ID z jiného systému
 3. **Nesprávný formát e-mailu** — e-mail neodpovídá účtu uživatele v Twenty
 
-### Jak to opravit
+### Jak to opravit {#how-to-fix-6}
 
 1. Ujistěte se, že všichni uživatelé **přijali svou pozvánku** do vašeho pracovního prostoru Twenty
 2. Použijte **e-mailovou adresu** uživatele (ne jeho jméno nebo ID ze starého systému)
@@ -379,44 +379,44 @@ Pokud uživatel nepřijal svou pozvánku, záznamy na něj odkazující budou m�
 
 ---
 
-## Kontrolní seznam před importem
+## Kontrolní seznam před importem {#pre-import-checklist}
 
 Vyhněte se chybám tím, že před importem zkontrolujete následující:
 
-### Požadavky na soubor
+### Požadavky na soubor {#file-requirements}
 
 <Check>Soubor je ve formátu CSV, XLSX nebo XLS</Check>
 <Check>Soubor obsahuje méně než 10 000 záznamů</Check>
 <Check>Soubor používá kódování UTF-8</Check>
 
-### Kvalita dat
+### Kvalita dat {#data-quality}
 
 <Check>Žádné duplicitní e-maily (pro osoby)</Check>
 <Check>Žádné duplicitní domény (pro společnosti)</Check>
 <Check>Všechny datumy používají jednotný formát</Check>
 <Check>Všechny domény používají formát `https://domain.com`</Check>
 
-### Formáty polí
+### Formáty polí {#field-formats}
 
 <Check>Logická pole používají `TRUE` nebo `FALSE` (velkými písmeny)</Check>
 <Check>Pole typu výběr používají názvy API, ne zobrazované štítky</Check>
 <Check>Telefonní pole mají všechny požadované sloupce</Check>
 <Check>Měnová pole obsahují částku i kód měny</Check>
 
-### Vztahy
+### Vztahy {#relations}
 
 <Check>Nadřazené záznamy importovány před podřízenými záznamy</Check>
 <Check>Sloupce relací odkazují na existující záznamy</Check>
 <Check>Formát domény přesně odpovídá formátu Twenty</Check>
 
-### Datový model
+### Datový model {#data-model}
 
 <Check>Všechna vlastní pole existují v Nastavení → Datový model</Check>
 <Check>Možnosti výběru existují před importem</Check>
 
 ---
 
-## Stále máte potíže?
+## Stále máte potíže? {#still-having-issues}
 
 Pokud jste vyzkoušeli výše uvedená řešení:
 

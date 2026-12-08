@@ -12,7 +12,7 @@ WhatsApp accounts are connected through [Unipile](https://www.unipile.com) (API 
 ## 1. Configure Unipile
 
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
-   Optionally, also create a **Service key** (API keys → Service key). With it, each workspace links its accounts in its own Unipile Scope, so the same WhatsApp account can be connected in several workspaces. Without it, Unipile refuses an account already connected in another workspace with `Account already exists`.
+   Optionally, also create a **Service key** (API keys → Service key). With it, each workspace links its accounts in its own Unipile Scope, so the same WhatsApp account can be connected in several workspaces. Without it, Unipile refuses an account already connected in another workspace, and the member is told to disconnect it there first.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/c667f8d9-3b73-4319-b655-ccc0293631ec`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
    - **Events**: `message.new`, `account.status.disconnected`, `account.status.errored`
@@ -37,6 +37,7 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 | On connect | `whatsapp-on-connect` | Creates a private message channel on the member's phone number, matched on the Person **Phones** field and bound to the `whatsapp-messaging` provider, and routes the Unipile account's webhooks to this workspace |
 | Webhook | `whatsapp-webhook-resolver` | Checks the `unipile-signature` header and dispatches the event to the workspace that connected the account |
 | New message | `whatsapp-handle-webhook-event` | Ingests the message into the member's channel; flags the connection when the device is unlinked from the phone |
+| Connection check | `whatsapp-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `whatsapp-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Upgrade | `whatsapp-post-install` | Keeps connections that never saved an import policy on the default they had: **All chats** before 0.2.0, **Contacts only** before 1.2.0 |
 | Disconnect, uninstall | `whatsapp-on-disconnect`, `whatsapp-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |

@@ -28,6 +28,14 @@ describe('parseLimitRestRequest', () => {
     );
   });
 
+  it('should throw if limit is a decimal', () => {
+    const request: any = { query: { limit: '1.5' } };
+
+    expect(() => parseLimitRestRequest(request)).toThrow(
+      "limit '1.5' is invalid. Should be an integer",
+    );
+  });
+
   it('should throw if limit negative', () => {
     const request: any = { query: { limit: -1 } };
 

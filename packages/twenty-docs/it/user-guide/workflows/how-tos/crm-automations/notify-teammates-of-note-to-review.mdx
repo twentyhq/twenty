@@ -6,7 +6,7 @@ description: Invia notifiche email automatiche quando assegni a un collega la re
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## La sfida
+## La sfida {#the-challenge}
 
 <Note>
 **Menzionare direttamente i colleghi nelle note non è ancora supportato.** Questa funzionalità è prevista per il primo trimestre del 2027. Nel frattempo, questo flusso di lavoro fornisce una soluzione alternativa pratica.
@@ -14,7 +14,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Vuoi menzionare un collega in una nota affinché riceva una notifica per rivederla. Al momento, Twenty non supporta le @menzioni nelle note o nelle attività.
 
-## La soluzione alternativa
+## La soluzione alternativa {#the-workaround}
 
 Invece di menzionare nel testo della nota, puoi:
 
@@ -26,9 +26,9 @@ Invece di menzionare nel testo della nota, puoi:
 **Limitazione**: Questo approccio consente di assegnare un solo revisore per campo. Se devi notificare più persone, crea campi di relazione aggiuntivi (ad es., Reviewer 1, Reviewer 2). Questo non scala bene se devi taggare molti collaboratori in una volta sola.
 </Warning>
 
-## Configurazione passo-passo
+## Configurazione passo-passo {#step-by-step-setup}
 
-### Passaggio 1: Crea il campo Reviewer
+### Passaggio 1: Crea il campo Reviewer {#step-1-create-the-reviewer-field}
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
@@ -45,18 +45,18 @@ Invece di menzionare nel testo della nota, puoi:
 
 4. Salva il campo
 
-### Passaggio 2: Crea il flusso di lavoro
+### Passaggio 2: Crea il flusso di lavoro {#step-2-create-the-workflow}
 
 <VimeoEmbed videoId="1151897168" title="Dimostrazione video" />
 
-#### Crea il trigger del flusso di lavoro
+#### Crea il trigger del flusso di lavoro {#create-the-workflow-trigger}
 
 1. Vai alla vista principale e crea un nuovo flusso di lavoro
 2. Seleziona **Record Updated** come trigger
 3. Scegli **Note** come oggetto e specifica il campo Reviewer.
 4. Questo si attiverà ogni volta che il revisore di una nota viene aggiornato.
 
-#### Aggiungi un filtro per verificare che il revisore sia stato appena assegnato
+#### Aggiungi un filtro per verificare che il revisore sia stato appena assegnato {#add-a-filter-to-check-reviewer-was-just-assigned}
 
 Aggiungi un'azione **Filtro** per garantire che il flusso di lavoro prosegua solo quando è stato assegnato un revisore:
 
@@ -64,7 +64,7 @@ Aggiungi un'azione **Filtro** per garantire che il flusso di lavoro prosegua sol
 | ------------ | ----------- |
 | **Reviewer** | non è vuoto |
 
-#### Cerca il membro dello spazio di lavoro
+#### Cerca il membro dello spazio di lavoro {#search-for-the-workspace-member}
 
 1. Aggiungi un'azione **Search Records**
 2. Seleziona **Workspace Member** (nella sezione Oggetti avanzati)
@@ -76,7 +76,7 @@ Aggiungi un'azione **Filtro** per garantire che il flusso di lavoro prosegua sol
 
 Questo recupera il record completo del membro dello spazio di lavoro, inclusi l'indirizzo email e il nome.
 
-#### Invia l'email di notifica
+#### Invia l'email di notifica {#send-the-notification-email}
 
 1. Aggiungi un'azione **Send Email**
 2. Configura:
@@ -105,13 +105,13 @@ Twenty
 Sostituisci `yourSubDomain` con il tuo effettivo sottodominio dello spazio di lavoro Twenty.
 </Note>
 
-#### Esegui il test e attiva
+#### Esegui il test e attiva {#test-and-activate}
 
 1. Attivare il flusso di lavoro (il pulsante **Test** non è disponibile per i trigger di record)
 2. Crea o modifica una nota e assegna un revisore
 3. Controlla la casella di posta del revisore per l'email di notifica
 
-## Utilizzo
+## Utilizzo {#usage}
 
 Una volta configurato, il tuo team può utilizzare questo flusso di lavoro:
 
@@ -119,7 +119,7 @@ Una volta configurato, il tuo team può utilizzare questo flusso di lavoro:
 2. Selezionando un collega nel campo **Reviewer**
 3. Il collega riceve automaticamente un'email con un link diretto alla nota
 
-## Correlati
+## Correlati {#related}
 
 * [Trigger dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-triggers)
 * [Inviare email dai flussi di lavoro](/it/user-guide/workflows/capabilities/send-emails-from-workflows)

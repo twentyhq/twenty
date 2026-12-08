@@ -6,7 +6,7 @@ description: Notificați automat membrii echipei despre sarcinile lor care urmea
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 <img src="/images/user-guide/workflows/email_tasks_due.png" style={{width:'100%'}} />
 
@@ -19,29 +19,29 @@ Acest flux de lucru rulează conform unui program și:
 3. Găsește sarcinile lor scadente astăzi
 4. Formatează și trimite un e-mail personalizat
 
-## Configurare pas cu pas
+## Configurare pas cu pas {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="Demonstrație video" />
 
-### Pasul 1: Configurați declanșatorul
+### Pasul 1: Configurați declanșatorul {#step-1-configure-the-trigger}
 
 1. Mergeți la **Fluxuri de lucru** în bara laterală și creați un nou flux de lucru
 2. Selectați **On a Schedule** ca declanșator
 3. Utilizați o expresie cron pentru rulare zilnică la 8:00 AM: `0 8 * * *`
 
-### Pasul 2: Căutați toți membrii spațiului de lucru
+### Pasul 2: Căutați toți membrii spațiului de lucru {#step-2-search-for-all-workspace-members}
 
 1. Adăugați acțiunea **Search Records**
 2. Selectați **Workspace Members** (sub obiecte avansate)
 3. Nu sunt necesare filtre — aceasta returnează toți membrii
 
-### Pasul 3: Adăugați un Iterator
+### Pasul 3: Adăugați un Iterator {#step-3-add-an-iterator}
 
 1. Adăugați o acțiune **Iterator**
 2. Setați array-ul de intrare la membrii spațiului de lucru din pasul anterior
 3. Toate acțiunile din interiorul iteratorului vor rula o dată pentru fiecare membru
 
-### Pasul 4: Căutați sarcinile scadente astăzi (în interiorul Iterator)
+### Pasul 4: Căutați sarcinile scadente astăzi (în interiorul Iterator) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. În interiorul iteratorului, adăugați o acțiune **Search Records**
 2. Selectați **Tasks** ca obiect
@@ -49,7 +49,7 @@ Acest flux de lucru rulează conform unui program și:
    * **Assignee** = membrul curent al spațiului de lucru (din iterator)
    * **Due Date** = astăzi
 
-### Pasul 5: Formatați sarcinile în corpul e-mailului (în interiorul Iterator)
+### Pasul 5: Formatați sarcinile în corpul e-mailului (în interiorul Iterator) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 Adăugați o acțiune **Code** pentru a formata sarcinile într-o listă lizibilă cu linkuri:
 
@@ -83,7 +83,7 @@ export const main = async (params: {
 Înlocuiți `yourSubDomain` cu subdomeniul real al spațiului dvs. de lucru Twenty.
 </Note>
 
-### Pasul 6: Trimiteți e-mail (în interiorul Iterator)
+### Pasul 6: Trimiteți e-mail (în interiorul Iterator) {#step-6-send-email-inside-iterator}
 
 1. Adăugați o acțiune **Send Email** (tot în interiorul iteratorului)
 2. Configurați:
@@ -94,13 +94,13 @@ export const main = async (params: {
 | **Subiect** | Sarcinile dvs. scadente astăzi                                               |
 | **Corp**    | `{{code.formattedTasks}}`                                                    |
 
-### Pasul 7: Testați și activați
+### Pasul 7: Testați și activați {#step-7-test-and-activate}
 
 1. Faceți clic pe **Test** pentru a rula manual fluxul de lucru
 2. Verificați căsuțele de intrare pentru e-mailuri
 3. Activați fluxul de lucru
 
-## Conexe
+## Conexe {#related}
 
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
 * [Trimiteți e-mailuri din fluxuri de lucru](/ro/user-guide/workflows/capabilities/send-emails-from-workflows)

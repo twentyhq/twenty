@@ -3,31 +3,31 @@ title: Use ramificações em fluxos de trabalho
 description: Entenda como as ramificações funcionam e como controlar qual caminho é executado.
 ---
 
-## Como as ramificações funcionam
+## Como as ramificações funcionam {#how-branches-work}
 
 No editor de fluxos de trabalho, você pode criar vários caminhos (ramificações) saindo de um único nó. Isso permite criar automações complexas com resultados diferentes.
 
 **Importante**: Quando um fluxo de trabalho é executado, **todas as ramificações são executadas em paralelo por padrão**. Não há lógica "if/else" integrada para escolher uma ramificação em vez de outra — todos os caminhos serão executados simultaneamente.
 
-## Controlando qual ramificação é executada
+## Controlando qual ramificação é executada {#controlling-which-branch-runs}
 
 Para executar apenas uma ramificação com base em condições específicas, **adicione um nó Filter no início de cada ramificação**.
 
-### Exemplo de configuração
+### Exemplo de configuração {#example-setup}
 
 1. Crie seu fluxo de trabalho com várias ramificações a partir de um único nó
 2. Adicione um nó **Filter** como a primeira etapa de cada ramificação
 3. Defina condições em cada Filter para determinar quando essa ramificação deve continuar
 4. Somente as ramificações cujas condições do Filter forem atendidas prosseguirão
 
-### Como funcionam os nós Filter
+### Como funcionam os nós Filter {#how-filters-work}
 
 * Se a condição do Filter for **atendida**: A ramificação continua em execução
 * Se a condição do Filter **não for atendida**: A ramificação para no nó Filter
 
 Isso efetivamente cria uma lógica condicional em que apenas a ramificação apropriada é executada com base nos seus dados.
 
-## Exemplo: Roteamento por tamanho do negócio
+## Exemplo: Roteamento por tamanho do negócio {#example-route-by-deal-size}
 
 **Cenário**: Quando um negócio é fechado, envie notificações diferentes com base no tamanho do negócio.
 
@@ -37,7 +37,7 @@ Isso efetivamente cria uma lógica condicional em que apenas a ramificação apr
 
 Ambas as ramificações iniciam, mas somente aquela que corresponder ao valor do negócio continuará além do seu Filter.
 
-## Criando ramificações
+## Criando ramificações {#creating-branches}
 
 <Note>
 Para criar uma nova ramificação a partir de uma etapa existente, clique no botão **+** na etapa e adicione sua ação. Você pode adicionar várias ramificações clicando em **+** várias vezes.
@@ -49,7 +49,7 @@ Para criar uma nova ramificação a partir de uma etapa existente, clique no bot
 4. Clique em **+** novamente na mesma etapa para criar ramificações adicionais
 5. Cada ramificação pode ter sua própria sequência de ações
 
-## Unindo ramificações novamente
+## Unindo ramificações novamente {#merging-branches-back-together}
 
 Depois que as ramificações paralelas concluírem seu trabalho, você pode uní-las novamente em um único caminho:
 
@@ -58,7 +58,7 @@ Depois que as ramificações paralelas concluírem seu trabalho, você pode uní
 3. Arraste uma conexão da última etapa de cada ramificação para essa nova etapa
 4. A etapa unificada aguarda todas as ramificações conectadas concluírem antes de ser executada
 
-### Exemplo: Processar e depois notificar
+### Exemplo: Processar e depois notificar {#example-process-then-notify}
 
 ```
 Trigger
@@ -74,7 +74,7 @@ Trigger
 
 O e-mail de confirmação é enviado apenas após a atualização do cliente e a criação do bilhete ser feita.
 
-## Melhores Práticas
+## Melhores Práticas {#best-practices}
 
 * Sempre use **nós Filter** no início das ramificações quando quiser execução condicional
 * Mantenha as condições das ramificações **mutuamente exclusivas** para evitar ações duplicadas
@@ -82,7 +82,7 @@ O e-mail de confirmação é enviado apenas após a atualização do cliente e a
 * **Renomeie as etapas das ramificações** de forma descritiva para que fique claro o que cada caminho faz
 * **Una as ramificações** quando precisar de uma ação final após o processamento em paralelo
 
-## Relacionados
+## Relacionados {#related}
 
 * [Perguntas frequentes sobre fluxos de trabalho](/pt/user-guide/workflows/how-tos/need-more-help/workflows-faq) — respostas sobre execução paralela
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions) — ações disponíveis para ramificações

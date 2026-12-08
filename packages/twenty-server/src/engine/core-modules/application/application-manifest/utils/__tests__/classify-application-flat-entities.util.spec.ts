@@ -335,7 +335,7 @@ const buildWorkflowCommandMenuItem = ({
   conditionalPinnedExpression: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   navigationTargetObjectMetadataId: null,
   navigationTargetObjectMetadataUniversalIdentifier: null,
   pageLayoutId: null,

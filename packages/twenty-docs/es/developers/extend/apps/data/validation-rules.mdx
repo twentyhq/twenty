@@ -5,7 +5,7 @@ description: Declara las condiciones que debe cumplir un registro antes de poder
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Una regla de validación es una condición aplicada a un registro. Cuando se evalúa como falsa, Twenty rechaza el registro y muestra el mensaje de la regla.
 
@@ -50,7 +50,7 @@ twenty app add validation-rule --name invoice-has-amount --object <object-uuid>
 | `description`                   | No          | Descripción más larga                                                                           |
 | `icon`                          | No          | Nombre del icono                                                                                |
 
-## Escribir expresiones
+## Escribir expresiones {#writing-expressions}
 
 `ruleExpression` proporciona:
 
@@ -78,7 +78,7 @@ expression: 'stage != "PROPOSAL" or previous.stage in ["MEETING", "PROPOSAL"]',
 
 Una regla puede leer los campos que declaras y los [campos del sistema](/es/developers/extend/apps/data/system-fields) que proporciona Twenty, como `createdAt`. La CLI comprueba las expresiones con los objetos propios de tu aplicación. En un objeto fuera de tu aplicación, solo comprueba la sintaxis y el servidor comprueba los campos durante la sincronización.
 
-## Campos que dejan de estar disponibles
+## Campos que dejan de estar disponibles {#fields-that-become-unavailable}
 
 | Situación                                                                                          | Resultado                                                                                                                   |
 | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
