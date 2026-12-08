@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-shared/utils';
 export const buildChartDrilldownQueryParams = ({
   objectMetadataItem,
   configuration,
+  dashboardRecordFilters,
   clickedData,
   viewId,
   timezone,
@@ -33,6 +34,13 @@ export const buildChartDrilldownQueryParams = ({
       drilldownQueryParams.append(key, value);
     });
   }
+
+  buildFilterQueryParams({
+    recordFilters: dashboardRecordFilters,
+    objectMetadataItem,
+  }).forEach((value, key) => {
+    drilldownQueryParams.append(key, value);
+  });
 
   const { groupByFieldMetadataId, dateGranularity, groupBySubFieldName } =
     normalizeChartConfigurationFields(configuration);

@@ -3,6 +3,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { DashboardFiltersProvider } from '@/page-layout/dashboard-filters/components/DashboardFiltersProvider';
 import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
 import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
+import { useDashboardChartFilterRules } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterRules';
 import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
 import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
@@ -88,6 +89,24 @@ const ChartPreview = ({ widgetId }: { widgetId: string }) => {
   );
 };
 
+const ChartRecordListRules = ({ widgetId }: { widgetId: string }) => {
+  const dashboardRecordFilters = useDashboardChartFilterRules({
+    widgetId,
+    fieldMetadataItems: CHART_DATE_FIELDS,
+  });
+
+  return (
+    <output>
+      {dashboardRecordFilters
+        .map(
+          ({ fieldMetadataId, operand, value }) =>
+            `${fieldMetadataId} ${operand} ${value}`,
+        )
+        .join(', ') || 'All dates'}
+    </output>
+  );
+};
+
 describe('dashboard date filters', () => {
   it('keeps the viewer selection across tabs and resets to the saved default', async () => {
     const user = userEvent.setup();
@@ -166,6 +185,47 @@ describe('dashboard date filters', () => {
     expect(
       screen.queryByRole('button', { name: 'Reset' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('filters the record list opened from a chart on the chart’s own date field', () => {
+    const store = createStore();
+
+    store.set(currentWorkspaceMemberState.atom, {
+      ...mockedWorkspaceMemberData,
+      timeZone: 'Asia/Kolkata',
+    });
+
+    const dashboard = (activeTabId: string) => (
+      <PageLayoutTestWrapper store={store} instanceId={DASHBOARD_ID}>
+        <ThemeProvider colorScheme="light">
+          <DashboardFiltersProvider
+            activeTabId={activeTabId}
+            pageLayoutId={DASHBOARD_ID}
+            filters={[
+              {
+                ...reportingPeriodFilter,
+                defaultValue: {
+                  operand: ViewFilterOperand.IS_BEFORE,
+                  value: '2026-12-07',
+                },
+              },
+            ]}
+          >
+            <ChartRecordListRules widgetId={`${activeTabId}-chart`} />
+          </DashboardFiltersProvider>
+        </ThemeProvider>
+      </PageLayoutTestWrapper>
+    );
+
+    const { rerender } = render(dashboard('pipeline'));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `close-date ${ViewFilterOperand.IS_BEFORE} 2026-12-06T18:30:00Z`,
+    );
+
+    rerender(dashboard('summary'));
+
+    expect(screen.getByRole('status')).toHaveTextContent('All dates');
   });
 
   it('uses the viewer’s midnight for a draft date rule in edit mode', () => {

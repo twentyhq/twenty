@@ -9,7 +9,13 @@ export const useDashboardChartFilterInput = (widgetId?: string) => {
     return;
   }
 
-  const pageFilterValues = filterValuesByWidgetId?.get(widgetId);
+  const pageFilterValues = filterValuesByWidgetId
+    ?.get(widgetId)
+    ?.map(({ pageLayoutFilterId, operand, value }) => ({
+      pageLayoutFilterId,
+      operand,
+      value,
+    }));
 
   return isNonEmptyArray(pageFilterValues)
     ? { input: { widgetId, pageFilterValues } }

@@ -52,18 +52,22 @@ export const DashboardFiltersProvider = ({
   );
 
   const filterValuesByWidgetId = useMemo(() => {
-    const valuesByWidgetId = new Map<string, PageFilterValueInput[]>();
+    const valuesByWidgetId = new Map<
+      string,
+      (PageFilterValueInput & { fieldMetadataId: string })[]
+    >();
 
     for (const { filter, value } of dateFiltersWithValues) {
       if (!isDefined(value)) {
         continue;
       }
 
-      for (const { pageLayoutWidgetId } of filter.bindings) {
+      for (const { pageLayoutWidgetId, fieldMetadataId } of filter.bindings) {
         const widgetValues = valuesByWidgetId.get(pageLayoutWidgetId) ?? [];
 
         widgetValues.push({
           pageLayoutFilterId: filter.id,
+          fieldMetadataId,
           operand: value.operand,
           value: value.value,
         });
