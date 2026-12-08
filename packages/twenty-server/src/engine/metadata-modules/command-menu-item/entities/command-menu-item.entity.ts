@@ -170,7 +170,6 @@ export class CommandMenuItemEntity
   @Column({
     nullable: true,
     type: 'varchar',
-    select: false,
     insert: false,
     update: false,
   })

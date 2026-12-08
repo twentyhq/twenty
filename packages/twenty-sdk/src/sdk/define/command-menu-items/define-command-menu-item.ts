@@ -34,6 +34,10 @@ export const defineCommandMenuItem: DefineEntity<CommandMenuItemConfig> = (
     errors.push(
       'CommandMenuItem availabilityCoreObjectName is deprecated and conflicts with availabilityNativePageKey, remove it',
     );
+  } else if (isDefined(config.availabilityCoreObjectName)) {
+    warnings.push(
+      "CommandMenuItem availabilityCoreObjectName is deprecated, use availabilityNativePageKey: 'workflows' instead",
+    );
   }
 
   if (config.icon) {

@@ -60,6 +60,9 @@ describe('defineCommandMenuItem', () => {
 
     expect(result.success).toBe(true);
     expect(result.errors).toEqual([]);
+    expect(result.warnings).toContain(
+      "CommandMenuItem availabilityCoreObjectName is deprecated, use availabilityNativePageKey: 'workflows' instead",
+    );
     expect(result.config).toEqual({
       ...baseValidConfig,
       availabilityNativePageKey: 'workflows',
