@@ -150,7 +150,7 @@ export class ConnectionProviderFlowRedirectService {
       res,
       error,
       workspace,
-      redirectLocation: errorRedirectTarget?.redirectLocation ?? null,
+      redirectLocation: errorRedirectTarget?.errorRedirectLocation ?? null,
     });
   }
 

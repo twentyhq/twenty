@@ -40,6 +40,7 @@ export class ConnectionProviderAuthorizationStateService {
     userWorkspaceId,
     reconnectingConnectedAccountId,
     redirectLocation,
+    errorRedirectLocation,
     flowSecrets,
     expiresIn,
   }: ConnectionAuthorizationArgs & {
@@ -66,6 +67,7 @@ export class ConnectionProviderAuthorizationStateService {
       scope: connectionProvider.scope,
       reconnectingConnectedAccountId,
       redirectLocation,
+      errorRedirectLocation,
       flowSecretId,
     };
 
@@ -156,12 +158,13 @@ export class ConnectionProviderAuthorizationStateService {
 
   async findRedirectTarget(state: string): Promise<{
     workspaceId: string;
-    redirectLocation: string | null;
+    errorRedirectLocation: string | null;
   } | null> {
     try {
-      const { workspaceId, redirectLocation } = await this.verifyOrThrow(state);
+      const { workspaceId, errorRedirectLocation } =
+        await this.verifyOrThrow(state);
 
-      return { workspaceId, redirectLocation };
+      return { workspaceId, errorRedirectLocation };
     } catch (error) {
       this.logger.warn(
         `Could not read the OAuth state for the redirect: ${error instanceof Error ? error.message : String(error)}`,

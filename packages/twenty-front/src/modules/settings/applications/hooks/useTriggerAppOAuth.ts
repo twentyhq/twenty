@@ -18,6 +18,7 @@ export const useTriggerAppOAuth = () => {
       providerName,
       reconnectingConnectedAccountId,
       redirectLocation,
+      errorRedirectLocation,
     }: {
       applicationId: string;
       providerName: string;
@@ -25,6 +26,7 @@ export const useTriggerAppOAuth = () => {
       // a new one (the "Reconnect" action on a failed credential).
       reconnectingConnectedAccountId?: string;
       redirectLocation?: string;
+      errorRedirectLocation?: string;
     }) => {
       const transient = await generateTransientToken();
       const token = transient.data?.generateTransientToken.transientToken.token;
@@ -48,6 +50,10 @@ export const useTriggerAppOAuth = () => {
 
       if (redirectLocation) {
         params.set('redirectLocation', redirectLocation);
+      }
+
+      if (errorRedirectLocation) {
+        params.set('errorRedirectLocation', errorRedirectLocation);
       }
 
       redirect(

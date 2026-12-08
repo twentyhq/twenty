@@ -83,9 +83,13 @@ export class ConnectionProviderOAuthController {
     @Query('reconnectingConnectedAccountId')
     reconnectingConnectedAccountId: string | undefined,
     @Query('redirectLocation') redirectLocation: string | undefined,
+    @Query('errorRedirectLocation') errorRedirectLocation: string | undefined,
     @Req() req: Request,
     @Res() res: Response,
   ) {
+    const resolvedErrorRedirectLocation =
+      errorRedirectLocation ?? redirectLocation ?? null;
+
     // Captured early so error redirects land on the user's subdomain (another cookie domain logs them out)
     let workspace: WorkspaceEntity | null = null;
 
@@ -152,6 +156,7 @@ export class ConnectionProviderOAuthController {
         userWorkspaceId: userWorkspace.id,
         reconnectingConnectedAccountId: reconnectingConnectedAccountId ?? null,
         redirectLocation: redirectLocation ?? null,
+        errorRedirectLocation: resolvedErrorRedirectLocation,
       };
 
       if (provider.type === 'custom') {
@@ -184,7 +189,7 @@ export class ConnectionProviderOAuthController {
         res,
         error,
         workspace,
-        redirectLocation: redirectLocation ?? null,
+        redirectLocation: resolvedErrorRedirectLocation,
       });
     }
   }

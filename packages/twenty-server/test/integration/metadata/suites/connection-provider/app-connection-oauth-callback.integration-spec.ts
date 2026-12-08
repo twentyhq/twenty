@@ -110,6 +110,7 @@ describe('app connection OAuth callback', () => {
   type AuthorizeArgs = {
     reconnectingConnectedAccountId?: string;
     redirectLocation?: string;
+    errorRedirectLocation?: string;
     providerName?: string;
     browserHeaders?: Record<string, string>;
   };
@@ -117,6 +118,7 @@ describe('app connection OAuth callback', () => {
   const requestAuthorization = async ({
     reconnectingConnectedAccountId,
     redirectLocation,
+    errorRedirectLocation,
     providerName = provider.name,
     browserHeaders,
   }: AuthorizeArgs = {}): Promise<URL> => {
@@ -140,6 +142,7 @@ describe('app connection OAuth callback', () => {
         transientToken,
         reconnectingConnectedAccountId,
         redirectLocation,
+        errorRedirectLocation,
       });
 
     expect(response.status).toBe(302);
@@ -527,6 +530,22 @@ describe('app connection OAuth callback', () => {
     expect(await readAccounts()).toEqual([]);
   });
 
+  it('returns to the error redirect location rather than the post-connect page when the identify function fails', async () => {
+    const redirect = await callback(
+      await authorize({
+        redirectLocation: `/settings/app-preferences/${provider.applicationId}#connections`,
+        errorRedirectLocation: '/settings/app-preferences',
+      }),
+      'broken:first',
+    );
+
+    expect(redirect.pathname).toBe('/settings/app-preferences');
+    expect(redirect.hash).toBe('');
+    expect(redirect.searchParams.get('errorMessage')).toContain(
+      'upstream identity endpoint failed',
+    );
+  });
+
   describe('error redirect target on authorize', () => {
     const UNKNOWN_PROVIDER_NAME = 'unknown-provider';
 
@@ -563,6 +582,17 @@ describe('app connection OAuth callback', () => {
         expect(redirect.searchParams.get('errorMessage')).not.toBeNull();
       },
     );
+
+    it('prefers the error redirect location over the post-connect page', async () => {
+      const redirect = await requestAuthorization({
+        providerName: UNKNOWN_PROVIDER_NAME,
+        redirectLocation: `/settings/app-preferences/${provider.applicationId}`,
+        errorRedirectLocation: '/settings/accounts',
+      });
+
+      expect(redirect.pathname).toBe('/settings/accounts');
+      expect(redirect.searchParams.get('errorMessage')).not.toBeNull();
+    });
 
     it('lands on the custom domain when the workspace has one enabled', async () => {
       const customDomain = `oauth-${v4().slice(0, 8)}.example.com`;

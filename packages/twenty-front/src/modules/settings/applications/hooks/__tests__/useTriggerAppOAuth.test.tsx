@@ -34,6 +34,8 @@ describe('useTriggerAppOAuth', () => {
         applicationId: 'app-1',
         providerName: 'linear',
         reconnectingConnectedAccountId: 'account-1',
+        redirectLocation: '/settings/app-preferences/app-1#general',
+        errorRedirectLocation: '/settings/app-preferences',
       }),
     );
 
@@ -45,6 +47,8 @@ describe('useTriggerAppOAuth', () => {
       providerName: 'linear',
       transientToken: 'transient',
       reconnectingConnectedAccountId: 'account-1',
+      redirectLocation: '/settings/app-preferences/app-1#general',
+      errorRedirectLocation: '/settings/app-preferences',
     });
   });
 });

@@ -24,6 +24,8 @@ export const useStartAppConnection = () => {
       reconnectingConnectedAccountId?: string;
       redirectLocation?: string;
     }) => {
+      const currentLocation = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
       if (isApiKeyConnectionProviderType(connectionProviderType)) {
         navigateSettings(
           SettingsPath.ApplicationConnectWithApiKey,
@@ -33,9 +35,7 @@ export const useStartAppConnection = () => {
             : undefined,
           {
             state: {
-              returnTo:
-                redirectLocation ??
-                `${window.location.pathname}${window.location.search}${window.location.hash}`,
+              returnTo: redirectLocation ?? currentLocation,
             },
           },
         );
@@ -48,6 +48,7 @@ export const useStartAppConnection = () => {
         providerName: connectionProviderName,
         reconnectingConnectedAccountId,
         redirectLocation,
+        errorRedirectLocation: currentLocation,
       });
     },
     [navigateSettings, triggerAppOAuth],

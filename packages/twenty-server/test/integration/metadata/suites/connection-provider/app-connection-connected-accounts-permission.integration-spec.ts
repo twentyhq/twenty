@@ -220,6 +220,7 @@ describe('app connection connected accounts permission', () => {
       scope: 'USER',
       reconnectingConnectedAccountId: null,
       redirectLocation: null,
+      errorRedirectLocation: null,
       flowSecretId: null,
     };
 

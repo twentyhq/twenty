@@ -7,4 +7,5 @@ export type ConnectionAuthorizationArgs = {
   userWorkspaceId: string;
   reconnectingConnectedAccountId: string | null;
   redirectLocation: string | null;
+  errorRedirectLocation: string | null;
 };
