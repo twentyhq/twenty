@@ -11,6 +11,7 @@ import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRo
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useSettingsAllRoles } from '@/settings/roles/hooks/useSettingsAllRoles';
 import { buildRoleMaps } from '@/settings/roles/role-assignment/utils/buildRoleMaps';
+import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -95,6 +96,19 @@ const MANAGE_MEMBERS_SECTION =
     SETTINGS_MEMBERS_SECTION_IDS.MANAGE_MEMBERS
   ];
 
+const buildMemberIdsWithMatchingRoleByTermKey = (
+  roles: RoleWithPartialMembers[],
+  searchTerms: string[],
+) =>
+  searchTerms
+    .map((term) =>
+      roles
+        .filter((role) => normalizeSearchText(role.label).includes(term))
+        .flatMap((role) => role.workspaceMembers.map((member) => member.id))
+        .join(','),
+    )
+    .join('|');
+
 export const SettingsWorkspaceMembersTeamTab = () => {
   const theme = useTheme();
   const { t } = useLingui();
@@ -114,24 +128,12 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   ).trim();
   const debouncedSearchTerms = normalizedDebouncedSearchFilter.split(/\s+/);
 
-  // One id list per search term, as a string key since useSettingsAllRoles
-  // returns a new array every render.
+  // A string key, since useSettingsAllRoles returns a new array every render.
   const memberIdsWithMatchingRoleByTermKey =
     canReadRoles && isNonEmptyString(normalizedDebouncedSearchFilter)
-      ? debouncedSearchTerms
-          .map((term) =>
-            roles
-              .filter((role) => normalizeSearchText(role.label).includes(term))
-              .flatMap((role) =>
-                role.workspaceMembers.map((member) => member.id),
-              )
-              .join(','),
-          )
-          .join('|')
+      ? buildMemberIdsWithMatchingRoleByTermKey(roles, debouncedSearchTerms)
       : '';
 
-  // Same rule as the page filter below: every term must match the name, the
-  // email or the role.
   const searchServerFilter = useMemo(() => {
     if (!isNonEmptyString(normalizedDebouncedSearchFilter)) {
       return undefined;
