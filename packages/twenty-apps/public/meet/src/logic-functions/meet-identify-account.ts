@@ -37,8 +37,7 @@ export const meetIdentifyAccountHandler = async (
     googleUserId: userInfo.sub,
   });
 
-  // Reconnects pass, so accounts connected in two workspaces before this
-  // check keep their daily import
+  // Lets reconnects of accounts already shared by two workspaces keep their daily import
   if (
     isDefined(existingSubscription) &&
     (await isMeetEventSubscriptionClaimedByAnotherWorkspace({
