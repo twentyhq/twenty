@@ -1101,11 +1101,6 @@ msgstr "{label} (veraltet)"
 msgid "{label}, {statusLabel}"
 msgstr "{label}: {statusLabel}"
 
-#. js-lingui-id: g4xrfh
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "{label}, {unreadOpenThreadCount} unread"
-msgstr "{label}, {unreadOpenThreadCount} ungelesen"
-
 #. js-lingui-id: B+e4L5
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
@@ -1505,15 +1500,15 @@ msgstr "{storedToolName} (für Sie nicht verfügbar)"
 msgid "{tabLabel} tab actions"
 msgstr "Aktionen für Tab {tabLabel}"
 
-#. js-lingui-id: VfeUjs
+#. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, needs your input"
-msgstr "{tabName} benötigt Ihre Eingabe"
+msgid "{tabName}, has updates"
+msgstr "{tabName} hat Aktualisierungen"
 
-#. js-lingui-id: REc4fO
+#. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, unread"
-msgstr "{tabName}, ungelesen"
+msgid "{tabName}, needs your attention"
+msgstr "{tabName} erfordert deine Aufmerksamkeit"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -15963,6 +15958,11 @@ msgstr "Hat alle Elemente verarbeitet"
 msgid "Has Timed Out"
 msgstr "Zeitüberschreitung"
 
+#. js-lingui-id: AJLzdl
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Has updates"
+msgstr "Hat Aktualisierungen"
+
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
@@ -20640,6 +20640,11 @@ msgstr "Benötigt ein Auswahlfeld"
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Needs input"
 msgstr "Eingabe erforderlich"
+
+#. js-lingui-id: DQruXP
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Needs your attention"
+msgstr "Erfordert deine Aufmerksamkeit"
 
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -34881,7 +34886,7 @@ msgstr "Ansichtstypen"
 #. js-lingui-id: kfg0mb
 #: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
 msgid "View unavailable"
-msgstr ""
+msgstr "Ansicht nicht verfügbar"
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx

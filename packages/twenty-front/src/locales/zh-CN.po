@@ -1101,11 +1101,6 @@ msgstr "{label}（已弃用）"
 msgid "{label}, {statusLabel}"
 msgstr "{label}，{statusLabel}"
 
-#. js-lingui-id: g4xrfh
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "{label}, {unreadOpenThreadCount} unread"
-msgstr "{label}，{unreadOpenThreadCount} 条未读"
-
 #. js-lingui-id: B+e4L5
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
@@ -1505,15 +1500,15 @@ msgstr "{storedToolName}（您无法使用）"
 msgid "{tabLabel} tab actions"
 msgstr "{tabLabel} 选项卡操作"
 
-#. js-lingui-id: VfeUjs
+#. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, needs your input"
-msgstr "{tabName}，需要您的输入"
+msgid "{tabName}, has updates"
+msgstr "{tabName}，有更新"
 
-#. js-lingui-id: REc4fO
+#. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, unread"
-msgstr "{tabName}，未读"
+msgid "{tabName}, needs your attention"
+msgstr "{tabName}，需要您关注"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -15963,6 +15958,11 @@ msgstr "已处理所有项目"
 msgid "Has Timed Out"
 msgstr "已超时"
 
+#. js-lingui-id: AJLzdl
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Has updates"
+msgstr "有更新"
+
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
@@ -20640,6 +20640,11 @@ msgstr "需要一个 Select 字段"
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Needs input"
 msgstr "需要输入"
+
+#. js-lingui-id: DQruXP
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Needs your attention"
+msgstr "需要您关注"
 
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -34881,7 +34886,7 @@ msgstr "视图类型"
 #. js-lingui-id: kfg0mb
 #: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
 msgid "View unavailable"
-msgstr ""
+msgstr "视图不可用"
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx

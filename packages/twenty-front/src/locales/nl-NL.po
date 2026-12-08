@@ -1101,11 +1101,6 @@ msgstr "{label} (verouderd)"
 msgid "{label}, {statusLabel}"
 msgstr "{label}, {statusLabel}"
 
-#. js-lingui-id: g4xrfh
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "{label}, {unreadOpenThreadCount} unread"
-msgstr "{label}, {unreadOpenThreadCount} ongelezen"
-
 #. js-lingui-id: B+e4L5
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
@@ -1505,15 +1500,15 @@ msgstr "{storedToolName} (niet beschikbaar voor jou)"
 msgid "{tabLabel} tab actions"
 msgstr "Tabacties voor {tabLabel}"
 
-#. js-lingui-id: VfeUjs
+#. js-lingui-id: WMq3rr
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, needs your input"
-msgstr "{tabName}, heeft je input nodig"
+msgid "{tabName}, has updates"
+msgstr "{tabName}, heeft updates"
 
-#. js-lingui-id: REc4fO
+#. js-lingui-id: ZZo8vJ
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
-msgid "{tabName}, unread"
-msgstr "{tabName}, ongelezen"
+msgid "{tabName}, needs your attention"
+msgstr "{tabName}, heeft uw aandacht nodig"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -15963,6 +15958,11 @@ msgstr "Heeft alle items verwerkt"
 msgid "Has Timed Out"
 msgstr "Time-out opgetreden"
 
+#. js-lingui-id: AJLzdl
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Has updates"
+msgstr "Heeft updates"
+
 #. js-lingui-id: IWmYT+
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
@@ -20640,6 +20640,11 @@ msgstr "Vereist een selectieveld"
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Needs input"
 msgstr "Invoer nodig"
+
+#. js-lingui-id: DQruXP
+#: src/modules/inbox/constants/InboxAttentionLevelLabels.ts
+msgid "Needs your attention"
+msgstr "Heeft uw aandacht nodig"
 
 #. js-lingui-id: wW3b68
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -34883,7 +34888,7 @@ msgstr "Weergavetypen"
 #. js-lingui-id: kfg0mb
 #: src/modules/page-layout/widgets/components/WidgetCardShell.tsx
 msgid "View unavailable"
-msgstr ""
+msgstr "Weergave niet beschikbaar"
 
 #. js-lingui-id: sEyiuO
 #: src/modules/views/components/UpdateViewButtonGroup.tsx

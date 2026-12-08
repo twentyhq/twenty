@@ -77,6 +77,12 @@ msgstr "{0} må være et én-til-mange- eller mange-til-én-relasjonsfelt."
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} må være et én-til-mange-relasjonsfelt."
 
+#. js-lingui-id: eGJhle
+#. placeholder {0}: targetObject.labelPlural
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "{0} Table"
+msgstr "{0}-tabell"
+
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-grants-no-disabled-action.util.ts
@@ -3140,6 +3146,11 @@ msgstr "Kan ikke legge til tillatelser på systemobjekter."
 #: src/engine/api/graphql/workspace-query-runner/workspace-query-runner.exception.ts
 msgid "Cannot complete operation due to related records."
 msgstr "Kan ikke fullføre operasjonen på grunn av relaterte oppføringer."
+
+#. js-lingui-id: RITFxu
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
+msgstr "Kan ikke opprette en visning av relaterte poster for dette feltet. Velg en tabelloppsett i Rediger oppsett."
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -8621,7 +8632,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED er satt til false på serveren din. Le
 #. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
-msgstr ""
+msgstr "Den kan bare deles med et annet medlem eller en rolle i dette arbeidsområdet."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts

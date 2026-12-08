@@ -77,6 +77,12 @@ msgstr "{0}-ը պետք է լինի «one-to-many» կամ «many-to-one» կա�
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0}-ը պետք է լինի «one-to-many» կապի դաշտ։"
 
+#. js-lingui-id: eGJhle
+#. placeholder {0}: targetObject.labelPlural
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "{0} Table"
+msgstr "{0} աղյուսակ"
+
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-grants-no-disabled-action.util.ts
@@ -3140,6 +3146,11 @@ msgstr "Հնարավոր չէ ավելացնել թույլտվությունն�
 #: src/engine/api/graphql/workspace-query-runner/workspace-query-runner.exception.ts
 msgid "Cannot complete operation due to related records."
 msgstr "Գործողությունն անհնար է ավարտել կապված գրառումների պատճառով։"
+
+#. js-lingui-id: RITFxu
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
+msgstr "Չհաջողվեց ստեղծել կապված գրառումների տեսք այս դաշտի համար։ Ընտրեք «Աղյուսակ» դասավորությունը «Դասավորության խմբագրում»-ում։"
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -8621,7 +8632,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED-ը ձեր սերվերում false է�
 #. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
-msgstr ""
+msgstr "Այն կարող է համօգտագործվել միայն այս աշխատանքային տարածքի մեկ այլ անդամի կամ դերի հետ։"
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts

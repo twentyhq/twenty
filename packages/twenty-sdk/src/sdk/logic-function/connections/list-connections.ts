@@ -16,6 +16,7 @@ const LIST_APP_CONNECTIONS_QUERY = `
       name
       handle
       externalAccountId
+      logoUrl
       scope
       userWorkspaceId
       workspaceMemberId
