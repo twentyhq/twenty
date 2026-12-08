@@ -3,19 +3,19 @@ title: Migration de l'hébergement local vers le cloud
 description: Guide pas à pas pour migrer votre instance Twenty auto-hébergée vers Twenty Cloud.
 ---
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce guide vous accompagne pour migrer vos données d'une instance Twenty auto-hébergée vers Twenty Cloud. Le processus consiste à configurer votre espace de travail cloud, à exporter vos données, puis à les réimporter.
 
 <Note>Les vues, les flux de travail et les rôles doivent être recréés manuellement après la migration. Prévoyez du temps pour ce travail de configuration.</Note>
 
-## Étape 1: Créez votre espace de travail cloud
+## Étape 1: Créez votre espace de travail cloud {#step-1-create-your-cloud-workspace}
 
 1. Accédez à [app.twenty.com](https://app.twenty.com) et créez un nouvel espace de travail
 2. Terminez l'assistant de configuration initial
 3. Notez l'URL de votre nouvel espace de travail
 
-## Étape 2: Recréez votre modèle de données
+## Étape 2: Recréez votre modèle de données {#step-2-recreate-your-data-model}
 
 Avant d'importer des données, recréez vos objets et champs personnalisés:
 
@@ -26,7 +26,7 @@ Avant d'importer des données, recréez vos objets et champs personnalisés:
 
 <Note>Faites des captures d'écran de votre modèle de données auto-hébergé pour référence, ou gardez les deux instances ouvertes côte à côte.</Note>
 
-## Étape 3: Invitez tous les utilisateurs
+## Étape 3: Invitez tous les utilisateurs {#step-3-invite-all-users}
 
 <Warning>
 **Critique: invitez les utilisateurs AVANT d'importer des données.**
@@ -39,7 +39,7 @@ Les utilisateurs doivent accepter leurs invitations avant que vous n'importiez d
 3. **Attendez que tout le monde accepte** son invitation
 4. Vérifiez que tous les utilisateurs apparaissent dans votre liste des membres
 
-## Étape 4: Exportez les données depuis l'instance auto-hébergée
+## Étape 4: Exportez les données depuis l'instance auto-hébergée {#step-4-export-data-from-self-hosted}
 
 Exportez chaque objet depuis votre instance auto-hébergée:
 
@@ -56,7 +56,7 @@ Exportez chaque objet depuis votre instance auto-hébergée:
 4. Objets personnalisés (en suivant leurs dépendances)
 5. Tâches, notes
 
-## Étape 5 : Mettez à jour les références des membres de l'espace de travail
+## Étape 5 : Mettez à jour les références des membres de l'espace de travail {#step-5-update-workspace-member-references}
 
 Les fichiers CSV exportés contiennent des ID utilisateur provenant de votre instance auto-hébergée. Ces ID ne correspondront pas à votre instance cloud, vous devez donc les remplacer par des adresses e-mail.
 
@@ -85,7 +85,7 @@ Acme Corp,https://acme.com,john@yourcompany.com
 
 <Note>Utilisez les mêmes adresses e-mail que celles utilisées par les utilisateurs pour accepter l'invitation à l'espace de travail cloud.</Note>
 
-## Étape 6: Planifiez l'ordre d'importation
+## Étape 6: Planifiez l'ordre d'importation {#step-6-plan-your-import-order}
 
 Importez les fichiers dans le bon ordre pour conserver les relations:
 
@@ -97,7 +97,7 @@ Importez les fichiers dans le bon ordre pour conserver les relations:
 
 Voir [Comment importer des relations](/fr/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) pour plus de détails sur le maintien des relations.
 
-## Étape 7: Importez vers le cloud
+## Étape 7: Importez vers le cloud {#step-7-import-to-cloud}
 
 Pour chaque fichier CSV, dans l'ordre:
 
@@ -111,31 +111,31 @@ Pour chaque fichier CSV, dans l'ordre:
 6. Confirmez l'importation
 7. Vérifiez quelques enregistrements avant de passer au fichier suivant
 
-## Étape 8: Recréez la configuration
+## Étape 8: Recréez la configuration {#step-8-recreate-configuration}
 
 Après l'importation des données, recréez manuellement:
 
-### Vues
+### Vues {#views}
 
 * Recréez les vues enregistrées avec des filtres, des tris et des configurations de colonnes
 * Configurez d'éventuelles vues kanban ou calendrier
 
-### Flux de travail
+### Flux de travail {#workflows}
 
 * Recréez les automatisations dans **Paramètres → Flux de travail**
 * Testez chaque flux de travail avant de vous y fier
 
-### Rôles et autorisations
+### Rôles et autorisations {#roles-and-permissions}
 
 * Configurez les rôles dans **Paramètres → Membres → Rôles**
 * Affectez les utilisateurs aux rôles appropriés
 
-### Intégrations
+### Intégrations {#integrations}
 
 * Reconnectez la synchronisation e-mail et calendrier pour chaque utilisateur
 * Reconfigurez les intégrations API avec de nouvelles clés API
 
-## Liste de vérification post-migration
+## Liste de vérification post-migration {#post-migration-checklist}
 
 <Check>Toutes les données importées avec succès</Check>
 <Check>Relations entre objets fonctionnant correctement</Check>
@@ -166,7 +166,7 @@ Après l'importation des données, recréez manuellement:
   </Accordion>
 </AccordionGroup>
 
-## Besoin d'aide ?
+## Besoin d'aide ? {#need-help}
 
 <Tip>
   Vous migrez un espace de travail important ou complexe ? [Faites appel à un partenaire Twenty certifié](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-migrate-cloud) pour gérer la migration de bout en bout. *(Ou faites intervenir notre équipe : [contact@twenty.com](mailto:contact@twenty.com).)*

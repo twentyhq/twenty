@@ -10,7 +10,7 @@ Relationen verbinden zwei Objekte miteinander. In Twenty sind Relationen stets *
 | `MANY_TO_ONE` | Viele Datensätze dieses Objekts verweisen auf einen Datensatz des Ziels | Ja (`joinColumnName`)     |
 | `ONE_TO_MANY` | Ein Datensatz dieses Objekts hat viele Datensätze des Ziels             | Nein (die inverse Seite)  |
 
-## Wie Relationen funktionieren
+## Wie Relationen funktionieren {#how-relations-work}
 
 Jede Relation erfordert **zwei Felder**, die sich gegenseitig referenzieren:
 
@@ -19,7 +19,7 @@ Jede Relation erfordert **zwei Felder**, die sich gegenseitig referenzieren:
 
 Beide Felder verwenden `FieldType.RELATION` und verweisen über `relationTargetFieldMetadataUniversalIdentifier` gegenseitig aufeinander.
 
-## Beispiel: Postkarte hat viele Empfänger
+## Beispiel: Postkarte hat viele Empfänger {#example-post-card-has-many-recipients}
 
 Eine `PostCard` kann an viele `PostCardRecipient`-Datensätze gesendet werden. Jeder Empfänger gehört genau zu einer Postkarte.
 
@@ -83,7 +83,7 @@ export default defineField({
 **Zyklische Importe:** Beide Relationsfelder referenzieren gegenseitig den `universalIdentifier` des jeweils anderen. Um Probleme mit zyklischen Importen zu vermeiden, exportieren Sie Ihre Feld-IDs als benannte Konstanten aus jeder Datei und importieren Sie sie in der jeweils anderen. Das Build-System löst dies zur Kompilierzeit auf.
 </Note>
 
-## Verknüpfungsbeziehungen (Junction)
+## Verknüpfungsbeziehungen (Junction) {#junction-relations}
 
 Ein Verknüpfungsobjekt (Junction) verbindet einen Quelldatensatz mit einem oder mehreren Zieldatensätzen. Beispielsweise kann `PostCardRecipient` sowohl eine `postCard`-Beziehung als auch eine `recipient`-Beziehung enthalten. Legen Sie im `ONE_TO_MANY`-Feld des Quellobjekts `junctionTargetFieldUniversalIdentifier` auf das Beziehungsfeld des Verknüpfungsobjekts fest, das auf das Ziel verweist:
 
@@ -106,7 +106,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` muss eine `MANY_TO_ONE`- oder morphische Beziehung auf dem Verknüpfungsobjekt identifizieren. Damit wird Twenty mitgeteilt, welcher verknüpfte Datensatz das Ziel ist, wenn eine Funktion wie die [Auffächerung von Timeline-Aktivitäten](/de/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events) die Verknüpfung durchläuft.
 
-## Relationen zu Standardobjekten
+## Relationen zu Standardobjekten {#relating-to-standard-objects}
 
 Um eine Relation mit einem integrierten Twenty-Objekt (Person, Company usw.) zu erstellen, verwenden Sie `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`:
 
@@ -142,7 +142,7 @@ export default defineField({
 });
 ```
 
-## Eigenschaften von Relationsfeldern
+## Eigenschaften von Relationsfeldern {#relation-field-properties}
 
 | Eigenschaft                                                | Erforderlich               | Beschreibung                                                                                                     |
 | ---------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -154,7 +154,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | Nur für MANY_TO_ONE        | Datenbankspaltenname für den Fremdschlüssel (z. B. `postCardId`)                                                 |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Nur Junction-`ONE_TO_MANY` | Beziehungsfeld auf dem Verknüpfungsobjekt, das auf das Auffächerungsziel verweist                                |
 
-## Inline-Relationsfelder
+## Inline-Relationsfelder {#inline-relation-fields}
 
 Sie können eine Relation auch direkt innerhalb von [`defineObject`](/de/developers/extend/apps/data/objects) deklarieren. Wenn inline, lassen Sie `objectUniversalIdentifier` weg — er wird vom übergeordneten Objekt geerbt:
 

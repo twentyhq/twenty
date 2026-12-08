@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { ChartIcon } from '/snippets/chart-icon.mdx';
 
-## チャート設定にアクセス
+## チャート設定にアクセス {#accessing-chart-settings}
 
 1. ダッシュボード右上の **編集** ボタンをクリック
 
@@ -30,9 +30,9 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## データ設定
+## データ設定 {#data-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />ソース </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />ソース </span> {#source}
 
 データを取得するオブジェクトを選択します。
 
@@ -43,7 +43,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-source.png" alt="ソース" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />フィルター </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />フィルター </span> {#filter}
 
 チャートに含めるレコードを制限します。
 
@@ -69,11 +69,11 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## X 軸の設定
+## X 軸の設定 {#x-axis-settings}
 
 これらの設定は棒グラフと折れ線グラフの横軸を制御します。通常、データをカテゴリにどのようにグループ化するかを決定します。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />表示データ </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />表示データ </span> {#data-on-display}
 
 データをグループ化する基準のフィールドを選択します。 X 軸に表示されるカテゴリが決まります。
 
@@ -81,7 +81,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-x-data-on-display.png" alt="表示中のデータ" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />日付の粒度 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />日付の粒度 </span> {#date-granularity}
 
 日付フィールドでグループ化する場合、グループ化の期間を選択します。
 
@@ -98,7 +98,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 「曜日」「年の月」などのオプションは、全期間を横断して集計します。 「曜日」を使うと、通常どの曜日に最も多くの商談があるかが分かります。 「月」を使うと、月ごとの傾向を確認できます。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />並べ替え </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />並べ替え </span> {#sort-by}
 
 X 軸上のカテゴリの順序を制御します。
 
@@ -119,7 +119,7 @@ X 軸上のカテゴリの順序を制御します。
 **Manual** 並べ替えでは、カテゴリをドラッグして任意の順序を作成できます。特定のセグメントを強調したり、データでストーリーを伝えたりするのに最適です。
 </Tip>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />ゼロ値を除外 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />ゼロ値を除外 </span> {#omit-zero-values}
 
 ゼロまたはデータのないカテゴリを非表示にします。
 
@@ -130,11 +130,11 @@ X 軸上のカテゴリの順序を制御します。
 
 ---
 
-## Y 軸の設定
+## Y 軸の設定 {#y-axis-settings}
 
 何を測定し、どのように表示するかを制御します。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />表示データ </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />表示データ </span> {#data-on-display-2}
 
 指標を計算するフィールドと演算を選択します。
 
@@ -152,7 +152,7 @@ X 軸上のカテゴリの順序を制御します。
 表示されるオプションはフィールドとチャートの種類によって異なります。 期待する演算が見つからない場合は、フィールドタイプを確認してください。
 </Note>
 
-### 比率
+### 比率 {#ratio}
 
 Select、Multi-select、またはブール値フィールドでは、特定の値の割合を計算できます。
 
@@ -162,7 +162,7 @@ Select、Multi-select、またはブール値フィールドでは、特定の�
 
 **例**: すべての商談に対する「受注」商談の割合を表示します。 合計50件中受注が10件なら、チャートには20%と表示されます。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />グループ化 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />グループ化 </span> {#group-by}
 
 第2の次元を追加して複数の系列（複数のバーや線）を作成します。
 
@@ -176,17 +176,17 @@ Select、Multi-select、またはブール値フィールドでは、特定の�
 
 Group by を設定すると、チャートに複数の色が表示され、凡例が現れます。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />日付の粒度 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />日付の粒度 </span> {#date-granularity-2}
 
 Group by が日付フィールドの場合、期間を選択します（X 軸と同じオプション）。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />並べ替え </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />並べ替え </span> {#sort-by-2}
 
 Group by 設定時、グループ化された系列の順序（各カテゴリ内でどのオーナーのバーを先頭にするかなど）を制御します。
 
 X 軸の並べ替えと同じオプション（**Position**、**Alphabetical**、**Manual**）ですが、第二のグループ化では「値に基づく並べ替え」は利用できません。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />累積 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />累積 </span> {#cumulative}
 
 個別値の代わりに累計を表示します。
 
@@ -202,7 +202,7 @@ X 軸の並べ替えと同じオプション（**Position**、**Alphabetical**�
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-y-cumulative.png" alt="累積" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />最小値 / <ChartIcon icon="math-max" />最大値 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />最小値 / <ChartIcon icon="math-max" />最大値 </span> {#min-range-/-max-range}
 
 Y 軸の最小値と最大値を固定します。
 
@@ -217,9 +217,9 @@ Y 軸の最小値と最大値を固定します。
 
 ---
 
-## スタイル設定
+## スタイル設定 {#style-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />色 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />色 </span> {#colors}
 
 チャートの配色を設定します。 さまざまなカラーパレットから選択できます。
 
@@ -227,11 +227,11 @@ Y 軸の最小値と最大値を固定します。
 選択フィールドでグループ化している場合、フィールド設定で各オプションに定義した色が自動的に使用されます。
 </Note>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />軸名 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />軸名 </span> {#axis-name}
 
 表示する軸ラベルを選択します: **なし**、**X 軸**、**Y 軸**、**両方**（棒グラフと折れ線グラフのみ）。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />積み上げ棒 / 積み上げ折れ線 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />積み上げ棒 / 積み上げ折れ線 </span> {#stacked-bars-/-stacked-lines}
 
 Group by が設定されている場合、複数系列の表示方法を選択します。
 
@@ -243,14 +243,14 @@ Group by が設定されている場合、複数系列の表示方法を選択�
 * グループ: 各オーナーの正確な数値を横並びで確認
 * 積み上げ: ステージごとの商談合計と各オーナーの内訳を積み上げで表示
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />データラベル </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />データラベル </span> {#data-labels}
 
 棒、点、スライスなどのチャート要素に値を直接表示します。
 
 * **オン**: 値をチャートに表示
 * **オフ**: 値を表示しない（すっきりした見た目）
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />凡例 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />凡例 </span> {#legend}
 
 凡例を表示/非表示にします（Group by 設定時のみ表示）。
 
@@ -263,15 +263,15 @@ Group by が設定されている場合、複数系列の表示方法を選択�
 
 ---
 
-## チャート固有の注意事項
+## チャート固有の注意事項 {#chart-specific-notes}
 
-### パイチャート
+### パイチャート {#pie-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="chart-pie" size={16} /></span> **各スライスが表すもの** – スライスのグループ化方法を定義
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="eye-off" size={16} /></span> **空のカテゴリを非表示** – 値が 0 のスライスを除外
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="number-123" size={16} /></span> **中央に値を表示** – 集計値（合計、平均、件数など）を表示
 
-### 集計チャート
+### 集計チャート {#aggregate-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-left" size={16} /></span> **接頭辞** – 数値の前に文字を追加（例: `$`）
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-right" size={16} /></span> **接尾辞** – 数値の後に文字を追加（例: `%`）

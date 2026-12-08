@@ -5,7 +5,7 @@ description: Înțelegeți consumul și gestionarea creditelor pentru fluxurile 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Alocarea creditelor
+## Alocarea creditelor {#credit-allocation}
 
 Workflows utilizează creditele spațiului dvs. de lucru, alocate în funcție de planul dvs. și de numărul de utilizatori:
 
@@ -19,11 +19,11 @@ Workflows utilizează creditele spațiului dvs. de lucru, alocate în funcție d
 Creditele incluse sunt generoase pentru automatizările standard: un credit acoperă aproximativ 10.000 de pași standard ai fluxului de lucru. Majoritatea echipelor nu vor depăși această limită cu utilizarea tipică a fluxurilor de lucru. Credite suplimentare sunt necesare în principal pentru acțiuni Code avansate și pentru fluxuri de lucru bazate pe AI. Consultați [Credite](/ro/user-guide/billing/capabilities/credits) pentru reportare și pachete de credite.
 </Note>
 
-## Cum funcționează consumul de credite
+## Cum funcționează consumul de credite {#how-credit-consumption-works}
 
 Creditele sunt consumate când fluxurile de lucru se execută, nu atunci când le creați. Fiecare acțiune a fluxului de lucru consumă credite în funcție de complexitatea sa:
 
-### Consumul de credite în funcție de tipul de acțiune
+### Consumul de credite în funcție de tipul de acțiune {#credit-consumption-by-action-type}
 
 * **Operațiuni interne de bază**: Consum foarte mic de credite
   * Căutați Înregistrări
@@ -45,7 +45,7 @@ Creditele sunt consumate când fluxurile de lucru se execută, nu atunci când l
   * **Nu se consumă credite** în perioada de așteptare
   * O întârziere de 5 minute costă la fel ca o întârziere de 5 zile
 
-### Deducere în timp real
+### Deducere în timp real {#real-time-deduction}
 
 Creditele sunt retrase în timp real pe măsură ce fluxurile de lucru se execută. Acest lucru înseamnă:
 
@@ -53,19 +53,19 @@ Creditele sunt retrase în timp real pe măsură ce fluxurile de lucru se execut
 * Numai fluxurile de lucru active, rulate utilizează alocarea dvs. de credite
 * Fluxurile de lucru eșuate consumă totuși credite pentru pașii finalizați
 
-## Gestionarea creditelor
+## Gestionarea creditelor {#managing-credits}
 
 <Note>
 **Setări → Facturare** apare doar când facturarea este activată (Twenty Cloud) şi rolul dumneavoastră are permisiunea **Billing**.
 </Note>
 
-### Verificați utilizarea creditelor
+### Verificați utilizarea creditelor {#check-credit-usage}
 
 1. Accesați **Setări → Facturare**
 2. Vizualizați consumul dvs. actual de credite și soldul rămas
 3. Monitorizați modelele de utilizare pentru a optimiza fluxurile de lucru
 
-### Achiziționarea de credite suplimentare
+### Achiziționarea de credite suplimentare {#purchasing-additional-credits}
 
 Dacă aveți nevoie de mai multe credite decât alocarea planificată:
 
@@ -73,7 +73,7 @@ Dacă aveți nevoie de mai multe credite decât alocarea planificată:
 2. Faceți clic pe opțiunea de a achiziționa credite suplimentare. Sunt disponibile pachete de diferite dimensiuni.
 3. Creditele sunt adăugate la soldul dvs. actual
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
 * **Prelucrarea în lot**: Folosește operațiuni în vrac și acțiuni ale Iteratorului în mod eficient pentru a reduce apelurile individuale de acțiune
 * **Optimizare pentru declanșatorul manual**: Pentru declanșatoarele manuale, alegeți disponibilitatea `Bulk` pentru a procesa mai multe înregistrări într-o singură rulare a fluxului de lucru

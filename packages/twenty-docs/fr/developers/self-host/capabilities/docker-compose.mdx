@@ -6,7 +6,7 @@ title: Docker Compose
 Les conteneurs Docker sont destinés à l'hébergement en production ou à l'auto-hébergement. Pour contribuer, veuillez consulter la [configuration locale](/fr/developers/contribute/capabilities/local-setup).
 </Warning>
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce guide fournit des instructions pas-à-pas pour installer et configurer l'application Twenty à l'aide de Docker Compose. L'objectif est de simplifier le processus et d'éviter les erreurs courantes qui pourraient compromettre votre configuration.
 
@@ -14,12 +14,12 @@ Ce guide fournit des instructions pas-à-pas pour installer et configurer l'appl
 
 Consultez [Configurer les variables d'environnement](/fr/developers/self-host/capabilities/setup) pour la configuration avancée. Toutes les variables d'environnement doivent être déclarées dans le fichier `docker-compose.yml` au niveau du serveur et/ou du worker, selon la variable.
 
-## Exigences du Système
+## Exigences du Système {#system-requirements}
 
 * RAM : Assurez-vous que votre environnement dispose d'au moins 2 Go de RAM. Une mémoire insuffisante peut provoquer des plantages des processus.
 * Docker & Docker Compose : Assurez-vous que les deux sont installés et à jour.
 
-## Option 1 : Script en une seule ligne
+## Option 1 : Script en une seule ligne {#option-1-one-line-script}
 
 Installez la dernière version stable de Twenty avec une seule commande :
 
@@ -36,11 +36,11 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
 * Remplacez x.y.z par le numéro de version désiré.
 * Remplacez nom-branche par le nom de la branche que vous souhaitez installer.
 
-## Option 2 : Étapes manuelles
+## Option 2 : Étapes manuelles {#option-2-manual-steps}
 
 Suivez ces étapes pour une installation manuelle.
 
-### Étape 1 : Configurez le Fichier Environnement
+### Étape 1 : Configurez le Fichier Environnement {#step-1-set-up-the-environment-file}
 
 1. **Créez le Fichier .env**
 
@@ -78,7 +78,7 @@ Suivez ces étapes pour une installation manuelle.
    PG_DATABASE_PASSWORD=my_strong_password
    ```
 
-### Étape 2 : Obtenez le Fichier Docker Compose
+### Étape 2 : Obtenez le Fichier Docker Compose {#step-2-obtain-the-docker-compose-file}
 
 Téléchargez le fichier `docker-compose.yml` dans votre répertoire de travail :
 
@@ -86,7 +86,7 @@ Téléchargez le fichier `docker-compose.yml` dans votre répertoire de travail 
 curl -o docker-compose.yml https://raw.githubusercontent.com/twentyhq/twenty/refs/heads/main/packages/twenty-docker/docker-compose.yml
 ```
 
-### Étape 3 : Lancer l'Application
+### Étape 3 : Lancer l'Application {#step-3-launch-the-application}
 
 Démarrez les conteneurs Docker :
 
@@ -94,7 +94,7 @@ Démarrez les conteneurs Docker :
 docker compose up -d
 ```
 
-### Étape 4 : Accéder à l'Application
+### Étape 4 : Accéder à l'Application {#step-4-access-the-application}
 
 Si vous hébergez twentyCRM sur votre ordinateur, ouvrez votre navigateur et allez à [http://localhost:3000](http://localhost:3000).
 
@@ -106,11 +106,11 @@ curl http://localhost:3000
 
 ## Configuration
 
-### Exposer Twenty à un Accès Externe
+### Exposer Twenty à un Accès Externe {#expose-twenty-to-external-access}
 
 Par défaut, Twenty fonctionne sur `localhost` au port `3000`. L’interface utilisateur résout l’API à partir de l’origine propre du navigateur, elle se charge donc à partir de n’importe quel nom d’hôte qui atteint le conteneur — mais définissez tout de même `SERVER_URL` sur votre URL publique : le serveur l’utilise pour les liens générés (e‑mails, callbacks OAuth) et pour détecter le HTTPS pour les cookies sécurisés.
 
-#### Comprendre `SERVER_URL`
+#### Comprendre `SERVER_URL` {#understanding-server_url}
 
 * **Protocole :** Utilisez `http` ou `https` selon votre configuration.
   * Utilisez `http` si vous n'avez pas configuré SSL.
@@ -118,7 +118,7 @@ Par défaut, Twenty fonctionne sur `localhost` au port `3000`. L’interface uti
 * **Domaine/IP :** Il s'agit du nom de domaine ou de l'adresse IP où votre application est accessible.
 * **Port :** Incluez le numéro de port si vous n'utilisez pas les ports par défaut (`80` pour `http`, `443` pour `https`).
 
-### Exigences SSL
+### Exigences SSL {#ssl-requirements}
 
 Le SSL (HTTPS) est requis pour que certaines fonctionnalités des navigateurs fonctionnent correctement. Bien que ces fonctionnalités puissent fonctionner lors du développement local (car les navigateurs traitent localhost différemment), une configuration SSL appropriée est nécessaire lors de l'hébergement de Twenty sur un domaine régulier.
 
@@ -126,7 +126,7 @@ Par exemple, l'API du presse-papiers pourrait nécessiter un contexte sécurisé
 
 Nous vous recommandons vivement de mettre en place Twenty derrière un proxy inverse avec terminaison SSL pour une sécurité et une fonctionnalité optimales.
 
-#### Configurer `SERVER_URL`
+#### Configurer `SERVER_URL` {#configuring-server_url}
 
 1. **Déterminez Votre URL d'Accès**
    * **Sans Proxy Inverse (Accès Direct):**
@@ -181,7 +181,7 @@ Nous vous recommandons vivement de mettre en place Twenty derrière un proxy inv
    docker compose up -d
    ```
 
-#### Considérations
+#### Considérations {#considerations}
 
 * **Configuration du Proxy Inverse :**
 
@@ -195,7 +195,7 @@ Nous vous recommandons vivement de mettre en place Twenty derrière un proxy inv
 
   Le `SERVER_URL` doit correspondre à la façon dont les utilisateurs accèdent à votre application dans leurs navigateurs.
 
-#### Persistance
+#### Persistance {#persistence}
 
 * **Volumes de Données :**
 
@@ -205,17 +205,17 @@ Nous vous recommandons vivement de mettre en place Twenty derrière un proxy inv
 
   Si vous déployez dans un environnement sans état (par exemple, certains services cloud), configurez un stockage externe pour persister les données.
 
-## Sauvegarde et restauration
+## Sauvegarde et restauration {#backup-and-restore}
 
 Des sauvegardes régulières protègent les données de votre CRM contre la perte.
 
-### Créer une sauvegarde de la base de données
+### Créer une sauvegarde de la base de données {#create-a-database-backup}
 
 ```bash
 docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).sql
 ```
 
-### Automatiser les sauvegardes quotidiennes
+### Automatiser les sauvegardes quotidiennes {#automate-daily-backups}
 
 Ajoutez à votre crontab (`crontab -e`) :
 
@@ -223,7 +223,7 @@ Ajoutez à votre crontab (`crontab -e`) :
 0 2 * * * docker exec twenty-postgres pg_dump -U postgres twenty > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
-### Restaurer à partir d'une sauvegarde
+### Restaurer à partir d'une sauvegarde {#restore-from-backup}
 
 1. Arrêtez l'application :
 
@@ -243,18 +243,18 @@ docker exec -i twenty-postgres psql -U postgres twenty < backup_20240115.sql
 docker compose up -d
 ```
 
-### Bonnes pratiques de sauvegarde
+### Bonnes pratiques de sauvegarde {#backup-best-practices}
 
 * **Testez les restaurations régulièrement** — vérifiez que les sauvegardes fonctionnent réellement
 * **Stockez les sauvegardes hors site** — utilisez un stockage cloud (S3, GCS, etc.)
 * **Chiffrez les données sensibles** — protégez les sauvegardes à l'aide du chiffrement
 * **Conservez plusieurs copies** — gardez des sauvegardes quotidiennes, hebdomadaires et mensuelles
 
-## Résolution des problèmes
+## Résolution des problèmes {#troubleshooting}
 
 Si vous rencontrez un problème, consultez [Dépannage](/fr/developers/self-host/capabilities/troubleshooting) pour des solutions.
 
-## Hébergement infogéré
+## Hébergement infogéré {#managed-hosting}
 
 <Tip>
   Vous préférez ne pas héberger et maintenir Twenty vous-même ? [Trouvez un partenaire d’hébergement Twenty certifié](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-docker-compose) pour déployer, héberger et gérer votre instance de bout en bout. *(Ou contactez notre équipe : [contact@twenty.com](mailto:contact@twenty.com).)*

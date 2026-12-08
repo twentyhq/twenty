@@ -230,11 +230,11 @@ msgstr "위젯 \"{widgetTitle}\"의 차트 필터에 필드 메타데이터의 �
 msgid "A column name cannot be empty"
 msgstr "열 이름은 비워 둘 수 없습니다"
 
-#. js-lingui-id: aFbjy7
+#. js-lingui-id: GVg2y4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "A command menu item cannot target both an object and a core object"
-msgstr "명령 메뉴 항목은 객체와 코어 객체를 동시에 대상으로 지정할 수 없습니다"
+msgid "A command menu item cannot target both an object and a native page"
+msgstr ""
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2171,6 +2171,11 @@ msgstr "자동 할당됨"
 msgctxt "navigationMenuItem.name"
 msgid "Automations"
 msgstr "자동화"
+
+#. js-lingui-id: GdiwLS
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
+msgstr ""
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -10794,6 +10799,11 @@ msgstr "워크스페이스만 애플리케이션에 역할을 할당할 수 있�
 msgid "Only the workspace custom application can assign roles to applications"
 msgstr "워크스페이스 사용자 지정 애플리케이션만 애플리케이션에 역할을 할당할 수 있습니다"
 
+#. js-lingui-id: MD1/gU
+#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+msgid "Only the workspace member who created this workflow can delete it"
+msgstr ""
+
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
 msgctxt "view.name"
@@ -12543,6 +12553,16 @@ msgstr "관계"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "관계"
+
+#. js-lingui-id: KN8rzQ
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+msgid "Relative dates are not supported on dashboard filters"
+msgstr "대시보드 필터에서는 상대 날짜가 지원되지 않습니다"
+
+#. js-lingui-id: ulymtj
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+msgid "Relative dates are not supported on page layout filters."
+msgstr "페이지 레이아웃 필터에서는 상대 날짜가 지원되지 않습니다."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -17213,15 +17233,15 @@ msgstr "범용 식별자는 시스템에서 관리하는 메타데이터용으�
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#. js-lingui-id: jR10dh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown availabilityCoreObjectName {availabilityCoreObjectName}"
-msgstr "알 수 없는 availabilityCoreObjectName {availabilityCoreObjectName}"
+#. js-lingui-id: 7c/TaP
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
+msgstr ""
 
-#. js-lingui-id: U1gpBt
+#. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown core object for this command menu item"
-msgstr "이 명령 메뉴 항목에 대한 알 수 없는 코어 객체"
+msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
+msgstr ""
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17237,6 +17257,11 @@ msgstr "알 수 없는 비활성화된 객체 권한 작업"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "알 수 없는 수식 평가: QUERY_TIME, WRITE_TIME 또는 STORED를 사용하세요"
+
+#. js-lingui-id: PvE7Ak
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Unknown native page for this command menu item"
+msgstr ""
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

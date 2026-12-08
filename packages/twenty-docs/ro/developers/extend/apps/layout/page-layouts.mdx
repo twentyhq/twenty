@@ -5,7 +5,7 @@ description: Personalizează paginile de detaliu ale înregistrărilor — filel
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Un **layout de pagină** controlează modul în care este aranjată pagina de detalii a unei înregistrări: ce file apar și ce widgeturi conțin acestea. Folosește `definePageLayout()` pentru a declara un layout pentru un obiect pe care îl deții, `definePageLayoutTab()` pentru a adăuga o singură filă la un layout care există deja (al tău sau unul standard Twenty one) sau `definePageLayoutWidget()` pentru a adăuga un singur widget la o filă care există deja.
 
@@ -54,7 +54,7 @@ export default definePageLayout({
 });
 ```
 
-### Puncte cheie
+### Puncte cheie {#key-points}
 
 * `type` este unul dintre `'RECORD_INDEX'`, `'RECORD_PAGE'`, `'DASHBOARD'`, `'STANDALONE_PAGE'` sau `'RECORD_FORM'`. Folosiți `'RECORD_PAGE'` pentru a personaliza vizualizarea de detaliu a unui obiect specific. `'RECORD_FORM'` descrie formularul de creare al unui obiect și conține widgeturi `FORM_FIELD`, fiecare redând un singur câmp. Twenty oferă câte un aspect `'RECORD_FORM'` pentru fiecare obiect, cu câte un widget pentru fiecare câmp care poate fi creat, astfel încât rareori trebuie să creați unul; acesta nu redă încă formulare de înregistrare.
 * `objectUniversalIdentifier` specifică la ce obiect se aplică această machetă.
@@ -69,7 +69,7 @@ export default definePageLayout({
 * `position` pe file le controlează ordinea. Folosește valori mai mari (de ex., 50) pentru a plasa filele personalizate după cele integrate.
 * `twenty app pull` scrie aspectele paginilor înapoi, cu filele și widgeturile lor inline. Un widget pe care exportul nu îl poate transporta încă, cum ar fi unul care face referire la o componentă front al cărei cod sursă nu poate fi preluat sau unul de tipul depreciat `VIEW`, este raportat de pull în loc să fie scris; consultați [ce nu scrie pull](/ro/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
-### Vizibilitatea filelor și a widgeturilor
+### Vizibilitatea filelor și a widgeturilor {#tab-and-widget-visibility}
 
 Setați `conditionalAvailability` pentru o filă sau un widget pentru a-l afișa atunci când o regulă corespunde. Aceeași proprietate funcționează în definițiile autonome și în matricele `tabs` și `widgets`. Acest exemplu adaugă o filă **Propunere** cu un memento care apare doar cât timp oportunitatea se află în etapa Propunere.
 
@@ -137,7 +137,7 @@ Regulile de vizibilitate ascund doar filele și widgeturile. Folosește [roluri]
 
 Vizibilitatea filei necesită indicatorul de funcționalitate al spațiului de lucru `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. Dacă un widget declară atât `conditionalAvailability`, cât și JSON Logic moștenit în `conditionalDisplay`, acesta utilizează regula nativă cu indicatorul activat și regula moștenită cu acesta dezactivat. Când regula nativă corespunde celei derivate din `conditionalDisplay`, `twenty app pull` scrie doar `conditionalDisplay`. Editarea acelei reguli și aplicarea aplicației regenerează regula nativă.
 
-### Widget-uri Câmp
+### Widget-uri Câmp {#field-widgets}
 
 Un widget `FIELD` redă un câmp al înregistrării curente. Pentru câmpurile de relație, acesta poate încorpora și o vizualizare a înregistrărilor asociate cu înregistrarea curentă.
 
@@ -163,7 +163,7 @@ Pentru a încorpora o vizualizare care nu este limitată la înregistrarea curen
 * `isUIEditable` se aplică câmpurilor de relație în modul de afișare `TABLE`. Valoarea implicită este `true`; setați-o la `false` pentru a împiedica editarea înregistrărilor din tabelul sau kanbanul încorporat.
 * `nestedRelationFieldMetadataId` este opțional și primește identificatorul universal al unui câmp de relație unu-la-mulți de pe obiectul țintă al relației, pentru a afișa în listă înregistrări aflate la două salturi de relație distanță (de ex., o pagină Company care afișează oportunitățile persoanelor companiei sau o pagină Person care afișează oportunitățile companiei persoanei). Primul salt poate fi un câmp de relație unu-la-mulți sau mulți-la-unu, al doilea trebuie să fie unu-la-mulți (relațiile de tip junction nu sunt acceptate) și necesită `fieldDisplayMode: 'TABLE'` — combinarea lui cu orice alt mod de afișare reprezintă o eroare de validare, deoarece un widget îmbricat este întotdeauna redat ca o vizualizare încorporată.
 
-### Widgeturi de tabel de înregistrări
+### Widgeturi de tabel de înregistrări {#record-table-widgets}
 
 Un widget `RECORD_TABLE` încorporează o vizualizare salvată într-un tablou de bord, într-o pagină de înregistrare sau într-o pagină independentă. Vizualizarea salvată determină înregistrările, câmpurile, filtrele, sortările și aspectul afișate în widget.
 
@@ -224,7 +224,7 @@ export default definePageLayoutTab({
 });
 ```
 
-### Puncte cheie
+### Puncte cheie {#key-points-2}
 
 * `pageLayoutUniversalIdentifier` este **obligatoriu** și trebuie să indice către un layout de pagină care există deja la momentul instalării — fie un layout standard Twenty, fie unul definit de propria ta aplicație. Referințele cross-app către layouturi deținute de o altă aplicație instalată nu sunt acceptate în prezent. Când lipsește layoutul părinte, instalarea eșuează cu o eroare clară de validare.
 
@@ -299,7 +299,7 @@ export default definePageLayoutWidget({
 });
 ```
 
-### Puncte cheie
+### Puncte cheie {#key-points-3}
 
 * `pageLayoutTabUniversalIdentifier` este **obligatoriu** și trebuie să indice către o filă care există deja la momentul instalării: o filă standard Twenty (`STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.\<object>RecordPage.tabs.\<tab>.universalIdentifier`), o filă a unuia dintre propriile tale layouturi sau o filă a paginii de înregistrare pe care Twenty o generează pentru unul dintre obiectele tale. Filele generate au identificatori deterministici, astfel încât îi poți calcula:
 

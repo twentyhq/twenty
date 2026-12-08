@@ -56,6 +56,7 @@ export { DEFAULT_AI_CHAT_MODEL_TIER } from './constants/default-ai-chat-model-ti
 export { EXECUTE_TOOL_TOOL_NAME } from './constants/execute-tool-tool-name.const';
 export type { GenericRecordToolName } from './constants/generic-record-tool-operation-by-name.const';
 export { GENERIC_RECORD_TOOL_OPERATION_BY_NAME } from './constants/generic-record-tool-operation-by-name.const';
+export { INBOX_ATTENTION_LEVEL } from './constants/inbox-attention-level.const';
 export type { InboxAttentionLevel } from './constants/inbox-attention-levels.const';
 export { INBOX_ATTENTION_LEVELS } from './constants/inbox-attention-levels.const';
 export { INBOX_ATTENTION_REASON_DEFINITIONS } from './constants/inbox-attention-reason-definitions.const';
@@ -63,6 +64,7 @@ export type { InboxAttentionReason } from './constants/inbox-attention-reasons.c
 export { INBOX_ATTENTION_REASONS } from './constants/inbox-attention-reasons.const';
 export { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from './constants/inbox-object-names-by-legacy-name.const';
 export { INBOX_PREFERENCE_DEFINITIONS } from './constants/inbox-preference-definitions.const';
+export { INBOX_PREFERENCE_KEY } from './constants/inbox-preference-key.const';
 export type { InboxPreferenceKey } from './constants/inbox-preference-keys.const';
 export { INBOX_PREFERENCE_KEYS } from './constants/inbox-preference-keys.const';
 export { JEV_MODEL_ID } from './constants/jev-model-id.const';
@@ -82,6 +84,7 @@ export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
+export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-scope-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
 export type { AgentChatInboxAction } from './types/AgentChatInboxAction';
 export type { AgentChatInboxState } from './types/AgentChatInboxState';
@@ -236,6 +239,7 @@ export { parseAgentChatAssistantReferenceBody } from './utils/parse-agent-chat-a
 export { parseAiModelVariantId } from './utils/parse-ai-model-variant-id.util';
 export { parseChatReferenceBody } from './utils/parse-chat-reference-body.util';
 export { parseChatReferences } from './utils/parse-chat-references.util';
+export { parseInboxAttentionPreferences } from './utils/parse-inbox-attention-preferences.util';
 export { removeTruncatedChatReference } from './utils/remove-truncated-chat-reference.util';
 export { replaceMalformedChatReferencesWithDisplayName } from './utils/replace-malformed-chat-references-with-display-name.util';
 export { turnAgentChatThreadPresetFilterIntoThreadFieldsRecordGqlOperationFilter } from './utils/turn-agent-chat-thread-preset-filter-into-thread-fields-record-gql-operation-filter.util';

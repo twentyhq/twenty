@@ -230,11 +230,11 @@ msgstr "«{widgetTitle}» վիջեթի գծապատկերի ֆիլտրը դաշ�
 msgid "A column name cannot be empty"
 msgstr "Սյունակի անունը չի կարող դատարկ լինել"
 
-#. js-lingui-id: aFbjy7
+#. js-lingui-id: GVg2y4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "A command menu item cannot target both an object and a core object"
-msgstr "Հրամանների ընտրացանկի տարրը չի կարող թիրախավորել և՛ օբյեկտ, և՛ հիմնական օբյեկտ"
+msgid "A command menu item cannot target both an object and a native page"
+msgstr ""
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2171,6 +2171,11 @@ msgstr "Ավտոմատ նշանակված"
 msgctxt "navigationMenuItem.name"
 msgid "Automations"
 msgstr "Ավտոմատացումներ"
+
+#. js-lingui-id: GdiwLS
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
+msgstr ""
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -10794,6 +10799,11 @@ msgstr "Միայն աշխատատարածքը կարող է դերեր վերա�
 msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Միայն աշխատատարածքի հատուկ հավելվածը կարող է դերեր վերագրել հավելվածներին"
 
+#. js-lingui-id: MD1/gU
+#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+msgid "Only the workspace member who created this workflow can delete it"
+msgstr ""
+
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
 msgctxt "view.name"
@@ -12543,6 +12553,16 @@ msgstr "Կապեր"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Կապեր"
+
+#. js-lingui-id: KN8rzQ
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+msgid "Relative dates are not supported on dashboard filters"
+msgstr "Հարաբերական ամսաթվերը չեն աջակցվում վահանակի զտիչներում"
+
+#. js-lingui-id: ulymtj
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+msgid "Relative dates are not supported on page layout filters."
+msgstr "Հարաբերական ամսաթվերը չեն աջակցվում էջի դասավորության զտիչներում։"
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -17213,15 +17233,15 @@ msgstr "Ունիվերսալ նույնացուցիչը վերապահված է 
 msgid "Unknown"
 msgstr "Անհայտ"
 
-#. js-lingui-id: jR10dh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown availabilityCoreObjectName {availabilityCoreObjectName}"
-msgstr "Անհայտ availabilityCoreObjectName {availabilityCoreObjectName}"
+#. js-lingui-id: 7c/TaP
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
+msgstr ""
 
-#. js-lingui-id: U1gpBt
+#. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown core object for this command menu item"
-msgstr "Անհայտ հիմնական օբյեկտ հրամանների ընտրացանկի այս տարրի համար"
+msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
+msgstr ""
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17237,6 +17257,11 @@ msgstr "Օբյեկտի թույլտվության անհայտ անջատված 
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "Բանաձևի անհայտ գնահատում. օգտագործեք QUERY_TIME, WRITE_TIME կամ STORED"
+
+#. js-lingui-id: PvE7Ak
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Unknown native page for this command menu item"
+msgstr ""
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts

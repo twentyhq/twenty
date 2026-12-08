@@ -5,7 +5,7 @@ description: Como as aplicações Twenty funcionam — modelo de entidade, sandb
 
 As aplicações Twenty são pacotes TypeScript que estendem seu espaço de trabalho com objetos personalizados, lógica, componentes de UI e recursos de IA. Elas são executadas na plataforma Twenty com sandboxing completo e controles de permissão.
 
-## Como as aplicações funcionam
+## Como as aplicações funcionam {#how-apps-work}
 
 Uma aplicação é uma coleção de **entidades** declaradas usando funções `defineEntity()` do pacote `twenty-sdk`. O SDK detecta essas declarações via análise de AST no momento da compilação e produz um **manifesto** — uma descrição completa do que seu aplicativo adiciona a um espaço de trabalho. Essas funções validam sua configuração em tempo de compilação e oferecem autocompletar na IDE e segurança de tipos.
 
@@ -31,7 +31,7 @@ your-app/
   **A organização de arquivos fica a seu critério.** A detecção de entidades é baseada em AST — o SDK encontra chamadas a `export default defineEntity(...)` independentemente de onde o arquivo esteja. A estrutura de pastas acima é uma convenção, não um requisito.
 </Note>
 
-## Tipos de entidade
+## Tipos de entidade {#entity-types}
 
 | Entidade                        | Finalidade                                                                                    | Documentação                                                                                                                |
 | ------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -57,7 +57,7 @@ your-app/
 * **Componentes de front-end** executam em Web Workers usando Remote DOM — isolados da página principal, mas renderizando elementos DOM nativos (não iframes). Eles se comunicam com o Twenty por meio de uma API de host com passagem de mensagens.
 * **Permissões** são aplicadas no nível da API. Dois tokens de runtime são inseridos, ambos derivados da função declarada com `defineApplicationRole()`; o padrão é ainda mais limitado ao que a pessoa que disparou a execução pode fazer quando há alguém por trás da execução.
 
-## Ciclo de vida do aplicativo
+## Ciclo de vida do aplicativo {#app-lifecycle}
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -80,7 +80,7 @@ your-app/
 * **`yarn twenty dev:build`** — compila TypeScript, empacota funções de lógica e componentes de front-end com o esbuild e produz um manifesto.
 * **Hooks de pré/pós-instalação e desinstalação** — funções opcionais que são executadas durante a instalação ou logo antes da remoção. Veja [Hooks de instalação](/pt/developers/extend/apps/config/install-hooks) para detalhes.
 
-## Próximos passos
+## Próximos passos {#next-steps}
 
 <CardGroup cols={2}>
   <Card title="Configuração" icon="tools" href="/pt/developers/extend/apps/config/overview">

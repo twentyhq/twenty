@@ -584,4 +584,43 @@ describe('computeInboxThreadAttention', () => {
       },
     );
   });
+
+  describe('read thread without an open question, the server skips it', () => {
+    const ALL_RED_PREFERENCES: InboxAttentionPreferences = {
+      member: {
+        DIRECT_MESSAGE: { badge: 'RED' },
+        MENTION: { badge: 'RED' },
+        ASSIGNED_INPUT: { badge: 'RED' },
+        ASSIGNED: { badge: 'RED' },
+        FOLLOWED: { badge: 'RED' },
+      },
+    };
+
+    it.each([
+      { row: 'followed', facts: buildFacts({ participant: READ }) },
+      {
+        row: 'mentioned',
+        facts: buildFacts({ participant: { ...READ, ...MENTIONED } }),
+      },
+      {
+        row: 'assigned to me',
+        facts: buildFacts({ ...ASSIGNED_TO_ME, participant: READ }),
+      },
+      {
+        row: 'direct message',
+        facts: buildFacts({ ...DIRECT_MESSAGE, participant: READ }),
+      },
+      {
+        row: 'my chat in a channel',
+        facts: buildFacts({ ...OWNED_BY_ME, ...IN_CHANNEL, participant: READ }),
+      },
+    ])('never needs attention: $row', ({ facts }) => {
+      expect(
+        computeInboxThreadAttention({
+          facts,
+          preferences: ALL_RED_PREFERENCES,
+        }).level,
+      ).toBe('NONE');
+    });
+  });
 });

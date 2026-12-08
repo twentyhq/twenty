@@ -5,7 +5,7 @@ description: عرّف هوية تطبيقك، والدور الافتراضي، 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يجب أن يحتوي كل تطبيق على استدعاء واحد فقط لـ `defineApplication`. يحدّد ما يلي:
 
@@ -58,7 +58,7 @@ export default defineApplication({
 * يُعيّن Twenty هذه الأسماء لكل تشغيل لدالة منطقية، لذا فهي محجوزة: `TWENTY_API_URL`، `TWENTY_INTERNAL_API_URL` (فقط عندما يعيّن المشغّل `SERVER_INTERNAL_URL`)، `TWENTY_APP_ACCESS_TOKEN`، `TWENTY_APP_APPLICATION_ACCESS_TOKEN`، `TWENTY_API_KEY`، `TWENTY_FUNCTIONS_URL`، `TWENTY_SERVER_ROUTES_URL` و`APPLICATION_ID`. يُحجز أيضًا كل اسم آخر يبدأ بـ `TWENTY_` للمتغيرات التي يضيفها Twenty لاحقًا. يُرفض البيان الذي يعلن اسمًا محجوزًا كمتغير للتطبيق أو الخادم عند مزامنة التطبيق أو نشره.
 * لإضافة إدخالاتك الخاصة إلى قائمة إعدادات التطبيق (بدلًا من صفحة **Variables** المُنشأة)، صرّح بمكوّن واجهة أمامية ووجّه [`defineSettingsMenuItem()`](/ar/developers/extend/apps/layout/front-components#settings-menu-items) إليه، في ملفه الخاص. صرّح بعدد ما تحتاج إليه ورتّبها باستخدام `position`؛ يضع `scope` عنصرًا ضمن إعدادات مساحة العمل أو ضمن إعدادات كل عضو الخاصة. يأتي عنصر **عام** الذي يديره النظام (الترقية التلقائية، عنوان URL للتطبيق، الاتصالات) دائمًا أولًا، ولا يظهر عنوان URL للتطبيق إلا عندما يحتوي التطبيق على وظائف يتم تشغيلها عبر HTTP.
 
-## إمكانات الوسائط المطلوبة
+## إمكانات الوسائط المطلوبة {#requested-media-capabilities}
 
 عيّن `requestedCapabilities` عندما يستخدم أحد مكوّنات الواجهة `navigator.mediaDevices.getUserMedia()`. تقبل المصفوفة الاختيارية `'microphone'` أو `'camera'` أو كليهما. احذفها أو استخدم مصفوفة فارغة عندما لا يحتاج التطبيق إلى التقاط الوسائط.
 
@@ -79,7 +79,7 @@ export default defineApplication({
 
 راجع [التقاط الوسائط](/ar/developers/extend/apps/layout/front-components#media-capture) لمعرفة سلوك الالتقاط ومؤشرات التسجيل.
 
-## الوصول إلى وسائط موقع الويب المضمّن
+## الوصول إلى وسائط موقع الويب المضمّن {#embedded-website-media-access}
 
 عيّن `requestedIframeMediaPermissions` عندما يضمّن مكوّن أمامي أو عنصر واجهة مستخدم لتخطيط صفحة `IFRAME` موقع ويب يحتاج إلى الميكروفون أو الكاميرا، مثل أداة هاتف أو فيديو. أدرج ما يصل إلى 20 موقع ويب، يكون كل منها مصدر HTTPS مطابقًا تمامًا، مع تعيين الوصول إلى الميكروفون والكاميرا بشكل منفصل. يجب أن تكون المصادر فريدة، وألا تحتوي على مسار أو رمز بديل، وأن تطلب الوصول إلى واحد على الأقل من الميكروفون أو الكاميرا.
 
@@ -102,7 +102,7 @@ export default defineApplication({
 
 راجع [مواقع الويب المضمّنة مع الوصول إلى الوسائط](/ar/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) لمعرفة متطلبات iframe.
 
-## المضيفون الصادرون
+## المضيفون الصادرون {#outbound-hosts}
 
 تعيين 'مسموح باستضافة' لقائمة المضيفين مكالمة وظائف المنطق الخاص بك. بمجرد تعيينه، يمكن أن تفتح الدالة الاتصالات فقط، قم بتشغيل استفسارات DNS وإرسالها إلى المضيفين في القائمة، بالإضافة إلى عشرين في حد ذاتها، التي تصل إليها SDK. أي شيء آخر يفشل مع `ERR_OUTBOUND_HOST_NOT_ALLOWED`. ولا يُرفض بالكامل أي اتصال أو أي اتصال يجلب 'بحث\` DNS الخاص به.
 
@@ -125,7 +125,7 @@ export default defineApplication({
 وتتوقف القائمة عن التبعية التي ترسل البيانات بطريقة عادية. لا يحمي أسرارك من التعليمات البرمجية المكتوبة لحولها. البرمجة في نفس العملية يمكن أن تبدأ خيط عامل أو عملية طفل أو إضافة أصلية لا يراها الشيك. 20 في حد ذاتها يمكن الوصول إليها دائمًا، لذا يمكن أن ترسل التعليمات البرمجية التي تحمل مفتاح API لشخص آخر بيانات إلى 20 مساحة عمل أخرى. ابقاء الأسرار بعيدة عن الدوال المنطقية التي تشغل التعليمات البرمجية التي لا تثق بها.
 </Warning>
 
-## أنواع المتغيرات
+## أنواع المتغيرات {#variable-types}
 
 كل من `applicationVariables` و`serverVariables` يقبلان حقل `type` اختياريًا (ولـ `SELECT` / `MULTI_SELECT`، قائمة `options`). الأنواع المدعومة: `TEXT` (افتراضي)، `BOOLEAN`، `NUMBER`، `NUMERIC`، `DATE`، `DATE_TIME`، `SELECT`، `MULTI_SELECT`، `ARRAY`، `RAW_JSON`، `RICH_TEXT`.
 
@@ -178,7 +178,7 @@ const config = JSON.parse(process.env.PROVIDER_CONFIG ?? '{}'); // '{"retries":3
 
 ينطبق الأمر نفسه على مكوّنات الواجهة الأمامية التي تقرأ القيم عبر `getApplicationVariable('VARIABLE_NAME')` — فالقيمة المعادة هي سلسلة نصية؛ قم بتحليلها حسب الحاجة.
 
-## متغيرات مساحة العمل والمستخدم
+## متغيرات مساحة العمل والمستخدم {#workspace-and-user-variables}
 
 لكل متغير تطبيق `scope`:
 
@@ -239,7 +239,7 @@ const { myUserApplicationVariables } = await client.query({
 
 لا يتطلب إذن Workspace Apps، لكنه يتطلب User Apps: في دور العضو، وعندما يجري رمز تطبيقك المميز الاستدعاء، في الدور الافتراضي لتطبيقك أيضًا، إذا كان يعرّف واحدًا. إذا كان تطبيقك يحفظ متغيرات المستخدم، فأضف `SystemPermissionFlag.USER_APPS` إلى `permissionFlagUniversalIdentifiers` في [الدور](/ar/developers/extend/apps/config/roles).
 
-## الدور الافتراضي للوظيفة
+## الدور الافتراضي للوظيفة {#default-function-role}
 
 يتحكم الدور المعلن باستخدام [`defineApplicationRole()`](/ar/developers/extend/apps/config/roles) في ما يمكن لوظائف منطق التطبيق ومكوّنات الواجهة الوصول إليه:
 
@@ -249,7 +249,7 @@ const { myUserApplicationVariables } = await client.query({
 
 عند إنشاء هيكل لتطبيق جديد، ينشئ CLI ملف دور مبدئي في `src/roles/default-role.ts`. راجع [Roles & Permissions](/ar/developers/extend/apps/config/roles) للاطلاع على المرجع الكامل.
 
-## بيانات التعريف لسوق التطبيقات
+## بيانات التعريف لسوق التطبيقات {#marketplace-metadata}
 
 إذا كنت تخطط لـ [نشر تطبيقك](/ar/developers/extend/apps/operations/publishing)، فإن هذه الحقول الاختيارية تتحكّم في كيفية ظهوره في السوق:
 

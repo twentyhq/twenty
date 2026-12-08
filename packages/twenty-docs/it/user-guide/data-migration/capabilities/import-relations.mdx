@@ -5,22 +5,22 @@ description: Importare le relazioni tra record tramite CSV.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Twenty supporta l'importazione delle relazioni tra oggetti durante l'importazione CSV. Ciò consente di collegare i record (ad es., associare Persone ad Aziende) come parte della migrazione dei dati.
 
 <Note>**Attualmente supportate per l'importazione**: Relazioni uno a molti che puntano a un singolo tipo di oggetto su ciascun lato (ad es., Persone → Aziende). Le relazioni che puntano a più tipi di oggetti non sono ancora supportate nell'importazione.</Note>
 
-## Come funzionano le relazioni in Twenty
+## Come funzionano le relazioni in Twenty {#how-relations-work-in-twenty}
 
-### Uno a molti / Molti a uno
+### Uno a molti / Molti a uno {#one-to-many-/-many-to-one}
 
 Twenty supporta relazioni standard in cui un record è collegato a molti altri:
 
 * **Un'Azienda → Molte Persone**: Un'azienda può avere più dipendenti, ma ogni persona appartiene a un'unica azienda
 * **Un'Azienda → Molte Opportunità**: Un'azienda può avere più trattative, ma ogni opportunità appartiene a un'unica azienda
 
-### Relazioni che possono puntare a più tipi di oggetto
+### Relazioni che possono puntare a più tipi di oggetto {#relations-that-can-point-to-multiple-object-types}
 
 Alcune relazioni possono collegarsi a diversi tipi di oggetti. Questo funziona in due modi:
 
@@ -55,7 +55,7 @@ Esportazione li supporta: sul lato "molti", gli ID record collegati vengono espo
 
 **Molti a molte relazioni** (per esempio, molte persone collegate a molti progetti) sono costruiti con un oggetto di giunzione e non possono essere importati direttamente. Importa invece i record nell'oggetto giunzione. Vedi [Crea moltissimi rapporti](/it/user-guide/data-model/how-tos/create-many-to-many-relations).
 
-## Collegare i record durante l'importazione
+## Collegare i record durante l'importazione {#linking-records-during-import}
 
 <Note>**Promemoria**: Possono essere importate solo relazioni uno a molti che puntano a un singolo tipo di oggetto (ad es., Persone → Aziende). Le relazioni che puntano a più tipi di oggetto (ad es., Note → Persone/Aziende/Opportunità) non sono ancora supportate.</Note>
 
@@ -79,7 +79,7 @@ Prima di importare il lato "molti", i record del lato "uno" devono già esistere
 
 <Warning>L'importazione non riuscirà se viene fatto riferimento a un record inesistente.</Warning>
 
-### Passaggio 3: Prepara il tuo file CSV
+### Passaggio 3: Prepara il tuo file CSV {#step-3-prepare-your-csv-file}
 
 Aggiungi una colonna nel file CSV del lato "molti" che faccia riferimento al record del lato "uno".
 
@@ -97,7 +97,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * Per i domini, usa l'**URL del dominio** (ad es., `https://acme.com`), non l'etichetta del dominio
 * Mappa un solo identificatore univoco per relazione: questo rende l'importazione più fluida
 
-### Passaggio 4: Assicurati che il campo di relazione esista
+### Passaggio 4: Assicurati che il campo di relazione esista {#step-4-ensure-the-relation-field-exists}
 
 Prima di caricare il file, assicurati che esista il campo di relazione tra i tuoi oggetti.
 
@@ -107,14 +107,14 @@ Se non esiste:
 2. Seleziona il tuo oggetto (ad es., Persone)
 3. Crea un campo di relazione che punti all'oggetto di destinazione (ad es., Azienda)
 
-### Passaggio 5: Carica e mappa la relazione
+### Passaggio 5: Carica e mappa la relazione {#step-5-upload-and-map-the-relation}
 
 1. Carica il file CSV tramite l'interfaccia di importazione
 2. Nel passaggio di mappatura dei campi, trova la colonna di relazione (ad es., `companyDomain`)
 3. Mappala al campo di relazione (ad es., Azienda)
 4. Twenty collegherà automaticamente ogni record al genitore corrispondente
 
-### Campi univoci disponibili per le relazioni
+### Campi univoci disponibili per le relazioni {#available-unique-fields-for-relations}
 
 | Oggetto                                     | Campi univoci disponibili                                               |
 | ------------------------------------------- | ----------------------------------------------------------------------- |
@@ -129,7 +129,7 @@ Se non esiste:
 
 <Note>**Promemoria**: i record Soft-deleted (visibili sotto il menu dei comandi → Vedi cancellati [Object]) contano verso i criteri di unicità. Se importi un record con lo stesso valore univoco di un record eliminato, il record eliminato verrà ripristinato. Vedi [Vincoli di unicità](/it/user-guide/data-migration/capabilities/uniqueness-constraints) per maggiori dettagli.</Note>
 
-## Regola dell'ordine di importazione
+## Regola dell'ordine di importazione {#import-order-rule}
 
 <Warning>
 **Importa sempre prima il lato "uno"!**

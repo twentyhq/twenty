@@ -21,7 +21,7 @@ import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/ty
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import {
   CommandMenuItemAvailabilityType,
-  type CommandMenuCoreObjectName,
+  type NativePageKey,
 } from 'twenty-shared/types';
 import { type CommandMenuItemOverrides } from 'src/engine/metadata-modules/command-menu-item/entities/command-menu-item.entity';
 import { CommandMenuItemPayloadUnion } from 'src/engine/metadata-modules/command-menu-item/dtos/command-menu-item-payload.union';
@@ -116,7 +116,15 @@ export class CommandMenuItemDTO {
 
   @IsOptional()
   @Field(() => String, { nullable: true })
-  availabilityCoreObjectName?: CommandMenuCoreObjectName | null;
+  availabilityNativePageKey?: NativePageKey | null;
+
+  // TODO(@thomtrp): remove the deprecated availabilityCoreObjectName alias once API clients use availabilityNativePageKey
+  @IsOptional()
+  @Field(() => String, {
+    nullable: true,
+    deprecationReason: 'Use availabilityNativePageKey instead.',
+  })
+  availabilityCoreObjectName?: 'workflow' | null;
 
   @IsUUID()
   @IsOptional()
