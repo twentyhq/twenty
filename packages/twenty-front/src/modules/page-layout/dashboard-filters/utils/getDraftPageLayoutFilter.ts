@@ -40,13 +40,7 @@ export const getDraftPageLayoutFilter = ({
       ...(isUndefined(defaultValueEdit)
         ? {}
         : { defaultValue: defaultValueEdit }),
-      ...(hasBindingChanges
-        ? {
-            bindings: bindings.filter(({ pageLayoutWidgetId }) =>
-              activeWidgets.some(({ id }) => id === pageLayoutWidgetId),
-            ),
-          }
-        : {}),
+      ...(hasBindingChanges ? { bindings } : {}),
     },
     bindings,
     defaultValue: isUndefined(defaultValueEdit)

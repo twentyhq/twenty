@@ -11,6 +11,7 @@ import {
   PageLayoutWidgetVerticalListHeightBehavior,
   PageLayoutType,
   ViewFilterOperand,
+  WidgetConfigurationType,
   WidgetType,
 } from '~/generated-metadata/graphql';
 
@@ -214,6 +215,44 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       convertPageLayoutDraftToUpdateInput(draft).filters?.[0].bindings,
     ).toEqual([
       { pageLayoutWidgetId: 'bar-chart', fieldMetadataId: 'close-date' },
+      { pageLayoutWidgetId: 'second-chart', fieldMetadataId: 'close-date' },
+    ]);
+  });
+
+  it('should not resend a saved connection whose chart is no longer a date filter chart', () => {
+    const draft = {
+      ...makeDraft([
+        makeTab('tab-1', [
+          makeWidget({
+            id: 'bar-chart',
+            isActive: true,
+            type: WidgetType.STANDALONE_RICH_TEXT,
+            objectMetadataId: 'opportunity',
+            configuration: {
+              __typename: 'StandaloneRichTextConfiguration',
+              configurationType: WidgetConfigurationType.STANDALONE_RICH_TEXT,
+              body: {},
+            },
+          }),
+          makeDashboardChart('second-chart'),
+        ]),
+      ]),
+      filters: [savedDateFilter],
+      dateFilterEdits: {
+        'saved-filter': {
+          widgetBindings: {
+            'second-chart': {
+              fieldMetadataId: 'close-date',
+              objectMetadataId: 'opportunity',
+            },
+          },
+        },
+      },
+    };
+
+    expect(
+      convertPageLayoutDraftToUpdateInput(draft).filters?.[0].bindings,
+    ).toEqual([
       { pageLayoutWidgetId: 'second-chart', fieldMetadataId: 'close-date' },
     ]);
   });
