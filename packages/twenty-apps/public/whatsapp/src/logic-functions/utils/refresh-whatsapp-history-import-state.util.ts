@@ -71,6 +71,9 @@ const getPlanningError = async (
     : undefined;
 };
 
+const getJobStatuses = async (jobIds: string[]): Promise<JobStatusResult[]> =>
+  jobIds.length > 0 ? getJobs(jobIds) : [];
+
 const failChat = async ({
   run,
   chatId,
@@ -184,15 +187,13 @@ const getChatProgresses = async ({
       ? [getWhatsappHistoryImportChatJobId(progress.job)]
       : [],
   );
-  const jobStatuses =
-    importingJobIds.length > 0 ? await getJobs(importingJobIds) : [];
+  const jobStatuses = await getJobStatuses(importingJobIds);
   const failureHandlerJobIds = jobStatuses.flatMap((job) =>
     job.state === 'COMPLETED'
       ? [`${job.jobId}${JOB_FAILURE_HANDLER_JOB_ID_SUFFIX}`]
       : [],
   );
-  const failureHandlerJobStatuses =
-    failureHandlerJobIds.length > 0 ? await getJobs(failureHandlerJobIds) : [];
+  const failureHandlerJobStatuses = await getJobStatuses(failureHandlerJobIds);
   const jobStatusById = new Map(
     [...jobStatuses, ...failureHandlerJobStatuses].map((job) => [
       job.jobId,
