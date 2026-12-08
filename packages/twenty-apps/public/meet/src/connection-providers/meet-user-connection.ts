@@ -3,6 +3,7 @@ import { defineConnectionProvider } from 'twenty-sdk/define';
 import { MEET_USER_PROVIDER_NAME } from 'src/constants/meet.constant';
 import { MEET_OAUTH_CONFIG } from 'src/constants/meet-oauth-config.constant';
 import {
+  MEET_CHECK_CONNECTION_UNIVERSAL_IDENTIFIER,
   MEET_IDENTIFY_ACCOUNT_UNIVERSAL_IDENTIFIER,
   MEET_REGISTER_CONNECTION_UNIVERSAL_IDENTIFIER,
   MEET_UNREGISTER_CONNECTION_UNIVERSAL_IDENTIFIER,
@@ -27,4 +28,6 @@ export default defineConnectionProvider({
   onDisconnectLogicFunction: {
     universalIdentifier: MEET_UNREGISTER_CONNECTION_UNIVERSAL_IDENTIFIER,
   },
+  checkConnectionLogicFunctionUniversalIdentifier:
+    MEET_CHECK_CONNECTION_UNIVERSAL_IDENTIFIER,
 });

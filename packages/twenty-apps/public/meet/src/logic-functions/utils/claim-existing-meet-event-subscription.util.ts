@@ -1,8 +1,5 @@
-import { isNonEmptyString } from '@sniptt/guards';
-import { kv } from 'twenty-sdk/logic-function';
-
 import { claimMeetEventSubscription } from 'src/logic-functions/utils/claim-meet-event-subscription.util';
-import { getMeetEventSubscriptionKey } from 'src/logic-functions/utils/get-meet-event-subscription-key.util';
+import { isMeetEventSubscriptionClaimedByAnotherWorkspace } from 'src/logic-functions/utils/is-meet-event-subscription-claimed-by-another-workspace.util';
 
 export const claimExistingMeetEventSubscription = async ({
   subscriptionName,
@@ -16,14 +13,11 @@ export const claimExistingMeetEventSubscription = async ({
 
     return true;
   } catch (error) {
-    const claimingWorkspaceId = await kv.get<string>(
-      getMeetEventSubscriptionKey(subscriptionName),
-      { scope: 'SERVER' },
-    );
-
     if (
-      isNonEmptyString(claimingWorkspaceId) &&
-      claimingWorkspaceId !== workspaceId
+      await isMeetEventSubscriptionClaimedByAnotherWorkspace({
+        subscriptionName,
+        workspaceId,
+      })
     ) {
       return false;
     }
