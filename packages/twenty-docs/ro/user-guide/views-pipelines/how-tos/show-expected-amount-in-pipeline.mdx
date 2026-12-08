@@ -5,7 +5,7 @@ description: Calculați și afișați valorile ponderate ale oportunităților p
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Suma estimată este o valoare calculată: **Sumă × Probabilitate**. Acest lucru vă ajută să prognozați veniturile prin ponderarea oportunităților în funcție de cât de probabil este să se închidă.
 
@@ -15,11 +15,11 @@ Acesta este un exemplu de creare a [Câmpurilor de formulă](/ro/user-guide/work
 
 Acest ghid vă conduce prin configurarea câmpurilor personalizate și a fluxurilor de lucru necesare pentru a calcula și afișa sumele estimate în pipeline-ul dvs.
 
-## Pasul 1: Creați câmpuri personalizate
+## Pasul 1: Creați câmpuri personalizate {#step-1-create-custom-fields}
 
 Aveți nevoie de două câmpuri personalizate pe obiectul Oportunități.
 
-### Creați câmpul Probabilitate
+### Creați câmpul Probabilitate {#create-the-probability-field}
 
 1. Accesați **Setări → Model de date → Oportunități**
 2. Faceți clic pe **+ Adaugă câmp**
@@ -29,7 +29,7 @@ Aveți nevoie de două câmpuri personalizate pe obiectul Oportunități.
    * **Descriere**: Probabilitate bazată pe etapă (0–100%)
 4. Faceți clic pe **Salvare**
 
-### Creați câmpul Sumă estimată
+### Creați câmpul Sumă estimată {#create-the-expected-amount-field}
 
 1. Faceți clic pe **+ Adaugă câmp**
 2. Configurați:
@@ -38,7 +38,7 @@ Aveți nevoie de două câmpuri personalizate pe obiectul Oportunități.
    * **Descriere**: Calculat: Sumă × Probabilitate
 3. Faceți clic pe **Salvare**
 
-### Opțional: Setați câmpurile ca numai în citire pentru utilizatori
+### Opțional: Setați câmpurile ca numai în citire pentru utilizatori {#optional-make-fields-read-only-for-users}
 
 Dacă nu doriți ca utilizatorii să editeze manual aceste câmpuri calculate:
 
@@ -49,23 +49,23 @@ Dacă nu doriți ca utilizatorii să editeze manual aceste câmpuri calculate:
 
 Acest lucru asigură că doar fluxurile de lucru pot actualiza aceste valori.
 
-## Pasul 2: Creați Fluxul de lucru nr. 1 — Actualizați probabilitatea la schimbarea etapei
+## Pasul 2: Creați Fluxul de lucru nr. 1 — Actualizați probabilitatea la schimbarea etapei {#step-2-create-workflow-#1-—-update-probability-on-stage-change}
 
 Acest flux de lucru setează automat probabilitatea când o oportunitate trece la o nouă etapă.
 
-### Creați fluxul de lucru
+### Creați fluxul de lucru {#create-the-workflow}
 
 1. Accesați **Fluxuri de lucru**
 2. Faceți clic pe **+ Flux de lucru nou**
 3. Denumiți-l "Actualizați probabilitatea la schimbarea etapei"
 
-### Configurați declanșatorul
+### Configurați declanșatorul {#configure-the-trigger}
 
 1. Adăugați un declanșator **Înregistrare creată sau actualizată**
 2. Selectați **Oportunități** ca obiect
 3. Filtrați după: câmpul **Etapă** este actualizat
 
-### Adăugați ramuri pentru fiecare etapă
+### Adăugați ramuri pentru fiecare etapă {#add-branches-for-each-stage}
 
 Creați o ramură pentru fiecare etapă cu probabilitatea sa:
 
@@ -91,7 +91,7 @@ Pentru fiecare etapă:
    * Câmp: Probabilitate
    * Valoare: [probabilitatea pentru acea etapă]
 
-### Calculați suma estimată
+### Calculați suma estimată {#calculate-expected-amount}
 
 După ce ramurile se reunesc:
 
@@ -101,23 +101,23 @@ După ce ramurile se reunesc:
    * Câmp: Sumă estimată
    * Valoare: Sumă × Probabilitate
 
-## Pasul 3: Creați Fluxul de lucru nr. 2 — Recalculați la modificarea sumei
+## Pasul 3: Creați Fluxul de lucru nr. 2 — Recalculați la modificarea sumei {#step-3-create-workflow-#2-—-recalculate-on-amount-change}
 
 Acest flux de lucru actualizează Suma estimată atunci când suma oportunității se modifică.
 
-### Creați fluxul de lucru
+### Creați fluxul de lucru {#create-the-workflow-2}
 
 1. Accesați **Fluxuri de lucru**
 2. Faceți clic pe **+ Flux de lucru nou**
 3. Denumiți-l "Recalculați suma estimată la modificarea sumei"
 
-### Configurați declanșatorul
+### Configurați declanșatorul {#configure-the-trigger-2}
 
 1. Adăugați un declanșator **Înregistrare creată sau actualizată**
 2. Selectați **Oportunități** ca obiect
 3. Filtrați după: câmpul **Sumă** este actualizat
 
-### Adăugați logica
+### Adăugați logica {#add-the-logic}
 
 1. Adăugați un nod **Filtru**: câmpul Sumă nu este gol
 2. Adăugați o acțiune **Actualizare înregistrare**:
@@ -125,7 +125,7 @@ Acest flux de lucru actualizează Suma estimată atunci când suma oportunităț
    * Câmp: Sumă estimată
    * Valoare: Sumă × Probabilitate
 
-## Pasul 4: Afișați în pipeline-ul dvs
+## Pasul 4: Afișați în pipeline-ul dvs {#step-4-display-in-your-pipeline}
 
 Acum afișați totalurile Sumei estimate în vizualizarea dvs. Kanban:
 
@@ -136,7 +136,7 @@ Acum afișați totalurile Sumei estimate în vizualizarea dvs. Kanban:
 
 Fiecare coloană afișează acum valoarea totală ponderată a pipeline-ului pentru acea etapă.
 
-## Rezumat
+## Rezumat {#summary}
 
 | Componentă               | Scop                                                                               |
 | ------------------------ | ---------------------------------------------------------------------------------- |
@@ -146,7 +146,7 @@ Fiecare coloană afișează acum valoarea totală ponderată a pipeline-ului pen
 | **Flux de lucru nr. 2**  | Recalculează Suma estimată când se modifică suma                                   |
 | **Agregare**             | Afișează suma valorilor estimate pentru fiecare etapă                              |
 
-## Asemănătoare
+## Asemănătoare {#related}
 
 * [Câmpuri de formulă](/ro/user-guide/workflows/how-tos/crm-automations/formula-fields) — creați câmpuri calculate folosind fluxuri de lucru
 * [Vizualizări Kanban](/ro/user-guide/views-pipelines/capabilities/kanban-views) — agregări pe coloană

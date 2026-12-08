@@ -5,13 +5,13 @@ description: Limita quanto possono spendere il tuo spazio di lavoro, i membri, l
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Imposta limiti per AI, flussi di lavoro, funzioni logiche ed email in **Impostazioni → Fatturazione → Limiti**. I [Crediti](/it/user-guide/billing/capabilities/credits) definiscono quanto può spendere in totale il tuo spazio di lavoro; un limite definisce quanto può spendere un determinato ambito e con quale frequenza viene reimpostato.
 
 Per visualizzare e modificare i limiti è necessaria l'autorizzazione alle impostazioni **Spazio di lavoro**.
 
-## Cosa puoi limitare
+## Cosa puoi limitare {#what-you-can-limit}
 
 | Utilizzo             | Operazioni                                    | Misurato in          | Ambiti                                    |
 | -------------------- | --------------------------------------------- | -------------------- | ----------------------------------------- |
@@ -27,7 +27,7 @@ Per visualizzare e modificare i limiti è necessaria l'autorizzazione alle impos
 
 **L'utilizzo complessivo** impone un unico limite a tutto ciò che un'app spende: le sue funzioni logiche, i workflow, gli agenti, le chiamate IA e i crediti che addebita direttamente. È il modo per limitare il costo totale di un'app. Non è offerto per l'intero spazio di lavoro, il cui totale è già limitato dai suoi crediti.
 
-## Misuratori e periodi
+## Misuratori e periodi {#meters-and-periods}
 
 Un limite conteggia **crediti**, la stessa unità del tuo saldo, oppure **operazioni**, un conteggio semplice di messaggi, ricerche, esecuzioni o email. Limita i crediti per controllare il costo, le operazioni per controllare il volume.
 
@@ -38,7 +38,7 @@ Un limite conteggia **crediti**, la stessa unità del tuo saldo, oppure **operaz
 
 Il **periodo di fatturazione** è disponibile solo quando lo spazio di lavoro ha un abbonamento a cui fare riferimento.
 
-## Requisiti del piano
+## Requisiti del piano {#plan-requirements}
 
 | Cosa limiti                                                             | Piano                                |
 | ----------------------------------------------------------------------- | ------------------------------------ |
@@ -47,7 +47,7 @@ Il **periodo di fatturazione** è disponibile solo quando lo spazio di lavoro ha
 
 Senza il [piano Organization](/it/user-guide/billing/capabilities/pricing-plans), tali ambiti non possono essere selezionati e un limite già salvato per uno di essi risulta **Disattivato** e non viene applicato. Viene applicato di nuovo non appena lo spazio di lavoro passa a un piano che lo include, senza dover ricreare nulla.
 
-## Crea un limite
+## Crea un limite {#create-a-limit}
 
 1. Vai a **Impostazioni → Fatturazione → Limiti**
 2. Fai clic su **Nuovo limite**
@@ -57,11 +57,11 @@ Senza il [piano Organization](/it/user-guide/billing/capabilities/pricing-plans)
 
 Il limite si applica immediatamente e conteggia l'utilizzo già registrato nel periodo corrente.
 
-### Modifica o elimina un limite
+### Modifica o elimina un limite {#edit-or-delete-a-limit}
 
 Fai clic su una riga del limite per modificarne l'importo, il periodo o l'ambito. **Elimina limite** si trova nella sezione pericolosa della pagina di modifica. L'eliminazione di un limite non estende mai la tua spesa: l'assegnazione di crediti e gli altri limiti si applicano comunque.
 
-## Quando viene raggiunto un limite
+## Quando viene raggiunto un limite {#when-a-limit-is-reached}
 
 Il lavoro viene rifiutato anziché accodato, e solo in quell'ambito. Il resto dello spazio di lavoro continua a funzionare.
 
@@ -71,11 +71,11 @@ La spesa riprende automaticamente quando il periodo si reimposta. Per sbloccare 
 Un limite viene verificato prima dell'avvio di un'operazione e addebitato al suo completamento, quindi un'operazione già in corso può portare un contatore leggermente oltre il suo limite. Il lavoro in batch, come l'invio di una campagna, può superare il limite di un batch.
 </Note>
 
-## Monitoraggio
+## Monitoraggio {#monitoring}
 
 La tabella **Limiti** mostra l'utilizzo di ciascun limite nel periodo corrente. Il consumo complessivo, inclusa la ripartizione per workflow e azione AI, rimane in **Impostazioni → Fatturazione**.
 
-## Correlati
+## Correlati {#related}
 
 * [Crediti](/it/user-guide/billing/capabilities/credits)
 * [Piani tariffari](/it/user-guide/billing/capabilities/pricing-plans)

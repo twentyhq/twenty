@@ -30,10 +30,9 @@ import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import {
   type IconComponent,
-  IconInbox,
   IconMessageCirclePlus,
   IconSearch,
 } from 'twenty-ui/icon';
@@ -41,7 +40,6 @@ import {
   FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
-import { isNavigationDrawerTabShown } from '@/navigation/utils/isNavigationDrawerTabShown';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 type MobileNavigationBarItemName =
@@ -78,9 +76,6 @@ export const useMobileNavigationBarItems = (): {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const navigationMenuTabs = useWorkspaceNavigationMenuContainers({
     type: NavigationMenuItemType.TAB,
@@ -88,8 +83,7 @@ export const useMobileNavigationBarItems = (): {
   });
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
   const isHomeNavigationMenuTabHidden = useIsHomeNavigationMenuTabHidden();
-  const { getTabChatAttention, unreadOpenThreadCount } =
-    useNavigationMenuChatAttention();
+  const { getTabChatAttention } = useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
@@ -138,7 +132,7 @@ export const useMobileNavigationBarItems = (): {
     setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
     setCurrentNavigationMenuTabId(tabId);
 
-    if (isReopeningCurrentTab || !isCustomizableSidebarEnabled) {
+    if (isReopeningCurrentTab) {
       store.set(
         currentNavigationMenuItemFolderIdFamilyState.atomFamily(
           getNavigationMenuTabFolderKey(tabId),
@@ -151,16 +145,6 @@ export const useMobileNavigationBarItems = (): {
   };
 
   const isOnInboxPage = isInboxPath(pathname);
-  const inboxAttention: InboxChatAttention | null =
-    unreadOpenThreadCount > 0 && !isOnInboxPage ? 'unread' : null;
-
-  const openInbox = () => {
-    closeSidePanelMenu();
-    closeSettingsDrawer();
-    navigate(getAppPath(AppPath.AiChatInbox, { threadId: null }), {
-      replace: isSettingsDrawer,
-    });
-  };
 
   const getActiveItemName = (): MobileNavigationBarItemName | '' => {
     if (isOnInboxPage) {
@@ -195,25 +179,6 @@ export const useMobileNavigationBarItems = (): {
     activeItemName,
     items: [
       ...(isHomeNavigationMenuTabHidden ? [] : [homeItem]),
-      ...(isAiChatInboxEnabled &&
-      isNavigationDrawerTabShown({
-        tab: NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-        hasAiPermission,
-        isCustomizableSidebarEnabled,
-      })
-        ? [
-            {
-              name: 'inbox' as const,
-              label: getNavigationMenuTabAttentionLabel({
-                tabName: t`Inbox`,
-                attention: inboxAttention,
-              }),
-              Icon: IconInbox,
-              onClick: openInbox,
-              attention: inboxAttention,
-            },
-          ]
-        : []),
       ...navigationMenuTabs.map((tab, index): MobileNavigationBarItem => {
         const attention =
           activeItemName === `tab-${tab.id}`

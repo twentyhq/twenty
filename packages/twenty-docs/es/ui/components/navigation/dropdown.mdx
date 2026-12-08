@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DropdownReference from '/snippets/ui/generated/components/navigation/dropdown.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Dropdown` combina una ventana emergente posicionada, filas visuales, navegación por teclado, foco y cierre. Tu aplicación gestiona los datos, el filtrado, la obtención y la paginación. `SelectionGroup` gestiona valores de selección independientes dentro de la ventana emergente. Impórtalo desde `twenty-ui/components`.
 
@@ -16,7 +16,7 @@ import DropdownReference from '/snippets/ui/generated/components/navigation/drop
 
 Dropdown.Content acepta desplazamientos numéricos o funciones para `sideOffset` y `alignOffset`. Las funciones de desplazamiento reciben las dimensiones del ancla y de la ventana emergente, el lado y la alineación. Úsalas para conservar el solapamiento de un selector de campos anclado cuando se escala la celda.
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -61,7 +61,7 @@ export const RecordActions = () => (
 );
 ```
 
-## Elige un tipo de interacción
+## Elige un tipo de interacción {#choose-an-interaction-type}
 
 Establece `type` en `Dropdown.Root` para que coincida con el contenido de la ventana emergente.
 
@@ -77,7 +77,7 @@ Los selectores permiten acciones de creación y grupos de selección independien
 
 [Select](/es/ui/primitives/input/select) y [Popover](/es/ui/primitives/surfaces/popover) siguen disponibles para la composición directa.
 
-## Anatomía
+## Anatomía {#anatomy}
 
 ```text
 Dropdown.Root
@@ -116,17 +116,17 @@ export const RecordActions = ({ onDuplicate }: { onDuplicate: () => void }) => (
 
 Pasa elementos de activación personalizados mediante `render` para que el activador siga siendo un único elemento interactivo. Los componentes personalizados deben reenviar las props y la ref proporcionadas. `ActionItem` también acepta `render` para enlaces.
 
-## Acciones de elemento
+## Acciones de elemento {#item-actions}
 
 `ActionItem` y `OptionItem` aceptan `actions` para controles finales, como el botón de edición de una pestaña. Úselos solo en páginas `picker` y `panel`: un `menu` solo puede contener elementos de menú, por lo que no puede contener otros controles. Establezca `actionsVisibility="always"` para mantenerlos visibles; el valor predeterminado es `"hover"`. Los controles secundarios se muestran junto al control de fila principal y se activan de forma independiente: no cierran la ventana emergente, así que ciérrela desde el controlador de la acción cuando sea necesario. La prop `render` y la referencia siguen aplicándose al control principal, por lo que también puede servir como asa de arrastre.
 
 Usa `tabIndex={-1}` para una acción secundaria solo con puntero que tenga una alternativa de teclado independiente. La navegación con teclado sigue enfocando y activando el control principal.
 
-## Encabezados
+## Encabezados {#headers}
 
 `Header` organiza una fila en la parte superior de la ventana emergente. Coloca un `Title` en él para nombrar la ventana emergente según el título en lugar del activador. `Close` cierra la ventana emergente del mismo modo que una pulsación fuera de ella. De forma predeterminada, muestra un botón de icono con una X, así que asígnale una `aria-label` o pasa `render` e hijos para otro control. Otros controles, como un botón que vuelve a un paso anterior, pueden estar en la misma fila. Usa `Dropdown.Back` al navegar por el historial de páginas de la raíz.
 
-## Búsqueda y selección
+## Búsqueda y selección {#search-and-selection}
 
 `Search` proporciona la entrada y la navegación hacia las filas de resultados. Pasa `value` y `onValueChange`; calcula u obtén resultados coincidentes en tu aplicación. Renderiza `Loading` mientras haya una solicitud pendiente y `Empty` cuando no coincida ningún resultado. Ambos aceptan texto de estado proporcionado por quien realiza la llamada.
 
@@ -210,7 +210,7 @@ Enter no hace nada para una consulta vacía o que solo contiene espacios en blan
 
 `OptionItem` independiente sigue aceptando `selected` y `onSelect` para quienes gestionan la selección por sí mismos. Las opciones agrupadas derivan la selección del valor del grupo; no dupliques ese estado en la opción. Los grupos de selección personalizados no proporcionan envío de formularios nativo, restablecimiento, validación obligatoria, comportamiento de solo lectura ni integración con Field. Usa [Select](/es/ui/primitives/input/select) cuando se necesiten esos contratos de formularios nativos.
 
-## Cuadrículas de iconos
+## Cuadrículas de iconos {#icon-grids}
 
 <StoryEmbed storyId="ui-components-dropdown--icon-grid-documentation" title="Cuadrícula de iconos con estilo de celda seleccionada" height={360} />
 
@@ -258,13 +258,13 @@ export const IconGrid = () => (
 );
 ```
 
-## Foco del teclado
+## Foco del teclado {#keyboard-focus}
 
 En las páginas `menu` y `picker`, las filas forman un único punto de tabulación. Las teclas de flecha desplazan el foco entre secciones, acciones y opciones, y Inicio y Fin se desplazan a la primera y última filas habilitadas, a menos que el campo de búsqueda tenga el foco. Mover el foco nunca selecciona una opción; Intro o Espacio activa la fila enfocada. Al volver a las filas con Tab, se regresa a la última fila enfocada o a la primera fila habilitada una vez que esa fila ya no existe. La búsqueda, `Back` junto a una búsqueda, los botones de encabezado y otros controles dentro de la ventana emergente conservan sus propios puntos de tabulación.
 
 Tab y Shift+Tab cierran un `menu`, junto con sus menús principales cuando el foco está en un submenú. En un `picker`, Tab recorre los controles de la ventana emergente y la cierra cuando el foco sale de ella. Un `panel` conserva el orden nativo de Tab de sus controles.
 
-## Páginas y submenús
+## Páginas y submenús {#pages-and-submenus}
 
 Usa `Page` para la navegación que reemplaza el contenido de la misma ventana emergente. Envuelve la primera página en `Page id="root"` o elige otra página inicial con `defaultPage`. Establece `page` en una acción para navegar sin cerrar. `Back` vuelve a la página anterior y restaura el foco en la fila que la invocó.
 
@@ -350,13 +350,13 @@ Dropdown.Content
         └── Dropdown.ActionItem
 ```
 
-## Selectores anidados independientes
+## Selectores anidados independientes {#independent-nested-pickers}
 
 Coloca otro `Dropdown.Root` dentro de `Content` cuando un control abre su propio selector, como un selector de dirección de ordenación. Seleccionar una opción interna cierra solo ese selector y restaura el foco en su activador. Escape y las pulsaciones fuera de los elementos cierran una capa cada vez. Usa `Submenu` para comandos que deben cerrar todo el árbol de menús al seleccionarse.
 
 <StoryEmbed storyId="ui-components-dropdown--nested-documentation" title="Selector de ordenación con un selector de dirección anidado" height={420} />
 
-## Paneles y estado controlado
+## Paneles y estado controlado {#panels-and-controlled-state}
 
 Usa `type="panel"` para entradas de formulario. La interacción con las entradas mantiene abierto el panel; una acción de guardar puede cerrarlo. Gestiona `open` y `onOpenChange` cuando otro componente o un atajo necesite abrir el menú desplegable. Mantén ese estado con la funcionalidad que coordina la interacción.
 
@@ -364,7 +364,7 @@ Usa `type="panel"` para entradas de formulario. La interacción con las entradas
 
 Escape cierra la ventana emergente y restaura el foco en su activador. La interacción externa también la cierra, y el clic que la cierra no activa aquello sobre lo que cae. Las teclas pulsadas dentro de la ventana emergente permanecen dentro de ella, excepto los atajos Ctrl o Cmd que el menú desplegable no gestiona, por lo que los atajos de nivel de página siguen funcionando. `Content` acepta opciones de foco y portal de Popover, incluido un destino explícito de devolución del foco para flujos de trabajo de edición.
 
-## Cierre
+## Cierre {#dismissal}
 
 Escape, una pulsación fuera de la ventana emergente y salir de ella con Tab cierran el menú desplegable. Pasa `onEscapeKeyDown` u `onInteractOutside` a `Root` para reaccionar antes de que se cierre, y llama a `event.preventDefault()` para mantenerlo abierto. `event.target` es el elemento pulsado fuera, o `null` cuando el foco se desplaza con Tab, y `event.type` es el tipo de evento DOM que lo desencadenó, como `touchmove` para un deslizamiento fuera del elemento emergente. Una pulsación externa impedida sigue llegando al elemento sobre el que cae.
 
@@ -389,7 +389,7 @@ export const ViewSettings = ({ isEditing }: { isEditing: boolean }) => (
 );
 ```
 
-## Anclaje sin activador
+## Anclaje sin activador {#anchoring-without-a-trigger}
 
 Una raíz puede abrirse sin un `Trigger`, por ejemplo, como un menú contextual. Contrólalo con `open` y `onOpenChange`, y pasa `anchor` a `Content`: un elemento, una ref o un elemento virtual que devuelve un rectángulo en coordenadas del viewport. Asigna a `Content` una `aria-label`, ya que no hay ningún activador que le dé nombre. Al cerrar, el foco vuelve al elemento que estaba enfocado cuando se abrió la ventana emergente.
 
@@ -433,7 +433,7 @@ Hacer clic con el botón derecho en otro lugar mientras el menú está abierto l
 
 Llama a `useDropdownPlacementOrThrow` dentro de `Dropdown.Content` para leer sus valores resueltos de `side` y `align`, incluidos los cambios por colisión. Usa el lado resuelto para colocar la búsqueda y los controles de creación de un selector junto a su activador. Mantén los controles en su orden visual del DOM para que la navegación con teclado siga el diseño. Una búsqueda debajo de los resultados recibe el foco desde `ArrowDown` en el último resultado; `ArrowUp` desde esa búsqueda vuelve al último resultado.
 
-## Etiquetas
+## Etiquetas {#labels}
 
 Cada parte gestiona su texto: proporciona `Search.placeholder` y nombres accesibles nativos, atributos accesibles para `Close` e hijos para `Back`, `Loading` y `Empty`. `Back` usa `Back` de forma predeterminada; los estados de carga y vacío no tienen ningún mensaje integrado. Las partes de elementos aceptan `shortcutJoinLabel` para reemplazar el `then` predeterminado entre pasos de atajos secuenciales. `aria-labelledby` nativo tiene prioridad sobre `aria-label`.
 

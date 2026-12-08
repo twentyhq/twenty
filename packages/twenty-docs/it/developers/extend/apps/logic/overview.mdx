@@ -6,7 +6,7 @@ description: TypeScript lato server che viene eseguito all'interno di Twenty —
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Cosa copre lo strato logico
+## Cosa copre lo strato logico {#what-the-logic-layer-covers}
 
 Il **livello logico** di un'app Twenty è il codice che *viene eseguito* — handler TypeScript lato server che reagiscono a richieste HTTP, pianificazioni cron e modifiche ai record; skill e agenti di AI che vivono all'interno dello spazio di lavoro; connessioni (OAuth o un flusso di accesso personalizzato) che permettono alle tue funzioni di agire per conto dell'utente in servizi di terze parti; e canali di messaggistica che portano una posta in arrivo esterna in Twenty.
 
@@ -26,7 +26,7 @@ Il **livello logico** di un'app Twenty è il codice che *viene eseguito* — han
                                   └────────────────────────────┘
 ```
 
-## In questa sezione
+## In questa sezione {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/it/developers/extend/apps/logic/logic-functions" img="/images/user-guide/halftone/card-page-logic-functions.svg">
@@ -67,7 +67,7 @@ Il **livello logico** di un'app Twenty è il codice che *viene eseguito* — han
   </Card>
 </CardGroup>
 
-## Tipi di trigger in sintesi
+## Tipi di trigger in sintesi {#trigger-types-at-a-glance}
 
 Una funzione logica sceglie uno o più trigger — ogni voce qui sotto è un campo separato su `defineLogicFunction()`:
 

@@ -5,13 +5,13 @@ description: Soldul comun care alimentează fluxurile dvs. de lucru, agenții AI
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Ce sunt creditele?
+## Ce sunt creditele? {#what-are-credits}
 
 Creditele spațiului de lucru reprezintă un singur sold, partajat de întregul spațiu de lucru, care alimentează tot ceea ce rulăm în numele dvs. și are un cost real: **automatizări ale fluxurilor de lucru**, **agenți AI** și **chatul AI**. În loc să jonglați cu cote separate pentru „rulări de automatizare” și „jetoane AI”, aveți un singur sold simplu de urmărit. În planurile Pro și Organization, chatul AI utilizează mai întâi [utilizarea AI personală](#personal-ai-usage) a fiecărui membru.
 
 **1 credit = $1 de utilizare.** Un credit reprezintă doar un dolar de muncă, astfel încât soldul tău este ușor de înțeles — fără unități abstracte de convertit.
 
-## Cât de departe ajunge un credit?
+## Cât de departe ajunge un credit? {#how-far-does-a-credit-go}
 
 Costul variază în funcție de volumul de lucru. Automatizările de zi cu zi și mesajele AI rapide costă o fracțiune foarte mică dintr-un credit; sarcinile mari, cu mai mulți pași, executate de agenți AI costă mai mult. Iată o aproximare:
 
@@ -32,7 +32,7 @@ Pentru majoritatea echipelor, automatizările standard sunt practic gratuite —
 Nu toate aplicațiile percep taxe pentru rulările lor. Call Recorder, Last Contact, Fathom și Granola reacționează la fiecare e-mail, eveniment din calendar și înregistrare importată în spațiul dvs. de lucru, iar Slack rulează pentru fiecare eveniment Slack la care botul său se abonează, astfel încât execuțiile funcțiilor lor logice sunt gratuite. Vi se percep totuși taxe pentru activitatea tarifată în funcție de utilizare pe care o realizează, cum ar fi minutele de apel înregistrate sau creditele AI din spatele răspunsurilor asistentului Slack.
 </Note>
 
-## Cum sunt tarifate rulările funcțiilor logice
+## Cum sunt tarifate rulările funcțiilor logice {#how-logic-function-runs-are-metered}
 
 Tarიფarea funcțiilor logice reflectă AWS Lambda: o taxă fixă per invocare plus o taxă de durată pentru timpul în care codul tău rulează efectiv, facturată pe milisecundă.
 
@@ -43,7 +43,7 @@ O funcție obișnuită care se termină în mai puțin de o secundă costă cel 
 
 Pentru aplicațiile cu [rute de server](/ro/developers/extend/apps/operations/publishing#owner-workspace-costs-and-availability), resolverul rulează folosind soldul spațiului de lucru al proprietarului aplicației. O funcție țintă trimisă către un alt spațiu de lucru este facturată separat acelui spațiu de lucru.
 
-## Cum este contorizată utilizarea AI
+## Cum este contorizată utilizarea AI {#how-ai-usage-is-metered}
 
 Când o acțiune apelează un model AI, măsurăm exact jetoanele utilizate și le tarifăm la **tarifele publicate de furnizorul modelului**, apoi convertim suma respectivă în dolari direct în credite — astfel încât ceea ce cheltuiți să reflecte costul real al execuției, nu un tarif intern majorat. Un mesaj scurt în chat costă o fracțiune de cent. O sarcină de agent mare - să zicem, configurarea a 10 obiecte de spațiu de lucru - face multe apeluri de model peste un context în creștere, astfel încât să poată ajunge la un dolar sau mai mult. Plătiți pentru ceea ce folosiți efectiv, până la nivel de jeton.
 
@@ -63,7 +63,7 @@ Pentru facturare anuală, alocarea acoperă întregul an: 12 credite per utiliza
 
 Aceste credite sunt concepute pentru a acoperi confortabil automatizările de zi cu zi. Un credit acoperă aproximativ 10.000 de pași standard ai fluxurilor de lucru sau sute de mesaje AI rapide, însă câteva sarcini mari ale agenților, cu mai mulți pași, le pot consuma mai repede. Puteți adăuga un pachet de credite în orice moment (vedeți mai jos).
 
-## Utilizare AI personală
+## Utilizare AI personală {#personal-ai-usage}
 
 În planurile Pro și Organization, fiecare membru primește și propria alocare săptămânală de AI. Chatul AI și căutarea web o utilizează înaintea creditelor spațiului de lucru:
 
@@ -76,7 +76,7 @@ O sarcină AI este o solicitare de chat cu modelul implicit; modelele mai inteli
 
 Când un membru nu mai are credite, conversațiile sale continuă folosind creditele spațiului de lucru până la reînnoirea alocării. Pentru a întrerupe conversațiile în schimb, un membru cu permisiunea de setări **Facturare** poate dezactiva **Utilizați creditele spațiului de lucru după ce un membru își atinge limita** în **Setări → Facturare**. Planurile Early nu au utilizare AI personală, astfel încât chatul AI rulează folosind creditele spațiului de lucru.
 
-## Reportare de credite
+## Reportare de credite {#credit-rollover}
 
 Creditele incluse în planurile Pro și Organization sunt cheltuite primele și se reînnoiesc în fiecare perioadă de facturare. Nu se reportează.
 
@@ -85,7 +85,7 @@ Creditele neutilizate dintr-un pachet de credite și creditele incluse în planu
 * **Limită**: Reportarea este limitată la alocarea unei perioade, astfel încât aceste credite nu se cumulează niciodată la mai mult de dublul valorii oferite pentru o perioadă.
 * **Vizibilitate**: Secțiunea **Credite** din **Setări → Facturare** arată ce credite provin din planul dvs. și care provin din pachetul de credite, precum și cât se poate reporta.
 
-## Monitorizare utilizare
+## Monitorizare utilizare {#monitoring-usage}
 
 Urmăriți-vă soldul și destinația acestuia:
 
@@ -95,7 +95,7 @@ Urmăriți-vă soldul și destinația acestuia:
 
 Revizuirea regulată a acestor date face ușoară identificarea din timp a unui flux de lucru intensiv și decizia dacă să îl optimizați sau să suplimentați creditele.
 
-## Aveți nevoie de mai multe credite?
+## Aveți nevoie de mai multe credite? {#need-more-credits}
 
 Dacă rămâneți fără credite sau doriți o rezervă înaintea unui efort mare de automatizare, puteți adăuga un pachet de credite în orice moment. Pachetele costă $1 per credit, de la $20 pe lună, și se reînnoiesc odată cu abonamentul dvs.:
 

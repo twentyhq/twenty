@@ -67,7 +67,7 @@ export class AgentChatChannelService {
     authContext: AgentInboxCallerAuthContext;
     canManageChannels: boolean;
   }): Promise<(FlatAgentChatChannelWithRoleIds & { isAccessible: boolean })[]> {
-    const [channels, roles] = await Promise.all([
+    const [channels, callerRoles] = await Promise.all([
       this.channelMetadataService.findChannels(authContext.workspace.id),
       this.channelAccessService.findCallerRoles(authContext),
     ]);
@@ -75,7 +75,10 @@ export class AgentChatChannelService {
     return channels
       .map((channel) => ({
         ...channel,
-        isAccessible: isAgentChatChannelOpenToRoles({ channel, roles }),
+        isAccessible: isAgentChatChannelOpenToRoles({
+          channel,
+          ...callerRoles,
+        }),
       }))
       .filter(({ isAccessible }) => canManageChannels || isAccessible);
   }
@@ -142,12 +145,12 @@ export class AgentChatChannelService {
   // move to another channel first
   async deleteChannel({
     workspaceId,
-    workspaceMemberId,
+    callerAuthContext,
     channelId,
     destinationChannelId,
   }: {
     workspaceId: string;
-    workspaceMemberId: string;
+    callerAuthContext: AgentInboxCallerAuthContext;
     channelId: string;
     destinationChannelId: string | null;
   }): Promise<void> {
@@ -169,9 +172,8 @@ export class AgentChatChannelService {
     }
 
     if (isDefined(destinationChannelId)) {
-      await this.channelAccessService.assertChannelAccess({
-        workspaceId,
-        workspaceMemberId,
+      await this.channelAccessService.assertCallerChannelAccessOrThrow({
+        authContext: callerAuthContext,
         channelId: destinationChannelId,
       });
     }

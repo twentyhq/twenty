@@ -5,7 +5,7 @@ description: Adăugați intrări personalizate în bara laterală a spațiului d
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Un **element de meniu de navigare** este o intrare în bara laterală din stânga. Folosiți `defineNavigationMenuItem()` pentru a livra linkuri personalizate în bara laterală — de obicei unul pentru fiecare [vizualizare](/ro/developers/extend/apps/layout/views) pe care o livrați — sau pentru a indica către URL-uri externe.
 
@@ -27,7 +27,7 @@ export default defineNavigationMenuItem({
 });
 ```
 
-## Puncte cheie
+## Puncte cheie {#key-points}
 
 * `type` determină la ce face legătura elementul de meniu. Fiecare tip este asociat cu un câmp identificator specific:
 
@@ -54,7 +54,7 @@ export default defineNavigationMenuItem({
 
 * `twenty app pull` scrie elementele meniului de navigare înapoi ca fișiere `defineNavigationMenuItem()`. Un element pe care un membru al spațiului de lucru l-a adăugat la propria bară laterală și unul fixat la o înregistrare aparțin acelui spațiu de lucru, nu aplicației dvs., și sunt raportate în schimb; consultați [ce nu scrie pull](/ro/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
-## Vizibilitate
+## Vizibilitate {#visibility}
 
 Setați `conditionalAvailability` pentru a afișa o intrare numai atunci când o regulă corespunde. Acest element se afișează numai pe desktop:
 

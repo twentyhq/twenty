@@ -5,7 +5,7 @@ description: Definisci funzioni TypeScript lato server con trigger HTTP, cron e 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Le funzioni logiche sono funzioni TypeScript lato server che vengono eseguite sulla piattaforma Twenty. Possono essere attivate da richieste HTTP, pianificazioni cron o eventi del database — e possono anche essere esposte come strumenti per agenti di IA.
 
@@ -1048,7 +1048,7 @@ Il dominio viene confrontato così come è scritto, quindi converti prima l'indi
   **Hook di installazione** — i gestori di pre-installazione, post-installazione, approvazione delle autorizzazioni e disinstallazione — condividono questo runtime, ma sono dichiarati con le proprie funzioni di definizione e non accettano impostazioni dei trigger. Consulta [Hook di installazione](/it/developers/extend/apps/config/install-hooks) per `definePreInstallLogicFunction`, `definePostInstallLogicFunction`, `definePermissionsApprovalLogicFunction` e `defineUninstallLogicFunction`.
 </Note>
 
-## Controllo di integrità.
+## Controllo di integrità. {#health-check}
 
 Dichiara un controllo di integrità con `defineHealthCheck` per segnalare se la tua app è effettivamente in grado di funzionare. Riguarda ciò che solo l'app può sapere: una chiave presente ma revocata, un account con il piano sbagliato, un webhook che non è mai stato registrato. Ciò che Twenty può rilevare autonomamente — una variabile obbligatoria che nessuno ha compilato — è gestito da [`isRequired`](/it/developers/extend/apps/config/application) e non richiede codice.
 
@@ -1142,7 +1142,7 @@ Un controllo del membro viene eseguito quando un membro apre l'app nella propria
 
 Un'app può dichiarare una sola funzione di controllo dell'integrità, in modalità spazio di lavoro o membro. Le dichiarazioni esistenti mantengono il proprio gestore dello spazio di lavoro senza argomenti. La dichiarazione di una seconda funzione causa l'errore della build.
 
-## Crea un'attività della cronologia di eventi
+## Crea un'attività della cronologia di eventi {#create-a-timeline-activity}
 
 Usa `createTimelineActivity()` per pubblicare un evento di dominio esplicito da una funzione logica. Definisci prima l'evento come [tipo di attività della cronologia](/it/developers/extend/apps/data/timeline-activity-types), quindi fai riferimento al tipo e agli oggetti tramite i relativi identificatori universali stabili:
 
@@ -1180,7 +1180,7 @@ await createTimelineActivity({
 
 Il ruolo della funzione logica deve disporre dell'autorizzazione di scrittura sull'oggetto standard `timelineActivity`. Mantieni i tipi di evento espliciti non associati a un'`action`; un tipo associato a un'azione riceve già eventi di audit automatici e altrimenti produrrebbe righe duplicate.
 
-## Client API tipizzati (twenty-client-sdk)
+## Client API tipizzati (twenty-client-sdk) {#typed-api-clients-twenty-client-sdk}
 
 Il pacchetto `twenty-client-sdk` fornisce due client GraphQL tipizzati per interagire con l'API di Twenty dalle tue funzioni logiche e dai componenti front-end.
 
@@ -1359,7 +1359,7 @@ Punti chiave:
 
 </Note>
 
-## Distribuire un cron tra i workspace
+## Distribuire un cron tra i workspace {#spread-a-cron-across-workspaces}
 
 Un pattern cron corrisponde allo stesso minuto in ogni workspace in cui è installata la tua app. Aggiungi `spreadMs` per spostare le esecuzioni di ogni workspace in base al proprio offset:
 

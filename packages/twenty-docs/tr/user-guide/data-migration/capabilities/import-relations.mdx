@@ -3,22 +3,22 @@ title: Nesneler Arasındaki İlişkileri İçe Aktarma
 description: Kayıtlar arasındaki ilişkileri CSV ile içe aktarın.
 ---
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Twenty, CSV içe aktarma sırasında nesneler arasındaki ilişkilerin içe aktarılmasını destekler. Bu, veri geçişinizin bir parçası olarak kayıtları birbirine bağlamanıza olanak tanır (ör. Kişileri Şirketlere iliştirme).
 
 <Note>**Şu anda içe aktarma için desteklenenler**: Her iki tarafta da tek bir nesne türüne işaret eden bire-çok ilişkiler (ör. Kişiler → Şirketler). Birden fazla nesne türüne işaret eden ilişkiler henüz içe/dışa aktarma için desteklenmiyor.</Note>
 
-## Twenty'de İlişkiler Nasıl Çalışır
+## Twenty'de İlişkiler Nasıl Çalışır {#how-relations-work-in-twenty}
 
-### Bire-Çok / Çoktan-Bire
+### Bire-Çok / Çoktan-Bire {#one-to-many-/-many-to-one}
 
 Twenty, bir kaydın birden çok başka kayda bağlandığı standart ilişkileri destekler:
 
 * **Bir Şirket → Birçok Kişi**: Bir şirketin birden fazla çalışanı olabilir, ancak her kişi bir şirkete aittir
 * **Bir Şirket → Birçok Fırsat**: Bir şirketin birden fazla fırsatı olabilir, ancak her fırsat bir şirkete aittir
 
-### Birden Fazla Nesne Türüne İşaret Edebilen İlişkiler
+### Birden Fazla Nesne Türüne İşaret Edebilen İlişkiler {#relations-that-can-point-to-multiple-object-types}
 
 Bazı ilişkiler farklı türdeki nesnelere bağlanabilir. Bu iki şekilde çalışır:
 
@@ -60,7 +60,7 @@ Bu özellik yol haritamızda.
 
 <Note>Çoktan-Çoka ilişkiler 2026 H2 için planlanıyor.</Note>
 
-## İçe Aktarma Sırasında Kayıtları Bağlama
+## İçe Aktarma Sırasında Kayıtları Bağlama {#linking-records-during-import}
 
 <Note>**Hatırlatma**: Yalnızca her iki tarafta da tek bir nesne türüne işaret eden bire-çok ilişkiler içe aktarılabilir (ör. Kişiler → Şirketler). Birden fazla nesne türüne işaret eden ilişkiler (ör. Notlar → Kişiler/Şirketler/Fırsatlar) henüz desteklenmiyor.</Note>
 
@@ -84,7 +84,7 @@ Bu özellik yol haritamızda.
 
 <Warning>Var olmayan bir kayda referans verilirse içe aktarma başarısız olur.</Warning>
 
-### Adım 3: CSV Dosyanızı Hazırlayın
+### Adım 3: CSV Dosyanızı Hazırlayın {#step-3-prepare-your-csv-file}
 
 "Çok" tarafındaki CSV dosyanıza, "bir" tarafındaki kayda referans veren bir sütun ekleyin.
 
@@ -102,7 +102,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * Alan adları için **Alan Adı URL'si**ni (ör. `https://acme.com`) kullanın, Alan Adı Etiketini değil
 * Her ilişki için yalnızca **bir** benzersiz tanımlayıcıyı eşleyin: bu, daha sorunsuz bir içe aktarma sağlar
 
-### Adım 4: İlişki Alanının Mevcut Olduğundan Emin Olun
+### Adım 4: İlişki Alanının Mevcut Olduğundan Emin Olun {#step-4-ensure-the-relation-field-exists}
 
 Dosyanızı yüklemeden önce, nesneleriniz arasında ilişki alanının mevcut olduğundan emin olun.
 
@@ -112,14 +112,14 @@ Eğer mevcut değilse:
 2. Nesnenizi seçin (ör. Kişiler)
 3. Hedef nesneyi işaret eden bir ilişki alanı oluşturun (ör. Şirket)
 
-### Adım 5: İlişkiyi Yükleyin ve Eşleyin
+### Adım 5: İlişkiyi Yükleyin ve Eşleyin {#step-5-upload-and-map-the-relation}
 
 1. CSV dosyanızı içe aktarma arayüzü üzerinden yükleyin
 2. Alan eşleme adımında, ilişki sütununuzu bulun (ör. `companyDomain`)
 3. Bunu ilişki alanına eşleyin (ör. Şirket)
 4. Twenty, her kaydı otomatik olarak eşleşen ana kayda bağlar
 
-### İlişkiler İçin Kullanılabilir Benzersiz Alanlar
+### İlişkiler İçin Kullanılabilir Benzersiz Alanlar {#available-unique-fields-for-relations}
 
 | Nesne                               | Kullanılabilir Benzersiz Alanlar                      |
 | ----------------------------------- | ----------------------------------------------------- |
@@ -134,7 +134,7 @@ Eğer mevcut değilse:
 
 <Note>**Hatırlatma**: Yumuşak silinmiş kayıtlar (Komut Menüsü → Silinen kayıtları görüntüle altında görünür) benzersizlik ölçütlerine dahildir. Silinmiş bir kayıtla aynı benzersiz değere sahip bir kaydı içe aktarırsanız, silinmiş kayıt geri yüklenir. Daha fazla bilgi için [Benzersizlik Kısıtları](/tr/user-guide/data-migration/capabilities/uniqueness-constraints) bölümüne bakın.</Note>
 
-## İçe Aktarma Sırası Kuralı
+## İçe Aktarma Sırası Kuralı {#import-order-rule}
 
 <Warning>
 **Her zaman önce "bir" tarafı içe aktarın!**

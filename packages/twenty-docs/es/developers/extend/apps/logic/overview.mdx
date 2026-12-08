@@ -6,7 +6,7 @@ description: TypeScript del lado del servidor que se ejecuta dentro de Twenty, a
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Qué cubre la capa lógica
+## Qué cubre la capa lógica {#what-the-logic-layer-covers}
 
 La **capa de lógica** de una app de Twenty es el código que *se ejecuta* — controladores de TypeScript del lado del servidor que reaccionan a solicitudes HTTP, programaciones cron y cambios en registros; habilidades y agentes de IA que viven dentro del espacio de trabajo; conexiones (OAuth o un flujo de inicio de sesión personalizado) que permiten que tus funciones actúen en nombre de un usuario en servicios de terceros; y canales de mensajería que integran una bandeja de entrada externa en Twenty.
 
@@ -26,7 +26,7 @@ La **capa de lógica** de una app de Twenty es el código que *se ejecuta* — c
                                   └────────────────────────────┘
 ```
 
-## En esta sección
+## En esta sección {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/es/developers/extend/apps/logic/logic-functions" img="/images/user-guide/halftone/card-page-logic-functions.svg">
@@ -67,7 +67,7 @@ La **capa de lógica** de una app de Twenty es el código que *se ejecuta* — c
   </Card>
 </CardGroup>
 
-## Tipos de disparadores de un vistazo
+## Tipos de disparadores de un vistazo {#trigger-types-at-a-glance}
 
 Una función de lógica selecciona uno o más disparadores: cada entrada a continuación es un campo independiente en `defineLogicFunction()`:
 

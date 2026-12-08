@@ -5,7 +5,7 @@ description: Fırsatlar kapandığında harici araçlarda otomatik olarak fatura
 
 Fırsat verilerini faturalama sisteminize (Stripe, QuickBooks, Xero, vb.) otomatik olarak gönderin bir fırsat kazanıldığında.
 
-## İş Akışı Yapısı
+## İş Akışı Yapısı {#workflow-structure}
 
 1. **Tetikleme**: Kayıt Güncellendi (Fırsat)
 2. **Filtre**: Aşama = Closed Won
@@ -13,13 +13,13 @@ Fırsat verilerini faturalama sisteminize (Stripe, QuickBooks, Xero, vb.) otomat
 4. **Kod** (isteğe bağlı): Yükü biçimlendirin
 5. **HTTP İsteği**: Faturalama sistemine gönderin
 
-## Adım 1: Tetiklemeyi Ayarlayın
+## Adım 1: Tetiklemeyi Ayarlayın {#step-1-set-up-the-trigger}
 
 1. Yeni bir iş akışı oluşturun
 2. **Kayıt Güncellendi** tetikleyicisini seçin
 3. Nesne olarak **Fırsat**'ı seçin
 
-## Adım 2: Closed Won için filtreleyin
+## Adım 2: Closed Won için filtreleyin {#step-2-filter-for-closed-won}
 
 Yalnızca fırsat kazanıldığında devam etmek için bir **Filtre** eylemi ekleyin:
 
@@ -33,7 +33,7 @@ Yalnızca fırsat kazanıldığında devam etmek için bir **Filtre** eylemi ekl
 Tetikleyici, herhangi bir Fırsat güncellemesinde tetiklenir. Filtre, aşama Closed Won olduğunda iş akışının devam etmesini sağlar.
 </Tip>
 
-## Adım 3: Şirket Ayrıntılarını Alın
+## Adım 3: Şirket Ayrıntılarını Alın {#step-3-get-company-details}
 
 Fırsat kaydı, fatura için ihtiyaç duyduğunuz tüm Şirket alanlarını içermeyebilir. Bir **Kayıt Ara** eylemi ekleyin:
 
@@ -44,7 +44,7 @@ Fırsat kaydı, fatura için ihtiyaç duyduğunuz tüm Şirket alanlarını içe
 
 Bu, fatura adresi, vergi kimliği vb. ile birlikte tam Şirket kaydını getirir.
 
-## Adım 4: Yükü Biçimlendirin (İsteğe Bağlı)
+## Adım 4: Yükü Biçimlendirin (İsteğe Bağlı) {#step-4-format-the-payload-optional}
 
 Faturalama sisteminiz belirli bir biçim bekliyorsa bir **Kod** eylemi ekleyin:
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## Adım 5: Faturalama Sistemine Gönderin
+## Adım 5: Faturalama Sistemine Gönderin {#step-5-send-to-invoicing-system}
 
 Bir **HTTP İsteği** eylemi ekleyin:
 
@@ -95,7 +95,7 @@ Bir **HTTP İsteği** eylemi ekleyin:
 | **Başlıklar** | `Authorization: Bearer YOUR_API_KEY`              |
 | **Gövde**     | `{{code.invoice}}` veya alanları doğrudan eşleyin |
 
-### Örnek: Stripe Faturası
+### Örnek: Stripe Faturası {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### Örnek: QuickBooks Faturası
+### Örnek: QuickBooks Faturası {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## Tam İş Akışı Özeti
+## Tam İş Akışı Özeti {#complete-workflow-summary}
 
 | Adım | Eylem                        | Amaç                                          |
 | ---- | ---------------------------- | --------------------------------------------- |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4    | Kod                          | Faturalama API'si için verileri biçimlendirin |
 | 5    | HTTP İsteği                  | Harici sistemde fatura oluşturun              |
 
-## İpuçları
+## İpuçları {#tips}
 
 * **Harici kimlikleri saklayın**: API tarafından döndürülen fatura kimliğini bir **Kayıt Güncelle** eylemi kullanarak Fırsat'a geri kaydedin
 * **Hata işleme**: HTTP isteği başarısız olursa bir bildirim göndermek için bir dal ekleyin
 * **Önce test edin**: Canlıya almadan önce faturalama sisteminizin sandbox/test modunu kullanın
 
-## İlgili
+## İlgili {#related}
 
 * [Twenty'den bir PDF oluşturun](/tr/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — oluşturulan PDF'leri kayıtlara ekleyin
 * [İş Akışı Tetikleyicileri](/tr/user-guide/workflows/capabilities/workflow-triggers)

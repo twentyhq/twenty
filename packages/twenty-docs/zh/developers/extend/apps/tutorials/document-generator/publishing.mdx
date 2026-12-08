@@ -5,7 +5,7 @@ description: 添加市场元数据并发布您的应用。
 
 您的应用正常工作。 最后一步是为市场描述并发布。
 
-## 添加市场元数据
+## 添加市场元数据 {#add-marketplace-metadata}
 
 [应用程序配置](/zh/developers/extend/apps/config/application) 带有显示在市场中的
 身份：作者、类别、标志和支持
@@ -39,7 +39,7 @@ export default defineApplication({
 { "keywords": ["twenty-app"] }
 ```
 
-## 添加相册截图
+## 添加相册截图 {#add-gallery-screenshots}
 
 市场列表用屏幕截图销售自己。 将几个 PNG 放入
 `public/gallery/` 中，并使用 `galleryImages` 来引用它们——它们会按照数组顺序在列表页面上
@@ -67,7 +67,7 @@ export default defineApplication({
 打开时使用值建议和屏幕截图，列出标题功能，
 然后保留折叠下方的构建详细信息。
 
-## 在您发货前检查
+## 在您发货前检查 {#check-before-you-ship}
 
 运行相同的 CI 门：
 
@@ -83,7 +83,7 @@ yarn twenty plan   # preview the metadata diff
 [Testing](/zh/developers/extend/apps/operations/testing) 和
 [同步和恢复](/zh/developers/extend/apps/operations/sync-and-recovery)。
 
-## 发布
+## 发布 {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -104,7 +104,7 @@ yarn twenty dev:catalog-sync -r <remote>
 详细信息和发布检查列表：
 [Publishing](/zh/developers/extend/apps/operations/publishing)。
 
-## 您构建了一个应用 :party_popper：
+## 您构建了一个应用 :party_popper： {#you-built-an-app-}
 
 在六章中，你使用了大部分SDK表面：
 
@@ -117,7 +117,7 @@ yarn twenty dev:catalog-sync -r <remote>
 已完成的应用位于
 [\`软件包/二十个应用/示例/文件生成器'](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator)。
 
-## 下一步
+## 下一步 {#where-to-go-next}
 
 <CardGroup cols={2}>
   <Card title="数据参考" icon="database" href="/zh/developers/extend/apps/data/overview">
