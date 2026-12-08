@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { type AssistantAvatarProps } from 'twenty-ui/components/assistant-avatar';
+import { type AssistantAvatarActivity } from 'twenty-ui/components/assistant-avatar';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatMessageAuthorAvatar } from '@/ai-chat/messages/components/AiChatMessageAuthorAvatar';
@@ -37,7 +37,7 @@ const StyledContent = styled.div`
 type AiChatToolsOnlyTurnProps = {
   message: Pick<ExtendedUIMessage, 'id' | 'role' | 'metadata'>;
   hasTrailingSpace: boolean;
-  avatarActivity?: AssistantAvatarProps['activity'];
+  avatarActivity?: AssistantAvatarActivity;
   children: ReactNode;
 };
 

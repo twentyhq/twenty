@@ -1,4 +1,4 @@
-import { type AssistantAvatarProps } from 'twenty-ui/components/assistant-avatar';
+import { type AssistantAvatarActivity } from 'twenty-ui/components/assistant-avatar';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
@@ -9,7 +9,7 @@ import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type AiChatMessageAuthorAvatarProps = {
   author: AiChatMessageAuthor;
-  activity?: AssistantAvatarProps['activity'];
+  activity?: AssistantAvatarActivity;
 };
 
 export const AiChatMessageAuthorAvatar = ({

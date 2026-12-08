@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import {
   AssistantAvatar,
-  type AssistantAvatarProps,
+  type AssistantAvatarActivity,
   type AssistantAvatarSize,
 } from 'twenty-ui/components/assistant-avatar';
 
@@ -15,7 +15,7 @@ type CoreAgentIconProps = {
   avatarShape?: string | null;
   avatarFace?: string | null;
   size: AssistantAvatarSize;
-  activity?: AssistantAvatarProps['activity'];
+  activity?: AssistantAvatarActivity;
   isIdleOnRowHover?: boolean;
 };
 
