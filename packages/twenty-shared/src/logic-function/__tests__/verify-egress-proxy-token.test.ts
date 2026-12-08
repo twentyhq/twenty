@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/constants/EgressProxyTokenHeader';
+import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/internal/egress-proxy-token-header';
 import { type EgressProxyTokenClaims } from '@/logic-function/egress-proxy-token-claims.type';
 import { importEgressProxyTokenKey } from '@/logic-function/import-egress-proxy-token-key';
 import { signEgressProxyToken } from '@/logic-function/sign-egress-proxy-token';

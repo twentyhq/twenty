@@ -1,1 +1,0 @@
-export const OUTBOUND_HOST_WILDCARD_PREFIX = '*.';

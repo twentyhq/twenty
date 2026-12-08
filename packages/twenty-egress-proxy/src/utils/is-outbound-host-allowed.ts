@@ -1,5 +1,6 @@
-import { OUTBOUND_HOST_WILDCARD_PREFIX } from '@/constants/OutboundHostWildcardPrefix';
-import { normalizeOutboundHost } from '@/utils/url/normalizeOutboundHost';
+import { normalizeOutboundHost } from './normalize-outbound-host';
+
+const WILDCARD_SUBDOMAIN_PREFIX = '*.';
 
 export const isOutboundHostAllowed = ({
   host,
@@ -11,9 +12,9 @@ export const isOutboundHostAllowed = ({
   const normalizedHost = normalizeOutboundHost(host);
 
   return allowedOutboundHosts.some((pattern) =>
-    pattern.startsWith(OUTBOUND_HOST_WILDCARD_PREFIX)
+    pattern.startsWith(WILDCARD_SUBDOMAIN_PREFIX)
       ? normalizedHost.endsWith(
-          pattern.slice(OUTBOUND_HOST_WILDCARD_PREFIX.length - 1),
+          pattern.slice(WILDCARD_SUBDOMAIN_PREFIX.length - 1),
         )
       : normalizedHost === pattern,
   );

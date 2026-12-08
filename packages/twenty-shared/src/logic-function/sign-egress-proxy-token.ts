@@ -1,4 +1,4 @@
-import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/constants/EgressProxyTokenHeader';
+import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/internal/egress-proxy-token-header';
 import { type EgressProxyTokenClaims } from '@/logic-function/egress-proxy-token-claims.type';
 import { base64UrlEncode } from '@/utils/base64UrlEncode';
 

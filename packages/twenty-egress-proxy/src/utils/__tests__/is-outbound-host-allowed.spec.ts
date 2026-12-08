@@ -1,5 +1,7 @@
-import { OUTBOUND_HOST_MATCH_CASES } from '@/testing/constants/OutboundHostMatchCases';
-import { isOutboundHostAllowed } from '@/utils/url/isOutboundHostAllowed';
+import { OUTBOUND_HOST_MATCH_CASES } from 'twenty-shared/testing';
+import { describe, expect, it } from 'vitest';
+
+import { isOutboundHostAllowed } from '../is-outbound-host-allowed';
 
 describe('isOutboundHostAllowed', () => {
   it.each(OUTBOUND_HOST_MATCH_CASES)(

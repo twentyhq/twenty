@@ -1,6 +1,8 @@
 import { isIP } from 'node:net';
 
-import { isDefined, normalizeOutboundHost } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
+
+import { normalizeOutboundHost } from './normalize-outbound-host';
 
 // TLS clients send no server name when connecting to an IP address.
 export const isServerNameAllowed = ({

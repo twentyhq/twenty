@@ -2,12 +2,7 @@ import { STATUS_CODES } from 'node:http';
 import { type Duplex } from 'node:stream';
 
 import { verifyEgressProxyToken } from 'twenty-shared/logic-function';
-import {
-  isDefined,
-  isNonEmptyArray,
-  isOutboundHostAllowed,
-  normalizeOutboundHost,
-} from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
   type EgressProxyCloseReason,
@@ -16,7 +11,9 @@ import {
 } from './types/egress-proxy-log-event.type';
 import { connectUpstream } from './utils/connect-upstream';
 import { getProxyAuthorizationToken } from './utils/get-proxy-authorization-token';
+import { isOutboundHostAllowed } from './utils/is-outbound-host-allowed';
 import { isServerNameAllowed } from './utils/is-server-name-allowed';
+import { normalizeOutboundHost } from './utils/normalize-outbound-host';
 import { parseConnectTarget } from './utils/parse-connect-target';
 import { readClientHello } from './utils/read-client-hello';
 

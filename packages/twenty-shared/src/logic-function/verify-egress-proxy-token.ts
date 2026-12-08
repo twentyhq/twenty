@@ -1,5 +1,5 @@
-import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/constants/EgressProxyTokenHeader';
-import { egressProxyTokenClaimsSchema } from '@/logic-function/egress-proxy-token-claims.schema';
+import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/internal/egress-proxy-token-header';
+import { egressProxyTokenClaimsSchema } from '@/logic-function/internal/egress-proxy-token-claims.schema';
 import { type EgressProxyTokenClaims } from '@/logic-function/egress-proxy-token-claims.type';
 import { isDefined } from '@/utils/validation/isDefined';
 

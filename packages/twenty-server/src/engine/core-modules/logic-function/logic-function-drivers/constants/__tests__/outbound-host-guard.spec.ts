@@ -263,7 +263,7 @@ describe('outbound host guard', () => {
     });
   });
 
-  it('allows the same hosts as the shared isOutboundHostAllowed', async () => {
+  it('allows the same hosts as the egress proxy', async () => {
     await fs.writeFile(
       join(executorDirectory, 'match-cases.mjs'),
       MATCH_CASES_SCENARIO,
