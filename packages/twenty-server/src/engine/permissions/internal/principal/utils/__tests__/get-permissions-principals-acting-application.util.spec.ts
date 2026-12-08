@@ -26,7 +26,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
       }),
     ).toEqual({
       applicationId: APPLICATION_ID,
-      roleId: APPLICATION_ROLE_ID,
+      roleIds: [APPLICATION_ROLE_ID],
     });
   });
 
@@ -48,23 +48,18 @@ describe('getPermissionsPrincipalsActingApplication', () => {
       }),
     ).toEqual({
       applicationId: APPLICATION_ID,
-      roleId: APPLICATION_ROLE_ID,
+      roleIds: [APPLICATION_ROLE_ID],
     });
   });
 
-  it('returns the application a limiting agent acts through', () => {
+  it('ignores an app role the member also holds', () => {
     expect(
       getPermissionsPrincipalsActingApplication({
         principals: {
           mainPrincipal: {
             type: 'workspaceMember',
-            roleIds: ['user-role'],
+            roleIds: [APPLICATION_ROLE_ID],
             workspaceMemberId: 'member-1',
-          },
-          limitingPrincipal: {
-            type: 'agent',
-            roleId: 'agent-role',
-            agentId: 'agent-1',
           },
           applicationPrincipal: {
             type: 'application',
@@ -73,10 +68,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
           },
         },
       }),
-    ).toEqual({
-      applicationId: APPLICATION_ID,
-      roleId: APPLICATION_ROLE_ID,
-    });
+    ).toBeUndefined();
   });
 
   it('ignores the custom app', () => {
@@ -165,7 +157,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
       expect(getPermissionsPrincipalsActingApplication({ principals })).toEqual(
         {
           applicationId: TWENTY_STANDARD_APPLICATION_ID,
-          roleId: 'admin-grant-role-id',
+          roleIds: ['admin-grant-role-id'],
         },
       );
     });

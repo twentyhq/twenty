@@ -38,7 +38,6 @@ export const computePrincipalsRecordsPermissions = ({
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   temporaryChannelWriteAccess?: TemporaryChannelWriteAccess;
 }): RoleRecordsPermissions => {
-  const { mainPrincipal } = principals;
   const actingApplication = getPermissionsPrincipalsActingApplication({
     principals,
   });
@@ -48,7 +47,7 @@ export const computePrincipalsRecordsPermissions = ({
     temporaryChannelWriteAccess,
   )
     ? findTemporaryChannelWriteAccessRoleIds({
-        mainPrincipal,
+        mainPrincipal: principals.mainPrincipal,
         temporaryChannelWriteAccess,
       })
     : [];
@@ -94,17 +93,14 @@ export const computePrincipalsRecordsPermissions = ({
         : roleRecordsPermissions,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-      // A member or agent holding the app's role does not act as the app
-      actingApplicationId:
-        roleId === actingApplication?.roleId &&
-        (isLimitingRole || mainPrincipal.type === 'application')
-          ? actingApplication.applicationId
-          : undefined,
+      actingApplicationId: actingApplication?.roleIds.includes(roleId)
+        ? actingApplication.applicationId
+        : undefined,
     });
   };
 
-  const mainRecordsPermissionsPerRole = mainPrincipal.roleIds.map((roleId) =>
-    restrictToDisabledActions({ roleId, isLimitingRole: false }),
+  const mainRecordsPermissionsPerRole = principals.mainPrincipal.roleIds.map(
+    (roleId) => restrictToDisabledActions({ roleId, isLimitingRole: false }),
   );
   const limitingRecordsPermissionsPerRole =
     getPermissionsPrincipalsLimitingRoleIds(principals).map((roleId) =>
