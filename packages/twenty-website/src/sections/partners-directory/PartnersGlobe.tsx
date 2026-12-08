@@ -70,8 +70,6 @@ const GlobePoint = styled.span`
   pointer-events: auto;
   position: absolute;
   top: 0;
-  /* The featured grow eases on its own property; the lie on the sphere
-     changes every frame, so it never transitions. */
   scale: var(--point-scale, 1);
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg))
     scale(var(--squash, 1), 1) rotate(calc(-1 * var(--tilt, 0deg)));

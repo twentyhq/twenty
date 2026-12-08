@@ -18,8 +18,6 @@ const GlobeBanner = styled.div`
   margin-bottom: calc(-1 * ${spacing(RHYTHM.hero.bottom.base)});
   margin-inline: calc(-1 * ${spacing(GUTTER.base)});
   margin-top: ${HERO_COMPOSITION.ctaToVisualGapPx}px;
-  /* The rings reach up behind the copy; the hero's own clip still cuts the
-     globe at its bottom edge and the sides on narrow screens. */
   overflow: visible;
   position: relative;
 

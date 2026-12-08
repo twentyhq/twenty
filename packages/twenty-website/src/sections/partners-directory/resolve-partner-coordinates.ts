@@ -28,10 +28,15 @@ export const resolvePartnerCoordinates = ({
     .toUpperCase()
     .replace(/[\s-]+/g, '_');
 
-  return (
-    (isDefined(cityKey)
-      ? PARTNER_PLACE_COORDINATES.cities[cityKey]
-      : PARTNER_PLACE_COORDINATES.countries[countryKey]) ??
-    (isDefined(regions[0]) ? (REGION_CENTER[regions[0]] ?? null) : null)
-  );
+  const place = isDefined(cityKey)
+    ? PARTNER_PLACE_COORDINATES.cities[cityKey]
+    : PARTNER_PLACE_COORDINATES.countries[countryKey];
+  if (isDefined(place)) {
+    return place;
+  }
+  if (!isDefined(regions[0])) {
+    return null;
+  }
+
+  return REGION_CENTER[regions[0]] ?? null;
 };
