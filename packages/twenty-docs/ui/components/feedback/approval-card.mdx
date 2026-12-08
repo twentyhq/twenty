@@ -10,7 +10,7 @@ import ApprovalCardReference from '/snippets/ui/generated/components/feedback/ap
 
 ## Overview
 
-`ApprovalCard` is the card the AI chat shows when an action waits for a person's approval. The chat also uses it to ask a question or show a form. It has a header with a title and an optional icon, a content area showing what the person reviews, and a footer with an optional hint and the buttons that answer. Front components that draw a tool's approval card use it so their card matches the built-in ones.
+`ApprovalCard` is the card the AI chat shows when an action waits for a person's approval. The chat also uses it to ask a question or show a form. It has a header with a title, an optional icon and an optional action, a content area showing what the person reviews, and a footer with an optional hint and the buttons that answer. Front components that draw a tool's approval card use it so their card matches the built-in ones.
 
 <StoryEmbed
   storyId="ui-feedback-approvalcard--display"
@@ -56,7 +56,7 @@ That covers most cards. The only other component-specific prop is `contentVarian
 
 ## Header
 
-The header shows `icon` and `title`. A long title wraps instead of being cut, so a question reads in full. `title` takes any node: to show the record an action changes, pass the text and a chip together in a row. Leave both empty for a card without a header.
+The header shows `icon`, `title` and `headerAction` on a gray band. The title stays on one line and is cut with an ellipsis when it is long; for text that can be long, such as a question, pass an [OverflowingTextWithTooltip](/ui/primitives/typography/overflowing-text-with-tooltip) so the full text shows on hover. `title` takes any node: to show the record an action changes, pass the text and a chip together in a row. `headerAction` sits at the end of the header, for a small control such as a pager between several requests. Leave all three empty for a card without a header.
 
 ```tsx
 import { useState } from 'react';
@@ -77,7 +77,7 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
     <ApprovalCard
       title={QUESTIONS[questionIndex]}
       icon={<IconHelpCircle size={16} />}
-      hint={
+      headerAction={
         <CountPager
           aria-label="Questions"
           index={questionIndex}
@@ -102,11 +102,11 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
 
 ## Content
 
-The content sits in a bordered box on the primary background, with inner spacing, by default. Use `contentVariant="list"` for a list that draws its own rows edge to edge inside the box, and `contentVariant="plain"` for content that draws its own surface, such as an email editor. Several plain children are spaced like sections.
+The content sits on the card's primary background, between the header and the footer. `contentVariant` only sets its inner spacing: the regular spacing by default, `contentVariant="list"` a tight one for a list that draws its own rows, and `contentVariant="plain"` a small one for content that brings its own layout, such as an email editor. Content that must reach the card's edges cancels that spacing with a negative margin.
 
 ## Footer
 
-The footer appears only when you pass `hint` or `actions`. `hint` sits at the start of the row: supporting text, the outcome of a decision, or a small control such as the pager above. Name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.
+The footer appears only when you pass `hint` or `actions`. `hint` sits at the start of the row: supporting text or the outcome of a decision. Name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.
 
 In a front component, answer the approval with `useToolCallApproval()` from `twenty-sdk/front-component`. See [logic functions](/developers/extend/apps/logic/logic-functions).
 
