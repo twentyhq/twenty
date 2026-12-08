@@ -60,15 +60,6 @@
   }
 }
 
-.headerAction {
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  height: var(--header-line-height);
-  margin-inline-end: calc(var(--t-spacing-3) / -2);
-  margin-inline-start: auto;
-}
-
 .content {
   box-sizing: border-box;
   display: flex;

@@ -142,9 +142,9 @@ export const AiChatQuestionCard = ({
       }
       icon={<IconHelpCircle size={theme.icon.size.md} />}
       contentVariant="list"
-      headerAction={pager}
       actions={
         <>
+          {pager}
           {isDefined(onSkip) && (
             <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
               {t`Skip`}

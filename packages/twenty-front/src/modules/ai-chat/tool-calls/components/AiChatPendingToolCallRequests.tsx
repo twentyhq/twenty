@@ -121,10 +121,7 @@ export const AiChatPendingToolCallRequests = () => {
                     isActive={isCurrent}
                   />
                 ) : (
-                  <ApprovalCard
-                    contentVariant="plain"
-                    headerAction={currentPager}
-                  >
+                  <ApprovalCard contentVariant="plain" actions={currentPager}>
                     <AiChatPausingToolStatusRenderer
                       toolPart={toolCallRequest.toolPart}
                       isStreaming={false}

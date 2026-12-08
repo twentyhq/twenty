@@ -4,7 +4,6 @@ declare const classNames: {
   readonly header: 'header';
   readonly icon: 'icon';
   readonly title: 'title';
-  readonly headerAction: 'headerAction';
   readonly content: 'content';
   readonly contentList: 'contentList';
   readonly contentPlain: 'contentPlain';

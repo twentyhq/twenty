@@ -9,7 +9,6 @@ export type ApprovalCardProps = Omit<
 > & {
   title?: ReactNode;
   icon?: ReactNode;
-  headerAction?: ReactNode;
   contentVariant?: ApprovalCardContentVariant;
   hint?: ReactNode;
   actions?: ReactNode;

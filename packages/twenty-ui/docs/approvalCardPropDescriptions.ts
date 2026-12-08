@@ -4,13 +4,11 @@ import { type ApprovalCard } from '../src/components/feedback/ApprovalCard/Appro
 
 export const APPROVAL_CARD_PROP_DESCRIPTIONS = {
   title:
-    'What the card asks about. It stays on one line and is cut with an ellipsis when it is long, and can hold other nodes, such as a record chip. Leave it, icon and headerAction empty for a card without a header.',
+    'What the card asks about. It stays on one line and is cut with an ellipsis when it is long, and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header.',
   icon: 'Optional decorative icon node shown before the title.',
-  headerAction:
-    'Optional node at the end of the header, such as a pager between several requests.',
   contentVariant:
     "How much inner spacing the content gets on the card's primary background: 'boxed' the regular spacing, 'list' a tight spacing for lists that draw their own rows, 'plain' a small spacing for content that brings its own layout. Defaults to 'boxed'.",
-  hint: 'Optional node at the start of the footer, such as supporting text, the outcome of a decision or a pager.',
+  hint: 'Optional node at the start of the footer, such as supporting text or the outcome of a decision.',
   actions:
     'Footer controls that answer the request, usually small Buttons with the primary action last. Omit them and hint for a card without a footer.',
   children: 'What the person reviews or fills in before answering.',

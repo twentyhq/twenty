@@ -120,22 +120,20 @@ export const AiChatApprovalReviewDeck = ({
               {activeCard.titleAccessory}
             </StyledTitleContent>
           }
-          headerAction={
-            cards.length > 1 ? (
-              <CountPager
-                index={activeIndex}
-                count={cards.length}
-                disabled={disabled}
-                onIndexChange={onActiveIndexChange}
-                positionText={`${activeIndex + 1}/${cards.length}`}
-                previousLabel={previousLabel ?? t`Previous approval`}
-                nextLabel={nextLabel ?? t`Next approval`}
-              />
-            ) : undefined
-          }
           hint={hint}
           actions={
             <StyledActions>
+              {cards.length > 1 && (
+                <CountPager
+                  index={activeIndex}
+                  count={cards.length}
+                  disabled={disabled}
+                  onIndexChange={onActiveIndexChange}
+                  positionText={`${activeIndex + 1}/${cards.length}`}
+                  previousLabel={previousLabel ?? t`Previous approval`}
+                  nextLabel={nextLabel ?? t`Next approval`}
+                />
+              )}
               <Button
                 size="sm"
                 variant="outline"

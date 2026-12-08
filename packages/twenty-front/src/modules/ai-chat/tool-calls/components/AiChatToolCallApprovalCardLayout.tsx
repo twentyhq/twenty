@@ -61,11 +61,15 @@ export const AiChatToolCallApprovalCardLayout = ({
         </StyledTitleContent>
       }
       icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
-      headerAction={pager}
       hint={
         isDefined(hint) ? <TextWithChatReferences text={hint} /> : undefined
       }
-      actions={actions}
+      actions={
+        <>
+          {pager}
+          {actions}
+        </>
+      }
       contentVariant={isContentBoxed ? 'boxed' : 'plain'}
       onFocus={handleFieldFocus}
       onBlur={handleFieldBlur}

@@ -206,8 +206,6 @@ export const AiChatToolCallApprovalArgumentsCard = ({
 
   return (
     <AiChatToolCallApprovalFrontComponent
-      title={proposal.toolLabel}
-      Icon={TitleIcon}
       frontComponentId={toolFrontComponentId}
       toolCall={{
         toolCallId,

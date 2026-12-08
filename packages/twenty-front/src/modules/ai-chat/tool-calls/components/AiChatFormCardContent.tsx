@@ -64,7 +64,6 @@ export const AiChatFormCardContent = ({
         />
       }
       icon={<IconForms size={theme.icon.size.md} />}
-      headerAction={pager}
       hint={
         prefilledCount > 0
           ? t`${prefilledCount} of ${fieldCount} fields prefilled`
@@ -72,6 +71,7 @@ export const AiChatFormCardContent = ({
       }
       actions={
         <>
+          {pager}
           {isDefined(onSkip) && (
             <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
               {t`Skip`}
