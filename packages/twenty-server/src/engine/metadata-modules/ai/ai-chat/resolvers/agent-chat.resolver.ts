@@ -21,7 +21,6 @@ import { AgentChatThreadDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/
 import { FileAttachmentInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/file-attachment.input';
 import { AiSystemPromptPreviewDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/ai-system-prompt-preview.dto';
 import { SendChatMessageResultDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-chat-message-result.dto';
-import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
 import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
 import { AgentChatStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-streaming.service';
 import { AgentChatTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-turn-preflight.service';
@@ -74,7 +73,6 @@ export class AgentChatResolver {
     private readonly threadLifecycleService: AgentChatThreadLifecycleService,
     private readonly memberMessageSenderService: AgentChatMemberMessageSenderService,
     private readonly directMessageIdentityService: AgentChatDirectMessageIdentityService,
-    private readonly channelAccessService: AgentChatChannelAccessService,
   ) {}
 
   @Query(() => AgentChatThreadDTO)
@@ -112,17 +110,11 @@ export class AgentChatResolver {
     @Args('channelId', { type: () => UUIDScalarType, nullable: true })
     channelId?: string | null,
   ) {
-    if (isDefined(channelId)) {
-      await this.channelAccessService.assertCallerChannelAccessOrThrow({
-        authContext: getAgentInboxCallerAuthContextOrThrow(),
-        channelId,
-      });
-    }
-
     return this.threadService.createThread({
       workspaceMemberId,
       workspaceId: workspace.id,
       channelId: channelId ?? undefined,
+      callerAuthContext: getAgentInboxCallerAuthContextOrThrow(),
     });
   }
 
@@ -165,15 +157,9 @@ export class AgentChatResolver {
     @Args('quotedMessageId', { type: () => UUIDScalarType, nullable: true })
     quotedMessageId?: string | null,
   ): Promise<SendChatMessageResultDTO> {
-    if (isDefined(channelId)) {
-      await this.channelAccessService.assertCallerChannelAccessOrThrow({
-        authContext: getAgentInboxCallerAuthContextOrThrow(),
-        channelId,
-      });
-    }
-
     const result = await this.memberMessageSenderService.sendMemberMessage({
       actor: { workspaceId: workspace.id, workspaceMemberId, userWorkspaceId },
+      callerAuthContext: getAgentInboxCallerAuthContextOrThrow(),
       target: { threadId, channelId },
       message: {
         id: messageId,
