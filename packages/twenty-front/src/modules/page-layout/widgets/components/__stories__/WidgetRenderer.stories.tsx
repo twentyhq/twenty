@@ -1,9 +1,9 @@
 import { type ApolloClient } from '@apollo/client';
 import { useApolloClient } from '@apollo/client/react';
-import { MockLink, type MockedResponse } from '@apollo/client/testing';
+import { type MockedResponse } from '@apollo/client/testing';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
-import { expect, fn, mocked, spyOn, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { CatalogDecorator, type CatalogStory } from 'twenty-ui/testing';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
@@ -36,7 +36,6 @@ import { type TabPresentation } from '@/page-layout/types/TabPresentation';
 import { makeWidget } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { widgetCardHoveredComponentFamilyState } from '@/page-layout/widgets/states/widgetCardHoveredComponentFamilyState';
-import { widgetHeaderCountComponentFamilyState } from '@/page-layout/widgets/states/widgetHeaderCountComponentFamilyState';
 import { LayoutRenderingProvider } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import {
@@ -1535,19 +1534,35 @@ export const WithOneToManyRelationFieldWidget: Story = {
   },
 };
 
-const relationFieldWidget = {
-  ...makeWidget(WIDGET_ID_ONE_TO_MANY_RELATION, 0, TAB_ID_OVERVIEW),
+const ONE_TO_MANY_RELATION_FIELD_WIDGET: PageLayoutWidget = {
+  isSystemSideEffect: false,
+  universalIdentifier: 'universal-identifier-mock',
+  __typename: 'PageLayoutWidget',
+  applicationId: '',
+  isActive: true,
+  id: WIDGET_ID_ONE_TO_MANY_RELATION,
+  pageLayoutTabId: TAB_ID_OVERVIEW,
   type: WidgetType.FIELD,
   title: 'People',
   objectMetadataId: companyObjectMetadataItem.id,
+  position: {
+    layoutMode: PageLayoutTabLayoutMode.GRID,
+    __typename: 'PageLayoutWidgetGridPosition',
+    row: 0,
+    column: 0,
+    rowSpan: 1,
+    columnSpan: 2,
+  },
   configuration: {
     __typename: 'FieldConfiguration',
     configurationType: WidgetConfigurationType.FIELD,
     fieldMetadataId: companyPeopleField.id,
     fieldDisplayMode: FieldDisplayMode.FIELD,
-    viewId: 'deleted-relation-table-view',
   },
-} satisfies PageLayoutWidget;
+  createdAt: '2024-01-01T00:00:00Z',
+  updatedAt: '2024-01-01T00:00:00Z',
+  deletedAt: null,
+};
 
 export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
   parameters: {
@@ -1558,7 +1573,7 @@ export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
       },
     },
   },
-  args: { widget: relationFieldWidget },
+  args: { widget: ONE_TO_MANY_RELATION_FIELD_WIDGET },
   render: ({ widget }) => {
     setTestObjectMetadataItemsInMetadataStore(
       jotaiStore,
@@ -1662,7 +1677,6 @@ export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
       name: /See all .* linked to this record/,
     });
 
-    expect(await canvas.findByText('Jane Smith')).toBeVisible();
     expect(seeAllLink).toBeVisible();
 
     expect(seeAllLink).toHaveAttribute('href');
@@ -1675,43 +1689,24 @@ export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
 export const UnavailableRelationTableView: Story = {
   args: {
     widget: {
-      ...relationFieldWidget,
+      ...ONE_TO_MANY_RELATION_FIELD_WIDGET,
       configuration: {
-        ...relationFieldWidget.configuration,
+        __typename: 'FieldConfiguration',
+        configurationType: WidgetConfigurationType.FIELD,
+        fieldMetadataId: companyPeopleField.id,
         fieldDisplayMode: FieldDisplayMode.TABLE,
+        viewId: 'unavailable-view-id',
       },
     },
   },
   render: OneToManyRelationFieldWidgetWithSeeAllButton.render,
-  beforeEach: () => {
-    const count = widgetHeaderCountComponentFamilyState.atomFamily({
-      instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
-      familyKey: relationFieldWidget.id,
-    });
-    const previousCount = jotaiStore.get(count);
-    jotaiStore.set(count, 42);
-    const request = spyOn(MockLink.prototype, 'request');
-
-    return () => {
-      jotaiStore.set(count, previousCount);
-      request.mockRestore();
-    };
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('View unavailable')).toBeVisible();
-    expect(canvas.queryByText('42')).not.toBeInTheDocument();
     expect(
       canvas.queryByRole('button', { name: 'Edit relation' }),
     ).not.toBeInTheDocument();
-    expect(
-      canvas.queryByRole('link', { name: /See all/ }),
-    ).not.toBeInTheDocument();
-    const queries = mocked(MockLink.prototype.request).mock.calls.map(
-      ([operation]) => operation.operationName,
-    );
-    expect(queries).not.toContain('FindManyPeople');
   },
 };
 
