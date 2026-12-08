@@ -1,10 +1,8 @@
-import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { findAllOthersMorphRelationFlatFieldMetadatasOrThrow } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-all-others-morph-relation-flat-field-metadatas-or-throw.util';
-import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
 export type InverseRelationField = {
@@ -38,29 +36,14 @@ export const findInverseRelationFieldsToMirrorFieldPermission = ({
   flatObjectMetadata: Pick<FlatObjectMetadata, 'fieldIds'>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }): InverseRelationField[] => {
-  if (
-    isFlatFieldMetadataOfType(flatFieldMetadata, FieldMetadataType.RELATION)
-  ) {
-    return getInverseRelationFields(flatFieldMetadata);
-  }
-
-  if (
-    !isFlatFieldMetadataOfType(
-      flatFieldMetadata,
-      FieldMetadataType.MORPH_RELATION,
-    )
-  ) {
-    return [];
-  }
-
-  if (!isMorphRelationHead(flatFieldMetadata)) {
-    return getInverseRelationFields(flatFieldMetadata);
-  }
-
   // A head has no inverse of its own: its permission restricts every target column
-  return findAllOthersMorphRelationFlatFieldMetadatasOrThrow({
-    flatFieldMetadata,
-    flatObjectMetadata,
-    flatFieldMetadataMaps,
-  }).flatMap(getInverseRelationFields);
+  const sourceFlatFieldMetadatas = isMorphRelationHead(flatFieldMetadata)
+    ? findAllOthersMorphRelationFlatFieldMetadatasOrThrow({
+        flatFieldMetadata,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+      })
+    : [flatFieldMetadata];
+
+  return sourceFlatFieldMetadatas.flatMap(getInverseRelationFields);
 };
