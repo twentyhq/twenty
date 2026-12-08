@@ -102,4 +102,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Metadata sharing`,
     description: msg`Let creators share their private workflows with other members.`,
   },
+  [FeatureFlagKey.IS_INBOX_VIEWS_ENABLED]: {
+    label: msg`Inbox views`,
+    description: msg`Read the inbox view counts from the inbox thread views instead of the built-in summaries. Requires the inbox.`,
+  },
 };

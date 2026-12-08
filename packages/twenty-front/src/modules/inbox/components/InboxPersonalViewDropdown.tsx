@@ -9,7 +9,7 @@ import { InboxFilterDropdown } from '@/inbox/components/InboxFilterDropdown';
 import { INBOX_OPEN_THREAD_PRESET_FILTERS } from '@/inbox/constants/InboxOpenThreadPresetFilters';
 import { INBOX_THREAD_PRESET_FILTER_ICONS } from '@/inbox/constants/InboxThreadPresetFilterIcons';
 import { INBOX_THREAD_PRESET_FILTER_LABELS } from '@/inbox/constants/InboxThreadPresetFilterLabels';
-import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
+import { useInboxTriageCounts } from '@/inbox/hooks/useInboxTriageCounts';
 import { useOpenInboxPresetFilter } from '@/inbox/hooks/useOpenInboxPresetFilter';
 import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelectedThreadListSourceState';
 import { isInboxOpenThreadPresetFilter } from '@/inbox/utils/isInboxOpenThreadPresetFilter';
@@ -24,7 +24,7 @@ export const InboxPersonalViewDropdown = () => {
     inboxSelectedThreadListSource.type === 'presetFilter'
       ? inboxSelectedThreadListSource.presetFilter
       : undefined;
-  const { triageCounts } = useInboxAttention();
+  const triageCounts = useInboxTriageCounts();
   const { openInboxPresetFilter } = useOpenInboxPresetFilter();
   const countByPresetFilter: Partial<
     Record<AgentChatThreadPresetFilter, number>

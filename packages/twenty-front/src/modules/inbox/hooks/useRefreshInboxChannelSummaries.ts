@@ -3,15 +3,30 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
+import { useRefreshInboxThreadViewCounts } from '@/inbox/hooks/useRefreshInboxThreadViewCounts';
 import { inboxChannelSummariesState } from '@/inbox/states/inboxChannelSummariesState';
-import { GetAgentChatChannelSummariesDocument } from '~/generated-metadata/graphql';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import {
+  FeatureFlagKey,
+  GetAgentChatChannelSummariesDocument,
+} from '~/generated-metadata/graphql';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const useRefreshInboxChannelSummaries = () => {
   const apolloClient = useApolloClient();
   const store = useStore();
+  const isInboxViewsEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_INBOX_VIEWS_ENABLED,
+  );
+  const { refreshInboxThreadViewCounts } = useRefreshInboxThreadViewCounts();
 
   const refreshInboxChannelSummaries = useCallback(async () => {
+    if (isInboxViewsEnabled) {
+      await refreshInboxThreadViewCounts();
+
+      return;
+    }
+
     const summaries = (
       await apolloClient
         .query({
@@ -37,7 +52,7 @@ export const useRefreshInboxChannelSummaries = () => {
     ) {
       store.set(inboxChannelSummariesState.atom, summariesByChannelId);
     }
-  }, [apolloClient, store]);
+  }, [apolloClient, isInboxViewsEnabled, refreshInboxThreadViewCounts, store]);
 
   return { refreshInboxChannelSummaries };
 };

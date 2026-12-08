@@ -2,6 +2,7 @@ import { isImpersonatingState } from '@/auth/states/isImpersonatingState';
 import { InboxAppBadgeEffect } from '@/inbox/components/InboxAppBadgeEffect';
 import { InboxChannelSyncEffect } from '@/inbox/components/InboxChannelSyncEffect';
 import { InboxThreadSyncEffect } from '@/inbox/components/InboxThreadSyncEffect';
+import { InboxThreadViewCountsSyncEffect } from '@/inbox/components/InboxThreadViewCountsSyncEffect';
 import { useIsInboxWebPushEnabled } from '@/inbox/hooks/useIsInboxWebPushEnabled';
 import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNavigationDrawerTab';
 import { useHasNavigationMenuDirectMessagesSection } from '@/navigation-menu-item/display/hooks/useHasNavigationMenuDirectMessagesSection';
@@ -22,6 +23,9 @@ export const InboxEffects = () => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
+  const isInboxViewsEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_INBOX_VIEWS_ENABLED,
+  );
   const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
   const isImpersonating = useAtomStateValue(isImpersonatingState);
   const isInboxTabActive =
@@ -34,6 +38,9 @@ export const InboxEffects = () => {
     <>
       <InboxThreadSyncEffect />
       <InboxChannelSyncEffect />
+      {isInboxAvailable && isInboxViewsEnabled && (
+        <InboxThreadViewCountsSyncEffect />
+      )}
       {isInboxAvailable && !isImpersonating && <TabPresenceEffect />}
       {isInboxAvailable && (isInboxTabActive || hasDirectMessagesSection) && (
         <OnlineWorkspaceMemberIdsEffect />
