@@ -19,10 +19,10 @@ const closeDateField = getMockFieldMetadataItemOrThrow({
   fieldName: 'closeDate',
 });
 
-const closeDateAfterDecemberFirst = {
+const closeDateAfterDecemberFifteenth = {
   fieldMetadataId: closeDateField.id,
   operand: ViewFilterOperand.IS_AFTER,
-  value: '2026-11-30T18:30:00Z',
+  value: '2026-12-14T18:30:00Z',
 };
 
 const getRecordListParams = ({
@@ -35,7 +35,7 @@ const getRecordListParams = ({
   buildChartDrilldownQueryParams({
     objectMetadataItem: opportunity,
     configuration,
-    dashboardRecordFilters: [closeDateAfterDecemberFirst],
+    dashboardRecordFilters: [closeDateAfterDecemberFifteenth],
     clickedData: { primaryBucketRawValue },
     timezone: 'Asia/Kolkata',
     firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
@@ -51,13 +51,17 @@ describe('buildChartDrilldownQueryParams', () => {
       primaryBucketRawValue: 'NEW',
     });
 
-    expect(params.get('filter[closeDate][IS_AFTER]')).toBe(
-      '2026-11-30T18:30:00Z',
-    );
-    expect(params.get('filter[stage][IS]')).toContain('NEW');
+    expect(Object.fromEntries(params)).toEqual({
+      'filterGroup[operator]': 'AND',
+      'filterGroup[filters][0][field]': 'closeDate',
+      'filterGroup[filters][0][op]': 'IS_AFTER',
+      'filterGroup[filters][0][value]': '2026-12-14T18:30:00Z',
+      'filter[stage][IS]': '["NEW"]',
+      'sort[stage]': 'ASC',
+    });
   });
 
-  it('keeps the dashboard date when the chart filter is a filter group', () => {
+  it('adds the dashboard date to the chart filter group', () => {
     const params = getRecordListParams({
       configuration: {
         ...TEST_BAR_CHART_CONFIGURATION,
@@ -83,26 +87,74 @@ describe('buildChartDrilldownQueryParams', () => {
       primaryBucketRawValue: 'NEW',
     });
 
-    expect(params.get('filterGroup[filters][0][field]')).toBe('stage');
-    expect(params.get('filter[closeDate][IS_AFTER]')).toBe(
-      '2026-11-30T18:30:00Z',
-    );
+    expect(Object.fromEntries(params)).toEqual({
+      'filterGroup[operator]': 'AND',
+      'filterGroup[filters][0][field]': 'stage',
+      'filterGroup[filters][0][op]': 'IS_NOT_EMPTY',
+      'filterGroup[filters][0][value]': '',
+      'filterGroup[filters][1][field]': 'closeDate',
+      'filterGroup[filters][1][op]': 'IS_AFTER',
+      'filterGroup[filters][1][value]': '2026-12-14T18:30:00Z',
+      'filter[stage][IS]': '["NEW"]',
+      'sort[stage]': 'ASC',
+    });
   });
 
-  it('opens the clicked month when it starts after the dashboard date', () => {
+  it('keeps the dashboard date when it falls inside the clicked month', () => {
     const params = getRecordListParams({
       configuration: {
         ...TEST_BAR_CHART_CONFIGURATION,
         primaryAxisGroupByFieldMetadataId: closeDateField.id,
         primaryAxisDateGranularity: ObjectRecordGroupByDateGranularity.MONTH,
       },
-      primaryBucketRawValue: '2027-02-01T00:00:00+05:30',
+      primaryBucketRawValue: '2026-12-01',
     });
 
     expect(Object.fromEntries(params)).toEqual({
-      'filter[closeDate][IS_AFTER]': '2027-01-01T00:00:00+05:30',
-      'filter[closeDate][IS_BEFORE]': '2027-02-01T00:00:00+05:30',
+      'filterGroup[operator]': 'AND',
+      'filterGroup[filters][0][field]': 'closeDate',
+      'filterGroup[filters][0][op]': 'IS_AFTER',
+      'filterGroup[filters][0][value]': '2026-12-14T18:30:00Z',
+      'filter[closeDate][IS_AFTER]': '2026-12-01T00:00:00+05:30',
+      'filter[closeDate][IS_BEFORE]': '2027-01-01T00:00:00+05:30',
       'sort[closeDate]': 'ASC',
     });
+  });
+
+  it('keeps the dashboard date next to a chart filter group it cannot join', () => {
+    const params = getRecordListParams({
+      configuration: {
+        ...TEST_BAR_CHART_CONFIGURATION,
+        primaryAxisGroupByFieldMetadataId: stageField.id,
+        filter: {
+          recordFilterGroups: [
+            {
+              id: 'root-group',
+              logicalOperator: RecordFilterGroupLogicalOperator.OR,
+            },
+            {
+              id: 'child-group',
+              logicalOperator: RecordFilterGroupLogicalOperator.AND,
+              parentRecordFilterGroupId: 'root-group',
+            },
+          ],
+          recordFilters: [
+            {
+              id: 'stage-filter',
+              fieldMetadataId: stageField.id,
+              operand: ViewFilterOperand.IS_NOT_EMPTY,
+              value: '',
+              recordFilterGroupId: 'child-group',
+            },
+          ],
+        },
+      },
+      primaryBucketRawValue: 'NEW',
+    });
+
+    expect(params.get('filterGroup[operator]')).toBe('OR');
+    expect(params.get('filter[closeDate][IS_AFTER]')).toBe(
+      '2026-12-14T18:30:00Z',
+    );
   });
 });
