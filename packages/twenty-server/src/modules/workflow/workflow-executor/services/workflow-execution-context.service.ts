@@ -60,17 +60,12 @@ export class WorkflowExecutionContextService {
     workflowRun: WorkflowRunWorkspaceEntity;
     workspaceId: string;
   }): Promise<WorkflowExecutionContext | null> {
-    const [workspace, { flatWorkflowMaps }] = await Promise.all([
+    const [workspace, { workflow }] = await Promise.all([
       this.findWorkspaceOrThrow(workspaceId),
-      this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatWorkflowMaps',
-      ]),
+      this.getRunWorkflowCachesOrThrow({ workflowRun, workspaceId }),
     ]);
 
-    if (
-      this.getRunWorkflowOrThrow({ workflowRun, flatWorkflowMaps })
-        .applicationId === workspace.workspaceCustomApplicationId
-    ) {
+    if (workflow.applicationId === workspace.workspaceCustomApplicationId) {
       return null;
     }
 
@@ -111,20 +106,11 @@ export class WorkflowExecutionContextService {
     workflowRun: WorkflowRunWorkspaceEntity,
     workspace: FlatWorkspace,
   ): Promise<WorkflowExecutionContext> {
-    const {
-      flatApplicationMaps,
-      flatWorkflowMaps,
-      flatRoleTargetByApplicationIdMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspace.id, [
-      'flatApplicationMaps',
-      'flatWorkflowMaps',
-      'flatRoleTargetByApplicationIdMaps',
-    ]);
-
-    const workflow = this.getRunWorkflowOrThrow({
-      workflowRun,
-      flatWorkflowMaps,
-    });
+    const { workflow, flatApplicationMaps, flatRoleTargetByApplicationIdMaps } =
+      await this.getRunWorkflowCachesOrThrow({
+        workflowRun,
+        workspaceId: workspace.id,
+      });
 
     const application = resolveWorkflowRunApplicationOrThrow({
       applicationId: workflow.applicationId,
@@ -170,28 +156,76 @@ export class WorkflowExecutionContextService {
     };
   }
 
-  private getRunWorkflowOrThrow({
+  private async getRunWorkflowCachesOrThrow({
     workflowRun,
-    flatWorkflowMaps,
+    workspaceId,
   }: {
     workflowRun: Pick<WorkflowRunWorkspaceEntity, 'coreWorkflowId'>;
-    flatWorkflowMaps: FlatEntityMaps<FlatWorkflow>;
-  }): FlatWorkflow {
-    const workflow = isDefined(workflowRun.coreWorkflowId)
-      ? findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: workflowRun.coreWorkflowId,
-          flatEntityMaps: flatWorkflowMaps,
-        })
-      : undefined;
+    workspaceId: string;
+  }) {
+    const caches = await this.getRunWorkflowCaches({
+      workspaceId,
+      checkFreshness: false,
+    });
+    const workflow = this.findRunWorkflow({
+      workflowRun,
+      flatWorkflowMaps: caches.flatWorkflowMaps,
+    });
 
-    if (!isDefined(workflow)) {
+    if (isDefined(workflow)) {
+      return { ...caches, workflow };
+    }
+
+    const freshCaches = await this.getRunWorkflowCaches({
+      workspaceId,
+      checkFreshness: true,
+    });
+    const freshWorkflow = this.findRunWorkflow({
+      workflowRun,
+      flatWorkflowMaps: freshCaches.flatWorkflowMaps,
+    });
+
+    if (!isDefined(freshWorkflow)) {
       throw new WorkflowStepExecutorException(
         'The workflow of this run no longer exists',
         WorkflowStepExecutorExceptionCode.FORBIDDEN,
       );
     }
 
-    return workflow;
+    return { ...freshCaches, workflow: freshWorkflow };
+  }
+
+  private getRunWorkflowCaches({
+    workspaceId,
+    checkFreshness,
+  }: {
+    workspaceId: string;
+    checkFreshness: boolean;
+  }) {
+    return this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      [
+        'flatApplicationMaps',
+        'flatWorkflowMaps',
+        'flatRoleTargetByApplicationIdMaps',
+      ],
+      { checkFreshness },
+    );
+  }
+
+  private findRunWorkflow({
+    workflowRun,
+    flatWorkflowMaps,
+  }: {
+    workflowRun: Pick<WorkflowRunWorkspaceEntity, 'coreWorkflowId'>;
+    flatWorkflowMaps: FlatEntityMaps<FlatWorkflow>;
+  }): FlatWorkflow | undefined {
+    return isDefined(workflowRun.coreWorkflowId)
+      ? findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: workflowRun.coreWorkflowId,
+          flatEntityMaps: flatWorkflowMaps,
+        })
+      : undefined;
   }
 
   private async buildMemberAuthContext({
