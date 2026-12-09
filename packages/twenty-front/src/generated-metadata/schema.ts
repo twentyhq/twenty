@@ -6422,6 +6422,7 @@ export type PieChartConfiguration = {
   configurationType: WidgetConfigurationType;
   dateGranularity?: Maybe<ObjectRecordGroupByDateGranularity>;
   description?: Maybe<Scalars['String']['output']>;
+  displayCategoryLabel?: Maybe<Scalars['Boolean']['output']>;
   displayDataLabel?: Maybe<Scalars['Boolean']['output']>;
   displayLegend?: Maybe<Scalars['Boolean']['output']>;
   filter?: Maybe<Scalars['JSON']['output']>;

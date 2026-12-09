@@ -28,10 +28,13 @@ const enrichedData: PieChartEnrichedData[] = [
   { key: 'Lost', value: 10, percentage: 25, colorScheme },
 ];
 
-const createDatum = (
-  key: string,
-  value: number,
-): ComputedDatum<PieChartDataItemWithColor> => ({
+const createDatum = ({
+  key,
+  value,
+}: {
+  key: string;
+  value: number;
+}): ComputedDatum<PieChartDataItemWithColor> => ({
   id: `chart:${key}`,
   label: key,
   hidden: false,
@@ -58,7 +61,7 @@ describe('getPieChartArcLinkLabel', () => {
   it('shows the category alone', () => {
     expect(
       getPieChartArcLinkLabel({
-        datum: createDatum('Won', 30),
+        datum: createDatum({ key: 'Won', value: 30 }),
         enrichedData,
         formatValue,
         showCategoryLabels: true,
@@ -70,7 +73,7 @@ describe('getPieChartArcLinkLabel', () => {
   it('shows the value and share alone', () => {
     expect(
       getPieChartArcLinkLabel({
-        datum: createDatum('Won', 30),
+        datum: createDatum({ key: 'Won', value: 30 }),
         enrichedData,
         formatValue,
         showCategoryLabels: false,
@@ -82,7 +85,7 @@ describe('getPieChartArcLinkLabel', () => {
   it('joins the category and the value when both are shown', () => {
     expect(
       getPieChartArcLinkLabel({
-        datum: createDatum('Lost', 10),
+        datum: createDatum({ key: 'Lost', value: 10 }),
         enrichedData,
         formatValue,
         showCategoryLabels: true,
@@ -94,7 +97,7 @@ describe('getPieChartArcLinkLabel', () => {
   it('falls back to the raw value for a slice outside the enriched data', () => {
     expect(
       getPieChartArcLinkLabel({
-        datum: createDatum('Other', 4),
+        datum: createDatum({ key: 'Other', value: 4 }),
         enrichedData,
         formatValue,
         showCategoryLabels: false,

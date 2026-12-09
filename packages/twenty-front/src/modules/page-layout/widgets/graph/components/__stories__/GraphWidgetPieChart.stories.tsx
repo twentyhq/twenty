@@ -73,6 +73,9 @@ const meta: Meta<typeof GraphWidgetPieChart> = {
     showDataLabels: {
       control: 'boolean',
     },
+    showCategoryLabels: {
+      control: 'boolean',
+    },
     colorMode: {
       control: 'select',
       options: [
@@ -171,6 +174,35 @@ export const WithDataLabels: Story = {
     </Container>
   ),
 };
+
+export const WithSliceNames: Story = {
+  args: {
+    data: [
+      { key: 'Qualified', value: 35 },
+      { key: 'Contacted', value: 25 },
+      { key: 'Unqualified', value: 20 },
+      { key: 'Proposal', value: 15 },
+      { key: 'Negotiation', value: 5 },
+    ],
+    showLegend: false,
+    showCategoryLabels: true,
+    id: 'pie-chart-with-slice-names',
+  },
+  render: (args) => (
+    <Container>
+      <GraphWidgetPieChart
+        data={args.data}
+        showLegend={args.showLegend}
+        showCategoryLabels={args.showCategoryLabels}
+        id={args.id}
+        objectMetadataItemId={mockObjectMetadataItemId}
+        configuration={mockConfiguration}
+        colorMode={args.colorMode}
+      />
+    </Container>
+  ),
+};
+
 export const Revenue: Story = {
   args: {
     data: [

@@ -11826,6 +11826,9 @@ export default {
             "description": [
                 4
             ],
+            "displayCategoryLabel": [
+                1
+            ],
             "displayDataLabel": [
                 1
             ],
