@@ -104,28 +104,40 @@ Preserve keyboard navigation, focus handling, and accessible names when composin
 
 ## Problems Seen In Screen Reviews
 
-One line per problem met on a real app screen, as it was met. The list grows with each review; it is not sorted or merged yet.
+What was found on real app screens, as it was found. Not rules yet: the list grows with each review and will be turned into rules later.
 
-- Do not center the page's column.
-- Do not set a `max-width` on the page.
-- Do not give the page a fixed width in pixels.
-- Do not invent a grid with hard-coded column widths.
-- Do not hardcode a menu's `maxHeight`.
-- Do not rebuild a `Select` from its parts when a component exists.
-- Do not assemble an image upload from `Text`, `Avatar` and `Button`: use `ImageInput`.
-- Do not pick a country with a `Select` and an emoji flag: use `CountrySelect`.
-- Do not build a multiple select in the app: report that it is missing.
-- Do not label a field with a `Text`: use `Field.Label`.
-- Do not put a `style` on `Field.Root`.
-- Do not recolor a `Select` icon.
-- Do not restyle `Select.Trigger` or `Select.Value` for width or ellipsis.
-- Do not restyle a `Card`'s header, content or footer.
-- Do not restyle a `Textarea`'s height or resize handle.
-- Do not restyle a `Text` with margins or flex.
-- Do not show a permanent "autosave" status.
-- Do not show three messages for one field error.
-- Do not report a field error with a toast alone: show it on the field.
-- Do not leave a rejected value in a field as if it were saved.
+### Layout
+
+- The page's column is centered, with empty space on both sides.
+- The app sets a `max-width` on the page.
+- The app gives the page a fixed width in pixels.
+- With no width at all, fields stretch across the whole screen.
+- The app invents a grid with hard-coded column widths.
+- A menu's height is hard-coded in pixels.
+
+### Components
+
+- A `Select` is rebuilt from its parts in the app.
+- An image upload is assembled from `Text`, `Avatar` and `Button`, while `ImageInput` exists.
+- A country is picked with a `Select` and an emoji flag, while `CountrySelect` exists.
+- A multiple select is built in the app: Twenty UI has none.
+- A field is labelled with a `Text`, not a `Field.Label`.
+- `Field.Root` carries a `style` from the app.
+- A `Select` icon is recolored by the app.
+- `Select.Trigger` and `Select.Value` are restyled for width and ellipsis.
+- A `Card`'s header, content and footer are restyled.
+- A `Textarea`'s height and resize handle are restyled.
+- A `Text` is restyled with margins and flex.
+- `Input`, `Select` and `Textarea` are restyled in the app while twenty-front has the complete components.
+
+### States
+
+- An "autosave" status is shown all the time.
+- One field error shows three messages.
+- A field error shows only in a toast, nothing on the field.
+- A rejected value stays in the field as if it were saved.
+- A menu opens narrow, stuck to the right edge of a very wide field.
+- An avatar changes color when the name changes.
 
 ## Quick Checks
 
