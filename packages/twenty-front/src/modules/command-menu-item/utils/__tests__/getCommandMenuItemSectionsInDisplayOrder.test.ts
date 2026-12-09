@@ -9,12 +9,12 @@ describe('getCommandMenuItemSectionsInDisplayOrder', () => {
     expect(sections.indexOf('SETTINGS')).toBe(sections.indexOf('GO_TO') + 1);
   });
 
-  it('should display settings before go to on settings pages', () => {
+  it('should display settings first on settings pages', () => {
     const sections = getCommandMenuItemSectionsInDisplayOrder({
       isSettingsPage: true,
     });
 
-    expect(sections.indexOf('SETTINGS')).toBe(sections.indexOf('GO_TO') - 1);
+    expect(sections[0]).toBe('SETTINGS');
     expect(sections).toHaveLength(
       getCommandMenuItemSectionsInDisplayOrder({ isSettingsPage: false })
         .length,

@@ -12,11 +12,10 @@ export const getCommandMenuItemSectionsInDisplayOrder = ({
     return COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER;
   }
 
-  return COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER.flatMap((section) => {
-    if (section === 'SETTINGS') {
-      return [];
-    }
-
-    return section === 'GO_TO' ? ['SETTINGS', 'GO_TO'] : [section];
-  });
+  return [
+    'SETTINGS',
+    ...COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER.filter(
+      (section) => section !== 'SETTINGS',
+    ),
+  ];
 };

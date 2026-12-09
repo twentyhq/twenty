@@ -94,9 +94,6 @@ const INITIAL_SECTIONS_TOGGLE_STATE: SectionsToggleState = {
   isOpenBySection: {},
 };
 
-const COLLAPSIBLE_SECTIONS: readonly CommandMenuItemSection[] =
-  COLLAPSIBLE_COMMAND_MENU_ITEM_SECTIONS;
-
 const getSectionHeaderItemId = (section: CommandMenuItemSection) =>
   `command-menu-section-header-${section}`;
 
@@ -106,6 +103,11 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const { closeSidePanelMenu, navigateSidePanelMenu } = useSidePanelMenu();
   const { objectMetadataItems } = useObjectMetadataItems();
   const isSettingsPage = useIsSettingsPage();
+
+  const collapsibleSections: readonly CommandMenuItemSection[] =
+    COLLAPSIBLE_COMMAND_MENU_ITEM_SECTIONS.filter(
+      (section) => !(isSettingsPage && section === 'SETTINGS'),
+    );
 
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
   const setSidePanelSearchObjectFilter = useSetAtomState(
@@ -216,7 +218,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     : `${searchResultItems.length}`;
 
   const isSectionOpen = (section: CommandMenuItemSection) => {
-    if (!COLLAPSIBLE_SECTIONS.includes(section)) {
+    if (!collapsibleSections.includes(section)) {
       return true;
     }
 
@@ -367,7 +369,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const getSelectableSectionItemIds = (
     section: DisplayedCommandMenuItemSection,
   ) => {
-    if (!COLLAPSIBLE_SECTIONS.includes(section)) {
+    if (!collapsibleSections.includes(section)) {
       return getSectionRowItemIds(section);
     }
 
@@ -539,7 +541,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
               Icon={SECTION_ICONS[section]}
               context={getSectionContext(section)}
               collapsible={
-                COLLAPSIBLE_SECTIONS.includes(section)
+                collapsibleSections.includes(section)
                   ? {
                       headerItemId: getSectionHeaderItemId(section),
                       isOpen: isSectionOpen(section),
