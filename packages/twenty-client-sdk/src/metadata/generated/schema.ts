@@ -1756,7 +1756,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2826,6 +2826,7 @@ export interface Mutation {
     runAgent: RunAgentResult
     runApplicationHealthCheck?: ApplicationHealthCheckResult
     runMyApplicationHealthCheck?: ApplicationHealthCheckResult
+    runSettingsFormAi: SettingsFormAiResult
     saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess
     sendAppChannelMessage: SendAppChannelMessageOutput
     sendChatMessage: SendChatMessageResult
@@ -3961,6 +3962,19 @@ export interface Sentry {
     release?: Scalars['String']
     tracesSampleRate?: Scalars['Float']
     __typename: 'Sentry'
+}
+
+export type SettingsFormAiFormType = 'VALIDATION_RULE'
+
+export interface SettingsFormAiResult {
+    error?: Scalars['String']
+    formUpdate: Scalars['JSON']
+    object?: Scalars['JSON']
+    runId: Scalars['UUID']
+    success: Scalars['Boolean']
+    text?: Scalars['String']
+    usage: AiRunUsage
+    __typename: 'SettingsFormAiResult'
 }
 
 export interface SettingsMenuItem {
@@ -8031,6 +8045,7 @@ export interface MutationGenqlSelection{
     runAgent?: (RunAgentResultGenqlSelection & { __args: {input: RunAgentInput} })
     runApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     runMyApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
+    runSettingsFormAi?: (SettingsFormAiResultGenqlSelection & { __args: {input: RunSettingsFormAiInput} })
     saveImapSmtpCaldavAccount?: (ImapSmtpCaldavConnectionSuccessGenqlSelection & { __args: {connectionParameters: EmailAccountConnectionParameters, handle: Scalars['String'], id?: (Scalars['UUID'] | null)} })
     sendAppChannelMessage?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: SendAppChannelMessageInput} })
     sendChatMessage?: (SendChatMessageResultGenqlSelection & { __args: {browsingContext?: (Scalars['JSON'] | null), channelId?: (Scalars['UUID'] | null), fileAttachments?: (FileAttachmentInput[] | null), isAssistantMentioned?: (Scalars['Boolean'] | null), isAssistantParticipant?: (Scalars['Boolean'] | null), mentionedWorkspaceMemberIds?: (Scalars['UUID'][] | null), messageId: Scalars['UUID'], modelId?: (Scalars['String'] | null), quotedMessageId?: (Scalars['UUID'] | null), recipientWorkspaceMemberIds?: (Scalars['UUID'][] | null), shouldAssistantReply?: (Scalars['Boolean'] | null), text: Scalars['String'], threadId: Scalars['UUID']} })
@@ -9169,6 +9184,8 @@ export interface RunAgentResultGenqlSelection{
 
 export interface RunAgentThreadInput {key: Scalars['String'],title?: (Scalars['String'] | null)}
 
+export interface RunSettingsFormAiInput {form: Scalars['JSON'],formType: SettingsFormAiFormType,messages: RunAgentMessageInput[],modelId?: (Scalars['String'] | null),runId: Scalars['UUID']}
+
 export interface SSOConnectionGenqlSelection{
     id?: boolean | number
     issuer?: boolean | number
@@ -9291,6 +9308,18 @@ export interface SentryGenqlSelection{
 export interface SetAppKeyValueInput {key: Scalars['String'],scope?: (AppKeyValueScope | null),value?: (Scalars['JSON'] | null)}
 
 export interface SetInboxAttentionPreferencesInput {preferences: InboxPreferenceInput[]}
+
+export interface SettingsFormAiResultGenqlSelection{
+    error?: boolean | number
+    formUpdate?: boolean | number
+    object?: boolean | number
+    runId?: boolean | number
+    success?: boolean | number
+    text?: boolean | number
+    usage?: AiRunUsageGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
 
 export interface SettingsMenuItemGenqlSelection{
     applicationId?: boolean | number
@@ -13092,6 +13121,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const SettingsFormAiResult_possibleTypes: string[] = ['SettingsFormAiResult']
+    export const isSettingsFormAiResult = (obj?: { __typename?: any } | null): obj is SettingsFormAiResult => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isSettingsFormAiResult"')
+      return SettingsFormAiResult_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const SettingsMenuItem_possibleTypes: string[] = ['SettingsMenuItem']
     export const isSettingsMenuItem = (obj?: { __typename?: any } | null): obj is SettingsMenuItem => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isSettingsMenuItem"')
@@ -14202,6 +14239,7 @@ export const enumFeatureFlagKey = {
    IS_RECORD_GROUP_TABS_ENABLED: 'IS_RECORD_GROUP_TABS_ENABLED' as const,
    IS_RECORD_LEVEL_SHARING_ENABLED: 'IS_RECORD_LEVEL_SHARING_ENABLED' as const,
    IS_REST_METADATA_API_NEW_FORMAT_DIRECT: 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' as const,
+   IS_SETTINGS_FORM_AI_ENABLED: 'IS_SETTINGS_FORM_AI_ENABLED' as const,
    IS_SETTINGS_SEARCH_ENABLED: 'IS_SETTINGS_SEARCH_ENABLED' as const,
    IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const
 }
@@ -14589,6 +14627,10 @@ export const enumSsoIdentityProviderStatus = {
    Active: 'Active' as const,
    Error: 'Error' as const,
    Inactive: 'Inactive' as const
+}
+
+export const enumSettingsFormAiFormType = {
+   VALIDATION_RULE: 'VALIDATION_RULE' as const
 }
 
 export const enumSettingsMenuItemScope = {

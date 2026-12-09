@@ -1,3 +1,5 @@
+import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
+import { useIsDashboardFilteringEnabled } from '@/page-layout/dashboard-filters/hooks/useIsDashboardFilteringEnabled';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 import { PageLayoutWidgetDndProvider } from '@/page-layout/components/dnd/PageLayoutWidgetDndProvider';
@@ -141,6 +143,7 @@ export const PageLayoutTabsRenderer = () => {
     useLayoutRenderingContext();
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
+  const isDashboardFilteringEnabled = useIsDashboardFilteringEnabled();
 
   const isMobile = useIsMobile();
 
@@ -266,6 +269,13 @@ export const PageLayoutTabsRenderer = () => {
                 }
               />
               {!shouldRenderRecordIdentifierBar && tabList}
+
+              {isDashboardFilteringEnabled &&
+                !isPageLayoutInEditMode &&
+                isDefined(activeTabId) &&
+                activeTabExistsInRenderableTabs && (
+                  <DashboardDateFiltersBar activeTabId={activeTabId} />
+                )}
 
               <StyledScrollWrapperContainer>
                 <ScrollWrapper

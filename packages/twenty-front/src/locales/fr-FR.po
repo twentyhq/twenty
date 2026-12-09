@@ -9977,6 +9977,7 @@ msgid "Dashboard duplicated successfully"
 msgstr "Tableau de bord dupliqué avec succès"
 
 #. js-lingui-id: OFfvOb
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
 msgstr "Filtres du tableau de bord"

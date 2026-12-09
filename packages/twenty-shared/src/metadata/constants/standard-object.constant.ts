@@ -291,7 +291,43 @@ export const STANDARD_OBJECTS = {
         universalIdentifier: 'dab9ba51-b111-41a6-8b99-73677a955d3a',
       },
     },
-    views: {},
+    views: {
+      allCalls: buildStandardObjectIndexView({
+        objectUniversalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.call,
+        fields: STANDARD_OBJECT_FIELDS.call,
+        viewFieldNames: [
+          'title',
+          'direction',
+          'status',
+          'outcome',
+          'startedAt',
+          'endedAt',
+          'callParticipants',
+          'callTargets',
+        ],
+      }),
+      callRecordPageFields: buildStandardObjectRecordPageFieldsView({
+        objectUniversalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.call,
+        fields: STANDARD_OBJECT_FIELDS.call,
+        viewFieldNames: [
+          'title',
+          'direction',
+          'status',
+          'outcome',
+          'startedAt',
+          'answeredAt',
+          'endedAt',
+          'callTargets',
+          'externalId',
+          'createdAt',
+          'createdBy',
+        ],
+        viewFieldGroupNames: {
+          general: 'General',
+          system: 'System',
+        },
+      }),
+    },
   },
   callParticipant: {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callParticipant,
@@ -307,7 +343,41 @@ export const STANDARD_OBJECTS = {
         universalIdentifier: 'cfadeecc-cc33-4db1-ad56-0ba3d59620ac',
       },
     },
-    views: {},
+    views: {
+      allCallParticipants: buildStandardObjectIndexView({
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callParticipant,
+        fields: STANDARD_OBJECT_FIELDS.callParticipant,
+        viewFieldNames: [
+          'handle',
+          'displayName',
+          'call',
+          'role',
+          'person',
+          'workspaceMember',
+          'createdAt',
+        ],
+      }),
+      callParticipantRecordPageFields: buildStandardObjectRecordPageFieldsView({
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callParticipant,
+        fields: STANDARD_OBJECT_FIELDS.callParticipant,
+        viewFieldNames: [
+          'displayName',
+          'handle',
+          'call',
+          'role',
+          'person',
+          'workspaceMember',
+          'createdAt',
+          'createdBy',
+        ],
+        viewFieldGroupNames: {
+          general: 'General',
+          system: 'System',
+        },
+      }),
+    },
   },
   callTarget: {
     universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callTarget,
