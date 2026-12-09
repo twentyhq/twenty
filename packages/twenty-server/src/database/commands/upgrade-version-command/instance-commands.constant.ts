@@ -379,7 +379,14 @@ import { AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand } fro
 import { BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-slow-1796591594987-backfill-direct-messages-section-visible-item-limit';
 import { AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796645936619-add-permissions-approval-logic-function-id-to-application';
 import { CreateMetadataShareCoreTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796647921000-create-metadata-share-core-table';
-import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796654420000-add-conditional-availability-to-view-field';
+import { EmptyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796664962056-empty';
+import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796669781821-add-conditional-availability-to-view-field';
+import { MoveViewIsPrivateOverridesToColumnSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796688631978-move-view-is-private-overrides-to-column';
+import { AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796724692097-add-user-workspace-inbox-attention-preferences';
+import { AddRoleToMetadataShareFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796742656464-add-role-to-metadata-share';
+import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796758829053-add-face-to-agent';
+import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758830053-replace-sleepy-assistant-avatar-face';
+import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758831053-set-marcel-as-default-assistant-profile';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -761,5 +768,12 @@ export const INSTANCE_COMMANDS = [
   BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand,
   AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand,
   CreateMetadataShareCoreTableFastInstanceCommand,
+  EmptyFastInstanceCommand,
   AddConditionalAvailabilityToViewFieldFastInstanceCommand,
+  MoveViewIsPrivateOverridesToColumnSlowInstanceCommand,
+  AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand,
+  AddRoleToMetadataShareFastInstanceCommand,
+  AddFaceToAgentFastInstanceCommand,
+  ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
+  SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,
 ];

@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import AvatarReference from '/snippets/ui/generated/data-display/avatar.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Avatar` afișează o imagine cu o variantă de rezervă bazată pe prima literă. Utilizați-l lângă numele unei înregistrări sau într-un [Chip](/ro/ui/primitives/data-display/chip). Rădăcina sa implicită este un `span` de prezentare.
 
 <StoryEmbed storyId="ui-data-display-avatar--display" title="Exemplu de avatar" height={90} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -61,7 +61,7 @@ export const RecordAvatar = ({
 );
 ```
 
-## Compuneți părțile
+## Compuneți părțile {#compose-the-parts}
 
 Utilizați `Avatar.Root`, `Avatar.Image` și `Avatar.Fallback` când controlați structura. Root furnizează dimensiunea, forma și aspectul alternativei; nu generează elemente copil sau etichete accesibile.
 
@@ -100,7 +100,7 @@ Redatorul componentei front acceptă în prezent calea implicită de preîncărc
 
 Tipurile publice `AvatarRootProps`, `AvatarImageProps`, `AvatarFallbackProps`, `AvatarRootState`, `AvatarImageState`, `AvatarFallbackState` și `AvatarImageLoadingStatus` sunt exportate din `twenty-ui/primitives/data-display`. Referințele vizează elementul DOM redat: implicit `span`, `img` și `span` sau elementul furnizat prin `render`.
 
-## Formă și aspect
+## Formă și aspect {#shape-and-appearance}
 
 <StoryEmbed storyId="ui-data-display-avatar--catalog" title="Dimensiuni și forme ale avatarurilor" height={320} />
 
@@ -127,7 +127,7 @@ export const ContactIcon = () => (
 
 O `icon` are prioritate atât față de imagine, cât și față de varianta de rezervă bazată pe prima literă. Pictograma în sine este decorativă, așadar etichetați rădăcina când transmite informații. `pulsing` animează opacitatea și respectă preferințele privind mișcarea redusă.
 
-## Deschideți un profil
+## Deschideți un profil {#open-a-profile}
 
 ```tsx
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -176,13 +176,13 @@ export const ProfileLink = () => (
 );
 ```
 
-## Migrați avatarele pe care se poate face clic
+## Migrați avatarele pe care se poate face clic {#migrate-clickable-avatars}
 
 Compuneți un buton nativ prin `render` pentru acțiuni sau o ancoră ori un link de rutare pentru navigare. Mutați `onClick` și `disabled` pe acel element principal și eliminați `nativeButton`. Oferiți elementului principal un nume accesibil util și evitați imbricarea elementelor interactive. `Avatar.Root` și celelalte părți explicite păstrează contractul complet de evenimente Base UI.
 
 Avatarele prescurtate sunt decorative în mod implicit. `name` nu denumește imaginea, alternativa sau elementul principal interactiv. Utilizați un `imageProps.alt` nevid doar când avatarul transmite o identitate care nu este deja furnizată de text vizibil sau de o etichetă a elementului principal. Cu părți explicite, furnizați dvs. textul alternativ al imaginii și etichetele alternative sau atributele decorative și păstrați conținutul tradus în aplicația dvs.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Tipurile și valorile implicite sunt generate din tipurile publice ale componentei. Părțile explicite acceptă atribute native și gestionari de evenimente. Avatar prescurtat omite `onClick`; furnizați-l pe elementul principal transmis prin `render`.
 

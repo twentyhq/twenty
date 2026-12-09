@@ -3,6 +3,7 @@ export const AI_CHAT_ASSISTANT_AVATAR_FACES = [
   'happy',
   'wink',
   'surprised',
-  'sleepy',
+  'curious',
+  'playful',
   'love',
 ] as const;

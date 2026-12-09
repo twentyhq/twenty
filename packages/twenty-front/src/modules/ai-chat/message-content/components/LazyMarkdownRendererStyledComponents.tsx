@@ -24,6 +24,10 @@ export const StyledMarkdownContainer = styled.div<{
     display: none;
   }
 
+  > :first-child {
+    margin-top: 0;
+  }
+
   > .markdown-paragraph:last-child::after {
     content: '';
     display: inline-block;

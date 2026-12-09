@@ -2,11 +2,11 @@
 title: トラブルシューティング
 ---
 
-## トラブルシューティング
+## トラブルシューティング {#troubleshooting}
 
 開発環境のセットアップ、バージョンアップまたはセルフホスティング中に問題が発生した場合、こちらによくある問題の解決策を示しています。
 
-### セルフホスティング
+### セルフホスティング {#self-hosting}
 
 #### 初回インストールに`ユーザー "postgres" のパスワード認証失敗`と表示される
 
@@ -29,7 +29,7 @@ docker compose down --volumes
 docker compose up -d
 ```
 
-#### CR行区切り[Windows]が見つかる
+#### CR行区切り[Windows]が見つかる {#cr-line-breaks-found-windows}
 
 これは、Windows の改行文字と Git の設定を組み合わせたために発生します。 次を実行してみてください:
 
@@ -39,7 +39,7 @@ git config --global core.autocrlf false
 
 その後、リポジトリを削除して再クローンします。
 
-#### メタデータスキーマが見つかりません
+#### メタデータスキーマが見つかりません {#missing-metadata-schema}
 
 Twentyのインストール中に、postgresデータベースを適切なスキーマ、拡張、およびユーザーで準備する必要があります。
 この準備がうまくいけば、あなたのデータベースに`default`と`metadata`スキーマがあるはずです。
@@ -51,11 +51,11 @@ Twentyのインストール中に、postgresデータベースを適切なスキ
 
 データベースの初期化を実行する前に、`20-emails` パッケージ (`npx nx run 20-emails:build`) をビルドする必要があります。
 
-#### twenty-xパッケージが見つかりません
+#### twenty-xパッケージが見つかりません {#missing-twenty-x-package}
 
 ルートディレクトリでyarnを実行し、その後 `npx nx server:dev twenty-server`を実行してください。 それでも動作しない場合は、足りないパッケージを手動でビルドしてみてください。 それでも動作しない場合は、足りないパッケージを手動でビルドしてみてください。 それでも動作しない場合は、足りないパッケージを手動でビルドしてみてください。
 
-#### 保存時のLintが機能しない
+#### 保存時のLintが機能しない {#lint-on-save-not-working}
 
 Oxc拡張機能 (`oxc.oxc-vscode`) がインストールされている場合、これは標準設定で動作するはずです。 これがうまくいかない場合は、VS Code の設定に追加してみてください (開発コンテナスコープ):
 
@@ -67,7 +67,7 @@ Oxc拡張機能 (`oxc.oxc-vscode`) がインストールされている場合、
 }
 ```
 
-#### `npx nx start` または `npx nx start 21-front` を実行している間、メモリ不足のエラーがスローされます
+#### `npx nx start` または `npx nx start 21-front` を実行している間、メモリ不足のエラーがスローされます {#while-running-npx-nx-start-or-npx-nx-start-twenty-front-an-out-of-memory-error-is-thrown}
 
 `npx nx start` の代わりに、必要なサービスだけを実行してください。 例えば、サーバーで作業している場合は、`npx nx worker twenty-server` のみを実行してください。
 
@@ -91,11 +91,11 @@ WSL 上で `npx nx run twenty-server:start` だけを実行しようとして、
 **動作しない場合:**
 マシンを再起動すると、ゴーストプロセスのクリーンアップができます。
 
-#### `npx nx start`を実行中にログに謎の[0]や[1]が表示される
+#### `npx nx start`を実行中にログに謎の[0]や[1]が表示される {#while-running-npx-nx-start-there-are-weird-0-and-1-in-logs}
 
 `npx nx start`コマンドが複数のコマンドを裏で実行しているため、これは予想された挙動です。
 
-#### メールが送信されない
+#### メールが送信されない {#no-emails-are-sent}
 
 ほとんどの場合、バックグラウンドで`worker`が動作していないのが原因です。 実行してみてください 実行してみてください 実行してみてください
 
@@ -103,21 +103,21 @@ WSL 上で `npx nx run twenty-server:start` だけを実行しようとして、
 npx nx worker twenty-server
 ```
 
-#### Microsoft 365 アカウントを Twenty に接続できません
+#### Microsoft 365 アカウントを Twenty に接続できません {#cannot-connect-my-microsoft-365-account-to-twenty}
 
 ほとんどの場合、管理者があなたのアカウントのMicrosoft 365ライセンスを有効化していないことが原因です。 [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home)を確認してください。 [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home)を確認してください。 [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home)を確認してください。
 
 エラーコード`AADSTS50020`を受け取った場合、おそらく個人のMicrosoftアカウントを使用しています。 これはまだサポートされていません。 エラーコード`AADSTS50020`を受け取った場合、おそらく個人のMicrosoftアカウントを使用しています。 これはまだサポートされていません。 エラーコード`AADSTS50020`を受け取った場合、おそらく個人のMicrosoftアカウントを使用しています。 これはまだサポートされていません。 詳細は[こちら](https://learn.microsoft.com/fr-fr/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50020-user-account-identity-provider-does-not-exist)
 
-#### `yarn` を実行中にコンソールに警告が表示されます
+#### `yarn` を実行中にコンソールに警告が表示されます {#while-running-yarn-warnings-appear-in-the-console}
 
 警告は、`package.json`に明示的に記載されていない追加依存関係の取得を伝えており、破損するエラーがない限り、すべてが期待通りに動作するはずです。
 
-#### ユーザーがログインページにアクセスすると、ワークスペースにアクセスしようとする権限のないユーザーに関するエラーがログに表示されます。
+#### ユーザーがログインページにアクセスすると、ワークスペースにアクセスしようとする権限のないユーザーに関するエラーがログに表示されます。 {#when-a-user-accesses-the-login-page-an-error-about-an-unauthorized-user-trying-to-access-a-workspace-appears-in-the-logs}
 
 ユーザーの身元が確認されていないので、ログアウト時にユーザーが許可されていないと予想されます。
 
-#### ワーカーが稼働しているかどうかを確認するには?
+#### ワーカーが稼働しているかどうかを確認するには? {#how-to-check-if-your-worker-is-running}
 
 * [webhook-test.com](https://webhook-test.com/)にアクセスし、**Your Unique Webhook URL**をコピーします。
 
@@ -168,7 +168,7 @@ plugins: [
     ],
 ```
 
-#### 管理パネルにアクセスできない
+#### 管理パネルにアクセスできない {#admin-panel-not-accessible}
 
 `UPDATE core."user"を実行します。 SET "canAccessFullAdminPanel" = TRUE WHEREメール = 'you@yourdomain.com';`は、管理パネルにアクセスするためのデータベースコンテナにあります。
 
@@ -198,9 +198,9 @@ add_header X-Accel-Buffering no always;
 }
 ```
 
-### Docker Compose 1-click
+### Docker Compose 1-click {#1-click-docker-compose}
 
-#### ログインできない
+#### ログインできない {#unable-to-log-in}
 
 セットアップ後にログインできない場合:
 
@@ -217,7 +217,7 @@ add_header X-Accel-Buffering no always;
 
 `database:reset` コマンドはデータベースを完全に消去し、最初から再作成します。
 
-#### リバースプロキシの背後での接続問題
+#### リバースプロキシの背後での接続問題 {#connection-issues-behind-a-reverse-proxy}
 
 リバースプロキシの背後でTwentyを実行し、接続問題が発生している場合:
 
@@ -234,7 +234,7 @@ add_header X-Accel-Buffering no always;
 
    変更を行った後に、リバースプロキシとTwentyコンテナの両方を再起動します。
 
-#### 画像のアップロード時にエラー - アクセス許可が拒否されました
+#### 画像のアップロード時にエラー - アクセス許可が拒否されました {#error-when-uploading-an-image-permission-denied}
 
 ホストでのデータフォルダの所有権をrootから他のユーザーとグループに切り替えると、この問題が解決されます。
 
@@ -242,7 +242,7 @@ add_header X-Accel-Buffering no always;
 
 不足している依存関係の問題を解決するには、twenty-server コンテナで `yarn command:prod application:rebuild-default-deps` コマンドを実行します。
 
-## サポートを受ける
+## サポートを受ける {#getting-help}
 
 このガイドにカバーされていない問題がある場合:
 

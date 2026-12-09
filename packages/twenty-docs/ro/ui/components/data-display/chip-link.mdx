@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ChipLinkReference from '/snippets/ui/generated/components/data-display/chip-link.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `ChipLink` redă un link ca [Chip](/ro/ui/primitives/data-display/chip) conturat și rotunjit. Utilizați-l pentru valori de contact și site-uri web afișate în tabele, carduri și rânduri de înregistrări.
 
 <StoryEmbed storyId="ui-data-display-chiplink--display" title="Exemplu de link Chip" height={80} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { ChipLink } from 'twenty-ui/components/data-display';
@@ -30,7 +30,7 @@ Aplicația construiește destinația și eticheta: URL-uri `mailto:` și `tel:`,
 
 O etichetă goală sau lipsă nu redă nimic, astfel încât puteți mapa valorile opționale fără a le filtra mai întâi.
 
-## Liste de linkuri
+## Liste de linkuri {#lists-of-links}
 
 Puneți mai multe chip-uri într-un [OverflowingList](/ro/ui/components/layout/overflowing-list) pentru a le ascunde pe cele care nu încap.
 
@@ -52,7 +52,7 @@ export const ContactPhones = ({ phones }: { phones: Phone[] }) => (
 );
 ```
 
-## Comportament
+## Comportament {#behavior}
 
 Linkurile se deschid într-o filă nouă cu `rel="noopener noreferrer"`. Destinațiile fără schemă primesc `https://`. Protocoalele nesigure, precum `javascript:`, redau chip-ul fără un `href`.
 
@@ -62,7 +62,7 @@ Valoarea implicită pentru `dir` este `auto` și se aplică chip-ului și etiche
 
 Atributele native ale ancorei, `className`, `style` și `ref` se aplică linkului. `render` îl poate înlocui, de exemplu cu un link de rutare.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <ChipLinkReference />
 

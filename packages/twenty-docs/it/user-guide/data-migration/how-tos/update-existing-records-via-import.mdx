@@ -5,7 +5,7 @@ description: Guida completa passo dopo passo per aggiornare in blocco i record u
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Devi aggiornare molti record in una sola volta? Invece di modificarli uno per uno, usa l'importazione CSV per aggiornare in blocco i record esistenti.
 
@@ -16,7 +16,7 @@ Devi aggiornare molti record in una sola volta? Invece di modificarli uno per un
 * Aggiungi dati ai nuovi campi personalizzati
 * Correggi gli errori dei dati su molti record
 
-## Come Funziona
+## Come Funziona {#how-it-works}
 
 Quando importi un file che contiene un **identificatore univoco** corrispondente a un record esistente, Twenty aggiorna quel record invece di crearne un duplicato.
 
@@ -34,7 +34,7 @@ Se un record ha `Option A` e `Option B` selezionate e importi `["Option C"]`, il
 Per mantenere i valori esistenti, includili tutti nella tua importazione: `["Option A","Option B","Option C"]`
 </Warning>
 
-## Passaggio 1: Esporta i tuoi dati correnti
+## Passaggio 1: Esporta i tuoi dati correnti {#step-1-export-your-current-data}
 
 Per prima cosa, esporta i record che vuoi aggiornare:
 
@@ -46,13 +46,13 @@ Per prima cosa, esporta i record che vuoi aggiornare:
 
 <Note>**Perché esportare prima?** Il file esportato ha il formato corretto, include gli identificatori univoci e viene mappato automaticamente durante l'importazione.</Note>
 
-### Cosa viene esportato
+### Cosa viene esportato {#what-gets-exported}
 
 * Tutte le colonne visibili nella vista corrente
 * Gli identificatori univoci del record (`id`, `email`, `domain`)
 * Valori attuali dei campi che puoi modificare
 
-## Passaggio 2: Modifica il file CSV
+## Passaggio 2: Modifica il file CSV {#step-2-edit-the-csv-file}
 
 Apri il file esportato nella tua applicazione di fogli di calcolo (Excel, Google Sheets, ecc.):
 
@@ -61,7 +61,7 @@ Apri il file esportato nella tua applicazione di fogli di calcolo (Excel, Google
 3. **Rimuovi le colonne che non devi aggiornare** (opzionale, ma più pulito)
 4. **Non modificare i valori dell'identificatore univoco** — altrimenti Twenty creerà nuovi record
 
-### Esempio: aggiornare i titoli professionali
+### Esempio: aggiornare i titoli professionali {#example-updating-job-titles}
 
 **File esportato:**
 
@@ -87,7 +87,7 @@ id,email,firstName,lastName,jobTitle
 Se modifichi `john@acme.com` in `john.smith@acme.com`, Twenty creerà un nuovo record invece di aggiornare quello esistente.
 </Warning>
 
-## Passaggio 3: Importa il file aggiornato
+## Passaggio 3: Importa il file aggiornato {#step-3-import-the-updated-file}
 
 1. Vai all'oggetto
 2. Fai clic su **⋮** → **Importa [oggetto]** (ad esempio, **Importa persone**)
@@ -99,7 +99,7 @@ Se modifichi `john@acme.com` in `john.smith@acme.com`, Twenty creerà un nuovo r
 
 Twenty abbina i record in base all'identificatore univoco e li aggiorna con i nuovi valori.
 
-## Scegliere l'identificatore univoco giusto
+## Scegliere l'identificatore univoco giusto {#choosing-the-right-unique-identifier}
 
 | Oggetto                    | Consigliato             | Alternativa | Note                                    |
 | -------------------------- | ----------------------- | ----------- | --------------------------------------- |
@@ -109,7 +109,7 @@ Twenty abbina i record in base all'identificatore univoco e li aggiorna con i nu
 
 <Note>**Usa un solo identificatore univoco.** Non mappare sia `email` che `id`. Questo può causare confusione ed errori.</Note>
 
-### Utilizzo di campi univoci personalizzati
+### Utilizzo di campi univoci personalizzati {#using-custom-unique-fields}
 
 Se hai un campo personalizzato contrassegnato come univoco (come un ID esterno da un altro sistema):
 
@@ -117,7 +117,7 @@ Se hai un campo personalizzato contrassegnato come univoco (come un ID esterno d
 2. Mappalo durante l'importazione
 3. Twenty abbinerà in base a quel campo
 
-## Passaggio 4: Verifica gli aggiornamenti
+## Passaggio 4: Verifica gli aggiornamenti {#step-4-verify-the-updates}
 
 Dopo l'importazione:
 
@@ -125,7 +125,7 @@ Dopo l'importazione:
 2. Verifica che le modifiche siano state applicate
 3. Controlla che non siano stati creati record duplicati
 
-## Che cosa succede ai campi non presenti nel tuo file?
+## Che cosa succede ai campi non presenti nel tuo file? {#what-about-fields-not-in-your-file}
 
 **I campi non inclusi nel file di importazione rimangono invariati.**
 
@@ -136,7 +136,7 @@ Dopo l'importazione:
 
 Ciò significa che devi includere solo i campi che vuoi modificare (più l'identificatore univoco).
 
-## Combinare aggiornamenti e nuovi record
+## Combinare aggiornamenti e nuovi record {#combining-updates-and-new-records}
 
 Puoi aggiornare i record esistenti E creare nuovi record nella stessa importazione:
 
@@ -146,7 +146,7 @@ john@acme.com,John,Smith,Senior Manager    ← Updates existing (email matches)
 newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 ```
 
-## Errori comuni da evitare
+## Errori comuni da evitare {#common-mistakes-to-avoid}
 
 | Errore                                    | Problema                                                  | Risultato                                 | Soluzione                                      |
 | ----------------------------------------- | --------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------- |
@@ -183,7 +183,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 </AccordionGroup>
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
 1. **Esporta per prima cosa** — inizia sempre da un'esportazione per assicurarti del formato corretto
 2. **Fai un backup prima di aggiornare** — esporta i tuoi dati prima di effettuare modifiche in blocco
@@ -191,7 +191,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 4. **Usa identificatori leggibili** — `email` e `domain` sono più facili da verificare rispetto a `id`
 5. **Includi solo le colonne necessarie** — meno colonne significa meno possibilità di errori
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 Hai problemi? Controlla:
 

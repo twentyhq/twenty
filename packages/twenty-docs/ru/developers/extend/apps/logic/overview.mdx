@@ -6,7 +6,7 @@ description: Серверный TypeScript, который выполняетс�
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Что покрывает логический слой
+## Что покрывает логический слой {#what-the-logic-layer-covers}
 
 **Логический слой** приложения Twenty — это код, который *выполняется* — серверные обработчики TypeScript, реагирующие на HTTP-запросы, расписания cron и изменения записей; навыки ИИ и агенты, работающие внутри рабочего пространства; подключения (OAuth или пользовательский процесс входа), позволяющие вашим функциям действовать от имени пользователя в сторонних сервисах; а также каналы обмена сообщениями, которые переносят внешний почтовый ящик в Twenty.
 
@@ -26,7 +26,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
                                   └────────────────────────────┘
 ```
 
-## В этом разделе
+## В этом разделе {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ru/developers/extend/apps/logic/logic-functions" img="/images/user-guide/halftone/card-page-logic-functions.svg">
@@ -67,7 +67,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
   </Card>
 </CardGroup>
 
-## Типы триггеров вкратце
+## Типы триггеров вкратце {#trigger-types-at-a-glance}
 
 Логическая функция выбирает один или несколько триггеров — каждая запись ниже — это отдельное поле в `defineLogicFunction()`:
 

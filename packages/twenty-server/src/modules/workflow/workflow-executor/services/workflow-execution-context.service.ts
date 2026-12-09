@@ -129,7 +129,6 @@ export class WorkflowExecutionContextService {
     const application = resolveWorkflowRunApplicationOrThrow({
       applicationId: workflow.applicationId,
       applicationsById: flatApplicationMaps.byId,
-      workspaceId: workspace.id,
       workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
       flatRoleTargetByApplicationIdMaps,
     });
@@ -144,7 +143,11 @@ export class WorkflowExecutionContextService {
           workspace,
           application,
         })
-      : buildApplicationAuthContext({ workspace, application });
+      : buildApplicationAuthContext({
+          workspace,
+          application,
+          actingWorkflow: { id: workflow.id, name: workflow.name },
+        });
 
     if (
       !isNonEmptyArray(

@@ -6,7 +6,7 @@ description: Controale fundamentale pentru construirea de interfețe cu Twenty U
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Primitivele sunt controalele fundamentale din Twenty UI. Acestea includ elemente de intrare, elemente de afișare, navigare și controale compuse, cum ar fi Select, Popover și AlertDialog. Fiecare primitivă primește date și funcții callback de la aplicația dvs.
 
@@ -14,7 +14,7 @@ Importați primitive dintr-un punct de intrare al familiei, cum ar fi `twenty-ui
 
 [Componente](/ro/ui/components/overview) combină aceste primitive în presetări de design partajate și elemente reutilizabile de construcție a aplicațiilor.
 
-## Proprietatea asupra stării
+## Proprietatea asupra stării {#state-ownership}
 
 Folosiți starea necontrolată atunci când un component își poate gestiona propriile interacțiuni. O proprietate implicită furnizează starea inițială. Folosiți starea controlată atunci când aplicația trebuie să coordoneze acea stare cu alte controale, navigarea sau datele aplicației.
 
@@ -32,13 +32,13 @@ Unele componente au mai multe stări independente. De exemplu, [Select](/ro/ui/p
 
 Starea aparține părții care gestionează interacțiunea. Configurați selecția butoanelor radio în [RadioGroup](/ro/ui/primitives/input/radio-group), nu în fiecare Radio. Componentele de afișare, precum Text, nu au un mod controlat sau necontrolat. [Toast](/ro/ui/components/feedback/toast) deleagă aplicației gestionarea vizibilității și eliminării sale.
 
-## Compoziție
+## Compoziție {#composition}
 
 Primitivele compuse expun părți precum `Select.Root`, `Select.Trigger` și `Select.Popup`. Păstrați părțile asociate sub aceeași rădăcină în arborele de componente, astfel încât să partajeze starea și relațiile de accesibilitate. Secțiunea de anatomie a fiecărei componente identifică părțile necesare și conținutul opțional.
 
 Sloturile precum `InputGroup.startElement` și `ListItem.actions` acceptă noduri React ca props. Acestea adaugă conținut în structura unei componente. Părțile și sloturile sunt API-uri diferite; utilizați numele enumerate în ghidul componentei.
 
-### Compoziția popupului
+### Compoziția popupului {#popup-composition}
 
 Select, Popover și Autocomplete expun părți separate `Portal`, `Positioner` și `Popup`:
 
@@ -55,7 +55,7 @@ Fiecare parte randată își păstrează propriile atribute native, ținta ref �
 
 [Dialog](/ro/ui/primitives/surfaces/dialog) și [AlertDialog](/ro/ui/primitives/surfaces/alert-dialog) expun părți separate `Portal`, `Backdrop`, `Viewport` și `Popup`. Configurează montarea și destinația pentru Portal, aspectul suprapunerii pentru Backdrop și Viewport, precum și dimensiunea și focalizarea conținutului pentru Popup. Fiecare parte își păstrează propriile atribute native, ținta ref și compoziția de randare. Aceste API-uri de dialog sunt pentru UI independentă și gazda Twenty. Componentele Front utilizează [API-ul de dialog al gazdei SDK](/ro/developers/extend/apps/layout/front-components#host-communication-api).
 
-### Componente personalizate
+### Componente personalizate {#custom-components}
 
 Pentru părțile care acceptă `render`, transmiteți un element sau o componentă compatibilă pentru a înlocui elementul implicit. De exemplu, `Popover.Trigger` poate utiliza un `Button` Twenty UI, păstrându-și comportamentul de declanșator.
 
@@ -94,7 +94,7 @@ Transmiteți butonul prin `render` și păstrați fiecare acțiune ca un singur 
 
 Utilizați un buton nativ pentru părțile de tip buton. Pentru părțile care expun `nativeButton`, setați `nativeButton={false}` numai atunci când elementul randat nu este un buton nativ. O componentă personalizată care randează în cele din urmă un buton, precum `HelpButton`, păstrează comportamentul implicit al butonului.
 
-## Răsfoiți primitivele
+## Răsfoiți primitivele {#browse-primitives}
 
 Fiecare pagină include exemple de utilizare, recomandări privind interacțiunea și o referință API generată.
 

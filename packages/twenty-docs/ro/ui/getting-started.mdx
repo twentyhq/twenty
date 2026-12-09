@@ -5,11 +5,11 @@ description: Instalați Twenty UI într-o aplicație React și utilizați compon
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Twenty UI este biblioteca UI React open-source a Twenty. Oferă primitive fundamentale, componente partajate, pictograme și tokenuri de temă cu CSS preconfigurat, astfel încât aplicația dvs. nu are nevoie de un compilator CSS-in-JS.
 
-## Instalează
+## Instalează {#install}
 
 Pentru o aplicație React existentă, instalați biblioteca. React 19 este necesar.
 
@@ -25,7 +25,7 @@ yarn add @monaco-editor/react monaco-editor
 
 Dacă construiți o aplicație Twenty, urmați [Utilizarea componentelor Twenty UI](/ro/developers/extend/apps/layout/front-components#using-twenty-ui-components). Rendererul componentelor frontale furnizează tema spațiului de lucru și are o configurare diferită de cea a unei aplicații de browser independente. Păstrați `twenty-ui`, `twenty-sdk` și `twenty-client-sdk` la aceeași versiune.
 
-## Încărcați stiluri și furnizați o temă
+## Încărcați stiluri și furnizați o temă {#load-styles-and-provide-a-theme}
 
 Importați o dată foaia de stiluri a componentelor și o foaie de stiluri pentru temă la punctul de intrare al aplicației. `ThemeProvider` aplică clasa temei active și pune valorile temei la dispoziția componentelor.
 
@@ -49,7 +49,7 @@ export const App = () => (
 
 Foaia de stiluri a componentelor include o resetare globală. Analizați efectul acesteia când adăugați Twenty UI la o aplicație existentă.
 
-## Suprascrierea stilurilor
+## Suprascrierea stilurilor {#override-styles}
 
 Twenty UI plasează stilurile componentelor și resetarea în stratul de cascadă `twenty-ui`. Stilurile pe care le scrieți în afara unui strat, precum un `className`, un modul CSS sau o regulă CSS-in-JS, suprascriu acele reguli stratificate indiferent de specificitatea selectorului sau de ordinea importurilor. Temele stilesheets îşi declară variabilele în acelaşi strat `twenty-ui`. Regulile globale ale editorului opţional Monaco rămân neschimbate.
 
@@ -71,7 +71,7 @@ Cu Tailwind CSS v4, plasați Twenty UI între straturile de bază și de utilita
 @layer theme, base, twenty-ui, components, utilities;
 ```
 
-## Alegeți un punct de intrare
+## Alegeți un punct de intrare {#choose-an-entry-point}
 
 Importați componente din subcalea lor publică pentru a menține importurile concentrate:
 
@@ -119,7 +119,7 @@ Intrarea rădăcină `twenty-ui` reexportă primitive, componente partajate, pic
 
 Importați pictograme individuale, precum `IconCheck`, din `twenty-ui/icon`. Furnizorul dinamic de pictograme include întregul catalog de pictograme, așadar rezervați-l pentru interfețe care trebuie să caute pictograme la runtime.
 
-## Hook-uri responsive
+## Hook-uri responsive {#responsive-hooks}
 
 Importați `useIsMobile`, `useIsTouchDevice` și `useMediaQuery` din `twenty-ui/utilities`.
 
@@ -133,12 +133,12 @@ Constantele de interogare provin din `twenty-ui/utilities`; `MOBILE_VIEWPORT` pr
 
 Într-o [componentă front Twenty](/ro/developers/extend/apps/layout/front-components#current-limitations), interogările de lățime urmează caseta widgetului. Prin urmare, `useIsMobile` urmează lățimea widgetului, în timp ce `useIsTouchDevice` urmează intrarea principală a dispozitivului. Utilizați [suprascrieri de povești](/ro/ui/testing#media-query-overrides) pentru a testa aceste stări în Storybook.
 
-## Continuă
+## Continuă {#continue}
 
 * [Tematizare](/ro/ui/theming): utilizați tokenuri semantice și suprascrieri cu domeniu de aplicare.
 * [Mod întunecat](/ro/ui/dark-mode): comutați între palete deschise și întunecate.
 
-## Răsfoiește biblioteca
+## Răsfoiește biblioteca {#browse-the-library}
 
 * [Primitive](/ro/ui/primitives/overview): controale fundamentale grupate pe familii, cu exemple de utilizare și referințe API.
 * [Componente](/ro/ui/components/overview): presetări de design partajate și elemente constitutive reutilizabile ale aplicației, compuse din primitive.

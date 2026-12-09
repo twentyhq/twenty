@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TintedIconTileReference from '/snippets/ui/generated/components/data-display/tinted-icon-tile.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Pasa el contenido del icono mediante el slot de nodo `icon` en minúsculas. El mosaico obtiene el color de fondo y el color de primer plano heredado de la paleta del tema. El contenido del icono es decorativo. Mantén una etiqueta visible junto a él o asigna a la raíz `role="img"` y un nombre accesible para una imagen etiquetada independiente.
 
 <StoryEmbed storyId="ui-components-data-display-tintedicontile--display" title="Icono de empresa en un mosaico tintado" height={100} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';
@@ -30,7 +30,7 @@ export const CompanyLabel = () => (
 );
 ```
 
-## Geometría y composición nativa
+## Geometría y composición nativa {#geometry-and-native-composition}
 
 El mosaico usa de forma predeterminada 16px mediante el token de espaciado y utiliza el token pequeño de radio de borde. Establece las dimensiones y el trazo del icono en el propio nodo. `style` o `className` de la raíz controla el ancho, la altura, el borde, la forma y los colores del mosaico; los estilos explícitos anulan los valores predeterminados de la paleta. Las ilustraciones personalizadas deben heredar `currentColor` cuando utilizan el color de primer plano de la paleta.
 

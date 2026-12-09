@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AlertDialogReference from '/snippets/ui/generated/surfaces/alert-dialog.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استخدم `AlertDialog` لقرار يقطع سير العمل الحالي، مثل تأكيد الحذف. يوفّر دلالات `alertdialog`، وإدارة التركيز، وتأكيدًا أو إلغاءً صريحًا.
 
@@ -16,9 +16,9 @@ import AlertDialogReference from '/snippets/ui/generated/surfaces/alert-dialog.m
 
 <StoryEmbed storyId="ui-surfaces-alertdialog--display" title="مثال AlertDialog" height={440} />
 
-## استخدام
+## استخدام {#usage}
 
-### حالة غير متحكم بها
+### حالة غير متحكم بها {#uncontrolled-state}
 
 استخدم `defaultOpen` لتعيين مستوى الظهور الأولي. يتولى مربع الحوار التغييرات اللاحقة من المشغّل وعناصر التحكم في الإغلاق وتفاعلات الرفض.
 
@@ -60,7 +60,7 @@ export const DeleteConfirmation = ({ onDelete }: DeleteConfirmationProps) => (
 
 القيمة الافتراضية لـ `defaultOpen` هي `false`، لذا يمكن حذفه. يستخدم هذا المثال دالة رد اتصال تأكيد متزامنة ويُغلق بعد تنفيذ الإجراء.
 
-## البنية التشريحية
+## البنية التشريحية {#anatomy}
 
 أبقِ الأجزاء ذات الصلة داخل `AlertDialog.Root`، أو صِل المشغّلات المنفصلة عبر مقبض. أنشئ البوابة والخلفية ومنفذ العرض والنافذة المنبثقة بصورة منفصلة.
 
@@ -97,7 +97,7 @@ AlertDialog.Root
 
 إجراء التأكيد هو محتوى للتطبيق، وليس جزءًا مُصدّرًا. استخدم `Close` مع معالج متزامن أو `Button` مع حالة فتح خاضعة للتحكم للتأكيد غير المتزامن.
 
-## حالة متحكم بها
+## حالة متحكم بها {#controlled-state}
 
 مرر `open` وحدّثه باستخدام `onOpenChange` للتحكم في ظهور مربع الحوار نفسه ضمن حالة React. تتلقى دالة الاستدعاء القيمة المنطقية المطلوبة وتفاصيل الحدث المصدر، بما في ذلك `reason` و`event` و`cancel()`. استدعِ `eventDetails.cancel()` لرفض تغيير مطلوب. يُشغَّل `onOpenChangeComplete` بعد انتهاء انتقالات الفتح أو الإغلاق.
 
@@ -144,7 +144,7 @@ export const DeleteConfirmation = ({ onDelete }: DeleteConfirmationProps) => {
 
 للتأكيد غير المتزامن، استخدم `Button` مع معالج الإجراء بدلاً من `AlertDialog.Close`. أبقِ `open` بالقيمة true أثناء انتظار الإجراء، واستدعِ `setOpen(false)` بعد نجاحه، واعرض خطأً داخل مربع الحوار إذا فشل.
 
-## التركيب باستخدام الأزرار
+## التركيب باستخدام الأزرار {#compose-with-buttons}
 
 استخدم `render` لمنح عناصر التحكم في التشغيل والإغلاق تنسيق أزرار Twenty UI. توفر أجزاء مربع الحوار معالجات التفاعل وrefs الخاصة بها للأزرار.
 
@@ -186,13 +186,13 @@ export const DeleteConfirmation = ({ onDelete }: DeleteConfirmationProps) => (
 
 أبقِ كل إجراء كعنصر تحكم تفاعلي واحد. إذا غلّفت `Button` في مكوّنك الخاص، [مرّر props وref المقدّمين](/ar/ui/primitives/overview#custom-components).
 
-## المشغّلات المنفصلة والإجراءات الحتمية
+## المشغّلات المنفصلة والإجراءات الحتمية {#detached-triggers-and-imperative-actions}
 
 أنشئ مقبضًا مرة واحدة باستخدام `AlertDialog.createHandle\<Payload>()` ومرّره إلى `handle` على `Root` وكل `Trigger` منفصل. تكون `payload` المكتوبة للمشغّل متاحة لدالة عرض الطفل الخاصة بالجذر. يدعم المقبض أيضًا `open(triggerId)` و`openWithPayload(payload)` و`close()` والخاصية الجالبة `isOpen` أثناء تركيب جذره. مرّر معرّف مشغّل مطابقًا إلى `open`، أو `null` للفتح دون مشغّل. استدعِ الأساليب الحتمية من معالجات الأحداث أو التأثيرات.
 
 يكشف `Root.actionsRef` عن `close()` و`unmount()`. للحصول على حركة إغلاق متحكَّم بها خارجيًا، استدعِ `eventDetails.preventUnmountOnClose()` في `onOpenChange`، ثم استدعِ `actionsRef.current?.unmount()` بعد انتهاء الحركة. تدير الأجزاء المنسقة العادية انتقالاتها الخاصة دون هذه الإجراءات الحتمية.
 
-## التحجيم والبوابات
+## التحجيم والبوابات {#sizing-and-portals}
 
 يقبل `Popup.size` القيم `sm` و`md` و`lg` و`xl` و`fullscreen`، وتكون قيمته الافتراضية `md`. ينتمي الحجم والمظهر إلى سطح AlertDialog ولا يلزم أن يطابقا إعدادات Dialog المسبقة.
 
@@ -200,13 +200,13 @@ export const DeleteConfirmation = ({ onDelete }: DeleteConfirmationProps) => (
 
 يحتفظ المحتوى المُمرَّر عبر البوابة بسياق السمة. يرث `Portal` و`Viewport` اتجاه النص المقدَّم ما لم تعيّن `dir` صراحةً. عيّن `Portal.keepMounted` للاحتفاظ بالمحتوى المركّب وحالة النموذج أثناء الإغلاق.
 
-## التركيز والإغلاق
+## التركيز والإغلاق {#focus-and-dismissal}
 
 يحصر التنبيه التركيز، ويحظر التفاعل الخارجي، ويقفل تمرير الصفحة أثناء الفتح. يطلب مفتاح Escape الإغلاق؛ أما النقر خارجًا فلا يفعل ذلك. لمنع الإغلاق بمفتاح Escape، ألغِ تغيير `escape-key` في `onOpenChange`. وفّر دائمًا إجراءً مرئيًا للإلغاء أو الإغلاق.
 
 افتراضيًا، ينتقل التركيز إلى أول عنصر تحكم قابل للتبويب، أو إلى النافذة المنبثقة عند الفتح باللمس. ضع الإجراء الأقل تدميرًا أولًا، أو استخدم `Popup.initialFocus` لتحديده. يعود التركيز إلى المشغّل أو العنصر الذي كان عليه التركيز سابقًا عند إغلاق التنبيه. استخدم `Popup.finalFocus` عندما يزيل إجراء ناجح ذلك الهدف. تقبل كلتا خاصيتي التركيز قيمة منطقية أو مرجع عنصر أو دالة استدعاء لنوع التفاعل وفقًا للعقد المصدر.
 
-## الإزاحة
+## الإزاحة {#props}
 
 يُنشأ المرجع من أنواع المكونات العامة. تُقبل أيضًا السمات الأصلية، بما في ذلك الأسماء المتاحة ومعالجات الأحداث، في الأجزاء التي تعرض عناصر.
 

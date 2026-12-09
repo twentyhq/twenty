@@ -6,7 +6,7 @@ info: O privire detaliată asupra arhitecturii folderului nostru
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Respectând convenția de arhitectură a folderului, este mai ușor să găsești fișierele legate de funcționalități specifice și să te asiguri că aplicația este scalabilă și ușor de întreținut.
 
@@ -25,11 +25,11 @@ front
 └───...
 ```
 
-## Pagini
+## Pagini {#pages}
 
 Include componentele de nivel superior definite de rutele aplicației. Importă componente de nivel mai scăzut din folderul de module (mai multe detalii mai jos).
 
-## Module
+## Module {#modules}
 
 Fiecare modul reprezintă o funcționalitate sau un grup de funcționalități, cuprinzând componentele, stările și logica operațională specifice.
 Toate ar trebui să urmeze structura de mai jos. Poți introduce module în cadrul altor module (denumite submodule), iar aceleași reguli se vor aplica.
@@ -53,7 +53,7 @@ module1
   └───utils
 ```
 
-### Contexturi
+### Contexturi {#contexts}
 
 Un context este o modalitate de a transmite date prin arborele de componente fără a fi necesar să transmiți manual proprietățile la fiecare nivel.
 
@@ -79,11 +79,11 @@ Vezi [GraphQL Queries](https://graphql.org/learn/queries/) pentru mai multe deta
 
 Vezi [GraphQL Mutations](https://graphql.org/learn/queries/#mutations) pentru mai multe detalii.
 
-### Hook-uri
+### Hook-uri {#hooks}
 
 Vezi [Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks) pentru mai multe detalii.
 
-### Stări
+### Stări {#states}
 
 Conține logica de gestionare a stării. [Jotai](https://jotai.org) gestionează aceasta.
 
@@ -91,7 +91,7 @@ Conține logica de gestionare a stării. [Jotai](https://jotai.org) gestionează
 
 Managementul de stare încorporat în React gestionează încă starea în cadrul unei componente.
 
-### Unelte
+### Unelte {#utils}
 
 Ar trebui să conțină doar funcții pure, reutilizabile. În caz contrar, creează hook-uri personalizate în folderul `hooks`.
 
@@ -103,11 +103,11 @@ Acest folder poate conține subfoldere, precum `data`, `afișaj`, `feedback` și
 
 Prin separarea componentelor UI de celelalte componente din folderul `modules`, este mai ușor să menții un design consistent și să faci modificări la interfața grafică fără a afecta alte părți (logica de afaceri) ale codului.
 
-## Interfață și dependențe
+## Interfață și dependențe {#interface-and-dependencies}
 
 Poți importa codul altor module din orice modul, cu excepția folderului `ui`. Acest lucru va menține codul ușor de testat.
 
-### Intern
+### Intern {#internal}
 
 Fiecare parte (hook-uri, stări, ...) dintr-un modul poate avea un folder `intern`, care conține părți care sunt doar utilizate în cadrul modulului.
 

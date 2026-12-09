@@ -5,13 +5,13 @@ description: Ghid complet, pas cu pas, pentru importul companiilor în Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Acest ghid vă arată cum să importați companiile în Twenty. **Companiile ar trebui importate mai întâi** deoarece Persoanele și Oportunitățile se leagă de Companii.
 
-## Înainte de a începe
+## Înainte de a începe {#before-you-start}
 
-### Listă de verificare a condițiilor prealabile
+### Listă de verificare a condițiilor prealabile {#prerequisites-checklist}
 
 <Check>
 Fișierul este în format CSV, XLSX sau XLS
@@ -33,9 +33,9 @@ Toate câmpurile personalizate există în **Setări → Model de date**
 Trebuie să importați mai mult de 10.000 de companii? Împărțiți în mai multe fișiere sau utilizați [importul prin API](/ro/user-guide/data-migration/how-tos/import-data-via-api).
 </Note>
 
-## Pasul 1: Pregătiți datele companiei
+## Pasul 1: Pregătiți datele companiei {#step-1-prepare-your-company-data}
 
-### Câmpuri obligatorii și recomandate
+### Câmpuri obligatorii și recomandate {#required-and-recommended-fields}
 
 | Câmp                      | Obligatoriu? | Format            | Notițe                               |
 | ------------------------- | ------------ | ----------------- | ------------------------------------ |
@@ -45,7 +45,7 @@ Trebuie să importați mai mult de 10.000 de companii? Împărțiți în mai mul
 | **Angajați**              | Opțional     | Număr             | Număr de angajați                    |
 | **Câmpuri personalizate** | Opțional     | Variază           | Trebuie să existe în Modelul de date |
 
-### Formatul domeniului
+### Formatul domeniului {#domain-format}
 
 Câmpul **Numele de domeniu** stochează numai domeniul: `https://www.acme.com` este importat ca `acme.com`.
 
@@ -54,7 +54,7 @@ Câmpul **Numele de domeniu** stochează numai domeniul: `https://www.acme.com` 
 * **Numele domeniului / URL**: `acme.com`
 * **Nume domeniu / Link Label** (opțional)
 
-### Formatul adresei
+### Formatul adresei {#address-format}
 
 Adresa este un câmp îmbricat cu mai multe coloane:
 
@@ -63,7 +63,7 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### Exemplu de structură CSV
+### Exemplu de structură CSV {#sample-csv-structure}
 
 ```csv
 name,Domain Name / Link URL,Address / City,Address / Country,employees
@@ -75,7 +75,7 @@ Widget Co,widgets.co,New York,USA,50
 **Sfat Pro:** Apasă **Descarcă eșantionul** în timpul importului pentru a vedea exact numele coloanei pe care douăzeci le așteaptă.
 </Note>
 
-## Pasul 2: Accesați funcția de import
+## Pasul 2: Accesați funcția de import {#step-2-access-the-import-feature}
 
 **Opțiunea 1: Din vizualizarea Companii**
 
@@ -89,13 +89,13 @@ Widget Co,widgets.co,New York,USA,50
 2. Tastați "import"
 3. Selectați **Companiile de Import** (disponibile din pagina de companii)
 
-## Pasul 3: Încărcați fișierul
+## Pasul 3: Încărcați fișierul {#step-3-upload-your-file}
 
 1. Faceți clic pe **Select file**
 2. Alegeți fișierul CSV, XLSX sau XLS
 3. Așteptați ca Twenty să analizeze fișierul
 
-## Pasul 4: Mapați coloanele
+## Pasul 4: Mapați coloanele {#step-4-map-your-columns}
 
 Twenty încearcă automat să potrivească coloanele cu câmpurile. Revizuiți și ajustați:
 
@@ -103,7 +103,7 @@ Twenty încearcă automat să potrivească coloanele cu câmpurile. Revizuiți �
 2. **Corectați mapările incorecte** — faceți clic pe lista derulantă pentru a selecta câmpul corect
 3. **Sari peste coloane** - selectează **Nu importa** pentru coloanele pe care nu vrei să le imporți
 
-### Reguli importante de mapare
+### Reguli importante de mapare {#important-mapping-rules}
 
 * **Domeniu**: Harta la **Nume domeniu / Link URL** (nu Eticheta Legăturii)
 * **Adresă**: Mapați fiecare parte la coloana sa specifică (City, State etc.)
@@ -111,7 +111,7 @@ Twenty încearcă automat să potrivească coloanele cu câmpurile. Revizuiți �
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## Pasul 5: Mapați valorile câmpurilor Select
+## Pasul 5: Mapați valorile câmpurilor Select {#step-5-map-select-field-values}
 
 Dacă aveți câmpuri Select sau Multi-Select:
 
@@ -122,7 +122,7 @@ Dacă aveți câmpuri Select sau Multi-Select:
 Valorile care se potrivesc cu **numele API al unei opțiuni** sau eticheta exactă de afișare sunt potrivite automat. Pentru a le vedea, deschide câmpul în **Settings → Data Model**, apoi alege **Show API values** din meniul **⋮** de lângă **Options**.
 </Note>
 
-## Pasul 6: Revizuiți și remediați erorile
+## Pasul 6: Revizuiți și remediați erorile {#step-6-review-and-fix-errors}
 
 Înainte de a finaliza importul, Twenty vă validează datele:
 
@@ -131,7 +131,7 @@ Valorile care se potrivesc cu **numele API al unei opțiuni** sau eticheta exact
 3. **Remediați erorile direct** — faceți clic pe o celulă și editați valoarea
 4. **Eliminați rândurile problematice** — faceți clic pe X pentru a sări peste acel rând
 
-### Erori frecvente la importul companiilor
+### Erori frecvente la importul companiilor {#common-company-import-errors}
 
 | Eroare                        | Cauză                                | Soluție                                                                                                  |
 | ----------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
@@ -139,14 +139,14 @@ Valorile care se potrivesc cu **numele API al unei opțiuni** sau eticheta exact
 | **Format de domeniu invalid** | Nu este un domeniu valid             | Folosiți un domeniu precum `domain.com`                                                                  |
 | **Câmp obligatoriu lipsă**    | Câmpul obligatoriu este gol          | Completați valoarea sau eliminați rândul                                                                 |
 
-## Pasul 7: Finalizați importul
+## Pasul 7: Finalizați importul {#step-7-complete-the-import}
 
 1. Revizuiți rezumatul importului
 2. Faceți clic pe **Confirmă** pentru a importa
 3. Așteptați finalizarea importului
 4. Verificați consultând câteva înregistrări
 
-## După importarea companiilor
+## După importarea companiilor {#after-importing-companies}
 
 Acum puteți importa înregistrări care se leagă de Companii:
 
@@ -154,7 +154,7 @@ Acum puteți importa înregistrări care se leagă de Companii:
 2. **Importați Oportunități** — legați-le de Companii
 3. **Verificați importul** — verificați punctual câteva înregistrări pentru a vă asigura că datele sunt corecte
 
-## Actualizarea companiilor existente
+## Actualizarea companiilor existente {#updating-existing-companies}
 
 Pentru a actualiza companiile în loc să creați unele noi:
 
@@ -164,7 +164,7 @@ Pentru a actualiza companiile în loc să creați unele noi:
 
 Consultați [Cum să actualizați înregistrările existente](/ro/user-guide/data-migration/how-tos/update-existing-records-via-import) pentru detalii.
 
-## Întrebări frecvente
+## Întrebări frecvente {#faq}
 
 <AccordionGroup>
   <Accordion title="De ce nu pot două companii să aibă același domeniu?">
@@ -188,7 +188,7 @@ Consultați [Cum să actualizați înregistrările existente](/ro/user-guide/dat
   </Accordion>
 </AccordionGroup>
 
-## Depanare
+## Depanare {#troubleshooting}
 
 Aveți probleme? Verificați:
 

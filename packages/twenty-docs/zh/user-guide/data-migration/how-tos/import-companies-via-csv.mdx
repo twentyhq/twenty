@@ -3,13 +3,13 @@ title: 通过 CSV 导入公司
 description: 将公司导入 Twenty 的完整分步指南。
 ---
 
-## 概览
+## 概览 {#overview}
 
 本指南将引导您将公司导入 Twenty。 **应先导入公司**，因为 People 和 Opportunities 会关联到公司。
 
-## 开始之前
+## 开始之前 {#before-you-start}
 
-### 先决条件清单
+### 先决条件清单 {#prerequisites-checklist}
 
 <Check>
 您的文件为 CSV、XLSX 或 XLS 格式
@@ -31,9 +31,9 @@ description: 将公司导入 Twenty 的完整分步指南。
 需要导入超过 10,000 家公司？ 拆分为多个文件，或使用 [API 导入](/zh/user-guide/data-migration/how-tos/import-data-via-api)。
 </Note>
 
-## 步骤 1：准备您的公司数据
+## 步骤 1：准备您的公司数据 {#step-1-prepare-your-company-data}
 
-### 必填与推荐字段
+### 必填与推荐字段 {#required-and-recommended-fields}
 
 | 字段         | 是否必填？ | 格式                   | 备注         |
 | ---------- | ----- | -------------------- | ---------- |
@@ -43,7 +43,7 @@ description: 将公司导入 Twenty 的完整分步指南。
 | **员工**     | 可选    | 数字                   | 员工数量       |
 | **自定义字段**  | 可选    | 因情况而异                | 必须存在于数据模型中 |
 
-### 域名格式
+### 域名格式 {#domain-format}
 
 <Warning>
 **域名请使用 `https://domain.com` 格式。**
@@ -56,7 +56,7 @@ description: 将公司导入 Twenty 的完整分步指南。
 * **Domain / Domain Label**: `acme.com`
 * **Domain / Domain URL**: `https://acme.com`
 
-### 地址格式
+### 地址格式 {#address-format}
 
 地址是一个嵌套字段，包含多个列：
 
@@ -65,7 +65,7 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### 示例 CSV 结构
+### 示例 CSV 结构 {#sample-csv-structure}
 
 ```csv
 name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
@@ -77,7 +77,7 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 **专业提示：** 在导入过程中单击 **Download sample file**，以查看 Twenty 期望的确切列名。
 </Note>
 
-## 步骤 2：进入导入功能
+## 步骤 2：进入导入功能 {#step-2-access-the-import-feature}
 
 **选项 1：从 Companies 视图**
 
@@ -92,13 +92,13 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 3. 选择 **Import records**
 4. 选择 **Companies**
 
-## 步骤 3：上传您的文件
+## 步骤 3：上传您的文件 {#step-3-upload-your-file}
 
 1. 单击 **Select file**
 2. 选择您的 CSV、XLSX 或 XLS 文件
 3. 等待 Twenty 分析您的文件
 
-## 步骤 4：映射您的列
+## 步骤 4：映射您的列 {#step-4-map-your-columns}
 
 Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 
@@ -106,7 +106,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 2. **修正不正确的映射** — 单击下拉菜单选择正确的字段
 3. **跳过列** — 对不想导入的列选择 **Do not map**
 
-### 重要的映射规则
+### 重要的映射规则 {#important-mapping-rules}
 
 * **Domain**：映射到 **Domain / Domain URL**（而非 Domain Label）
 * **地址**：将每个部分映射到其对应的列（City、State 等）
@@ -114,7 +114,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## 步骤 5：映射选择字段的值
+## 步骤 5：映射选择字段的值 {#step-5-map-select-field-values}
 
 如果您有选择或多选字段：
 
@@ -126,7 +126,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 选择型选项使用 **API 名称**，而不是显示标签。 在 **Settings → Data Model** 中启用 **Advanced mode** 以查看 API 名称。
 </Note>
 
-## 步骤 6：检查并修复错误
+## 步骤 6：检查并修复错误 {#step-6-review-and-fix-errors}
 
 在完成导入之前，Twenty 会验证您的数据：
 
@@ -135,7 +135,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 3. **直接修复错误** — 单击单元格并编辑其值
 4. **移除有问题的行** — 单击 X 以跳过该行
 
-### 常见公司导入错误
+### 常见公司导入错误 {#common-company-import-errors}
 
 | 错误         | 原因              | 解决方案                    |
 | ---------- | --------------- | ----------------------- |
@@ -143,14 +143,14 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 | **域名格式无效** | 格式错误            | 使用 `https://domain.com` |
 | **缺少必填字段** | 必填字段为空          | 填写该值或删除该行               |
 
-## 步骤 7：完成导入
+## 步骤 7：完成导入 {#step-7-complete-the-import}
 
 1. 查看导入摘要
 2. 单击 **Confirm** 以进行导入
 3. 等待导入完成
 4. 通过抽查几条记录进行验证
 
-## 导入公司之后
+## 导入公司之后 {#after-importing-companies}
 
 现在您可以导入与公司关联的记录：
 
@@ -158,7 +158,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 2. **导入机会** — 将其关联到公司
 3. **验证导入** — 抽查几条记录以确保数据正确
 
-## 更新现有公司
+## 更新现有公司 {#updating-existing-companies}
 
 若要更新公司而非创建新公司：
 
@@ -168,7 +168,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 
 详情请参见 [如何更新现有记录](/zh/user-guide/data-migration/how-tos/update-existing-records-via-import)。
 
-## 常见问题
+## 常见问题 {#faq}
 
 <AccordionGroup>
   <Accordion title="为什么两个公司不能使用相同的域名？">
@@ -192,7 +192,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
   </Accordion>
 </AccordionGroup>
 
-## 故障排除
+## 故障排除 {#troubleshooting}
 
 遇到问题？ 请查看：
 

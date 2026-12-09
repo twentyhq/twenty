@@ -7,6 +7,7 @@ import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/sta
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { type PageLayout } from '@/page-layout/types/PageLayout';
+import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { renderHook } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
@@ -36,15 +37,7 @@ const MOCK_PAGE_LAYOUT: PageLayout = {
   defaultTabToFocusOnMobileAndSidePanelId: null,
 };
 
-const MOCK_DRAFT_PAGE_LAYOUT = {
-  id: PAGE_LAYOUT_ID_1,
-  name: 'Test Layout',
-  type: PageLayoutType.RECORD_PAGE,
-  isFirstTabPinned: true,
-  objectMetadataId: 'obj-1',
-  tabs: [] as PageLayout['tabs'],
-  defaultTabToFocusOnMobileAndSidePanelId: null,
-};
+const MOCK_DRAFT_PAGE_LAYOUT = toDraftPageLayout(MOCK_PAGE_LAYOUT);
 
 const getWrapper =
   (store = createStore()) =>

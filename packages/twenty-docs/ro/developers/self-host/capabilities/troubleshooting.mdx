@@ -4,12 +4,12 @@ title: Depanare
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Depanare
+## Depanare {#troubleshooting}
 
 Dacă întâmpinați orice problemă în timp ce configurați mediul pentru dezvoltare, actualizați instanța dvs. sau găzduiți pe cont propriu,
 iată câteva soluții la problemele comune.
 
-### Găzduire proprie
+### Găzduire proprie {#self-hosting}
 
 #### Prima instalare rezultă în `autentificare parola eșuată pentru utilizatorul "postgres"`
 
@@ -30,7 +30,7 @@ docker compose down --volumes
 docker compose up -d
 ```
 
-#### S-au găsit întreruperi de linie CR [Windows]
+#### S-au găsit întreruperi de linie CR [Windows] {#cr-line-breaks-found-windows}
 
 Acest lucru se întâmplă din cauza caracterelor de terminare a liniei Windows, combinate cu configurația Git. Încercați să rulați:
 
@@ -40,7 +40,7 @@ git config --global core.autocrlf false
 
 Apoi ștergeți depozitul și clonați-l din nou.
 
-#### Schema de metadate lipsă
+#### Schema de metadate lipsă {#missing-metadata-schema}
 
 În timpul instalării Twenty, trebuie să aprovizionați baza de date postgres cu schemele, extensiile și utilizatorii corecți.
 Dacă ai succes în rularea acestei provizioane, ar trebui să ai scheme `core` şi `public` în baza ta de date.
@@ -50,11 +50,11 @@ Dacă nu, asigură-te că nu ai mai mult de o instanță PostgreSQL care ruleaz�
 
 Trebuie să construiți pachetul `douăzeci și două de e-mailuri` (`npx nx execută douăzeci de email-uri:build`) înainte de a rula inițializarea bazei de date.
 
-#### Pachetul twenty-x lipsă
+#### Pachetul twenty-x lipsă {#missing-twenty-x-package}
 
 Asigură-te că rulezi yarn în directorul rădăcină și apoi rulează `npx nx pornește douăzeci de utilizatori`. Dacă acest lucru nu funcționează, încercați să construiți manual pachetul lipsă.
 
-#### Lint la salvare nu funcționează
+#### Lint la salvare nu funcționează {#lint-on-save-not-working}
 
 Acest lucru ar trebui să fie finalizat cu extensia Oxc (`oxc.oxc-vscode`) instalată. Dacă acest lucru nu funcționează, încercați să adăugați acest lucru la setările VS Code (scara containerului de volum):
 
@@ -66,7 +66,7 @@ Acest lucru ar trebui să fie finalizat cu extensia Oxc (`oxc.oxc-vscode`) insta
 }
 ```
 
-#### În timp ce rulați `npx nx start` sau `npx nx start twenty-front`, o eroare în afara memoriei este aruncată
+#### În timp ce rulați `npx nx start` sau `npx nx start twenty-front`, o eroare în afara memoriei este aruncată {#while-running-npx-nx-start-or-npx-nx-start-twenty-front-an-out-of-memory-error-is-thrown}
 
 Rulați doar serviciile de care aveți nevoie, în loc de `npx nx start`. De exemplu, dacă lucrați la server, rulați doar `npx nx worker twenty-server`
 
@@ -88,11 +88,11 @@ investighează ce procese preiau cea mai mare parte a RAM al mașinii tale. La d
 **Dacă nu funcționează:**
 Repornirea mașinăriei ajută la curățarea proceselor fantomă.
 
-#### În timp ce rulați `npx nx start` apar [0] și [1] ciudate în jurnale
+#### În timp ce rulați `npx nx start` apar [0] și [1] ciudate în jurnale {#while-running-npx-nx-start-there-are-weird-0-and-1-in-logs}
 
 Acest lucru este de așteptat deoarece comanda `npx nx start` rulează mai multe comenzi în fundal
 
-#### Nu sunt trimise e-mailuri
+#### Nu sunt trimise e-mailuri {#no-emails-are-sent}
 
 De cele mai multe ori, este deoarece `worker` nu rulează în fundal. Încercați să rulați
 
@@ -100,21 +100,21 @@ De cele mai multe ori, este deoarece `worker` nu rulează în fundal. Încercaț
 npx nx worker twenty-server
 ```
 
-#### Nu se poate conecta contul meu Microsoft 365 la 20
+#### Nu se poate conecta contul meu Microsoft 365 la 20 {#cannot-connect-my-microsoft-365-account-to-twenty}
 
 De cele mai multe ori, este deoarece administratorul dvs. nu a activat licența Microsoft 365 pentru contul dvs. Verificați [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home).
 
 Dacă aveți un cod de eroare `AADSTS50020`, probabil înseamnă că utilizați un cont personal Microsoft. Aceasta nu este încă suportată. Mai multe informații [aici](https://learn.microsoft.com/fr-fr/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50020-user-account-identity-provider-does-not-exist)
 
-#### În timpul rulării `yarn`, avertismentele apar în consolă
+#### În timpul rulării `yarn`, avertismentele apar în consolă {#while-running-yarn-warnings-appear-in-the-console}
 
 Avertismentele informă despre tragerea de dependențe suplimentare care nu sunt specificate explicit în `package.json`, așa că atâta timp cât nu apare o eroare de întrerupere, totul ar trebui să funcționeze conform așteptărilor.
 
-#### Când un utilizator accesează pagina de autentificare, o eroare despre un utilizator neautorizat care încearcă să acceseze un spațiu de lucru apare în jurnale
+#### Când un utilizator accesează pagina de autentificare, o eroare despre un utilizator neautorizat care încearcă să acceseze un spațiu de lucru apare în jurnale {#when-a-user-accesses-the-login-page-an-error-about-an-unauthorized-user-trying-to-access-a-workspace-appears-in-the-logs}
 
 Acest lucru este așteptat deoarece utilizatorul nu este autorizat atunci când se deconectează, deoarece identitatea sa nu a fost verificată.
 
-#### Cum să verificați dacă worker-ul dvs. rulează?
+#### Cum să verificați dacă worker-ul dvs. rulează? {#how-to-check-if-your-worker-is-running}
 
 * Accesați [webhook-test.com](https://webhook-test.com/) și copiați **Your Unique Webhook URL**.
 
@@ -154,7 +154,7 @@ Comentează plugin-ul de verificator în `packages/twenty-ui/vite.config.ts`, a�
     ],
 ```
 
-#### Panoul de administrare nu este accesibil
+#### Panoul de administrare nu este accesibil {#admin-panel-not-accessible}
 
 Executați \`UPDATE core."user" SET "canAccessFullAdminPanel" = TRUE WHERE e-mail = 'you@yourdomain.com';' în containerul bazei de date pentru a avea acces la panoul de administrare.
 
@@ -184,9 +184,9 @@ add_header X-Accel-Buffering no always;
 }
 ```
 
-### Compunere Docker cu 1 clic
+### Compunere Docker cu 1 clic {#1-click-docker-compose}
 
-#### Nu se poate conecta
+#### Nu se poate conecta {#unable-to-log-in}
 
 Dacă nu vă puteți autentifica după instalarea pe o instalație nouă, recreați baza de date. Serverul inițializează o bază de date goală la pornire:
 
@@ -197,7 +197,7 @@ docker compose up -d
 
 Țineți cont că `--volumes` va șterge complet baza de date și fișierele încărcate, care sunt recreate de la zero.
 
-#### Probleme de conexiune în spatele unui proxy invers
+#### Probleme de conexiune în spatele unui proxy invers {#connection-issues-behind-a-reverse-proxy}
 
 Dacă rulați Twenty în spatele unui proxy invers și întâmpinați probleme de conexiune:
 
@@ -214,7 +214,7 @@ Dacă rulați Twenty în spatele unui proxy invers și întâmpinați probleme d
 
    După ce faceți schimbări, reporniți atât proxy-ul invers, cât și containerele Twenty.
 
-#### Eroare la încărcarea unei imagini - permisiune refuzată
+#### Eroare la încărcarea unei imagini - permisiune refuzată {#error-when-uploading-an-image-permission-denied}
 
 Schimbarea proprietății folderului de date pe gazdă de la root la un alt utilizator și grup rezolvă această problemă.
 
@@ -222,7 +222,7 @@ Schimbarea proprietății folderului de date pe gazdă de la root la un alt util
 
 Rulați comanda `yarn command:prod application:rebuild-default-deps` în containerul twenty-server pentru a remedia problema dependențelor lipsă.
 
-## Obținerea de ajutor
+## Obținerea de ajutor {#getting-help}
 
 Dacă întâmpinați probleme care nu sunt acoperite în acest ghid:
 
