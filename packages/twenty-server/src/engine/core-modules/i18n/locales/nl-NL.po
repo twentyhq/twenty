@@ -10447,6 +10447,7 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "Niet gemachtigd om toegang te krijgen tot deze OAuth-provider."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "Niet gevonden"
@@ -17859,7 +17860,7 @@ msgstr "Gebruiksquotum voor deze periode is uitgeput."
 #. js-lingui-id: GwNPuY
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Use a company domain. Public email providers cannot be verified for sending."
-msgstr ""
+msgstr "Gebruik een bedrijfsdomein. Openbare e-mailproviders kunnen niet worden geverifieerd voor verzending."
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts

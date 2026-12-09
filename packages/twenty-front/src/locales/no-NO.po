@@ -4889,12 +4889,12 @@ msgstr "Spør AI"
 #. js-lingui-id: hwRbaA
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
-msgstr ""
+msgstr "Be AI fylle ut dette skjemaet"
 
 #. js-lingui-id: xoJvpa
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form..."
-msgstr ""
+msgstr "Be AI fylle ut dette skjemaet..."
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -17838,7 +17838,7 @@ msgstr "Behold Twenty"
 #. js-lingui-id: PIXdFZ
 #: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
 msgid "Kept your edit to {label}"
-msgstr ""
+msgstr "Beholdt endringen din i {label}"
 
 #. js-lingui-id: 7sMeHQ
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
@@ -19849,7 +19849,7 @@ msgstr "Meldingshandlinger"
 #. js-lingui-id: Vjat/X
 #: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Message is required"
-msgstr ""
+msgstr "Melding er påkrevd"
 
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -31169,7 +31169,7 @@ msgstr "Appen fortsetter å kjøre med sin nåværende tilgang til en administra
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
-msgstr ""
+msgstr "Assistenten kunne ikke svare."
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -33969,7 +33969,7 @@ msgstr "Oppdatert (på bestemte felt)"
 #. js-lingui-id: /4YBZU
 #: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
 msgid "Updated {label}"
-msgstr ""
+msgstr "Oppdatert {label}"
 
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

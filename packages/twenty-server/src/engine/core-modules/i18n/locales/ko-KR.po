@@ -10447,6 +10447,7 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "이 OAuth 공급자에 액세스할 권한이 없습니다."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "찾을 수 없음"
@@ -17859,7 +17860,7 @@ msgstr "이 기간의 사용 할당량이 소진되었습니다."
 #. js-lingui-id: GwNPuY
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Use a company domain. Public email providers cannot be verified for sending."
-msgstr ""
+msgstr "회사 도메인을 사용하세요. 공개 이메일 제공업체는 발신용으로 인증할 수 없습니다."
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
