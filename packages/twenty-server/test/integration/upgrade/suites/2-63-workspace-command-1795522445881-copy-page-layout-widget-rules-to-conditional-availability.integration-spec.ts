@@ -158,5 +158,4 @@ describe('2-63 workspace command - copy page layout widget rules to conditional 
 
     expect(await readPlantedWidgetRules()).toEqual(widgetRules);
   });
-
 });
