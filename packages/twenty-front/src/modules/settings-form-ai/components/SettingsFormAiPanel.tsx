@@ -124,10 +124,7 @@ export const SettingsFormAiPanel = ({
                 exit={{ opacity: 0, height: 0 }}
               >
                 <StyledConversation>
-                  <SettingsFormAiHeader
-                    isRunning={isRunning}
-                    hasReply={shouldShowReply}
-                  />
+                  <SettingsFormAiHeader isRunning={isRunning} />
                   <AnimatePresence initial={false}>
                     {shouldShowReply && (
                       <StyledReveal

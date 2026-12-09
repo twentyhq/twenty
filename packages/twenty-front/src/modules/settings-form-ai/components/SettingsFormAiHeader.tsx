@@ -14,8 +14,7 @@ const StyledHeader = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
   line-height: ${themeCssVariables.spacing[4]};
-  padding: ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[3]}
-    ${themeCssVariables.spacing[2]};
+  padding: ${themeCssVariables.spacing[3]};
 `;
 
 const StyledIdentity = styled.div`
@@ -25,23 +24,15 @@ const StyledIdentity = styled.div`
   min-width: 0;
 `;
 
-const StyledSeparator = styled.span`
-  color: ${themeCssVariables.font.color.light};
-`;
-
 type SettingsFormAiHeaderProps = {
   isRunning: boolean;
-  hasReply: boolean;
 };
 
 export const SettingsFormAiHeader = ({
   isRunning,
-  hasReply,
 }: SettingsFormAiHeaderProps) => {
   const { t } = useLingui();
   const { displayName } = useAiChatAssistantProfile();
-
-  const shouldShowInvitation = !isRunning && !hasReply;
 
   return (
     <StyledHeader>
@@ -64,14 +55,6 @@ export const SettingsFormAiHeader = ({
             labelKey={THINKING_STEPS_THINKING_LABEL_KEY}
             label={t`Thinking`}
           />
-        )}
-        {shouldShowInvitation && (
-          <>
-            <StyledSeparator aria-hidden>·</StyledSeparator>
-            <Text render={<span />} size="md" color="tertiary" truncate>
-              {t`I can help you fill in this form`}
-            </Text>
-          </>
         )}
       </StyledIdentity>
     </StyledHeader>
