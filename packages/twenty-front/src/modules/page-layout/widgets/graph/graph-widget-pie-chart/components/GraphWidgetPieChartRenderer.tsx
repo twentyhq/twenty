@@ -41,6 +41,7 @@ export const GraphWidgetPieChartRenderer = () => {
     objectMetadataItem,
     showLegend,
     showDataLabels,
+    showCategoryLabels,
     showCenterMetric,
     formattedToRawLookup,
     colorMode,
@@ -134,6 +135,7 @@ export const GraphWidgetPieChartRenderer = () => {
             : handleCategoryClick
         }
         showDataLabels={showDataLabels}
+        showCategoryLabels={showCategoryLabels}
         showCenterMetric={showCenterMetric}
         dashboardRecordFilters={dashboardRecordFilters}
       />
