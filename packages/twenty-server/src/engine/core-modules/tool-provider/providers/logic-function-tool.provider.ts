@@ -133,7 +133,6 @@ export class LogicFunctionToolProvider implements ToolProvider {
           logicFunction.description ||
           `Execute the ${logicFunction.name} logic function`,
         category: ToolCategory.LOGIC_FUNCTION,
-        // App code can call any third-party service
         isOpenWorld: true,
         executionRef: {
           kind: 'logic_function',

@@ -200,7 +200,7 @@ export class McpProtocolService {
       },
       [EXECUTE_TOOL_TOOL_NAME]: {
         ...createExecuteToolTool(this.toolRegistry, toolContext),
-        // Runs any tool, deletes and sends included, and annotations are fixed per tool
+        // Can run any tool, deletes and sends included
         annotations: getMcpToolAnnotations({
           isDestructive: true,
           isOpenWorld: true,

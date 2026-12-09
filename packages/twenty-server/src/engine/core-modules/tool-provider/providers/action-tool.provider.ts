@@ -111,6 +111,7 @@ export class ActionToolProvider implements ToolProvider {
           this.httpTool,
           includeSchemas,
           context.locale,
+          { isDestructive: true },
         ),
       );
     }

@@ -370,6 +370,7 @@ describe('MCP tool catalog (integration)', () => {
         create_draft_from_workflow_version: true,
         save_campaign: true,
         send_email: true,
+        send_campaign_test: true,
         get_views: false,
       });
     });

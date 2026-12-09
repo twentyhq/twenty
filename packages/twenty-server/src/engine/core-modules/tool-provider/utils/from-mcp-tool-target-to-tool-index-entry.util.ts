@@ -31,7 +31,7 @@ export const fromMcpToolTargetToToolIndexEntry = ({
     toolName: tool.name,
   },
   icon: MCP_TOOL_ICON,
-  ...(tool.annotations?.readOnlyHint === true && { isReadOnly: true }),
+  ...(tool.annotations?.readOnlyHint && { isReadOnly: true }),
   ...(isDestructiveMcpServerTool(tool) && { isDestructive: true }),
   // Calls a third-party server; MCP treats a missing openWorldHint as true
   ...(tool.annotations?.openWorldHint !== false && { isOpenWorld: true }),
