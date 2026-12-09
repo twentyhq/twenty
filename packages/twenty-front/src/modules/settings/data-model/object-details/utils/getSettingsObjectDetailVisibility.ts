@@ -6,9 +6,13 @@ import {
 import { isHiddenSystemField } from '@/object-metadata/utils/isHiddenSystemField';
 import { type SettingsObjectDetailVisibilityObjectMetadataItem } from '@/settings/data-model/object-details/types/SettingsObjectDetailVisibilityObjectMetadataItem';
 
-export const getSettingsObjectDetailVisibility = (
-  objectMetadataItem: SettingsObjectDetailVisibilityObjectMetadataItem,
-) => ({
+export const getSettingsObjectDetailVisibility = ({
+  objectMetadataItem,
+  isReadOnly,
+}: {
+  objectMetadataItem: SettingsObjectDetailVisibilityObjectMetadataItem;
+  isReadOnly: boolean;
+}) => ({
   isLayoutTabShown:
     !objectMetadataItem.isRemote &&
     objectMetadataItem.nameSingular !== StandardObjectNameSingular.Dashboard,
@@ -21,4 +25,5 @@ export const getSettingsObjectDetailVisibility = (
   isRelatedRecordsSectionShown: !objectMetadataItem.isRemote,
   isValidationRulesSectionShown:
     !objectMetadataItem.isRemote && !objectMetadataItem.isSystem,
+  isDangerZoneSectionShown: !isReadOnly,
 });

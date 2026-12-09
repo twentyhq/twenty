@@ -99,8 +99,10 @@ export const SettingsObjectDetailPage = () => {
     ) : null;
   }
 
-  const { isLayoutTabShown } =
-    getSettingsObjectDetailVisibility(objectMetadataItem);
+  const { isLayoutTabShown } = getSettingsObjectDetailVisibility({
+    objectMetadataItem,
+    isReadOnly: readonly,
+  });
 
   const tabs = Object.entries(SETTINGS_OBJECT_DETAIL_PAGE_TABS).map(
     ([id, tab]) => ({

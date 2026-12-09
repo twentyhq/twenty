@@ -49,8 +49,10 @@ export const ObjectFields = ({ objectMetadataItem }: ObjectFieldsProps) => {
 
   const objectLabelSingular = objectMetadataItem.labelSingular;
 
-  const { isRelationsSectionShown } =
-    getSettingsObjectDetailVisibility(objectMetadataItem);
+  const { isRelationsSectionShown } = getSettingsObjectDetailVisibility({
+    objectMetadataItem,
+    isReadOnly: readonly,
+  });
 
   return (
     <StyledContentContainer>

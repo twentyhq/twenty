@@ -18,7 +18,7 @@ import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-detail
 import { getSettingsObjectDetailVisibility } from '@/settings/data-model/object-details/utils/getSettingsObjectDetailVisibility';
 import { SettingsDataModelObjectSettingsFormCard } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectSettingsFormCard';
 import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import {
   type SettingsDataModelObjectAboutFormValues,
   settingsDataModelObjectAboutFormSchema,
@@ -39,7 +39,6 @@ import { Section } from 'twenty-ui/components/layout';
 import { IconArchive, IconBolt, IconSearch, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
-import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 type ObjectSettingsProps = {
@@ -111,11 +110,14 @@ export const ObjectSettings = ({
   const isReadOnly =
     isObjectMetadataReadOnly({ objectMetadataItem }) || isDDLLocked;
 
-  const { isRelatedRecordsSectionShown, isValidationRulesSectionShown } =
-    getSettingsObjectDetailVisibility(objectMetadataItem);
+  const {
+    isRelatedRecordsSectionShown,
+    isValidationRulesSectionShown,
+    isDangerZoneSectionShown,
+  } = getSettingsObjectDetailVisibility({ objectMetadataItem, isReadOnly });
 
   const hasValidationRulesEntitlement = useHasValidationRulesEntitlement();
-  const hasRolesPermission = useHasPermissionFlag(PermissionFlagType.ROLES);
+  const { hasRequiredAccess } = useSettingsRequiredAccess();
   const hasRelatedRecordPathsEntitlement =
     useHasRelatedRecordPathsEntitlement();
 
@@ -186,35 +188,40 @@ export const ObjectSettings = ({
           />
         </Section.Root>
       </SettingsSectionAnchor>
-      {hasRolesPermission && isRelatedRecordsSectionShown && (
-        <SettingsSectionAnchor
-          sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS}
-        >
-          <Section.Root>
-            <Section.Header
-              title={t(
-                SETTINGS_TAB.sections[
-                  SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS
-                ].label,
-              )}
-              description={t`Records reached through these relations follow access to ${objectLabel}.`}
-              actions={
-                <OrganizationAdornment
-                  tooltipContent={
-                    hasRelatedRecordPathsEntitlement
-                      ? undefined
-                      : t`Upgrade to Organization to change related records`
-                  }
-                />
-              }
-            />
-            <SettingsObjectRelatedRecordPathsSection
-              objectMetadataItem={objectMetadataItem}
-              isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
-            />
-          </Section.Root>
-        </SettingsSectionAnchor>
-      )}
+      {isRelatedRecordsSectionShown &&
+        hasRequiredAccess(
+          SETTINGS_TAB.sections[
+            SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS
+          ],
+        ) && (
+          <SettingsSectionAnchor
+            sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS}
+          >
+            <Section.Root>
+              <Section.Header
+                title={t(
+                  SETTINGS_TAB.sections[
+                    SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS
+                  ].label,
+                )}
+                description={t`Records reached through these relations follow access to ${objectLabel}.`}
+                actions={
+                  <OrganizationAdornment
+                    tooltipContent={
+                      hasRelatedRecordPathsEntitlement
+                        ? undefined
+                        : t`Upgrade to Organization to change related records`
+                    }
+                  />
+                }
+              />
+              <SettingsObjectRelatedRecordPathsSection
+                objectMetadataItem={objectMetadataItem}
+                isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
+              />
+            </Section.Root>
+          </SettingsSectionAnchor>
+        )}
       {isValidationRulesSectionShown && (
         <SettingsSectionAnchor
           sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.VALIDATION_RULES}
@@ -277,7 +284,7 @@ export const ObjectSettings = ({
           </StyledLinkCardsContainer>
         </Section.Root>
       </SettingsSectionAnchor>
-      {!isReadOnly && (
+      {isDangerZoneSectionShown && (
         <SettingsSectionAnchor
           sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.DANGER_ZONE}
         >
