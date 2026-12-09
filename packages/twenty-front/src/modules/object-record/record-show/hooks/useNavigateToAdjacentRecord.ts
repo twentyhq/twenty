@@ -5,9 +5,9 @@ import { useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
-import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { buildRecordShowParentViewInitialization } from '@/context-store/utils/buildRecordShowParentViewInitialization';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
@@ -43,15 +43,8 @@ export const useNavigateToAdjacentRecord = ({
     const queryParams = {
       viewId: isNonEmptyString(viewId) ? viewId : undefined,
     };
-    const onDestinationPageInitialization: OnDestinationPageInitialization = (
-      destinationPageId,
-    ) =>
-      store.set(
-        contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: destinationPageId,
-        }),
-        parentView,
-      );
+    const onDestinationPageInitialization =
+      buildRecordShowParentViewInitialization({ store, parentView });
 
     if (isDefined(pane)) {
       pane.openInSamePane({

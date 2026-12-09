@@ -2,7 +2,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { buildRecordShowParentViewInitialization } from '@/context-store/utils/buildRecordShowParentViewInitialization';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
@@ -40,13 +40,10 @@ export const useOpenRecordFromIndexView = () => {
       });
 
       // Related lists read this from their own page's store, so set it on the destination.
-      const setParentViewOn = (instanceId: string) =>
-        store.set(
-          contextStoreRecordShowParentViewComponentState.atomFamily({
-            instanceId,
-          }),
-          parentView,
-        );
+      const setParentViewOn = buildRecordShowParentViewInitialization({
+        store,
+        parentView,
+      });
 
       if (workspaceSurface.type === 'side-panel') {
         openRecordInSidePanel({

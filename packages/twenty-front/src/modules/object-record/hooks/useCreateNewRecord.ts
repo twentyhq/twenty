@@ -1,5 +1,5 @@
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { buildRecordShowParentViewInitialization } from '@/context-store/utils/buildRecordShowParentViewInitialization';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
@@ -153,23 +153,19 @@ export const useCreateNewRecord = ({
 
         closeSidePanelMenu();
 
-        const parentView = buildRecordShowParentViewFromContextStore({
-          store,
-          contextStoreInstanceId,
-          objectMetadataItem,
-        });
-
         openRecordShowPage({
           objectNameSingular: objectMetadataItem.nameSingular,
           recordId,
           openRecordIn,
-          onDestinationPageInitialization: (destinationPageId) =>
-            store.set(
-              contextStoreRecordShowParentViewComponentState.atomFamily({
-                instanceId: destinationPageId,
+          onDestinationPageInitialization:
+            buildRecordShowParentViewInitialization({
+              store,
+              parentView: buildRecordShowParentViewFromContextStore({
+                store,
+                contextStoreInstanceId,
+                objectMetadataItem,
               }),
-              parentView,
-            ),
+            }),
         });
       }
 
