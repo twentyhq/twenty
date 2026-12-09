@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import bytes from 'bytes';
 import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
@@ -82,20 +81,17 @@ export class ApplicationFileUploadService {
     }
 
     // shortcut: a file the server rewrites on upload (a sanitized SVG) never matches and uploads every time; upgrade if those get large.
-    const unchangedFlags = await Promise.all(
-      validFiles.map(
-        (file) =>
-          isNonEmptyString(file.sha256) &&
-          this.fileStorageService.isUploadedFileContentUnchanged({
-            workspaceId,
-            applicationUniversalIdentifier,
-            applicationId: application.id,
-            fileFolder: file.fileFolder,
-            resourcePath: file.filePath,
-            contentSha256: file.sha256,
-          }),
-      ),
-    );
+    const unchangedFlags =
+      await this.fileStorageService.areUploadedFileContentsUnchanged({
+        workspaceId,
+        applicationUniversalIdentifier,
+        applicationId: application.id,
+        files: validFiles.map((file) => ({
+          fileFolder: file.fileFolder,
+          resourcePath: file.filePath,
+          contentSha256: file.sha256,
+        })),
+      });
 
     result.unchangedFiles = validFiles
       .filter((_file, index) => unchangedFlags[index])

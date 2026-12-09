@@ -10,6 +10,7 @@ import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
   type FindOptionsWhere,
+  In,
   LessThan,
   Like,
   type QueryRunner,
@@ -473,34 +474,57 @@ export class FileStorageService {
     return driver.checkFileExists({ filePath: onStorageFilePath });
   }
 
-  async isUploadedFileContentUnchanged({
+  async areUploadedFileContentsUnchanged({
+    workspaceId,
+    applicationUniversalIdentifier,
     applicationId,
-    contentSha256,
-    ...resourceIdentifier
-  }: ResourceIdentifier & {
+    files,
+  }: Pick<
+    ResourceIdentifier,
+    'workspaceId' | 'applicationUniversalIdentifier'
+  > & {
     applicationId: string;
-    contentSha256: string;
-  }): Promise<boolean> {
-    const { onStorageFilePath, filePath } =
-      this.validateAndBuildFileStoragePathOrThrow(resourceIdentifier);
+    files: (Pick<ResourceIdentifier, 'fileFolder' | 'resourcePath'> & {
+      contentSha256?: string;
+    })[];
+  }): Promise<boolean[]> {
+    const candidates = files.map((file) => ({
+      contentSha256: file.contentSha256,
+      ...this.validateAndBuildFileStoragePathOrThrow({
+        workspaceId,
+        applicationUniversalIdentifier,
+        fileFolder: file.fileFolder,
+        resourcePath: file.resourcePath,
+      }),
+    }));
+    const candidatePaths = candidates
+      .filter(({ contentSha256 }) => isNonEmptyString(contentSha256))
+      .map(({ filePath }) => filePath);
 
-    const hasMatchingFile = await this.fileRepository.exists(
-      resourceIdentifier.workspaceId,
-      {
-        where: {
-          path: filePath,
-          applicationId,
-          status: FILE_STATUS.UPLOADED,
-          contentSha256,
-        },
+    if (!isNonEmptyArray(candidatePaths)) {
+      return files.map(() => false);
+    }
+
+    const uploadedFiles = await this.fileRepository.find(workspaceId, {
+      select: { path: true, contentSha256: true },
+      where: {
+        applicationId,
+        status: FILE_STATUS.UPLOADED,
+        path: In(candidatePaths),
       },
+    });
+    const storedContentSha256ByPath = new Map(
+      uploadedFiles.map((file) => [file.path, file.contentSha256]),
     );
+    const driver = this.fileStorageDriverFactory.getCurrentDriver();
 
-    return (
-      hasMatchingFile &&
-      this.fileStorageDriverFactory
-        .getCurrentDriver()
-        .checkFileExists({ filePath: onStorageFilePath })
+    return Promise.all(
+      candidates.map(
+        ({ contentSha256, filePath, onStorageFilePath }) =>
+          isNonEmptyString(contentSha256) &&
+          storedContentSha256ByPath.get(filePath) === contentSha256 &&
+          driver.checkFileExists({ filePath: onStorageFilePath }),
+      ),
     );
   }
 

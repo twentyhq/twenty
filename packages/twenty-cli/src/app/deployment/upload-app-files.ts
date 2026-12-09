@@ -76,7 +76,6 @@ const readUploadErrors = ({
   });
 };
 
-// Servers older than the checksum skip reject the whole mutation on the unknown field.
 const isChecksumSkipUnsupportedByServer = (error: unknown) => {
   if (!(error instanceof CliError) || error.code !== 'GRAPHQL_ERROR') {
     return false;
