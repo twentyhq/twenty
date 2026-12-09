@@ -35,7 +35,8 @@ const { kvHolder, clientHolder, connectionsHolder } = vi.hoisted(() => {
       authFailedAt: string | null;
     }[];
     authFailures: { connectionId: string; reason?: string }[];
-  } = { connections: [], authFailures: [] };
+    isReportingFailing: boolean;
+  } = { connections: [], authFailures: [], isReportingFailing: false };
 
   return { kvHolder, clientHolder, connectionsHolder };
 });
@@ -50,6 +51,10 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
     connectionId: string;
     reason?: string;
   }) => {
+    if (connectionsHolder.isReportingFailing) {
+      throw new Error('Could not report the failure');
+    }
+
     connectionsHolder.authFailures.push(failure);
   },
 }));
@@ -161,6 +166,7 @@ describe('connecting a Telegram account', () => {
       { id: 'connection-other', externalAccountId: '7', authFailedAt: null },
     ];
     connectionsHolder.authFailures = [];
+    connectionsHolder.isReportingFailing = false;
     telegramCalls = stubTelegramApi({
       results: { getMe: { id: 1, username: 'TwentyBot' } },
     });
@@ -170,6 +176,7 @@ describe('connecting a Telegram account', () => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('returns a link to the bot that expires and registers the webhook', async () => {
@@ -461,6 +468,18 @@ describe('connecting a Telegram account', () => {
     );
   });
 
+  it('still disconnects and replies when the connection cannot be flagged', async () => {
+    await deliver(buildMessageUpdate(`/start ${(await startLink()).token}`));
+    connectionsHolder.isReportingFailing = true;
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const { handled } = await deliver(buildMessageUpdate('/disconnect'));
+
+    expect(handled).toEqual({ outcome: 'DISCONNECTED' });
+    expect(coreFake.state.links).toEqual([]);
+    expect(lastSentText()).toBe(TELEGRAM_DISCONNECTED_TEXT);
+  });
+
   it('answers a rating tapped by an account no workspace claims', async () => {
     const { resolved } = await deliver({
       callback_query: {
@@ -529,6 +548,7 @@ describe('connecting a Telegram account', () => {
 
     expect(handled).toEqual({ outcome: 'NOT_CONNECTED' });
     expect(lastSentText()).toBe(TELEGRAM_NOT_CONNECTED_TEXT);
+    expect(connectionsHolder.authFailures).toEqual([]);
     expect(
       (await deliver(buildMessageUpdate('hello'))).resolved,
     ).toBeInstanceOf(Response);
