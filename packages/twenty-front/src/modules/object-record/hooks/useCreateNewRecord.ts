@@ -1,6 +1,4 @@
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
-import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
-import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
@@ -10,12 +8,11 @@ import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
-import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
+import { buildRecordShowParentViewFromContextStore } from '@/object-record/record-index/utils/buildRecordShowParentViewFromContextStore';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type OnRecordCreated } from '@/object-record/types/OnRecordCreated';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -156,29 +153,11 @@ export const useCreateNewRecord = ({
 
         closeSidePanelMenu();
 
-        const listViewId = store.get(
-          contextStoreCurrentViewIdComponentState.atomFamily({
-            instanceId: contextStoreInstanceId,
-          }),
-        );
-        const isListOfCreatedObject =
-          store.get(
-            contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
-              instanceId: contextStoreInstanceId,
-            }),
-          ) === objectMetadataItem.id;
-        const parentView =
-          isDefined(listViewId) && isListOfCreatedObject
-            ? buildRecordShowParentView({
-                store,
-                recordIndexId: getRecordIndexIdFromObjectNamePluralAndViewId(
-                  objectMetadataItem.namePlural,
-                  listViewId,
-                ),
-                objectMetadataItem,
-                currentViewId: listViewId,
-              })
-            : undefined;
+        const parentView = buildRecordShowParentViewFromContextStore({
+          store,
+          contextStoreInstanceId,
+          objectMetadataItem,
+        });
 
         openRecordShowPage({
           objectNameSingular: objectMetadataItem.nameSingular,
