@@ -113,7 +113,13 @@ const workflowTriggerManifestOptions = [
     settings: z
       .strictObject({
         objectUniversalIdentifier: z.uuid(),
-        action: z.enum(['created', 'updated', 'deleted', 'upserted']),
+        action: z.enum([
+          'created',
+          'updated',
+          'deleted',
+          'destroyed',
+          'upserted',
+        ]),
         fieldUniversalIdentifiers: z.array(z.uuid()).optional(),
         filter: z
           .strictObject({
