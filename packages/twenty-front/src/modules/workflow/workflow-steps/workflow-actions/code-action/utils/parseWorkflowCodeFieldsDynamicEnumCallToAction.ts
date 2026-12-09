@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const workflowCodeFieldsDynamicEnumCallToActionSchema = z.object({
   label: z.string().min(1),
-  icon: z.string().min(1).optional().catch(undefined),
+  icon: z.string().min(1).optional(),
   // App code must not send the member off Twenty: "//host" and "/\host" resolve to another origin
   target: z.string().regex(/^\/(?![/\\])/),
 });

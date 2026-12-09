@@ -16,14 +16,14 @@ describe('parseWorkflowCodeFieldsDynamicEnumCallToAction', () => {
     });
   });
 
-  it('should leave out an icon that is not a name', () => {
+  it('should drop a call to action whose icon is not a name', () => {
     expect(
       parseWorkflowCodeFieldsDynamicEnumCallToAction({
         label: 'Add account',
         icon: 42,
         target: '/settings',
       }),
-    ).toEqual({ label: 'Add account', target: '/settings' });
+    ).toBeNull();
   });
 
   it.each([

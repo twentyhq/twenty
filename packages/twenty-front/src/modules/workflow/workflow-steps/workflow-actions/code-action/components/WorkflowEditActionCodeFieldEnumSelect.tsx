@@ -55,6 +55,17 @@ export const WorkflowEditActionCodeFieldEnumSelect = ({
 
   const storedValue = isDefined(inputValue) ? String(inputValue) : undefined;
 
+  const callToActionButton = isDefined(callToAction)
+    ? {
+        text: callToAction.label,
+        Icon: getIcon(callToAction.icon, 'IconPlus'),
+        onClick: () => {
+          closeSidePanelMenu();
+          navigate(callToAction.target);
+        },
+      }
+    : undefined;
+
   return (
     <>
       {shouldApplyDefaultValue &&
@@ -72,18 +83,7 @@ export const WorkflowEditActionCodeFieldEnumSelect = ({
         readonly={readonly}
         onChange={onChange}
         VariablePicker={VariablePicker}
-        callToActionButton={
-          isDefined(callToAction)
-            ? {
-                text: callToAction.label,
-                Icon: getIcon(callToAction.icon, 'IconPlus'),
-                onClick: () => {
-                  closeSidePanelMenu();
-                  navigate(callToAction.target);
-                },
-              }
-            : undefined
-        }
+        callToActionButton={callToActionButton}
         // Without an empty option the select would display the first loaded option while nothing is stored
         isNullable={isNonEmptyString(
           schemaProperty?.optionsLogicFunctionUniversalIdentifier,
