@@ -11,17 +11,20 @@ export const canCallerReachSkill = ({
   skill: Pick<SkillDTO, 'applicationId'>;
   context: Pick<ToolContext, 'application' | 'authContext'>;
   operation: 'read' | 'manage';
-}): boolean =>
-  operation === 'manage'
-    ? canCallerReachApplication({
-        callingApplication: context.application,
-        applicationId: skill.applicationId,
-        operation,
-      })
-    : canCallerReachApplication({
-        callingApplication: context.application,
-        applicationId: skill.applicationId,
-        operation,
-        workspaceCustomApplicationId:
-          context.authContext?.workspace.workspaceCustomApplicationId,
-      });
+}): boolean => {
+  if (operation === 'manage') {
+    return canCallerReachApplication({
+      callingApplication: context.application,
+      applicationId: skill.applicationId,
+      operation,
+    });
+  }
+
+  return canCallerReachApplication({
+    callingApplication: context.application,
+    applicationId: skill.applicationId,
+    operation,
+    workspaceCustomApplicationId:
+      context.authContext?.workspace.workspaceCustomApplicationId,
+  });
+};

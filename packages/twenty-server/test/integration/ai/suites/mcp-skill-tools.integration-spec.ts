@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
 import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
@@ -60,7 +62,7 @@ describe('MCP skill tools (integration)', () => {
   });
 
   afterAll(async () => {
-    if (skillId !== undefined) {
+    if (isDefined(skillId)) {
       await executeToolThroughMcp({
         toolName: 'delete_skill',
         toolArguments: { id: skillId },
