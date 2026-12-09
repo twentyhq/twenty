@@ -755,6 +755,12 @@ type ApplicationExportFile {
   path: String!
 }
 
+input ApplicationFileChecksumInput {
+  fileFolder: FileFolder!
+  filePath: String!
+  sha256: String!
+}
+
 type ApplicationFileCompletionError {
   fileId: UUID!
   message: String!
@@ -769,7 +775,6 @@ type ApplicationFileUploadError {
 input ApplicationFileUploadRequestInput {
   fileFolder: FileFolder!
   filePath: String!
-  sha256: String
   size: Int!
 }
 
@@ -780,11 +785,6 @@ type ApplicationFileUploadTarget {
   fileId: UUID!
   filePath: String!
   uploadUrl: String!
-}
-
-type ApplicationFileUploadUnchangedFile {
-  fileFolder: FileFolder!
-  filePath: String!
 }
 
 type ApplicationHealthCheckAction {
@@ -1759,7 +1759,6 @@ input CreateAppMessageChannelInput {
 type CreateApplicationFileUploadsResult {
   errors: [ApplicationFileUploadError!]!
   targets: [ApplicationFileUploadTarget!]!
-  unchangedFiles: [ApplicationFileUploadUnchangedFile!]!
 }
 
 type CreateApplicationRegistration {
@@ -4783,6 +4782,7 @@ type Query {
   findOneApplication(id: UUID, universalIdentifier: UUID): Application!
   findOneApplicationRegistration(id: String!): ApplicationRegistration!
   findOneLogicFunction(input: LogicFunctionIdInput!): LogicFunction!
+  findUnchangedApplicationFiles(applicationUniversalIdentifier: String!, files: [ApplicationFileChecksumInput!]!): [UnchangedApplicationFile!]!
   findUninstallApplicationJobStatus(jobId: String, universalIdentifier: String!): JobStatus
   findUpgradeApplicationJobStatus(jobId: String, universalIdentifier: String!): JobStatus
   findWorkspaceAiStats: WorkspaceAiStats!
@@ -5715,6 +5715,11 @@ input UUIDFilterComparison {
   notILike: UUID
   notIn: [UUID!]
   notLike: UUID
+}
+
+type UnchangedApplicationFile {
+  fileFolder: FileFolder!
+  filePath: String!
 }
 
 enum UnsubscribeHostnameStatus {

@@ -145,7 +145,7 @@ type ServerState = {
   pendingDeferredOperationCounts: number[];
   isDeferredOperationQueryUnsupported: boolean;
   unchangedFilePaths: string[];
-  isChecksumSkipUnsupported: boolean;
+  isUnchangedFilesQueryUnsupported: boolean;
 };
 
 const state: ServerState = {
@@ -157,7 +157,7 @@ const state: ServerState = {
   pendingDeferredOperationCounts: [],
   isDeferredOperationQueryUnsupported: false,
   unchangedFilePaths: [],
-  isChecksumSkipUnsupported: false,
+  isUnchangedFilesQueryUnsupported: false,
 };
 
 const graphqlError = (code: string, subCode?: string) => ({
@@ -185,6 +185,7 @@ const getOperation = (request: RecordedRequest) => {
     [
       ['createApplicationRegistration', 'registration'],
       ['createDevelopmentApplication', 'installation'],
+      ['findUnchangedApplicationFiles', 'unchanged-files'],
       ['createApplicationFileUploads', 'upload-targets'],
       ['completeApplicationFileUploads', 'upload-complete'],
       ['syncApplication', 'sync'],
@@ -295,6 +296,34 @@ const server = await startTestServer((request, response) => {
     );
   }
 
+  if (operation === 'unchanged-files') {
+    if (state.isUnchangedFilesQueryUnsupported) {
+      return sendJson(response, 400, {
+        errors: [
+          {
+            message:
+              'Cannot query field "findUnchangedApplicationFiles" on type "Query".',
+          },
+        ],
+      });
+    }
+
+    const files = isArray(variables.files) ? variables.files : [];
+
+    return sendJson(response, 200, {
+      data: {
+        findUnchangedApplicationFiles: files
+          .filter(isPlainObject)
+          .filter((file) =>
+            state.unchangedFilePaths.some(
+              (filePath) => filePath === file.filePath,
+            ),
+          )
+          .map((file) => ({ filePath: file.filePath })),
+      },
+    });
+  }
+
   if (operation === 'upload-targets') {
     if (isDefined(state.uploadTargetsStatus)) {
       return sendJson(response, state.uploadTargetsStatus, {
@@ -302,47 +331,20 @@ const server = await startTestServer((request, response) => {
       });
     }
 
-    const files = (isArray(variables.files) ? variables.files : []).filter(
-      isPlainObject,
-    );
-
-    if (
-      state.isChecksumSkipUnsupported &&
-      files.some((file) => isDefined(file.sha256))
-    ) {
-      return sendJson(response, 400, {
-        errors: [
-          {
-            message:
-              'Cannot query field "unchangedFiles" on type "CreateApplicationFileUploadsResult".',
-          },
-        ],
-      });
-    }
-
-    const isUnchanged = (file: Record<string, unknown>) =>
-      isDefined(file.sha256) &&
-      state.unchangedFilePaths.some((filePath) => filePath === file.filePath);
+    const files = isArray(variables.files) ? variables.files : [];
 
     return sendJson(response, 200, {
       data: {
         createApplicationFileUploads: {
-          targets: files
-            .filter((file) => !isUnchanged(file))
-            .map((file, index) => ({
-              fileId: `file-${index}`,
-              filePath: file.filePath,
-              uploadUrl:
-                state.hasInvalidFirstUploadUrl && index === 0
-                  ? 'ftp://storage.example.com/upload'
-                  : `${server.url}/upload/file-${index}`,
-              contentType: 'application/octet-stream',
-            })),
-          ...(!state.isChecksumSkipUnsupported && {
-            unchangedFiles: files
-              .filter(isUnchanged)
-              .map((file) => ({ filePath: file.filePath })),
-          }),
+          targets: files.filter(isPlainObject).map((file, index) => ({
+            fileId: `file-${index}`,
+            filePath: file.filePath,
+            uploadUrl:
+              state.hasInvalidFirstUploadUrl && index === 0
+                ? 'ftp://storage.example.com/upload'
+                : `${server.url}/upload/file-${index}`,
+            contentType: 'application/octet-stream',
+          })),
           errors: [],
         },
       },
@@ -466,6 +468,15 @@ describe('app apply', () => {
     return { ...result, envelope: parseSingleJsonLine(result.stdout) };
   };
   const operations = () => server.requests.map(getOperation);
+  const readRequestArguments = (operation: string) => {
+    const request = server.requests.find(
+      (candidate) => getOperation(candidate) === operation,
+    );
+
+    return isDefined(request)
+      ? readGraphqlRequest(request).arguments
+      : undefined;
+  };
   const readReleasedBuildId = () =>
     readFile(join(appPath, 'released.txt'), 'utf8');
 
@@ -590,7 +601,7 @@ describe('app apply', () => {
       pendingDeferredOperationCounts: [],
       isDeferredOperationQueryUnsupported: false,
       unchangedFilePaths: [],
-      isChecksumSkipUnsupported: false,
+      isUnchangedFilesQueryUnsupported: false,
     });
     server.requests.length = 0;
   });
@@ -642,6 +653,7 @@ describe('app apply', () => {
       expect(operations()).toEqual([
         'preview',
         'installation',
+        'unchanged-files',
         'upload-targets',
         'put',
         'put',
@@ -652,7 +664,7 @@ describe('app apply', () => {
         'export',
       ]);
 
-      const [preview, , uploadTargets] = server.requests;
+      const [preview, , , uploadTargets] = server.requests;
       const sync = server.requests.find(
         (request) => getOperation(request) === 'sync',
       );
@@ -1673,6 +1685,7 @@ describe('app apply', () => {
       'registration',
       'installation',
       'preview',
+      'unchanged-files',
       'upload-targets',
       'put',
       'put',
@@ -1792,7 +1805,7 @@ describe('app apply', () => {
     },
   );
 
-  it('sends each file checksum and uploads only the files the server does not hold', async () => {
+  it('asks the server which files are unchanged and uploads only the others', async () => {
     state.unchangedFilePaths = ['logic-functions/hello.mjs'];
 
     const { envelope, exitCode } = await runJson();
@@ -1803,26 +1816,46 @@ describe('app apply', () => {
       byteCount: 11,
       unchangedFileCount: 1,
     });
-    expect(operations().filter((operation) => operation === 'put')).toEqual([
-      'put',
-    ]);
-
-    const uploadTargets = server.requests.find(
-      (request) => getOperation(request) === 'upload-targets',
-    );
-
-    expect(
-      isDefined(uploadTargets) && readGraphqlRequest(uploadTargets).arguments,
-    ).toMatchObject({
-      files: FILES.map(({ path, content }) => ({
-        filePath: path,
-        sha256: hashContent(content),
-      })),
+    expect(readRequestArguments('unchanged-files')).toEqual({
+      applicationUniversalIdentifier: APPLICATION.universalIdentifier,
+      files: [
+        {
+          fileFolder: 'BuiltLogicFunction',
+          filePath: 'logic-functions/hello.mjs',
+          sha256: hashContent(FILES[0].content),
+        },
+        {
+          fileFolder: 'PublicAsset',
+          filePath: 'public/logo.svg',
+          sha256: hashContent(FILES[1].content),
+        },
+      ],
+    });
+    expect(readRequestArguments('upload-targets')).toEqual({
+      applicationUniversalIdentifier: APPLICATION.universalIdentifier,
+      files: [
+        { fileFolder: 'PublicAsset', filePath: 'public/logo.svg', size: 11 },
+      ],
     });
   });
 
-  it('uploads the files the server holds unchanged with --force-upload', async () => {
-    state.unchangedFilePaths = ['logic-functions/hello.mjs'];
+  it('requests no upload when the server holds every file unchanged', async () => {
+    state.unchangedFilePaths = FILES.map(({ path }) => path);
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 0,
+      byteCount: 0,
+      unchangedFileCount: 2,
+    });
+    expect(operations()).not.toContain('upload-targets');
+    expect(operations()).toContain('sync');
+  });
+
+  it('uploads every file without asking with --force-upload', async () => {
+    state.unchangedFilePaths = FILES.map(({ path }) => path);
 
     const { envelope, exitCode } = await runJson('--force-upload');
 
@@ -1832,28 +1865,11 @@ describe('app apply', () => {
       byteCount: 40,
       unchangedFileCount: 0,
     });
-
-    const uploadTargets = server.requests.find(
-      (request) => getOperation(request) === 'upload-targets',
-    );
-
-    expect(
-      isDefined(uploadTargets) && readGraphqlRequest(uploadTargets).arguments,
-    ).toEqual({
-      applicationUniversalIdentifier: APPLICATION.universalIdentifier,
-      files: [
-        {
-          fileFolder: 'BuiltLogicFunction',
-          filePath: 'logic-functions/hello.mjs',
-          size: 29,
-        },
-        { fileFolder: 'PublicAsset', filePath: 'public/logo.svg', size: 11 },
-      ],
-    });
+    expect(operations()).not.toContain('unchanged-files');
   });
 
-  it('uploads every file to a server that does not know checksums', async () => {
-    state.isChecksumSkipUnsupported = true;
+  it('uploads every file when the server cannot say which are unchanged', async () => {
+    state.isUnchangedFilesQueryUnsupported = true;
 
     const { envelope, exitCode } = await runJson();
 
@@ -1863,9 +1879,6 @@ describe('app apply', () => {
       byteCount: 40,
       unchangedFileCount: 0,
     });
-    expect(
-      operations().filter((operation) => operation === 'upload-targets'),
-    ).toHaveLength(2);
   });
 
   it('reports a partial upload and never syncs', async () => {

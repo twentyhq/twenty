@@ -489,7 +489,7 @@ export class FileStorageService {
   > & {
     applicationId: string;
     files: (Pick<ResourceIdentifier, 'fileFolder' | 'resourcePath'> & {
-      contentSha256?: string;
+      contentSha256: string;
     })[];
   }): Promise<boolean[]> {
     const candidates = files.map((file) => ({
@@ -501,12 +501,9 @@ export class FileStorageService {
         resourcePath: file.resourcePath,
       }),
     }));
-    const candidatePaths = candidates
-      .filter(({ contentSha256 }) => isNonEmptyString(contentSha256))
-      .map(({ filePath }) => filePath);
 
-    if (!isNonEmptyArray(candidatePaths)) {
-      return files.map(() => false);
+    if (!isNonEmptyArray(candidates)) {
+      return [];
     }
 
     const uploadedFiles = await this.fileRepository.find(workspaceId, {
@@ -514,7 +511,7 @@ export class FileStorageService {
       where: {
         applicationId,
         status: FILE_STATUS.UPLOADED,
-        path: In(candidatePaths),
+        path: In(candidates.map(({ filePath }) => filePath)),
       },
     });
     const storedContentSha256ByPath = new Map(
@@ -525,7 +522,6 @@ export class FileStorageService {
     return Promise.all(
       candidates.map(
         ({ contentSha256, filePath, onStorageFilePath }) =>
-          isNonEmptyString(contentSha256) &&
           storedContentSha256ByPath.get(filePath) === contentSha256 &&
           driver
             .checkFileExists({ filePath: onStorageFilePath })

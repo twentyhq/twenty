@@ -5,10 +5,8 @@ import {
   ArrayMaxSize,
   ArrayNotEmpty,
   IsArray,
-  IsHash,
   IsInt,
   IsNotEmpty,
-  IsOptional,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -28,11 +26,6 @@ export class ApplicationFileUploadRequestInput {
   @IsInt()
   @Min(1)
   size: number;
-
-  @Field(() => String, { nullable: true })
-  @IsOptional()
-  @IsHash('sha256')
-  sha256?: string;
 }
 
 @ArgsType()

@@ -4,7 +4,7 @@ import {
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { Args, Mutation } from '@nestjs/graphql';
+import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import bytes from 'bytes';
 import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs';
@@ -22,6 +22,8 @@ import { CompleteApplicationFileUploadsInput } from 'src/engine/core-modules/app
 import { CreateApplicationFileUploadsResultDTO } from 'src/engine/core-modules/application/application-development/dtos/create-application-file-uploads-result.dto';
 import { CreateApplicationFileUploadsInput } from 'src/engine/core-modules/application/application-development/dtos/create-application-file-uploads.input';
 import { CreateDevelopmentApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/create-development-application.input';
+import { FindUnchangedApplicationFilesInput } from 'src/engine/core-modules/application/application-development/dtos/find-unchanged-application-files.input';
+import { UnchangedApplicationFileDTO } from 'src/engine/core-modules/application/application-development/dtos/unchanged-application-file.dto';
 import { DevelopmentApplicationDTO } from 'src/engine/core-modules/application/application-development/dtos/development-application.dto';
 import { UploadApplicationFileInput } from 'src/engine/core-modules/application/application-development/dtos/upload-application-file.input';
 import { WorkspaceMigrationDTO } from 'src/engine/core-modules/application/application-development/dtos/workspace-migration.dto';
@@ -159,6 +161,30 @@ export class ApplicationDevelopmentResolver {
           createReadStream(),
           bytes(settings.storage.maxMultipartFileSize) ?? undefined,
         ),
+    });
+  }
+
+  @Query(() => [UnchangedApplicationFileDTO])
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_FILE_UPLOAD_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  async findUnchangedApplicationFiles(
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @ApplicationTargetArgs<FindUnchangedApplicationFilesInput>({
+      kind: 'applicationUniversalIdentifier',
+      idKey: 'applicationUniversalIdentifier',
+      requireApplicationRegistrationOwnership: true,
+    })
+    {
+      applicationUniversalIdentifier,
+      files,
+    }: FindUnchangedApplicationFilesInput,
+  ): Promise<UnchangedApplicationFileDTO[]> {
+    return this.applicationFileUploadService.findUnchangedApplicationFiles({
+      workspaceId,
+      applicationUniversalIdentifier,
+      files,
     });
   }
 

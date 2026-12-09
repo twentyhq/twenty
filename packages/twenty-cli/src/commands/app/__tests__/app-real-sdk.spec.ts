@@ -134,6 +134,12 @@ const server = await startTestServer((request, response) => {
     });
   }
 
+  if (query.includes('findUnchangedApplicationFiles')) {
+    return sendJson(response, 200, {
+      data: { findUnchangedApplicationFiles: [] },
+    });
+  }
+
   if (query.includes('createApplicationFileUploads')) {
     const files = isArray(variables.files) ? variables.files : [];
     sourceUploadPaths.clear();
@@ -152,7 +158,6 @@ const server = await startTestServer((request, response) => {
             uploadUrl: `${server.url}/upload/file-${index}`,
             contentType: 'application/octet-stream',
           })),
-          unchangedFiles: [],
           errors: [],
         },
       },

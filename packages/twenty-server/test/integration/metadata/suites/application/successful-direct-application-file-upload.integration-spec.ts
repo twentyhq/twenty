@@ -5,6 +5,7 @@ import { join } from 'path';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { completeApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/complete-application-file-uploads.util';
 import { createApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/create-application-file-uploads.util';
+import { findUnchangedApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-unchanged-application-files.util';
 import { putApplicationFileUploadTarget } from 'test/integration/metadata/suites/application/utils/put-application-file-upload-target.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { v4 as uuidv4 } from 'uuid';
@@ -201,58 +202,59 @@ describe('Direct application file upload', () => {
     },
   );
 
-  it('should skip a file whose checksum matches the stored content, and only that one', async () => {
+  it('should report a file as unchanged only when its checksum matches the stored content', async () => {
     jest.useRealTimers();
 
     const filePath = 'src/unchanged.js';
     const body = Buffer.from('export const unchanged = true;');
     const sha256 = createHash('sha256').update(body).digest('hex');
-    const requestUploads = async (requestedSha256: string) => {
-      const { data } = await createApplicationFileUploads({
+    const findUnchangedFiles = async (
+      files: { fileFolder: string; filePath: string; sha256: string }[],
+    ) => {
+      const { data, errors } = await findUnchangedApplicationFiles({
         applicationUniversalIdentifier: TEST_APP_UID,
-        files: [
-          {
-            fileFolder: 'Source',
-            filePath,
-            size: body.length,
-            sha256: requestedSha256,
-          },
-        ],
+        files,
       });
 
-      return data!.createApplicationFileUploads;
+      expect(errors).toBeUndefined();
+
+      return data!.findUnchangedApplicationFiles;
     };
 
-    const firstUpload = await requestUploads(sha256);
+    expect(
+      await findUnchangedFiles([{ fileFolder: 'Source', filePath, sha256 }]),
+    ).toEqual([]);
 
-    expect(firstUpload.unchangedFiles).toEqual([]);
-    expect(firstUpload.targets).toHaveLength(1);
-
-    await putApplicationFileUploadTarget({
-      uploadTarget: firstUpload.targets[0],
-      body,
+    const { data } = await createApplicationFileUploads({
+      applicationUniversalIdentifier: TEST_APP_UID,
+      files: [{ fileFolder: 'Source', filePath, size: body.length }],
     });
+    const [uploadTarget] = data!.createApplicationFileUploads.targets;
+
+    await putApplicationFileUploadTarget({ uploadTarget, body });
     await completeApplicationFileUploads({
       applicationUniversalIdentifier: TEST_APP_UID,
-      fileIds: [firstUpload.targets[0].fileId],
+      fileIds: [uploadTarget.fileId],
     });
 
-    const sameContentUpload = await requestUploads(sha256);
-
-    expect(sameContentUpload.errors).toEqual([]);
-    expect(sameContentUpload.targets).toEqual([]);
-    expect(sameContentUpload.unchangedFiles).toEqual([
-      { fileFolder: 'Source', filePath },
+    const unchangedFiles = await findUnchangedFiles([
+      { fileFolder: 'Source', filePath, sha256 },
+      { fileFolder: 'Source', filePath: 'src/never-uploaded.js', sha256 },
+      { fileFolder: 'FilesField', filePath, sha256 },
+      { fileFolder: 'Source', filePath: '../escape.js', sha256 },
     ]);
-
-    const changedContentUpload = await requestUploads(
-      createHash('sha256').update('changed').digest('hex'),
-    );
+    const changedFiles = await findUnchangedFiles([
+      {
+        fileFolder: 'Source',
+        filePath,
+        sha256: createHash('sha256').update('changed').digest('hex'),
+      },
+    ]);
 
     jest.useFakeTimers();
 
-    expect(changedContentUpload.unchangedFiles).toEqual([]);
-    expect(changedContentUpload.targets).toHaveLength(1);
+    expect(unchangedFiles).toEqual([{ fileFolder: 'Source', filePath }]);
+    expect(changedFiles).toEqual([]);
   }, 60000);
 
   it('should fail slow: reserve valid files and report a disallowed folder as a per-file error', async () => {

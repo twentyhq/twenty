@@ -808,6 +808,12 @@ export type ApplicationExportFile = {
   path: Scalars['String']['output'];
 };
 
+export type ApplicationFileChecksumInput = {
+  fileFolder: FileFolder;
+  filePath: Scalars['String']['input'];
+  sha256: Scalars['String']['input'];
+};
+
 export type ApplicationFileCompletionError = {
   __typename?: 'ApplicationFileCompletionError';
   fileId: Scalars['UUID']['output'];
@@ -824,7 +830,6 @@ export type ApplicationFileUploadError = {
 export type ApplicationFileUploadRequestInput = {
   fileFolder: FileFolder;
   filePath: Scalars['String']['input'];
-  sha256?: InputMaybe<Scalars['String']['input']>;
   size: Scalars['Int']['input'];
 };
 
@@ -836,12 +841,6 @@ export type ApplicationFileUploadTarget = {
   fileId: Scalars['UUID']['output'];
   filePath: Scalars['String']['output'];
   uploadUrl: Scalars['String']['output'];
-};
-
-export type ApplicationFileUploadUnchangedFile = {
-  __typename?: 'ApplicationFileUploadUnchangedFile';
-  fileFolder: FileFolder;
-  filePath: Scalars['String']['output'];
 };
 
 export type ApplicationHealthCheckAction = {
@@ -1885,7 +1884,6 @@ export type CreateApplicationFileUploadsResult = {
   __typename?: 'CreateApplicationFileUploadsResult';
   errors: Array<ApplicationFileUploadError>;
   targets: Array<ApplicationFileUploadTarget>;
-  unchangedFiles: Array<ApplicationFileUploadUnchangedFile>;
 };
 
 export type CreateApplicationRegistration = {
@@ -6644,6 +6642,7 @@ export type Query = {
   findOneApplication: Application;
   findOneApplicationRegistration: ApplicationRegistration;
   findOneLogicFunction: LogicFunction;
+  findUnchangedApplicationFiles: Array<UnchangedApplicationFile>;
   findUninstallApplicationJobStatus?: Maybe<JobStatus>;
   findUpgradeApplicationJobStatus?: Maybe<JobStatus>;
   findWorkspaceAiStats: WorkspaceAiStats;
@@ -6998,6 +6997,12 @@ export type QueryFindOneApplicationRegistrationArgs = {
 
 export type QueryFindOneLogicFunctionArgs = {
   input: LogicFunctionIdInput;
+};
+
+
+export type QueryFindUnchangedApplicationFilesArgs = {
+  applicationUniversalIdentifier: Scalars['String']['input'];
+  files: Array<ApplicationFileChecksumInput>;
 };
 
 
@@ -8241,6 +8246,12 @@ export type UuidFilterComparison = {
   notILike?: InputMaybe<Scalars['UUID']['input']>;
   notIn?: InputMaybe<Array<Scalars['UUID']['input']>>;
   notLike?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+export type UnchangedApplicationFile = {
+  __typename?: 'UnchangedApplicationFile';
+  fileFolder: FileFolder;
+  filePath: Scalars['String']['output'];
 };
 
 export enum UnsubscribeHostnameStatus {

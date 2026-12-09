@@ -4,7 +4,6 @@ import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
 import { UPLOAD_FILE_FOLDER_BY_ARTIFACT_ROLE } from '@/app/deployment/constants/upload-file-folder-by-artifact-role.constant';
-import { isFieldUnsupportedByServer } from '@/app/deployment/is-field-unsupported-by-server';
 import { putUploadFile } from '@/app/deployment/put-upload-file';
 import { readSnapshotFile } from '@/app/deployment/read-snapshot-file';
 import { type AppUploadProgress } from '@/app/deployment/types/app-upload-progress.type';
@@ -34,7 +33,6 @@ type UploadBatchContext = {
   target: ResolvedTarget;
   signal: AbortSignal;
   progress: AppUploadProgress;
-  shouldSendChecksums: boolean;
 };
 
 const createInvalidUploadResponseError = () =>
@@ -74,20 +72,6 @@ const readUploadErrors = ({
         ? entry.message
         : 'The server refused this file.',
     };
-  });
-};
-
-const readUnchangedPaths = (value: unknown) => {
-  if (!isArray(value)) {
-    throw createInvalidUploadResponseError();
-  }
-
-  return value.map((entry) => {
-    if (!isPlainObject(entry) || !isNonEmptyString(entry.filePath)) {
-      throw createInvalidUploadResponseError();
-    }
-
-    return entry.filePath;
   });
 };
 
@@ -145,6 +129,46 @@ const runConcurrently = async <TItem>({
   }
 };
 
+// Best effort: a server that cannot answer (an older one has no such query) costs the skip, never the upload.
+const findUnchangedPaths = async ({
+  artifacts,
+  context,
+}: {
+  artifacts: ToolingArtifact[];
+  context: UploadBatchContext;
+}) => {
+  try {
+    const data = await createMetadataClient({
+      target: context.target,
+      signal: context.signal,
+    }).query({
+      __name: 'FindUnchangedApplicationFiles',
+      findUnchangedApplicationFiles: {
+        __args: {
+          applicationUniversalIdentifier:
+            context.applicationUniversalIdentifier,
+          files: artifacts.map((artifact) => ({
+            fileFolder: toUploadRequest(artifact).fileFolder,
+            filePath: artifact.path,
+            sha256: artifact.sha256,
+          })),
+        },
+        filePath: true,
+      },
+    });
+
+    return new Set(
+      data.findUnchangedApplicationFiles.map(({ filePath }) => filePath),
+    );
+  } catch (error) {
+    if (context.signal.aborted) {
+      throw error;
+    }
+
+    return new Set<string>();
+  }
+};
+
 const requestUploadTargets = async ({
   artifacts,
   context,
@@ -152,53 +176,25 @@ const requestUploadTargets = async ({
   artifacts: ToolingArtifact[];
   context: UploadBatchContext;
 }): Promise<{ uploadTargets: UploadTarget[]; failures: UploadFailure[] }> => {
-  const { shouldSendChecksums } = context;
   const data = await createMetadataClient({
     target: context.target,
     signal: context.signal,
-  })
-    .mutation({
-      __name: 'CreateApplicationFileUploads',
-      createApplicationFileUploads: {
-        __args: {
-          applicationUniversalIdentifier:
-            context.applicationUniversalIdentifier,
-          files: artifacts.map((artifact) => ({
-            ...toUploadRequest(artifact),
-            ...(shouldSendChecksums && { sha256: artifact.sha256 }),
-          })),
-        },
-        targets: {
-          fileId: true,
-          filePath: true,
-          uploadUrl: true,
-          contentType: true,
-        },
-        ...(shouldSendChecksums && { unchangedFiles: { filePath: true } }),
-        errors: { filePath: true, message: true },
+  }).mutation({
+    __name: 'CreateApplicationFileUploads',
+    createApplicationFileUploads: {
+      __args: {
+        applicationUniversalIdentifier: context.applicationUniversalIdentifier,
+        files: artifacts.map(toUploadRequest),
       },
-    })
-    .catch((error: unknown) => {
-      if (
-        shouldSendChecksums &&
-        isFieldUnsupportedByServer({
-          error,
-          fieldName: 'unchangedFiles',
-          typeName: 'CreateApplicationFileUploadsResult',
-        })
-      ) {
-        return undefined;
-      }
-
-      throw error;
-    });
-
-  if (!isDefined(data) && shouldSendChecksums) {
-    context.shouldSendChecksums = false;
-
-    return requestUploadTargets({ artifacts, context });
-  }
-
+      targets: {
+        fileId: true,
+        filePath: true,
+        uploadUrl: true,
+        contentType: true,
+      },
+      errors: { filePath: true, message: true },
+    },
+  });
   const created = data?.createApplicationFileUploads;
 
   if (
@@ -215,15 +211,8 @@ const requestUploadTargets = async ({
     value: created.errors,
     idKey: 'filePath',
   });
-  const unchangedPaths = shouldSendChecksums
-    ? readUnchangedPaths(created.unchangedFiles)
-    : [];
-
-  context.progress.unchangedFileCount += unchangedPaths.length;
-
   const answeredPaths = new Set([
     ...created.targets.map((uploadTarget) => uploadTarget.filePath),
-    ...unchangedPaths,
     ...refusals.map(({ id }) => id),
   ]);
 
@@ -397,7 +386,6 @@ export const uploadAppFiles = async ({
     target,
     signal,
     progress,
-    shouldSendChecksums: !shouldForceUpload,
   };
   const artifactByPath = new Map(
     build.files.map((artifact) => [artifact.path, artifact]),
@@ -409,11 +397,25 @@ export const uploadAppFiles = async ({
     batchStart < build.files.length;
     batchStart += APPLICATION_FILE_UPLOAD_BATCH_SIZE
   ) {
+    const artifacts = build.files.slice(
+      batchStart,
+      batchStart + APPLICATION_FILE_UPLOAD_BATCH_SIZE,
+    );
+    const unchangedPaths = shouldForceUpload
+      ? new Set<string>()
+      : await findUnchangedPaths({ artifacts, context });
+    const artifactsToUpload = artifacts.filter(
+      (artifact) => !unchangedPaths.has(artifact.path),
+    );
+
+    progress.unchangedFileCount += artifacts.length - artifactsToUpload.length;
+
+    if (!isNonEmptyArray(artifactsToUpload)) {
+      continue;
+    }
+
     const { uploadTargets, failures: refusals } = await requestUploadTargets({
-      artifacts: build.files.slice(
-        batchStart,
-        batchStart + APPLICATION_FILE_UPLOAD_BATCH_SIZE,
-      ),
+      artifacts: artifactsToUpload,
       context,
     });
 
