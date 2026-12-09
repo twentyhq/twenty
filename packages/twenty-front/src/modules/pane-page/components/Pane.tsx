@@ -6,7 +6,8 @@ import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
-import { SPLIT_VIEW_LIST_PANE_WIDTH } from '@/pane-page/constants/SplitViewListPaneWidth';
+import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
+import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 
@@ -17,7 +18,11 @@ const StyledPane = styled.div`
   min-width: 0;
 
   &[data-has-list-pane-width='true'] {
-    flex: 0 0 ${SPLIT_VIEW_LIST_PANE_WIDTH}px;
+    flex: 0 0
+      var(
+        ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
+        ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
+      );
   }
 
   @media print {
@@ -33,12 +38,14 @@ const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
 } satisfies Record<PanePosition, { instanceId: PanePosition }>;
 
 type PaneProps = {
+  id?: string;
   panePosition: PanePosition;
   location: Path;
   hasListPaneWidth?: boolean;
 };
 
 export const Pane = ({
+  id,
   panePosition,
   location,
   hasListPaneWidth = false,
@@ -49,6 +56,7 @@ export const Pane = ({
 
   return (
     <StyledPane
+      id={id}
       data-has-list-pane-width={hasListPaneWidth}
       onPointerDownCapture={focusPane}
       onFocusCapture={focusPane}
