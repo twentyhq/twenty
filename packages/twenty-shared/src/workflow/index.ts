@@ -149,7 +149,6 @@ export type {
   InputSchema,
 } from './types/InputSchema';
 export type { StepIfElseBranch } from './types/StepIfElseBranch';
-export type { WorkflowActionFile } from './types/WorkflowActionFile';
 export { WorkflowActionType } from './types/WorkflowActionType';
 export type { WorkflowAttachment } from './types/WorkflowAttachment';
 export type {

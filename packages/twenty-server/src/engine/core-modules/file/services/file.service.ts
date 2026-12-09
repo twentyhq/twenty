@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { type Readable } from 'stream';
 
+import { type SendAppMessageAttachment } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In, Like } from 'typeorm';
@@ -21,6 +22,7 @@ import {
 import { FileRemoteContentService } from 'src/engine/core-modules/file/file-remote-content/services/file-remote-content.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { type FileResponse } from 'src/engine/core-modules/file/types/file-response.type';
+import { type FileReference } from 'src/engine/core-modules/file/types/file-reference.type';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { getContentDisposition } from 'src/engine/core-modules/file/utils/get-content-disposition.util';
 import { removeFileFolderFromFileEntityPath } from 'src/engine/core-modules/file/utils/remove-file-folder-from-file-entity-path.util';
@@ -141,6 +143,62 @@ export class FileService {
     return files.filter((file) =>
       this.isFileInAllowedFileFolders({ file, allowedFileFolders }),
     );
+  }
+
+  async buildSignedFileDownloads({
+    fileReferences,
+    workspaceId,
+    allowedFileFolders,
+  }: {
+    fileReferences: FileReference[];
+    workspaceId: string;
+    allowedFileFolders: FileFolder[];
+  }): Promise<{
+    fileDownloads: SendAppMessageAttachment[];
+    missingFileReferences: FileReference[];
+  }> {
+    const files = await this.getFilesByIds({
+      fileIds: fileReferences.map(({ id }) => id),
+      workspaceId,
+      allowedFileFolders,
+    });
+    const filesById = new Map(files.map((file) => [file.id, file]));
+
+    const missingFileReferences = fileReferences.filter(
+      ({ id }) => !filesById.has(id),
+    );
+
+    if (missingFileReferences.length > 0) {
+      return { fileDownloads: [], missingFileReferences };
+    }
+
+    const fileDownloads = await Promise.all(
+      fileReferences.flatMap(({ id, name }) => {
+        const file = filesById.get(id);
+        const fileFolder = allowedFileFolders.find((allowedFileFolder) =>
+          file?.path.startsWith(`${allowedFileFolder}/`),
+        );
+
+        if (!isDefined(file) || !isDefined(fileFolder)) {
+          return [];
+        }
+
+        return [
+          this.fileUrlService
+            .signFileByIdUrl({ fileId: id, workspaceId, fileFolder })
+            .then(
+              (downloadUrl): SendAppMessageAttachment => ({
+                filename: name,
+                contentType: file.mimeType,
+                size: file.size,
+                downloadUrl,
+              }),
+            ),
+        ];
+      }),
+    );
+
+    return { fileDownloads, missingFileReferences };
   }
 
   private isFileInAllowedFileFolders({

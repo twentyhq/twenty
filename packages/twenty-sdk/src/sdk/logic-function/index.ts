@@ -53,7 +53,6 @@ export {
   type LogicFunctionExecutionContext,
   type LogicFunctionJobFailure,
 } from 'twenty-shared/logic-function';
-export type { WorkflowActionFile } from 'twenty-shared/workflow';
 
 export { getConnection } from '@/sdk/logic-function/connections/get-connection';
 export { listConnections } from '@/sdk/logic-function/connections/list-connections';

@@ -1,7 +1,4 @@
-import { Test, type TestingModule } from '@nestjs/testing';
-
-import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
-import { FileService } from 'src/engine/core-modules/file/services/file.service';
+import { type FileService } from 'src/engine/core-modules/file/services/file.service';
 import { LogicFunctionFilesInputService } from 'src/engine/core-modules/logic-function/logic-function-files-input/services/logic-function-files-input.service';
 import { LogicFunctionException } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 
@@ -17,41 +14,32 @@ const INPUT_SCHEMA = [
   },
 ];
 
-const buildFile = (id: string) => ({
-  id,
-  path: `workflow/${id}.pdf`,
-  mimeType: 'application/pdf',
+const buildFileDownload = (filename: string) => ({
+  filename,
+  contentType: 'application/pdf',
   size: 42,
+  downloadUrl: `https://server/file/workflow/${filename}?token=token`,
 });
 
 describe('LogicFunctionFilesInputService', () => {
-  let service: LogicFunctionFilesInputService;
-  let getFilesByIds: jest.Mock;
+  const buildSignedFileDownloads = jest.fn();
 
-  beforeEach(async () => {
-    getFilesByIds = jest.fn();
+  const service = new LogicFunctionFilesInputService({
+    buildSignedFileDownloads,
+  } as unknown as FileService);
 
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        LogicFunctionFilesInputService,
-        { provide: FileService, useValue: { getFilesByIds } },
-        {
-          provide: FileUrlService,
-          useValue: {
-            signFileByIdUrl: jest.fn(
-              async ({ fileId, fileFolder }) =>
-                `https://server/file/${fileFolder}/${fileId}?token=token`,
-            ),
-          },
-        },
-      ],
-    }).compile();
-
-    service = module.get(LogicFunctionFilesInputService);
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('should load every referenced file in one query and expose signed urls', async () => {
-    getFilesByIds.mockResolvedValue([buildFile('file-1'), buildFile('file-2')]);
+  it('should sign each referenced file once and pass its download to the handler', async () => {
+    buildSignedFileDownloads.mockResolvedValue({
+      fileDownloads: [
+        buildFileDownload('proposal.pdf'),
+        buildFileDownload('contract.pdf'),
+      ],
+      missingFileReferences: [],
+    });
 
     const result = await service.resolveFilesInputs({
       input: {
@@ -66,28 +54,22 @@ describe('LogicFunctionFilesInputService', () => {
       workspaceId: WORKSPACE_ID,
     });
 
-    expect(getFilesByIds).toHaveBeenCalledTimes(1);
-    expect(getFilesByIds.mock.calls[0][0].fileIds).toEqual([
-      'file-1',
-      'file-2',
+    expect(buildSignedFileDownloads).toHaveBeenCalledTimes(1);
+    expect(buildSignedFileDownloads.mock.calls[0][0].fileReferences).toEqual([
+      { id: 'file-1', name: 'proposal.pdf' },
+      { id: 'file-2', name: 'contract.pdf' },
     ]);
     expect(result).toEqual({
       message: 'Hello',
       attachments: [
-        {
-          id: 'file-1',
-          name: 'proposal.pdf',
-          mimeType: 'application/pdf',
-          size: 42,
-          url: 'https://server/file/workflow/file-1?token=token',
-        },
-        expect.objectContaining({ id: 'file-2', name: 'contract.pdf' }),
-        expect.objectContaining({ id: 'file-1' }),
+        buildFileDownload('proposal.pdf'),
+        buildFileDownload('contract.pdf'),
+        buildFileDownload('proposal.pdf'),
       ],
     });
   });
 
-  it('should not query files when no files input is set', async () => {
+  it('should not look files up when no files input is set', async () => {
     const input = { message: 'Hello', attachments: [] };
 
     const result = await service.resolveFilesInputs({
@@ -96,12 +78,15 @@ describe('LogicFunctionFilesInputService', () => {
       workspaceId: WORKSPACE_ID,
     });
 
-    expect(getFilesByIds).not.toHaveBeenCalled();
+    expect(buildSignedFileDownloads).not.toHaveBeenCalled();
     expect(result).toEqual(input);
   });
 
   it('should throw when a referenced file does not exist', async () => {
-    getFilesByIds.mockResolvedValue([]);
+    buildSignedFileDownloads.mockResolvedValue({
+      fileDownloads: [],
+      missingFileReferences: [{ id: 'missing-id', name: 'gone.pdf' }],
+    });
 
     await expect(
       service.resolveFilesInputs({
