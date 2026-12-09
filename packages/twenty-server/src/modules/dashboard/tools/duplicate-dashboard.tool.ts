@@ -17,7 +17,7 @@ const duplicateDashboardSchema = z.object({
 @DefineTool({
   name: 'duplicate_dashboard',
   description:
-    'Duplicate a dashboard with all its tabs and widgets, like the Duplicate action in the app. The copy is titled "<title> (copy)"; returns its id.',
+    'Duplicate a dashboard with all its tabs and widgets, like the Duplicate action in the app. The copy is titled "<title> (Copy)"; returns its id.',
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: DASHBOARD_DUPLICATE_ACCESS_POLICY,
   icon: 'IconCopy',

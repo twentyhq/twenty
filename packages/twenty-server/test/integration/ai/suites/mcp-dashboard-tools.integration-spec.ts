@@ -48,7 +48,7 @@ describe('MCP dashboard tools (integration)', () => {
     dashboardIds.push(copy.id);
 
     expect(copy.id).not.toBe(source.id);
-    expect(copy.title).toBe('Pipeline review (copy)');
+    expect(copy.title).toBe('Pipeline review (Copy)');
     jestExpectToBeDefined(copy.pageLayoutId);
     expect(copy.pageLayoutId).not.toBe(sourcePageLayoutId);
   });
