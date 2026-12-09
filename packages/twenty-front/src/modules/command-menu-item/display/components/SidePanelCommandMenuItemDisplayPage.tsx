@@ -19,11 +19,13 @@ import { getCommandMenuDefaultSelectedItemId } from '@/command-menu-item/display
 import { getCommandMenuInlineSearchRecordRows } from '@/command-menu-item/display/utils/getCommandMenuInlineSearchRecordRows';
 import { interpolateCommandMenuItemFields } from '@/command-menu-item/display/utils/interpolateCommandMenuItemFields';
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
+import { getCommandMenuItemSectionsInDisplayOrder } from '@/command-menu-item/utils/getCommandMenuItemSectionsInDisplayOrder';
 import { getCommandMenuItemSectionPreview } from '@/command-menu-item/utils/getCommandMenuItemSectionPreview';
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
 import { getCommandMenuItemNavigationPaths } from '@/command-menu-item/utils/getCommandMenuItemNavigationPaths';
 import { groupCommandMenuItemsBySection } from '@/command-menu-item/utils/groupCommandMenuItemsBySection';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { CoreObjectsCommands } from '@/object-core/commands/components/CoreObjectsCommands';
 import { useCoreObjectsCommands } from '@/object-core/commands/hooks/useCoreObjectsCommands';
@@ -103,6 +105,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const { appActions } = useCommandMenuAppActions();
   const { closeSidePanelMenu, navigateSidePanelMenu } = useSidePanelMenu();
   const { objectMetadataItems } = useObjectMetadataItems();
+  const isSettingsPage = useIsSettingsPage();
 
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
   const setSidePanelSearchObjectFilter = useSetAtomState(
@@ -357,8 +360,9 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     (section === 'SEARCH' &&
       (shouldDisplayNoRecordsFound || shouldDisplaySearchingRecords));
 
-  const displayedSections =
-    COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER.filter(isSectionDisplayed);
+  const displayedSections = getCommandMenuItemSectionsInDisplayOrder({
+    isSettingsPage,
+  }).filter(isSectionDisplayed);
 
   const getSelectableSectionItemIds = (
     section: DisplayedCommandMenuItemSection,
