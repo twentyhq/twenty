@@ -300,7 +300,7 @@ export const PageLayoutTabsRenderer = () => {
                   undefined
                 }
               />
-              {!shouldRenderRecordIdentifierBar && tabList && (
+              {!shouldRenderRecordIdentifierBar && shouldRenderTabList && (
                 <StyledTabListWidthContainer
                   className="page-layout-tab-list-print-hidden"
                   maxWidth={maxWidth}
