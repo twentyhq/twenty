@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { ViewPermissionsModule } from 'src/engine/metadata-modules/view/view-permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { FrontComponentModule } from 'src/engine/metadata-modules/front-component/front-component.module';
-import { ListFrontComponentsTool } from 'src/engine/metadata-modules/front-component/tools/list-front-components.tool';
+import { FrontComponentToolsModule } from 'src/engine/metadata-modules/front-component/tools/front-component-tools.module';
 import { PlaceFrontComponentTool } from 'src/engine/metadata-modules/page-layout/tools/place-front-component.tool';
 import { GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
 import { ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
@@ -20,6 +20,7 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
 @Module({
   imports: [
     FrontComponentModule,
+    FrontComponentToolsModule,
     WorkspaceCacheModule,
     PageLayoutModule,
     PageLayoutTabModule,
@@ -28,7 +29,6 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
   ],
   providers: [
-    ListFrontComponentsTool,
     PlaceFrontComponentTool,
     ListRecordPageLayoutsTool,
     GetPageLayoutWidgetTool,
