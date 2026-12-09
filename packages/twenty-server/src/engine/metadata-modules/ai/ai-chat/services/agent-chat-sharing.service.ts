@@ -602,11 +602,14 @@ export class AgentChatSharingService {
     return setUpThreadIds;
   }
 
-  async restoreThreadWithAccess(
-    args: AgentChatThreadAccessArgs,
-  ): Promise<AgentChatThreadWorkspaceEntity> {
+  async restoreThreadWithAccess({
+    threadBefore,
+    ...args
+  }: AgentChatThreadAccessArgs & {
+    threadBefore: AgentChatThreadWorkspaceEntity | null;
+  }): Promise<AgentChatThreadWorkspaceEntity> {
     const authContext = await this.getAuthContextOrThrow(args);
-    const thread = await this.findThreadOrThrow(args);
+    const thread = threadBefore ?? (await this.findThreadOrThrow(args));
 
     await this.assertOperationAllowedForCallerOrThrow({
       authContext,
