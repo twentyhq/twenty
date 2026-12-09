@@ -19,7 +19,7 @@ const UPDATED_SKILL_UNIVERSAL_IDENTIFIERS = [
   STANDARD_SKILL['dashboard-building'].universalIdentifier,
 ];
 
-@RegisteredWorkspaceCommand('2.72.0', 1796822571632)
+@RegisteredWorkspaceCommand('2.72.0', 1796860027430)
 @Command({
   name: 'upgrade:2-72:update-view-and-dashboard-building-skills-tool-arguments',
   description:
