@@ -210,6 +210,7 @@ const workflowTriggerManifestOptions = [
           'updated',
           'deleted',
           'destroyed',
+          'restored',
           'upserted',
         ]),
         fieldUniversalIdentifiers: z.array(z.uuid()).optional(),

@@ -4,7 +4,7 @@ import {
   type InboxPreferenceKey,
 } from '@/ai/constants/inbox-preference-keys.const';
 import { type InboxEffectivePreferences } from '@/ai/types/InboxEffectivePreferences';
-import { type InboxPushNews } from '@/ai/types/InboxPushNews';
+import { type InboxPushEvent } from '@/ai/types/InboxPushEvent';
 import { type InboxThreadAttention } from '@/ai/types/InboxThreadAttention';
 import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -28,11 +28,11 @@ const isInboxPreferenceKeyApplyingToPush = ({
 
 export const getInboxPushPreferenceKey = ({
   attention,
-  news,
+  events,
   effectivePreferences,
 }: {
   attention: Pick<InboxThreadAttention, 'need' | 'reasons'>;
-  news: InboxPushNews[];
+  events: InboxPushEvent[];
   effectivePreferences: InboxEffectivePreferences;
 }): InboxPreferenceKey | null => {
   if (!isNonEmptyArray(attention.reasons)) {
@@ -40,12 +40,12 @@ export const getInboxPushPreferenceKey = ({
   }
 
   const preferenceKey = INBOX_PREFERENCE_KEYS.find((key) => {
-    const pushedOn: readonly InboxPushNews[] =
+    const pushedOn: readonly InboxPushEvent[] =
       INBOX_PREFERENCE_DEFINITIONS[key].pushedOn;
 
     return (
       isInboxPreferenceKeyApplyingToPush({ key, attention }) &&
-      news.some((newsItem) => pushedOn.includes(newsItem))
+      events.some((event) => pushedOn.includes(event))
     );
   });
 
