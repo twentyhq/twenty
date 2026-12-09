@@ -6,7 +6,7 @@ import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { buildStandardSkillContentUpdates } from 'src/database/commands/upgrade-version-command/2-72/utils/build-standard-skill-content-updates.util';
-import { computeStandardSkillContentByUniversalIdentifier } from 'src/database/commands/upgrade-version-command/2-72/utils/compute-standard-skill-content-by-universal-identifier.util';
+import { computeStandardSkillContentByUniversalIdentifierOrThrow } from 'src/database/commands/upgrade-version-command/2-72/utils/compute-standard-skill-content-by-universal-identifier-or-throw.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -105,7 +105,7 @@ export class UpdateSkillsToNameReferencesCommand extends ProvisionedWorkspaceCom
     existingSkill: Pick<FlatSkill, 'workspaceId' | 'applicationId'>,
   ): Record<string, string> {
     this.cachedStandardContentByUniversalIdentifier ??=
-      computeStandardSkillContentByUniversalIdentifier({
+      computeStandardSkillContentByUniversalIdentifierOrThrow({
         universalIdentifiers: UPDATED_SKILL_UNIVERSAL_IDENTIFIERS,
         existingSkill,
       });
