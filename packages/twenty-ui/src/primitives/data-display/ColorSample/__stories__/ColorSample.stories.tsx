@@ -36,6 +36,16 @@ export const Default: Story = {
   },
 };
 
+export const Medium: Story = {
+  args: { size: 'md', role: 'img', 'aria-label': 'Green' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Green' })).toHaveStyle({
+      width: '16px',
+      height: '16px',
+    });
+  },
+};
+
 export const CustomColor: Story = {
   args: {
     colorName: 'blue',

@@ -8,4 +8,9 @@
   border-radius: 50%;
   corner-shape: round;
   background-color: var(--color-sample-color);
+
+  &[data-color-sample-size='md'] {
+    width: calc(var(--t-icon-size-md) * 1px);
+    height: calc(var(--t-icon-size-md) * 1px);
+  }
 }

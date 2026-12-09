@@ -5,6 +5,7 @@ export const COLOR_SAMPLE_PROP_DESCRIPTIONS = {
     'Theme color used for the background and border. Required even when `color` overrides the background.',
   color:
     'CSS color that overrides the background; the border still uses `colorName`.',
+  size: 'Icon size of the swatch: sm (14px) or md (16px).',
   className: 'CSS class merged with the swatch class.',
   style:
     'Native styles merged with the swatch color defaults. Explicit styles win.',

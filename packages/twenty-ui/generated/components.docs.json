@@ -1453,6 +1453,13 @@
         "description": "Element or render callback composed through Base UI useRender."
       },
       {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "required": false,
+        "defaultValue": "sm",
+        "description": "Icon size of the swatch: sm (14px) or md (16px)."
+      },
+      {
         "name": "style",
         "type": "CSSProperties",
         "required": false,

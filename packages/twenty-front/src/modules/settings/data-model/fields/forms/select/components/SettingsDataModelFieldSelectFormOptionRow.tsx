@@ -59,13 +59,6 @@ const colorButtonClassName = css`
   margin: 0 ${themeCssVariables.spacing[2]};
 `;
 
-const StyledColorSample = styled(ColorSample)`
-  && {
-    height: calc(${themeCssVariables.icon.size.md} * 1px);
-    width: calc(${themeCssVariables.icon.size.md} * 1px);
-  }
-`;
-
 const StyledOptionInputContainer = styled.div`
   flex-grow: 1;
   width: 100%;
@@ -158,7 +151,7 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
               className={colorButtonClassName}
               aria-label={t`Color`}
             >
-              <StyledColorSample colorName={option.color} />
+              <ColorSample colorName={option.color} size="md" />
             </LightIconButton>
           }
           disabled={isInactive}

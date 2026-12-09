@@ -11,6 +11,7 @@ import styles from './ColorSample.module.scss';
 export const ColorSample = ({
   colorName,
   color,
+  size = 'sm',
   className,
   style,
   render,
@@ -23,6 +24,7 @@ export const ColorSample = ({
     ref,
     props: {
       ...props,
+      'data-color-sample-size': size,
       className: clsx(styles.root, className),
       style: {
         '--color-sample-color':
