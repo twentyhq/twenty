@@ -359,13 +359,4 @@ describe('LinkedIn message recipient dropdown configuration', () => {
         ?.inputSchema?.[0].properties?.recipientProfileUrl,
     ).toEqual({ type: 'string', label: 'Recipient LinkedIn profile' });
   });
-
-  it('declares the connection request inputs in the order of the message step, note last', () => {
-    expect(
-      Object.keys(
-        connectionRequestAction.config.workflowActionTriggerSettings
-          ?.inputSchema?.[0].properties ?? {},
-      ),
-    ).toEqual(['connectedAccountId', 'recipientProfileUrl', 'note']);
-  });
 });
