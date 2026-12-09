@@ -116,6 +116,7 @@ export type DotGlobeSessionOptions = {
   facing?: readonly [number, number];
   facingDistance: number;
   places: readonly { latitude: number; longitude: number }[];
+  overlayFrameRef: { readonly current: HTMLElement | null };
   placedRefs: ElementList<HTMLElement>;
   tagRefs: ElementList<HTMLElement>;
   pointRefs: ElementList<HTMLElement>;
@@ -134,6 +135,7 @@ export function createDotGlobeSession(
     facing,
     facingDistance,
     places,
+    overlayFrameRef,
     placedRefs,
     tagRefs,
     pointRefs,
@@ -322,7 +324,7 @@ export function createDotGlobeSession(
       (hoverTarget - hoverUniform.value) *
       (hoverTarget > hoverUniform.value ? HOVER.easeIn : HOVER.easeOut);
 
-    const banner = frame.parentElement?.parentElement;
+    const banner = overlayFrameRef.current?.parentElement?.parentElement;
     const visibleBottom = isDefined(banner)
       ? banner.getBoundingClientRect().bottom -
         frame.getBoundingClientRect().top
@@ -447,5 +449,8 @@ export function createDotGlobeSession(
     toneTarget.dispose();
     renderer.dispose();
     canvas.remove();
+    placedRefs.current.forEach((element) => {
+      element?.style.setProperty('display', 'none');
+    });
   };
 }

@@ -1,11 +1,13 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type MarketplacePartner } from '@/partners-marketplace/marketplace-partner';
 import { titleCaseFallback } from '@/partners-marketplace/title-case-fallback';
+import { type DotGlobeSessionOptions } from '@/platform/visuals/halftone/create-dot-globe-session';
+import { DotGlobe } from '@/platform/visuals/rigs/DotGlobe';
 import {
   buildSchemeDeclarations,
   color,
@@ -170,44 +172,29 @@ export function PartnersGlobe({
     [partners],
   );
 
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!isDefined(frame)) {
-      return;
-    }
-    let isCancelled = false;
-    let dispose: (() => void) | undefined;
-    void import('@/platform/visuals/halftone/create-dot-globe-session').then(
-      ({ createDotGlobeSession }) => {
-        if (isCancelled) {
-          return;
-        }
-        dispose = createDotGlobeSession(frame, {
-          landMaskUrl: LAND_MASK_URL,
-          dotColor: paletteColorNumber(accent),
-          radius: GLOBE_VIEW.radius,
-          fieldOfViewDegrees: GLOBE_VIEW.fieldOfViewDegrees,
-          pose: GLOBE_VIEW.pose,
-          facing,
-          facingDistance: globeFacingCameraDistance(facingZoom),
-          places: globePartners,
-          placedRefs,
-          tagRefs,
-          pointRefs,
-          hoveredRef,
-          featuredPointScale: PLACE_POINT_FEATURED_SCALE,
-        });
-      },
-    );
-
-    return () => {
-      isCancelled = true;
-      dispose?.();
-    };
-  }, [accent, facing, facingZoom, globePartners]);
+  const options = useMemo<DotGlobeSessionOptions>(
+    () => ({
+      landMaskUrl: LAND_MASK_URL,
+      dotColor: paletteColorNumber(accent),
+      radius: GLOBE_VIEW.radius,
+      fieldOfViewDegrees: GLOBE_VIEW.fieldOfViewDegrees,
+      pose: GLOBE_VIEW.pose,
+      facing,
+      facingDistance: globeFacingCameraDistance(facingZoom),
+      places: globePartners,
+      overlayFrameRef: frameRef,
+      placedRefs,
+      tagRefs,
+      pointRefs,
+      hoveredRef,
+      featuredPointScale: PLACE_POINT_FEATURED_SCALE,
+    }),
+    [accent, facing, facingZoom, globePartners],
+  );
 
   return (
     <Frame ref={frameRef}>
+      <DotGlobe options={options} priority />
       <Overlay>
         {globePartners.map((partner, index) => (
           <Placed

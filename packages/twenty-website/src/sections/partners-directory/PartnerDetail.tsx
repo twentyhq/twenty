@@ -13,11 +13,7 @@ import {
   ArrowUpRight,
 } from '@/icons';
 import { type ReactNode } from 'react';
-import {
-  isDefined,
-  isNonEmptyArray,
-  isNonEmptyString,
-} from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { AppStory } from '@/apps-marketplace/AppStory';
 import { collectPartnerLinkUrls } from '@/partners-marketplace/collect-partner-link-urls';
@@ -29,7 +25,6 @@ import { type MarketplacePartner } from '@/partners-marketplace/marketplace-part
 import { type ServedGeo } from '@/partners-marketplace/served-geos';
 import { PARTNER_SCOPE_LABELS } from '@/partners-marketplace/partner-scope-labels';
 import { SERVED_GEO_LABELS } from '@/partners-marketplace/served-geo-labels';
-import { SPOKEN_LANGUAGE_LABELS } from '@/partners-marketplace/spoken-language-labels';
 import { titleCaseFallback } from '@/partners-marketplace/title-case-fallback';
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import {
@@ -52,6 +47,7 @@ import {
   Signoff,
 } from '@/ui';
 
+import { describePartner } from './describe-partner';
 import { PartnerMark } from './PartnerMark';
 import { partnerBaseRegion } from './partner-base-region';
 import { PartnersGlobe } from './PartnersGlobe';
@@ -142,22 +138,11 @@ export function PartnerDetail({
     city: partner.city ?? '',
     country: partner.country ?? '',
   });
-  const place = [
-    partner.city,
-    isNonEmptyString(partner.country) ? titleCaseFallback(partner.country) : '',
-  ]
-    .filter(isNonEmptyString)
-    .join(', ');
+  const { place, languageNames } = describePartner({ partner, i18n });
   const regions = partner.region
     .map((served) => i18n._(SERVED_GEO_LABELS[served]))
     .join(', ');
-  const languages = partner.languagesSpoken
-    .map((language) =>
-      language in SPOKEN_LANGUAGE_LABELS
-        ? i18n._(SPOKEN_LANGUAGE_LABELS[language])
-        : titleCaseFallback(language),
-    )
-    .join(', ');
+  const languages = languageNames.join(', ');
   const hourly = formatUsdRate(partner.hourlyRateUsd);
   const minimum = formatUsdRate(partner.projectBudgetMinUsd);
   const links = isNonEmptyArray(partner.linkUrls)
