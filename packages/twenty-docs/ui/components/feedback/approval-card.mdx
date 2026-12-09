@@ -56,7 +56,7 @@ That covers most cards. The only other component-specific prop is `contentVarian
 
 ## Header
 
-The header shows `icon`, `title` and `headerAction` on a gray band. The title stays on one line and is cut with an ellipsis when it is long; for text that can be long, such as a question, pass an [OverflowingTextWithTooltip](/ui/primitives/typography/overflowing-text-with-tooltip) so the full text shows on hover. `title` takes any node: to show the record an action changes, pass the text and a chip together in a row. `headerAction` sits at the end of the header, for a small control such as a pager between several requests. Leave all three empty for a card without a header.
+The header shows `icon` and `title` on a gray band. The title stays on one line and is cut with an ellipsis when it is long; for text that can be long, such as a question, pass an [OverflowingTextWithTooltip](/ui/primitives/typography/overflowing-text-with-tooltip) so the full text shows on hover. `title` takes any node: to show the record an action changes, pass the text and a chip together in a row. Leave both empty for a card without a header. A pager between several requests goes in `actions`, before the buttons: the footer is the edge that stays put when the content changes height.
 
 ```tsx
 import { useState } from 'react';
@@ -77,21 +77,21 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
     <ApprovalCard
       title={QUESTIONS[questionIndex]}
       icon={<IconHelpCircle size={16} />}
-      headerAction={
-        <CountPager
-          aria-label="Questions"
-          index={questionIndex}
-          count={QUESTIONS.length}
-          onIndexChange={setQuestionIndex}
-          positionText={`${questionIndex + 1}/${QUESTIONS.length}`}
-          previousLabel="Previous question"
-          nextLabel="Next question"
-        />
-      }
       actions={
-        <Button size="sm" variant="solid" color="accent" onClick={onSend}>
-          Send
-        </Button>
+        <>
+          <CountPager
+            aria-label="Questions"
+            index={questionIndex}
+            count={QUESTIONS.length}
+            onIndexChange={setQuestionIndex}
+            positionText={`${questionIndex + 1}/${QUESTIONS.length}`}
+            previousLabel="Previous question"
+            nextLabel="Next question"
+          />
+          <Button size="sm" variant="solid" color="accent" onClick={onSend}>
+            Send
+          </Button>
+        </>
       }
     >
       Pick an answer or write your own.
