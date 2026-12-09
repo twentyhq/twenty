@@ -9,6 +9,7 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 import {
+  isFieldMetadataItemAvailableAsWidgetGroupByField,
   isRecordTableWidgetViewType,
   isDefined,
   isFrontComponentAvailableInWidgetPicker,
@@ -40,6 +41,11 @@ import {
   PageLayoutWidgetException,
   PageLayoutWidgetExceptionCode,
 } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
+import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
+import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
+import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { type PageLayoutIdentifierMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-identifier-maps.type';
 import { type PageLayoutToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-dependencies.type';
@@ -54,6 +60,8 @@ const buildInvalidDisplaySettingsException = (message: string) =>
 @Injectable()
 export class PageLayoutToolService {
   constructor(
+    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
+    private readonly recordFieldPermissionsReadService: RecordFieldPermissionsReadService,
     private readonly viewAccessService: ViewAccessService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly pageLayoutService: PageLayoutService,
@@ -106,6 +114,53 @@ export class PageLayoutToolService {
     }
 
     return { widget, pageLayout, flatViewMaps };
+  }
+
+  async assertWidgetGroupByFieldAvailableOrThrow({
+    fieldMetadataId,
+    objectMetadataId,
+    authContext = getWorkspaceAuthContext(),
+  }: {
+    fieldMetadataId: string;
+    objectMetadataId: string;
+    authContext?: WorkspaceAuthContext;
+  }) {
+    const { flatFieldMetadataMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId: authContext.workspace.id,
+          flatMapsKeys: ['flatFieldMetadataMaps'],
+        },
+      );
+    const field = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: fieldMetadataId,
+      flatEntityMaps: flatFieldMetadataMaps,
+    });
+    const principals =
+      await this.principalPermissionsReadService.resolvePermissionsPrincipalsOrThrow(
+        { authContext },
+      );
+    const unreadableFields =
+      await this.recordFieldPermissionsReadService.findUnreadableFields({
+        principals,
+        objectMetadataId,
+      });
+
+    if (
+      !isDefined(field) ||
+      field.objectMetadataId !== objectMetadataId ||
+      unreadableFields.has(field.id) ||
+      !isFieldMetadataItemAvailableAsWidgetGroupByField(
+        resolveEffectiveFlatEntity({
+          metadataName: 'fieldMetadata',
+          flatEntity: field,
+        }),
+      )
+    ) {
+      throw buildInvalidDisplaySettingsException(
+        'Choose an active, readable, non-formula SELECT field on the widget view’s object.',
+      );
+    }
   }
 
   async getWidgetConfigurationForToolOutput({

@@ -514,6 +514,7 @@ export type { RecordTableWidgetLayout } from './views/getRecordTableWidgetLayout
 export { getRecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
 export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
+export { isFieldMetadataItemAvailableAsWidgetGroupByField } from './views/isFieldMetadataItemAvailableAsWidgetGroupByField';
 export { isRecordTableWidgetContentEditingSupported } from './views/isRecordTableWidgetContentEditingSupported';
 export { isRecordTableWidgetViewType } from './views/isRecordTableWidgetViewType';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';

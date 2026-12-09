@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { PlaceFrontComponentTool } from 'src/engine/metadata-modules/page-layout/tools/place-front-component.tool';
@@ -23,6 +24,7 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     PageLayoutTabModule,
     PageLayoutWidgetModule,
     ViewModule,
+    PermissionsModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
   ],
   providers: [
