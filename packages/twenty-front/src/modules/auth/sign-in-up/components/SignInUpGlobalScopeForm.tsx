@@ -19,6 +19,8 @@ import {
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
 import { getAvailableWorkspacePathAndSearchParams } from '@/auth/utils/availableWorkspacesUtils';
+import { isCreateNewWorkspaceActionRequested } from '@/auth/utils/isCreateNewWorkspaceActionRequested';
+import { CREATE_NEW_WORKSPACE_ACTION } from '@/auth/sign-in-up/constants/CreateNewWorkspaceAction';
 import { authProvidersState } from '@/client-config/states/authProvidersState';
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { OnboardingStepAnimatedItem } from '@/onboarding/components/OnboardingStepAnimatedItem';
@@ -137,6 +139,9 @@ export const SignInUpGlobalScopeForm = () => {
   const { form } = useSignInUpForm();
   const { handleResetPassword } = useHandleResetPassword();
   const returnToPath = useAtomStateValue(returnToPathState);
+  const socialSsoAction = isCreateNewWorkspaceActionRequested()
+    ? CREATE_NEW_WORKSPACE_ACTION
+    : 'list-available-workspaces';
 
   useQuery(GetWorkspaceCreationDefaultsDocument, {
     skip: signInUpStep !== SignInUpStep.WorkspaceSelection,
@@ -238,16 +243,10 @@ export const SignInUpGlobalScopeForm = () => {
       {signInUpStep !== SignInUpStep.WorkspaceSelection && (
         <StyledOnboardingContentContainer>
           {authProviders.google && (
-            <SignInUpWithGoogle
-              action="list-available-workspaces"
-              isGlobalScope
-            />
+            <SignInUpWithGoogle action={socialSsoAction} isGlobalScope />
           )}
           {authProviders.microsoft && (
-            <SignInUpWithMicrosoft
-              action="list-available-workspaces"
-              isGlobalScope
-            />
+            <SignInUpWithMicrosoft action={socialSsoAction} isGlobalScope />
           )}
           {(authProviders.google || authProviders.microsoft) && (
             <Separator style={{ marginBlock: themeCssVariables.spacing[3] }} />

@@ -150,7 +150,7 @@ export function Menu({ communityStats, scheme = 'light' }: MenuProps) {
             <MenuSocial links={MENU.socialLinks} stats={communityStats} />
             <DesktopActions>
               <Button
-                href={MENU.appUrl}
+                href={MENU.logInUrl}
                 label={i18n._(msg`Log in`)}
                 size="small"
                 variant="outlined"

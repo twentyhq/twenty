@@ -268,7 +268,7 @@ export function MenuDrawer({
         </DrawerNav>
         <CtaRow>
           <Button
-            href={MENU.appUrl}
+            href={MENU.logInUrl}
             label={i18n._(msg`Log in`)}
             size="small"
             variant="outlined"

@@ -1049,6 +1049,7 @@ export class AuthService {
       billingCheckoutSessionState,
       locale,
       returnToPath,
+      action,
     }: MicrosoftRequest['user'] | GoogleRequest['user'],
     authProvider: AuthProviderEnum.Google | AuthProviderEnum.Microsoft,
   ): Promise<string> {
@@ -1087,6 +1088,7 @@ export class AuthService {
           ...(isNonEmptyString(returnToPath) && returnToPath.startsWith('/')
             ? { returnToPath }
             : {}),
+          ...(action === 'create-new-workspace' ? { action } : {}),
         },
         hash: `ssoExchangeToken=${ssoExchangeToken.token}`,
       });
