@@ -14,6 +14,7 @@ import { WorkflowSendEmailAttachments } from '@/workflow/workflow-steps/workflow
 import { WorkflowEditActionCodeFieldEnumSelect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFieldEnumSelect';
 import { workflowCodeFieldsDynamicEnumOptionsFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumOptionsFamilyState';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
+import { getWorkflowCodeFieldsFilesValue } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsFilesValue';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
 import {
   isBoolean,
@@ -27,7 +28,6 @@ import {
   type FunctionInput,
   type InputSchemaProperty,
   isStandaloneVariableString,
-  workflowEmailFilesSchema,
 } from 'twenty-shared/workflow';
 import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
@@ -170,7 +170,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     return (
       <WorkflowSendEmailAttachments
         label={label}
-        files={workflowEmailFilesSchema.safeParse(inputValue).data ?? []}
+        files={getWorkflowCodeFieldsFilesValue(inputValue)}
         onChange={onChange}
         readonly={readonly}
         VariablePicker={VariablePicker}
