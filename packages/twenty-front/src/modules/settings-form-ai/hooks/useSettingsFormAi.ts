@@ -121,16 +121,14 @@ export const useSettingsFormAi = () => {
       }
 
       const currentIntegration = store.get(integrationAtom) ?? integration;
+      const iconNames = Object.keys(getIcons());
       const { appliedValues, outcomes } = resolveSettingsFormAiUpdate({
         update: result.formUpdate,
         editableFields: currentIntegration.editableFields,
         currentValues: currentIntegration.values,
         valuesKnownToAssistant: run.valuesKnownToAssistant,
         resolveIconName: (requestedIconName) =>
-          findClosestIconName({
-            requestedIconName,
-            iconNames: Object.keys(getIcons()),
-          }),
+          findClosestIconName({ requestedIconName, iconNames }),
       });
 
       if (Object.keys(appliedValues).length > 0) {

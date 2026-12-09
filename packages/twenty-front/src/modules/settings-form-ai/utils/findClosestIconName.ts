@@ -1,4 +1,6 @@
-const ICON_PREFIX = 'Icon';
+import { doNotTranslate } from 'twenty-shared/i18n';
+
+const ICON_PREFIX = doNotTranslate('Icon');
 
 const splitIconName = (iconName: string): string[] =>
   iconName
