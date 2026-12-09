@@ -210,6 +210,7 @@ msgstr "(المحدد: {selectedIconKey})"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "[empty string]"
 msgstr "[empty string]"
@@ -3691,11 +3692,6 @@ msgstr "كل التطبيقات"
 msgid "All channels"
 msgstr "كل القنوات"
 
-#. js-lingui-id: 7cbQyX
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "All chats you follow"
-msgstr "كل الدردشات التي تتابعها"
-
 #. js-lingui-id: tZLcDK
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
 msgid "All Companies"
@@ -3893,7 +3889,7 @@ msgid "All workspaces"
 msgstr "كل مساحات العمل"
 
 #. js-lingui-id: h7peZQ
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow"
 msgstr "السماح"
 
@@ -3983,10 +3979,10 @@ msgstr "السماح لفريق الدعم بالدخول"
 msgid "Allow the invitation of new users by sharing an invite link."
 msgstr "السماح بدعوة مستخدمين جدد عن طريق مشاركة رابط دعوة."
 
-#. js-lingui-id: lIfNCI
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "Allow this browser to show new inbox messages as notifications"
-msgstr "السماح لهذا المتصفح بعرض رسائل البريد الوارد الجديدة كإشعارات"
+#. js-lingui-id: /4L9Bi
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "Allow this browser to show push notifications"
+msgstr ""
 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -4208,6 +4204,7 @@ msgstr "و"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "و"
@@ -4886,6 +4883,16 @@ msgstr "اطلب من مسؤول مساحة العمل إضافة مُرسِل."
 msgid "Ask AI"
 msgstr "اسأل الذكاء الاصطناعي"
 
+#. js-lingui-id: hwRbaA
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form"
+msgstr "اطلب من الذكاء الاصطناعي تعبئة هذا النموذج"
+
+#. js-lingui-id: xoJvpa
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form..."
+msgstr "اطلب من الذكاء الاصطناعي تعبئة هذا النموذج..."
+
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
 msgid "Ask an admin to raise the limit."
@@ -5286,6 +5293,11 @@ msgstr "جاري التفويض..."
 msgid "Auto"
 msgstr "تلقائي"
 
+#. js-lingui-id: o3Pqrk
+#: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
+msgid "Auto relies on Jev model, not available in this workspace."
+msgstr ""
+
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
 msgid "Auto update"
@@ -5446,6 +5458,11 @@ msgstr "العودة إلى المحتوى"
 msgid "Back to customization"
 msgstr "العودة إلى التخصيص"
 
+#. js-lingui-id: hIZQjn
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Back to dashboard filters"
+msgstr ""
+
 #. js-lingui-id: dGEega
 #: src/pages/inbox/InboxPage.tsx
 msgid "Back to inbox"
@@ -5499,6 +5516,16 @@ msgstr "تم نسخ رموز النسخ الاحتياطي إلى الحافظة
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Backups"
 msgstr "النسخ الاحتياطية"
+
+#. js-lingui-id: puOJ0l
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Badge"
+msgstr ""
+
+#. js-lingui-id: JSffYc
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Badge for {label}"
+msgstr ""
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -5695,7 +5722,7 @@ msgid "Blocked"
 msgstr "محظور"
 
 #. js-lingui-id: z3pfdo
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Blocked in this browser. Allow notifications for this site in the browser settings"
 msgstr "محظورة في هذا المتصفح. اسمح بالإشعارات لهذا الموقع في إعدادات المتصفح"
 
@@ -6600,6 +6627,11 @@ msgstr "تغيير المظهر إلى النظام"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "غيّر مكان معالجة موفري الذكاء الاصطناعي للطلبات وما يحتفظون به"
 
+#. js-lingui-id: cNsIJf
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Changed"
+msgstr ""
+
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -6738,6 +6770,11 @@ msgstr "الدردشات"
 msgctxt "navigationMenuItem.name"
 msgid "Chats"
 msgstr "الدردشات"
+
+#. js-lingui-id: 6PmRvN
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Chats assigned to you"
+msgstr ""
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7279,6 +7316,7 @@ msgstr "تتطلب الحافظة اتصالاً آمناً (HTTPS). يُرجى 
 
 #. js-lingui-id: yz7wBu
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
@@ -7287,6 +7325,8 @@ msgstr "تتطلب الحافظة اتصالاً آمناً (HTTPS). يُرجى 
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
@@ -7458,6 +7498,7 @@ msgstr "طي"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Collapse"
 msgstr "طي"
@@ -7800,6 +7841,7 @@ msgstr "يُحتسب عند القراءة، لذا لا توجد له قيمة 
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Condition"
 msgstr "الشرط"
 
@@ -8089,6 +8131,11 @@ msgstr "ربط حساب"
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
 msgid "Connect an email account"
 msgstr "ربط حساب بريد إلكتروني"
+
+#. js-lingui-id: jm9kp5
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Connect dashboard filter"
+msgstr ""
 
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
@@ -8959,6 +9006,7 @@ msgstr "إنشاء"
 
 #. js-lingui-id: hYgDIe
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -9990,6 +10038,7 @@ msgstr "تم تكرار لوحة القيادة بنجاح"
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Dashboard filters"
 msgstr "عوامل تصفية لوحة التحكم"
 
@@ -10149,6 +10198,11 @@ msgstr "التاريخ والوقت"
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
 msgid "Date field"
 msgstr "حقل التاريخ"
+
+#. js-lingui-id: SkfL05
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Date field: {fieldLabel}"
+msgstr "حقل التاريخ: {fieldLabel}"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
@@ -10980,6 +11034,7 @@ msgstr "صف ما تريد أن يقوم به الذكاء الاصطناعي...
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
@@ -11167,18 +11222,9 @@ msgstr "هوية زوج الرسائل المباشرة"
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Direct messages"
 msgstr "الرسائل المباشرة"
-
-#. js-lingui-id: yBEIpe
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Direct messages and mentions"
-msgstr "الرسائل المباشرة والإشارات"
-
-#. js-lingui-id: +ILAOG
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Direct messages, mentions and chats assigned to you"
-msgstr "الرسائل المباشرة والإشارات والمحادثات المسندة إليك"
 
 #. js-lingui-id: 8n9Unw
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -11225,6 +11271,11 @@ msgstr "معطل"
 msgid "Discard"
 msgstr "تجاهل"
 
+#. js-lingui-id: DXsVbj
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Disconnect {filterLabel}"
+msgstr "فصل {filterLabel}"
+
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -11267,6 +11318,7 @@ msgstr "الاكتشاف على {defaultDomain}"
 
 #. js-lingui-id: 1QfxQT
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 msgid "Dismiss"
 msgstr "تجاهل"
 
@@ -12398,6 +12450,7 @@ msgstr "فارغ"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Empty Array"
 msgstr "مصفوفة فارغة"
@@ -12416,6 +12469,7 @@ msgstr "مصفوفة فارغة"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Empty Object"
 msgstr "كائن فارغ"
@@ -13326,11 +13380,6 @@ msgstr "كل دقيقة"
 msgid "Every Monday"
 msgstr "كل يوم اثنين"
 
-#. js-lingui-id: WZ4tRP
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Every new message in a chat you take part in or follow"
-msgstr "كل رسالة جديدة في محادثة تشارك فيها أو تتابعها"
-
 #. js-lingui-id: QU6LCC
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Every object follows the all objects access."
@@ -13537,6 +13586,7 @@ msgstr "الخروج من عملية الاستيراد"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Expand"
 msgstr "توسيع"
@@ -13611,6 +13661,7 @@ msgstr "نص الطلب المتوقع"
 
 #. js-lingui-id: oe5UIm
 #: src/modules/workflow/workflow-steps/components/WorkflowExpectedOutputBodyInput.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 msgid "Expected Output Body"
 msgstr "نص المخرجات المتوقَّع"
 
@@ -14833,6 +14884,11 @@ msgstr "خيارات قواعد مجموعة التصفية"
 msgid "Filter limits"
 msgstr "تصفية الحدود"
 
+#. js-lingui-id: j4aLwW
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
+msgid "Filter name"
+msgstr ""
+
 #. js-lingui-id: iSXrBT
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "Filter opt-outs"
@@ -15564,11 +15620,6 @@ msgstr "احصل على المساعدة"
 msgid "Get more credits"
 msgstr "احصل على المزيد من الأرصدة"
 
-#. js-lingui-id: LBG67E
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get notified of new inbox messages on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "تلقي إشعارات برسائل البريد الوارد الجديدة على هذا الجهاز عندما لا تكون تتصفح Twenty. تنطبق اختياراتك أدناه على كل جهاز"
-
 #. js-lingui-id: AvbPI1
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
@@ -15585,6 +15636,11 @@ msgstr "احصل على المؤسسة"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Get Organization Key"
 msgstr "احصل على مفتاح المؤسسة"
+
+#. js-lingui-id: KM2jCC
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
+msgstr ""
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -15801,6 +15857,7 @@ msgstr "عشبي"
 #. js-lingui-id: qS5//Q
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Gray"
 msgstr "رمادي"
@@ -16107,7 +16164,7 @@ msgid "Hebrew"
 msgstr "العبرية"
 
 #. js-lingui-id: c3XJ18
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Help"
 msgstr "مساعدة"
 
@@ -17693,6 +17750,16 @@ msgstr "اليابانية"
 msgid "JetBrains AI / Junie"
 msgstr "JetBrains AI / Junie"
 
+#. js-lingui-id: UgqRSs
+#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
+msgid "Jev API key not configured"
+msgstr ""
+
+#. js-lingui-id: zZ9chg
+#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
+msgid "Jev not allowed by privacy settings"
+msgstr ""
+
 #. js-lingui-id: FVzmEZ
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
 msgid "Job Actions"
@@ -17821,6 +17888,11 @@ msgstr "استمر في تتبع مرات فتح رسائلي ونقراتي"
 #: src/modules/getting-started/components/GettingStartedKeepPlanButton.tsx
 msgid "Keep Twenty"
 msgstr "الاحتفاظ بـ Twenty"
+
+#. js-lingui-id: PIXdFZ
+#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+msgid "Kept your edit to {label}"
+msgstr "تم الاحتفاظ بتعديلاتك على {label}"
 
 #. js-lingui-id: 7sMeHQ
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
@@ -19728,6 +19800,16 @@ msgstr "الأعضاء والمدعوون"
 msgid "Members who let this app access the workspace on their behalf"
 msgstr "الأعضاء الذين يسمحون لهذا التطبيق بالوصول إلى مساحة العمل نيابةً عنهم"
 
+#. js-lingui-id: c4dyAu
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+msgid "Mention @{assistantName} to get a reply"
+msgstr ""
+
+#. js-lingui-id: Rj34QX
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+msgid "Mention @{assistantName} to get a reply or update {assistantName} participation behavior in settings"
+msgstr ""
+
 #. js-lingui-id: pbIEgB
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
 msgid "Mentioned you"
@@ -19735,6 +19817,7 @@ msgstr "ذكرك"
 
 #. js-lingui-id: /bZzdR
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Mentions"
 msgstr "الإشارات"
 
@@ -19811,6 +19894,7 @@ msgstr "جارٍ الدمج..."
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Message"
 msgstr "رسالة"
@@ -19830,7 +19914,7 @@ msgstr "إجراءات الرسالة"
 #. js-lingui-id: Vjat/X
 #: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Message is required"
-msgstr ""
+msgstr "الرسالة مطلوبة"
 
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -20517,6 +20601,7 @@ msgstr "غير متاح"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
@@ -20800,6 +20885,12 @@ msgstr "محادثة جديدة"
 msgid "New credit pack"
 msgstr "حزمة أرصدة جديدة"
 
+#. js-lingui-id: RHiIv2
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "New dashboard filter"
+msgstr ""
+
 #. js-lingui-id: ctNfZE
 #: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
 msgid "New direct message"
@@ -20849,11 +20940,6 @@ msgstr "مجموعة جديدة"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "New Group"
 msgstr "مجموعة جديدة"
-
-#. js-lingui-id: TC11mZ
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "New inbox messages notify you while your browser is running"
-msgstr "تُخطرك رسائل البريد الوارد الجديدة أثناء تشغيل متصفحك"
 
 #. js-lingui-id: Wi5Riu
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21737,11 +21823,6 @@ msgstr "لا يوجد نموذج متاح لهذا الوضع."
 msgid "No notes"
 msgstr "لا توجد ملاحظات"
 
-#. js-lingui-id: 9F6fiv
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "No notification for new messages"
-msgstr "لا إشعارات للرسائل الجديدة"
-
 #. js-lingui-id: arel2K
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "No objects found"
@@ -22244,6 +22325,7 @@ msgstr "إعدادات العقدة"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -22460,7 +22542,7 @@ msgid "Nothing to suggest here."
 msgstr "لا يوجد ما يمكن اقتراحه هنا."
 
 #. js-lingui-id: iDNBZe
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
@@ -22487,6 +22569,11 @@ msgstr "تم إعداد الإشعارات"
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Notified within 72 hours"
 msgstr "سيتم الإخطار خلال 72 ساعة"
+
+#. js-lingui-id: ygLx+D
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Notify me about"
+msgstr ""
 
 #. js-lingui-id: YwzE9K
 #: src/utils/date-utils.ts
@@ -22725,11 +22812,6 @@ msgstr "حدث في"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
 msgstr "من"
-
-#. js-lingui-id: az8lvo
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Off"
-msgstr "إيقاف"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -23545,6 +23627,11 @@ msgstr "الرسالة الأصلية غير متاحة"
 msgid "Other"
 msgstr "أخرى"
 
+#. js-lingui-id: 2H5Whn
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Other chats you follow"
+msgstr ""
+
 #. js-lingui-id: Rq/8BA
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 msgid "Other clients"
@@ -24133,10 +24220,20 @@ msgstr "الحذف الدائم. أدخل عدد الأيام."
 msgid "Permanently deleted"
 msgstr "تم الحذف نهائيًا"
 
+#. js-lingui-id: kPkXFE
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleted {objectLabel}"
+msgstr "تم إتلاف {objectLabel} نهائيًا"
+
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
 msgid "Permanently deleted records keep no values."
 msgstr "لا تحتفظ السجلات المحذوفة نهائيًا بأي قيم."
+
+#. js-lingui-id: DSzW1B
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleting {objectLabel}"
+msgstr "جارٍ إتلاف {objectLabel} نهائيًا"
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -25010,6 +25107,21 @@ msgstr "شراء"
 msgid "Purple"
 msgstr "أرجواني"
 
+#. js-lingui-id: uO9WLl
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Push"
+msgstr ""
+
+#. js-lingui-id: n6H6v/
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Push for {label}"
+msgstr ""
+
+#. js-lingui-id: hgEnUO
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "Push notifications show while your browser is running"
+msgstr ""
+
 #. js-lingui-id: GUpZQM
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 msgid "Python Code Execution"
@@ -25096,6 +25208,11 @@ msgstr "الأسئلة التي أجاب عنها {teammateDeciderName}:"
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered:"
 msgstr "الأسئلة المجاب عنها:"
+
+#. js-lingui-id: H87taI
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Questions on chats assigned to you"
+msgstr ""
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25588,12 +25705,12 @@ msgid "Record is deleted"
 msgstr "تم حذف السجل"
 
 #. js-lingui-id: B6/jGB
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is permanently deleted"
 msgstr "تم حذف السجل نهائيًا"
 
 #. js-lingui-id: 72O3vf
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is restored"
 msgstr "تمت استعادة السجل"
 
@@ -25753,6 +25870,7 @@ msgstr "تم إلغاء رمز الاسترداد."
 #. js-lingui-id: wRTiSD
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Red"
 msgstr "أحمر"
@@ -26546,6 +26664,11 @@ msgstr "إعادة التعيين إلى {AGENT_CHAT_ASSISTANT_NAME}"
 msgid "Reset to default"
 msgstr "إعادة التعيين إلى الافتراضي"
 
+#. js-lingui-id: cdQnFM
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "Reset to defaults"
+msgstr ""
+
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26560,6 +26683,11 @@ msgstr "تغيير حجم عمود {label}"
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
 msgid "Resize input"
 msgstr "تغيير حجم الإدخال"
+
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
 
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
@@ -26666,10 +26794,20 @@ msgstr "استعادة إعدادات نوع النشاط التي حددها ا
 msgid "Restored"
 msgstr "تمت الاستعادة"
 
+#. js-lingui-id: 5D/gOm
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restored {objectLabel}"
+msgstr "تمت استعادة {objectLabel}"
+
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Restored from trash"
 msgstr "تمت الاستعادة من سلة المهملات"
+
+#. js-lingui-id: DjXITL
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restoring {objectLabel}"
+msgstr "جارٍ استعادة {objectLabel}"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -27678,6 +27816,12 @@ msgstr "حقول البحث"
 msgid "Search fields..."
 msgstr "حقول البحث..."
 
+#. js-lingui-id: 3Z98AW
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Search filters"
+msgstr ""
+
 #. js-lingui-id: rXrG+N
 #: src/modules/settings/accounts/components/message-folders/SettingsAccountsMessageFoldersCard.tsx
 msgid "Search folders..."
@@ -28622,6 +28766,7 @@ msgstr "الإرسال لاحقًا"
 
 #. js-lingui-id: pi1oME
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Send message"
 msgstr "إرسال رسالة"
 
@@ -28641,7 +28786,7 @@ msgid "Send request"
 msgstr "إرسال الطلب"
 
 #. js-lingui-id: eus61c
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Send test"
 msgstr "إرسال إشعار تجريبي"
@@ -29245,7 +29390,7 @@ msgid "Show logs"
 msgstr "إظهار السجلات"
 
 #. js-lingui-id: /l2KYB
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
 msgid "Show message preview"
 msgstr "إظهار معاينة الرسالة"
 
@@ -29259,6 +29404,7 @@ msgstr "إظهار المزيد"
 
 #. js-lingui-id: wdogIE
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Show on"
 msgstr "إظهار في"
 
@@ -29273,10 +29419,10 @@ msgstr "اعرض الصفوف التي تحتوي على أخطاء فقط"
 msgid "Show the Privacy tab and enforce its AI data policy and data sharing settings. Turning this off lifts any stored policy. Enable after the instance upgrade completes."
 msgstr "أظهر علامة تبويب الخصوصية وطبّق سياسة بيانات الذكاء الاصطناعي وإعدادات مشاركة البيانات الخاصة بها. يؤدي إيقاف هذا إلى إزالة أي سياسة مخزنة. فعّله بعد اكتمال ترقية المثيل."
 
-#. js-lingui-id: soWlp2
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Show the sender, the chat and the message text in notifications. Leave it off on shared screens and devices"
-msgstr "اعرض المرسل والمحادثة ونص الرسالة في الإشعارات. اتركه معطّلًا على الشاشات والأجهزة المشتركة"
+#. js-lingui-id: OA41b5
+#: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
+msgid "Show the sender, chat and message text in push notifications"
+msgstr ""
 
 #. js-lingui-id: P1iyUf
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -29540,6 +29686,11 @@ msgstr "تم تخطيه"
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Sky"
 msgstr "سمائي"
+
+#. js-lingui-id: mYvccP
+#: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
+msgid "Slice names"
+msgstr "أسماء الشرائح"
 
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
@@ -30199,10 +30350,12 @@ msgstr "إيقاف انتحال الهوية"
 
 #. js-lingui-id: lQeGNv
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Stop response"
 msgstr "إيقاف الاستجابة"
 
 #. js-lingui-id: NnvXp5
+#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 msgid "Stopped"
 msgstr "متوقف"
@@ -31145,7 +31298,7 @@ msgstr "يستمر التطبيق في العمل بوصوله الحالي إل
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
-msgstr ""
+msgstr "تعذّر على المساعد الإجابة."
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -31895,10 +32048,10 @@ msgstr "تسجيل هذا التطبيق تمّت المطالبة به من ق�
 msgid "This billing period"
 msgstr "فترة الفوترة هذه"
 
-#. js-lingui-id: YDcfdL
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "This browser cannot show notifications"
-msgstr "لا يمكن لهذا المتصفح عرض الإشعارات"
+#. js-lingui-id: W3qsam
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "This browser cannot show push notifications"
+msgstr ""
 
 #. js-lingui-id: 47wc2N
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -33250,11 +33403,6 @@ msgstr "أنواع المحتوى التي يمكن لهذا النموذج مع
 msgid "Types of records in your workspace"
 msgstr "أنواع السجلات في مساحة العمل الخاصة بك"
 
-#. js-lingui-id: G7gWQo
-#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
-msgid "TypeSafe AI API key missing"
-msgstr "مفتاح TypeSafe AI API مفقود"
-
 #. js-lingui-id: V9+2pH
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Ukrainian"
@@ -33942,6 +34090,11 @@ msgstr "تم التحديث"
 msgid "Updated (on specific fields)"
 msgstr "تم التحديث (في حقول محددة)"
 
+#. js-lingui-id: /4YBZU
+#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+msgid "Updated {label}"
+msgstr "تم تحديث {label}"
+
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34137,7 +34290,7 @@ msgstr "فشل الرفع"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowSendEmailAttachments.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowFilesInput.tsx
 msgid "Upload file"
 msgstr "رفع الملف"
 
@@ -35589,6 +35742,7 @@ msgstr "عند انتهاء تجربتك، ستتم محاسبتك بمبلغ {p
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "حيث"

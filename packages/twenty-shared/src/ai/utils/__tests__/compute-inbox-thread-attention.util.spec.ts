@@ -3,7 +3,7 @@ import { type InboxAttentionReason } from '@/ai/constants/inbox-attention-reason
 import { type InboxPreferenceKey } from '@/ai/constants/inbox-preference-keys.const';
 import { type AgentChatInboxState } from '@/ai/types/AgentChatInboxState';
 import { type InboxAttentionPreferences } from '@/ai/types/InboxAttentionPreferences';
-import { type InboxPushNews } from '@/ai/types/InboxPushNews';
+import { type InboxPushEvent } from '@/ai/types/InboxPushEvent';
 import { type InboxThreadFacts } from '@/ai/types/InboxThreadFacts';
 import { type InboxThreadNeed } from '@/ai/types/InboxThreadNeed';
 import { computeInboxThreadAttention } from '@/ai/utils/compute-inbox-thread-attention.util';
@@ -69,7 +69,7 @@ type InboxAttentionRow = {
   row: string;
   facts: InboxThreadFacts;
   preferences?: InboxAttentionPreferences;
-  news: InboxPushNews[];
+  events: InboxPushEvent[];
   level: InboxAttentionLevel;
   reasons: InboxAttentionReason[];
   need: InboxThreadNeed;
@@ -80,7 +80,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: new message in a thread you follow, or a teammate gives the last answer',
     facts: buildFacts(),
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'GRAY',
     reasons: ['FOLLOWED'],
     need: 'READ',
@@ -89,7 +89,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: reply in a chat assigned to you, or a teammate gives the last answer',
     facts: buildFacts(ASSIGNED_TO_ME),
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'READ',
@@ -98,7 +98,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: question in a chat assigned to you, also from a background run',
     facts: buildFacts({ ...ASSIGNED_TO_ME, ...QUESTION_OPEN }),
-    news: ['MESSAGE', 'QUESTION'],
+    events: ['MESSAGE', 'QUESTION'],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'INPUT',
@@ -107,7 +107,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: question in an old chat you own with nobody assigned',
     facts: buildFacts({ ...OWNED_BY_ME, ...QUESTION_OPEN }),
-    news: ['MESSAGE', 'QUESTION'],
+    events: ['MESSAGE', 'QUESTION'],
     level: 'RED',
     reasons: ['FOLLOWED'],
     need: 'INPUT',
@@ -120,7 +120,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: MENTIONED,
     }),
-    news: ['MESSAGE', 'MENTION', 'QUESTION'],
+    events: ['MESSAGE', 'MENTION', 'QUESTION'],
     level: 'RED',
     reasons: ['MENTION', 'ASSIGNED'],
     need: 'INPUT',
@@ -129,7 +129,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: question in a chat that is not yours',
     facts: buildFacts({ ...ASSIGNED_TO_TEAMMATE, ...QUESTION_OPEN }),
-    news: ['MESSAGE', 'QUESTION'],
+    events: ['MESSAGE', 'QUESTION'],
     level: 'GRAY',
     reasons: ['FOLLOWED'],
     need: 'READ',
@@ -142,7 +142,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: MENTIONED,
     }),
-    news: ['MESSAGE', 'MENTION', 'QUESTION'],
+    events: ['MESSAGE', 'MENTION', 'QUESTION'],
     level: 'RED',
     reasons: ['MENTION'],
     need: 'READ',
@@ -151,7 +151,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: you are mentioned',
     facts: buildFacts({ participant: MENTIONED }),
-    news: ['MESSAGE', 'MENTION'],
+    events: ['MESSAGE', 'MENTION'],
     level: 'RED',
     reasons: ['MENTION'],
     need: 'READ',
@@ -160,7 +160,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: plain message after a mention was pushed',
     facts: buildFacts({ participant: MENTIONED }),
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'RED',
     reasons: ['MENTION'],
     need: 'READ',
@@ -169,7 +169,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: someone assigns you, no message',
     facts: buildFacts({ ...ASSIGNED_TO_ME, participant: MARKED_UNREAD }),
-    news: ['ASSIGNMENT'],
+    events: ['ASSIGNMENT'],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'READ',
@@ -178,7 +178,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: plain message while your question is open',
     facts: buildFacts({ ...ASSIGNED_TO_ME, ...QUESTION_OPEN }),
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'INPUT',
@@ -187,7 +187,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: direct message',
     facts: buildFacts(DIRECT_MESSAGE),
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'RED',
     reasons: ['DIRECT_MESSAGE'],
     need: 'READ',
@@ -196,7 +196,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'arrives: the assistant opens a question in a direct message',
     facts: buildFacts({ ...DIRECT_MESSAGE, ...QUESTION_OPEN }),
-    news: ['MESSAGE', 'QUESTION'],
+    events: ['MESSAGE', 'QUESTION'],
     level: 'RED',
     reasons: ['DIRECT_MESSAGE'],
     need: 'READ',
@@ -209,7 +209,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: READ,
     }),
-    news: ['MESSAGE', 'QUESTION'],
+    events: ['MESSAGE', 'QUESTION'],
     level: 'RED',
     reasons: [],
     need: 'INPUT',
@@ -222,7 +222,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: READ,
     }),
-    news: [],
+    events: [],
     level: 'RED',
     reasons: [],
     need: 'INPUT',
@@ -233,7 +233,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
     facts: buildFacts({
       participant: { ...READ, snoozedUntil: SNOOZED_UNTIL },
     }),
-    news: [],
+    events: [],
     level: 'NONE',
     reasons: [],
     need: 'NONE',
@@ -244,7 +244,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
     facts: buildFacts({
       participant: { archivedAt: READ_AT, snoozedUntil: SNOOZED_UNTIL },
     }),
-    news: [],
+    events: [],
     level: 'GRAY',
     reasons: ['FOLLOWED'],
     need: 'READ',
@@ -258,7 +258,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       channelSnoozedUntil: SNOOZED_UNTIL,
     }),
-    news: [],
+    events: [],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'INPUT',
@@ -267,7 +267,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'clears: you read it, or you send a message',
     facts: buildFacts({ participant: READ }),
-    news: [],
+    events: [],
     level: 'NONE',
     reasons: [],
     need: 'NONE',
@@ -280,7 +280,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: { archivedAt: FILED_AT },
     }),
-    news: [],
+    events: [],
     level: 'NONE',
     reasons: [],
     need: 'NONE',
@@ -294,7 +294,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       channelArchivedAt: FILED_AT,
     }),
-    news: [],
+    events: [],
     level: 'GRAY',
     reasons: ['FOLLOWED'],
     need: 'READ',
@@ -308,7 +308,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       channelArchivedAt: FILED_AT,
     }),
-    news: [],
+    events: [],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'READ',
@@ -317,7 +317,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'clears: you give the last answer',
     facts: buildFacts({ ...ASSIGNED_TO_ME, participant: READ }),
-    news: [],
+    events: [],
     level: 'NONE',
     reasons: [],
     need: 'NONE',
@@ -329,7 +329,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: { isSubscribed: false, archivedAt: FILED_AT },
     }),
-    news: [],
+    events: [],
     level: 'NONE',
     reasons: [],
     need: 'NONE',
@@ -338,7 +338,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
   {
     row: 'never signals: silent or tools-only agent turn',
     facts: buildFacts({ lastActivityAt: null, participant: MARKED_UNREAD }),
-    news: [],
+    events: [],
     level: 'NONE',
     reasons: [],
     need: 'NONE',
@@ -351,7 +351,7 @@ const MATRIX_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: NOT_FOLLOWED,
     }),
-    news: ['MESSAGE', 'QUESTION'],
+    events: ['MESSAGE', 'QUESTION'],
     level: 'NONE',
     reasons: [],
     need: 'NONE',
@@ -370,7 +370,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
     row: 'mention badge NONE hides the mention without falling back to gray',
     facts: buildFacts({ participant: MENTIONED }),
     preferences: { member: { MENTION: { badge: 'NONE' } } },
-    news: ['MESSAGE', 'MENTION'],
+    events: ['MESSAGE', 'MENTION'],
     level: 'NONE',
     reasons: ['MENTION'],
     need: 'READ',
@@ -384,7 +384,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
       participant: MENTIONED,
     }),
     preferences: { member: { MENTION: { badge: 'NONE' } } },
-    news: ['MESSAGE', 'MENTION', 'QUESTION'],
+    events: ['MESSAGE', 'MENTION', 'QUESTION'],
     level: 'RED',
     reasons: ['MENTION'],
     need: 'INPUT',
@@ -394,7 +394,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
     row: 'ASSIGNED_INPUT badge NONE keeps the reasons badge of an unread question',
     facts: buildFacts({ ...ASSIGNED_TO_ME, ...QUESTION_OPEN }),
     preferences: { member: { ASSIGNED_INPUT: { badge: 'NONE' } } },
-    news: [],
+    events: [],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'INPUT',
@@ -404,7 +404,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
     row: 'ASSIGNED_INPUT badge NONE leaves an unread question you own gray',
     facts: buildFacts({ ...OWNED_BY_ME, ...QUESTION_OPEN }),
     preferences: { member: { ASSIGNED_INPUT: { badge: 'NONE' } } },
-    news: [],
+    events: [],
     level: 'GRAY',
     reasons: ['FOLLOWED'],
     need: 'INPUT',
@@ -418,7 +418,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
       participant: READ,
     }),
     preferences: { member: { ASSIGNED_INPUT: { badge: 'NONE' } } },
-    news: [],
+    events: [],
     level: 'NONE',
     reasons: [],
     need: 'INPUT',
@@ -428,7 +428,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
     row: 'ASSIGNED_INPUT push off silences your question with ASSIGNED push on',
     facts: buildFacts({ ...ASSIGNED_TO_ME, ...QUESTION_OPEN }),
     preferences: { member: { ASSIGNED_INPUT: { push: false } } },
-    news: ['MESSAGE', 'QUESTION'],
+    events: ['MESSAGE', 'QUESTION'],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'INPUT',
@@ -438,7 +438,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
     row: 'ASSIGNED_INPUT push off sends the next plain message to ASSIGNED',
     facts: buildFacts({ ...ASSIGNED_TO_ME, ...QUESTION_OPEN }),
     preferences: { member: { ASSIGNED_INPUT: { push: false } } },
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'INPUT',
@@ -452,7 +452,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
       participant: MENTIONED,
     }),
     preferences: { member: { ASSIGNED_INPUT: { push: false } } },
-    news: ['MESSAGE', 'MENTION', 'QUESTION'],
+    events: ['MESSAGE', 'MENTION', 'QUESTION'],
     level: 'RED',
     reasons: ['MENTION', 'ASSIGNED'],
     need: 'INPUT',
@@ -462,7 +462,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
     row: 'direct message push off does not fall through to FOLLOWED',
     facts: buildFacts(DIRECT_MESSAGE),
     preferences: { member: { DIRECT_MESSAGE: { push: false } } },
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'RED',
     reasons: ['DIRECT_MESSAGE'],
     need: 'READ',
@@ -472,7 +472,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
     row: 'channel overrides win over member overrides in their channel',
     facts: buildFacts(IN_CHANNEL),
     preferences: FOLLOWED_MUTED_FOR_MEMBER_AND_LOUD_IN_CHANNEL,
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'RED',
     reasons: ['FOLLOWED'],
     need: 'READ',
@@ -482,7 +482,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
     row: 'member overrides apply in another channel',
     facts: buildFacts({ channelId: OTHER_CHANNEL_ID }),
     preferences: FOLLOWED_MUTED_FOR_MEMBER_AND_LOUD_IN_CHANNEL,
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'NONE',
     reasons: ['FOLLOWED'],
     need: 'READ',
@@ -495,7 +495,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
       member: { FOLLOWED: { badge: 'RED' } },
       channels: { [CHANNEL_ID]: { FOLLOWED: { push: false } } },
     },
-    news: ['MESSAGE'],
+    events: ['MESSAGE'],
     level: 'RED',
     reasons: ['FOLLOWED'],
     need: 'READ',
@@ -508,7 +508,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: MARKED_UNREAD,
     }),
-    news: ['ASSIGNMENT'],
+    events: ['ASSIGNMENT'],
     level: 'RED',
     reasons: ['ASSIGNED'],
     need: 'INPUT',
@@ -522,7 +522,7 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
       ...QUESTION_OPEN,
       participant: READ,
     }),
-    news: [],
+    events: [],
     level: 'NONE',
     reasons: [],
     need: 'NONE',
@@ -533,11 +533,11 @@ const PREFERENCE_AND_OWNERSHIP_ROWS: InboxAttentionRow[] = [
 const getAttentionAndPushPreferenceKey = ({
   facts,
   preferences,
-  news,
+  events,
 }: {
   facts: InboxThreadFacts;
   preferences: InboxAttentionPreferences;
-  news: InboxPushNews[];
+  events: InboxPushEvent[];
 }) => {
   const attention = computeInboxThreadAttention({ facts, preferences });
 
@@ -545,7 +545,7 @@ const getAttentionAndPushPreferenceKey = ({
     ...attention,
     pushPreferenceKey: getInboxPushPreferenceKey({
       attention,
-      news,
+      events,
       effectivePreferences: getEffectiveInboxPreferences({
         preferences,
         channelId: facts.channelId,
@@ -558,9 +558,9 @@ describe('computeInboxThreadAttention', () => {
   describe('matrix walk with code defaults', () => {
     it.each(MATRIX_ROWS)(
       '$row',
-      ({ facts, news, level, reasons, need, pushPreferenceKey }) => {
+      ({ facts, events, level, reasons, need, pushPreferenceKey }) => {
         expect(
-          getAttentionAndPushPreferenceKey({ facts, preferences: {}, news }),
+          getAttentionAndPushPreferenceKey({ facts, preferences: {}, events }),
         ).toEqual({ level, reasons, need, pushPreferenceKey });
       },
     );
@@ -572,14 +572,14 @@ describe('computeInboxThreadAttention', () => {
       ({
         facts,
         preferences = {},
-        news,
+        events,
         level,
         reasons,
         need,
         pushPreferenceKey,
       }) => {
         expect(
-          getAttentionAndPushPreferenceKey({ facts, preferences, news }),
+          getAttentionAndPushPreferenceKey({ facts, preferences, events }),
         ).toEqual({ level, reasons, need, pushPreferenceKey });
       },
     );

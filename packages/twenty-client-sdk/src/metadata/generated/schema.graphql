@@ -755,6 +755,12 @@ type ApplicationExportFile {
   path: String!
 }
 
+type ApplicationFile {
+  fileFolder: FileFolder!
+  path: String!
+  sha256: String
+}
+
 type ApplicationFileCompletionError {
   fileId: UUID!
   message: String!
@@ -1506,6 +1512,7 @@ type ClaimableApplicationRegistration {
 }
 
 type ClientAiEvaluationModelConfig {
+  dataResidency: String
   description: String
   inputCostPerMillionTokens: Float
   isAvailable: Boolean!
@@ -1518,6 +1525,7 @@ type ClientAiEvaluationModelConfig {
   outputCostPerMillionTokens: Float
   providerLabel: String
   supportedQuestionTypes: [String!]!
+  zeroDataRetention: Boolean
 }
 
 type ClientAiModelConfig {
@@ -4563,6 +4571,7 @@ type PieChartConfiguration {
   configurationType: WidgetConfigurationType!
   dateGranularity: ObjectRecordGroupByDateGranularity
   description: String
+  displayCategoryLabel: Boolean
   displayDataLabel: Boolean
   displayLegend: Boolean
   filter: JSON
@@ -4757,6 +4766,7 @@ type Query {
     """Limit or page results."""
     paging: CursorPaging! = {first: 10}
   ): FieldConnection!
+  findApplicationFiles(applicationUniversalIdentifier: String!): [ApplicationFile!]!
   findApplicationPendingDeferredOperationCount(universalIdentifier: String!): Int!
   findApplicationRegistrationByClientId(clientId: String!): PublicApplicationRegistration
   findApplicationRegistrationByUniversalIdentifier(universalIdentifier: String!): ApplicationRegistration
@@ -5901,7 +5911,6 @@ input UpdateGettingStartedInput {
 }
 
 input UpdateInboxNotificationSettingsInput {
-  inboxNotificationLevel: String!
   isInboxNotificationPreviewEnabled: Boolean!
 }
 
@@ -6751,7 +6760,7 @@ type UserWorkspace {
   deletedAt: DateTime
   id: UUID!
   inboxAttentionPreferences: InboxAttentionPreferences!
-  inboxNotificationLevel: String
+  inboxNotificationLevel: String @deprecated(reason: "Use inboxAttentionPreferences instead.")
   isImpersonating: Boolean
   isInboxNotificationPreviewEnabled: Boolean
   locale: String!

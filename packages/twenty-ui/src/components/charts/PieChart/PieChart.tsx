@@ -16,11 +16,10 @@ import { CustomArcsLayer } from '@ui/components/charts/internal/pie-chart/compon
 import { PieChartCenter } from '@ui/components/charts/internal/pie-chart/components/PieChartCenter';
 import { PieChartTooltip } from '@ui/components/charts/internal/pie-chart/components/PieChartTooltip';
 import { PIE_CHART_LABEL_SKIP_ANGLE_DEGREES } from '@ui/components/charts/internal/pie-chart/constants/PieChartLabelSkipAngleDegrees';
-import { PIE_CHART_MARGINS } from '@ui/components/charts/internal/pie-chart/constants/PieChartMargins';
+import { usePieChartArcLinkLabels } from '@ui/components/charts/internal/pie-chart/hooks/usePieChartArcLinkLabels';
 import { usePieChartData } from '@ui/components/charts/internal/pie-chart/hooks/usePieChartData';
 import { type PieChartDataItemWithColor } from '@ui/components/charts/internal/pie-chart/types/PieChartDataItem';
 import { type PieChartTooltipState } from '@ui/components/charts/internal/pie-chart/types/PieChartTooltipState';
-import { getPieChartArcLinkLabel } from '@ui/components/charts/internal/pie-chart/utils/getPieChartArcLinkLabel';
 import { createGraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/utils/createGraphColorRegistry';
 import { getChartValueFormatters } from '@ui/components/charts/internal/utils/getChartValueFormatters';
 import { themeCssVariables, useTheme } from '@ui/theme';
@@ -129,6 +128,15 @@ export const PieChart = ({
   const padAngle = hasNoData || enrichedData.length <= 1 ? 0 : 0.4;
   const showArcLinkLabels =
     (showValueLabels || showCategoryLabels) && !hasNoData;
+  const arcLinkLabels = usePieChartArcLinkLabels({
+    enrichedData,
+    formatValue: formatLabelValue,
+    showCategoryLabels,
+    showValueLabels,
+    plotElement,
+    plotWidth,
+    plotHeight,
+  });
 
   // A stable layer keeps nivo from remounting the arcs and replaying their transition.
   const ArcsLayer = useCallback(
@@ -192,7 +200,7 @@ export const PieChart = ({
                     height={plotHeight}
                     role="presentation"
                     data={chartData}
-                    margin={showArcLinkLabels ? PIE_CHART_MARGINS : {}}
+                    margin={showArcLinkLabels ? arcLinkLabels.margin : {}}
                     innerRadius={0.8}
                     colors={chartColors}
                     animate={isAnimated}
@@ -206,15 +214,7 @@ export const PieChart = ({
                     }
                     arcLinkLabel={(
                       datum: ComputedDatum<PieChartDataItemWithColor>,
-                    ) =>
-                      getPieChartArcLinkLabel({
-                        datum,
-                        enrichedData,
-                        formatValue: formatLabelValue,
-                        showCategoryLabels,
-                        showValueLabels,
-                      })
-                    }
+                    ) => arcLinkLabels.labelByKey.get(datum.data.key) ?? ''}
                     arcLinkLabelsSkipAngle={PIE_CHART_LABEL_SKIP_ANGLE_DEGREES}
                     arcLinkLabelsDiagonalLength={10}
                     arcLinkLabelsStraightLength={10}

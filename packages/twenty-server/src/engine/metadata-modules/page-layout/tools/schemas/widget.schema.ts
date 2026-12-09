@@ -168,6 +168,7 @@ export const chartFilterSchema = z
 
 const displayDataLabelSchema = z.boolean().optional();
 const displayLegendSchema = z.boolean().optional();
+const displayCategoryLabelSchema = z.boolean().optional();
 const chartNumberFormatSchema = z
   .enum(CHART_NUMBER_FORMAT_OPTIONS)
   .optional()
@@ -562,6 +563,7 @@ const pieChartConfigSchemaCore = z.object({
   color: z.enum(CHART_COLORS).optional().describe('Chart color theme'),
   displayDataLabel: displayDataLabelSchema,
   displayLegend: displayLegendSchema,
+  displayCategoryLabel: displayCategoryLabelSchema,
   numberFormat: chartNumberFormatSchema,
   showCenterMetric: showCenterMetricSchema,
   hideEmptyCategory: hideEmptyCategorySchema,
@@ -576,6 +578,7 @@ const pieChartConfigSchema = withManualSortRefinement(
   pieChartConfigSchemaCore.extend({
     displayDataLabel: displayDataLabelSchema.default(true),
     displayLegend: displayLegendSchema.default(true),
+    displayCategoryLabel: displayCategoryLabelSchema.default(false),
     showCenterMetric: showCenterMetricSchema.default(true),
     hideEmptyCategory: hideEmptyCategorySchema.default(false),
   }),

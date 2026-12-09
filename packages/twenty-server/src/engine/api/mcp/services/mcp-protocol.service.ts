@@ -92,6 +92,8 @@ import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provide
 import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-read-access-policy.constant';
+import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
 import { handleException } from 'src/engine/utils/global-exception-handler.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -110,6 +112,7 @@ export class McpProtocolService {
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly mcpAppService: McpAppService,
     private readonly mcpSkillService: McpSkillService,
+    private readonly accessPolicyService: AccessPolicyService,
   ) {}
 
   private async buildActorMetadata(
@@ -200,7 +203,11 @@ export class McpProtocolService {
       },
       [EXECUTE_TOOL_TOOL_NAME]: {
         ...createExecuteToolTool(this.toolRegistry, toolContext),
-        annotations: getMcpToolAnnotations({}),
+        // Can run any tool, deletes and sends included
+        annotations: getMcpToolAnnotations({
+          isDestructive: true,
+          isOpenWorld: true,
+        }),
       },
       [LOAD_SKILL_TOOL_NAME]: {
         ...createLoadSkillTool(
@@ -238,7 +245,20 @@ export class McpProtocolService {
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LIST_SKILLS_TOOL_NAME]: {
-        ...createListSkillsTool(this.skillService, workspace.id),
+        ...createListSkillsTool({
+          skillService: this.skillService,
+          context: toolContext,
+          canReadInactiveSkills: async () =>
+            this.accessPolicyService.isToolAccessPolicySatisfied({
+              accessPolicy: SKILL_READ_ACCESS_POLICY,
+              authContext: toolContext.authContext,
+              featureFlagsMap: (
+                await this.workspaceCacheService.getOrRecompute(workspace.id, [
+                  'featureFlagsMap',
+                ])
+              ).featureFlagsMap,
+            }),
+        }),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LEARN_TOOLS_TOOL_NAME]: {

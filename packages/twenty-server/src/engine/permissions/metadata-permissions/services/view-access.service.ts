@@ -1,15 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/services/view-entity-lookup.service';
-import {
-  type ViewAccessContext,
-  type ViewChildEntityKind,
-} from 'src/engine/metadata-modules/view/types/view-permissions.type';
+import { type ViewChildEntityKind } from 'src/engine/metadata-modules/view/types/view-permissions.type';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import {
   ViewException,
@@ -19,6 +17,7 @@ import {
   generateViewUserFriendlyExceptionMessage,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
+import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 
 @Injectable()
 export class ViewAccessService {
@@ -30,11 +29,11 @@ export class ViewAccessService {
 
   async canUserModifyView({
     viewId,
-    accessContext,
+    authContext,
     nextIsPrivate,
   }: {
     viewId: string | null;
-    accessContext: ViewAccessContext;
+    authContext: WorkspaceAuthContext;
     nextIsPrivate?: boolean;
   }): Promise<boolean> {
     // A missing view or child entity is let through so the service throws
@@ -43,18 +42,24 @@ export class ViewAccessService {
       return true;
     }
 
-    const view = await this.viewService.findByIdIncludingDeleted(
+    const view = await this.viewService.findById(
       viewId,
-      accessContext.workspaceId,
+      authContext.workspace.id,
     );
 
-    if (!view) {
+    if (
+      !isDefined(view) ||
+      !isPrivatableEntityVisibleToCaller({
+        privatableEntity: view,
+        authContext,
+      })
+    ) {
       return true;
     }
 
     await this.assertCanModifyViewOrThrow({
       view,
-      accessContext,
+      authContext,
       nextIsPrivate,
     });
 
@@ -63,21 +68,21 @@ export class ViewAccessService {
 
   async canUserCreateView({
     isPrivate,
-    accessContext,
+    authContext,
   }: {
     isPrivate: boolean;
-    accessContext: ViewAccessContext;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<boolean> {
     // Only a user can own a private view; API keys and applications cannot
     if (isPrivate) {
-      if (!isDefined(accessContext.userWorkspaceId)) {
+      if (!isDefined(getUserWorkspaceIdFromAuthContext(authContext))) {
         this.throwCreatePermissionDenied();
       }
 
       return true;
     }
 
-    const hasPermission = await this.hasViewsPermission(accessContext);
+    const hasPermission = await this.hasViewsPermission(authContext);
 
     if (!hasPermission) {
       this.throwCreatePermissionDenied();
@@ -88,24 +93,34 @@ export class ViewAccessService {
 
   async findModifiableViewOrThrow({
     viewId,
-    accessContext,
+    authContext,
   }: {
     viewId: string;
-    accessContext: ViewAccessContext;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewDTO> {
+    if (!isDefined(authContext)) {
+      this.throwModifyPermissionDenied();
+    }
+
     const view = await this.viewService.findById(
       viewId,
-      accessContext.workspaceId,
+      authContext.workspace.id,
     );
 
-    if (!isDefined(view)) {
+    if (
+      !isDefined(view) ||
+      !isPrivatableEntityVisibleToCaller({
+        privatableEntity: view,
+        authContext,
+      })
+    ) {
       throw new ViewException(
         `View with id ${viewId} not found`,
         ViewExceptionCode.VIEW_NOT_FOUND,
       );
     }
 
-    await this.assertCanModifyViewOrThrow({ view, accessContext });
+    await this.assertCanModifyViewOrThrow({ view, authContext });
 
     return view;
   }
@@ -113,39 +128,44 @@ export class ViewAccessService {
   async findModifiableParentViewOrThrow({
     kind,
     entityId,
-    accessContext,
+    authContext,
   }: {
     kind: ViewChildEntityKind;
     entityId: string;
-    accessContext: ViewAccessContext;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewDTO | null> {
+    if (!isDefined(authContext)) {
+      this.throwModifyPermissionDenied();
+    }
+
     const viewId =
       await this.viewEntityLookupService.findViewIdByEntityIdAndKind(
         kind,
         entityId,
-        accessContext.workspaceId,
+        authContext.workspace.id,
       );
 
     if (!isDefined(viewId)) {
       return null;
     }
 
-    return this.findModifiableViewOrThrow({ viewId, accessContext });
+    return this.findModifiableViewOrThrow({ viewId, authContext });
   }
 
   private async assertCanModifyViewOrThrow({
     view,
-    accessContext,
+    authContext,
     nextIsPrivate,
   }: {
     view: Pick<ViewDTO, 'isPrivate' | 'createdByUserWorkspaceId'>;
-    accessContext: ViewAccessContext;
+    authContext: WorkspaceAuthContext;
     nextIsPrivate?: boolean;
   }): Promise<void> {
+    const userWorkspaceId = getUserWorkspaceIdFromAuthContext(authContext);
     const isOwnUnlistedView =
       view.isPrivate &&
-      isDefined(accessContext.userWorkspaceId) &&
-      view.createdByUserWorkspaceId === accessContext.userWorkspaceId;
+      isDefined(userWorkspaceId) &&
+      view.createdByUserWorkspaceId === userWorkspaceId;
 
     // Publishing an unlisted view creates a workspace view, so it needs VIEWS
     const isStayingUnlisted = !isDefined(nextIsPrivate) || nextIsPrivate;
@@ -154,16 +174,16 @@ export class ViewAccessService {
       return;
     }
 
-    if (!(await this.hasViewsPermission(accessContext))) {
+    if (!(await this.hasViewsPermission(authContext))) {
       this.throwModifyPermissionDenied();
     }
   }
 
-  private async hasViewsPermission({
-    authContext,
-  }: ViewAccessContext): Promise<boolean> {
+  private async hasViewsPermission(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<boolean> {
     return this.settingPermissionsService.hasPermissionFlag({
-      authContext: authContext ?? workspaceAuthContextStorage.getStore(),
+      authContext,
       permissionFlag: PermissionFlagType.VIEWS,
     });
   }

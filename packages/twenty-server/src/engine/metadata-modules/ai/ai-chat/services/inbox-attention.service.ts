@@ -4,6 +4,7 @@ import {
   AgentChatThreadConversationType,
   INBOX_ATTENTION_THREAD_CHANNEL_FIELDS,
   INBOX_ATTENTION_THREAD_FIELDS,
+  type InboxAttentionPreferences,
 } from 'twenty-shared/ai';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -12,6 +13,7 @@ import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/use
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
+import { type InboxAttentionThread } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-attention-thread.type';
 import { type InboxAttention } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-attention.type';
 import { type InboxTriageCounts } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-triage-counts.type';
 import { buildInboxAttentionSummary } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-attention-summary.util';
@@ -81,9 +83,9 @@ export class InboxAttentionService {
 
     const hasChannels = await this.sharingService.hasChannels(workspaceId);
 
-    const [participants, triageCounts, accessibleChannels, settingsByUserId] =
+    const [threads, triageCounts, accessibleChannels, settingsByUserId] =
       await Promise.all([
-        this.findAttentionCandidates({ authContext, hasChannels }),
+        this.findAttentionThreads({ authContext, hasChannels }),
         this.findTriageCounts({ authContext }),
         hasChannels
           ? this.channelAccessService.findCallerAccessibleChannels(authContext)
@@ -96,15 +98,7 @@ export class InboxAttentionService {
 
     return {
       ...buildInboxAttentionSummary({
-        threads: participants.map(({ thread, ...participant }) => ({
-          threadId: thread.id,
-          conversationType: thread.conversationType,
-          facts: buildInboxThreadFacts({
-            workspaceMemberId: authContext.workspaceMemberId,
-            thread,
-            participant,
-          }),
-        })),
+        threads,
         preferences:
           settingsByUserId[authContext.user.id]?.inboxAttentionPreferences ??
           {},
@@ -112,6 +106,53 @@ export class InboxAttentionService {
       }),
       triageCounts,
     };
+  }
+
+  async countInboxAttention({
+    authContext,
+    preferences,
+  }: {
+    authContext: UserWorkspaceAuthContext;
+    preferences: InboxAttentionPreferences;
+  }): Promise<number> {
+    const workspaceId = authContext.workspace.id;
+
+    await this.sharingService.assertHasMentionResolutionOrThrow(workspaceId);
+    await this.sharingService.assertCallerHasAiPermissionOrThrow(authContext);
+
+    const threads = await this.findAttentionThreads({
+      authContext,
+      hasChannels: await this.sharingService.hasChannels(workspaceId),
+    });
+
+    return buildInboxAttentionSummary({
+      threads,
+      preferences,
+      accessibleChannelIds: [],
+    }).total.count;
+  }
+
+  private async findAttentionThreads({
+    authContext,
+    hasChannels,
+  }: {
+    authContext: UserWorkspaceAuthContext;
+    hasChannels: boolean;
+  }): Promise<InboxAttentionThread[]> {
+    const participants = await this.findAttentionCandidates({
+      authContext,
+      hasChannels,
+    });
+
+    return participants.map(({ thread, ...participant }) => ({
+      threadId: thread.id,
+      conversationType: thread.conversationType,
+      facts: buildInboxThreadFacts({
+        workspaceMemberId: authContext.workspaceMemberId,
+        thread,
+        participant,
+      }),
+    }));
   }
 
   private async findAttentionCandidates({

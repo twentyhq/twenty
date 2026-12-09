@@ -4,6 +4,7 @@ import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
 import { UPLOAD_FILE_FOLDER_BY_ARTIFACT_ROLE } from '@/app/deployment/constants/upload-file-folder-by-artifact-role.constant';
+import { isFieldUnsupportedByServer } from '@/app/deployment/is-field-unsupported-by-server';
 import { putUploadFile } from '@/app/deployment/put-upload-file';
 import { readSnapshotFile } from '@/app/deployment/read-snapshot-file';
 import { type AppUploadProgress } from '@/app/deployment/types/app-upload-progress.type';
@@ -126,6 +127,61 @@ const runConcurrently = async <TItem>({
 
   if (isDefined(firstFailure)) {
     throw firstFailure.error;
+  }
+};
+
+const toStoredFileKey = ({
+  fileFolder,
+  path,
+}: {
+  fileFolder: string;
+  path: string;
+}) => `${fileFolder}/${path}`;
+
+const findStoredChecksums = async (
+  context: Pick<
+    UploadBatchContext,
+    'target' | 'signal' | 'applicationUniversalIdentifier'
+  >,
+) => {
+  try {
+    const data = await createMetadataClient({
+      target: context.target,
+      signal: context.signal,
+    }).query({
+      __name: 'FindApplicationFiles',
+      findApplicationFiles: {
+        __args: {
+          applicationUniversalIdentifier:
+            context.applicationUniversalIdentifier,
+        },
+        fileFolder: true,
+        path: true,
+        sha256: true,
+      },
+    });
+
+    return new Map(
+      data.findApplicationFiles.map((file) => [
+        toStoredFileKey(file),
+        file.sha256,
+      ]),
+    );
+  } catch (error) {
+    // An older server has no such query, and a list above the response limit is ignored: every file uploads.
+    // shortcut: paginate the query when an app gets to that limit (about 100,000 files).
+    if (
+      isFieldUnsupportedByServer({
+        error,
+        fieldName: 'findApplicationFiles',
+        typeName: 'Query',
+      }) ||
+      (error instanceof CliError && error.code === 'RESPONSE_LIMIT_EXCEEDED')
+    ) {
+      return new Map<string, string | null>();
+    }
+
+    throw error;
   }
 };
 
@@ -338,6 +394,11 @@ export const uploadAppFiles = async ({
     await readSnapshotFile({ snapshotDirectory, artifact });
   }
 
+  const storedChecksums = await findStoredChecksums({
+    applicationUniversalIdentifier: build.application.universalIdentifier,
+    target,
+    signal,
+  });
   const context: UploadBatchContext = {
     applicationUniversalIdentifier: build.application.universalIdentifier,
     snapshotDirectory,
@@ -349,14 +410,25 @@ export const uploadAppFiles = async ({
     build.files.map((artifact) => [artifact.path, artifact]),
   );
   const failures: UploadFailure[] = [];
+  const filesToUpload = build.files.filter(
+    (artifact) =>
+      storedChecksums.get(
+        toStoredFileKey({
+          fileFolder: toUploadRequest(artifact).fileFolder,
+          path: artifact.path,
+        }),
+      ) !== artifact.sha256,
+  );
+
+  progress.unchangedFileCount = build.files.length - filesToUpload.length;
 
   for (
     let batchStart = 0;
-    batchStart < build.files.length;
+    batchStart < filesToUpload.length;
     batchStart += APPLICATION_FILE_UPLOAD_BATCH_SIZE
   ) {
     const { uploadTargets, failures: refusals } = await requestUploadTargets({
-      artifacts: build.files.slice(
+      artifacts: filesToUpload.slice(
         batchStart,
         batchStart + APPLICATION_FILE_UPLOAD_BATCH_SIZE,
       ),

@@ -258,8 +258,19 @@ export class AgentChatSharingService {
       return [];
     }
 
-    const authContext = await this.getAuthContextOrThrow(args);
+    return this.findCallerReadableThreadIds({
+      authContext: await this.getAuthContextOrThrow(args),
+      threadIds,
+    });
+  }
 
+  async findCallerReadableThreadIds({
+    authContext,
+    threadIds,
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threadIds: string[];
+  }): Promise<string[]> {
     return this.workspaceOrmManager.executeInWorkspaceContext(
       async () => [
         ...(await this.findThreadIdsGrantedForOperation({
@@ -275,6 +286,7 @@ export class AgentChatSharingService {
   // manage it, so only the members who can reply afterwards are returned
   async shareThreadWithMembers({
     memberIds,
+    applicationId,
     ...args
   }: AgentChatThreadAccessArgs & {
     memberIds: string[];
@@ -282,6 +294,7 @@ export class AgentChatSharingService {
     if (await this.threadAccessService.isRuleAccessEnabled(args.workspaceId)) {
       return this.findEligibleParticipantWorkspaceMemberIds({
         ...args,
+        applicationId,
         memberIds,
       });
     }
@@ -301,7 +314,7 @@ export class AgentChatSharingService {
     const recordTarget = {
       objectMetadataId: objectMetadata.id,
       recordId: args.threadId,
-      authContext: await this.getAuthContextOrThrow(args),
+      authContext: await this.getAuthContextOrThrow({ ...args, applicationId }),
     };
     const sharing =
       await this.recordSharingPermissionsService.findRecordSharingPanel(
@@ -346,6 +359,7 @@ export class AgentChatSharingService {
     memberIds,
     workspaceId,
     workspaceMemberId,
+    applicationId,
     threadId,
     shouldConsiderNewShares = true,
     transactionScope,
@@ -365,6 +379,7 @@ export class AgentChatSharingService {
     const authContext = await this.getAuthContextOrThrow({
       workspaceId,
       workspaceMemberId,
+      applicationId,
     });
     const memberIdsWithAiAccess = await this.findParticipantIdsWithAiAccess({
       workspaceId,
