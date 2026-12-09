@@ -43,10 +43,10 @@ const readFileThroughMcp = async (
 describe('read_file through MCP (integration)', () => {
   const createdAttachmentIds: string[] = [];
 
-  const attachFile = async (filename: string, content: Buffer) => {
+  const attachFile = async (filename: string) => {
     const uploadedFile = await uploadFileWithDirectUpload({
       filename,
-      content,
+      content: ONE_PIXEL_PNG,
       fileFolder: 'AgentChat',
     });
 
@@ -86,7 +86,7 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should return an image of a record as MCP image content', async () => {
-    const { attachmentId } = await attachFile('logo.png', ONE_PIXEL_PNG);
+    const { attachmentId } = await attachFile('logo.png');
 
     const result = await readFileThroughMcp({
       objectName: 'attachment',
@@ -104,8 +104,8 @@ describe('read_file through MCP (integration)', () => {
 
   it('should refuse a file that is not in the given record', async () => {
     const { attachmentId: otherAttachmentId, fileId: otherRecordFileId } =
-      await attachFile('confidential.png', ONE_PIXEL_PNG);
-    const { attachmentId } = await attachFile('public.png', ONE_PIXEL_PNG);
+      await attachFile('confidential.png');
+    const { attachmentId } = await attachFile('public.png');
 
     const ownRecordResult = await readFileThroughMcp({
       objectName: 'attachment',
