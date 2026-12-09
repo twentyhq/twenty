@@ -413,8 +413,14 @@ export class ViewWidgetUpsertService {
     view,
     flatFieldMetadataMaps,
   }: {
-    settings: UpsertViewWidgetViewSettingsInput;
-    view: FlatView;
+    settings: Pick<
+      UpsertViewWidgetViewSettingsInput,
+      'type' | 'mainGroupByFieldMetadataId'
+    >;
+    view: Pick<
+      FlatView,
+      'type' | 'mainGroupByFieldMetadataId' | 'objectMetadataId'
+    >;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   }): Promise<void> {
     const {
