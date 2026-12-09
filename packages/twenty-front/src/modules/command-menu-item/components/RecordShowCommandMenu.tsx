@@ -4,7 +4,6 @@ import { CommandMenuContextProvider } from '@/command-menu-item/contexts/Command
 import { recordShowPageWidgetHeaderCommandMenuItemsFamilyState } from '@/command-menu-item/states/recordShowPageWidgetHeaderCommandMenuItemsFamilyState';
 import { PinnedCommandMenuItemButtons } from '@/command-menu-item/display/components/PinnedCommandMenuItemButtons';
 import { CommandMenuItemEditButton } from '@/command-menu-item/edit/components/CommandMenuItemEditButton';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
@@ -16,19 +15,21 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { isDefined } from 'twenty-shared/utils';
 
 export const RecordShowCommandMenu = () => {
+  const contextStoreInstanceId = useContextStoreInstanceId();
+
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    contextStoreInstanceId,
   );
 
   const contextStoreCurrentNativePageKey = useAtomComponentStateValue(
     contextStoreCurrentNativePageKeyComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    contextStoreInstanceId,
   );
 
   const contextStoreTargetedRecordsRule = useAtomComponentStateValue(
     contextStoreTargetedRecordsRuleComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    contextStoreInstanceId,
   );
 
   const hasSelectedRecord =
@@ -38,8 +39,6 @@ export const RecordShowCommandMenu = () => {
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
-
-  const contextStoreInstanceId = useContextStoreInstanceId();
 
   const recordShowPageWidgetHeaderCommandMenuItems = useAtomFamilyStateValue(
     recordShowPageWidgetHeaderCommandMenuItemsFamilyState,
