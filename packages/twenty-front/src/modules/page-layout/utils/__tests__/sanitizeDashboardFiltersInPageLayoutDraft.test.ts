@@ -167,6 +167,40 @@ describe('sanitizeDashboardFiltersInPageLayoutDraft', () => {
     expect(getBindings(result)).toEqual([]);
   });
 
+  it('removes saved bindings whose chart or tab was deleted', () => {
+    const savedFilter = makeDateFilter({
+      id: 'quarter',
+      bindings: [
+        { widgetId: 'pipeline-chart', fieldMetadataId: CLOSE_DATE_FIELD_ID },
+        { widgetId: 'deleted-chart', fieldMetadataId: CLOSE_DATE_FIELD_ID },
+        { widgetId: 'deleted-tab-chart', fieldMetadataId: CLOSE_DATE_FIELD_ID },
+      ],
+    });
+    const draft = buildDraft([savedFilter]);
+    const [tab] = draft.tabs;
+
+    const result = sanitizeDashboardFiltersInPageLayoutDraft({
+      pageLayoutDraft: {
+        ...draft,
+        tabs: [
+          tab,
+          {
+            ...tab,
+            id: 'deleted-tab',
+            isActive: false,
+            widgets: [createTestWidget({ id: 'deleted-tab-chart' })],
+          },
+        ],
+      },
+      persistedFilters: [savedFilter],
+      fieldMetadataItemsByObjectMetadataId,
+    });
+
+    expect(getBindings(result)).toEqual([
+      ['quarter', [`pipeline-chart:${CLOSE_DATE_FIELD_ID}`]],
+    ]);
+  });
+
   it('keeps saved bindings and falls back to the saved one when a change no longer fits', () => {
     const savedFilter = makeDateFilter({
       id: 'period',

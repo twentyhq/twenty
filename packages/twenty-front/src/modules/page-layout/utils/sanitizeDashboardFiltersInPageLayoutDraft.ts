@@ -55,6 +55,10 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
       );
 
       const bindings = filter.bindings.flatMap((binding) => {
+        if (!objectMetadataIdByActiveWidgetId.has(binding.pageLayoutWidgetId)) {
+          return [];
+        }
+
         if (isBindingTargetAvailable(binding)) {
           return [binding];
         }
