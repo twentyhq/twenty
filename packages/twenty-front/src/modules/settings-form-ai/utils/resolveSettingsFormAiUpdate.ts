@@ -24,10 +24,13 @@ export const resolveSettingsFormAiUpdate = ({
   appliedValues: SettingsFormAiValues;
   outcomes: SettingsFormAiFieldUpdateOutcome[];
 } => {
-  const getStatus = (
-    fieldName: string,
-    field: SettingsFormAiEditableField | undefined,
-  ): SettingsFormAiFieldUpdateOutcome['status'] => {
+  const getStatus = ({
+    fieldName,
+    field,
+  }: {
+    fieldName: string;
+    field: SettingsFormAiEditableField | undefined;
+  }): SettingsFormAiFieldUpdateOutcome['status'] => {
     if (
       (currentValues[fieldName] ?? null) !==
       (valuesKnownToAssistant[fieldName] ?? null)
@@ -51,7 +54,7 @@ export const resolveSettingsFormAiUpdate = ({
       return {
         fieldName,
         label: field?.label ?? fieldName,
-        status: getStatus(fieldName, field),
+        status: getStatus({ fieldName, field }),
       };
     },
   );

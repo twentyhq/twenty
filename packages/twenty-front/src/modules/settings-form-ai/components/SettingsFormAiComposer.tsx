@@ -8,19 +8,33 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { SettingsFormAiSendButton } from '@/settings-form-ai/components/SettingsFormAiSendButton';
+import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 
-const EXPAND_TRANSITION = `calc(${themeCssVariables.animation.duration.normal} * 1s) cubic-bezier(0.2, 0, 0, 1)`;
+const EXPAND_TRANSITION = `calc(${themeCssVariables.animation.duration.normal} * 1s) cubic-bezier(${EASE_OUT.join(', ')})`;
 const FADE_TRANSITION = `calc(${themeCssVariables.animation.duration.fast} * 1s) ease-out`;
 
 const COLLAPSED_HEIGHT = `calc(${themeCssVariables.spacing[10]} - 2px)`;
 const EXPANDED_HEIGHT = themeCssVariables.spacing[20];
 const COMPOSER_INSET = `calc(${themeCssVariables.spacing[2]} - 1px)`;
 
+const getComposerHeight = ({
+  isExpanded,
+  isFolded,
+}: {
+  isExpanded: boolean;
+  isFolded: boolean;
+}) => {
+  if (isFolded) {
+    return '0';
+  }
+
+  return isExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT;
+};
+
 const StyledComposer = styled.div<{ isExpanded: boolean; isFolded: boolean }>`
   cursor: text;
   flex-shrink: 0;
-  height: ${({ isExpanded, isFolded }) =>
-    isFolded ? '0' : isExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT};
+  height: ${getComposerHeight};
   opacity: ${({ isFolded }) => (isFolded ? 0 : 1)};
   overflow: hidden;
   position: relative;

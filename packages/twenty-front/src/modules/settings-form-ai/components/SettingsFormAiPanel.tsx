@@ -49,7 +49,7 @@ const StyledCard = styled.div<{ isExpanded: boolean }>`
   overflow: hidden;
   pointer-events: auto;
   transition: width calc(${themeCssVariables.animation.duration.normal} * 1s)
-    cubic-bezier(0.2, 0, 0, 1);
+    cubic-bezier(${EASE_OUT.join(', ')});
   width: ${({ isExpanded }) =>
     isExpanded
       ? SETTINGS_FORM_AI_EXPANDED_WIDTH
