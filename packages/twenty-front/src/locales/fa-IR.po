@@ -3487,7 +3487,7 @@ msgstr "هوش مصنوعی ستون‌های شما را با فیلدها تط
 #. js-lingui-id: OCOAU3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI on settings forms"
-msgstr ""
+msgstr "هوش مصنوعی در فرم‌های تنظیمات"
 
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -4885,6 +4885,16 @@ msgstr "از یک مدیر فضای کاری بخواهید یک فرستنده 
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
 msgid "Ask AI"
 msgstr "از هوش مصنوعی بپرسید"
+
+#. js-lingui-id: hwRbaA
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form"
+msgstr ""
+
+#. js-lingui-id: xoJvpa
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form..."
+msgstr ""
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -7347,7 +7357,7 @@ msgstr "بستن پنل کناری"
 #. js-lingui-id: DywiB6
 #: src/modules/pane-page/components/SecondPaneCloseButton.tsx
 msgid "Close split view"
-msgstr ""
+msgstr "بستن نمای تقسیم‌شده"
 
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
@@ -23202,7 +23212,7 @@ msgstr "رکوردها را در کنار صفحه فعلی باز کنید"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Open records beside their list"
-msgstr ""
+msgstr "باز کردن رکوردها در کنار فهرست آن‌ها"
 
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
@@ -28622,6 +28632,7 @@ msgstr "ارسال بعداً"
 
 #. js-lingui-id: pi1oME
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Send message"
 msgstr "ارسال پیام"
 
@@ -28868,7 +28879,7 @@ msgstr "{applicationName} را برای فضای کاری خود راه‌اند
 #. js-lingui-id: 7LqHQ2
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Set up {displayName} for your account"
-msgstr ""
+msgstr "{displayName} را برای حساب خود تنظیم کنید"
 
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -29149,7 +29160,7 @@ msgstr "نمایش {hiddenOptionalCount} آرگومان اختیاری"
 #. js-lingui-id: 0gwNwd
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr ""
+msgstr "یک ورودی شناور هوش مصنوعی را در فرم‌های تنظیمات نمایش دهید تا فیلدها را برای بررسی و ذخیره شما پر کند."
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -30199,6 +30210,7 @@ msgstr "توقف ورود به‌جای کاربر"
 
 #. js-lingui-id: lQeGNv
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Stop response"
 msgstr "توقف پاسخ"
 
@@ -31139,6 +31151,13 @@ msgstr "نقطه‌پایان API برای ارائه‌دهنده سازگار 
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "برنامه تا زمانی که یک مدیر تأیید کند، با دسترسی فعلی خود به کار ادامه می‌دهد."
+
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts

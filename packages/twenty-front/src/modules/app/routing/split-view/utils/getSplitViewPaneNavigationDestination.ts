@@ -1,15 +1,20 @@
 import { type Path } from 'react-router-dom';
+import { AppPath } from 'twenty-shared/types';
 
 import { type SplitViewPaneLocations } from '@/app/routing/split-view/types/SplitViewPaneLocations';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
+import { getPaneRoute } from '@/app/routing/split-view/utils/getPaneRoute';
+import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const getSplitViewPaneNavigationDestination = ({
+  routeObjects,
   sourcePanePosition,
   paneLocations: { firstPaneLocation, secondPaneLocation },
   destinationLocation,
   shouldStayInPane = false,
 }: {
+  routeObjects: WorkspaceRouteObject[];
   sourcePanePosition: PanePosition;
   paneLocations: SplitViewPaneLocations;
   destinationLocation: Path;
@@ -24,6 +29,7 @@ export const getSplitViewPaneNavigationDestination = ({
   if (isDestinationInSourcePane && sourcePanePosition === 'first') {
     return {
       splitViewPath: buildSplitViewPathFromPaneLocations({
+        routeObjects,
         firstPaneLocation: destinationLocation,
         secondPaneLocation,
       }),
@@ -34,10 +40,12 @@ export const getSplitViewPaneNavigationDestination = ({
   const isSecondPanePageMovedToFirst =
     !isDestinationInSourcePane &&
     sourcePanePosition === 'second' &&
-    firstPaneLocation.type === 'list';
+    getPaneRoute({ routeObjects, location: firstPaneLocation }).routePath ===
+      AppPath.RecordIndexPage;
 
   return {
     splitViewPath: buildSplitViewPathFromPaneLocations({
+      routeObjects,
       firstPaneLocation: isSecondPanePageMovedToFirst
         ? secondPaneLocation
         : firstPaneLocation,

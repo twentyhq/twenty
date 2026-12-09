@@ -4936,13 +4936,13 @@ msgstr "기본 캘린더 이벤트 참가자 레이아웃"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Layout"
-msgstr ""
+msgstr "기본 통화 레이아웃"
 
 #. js-lingui-id: Yqo/b1
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Participant Layout"
-msgstr ""
+msgstr "기본 통화 참가자 레이아웃"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -17855,6 +17855,11 @@ msgstr "사용량을 읽을 수 없습니다. 나중에 다시 시도해 주세�
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Usage quota exhausted for this period."
 msgstr "이 기간의 사용 할당량이 소진되었습니다."
+
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr ""
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
