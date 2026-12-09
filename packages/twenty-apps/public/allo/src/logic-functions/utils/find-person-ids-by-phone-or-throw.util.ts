@@ -28,7 +28,7 @@ const getStoredNumberCandidates = (digits: string): string[] =>
   );
 
 const getPersonPhones = (
-  person: PersonPhonesRecord,
+  person: Pick<PersonPhonesRecord, 'phones'>,
 ): Array<{ callingCode?: string | null; number?: string | null }> => [
   {
     callingCode: person.phones?.primaryPhoneCallingCode,
