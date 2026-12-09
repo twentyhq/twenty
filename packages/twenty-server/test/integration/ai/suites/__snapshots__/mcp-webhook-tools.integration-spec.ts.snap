@@ -5,7 +5,6 @@ exports[`MCP webhook tools (integration) should describe the webhook tools to th
   {
     "description": "List every webhook registered in the workspace. Returns id, targetUrl, operations (e.g. ['person.created','company.updated']), description and timestamps.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {},
       "type": "object",
     },
@@ -24,7 +23,6 @@ Mix as needed: pass one array containing both record and metadata operations.
 
 Returns the signing secret. Give it to the receiver: each payload carries X-Twenty-Webhook-Signature, the hex HMAC-SHA256 of "<X-Twenty-Webhook-Timestamp>:<JSON body>" keyed with the secret.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "description": {
           "description": "Optional human description for the webhook",
@@ -126,7 +124,6 @@ Returns the signing secret. Give it to the receiver: each payload carries X-Twen
   {
     "description": "Update an existing webhook. Only the fields you pass are modified; everything else is preserved.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "description": {
           "type": "string",
@@ -229,7 +226,6 @@ Returns the signing secret. Give it to the receiver: each payload carries X-Twen
   {
     "description": "Delete a webhook by id. Use list_webhooks first if you don't know the id.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "The id of the webhook to delete",

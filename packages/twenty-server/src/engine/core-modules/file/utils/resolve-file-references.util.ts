@@ -21,7 +21,7 @@ const buildFilesFieldItemName = ({ label, extension }: FileOutput): string => {
   return `${label}${extension}`;
 };
 
-export const resolveEmailFiles = (
+export const resolveFileReferences = (
   files: unknown,
   context: Record<string, unknown>,
 ): EmailAttachment[] => {

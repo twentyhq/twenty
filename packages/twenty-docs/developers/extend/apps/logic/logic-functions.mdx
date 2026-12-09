@@ -1027,6 +1027,46 @@ handler: async () => {
 
 The row closes the side panel and opens `target`, a path inside Twenty starting with `/`; any other target is ignored. `APPLICATION_ID` is set on every run, so the function can point to its own app's page under **Settings → Apps preferences**. `icon` takes an icon name like the action's own `icon` and defaults to `IconPlus`. The row shows with an empty `options` list too, which is how a member with nothing to pick yet finds where to connect. This needs Twenty 2.72 or later: an earlier server only reads an array, so declare `"twenty": ">=2.72.0"` in the `engines` of an app that returns the object.
 
+##### Taking files as input
+
+An input of type `files` renders the same **Upload file** field as the **Send Email** action: people upload files to the step or map files from a previous step, such as a record's files field.
+
+```ts
+workflowActionTriggerSettings: {
+  label: 'Send message',
+  inputSchema: [
+    {
+      type: 'object',
+      properties: {
+        message: { type: 'string', label: 'Message', multiline: true },
+        attachments: { type: 'files', label: 'Attachments' },
+      },
+    },
+  ],
+},
+```
+
+When the step runs, the handler receives each file as a `SendAppMessageAttachment` (`filename`, `contentType`, `size` and `downloadUrl`), the same shape an app receives for the attachments of a message it sends. `downloadUrl` is a signed link to download the file's content, with no other authentication needed. The step fails when a file no longer exists. The **Test** tab of the step passes files the same way.
+
+```ts
+import { type SendAppMessageAttachment } from 'twenty-sdk/logic-function';
+
+const handler = async ({
+  attachments,
+}: {
+  attachments: SendAppMessageAttachment[];
+}) => {
+  for (const attachment of attachments) {
+    const content = await fetch(attachment.downloadUrl).then((response) =>
+      response.arrayBuffer(),
+    );
+    // upload `content` to the external service
+  }
+};
+```
+
+This needs Twenty 2.72 or later: an earlier server passes the raw file references without `downloadUrl`, so declare `"twenty": ">=2.72.0"` in the `engines` of an app that uses a `files` input.
+
 <Note>
   **Write a good `description`.** AI agents rely on the function's `description`
   field to decide when to use the tool. Be specific about what the tool does and

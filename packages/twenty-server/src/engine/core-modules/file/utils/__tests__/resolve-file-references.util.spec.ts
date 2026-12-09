@@ -1,6 +1,6 @@
-import { resolveEmailFiles } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/utils/resolve-email-files.util';
+import { resolveFileReferences } from 'src/engine/core-modules/file/utils/resolve-file-references.util';
 
-describe('resolveEmailFiles', () => {
+describe('resolveFileReferences', () => {
   it('conforms static uploads to id/name, dropping extra metadata', () => {
     const upload = {
       id: 'file-1',
@@ -10,7 +10,7 @@ describe('resolveEmailFiles', () => {
       createdAt: '2026-01-01T00:00:00.000Z',
     };
 
-    expect(resolveEmailFiles([upload], {})).toEqual([
+    expect(resolveFileReferences([upload], {})).toEqual([
       { id: 'file-1', name: 'logo.png' },
     ]);
   });
@@ -27,7 +27,7 @@ describe('resolveEmailFiles', () => {
       },
     };
 
-    expect(resolveEmailFiles(['{{step.first.files}}'], context)).toEqual([
+    expect(resolveFileReferences(['{{step.first.files}}'], context)).toEqual([
       { id: 'file-1', name: 'Contract.pdf' },
       { id: 'file-2', name: 'Proposal.pdf' },
     ]);
@@ -41,7 +41,7 @@ describe('resolveEmailFiles', () => {
     };
 
     expect(
-      resolveEmailFiles(
+      resolveFileReferences(
         [{ id: 'file-1', name: 'brochure.pdf' }, '{{step.files}}'],
         context,
       ),
@@ -61,28 +61,31 @@ describe('resolveEmailFiles', () => {
       },
     };
 
-    expect(resolveEmailFiles(['{{step.files}}'], context)).toEqual([
+    expect(resolveFileReferences(['{{step.files}}'], context)).toEqual([
       { id: 'file-1', name: 'Contract.pdf' },
       { id: 'file-2', name: 'Scan.PDF' },
     ]);
   });
 
   it('falls back to the file id when no usable name is present', () => {
-    expect(resolveEmailFiles([{ id: 'file-1' }], {})).toEqual([
+    expect(resolveFileReferences([{ id: 'file-1' }], {})).toEqual([
       { id: 'file-1', name: 'file-1' },
     ]);
   });
 
   it('returns an empty array when there is nothing to attach', () => {
-    expect(resolveEmailFiles(undefined, {})).toEqual([]);
-    expect(resolveEmailFiles([], {})).toEqual([]);
+    expect(resolveFileReferences(undefined, {})).toEqual([]);
+    expect(resolveFileReferences([], {})).toEqual([]);
   });
 
   it('skips entries that resolve to nothing or lack a file id', () => {
     const context = { step: {} };
 
     expect(
-      resolveEmailFiles(['{{step.missing}}', { name: 'no-id.pdf' }], context),
+      resolveFileReferences(
+        ['{{step.missing}}', { name: 'no-id.pdf' }],
+        context,
+      ),
     ).toEqual([]);
   });
 });

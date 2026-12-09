@@ -1,5 +1,10 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { ViewFilterOperand, ViewSortDirection } from 'twenty-shared/types';
+import {
+  AggregateOperations,
+  ViewCalendarLayout,
+  ViewFilterOperand,
+  ViewSortDirection,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -8,11 +13,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-write-by-visibility-access-policy.constant';
-import { VIEW_SETTINGS_TOOL_INPUT_SHAPE } from 'src/engine/metadata-modules/view/tools/constants/view-settings-tool-input-shape.constant';
-import {
-  ViewException,
-  ViewExceptionCode,
-} from 'src/engine/metadata-modules/view/exceptions/view.exception';
+import { CREATABLE_VIEW_TYPES } from 'src/engine/metadata-modules/view/tools/constants/creatable-view-types.constant';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
@@ -93,7 +94,54 @@ const upsertCompleteViewInputSchema = z.object({
     .describe(
       'Object this view is for, singular or plural (e.g. "opportunity"). Required when creating (no id); ignored when id is given.',
     ),
-  ...VIEW_SETTINGS_TOOL_INPUT_SHAPE,
+  name: z.string().optional().describe('View name'),
+  icon: z.string().optional().describe('Icon identifier (e.g. "IconList")'),
+  type: z
+    .enum(CREATABLE_VIEW_TYPES)
+    .optional()
+    .describe(
+      'View type. Defaults to TABLE on create. Use the *_WIDGET variants for views backing a dashboard widget so they stay out of record index view pickers.',
+    ),
+  isPrivate: z
+    .boolean()
+    .optional()
+    .describe(
+      'Whether the view is private to its creator. Defaults to false on create, which is almost always the best fit: the view is visible to everyone, as REQUIRED for any view backing a dashboard widget. Only set true for a personal view a specific user explicitly asked for, AND only when a user identity is available. A private view created without a creator is invisible to everyone (its dashboard widget renders blank), so never make widget-backing views private.',
+    ),
+  mainGroupByFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Field name to group by (required for KANBAN, must be a SELECT field, e.g. "stage").',
+    ),
+  kanbanAggregateOperation: z
+    .enum(AggregateOperations)
+    .optional()
+    .describe('Aggregate operation for kanban columns (e.g. "SUM", "COUNT").'),
+  kanbanAggregateOperationFieldName: z
+    .string()
+    .optional()
+    .describe('Field name for the kanban aggregate operation (e.g. "amount").'),
+  calendarLayout: z
+    .enum([
+      ViewCalendarLayout.DAY,
+      ViewCalendarLayout.WEEK,
+      ViewCalendarLayout.MONTH,
+    ])
+    .optional()
+    .describe('Calendar layout (required for CALENDAR).'),
+  calendarFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Date field name for the calendar (required for CALENDAR, must be DATE or DATE_TIME).',
+    ),
+  calendarEndFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Optional end date field name for the calendar. It must match the type of calendarFieldName.',
+    ),
   fields: z
     .array(upsertCompleteViewFieldSchema)
     .optional()
@@ -131,9 +179,7 @@ DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each descri
 - Omitting the key leaves existing entries untouched.
 This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
 
-VIEW SETTINGS: on update, every setting you pass is applied (name, icon, type, isPrivate, grouping, kanban aggregate, calendar fields) and omitted ones stay unchanged. Defaults on create: TABLE, not private.
-
-VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).`,
+VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).`,
 })
 export class UpsertCompleteViewTool extends BaseTool<
   typeof upsertCompleteViewInputSchema
@@ -158,7 +204,6 @@ export class UpsertCompleteViewTool extends BaseTool<
       ? await this.viewAccessService.findModifiableViewOrThrow({
           viewId: input.id,
           authContext,
-          nextIsPrivate: input.isPrivate,
         })
       : undefined;
 
@@ -169,16 +214,16 @@ export class UpsertCompleteViewTool extends BaseTool<
       });
     }
 
-    const objectMetadataId = isDefined(existingView)
-      ? existingView.objectMetadataId
-      : await this.resolveObjectMetadataIdToCreateOrThrow({
-          workspaceId,
-          objectName: input.objectName,
-        });
-
-    const settingsFieldMetadataIds =
-      await this.viewToolIdentifierService.resolveViewSettingsFieldMetadataIdsOrThrow(
-        { workspaceId, objectMetadataId, settings: input, existingView },
+    const {
+      existingViewId,
+      objectMetadataId,
+      mainGroupByFieldMetadataId,
+      kanbanAggregateOperationFieldMetadataId,
+      calendarFieldMetadataId,
+      calendarEndFieldMetadataId,
+    } =
+      await this.viewToolIdentifierService.resolveUpsertCompleteViewIdentifiersOrThrow(
+        { input, existingView, workspaceId },
       );
 
     const fields = isDefined(input.fields)
@@ -229,17 +274,18 @@ export class UpsertCompleteViewTool extends BaseTool<
     const view = await this.completeViewUpsertService.upsertCompleteView({
       workspaceId,
       authContext,
-      existingViewId: existingView?.id,
+      existingViewId,
       objectMetadataId,
-      settings: {
-        name: input.name,
-        icon: input.icon,
-        type: input.type,
-        isPrivate: input.isPrivate,
-        kanbanAggregateOperation: input.kanbanAggregateOperation,
-        calendarLayout: input.calendarLayout,
-        ...settingsFieldMetadataIds,
-      },
+      name: input.name,
+      icon: input.icon,
+      type: input.type,
+      isPrivate: input.isPrivate,
+      mainGroupByFieldMetadataId,
+      kanbanAggregateOperation: input.kanbanAggregateOperation,
+      kanbanAggregateOperationFieldMetadataId,
+      calendarLayout: input.calendarLayout,
+      calendarFieldMetadataId,
+      calendarEndFieldMetadataId,
       fields,
       filters,
       sorts,
@@ -260,25 +306,5 @@ export class UpsertCompleteViewTool extends BaseTool<
         sortCount: view.viewSorts?.length ?? 0,
       },
     };
-  }
-
-  private async resolveObjectMetadataIdToCreateOrThrow({
-    workspaceId,
-    objectName,
-  }: {
-    workspaceId: string;
-    objectName?: string;
-  }): Promise<string> {
-    if (!isDefined(objectName)) {
-      throw new ViewException(
-        'objectName is required when creating a view (no id provided).',
-        ViewExceptionCode.INVALID_VIEW_DATA,
-      );
-    }
-
-    return this.viewToolIdentifierService.resolveObjectMetadataIdOrThrow({
-      workspaceId,
-      objectName,
-    });
   }
 }

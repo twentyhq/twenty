@@ -14,7 +14,7 @@ import { type WorkflowEmailFiles } from 'twenty-shared/workflow';
 import { IconUpload } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
-type WorkflowSendEmailAttachmentsProps = {
+type WorkflowFilesInputProps = {
   files: WorkflowEmailFiles;
   onChange: (files: WorkflowEmailFiles) => void;
   label?: string;
@@ -79,13 +79,13 @@ const StyledUploadAreaLabel = styled.div`
   justify-content: center;
 `;
 
-export const WorkflowSendEmailAttachments = ({
+export const WorkflowFilesInput = ({
   files,
   label,
   onChange,
   readonly,
   VariablePicker,
-}: WorkflowSendEmailAttachmentsProps) => {
+}: WorkflowFilesInputProps) => {
   const instanceId = useId();
   const theme = useTheme();
   const { uploadWorkflowFile } = useUploadWorkflowFile();

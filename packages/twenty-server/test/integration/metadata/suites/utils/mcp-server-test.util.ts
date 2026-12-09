@@ -79,26 +79,49 @@ export const createMcpServer = (input: McpServerInput) =>
 export const updateMcpServer = ({
   id,
   update,
+  token,
 }: {
   id: string;
   update: Partial<McpServerInput>;
+  token?: string;
 }) =>
-  makeMetadataApiRequest({
-    query: UPDATE_MCP_SERVER_MUTATION,
-    variables: { input: { id, update } },
-  });
+  makeMetadataApiRequest(
+    {
+      query: UPDATE_MCP_SERVER_MUTATION,
+      variables: { input: { id, update } },
+    },
+    token,
+  );
 
-export const syncMcpServerTools = (id: string) =>
-  makeMetadataApiRequest({
-    query: SYNC_MCP_SERVER_TOOLS_MUTATION,
-    variables: { id },
-  });
+export const syncMcpServerTools = ({
+  id,
+  token,
+}: {
+  id: string;
+  token?: string;
+}) =>
+  makeMetadataApiRequest(
+    {
+      query: SYNC_MCP_SERVER_TOOLS_MUTATION,
+      variables: { id },
+    },
+    token,
+  );
 
-export const deleteMcpServer = (id: string) =>
-  makeMetadataApiRequest({
-    query: DELETE_MCP_SERVER_MUTATION,
-    variables: { id },
-  });
+export const deleteMcpServer = ({
+  id,
+  token,
+}: {
+  id: string;
+  token?: string;
+}) =>
+  makeMetadataApiRequest(
+    {
+      query: DELETE_MCP_SERVER_MUTATION,
+      variables: { id },
+    },
+    token,
+  );
 
 export const getMcpServer = (id: string) =>
   makeMetadataApiRequest({
