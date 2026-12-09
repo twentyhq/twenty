@@ -962,7 +962,7 @@ export default defineLogicFunction({
 });
 ```
 
-Once the app is installed, **Enrich Company** appears in the workflow builder's action picker. The builder renders `companyName` and `domain` as input fields (each able to pull values from previous steps), and downstream steps can reference the step's `taskId` and `enriched` outputs.
+Once the app is installed, **Enrich Company** appears in the workflow builder's action picker. The builder renders `companyName` and `domain` as input fields (each able to pull values from previous steps), and downstream steps can reference the step's `taskId` and `enriched` outputs. The fields appear in the order `inputSchema` declares them.
 
 ##### Loading select options from a logic function
 

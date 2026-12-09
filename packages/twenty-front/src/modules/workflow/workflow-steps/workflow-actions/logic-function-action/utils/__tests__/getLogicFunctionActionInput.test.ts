@@ -35,4 +35,24 @@ describe('getLogicFunctionActionInput', () => {
       }),
     ).toEqual({ recipient: 'Ada', message: null });
   });
+
+  it('should order the fields by position rather than by stored key order', () => {
+    expect(
+      Object.keys(
+        getLogicFunctionActionInput({
+          inputSchema: [
+            {
+              type: 'object',
+              properties: {
+                message: { type: 'string', position: 2 },
+                sender: { type: 'string', position: 0 },
+                recipient: { type: 'string', position: 1 },
+              },
+            },
+          ],
+          logicFunctionInput: { message: 'Hello', recipient: 'Ada' },
+        }),
+      ),
+    ).toEqual(['sender', 'recipient', 'message']);
+  });
 });
