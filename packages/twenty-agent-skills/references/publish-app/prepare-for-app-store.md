@@ -210,5 +210,6 @@ Then check:
 - `defineApplication()` metadata does not reference placeholder URLs, support addresses, screenshots, or terms.
 - Screenshots are current, readable, and free of secrets or real personal data.
 - Public assets render where they are used by front components, logic functions, README, or marketplace metadata.
+- `twenty app build` prints no warning about a tool front component: each one calls `useToolCallApproval()` and renders an `ApprovalCard`, otherwise `twenty app publish` fails and installs are rejected with `INVALID_INPUT` (see `../develop-app/front-components.md`).
 
 If visual verification matters, run the app in a browser and capture fresh screenshots instead of relying on stale files.

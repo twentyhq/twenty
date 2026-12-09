@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`, `publish-app`: documented that a tool's front component must call `useToolCallApproval()` and render an `ApprovalCard`, which build, publish and install check.
 - `develop-app`: documented the optional `filter` of `APP_EVENT` workflow triggers, which skips non-matching occurrences before a run is created.
 - `develop-app`: `defineSkill` names must now be lowercase letters, digits and single hyphens, up to 64 characters.
 - `develop-app`: documented `definePermissionsApprovalLogicFunction`, run once a member approves the wider permissions an upgrade requested, and `hasPendingPermissions` on the post-install payload.
