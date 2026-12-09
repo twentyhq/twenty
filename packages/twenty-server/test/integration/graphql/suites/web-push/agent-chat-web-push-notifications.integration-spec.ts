@@ -58,28 +58,34 @@ const setJonyInboxAttentionPreferences = (
   );
 
 const mockQuestionAskingModel = () => {
-  const model = createScriptedLanguageModel(({ tools, prompt }) =>
-    isDefined(tools) &&
-    tools.some((tool) => tool.name === 'ask_question') &&
-    !prompt.some((message) => message.role === 'tool')
-      ? {
-          content: [
-            {
-              type: 'tool-call',
-              toolCallId: 'ask-plan',
-              toolName: 'ask_question',
-              input: JSON.stringify(QUESTION),
-            },
-          ],
-          finishReason: { unified: 'tool-calls', raw: undefined },
-          usage: SCRIPTED_MODEL_USAGE,
-        }
-      : {
-          content: [{ type: 'text', text: 'Waiting for your answer.' }],
-          finishReason: { unified: 'stop', raw: undefined },
-          usage: SCRIPTED_MODEL_USAGE,
+  const model = createScriptedLanguageModel(({ tools, prompt }) => {
+    const isQuestionAlreadyAsked = prompt.some(
+      (message) => message.role === 'tool',
+    );
+    const canAskQuestion =
+      isDefined(tools) && tools.some((tool) => tool.name === 'ask_question');
+
+    if (isQuestionAlreadyAsked || !canAskQuestion) {
+      return {
+        content: [{ type: 'text', text: 'Waiting for your answer.' }],
+        finishReason: { unified: 'stop', raw: undefined },
+        usage: SCRIPTED_MODEL_USAGE,
+      };
+    }
+
+    return {
+      content: [
+        {
+          type: 'tool-call',
+          toolCallId: 'ask-plan',
+          toolName: 'ask_question',
+          input: JSON.stringify(QUESTION),
         },
-  );
+      ],
+      finishReason: { unified: 'tool-calls', raw: undefined },
+      usage: SCRIPTED_MODEL_USAGE,
+    };
+  });
   const registeredModel: RegisteredAiModel = {
     modelId: TEST_AI_MODEL_ID,
     sdkPackage: '@ai-sdk/openai',

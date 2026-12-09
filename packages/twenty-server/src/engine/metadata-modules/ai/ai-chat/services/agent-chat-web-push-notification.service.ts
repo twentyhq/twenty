@@ -90,13 +90,12 @@ export class AgentChatWebPushNotificationService {
       threadId: thread.id,
     });
     const workspaceMemberIdsWithUnalertedMention =
-      event.kind === 'MESSAGE'
-        ? await this.claimUnalertedMentions({
-            workspaceId,
-            threadId: thread.id,
-            participants,
-          })
-        : new Set<string>();
+      await this.claimUnalertedMentions({
+        workspaceId,
+        threadId: thread.id,
+        participants,
+        event,
+      });
     const focusedWorkspaceMemberIds =
       await this.tabPresenceService.findWorkspaceMemberIdsWithFocusedTab({
         workspaceId,
@@ -288,11 +287,17 @@ export class AgentChatWebPushNotificationService {
     workspaceId,
     threadId,
     participants,
+    event,
   }: {
     workspaceId: string;
     threadId: string;
     participants: Map<string, AgentChatInboxState>;
+    event: AgentChatWebPushEvent;
   }): Promise<Set<string>> {
+    if (event.kind !== 'MESSAGE') {
+      return new Set();
+    }
+
     const claimedWorkspaceMemberIds = await Promise.all(
       [...participants].map(async ([workspaceMemberId, participant]) => {
         if (!isAgentChatMentionUnresolved(participant)) {
