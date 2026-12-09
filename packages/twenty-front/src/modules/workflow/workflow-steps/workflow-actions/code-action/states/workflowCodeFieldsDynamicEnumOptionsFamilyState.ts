@@ -4,5 +4,5 @@ import { type WorkflowCodeFieldsDynamicEnumOptions } from '@/workflow/workflow-s
 export const workflowCodeFieldsDynamicEnumOptionsFamilyState =
   createAtomFamilyState<WorkflowCodeFieldsDynamicEnumOptions, string>({
     key: 'workflowCodeFieldsDynamicEnumOptionsFamilyState',
-    defaultValue: { options: [], defaultValue: null },
+    defaultValue: { options: [], defaultValue: null, callToAction: null },
   });

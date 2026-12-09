@@ -22,7 +22,11 @@ export const humanizeToolName = (name: string): string =>
 export const toolSetToDescriptors = (
   toolSet: Record<
     string,
-    Tool & { isDestructive?: boolean; isReadOnly?: boolean }
+    Tool & {
+      isDestructive?: boolean;
+      isReadOnly?: boolean;
+      isOpenWorld?: boolean;
+    }
   >,
   category: ToolCategory,
   options?: ToolSetToDescriptorsOptions,
@@ -40,6 +44,7 @@ export const toolSetToDescriptors = (
       ...(options?.icon && { icon: options.icon }),
       ...(tool.isDestructive && { isDestructive: true }),
       ...(tool.isReadOnly && { isReadOnly: true }),
+      ...(tool.isOpenWorld && { isOpenWorld: true }),
     };
 
     if (!includeSchemas) {
