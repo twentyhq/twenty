@@ -10,7 +10,7 @@ export const shouldDisplayFormMultiEditField = (
     return false;
   }
 
-  if (fieldMetadataItem.isUnique === true) {
+  if (fieldMetadataItem.isUnique) {
     return false;
   }
 
