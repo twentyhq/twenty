@@ -1,16 +1,7 @@
 import { type FrontComponentManifest } from '@/application/frontComponentManifestType';
 import { type LogicFunctionManifest } from '@/application/logicFunctionManifestType';
-import { doNotTranslate } from '@/i18n/do-not-translate';
+import { type ToolFrontComponentWithoutApprovalCard } from '@/application/toolFrontComponentWithoutApprovalCardType';
 import { isDefined } from '@/utils/validation/isDefined';
-
-export type ToolFrontComponentWithoutApprovalCard = {
-  logicFunctionUniversalIdentifier: string;
-  logicFunctionName: string;
-  frontComponentUniversalIdentifier: string;
-  frontComponentName: string;
-  usesToolCallApproval: boolean;
-  usesApprovalCard: boolean;
-};
 
 export const getToolFrontComponentsWithoutApprovalCard = ({
   manifest,
@@ -64,24 +55,3 @@ export const getToolFrontComponentsWithoutApprovalCard = ({
       },
     ];
   });
-
-export const formatToolFrontComponentWithoutApprovalCard = ({
-  logicFunctionName,
-  frontComponentName,
-  frontComponentUniversalIdentifier,
-  usesToolCallApproval,
-  usesApprovalCard,
-}: ToolFrontComponentWithoutApprovalCard): string => {
-  const missingUsages = [
-    ...(usesToolCallApproval
-      ? []
-      : ['call useToolCallApproval() from twenty-sdk/front-component']),
-    ...(usesApprovalCard
-      ? []
-      : ['render an ApprovalCard from twenty-ui/components/feedback']),
-  ];
-
-  return doNotTranslate(
-    `Front component "${frontComponentName}" (${frontComponentUniversalIdentifier}) draws the calls of tool "${logicFunctionName}" but does not ${missingUsages.join(' or ')}. The chat shows it in place of its own approval card, so it must do both.`,
-  );
-};
