@@ -52,8 +52,8 @@ type CallSeedTemplate = Pick<
   talkingSeconds: number;
   workspaceMemberId: string;
   personId: string | null;
-  contactName?: string;
   contactHandle: string;
+  formattedContactHandle?: string;
 };
 
 const SECOND_IN_MILLISECONDS = 1000;
@@ -120,8 +120,8 @@ export const CALL_SEED_TEMPLATES: CallSeedTemplate[] = [
     talkingSeconds: 22,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
     personId: null,
-    contactName: '+33 6 12 34 56 78',
     contactHandle: '+33612345678',
+    formattedContactHandle: '+33 6 12 34 56 78',
   },
   {
     id: CALL_DATA_SEED_IDS.ID_6,
@@ -144,13 +144,10 @@ const PERSON_FULL_NAME_BY_ID = new Map(
   ]),
 );
 
-export const getCallSeedContactName = ({
-  personId,
-  contactName,
-  contactHandle,
-}: CallSeedTemplate): string =>
-  (isDefined(personId) ? PERSON_FULL_NAME_BY_ID.get(personId) : contactName) ??
-  contactHandle;
+export const getCallSeedContactName = (
+  personId: string | null,
+): string | null =>
+  isDefined(personId) ? (PERSON_FULL_NAME_BY_ID.get(personId) ?? null) : null;
 
 export const getCallDataSeeds = (): CallDataSeed[] => {
   const now = Date.now();
@@ -160,10 +157,14 @@ export const getCallDataSeeds = (): CallDataSeed[] => {
     const answeredAt =
       startedAt + template.ringingSeconds * SECOND_IN_MILLISECONDS;
     const hasBeenPickedUp = template.talkingSeconds > 0;
+    const contactLabel =
+      getCallSeedContactName(template.personId) ??
+      template.formattedContactHandle ??
+      template.contactHandle;
 
     return {
       id: template.id,
-      title: `Call with ${getCallSeedContactName(template)}`,
+      title: `Call with ${contactLabel}`,
       direction: template.direction,
       status: template.status,
       outcome: template.outcome,
