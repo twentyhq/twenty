@@ -284,7 +284,8 @@ export class AgentChatThreadParticipantService {
       isArchiveIfFollowing
         ? buildArchiveIfFollowingQuery
         : INBOX_ACTION_QUERIES[action],
-      buildInboxActionStampParameters({ action, snoozedUntil: snoozeEnd }),
+      () =>
+        buildInboxActionStampParameters({ action, snoozedUntil: snoozeEnd }),
       action === AgentChatInboxAction.UNSUBSCRIBE
         ? assertIsNotAssignee
         : writeThread,
@@ -300,7 +301,7 @@ export class AgentChatThreadParticipantService {
     await this.write(
       { ...args, threadIds: [args.threadId] },
       buildMentionResolutionQuery,
-      [],
+      () => [],
       writeResponse,
     );
   }
@@ -354,7 +355,7 @@ export class AgentChatThreadParticipantService {
            "isSubscribed" = true,
            "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
          RETURNING *`,
-      [isSelfAssigned],
+      () => [isSelfAssigned],
       writeAssignment,
     );
   }
@@ -403,7 +404,7 @@ export class AgentChatThreadParticipantService {
          WHERE "threadId" = $1 AND "workspaceMemberId" = $2
            AND "snoozedUntil" = $3 AND "archivedAt" IS NOT NULL
          RETURNING *`,
-      [snoozedUntil],
+      () => [snoozedUntil],
     );
   }
 
@@ -458,11 +459,6 @@ export class AgentChatThreadParticipantService {
     const isPrivate =
       !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
 
-    const activityValues = buildInboxThreadActivityValues({
-      text,
-      senderWorkspaceMemberId: workspaceMemberId,
-    });
-
     const { rows, before, after } = await this.threadRepository.query(
       workspaceId,
       async ({ manager, table }) => {
@@ -473,6 +469,10 @@ export class AgentChatThreadParticipantService {
           workspaceMemberId,
           threadId,
           lock: true,
+        });
+        const activityValues = buildInboxThreadActivityValues({
+          text,
+          senderWorkspaceMemberId: workspaceMemberId,
         });
 
         const rows = await manager.query<AgentChatThreadActivity[]>(
@@ -762,7 +762,7 @@ export class AgentChatThreadParticipantService {
       isEveryRowRequired?: boolean;
     },
     buildQuery: BuildParticipantWriteQuery,
-    extraParameters: unknown[] = [],
+    buildExtraParameters: () => unknown[] = () => [],
     writeThread?: AgentChatThreadWriteStep,
   ): Promise<AgentChatThreadParticipantRow[]> {
     const objectMetadataId =
@@ -774,8 +774,8 @@ export class AgentChatThreadParticipantService {
     const writes = await this.threadRepository.query(
       workspaceId,
       async ({ manager, table }) => {
-        const parameterCount = extraParameters.length + 3;
-        const query = `WITH written_participant AS (
+        const buildWriteQuery = (parameterCount: number) =>
+          `WITH written_participant AS (
              ${buildQuery({
                participantTable: table('agentChatThreadParticipant'),
                threadTable: table('agentChatThread'),
@@ -802,8 +802,9 @@ export class AgentChatThreadParticipantService {
 
           await writeThread?.({ manager, table, threadId });
 
+          const extraParameters = buildExtraParameters();
           const [after] = await manager.query<AgentChatThreadParticipantRow[]>(
-            query,
+            buildWriteQuery(extraParameters.length + 3),
             [
               threadId,
               workspaceMemberId,
