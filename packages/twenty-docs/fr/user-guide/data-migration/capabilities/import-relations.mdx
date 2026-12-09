@@ -3,22 +3,22 @@ title: Importer des relations entre objets
 description: Importer des relations entre enregistrements via CSV.
 ---
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Twenty prend en charge l'importation de relations entre objets lors de l'importation CSV. Cela vous permet de lier des enregistrements (p. ex., associer des Personnes à des Entreprises) dans le cadre de votre migration de données.
 
 <Note>**Actuellement pris en charge pour l'importation** : Relations un-à-plusieurs pointant vers un seul type d'objet de chaque côté (p. ex., Personnes → Entreprises). Les relations pointant vers plusieurs types d'objet ne sont pas encore prises en charge pour l'import/export.</Note>
 
-## Fonctionnement des relations dans Twenty
+## Fonctionnement des relations dans Twenty {#how-relations-work-in-twenty}
 
-### Un à plusieurs / Plusieurs à un
+### Un à plusieurs / Plusieurs à un {#one-to-many-/-many-to-one}
 
 Twenty prend en charge des relations standard où un enregistrement est lié à plusieurs autres :
 
 * **Une Entreprise → Plusieurs Personnes** : Une entreprise peut avoir plusieurs employés, mais chaque personne appartient à une seule entreprise
 * **Une Entreprise → Plusieurs Opportunités** : Une entreprise peut avoir plusieurs affaires, mais chaque opportunité appartient à une seule entreprise
 
-### Relations pouvant pointer vers plusieurs types d'objet
+### Relations pouvant pointer vers plusieurs types d'objet {#relations-that-can-point-to-multiple-object-types}
 
 Certaines relations peuvent se connecter à différents types d'objets. Cela fonctionne de deux façons :
 
@@ -60,7 +60,7 @@ C'est sur notre feuille de route.
 
 <Note>Beaucoup à de nombreuses relations sont prévues pour H2 2026.</Note>
 
-## Lier des enregistrements lors de l'importation
+## Lier des enregistrements lors de l'importation {#linking-records-during-import}
 
 <Note>**Rappel** : Seules les relations un-à-plusieurs pointant vers un seul type d'objet peuvent être importées (p. ex., Personnes → Entreprises). Les relations pointant vers plusieurs types d'objet (p. ex., Notes → Personnes/Entreprises/Opportunités) ne sont pas encore prises en charge.</Note>
 
@@ -84,7 +84,7 @@ Avant d'importer le côté "plusieurs", les enregistrements du côté "un" doive
 
 <Warning>L'importation échouera si une référence est faite à un enregistrement inexistant.</Warning>
 
-### Étape 3 : Préparer votre fichier CSV
+### Étape 3 : Préparer votre fichier CSV {#step-3-prepare-your-csv-file}
 
 Ajoutez une colonne dans votre fichier CSV du côté "plusieurs" qui référence l'enregistrement du côté "un".
 
@@ -102,7 +102,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * Pour les domaines, utilisez l'**URL de domaine** (p. ex., `https://acme.com`), pas le libellé de domaine
 * N'associez qu'**un seul** identifiant unique par relation : cela rendra l'importation plus fluide
 
-### Étape 4 : Vérifier que le champ de relation existe
+### Étape 4 : Vérifier que le champ de relation existe {#step-4-ensure-the-relation-field-exists}
 
 Avant de téléverser votre fichier, assurez-vous que le champ de relation existe entre vos objets.
 
@@ -112,14 +112,14 @@ S'il n'existe pas :
 2. Sélectionnez votre objet (p. ex., Personnes)
 3. Créez un champ de relation pointant vers l'objet cible (p. ex., Entreprise)
 
-### Étape 5 : Téléverser et associer la relation
+### Étape 5 : Téléverser et associer la relation {#step-5-upload-and-map-the-relation}
 
 1. Téléversez votre fichier CSV via l'interface d'importation
 2. À l'étape de correspondance des champs, trouvez votre colonne de relation (p. ex., `companyDomain`)
 3. Associez-la au champ de relation (p. ex., Entreprise)
 4. Twenty liera automatiquement chaque enregistrement au parent correspondant
 
-### Champs uniques disponibles pour les relations
+### Champs uniques disponibles pour les relations {#available-unique-fields-for-relations}
 
 | Objet                                       | Champs uniques disponibles                     |
 | ------------------------------------------- | ---------------------------------------------- |
@@ -134,7 +134,7 @@ S'il n'existe pas :
 
 <Note>**Rappel** : Les enregistrements supprimés de manière logique (visibles sous Menu Commandes → Voir les enregistrements supprimés) comptent pour les critères d'unicité. Si vous importez un enregistrement avec la même valeur unique qu'un enregistrement supprimé, l'enregistrement supprimé sera restauré. Voir [Contraintes d'unicité](/fr/user-guide/data-migration/capabilities/uniqueness-constraints) pour plus de détails.</Note>
 
-## Règle d'ordre d'importation
+## Règle d'ordre d'importation {#import-order-rule}
 
 <Warning>
 **Importez toujours d'abord le côté "un" !**

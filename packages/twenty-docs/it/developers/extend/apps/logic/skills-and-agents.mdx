@@ -5,7 +5,7 @@ description: Definisci skill e agenti di IA per la tua app.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 <Warning>
   Le skill e gli agenti sono attualmente in fase alfa. La funzionalità funziona ma è ancora in evoluzione.
@@ -68,6 +68,7 @@ Punti chiave:
 * `icon` (opzionale) imposta l'icona visualizzata nell'UI.
 * `avatarColor` (facoltativo) imposta il colore dell'avatar dell'agente: `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple` o `gray`. Omettilo per ottenere un colore scelto dall'ID dell'agente.
 * `avatarShape` (facoltativo) imposta la forma dell'avatar dell'agente: `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem` o `hexagon`. Il valore predefinito è `circle`.
+* `avatarFace` (facoltativo) imposta l'espressione dell'avatar dell'agente: `default`, `happy`, `wink`, `surprised`, `curious`, `playful` o `love`. Il valore predefinito è `default`.
 * `modelId` (opzionale) sostituisce il modello di IA predefinito utilizzato dall'agente.
 * `responseFormat` (facoltativo) imposta il formato di output predefinito dell'agente. Per il testo in formato libero, il valore predefinito è `{ type: 'text' }`. Usa `{ type: 'json', schema }` per forzare un output JSON strutturato. Una chiamata a `runAgent()` o un passaggio AI di un workflow può richiedere un formato diverso, che ha la precedenza.
 * `roleUniversalIdentifier` (facoltativo) associa l'agente a un ruolo definito dalla tua app. Quel ruolo non deve concedere più del ruolo dell'applicazione, altrimenti la build non riesce; vedi [Ruoli degli agenti](/it/developers/extend/apps/config/roles#agent-roles).

@@ -216,7 +216,7 @@ Notes:
 
 - It only runs after an approval. A fresh install, an upgrade with nothing pending and an app under development (`twenty app dev`) get their access straight away and never run it, so keep the same work in post-install for those cases.
 - It always runs asynchronously: it is queued with 3 retries, like an async post-install hook. A failure never undoes the approval.
-- It receives `PermissionsApprovalPayload`: `approvedVersion`, the version whose permissions were approved, and `approvedPermissions`, what the approval added to the app's access. `approvedPermissions` uses the same vocabulary as role manifests (`recordsPermissions.allRecords`, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `settings`, `permissionFlagUniversalIdentifiers`) and only lists new access.
+- It receives `PermissionsApprovalPayload`: `approvedVersion`, the version whose permissions were approved, and `approvedPermissions`, what the approval added to the app's access. `approvedPermissions` has the shape of a role manifest (`recordsPermissions` with `canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), where `true` means the approval added that access.
 - Several upgrades can be approved at once, for example when 2.0 and then 3.0 both waited for approval. Branch on `approvedPermissions` rather than on versions, and keep the work idempotent.
 - Like the other hooks, trigger it manually during development:
 
@@ -236,15 +236,15 @@ import { backfillCompanyScores } from 'src/backfill-company-scores';
 const handler = async ({
   approvedPermissions,
 }: PermissionsApprovalPayload): Promise<void> => {
-  const { allRecords, objects } = approvedPermissions.recordsPermissions;
+  const { canReadAllRecords, objects } = approvedPermissions.recordsPermissions;
 
   const canNowReadCompanies =
-    allRecords.includes('CAN_READ_ALL_RECORDS') ||
+    canReadAllRecords ||
     objects.some(
-      ({ objectUniversalIdentifier, recordsPermissions }) =>
-        objectUniversalIdentifier ===
+      (objectRecordsPermissions) =>
+        objectRecordsPermissions.objectUniversalIdentifier ===
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier &&
-        recordsPermissions.includes('CAN_READ_ALL_RECORDS'),
+        objectRecordsPermissions.canReadAllRecords,
     );
 
   if (canNowReadCompanies) {

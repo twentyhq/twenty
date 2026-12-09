@@ -5,7 +5,7 @@ description: Rechnungen in externen Tools automatisch erstellen, wenn Deals abge
 
 Deal-Daten automatisch an Ihr Rechnungsstellungssystem senden (Stripe, QuickBooks, Xero usw.) wenn eine Opportunity gewonnen wird.
 
-## Workflow-Struktur
+## Workflow-Struktur {#workflow-structure}
 
 1. **Auslöser**: Datensatz wird aktualisiert (Opportunity)
 2. **Filter**: Phase = Closed Won
@@ -13,13 +13,13 @@ Deal-Daten automatisch an Ihr Rechnungsstellungssystem senden (Stripe, QuickBook
 4. **Code** (optional): Nutzlast formatieren
 5. **HTTP-Anfrage**: An Rechnungsstellungssystem senden
 
-## Schritt 1: Auslöser einrichten
+## Schritt 1: Auslöser einrichten {#step-1-set-up-the-trigger}
 
 1. Erstellen Sie einen neuen Workflow
 2. Wählen Sie den Auslöser **Datensatz wird aktualisiert** aus
 3. Wählen Sie **Opportunity** als Objekt
 
-## Schritt 2: Nach Closed Won filtern
+## Schritt 2: Nach Closed Won filtern {#step-2-filter-for-closed-won}
 
 Fügen Sie eine **Filter**-Aktion hinzu, damit nur fortgefahren wird, wenn der Deal gewonnen wurde:
 
@@ -33,7 +33,7 @@ Fügen Sie eine **Filter**-Aktion hinzu, damit nur fortgefahren wird, wenn der D
 Der Auslöser wird bei jeder Opportunity-Aktualisierung ausgelöst. Der Filter stellt sicher, dass der Workflow nur fortgesetzt wird, wenn die Phase auf Closed Won geändert wird.
 </Tip>
 
-## Schritt 3: Unternehmensdetails abrufen
+## Schritt 3: Unternehmensdetails abrufen {#step-3-get-company-details}
 
 Der Opportunity-Datensatz enthält möglicherweise nicht alle Unternehmensfelder, die Sie für die Rechnung benötigen. Fügen Sie eine **Datensatz suchen**-Aktion hinzu:
 
@@ -44,7 +44,7 @@ Der Opportunity-Datensatz enthält möglicherweise nicht alle Unternehmensfelder
 
 Dadurch wird der vollständige Unternehmensdatensatz mit Rechnungsadresse, Steuernummer usw. abgerufen.
 
-## Schritt 4: Nutzlast formatieren (optional)
+## Schritt 4: Nutzlast formatieren (optional) {#step-4-format-the-payload-optional}
 
 Wenn Ihr Rechnungsstellungssystem ein bestimmtes Format erwartet, fügen Sie eine **Code**-Aktion hinzu:
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## Schritt 5: An Rechnungsstellungssystem senden
+## Schritt 5: An Rechnungsstellungssystem senden {#step-5-send-to-invoicing-system}
 
 Fügen Sie eine **HTTP-Anfrage**-Aktion hinzu:
 
@@ -95,7 +95,7 @@ Fügen Sie eine **HTTP-Anfrage**-Aktion hinzu:
 | **Header**  | `Authorization: Bearer YOUR_API_KEY`           |
 | **Inhalt**  | `{{code.invoice}}` oder Felder direkt zuordnen |
 
-### Beispiel: Stripe-Rechnung
+### Beispiel: Stripe-Rechnung {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### Beispiel: QuickBooks-Rechnung
+### Beispiel: QuickBooks-Rechnung {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## Vollständige Workflow-Zusammenfassung
+## Vollständige Workflow-Zusammenfassung {#complete-workflow-summary}
 
 | Schritt | Aktion                           | Zweck                                                              |
 | ------- | -------------------------------- | ------------------------------------------------------------------ |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4       | Code                             | Daten für die Rechnungsstellungs-API formatieren                   |
 | 5       | HTTP-Anfrage                     | Rechnung im externen System erstellen                              |
 
-## Tipps
+## Tipps {#tips}
 
 * **Externe IDs speichern**: Speichern Sie die von der API zurückgegebene Rechnungs-ID mithilfe einer **Datensatz aktualisieren**-Aktion in der Opportunity
 * **Fehlerbehandlung**: Fügen Sie einen Zweig hinzu, um eine Benachrichtigung zu senden, wenn die HTTP-Anfrage fehlschlägt
 * **Zuerst testen**: Verwenden Sie den Sandbox-/Testmodus Ihres Rechnungsstellungssystems, bevor Sie live gehen
 
-## Verwandt
+## Verwandt {#related}
 
 * [Ein PDF aus Twenty generieren](/de/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — generierte PDFs an Datensätze anhängen
 * [Workflow-Trigger](/de/user-guide/workflows/capabilities/workflow-triggers)

@@ -5,9 +5,9 @@ description: Problemas comunes de flujos de trabajo y cómo resolverlos.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Problemas Comunes y Soluciones
+## Problemas Comunes y Soluciones {#common-issues-and-solutions}
 
-### Flujo de trabajo no se activa
+### Flujo de trabajo no se activa {#workflow-not-triggering}
 
 **Síntomas**: Tu flujo de trabajo no se ejecuta cuando lo esperas.
 
@@ -25,7 +25,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 * Revisa la configuración del disparador
 * Contacta a tu administrador acerca de los permisos
 
-### Los disparadores del flujo de trabajo se activan demasiado pronto (campos vacíos)
+### Los disparadores del flujo de trabajo se activan demasiado pronto (campos vacíos) {#workflow-triggers-too-early-empty-fields}
 
 **Síntomas**: Al crear un registro manualmente en la IU, tu flujo de trabajo se dispara antes de que tengas tiempo de completar todos los campos. El flujo de trabajo se ejecuta con valores de campo en su mayoría vacíos.
 
@@ -46,7 +46,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Si solo quieres que el flujo de trabajo se ejecute una vez por registro, agrega una acción de filtro para comprobar un campo como `createdAt equals updatedAt` (primer guardado) o usa un campo de casilla de verificación personalizada para registrar si el flujo de trabajo ya se ejecutó.
 </Tip>
 
-### Acciones que fallan
+### Acciones que fallan {#actions-failing}
 
 **Síntomas**: El flujo de trabajo se ejecuta, pero algunas acciones fallan.
 
@@ -64,7 +64,7 @@ Si solo quieres que el flujo de trabajo se ejecute una vez por registro, agrega 
 * Prueba las conexiones de API de forma independiente
 * Revisa los permisos del rol
 
-### Errores de solicitudes HTTP
+### Errores de solicitudes HTTP {#http-request-errors}
 
 **Síntomas**: Las acciones de solicitud HTTP fallan o devuelven resultados inesperados.
 
@@ -84,7 +84,7 @@ Si solo quieres que el flujo de trabajo se ejecute una vez por registro, agrega 
 * Primero prueba la llamada a la API fuera de Twenty
 * Agrega manejo de errores en las acciones de código
 
-### Errores en acciones de código
+### Errores en acciones de código {#code-action-errors}
 
 **Síntomas**: El código JavaScript no se ejecuta.
 
@@ -102,7 +102,7 @@ Si solo quieres que el flujo de trabajo se ejecute una vez por registro, agrega 
 * Agrega sentencias console.log para depuración
 * Simplifica las operaciones complejas
 
-### El correo electrónico no se envía
+### El correo electrónico no se envía {#email-not-sending}
 
 **Síntomas**: La acción Send Email no entrega correos electrónicos.
 
@@ -120,9 +120,9 @@ Si solo quieres que el flujo de trabajo se ejecute una vez por registro, agrega 
 * Verifica los límites del proveedor de correo electrónico
 * Revisa el contenido del correo electrónico en busca de desencadenantes de spam
 
-## Depuración de flujos de trabajo
+## Depuración de flujos de trabajo {#debugging-workflows}
 
-### Uso de las ejecuciones de flujos de trabajo
+### Uso de las ejecuciones de flujos de trabajo {#using-workflow-runs}
 
 1. Ve al editor de flujos de trabajo
 2. Abre el panel **Runs**
@@ -130,14 +130,14 @@ Si solo quieres que el flujo de trabajo se ejecute una vez por registro, agrega 
 4. Haz clic para ver detalles paso a paso
 5. Revisa los mensajes de error y los datos de salida
 
-### Prueba de pasos individuales
+### Prueba de pasos individuales {#testing-individual-steps}
 
 1. Para las acciones de código, usa el botón **Test**
 2. Para las solicitudes HTTP, prueba el endpoint por separado
 3. Crea registros de prueba para disparar flujos de trabajo
 4. Usa disparadores manuales para pruebas controladas
 
-### Patrones comunes de depuración
+### Patrones comunes de depuración {#common-debugging-patterns}
 
 **Agrega registros**:
 Usa acciones de código para registrar valores intermedios para depuración.
@@ -148,23 +148,23 @@ Prueba cada paso de forma independiente para identificar fallas.
 **Verifica el flujo de datos**:
 Comprueba que cada paso reciba los datos de entrada esperados.
 
-## Mejores prácticas para evitar problemas
+## Mejores prácticas para evitar problemas {#best-practices-to-avoid-issues}
 
-### Antes de la activación
+### Antes de la activación {#before-activation}
 
 * Prueba exhaustivamente en modo borrador
 * Valida todas las conexiones de API
 * Revisa cuidadosamente las condiciones del disparador
 * Documenta el comportamiento esperado
 
-### Durante el desarrollo
+### Durante el desarrollo {#during-development}
 
 * Usa nombres de pasos descriptivos
 * Agrega comentarios en las acciones de código
 * Prueba con datos realistas
 * Planifica casos límite
 
-### Después de la activación
+### Después de la activación {#after-activation}
 
 * Supervisa de cerca las ejecuciones iniciales
 * Configura alertas para fallas

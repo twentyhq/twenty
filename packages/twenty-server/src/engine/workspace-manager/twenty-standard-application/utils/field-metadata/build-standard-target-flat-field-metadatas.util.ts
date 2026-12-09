@@ -16,19 +16,26 @@ import {
 import { createStandardRelationFieldFlatMetadata } from 'src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/create-standard-relation-field-flat-metadata.util';
 import { i18nLabel } from 'src/engine/workspace-manager/twenty-standard-application/utils/i18n-label.util';
 
-type StandardTargetObjectName = 'calendarEventTarget' | 'messageThreadTarget';
+type StandardTargetObjectName =
+  | 'calendarEventTarget'
+  | 'callTarget'
+  | 'messageThreadTarget';
 
 type SharedStandardTargetFieldName = Exclude<
   AllStandardObjectFieldName<'calendarEventTarget'>,
   'calendarEvent'
 > &
+  Exclude<AllStandardObjectFieldName<'callTarget'>, 'call'> &
   Exclude<AllStandardObjectFieldName<'messageThreadTarget'>, 'messageThread'>;
 
 type BuildStandardTargetFieldsArgs<T extends StandardTargetObjectName> = Omit<
   CreateStandardFieldArgs<T, FieldMetadataType>,
   'context'
 > & {
-  inverseTargetFieldName: 'calendarEventTargets' | 'messageThreadTargets';
+  inverseTargetFieldName:
+    | 'calendarEventTargets'
+    | 'callTargets'
+    | 'messageThreadTargets';
   morphId: string;
 };
 

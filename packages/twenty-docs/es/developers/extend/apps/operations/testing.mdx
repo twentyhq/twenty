@@ -5,15 +5,15 @@ description: Configuración de Vitest, pruebas de integración contra un servido
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Usa la CLI independiente con `--json` para compilar, publicar, instalar y desinstalar tu aplicación desde código de pruebas. Instálala globalmente con `npm install -g twenty`. Combinado con [Vitest](https://vitest.dev/) y los clientes de API tipados, puedes escribir pruebas de integración que verifiquen que tu aplicación funciona de extremo a extremo contra un servidor real de Twenty.
 
-## Uso de paquetes de npm
+## Uso de paquetes de npm {#using-npm-packages}
 
 Puedes instalar y usar cualquier paquete de npm en tu aplicación. Tanto las funciones de lógica como los componentes de frontend se empaquetan con [esbuild](https://esbuild.github.io/), que incorpora sus dependencias en la salida — no se necesitan `node_modules` en tiempo de ejecución.
 
-### Instalar un paquete
+### Instalar un paquete {#installing-a-package}
 
 ```bash filename="Terminal"
 yarn add axios
@@ -57,7 +57,7 @@ export default defineFrontComponent({
 });
 ```
 
-### Cómo funciona el empaquetado
+### Cómo funciona el empaquetado {#how-bundling-works}
 
 El paso de compilación usa esbuild para producir un solo archivo autónomo por función de lógica y por componente de frontend. Los paquetes importados se integran en el paquete, excepto los que se enumeran a continuación.
 
@@ -69,7 +69,7 @@ Ambos entornos tienen `twenty-client-sdk/core` y `twenty-client-sdk/metadata` di
 
 Los componentes de frontend también pueden compartir dependencias mediante un [paquete de dependencias compartidas](/es/developers/extend/apps/layout/front-components#sharing-dependencies-across-front-components). Los paquetes listados en el campo `frontComponentSharedDependencies` del package.json de la aplicación se construyen una sola vez en un archivo separado y se cargan desde allí en tiempo de ejecución en lugar de integrarse en cada componente, por lo que un componente que importa solo paquetes compartidos prácticamente no lleva código de dependencias propio.
 
-## Configuración
+## Configuración {#setup}
 
 La aplicación generada ya incluye Vitest. Si lo configuras manualmente, instala las dependencias:
 
@@ -132,7 +132,7 @@ export async function teardown() {
 
 Ejecuta pruebas de integración en un espacio de trabajo desechable: la configuración instala la aplicación y el desmontaje la desinstala. Para la cobertura de instalación desde el registro, ejecuta `app publish --private` seguido de `app install` en lugar de `app apply --create`.
 
-## Escribir una prueba de integración
+## Escribir una prueba de integración {#writing-an-integration-test}
 
 Usa `twenty-client-sdk` para inspeccionar datos y metadatos después de que finalice la configuración de la CLI:
 
@@ -154,7 +154,7 @@ it('installs the app', async () => {
 
 Para un manifiesto, lee `data.manifest` de `twenty app build --json`. Para pruebas de funciones desplegadas, usa la mutación `executeOneLogicFunction` del cliente de metadatos con un token de usuario. Resuelve la función usando el ID de la aplicación instalada antes de invocarla.
 
-## Ejecutar pruebas
+## Ejecutar pruebas {#running-tests}
 
 Asegúrate de que tu servidor local de Twenty esté en ejecución y luego:
 
@@ -168,7 +168,7 @@ O en modo watch durante el desarrollo:
 yarn test:watch
 ```
 
-## Comprobación de tipos
+## Comprobación de tipos {#type-checking}
 
 También puedes ejecutar la comprobación de tipos en tu aplicación sin ejecutar pruebas:
 
@@ -178,7 +178,7 @@ twenty app typecheck
 
 Esto comprueba el `tsconfig.json` de tu aplicación con el compilador de TypeScript instalado, sin generar archivos, e informa de cualquier error de tipo. Las aplicaciones generadas también incluyen un script `yarn typecheck` que cubre los archivos de prueba (`tsconfig.spec.json`).
 
-## CI con GitHub Actions
+## CI con GitHub Actions {#ci-with-github-actions}
 
 El generador crea un flujo de trabajo listo para usar en `.github/workflows/ci.yml`. En cada push a `main` y en cada pull request, inicia un servidor efímero de Twenty en el runner (mediante la acción `twentyhq/twenty/.github/actions/spawn-twenty-app-dev-test`), luego ejecuta `yarn lint`, `yarn typecheck`, `yarn test:unit` y `yarn test` con `TWENTY_API_URL` / `TWENTY_API_KEY` apuntando a ese servidor. No se requieren secretos y puedes fijar la versión del servidor mediante la variable de entorno `TWENTY_VERSION` en la parte superior del flujo de trabajo.
 

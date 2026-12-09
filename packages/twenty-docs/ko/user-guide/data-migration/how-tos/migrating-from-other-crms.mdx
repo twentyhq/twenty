@@ -3,13 +3,13 @@ title: 다른 CRM에서 마이그레이션하기
 description: 어떤 CRM에서든 데이터를 Twenty로 마이그레이션하는 단계별 가이드.
 ---
 
-## 개요
+## 개요 {#overview}
 
 이 가이드는 어떤 CRM에서든 데이터를 Twenty로 마이그레이션하는 과정을 단계별로 안내합니다. 이 과정에는 데이터 감사, Twenty 워크스페이스 준비, 현재 시스템에서의 내보내기, Twenty로의 가져오기가 포함됩니다.
 
 <Note>마이그레이션 후에는 뷰, 워크플로우, 권한을 수동으로 다시 만들어야 합니다. 이 구성 작업에 필요한 시간을 계획하세요.</Note>
 
-## 1단계: 현재 데이터 감사
+## 1단계: 현재 데이터 감사 {#step-1-audit-your-current-data}
 
 마이그레이션은 새롭게 시작할 수 있는 기회입니다. 불필요한 데이터는 가져오지 마세요.
 
@@ -27,7 +27,7 @@ description: 어떤 CRM에서든 데이터를 Twenty로 마이그레이션하는
 * 테스트 데이터
 * 사용하지 않는 사용자 정의 필드
 
-## 2단계: 데이터 모델 매핑
+## 2단계: 데이터 모델 매핑 {#step-2-map-your-data-model}
 
 현재 CRM과 Twenty 간의 매핑 문서를 만드세요:
 
@@ -47,11 +47,11 @@ description: 어떤 CRM에서든 데이터를 Twenty로 마이그레이션하는
 
 <Note>가져오기 중에 이 매핑 문서를 가까이 두세요—열을 매핑할 때 참고하게 됩니다.</Note>
 
-## 3단계: Twenty 워크스페이스 설정
+## 3단계: Twenty 워크스페이스 설정 {#step-3-set-up-your-twenty-workspace}
 
 데이터를 가져오기 전에 Twenty 워크스페이스를 준비하세요:
 
-### 사용자 지정 개체 및 필드 만들기
+### 사용자 지정 개체 및 필드 만들기 {#create-custom-objects-and-fields}
 
 1. **설정 → 데이터 모델**로 이동
 2. 필요한 사용자 지정 개체를 생성하세요
@@ -64,7 +64,7 @@ description: 어떤 CRM에서든 데이터를 Twenty로 마이그레이션하는
 CSV 가져오기는 필드가 아니라 레코드를 생성합니다. 가져오기 전에 **설정 → 데이터 모델**에서 사용자 지정 필드를 생성하세요.
 </Warning>
 
-### 팀 초대
+### 팀 초대 {#invite-your-team}
 
 <Warning>
 **데이터를 가져오기 전에 사용자를 초대하세요.**
@@ -77,7 +77,7 @@ CSV 가져오기는 필드가 아니라 레코드를 생성합니다. 가져오�
 3. **모두가 초대를 수락할 때까지 기다리세요**
 4. 모든 사용자가 구성원 목록에 표시되는지 확인하세요
 
-## 4단계: 현재 CRM에서 내보내기
+## 4단계: 현재 CRM에서 내보내기 {#step-4-export-from-your-current-crm}
 
 현재 CRM에서 데이터를 내보내세요:
 
@@ -94,17 +94,17 @@ CSV 가져오기는 필드가 아니라 레코드를 생성합니다. 가져오�
 4. 노트 및 활동
 5. 사용자 지정 개체
 
-## 5단계: 데이터 정리 및 형식 지정
+## 5단계: 데이터 정리 및 형식 지정 {#step-5-clean-and-format-your-data}
 
 내보낸 각 CSV를 스프레드시트 애플리케이션에서 열고 Twenty에 맞게 준비하세요.
 
-### 중복 제거
+### 중복 제거 {#remove-duplicates}
 
 1. 고유 필드(사람: 이메일, 회사: 도메인)로 정렬하세요
 2. 중복 행을 제거하거나 병합하세요
 3. Twenty에 이미 중복이 없는지 확인하세요
 
-### 필드 형식을 올바르게 지정
+### 필드 형식을 올바르게 지정 {#format-fields-correctly}
 
 | 필드 유형     | 필수 형식                       |
 | --------- | --------------------------- |
@@ -123,7 +123,7 @@ CSV 가져오기는 필드가 아니라 레코드를 생성합니다. 가져오�
 
 모든 필드 유형에 대한 전체 형식 요구 사항은 [CSV 파일 준비 방법](/ko/user-guide/data-migration/how-tos/prepare-your-csv-files)을 참조하세요.
 
-### 관계 열 추가
+### 관계 열 추가 {#add-relation-columns}
 
 레코드를 연결하려면(예: 사람을 회사에) 상위 레코드의 고유 식별자가 있는 열을 추가하세요.
 
@@ -137,7 +137,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 레코드 연결에 대한 자세한 지침은 [관계 가져오기 방법](/ko/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)을 참조하세요.
 
-### 사용자 참조 업데이트
+### 사용자 참조 업데이트 {#update-user-references}
 
 데이터에 사용자 할당(소유자, 담당자)이 포함된 경우:
 
@@ -146,7 +146,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 전체 형식 가이드는 [CSV 파일 준비 방법](/ko/user-guide/data-migration/how-tos/prepare-your-csv-files)을 참조하세요.
 
-## 6단계: Twenty로 가져오기
+## 6단계: Twenty로 가져오기 {#step-6-import-to-twenty}
 
 <Warning>
 **가져오기 순서가 중요합니다!**
@@ -161,7 +161,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 참조하려면 상위 레코드가 먼저 존재해야 합니다.
 </Warning>
 
-### 각 객체 가져오기
+### 각 객체 가져오기 {#import-each-object}
 
 각 CSV 파일에 대해 다음 순서로 진행하세요:
 
@@ -181,7 +181,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * [연락처 가져오기 방법](/ko/user-guide/data-migration/how-tos/import-contacts-via-csv)
 * [관계 가져오기 방법](/ko/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)
 
-## 7단계: 대규모 마이그레이션(레코드 50,000개 이상)
+## 7단계: 대규모 마이그레이션(레코드 50,000개 이상) {#step-7-large-migrations-50000+-records}
 
 대규모 마이그레이션의 경우:
 
@@ -197,38 +197,38 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * 배치 작업 지원(호출당 최대 60개 레코드)
 * 자세한 내용은 [API로 데이터 가져오는 방법](/ko/user-guide/data-migration/how-tos/import-data-via-api)을 참조하세요
 
-## 8단계: 마이그레이션 이후 설정
+## 8단계: 마이그레이션 이후 설정 {#step-8-post-migration-setup}
 
 데이터를 가져온 후 워크스페이스 구성을 완료하세요:
 
-### 뷰 다시 만들기
+### 뷰 다시 만들기 {#recreate-views}
 
 * 필터, 정렬, 열 구성이 포함된 저장된 뷰를 설정하세요
 * 필요한 칸반 또는 캘린더 뷰를 만드세요
 
-### 워크플로우 재구성
+### 워크플로우 재구성 {#recreate-workflows}
 
 * 자동화를 **설정 → 워크플로우**에서 다시 만드세요
 * 가장 중요한 워크플로우부터 시작하세요
 * 사용하기 전에 각 워크플로우를 테스트하세요
 
-### 역할 및 권한 구성
+### 역할 및 권한 구성 {#configure-roles-and-permissions}
 
 * **설정 → 구성원 → 역할**에서 역할을 설정하세요
 * 적절한 역할에 사용자를 할당하세요
 
-### 이메일 및 캘린더 연결
+### 이메일 및 캘린더 연결 {#connect-email-and-calendar}
 
 * 각 사용자는 **설정 → 계정**에서 자신의 계정을 연결합니다
 * Twenty가 이메일을 연락처 레코드와 동기화하기 시작합니다
 * 자세한 내용은 [이메일 및 캘린더](/ko/user-guide/calendar-emails/overview)를 참조하세요
 
-### 팀 교육
+### 팀 교육 {#train-your-team}
 
 * 함께 새 인터페이스를 살펴보세요
 * 팀별 프로세스를 문서화하세요
 
-## 일반적인 문제와 해결책
+## 일반적인 문제와 해결책 {#common-issues-and-solutions}
 
 | 문제               | 원인                 | 해결책                                         |
 | ---------------- | ------------------ | ------------------------------------------- |
@@ -240,9 +240,9 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 자세한 문제 해결 단계는 [가져오기 오류 수정](/ko/user-guide/data-migration/how-tos/fix-import-errors)을 참조하세요.
 
-## 마이그레이션 후 체크리스트
+## 마이그레이션 후 체크리스트 {#post-migration-checklist}
 
-### 데이터 무결성
+### 데이터 무결성 {#data-integrity}
 
 <Check>모든 레코드가 가져와졌음(원본 시스템과 개수 비교)</Check>
 <Check>관계가 정상적으로 작동함(사람이 회사에 연결됨)</Check>
@@ -250,14 +250,14 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 <Check>사용자 지정 필드가 채워졌음</Check>
 <Check>예상치 못한 중복 없음</Check>
 
-### 구성
+### 구성 {#configuration}
 
 <Check>뷰 재생성 완료</Check>
 <Check>워크플로우 재생성 및 테스트 완료</Check>
 <Check>역할 및 권한 구성 완료</Check>
 <Check>이메일/캘린더 동기화 연동 완료</Check>
 
-### 팀 준비 상태
+### 팀 준비 상태 {#team-readiness}
 
 <Check>새 시스템에 대한 팀 교육 완료</Check>
 <Check>기존 CRM 접근 계획 결정(참고용으로 유지? 언제 비활성화할지?)</Check>
@@ -282,7 +282,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
   </Accordion>
 </AccordionGroup>
 
-## 도움이 필요하신가요?
+## 도움이 필요하신가요? {#need-help}
 
 <Tip>
   마이그레이션에 도움이 필요하신가요? 데이터, 파이프라인, 사용자까지 엔드 투 엔드로 이전해 줄 [공인 Twenty 파트너를 찾아보세요](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-migrate-crm).

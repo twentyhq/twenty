@@ -5,7 +5,7 @@ description: Verifica il tuo dominio per poter inviare campagne dal tuo indirizz
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Le campagne provengono da un indirizzo sul tuo dominio, ad esempio `news@yourcompany.com`. Prima che Twenty possa inviare messaggi da questo indirizzo, Gmail, Outlook e altri provider devono dimostrare che possiedi il dominio. Aggiungi questa prova come record DNS nel luogo in cui è gestito il tuo dominio.
 
@@ -21,14 +21,14 @@ Rispondi solo da una posta in arrivo condivisa, non inviare campagne? È possibi
   Twenty lo suggerisce solo se non ne hai già uno.
 </Note>
 
-## Prima di iniziare
+## Prima di iniziare {#before-you-start}
 
 Prima di iniziare, assicurati di disporre di:
 
 * **Accesso al tuo provider DNS**: l'azienda presso cui gestisci i record del tuo dominio, ad esempio Cloudflare, GoDaddy o Namecheap. Non è sempre l'azienda da cui hai acquistato il dominio.
 * **Il permesso Workspac** sul tuo ruolo in Venti.
 
-## Parte 1: crea l'indirizzo in Twenty
+## Parte 1: crea l'indirizzo in Twenty {#part-1-create-the-address-in-twenty}
 
 Il dominio di invio proviene da un canale email. Se hai già configurato una casella di posta condivisa in Twenty, il dominio è già presente. Passa alla Parte 2.
 
@@ -52,7 +52,7 @@ Twenty apre il canale. Scorri fino a **Dominio di invio**. Elenca i record DNS n
   è già utilizzato altrove.
 </Note>
 
-## Parte 2: comprendere i record
+## Parte 2: comprendere i record {#part-2-understand-the-records}
 
 | Gruppo                              | Record                                                                                                      | Cosa fa                                                                                                                                                                         |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ Aggiungi ogni record mostrato da Twenty. Gmail, Yahoo e Outlook rifiutano le ema
   i provider considerano due record DMARC come se non ne avessi nessuno.
 </Warning>
 
-## Parte 3: aggiungi i record presso il tuo provider DNS
+## Parte 3: aggiungi i record presso il tuo provider DNS {#part-3-add-the-records-at-your-dns-provider}
 
 Per ogni record, aggiungi una nuova voce presso il tuo provider DNS e copia questi valori da Twenty:
 
@@ -111,7 +111,7 @@ Segui le istruzioni del tuo provider, utilizzando i valori di Twenty:
 
 Se il tuo provider non è elencato, cerca **DNS**, **record DNS**, **editor di zona** o **DNS avanzato** nelle impostazioni del tuo dominio.
 
-## Parte 4: verifica
+## Parte 4: verifica {#part-4-verify}
 
 Twenty controlla i tuoi record ogni ora. Per controllare ora, fai clic su **Controlla verifica** in **Dominio di invio**.
 
@@ -121,7 +121,7 @@ Le modifiche DNS di solito diventano effettive entro un'ora, ma alcuni provider 
 
 La riga **Criterio DMARC** mostra sempre **Non impostato**. È previsto: Twenty suggerisce il record ma non lo controlla.
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 <Accordion title="Il dominio resta In attesa per ore">
   Apri il tuo provider DNS e confronta ogni **Nome** con il valore in Twenty.

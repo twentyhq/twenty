@@ -31,8 +31,10 @@ export const AiChatNewThreadRecipientFieldFocusEffect = ({
 
     setAiChatNewThreadRecipientFieldShouldFocus(false);
     inputRef.current?.focus();
-    openDropdown({
-      dropdownComponentInstanceIdFromProps: suggestionsDropdownId,
+    queueMicrotask(() => {
+      openDropdown({
+        dropdownComponentInstanceIdFromProps: suggestionsDropdownId,
+      });
     });
   }, [
     aiChatNewThreadRecipientFieldShouldFocus,

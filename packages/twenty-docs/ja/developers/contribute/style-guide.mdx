@@ -5,7 +5,7 @@ description: Twentyに貢献するためのコード規約とベストプラク�
 
 ## React
 
-### 関数コンポーネントのみ
+### 関数コンポーネントのみ {#functional-components-only}
 
 常に名前付きエクスポートの TSX 関数コンポーネントを使用してください。
 
@@ -22,7 +22,7 @@ export function MyComponent() {
 };
 ```
 
-### プロパティ
+### プロパティ {#props}
 
 `{ComponentName}Props` という名前の型を作成する。 分割代入を使用する。 `React.FC` を使用しない。
 
@@ -34,7 +34,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-### 単一変数によるプロップスのスプレッドは禁止
+### 単一変数によるプロップスのスプレッドは禁止 {#no-single-variable-prop-spreading}
 
 ```tsx
 // ❌ Bad
@@ -44,9 +44,9 @@ const MyComponent = (props: MyComponentProps) => <Other {...props} />;
 const MyComponent = ({ prop1, prop2 }: MyComponentProps) => <Other {...{ prop1, prop2 }} />;
 ```
 
-## 状態管理
+## 状態管理 {#state-management}
 
-### グローバル状態には Jotai の atom を使用
+### グローバル状態には Jotai の atom を使用 {#jotai-atoms-for-global-state}
 
 ```tsx
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
@@ -62,7 +62,7 @@ export const myAtomState = createAtomState<string>({
 * 状態管理に `useRef` を使用しない — `useState` または atom を使用する
 * リストには atom ファミリーとセレクターを使用する
 
-### 不要な再レンダーを避ける
+### 不要な再レンダーを避ける {#avoid-unnecessary-re-renders}
 
 * `useEffect` とデータ取得は同一階層のサイドカーコンポーネントに切り出す
 * `useEffect` よりもイベントハンドラー（`handleClick`、`handleChange`）を優先する
@@ -109,7 +109,7 @@ const value = process.env.MY_VALUE ?? 'default';
 onClick?.();
 ```
 
-## 命名について
+## 命名について {#naming}
 
 * **変数**: camelCase、意味がわかる名前（`value` ではなく `email`、`fm` ではなく `fieldMetadata`）
 * **定数**: SCREAMING_SNAKE_CASE
@@ -119,7 +119,7 @@ onClick?.();
 * **コンポーネントのプロップス**: コンポーネント名を接頭辞に付ける（`ButtonProps`）
 * **スタイル付きコンポーネント**: `Styled` を接頭辞に付ける（`StyledTitle`）
 
-## スタイリング
+## スタイリング {#styling}
 
 [Linaria](https://github.com/callstack/linaria) の styled components を使用する。 テーマの値を使用し、`px`、`rem`、色のハードコードは避ける。
 
@@ -139,7 +139,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## インポート
+## インポート {#imports}
 
 相対パスの代わりにエイリアスを使用する:
 
@@ -152,7 +152,7 @@ import { Foo } from '~/testing/decorators/Foo';
 import { Bar } from '@/modules/bar/components/Bar';
 ```
 
-## フォルダ構成
+## フォルダ構成 {#folder-structure}
 
 ```
 front

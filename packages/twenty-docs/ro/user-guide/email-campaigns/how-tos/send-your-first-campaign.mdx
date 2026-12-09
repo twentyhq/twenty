@@ -5,7 +5,7 @@ description: Creează lista, scrie e-mailul, testează-l, apoi trimite-l sau pro
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Începe cu o listă de persoane care se așteaptă să primească vești de la tine. Scrie e-mailul, trimite-ți un mesaj de test, apoi trimite-l acum sau programează-l pentru mai târziu.
 
@@ -15,7 +15,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   AI.
 </Tip>
 
-## Înainte de a începe
+## Înainte de a începe {#before-you-start}
 
 Înainte de a începe, asigură-te că ai:
 
@@ -24,7 +24,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 * **Un plan plătit** dacă utilizaţi douăzeci de nori. Spaţiile de lucru încă în faza de testare gratuită nu pot trimite campanii.
 * **Credite de e-mail** dacă utilizezi Twenty Cloud. Fiecare e-mail trimis consumă credite. Consultă [Credite](/ro/user-guide/billing/capabilities/credits).
 
-## Partea 1: Creează o listă
+## Partea 1: Creează o listă {#part-1-build-a-list}
 
 Creează o listă cu persoanele care ar trebui să primească acest e-mail.
 
@@ -41,7 +41,7 @@ De asemenea, poți adăuga o persoană din înregistrarea sa folosind câmpul **
   adresă și persoanele care s-au dezabonat, pentru care livrarea a eșuat sau care au raportat spam.
 </Note>
 
-## Partea 2: Creează campania
+## Partea 2: Creează campania {#part-2-create-the-campaign}
 
 1. Apăsați `Cmd+K` și alegeți **Compuneți campanie**, sau deschideți **Campaniile** și faceți clic pe **Creare**.
 2. Dă campaniei un nume. Doar echipa ta vede acest nume.
@@ -53,14 +53,14 @@ De asemenea, poți adăuga o persoană din înregistrarea sa folosind câmpul **
 
 <img src="/images/user-guide/email-campaigns/campaign-composer.png" style={{ width: '100%' }} />
 
-## Partea 3: Scrie e-mailul
+## Partea 3: Scrie e-mailul {#part-3-write-the-email}
 
 Scrie e-mailul în editorul de sub subiect. Twenty salvează schița pe măsură ce lucrezi.
 
 * Tastează `/` pentru a vedea comenzile sau utilizează bara laterală din stânga pentru a adăuga **Text**, **Imagine**, **Blocuri** și **Variabile**.
 * **Blocurile** includ **Secțiune**, **2 coloane**, **3 coloane**, **Buton**, **Separator**, **Imagine** și **HTML**, pentru lipirea propriului cod HTML.
 
-### Personalizează cu variabile
+### Personalizează cu variabile {#personalize-with-variables}
 
 Variabilele sunt înlocuite cu detaliile fiecărei persoane atunci când campania este trimisă. Inserează una din **Variabile** sau tasteaz-o între acolade duble:
 
@@ -85,7 +85,7 @@ De exemplu, `Hi {{name.firstName}},` devine `Hi Ana,` pentru Ana.
 
 Twenty nu adaugă adresa poștală a companiei dvs. Adăugați-o în partea de jos a e-mailului; legislația din SUA o impune în e-mailurile de marketing.
 
-## Partea 4: Trimiteți un test
+## Partea 4: Trimiteți un test {#part-4-send-a-test}
 
 1. Faceți clic pe **Test** în partea de sus a campaniei sau apăsați `Cmd+K` și alegeți **Send Test Email**.
 2. În **Recipient**, introduceți propria adresă.
@@ -100,7 +100,7 @@ Verificați aspectul, linkurile și expeditorul în inbox, pe desktop și pe tel
   persoane. Spațiul dvs. de lucru poate trimite trei e-mailuri de test pe zi.
 </Note>
 
-## Partea 5: Trimiteți sau programați
+## Partea 5: Trimiteți sau programați {#part-5-send-or-schedule}
 
 1. Faceți clic pe **Trimite** în partea de sus a campaniei sau apăsați `Cmd+K` și alegeți **Send Campaign**.
 2. Verificați rezumatul. **Destinatari** arată câte persoane vor primi e-mailul și de ce altele sunt omise, de exemplu din cauza lipsei unei adrese de e-mail sau a dezabonării.
@@ -123,7 +123,7 @@ Spațiul dvs. de lucru poate trimite până la 1.000 de e-mailuri de campanie pe
   **Ciornă** în loc să fie trimisă.
 </Note>
 
-## După ce trimiteți
+## După ce trimiteți {#after-you-send}
 
 **Starea** campaniei vă arată unde se află aceasta:
 
@@ -144,14 +144,14 @@ Fila **Acasă** afișează numărul de e-mailuri trimise, livrate, respinse, rec
 
 Pentru a trimite mai târziu o campanie similară, faceți clic pe **Duplică**. Twenty copiază e-mailul, lista și setările într-o ciornă nouă.
 
-### Anulați o campanie
+### Anulați o campanie {#cancel-a-campaign}
 
 Faceți clic pe **Anulează** în partea de sus a campaniei sau apăsați `Cmd+K` și alegeți **Cancel Campaign**:
 
 * **Programat**: nu a fost trimis nimic. Confirmați cu **Anulează programarea campaniei**. Campania revine la ciorne și o puteți edita sau programa din nou.
 * **În curs de trimitere**: e-mailurile care încă așteaptă sunt oprite. Nu puteți retrage e-mailurile deja trimise.
 
-## Depanare
+## Depanare {#troubleshooting}
 
 <Accordion title="Câmpul De la nu are adrese">
   **De la** listează canalele dvs. de e-mail. Creați mai întâi un canal de e-mail, apoi verificați-i

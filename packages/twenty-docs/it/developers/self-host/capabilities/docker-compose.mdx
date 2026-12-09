@@ -5,7 +5,7 @@ description: Eseguire venti in produzione con Docker Compose.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 <Warning>
 I container Docker sono destinati all'hosting in produzione o al self-hosting. Per contribuire, consulta [Configurazione locale](/it/developers/contribute/capabilities/local-setup).
@@ -17,12 +17,12 @@ Questa guida fornisce istruzioni passo passo per installare e configurare l'appl
 
 Consulta [Configurazione delle variabili di ambiente](/it/developers/self-host/capabilities/setup) per configurazioni avanzate. Tutte le variabili di ambiente devono essere dichiarate nel file `docker-compose.yml` a livello di server e/o di worker, a seconda della variabile.
 
-## Requisiti di Sistema
+## Requisiti di Sistema {#system-requirements}
 
 * RAM: Assicurati che il tuo ambiente abbia almeno 2GB di RAM. Memoria insufficiente può causare arresti anomali dei processi.
 * Docker & Docker Compose: Assicurati che entrambi siano installati e aggiornati.
 
-## Opzione 1: Script a riga singola
+## Opzione 1: Script a riga singola {#option-1-one-line-script}
 
 Installa l'ultima versione stabile di Twenty con un unico comando:
 
@@ -47,11 +47,11 @@ BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.com/twentyhq/tw
 
 * Sostituisci branch-name con il branch da cui recuperare `docker-compose.yml` e `.env.example`. L'immagine continua a usare per impostazione predefinita l'ultima release, a meno che non sia impostato anche `VERSION`.
 
-## Opzione 2: Passaggi manuali
+## Opzione 2: Passaggi manuali {#option-2-manual-steps}
 
 Segui questi passaggi per un setup manuale.
 
-### Passo 1: Configura il File di Ambiente
+### Passo 1: Configura il File di Ambiente {#step-1-set-up-the-environment-file}
 
 1. **Crea il File .env**
 
@@ -97,7 +97,7 @@ Segui questi passaggi per un setup manuale.
 Le variabili che `docker-compose.yml` inoltra senza un valore predefinito `:-`, come `SERVER_URL` e le variabili `STORAGE_S3_*`, raggiungono il server come stringa vuota quando sono vuote o mancanti in `.env`, e il server considera una stringa vuota come un valore configurato anziché non impostato. Mantieni impostato `SERVER_URL` e, quando `STORAGE_TYPE=S_3`, imposta ogni variabile `STORAGE_S3_*` richiesta: un valore `STORAGE_S3_NAME` vuoto interrompe ogni caricamento. Le variabili con un valore predefinito in `docker-compose.yml`, come le parti `PG_DATABASE_*` e `REDIS_URL`, utilizzano tale valore predefinito quando sono vuote o mancanti.
 </Note>
 
-### Passo 2: Ottieni il File Docker Compose
+### Passo 2: Ottieni il File Docker Compose {#step-2-obtain-the-docker-compose-file}
 
 Scarica il file `docker-compose.yml` nella tua directory di lavoro:
 
@@ -105,7 +105,7 @@ Scarica il file `docker-compose.yml` nella tua directory di lavoro:
 curl -o docker-compose.yml https://raw.githubusercontent.com/twentyhq/twenty/refs/heads/main/packages/twenty-docker/docker-compose.yml
 ```
 
-### Passo 3: Avvia l'Applicazione
+### Passo 3: Avvia l'Applicazione {#step-3-launch-the-application}
 
 Avvia i container Docker:
 
@@ -113,7 +113,7 @@ Avvia i container Docker:
 docker compose up -d
 ```
 
-### Passo 4: Accedi all'Applicazione
+### Passo 4: Accedi all'Applicazione {#step-4-access-the-application}
 
 Se ospiti twentyCRM sul tuo computer, apri il browser e naviga a [http://localhost:3000](http://localhost:3000).
 
@@ -123,13 +123,13 @@ Se lo ospiti su un server, controlla che il server sia in esecuzione e che tutto
 curl http://localhost:3000
 ```
 
-## Configurazione
+## Configurazione {#configuration}
 
-### Esponi Twenty per Accesso Esterno
+### Esponi Twenty per Accesso Esterno {#expose-twenty-to-external-access}
 
 Per impostazione predefinita, Twenty gira su `localhost` alla porta `3000`. L'interfaccia utente risolve l'API dall'origine del browser, quindi viene caricata da qualsiasi hostname che raggiunga il container — ma imposta comunque `SERVER_URL` sul tuo URL pubblico: il server lo usa per i link generati (email, callback OAuth) e per rilevare l'HTTPS per i cookie sicuri.
 
-#### Comprendere `SERVER_URL`
+#### Comprendere `SERVER_URL` {#understanding-server_url}
 
 * **Protocollo:** Usa `http` o `https` a seconda della tua configurazione.
   * Usa `http` se non hai configurato SSL.
@@ -137,7 +137,7 @@ Per impostazione predefinita, Twenty gira su `localhost` alla porta `3000`. L'in
 * **Dominio/IP:** Questo è il nome del dominio o indirizzo IP dove la tua applicazione è accessibile.
 * **Porta:** Includi il numero di porta se non stai usando le porte predefinite (`80` per `http`, `443` per `https`).
 
-### Requisiti SSL
+### Requisiti SSL {#ssl-requirements}
 
 SSL (HTTPS) è necessario affinché alcune caratteristiche del browser funzionino correttamente. Mentre queste caratteristiche potrebbero funzionare durante lo sviluppo locale (poiché i browser trattano localhost in modo diverso), è necessario un setup SSL adeguato quando si ospita Twenty su un dominio regolare.
 
@@ -147,7 +147,7 @@ Raccomandiamo fortemente di configurare Twenty dietro un proxy inverso con termi
 
 <Tip>Prima di esporre Twenty a Internet, leggi [Protezione dell'istanza](/it/developers/self-host/capabilities/security). La maggior parte dei team può mantenere privata l'app e aprire solo alcuni percorsi.</Tip>
 
-#### Configurare `SERVER_URL`
+#### Configurare `SERVER_URL` {#configuring-server_url}
 
 1. **Determina il tuo URL di Accesso**
    * **Senza Proxy Inverso (Accesso Diretto):**
@@ -202,7 +202,7 @@ Raccomandiamo fortemente di configurare Twenty dietro un proxy inverso con termi
    docker compose up -d
    ```
 
-#### Considerazioni
+#### Considerazioni {#considerations}
 
 * **Configurazione del Reverse Proxy:**
 
@@ -216,7 +216,7 @@ Raccomandiamo fortemente di configurare Twenty dietro un proxy inverso con termi
 
   Il `SERVER_URL` deve corrispondere a come gli utenti accedono alla tua applicazione nei loro browser.
 
-#### Persistenza
+#### Persistenza {#persistence}
 
 * **Volumi di Dati:**
 
@@ -226,17 +226,17 @@ Raccomandiamo fortemente di configurare Twenty dietro un proxy inverso con termi
 
   Se si distribuisce in un ambiente senza stato (ad esempio, alcuni servizi di cloud), configura l'archiviazione esterna per mantenere i dati.
 
-## Backup e ripristino
+## Backup e ripristino {#backup-and-restore}
 
 I backup regolari proteggono i dati del tuo CRM dalla perdita.
 
-### Crea un backup del database
+### Crea un backup del database {#create-a-database-backup}
 
 ```bash
 docker exec twenty-db-1 pg_dump -U postgres default > backup_$(date +%Y%m%d).sql
 ```
 
-### Automatizza i backup giornalieri
+### Automatizza i backup giornalieri {#automate-daily-backups}
 
 Aggiungi al tuo crontab (`crontab -e`):
 
@@ -244,7 +244,7 @@ Aggiungi al tuo crontab (`crontab -e`):
 0 2 * * * docker exec twenty-db-1 pg_dump -U postgres default > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
-### Ripristina dal backup
+### Ripristina dal backup {#restore-from-backup}
 
 1. Arresta l'applicazione:
 
@@ -264,18 +264,18 @@ docker exec -i twenty-db-1 psql -U postgres default < backup_20240115.sql
 docker compose up -d
 ```
 
-### Pratiche migliori per i backup
+### Pratiche migliori per i backup {#backup-best-practices}
 
 * **Esegui regolarmente test di ripristino** — verifica che i backup funzionino davvero
 * **Conserva i backup off-site** — usa l'archiviazione cloud (S3, GCS, ecc.)
 * **Crittografa i dati sensibili** — proteggi i backup con la crittografia
 * **Mantieni più copie** — conserva backup giornalieri, settimanali e mensili
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 Se riscontri problemi, controlla [Risoluzione dei problemi](/it/developers/self-host/capabilities/troubleshooting) per le soluzioni.
 
-## Hosting gestito
+## Hosting gestito {#managed-hosting}
 
 <Tip>
   Preferisci non gestire e mantenere Twenty in autonomia? [Trova un partner Twenty certificato](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-docker-compose) per distribuire, ospitare e gestire la tua istanza end-to-end. *(Oppure contatta il nostro team: [contact@twenty.com](mailto:contact@twenty.com).)*

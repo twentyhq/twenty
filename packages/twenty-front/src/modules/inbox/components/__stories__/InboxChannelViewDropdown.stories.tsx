@@ -119,7 +119,6 @@ const meta = {
         assignedToMeCount: 1,
         assignedCount: 5,
         unassignedCount: 4,
-        hasUnreadOpen: false,
         snoozedCount: 0,
         doneCount: 0,
       },

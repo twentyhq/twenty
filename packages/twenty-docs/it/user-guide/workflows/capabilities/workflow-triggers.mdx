@@ -5,7 +5,7 @@ description: Scopri i diversi attivatori che avviano i tuoi flussi di lavoro.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Informazioni sugli attivatori
+## Informazioni sugli attivatori {#about-triggers}
 
 I flussi di lavoro iniziano sempre con un singolo attivatore che definisce quando deve essere eseguita l'automazione.
 
@@ -23,7 +23,7 @@ Questo consente potenti automazioni, come notificare i membri del team quando ve
 I flussi di lavoro possono attivare e cercare questi record, ma Creare, Aggiornare, Eliminare, e Crea o Aggiorna i passaggi Record non possono scrivere su Workspace Membri, Messaggi o Eventi di calendario.
 </Tip>
 
-## Record Creato
+## Record Creato {#record-is-created}
 
 Avvia il flusso di lavoro quando viene creato un nuovo record in un oggetto selezionato (Persone, Aziende, Opportunità o un qualsiasi oggetto personalizzato).
 
@@ -35,7 +35,7 @@ Avvia il flusso di lavoro quando viene creato un nuovo record in un oggetto sele
   Per attivare questo flusso di lavoro sui record creati manualmente, si consiglia invece di usare l'attivatore `Record is created or updated`.
 </Note>
 
-## Record Aggiornato
+## Record Aggiornato {#record-is-updated}
 
 Avvia il flusso di lavoro quando vengono apportate modifiche a un record esistente.
 
@@ -44,7 +44,7 @@ Avvia il flusso di lavoro quando vengono apportate modifiche a un record esisten
 * Seleziona il tipo di oggetto
 * Specifica opzionalmente quali campi monitorare per le modifiche
 
-## Il record è stato creato o aggiornato
+## Il record è stato creato o aggiornato {#record-is-created-or-updated}
 
 Avvia il flusso di lavoro quando un record viene creato o aggiornato in un oggetto selezionato.
 
@@ -59,13 +59,13 @@ Avvia il flusso di lavoro quando un record viene creato o aggiornato in un ogget
 * Specifica opzionalmente quali campi monitorare per le modifiche
 * Il flusso di lavoro verrà attivato sia alla creazione iniziale sia a qualsiasi aggiornamento successivo
 
-## Record Eliminato
+## Record Eliminato {#record-is-deleted}
 
 Avvia il flusso di lavoro quando un record viene rimosso da un oggetto.
 
 **Configurazione**: Seleziona il tipo di oggetto da monitorare per le eliminazioni.
 
-## Attivatore manuale
+## Attivatore manuale {#manual-trigger}
 
 Avvia il flusso di lavoro quando viene attivato da un'azione dell'utente. È possibile accedere a questo attivatore tramite il menu `Cmd+K` o tramite un pulsante personalizzato che verrà visualizzato nella barra di navigazione superiore dopo aver selezionato uno o più record.
 
@@ -103,7 +103,7 @@ Per la disponibilità **Single** e **Bulk**, i record selezionati saranno passat
 * Menu `Cmd+K` per trovare e avviare flussi di lavoro manuali
 * Pulsante personalizzato nella barra di navigazione in alto (se configurato)
 
-## Attivatore basato sul tempo: Su pianificazione
+## Attivatore basato sul tempo: Su pianificazione {#time-based-trigger-on-a-schedule}
 
 Avvia il flusso di lavoro con una ricorrenza da te definita.
 
@@ -116,7 +116,7 @@ Avvia il flusso di lavoro con una ricorrenza da te definita.
 **Fuso orario**: I flussi di lavoro pianificati vengono eseguiti in **UTC**. Quando imposti gli orari per le pianificazioni giornaliere, converti la tua ora locale in UTC.
 </Note>
 
-## Attivatore esterno: Webhook
+## Attivatore esterno: Webhook {#external-trigger-webhook}
 
 Avvia il flusso di lavoro quando viene ricevuta una richiesta GET o POST da un servizio esterno.
 
@@ -133,7 +133,7 @@ Avvia il flusso di lavoro quando viene ricevuta una richiesta GET o POST da un s
 L'URL inizia solo una volta che il flusso di lavoro è attivato. Prima di questo, utilizzare **Test** per eseguire il flusso di lavoro. Per il POST, la prova utilizza il corpo previsto come dati di campione.
 </Note>
 
-## Evento dell'app
+## Evento dell'app {#app-event}
 
 Avvia il workflow quando un'app installata segnala uno dei suoi eventi, ad esempio la ricezione di un messaggio. Gli eventi di ogni app sono elencati in **App** nel selettore dei trigger e vengono visualizzati solo quando un'app installata dichiara degli eventi.
 
@@ -146,7 +146,7 @@ Avvia il workflow quando un'app installata segnala uno dei suoi eventi, ad esemp
 **Test** esegue il workflow con un evento di esempio creato dalle proprietà dichiarate dall'app.
 </Note>
 
-## Scegliere l'attivatore giusto
+## Scegliere l'attivatore giusto {#choosing-the-right-trigger}
 
 | Caso d'uso                                    | Attivatore consigliato                |
 | --------------------------------------------- | ------------------------------------- |

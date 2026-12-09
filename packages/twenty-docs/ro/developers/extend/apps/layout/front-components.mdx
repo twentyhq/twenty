@@ -5,7 +5,7 @@ description: Construiți componente React care se afișează în interfața Twen
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Componentele front-end sunt componente React care se afișează direct în interfața Twenty. Acestea rulează într-un **Web Worker** izolat folosind Remote DOM — codul se execută într-un iframe cu origine opacă, într-un mediu izolat (sandboxed), însă interfața sa se redă în continuare nativ în pagină, în loc să fie limitată la acel iframe.
 
@@ -13,7 +13,7 @@ Componentele front-end sunt componente React care se afișează direct în inter
   Componentele Front sunt încă în curs de dezvoltare activă. Codul tău se execută pe un DOM parțial, nu pe o pagină reală a browserului, astfel încât utilizările avansate pot eșua, adesea în tăcere. Vezi [Limitări actuale](#current-limitations).
 </Warning>
 
-## Unde pot fi utilizate componentele front-end
+## Unde pot fi utilizate componentele front-end {#where-front-components-can-be-used}
 
 Componentele front-end pot fi afișate în patru locații în cadrul Twenty:
 
@@ -29,7 +29,7 @@ O componentă frontală, de una singură, nu este accesibilă din interfața uti
 * **Indicați către aceasta un [`defineSettingsMenuItem()`](#settings-menu-items)** — o afișează în spatele unuia dintre elementele meniului de setări al aplicației.
 * **Denumiți-o folosind [`toolTriggerSettings` al unei funcții logice](/ro/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action)** — redă apelurile instrumentului în chatul AI.
 
-## Exemplu de bază
+## Exemplu de bază {#basic-example}
 
 Cel mai rapid mod de a vedea o componentă frontală în acțiune este să o asociezi cu un [`defineCommandMenuItem`](/ro/developers/extend/apps/layout/command-menu-items), astfel încât să apară ca un buton de acțiune rapidă în colțul din dreapta sus al paginii:
 
@@ -74,7 +74,7 @@ După sincronizarea cu `twenty app dev` (sau după rularea o singură dată a co
 
 Faceți clic pe el pentru a afișa componenta inline.
 
-## Câmpuri de configurare
+## Câmpuri de configurare {#configuration-fields}
 
 | Câmp                  | Obligatoriu | Descriere                                                                                                                               |
 | --------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ Faceți clic pe el pentru a afișa componenta inline.
 | `isHeadless`          | Nu          | Setați la `true` dacă componenta nu are interfață vizibilă (vedeți mai jos)                                                             |
 | `widgetAvailability`  | Nu          | Selector de widgeturi care oferă componenta: pagini de înregistrare, restrânse opțional la obiecte, sau tablouri de bord (vezi mai jos) |
 
-## Plasarea unei componente front-end pe o pagină
+## Plasarea unei componente front-end pe o pagină {#placing-a-front-component-on-a-page}
 
 Dincolo de comenzi, puteți încorpora o componentă front-end direct într-o pagină de înregistrare adăugând-o ca widget într-un **layout de pagină**. Vezi [Machete de pagină](/ro/developers/extend/apps/layout/page-layouts) pentru detalii.
 
@@ -120,7 +120,7 @@ export default defineFrontComponent({
 
 Omiteți `widgetAvailability` pentru o componentă care este deschisă numai dintr-o comandă, dintr-un [element de meniu de setări](#settings-menu-items) sau dintr-un rând de cronologie. Nu limitează niciodată locul în care este afișată o componentă: comenzile, elementele din meniul de setări și configurațiile de pagină pe care le declară aplicația dvs. o redau indiferent de valoarea sa. Compilarea afișează un avertisment pentru o componentă vizibilă care nu declară niciuna și nu este deschisă din altă parte.
 
-## Elemente din meniul de setări
+## Elemente din meniul de setări {#settings-menu-items}
 
 O aplicație poate adăuga propriile intrări în meniul de setări, fiecare afișând o componentă front-end. Declarați una cu `defineSettingsMenuItem()` într-un fișier separat, indicând către componenta care o afișează:
 
@@ -143,7 +143,7 @@ Fiecare element se redă ca o filă pe pagina aplicației, sub **Setări > Aplic
 
 Declarați câte aveți nevoie. Propria filă **Prezentare generală** a Twenty — actualizare automată, URL-ul aplicației și conexiuni — este întotdeauna prima și nu poate fi suprascrisă de o aplicație; URL-ul aplicației se afișează doar când aplicația are funcții declanșate prin HTTP.
 
-### Câmpuri
+### Câmpuri {#fields}
 
 | Câmp                                | Descriere                                                                                  |
 | ----------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -157,7 +157,7 @@ Declarați câte aveți nevoie. Propria filă **Prezentare generală** a Twenty 
 
 `position` este un număr zecimal, astfel încât un element poate fi plasat între două elemente existente fără renumerotare. Elementele sunt sortate după `position` în ordine crescătoare, iar egalitățile sunt departajate după `universalIdentifier`, astfel încât ordinea este aceeași în fiecare spațiu de lucru. Două elemente ale aceleiași aplicații nu pot avea aceeași poziție în același domeniu — sincronizarea refuză acest lucru, în loc să lase ordinea instalării să decidă care este afișat primul.
 
-### URL-uri ale filelor
+### URL-uri ale filelor {#tab-urls}
 
 Fila fiecărui element este identificată printr-un hash în URL-ul paginii, astfel încât să puteți crea direct un link către aceasta, de exemplu `/settings/applications/\<applicationId>#sync` sau `/settings/app-preferences/\<applicationId>#sync`. Setați `slug` pentru a alege acel hash; fără acesta, fila este identificată prin `universalIdentifier` al elementului. Adăugarea ulterioară a unui slug păstrează funcționale linkurile care folosesc `universalIdentifier`: acestea deschid aceeași filă.
 
@@ -165,7 +165,7 @@ Un slug este în format kebab-case cu litere mici (litere, cifre și cratime sim
 
 După ce un membru conectează sau reconectează un cont în **Setări > Preferințe aplicație**, ajunge la prima filă de element `USER` a aplicației, în ordinea `position`, sau la **Prezentare generală** când aplicația nu declară niciunul.
 
-### Domeniul spațiului de lucru și al utilizatorului
+### Domeniul spațiului de lucru și al utilizatorului {#workspace-and-user-scope}
 
 `scope` specifică cine configurează un element:
 
@@ -229,7 +229,7 @@ export default defineFrontComponent({
 
 Deoarece componenta returnează `null`, Twenty omite redarea unui container pentru ea — nu apare spațiu gol în layout. Componenta are în continuare acces la toate hook-urile și la API-ul de comunicare cu gazda.
 
-## Componentele Command din SDK
+## Componentele Command din SDK {#sdk-command-components}
 
 Pachetul `twenty-sdk` oferă patru componente ajutătoare Command, concepute pentru componente front-end headless. Fiecare componentă execută o acțiune la montare, gestionează erorile afișând o notificare snackbar și demontează automat componenta front-end la final.
 
@@ -352,7 +352,7 @@ export default defineFrontComponent({
 });
 ```
 
-## Apelarea unei funcții logice
+## Apelarea unei funcții logice {#calling-a-logic-function}
 
 Componentele de front rulează în browser, într-un Web Worker sandboxat în interiorul unui iframe cu origine opacă, în timp ce [funcțiile logice](/ro/developers/extend/apps/logic/logic-functions) rulează pe server. Nu există un apel direct în același proces între cele două — în schimb, o componentă de front apelează o funcție logică prin HTTP.
 
@@ -418,7 +418,7 @@ export default defineLogicFunction({
   funcția logică, nu în componenta de front.
 </Note>
 
-### Apelarea API-ului REST Twenty
+### Apelarea API-ului REST Twenty {#calling-the-twenty-rest-api}
 
 Pentru a apela rute HTTP ale aplicației sau pentru a citi și scrie înregistrări Twenty dintr-un front component, folosește `RestApiClient` din `twenty-client-sdk/rest`. Trimite căile de forma `/s/...` către URL-ul de bază al funcțiilor spațiului tău de lucru, iar orice altă cale, inclusiv `/rest/...`, către `TWENTY_API_URL`.
 
@@ -463,7 +463,7 @@ try {
 }
 ```
 
-## Publicarea în cutia de intrare
+## Publicarea în cutia de intrare {#posting-to-the-inbox}
 
 `sendInboxMessage` și ajutoarele pentru mențiuni din [cutia de intrare](/ro/developers/extend/apps/logic/inbox) sunt exportate și din `twenty-sdk/front-component`, astfel încât o componentă poate publica un mesaj fără o funcție logică intermediară. Mesajul provine din aplicația ta, iar apelul include tokenul componentei, astfel încât membrul care vizualizează pagina are nevoie de permisiunea `AI`, la fel ca fiecare destinatar.
 
@@ -491,7 +491,7 @@ await navigate(AppPath.AiChatInbox, { threadId });
 * O conversație se deschide numai pentru participanții săi, așadar navighează la aceasta atunci când membrul care vizualizează pagina este unul dintre destinatari.
 * Cutia de intrare este o rută a paginii principale: `navigate` o deschide acolo, iar `openSidePanelPage` nu o poate deschide în panoul lateral.
 
-## Accesarea contextului de rulare
+## Accesarea contextului de rulare {#accessing-runtime-context}
 
 În interiorul componentei, folosiți hook-urile SDK pentru a accesa utilizatorul curent, înregistrarea curentă și instanța componentei:
 
@@ -541,7 +541,7 @@ Hook-uri disponibile:
 | `useToolCallApproval()`                       | `{ approve, reject, canAnswer, pendingDecision }` | Răspunde aprobării solicitate de cardul componentei. Consultați [cardurile de aprobare](/ro/developers/extend/apps/logic/logic-functions) |
 | `useFrontComponentExecutionContext(selector)` | variază                                           | Accesați întregul context de execuție cu o funcție selector                                                                            |
 
-### Metadatele obiectului
+### Metadatele obiectului {#object-metadata}
 
 Utilizați `useSelectedObjectMetadata()` pentru a identifica obiectul asociat cu un widget al paginii de înregistrare, un rând de cronologie personalizat, o comandă cu domeniu de aplicare la nivel de obiect sau o componentă front-end deschisă în panoul lateral cu un obiect (dintr-o comandă sau prin `openSidePanelPage` cu un `objectNameSingular`). Aceasta permite unei integrări să selecteze șabloane sau alte configurații pentru obiectul curent fără a căuta un ID de înregistrare în toate obiectele.
 
@@ -572,7 +572,7 @@ Rezultatul conține `id` (UUID-ul metadatelor obiectului din spațiul de lucru),
 
 Metadatele obiectului pot fi disponibile chiar și atunci când nu este selectată nicio înregistrare. Acestea aparțin contextului acestei componente front-end, astfel încât un panou lateral poate expune un obiect diferit de cel din pagina principală. Hook-ul se actualizează atunci când acel context se modifică și returnează `null` atunci când obiectul nu poate fi determinat, când nu este furnizat niciun context de obiect sau când rulează pe o gazdă mai veche care nu oferă metadate despre obiect.
 
-### Locația gazdei
+### Locația gazdei {#host-location}
 
 Utilizați `useLocation()` pentru a citi ruta care găzduiește componenta front. Returnează un obiect `FrontComponentLocation` cu patru câmpuri șir obligatorii: `pathname`, `search`, `hash` și `origin`. De exemplu, o pagină la `https://myworkspace.twenty.com/page/page-layout-id?project=abc#details` furnizează `/page/page-layout-id`, `?project=abc`, `#details` și, respectiv, `https://myworkspace.twenty.com`. `hash` include `#` de la început și este `''` atunci când nu există niciun fragment.
 
@@ -591,7 +591,7 @@ const ProjectDetails = () => {
 };
 ```
 
-## Variabile de aplicație
+## Variabile de aplicație {#application-variables}
 
 Variabilele de aplicație definite în [`defineApplication()`](/ro/developers/extend/apps/config/application) cu `isSecret: false` sunt disponibile în componentele de interfață prin utilitarul `getApplicationVariable`:
 
@@ -623,7 +623,7 @@ export default defineFrontComponent({
 
 `getApplicationVariable` returnează întotdeauna un **string** (sau `undefined`), indiferent de `type`‑ul declarat al variabilei. Stringul este serializat în mod consecvent în funcție de tip (valorile boolean ca `"true"` / `"false"`, numerele ca stringuri zecimale, array‑urile / obiectele ca JSON), în același format folosit pentru `process.env` în funcțiile logice — parsează‑l tu însuți (`Number(...)`, `JSON.parse(...)`, `=== 'true'`). Vezi [Tipuri de variabile](/ro/developers/extend/apps/config/application#variable-types).
 
-### Citirea și actualizarea variabilelor în timpul rulării
+### Citirea și actualizarea variabilelor în timpul rulării {#reading-and-updating-variables-at-runtime}
 
 `getApplicationVariable` returnează valorile injectate la încărcarea componentei, astfel încât o valoare scrisă ulterior apare doar la următoarea încărcare. Pentru a citi valorile stocate sau pentru a scrie una (ce face un [element din meniul de setări](#settings-menu-items) când salvează ce a introdus utilizatorul), utilizați `MetadataApiClient`:
 
@@ -672,7 +672,7 @@ Notițe:
 * Citirea `value` al unei variabile și scrierea acesteia necesită permisiunea de setări Workspace Apps atât pentru rolul aplicației dvs., cât și pentru rolul persoanei autentificate, deoarece tokenul componentei este intersecția celor două. Adăugați `SystemPermissionFlag.WORKSPACE_APPS` la `permissionFlagUniversalIdentifiers` în [rolul aplicației](/ro/developers/extend/apps/config/roles).
 * O variabilă de utilizator (`scope: 'USER'`) este injectată cu valoarea membrului care vizualizează, cu excepția cazului în care este secretă. `updateOneApplicationVariable` o refuză: salvați-o cu `updateMyUserApplicationVariable`, așa cum face `saveMyLanguage` mai sus. Scrie numai valoarea membrului care vizualizează și refuză să numească o altă aplicație. Nu necesită nicio permisiune Workspace Apps, dar necesită permisiunea Aplicații utilizator pentru rolul membrului care vizualizează și pentru rolul aplicației dvs., dacă aplicația dvs. declară un astfel de rol: adăugați `SystemPermissionFlag.USER_APPS` la `permissionFlagUniversalIdentifiers` în [rolul aplicației](/ro/developers/extend/apps/config/roles). Consultați [Variabile de spațiu de lucru și de utilizator](/ro/developers/extend/apps/config/application#workspace-and-user-variables).
 
-### Variabile de sistem
+### Variabile de sistem {#system-variables}
 
 Următoarele variabile de sistem sunt întotdeauna disponibile prin `process.env`:
 
@@ -693,7 +693,7 @@ Rareori ai nevoie să o citești direct. Apelează-ți rutele prin `RestApiClien
 const routeUrl = `${process.env.TWENTY_FUNCTIONS_URL || `${process.env.TWENTY_API_URL}/s`}/documents/generate`;
 ```
 
-## API-ul de comunicare cu gazda
+## API-ul de comunicare cu gazda {#host-communication-api}
 
 Componentele front-end pot declanșa navigare, ferestre modale și notificări folosind funcții din `twenty-sdk/front-component`:
 
@@ -758,7 +758,7 @@ export default defineFrontComponent({
 });
 ```
 
-### Stocare
+### Stocare {#storage}
 
 `localStorage` și `sessionStorage` funcționează la fel ca într-o pagină normală, cu API-ul sincron standard. Cheile tale sunt limitate la instalarea aplicației tale și la utilizatorul autentificat: nicio altă aplicație nu le poate citi, iar un alt utilizator care se conectează în același browser pornește de la un spațiu de stocare gol. Valorile scrise în `localStorage` rămân pe dispozitiv între reîncărcări; `sessionStorage` durează pe durata sesiunii de browser.
 
@@ -794,7 +794,7 @@ Twenty stochează valorile în numele aplicației tale, astfel încât o operaț
 
 Scrierile sunt limitate, iar fiecare limită ia în calcul caracterele, nu octeții: cheile au cel mult 512 caractere, o singură valoare are cel mult 262.144 de caractere, iar fiecare spațiu de stocare are cel mult 1.048.576 de caractere per aplicație și utilizator. O scriere care depășește o limită aruncă o eroare `QuotaExceededError`, la fel ca API-ul de browser.
 
-### Lucrul cu mai multe înregistrări
+### Lucrul cu mai multe înregistrări {#working-with-multiple-records}
 
 Folosiți `useSelectedRecordIds()` pentru a gestiona mai multe înregistrări selectate. Acest lucru este util pentru operațiuni în masă:
 
@@ -856,7 +856,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-#### Selectați tot
+#### Selectați tot {#select-all}
 
 Când utilizatorul selectează toate înregistrările dintr-o vizualizare, `useSelectedRecordIds()` returnează o matrice goală: selecția este definită de filtrele, căutarea și rândurile nebifate ale vizualizării și poate conține mult mai multe înregistrări decât încap în memorie. `useSelectedRecordsFilter()` returnează un filtru care corespunde exact înregistrărilor selectate în fiecare caz, așadar interogați folosindu-l în loc să listați ID-uri:
 
@@ -886,7 +886,7 @@ const MarkExported = () => {
 
 Pentru selecții mari, transmiteți filtrul unei [funcții logice](/ro/developers/extend/apps/logic/logic-functions) și procesați înregistrările acolo, pagină cu pagină.
 
-## Resurse publice
+## Resurse publice {#public-assets}
 
 Componentele front-end pot accesa fișiere din directorul `public/` al aplicației folosind `getPublicAssetUrl`:
 
@@ -905,7 +905,7 @@ export default defineFrontComponent({
 
 Consultați [secțiunea despre resurse publice](/ro/developers/extend/apps/config/public-assets) pentru detalii.
 
-## Partajare dependențe între componentele din față
+## Partajare dependențe între componentele din față {#sharing-dependencies-across-front-components}
 
 Fără dependențe partajate, fiecare componentă front își include propria copie a bibliotecilor pe care le importă, astfel încât o aplicație cu cinci componente livrează React de cinci ori. Declară dependențe partajate în fișierul `package.json` pentru a construi acele biblioteci o dată și a avea fiecare componentă a aplicației să le încarce dintr-un singur fișier cache. Aplicațiile create cu `twenty app init` partajează deja `react` și `react-dom/client`; adăugați orice alt pachet pe care îl importă componentele dvs., cum ar fi o familie Twenty UI:
 
@@ -946,7 +946,7 @@ Câteva lucruri de știut:
 * \*\*Pachetul este cacheat. \* Este servită sub un URL content-hash cu o geocutie mutabilă de lungă durată, astfel încât acesta este descărcat o dată și reutilizat pe toate componentele aplicației până când una dintre dependențele sale se schimbă.
 * **Componente care importă niciunul dintre pachetele partajate nu îl descarcă niciodată.**
 
-## Stilizare
+## Stilizare {#styling}
 
 Componentele front-end acceptă mai multe abordări de stilizare. Puteți folosi:
 
@@ -957,11 +957,11 @@ Componentele front-end acceptă mai multe abordări de stilizare. Puteți folosi
 * **Tailwind CSS** — clase utilitare
 * **Orice bibliotecă CSS-in-JS** compatibilă cu React
 
-## Folosirea componentelor UI Twenty
+## Folosirea componentelor UI Twenty {#using-twenty-ui-components}
 
 Twenty livrează biblioteca sa de componente ca pachetul [`twenty-ui`](https://www.npmjs.com/package/twenty-ui). Preferați controalele și tokenurile de temă pentru a oferi componentelor frontale același aspect și aceleași interacțiuni ca în restul Twenty. Consultați [componentele partajate](/ro/ui/components/overview) și [elementele primitive](/ro/ui/primitives/overview) pentru exemple, proprietăți și API-uri de compunere.
 
-### Instalare
+### Instalare {#installation}
 
 Aplicațiile noi generate cu `twenty app init` includ deja `twenty-ui`. Pentru o aplicație existentă, adăugați-l ca dependență de dezvoltare, fixată la aceeași versiune ca `twenty-sdk` și `twenty-client-sdk`. De exemplu, dacă pachetele SDK utilizează `2.51.0`:
 
@@ -971,7 +971,7 @@ yarn add -D twenty-ui@2.51.0
 
 `twenty-ui` este inclus în momentul compilării, fie în fiecare componentă frontală, fie în [pachetul de dependențe partajate](#sharing-dependencies-across-front-components) al aplicației dvs. Twenty încarcă foile de stil ale componentelor și temei și aplică schema de culori activă a spațiului de lucru. Nu trebuie să imporți `twenty-ui/style.css`, foile de stil ale temei sau să adaugi un `ThemeProvider` rădăcină, așa cum ai face într-o aplicație React independentă.
 
-### Importarea componentelor
+### Importarea componentelor {#importing-components}
 
 Importă din subcalea publică a familiei corespunzătoare pentru a menține dependențele concentrate:
 
@@ -1044,7 +1044,7 @@ export default defineFrontComponent({
 });
 ```
 
-### Pictograme
+### Pictograme {#icons}
 
 Importă pictograme individuale din `twenty-ui/icon`:
 
@@ -1054,7 +1054,7 @@ import { IconBox, IconCheck } from 'twenty-ui/icon';
 
 Fiecare pictogramă denumită este eliminată prin tree-shaking, astfel încât importarea câtorva adaugă foarte puțin la dimensiunea bundle-ului. Evitați `twenty-ui/icon/provider` (`IconsProvider`, `useIcons` și `Icon` după nume) în componentele front-end. Componentele front sunt incluse în pachet fără divizarea codului, astfel încât catalogul dinamic de pictograme al providerului (setul complet Tabler, aproximativ 2 MB minificat) ajunge în pachetul dvs. Consultați [referința pictogramelor](/ro/ui/icons) pentru exporturile disponibile și proprietățile acceptate.
 
-### Teme și tokeni de temă
+### Teme și tokeni de temă {#theming-and-theme-tokens}
 
 Componentele Twenty UI corespund automat temei luminoase și întunecate a spațiului de lucru. Motorul de randare aplică schema de culori activă pe gazdă, iar componentele își rezolvă variabilele CSS în raport cu aceasta.
 
@@ -1086,13 +1086,13 @@ Aceleași referințe CSS sunt exportate ca `themeCssVariables` din `twenty-ui/th
 
 Pentru a ramifica explicit în funcție de schema activă, citește-o cu `useColorScheme()` din `twenty-sdk/front-component`, care returnează `'light'` sau `'dark'`.
 
-## Limitări actuale
+## Limitări actuale {#current-limitations}
 
 Componentele Front sunt în curs de dezvoltare activă. Redarea, stilizarea, gestionarea evenimentelor, măsurarea elementelor, portalurile body și spațiul de stocare al browserului funcționează bine. Orice ajunge *dincolo de* acestea (de exemplu, apelarea unei metode DOM pe un ref) lipsește sau este incomplet astăzi, iar majoritatea eșuează în tăcere: fără excepție și fără eroare TypeScript, deoarece scheletul este tipizat pentru întregul DOM al browserului.
 
 Dacă unul dintre aceste lucruri te blochează, [deschide un tichet](https://github.com/twentyhq/twenty/issues/new/choose) ca să fie prioritar.
 
-### Layout și măsurare
+### Layout și măsurare {#layout-and-measurement}
 
 Elementele se pot măsura singure: gazda reflectă geometria în sandbox, astfel încât citirile sunt efectuate local, dar pot avea un decalaj de până la un cadru, iar prima citire a unui element nemăsurat anterior returnează zerouri. După scriere, recitește într-un callback `requestAnimationFrame` sau într-un efect.
 
@@ -1122,7 +1122,7 @@ Deoarece acea foaie de stil ajunge la pagina reală, o regulă `@media (min-widt
   animație.
 </Note>
 
-### Derulare
+### Derulare {#scrolling}
 
 Atribuirea `scrollTop` sau `scrollLeft`, apelarea `scrollTo()` sau a aliasului său `scroll()`, precum și apelarea `scrollIntoView()` derulează elementul corespunzător de pe pagină:
 
@@ -1134,11 +1134,11 @@ Atribuirea `scrollTop` sau `scrollLeft`, apelarea `scrollTo()` sau a aliasului s
 * Derularea `document.documentElement`, `document.body` sau `window` rămâne în sandbox și nu derulează niciodată pagina; `window.scrollTo()`, `scroll()` și `scrollBy()` nu fac nimic.
 * Prima citire a unui container care nu a fost niciodată măsurat returnează zerouri (consultați Aspect și măsurare), astfel încât o verificare a posibilității de derulare efectuată imediat după apariția containerului poate raporta că acesta nu poate fi derulat.
 
-### Domeniu global
+### Domeniu global {#global-scope}
 
 Funcțiile native proprii ale workerului au, de asemenea, aliasuri în `window`, astfel încât funcționează cu sau fără prefixul `window.`: `fetch`, `setTimeout`/`clearTimeout`, `setInterval`/`clearInterval`, `queueMicrotask`, `console`, `crypto`, `performance`, `structuredClone`, `btoa`/`atob`, `URL`/`URLSearchParams`, `AbortController`/`AbortSignal`, `Headers`/`Request`/`Response`, `Blob`, `File`, `FormData` și `TextEncoder`/`TextDecoder`.
 
-### Acces DOM
+### Acces DOM {#dom-access}
 
 Un `ref` îți oferă un element din sandbox, nu un `HTMLElement`.
 
@@ -1158,7 +1158,7 @@ Un `ref` îți oferă un element din sandbox, nu un `HTMLElement`.
 
 Portalurile body se pot extinde până la 200px dincolo de fiecare margine a componentei tale, inclusiv în afara cadrului de derulare al unui widget. Suprapunerile mai mari sunt decupate la această zonă, așa că oferă meniurilor lungi propriul container cu derulare. Navigarea cu tastatura în listele Twenty UI, precum Autocomplete și Select, afișează opțiunea evidențiată în acel container. API-urile native de nivel superior, cum ar fi `showModal()`, `showPopover()` și `requestFullscreen()`, sunt blocate.
 
-### Evenimente
+### Evenimente {#events}
 
 Mouse, pointer, touch, drag, tastatură, focus, `input`/`change`/`submit`, `scroll`/`wheel`/`contextmenu` și `animationend`/`transitionend` trec către gazdă, plus câteva per element: `load`/`error` pe `img`, clipboard și compoziție pe `input`/`textarea`, media pe `video`/`audio`, `toggle` pe `details`/`dialog`. Orice altceva (`onAuxClick`, `onSelect`, `onInvalid`, `onReset`, `onAnimationStart`, pointer capture, `onLoad` de pe `img`) este eliminat fără avertisment.
 
@@ -1172,13 +1172,13 @@ Handler-ele pe care o bibliotecă le adaugă cu `React.cloneElement`, precum cel
 
 Listener-ele `document` primesc evenimentele care trec din componenta ta, cu o excepție pentru apăsări. În timp ce componenta ta ascultă pentru `pointerdown`, `pointerup`, `pointercancel`, `mousedown`, `mouseup` sau `click` pe `document`, așa cum face un popup deschis pentru a se închide la apăsări în exterior, fiecare apăsare ajunge la acei listeneri: o apăsare în interiorul componentei tale este transmisă la elementul pe care utilizatorul a apăsat chiar și atunci când nimic nu o gestionează, iar o apăsare în altă parte a paginii este transmisă la `document.body` cu starea butonului, numărul de clicuri și tipul pointerului, dar fără coordonate sau taste modificatoare. Clicurile fără o apăsare, cum ar fi activarea prin tastatură a unui control din afara componentei tale, și apăsările pe barele de derulare ale paginii nu sunt trimise, iar o glisare tactilă din afara componentei tale ajunge doar ca `pointerdown` și `pointercancel`, astfel încât nu închide un popup deschis. Nimic altceva din restul paginii nu trece, așa că, pentru a capta scurtături cu `document.addEventListener('keydown', ...)`, pune un `onKeyDown` pe un element care înfășoară componenta ta. Listener-ele `window` primesc doar `error` și `unhandledrejection`. Mișcările indicatorului traversează doar peste elementele care au un handler de mișcare, iar capturarea indicatorului rămâne pe pagină, motiv pentru care o glisare se oprește imediat ce indicatorul părăsește acele elemente. `event.preventDefault()` nu trece nici el; trimiterea formularelor, `dragover`/`drop` și clicurile pe linkuri sunt deja protejate pentru tine.
 
-### Atribute și stilizare
+### Atribute și stilizare {#attributes-and-styling}
 
 Fiecare element își transmite propriile proprietăți către DOM-ul gazdă (`href` pe `a`, `src`/`alt` pe `img`, `value`/`placeholder`/`disabled` pe `input` etc.), plus un set comun pe fiecare element: `id`, `className`, `style`, `title`, `tabIndex`, `role`, `draggable` și orice atribut `aria-*` / `data-*` (cu cratimă, astfel încât `ariaLabel` este omis). Orice în afara acestora este ignorat în tăcere, așa că exprimă starea personalizată ca `data-*`.
 
 CSS-ul componentelor, fie din `import './styles.css'`, CSS-in-JS sau un element `style`, este injectat în `head`-ul paginii gazdă **fără scope (unscoped)**. Astfel numele de clase intră în coliziune cu cele ale Twenty (prefixează-le și nu scrie niciodată un selector simplu `div { ... }`), iar `@media` se potrivește cu fereastra browserului, nu cu widgetul tău (folosește `@container` cu propriul tău `container-type`). Proprietățile `style` inline nu sunt afectate.
 
-### Stocare și rețea
+### Stocare și rețea {#storage-and-network}
 
 `localStorage` și `sessionStorage` sunt furnizate de Twenty, nu de browser: componenta rulează într-un worker cu o origine opacă, astfel încât gazda stochează valorile în numele aplicației tale. Consultă secțiunea [storage](#storage) pentru aria lor de aplicare și limite. IndexedDB, cookie-urile, Cache API și `BroadcastChannel` rămân indisponibile. Pentru a păstra starea între dispozitive, apelează o [logic function](/ro/developers/extend/apps/logic/logic-functions) și folosește [key-value store-ul](/ro/developers/extend/apps/logic/key-value-store) acesteia.
 
@@ -1188,13 +1188,13 @@ CSS-ul componentelor, fie din `import './styles.css'`, CSS-in-JS sau un element 
 * Alte origini părăsesc sandbox-ul cu `Origin: null`, astfel încât un API terț răspunde doar dacă trimite `Access-Control-Allow-Origin: *`. Apelează-l dintr-o logic function în schimb.
 * `fetch('/rest/people')` nu este niciodată asociat cu Twenty API, deoarece sandbox-ul nu are un URL de pagină față de care să rezolve o cale relativă.
 
-### Selectarea fișierului
+### Selectarea fișierului {#file-selection}
 
 Controalele de introducere a fișierelor furnizează obiecte `File` native cu metadate și conținut care poate fi citit. Utilizați `text()` sau `arrayBuffer()` pentru a citi un fișier selectat sau transmiteți-l funcției gazdă `uploadFile`. Deschiderea selectorului nativ necesită apelarea `input.click()` în decurs de o secundă de la un clic de încredere în cadrul componentei dvs. Fluxurile React și Preact create cu SDK-ul sunt verificate în Chromium.
 
 URL-urile obiect create de worker și atribuite lui `img.src` acceptă previzualizări. Revocați URL-urile când înlocuiți imaginea sau demontați componenta. Aplicația dvs. este responsabilă de validarea fișierelor, progresul încărcării și anulare.
 
-### Captură media
+### Captură media {#media-capture}
 
 Declarați `microphone`, `camera` sau ambele în matricea `requestedCapabilities` transmisă către `defineApplication()` pentru ca aceste capabilități să apară în timpul instalării. Aprobarea se aplică întregului spațiu de lucru și necesită un membru care poate gestiona aplicații.
 
@@ -1206,7 +1206,7 @@ Un punct portocaliu în antetul spațiului de lucru indică o captură activă. 
 
 `getUserMedia()` și `MediaRecorder` rulează prin polyfill-uri sandbox, astfel încât codul standard de înregistrare și `MediaRecorder.isTypeSupported()` funcționează nemodificate după aprobare. Obiectele detaliate de constrângeri sunt acceptate, dar nu sunt transmise mai departe. Gazda realizează captura folosind valorile sale implicite pentru tipurile solicitate. Aplicații diferite pot realiza capturi simultan, iar oprirea unei aplicații afectează doar propriile sesiuni. Fiecare componentă front acceptă câte o captură în așteptare sau activă la un moment dat. Stochează un `Blob` înregistrat cu funcția gazdă `uploadFile`.
 
-### Site-uri web încorporate cu acces la conținut media
+### Site-uri web încorporate cu acces la conținut media {#embedded-websites-with-media-access}
 
 Pentru a încorpora un instrument de telefonie sau video, declarați originea HTTPS a acestuia în [`requestedIframeMediaPermissions`](/ro/developers/extend/apps/config/application#embedded-website-media-access) din aplicația dvs., cu accesul la microfon și cameră configurat separat. Instalarea aplicației acordă spațiului de lucru acces pentru aceste site-uri web. Actualizările aplicațiilor publicate păstrează permisiunile existente și nu acordă automat acces suplimentar la conținut media. Aplicațiile de dezvoltare sincronizate local primesc automat site-urile web declarate în manifestul lor. Un membru care poate gestiona aplicații poate aproba cererile noi din fila **Vizualizare generală** instalată, sub **acces media încorporat** \*\* > **Revizuiți accesul la mass-media**. Această aprobare utilizează o confirmare nativă a browserului care afișează aplicația, originile site-urilor web și accesul solicitat la microfon sau cameră. Twenty citește site-urile web autorizate când se încarcă o filă, deci reîncărcați filele Twenty deschise după instalare sau aprobare.
 
@@ -1228,7 +1228,7 @@ Elementele încorporate activate apar în același indicator din antet ca și ca
 
 Conținutul iframe rămâne izolat într-un sandbox. Elementele externe încorporate cu conținut media aprobate își păstrează propria origine după ce membrul activează accesul, permițând site-ului web să își utilizeze sesiunea și să solicite permisiuni media în browser. Alte iframe-uri ale componentelor front-end păstrează o origine sandbox opacă.
 
-### Alte lacune
+### Alte lacune {#other-gaps}
 
 * **Payload-uri drag-and-drop.** Evenimentele de tip drag sunt declanșate, dar `event.dataTransfer` este `undefined`.
 * **Built-in-uri Node.** `fs`, `path` și `node:crypto` eșuează la build, așa că mută acea logică într-o [logic function](/ro/developers/extend/apps/logic/logic-functions). Web Crypto înlocuiește `node:crypto`, iar `fetch`, `TextEncoder` și `URL` sunt de asemenea disponibile, vedeți [domeniul global](#global-scope) — dar nimic nu înlocuiește `fs`: sandboxul nu are sistem de fișiere.
