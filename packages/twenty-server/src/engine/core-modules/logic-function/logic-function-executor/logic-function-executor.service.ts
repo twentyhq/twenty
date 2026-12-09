@@ -458,7 +458,6 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        // Apps that declare no hosts may reach any host, so the proxy would only restrict them.
         proxiedOutboundHosts:
           featureFlagsMap[
             FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED

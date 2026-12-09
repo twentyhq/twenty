@@ -182,7 +182,6 @@ import dns from 'node:dns';
 
 import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
 
-// Captured by the guard on claim, so allowed lookups never hit real DNS.
 dns.lookup = (_hostname, _options, callback) => callback(null, '192.0.2.1', 4);
 
 const outboundHostGuard = claimOutboundHostGuardOrThrow();

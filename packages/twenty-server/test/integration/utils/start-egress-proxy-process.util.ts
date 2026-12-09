@@ -45,7 +45,6 @@ const findFreePort = async (): Promise<number> => {
   return port;
 };
 
-// Floci's Lambdas run in containers on the default bridge network, so they reach this process through its gateway.
 const getDockerHostAddress = async (): Promise<string> => {
   const containerRuntimeClient = await getContainerRuntimeClient();
 
@@ -88,7 +87,6 @@ const waitUntilHealthy = async (port: number) => {
   throw new Error(`Egress proxy did not answer health checks on port ${port}`);
 };
 
-// Runs the proxy's real bundle, built from source, as a local process the Lambdas can reach.
 export const startEgressProxyProcess = async ({
   tokenPublicKey,
 }: {

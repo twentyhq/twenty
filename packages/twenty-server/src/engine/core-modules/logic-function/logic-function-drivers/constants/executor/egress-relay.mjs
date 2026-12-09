@@ -95,7 +95,6 @@ const relayConnect = ({ clientSocket, headLines, rest, upstreamProxy }) => {
   });
 };
 
-// A CONNECT-only proxy on loopback that adds the current run's token, or connects directly when the run isn't proxied.
 export const startEgressRelay = async () => {
   let upstreamProxy = null;
   const openClientSockets = new Set();
@@ -148,7 +147,6 @@ export const startEgressRelay = async () => {
         ? parseUpstreamProxy(egressProxyUrl)
         : null;
     },
-    // Closing the client side also closes the upstream side, see relayConnect.
     closeTunnels: async () => {
       if (openClientSockets.size === 0) {
         return;
@@ -158,7 +156,6 @@ export const startEgressRelay = async () => {
         clientSocket.destroy();
       }
 
-      // A timer tick lets the clients see the closes, so the next run doesn't pick a dead pooled connection.
       await new Promise((resolve) => setTimeout(resolve, 0));
     },
   };

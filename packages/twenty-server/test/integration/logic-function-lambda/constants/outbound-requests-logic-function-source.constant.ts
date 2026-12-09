@@ -1,4 +1,3 @@
-// Each request names the client it goes through, since the proxy reaches each kind differently.
 export const OUTBOUND_REQUESTS_LOGIC_FUNCTION_SOURCE = `import https from 'https';
 
 type OutboundRequest = {
@@ -6,7 +5,6 @@ type OutboundRequest = {
   client: 'fetch' | 'default-agent' | 'self-made-agent' | 'kept-alive-agent';
 };
 
-// Kept across runs of the same container, like a client an SDK builds once.
 let keptAliveAgent: https.Agent | undefined;
 
 type RequestError = { code?: string; cause?: { code?: string } };

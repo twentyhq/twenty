@@ -21,7 +21,6 @@ type RefusedHostTestContext = {
   expectedReason: string;
 };
 
-// sslip.io answers each name with the address it spells, standing in for a declared host that resolves inside a network.
 const refusedHostTestCases: EachTestingContext<RefusedHostTestContext>[] = [
   {
     title: 'a host the app does not declare',

@@ -4,7 +4,6 @@ import { EGRESS_PROXY_TOKEN_EXPIRY_MARGIN_SECONDS } from 'src/engine/core-module
 
 const EGRESS_PROXY_USERNAME = 'twenty';
 
-// The token rides as the password, which Node sends as Basic proxy credentials.
 export const buildEgressProxyUrl = async ({
   egressProxyUrl,
   tokenPrivateKey,

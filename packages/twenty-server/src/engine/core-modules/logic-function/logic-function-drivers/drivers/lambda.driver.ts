@@ -276,7 +276,6 @@ export class LambdaDriver implements LogicFunctionDriver {
         getBuiltCodeMs = Date.now() - fetchStart;
       }
 
-      // Minted after the executor build, which can take minutes, so the token lasts the run.
       executorPayload.env = {
         ...executorPayload.env,
         ...(await this.buildEgressProxyEnv({
@@ -402,7 +401,6 @@ export class LambdaDriver implements LogicFunctionDriver {
     }
   }
 
-  // Imported when the driver starts so a bad key is reported once, while proxied runs keep failing closed.
   private importEgressProxyTokenPrivateKey(key: string): Promise<CryptoKey> {
     const privateKey = importEgressProxyTokenKey({ key, usage: 'sign' });
 

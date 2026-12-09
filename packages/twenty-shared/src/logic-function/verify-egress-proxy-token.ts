@@ -15,7 +15,6 @@ const parseClaims = (encodedPayload: string): EgressProxyTokenClaims | null => {
   }
 };
 
-// Several keys let the signing key rotate without refusing tokens signed with the previous one.
 export const verifyEgressProxyToken = async ({
   token,
   publicKeys,

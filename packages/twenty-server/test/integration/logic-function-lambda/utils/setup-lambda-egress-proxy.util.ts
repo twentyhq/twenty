@@ -82,7 +82,6 @@ const setEgressProxyFlag = async (value: boolean) => {
   });
 };
 
-// Starts the proxy where Floci's Lambdas can reach it, and points the server and one logic function at it.
 export const setupLambdaEgressProxy = async (): Promise<LambdaEgressProxy> => {
   const { privateKey, publicKey } = await crypto.subtle.generateKey(
     'Ed25519',
@@ -143,7 +142,6 @@ export const setupLambdaEgressProxy = async (): Promise<LambdaEgressProxy> => {
         .slice(firstRunLogEventIndex)
         .filter((logEvent) => logEvent.logicFunctionId === logicFunctionId);
 
-    // The proxy writes its log lines asynchronously, after the run has returned.
     const readRunLogEvents = async (
       isComplete: (logEvents: EgressProxyLogEvent[]) => boolean,
     ) => {

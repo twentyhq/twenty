@@ -5,7 +5,6 @@ import {
   type ValidationOptions,
 } from 'class-validator';
 
-// Config variables are optional, so a missing one is never validated: the check runs on the one that is set.
 export const IsSetAlongWith = (
   property: string,
   validationOptions?: ValidationOptions,

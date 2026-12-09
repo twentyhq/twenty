@@ -21,7 +21,6 @@ const EGRESS_RELAY_HOST = '127.0.0.1';
 
 let egressRelay = null;
 
-// Agents built by app code keep the proxy URL they were created with, so they get the relay's, which never changes.
 const defaultHttpsAgentsToProxy = (proxyEnv) => {
   https.Agent = new Proxy(https.Agent, {
     construct: (target, [options, ...otherArguments], newTarget) =>
@@ -37,7 +36,6 @@ const defaultHttpsAgentsToProxy = (proxyEnv) => {
   syncBuiltinESMExports();
 };
 
-// Returns the hosts the guard must allow: the relay agents connect to, and the proxy the relay connects to.
 const routeEgress = async (env) => {
   const egressProxyUrl = env?.TWENTY_EGRESS_PROXY_URL;
 
@@ -78,7 +76,6 @@ export const handler = async (event) => {
   try {
     const appEnv = { ...env };
 
-    // The relay already holds the run's token, so app code never sees it and cannot leak it by accident.
     delete appEnv.TWENTY_EGRESS_PROXY_URL;
 
     // oxlint-disable-next-line no-undef
@@ -110,7 +107,6 @@ export const handler = async (event) => {
 
     return await handlerFn(params, context);
   } finally {
-    // Keep-alive would otherwise carry this run's tunnels, approved with its token, into the next run.
     await egressRelay?.closeTunnels();
 
     // oxlint-disable-next-line no-undef
