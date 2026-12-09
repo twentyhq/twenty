@@ -16,6 +16,7 @@ import { type ObjectRecordGroupBy } from 'src/engine/api/graphql/workspace-query
 import { CreateManyRecordsService } from 'src/engine/core-modules/record-crud/services/create-many-records.service';
 import { CreateRecordService } from 'src/engine/core-modules/record-crud/services/create-record.service';
 import { DeleteManyRecordsService } from 'src/engine/core-modules/record-crud/services/delete-many-records.service';
+import { RestoreManyRecordsService } from 'src/engine/core-modules/record-crud/services/restore-many-records.service';
 import { DeleteRecordService } from 'src/engine/core-modules/record-crud/services/delete-record.service';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { GroupByRecordsService } from 'src/engine/core-modules/record-crud/services/group-by-records.service';
@@ -86,6 +87,7 @@ export class DatabaseToolProvider implements ToolProvider {
     private readonly upsertManyRecordsService: UpsertManyRecordsService,
     private readonly deleteRecordService: DeleteRecordService,
     private readonly deleteManyRecordsService: DeleteManyRecordsService,
+    private readonly restoreManyRecordsService: RestoreManyRecordsService,
     private readonly mergeManyRecordsService: MergeManyRecordsService,
     private readonly recordFilesResolverService: RecordFilesResolverService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -243,6 +245,13 @@ export class DatabaseToolProvider implements ToolProvider {
 
       case 'delete_many':
         return this.deleteManyRecordsService.execute({
+          objectName: executionRef.objectNameSingular,
+          filter: args.filter as Record<string, unknown>,
+          authContext,
+        });
+
+      case 'restore_many':
+        return this.restoreManyRecordsService.execute({
           objectName: executionRef.objectNameSingular,
           filter: args.filter as Record<string, unknown>,
           authContext,

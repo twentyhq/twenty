@@ -7,7 +7,7 @@ export const buildMcpGenericModeInstructions = (): string =>
     ``,
     `Start with ${GET_WORKSPACE_SCHEMA_TOOL_NAME}(): every object you can read, with its fields, relations and select values. Call get_field_metadata({ objectName }) only for objects it lists by name alone.`,
     ``,
-    `Records: pass objectName to find_records, group_records (aggregates per group), upsert_records (preferred write: creates or updates), create_records, update_record, update_records (same values for every match), delete_records, merge_records.`,
+    `Records: pass objectName to find_records, group_records (aggregates per group), upsert_records (preferred write: creates or updates), create_records, update_record, update_records (same values for every match), delete_records, restore_records, merge_records.`,
     `- Write a many-to-one relation through its <name>Id column (companyId). Filter by that column or by a field of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }.`,
     `- Attach a note or task to any record with targetRecordId. SELECT values are option values, not labels.`,
     `- Composite sub-fields: FULL_NAME { firstName, lastName }, EMAILS { primaryEmail, additionalEmails }, PHONES { primaryPhoneNumber, primaryPhoneCallingCode }, LINKS { primaryLinkUrl }, CURRENCY { amountMicros, currencyCode } (amount × 1,000,000), ADDRESS { addressStreet1, addressCity, addressCountry }.`,

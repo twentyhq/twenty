@@ -5,6 +5,7 @@ import {
   IconLayoutList,
   IconPencil,
   IconPlus,
+  IconRestore,
   IconSearch,
   IconTrash,
 } from 'twenty-ui/icon';
@@ -23,5 +24,6 @@ export const RECORD_TOOL_OPERATION_ICONS: Record<
   upsert_many: IconPencil,
   delete_one: IconTrash,
   delete_many: IconTrash,
+  restore_many: IconRestore,
   merge_many: IconArrowMerge,
 };
