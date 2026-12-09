@@ -146,6 +146,22 @@ describe('buildSettingsObjectSearchEntries', () => {
     ).toBe('/settings/objects/companies#fields/relations');
   });
 
+  it('should keep a tab entry whose label matches the object label, since the object link opens Fields', () => {
+    const links = getLinks(
+      buildEntries({
+        objectMetadataItems: [
+          {
+            ...COMPANY_OBJECT,
+            namePlural: 'settings',
+            labelPlural: 'Settings',
+          },
+        ],
+      }),
+    );
+
+    expect(links).toContain('/settings/objects/settings#settings');
+  });
+
   it('should skip the Relations section when the object has no relation field', () => {
     const links = getLinks(
       buildEntries({

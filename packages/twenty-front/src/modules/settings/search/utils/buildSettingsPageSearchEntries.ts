@@ -50,7 +50,7 @@ export const buildSettingsPageSearchEntries = ({
     link: getLink(hash),
   });
 
-  const tabs = Object.entries(tabDefinitions).map(([tabId, tab]) => {
+  const tabs = Object.entries(tabDefinitions).map(([tabId, tab], tabIndex) => {
     const tabLabel = translate(tab.label);
     const sections = Object.entries(tab.sections ?? {}).map(
       ([sectionId, section]) => ({
@@ -64,7 +64,7 @@ export const buildSettingsPageSearchEntries = ({
       tabId,
       tab,
       tabLabel,
-      isTabLabelSameAsPage: isSameLabel(tabLabel, pageLabel),
+      isTabMergedIntoPage: tabIndex === 0 && isSameLabel(tabLabel, pageLabel),
       tabKeywords: [
         ...(tab.keywords ?? []),
         ...sections
@@ -82,7 +82,7 @@ export const buildSettingsPageSearchEntries = ({
     keywords: [
       ...pageKeywords,
       ...tabs
-        .filter(({ isTabLabelSameAsPage }) => isTabLabelSameAsPage)
+        .filter(({ isTabMergedIntoPage }) => isTabMergedIntoPage)
         .flatMap(({ tabKeywords }) => tabKeywords.map(translate)),
     ],
     breadcrumb,
@@ -93,11 +93,11 @@ export const buildSettingsPageSearchEntries = ({
       tabId,
       tab,
       tabLabel,
-      isTabLabelSameAsPage,
+      isTabMergedIntoPage,
       tabKeywords,
       distinctSections,
     }) => [
-      ...(isTabLabelSameAsPage
+      ...(isTabMergedIntoPage
         ? []
         : [
             buildEntry({
@@ -112,7 +112,7 @@ export const buildSettingsPageSearchEntries = ({
         buildEntry({
           label,
           keywords: (section.keywords ?? []).map(translate),
-          breadcrumb: isTabLabelSameAsPage
+          breadcrumb: isTabMergedIntoPage
             ? [...breadcrumb, pageLabel]
             : [...breadcrumb, pageLabel, tabLabel],
           hash: `${tabId}/${sectionId}`,
