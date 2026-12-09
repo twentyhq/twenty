@@ -2,22 +2,13 @@ import { matchPath } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPanePathnames } from '@/pane-page/utils/getPanePathnames';
 
-const getRecordShowRecordId = (panePathname: string | null | undefined) =>
-  isDefined(panePathname)
-    ? (matchPath(AppPath.RecordShowPage, panePathname)?.params.objectRecordId ??
-      null)
-    : null;
-
-export const getPaneRecordShowRecordIds = (
-  pathname: string,
-): Record<PanePosition, string | null> => {
-  const panePathnames = getPanePathnames(pathname);
-
-  return {
-    first: getRecordShowRecordId(panePathnames.first),
-    second: getRecordShowRecordId(panePathnames.second),
-  };
-};
+export const getPaneRecordShowRecordIds = (pathname: string): string[] =>
+  Object.values(getPanePathnames(pathname))
+    .filter(isDefined)
+    .map(
+      (panePathname) =>
+        matchPath(AppPath.RecordShowPage, panePathname)?.params.objectRecordId,
+    )
+    .filter(isDefined);

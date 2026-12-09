@@ -22,7 +22,6 @@ import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useRes
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { getPaneRecordShowRecordIds } from '@/pane-page/utils/getPaneRecordShowRecordIds';
@@ -33,6 +32,7 @@ import { AppBasePath, AppPath, SidePanelPages } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
 import { getPageLayoutIdForLocation } from '@/app/utils/getPageLayoutIdForLocation';
+import { isEditedDashboardShownAtPathname } from '@/app/utils/isEditedDashboardShownAtPathname';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 // TODO: break down into smaller functions and / or hooks
@@ -148,17 +148,10 @@ export const PageChangeEffect = () => {
   ]);
 
   useEffect(() => {
-    const currentPageLayoutId = store.get(currentPageLayoutIdState.atom);
-    const isCurrentDashboardInEditMode =
-      isDefined(currentPageLayoutId) &&
-      store.get(
-        isDashboardInEditModeComponentState.atomFamily({
-          instanceId: currentPageLayoutId,
-        }),
-      );
-
     // A dashboard edit keeps its layout current until its page is left
-    if (isCurrentDashboardInEditMode) {
+    if (
+      isEditedDashboardShownAtPathname({ pathname: location.pathname, store })
+    ) {
       return;
     }
 
@@ -439,9 +432,7 @@ export const PageChangeEffect = () => {
     const newRecordTitleCellToOpen = store.get(
       newRecordTitleCellToOpenState.atom,
     );
-    const shownRecordIds = Object.values(
-      getPaneRecordShowRecordIds(location.pathname),
-    ).filter(isDefined);
+    const shownRecordIds = getPaneRecordShowRecordIds(location.pathname);
 
     if (!isDefined(newRecordTitleCellToOpen) || shownRecordIds.length === 0) {
       return;

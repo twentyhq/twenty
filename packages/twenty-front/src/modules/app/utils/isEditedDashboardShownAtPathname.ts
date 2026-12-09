@@ -26,11 +26,9 @@ export const isEditedDashboardShownAtPathname = ({
     return false;
   }
 
-  return Object.values(getPaneRecordShowRecordIds(pathname))
-    .filter(isDefined)
-    .some(
-      (recordId) =>
-        store.get(recordStoreFamilyState.atomFamily(recordId))?.pageLayoutId ===
-        currentPageLayoutId,
-    );
+  return getPaneRecordShowRecordIds(pathname).some(
+    (recordId) =>
+      store.get(recordStoreFamilyState.atomFamily(recordId))?.pageLayoutId ===
+      currentPageLayoutId,
+  );
 };
