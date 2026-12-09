@@ -1,6 +1,5 @@
 import { CONNECTION_PROVIDER_SCOPES } from 'twenty-shared/application';
-import { isSnakeCaseToolName, ToolCategory } from 'twenty-shared/ai';
-import { MCP_SERVER_NAME_MAX_LENGTH } from 'twenty-shared/constants';
+import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -17,14 +16,7 @@ import {
 import { buildMcpServerToolOutput } from 'src/engine/metadata-modules/mcp-server/tools/utils/build-mcp-server-tool-output.util';
 
 const createMcpServerInputSchema = z.object({
-  name: z
-    .string()
-    .refine(
-      (name) =>
-        isSnakeCaseToolName(name) && name.length <= MCP_SERVER_NAME_MAX_LENGTH,
-      'Invalid MCP server name',
-    )
-    .describe(MCP_SERVER_NAME_DESCRIPTION),
+  name: z.string().describe(MCP_SERVER_NAME_DESCRIPTION),
   label: z.string().min(1).describe('Display name, e.g. "Linear"'),
   url: z.url().describe(MCP_SERVER_URL_DESCRIPTION),
   signInScope: z
