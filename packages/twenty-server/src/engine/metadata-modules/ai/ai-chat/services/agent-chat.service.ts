@@ -299,7 +299,7 @@ export class AgentChatService {
     });
   }
 
-  async findQuotedMessageAuthor({
+  async isBuiltInAssistantMessageInThread({
     messageId,
     threadId,
     workspaceId,
@@ -307,39 +307,20 @@ export class AgentChatService {
     messageId: string;
     threadId: string;
     workspaceId: string;
-  }): Promise<{
-    isBuiltInAssistant: boolean;
-    senderWorkspaceMemberId: string | null;
-  }> {
+  }): Promise<boolean> {
     const message = await this.messageRepository.findOne(workspaceId, {
-      where: {
-        id: messageId,
-        threadId,
-        role: In([AgentMessageRole.USER, AgentMessageRole.ASSISTANT]),
-      },
+      where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
     });
 
-    if (!isDefined(message)) {
-      return { isBuiltInAssistant: false, senderWorkspaceMemberId: null };
+    if (!isDefined(message?.turnId)) {
+      return false;
     }
 
-    if (message.role === AgentMessageRole.USER) {
-      return {
-        isBuiltInAssistant: false,
-        senderWorkspaceMemberId: message.senderWorkspaceMemberId,
-      };
-    }
+    const turn = await this.turnRepository.findOne(workspaceId, {
+      where: { id: message.turnId, threadId },
+    });
 
-    const turn = isDefined(message.turnId)
-      ? await this.turnRepository.findOne(workspaceId, {
-          where: { id: message.turnId, threadId },
-        })
-      : null;
-
-    return {
-      isBuiltInAssistant: isBuiltInAssistantMessage({ message, turn }),
-      senderWorkspaceMemberId: null,
-    };
+    return isBuiltInAssistantMessage({ message, turn });
   }
 
   async deleteAssistantMessagesForTurn({

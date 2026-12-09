@@ -10,7 +10,6 @@ import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-op
 import { AgentChatReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-reply-decision.enum';
 import { AgentChatAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-policy.service';
 import { type AgentChatAssistantReplyPolicyArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-reply-policy-args.type';
-import { isFollowUpToAssistantAnswer } from 'src/engine/metadata-modules/ai/ai-chat/utils/is-follow-up-to-assistant-answer.util';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { AiEvaluationService } from 'src/engine/metadata-modules/ai/ai-evaluation/services/ai-evaluation.service';
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
@@ -18,7 +17,6 @@ import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/a
 const ASSISTANT_REPLY_PROBABILITY_THRESHOLD = 0.5;
 const ASSISTANT_REPLY_HISTORY_MESSAGE_LIMIT = 20;
 const ASSISTANT_REPLY_EVALUATION_TIMEOUT_MS = 5_000;
-const ASSISTANT_FOLLOW_UP_MESSAGE_LIMIT = 10;
 
 type ReplyPolicyThread = AgentChatAssistantReplyPolicyArgs['thread'];
 
@@ -62,7 +60,6 @@ export class AgentChatReplyPolicyService {
     thread,
     senderWorkspaceMemberId,
     addressedWorkspaceMemberIds,
-    excludedMessageId,
     workspaceId,
     userWorkspaceId,
     text,
@@ -71,7 +68,6 @@ export class AgentChatReplyPolicyService {
     thread: ReplyPolicyThread;
     senderWorkspaceMemberId: string | null;
     addressedWorkspaceMemberIds: string[];
-    excludedMessageId?: string;
     workspaceId: string;
     userWorkspaceId: string;
     text: string;
@@ -96,7 +92,6 @@ export class AgentChatReplyPolicyService {
       thread,
       senderWorkspaceMemberId,
       addressedWorkspaceMemberIds,
-      excludedMessageId,
     };
 
     try {
@@ -161,13 +156,11 @@ export class AgentChatReplyPolicyService {
     thread,
     senderWorkspaceMemberId,
     addressedWorkspaceMemberIds,
-    excludedMessageId,
   }: {
     workspaceId: string;
     thread: ReplyPolicyThread;
     senderWorkspaceMemberId: string | null;
     addressedWorkspaceMemberIds: string[];
-    excludedMessageId?: string;
   }): Promise<boolean> {
     if (
       !isDefined(senderWorkspaceMemberId) ||
@@ -178,43 +171,18 @@ export class AgentChatReplyPolicyService {
       return false;
     }
 
-    const isDirectMessage =
-      thread.conversationType ===
-      AgentChatThreadConversationType.DIRECT_MESSAGE;
-    const isSenderAloneWithAssistant =
-      !isDirectMessage &&
-      (await this.assistantPolicyService.countChatMembers({
-        workspaceId,
-        thread,
-        candidateWorkspaceMemberIds: [senderWorkspaceMemberId],
-      })) <= 1;
-
-    if (isSenderAloneWithAssistant) {
-      return true;
-    }
-
-    const recentMessagesNewestFirst =
-      await this.conversationReaderService.findRecentSentMessages({
-        workspaceId,
-        threadId: thread.id,
-        limit: ASSISTANT_FOLLOW_UP_MESSAGE_LIMIT,
-        excludedMessageId,
-      });
-    const [newestMessage] = recentMessagesNewestFirst;
-
     if (
-      !isDefined(newestMessage) ||
-      !isFollowUpToAssistantAnswer({
-        recentMessagesNewestFirst,
-        senderWorkspaceMemberId,
-      })
+      thread.conversationType === AgentChatThreadConversationType.DIRECT_MESSAGE
     ) {
       return false;
     }
 
-    return this.conversationReaderService.hasVisibleText({
+    const chatMemberCount = await this.assistantPolicyService.countChatMembers({
       workspaceId,
-      messageId: newestMessage.id,
+      thread,
+      candidateWorkspaceMemberIds: [senderWorkspaceMemberId],
     });
+
+    return chatMemberCount <= 1;
   }
 }

@@ -90,7 +90,6 @@ export class AgentChatReplyExecutionPolicyService {
       senderWorkspaceMemberId: message?.senderWorkspaceMemberId ?? null,
       addressedWorkspaceMemberIds:
         extractInboxMessageMentionedWorkspaceMemberIds(text),
-      excludedMessageId: messageId,
       workspaceId,
       userWorkspaceId,
       text,

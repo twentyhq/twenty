@@ -11,10 +11,6 @@ import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-mem
 import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import {
-  type ExtendedUIMessagePart,
-  NO_REPLY_TOOL_NAME,
-} from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -121,111 +117,6 @@ describe('Assistant reply selection with stored conversation participants', () =
     });
 
     return threadId;
-  };
-  type ConversationAuthor = 'sender' | 'jony';
-  type ConversationEntry =
-    | { from: ConversationAuthor }
-    | { answerTo: ConversationAuthor; isSilent?: boolean }
-    | { fromApplication: true };
-  const INBOX_APPLICATION_ID = '20202020-6b4e-4a1c-9c2d-7f5a3e1d8b90';
-  const NO_REPLY_PART: ExtendedUIMessagePart = {
-    type: 'dynamic-tool',
-    toolName: NO_REPLY_TOOL_NAME,
-    toolCallId: 'no-reply',
-    state: 'output-available',
-    input: {},
-    output: { success: true },
-  };
-  const getAuthorWorkspaceMemberId = (author: ConversationAuthor) =>
-    author === 'sender'
-      ? context.workspaceMemberId
-      : WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
-  const writeConversation = async ({
-    threadId,
-    entries,
-  }: {
-    threadId: string;
-    entries: ConversationEntry[];
-  }) => {
-    const conversationWriterService =
-      getAppProviderByClassName<AgentConversationWriterService>(
-        'AgentConversationWriterService',
-      );
-    const turnIdByAuthor: Partial<Record<ConversationAuthor, string>> = {};
-    const messageIds: string[] = [];
-    const writeAssistantMessage = ({
-      turnId,
-      parts,
-      senderApplicationId,
-    }: {
-      turnId: string;
-      parts: ExtendedUIMessagePart[];
-      senderApplicationId?: string;
-    }) =>
-      conversationWriterService.insertMessage({
-        workspaceId: context.workspaceId,
-        threadId,
-        turnId,
-        role: AgentMessageRole.ASSISTANT,
-        agentId: null,
-        senderWorkspaceMemberId: null,
-        senderApplicationId,
-        parts,
-      });
-
-    for (const entry of entries) {
-      if ('from' in entry) {
-        const message = await context.chatService.addMessage({
-          threadId,
-          workspaceId: context.workspaceId,
-          workspaceMemberId: getAuthorWorkspaceMemberId(entry.from),
-          turnStatus: AgentTurnStatus.COMPLETED,
-          uiMessage: {
-            role: AgentMessageRole.USER,
-            parts: [{ type: 'text', text: 'member message' }],
-          },
-        });
-
-        turnIdByAuthor[entry.from] = message.turnId;
-        messageIds.push(message.id);
-      } else if ('answerTo' in entry) {
-        const turnId = turnIdByAuthor[entry.answerTo];
-
-        if (!isDefined(turnId)) {
-          throw new Error(`${entry.answerTo} has not written yet`);
-        }
-
-        messageIds.push(
-          await writeAssistantMessage({
-            turnId,
-            parts: entry.isSilent
-              ? [NO_REPLY_PART]
-              : [{ type: 'text', text: 'assistant message' }],
-          }),
-        );
-      } else {
-        messageIds.push(
-          await writeAssistantMessage({
-            turnId: await conversationWriterService.insertTurn({
-              workspaceId: context.workspaceId,
-              threadId,
-              agentId: null,
-              status: AgentTurnStatus.COMPLETED,
-            }),
-            parts: [{ type: 'text', text: 'application message' }],
-            senderApplicationId: INBOX_APPLICATION_ID,
-          }),
-        );
-      }
-    }
-
-    await global.testDataSource.query(
-      `UPDATE "${context.schema}"."inboxMessage" message
-       SET "processedAt" = $2::timestamptz + source.ordinality * interval '1 second'
-       FROM unnest($1::uuid[]) WITH ORDINALITY AS source(id, ordinality)
-       WHERE message.id = source.id`,
-      [messageIds, '2026-01-01T00:00:00.000Z'],
-    );
   };
   const requireEuDataResidency = async () => {
     const workspaceRepository =
@@ -596,59 +487,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       }),
     ).resolves.toBe(false);
   });
-
-  const FOLLOW_UP_CASES: {
-    title: string;
-    entries: ConversationEntry[];
-    shouldAnswer: boolean;
-  }[] = [
-    {
-      title: 'Ada answered the sender',
-      entries: [{ from: 'sender' }, { answerTo: 'sender' }],
-      shouldAnswer: true,
-    },
-    {
-      title: 'Ada answered someone else',
-      entries: [{ from: 'jony' }, { answerTo: 'jony' }],
-      shouldAnswer: false,
-    },
-    {
-      title: 'someone wrote after the answer',
-      entries: [{ from: 'sender' }, { answerTo: 'sender' }, { from: 'jony' }],
-      shouldAnswer: false,
-    },
-    {
-      title: 'someone wrote while Ada answered the sender',
-      entries: [{ from: 'sender' }, { from: 'jony' }, { answerTo: 'sender' }],
-      shouldAnswer: true,
-    },
-    {
-      title: 'the sender wrote while Ada answered someone else',
-      entries: [{ from: 'jony' }, { from: 'sender' }, { answerTo: 'jony' }],
-      shouldAnswer: false,
-    },
-    {
-      title: 'an inbox application wrote last',
-      entries: [{ from: 'sender' }, { fromApplication: true }],
-      shouldAnswer: false,
-    },
-    {
-      title: 'Ada stayed silent',
-      entries: [{ from: 'sender' }, { answerTo: 'sender', isSilent: true }],
-      shouldAnswer: false,
-    },
-  ];
-
-  it.each(FOLLOW_UP_CASES)(
-    'decides a follow-up without JEV when $title',
-    async ({ entries, shouldAnswer }) => {
-      const threadId = await createGroup();
-
-      await writeConversation({ threadId, entries });
-
-      await expect(shouldReply({ threadId })).resolves.toBe(shouldAnswer);
-    },
-  );
 
   it('stays silent on an unmentioned automatic DM without JEV', async () => {
     const threadId = await createDirectMessage();

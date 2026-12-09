@@ -82,10 +82,26 @@ export class AgentConversationReaderService {
     threadId: string;
     limit: number;
   }): Promise<AgentConversationMessageText[]> {
-    const recentMessages = await this.findRecentSentMessages({
-      workspaceId,
-      threadId,
-      limit,
+    const failedTurns = await this.turnRepository.find(workspaceId, {
+      where: { threadId, status: AgentTurnStatus.FAILED },
+      select: ['id'],
+    });
+    const recentMessages = await this.messageRepository.find(workspaceId, {
+      where: {
+        threadId,
+        role: In([AgentMessageRole.USER, AgentMessageRole.ASSISTANT]),
+        status: Not(AgentMessageStatus.QUEUED),
+        ...(isNonEmptyArray(failedTurns) && {
+          turnId: Or(IsNull(), Not(In(failedTurns.map(({ id }) => id)))),
+        }),
+      },
+      select: ['id', 'role'],
+      order: {
+        processedAt: { order: 'DESC', nulls: 'NULLS FIRST' },
+        createdAt: 'DESC',
+        id: 'DESC',
+      },
+      take: limit,
     });
     const textParts = await this.messagePartRepository.find(workspaceId, {
       where: {
@@ -114,74 +130,6 @@ export class AgentConversationReaderService {
 
       return isNonEmptyString(text) ? [{ role, text }] : [];
     });
-  }
-
-  async findRecentSentMessages({
-    workspaceId,
-    threadId,
-    limit,
-    excludedMessageId,
-  }: {
-    workspaceId: string;
-    threadId: string;
-    limit: number;
-    excludedMessageId?: string;
-  }): Promise<
-    Pick<
-      AgentMessageWorkspaceEntity,
-      | 'id'
-      | 'role'
-      | 'turnId'
-      | 'senderWorkspaceMemberId'
-      | 'senderApplicationId'
-    >[]
-  > {
-    const failedTurns = await this.turnRepository.find(workspaceId, {
-      where: { threadId, status: AgentTurnStatus.FAILED },
-      select: ['id'],
-    });
-
-    return this.messageRepository.find(workspaceId, {
-      where: {
-        threadId,
-        role: In([AgentMessageRole.USER, AgentMessageRole.ASSISTANT]),
-        status: Not(AgentMessageStatus.QUEUED),
-        ...(isDefined(excludedMessageId) && { id: Not(excludedMessageId) }),
-        ...(isNonEmptyArray(failedTurns) && {
-          turnId: Or(IsNull(), Not(In(failedTurns.map(({ id }) => id)))),
-        }),
-      },
-      select: [
-        'id',
-        'role',
-        'turnId',
-        'senderWorkspaceMemberId',
-        'senderApplicationId',
-      ],
-      order: {
-        processedAt: { order: 'DESC', nulls: 'NULLS FIRST' },
-        createdAt: 'DESC',
-        id: 'DESC',
-      },
-      take: limit,
-    });
-  }
-
-  async hasVisibleText({
-    workspaceId,
-    messageId,
-  }: {
-    workspaceId: string;
-    messageId: string;
-  }): Promise<boolean> {
-    const textParts = await this.messagePartRepository.find(workspaceId, {
-      where: { messageId, type: 'text' },
-      select: ['textContent'],
-    });
-
-    return textParts.some(({ textContent }) =>
-      isNonEmptyString(textContent?.trim()),
-    );
   }
 
   async loadMessages({
