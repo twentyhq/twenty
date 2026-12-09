@@ -3982,7 +3982,7 @@ msgstr "Cho phép mời người dùng mới bằng cách chia sẻ link mời."
 #. js-lingui-id: /4L9Bi
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow this browser to show push notifications"
-msgstr ""
+msgstr "Cho phép trình duyệt này hiển thị thông báo đẩy"
 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -5296,7 +5296,7 @@ msgstr "Tự động"
 #. js-lingui-id: o3Pqrk
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Auto relies on Jev model, not available in this workspace."
-msgstr ""
+msgstr "Tự động dựa trên mô hình Jev, không khả dụng trong không gian làm việc này."
 
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
@@ -5461,7 +5461,7 @@ msgstr "Quay lại tùy chỉnh"
 #. js-lingui-id: hIZQjn
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Back to dashboard filters"
-msgstr ""
+msgstr "Quay lại bộ lọc bảng điều khiển"
 
 #. js-lingui-id: dGEega
 #: src/pages/inbox/InboxPage.tsx
@@ -5520,12 +5520,12 @@ msgstr "Bản sao lưu"
 #. js-lingui-id: puOJ0l
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Badge"
-msgstr ""
+msgstr "Huy hiệu"
 
 #. js-lingui-id: JSffYc
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Badge for {label}"
-msgstr ""
+msgstr "Huy hiệu cho {label}"
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -6630,7 +6630,7 @@ msgstr "Thay đổi nơi các nhà cung cấp AI xử lý yêu cầu và dữ li
 #. js-lingui-id: cNsIJf
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Changed"
-msgstr ""
+msgstr "Đã thay đổi"
 
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
@@ -6774,7 +6774,7 @@ msgstr "Cuộc trò chuyện"
 #. js-lingui-id: 6PmRvN
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Chats assigned to you"
-msgstr ""
+msgstr "Các cuộc trò chuyện được giao cho bạn"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -8135,7 +8135,7 @@ msgstr "Kết nối tài khoản email"
 #. js-lingui-id: jm9kp5
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Connect dashboard filter"
-msgstr ""
+msgstr "Kết nối bộ lọc bảng điều khiển"
 
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
@@ -14887,7 +14887,7 @@ msgstr "Lọc giới hạn"
 #. js-lingui-id: j4aLwW
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
 msgid "Filter name"
-msgstr ""
+msgstr "Tên bộ lọc"
 
 #. js-lingui-id: iSXrBT
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -15640,7 +15640,7 @@ msgstr "Nhận khóa Tổ chức"
 #. js-lingui-id: KM2jCC
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr ""
+msgstr "Nhận thông báo đẩy trên thiết bị này khi bạn không xem Twenty. Các lựa chọn bên dưới áp dụng cho mọi thiết bị"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -17753,12 +17753,12 @@ msgstr "JetBrains AI / Junie"
 #. js-lingui-id: UgqRSs
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 msgid "Jev API key not configured"
-msgstr ""
+msgstr "Khóa API Jev chưa được cấu hình"
 
 #. js-lingui-id: zZ9chg
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 msgid "Jev not allowed by privacy settings"
-msgstr ""
+msgstr "Jev không được cho phép theo cài đặt quyền riêng tư"
 
 #. js-lingui-id: FVzmEZ
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
@@ -19803,12 +19803,12 @@ msgstr "Các thành viên cho phép ứng dụng này truy cập không gian là
 #. js-lingui-id: c4dyAu
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 msgid "Mention @{assistantName} to get a reply"
-msgstr ""
+msgstr "Nhắc đến @{assistantName} để nhận phản hồi"
 
 #. js-lingui-id: Rj34QX
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 msgid "Mention @{assistantName} to get a reply or update {assistantName} participation behavior in settings"
-msgstr ""
+msgstr "Nhắc đến @{assistantName} để nhận phản hồi hoặc cập nhật hành vi tham gia của {assistantName} trong phần cài đặt"
 
 #. js-lingui-id: pbIEgB
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
@@ -20889,7 +20889,7 @@ msgstr "Gói tín dụng mới"
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "New dashboard filter"
-msgstr ""
+msgstr "Bộ lọc bảng điều khiển mới"
 
 #. js-lingui-id: ctNfZE
 #: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
@@ -22573,7 +22573,7 @@ msgstr "Được thông báo trong vòng 72 giờ"
 #. js-lingui-id: ygLx+D
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Notify me about"
-msgstr ""
+msgstr "Thông báo cho tôi về"
 
 #. js-lingui-id: YwzE9K
 #: src/utils/date-utils.ts
@@ -23630,7 +23630,7 @@ msgstr "Khác"
 #. js-lingui-id: 2H5Whn
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Other chats you follow"
-msgstr ""
+msgstr "Các cuộc trò chuyện khác bạn theo dõi"
 
 #. js-lingui-id: Rq/8BA
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -25110,17 +25110,17 @@ msgstr "Tím"
 #. js-lingui-id: uO9WLl
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Push"
-msgstr ""
+msgstr "Đẩy"
 
 #. js-lingui-id: n6H6v/
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Push for {label}"
-msgstr ""
+msgstr "Đẩy cho {label}"
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Push notifications show while your browser is running"
-msgstr ""
+msgstr "Thông báo đẩy hiển thị khi trình duyệt của bạn đang chạy"
 
 #. js-lingui-id: GUpZQM
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
@@ -25212,7 +25212,7 @@ msgstr "Câu hỏi đã được trả lời:"
 #. js-lingui-id: H87taI
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Questions on chats assigned to you"
-msgstr ""
+msgstr "Câu hỏi về các cuộc trò chuyện được giao cho bạn"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -26667,7 +26667,7 @@ msgstr "Đặt lại về mặc định"
 #. js-lingui-id: cdQnFM
 #: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Reset to defaults"
-msgstr ""
+msgstr "Đặt lại về mặc định"
 
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -26687,7 +26687,7 @@ msgstr "Thay đổi kích thước đầu vào"
 #. js-lingui-id: 16Ic6d
 #: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
 msgid "Resize list"
-msgstr ""
+msgstr "Thay đổi kích thước danh sách"
 
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
@@ -27820,7 +27820,7 @@ msgstr "Tìm kiếm các trường..."
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Search filters"
-msgstr ""
+msgstr "Tìm kiếm bộ lọc"
 
 #. js-lingui-id: rXrG+N
 #: src/modules/settings/accounts/components/message-folders/SettingsAccountsMessageFoldersCard.tsx
@@ -29422,7 +29422,7 @@ msgstr "Hiển thị thẻ Quyền riêng tư và áp dụng chính sách dữ l
 #. js-lingui-id: OA41b5
 #: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
 msgid "Show the sender, chat and message text in push notifications"
-msgstr ""
+msgstr "Hiển thị người gửi, cuộc trò chuyện và nội dung tin nhắn trong thông báo đẩy"
 
 #. js-lingui-id: P1iyUf
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -32051,7 +32051,7 @@ msgstr "Chu kỳ thanh toán này"
 #. js-lingui-id: W3qsam
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "This browser cannot show push notifications"
-msgstr ""
+msgstr "Trình duyệt này không thể hiển thị thông báo đẩy"
 
 #. js-lingui-id: 47wc2N
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx

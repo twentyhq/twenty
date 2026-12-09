@@ -98,7 +98,7 @@ msgstr "{action}, {0} nesnesinde devre dışı bırakıldı"
 #. js-lingui-id: RFIIO5
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "{assignerName} assigned you"
-msgstr ""
+msgstr "{assignerName} sizi atadı"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -2022,7 +2022,7 @@ msgstr "Bana Atanan"
 #. js-lingui-id: 7RNUhk
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Assigned to you"
-msgstr ""
+msgstr "Size atandı"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -7168,7 +7168,7 @@ msgstr "Pasta grafiği widget'ı \"{widgetTitle}\" için gruplama alanı gerekli
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Group by field must belong to the view object"
-msgstr ""
+msgstr "Gruplama alanı görünüm nesnesine ait olmalıdır"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -10248,7 +10248,7 @@ msgstr "Giriş gerekiyor"
 #. js-lingui-id: 1OU+O9
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Needs your input"
-msgstr ""
+msgstr "Girdinizi gerektiriyor"
 
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
@@ -18978,7 +18978,7 @@ msgstr "Widget ızgara genişliğini aşıyor"
 #. js-lingui-id: E8H/HK
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "Widget group by field must be a select field"
-msgstr ""
+msgstr "Pencere öğesini gruplama alanı bir seçim alanı olmalıdır"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19918,7 +19918,7 @@ msgstr "Bu görüşü değiştirme izniniz yok."
 #. js-lingui-id: 8xBNwo
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "You have been mentioned"
-msgstr ""
+msgstr "Sizden bahsedildi"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

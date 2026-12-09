@@ -98,7 +98,7 @@ msgstr "{action} je pro objekt {0} zakázána/zakázáno"
 #. js-lingui-id: RFIIO5
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "{assignerName} assigned you"
-msgstr ""
+msgstr "{assignerName} vám přiřadil(a)"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -2022,7 +2022,7 @@ msgstr "Přiřazeno mně"
 #. js-lingui-id: 7RNUhk
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Assigned to you"
-msgstr ""
+msgstr "Přiřazeno vám"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -7168,7 +7168,7 @@ msgstr "Pole pro seskupení je vyžadováno pro widget výsečového grafu \"{wi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Group by field must belong to the view object"
-msgstr ""
+msgstr "Pole pro seskupení musí patřit objektu zobrazení"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -10248,7 +10248,7 @@ msgstr "Vyžaduje vstup"
 #. js-lingui-id: 1OU+O9
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Needs your input"
-msgstr ""
+msgstr "Vyžaduje váš vstup"
 
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
@@ -18978,7 +18978,7 @@ msgstr "Widget přesahuje šířku mřížky"
 #. js-lingui-id: E8H/HK
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "Widget group by field must be a select field"
-msgstr ""
+msgstr "Pole pro seskupení widgetů musí být výběrové pole"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19918,7 +19918,7 @@ msgstr "Nemáte oprávnění k úpravě tohoto zobrazení."
 #. js-lingui-id: 8xBNwo
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "You have been mentioned"
-msgstr ""
+msgstr "Byli jste zmíněni"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
