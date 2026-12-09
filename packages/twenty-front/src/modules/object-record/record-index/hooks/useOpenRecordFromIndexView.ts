@@ -5,20 +5,17 @@ import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfo
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
-import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
+import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
 import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
-import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
-import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback, useContext } from 'react';
 import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
-import { getAppPath, isDefined, isWidgetViewType } from 'twenty-shared/utils';
+import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useOpenRecordFromIndexView = () => {
@@ -35,21 +32,6 @@ export const useOpenRecordFromIndexView = () => {
 
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
 
-  const currentRecordFilters = useAtomComponentStateCallbackState(
-    currentRecordFiltersComponentState,
-    recordIndexId,
-  );
-
-  const currentRecordSorts = useAtomComponentStateCallbackState(
-    currentRecordSortsComponentState,
-    recordIndexId,
-  );
-
-  const currentRecordFilterGroups = useAtomComponentStateCallbackState(
-    currentRecordFilterGroupsComponentState,
-    recordIndexId,
-  );
-
   const contextStoreCurrentPageType = useAtomComponentStateCallbackState(
     contextStoreCurrentPageTypeComponentState,
   );
@@ -60,35 +42,12 @@ export const useOpenRecordFromIndexView = () => {
 
   const openRecordFromIndexView = useCallback(
     ({ recordId }: { recordId: string }) => {
-      const parentViewFilters = store.get(currentRecordFilters);
-
-      const parentViewSorts = store.get(currentRecordSorts);
-
-      const parentViewFilterGroups = store.get(currentRecordFilterGroups);
-
-      const currentViewId = store.get(currentViewIdState);
-      const currentView = isDefined(currentViewId)
-        ? store.get(
-            viewFromViewIdFamilySelector.selectorFamily({
-              viewId: currentViewId,
-            }),
-          )
-        : undefined;
-      const isCurrentViewAnIndexViewOfObject =
-        isDefined(currentView) &&
-        currentView.objectMetadataId === objectMetadataItem.id &&
-        !isWidgetViewType(currentView.type);
-
-      const parentView = {
-        parentViewId: isCurrentViewAnIndexViewOfObject
-          ? currentView.id
-          : undefined,
-        parentViewComponentId: recordIndexId,
-        parentViewObjectNameSingular: objectNameSingular,
-        parentViewFilterGroups,
-        parentViewFilters,
-        parentViewSorts,
-      };
+      const parentView = buildRecordShowParentView({
+        store,
+        recordIndexId,
+        objectMetadataItem,
+        currentViewId: store.get(currentViewIdState),
+      });
 
       // Related lists read this from their own page's store, so set it on the destination.
       const setParentViewOn = (instanceId: string) =>
@@ -159,10 +118,7 @@ export const useOpenRecordFromIndexView = () => {
     },
     [
       currentViewIdState,
-      objectMetadataItem.id,
-      currentRecordFilters,
-      currentRecordSorts,
-      currentRecordFilterGroups,
+      objectMetadataItem,
       recordIndexId,
       objectNameSingular,
       navigate,
