@@ -174,7 +174,7 @@ describe('computeStepOutputSchema', () => {
       expect(result).toEqual({});
     });
 
-    it.each(['updated', 'deleted', 'upserted'])(
+    it.each(['updated', 'deleted', 'destroyed', 'restored', 'upserted'])(
       'should return record event output schema for %s action',
       (action) => {
         const result = computeStepOutputSchema({

@@ -3,14 +3,17 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getSplitViewPaneNavigationDestination } from '@/app/routing/split-view/utils/getSplitViewPaneNavigationDestination';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
+import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const getPaneNavigationDestination = ({
+  routeObjects,
   currentLocation,
   to,
   sourcePanePosition,
   shouldStayInPane,
 }: {
+  routeObjects: WorkspaceRouteObject[];
   currentLocation: Path | undefined;
   to: To;
   sourcePanePosition: PanePosition;
@@ -31,6 +34,7 @@ export const getPaneNavigationDestination = ({
 
   const { splitViewPath, destinationPanePosition } =
     getSplitViewPaneNavigationDestination({
+      routeObjects,
       sourcePanePosition,
       paneLocations,
       destinationLocation: resolvePath(to, sourceLocation.pathname),

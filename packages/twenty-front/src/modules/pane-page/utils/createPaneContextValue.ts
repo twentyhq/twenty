@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
+import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
@@ -14,11 +15,13 @@ import { navigateFromPane } from '@/pane-page/utils/navigateFromPane';
 
 export const createPaneContextValue = ({
   store,
+  routeObjects,
   panePosition,
   panePageId,
   parentAppNavigator,
 }: {
   store: ReturnType<typeof useStore>;
+  routeObjects: WorkspaceRouteObject[];
   panePosition: PanePosition;
   panePageId?: string;
   parentAppNavigator: AppNavigator;
@@ -46,6 +49,7 @@ export const createPaneContextValue = ({
       const firstPaneLocation = getLocationOfPane('first');
       const splitViewPath = isDefined(firstPaneLocation)
         ? buildSplitViewPathFromPaneLocations({
+            routeObjects,
             firstPaneLocation,
             secondPaneLocation: resolvePath(to),
           })
@@ -66,6 +70,7 @@ export const createPaneContextValue = ({
     openInSamePane: ({ to, options }) =>
       navigateFromPane({
         store,
+        routeObjects,
         panePosition,
         panePageId,
         navigate: parentAppNavigator.push,

@@ -4564,6 +4564,7 @@ type PieChartConfiguration {
   configurationType: WidgetConfigurationType!
   dateGranularity: ObjectRecordGroupByDateGranularity
   description: String
+  displayCategoryLabel: Boolean
   displayDataLabel: Boolean
   displayLegend: Boolean
   filter: JSON

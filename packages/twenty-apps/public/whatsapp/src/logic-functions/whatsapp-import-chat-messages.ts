@@ -17,6 +17,7 @@ import { type WhatsappImportChatMessagesJobPayload } from 'src/logic-functions/t
 import { type WhatsappLegacyImportHistoryJobPayload } from 'src/logic-functions/types/whatsapp-legacy-import-history-job-payload.type';
 import { finishWhatsappHistoryImportChat } from 'src/logic-functions/utils/finish-whatsapp-history-import-chat.util';
 import { getActiveWhatsappHistoryImportState } from 'src/logic-functions/utils/get-active-whatsapp-history-import-state.util';
+import { getNextWhatsappChatMessagesPage } from 'src/logic-functions/utils/get-next-whatsapp-chat-messages-page.util';
 import { handleWhatsappHistoryImportChatJobError } from 'src/logic-functions/utils/handle-whatsapp-history-import-chat-job-error.util';
 import { ingestWhatsappChatMessages } from 'src/logic-functions/utils/ingest-whatsapp-chat-messages.util';
 import { recordWhatsappHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-whatsapp-history-import-chat-job-failure.util';
@@ -30,7 +31,8 @@ const importChatMessagesPage = async ({
   payload: WhatsappImportChatMessagesJobPayload;
   attachmentDeadlineAtMs: number;
 }): Promise<WhatsappHistoryImportChatJobResult> => {
-  const { connectedAccountId, runId, chat, cursor, pageIndex } = payload;
+  const { connectedAccountId, runId, chat, cursor, offset, pageIndex } =
+    payload;
   const connection = await getConnection(connectedAccountId);
   const unipileAccountId = connection.externalAccountId;
   const [channel] = await listMessageChannels({ connectedAccountId });
@@ -45,6 +47,7 @@ const importChatMessagesPage = async ({
     accountId: unipileAccountId,
     chatId: chat.id,
     cursor,
+    offset,
   });
 
   const { ingestedMessageCount, importedAttachmentCount } =
@@ -60,23 +63,25 @@ const importChatMessagesPage = async ({
   const hasImportedMessages =
     (payload.hasImportedMessages ?? false) || ingestedMessageCount > 0;
 
-  const nextCursor = page.nextCursor;
+  const nextPage = getNextWhatsappChatMessagesPage({
+    page,
+    cursor,
+    offset,
+    oldestMessage: payload.oldestMessage,
+    repeatedPageCount: payload.repeatedPageCount,
+  });
 
   console.log(
-    `[whatsapp] history run ${runId} conversation ${chat.id} page ${pageIndex}: ${page.items.length} messages fetched (${page.items[0]?.timestamp ?? '-'} to ${page.items[page.items.length - 1]?.timestamp ?? '-'}), ${ingestedMessageCount} imported, ${importedAttachmentCount} attachments imported, ${isNonEmptyString(nextCursor) ? 'next cursor given' : 'no next cursor'}`,
+    `[whatsapp] history run ${runId} conversation ${chat.id} page ${pageIndex}: ${page.items.length} messages fetched (${page.items[0]?.timestamp ?? '-'} to ${page.items[page.items.length - 1]?.timestamp ?? '-'}), ${ingestedMessageCount} imported, ${importedAttachmentCount} attachments imported, ${isNonEmptyString(page.nextCursor) ? 'next cursor given' : 'no next cursor'}${isDefined(nextPage?.offset) ? `, next page at offset ${nextPage.offset}` : ''}`,
   );
 
-  if (
-    page.items.length > 0 &&
-    isNonEmptyString(nextCursor) &&
-    nextCursor !== cursor
-  ) {
+  if (isDefined(nextPage)) {
     const isScheduled = await scheduleWhatsappHistoryImportChatJob({
       job: {
         kind: 'MESSAGES',
         payload: {
           ...payload,
-          cursor: nextCursor,
+          ...nextPage,
           pageIndex: pageIndex + 1,
           hasImportedMessages,
           attempt: undefined,
