@@ -7,6 +7,7 @@ import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/us
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
 import { RECORD_BOARD_CARD_CLICK_OUTSIDE_ID } from '@/object-record/record-board/record-board-card/constants/RecordBoardCardClickOutsideId';
 import { isDraggingRecordComponentState } from '@/object-record/record-drag/states/isDraggingRecordComponentState';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
 
 import { DIALOG_BACKDROP_CLICK_OUTSIDE_ID } from '@/ui/layout/dialog/constants/DialogBackdropClickOutsideId';
@@ -15,6 +16,7 @@ import { LINK_CHIP_CLICK_OUTSIDE_ID } from '@/ui/navigation/link/constants/LinkC
 import { useListenClickOutside } from '@/ui/utilities/pointer-event/hooks/useListenClickOutside';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 export const RecordBoardClickOutsideEffect = () => {
   const { recordBoardId } = useContext(RecordBoardContext);
@@ -27,6 +29,7 @@ export const RecordBoardClickOutsideEffect = () => {
   const { unfocusBoardCard } = useFocusedRecordBoardCard(recordBoardId);
 
   const { resetRecordSelection } = useResetRecordSelection(recordBoardId);
+  const pane = useContext(PaneContext);
 
   useListenClickOutside({
     excludedClickOutsideIds: [
@@ -41,11 +44,19 @@ export const RecordBoardClickOutsideEffect = () => {
     listenerId: RECORD_BOARD_CLICK_OUTSIDE_LISTENER_ID,
     refs: [],
     callback: () => {
-      if (!isDraggingRecord) {
-        resetRecordSelection();
-        deactivateBoardCard();
-        unfocusBoardCard();
+      if (isDraggingRecord) {
+        return;
       }
+
+      if (isDefined(pane) && !pane.isFocused()) {
+        unfocusBoardCard();
+
+        return;
+      }
+
+      resetRecordSelection();
+      deactivateBoardCard();
+      unfocusBoardCard();
     },
   });
 
