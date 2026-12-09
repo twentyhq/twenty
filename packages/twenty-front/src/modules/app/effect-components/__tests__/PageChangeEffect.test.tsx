@@ -439,7 +439,7 @@ describe('PageChangeEffect', () => {
     });
   });
 
-  it('should move the list hotkeys to the pane that takes focus', async () => {
+  it('should keep the list hotkeys on the focused pane page', async () => {
     const panePageIds = {
       first: 'people-page-id',
       second: 'people-page-id-in-second-pane',
@@ -478,6 +478,22 @@ describe('PageChangeEffect', () => {
     await waitFor(() => {
       expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
         `${PageFocusId.RecordIndex}-${panePageIds.second}`,
+      );
+    });
+
+    act(() =>
+      setPanePagePointers({
+        store: jotaiStore,
+        panePageIds: {
+          first: panePageIds.first,
+          second: 'page-id-restored-by-a-history-jump',
+        },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        `${PageFocusId.RecordIndex}-page-id-restored-by-a-history-jump`,
       );
     });
 
