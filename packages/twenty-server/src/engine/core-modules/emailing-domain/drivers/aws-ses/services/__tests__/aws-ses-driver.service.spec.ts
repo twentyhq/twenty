@@ -70,6 +70,13 @@ describe('AwsSesDriver.retryVerification', () => {
 
     await driver.retryVerification(input);
 
+    expect(resolveCname).toHaveBeenCalledTimes(tokens.length);
+    tokens.forEach((token, index) => {
+      expect(resolveCname).toHaveBeenNthCalledWith(
+        index + 1,
+        `${token}._domainkey.${input.domain}`,
+      );
+    });
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][0]).toBeInstanceOf(GetEmailIdentityCommand);
     expect(send.mock.calls[0][0].input).toEqual({
@@ -93,6 +100,15 @@ describe('AwsSesDriver.retryVerification', () => {
 
     await driver.retryVerification(input);
 
+    expect(resolveCname).toHaveBeenCalledTimes(2);
+    expect(resolveCname).toHaveBeenNthCalledWith(
+      1,
+      'first-token._domainkey.example.com',
+    );
+    expect(resolveCname).toHaveBeenNthCalledWith(
+      2,
+      'second-token._domainkey.example.com',
+    );
     expect(getLegacyClient).not.toHaveBeenCalled();
   });
 

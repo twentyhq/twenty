@@ -26,6 +26,15 @@ describe('areCnameRecordsPublished', () => {
       .mockResolvedValueOnce(['second.dkim.amazonses.com']);
 
     expect(await areCnameRecordsPublished(cnameRecords)).toBe(true);
+    expect(resolveCname).toHaveBeenCalledTimes(2);
+    expect(resolveCname).toHaveBeenNthCalledWith(
+      1,
+      'first._domainkey.example.com',
+    );
+    expect(resolveCname).toHaveBeenNthCalledWith(
+      2,
+      'second._domainkey.example.com',
+    );
   });
 
   it('should reject a record that points to another target', async () => {
@@ -35,6 +44,15 @@ describe('areCnameRecordsPublished', () => {
       .mockResolvedValueOnce(['elsewhere.example.net']);
 
     expect(await areCnameRecordsPublished(cnameRecords)).toBe(false);
+    expect(resolveCname).toHaveBeenCalledTimes(2);
+    expect(resolveCname).toHaveBeenNthCalledWith(
+      1,
+      'first._domainkey.example.com',
+    );
+    expect(resolveCname).toHaveBeenNthCalledWith(
+      2,
+      'second._domainkey.example.com',
+    );
   });
 
   it('should reject a record missing from DNS', async () => {
@@ -45,5 +63,7 @@ describe('areCnameRecordsPublished', () => {
       );
 
     expect(await areCnameRecordsPublished(cnameRecords)).toBe(false);
+    expect(resolveCname).toHaveBeenCalledTimes(1);
+    expect(resolveCname).toHaveBeenCalledWith('first._domainkey.example.com');
   });
 });
