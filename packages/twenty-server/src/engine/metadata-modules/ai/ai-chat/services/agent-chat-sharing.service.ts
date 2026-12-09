@@ -861,7 +861,7 @@ export class AgentChatSharingService {
       await this.threadAccessService.recomputeThreadsAccess({
         workspaceId,
         threadIds,
-        participantIds,
+        participantIds: [],
         transactionScope,
       });
 
