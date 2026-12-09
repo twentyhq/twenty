@@ -1,4 +1,4 @@
-import { ChartPaletteColorSample } from '@/side-panel/pages/page-layout/components/dropdown-content/ChartPaletteColorSample';
+import { MulticolorSample } from '@/side-panel/pages/page-layout/components/dropdown-content/MulticolorSample';
 import { parseGraphColor } from '@/page-layout/widgets/graph/utils/parseGraphColor';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
@@ -54,7 +54,7 @@ export const ChartColorSelectionDropdownContent = () => {
         updateCurrentWidgetConfig({ configToUpdate: { color } })
       }
       pinnedOptionLabel={t`Default palette`}
-      pinnedOptionStartIcon={<ChartPaletteColorSample />}
+      pinnedOptionStartIcon={<MulticolorSample />}
       isPinnedOptionSelected={currentColor === 'auto'}
       onSelectPinnedOption={() =>
         updateCurrentWidgetConfig({ configToUpdate: { color: 'auto' } })
