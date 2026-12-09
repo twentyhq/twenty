@@ -1,9 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { IconCheck, IconInfoCircle } from 'twenty-ui/icon';
+import { IconInfoCircle } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
-
-import { type SettingsFormAiFieldUpdateOutcome } from '@/settings-form-ai/types/SettingsFormAiFieldUpdateOutcome';
 
 const StyledFieldUpdate = styled.div`
   align-items: center;
@@ -14,25 +12,19 @@ const StyledFieldUpdate = styled.div`
 `;
 
 type SettingsFormAiFieldUpdateProps = {
-  fieldUpdate: Pick<SettingsFormAiFieldUpdateOutcome, 'label' | 'status'>;
+  label: string;
 };
 
 export const SettingsFormAiFieldUpdate = ({
-  fieldUpdate: { label, status },
+  label,
 }: SettingsFormAiFieldUpdateProps) => {
   const { t } = useLingui();
   const theme = useTheme();
 
   return (
     <StyledFieldUpdate>
-      {status === 'APPLIED' ? (
-        <IconCheck size={theme.icon.size.sm} />
-      ) : (
-        <IconInfoCircle size={theme.icon.size.sm} />
-      )}
-      {status === 'APPLIED'
-        ? t`Updated ${label}`
-        : t`Kept your edit to ${label}`}
+      <IconInfoCircle size={theme.icon.size.sm} />
+      {t`Kept your edit to ${label}`}
     </StyledFieldUpdate>
   );
 };

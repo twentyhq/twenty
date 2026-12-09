@@ -83,7 +83,6 @@ export const useSettingsFormAi = () => {
     };
 
     store.set(activeRunAtom, run);
-    setReply(null);
 
     try {
       const { data } = await apolloClient.mutate({
@@ -191,6 +190,5 @@ export const useSettingsFormAi = () => {
     isRunning,
     sendMessage,
     stop,
-    dismissReply: () => setReply(null),
   };
 };
