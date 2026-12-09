@@ -50,7 +50,6 @@ import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/l
 import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/allowed-outbound-hosts-env-variable-name.constant';
 import { ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/engine-injected-secret-env-variable-names.constant';
 import { buildAllowedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-allowed-outbound-hosts.util';
-import { getProxiedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-proxied-outbound-hosts.util';
 import { buildLogicFunctionErrorLogLine } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-error-log-line.util';
 import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-execution-usage.util';
 import { buildLogicFunctionRunMetricEvent } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-run-metric-event.util';
@@ -459,13 +458,13 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        proxiedOutboundHosts: getProxiedOutboundHosts({
-          isEgressProxyEnabled:
-            featureFlagsMap[
-              FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
-            ] === true,
-          allowedOutboundHosts,
-        }),
+        // Apps that declare no hosts may reach any host, so the proxy would only restrict them.
+        proxiedOutboundHosts:
+          featureFlagsMap[
+            FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
+          ] === true && isDefined(allowedOutboundHosts)
+            ? allowedOutboundHosts
+            : undefined,
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();
