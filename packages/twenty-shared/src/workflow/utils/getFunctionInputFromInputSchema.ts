@@ -2,6 +2,7 @@ import { type InputSchema, type FunctionInput } from '@/workflow';
 import { type InputJsonSchema } from '@/logic-function';
 import { isRecordObjectSchema } from '@/logic-function/is-record-object-schema';
 import { isDefined } from '@/utils';
+import { compareInputSchemaPropertyEntriesByPosition } from '@/workflow/utils/compareInputSchemaPropertyEntriesByPosition';
 
 export const getFunctionInputFromInputSchema = (
   inputSchema: InputSchema | InputJsonSchema[],
@@ -23,9 +24,11 @@ export const getFunctionInputFromInputSchema = (
     } else if (param.type === 'object') {
       const result: FunctionInput = {};
       if (isDefined(param.properties)) {
-        Object.entries(param.properties).forEach(([key, val]) => {
-          result[key] = getFunctionInputFromInputSchema([val])[0];
-        });
+        Object.entries(param.properties)
+          .sort(compareInputSchemaPropertyEntriesByPosition)
+          .forEach(([key, val]) => {
+            result[key] = getFunctionInputFromInputSchema([val])[0];
+          });
       }
       return result;
     } else if (param.type === 'array' && isDefined(param.items)) {
