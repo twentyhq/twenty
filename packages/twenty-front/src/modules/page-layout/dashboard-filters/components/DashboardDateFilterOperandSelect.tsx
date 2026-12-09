@@ -4,6 +4,8 @@ import { useTimeZoneAbbreviationForNowInUserTimeZone } from '@/object-record/rec
 import { DASHBOARD_DATE_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardDateFilterOperands';
 import { useDashboardFilterOverridesState } from '@/page-layout/dashboard-filters/hooks/useDashboardFilterOverridesState';
 import { getDashboardDateFilterValueForOperand } from '@/page-layout/dashboard-filters/utils/getDashboardDateFilterValueForOperand';
+import { getDashboardFilterOverridesWithValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterOverridesWithValue';
+import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { DropdownMenuInnerSelect } from '@/ui/layout/dropdown/components/DropdownMenuInnerSelect';
 import { useLingui } from '@lingui/react/macro';
@@ -22,6 +24,7 @@ export const DashboardDateFilterOperandSelect = ({
   const { userTimezone, isSystemTimezone } = useUserTimezone();
   const { userTimeZoneAbbreviation } =
     useTimeZoneAbbreviationForNowInUserTimeZone();
+  const { currentPageLayout } = useCurrentPageLayoutOrThrow();
   const [, setDashboardFilterOverrides] = useDashboardFilterOverridesState();
 
   const options: SelectOption[] = DASHBOARD_DATE_FILTER_OPERANDS.map(
@@ -47,14 +50,20 @@ export const DashboardDateFilterOperandSelect = ({
       return;
     }
 
-    setDashboardFilterOverrides((overrides) => ({
-      ...overrides,
-      [dateFilter.id]: getDashboardDateFilterValueForOperand({
-        operand,
-        value: dateFilter.defaultValue?.value,
-        timeZone: userTimezone,
+    setDashboardFilterOverrides((overrides) =>
+      getDashboardFilterOverridesWithValue({
+        overrides,
+        filterId: dateFilter.id,
+        value: getDashboardDateFilterValueForOperand({
+          operand,
+          value: dateFilter.defaultValue?.value,
+          timeZone: userTimezone,
+        }),
+        savedValue: currentPageLayout.filters?.find(
+          ({ id }) => id === dateFilter.id,
+        )?.defaultValue,
       }),
-    }));
+    );
   };
 
   return (
