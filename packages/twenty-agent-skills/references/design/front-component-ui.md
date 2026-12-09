@@ -102,6 +102,20 @@ Give inputs visible labels with `Field.Label` and associate help and errors thro
 
 Preserve keyboard navigation, focus handling, and accessible names when composing triggers. Prefer the library's interaction behavior over hand-written clickable containers.
 
+## Rules From Screen Reviews
+
+Each rule below comes from a problem seen on a real app screen.
+
+- Left-align the page. Never center its content.
+- Do not set a page width. Fill the container Twenty gives you.
+- Do not hardcode fixed column widths.
+- No hard-coded pixel value. Sizes and spacing come from tokens or from the piece.
+- Use a Twenty UI component before assembling primitives. If none exists, assemble the primitives as they are and report the missing component.
+- A field label is a `Field.Label`, not a `Text`.
+- Never put a `style` on a Twenty UI piece, not even on its wrapper. Its props are its only settings.
+- A save status speaks only when something changes. No permanent "autosave" label.
+- Show a field's error on the field, once. A toast alone is not enough.
+
 ## Quick Checks
 
 Before handing off to the runtime verification in `../develop-app/front-components.md`, check:
