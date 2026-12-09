@@ -29,11 +29,12 @@ const StyledSlots = styled.div`
 `;
 
 const StyledHeader = styled.div`
-  align-items: baseline;
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
   justify-content: space-between;
+  min-height: ${themeCssVariables.spacing[8]};
   padding: 0 ${themeCssVariables.spacing[1]};
 `;
 
