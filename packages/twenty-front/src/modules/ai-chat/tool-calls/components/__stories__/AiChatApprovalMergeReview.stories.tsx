@@ -370,9 +370,16 @@ export const Narrow: Story = {
     await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
     await expect(canvas.getByRole('button', { name: 'Merge' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Skip' })).toBeVisible();
-    await userEvent.click(canvas.getByRole('tab', { name: 'Settings' }));
+    await userEvent.click(canvas.getByRole('button', { name: /More/ }));
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole('button', {
+        name: 'Settings',
+      }),
+    );
     await expect(
-      canvas.getByRole('button', { name: 'First record holds priority' }),
+      await canvas.findByRole('button', {
+        name: 'First record holds priority',
+      }),
     ).toBeVisible();
   },
 };
