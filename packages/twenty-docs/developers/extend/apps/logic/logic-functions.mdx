@@ -964,6 +964,8 @@ export default defineLogicFunction({
 
 Once the app is installed, **Enrich Company** appears in the workflow builder's action picker. The builder renders `companyName` and `domain` as input fields (each able to pull values from previous steps), and downstream steps can reference the step's `taskId` and `enriched` outputs.
 
+An empty text input reads **Enter value**. To show an example of what to type instead, set `placeholder` on the property: `{ type: 'string', label: 'Domain', placeholder: 'e.g. twenty.com' }`. Only the text input reads the placeholder; dropdowns, numbers and the other kinds do not.
+
 ##### Loading select options from a logic function
 
 A string input with an `enum` renders as a select with fixed options. When the options are only known at runtime (the channels of a chat workspace, the pipelines of an external tool), set `optionsLogicFunctionUniversalIdentifier` instead: the builder runs that logic function when the step is opened and lists what it returns.

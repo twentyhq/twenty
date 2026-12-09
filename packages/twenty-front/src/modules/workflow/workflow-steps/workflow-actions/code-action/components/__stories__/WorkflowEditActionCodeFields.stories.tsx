@@ -74,6 +74,39 @@ export const EnumArrayWithUnknownValue: Story = {
   },
 };
 
+export const TextInputWithPlaceholder: Story = {
+  args: {
+    functionInput: { recipient: '', note: '' },
+    inputSchema: [
+      {
+        type: 'object',
+        properties: {
+          recipient: {
+            type: 'string',
+            label: 'Recipient',
+            placeholder: 'e.g. john-ternus',
+          },
+          note: { type: 'string', label: 'Note' },
+        },
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Recipient');
+
+    // The editor draws its placeholder from this attribute, so no text node holds it
+    await waitFor(() => {
+      const placeholders = Array.from(
+        canvasElement.querySelectorAll('[data-placeholder]'),
+      ).map((element) => element.getAttribute('data-placeholder'));
+
+      expect(placeholders).toEqual(['e.g. john-ternus', 'Enter value']);
+    });
+  },
+};
+
 export const DynamicEnumWithSingleOption: Story = {
   args: {
     functionInput: { channelId: null },

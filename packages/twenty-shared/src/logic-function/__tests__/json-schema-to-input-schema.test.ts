@@ -109,6 +109,22 @@ describe('jsonSchemaToInputSchema', () => {
     expect(result[0]?.properties?.other).toEqual({ type: 'string' });
   });
 
+  it('preserves a non-empty placeholder', () => {
+    const result = jsonSchemaToInputSchema({
+      type: 'object',
+      properties: {
+        profile: { type: 'string', placeholder: 'e.g. john-ternus' },
+        empty: { type: 'string', placeholder: '' },
+      },
+    });
+
+    expect(result[0]?.properties?.profile).toEqual({
+      type: 'string',
+      placeholder: 'e.g. john-ternus',
+    });
+    expect(result[0]?.properties?.empty).toEqual({ type: 'string' });
+  });
+
   it('preserves label on top-level and nested properties', () => {
     const result = jsonSchemaToInputSchema({
       type: 'object',

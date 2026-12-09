@@ -95,7 +95,7 @@ describe('buildToolInputJsonSchema', () => {
               objectUniversalIdentifier: 'person-universal-identifier',
             },
           },
-          note: { type: 'string', multiline: true },
+          note: { type: 'string', multiline: true, placeholder: 'A note' },
           kind: { type: 'string', enum: ['a', 'b'] },
           channel: {
             type: 'string',

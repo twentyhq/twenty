@@ -52,6 +52,7 @@ export const buildToolInputJsonSchema = (
       _optionsLogicFunctionUniversalIdentifier,
     multiline: _multiline,
     label: _label,
+    placeholder: _placeholder,
     items,
     properties,
     additionalProperties,

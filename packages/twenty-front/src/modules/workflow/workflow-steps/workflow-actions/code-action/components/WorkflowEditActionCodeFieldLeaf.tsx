@@ -214,7 +214,11 @@ export const WorkflowEditActionCodeFieldLeaf = ({
   return (
     <FormTextFieldInput
       label={label}
-      placeholder={t`Enter value`}
+      placeholder={
+        isNonEmptyString(schemaProperty?.placeholder)
+          ? schemaProperty.placeholder
+          : t`Enter value`
+      }
       defaultValue={isDefined(inputValue) ? `${inputValue}` : ''}
       readonly={readonly}
       onChange={onChange}

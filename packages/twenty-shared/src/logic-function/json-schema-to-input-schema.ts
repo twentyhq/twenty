@@ -61,6 +61,10 @@ const convertProperty = (jsonSchema: InputJsonSchema): InputSchemaProperty => {
     property.label = jsonSchema.label;
   }
 
+  if (isNonEmptyString(jsonSchema.placeholder)) {
+    property.placeholder = jsonSchema.placeholder;
+  }
+
   if (isNonEmptyString(jsonSchema.objectUniversalIdentifier)) {
     property.objectUniversalIdentifier = jsonSchema.objectUniversalIdentifier;
   }

@@ -20,6 +20,7 @@ export type InputJsonSchema = {
   maximum?: number;
   multiline?: boolean;
   label?: string;
+  placeholder?: string;
   objectUniversalIdentifier?: string;
   optionsLogicFunctionUniversalIdentifier?: string;
 };
