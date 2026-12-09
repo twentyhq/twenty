@@ -844,6 +844,7 @@ describe('View tools', () => {
           mainGroupByFieldName: 'stage',
         });
 
+        expect(viewService.updateOne).toHaveBeenCalledTimes(1);
         expect(viewService.updateOne).toHaveBeenCalledWith(
           expect.objectContaining({
             updateViewInput: expect.objectContaining({
@@ -1162,6 +1163,9 @@ describe('View tools', () => {
           mainGroupByFieldName: 'stage',
         });
 
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledTimes(1);
         expect(
           completeViewUpsertService.upsertCompleteView,
         ).toHaveBeenCalledWith(
