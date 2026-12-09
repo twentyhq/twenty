@@ -12,6 +12,7 @@ type WorkflowCodeFieldsLeafKind =
   | 'boolean'
   | 'enum'
   | 'enum-array'
+  | 'files'
   | 'number'
   | 'record'
   | 'record-array'
@@ -51,6 +52,8 @@ export const getWorkflowCodeFieldsLeafKind = (
   }
 
   switch (property.type) {
+    case FieldMetadataType.FILES:
+      return 'files';
     case 'boolean':
     case FieldMetadataType.BOOLEAN:
       return 'boolean';

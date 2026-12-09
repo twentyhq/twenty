@@ -4,6 +4,7 @@ import { WorkflowEditActionCodeFields } from '@/workflow/workflow-steps/workflow
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { WorkflowStepDecorator } from '~/testing/decorators/WorkflowStepDecorator';
@@ -272,5 +273,44 @@ export const DynamicEnumKeepsStoredValueOverDefaultOption: Story = {
 
     expect(await canvas.findByText('Sales')).toBeVisible();
     expect(args.onInputChange).not.toHaveBeenCalled();
+  },
+};
+
+export const FilesInput: Story = {
+  args: {
+    functionInput: {
+      attachments: [
+        {
+          id: '20202020-6a1b-4c8e-9a54-0d6f2f6c1a11',
+          name: 'Contract.pdf',
+          size: 1024,
+          type: 'application/pdf',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+        '{{trigger.record.files}}',
+      ],
+    },
+    inputSchema: [
+      {
+        type: 'object',
+        properties: {
+          attachments: { type: FieldMetadataType.FILES, label: 'Attachments' },
+        },
+      },
+    ],
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Attachments')).toBeVisible();
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Remove Contract.pdf' }),
+    );
+
+    expect(args.onInputChange).toHaveBeenLastCalledWith(
+      ['{{trigger.record.files}}'],
+      ['attachments'],
+    );
   },
 };

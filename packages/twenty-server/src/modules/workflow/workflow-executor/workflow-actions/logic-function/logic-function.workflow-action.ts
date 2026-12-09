@@ -17,6 +17,7 @@ import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { isWorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/guards/is-workflow-logic-function-action.guard';
+import { LogicFunctionActionFileInputService } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/services/logic-function-action-file-input.service';
 import { WorkflowLogicFunctionActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-input.type';
 
 @Injectable()
@@ -25,6 +26,7 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly logicFunctionActionFileInputService: LogicFunctionActionFileInputService,
   ) {}
 
   async execute({
@@ -90,10 +92,17 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       },
     );
 
+    const logicFunctionInput =
+      await this.logicFunctionActionFileInputService.resolveFilesInputsOrThrow({
+        inputSchema: logicFunction.workflowActionTriggerSettings.inputSchema,
+        logicFunctionInput: workflowActionInput.logicFunctionInput ?? {},
+        workspaceId,
+      });
+
     const result = await this.logicFunctionExecutorService.execute({
       logicFunctionId: workflowActionInput.logicFunctionId,
       workspaceId,
-      payload: workflowActionInput.logicFunctionInput,
+      payload: logicFunctionInput,
       ...getUserFromAuthContext(authContext),
     });
 

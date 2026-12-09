@@ -46,6 +46,9 @@ describe('getWorkflowCodeFieldsLeafKind', () => {
         },
       }),
     ).toBe('enum-array');
+    expect(
+      getWorkflowCodeFieldsLeafKind({ type: FieldMetadataType.FILES }),
+    ).toBe('files');
     expect(getWorkflowCodeFieldsLeafKind(undefined)).toBe('text');
   });
 
