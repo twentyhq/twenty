@@ -78,6 +78,7 @@ export const SettingsFormAiPanel = ({
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
   const [draft, setDraft] = useState('');
   const [isMinimized, setIsMinimized] = useState(false);
+  const [runningPrompt, setRunningPrompt] = useState('');
   const theme = useTheme();
 
   const isExpanded =
@@ -101,6 +102,16 @@ export const SettingsFormAiPanel = ({
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setHasFocusWithin(false);
     }
+  };
+
+  const send = (text: string) => {
+    setRunningPrompt(text.trim());
+    sendMessage(text);
+  };
+
+  const stopRun = () => {
+    setDraft(runningPrompt);
+    stop();
   };
 
   const minimize = () => {
@@ -162,8 +173,9 @@ export const SettingsFormAiPanel = ({
             isFollowUp={shouldShowReply}
             examplePrompt={integration.examplePrompt}
             onTextChange={setDraft}
-            onSend={sendMessage}
-            onStop={stop}
+            runningPrompt={runningPrompt}
+            onSend={send}
+            onStop={stopRun}
           />
         </StyledCard>
       </StyledAnchor>

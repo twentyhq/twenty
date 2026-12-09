@@ -5,6 +5,7 @@ import { type KeyboardEvent, useRef, useState } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
+import { ShimmeringText } from '@/ai-chat/components/ShimmeringText';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { SettingsFormAiSendButton } from '@/settings-form-ai/components/SettingsFormAiSendButton';
 
@@ -91,6 +92,20 @@ const StyledTextarea = styled.textarea<{ isExpanded: boolean }>`
   }
 `;
 
+const StyledRunningPrompt = styled(ShimmeringText)`
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  font-size: ${themeCssVariables.font.size.md};
+  left: ${themeCssVariables.spacing[3]};
+  line-height: ${themeCssVariables.spacing[4]};
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  right: ${themeCssVariables.spacing[2]};
+  top: ${themeCssVariables.spacing[2]};
+`;
+
 const StyledActions = styled.div`
   align-items: center;
   bottom: ${COMPOSER_INSET};
@@ -105,6 +120,7 @@ type SettingsFormAiComposerProps = {
   isRunning: boolean;
   isFollowUp: boolean;
   examplePrompt: string;
+  runningPrompt: string;
   onTextChange: (text: string) => void;
   onSend: (text: string) => void;
   onStop: () => void;
@@ -116,6 +132,7 @@ export const SettingsFormAiComposer = ({
   isRunning,
   isFollowUp,
   examplePrompt,
+  runningPrompt,
   onTextChange,
   onSend,
   onStop,
@@ -126,8 +143,14 @@ export const SettingsFormAiComposer = ({
   const [isHovered, setIsHovered] = useState(false);
 
   const hasText = isNonEmptyString(text.trim());
+  const shouldShowRunningPrompt =
+    isRunning && isExpanded && isNonEmptyString(runningPrompt);
 
   const getPlaceholder = () => {
+    if (shouldShowRunningPrompt) {
+      return '';
+    }
+
     if (!isExpanded) {
       return t`Ask ${displayName} to fill this form...`;
     }
@@ -210,6 +233,9 @@ export const SettingsFormAiComposer = ({
         onChange={(event) => onTextChange(event.target.value)}
         onKeyDown={handleKeyDown}
       />
+      {shouldShowRunningPrompt && (
+        <StyledRunningPrompt>{runningPrompt}</StyledRunningPrompt>
+      )}
       <StyledActions onClick={(event) => event.stopPropagation()}>
         <SettingsFormAiSendButton
           isRunning={isRunning}

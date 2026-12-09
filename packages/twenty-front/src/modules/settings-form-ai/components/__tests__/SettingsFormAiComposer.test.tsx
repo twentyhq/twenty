@@ -8,6 +8,7 @@ import { SettingsFormAiComposer } from '@/settings-form-ai/components/SettingsFo
 
 type ComposerHarnessProps = {
   isRunning?: boolean;
+  runningPrompt?: string;
   isFollowUp?: boolean;
   onSend?: (text: string) => void;
   onStop?: () => void;
@@ -15,6 +16,7 @@ type ComposerHarnessProps = {
 
 const ComposerHarness = ({
   isRunning = false,
+  runningPrompt = '',
   isFollowUp = false,
   onSend = jest.fn(),
   onStop = jest.fn(),
@@ -29,6 +31,7 @@ const ComposerHarness = ({
         isRunning={isRunning}
         isFollowUp={isFollowUp}
         examplePrompt="e.g. Every company needs a name"
+        runningPrompt={runningPrompt}
         onTextChange={setText}
         onSend={onSend}
         onStop={onStop}
@@ -95,6 +98,13 @@ describe('SettingsFormAiComposer', () => {
       'placeholder',
       'e.g. Every company needs a name',
     );
+  });
+
+  it('keeps the sent request visible while the assistant works', () => {
+    render(<ComposerHarness isRunning runningPrompt="Require a domain name" />);
+
+    expect(screen.getByText('Require a domain name')).toBeInTheDocument();
+    expect(getField()).toHaveAttribute('placeholder', '');
   });
 
   it('invites a follow-up once there is a reply', () => {
