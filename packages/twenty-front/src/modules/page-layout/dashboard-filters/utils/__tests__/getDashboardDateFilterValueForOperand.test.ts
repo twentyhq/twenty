@@ -5,7 +5,7 @@ const timeZone = 'Asia/Kolkata';
 
 describe('getDashboardDateFilterValueForOperand', () => {
   beforeEach(() => {
-    jest.useFakeTimers().setSystemTime(new Date('2026-12-09T10:00:00Z'));
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-09T20:00:00Z'));
   });
 
   afterEach(() => {
@@ -22,14 +22,14 @@ describe('getDashboardDateFilterValueForOperand', () => {
     ).toEqual({ operand: ViewFilterOperand.IS_IN_PAST, value: '' });
   });
 
-  it('should start from today when there was no date', () => {
+  it('should start from today in the viewer time zone when there was no date', () => {
     expect(
       getDashboardDateFilterValueForOperand({
         operand: ViewFilterOperand.IS_BEFORE,
         value: '',
         timeZone,
       }),
-    ).toEqual({ operand: ViewFilterOperand.IS_BEFORE, value: '2026-12-09' });
+    ).toEqual({ operand: ViewFilterOperand.IS_BEFORE, value: '2026-12-10' });
   });
 
   it('should turn a day into a one day range', () => {
@@ -53,6 +53,29 @@ describe('getDashboardDateFilterValueForOperand', () => {
         timeZone,
       }),
     ).toEqual({ operand: ViewFilterOperand.IS, value: '2026-12-01' });
+  });
+
+  it('should keep the start of a range when switching to before', () => {
+    expect(
+      getDashboardDateFilterValueForOperand({
+        operand: ViewFilterOperand.IS_BEFORE,
+        value: JSON.stringify({ start: '2026-12-01', end: '2026-12-31' }),
+        timeZone,
+      }),
+    ).toEqual({ operand: ViewFilterOperand.IS_BEFORE, value: '2026-12-01' });
+  });
+
+  it('should turn a time into a range of its day in the viewer time zone', () => {
+    expect(
+      getDashboardDateFilterValueForOperand({
+        operand: ViewFilterOperand.IS_BETWEEN,
+        value: '2026-12-30T18:30:00Z',
+        timeZone,
+      }),
+    ).toEqual({
+      operand: ViewFilterOperand.IS_BETWEEN,
+      value: JSON.stringify({ start: '2026-12-31', end: '2026-12-31' }),
+    });
   });
 
   it('should keep a time between before and after', () => {

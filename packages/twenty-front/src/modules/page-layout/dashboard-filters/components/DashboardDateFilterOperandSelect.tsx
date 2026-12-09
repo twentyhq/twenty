@@ -4,7 +4,6 @@ import { useTimeZoneAbbreviationForNowInUserTimeZone } from '@/object-record/rec
 import { DASHBOARD_DATE_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardDateFilterOperands';
 import { useDashboardFilterOverridesState } from '@/page-layout/dashboard-filters/hooks/useDashboardFilterOverridesState';
 import { getDashboardDateFilterValueForOperand } from '@/page-layout/dashboard-filters/utils/getDashboardDateFilterValueForOperand';
-import { getDashboardFilterOverridesWithValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterOverridesWithValue';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { DropdownMenuInnerSelect } from '@/ui/layout/dropdown/components/DropdownMenuInnerSelect';
@@ -50,20 +49,21 @@ export const DashboardDateFilterOperandSelect = ({
       return;
     }
 
-    setDashboardFilterOverrides((overrides) =>
-      getDashboardFilterOverridesWithValue({
-        overrides,
-        filterId: dateFilter.id,
-        value: getDashboardDateFilterValueForOperand({
-          operand,
-          value: dateFilter.defaultValue?.value,
-          timeZone: userTimezone,
-        }),
-        savedValue: currentPageLayout.filters?.find(
-          ({ id }) => id === dateFilter.id,
-        )?.defaultValue,
-      }),
-    );
+    const savedOperand = currentPageLayout.filters?.find(
+      ({ id }) => id === dateFilter.id,
+    )?.defaultValue?.operand;
+
+    setDashboardFilterOverrides((overrides) => ({
+      ...overrides,
+      [dateFilter.id]:
+        operand === savedOperand
+          ? undefined
+          : getDashboardDateFilterValueForOperand({
+              operand,
+              value: dateFilter.defaultValue?.value,
+              timeZone: userTimezone,
+            }),
+    }));
   };
 
   return (

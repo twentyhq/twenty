@@ -7,6 +7,4 @@ export const dashboardFilterOverridesFamilyState = createAtomFamilyState<
 >({
   key: 'dashboardFilterOverridesFamilyState',
   defaultValue: {},
-  useLocalStorage: true,
-  localStorageOptions: { getOnInit: true },
 });

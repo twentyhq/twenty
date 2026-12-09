@@ -10,7 +10,7 @@ import {
 import { type PageLayout } from '@/page-layout/types/PageLayout';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   PageLayoutFilterType,
@@ -151,6 +151,49 @@ export const ViewerPicksAnotherOperandThenResets: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
 
     await canvas.findByText(': Past');
+    expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
+  },
+};
+
+export const ViewerGoesBackToTheSavedOperand: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      {
+        ...pageLayout,
+        filters: pageLayout.filters?.map(
+          (filter): NonNullable<PageLayout['filters']>[number] => ({
+            ...filter,
+            defaultValue: {
+              __typename: 'PageLayoutFilterDefaultValue',
+              operand: ViewFilterOperand.IS,
+              value: '2020-01-15',
+            },
+          }),
+        ),
+      },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const savedValueLabel = (await canvas.findByText(/^: /)).textContent ?? '';
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(await body.findByText('Is'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Is today' }),
+    );
+
+    await canvas.findByText(': Today');
+    await userEvent.click(await body.findByText('Is today'));
+    await userEvent.click(await body.findByRole('option', { name: 'Is' }));
+
+    await waitFor(() =>
+      expect(canvas.getByText(/^: /).textContent).toBe(savedValueLabel),
+    );
     expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
   },
 };
