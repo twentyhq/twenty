@@ -1,9 +1,10 @@
-import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
+import { isArray, isNonEmptyString } from '@sniptt/guards';
 import { APPLICATION_FILE_UPLOAD_BATCH_SIZE } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
 import { UPLOAD_FILE_FOLDER_BY_ARTIFACT_ROLE } from '@/app/deployment/constants/upload-file-folder-by-artifact-role.constant';
+import { isFieldUnsupportedByServer } from '@/app/deployment/is-field-unsupported-by-server';
 import { putUploadFile } from '@/app/deployment/put-upload-file';
 import { readSnapshotFile } from '@/app/deployment/read-snapshot-file';
 import { type AppUploadProgress } from '@/app/deployment/types/app-upload-progress.type';
@@ -74,26 +75,6 @@ const readUploadErrors = ({
         : 'The server refused this file.',
     };
   });
-};
-
-const isChecksumSkipUnsupportedByServer = (error: unknown) => {
-  if (!(error instanceof CliError) || error.code !== 'GRAPHQL_ERROR') {
-    return false;
-  }
-
-  const errors = error.details?.errors;
-
-  return (
-    isArray(errors) &&
-    errors.some(
-      (entry: unknown) =>
-        isPlainObject(entry) &&
-        isString(entry.message) &&
-        entry.message.startsWith(
-          'Cannot query field "unchangedFiles" on type "CreateApplicationFileUploadsResult".',
-        ),
-    )
-  );
 };
 
 const readUnchangedPaths = (value: unknown) => {
@@ -198,7 +179,12 @@ const requestUploadTargets = async ({
       },
     })
     .catch((error: unknown) => {
-      if (shouldSendChecksums && isChecksumSkipUnsupportedByServer(error)) {
+      if (shouldSendChecksums &&
+        isFieldUnsupportedByServer({
+          error,
+          fieldName: 'unchangedFiles',
+          typeName: 'CreateApplicationFileUploadsResult',
+        })) {
         return undefined;
       }
 
