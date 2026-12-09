@@ -14,7 +14,6 @@ export type SettingsDataModelRelationFieldPreviewSubWidgetProps = {
   >;
   objectNameSingulars: string[];
   fieldPreviewTargetObjectNameSingular: string;
-  shrink?: boolean;
   withFieldLabel?: boolean;
   className?: string;
   pluralizeLabel?: boolean;
@@ -31,7 +30,6 @@ export const SettingsDataModelRelationFieldPreviewSubWidget = ({
   fieldMetadataItem,
   objectNameSingulars,
   fieldPreviewTargetObjectNameSingular,
-  shrink,
   withFieldLabel = true,
   pluralizeLabel = false,
 }: SettingsDataModelRelationFieldPreviewSubWidgetProps) => {
@@ -55,7 +53,6 @@ export const SettingsDataModelRelationFieldPreviewSubWidget = ({
           relationTargetObjectNameSingular={
             fieldPreviewTargetObjectNameSingular
           }
-          shrink={shrink}
           withFieldLabel={withFieldLabel}
         />
       </SettingsDataModelPreviewMiniCard>

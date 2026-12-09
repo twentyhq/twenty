@@ -85,7 +85,6 @@ export const SettingsDataModelFieldRelationFormCard = ({
                 joinColumnName: 'previewJoinColumnId',
               },
             }}
-            shrink
             objectNameSingulars={[objectNameSingular]}
             fieldPreviewTargetObjectNameSingular={
               relationObjectMetadataItems[0]?.nameSingular ??
@@ -109,7 +108,6 @@ export const SettingsDataModelFieldRelationFormCard = ({
                 joinColumnName: 'previewJoinColumnId',
               },
             }}
-            shrink
             objectNameSingulars={
               relationObjectMetadataItems.length > 0
                 ? relationObjectMetadataItems.map((item) => item.nameSingular)

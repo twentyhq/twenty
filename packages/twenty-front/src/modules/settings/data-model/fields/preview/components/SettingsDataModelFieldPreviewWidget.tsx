@@ -12,7 +12,6 @@ type SettingsDataModelFieldPreviewWidgetProps = {
     'icon' | 'label' | 'type' | 'defaultValue' | 'options' | 'settings'
   >;
   objectNameSingular: string;
-  shrink?: boolean;
   withFieldLabel?: boolean;
   pluralizeLabel?: boolean;
   fullWidth?: boolean;
@@ -22,7 +21,6 @@ export const SettingsDataModelFieldPreviewWidget = ({
   className,
   fieldMetadataItem,
   objectNameSingular,
-  shrink,
   withFieldLabel = true,
   pluralizeLabel = false,
 }: SettingsDataModelFieldPreviewWidgetProps) => {
@@ -48,7 +46,6 @@ export const SettingsDataModelFieldPreviewWidget = ({
             type: fieldMetadataItem.type,
             name: computeMetadataNameFromLabel(fieldMetadataItem.label),
           }}
-          shrink={shrink}
           withFieldLabel={withFieldLabel}
         />
       </SettingsDataModelPreviewMiniCard>

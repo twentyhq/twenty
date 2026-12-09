@@ -1,14 +1,13 @@
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
-import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-const StyledMiniCardRoot = styled(Card.Root)`
+const StyledPreviewGroup = styled.div`
   color: ${themeCssVariables.font.color.primary};
-`;
-
-const StyledMiniCardContent = styled(Card.Content)`
-  padding: ${themeCssVariables.spacing[2]};
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[2]};
+  width: 100%;
 `;
 
 type SettingsDataModelPreviewMiniCardProps = {
@@ -18,7 +17,5 @@ type SettingsDataModelPreviewMiniCardProps = {
 export const SettingsDataModelPreviewMiniCard = ({
   children,
 }: SettingsDataModelPreviewMiniCardProps) => (
-  <StyledMiniCardRoot fullWidth>
-    <StyledMiniCardContent>{children}</StyledMiniCardContent>
-  </StyledMiniCardRoot>
+  <StyledPreviewGroup>{children}</StyledPreviewGroup>
 );

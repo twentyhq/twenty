@@ -16,7 +16,7 @@ import { LightIconButton } from 'twenty-ui/components/input';
 import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Status } from 'twenty-ui/primitives/data-display';
-import { Card, Tooltip } from 'twenty-ui/primitives/surfaces';
+import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -40,7 +40,7 @@ const StyledPreviewHeader = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
   justify-content: space-between;
-  margin-bottom: ${themeCssVariables.spacing[4]};
+  margin-bottom: ${themeCssVariables.spacing[3]};
   min-height: 24px;
 `;
 
@@ -178,13 +178,9 @@ export const SettingsValidationRulePreview = ({
     return (
       <>
         <StyledPreviewHeader>{previewTitle}</StyledPreviewHeader>
-        <Card.Root fullWidth>
-          <Card.Content>
-            <StyledMuted>
-              {t`Create a few ${objectMetadataItem.labelPlural} to preview this rule on real records.`}
-            </StyledMuted>
-          </Card.Content>
-        </Card.Root>
+        <StyledMuted>
+          {t`Create a few ${objectMetadataItem.labelPlural} to preview this rule on real records.`}
+        </StyledMuted>
       </>
     );
   }
@@ -271,71 +267,69 @@ export const SettingsValidationRulePreview = ({
           </LightIconButton>
         </StyledNavigation>
       </StyledPreviewHeader>
-      <Card.Root fullWidth>
-        <Card.Content>
-          <StyledRecordHeader>
-            <StyledRecord>
-              <RecordChip
-                objectNameSingular={objectMetadataItem.nameSingular}
-                record={record}
-                forceDisableClick
-              />
-            </StyledRecord>
-            {renderStatus()}
-          </StyledRecordHeader>
-          {referencedPaths.length === 0 ? (
-            <StyledFieldValuesPlaceholder>
-              {compilationResult.isValid
-                ? t`This condition doesn't read any field.`
-                : t`Fields used in the condition show their values here.`}
-            </StyledFieldValuesPlaceholder>
-          ) : (
-            <StyledFieldValues>
-              {referencedPaths.map((path) => {
-                const editorField = editorFields.find(
-                  (candidate) => candidate.path === path,
-                );
-                const fieldLabel = isDefined(editorField)
-                  ? getValidationRuleEditorFieldChipLabel(editorField)
-                  : path;
-                const FieldIcon = isDefined(editorField)
-                  ? getIcon(editorField.iconName)
-                  : undefined;
-                const formattedValue = formatValidationRulePreviewValue(
-                  getValidationRulePreviewValue(
-                    record,
-                    getExpressionPreviousValueFieldPath(path) ?? path,
-                  ),
-                );
+      <div>
+        <StyledRecordHeader>
+          <StyledRecord>
+            <RecordChip
+              objectNameSingular={objectMetadataItem.nameSingular}
+              record={record}
+              forceDisableClick
+            />
+          </StyledRecord>
+          {renderStatus()}
+        </StyledRecordHeader>
+        {referencedPaths.length === 0 ? (
+          <StyledFieldValuesPlaceholder>
+            {compilationResult.isValid
+              ? t`This condition doesn't read any field.`
+              : t`Fields used in the condition show their values here.`}
+          </StyledFieldValuesPlaceholder>
+        ) : (
+          <StyledFieldValues>
+            {referencedPaths.map((path) => {
+              const editorField = editorFields.find(
+                (candidate) => candidate.path === path,
+              );
+              const fieldLabel = isDefined(editorField)
+                ? getValidationRuleEditorFieldChipLabel(editorField)
+                : path;
+              const FieldIcon = isDefined(editorField)
+                ? getIcon(editorField.iconName)
+                : undefined;
+              const formattedValue = formatValidationRulePreviewValue(
+                getValidationRulePreviewValue(
+                  record,
+                  getExpressionPreviousValueFieldPath(path) ?? path,
+                ),
+              );
 
-                return (
-                  <Fragment key={path}>
-                    <StyledFieldLabel>
-                      {isDefined(FieldIcon) && (
-                        <FieldIcon
-                          size={theme.icon.size.md}
-                          stroke={theme.icon.stroke.sm}
-                        />
-                      )}
-                      {fieldLabel}
-                    </StyledFieldLabel>
-                    <StyledValue isEmpty={formattedValue.length === 0}>
-                      {formattedValue.length > 0 ? formattedValue : t`Empty`}
-                    </StyledValue>
-                  </Fragment>
-                );
-              })}
-            </StyledFieldValues>
-          )}
-          {isErrorMessageVisible && (
-            <StyledErrorMessage>
-              <InlineBanner status="error" embedded>
-                {trimmedMessage}
-              </InlineBanner>
-            </StyledErrorMessage>
-          )}
-        </Card.Content>
-      </Card.Root>
+              return (
+                <Fragment key={path}>
+                  <StyledFieldLabel>
+                    {isDefined(FieldIcon) && (
+                      <FieldIcon
+                        size={theme.icon.size.md}
+                        stroke={theme.icon.stroke.sm}
+                      />
+                    )}
+                    {fieldLabel}
+                  </StyledFieldLabel>
+                  <StyledValue isEmpty={formattedValue.length === 0}>
+                    {formattedValue.length > 0 ? formattedValue : t`Empty`}
+                  </StyledValue>
+                </Fragment>
+              );
+            })}
+          </StyledFieldValues>
+        )}
+        {isErrorMessageVisible && (
+          <StyledErrorMessage>
+            <InlineBanner status="error" embedded>
+              {trimmedMessage}
+            </InlineBanner>
+          </StyledErrorMessage>
+        )}
+      </div>
     </>
   );
 };

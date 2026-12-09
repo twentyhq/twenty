@@ -21,26 +21,15 @@ type SettingsDataModelFieldPreviewProps = {
     'name' | 'icon' | 'label' | 'type' | 'defaultValue' | 'options' | 'settings'
   >;
   objectNameSingular: string;
-  shrink?: boolean;
   withFieldLabel?: boolean;
 };
 
-const StyledFieldPreview = styled.div<{ shrink?: boolean }>`
+const StyledFieldPreview = styled.div`
   align-items: center;
-  background-color: ${themeCssVariables.background.primary};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.sm};
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
-  height: fit-content;
   line-height: 24px;
-  margin-top: ${themeCssVariables.spacing[2]};
   overflow: hidden;
-  padding: 0
-    ${({ shrink }) =>
-      shrink ? themeCssVariables.spacing[1] : themeCssVariables.spacing[2]};
-  padding-bottom: ${themeCssVariables.spacing[2]};
-  padding-top: ${themeCssVariables.spacing[2]};
   white-space: nowrap;
 `;
 
@@ -54,7 +43,6 @@ const StyledFieldLabel = styled.div`
 export const SettingsDataModelFieldPreview = ({
   fieldMetadataItem,
   objectNameSingular,
-  shrink,
   withFieldLabel = true,
 }: SettingsDataModelFieldPreviewProps) => {
   const { labelIdentifierFieldMetadataItem } =
@@ -109,7 +97,7 @@ export const SettingsDataModelFieldPreview = ({
               value={fieldPreviewValue}
             />
           )}
-          <StyledFieldPreview shrink={shrink}>
+          <StyledFieldPreview>
             {!!withFieldLabel && (
               <StyledFieldLabel>
                 <FieldIcon
