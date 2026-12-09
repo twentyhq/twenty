@@ -759,8 +759,9 @@ anything is uploaded.
 
 Before requesting upload URLs, the CLI asks the server for the files it already
 stores and their SHA-256, and leaves out the ones whose checksum matches the
-build. The summary reports them as unchanged. If the server cannot answer, every
-file is uploaded.
+build. The summary reports them as unchanged. An older server that does not have
+this lookup gets every file; any other failure of the lookup stops the apply
+before anything is uploaded.
 
 Each upload request declares the file's SHA-256 and the upload sends it in an
 `x-amz-checksum-sha256` header. S3 rejects content that does not match it and

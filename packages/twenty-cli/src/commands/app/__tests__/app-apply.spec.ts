@@ -146,6 +146,7 @@ type ServerState = {
   isDeferredOperationQueryUnsupported: boolean;
   storedFiles: { fileFolder: string; path: string; sha256: string | null }[];
   isApplicationFilesQueryUnsupported: boolean;
+  isApplicationFilesQueryFailing: boolean;
 };
 
 const state: ServerState = {
@@ -158,6 +159,7 @@ const state: ServerState = {
   isDeferredOperationQueryUnsupported: false,
   storedFiles: [],
   isApplicationFilesQueryUnsupported: false,
+  isApplicationFilesQueryFailing: false,
 };
 
 const graphqlError = (code: string, subCode?: string) => ({
@@ -297,6 +299,12 @@ const server = await startTestServer((request, response) => {
   }
 
   if (operation === 'application-files') {
+    if (state.isApplicationFilesQueryFailing) {
+      return sendJson(response, 200, {
+        errors: [{ message: 'The stored files could not be listed.' }],
+      });
+    }
+
     if (state.isApplicationFilesQueryUnsupported) {
       return sendJson(response, 400, {
         errors: [
@@ -595,6 +603,7 @@ describe('app apply', () => {
       isDeferredOperationQueryUnsupported: false,
       storedFiles: [],
       isApplicationFilesQueryUnsupported: false,
+      isApplicationFilesQueryFailing: false,
     });
     server.requests.length = 0;
   });
@@ -1905,6 +1914,17 @@ describe('app apply', () => {
       ],
     });
     expect(readUploadChecksumHeaders()).toEqual([undefined, undefined]);
+  });
+
+  it('stops before uploading when a server that has the lookup fails to answer it', async () => {
+    state.isApplicationFilesQueryFailing = true;
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(1);
+    expect(envelope.error.code).toBe('GRAPHQL_ERROR');
+    expect(operations()).not.toContain('upload-targets');
+    expect(operations()).not.toContain('sync');
   });
 
   it('reports a partial upload and never syncs', async () => {

@@ -4,6 +4,7 @@ import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
 import { UPLOAD_FILE_FOLDER_BY_ARTIFACT_ROLE } from '@/app/deployment/constants/upload-file-folder-by-artifact-role.constant';
+import { isFieldUnsupportedByServer } from '@/app/deployment/is-field-unsupported-by-server';
 import { putUploadFile } from '@/app/deployment/put-upload-file';
 import { readSnapshotFile } from '@/app/deployment/read-snapshot-file';
 import { type AppUploadProgress } from '@/app/deployment/types/app-upload-progress.type';
@@ -138,7 +139,7 @@ const toStoredFileKey = ({
   path: string;
 }) => `${fileFolder}/${path}`;
 
-// Best effort: a server that cannot answer (an older one has no such query) costs the skip, never the upload.
+// An older server has no such query: it gets every file, without the checksums it would not accept either.
 const findStoredChecksums = async (
   context: Pick<
     UploadBatchContext,
@@ -169,11 +170,17 @@ const findStoredChecksums = async (
       ]),
     );
   } catch (error) {
-    if (context.signal.aborted) {
-      throw error;
+    if (
+      isFieldUnsupportedByServer({
+        error,
+        fieldName: 'findApplicationFiles',
+        typeName: 'Query',
+      })
+    ) {
+      return undefined;
     }
 
-    return undefined;
+    throw error;
   }
 };
 
@@ -405,7 +412,6 @@ export const uploadAppFiles = async ({
     target,
     signal,
     progress,
-    // An older server knows neither the lookup nor the sha256 field of an upload request.
     shouldDeclareChecksums: isDefined(storedChecksums),
   };
   const artifactByPath = new Map(
