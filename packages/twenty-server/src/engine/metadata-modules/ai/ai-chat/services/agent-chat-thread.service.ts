@@ -758,9 +758,26 @@ export class AgentChatThreadService {
       return;
     }
 
+    const recordedActivity = await this.threadRepository.findOne(workspaceId, {
+      select: [
+        'lastActivityAt',
+        'updatedAt',
+        'lastMessageText',
+        'lastMessageSenderWorkspaceMemberId',
+        'writerWorkspaceMemberIds',
+        'pendingQuestionMessageId',
+      ],
+      where: { id: threadId },
+    });
+
+    if (!isDefined(recordedActivity)) {
+      return;
+    }
+
     await this.threadRecordEventService.emitThreadUpdated({
       workspaceId,
       threadBefore: thread,
+      threadAfter: { ...thread, ...recordedActivity },
     });
   }
 
