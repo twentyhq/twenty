@@ -11,7 +11,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 export const useNavigationMenuItemVisibilityOption = (
-  item: Pick<NavigationMenuItem, 'id' | 'conditionalAvailability'>,
+  item: Pick<NavigationMenuItem, 'id' | 'conditionalAvailability'> | undefined,
 ): NavigationMenuItemOption | null => {
   const { t } = useLingui();
   const { openNavigationMenuItemVisibilityInSidePanel } =
@@ -20,7 +20,7 @@ export const useNavigationMenuItemVisibilityOption = (
     FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
   );
 
-  if (!isVisibilityRuleEnabled) {
+  if (!isVisibilityRuleEnabled || !isDefined(item)) {
     return null;
   }
 

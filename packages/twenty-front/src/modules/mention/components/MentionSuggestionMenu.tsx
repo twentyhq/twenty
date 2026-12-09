@@ -43,7 +43,10 @@ const renderItem = ({
       id={id}
       startIcon={
         isAssistantReference ? (
-          <AiChatAssistantAvatar size={14} />
+          <AiChatAssistantAvatar
+            size={14}
+            activity={isSelected ? 'idle' : 'static'}
+          />
         ) : (
           <AvatarOrIcon
             name={item.label}
@@ -73,6 +76,7 @@ export const MentionSuggestionMenu = forwardRef<
   return (
     <SuggestionMenu
       ref={ref}
+      highlightOnHover
       items={groupMentionSearchResultsBySection(items)}
       onSelect={onSelect}
       editor={editor}

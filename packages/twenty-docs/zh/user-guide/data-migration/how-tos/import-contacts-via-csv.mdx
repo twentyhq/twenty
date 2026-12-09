@@ -3,13 +3,13 @@ title: 通过 CSV 导入联系人
 description: 将人员/联系人导入 Twenty 的完整分步指南。
 ---
 
-## 概览
+## 概览 {#overview}
 
 本指南将引导您将联系人（People）导入 Twenty。
 
-## 开始之前
+## 开始之前 {#before-you-start}
 
-### 先决条件清单
+### 先决条件清单 {#prerequisites-checklist}
 
 <Check>
 您的文件为 CSV、XLSX 或 XLS 格式
@@ -37,9 +37,9 @@ description: 将人员/联系人导入 Twenty 的完整分步指南。
 如果您想将 People 关联到公司，请先导入公司。 在引用之前，公司必须已存在。
 </Warning>
 
-## 步骤 1：准备您的联系人数据
+## 步骤 1：准备您的联系人数据 {#step-1-prepare-your-contact-data}
 
-### 必填与推荐字段
+### 必填与推荐字段 {#required-and-recommended-fields}
 
 | 字段        | 是否必填？ | 格式                | 备注         |
 | --------- | ----- | ----------------- | ---------- |
@@ -51,7 +51,7 @@ description: 将人员/联系人导入 Twenty 的完整分步指南。
 | **职位**    | 可选    | 文本                |            |
 | **自定义字段** | 可选    | 因情况而异             | 必须存在于数据模型中 |
 
-### 电子邮件格式
+### 电子邮件格式 {#email-format}
 
 * 必须为有效的电子邮件格式：`name@domain.com`
 * **必须唯一** — 您的文件或 Twenty 中不得重复
@@ -61,7 +61,7 @@ description: 将人员/联系人导入 Twenty 的完整分步指南。
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### 电话格式
+### 电话格式 {#phone-format}
 
 电话是一个 **嵌套字段**，需要多列：
 
@@ -71,7 +71,7 @@ description: 将人员/联系人导入 Twenty 的完整分步指南。
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### 关联到公司
+### 关联到公司 {#linking-to-companies}
 
 添加包含公司唯一标识符的列：
 
@@ -84,7 +84,7 @@ description: 将人员/联系人导入 Twenty 的完整分步指南。
 **使用域名 URL 格式**（`https://acme.com`），而不是标签。 这与公司在 Twenty 中的存储方式一致。
 </Note>
 
-### 示例 CSV 结构
+### 示例 CSV 结构 {#sample-csv-structure}
 
 ```csv
 firstName,lastName,email,jobTitle,companyDomain,Phones / Primary Phone Number,Phones / Primary Phone Country Code
@@ -96,7 +96,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **专业提示：** 在导入过程中单击 **Download sample file**，或导出现有的一些 People，以查看 Twenty 期望的确切列名。
 </Note>
 
-## 步骤 2：进入导入功能
+## 步骤 2：进入导入功能 {#step-2-access-the-import-feature}
 
 **选项 1：从 People 视图**
 
@@ -111,13 +111,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 3. 选择 **Import records**
 4. 选择 **People**
 
-## 步骤 3：上传您的文件
+## 步骤 3：上传您的文件 {#step-3-upload-your-file}
 
 1. 单击 **Select file**
 2. 选择您的 CSV、XLSX 或 XLS 文件
 3. 等待 Twenty 分析您的文件
 
-## 步骤 4：映射您的列
+## 步骤 4：映射您的列 {#step-4-map-your-columns}
 
 Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 
@@ -125,7 +125,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 2. **修正不正确的映射** — 单击下拉菜单选择正确的字段
 3. **跳过列** — 对不想导入的列选择 **Do not map**
 
-### 重要的映射规则
+### 重要的映射规则 {#important-mapping-rules}
 
 | 列类型    | 映射到                            | 备注                 |
 | ------ | ------------------------------ | ------------------ |
@@ -136,7 +136,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-### 映射公司关系
+### 映射公司关系 {#mapping-the-company-relation}
 
 当映射公司列时：
 
@@ -150,7 +150,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 不要同时映射 `companyId` 和 `companyDomain`。 选择其一——最好使用域名，因为它更易读。
 </Warning>
 
-## 步骤 5：映射选择字段的值
+## 步骤 5：映射选择字段的值 {#step-5-map-select-field-values}
 
 如果您有选择或多选字段（如 Lead Source）：
 
@@ -162,7 +162,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 选择型选项使用 **API 名称**，而不是显示标签。 在 **Settings → Data Model** 中启用 **Advanced mode** 以查看 API 名称。
 </Note>
 
-## 步骤 6：检查并修复错误
+## 步骤 6：检查并修复错误 {#step-6-review-and-fix-errors}
 
 在完成导入之前，Twenty 会验证您的数据：
 
@@ -171,7 +171,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 3. **直接修复错误** — 单击单元格并编辑其值
 4. **移除有问题的行** — 单击 X 以跳过该行
 
-### 常见联系人导入错误
+### 常见联系人导入错误 {#common-contact-import-errors}
 
 | 错误           | 原因                   | 解决方案                  |
 | ------------ | -------------------- | --------------------- |
@@ -180,14 +180,14 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 | **未找到关系**    | 公司不存在                | 先导入公司，或修复引用           |
 | **缺少必填字段**   | 必填字段为空               | 填写该值或删除该行             |
 
-## 步骤 7：完成导入
+## 步骤 7：完成导入 {#step-7-complete-the-import}
 
 1. 查看导入摘要
 2. 单击 **确认** 以进行导入
 3. 等待导入完成
 4. 通过检查一些记录及其公司关联来验证
 
-## 导入联系人之后
+## 导入联系人之后 {#after-importing-contacts}
 
 您的联系人现已在 Twenty 中！ 后续步骤：
 
@@ -195,7 +195,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 2. **导入机会** — 如有需要，将其关联到 People 和 Companies
 3. **设置电子邮件同步** — 连接您的邮箱，以在联系人记录中查看电子邮件历史
 
-## 更新现有联系人
+## 更新现有联系人 {#updating-existing-contacts}
 
 若要更新联系人而非创建新联系人：
 
@@ -205,7 +205,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
 
 详情请参见 [如何更新现有记录](/zh/user-guide/data-migration/how-tos/update-existing-records-via-import)。
 
-## 常见问题
+## 常见问题 {#faq}
 
 <AccordionGroup>
   <Accordion title="为什么两个 People 不能使用相同的电子邮件？">
@@ -233,7 +233,7 @@ Twenty 会自动尝试将您的列与字段匹配。 检查并调整：
   </Accordion>
 </AccordionGroup>
 
-## 故障排除
+## 故障排除 {#troubleshooting}
 
 遇到问题？ 请查看：
 

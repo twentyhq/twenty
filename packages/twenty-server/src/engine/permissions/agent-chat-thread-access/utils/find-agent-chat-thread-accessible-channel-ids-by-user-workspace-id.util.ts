@@ -12,7 +12,7 @@ import { type FlatRoleTargetMaps } from 'src/engine/metadata-modules/flat-role-t
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
-import { isWorkspaceMemberIndividualRole } from 'src/engine/permissions/workspace-member-individual-role/utils/is-workspace-member-individual-role.util';
+import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 
 // TODO(@charlesBochet): read channel access from metadata sharing once available, here and in AgentChatThreadRuleSyncListener
 export const findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId = ({
@@ -44,7 +44,7 @@ export const findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId = ({
       flatEntityMaps: flatRoleMaps,
     });
 
-    if (!isDefined(flatRole) || isWorkspaceMemberIndividualRole(flatRole)) {
+    if (!isDefined(flatRole) || isPrincipalBaseAccessRole(flatRole)) {
       continue;
     }
 

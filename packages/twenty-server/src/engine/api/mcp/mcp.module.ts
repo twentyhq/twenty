@@ -4,6 +4,7 @@ import { McpCoreController } from 'src/engine/api/mcp/controllers/mcp-core.contr
 import { McpAppService } from 'src/engine/api/mcp/services/mcp-app.service';
 import { McpInstructionBuilderService } from 'src/engine/api/mcp/services/mcp-instruction-builder.service';
 import { McpProtocolService } from 'src/engine/api/mcp/services/mcp-protocol.service';
+import { McpSkillService } from 'src/engine/api/mcp/services/mcp-skill.service';
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
 import { ApiKeyModule } from 'src/engine/core-modules/api-key/api-key.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
@@ -35,6 +36,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     McpAppService,
     McpInstructionBuilderService,
     McpProtocolService,
+    McpSkillService,
     McpToolExecutorService,
   ],
 })

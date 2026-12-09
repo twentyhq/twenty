@@ -92,6 +92,7 @@ describe('resolveTeamsSenderWorkspaceMemberId', () => {
     expect(createTeamsUserLinkMock).toHaveBeenCalledWith({
       client: CLIENT,
       name: 'Jane Doe',
+      email: 'jane@acme.com',
       teamsTenantId: CLAIMED_TENANT_ID,
       teamsUserAadObjectId: 'aad-object-id',
       workspaceMemberId: 'workspace-member-id',
@@ -114,6 +115,7 @@ describe('resolveTeamsSenderWorkspaceMemberId', () => {
     expect(createTeamsUserLinkMock).toHaveBeenCalledExactlyOnceWith({
       client: CLIENT,
       name: 'Jane Doe',
+      email: 'jane@acme.com',
       teamsTenantId: CLAIMED_TENANT_ID,
       teamsUserAadObjectId: 'aad-object-id',
       workspaceMemberId: 'workspace-member-id',

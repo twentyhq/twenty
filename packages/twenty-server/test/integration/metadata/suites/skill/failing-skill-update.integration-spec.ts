@@ -24,7 +24,7 @@ type GlobalTestContext = {
 };
 
 const globalTestContext: GlobalTestContext = {
-  existingSkillNameForDuplicate: 'existingSkillForDuplicateTest',
+  existingSkillNameForDuplicate: 'existing-skill-for-duplicate-test',
 };
 
 type UpdateSkillTestingContext = EachTestingContext<TestContext>[];
@@ -50,7 +50,7 @@ describe('Skill update should fail', () => {
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'testSkillToUpdate',
+        name: 'test-skill-to-update',
         label: 'Test Skill To Update',
         description: 'Original description',
         icon: 'IconSparkles',
@@ -91,6 +91,15 @@ describe('Skill update should fail', () => {
         input: (testSetup) => ({
           id: testSetup.testSkillId,
           content: '',
+        }),
+      },
+    },
+    {
+      title: 'when renaming to a name that is not lowercase and hyphenated',
+      context: {
+        input: (testSetup) => ({
+          id: testSetup.testSkillId,
+          name: 'renamedSkill',
         }),
       },
     },

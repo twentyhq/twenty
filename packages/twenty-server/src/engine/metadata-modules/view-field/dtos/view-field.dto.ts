@@ -4,6 +4,8 @@ import {
   ObjectType,
   registerEnumType,
 } from '@nestjs/graphql';
+import GraphQLJSON from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { AggregateOperations } from 'twenty-shared/types';
 
 import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
@@ -59,6 +61,9 @@ export class ViewFieldDTO {
 
   @Field(() => String, { nullable: true })
   label?: string | null;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @Field(() => UUIDScalarType, { nullable: false })
   workspaceId: string;

@@ -1,3 +1,5 @@
+import { styled } from '@linaria/react';
+
 import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
 import { SettingsSecondaryBar } from '@/settings/components/layout/SettingsSecondaryBar';
 import { SidePanelPageTitleSyncEffect } from '@/side-panel/components/SidePanelPageTitleSyncEffect';
@@ -6,10 +8,16 @@ import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useId, type JSX, type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
+
+const StyledFloatingContentAnchor = styled.div`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+`;
 
 type SettingsPageLayoutProps = {
   links: BreadcrumbProps['links'];
@@ -18,6 +26,7 @@ type SettingsPageLayoutProps = {
   icon?: ReactNode;
   actionButton?: ReactNode;
   secondaryBar?: ReactNode;
+  floatingContent?: ReactNode;
   children: ReactNode;
   tag?: JSX.Element;
   titleColor?: string;
@@ -30,17 +39,14 @@ export const SettingsPageLayout = ({
   icon,
   actionButton,
   secondaryBar,
+  floatingContent,
   children,
   tag,
   titleColor,
 }: SettingsPageLayoutProps) => {
   const titleInstanceId = useId();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const workspaceSurface = useWorkspaceSurface();
-  const shouldShowHeaderCommands =
-    isCustomizableSidebarEnabled && workspaceSurface.type === 'main';
+  const shouldShowHeaderCommands = workspaceSurface.type === 'main';
 
   const sidePanelPageTitle =
     pageTitle ??
@@ -97,7 +103,14 @@ export const SettingsPageLayout = ({
           ) : undefined
         }
       >
-        {children}
+        {isDefined(floatingContent) ? (
+          <StyledFloatingContentAnchor>
+            {children}
+            {floatingContent}
+          </StyledFloatingContentAnchor>
+        ) : (
+          children
+        )}
       </PageCardLayout>
     </>
   );

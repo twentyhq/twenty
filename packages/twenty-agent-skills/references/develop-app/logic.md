@@ -85,6 +85,7 @@ When adding AI behavior:
 - Keep instructions grounded in available app data and tools.
 - State when the agent should ask for missing workspace or record context.
 - Avoid exposing raw IDs, timestamps, or nested API output to end users when a readable answer is possible.
+- A `defineSkill` `name` must be lowercase letters, digits and single hyphens (`meeting-prep`), up to 64 characters; the build and `twenty app apply` reject any other name.
 - A `defineAgent` `roleUniversalIdentifier` must reference a role the app defines, and the application role (`defineApplicationRole` or `defaultRoleUniversalIdentifier`) must cover every permission that agent role grants. The build and `twenty app apply` fail otherwise, listing the excess grants.
 
 ### Following An Agent Conversation
@@ -197,7 +198,7 @@ Events are in beta. To record that something happened in the app's domain, decla
 - `emitEvent({ event, properties, id })` names the event by `event` or by `eventUniversalIdentifier`, never both. Set `id` (jobId rules) when a retry could emit the same occurrence twice. It is refused when the event is not the app's, a property is undeclared or mistyped, or the payload exceeds 32 KB, and returns the occurrence `id` and `occurredAt`.
 - To run a logic function of the same app on each occurrence, set its `eventTriggerSettings` to `{ on: 'appEvent', eventUniversalIdentifier }`. It receives the occurrence (`AppEventPayload`: `{ id, type, occurredAt, properties }`) as a queued job with no member, like a cron run. A trigger on an event the app does not declare fails to sync.
 - To run an agent of the same app on each occurrence, give it a trigger `{ type: 'EVENT', settings: { on: 'appEvent', eventUniversalIdentifier } }`. The run gets the event type, time and properties, and counts toward the agent's run limit.
-- Every declared event is also offered as a workflow trigger under **Apps** in the builder; runs receive the occurrence as `{{trigger.properties.<name>}}`. Any member who builds a workflow can see the properties, so include only what they may see and prefer record IDs to content.
+- To ship a workflow on an event of the same app, give `defineWorkflow` an `APP_EVENT` trigger (see `workflows.md`); this needs twenty-sdk 2.70.0 or later and `"engines": { "twenty": ">=2.70.0" }`. Every declared event is also offered as a workflow trigger under **Apps** in the builder; runs receive the occurrence as `{{trigger.properties.<name>}}`. A member can add conditions on those properties in the trigger (Twenty 2.72.0 or later); an occurrence that does not match starts no run. Any member who builds a workflow can see the properties, so include only what they may see and prefer record IDs to content.
 - Nothing else receives an occurrence yet: do not use an event to notify a person or a front component.
 
 Requires `"engines": { "twenty": ">=2.66.0" }`.
@@ -268,7 +269,7 @@ Permissions approval hook files live alongside other logic functions (typically 
 
 It only runs after an approval: a fresh install, an upgrade with nothing pending and dev sync never run it, so keep the same work in the post-install hook for those cases. It always runs asynchronously with retries, and a failure never undoes the approval.
 
-Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` lists only what the approval added, in the role manifest vocabulary (`recordsPermissions.allRecords`, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `settings`, `permissionFlagUniversalIdentifiers`); see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
+Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` has the role manifest shape (`recordsPermissions.canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), where `true` marks access the approval added; see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
 
 Invoke locally:
 

@@ -578,7 +578,7 @@ const MOCK_CONFIGURED_ASSISTANT_PROFILE: AiChatAssistantProfile = {
 };
 
 const ASSISTANT_MENTION =
-  '[[record:agentChatAssistant:agentChatAssistant:Ada]]';
+  '[[record:agentChatAssistant:agentChatAssistant:Marcel]]';
 const RENAMED_ASSISTANT_MENTION =
   '[[record:agentChatAssistant:agentChatAssistant:Scout Bot: [support] 100%]]';
 
@@ -1059,7 +1059,7 @@ export const ToolsOnlyTurn: Story = {
     await expect(
       await canvas.findByRole('button', { name: /worked for 9s/i }),
     ).toBeVisible();
-    await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Marcel')).not.toBeInTheDocument();
     await expect(
       canvas.queryByRole('separator', { name: 'New' }),
     ).not.toBeInTheDocument();
@@ -1135,7 +1135,7 @@ export const MultiplayerConversation: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByText('Marco Rossi')).toBeVisible();
-    await expect(await canvas.findByText('Ada')).toBeVisible();
+    await expect(await canvas.findByText('Marcel')).toBeVisible();
     const unreadSeparator = canvas.getByRole('separator', { name: 'New' });
     await expect(unreadSeparator).toBeVisible();
     await expect(unreadSeparator).toHaveAttribute(
@@ -1333,7 +1333,7 @@ export const SenderFallbacks: Story = {
     await expect(await canvas.findByText('Former member')).toBeVisible();
     await expect(canvas.getByText('Unknown sender')).toBeVisible();
     await expect(canvas.getByText('Marco Rossi')).toBeVisible();
-    await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Marcel')).not.toBeInTheDocument();
   },
 };
 
@@ -1392,6 +1392,9 @@ export const ConfiguredAssistantIdentity: Story = {
                 __typename: 'Agent',
                 id: CUSTOM_AGENT_ID,
                 label: 'Sales assistant',
+                avatarShape: 'gem',
+                avatarColor: 'turquoise',
+                avatarFace: null,
               },
             },
           });
@@ -1541,7 +1544,7 @@ export const UserMessageWithImage: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      await canvas.findByRole('img', { name: 'dashboard.png' }),
+      await canvas.findByRole('button', { name: 'dashboard.png' }),
     ).toBeVisible();
     await expect(canvas.getByText('brief.pdf')).toBeVisible();
   },
@@ -1605,15 +1608,13 @@ export const UserMessageWithManyImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(
-      await canvas.findByRole('button', { name: 'Show 3 more images' }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole('button', { name: 'photo-3.png' }),
-    ).toBeVisible();
-    await expect(
-      canvas.queryByRole('button', { name: 'photo-5.png' }),
-    ).not.toBeInTheDocument();
+    for (const photoNumber of [1, 2, 3, 4, 5, 6]) {
+      await expect(
+        await canvas.findByRole('button', {
+          name: `photo-${photoNumber}.png`,
+        }),
+      ).toBeVisible();
+    }
   },
 };
 
@@ -1710,13 +1711,15 @@ export const MessagesWithImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    for (const [text, lastImageName] of [
-      ['Portrait screenshot from the mobile app', 'portrait.png'],
-      ['Landscape', 'landscape.png'],
-      ['Small logo for the company record', 'small.png'],
-      ['Two', 'second.png'],
+    for (const [text, lastImageName, lastImageRole] of [
+      ['Portrait screenshot from the mobile app', 'portrait.png', 'img'],
+      ['Landscape', 'landscape.png', 'img'],
+      ['Small logo for the company record', 'small.png', 'img'],
+      ['Two', 'second.png', 'button'],
     ]) {
-      const image = await canvas.findByRole('img', { name: lastImageName });
+      const image = await canvas.findByRole(lastImageRole, {
+        name: lastImageName,
+      });
 
       await expect(image).toBeVisible();
 

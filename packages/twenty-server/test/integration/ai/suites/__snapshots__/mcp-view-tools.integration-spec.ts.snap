@@ -150,7 +150,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "array",
         },
         "filters": {
-          "description": "Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched.",
+          "description": "Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched. On a widget view, filters on the open record are kept.",
           "items": {
             "properties": {
               "fieldMetadataId": {

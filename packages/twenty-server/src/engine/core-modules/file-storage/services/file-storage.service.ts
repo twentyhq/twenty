@@ -405,7 +405,7 @@ export class FileStorageService {
     if (!validationResult.isValid) {
       throw new FileStorageException(
         validationResult.error,
-        FileStorageExceptionCode.ACCESS_DENIED,
+        FileStorageExceptionCode.INVALID_FILE_PATH,
       );
     }
 

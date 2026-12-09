@@ -9,7 +9,7 @@ import { CHANNEL_WRITE_ACCESS_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/pe
 import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/channel-visibility/types/temporary-channel-write-access.type';
 import { isAdminChannelWriteAccessRestored } from 'src/engine/permissions/channel-visibility/utils/is-admin-channel-write-access-restored.util';
 import { isApiKeyExemptFromChannelVisibility } from 'src/engine/permissions/channel-visibility/utils/is-api-key-exempt-from-channel-visibility.util';
-import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
+import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 
 // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
 export const buildTemporaryChannelWriteAccess = ({
@@ -28,11 +28,11 @@ export const buildTemporaryChannelWriteAccess = ({
     flatRoleMaps.byUniversalIdentifier[ADMIN_ROLE_UNIVERSAL_IDENTIFIER];
   const isRestoredForAdminMembers =
     isAdminChannelWriteAccessRestored(featureFlagsMap);
-  const apiKeysIndividualRoleId = isApiKeyExemptFromChannelVisibility(
+  const apiKeysBaseAccessRoleId = isApiKeyExemptFromChannelVisibility(
     featureFlagsMap,
   )
     ? flatRoleMaps.byUniversalIdentifier[
-        getWorkspaceMemberIndividualRoleUniversalIdentifier({
+        getPrincipalBaseAccessRoleUniversalIdentifier({
           principal: { type: 'apiKeys' },
         })
       ]?.id
@@ -40,7 +40,7 @@ export const buildTemporaryChannelWriteAccess = ({
 
   if (
     !isDefined(adminFlatRole) ||
-    (!isRestoredForAdminMembers && !isDefined(apiKeysIndividualRoleId))
+    (!isRestoredForAdminMembers && !isDefined(apiKeysBaseAccessRoleId))
   ) {
     return undefined;
   }
@@ -58,6 +58,6 @@ export const buildTemporaryChannelWriteAccess = ({
       canDestroyAllRecords: adminFlatRole.canDestroyAllObjectRecords,
     },
     isRestoredForAdminMembers,
-    apiKeysIndividualRoleId,
+    apiKeysBaseAccessRoleId,
   };
 };

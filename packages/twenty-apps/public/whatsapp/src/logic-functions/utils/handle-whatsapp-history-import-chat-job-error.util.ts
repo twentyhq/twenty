@@ -39,6 +39,7 @@ export const handleWhatsappHistoryImportChatJobError = async ({
   return failWhatsappHistoryImportJob({
     error,
     context,
+    logPrefix: `[whatsapp] history run ${runId} conversation ${chat.id}: ${job.kind} job`,
     onFinalFailure: async (importError) => {
       if (job.kind === 'CONTACTS') {
         await scheduleNextWhatsappHistoryImportContacts({

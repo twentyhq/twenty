@@ -155,7 +155,7 @@ const createRouter = ({
     })),
   ];
 
-  return createMemoryRouter(
+  const router = createMemoryRouter(
     [
       {
         element: <WorkspaceRouteObjectsProvider routeObjects={routeObjects} />,
@@ -169,6 +169,8 @@ const createRouter = ({
     ],
     { initialEntries, initialIndex },
   );
+
+  return { router, routeObjects };
 };
 
 export const PageDecorator: Decorator<{
@@ -178,7 +180,7 @@ export const PageDecorator: Decorator<{
   searchParams?: RouteParams;
   routeHash?: string;
 }> = (Story, { args }) => {
-  const router = createRouter({
+  const { router, routeObjects } = createRouter({
     Story,
     args,
     initialEntries: [
@@ -193,7 +195,7 @@ export const PageDecorator: Decorator<{
 
   return (
     <AppNavigatorProvider router={router}>
-      <PanePageHistoryEffect router={router} />
+      <PanePageHistoryEffect router={router} routeObjects={routeObjects} />
       <RouterProvider useTransitions={false} router={router} />
     </AppNavigatorProvider>
   );

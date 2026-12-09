@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SearchInputReference from '/snippets/ui/generated/components/input/search-input.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `SearchInput` предоставляет значок поиска и текстовое поле ввода. `onValueChange` получает новую строку; `onChange` получает нативное событие изменения React. Фильтрация, получение данных и устранение дребезга относятся к вашему приложению.
 
 <StoryEmbed storyId="ui-input-searchinput--display" title="Пример SearchInput" height={110} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -37,7 +37,7 @@ export const RecordSearch = () => {
 
 Нативные свойства input, `className`, `style` и `ref` применяются к самому полю ввода. Общий `InputGroup` отвечает за оформление поиска и фокуса. Обертка, которая размещает поле и его действия, не принимает свойств; поместите `SearchInput` в собственный контейнер, чтобы задать его размер или положение. Используйте `size="sm"` для компактного поля поиска.
 
-## Действия
+## Действия {#actions}
 
 `actions` отображает элементы управления после поля поиска. Создайте всплывающее окно фильтра с [Dropdown](/ru/ui/components/navigation/dropdown), триггером которого является `IconButton`, и задайте этой кнопке доступное имя.
 
@@ -88,7 +88,7 @@ export const FilteredPeopleSearch = () => {
 
 <StoryEmbed storyId="ui-input-searchinput--with-filter" title="SearchInput со всплывающим окном фильтра" height={320} />
 
-## Свойства
+## Свойства {#props}
 
 <SearchInputReference />
 

@@ -2,6 +2,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
@@ -49,7 +50,12 @@ export class DeleteInboxChannelTool extends BaseTool<
         ? authContext.workspaceMemberId
         : actorMetadata?.workspaceMemberId;
 
-    if (!isDefined(workspaceMemberId)) {
+    if (
+      !isDefined(workspaceMemberId) ||
+      !isDefined(authContext) ||
+      (!isUserAuthContext(authContext) &&
+        !isApplicationAuthContext(authContext))
+    ) {
       return {
         success: false,
         message: 'Failed to delete inbox channel',
@@ -60,7 +66,7 @@ export class DeleteInboxChannelTool extends BaseTool<
     try {
       await this.channelService.deleteChannel({
         workspaceId,
-        workspaceMemberId,
+        callerAuthContext: authContext,
         channelId: input.id,
         destinationChannelId: input.destinationChannelId ?? null,
       });
