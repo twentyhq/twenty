@@ -7,14 +7,17 @@ import { InlineBanner } from 'twenty-ui/components/feedback';
 import { IconClock } from 'twenty-ui/icon';
 import { Radio, RadioGroup } from 'twenty-ui/primitives/input';
 import { ListItem } from 'twenty-ui/primitives/navigation';
+import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type AiChatSchedulingAvailability } from '@/ai-chat/tool-calls/types/AiChatSchedulingAvailability';
 import { type AiChatSchedulingSlot } from '@/ai-chat/tool-calls/types/AiChatSchedulingSlot';
+import { formatShortTimeZoneLabel } from '@/ai-chat/tool-calls/utils/formatShortTimeZoneLabel';
 import { hasMixedTimeZoneOffsets } from '@/ai-chat/tool-calls/utils/hasMixedTimeZoneOffsets';
 import { TimeFormat } from '@/localization/constants/TimeFormat';
 import { formatTimeZoneLabel } from '@/localization/utils/formatTimeZoneLabel';
 import { resolveTimeFormat } from '@/localization/utils/resolveTimeFormat';
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 const StyledSlots = styled.div`
   display: flex;
@@ -25,10 +28,24 @@ const StyledSlots = styled.div`
   padding: ${themeCssVariables.spacing[2]};
 `;
 
+const StyledHeader = styled.div`
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
+  justify-content: space-between;
+  padding: 0 ${themeCssVariables.spacing[1]};
+`;
+
 const StyledDate = styled.div`
+  color: ${themeCssVariables.font.color.primary};
+  font-size: ${themeCssVariables.font.size.md};
+  font-weight: ${themeCssVariables.font.weight.medium};
+`;
+
+const StyledTimeZone = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
   font-size: ${themeCssVariables.font.size.sm};
-  padding: 0 ${themeCssVariables.spacing[1]};
 `;
 
 const StyledMessage = styled.div`
@@ -107,9 +124,14 @@ export const AiChatSchedulingSlots = ({
 
     return undefined;
   };
+  const timeZoneReferenceDate = getTimeZoneReferenceDate();
   const timeZoneLabel = formatTimeZoneLabel({
     timeZone,
-    referenceDate: getTimeZoneReferenceDate(),
+    referenceDate: timeZoneReferenceDate,
+  });
+  const shortTimeZoneLabel = formatShortTimeZoneLabel({
+    timeZone,
+    referenceDate: timeZoneReferenceDate,
   });
   const isAvailabilityForSelectedDate =
     isDefined(date) && availability.date === date;
@@ -124,8 +146,16 @@ export const AiChatSchedulingSlots = ({
 
   return (
     <StyledSlots aria-busy={isLoading}>
-      <StyledDate>{dateLabel}</StyledDate>
-      <StyledDate>{timeZoneLabel}</StyledDate>
+      <StyledHeader>
+        <StyledDate>{dateLabel}</StyledDate>
+        <Tooltip
+          content={timeZoneLabel}
+          delay={TooltipDelay.shortDelay}
+          side="top"
+        >
+          <StyledTimeZone>{shortTimeZoneLabel}</StyledTimeZone>
+        </Tooltip>
+      </StyledHeader>
       {isAvailabilityForSelectedDate && availability.status === 'error' && (
         <InlineBanner
           role="alert"
