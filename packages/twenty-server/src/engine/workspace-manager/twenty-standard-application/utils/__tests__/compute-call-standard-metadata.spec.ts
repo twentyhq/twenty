@@ -121,6 +121,22 @@ describe('Call standard metadata build', () => {
     expect(indexMetadata?.flatIndexFieldMetadatas).toHaveLength(1);
   });
 
+  it('lists every call participant, including the ones linked to no person', () => {
+    expect(
+      getField(
+        STANDARD_OBJECTS.call.fields.callParticipants.universalIdentifier,
+      )?.universalSettings,
+    ).not.toHaveProperty('junctionTargetFieldUniversalIdentifier');
+    expect(
+      allFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
+        STANDARD_OBJECTS.callParticipant.universalIdentifier
+      ],
+    ).toMatchObject({
+      labelIdentifierFieldMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.callParticipant.fields.displayName.universalIdentifier,
+    });
+  });
+
   it('configures call targets for the generic junction relation path', () => {
     expect(
       getField(STANDARD_OBJECTS.call.fields.callTargets.universalIdentifier),
