@@ -1,33 +1,29 @@
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
-import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
-import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type OnRecordCreated } from '@/object-record/types/OnRecordCreated';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
-import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
-import { useCallback, useContext } from 'react';
-import { AppPath, OpenRecordIn } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { useCallback } from 'react';
+import { OpenRecordIn } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
-import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 type UseCreateNewRecordProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -58,8 +54,7 @@ export const useCreateNewRecord = ({
 
   const { requestRecordCreation } = useRecordCreationForm();
 
-  const navigate = useNavigateApp();
-  const pane = useContext(PaneContext);
+  const { openRecordShowPage } = useOpenRecordShowPage();
   const contextStoreInstanceId = useContextStoreInstanceId();
 
   const { buildRecordInputFromRLSPredicates } =
@@ -161,65 +156,42 @@ export const useCreateNewRecord = ({
 
         closeSidePanelMenu();
 
-        const recordShowPathParams = {
-          objectNameSingular: objectMetadataItem.nameSingular,
-          objectRecordId: recordId,
-        };
-
-        if (
-          isDefined(pane) &&
-          shouldOpenRecordInSecondPane({
-            openRecordIn,
-            isLayoutCustomizationModeEnabled: store.get(
-              isLayoutCustomizationModeEnabledState.atom,
-            ),
-            panePosition: pane.panePosition,
-            pageType: store.get(
-              contextStoreCurrentPageTypeComponentState.atomFamily({
-                instanceId: contextStoreInstanceId,
-              }),
-            ),
-          })
-        ) {
-          const listViewId = store.get(
-            contextStoreCurrentViewIdComponentState.atomFamily({
+        const listViewId = store.get(
+          contextStoreCurrentViewIdComponentState.atomFamily({
+            instanceId: contextStoreInstanceId,
+          }),
+        );
+        const isListOfCreatedObject =
+          store.get(
+            contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
               instanceId: contextStoreInstanceId,
             }),
-          );
-          const isListOfCreatedObject =
-            store.get(
-              contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily({
-                instanceId: contextStoreInstanceId,
-              }),
-            ) === objectMetadataItem.id;
-          const parentView =
-            isDefined(listViewId) && isListOfCreatedObject
-              ? buildRecordShowParentView({
-                  store,
-                  recordIndexId: getRecordIndexIdFromObjectNamePluralAndViewId(
-                    objectMetadataItem.namePlural,
-                    listViewId,
-                  ),
-                  objectMetadataItem,
-                  currentViewId: listViewId,
-                })
-              : undefined;
-
-          pane.openInSecondPane({
-            to: getAppPath(AppPath.RecordShowPage, recordShowPathParams),
-            options: {
-              onDestinationPageInitialization: (destinationPageId) =>
-                store.set(
-                  contextStoreRecordShowParentViewComponentState.atomFamily({
-                    instanceId: destinationPageId,
-                  }),
-                  parentView,
+          ) === objectMetadataItem.id;
+        const parentView =
+          isDefined(listViewId) && isListOfCreatedObject
+            ? buildRecordShowParentView({
+                store,
+                recordIndexId: getRecordIndexIdFromObjectNamePluralAndViewId(
+                  objectMetadataItem.namePlural,
+                  listViewId,
                 ),
-            },
-          });
-        } else {
-          navigate(AppPath.RecordShowPage, recordShowPathParams);
-        }
+                objectMetadataItem,
+                currentViewId: listViewId,
+              })
+            : undefined;
+
+        openRecordShowPage({
+          objectNameSingular: objectMetadataItem.nameSingular,
+          recordId,
+          openRecordIn,
+          onDestinationPageInitialization: (destinationPageId) =>
+            store.set(
+              contextStoreRecordShowParentViewComponentState.atomFamily({
+                instanceId: destinationPageId,
+              }),
+              parentView,
+            ),
+        });
       }
 
       return createdRecord;
@@ -229,8 +201,7 @@ export const useCreateNewRecord = ({
       buildRecordInput,
       createAndStoreRecord,
       store,
-      navigate,
-      pane,
+      openRecordShowPage,
       contextStoreInstanceId,
       objectMetadataItem,
       openRecordInSidePanel,

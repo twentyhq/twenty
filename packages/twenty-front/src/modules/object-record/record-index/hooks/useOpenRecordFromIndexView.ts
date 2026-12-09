@@ -2,21 +2,16 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
-import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
-import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
-import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
-import { useCallback, useContext } from 'react';
-import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
-import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { useCallback } from 'react';
+import { OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 
 export const useOpenRecordFromIndexView = () => {
   const { recordIndexId, objectNameSingular, objectMetadataItem } =
@@ -25,16 +20,11 @@ export const useOpenRecordFromIndexView = () => {
     contextStoreCurrentViewIdComponentState,
   );
 
-  const navigate = useNavigateApp();
-  const pane = useContext(PaneContext);
+  const { openRecordShowPage } = useOpenRecordShowPage();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const workspaceSurface = useWorkspaceSurface();
 
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
-
-  const contextStoreCurrentPageType = useAtomComponentStateCallbackState(
-    contextStoreCurrentPageTypeComponentState,
-  );
 
   const { closeSidePanelMenu } = useSidePanelMenu();
 
@@ -87,43 +77,19 @@ export const useOpenRecordFromIndexView = () => {
         closeSidePanelMenu();
       }
 
-      if (
-        isDefined(pane) &&
-        shouldOpenRecordInSecondPane({
-          openRecordIn,
-          isLayoutCustomizationModeEnabled: store.get(
-            isLayoutCustomizationModeEnabledState.atom,
-          ),
-          panePosition: pane.panePosition,
-          pageType: store.get(contextStoreCurrentPageType),
-        })
-      ) {
-        pane.openInSecondPane({
-          to: getAppPath(AppPath.RecordShowPage, {
-            objectNameSingular,
-            objectRecordId: recordId,
-          }),
-          options: { onDestinationPageInitialization: setParentViewOn },
-        });
-
-        return;
-      }
-
-      navigate(
-        AppPath.RecordShowPage,
-        { objectNameSingular, objectRecordId: recordId },
-        undefined,
-        { onDestinationPageInitialization: setParentViewOn },
-      );
+      openRecordShowPage({
+        objectNameSingular,
+        recordId,
+        openRecordIn,
+        onDestinationPageInitialization: setParentViewOn,
+      });
     },
     [
       currentViewIdState,
       objectMetadataItem,
       recordIndexId,
       objectNameSingular,
-      navigate,
-      pane,
-      contextStoreCurrentPageType,
+      openRecordShowPage,
       openRecordInSidePanel,
       openRecordIn,
       closeSidePanelMenu,
