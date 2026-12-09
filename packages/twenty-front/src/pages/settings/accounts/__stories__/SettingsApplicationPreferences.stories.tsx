@@ -60,10 +60,12 @@ const NEW_PERSONAL_API_KEY = 'sk-2abcdefghijklmnopqrstuvwxyz0123456789';
 
 export type Story = StoryObj<typeof SettingsApplicationPreferences>;
 
-const getTab = (canvas: ReturnType<typeof within>, name: string) =>
+type TabQuery = { canvas: ReturnType<typeof within>; name: string };
+
+const getTab = ({ canvas, name }: TabQuery) =>
   canvas.getAllByRole('link', { name })[0];
 
-const findTab = async (canvas: ReturnType<typeof within>, name: string) =>
+const findTab = async ({ canvas, name }: TabQuery) =>
   (await canvas.findAllByRole('link', { name }, { timeout: 3000 }))[0];
 
 export const VariablesTabSavesOnlyEditedValues: Story = {
@@ -71,7 +73,7 @@ export const VariablesTabSavesOnlyEditedValues: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await findTab(canvas, 'Variables')).toBeVisible();
+    expect(await findTab({ canvas, name: 'Variables' })).toBeVisible();
     expect(canvas.getAllByText('Fathom').length).toBeGreaterThan(0);
     expect(canvas.getByText('Apps preferences')).toBeVisible();
     expect(canvas.getByText('Record my meetings')).toBeVisible();
@@ -218,7 +220,7 @@ export const RequiredValueGatesHealthCheckBanner: Story = {
       [{ applicationId: FATHOM_APPLICATION_ID }],
     ]);
 
-    await userEvent.click(getTab(canvas, 'Variables'));
+    await userEvent.click(getTab({ canvas, name: 'Variables' }));
     await userEvent.clear(await canvas.findByDisplayValue('fr'));
     await userEvent.click(
       canvas.getByRole('button', { name: 'Save settings' }),
@@ -272,7 +274,7 @@ export const UserHealthCheckShowsItsBannerOnOpen: Story = {
       canvas.queryByRole('button', { name: 'Fix it' }),
     ).not.toBeInTheDocument();
 
-    await userEvent.click(getTab(canvas, 'My notes'));
+    await userEvent.click(getTab({ canvas, name: 'My notes' }));
 
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Fix it' }),
@@ -351,7 +353,7 @@ export const AppWithoutUserHealthCheckReturnsNoBanner: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await findTab(canvas, 'My notes')).toBeVisible();
+    expect(await findTab({ canvas, name: 'My notes' })).toBeVisible();
     await waitFor(() =>
       expect(runMyApplicationHealthCheck.mock.calls).toEqual([
         [{ applicationId: GRANOLA_APPLICATION_ID }],
@@ -470,7 +472,7 @@ export const PreviousVisitResultIsClearedOnOpen: Story = {
         ]),
       { timeout: 3000 },
     );
-    expect(await findTab(canvas, 'My notes')).toBeVisible();
+    expect(await findTab({ canvas, name: 'My notes' })).toBeVisible();
     await waitFor(() =>
       expect(
         canvas.queryByText('Result from the previous visit'),
@@ -576,7 +578,7 @@ export const SettingsOnlyAppOpensItsSettingsFromTheTabBar: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const myNotesLink = await findTab(canvas, 'My notes');
+    const myNotesLink = await findTab({ canvas, name: 'My notes' });
 
     expect(canvas.getByRole('link', { name: 'Overview' })).toBeVisible();
 
@@ -721,7 +723,7 @@ export const FailedOAuthReturnShowsItsMessage: Story = {
       ),
     ).toBeVisible();
     expect(canvas.queryByText('Record my meetings')).not.toBeInTheDocument();
-    expect(getTab(canvas, 'Variables')).toBeVisible();
+    expect(getTab({ canvas, name: 'Variables' })).toBeVisible();
     expect(canvas.getByRole('link', { name: 'Overview' })).toBeVisible();
   },
 };
@@ -764,7 +766,7 @@ export const LoadErrorOffersRetryInsteadOfGoingBack: Story = {
 
     await userEvent.click(canvas.getByRole('button', { name: 'Retry' }));
 
-    expect(await findTab(canvas, 'Variables')).toBeVisible();
+    expect(await findTab({ canvas, name: 'Variables' })).toBeVisible();
     expect(
       canvas.queryByText(
         'This application could not be loaded. Check your connection and try again.',
