@@ -75,7 +75,7 @@ export class UpdateValidationRuleTool extends BaseTool<
     const resolvedUpdate = shouldResolveErrorFieldName
       ? {
           ...update,
-          errorFieldMetadataId: await this.resolveErrorFieldMetadataId({
+          errorFieldMetadataId: await this.resolveErrorFieldMetadataIdOrThrow({
             workspaceId,
             validationRuleId: id,
             errorFieldName,
@@ -95,7 +95,7 @@ export class UpdateValidationRuleTool extends BaseTool<
     };
   }
 
-  private async resolveErrorFieldMetadataId({
+  private async resolveErrorFieldMetadataIdOrThrow({
     workspaceId,
     validationRuleId,
     errorFieldName,

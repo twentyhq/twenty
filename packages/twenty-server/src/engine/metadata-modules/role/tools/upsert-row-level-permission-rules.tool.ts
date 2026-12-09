@@ -300,10 +300,13 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
         ? resolveFieldReference(args)
         : args.fieldMetadataId;
 
-    const getRelationTargetObjectMetadataId = (
-      relationFieldMetadataId: string | null | undefined,
-      fallbackObjectMetadataId: string,
-    ) =>
+    const getRelationTargetObjectMetadataId = ({
+      relationFieldMetadataId,
+      fallbackObjectMetadataId,
+    }: {
+      relationFieldMetadataId: string | null | undefined;
+      fallbackObjectMetadataId: string;
+    }) =>
       (isDefined(relationFieldMetadataId)
         ? findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: relationFieldMetadataId,
@@ -340,20 +343,21 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
         });
 
       const workspaceMemberRelatedObjectMetadataId =
-        getRelationTargetObjectMetadataId(
-          resolvedWorkspaceMemberRelationFieldMetadataId,
-          workspaceMemberObjectMetadataId,
-        );
+        getRelationTargetObjectMetadataId({
+          relationFieldMetadataId:
+            resolvedWorkspaceMemberRelationFieldMetadataId,
+          fallbackObjectMetadataId: workspaceMemberObjectMetadataId,
+        });
 
       return {
         ...predicate,
         fieldMetadataId: resolveFieldReference({
           fieldMetadataId,
           fieldName,
-          fieldObjectMetadataId: getRelationTargetObjectMetadataId(
-            resolvedRelationFieldMetadataId,
-            objectMetadataId,
-          ),
+          fieldObjectMetadataId: getRelationTargetObjectMetadataId({
+            relationFieldMetadataId: resolvedRelationFieldMetadataId,
+            fallbackObjectMetadataId: objectMetadataId,
+          }),
           argumentName: 'fieldName',
         }),
         relationFieldMetadataId: resolvedRelationFieldMetadataId,

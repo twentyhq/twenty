@@ -76,7 +76,7 @@ export class CreateValidationRuleTool extends BaseTool<
       input: {
         ...input,
         objectMetadataId,
-        errorFieldMetadataId: await this.resolveErrorFieldMetadataId({
+        errorFieldMetadataId: await this.resolveErrorFieldMetadataIdOrThrow({
           workspaceId,
           objectMetadataId,
           errorFieldName,
@@ -93,7 +93,7 @@ export class CreateValidationRuleTool extends BaseTool<
     };
   }
 
-  private async resolveErrorFieldMetadataId({
+  private async resolveErrorFieldMetadataIdOrThrow({
     workspaceId,
     objectMetadataId,
     errorFieldName,

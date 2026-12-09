@@ -36,7 +36,6 @@ export const resolveRelatedRecordPathHopsOrThrow = ({
     flatObjectMetadataMaps,
   });
 
-  // Each hop is a field of the object the previous hop reaches
   const resolveHop = ({
     fieldMetadataId,
     fieldName,
@@ -66,10 +65,13 @@ export const resolveRelatedRecordPathHopsOrThrow = ({
     return { resolvedFieldMetadataId, nextObjectMetadataId };
   };
 
-  const isHopSet = (
-    fieldMetadataId?: string | null,
-    fieldName?: string | null,
-  ) => isDefined(fieldMetadataId) || isNonEmptyString(fieldName);
+  const isHopSet = ({
+    fieldMetadataId,
+    fieldName,
+  }: {
+    fieldMetadataId?: string | null;
+    fieldName?: string | null;
+  }) => isDefined(fieldMetadataId) || isNonEmptyString(fieldName);
 
   const firstHop = resolveHop({
     fieldMetadataId: input.firstFieldMetadataId,
@@ -78,7 +80,10 @@ export const resolveRelatedRecordPathHopsOrThrow = ({
     argumentName: 'firstFieldName',
   });
 
-  const secondHop = isHopSet(input.secondFieldMetadataId, input.secondFieldName)
+  const secondHop = isHopSet({
+    fieldMetadataId: input.secondFieldMetadataId,
+    fieldName: input.secondFieldName,
+  })
     ? resolveHop({
         fieldMetadataId: input.secondFieldMetadataId,
         fieldName: input.secondFieldName,
@@ -87,7 +92,10 @@ export const resolveRelatedRecordPathHopsOrThrow = ({
       })
     : undefined;
 
-  const thirdHop = isHopSet(input.thirdFieldMetadataId, input.thirdFieldName)
+  const thirdHop = isHopSet({
+    fieldMetadataId: input.thirdFieldMetadataId,
+    fieldName: input.thirdFieldName,
+  })
     ? resolveHop({
         fieldMetadataId: input.thirdFieldMetadataId,
         fieldName: input.thirdFieldName,
