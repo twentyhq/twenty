@@ -110,26 +110,6 @@ const StyledTabPanel = styled.div`
   }
 `;
 
-const StyledTabListWidthContainer = styled.div<{ maxWidth: number | null }>`
-  box-sizing: border-box;
-  padding-inline: ${({ maxWidth }) =>
-    isDefined(maxWidth)
-      ? `calc(max(0px, (100% - ${maxWidth}px) / 2) + ${themeCssVariables.spacing[6]})`
-      : '0'};
-  position: relative;
-
-  &::after {
-    background-color: ${themeCssVariables.border.color.light};
-    bottom: 0;
-    content: '';
-    display: ${({ maxWidth }) => (isDefined(maxWidth) ? 'block' : 'none')};
-    height: 1px;
-    left: 0;
-    position: absolute;
-    right: 0;
-  }
-`;
-
 const StyledContentWidthContainer = styled.div<{ maxWidth: number | null }>`
   box-sizing: border-box;
   display: ${({ maxWidth }) => (isDefined(maxWidth) ? 'grid' : 'contents')};
@@ -255,7 +235,10 @@ export const PageLayoutTabsRenderer = () => {
       presentation={
         shouldRenderRecordIdentifierBar ? 'identifier-bar' : 'standalone'
       }
-      centerTabs={shouldRenderRecordIdentifierBar && !isDefined(pinnedLeftTab)}
+      centerTabs={
+        !isStandalonePageFullWidth ||
+        (shouldRenderRecordIdentifierBar && !isDefined(pinnedLeftTab))
+      }
       tabs={sortedTabs}
       behaveAsLinks={behaveAsLinks}
       componentInstanceId={tabListInstanceId}
@@ -305,14 +288,7 @@ export const PageLayoutTabsRenderer = () => {
                   undefined
                 }
               />
-              {!shouldRenderRecordIdentifierBar && shouldRenderTabList && (
-                <StyledTabListWidthContainer
-                  className="page-layout-tab-list-print-hidden"
-                  maxWidth={maxWidth}
-                >
-                  {tabList}
-                </StyledTabListWidthContainer>
-              )}
+              {!shouldRenderRecordIdentifierBar && tabList}
 
               {isDashboardFilteringEnabled &&
                 !isPageLayoutInEditMode &&
