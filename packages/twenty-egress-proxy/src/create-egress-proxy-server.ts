@@ -23,10 +23,20 @@ export const createEgressProxyServer = ({
   );
   let openConnectionCount = 0;
 
+  // Counts the connection being handled, so /health turns 503 exactly when a CONNECT would.
+  const isPastSoftCap = () => openConnectionCount > maxConnections;
+
   const server = createServer(
     { maxHeaderSize: MAX_HEADER_SIZE_BYTES },
     (request, response) => {
-      response.writeHead(request.url === '/health' ? 200 : 403).end();
+      if (request.url !== '/health') {
+        response.writeHead(403).end();
+
+        return;
+      }
+
+      // Lets the load balancer send new connections to other replicas while this one is full.
+      response.writeHead(isPastSoftCap() ? 503 : 200).end();
     },
   )
     .on('connection', (socket) => {
@@ -37,7 +47,7 @@ export const createEgressProxyServer = ({
     })
     .on('connect', (request, clientSocket, head) => {
       // Past the soft cap the proxy still answers, so callers get a 503 instead of a reset.
-      if (openConnectionCount > maxConnections) {
+      if (isPastSoftCap()) {
         clientSocket.on('error', () => clientSocket.destroy());
         clientSocket.end(buildRefusalResponse(503));
         options.log({

@@ -99,6 +99,18 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     expect({ responseLines, logEvents }).toMatchSnapshot();
   });
 
+  it('reports itself unhealthy past the soft connection cap, so the load balancer sends new connections elsewhere', async () => {
+    const { holdIdleConnections, proxyPort } = await startEgressProxy({
+      maxConnections: 1,
+    });
+
+    await holdIdleConnections(1);
+
+    const response = await fetch(`http://127.0.0.1:${proxyPort}/health`);
+
+    expect(response.status).toBe(503);
+  });
+
   it('drops connections past the hard connection cap, 10% above the soft one', async () => {
     const { holdIdleConnections, sendConnect, signToken, logEvents } =
       await startEgressProxy({ maxConnections: 1 });
