@@ -20,6 +20,7 @@ import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 
 const StyledAnchor = styled.div`
   bottom: ${themeCssVariables.spacing[8]};
+  container-type: inline-size;
   display: flex;
   justify-content: center;
   left: ${themeCssVariables.spacing[6]};
@@ -70,6 +71,10 @@ const StyledConversation = styled.div<{ hasDivider: boolean }>`
       hasDivider ? themeCssVariables.border.color.medium : 'transparent'};
   transition: border-color
     calc(${themeCssVariables.animation.duration.normal} * 1s);
+  width: min(
+    calc(${SETTINGS_FORM_AI_EXPANDED_WIDTH} - 2px),
+    calc(100cqw - 2px)
+  );
 `;
 
 type SettingsFormAiPanelProps = {
