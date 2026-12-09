@@ -102,10 +102,11 @@ export class GoogleAPIsAuthController {
         id: workspaceId,
       });
 
-      await this.connectedAccountOAuthService.verifyUserCanConnectAccount({
-        userId,
-        workspaceId,
-      });
+      const userWorkspace =
+        await this.connectedAccountOAuthService.verifyUserCanConnectAccount({
+          userId,
+          workspaceId,
+        });
 
       const handle = emails[0].value.toLowerCase();
 
@@ -113,7 +114,7 @@ export class GoogleAPIsAuthController {
         {
           handle,
           provider: ConnectedAccountProvider.GOOGLE,
-          userId,
+          userWorkspaceId: userWorkspace.id,
           workspaceId,
         },
       );

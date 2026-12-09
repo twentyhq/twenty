@@ -65,31 +65,28 @@ export class ConnectedAccountOAuthService {
         AuthExceptionCode.FORBIDDEN_EXCEPTION,
       );
     }
+
+    return userWorkspace;
   }
 
   async verifyMailboxIsNotConnectedByAnotherMemberOrThrow({
     handle,
     provider,
-    userId,
+    userWorkspaceId,
     workspaceId,
   }: {
     handle: string;
     provider: ConnectedAccountProvider;
-    userId: string;
+    userWorkspaceId: string;
     workspaceId: string;
   }) {
-    const userWorkspace = await this.userWorkspaceRepository.findOneBy({
-      userId,
-      workspaceId,
-    });
-
     const activeConnectedAccounts = await this.connectedAccountRepository.find({
       where: { handle, provider, workspaceId, archivedAt: IsNull() },
     });
 
     const isConnectedByCurrentMember = activeConnectedAccounts.some(
       (connectedAccount) =>
-        connectedAccount.userWorkspaceId === userWorkspace?.id,
+        connectedAccount.userWorkspaceId === userWorkspaceId,
     );
 
     if (isConnectedByCurrentMember) {
@@ -107,19 +104,15 @@ export class ConnectedAccountOAuthService {
       relations: { user: true },
     });
 
-    const ownerName = [
-      ownerUserWorkspace?.user.firstName,
-      ownerUserWorkspace?.user.lastName,
-    ]
+    if (!isDefined(ownerUserWorkspace)) {
+      return;
+    }
+
+    const { firstName, lastName, email } = ownerUserWorkspace.user;
+    const ownerFullName = [firstName, lastName]
       .filter(isNonEmptyString)
       .join(' ');
-
-    if (!isNonEmptyString(ownerName)) {
-      throw new AuthException(
-        `${handle} is already connected by another workspace member`,
-        AuthExceptionCode.MAILBOX_CONNECTED_BY_ANOTHER_MEMBER,
-      );
-    }
+    const ownerName = isNonEmptyString(ownerFullName) ? ownerFullName : email;
 
     throw new AuthException(
       `${handle} is already connected by ${ownerName}. Ask them to reconnect it from Settings > Accounts.`,

@@ -103,10 +103,11 @@ export class MicrosoftAPIsAuthController {
         id: workspaceId,
       });
 
-      await this.connectedAccountOAuthService.verifyUserCanConnectAccount({
-        userId,
-        workspaceId,
-      });
+      const userWorkspace =
+        await this.connectedAccountOAuthService.verifyUserCanConnectAccount({
+          userId,
+          workspaceId,
+        });
 
       if (emails.length === 0) {
         throw new AuthException(
@@ -121,7 +122,7 @@ export class MicrosoftAPIsAuthController {
         {
           handle,
           provider: ConnectedAccountProvider.MICROSOFT,
-          userId,
+          userWorkspaceId: userWorkspace.id,
           workspaceId,
         },
       );
