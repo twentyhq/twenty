@@ -131,10 +131,6 @@ export type ChangeToolCallRequestIndexFunction = (
   index: number,
 ) => Promise<void>;
 
-export type ReportToolCallRequestPagerDrawnFunction = (
-  isDrawn: boolean,
-) => Promise<void>;
-
 export type UploadedFrontComponentFile = {
   fileId: string;
   path: string;
@@ -191,7 +187,6 @@ export type FrontComponentHostCommunicationApiStore = {
   copyToClipboard?: CopyToClipboardFunction;
   answerToolCallApproval?: AnswerToolCallApprovalFunction;
   changeToolCallRequestIndex?: ChangeToolCallRequestIndexFunction;
-  reportToolCallRequestPagerDrawn?: ReportToolCallRequestPagerDrawnFunction;
   uploadFile?: UploadFileFunction;
   storageSet?: StorageSetFunction;
   storageDelete?: StorageDeleteFunction;

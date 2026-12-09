@@ -8,7 +8,7 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { useLingui } from '@lingui/react/macro';
-import { isBoolean, isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -579,15 +579,6 @@ export const useFrontComponentExecutionContext = ({
       toolCallRequestPager.onIndexChange(index);
     };
 
-  const reportToolCallRequestPagerDrawn: FrontComponentHostCommunicationApi['reportToolCallRequestPagerDrawn'] =
-    async (isDrawn) => {
-      if (!isBoolean(isDrawn)) {
-        return;
-      }
-
-      toolCallRequestPager?.onDrawnChange?.(isDrawn);
-    };
-
   const copyToClipboard: FrontComponentHostCommunicationApi['copyToClipboard'] =
     async (text) => {
       if (!isNonEmptyString(text)) {
@@ -727,7 +718,6 @@ export const useFrontComponentExecutionContext = ({
       copyToClipboard,
       answerToolCallApproval,
       changeToolCallRequestIndex,
-      reportToolCallRequestPagerDrawn,
       uploadFile: hostUploadFile,
       storageSet,
       storageDelete,

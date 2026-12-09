@@ -12,5 +12,4 @@ export type ApprovalCardPager = Pick<
   | 'aria-label'
 > & {
   tooltip?: string;
-  onDrawnChange?: (isDrawn: boolean) => void;
 };

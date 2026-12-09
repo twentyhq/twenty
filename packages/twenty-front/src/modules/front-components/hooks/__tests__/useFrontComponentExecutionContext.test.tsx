@@ -1574,7 +1574,6 @@ describe('useFrontComponentExecutionContext', () => {
       index: 0,
       count: 3,
       onIndexChange: jest.fn(),
-      onDrawnChange: jest.fn(),
       positionText: '1/3',
       previousLabel: 'Previous request',
       nextLabel: 'Next request',
@@ -1633,24 +1632,6 @@ describe('useFrontComponentExecutionContext', () => {
       });
 
       expect(toolCallRequestPager.onIndexChange).not.toHaveBeenCalled();
-    });
-
-    it('tells the host whether the component draws the pager', async () => {
-      const toolCallRequestPager = buildToolCallRequestPager();
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-        toolCallRequestPager,
-      });
-      const { reportToolCallRequestPagerDrawn } =
-        result.current.frontComponentHostCommunicationApi;
-
-      await act(async () => {
-        await reportToolCallRequestPagerDrawn(true);
-        // @ts-expect-error the worker can send any payload
-        await reportToolCallRequestPagerDrawn('yes');
-      });
-
-      expect(toolCallRequestPager.onDrawnChange.mock.calls).toEqual([[true]]);
     });
   });
 

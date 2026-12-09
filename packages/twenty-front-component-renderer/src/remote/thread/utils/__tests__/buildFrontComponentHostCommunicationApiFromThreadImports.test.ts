@@ -14,7 +14,6 @@ const createHostThreadImportsStub = (): FrontComponentHostCommunicationApi => ({
   copyToClipboard: jest.fn(),
   answerToolCallApproval: jest.fn(),
   changeToolCallRequestIndex: jest.fn(),
-  reportToolCallRequestPagerDrawn: jest.fn(),
   uploadFile: jest.fn(),
   storageSet: jest.fn(),
   storageDelete: jest.fn(),
@@ -44,7 +43,6 @@ describe('buildFrontComponentHostCommunicationApiFromThreadImports', () => {
       'openCommandConfirmationModal',
       'openSidePanelPage',
       'queryMetadata',
-      'reportToolCallRequestPagerDrawn',
       'requestAccessTokenRefresh',
       'storageClear',
       'storageDelete',
@@ -81,9 +79,6 @@ describe('buildFrontComponentHostCommunicationApiFromThreadImports', () => {
     );
     expect(hostCommunicationApi.changeToolCallRequestIndex).toBe(
       hostThreadImports.changeToolCallRequestIndex,
-    );
-    expect(hostCommunicationApi.reportToolCallRequestPagerDrawn).toBe(
-      hostThreadImports.reportToolCallRequestPagerDrawn,
     );
     expect(hostCommunicationApi.storageSet).toBe(hostThreadImports.storageSet);
     expect(hostCommunicationApi.storageDelete).toBe(

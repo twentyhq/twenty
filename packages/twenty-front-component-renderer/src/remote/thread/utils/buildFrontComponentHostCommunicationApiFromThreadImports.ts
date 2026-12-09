@@ -20,8 +20,6 @@ export const buildFrontComponentHostCommunicationApiFromThreadImports = (
   copyToClipboard: hostThreadImports.copyToClipboard,
   answerToolCallApproval: hostThreadImports.answerToolCallApproval,
   changeToolCallRequestIndex: hostThreadImports.changeToolCallRequestIndex,
-  reportToolCallRequestPagerDrawn:
-    hostThreadImports.reportToolCallRequestPagerDrawn,
   uploadFile: hostThreadImports.uploadFile,
   storageSet: hostThreadImports.storageSet,
   storageDelete: hostThreadImports.storageDelete,

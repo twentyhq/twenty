@@ -11,8 +11,11 @@ import {
 import { runFrontComponentStory } from '@/__stories__/shared/test-utils/runFrontComponentStory';
 import {
   HOST_API_TIMEOUT,
+  INTERACTION_TIMEOUT,
   MOUNT_TIMEOUT,
 } from '@/__stories__/shared/test-utils/timeouts';
+import { waitForSandboxRoundTrip } from '@/__stories__/shared/test-utils/waitForSandboxRoundTrip';
+import { hoverUntilTooltipOpens } from '@/__stories__/twenty-ui-gallery/utils/hoverUntilTooltipOpens';
 
 const meta: Meta<typeof FrontComponentRenderer> = {
   title: 'FrontComponent/HostApi/ToolCallApproval',
@@ -71,7 +74,9 @@ export const ToolCallApproval: Story = {
 const toolCallApprovalAmongRequestsStory = runFrontComponentStory({
   frontComponentBundleName: 'host-api-tool-call-approval',
   play: async ({ canvasElement }) => {
+    const user = userEvent.setup();
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
 
     const requests = await canvas.findByRole(
       'group',
@@ -81,24 +86,22 @@ const toolCallApprovalAmongRequestsStory = runFrontComponentStory({
 
     await expect(requests).toHaveTextContent('2/3');
 
-    await waitFor(
-      () => {
-        expect(
-          hostApiMocks.reportToolCallRequestPagerDrawn,
-        ).toHaveBeenCalledWith(true);
-      },
-      { timeout: HOST_API_TIMEOUT },
-    );
+    await waitForSandboxRoundTrip();
+    await hoverUntilTooltipOpens({
+      user,
+      hoverTarget: requests,
+      expectTooltipOpen: () =>
+        waitFor(
+          () => {
+            expect(
+              page.getByText('Nothing runs until every request is answered'),
+            ).toBeVisible();
+          },
+          { timeout: INTERACTION_TIMEOUT },
+        ),
+    });
 
-    await userEvent.hover(requests);
-
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        'Nothing runs until every request is answered',
-      ),
-    ).toBeVisible();
-
-    await userEvent.click(
+    await user.click(
       within(requests).getByRole('button', { name: 'Next request' }),
     );
 

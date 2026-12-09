@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { type ReactNode } from 'react';
 import {
+  ApprovalCard,
   type ApprovalCardPager,
   ApprovalCardPagerProvider,
 } from 'twenty-ui/components/feedback';
@@ -9,37 +11,49 @@ import { AiChatToolCallApprovalFrontComponent } from '@/ai-chat/tool-calls/compo
 import { AiChatToolCallRequestPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestPagerContext';
 
 type FrontComponentRendererStubProps = {
+  frontComponentId: string;
   toolCallRequestPager?: ApprovalCardPager;
+  unavailableFallback?: ReactNode;
 };
 
 jest.mock('@/front-components/components/LazyFrontComponentRenderer', () => ({
   LazyFrontComponentRenderer: ({
+    frontComponentId,
     toolCallRequestPager,
-  }: FrontComponentRendererStubProps) => (
-    <>
-      <button onClick={() => toolCallRequestPager?.onDrawnChange?.(true)}>
-        Draw the pager in the component
-      </button>
+    unavailableFallback,
+  }: FrontComponentRendererStubProps) =>
+    frontComponentId === 'unavailable-front-component-id' ? (
+      unavailableFallback
+    ) : (
       <button onClick={() => toolCallRequestPager?.onIndexChange(1)}>
         Next request from the component
       </button>
-    </>
-  ),
+    ),
 }));
 
-const renderFrontComponent = (pager: ApprovalCardPager | null) =>
+const renderFrontComponent = ({
+  pager,
+  isFrontComponentUnavailable = false,
+}: {
+  pager: ApprovalCardPager | null;
+  isFrontComponentUnavailable?: boolean;
+}) =>
   render(
     <AiChatToolCallRequestPagerContext.Provider value={pager}>
       <ApprovalCardPagerProvider pager={pager}>
         <AiChatToolCallApprovalFrontComponent
-          frontComponentId="front-component-id"
+          frontComponentId={
+            isFrontComponentUnavailable
+              ? 'unavailable-front-component-id'
+              : 'front-component-id'
+          }
           toolCall={{
             toolCallId: 'call-1',
             toolName: 'app_tool_decide_cal_booking',
             status: 'approval-requested',
           }}
           onToolCallApprovalAnswer={jest.fn()}
-          fallback={null}
+          fallback={<ApprovalCard title="Decline booking" />}
         />
       </ApprovalCardPagerProvider>
     </AiChatToolCallRequestPagerContext.Provider>,
@@ -56,22 +70,10 @@ const buildPager = (onIndexChange = jest.fn()): ApprovalCardPager => ({
 });
 
 describe('AiChatToolCallApprovalFrontComponent', () => {
-  it('shows the pager under the component until the component draws it', async () => {
-    renderFrontComponent(buildPager());
-
-    expect(screen.getByRole('group', { name: 'Requests' })).toBeVisible();
-
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Draw the pager in the component' }),
-    );
-
-    expect(screen.queryByRole('group', { name: 'Requests' })).toBeNull();
-  });
-
   it('shows the request the component asks for', async () => {
     const onIndexChange = jest.fn();
 
-    renderFrontComponent(buildPager(onIndexChange));
+    renderFrontComponent({ pager: buildPager(onIndexChange) });
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Next request from the component' }),
@@ -80,9 +82,23 @@ describe('AiChatToolCallApprovalFrontComponent', () => {
     expect(onIndexChange).toHaveBeenCalledWith(1);
   });
 
-  it('shows no pager when the call is the only request', () => {
-    renderFrontComponent(null);
+  it('shows the pager on the standard card when the component is unavailable', () => {
+    renderFrontComponent({
+      pager: buildPager(),
+      isFrontComponentUnavailable: true,
+    });
 
+    expect(screen.getByText('Decline booking')).toBeVisible();
+    expect(screen.getByRole('group', { name: 'Requests' })).toBeVisible();
+  });
+
+  it('shows no pager when the call is the only request', () => {
+    renderFrontComponent({
+      pager: null,
+      isFrontComponentUnavailable: true,
+    });
+
+    expect(screen.getByText('Decline booking')).toBeVisible();
     expect(screen.queryByRole('group', { name: 'Requests' })).toBeNull();
   });
 });

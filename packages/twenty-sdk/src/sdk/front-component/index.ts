@@ -52,7 +52,6 @@ export type {
   OpenCommandConfirmationModalHostFunction,
   OpenSidePanelPageFunction,
   OpenSidePanelPageParams,
-  ReportToolCallRequestPagerDrawnFunction,
   RequestAccessTokenRefreshFunction,
   StorageClearFunction,
   StorageDeleteFunction,

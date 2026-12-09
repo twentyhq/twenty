@@ -14,7 +14,6 @@ export const FRONT_COMPONENT_PREVIEW_HOST_COMMUNICATION_API: FrontComponentHostC
     copyToClipboard: rejectPreviewHostActionOrThrow,
     answerToolCallApproval: rejectPreviewHostActionOrThrow,
     changeToolCallRequestIndex: rejectPreviewHostActionOrThrow,
-    reportToolCallRequestPagerDrawn: rejectPreviewHostActionOrThrow,
     uploadFile: rejectPreviewHostActionOrThrow,
     storageSet: rejectPreviewHostActionOrThrow,
     storageDelete: rejectPreviewHostActionOrThrow,

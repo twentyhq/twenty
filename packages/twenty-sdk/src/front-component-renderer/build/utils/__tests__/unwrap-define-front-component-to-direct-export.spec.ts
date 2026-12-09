@@ -221,7 +221,6 @@ export const createSummarizeRecordEffect = () => () => null;
     vi.useFakeTimers();
     const globalScope = globalThis as Record<string, unknown>;
     const changeToolCallRequestIndex = vi.fn();
-    const reportToolCallRequestPagerDrawn = vi.fn();
     const toolCallRequestPager = {
       index: 1,
       count: 3,
@@ -234,12 +233,9 @@ export const createSummarizeRecordEffect = () => () => null;
     globalScope[FRONT_COMPONENT_CONTEXT_KEY] = { toolCallRequestPager };
     frontComponentHostCommunicationApi.changeToolCallRequestIndex =
       changeToolCallRequestIndex;
-    frontComponentHostCommunicationApi.reportToolCallRequestPagerDrawn =
-      reportToolCallRequestPagerDrawn;
 
     const providedPagers: {
       onIndexChange: (index: number) => void;
-      onDrawnChange: (isDrawn: boolean) => void;
     }[] = [];
     const renderer = loadRenderer({
       render: (element) => {
@@ -261,21 +257,16 @@ export const createSummarizeRecordEffect = () => () => null;
       {
         ...toolCallRequestPager,
         onIndexChange: expect.any(Function),
-        onDrawnChange: expect.any(Function),
       },
     ]);
 
     providedPagers[0].onIndexChange(2);
-    providedPagers[0].onDrawnChange(true);
 
     expect(changeToolCallRequestIndex.mock.calls).toEqual([[2]]);
-    expect(reportToolCallRequestPagerDrawn.mock.calls).toEqual([[true]]);
 
     delete globalScope[FRONT_COMPONENT_CONTEXT_KEY];
     delete globalScope.__twentyUiApprovalCardPagerContext__;
     frontComponentHostCommunicationApi.changeToolCallRequestIndex = undefined;
-    frontComponentHostCommunicationApi.reportToolCallRequestPagerDrawn =
-      undefined;
     await vi.runOnlyPendingTimersAsync();
   });
 

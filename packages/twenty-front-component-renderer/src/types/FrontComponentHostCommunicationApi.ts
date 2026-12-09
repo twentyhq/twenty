@@ -8,7 +8,6 @@ import {
   type NavigateFunction,
   type OpenCommandConfirmationModalHostFunction,
   type OpenSidePanelPageFunction,
-  type ReportToolCallRequestPagerDrawnFunction,
   type RequestAccessTokenRefreshFunction,
   type StorageClearFunction,
   type StorageDeleteFunction,
@@ -31,7 +30,6 @@ export type FrontComponentHostCommunicationApi = {
   copyToClipboard: CopyToClipboardFunction;
   answerToolCallApproval: AnswerToolCallApprovalFunction;
   changeToolCallRequestIndex: ChangeToolCallRequestIndexFunction;
-  reportToolCallRequestPagerDrawn: ReportToolCallRequestPagerDrawnFunction;
   uploadFile: UploadFileFunction;
   storageSet: StorageSetFunction;
   storageDelete: StorageDeleteFunction;

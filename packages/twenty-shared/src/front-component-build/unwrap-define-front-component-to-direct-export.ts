@@ -25,9 +25,6 @@ function __getToolCallRequestPager() {
 function __changeToolCallRequestIndex(index) {
   return globalThis.frontComponentHostCommunicationApi?.changeToolCallRequestIndex?.(index);
 }
-function __reportToolCallRequestPagerDrawn(isDrawn) {
-  return globalThis.frontComponentHostCommunicationApi?.reportToolCallRequestPagerDrawn?.(isDrawn);
-}
 function __ToolCallRequestPagerProvider({ children }) {
   const toolCallRequestPager = __useSyncExternalStore(
     __subscribeToFrontComponentExecutionContext,
@@ -40,7 +37,6 @@ function __ToolCallRequestPagerProvider({ children }) {
         : {
             ...toolCallRequestPager,
             onIndexChange: __changeToolCallRequestIndex,
-            onDrawnChange: __reportToolCallRequestPagerDrawn,
           },
     [toolCallRequestPager],
   );

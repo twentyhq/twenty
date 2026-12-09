@@ -121,25 +121,4 @@ describe('ApprovalCard pager', () => {
 
     expect(screen.getAllByRole('group', { name: 'Requests' })).toHaveLength(1);
   });
-
-  it('reports when the pager is drawn and when it is gone', () => {
-    const onDrawnChange = vi.fn();
-    const pager = buildPager({ onDrawnChange });
-
-    const { rerender } = render(
-      <ApprovalCardPagerProvider pager={pager}>
-        <ApprovalCard title="Decline booking" />
-      </ApprovalCardPagerProvider>,
-    );
-
-    expect(onDrawnChange.mock.calls).toEqual([[true]]);
-
-    rerender(
-      <ApprovalCardPagerProvider pager={pager}>
-        <span>Booking declined</span>
-      </ApprovalCardPagerProvider>,
-    );
-
-    expect(onDrawnChange.mock.calls).toEqual([[true], [false]]);
-  });
 });
