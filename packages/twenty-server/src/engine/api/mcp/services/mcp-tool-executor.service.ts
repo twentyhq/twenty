@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
 import {
   type CallToolResult,
+  type ImageContent,
   type JSONObject,
   type ListToolsResult,
   type Tool,
@@ -10,8 +11,11 @@ import {
 import { isString } from '@sniptt/guards';
 import { asSchema, type ToolExecuteFunction } from 'ai';
 import { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from 'twenty-shared/application';
+import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { TOOL_EXECUTION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-execution-duration-ms-bucket-boundaries.constant';
 import { TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-output-tokens-bucket-boundaries.constant';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -21,6 +25,7 @@ import { getToolMetricName } from 'src/engine/core-modules/tool-provider/utils/g
 import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/is-failed-tool-output.util';
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
+import { getModelInputFile } from 'src/engine/core-modules/tool/utils/get-model-input-file.util';
 
 import {
   McpException,
@@ -32,18 +37,23 @@ const VIEW_ONLY_TOOL_RESULT_TEXT = 'Result delivered to the view';
 
 @Injectable()
 export class McpToolExecutorService {
-  constructor(private readonly metricsService: MetricsService) {}
+  constructor(
+    private readonly metricsService: MetricsService,
+    private readonly fileService: FileService,
+  ) {}
 
   async handleToolCall({
     toolSet,
     toolName,
     toolArguments,
+    workspaceId,
     uiMeta,
     notifyToolCallStarted,
   }: {
     toolSet: McpToolSet;
     toolName: string;
     toolArguments: Record<string, unknown> | undefined;
+    workspaceId: string;
     uiMeta?: McpUiToolMeta;
     notifyToolCallStarted?: () => Promise<void>;
   }): Promise<CallToolResult> {
@@ -105,6 +115,8 @@ export class McpToolExecutorService {
         succeeded &&
         isDefined(viewContent);
 
+      const image = await this.readModelInputImage({ result, workspaceId });
+
       return {
         content: [
           {
@@ -113,6 +125,7 @@ export class McpToolExecutorService {
               ? VIEW_ONLY_TOOL_RESULT_TEXT
               : JSON.stringify(result),
           },
+          ...(isDefined(image) ? [image] : []),
         ],
         ...(isViewOnly
           ? { _meta: { [MCP_APP_VIEW_ONLY_RESULT_META_KEY]: viewContent } }
@@ -141,6 +154,48 @@ export class McpToolExecutorService {
         isError: true,
       };
     }
+  }
+
+  private async readModelInputImage({
+    result,
+    workspaceId,
+  }: {
+    result: unknown;
+    workspaceId: string;
+  }): Promise<ImageContent | undefined> {
+    const modelInputFile = getModelInputFile(result);
+
+    if (
+      !isDefined(modelInputFile) ||
+      !modelInputFile.mediaType.startsWith('image/')
+    ) {
+      return undefined;
+    }
+
+    const fileId = extractFileIdFromUrl(
+      modelInputFile.url,
+      FileFolder.FilesField,
+    );
+
+    if (!isDefined(fileId)) {
+      return undefined;
+    }
+
+    const fileContent = await this.fileService.getFileContentById({
+      fileId,
+      workspaceId,
+      fileFolder: FileFolder.FilesField,
+    });
+
+    if (!isDefined(fileContent)) {
+      return undefined;
+    }
+
+    return {
+      type: 'image',
+      data: fileContent.buffer.toString('base64'),
+      mimeType: fileContent.mimeType,
+    };
   }
 
   async handleToolsListing(toolSet: McpToolSet): Promise<ListToolsResult> {

@@ -530,6 +530,7 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
+      workspaceId: context.workspace.id,
       uiMeta: shouldForwardToExecuteTool
         ? await this.getRegistryToolUiMeta({ toolName, toolContext })
         : toolSet[toolName]?._meta?.ui,
