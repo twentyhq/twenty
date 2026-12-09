@@ -84,7 +84,8 @@
   flex-wrap: wrap;
   gap: var(--t-spacing-2);
   justify-content: flex-end;
-  padding: var(--t-spacing-2) var(--t-spacing-3);
+  padding: var(--t-spacing-2);
+  padding-inline-start: var(--t-spacing-3);
 
   &:not(:first-child) {
     border-top: 1px solid var(--t-border-color-light);
