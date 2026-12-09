@@ -33,9 +33,9 @@ export const linkedinEnrichPersonActionHandler = async (
     sections: ['linkedin_experience_preview'],
   });
   const specifics = getLinkedinProfileSpecifics(profile);
-  const currentPosition =
-    specifics.experience?.find(({ ended_on }) => !isDefined(ended_on)) ??
-    specifics.experience?.[0];
+  const currentPosition = specifics.experience?.find(
+    ({ ended_on }) => !isDefined(ended_on),
+  );
 
   return {
     providerId: profile.id,

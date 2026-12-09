@@ -14,7 +14,6 @@ export const getLinkedinProfileSpecifics = (
 ): Partial<LinkedinProfileSpecifics> => {
   const { specifics } = profile;
 
-  return isDefined(specifics) && 'notify_visit_token' in specifics
-    ? specifics
-    : {};
+  // Profiles only come from LinkedIn accounts, and every LinkedIn specifics field is optional
+  return isDefined(specifics) ? (specifics as LinkedinProfileSpecifics) : {};
 };

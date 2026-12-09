@@ -1,4 +1,4 @@
-import { isNumber, isString } from '@sniptt/guards';
+import { isNonEmptyString, isNumber, isString } from '@sniptt/guards';
 
 import { LINKEDIN_SEARCH_DEFAULT_RESULTS } from 'src/constants/linkedin-search-default-results.constant';
 import { LINKEDIN_SEARCH_MAX_RESULTS } from 'src/constants/linkedin-search-max-results.constant';
@@ -6,7 +6,7 @@ import { LINKEDIN_SEARCH_MAX_RESULTS } from 'src/constants/linkedin-search-max-r
 export const getLinkedinSearchMaxResults = (maxResults: unknown): number => {
   const requested = isNumber(maxResults)
     ? maxResults
-    : isString(maxResults) && maxResults.trim() !== ''
+    : isString(maxResults) && isNonEmptyString(maxResults.trim())
       ? Number(maxResults)
       : LINKEDIN_SEARCH_DEFAULT_RESULTS;
 

@@ -121,7 +121,7 @@ const mockProfile = (specifics: Record<string, unknown>, profile = {}) =>
   mocks.getUserProfile.mockResolvedValue({
     data: {
       id: 'ACoGRACE',
-      specifics: { notify_visit_token: 'token', ...specifics },
+      specifics,
       ...profile,
     },
   });
@@ -211,6 +211,29 @@ describe('Enrich Person from LinkedIn', () => {
       'linkedin-provider-id:grace-hopper',
       'ACoGRACE',
     );
+  });
+
+  it('returns no current position when every job has ended', async () => {
+    mockProfile({
+      experience: [
+        {
+          job_title: 'Former role',
+          ended_on: '2020-01-01',
+          company: { id: '1', name: 'Old Co' },
+        },
+      ],
+    });
+
+    expect(
+      await enrichPerson.linkedinEnrichPersonActionHandler(
+        PERSON_INPUT,
+        CONTEXT,
+      ),
+    ).toMatchObject({
+      jobTitle: null,
+      companyName: null,
+      companyProfileUrl: null,
+    });
   });
 });
 

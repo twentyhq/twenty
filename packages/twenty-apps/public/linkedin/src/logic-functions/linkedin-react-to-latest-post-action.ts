@@ -1,4 +1,4 @@
-import { isString } from '@sniptt/guards';
+import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
@@ -40,8 +40,10 @@ export const linkedinReactToLatestPostActionHandler = async (
   }: LinkedinReactToLatestPostActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<LinkedinReactToLatestPostActionResult> => {
-  const chosenReaction =
-    isString(reaction) && reaction.trim() !== '' ? reaction.trim() : 'like';
+  const trimmedReaction = isString(reaction) ? reaction.trim() : undefined;
+  const chosenReaction = isNonEmptyString(trimmedReaction)
+    ? trimmedReaction
+    : 'like';
 
   if (!LINKEDIN_REACTIONS.includes(chosenReaction)) {
     throw new Error(

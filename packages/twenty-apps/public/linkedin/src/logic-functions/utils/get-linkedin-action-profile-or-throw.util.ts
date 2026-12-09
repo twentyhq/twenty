@@ -6,7 +6,6 @@ import { getLinkedinActionRecipientIdentifierOrThrow } from 'src/logic-functions
 import { getLinkedinProviderIdKey } from 'src/logic-functions/utils/get-linkedin-provider-id-key.util';
 import { getUnipileUserProfile } from 'src/unipile/utils/get-unipile-user-profile.util';
 
-// For actions that need fresh profile data: always looks the profile up, unlike getLinkedinActionRecipientOrThrow
 export const getLinkedinActionProfileOrThrow = async ({
   recipientProfileUrl,
   unipileAccountId,
