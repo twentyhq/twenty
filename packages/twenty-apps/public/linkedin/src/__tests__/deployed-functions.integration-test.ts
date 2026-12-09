@@ -9,7 +9,13 @@ describe('LinkedIn app deployed functions', () => {
     });
 
     expect(execution.status).toBe('SUCCESS');
-    expect(execution.data).toEqual([]);
+    expect(execution.data).toEqual({
+      options: [],
+      callToAction: {
+        label: 'Add account',
+        target: expect.stringMatching(/^\/settings\/app-preferences\/.+/),
+      },
+    });
   });
 
   it.each([

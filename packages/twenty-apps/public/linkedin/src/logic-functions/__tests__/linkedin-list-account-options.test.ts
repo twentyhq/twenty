@@ -17,17 +17,25 @@ const CONNECTION = {
   accessToken: 'must-not-be-returned',
 };
 const CONTEXT = { userWorkspaceId: CONNECTION.userWorkspaceId };
+const CALL_TO_ACTION = {
+  label: 'Add account',
+  target: '/settings/app-preferences/linkedin-application',
+};
 
 describe('linkedinListAccountOptionsHandler', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubEnv('APPLICATION_ID', 'linkedin-application');
     mocks.listConnections.mockResolvedValue([CONNECTION]);
   });
 
   it('returns the only account as the default, without connection credentials', async () => {
-    expect(await linkedinListAccountOptionsHandler({}, CONTEXT)).toEqual([
-      { value: 'my-account', label: 'Ada LinkedIn', isDefault: true },
-    ]);
+    expect(await linkedinListAccountOptionsHandler({}, CONTEXT)).toEqual({
+      options: [
+        { value: 'my-account', label: 'Ada LinkedIn', isDefault: true },
+      ],
+      callToAction: CALL_TO_ACTION,
+    });
     expect(mocks.listConnections).toHaveBeenCalledExactlyOnceWith({
       providerName: 'linkedin',
     });
@@ -41,10 +49,13 @@ describe('linkedinListAccountOptionsHandler', () => {
       CONNECTION,
     ]);
 
-    expect(await linkedinListAccountOptionsHandler({}, CONTEXT)).toEqual([
-      { value: 'my-account', label: 'Ada LinkedIn' },
-      { value: 'second-account', label: 'Work LinkedIn' },
-    ]);
+    expect(await linkedinListAccountOptionsHandler({}, CONTEXT)).toEqual({
+      options: [
+        { value: 'my-account', label: 'Ada LinkedIn' },
+        { value: 'second-account', label: 'Work LinkedIn' },
+      ],
+      callToAction: CALL_TO_ACTION,
+    });
   });
 
   it('does not trust an owner supplied in the step input', async () => {
@@ -53,22 +64,28 @@ describe('linkedinListAccountOptionsHandler', () => {
         { userWorkspaceId: 'grace-member', connectedAccountId: 'other-member' },
         CONTEXT,
       ),
-    ).toEqual([
-      { value: 'my-account', label: 'Ada LinkedIn', isDefault: true },
-    ]);
+    ).toEqual({
+      options: [
+        { value: 'my-account', label: 'Ada LinkedIn', isDefault: true },
+      ],
+      callToAction: CALL_TO_ACTION,
+    });
   });
 
   it('returns no accounts without a requesting member', async () => {
     expect(
       await linkedinListAccountOptionsHandler({}, { userWorkspaceId: null }),
-    ).toEqual([]);
+    ).toEqual({ options: [], callToAction: CALL_TO_ACTION });
     expect(mocks.listConnections).not.toHaveBeenCalled();
   });
 
-  it('returns no options when the member has not connected LinkedIn', async () => {
+  it('still links to the app preferences when the member has not connected LinkedIn', async () => {
     mocks.listConnections.mockResolvedValue([]);
 
-    expect(await linkedinListAccountOptionsHandler({}, CONTEXT)).toEqual([]);
+    expect(await linkedinListAccountOptionsHandler({}, CONTEXT)).toEqual({
+      options: [],
+      callToAction: CALL_TO_ACTION,
+    });
   });
 
   it('propagates connection lookup errors to the workflow editor', async () => {
