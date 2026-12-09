@@ -12,7 +12,7 @@ import {
   RecordShareExceptionCode,
 } from 'src/engine/permissions/record-share/record-share.exception';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
-import { ShareRecordTool } from 'src/engine/core-modules/tool/tools/share-record-tool/share-record-tool';
+import { ShareRecordTool } from 'src/engine/permissions/record-share/tools/share-record.tool';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000001';
@@ -64,14 +64,19 @@ describe('ShareRecordTool', () => {
     tool = module.get(ShareRecordTool);
   });
 
+  // Parsed the way the tool registry parses arguments before execute
   const execute = (
     input: Record<string, unknown>,
     authContext: WorkspaceAuthContext | undefined = USER_AUTH_CONTEXT,
   ) =>
-    tool.execute(
-      { objectNameSingular: 'company', recordId: RECORD_ID, ...input },
-      { workspaceId: WORKSPACE_ID, authContext },
-    );
+    tool.execute({
+      input: tool.inputSchema.parse({
+        objectNameSingular: 'company',
+        recordId: RECORD_ID,
+        ...input,
+      }),
+      context: { workspaceId: WORKSPACE_ID, authContext },
+    });
 
   it('shares the record with a workspace member', async () => {
     const result = await execute({
@@ -128,11 +133,14 @@ describe('ShareRecordTool', () => {
         accessLevel: RecordShareAccessLevel.NONE,
       },
     ],
-  ])('rejects invalid input %j', async (input) => {
-    const result = await execute(input);
-
-    expect(result.success).toBe(false);
-    expect(setShare).not.toHaveBeenCalled();
+  ])('rejects invalid input %j', (input) => {
+    expect(
+      tool.inputSchema.safeParse({
+        objectNameSingular: 'company',
+        recordId: RECORD_ID,
+        ...input,
+      }).success,
+    ).toBe(false);
   });
 
   it('refuses to share without a user', async () => {
@@ -186,6 +194,6 @@ describe('ShareRecordTool', () => {
     const result = await execute({ workspaceMemberId: WORKSPACE_MEMBER_ID });
 
     expect(result.success).toBe(false);
-    expect(result.error).toContain('not allowed to manage its sharing');
+    expect(result.error).toContain('not allowed to see or manage its sharing');
   });
 });
