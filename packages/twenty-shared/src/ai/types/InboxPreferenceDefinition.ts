@@ -1,8 +1,8 @@
 import { type InboxPreference } from '@/ai/types/InboxPreference';
-import { type InboxPushNews } from '@/ai/types/InboxPushNews';
+import { type InboxPushEvent } from '@/ai/types/InboxPushEvent';
 
 export type InboxPreferenceDefinition = {
   defaultPreference: InboxPreference;
-  pushedOn: readonly InboxPushNews[];
+  pushedOn: readonly InboxPushEvent[];
   isAlwaysRealerted: boolean;
 };
