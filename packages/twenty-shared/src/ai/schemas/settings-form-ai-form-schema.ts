@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const formFlashChatEditableFieldSchema = z.object({
+const settingsFormAiEditableFieldSchema = z.object({
   name: z.string().min(1),
   label: z.string().min(1),
   description: z.string().optional(),
@@ -12,8 +12,8 @@ const formFlashChatEditableFieldSchema = z.object({
     .optional(),
 });
 
-export const formFlashChatFormSchema = z.object({
-  editableFields: z.array(formFlashChatEditableFieldSchema).min(1).max(50),
+export const settingsFormAiFormSchema = z.object({
+  editableFields: z.array(settingsFormAiEditableFieldSchema).min(1).max(50),
   values: z.record(z.string(), z.string().nullable()),
   validationErrors: z
     .array(z.object({ field: z.string().nullable(), message: z.string() }))

@@ -19,9 +19,9 @@ import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-worksp
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
-import { FormFlashChatResultDTO } from 'src/engine/metadata-modules/ai/ai-form-flash-chat/dtos/form-flash-chat-result.dto';
-import { RunFormFlashChatInputDTO } from 'src/engine/metadata-modules/ai/ai-form-flash-chat/dtos/run-form-flash-chat.input';
-import { FormFlashChatService } from 'src/engine/metadata-modules/ai/ai-form-flash-chat/services/form-flash-chat.service';
+import { SettingsFormAiResultDTO } from 'src/engine/metadata-modules/ai/ai-settings-form/dtos/settings-form-ai-result.dto';
+import { RunSettingsFormAiInputDTO } from 'src/engine/metadata-modules/ai/ai-settings-form/dtos/run-settings-form-ai.input';
+import { SettingsFormAiService } from 'src/engine/metadata-modules/ai/ai-settings-form/services/settings-form-ai.service';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 
 @UseGuards(
@@ -38,7 +38,7 @@ import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai
       application: false,
     },
     requiredPermissionFlags: [PermissionFlagType.AI],
-    requiredFeatureFlags: [FeatureFlagKey.IS_FORM_FLASH_CHAT_ENABLED],
+    requiredFeatureFlags: [FeatureFlagKey.IS_SETTINGS_FORM_AI_ENABLED],
   }),
 )
 @UseInterceptors(AiGraphqlApiExceptionInterceptor)
@@ -49,17 +49,17 @@ import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai
 )
 @UsePipes(ResolverValidationPipe)
 @MetadataResolver()
-export class FormFlashChatResolver {
-  constructor(private readonly formFlashChatService: FormFlashChatService) {}
+export class SettingsFormAiResolver {
+  constructor(private readonly settingsFormAiService: SettingsFormAiService) {}
 
-  @Mutation(() => FormFlashChatResultDTO)
-  async runFormFlashChat(
-    @Args('input') input: RunFormFlashChatInputDTO,
+  @Mutation(() => SettingsFormAiResultDTO)
+  async runSettingsFormAi(
+    @Args('input') input: RunSettingsFormAiInputDTO,
     @AuthWorkspace() workspace: FlatWorkspace,
     @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
-  ): Promise<FormFlashChatResultDTO> {
-    return this.formFlashChatService.run({
+  ): Promise<SettingsFormAiResultDTO> {
+    return this.settingsFormAiService.run({
       workspace,
       userWorkspaceId,
       workspaceMemberId,

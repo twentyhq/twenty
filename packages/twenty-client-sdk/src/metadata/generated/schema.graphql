@@ -2663,7 +2663,6 @@ enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FORMULA_FIELD_ENABLED
-  IS_FORM_FLASH_CHAT_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_LOOKUP_COLUMNS_ENABLED
@@ -2674,6 +2673,7 @@ enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
+  IS_SETTINGS_FORM_AI_ENABLED
   IS_SETTINGS_SEARCH_ENABLED
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
 }
@@ -2884,20 +2884,6 @@ input FindMessageSuppressionsInput {
 type FormFieldConfiguration {
   configurationType: WidgetConfigurationType!
   fieldMetadataId: String!
-}
-
-enum FormFlashChatFormType {
-  VALIDATION_RULE
-}
-
-type FormFlashChatResult {
-  error: String
-  formUpdate: JSON!
-  object: JSON
-  runId: UUID!
-  success: Boolean!
-  text: String
-  usage: AiRunUsage!
 }
 
 type FrontComponent {
@@ -3989,8 +3975,8 @@ type Mutation {
   rotateApplicationRegistrationClientSecret(id: String!): RotateClientSecret!
   runAgent(input: RunAgentInput!): RunAgentResult!
   runApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
-  runFormFlashChat(input: RunFormFlashChatInput!): FormFlashChatResult!
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
+  runSettingsFormAi(input: RunSettingsFormAiInput!): SettingsFormAiResult!
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
   sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, quotedMessageId: UUID, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
@@ -5250,9 +5236,9 @@ input RunAgentThreadInput {
   title: String
 }
 
-input RunFormFlashChatInput {
+input RunSettingsFormAiInput {
   form: JSON!
-  formType: FormFlashChatFormType!
+  formType: SettingsFormAiFormType!
   messages: [RunAgentMessageInput!]!
   modelId: String
   runId: UUID!
@@ -5421,6 +5407,20 @@ input SetAppKeyValueInput {
 
 input SetInboxAttentionPreferencesInput {
   preferences: [InboxPreferenceInput!]!
+}
+
+enum SettingsFormAiFormType {
+  VALIDATION_RULE
+}
+
+type SettingsFormAiResult {
+  error: String
+  formUpdate: JSON!
+  object: JSON
+  runId: UUID!
+  success: Boolean!
+  text: String
+  usage: AiRunUsage!
 }
 
 type SettingsMenuItem {

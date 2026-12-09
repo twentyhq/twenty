@@ -98,7 +98,7 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`MCP Apps`,
     description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
   },
-  [FeatureFlagKey.IS_FORM_FLASH_CHAT_ENABLED]: {
+  [FeatureFlagKey.IS_SETTINGS_FORM_AI_ENABLED]: {
     label: msg`AI on settings forms`,
     description: msg`Show a floating AI input on settings forms that fills the fields for you to review and save.`,
   },

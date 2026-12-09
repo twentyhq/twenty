@@ -1,8 +1,8 @@
 import { VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION } from 'twenty-shared/constants';
 
-import { type FormFlashChatConfig } from 'src/engine/metadata-modules/ai/ai-form-flash-chat/types/form-flash-chat-config.type';
+import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
 
-export const VALIDATION_RULE_FORM_FLASH_CHAT_CONFIG: FormFlashChatConfig = {
+export const VALIDATION_RULE_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
   registryToolNames: [
     'get_object_metadata',
     'get_field_metadata',

@@ -2802,7 +2802,7 @@ export enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
-  IS_FORM_FLASH_CHAT_ENABLED = 'IS_FORM_FLASH_CHAT_ENABLED',
+  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_LOOKUP_COLUMNS_ENABLED = 'IS_LOOKUP_COLUMNS_ENABLED',
@@ -3037,12 +3037,12 @@ export type FormFieldConfiguration = {
   fieldMetadataId: Scalars['String']['output'];
 };
 
-export enum FormFlashChatFormType {
+export enum SettingsFormAiFormType {
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 
-export type FormFlashChatResult = {
-  __typename?: 'FormFlashChatResult';
+export type SettingsFormAiResult = {
+  __typename?: 'SettingsFormAiResult';
   error?: Maybe<Scalars['String']['output']>;
   formUpdate: Scalars['JSON']['output'];
   object?: Maybe<Scalars['JSON']['output']>;
@@ -4196,7 +4196,7 @@ export type Mutation = {
   rotateApplicationRegistrationClientSecret: RotateClientSecret;
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
-  runFormFlashChat: FormFlashChatResult;
+  runSettingsFormAi: SettingsFormAiResult;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
@@ -5291,8 +5291,8 @@ export type MutationRunApplicationHealthCheckArgs = {
 };
 
 
-export type MutationRunFormFlashChatArgs = {
-  input: RunFormFlashChatInput;
+export type MutationRunSettingsFormAiArgs = {
+  input: RunSettingsFormAiInput;
 };
 
 
@@ -7705,9 +7705,9 @@ export type RunAgentThreadInput = {
   title?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type RunFormFlashChatInput = {
+export type RunSettingsFormAiInput = {
   form: Scalars['JSON']['input'];
-  formType: FormFlashChatFormType;
+  formType: SettingsFormAiFormType;
   messages: Array<RunAgentMessageInput>;
   modelId?: InputMaybe<Scalars['String']['input']>;
   runId: Scalars['UUID']['input'];

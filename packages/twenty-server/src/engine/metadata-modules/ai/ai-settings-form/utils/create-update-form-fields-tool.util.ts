@@ -1,5 +1,5 @@
 import { isNonEmptyString, isUndefined } from '@sniptt/guards';
-import { type FormFlashChatEditableField } from 'twenty-shared/ai';
+import { type SettingsFormAiEditableField } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -12,7 +12,7 @@ const buildFieldValueSchema = ({
   isNullable,
   options,
 }: Pick<
-  FormFlashChatEditableField,
+  SettingsFormAiEditableField,
   'label' | 'description' | 'type' | 'isNullable' | 'options'
 >) => {
   const optionValues = options?.map(({ value }) => value) ?? [];
@@ -35,7 +35,7 @@ export const createUpdateFormFieldsTool = ({
   editableFields,
   onUpdate,
 }: {
-  editableFields: FormFlashChatEditableField[];
+  editableFields: SettingsFormAiEditableField[];
   onUpdate: (update: Record<string, string | null>) => void;
 }) => ({
   description:

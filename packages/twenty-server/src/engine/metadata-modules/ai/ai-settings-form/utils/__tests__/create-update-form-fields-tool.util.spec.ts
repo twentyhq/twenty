@@ -1,4 +1,4 @@
-import { createUpdateFormFieldsTool } from 'src/engine/metadata-modules/ai/ai-form-flash-chat/utils/create-update-form-fields-tool.util';
+import { createUpdateFormFieldsTool } from 'src/engine/metadata-modules/ai/ai-settings-form/utils/create-update-form-fields-tool.util';
 
 const FIELD_ID = '20202020-0000-4000-8000-000000000001';
 

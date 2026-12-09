@@ -16,17 +16,17 @@ import GraphQLJSON from 'graphql-type-json';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { RunAgentMessageInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/run-agent-message.input';
-import { FormFlashChatFormType } from 'src/engine/metadata-modules/ai/ai-form-flash-chat/enums/form-flash-chat-form-type.enum';
+import { SettingsFormAiFormType } from 'src/engine/metadata-modules/ai/ai-settings-form/enums/settings-form-ai-form-type.enum';
 
-@InputType('RunFormFlashChatInput')
-export class RunFormFlashChatInputDTO {
+@InputType('RunSettingsFormAiInput')
+export class RunSettingsFormAiInputDTO {
   @IsUUID()
   @Field(() => UUIDScalarType)
   runId: string;
 
-  @IsEnum(FormFlashChatFormType)
-  @Field(() => FormFlashChatFormType)
-  formType: FormFlashChatFormType;
+  @IsEnum(SettingsFormAiFormType)
+  @Field(() => SettingsFormAiFormType)
+  formType: SettingsFormAiFormType;
 
   @IsArray()
   @ArrayNotEmpty()
