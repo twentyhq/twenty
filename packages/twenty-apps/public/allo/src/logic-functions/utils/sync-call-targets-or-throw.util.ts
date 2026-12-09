@@ -1,4 +1,5 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { computeAlloCallTargetId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { createMissingRecordsOrThrow } from 'src/logic-functions/utils/create-missing-records-or-throw.util';
@@ -18,10 +19,12 @@ const findTargetedPersonIds = async ({
   });
 
   return new Set(
-    (callTargets?.edges ?? []).map(
-      (edge: { node: { targetPersonId: string | null } }) =>
-        edge.node.targetPersonId,
-    ),
+    (callTargets?.edges ?? [])
+      .map(
+        (edge: { node: { targetPersonId?: string | null } }) =>
+          edge.node.targetPersonId,
+      )
+      .filter(isDefined),
   );
 };
 

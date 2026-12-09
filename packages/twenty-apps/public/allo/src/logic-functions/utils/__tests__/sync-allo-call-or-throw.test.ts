@@ -35,13 +35,13 @@ const JANE = {
 const buildCoreApiClient = ({
   isCallDeleted = false,
 }: { isCallDeleted?: boolean } = {}) => ({
-  query: vi.fn(async (request: Record<string, unknown>) => {
+  query: vi.fn().mockImplementation(async (request: object) => {
     const [key] = Object.keys(request);
 
     switch (key) {
       case 'calls': {
-        const filter = (request.calls as { __args: { filter: object } }).__args
-          .filter;
+        const filter = (request as { calls: { __args: { filter: object } } })
+          .calls.__args.filter;
         const isDeletedLookup = 'deletedAt' in filter;
 
         return {
