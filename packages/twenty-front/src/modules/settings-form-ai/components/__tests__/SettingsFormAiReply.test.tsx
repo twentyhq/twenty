@@ -64,4 +64,17 @@ describe('SettingsFormAiReply', () => {
 
     expect(screen.getByText('Form updated')).toBeInTheDocument();
   });
+
+  it('says when it could not find the icon it picked', () => {
+    renderReply({
+      fieldUpdates: [
+        { fieldName: 'icon', label: 'Icon', status: 'REJECTED_UNKNOWN_ICON' },
+      ],
+    });
+
+    expect(
+      screen.getByText("Couldn't find that icon, kept the current one"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Form updated')).not.toBeInTheDocument();
+  });
 });

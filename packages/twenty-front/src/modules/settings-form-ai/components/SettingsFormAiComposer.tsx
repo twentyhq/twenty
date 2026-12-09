@@ -259,6 +259,7 @@ export const SettingsFormAiComposer = ({
         {shouldShowUnseenReply && <StyledUnseenDot aria-hidden />}
       </StyledAvatar>
       <StyledTextarea
+        tabIndex={isFolded ? -1 : undefined}
         ref={textareaRef}
         isExpanded={isExpanded}
         rows={1}
@@ -272,13 +273,15 @@ export const SettingsFormAiComposer = ({
       {shouldShowUnseenReply && (
         <StyledReplyPreview>{unseenReplyPreview}</StyledReplyPreview>
       )}
-      <StyledActions onClick={(event) => event.stopPropagation()}>
-        <SettingsFormAiSendButton
-          isRunning={isRunning}
-          onSend={handleSendClick}
-          onStop={onStop}
-        />
-      </StyledActions>
+      {!isFolded && (
+        <StyledActions onClick={(event) => event.stopPropagation()}>
+          <SettingsFormAiSendButton
+            isRunning={isRunning}
+            onSend={handleSendClick}
+            onStop={onStop}
+          />
+        </StyledActions>
+      )}
     </StyledComposer>
   );
 };

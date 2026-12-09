@@ -34,11 +34,17 @@ export const SettingsFormAiReply = ({ reply }: SettingsFormAiReplyProps) => {
   const { t } = useLingui();
 
   const hasText = isNonEmptyString(reply.text);
-  const keptFieldUpdates = reply.fieldUpdates.filter(
-    ({ status }) => status === 'REJECTED_EDITED_BY_USER',
+  const appliedFieldUpdates = reply.fieldUpdates.filter(
+    ({ status }) => status === 'APPLIED',
+  );
+  const keptFieldUpdates = reply.fieldUpdates.flatMap((fieldUpdate) =>
+    fieldUpdate.status === 'APPLIED'
+      ? []
+      : [{ ...fieldUpdate, status: fieldUpdate.status }],
   );
   const isSilentUpdate =
     !hasText &&
+    isNonEmptyArray(appliedFieldUpdates) &&
     !isNonEmptyArray(keptFieldUpdates) &&
     !reply.isStopped &&
     !isDefined(reply.error);
@@ -50,6 +56,7 @@ export const SettingsFormAiReply = ({ reply }: SettingsFormAiReplyProps) => {
         <SettingsFormAiKeptFieldEdit
           key={`${fieldUpdate.fieldName}-${index}`}
           label={fieldUpdate.label}
+          status={fieldUpdate.status}
         />
       ))}
       {isSilentUpdate && (
