@@ -12,7 +12,10 @@ export type UnipileWebhookEvent = UnipileWebhookEventEnvelope &
   (
     | { type: 'message.new'; payload: UnipileMessage }
     | {
-        type: 'account.status.disconnected' | 'account.status.errored';
+        type:
+          | 'account.status.disconnected'
+          | 'account.status.errored'
+          | 'account.initial_sync.completed';
         payload: unknown;
       }
   );

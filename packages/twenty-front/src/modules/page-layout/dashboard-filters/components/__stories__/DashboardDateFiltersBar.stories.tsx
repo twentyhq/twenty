@@ -1,0 +1,258 @@
+import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
+import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
+import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
+import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
+import {
+  makeDraft,
+  makeTab,
+  makeWidget,
+} from '@/page-layout/testing/pageLayoutDraftFixtures';
+import { type PageLayout } from '@/page-layout/types/PageLayout';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
+import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { ComponentDecorator } from 'twenty-ui/testing';
+import {
+  PageLayoutFilterType,
+  PageLayoutType,
+  ViewFilterOperand,
+} from '~/generated-metadata/graphql';
+import { MOCKED_DATE } from '~/testing/constants/MockedDate';
+import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
+
+const PAGE_LAYOUT_ID = 'dashboard-date-filters-bar-story';
+const OVERVIEW_TAB_ID = 'overview';
+const TEAM_TAB_ID = 'team';
+const PIPELINE_CHART_ID = 'pipeline-chart';
+const TEAM_CHART_ID = 'team-chart';
+
+const makeDateFilter = ({
+  id,
+  label,
+  widgetId,
+}: {
+  id: string;
+  label: string;
+  widgetId: string;
+}): NonNullable<PageLayout['filters']>[number] => ({
+  __typename: 'PageLayoutFilter',
+  id,
+  type: PageLayoutFilterType.DATE,
+  label,
+  icon: null,
+  position: 0,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.IS_IN_PAST,
+    value: '',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `${id}-${widgetId}`,
+      pageLayoutWidgetId: widgetId,
+      fieldMetadataId: 'close-date-field',
+    },
+  ],
+});
+
+const pageLayout: PageLayout = {
+  ...makeDraft([
+    makeTab(OVERVIEW_TAB_ID, [
+      makeWidget(PIPELINE_CHART_ID, 0, OVERVIEW_TAB_ID),
+    ]),
+    makeTab(TEAM_TAB_ID, [makeWidget(TEAM_CHART_ID, 0, TEAM_TAB_ID)], 1),
+  ]),
+  id: PAGE_LAYOUT_ID,
+  type: PageLayoutType.DASHBOARD,
+  applicationId: '',
+  universalIdentifier: PAGE_LAYOUT_ID,
+  isSystemSideEffect: false,
+  createdAt: MOCKED_DATE,
+  updatedAt: MOCKED_DATE,
+  deletedAt: null,
+  filters: [
+    makeDateFilter({
+      id: 'reporting-period',
+      label: 'Reporting period',
+      widgetId: PIPELINE_CHART_ID,
+    }),
+    makeDateFilter({
+      id: 'team-period',
+      label: 'Team period',
+      widgetId: TEAM_CHART_ID,
+    }),
+  ],
+};
+
+type SavedValue = NonNullable<PageLayout['filters']>[number]['defaultValue'];
+
+const SAVED_DAY: SavedValue = {
+  __typename: 'PageLayoutFilterDefaultValue',
+  operand: ViewFilterOperand.IS,
+  value: '2020-01-15',
+};
+
+const setSavedValue = (defaultValue: SavedValue) => {
+  jotaiStore.set(
+    pageLayoutPersistedComponentState.atomFamily({
+      instanceId: PAGE_LAYOUT_ID,
+    }),
+    {
+      ...pageLayout,
+      filters: pageLayout.filters?.map((filter) => ({
+        ...filter,
+        defaultValue,
+      })),
+    },
+  );
+};
+
+const meta: Meta<typeof DashboardDateFiltersBar> = {
+  title: 'Modules/PageLayout/DashboardFilters/DashboardDateFiltersBar',
+  component: DashboardDateFiltersBar,
+  decorators: [
+    (Story) => (
+      <PageLayoutTestWrapper
+        instanceId={PAGE_LAYOUT_ID}
+        layoutType={PageLayoutType.DASHBOARD}
+        store={jotaiStore}
+      >
+        <Story />
+      </PageLayoutTestWrapper>
+    ),
+    ComponentDecorator,
+    MemoryRouterDecorator,
+    ObjectMetadataItemsDecorator,
+  ],
+  parameters: {
+    container: { width: 700 },
+  },
+  args: { activeTabId: OVERVIEW_TAB_ID },
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      pageLayout,
+    );
+    jotaiStore.set(
+      dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      {},
+    );
+  },
+};
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const ShowsFiltersOfTheActiveTab: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Reporting period');
+    await canvas.findByText(': Past');
+    expect(canvas.queryByText('Team period')).toBeNull();
+  },
+};
+
+export const ViewerPicksAnotherOperandThenResets: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(await body.findByText('Is in past'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Is today' }),
+    );
+
+    await canvas.findByText(': Today');
+    await userEvent.click(await body.findByRole('button', { name: 'Go back' }));
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Past');
+    expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
+  },
+};
+
+export const ViewerGoesBackToTheSavedOperand: Story = {
+  beforeEach: () => setSavedValue(SAVED_DAY),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const savedValueLabel = (await canvas.findByText(/^: /)).textContent ?? '';
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(await body.findByText('Is'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Is today' }),
+    );
+
+    await canvas.findByText(': Today');
+    await userEvent.click(await body.findByText('Is today'));
+    await userEvent.click(await body.findByRole('option', { name: 'Is' }));
+
+    await waitFor(() =>
+      expect(canvas.getByText(/^: /).textContent).toBe(savedValueLabel),
+    );
+    expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
+  },
+};
+
+export const ViewerPicksADate: Story = {
+  beforeEach: () => setSavedValue(SAVED_DAY),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const savedValueLabel = (await canvas.findByText(/^: /)).textContent ?? '';
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(
+      await body.findByRole('gridcell', {
+        name: /^Choose Monday, January 20th, 2020/,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(canvas.getByText(/^: /).textContent).not.toBe(savedValueLabel),
+    );
+    await canvas.findByRole('button', { name: 'Reset' });
+  },
+};
+
+export const ViewerClearsTheDate: Story = {
+  beforeEach: () => setSavedValue(SAVED_DAY),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(/^: /);
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(await body.findByText('Clear'));
+
+    await canvas.findByRole('button', { name: 'Reset' });
+    expect(canvas.queryByText(/^: /)).toBeNull();
+  },
+};
+
+export const FilterWithoutSavedValueTakesTheHighlightedDay: Story = {
+  beforeEach: () => setSavedValue(null),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await body.findByText('Is');
+    expect(canvas.queryByText(/^: /)).toBeNull();
+
+    await userEvent.click(
+      await body.findByRole('gridcell', { selected: true }),
+    );
+
+    await canvas.findByText(/^: /);
+    await canvas.findByRole('button', { name: 'Reset' });
+  },
+};

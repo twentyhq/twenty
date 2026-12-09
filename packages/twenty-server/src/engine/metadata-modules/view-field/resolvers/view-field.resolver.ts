@@ -1,6 +1,8 @@
 import { UseFilters, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -50,10 +52,12 @@ export class ViewFieldResolver {
   async updateViewField(
     @Args('input') updateViewFieldInput: UpdateViewFieldInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldDTO> {
     return await this.viewFieldService.updateOne({
       updateViewFieldInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -62,10 +66,12 @@ export class ViewFieldResolver {
   async createViewField(
     @Args('input') createViewFieldInput: CreateViewFieldInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldDTO> {
     return await this.viewFieldService.createOne({
       createViewFieldInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -75,10 +81,12 @@ export class ViewFieldResolver {
     @Args('inputs', { type: () => [CreateViewFieldInput] })
     createViewFieldInputs: CreateViewFieldInput[],
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldDTO[]> {
     return await this.viewFieldService.createMany({
       createViewFieldInputs,
       workspaceId,
+      authContext,
     });
   }
 
@@ -87,10 +95,12 @@ export class ViewFieldResolver {
   async deleteViewField(
     @Args('input') deleteViewFieldInput: DeleteViewFieldInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldDTO> {
     return await this.viewFieldService.deleteOne({
       deleteViewFieldInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -99,10 +109,12 @@ export class ViewFieldResolver {
   async destroyViewField(
     @Args('input') destroyViewFieldInput: DestroyViewFieldInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldDTO> {
     return await this.viewFieldService.destroyOne({
       destroyViewFieldInput,
       workspaceId,
+      authContext,
     });
   }
 }

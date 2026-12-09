@@ -2,6 +2,19 @@
 
 All notable changes to this application are documented in this file.
 
+## 1.5.1
+
+- **Enrich IP** steps now default **Minimum confidence** to `low`. They used to
+  default to `very high`, which reported most companies as not found. Steps
+  created on 1.5.0 keep `very high` until you change it.
+
+## 1.5.0
+
+- Add **Enrich IP**, which identifies the company behind an IP address with
+  PDL's IP Enrichment API. It is available as a workflow step, an AI tool with
+  an **IP enrichment** skill, and an authenticated HTTP route. Each match costs
+  $0.075; not found and skipped lookups are free.
+
 ## 1.4.0
 
 - Add **Required fields for people matches** and **Required fields for company

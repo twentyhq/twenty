@@ -1004,7 +1004,28 @@ workflowActionTriggerSettings: {
 },
 ```
 
-La funzione options restituisce un array di oggetti `{ value, label }` oppure stringhe semplici quando il valore funge da etichetta. Riceve gli input correnti del passaggio come payload e viene eseguita nuovamente quando cambiano, quindi le opzioni di un input possono dipendere da un altro; un input mappato a un passaggio precedente viene ricevuto come testo `{{variable}}`, non come valore. [Agisce come la persona](#whose-access-a-call-uses) che ha aperto il passaggio. Inserisci la proprietà in `items` di un input `array` per ottenere una selezione multipla. La funzione deve appartenere alla stessa app dell'azione del workflow; non necessita di un trigger proprio e chiunque possa modificare i workflow può eseguirla.
+La funzione options restituisce un array di oggetti `{ value, label }` oppure stringhe semplici quando il valore funge da etichetta. Un'opzione può anche contenere un `logoUrl`, un URL di immagine `http(s)` visualizzato accanto alla relativa etichetta in un selettore singolo. Contrassegna un'opzione con `isDefault: true` affinché un selettore singolo la scelga quando il passaggio si apre con quell'input vuoto; un valore già impostato, o svuotato manualmente mentre il passaggio è aperto, viene lasciato invariato. Riceve gli input correnti del passaggio come payload e viene eseguita nuovamente quando cambiano, quindi le opzioni di un input possono dipendere da un altro; un input mappato a un passaggio precedente viene ricevuto come testo `{{variable}}`, non come valore. [Agisce come la persona](#whose-access-a-call-uses) che ha aperto il passaggio. Inserisci la proprietà in `items` di un input `array` per ottenere una selezione multipla. La funzione deve appartenere alla stessa app dell'azione del workflow; non necessita di un trigger proprio e chiunque possa modificare i workflow può eseguirla.
+
+Per terminare il menu a discesa di una selezione singola con una riga di azione, ad esempio **Aggiungi account**, restituisci un oggetto anziché l'array:
+
+```ts src/logic-functions/list-accounts.logic-function.ts
+handler: async () => {
+  const accounts = await listConnections({ providerName: 'my-provider' });
+
+  return {
+    options: accounts.map((account) => ({
+      value: account.id,
+      label: account.name,
+    })),
+    callToAction: {
+      label: 'Add account',
+      target: `/settings/app-preferences/${process.env.APPLICATION_ID}`,
+    },
+  };
+},
+```
+
+La riga chiude il pannello laterale e apre `target`, un percorso all'interno di Twenty che inizia con `/`; qualsiasi altro target viene ignorato. `APPLICATION_ID` viene impostato a ogni esecuzione, quindi la funzione può rimandare alla pagina della propria app in **Impostazioni → Preferenze app**. `icon` accetta un nome di icona come il proprio `icon` dell'azione e per impostazione predefinita è `IconPlus`. La riga viene visualizzata anche con un elenco `options` vuoto, ed è così che un membro che non ha ancora nulla da scegliere trova dove connettersi. Questo richiede Twenty 2.72 o una versione successiva: un server precedente legge solo un array, quindi dichiara `"twenty": ">=2.72.0"` negli `engines` di un'app che restituisce l'oggetto.
 
 <Note>
   **Scrivi una buona `description`.** Gli agenti IA fanno affidamento sul campo `description`

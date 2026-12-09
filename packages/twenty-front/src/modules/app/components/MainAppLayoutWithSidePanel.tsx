@@ -1,7 +1,7 @@
-import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { CommandMenuForMobile } from '@/command-menu/components/CommandMenuForMobile';
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
 import { LogConsole } from '@/log-console/components/LogConsole';
+import { Panes } from '@/pane-page/components/Panes';
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
 import { SidePanelPathUrlSyncEffect } from '@/side-panel/routing/components/SidePanelPathUrlSyncEffect';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -40,20 +40,6 @@ const StyledMainColumn = styled.div`
   }
 `;
 
-const StyledContent = styled.div`
-  display: flex;
-  flex: 1 1 0;
-  min-height: 0;
-  min-width: 0;
-
-  @media print {
-    display: block;
-    min-height: auto;
-    min-width: auto;
-    overflow: visible;
-  }
-`;
-
 export const MainAppLayoutWithSidePanel = () => {
   const isMobile = useIsMobile();
 
@@ -63,9 +49,7 @@ export const MainAppLayoutWithSidePanel = () => {
     <StyledRow>
       <SidePanelPathUrlSyncEffect />
       <StyledMainColumn>
-        <StyledContent>
-          <WorkspaceRoutes />
-        </StyledContent>
+        <Panes />
         <LogConsole />
       </StyledMainColumn>
       {isMobile ? <CommandMenuForMobile /> : <SidePanelForDesktop />}

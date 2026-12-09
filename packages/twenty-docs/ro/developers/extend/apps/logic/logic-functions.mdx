@@ -1005,7 +1005,28 @@ workflowActionTriggerSettings: {
 },
 ```
 
-Funcția options returnează o matrice de obiecte `{ value, label }` sau de șiruri simple atunci când valoarea este propria sa etichetă. Primește intrările curente ale pasului ca payload și rulează din nou când acestea se modifică, astfel încât opțiunile unei intrări pot depinde de alta; o intrare mapată la un pas anterior sosește ca textul său `{{variable}}`, nu ca valoare. [Acționează ca persoana](#whose-access-a-call-uses) care a deschis pasul. Adăugați proprietatea la `items` ale unei intrări `array` pentru a obține o selecție multiplă. Funcția trebuie să aparțină aceleiași aplicații ca acțiunea fluxului de lucru; nu are nevoie de propriul declanșator, iar oricine poate edita fluxuri de lucru o poate rula.
+Funcția options returnează o matrice de obiecte `{ value, label }` sau de șiruri simple atunci când valoarea este propria sa etichetă. O opțiune poate avea și un `logoUrl`, un URL de imagine `http(s)` afișat lângă eticheta sa într-o selecție unică. Marcați o opțiune cu `isDefault: true` pentru ca o selecție unică să o aleagă atunci când pasul se deschide cu acea intrare goală; o valoare deja setată sau golită manual cât timp pasul este deschis este lăsată neschimbată. Primește intrările curente ale pasului ca payload și rulează din nou când acestea se modifică, astfel încât opțiunile unei intrări pot depinde de alta; o intrare mapată la un pas anterior sosește ca textul său `{{variable}}`, nu ca valoare. [Acționează ca persoana](#whose-access-a-call-uses) care a deschis pasul. Adăugați proprietatea la `items` ale unei intrări `array` pentru a obține o selecție multiplă. Funcția trebuie să aparțină aceleiași aplicații ca acțiunea fluxului de lucru; nu are nevoie de propriul declanșator, iar oricine poate edita fluxuri de lucru o poate rula.
+
+Pentru a încheia lista derulantă a unei selecții unice cu un rând de acțiune, precum **Adăugare cont**, returnați un obiect în locul matricei:
+
+```ts src/logic-functions/list-accounts.logic-function.ts
+handler: async () => {
+  const accounts = await listConnections({ providerName: 'my-provider' });
+
+  return {
+    options: accounts.map((account) => ({
+      value: account.id,
+      label: account.name,
+    })),
+    callToAction: {
+      label: 'Add account',
+      target: `/settings/app-preferences/${process.env.APPLICATION_ID}`,
+    },
+  };
+},
+```
+
+Rândul închide panoul lateral și deschide `target`, o cale din Twenty care începe cu `/`; orice altă țintă este ignorată. `APPLICATION_ID` este setat la fiecare rulare, astfel încât funcția să poată indica pagina propriei aplicații din **Setări → Preferințe aplicații**. `icon` acceptă un nume de pictogramă, precum propriul `icon` al acțiunii, și este implicit `IconPlus`. Rândul este afișat și cu o listă `options` goală, astfel un membru care încă nu are nimic de selectat găsește unde să se conecteze. Acest lucru necesită Twenty 2.72 sau o versiune ulterioară: un server mai vechi citește doar o matrice, așa că declarați `"twenty": ">=2.72.0"` în `engines` ale unei aplicații care returnează obiectul.
 
 <Note>
   **Scrieți o `description` bună.** Agenții AI se bazează pe câmpul `description`
