@@ -25634,7 +25634,7 @@ msgid "Record is permanently deleted"
 msgstr "Η εγγραφή διαγράφηκε οριστικά"
 
 #. js-lingui-id: 72O3vf
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is restored"
 msgstr "Η εγγραφή επαναφέρθηκε"
 
