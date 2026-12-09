@@ -29,7 +29,6 @@ const writePie = (cache: InMemoryCache, filter: string, value: number) => {
         showLegend: true,
         showDataLabels: false,
         showCenterMetric: true,
-        centerMetricRawValue: null,
         hasTooManyGroups: false,
         formattedToRawLookup: {},
       },

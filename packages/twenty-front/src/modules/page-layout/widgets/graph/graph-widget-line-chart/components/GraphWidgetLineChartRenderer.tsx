@@ -1,4 +1,4 @@
-import { useDashboardChartFilterRules } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterRules';
+import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardChartRecordFilters';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetErrorDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
@@ -54,7 +54,7 @@ export const GraphWidgetLineChartRenderer = () => {
     configuration: widget.configuration,
   });
 
-  const dashboardRecordFilters = useDashboardChartFilterRules({
+  const dashboardRecordFilters = useDashboardChartRecordFilters({
     widgetId: widget.id,
     fieldMetadataItems: objectMetadataItem.fields,
   });

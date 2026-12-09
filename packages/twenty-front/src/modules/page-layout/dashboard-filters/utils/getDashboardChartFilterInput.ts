@@ -6,10 +6,7 @@ export const getDashboardChartFilterInput = ({
   chartFilterValues,
 }: {
   widgetId: string;
-  chartFilterValues: Pick<
-    DashboardChartFilterValue,
-    'pageLayoutFilterId' | 'operand' | 'value'
-  >[];
+  chartFilterValues: DashboardChartFilterValue[];
 }) => {
   if (!isNonEmptyArray(chartFilterValues)) {
     return undefined;

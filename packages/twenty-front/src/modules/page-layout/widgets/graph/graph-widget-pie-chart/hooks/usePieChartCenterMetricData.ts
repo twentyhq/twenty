@@ -10,7 +10,6 @@ import { CHART_NUMBER_FORMAT_DEFAULT } from '@/page-layout/widgets/graph/constan
 import { useGraphWidgetQueryCommon } from '@/page-layout/widgets/graph/hooks/useGraphWidgetQueryCommon';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { UserContext } from '@/users/contexts/UserContext';
-import { isUndefined } from '@sniptt/guards';
 import { useContext, useMemo } from 'react';
 import { FIELD_FOR_TOTAL_COUNT_AGGREGATE_OPERATION } from 'twenty-shared/constants';
 import { findById, isDefined } from 'twenty-shared/utils';
@@ -22,7 +21,6 @@ type UsePieChartCenterMetricDataProps = {
   objectMetadataItemId: string;
   configuration: PieChartConfiguration;
   skip: boolean;
-  filteredCenterMetric?: string | null;
 };
 
 type UsePieChartCenterMetricDataResult = {
@@ -34,7 +32,6 @@ export const usePieChartCenterMetricData = ({
   objectMetadataItemId,
   configuration,
   skip,
-  filteredCenterMetric,
 }: UsePieChartCenterMetricDataProps): UsePieChartCenterMetricDataResult => {
   const { t } = useLingui();
   const { objectMetadataItem } = useObjectMetadataItemById({
@@ -83,7 +80,7 @@ export const usePieChartCenterMetricData = ({
     objectNameSingular: objectMetadataItem.nameSingular,
     recordGqlFieldsAggregate,
     filter: centerMetricFilter,
-    skip: skip || !isUndefined(filteredCenterMetric),
+    skip,
   });
 
   const { dateFormat, timeFormat, timeZone } = useContext(UserContext);
@@ -124,23 +121,33 @@ export const usePieChartCenterMetricData = ({
   }, [centerMetricAggregateOperation, t]);
 
   const centerMetricValue = useMemo(() => {
-    const queriedAggregateRawValue = isDefined(aggregateFieldMetadataItem)
-      ? centerMetricData?.[aggregateFieldMetadataItem.name]?.[
-          centerMetricAggregateOperation
-        ]
-      : centerMetricData?.[FIELD_FOR_TOTAL_COUNT_AGGREGATE_OPERATION]?.[
+    if (!isDefined(aggregateFieldMetadataItem)) {
+      const totalCountValue =
+        centerMetricData?.[FIELD_FOR_TOTAL_COUNT_AGGREGATE_OPERATION]?.[
           AggregateOperations.COUNT
         ];
-    const aggregateRawValue = isUndefined(filteredCenterMetric)
-      ? queriedAggregateRawValue
-      : filteredCenterMetric;
 
-    if (
-      !isDefined(aggregateFieldMetadataItem) &&
-      !isDefined(aggregateRawValue)
-    ) {
-      return undefined;
+      if (!isDefined(totalCountValue)) {
+        return totalCountValue;
+      }
+
+      return transformAggregateRawValueIntoAggregateDisplayValue({
+        aggregateFieldMetadataItem,
+        aggregateOperation: extendedAggregateOperation,
+        aggregateRawValue: totalCountValue,
+        dateFormat,
+        localeCatalog: dateLocale.localeCatalog,
+        timeFormat,
+        timeZone,
+        numberFormat,
+        chartNumberFormat,
+      });
     }
+
+    const aggregateRawValue =
+      centerMetricData?.[aggregateFieldMetadataItem.name]?.[
+        centerMetricAggregateOperation
+      ];
 
     return transformAggregateRawValueIntoAggregateDisplayValue({
       aggregateFieldMetadataItem,
@@ -156,7 +163,6 @@ export const usePieChartCenterMetricData = ({
   }, [
     aggregateFieldMetadataItem,
     centerMetricData,
-    filteredCenterMetric,
     centerMetricAggregateOperation,
     extendedAggregateOperation,
     dateFormat,

@@ -1,20 +1,20 @@
 import { type DashboardChartFilterValue } from '@/page-layout/dashboard-filters/types/DashboardChartFilterValue';
-import { type DashboardDateFilter } from '@/page-layout/dashboard-filters/types/DashboardDateFilter';
 import { isDefined } from 'twenty-shared/utils';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const getDashboardChartFilterValues = ({
-  dateFilters,
+  filters,
   widgetId,
 }: {
-  dateFilters: Pick<DashboardDateFilter, 'id' | 'bindings' | 'value'>[];
+  filters: Pick<PageLayoutFilter, 'id' | 'bindings' | 'defaultValue'>[];
   widgetId: string;
 }): DashboardChartFilterValue[] =>
-  dateFilters.flatMap(({ id, bindings, value }) => {
+  filters.flatMap(({ id, bindings, defaultValue }) => {
     const binding = bindings.find(
       ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widgetId,
     );
 
-    if (!isDefined(binding) || !isDefined(value)) {
+    if (!isDefined(binding) || !isDefined(defaultValue)) {
       return [];
     }
 
@@ -22,8 +22,8 @@ export const getDashboardChartFilterValues = ({
       {
         pageLayoutFilterId: id,
         fieldMetadataId: binding.fieldMetadataId,
-        operand: value.operand,
-        value: value.value,
+        operand: defaultValue.operand,
+        value: defaultValue.value,
       },
     ];
   });

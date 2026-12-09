@@ -1,11 +1,8 @@
-import { useViewerDashboardChartFilterValues } from '@/page-layout/dashboard-filters/hooks/useViewerDashboardChartFilterValues';
+import { useDashboardChartFilterValues } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterValues';
 import { getDashboardChartFilterInput } from '@/page-layout/dashboard-filters/utils/getDashboardChartFilterInput';
 
 export const useDashboardChartFilterInput = (widgetId: string) => {
-  const viewerChartFilterValues = useViewerDashboardChartFilterValues(widgetId);
+  const chartFilterValues = useDashboardChartFilterValues(widgetId);
 
-  return getDashboardChartFilterInput({
-    widgetId,
-    chartFilterValues: viewerChartFilterValues,
-  });
+  return getDashboardChartFilterInput({ widgetId, chartFilterValues });
 };

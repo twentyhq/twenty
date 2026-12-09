@@ -1,5 +1,7 @@
-import { type PageFilterValueInput } from '~/generated-metadata/graphql';
+import {
+  type PageFilterValueInput,
+  type PageLayoutFilterBinding,
+} from '~/generated-metadata/graphql';
 
-export type DashboardChartFilterValue = PageFilterValueInput & {
-  fieldMetadataId: string;
-};
+export type DashboardChartFilterValue = PageFilterValueInput &
+  Pick<PageLayoutFilterBinding, 'fieldMetadataId'>;
