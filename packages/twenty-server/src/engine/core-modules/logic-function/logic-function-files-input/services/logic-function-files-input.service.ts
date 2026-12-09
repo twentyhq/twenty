@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { type SendAppMessageAttachment } from 'twenty-shared/application';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { type InputSchema } from 'twenty-shared/workflow';
 
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
@@ -78,7 +79,7 @@ export class LogicFunctionFilesInputService {
         allowedFileFolders: EMAIL_ATTACHMENT_FILE_FOLDERS,
       });
 
-    if (missingFileReferences.length > 0) {
+    if (isNonEmptyArray(missingFileReferences)) {
       throw new LogicFunctionException(
         `Files not found: ${missingFileReferences
           .map(({ id, name }) => `${name} (${id})`)

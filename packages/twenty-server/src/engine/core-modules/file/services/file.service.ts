@@ -4,7 +4,7 @@ import { type Readable } from 'stream';
 
 import { type SendAppMessageAttachment } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, Like } from 'typeorm';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -129,7 +129,7 @@ export class FileService {
     workspaceId: string;
     allowedFileFolders: FileFolder[];
   }): Promise<FileEntity[]> {
-    if (fileIds.length === 0) {
+    if (!isNonEmptyArray(fileIds)) {
       return [];
     }
 
@@ -168,7 +168,7 @@ export class FileService {
       ({ id }) => !filesById.has(id),
     );
 
-    if (missingFileReferences.length > 0) {
+    if (isNonEmptyArray(missingFileReferences)) {
       return { fileDownloads: [], missingFileReferences };
     }
 

@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import crypto from 'crypto';
 import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { type InputSchema } from 'twenty-shared/workflow';
 import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -419,14 +420,11 @@ export class LogicFunctionFromSourceService {
       await this.buildOneFromSource({ workspaceId, id });
     }
 
-    const resolvedPayload = isPlainObject(payload)
-      ? await this.logicFunctionFilesInputService.resolveFilesInputs({
-          input: payload,
-          inputSchema:
-            flatLogicFunction.workflowActionTriggerSettings?.inputSchema,
-          workspaceId,
-        })
-      : payload;
+    const resolvedPayload = await this.resolvePayloadFilesInputs({
+      payload,
+      inputSchema: flatLogicFunction.workflowActionTriggerSettings?.inputSchema,
+      workspaceId,
+    });
 
     const result = await this.logicFunctionExecutorService.execute({
       logicFunctionId: id,
@@ -529,6 +527,26 @@ export class LogicFunctionFromSourceService {
           },
         );
       },
+    });
+  }
+
+  private async resolvePayloadFilesInputs({
+    payload,
+    inputSchema,
+    workspaceId,
+  }: {
+    payload: object;
+    inputSchema: InputSchema | undefined;
+    workspaceId: string;
+  }): Promise<object> {
+    if (!isPlainObject(payload)) {
+      return payload;
+    }
+
+    return this.logicFunctionFilesInputService.resolveFilesInputs({
+      input: payload,
+      inputSchema,
+      workspaceId,
     });
   }
 }
