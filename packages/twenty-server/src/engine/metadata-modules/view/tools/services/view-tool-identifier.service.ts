@@ -204,7 +204,12 @@ export class ViewToolIdentifierService {
     workspaceId: string;
     objectMetadataId: string;
     settings: ViewSettingsInput;
-    existingView?: ViewDTO;
+    existingView?: Pick<
+      ViewDTO,
+      | 'mainGroupByFieldMetadataId'
+      | 'calendarFieldMetadataId'
+      | 'calendarLayout'
+    >;
   }): Promise<ViewSettingsFieldMetadataIds> {
     const resolveIfDefined = ({
       fieldName,
