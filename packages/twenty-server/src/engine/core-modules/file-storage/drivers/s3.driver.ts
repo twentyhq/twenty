@@ -238,20 +238,39 @@ export class S3Driver implements StorageDriver {
             new HeadObjectCommand({
               Bucket: this.bucketName,
               Key: params.filePath,
+            }),
+          );
+
+          return { size: head.ContentLength ?? 0, checksum: head.ETag };
+        } catch (error) {
+          if (error instanceof NotFound) {
+            return null;
+          }
+
+          throw error;
+        }
+      },
+    );
+  }
+
+  async getContentSha256(params: { filePath: string }): Promise<string | null> {
+    return this.measureRequest(
+      { operation: 'HeadObject', key: params.filePath },
+      async () => {
+        try {
+          const head = await this.metadataClient.send(
+            new HeadObjectCommand({
+              Bucket: this.bucketName,
+              Key: params.filePath,
               ChecksumMode: 'ENABLED',
             }),
           );
 
-          return {
-            size: head.ContentLength ?? 0,
-            checksum: head.ETag,
-            // A composite checksum is one of part checksums, not of the content.
-            contentSha256:
-              isDefined(head.ChecksumSHA256) &&
-              head.ChecksumType !== 'COMPOSITE'
-                ? Buffer.from(head.ChecksumSHA256, 'base64').toString('hex')
-                : undefined,
-          };
+          // A composite checksum is one of part checksums, not of the content.
+          return isDefined(head.ChecksumSHA256) &&
+            head.ChecksumType !== 'COMPOSITE'
+            ? Buffer.from(head.ChecksumSHA256, 'base64').toString('hex')
+            : null;
         } catch (error) {
           if (error instanceof NotFound) {
             return null;

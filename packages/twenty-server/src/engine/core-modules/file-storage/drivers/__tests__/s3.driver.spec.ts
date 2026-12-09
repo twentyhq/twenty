@@ -161,6 +161,12 @@ describe('S3Driver.getFileMetadata', () => {
       }),
     );
   });
+});
+
+describe('S3Driver.getContentSha256', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
 
   it('should return the SHA-256 S3 stores', async () => {
     mockS3Send.mockResolvedValue({
@@ -174,12 +180,10 @@ describe('S3Driver.getFileMetadata', () => {
     });
 
     await expect(
-      driver.getFileMetadata({ filePath: 'attachments/file.pdf' }),
-    ).resolves.toEqual({
-      size: 3,
-      contentSha256:
-        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-    });
+      driver.getContentSha256({ filePath: 'attachments/file.pdf' }),
+    ).resolves.toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
     expect(mockS3Send.mock.calls[0][0].input.ChecksumMode).toBe('ENABLED');
   });
 });

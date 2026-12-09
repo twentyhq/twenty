@@ -757,7 +757,7 @@ export class FileStorageService {
           chargedSize: Number(file.size),
           size,
           mimeType,
-          contentSha256: (await this.readContentSha256FromStorage(to)) ?? null,
+          contentSha256: await this.readContentSha256FromStorage(to),
         });
       },
       buildFileWriteLockKey({
@@ -894,17 +894,19 @@ export class FileStorageService {
   // The file is already promoted when this runs, so a failed read only costs the checksum.
   private async readContentSha256FromStorage(
     resourceIdentifier: ResourceIdentifier,
-  ): Promise<string | undefined> {
-    try {
-      const metadata = await this.getFileMetadata(resourceIdentifier);
+  ): Promise<string | null> {
+    const driver = this.fileStorageDriverFactory.getCurrentDriver();
+    const { onStorageFilePath } =
+      this.validateAndBuildFileStoragePathOrThrow(resourceIdentifier);
 
-      return metadata?.contentSha256;
+    try {
+      return await driver.getContentSha256({ filePath: onStorageFilePath });
     } catch (error) {
       this.logger.warn(
         `Could not read the content checksum of ${resourceIdentifier.resourcePath}: ${error.message}`,
       );
 
-      return undefined;
+      return null;
     }
   }
 

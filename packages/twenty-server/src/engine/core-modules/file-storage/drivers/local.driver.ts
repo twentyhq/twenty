@@ -246,17 +246,8 @@ export class LocalDriver implements StorageDriver {
 
     try {
       const stats = await fs.stat(filePath);
-      const contentHash = createHash('sha256');
 
-      for await (const chunk of createReadStream(filePath)) {
-        contentHash.update(chunk);
-      }
-
-      return {
-        size: stats.size,
-        checksum: buildStatChecksum(stats),
-        contentSha256: contentHash.digest('hex'),
-      };
+      return { size: stats.size, checksum: buildStatChecksum(stats) };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         return null;
@@ -264,6 +255,27 @@ export class LocalDriver implements StorageDriver {
 
       throw error;
     }
+  }
+
+  async getContentSha256(params: { filePath: string }): Promise<string | null> {
+    const joinedPath = join(this.options.storagePath, params.filePath);
+    let filePath: string;
+
+    try {
+      filePath = realpathSync(path.resolve(joinedPath));
+    } catch {
+      return null;
+    }
+
+    this.assertRealPathIsWithinStorage(filePath);
+
+    const contentHash = createHash('sha256');
+
+    for await (const chunk of createReadStream(filePath)) {
+      contentHash.update(chunk);
+    }
+
+    return contentHash.digest('hex');
   }
 
   async downloadFile(params: {

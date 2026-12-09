@@ -481,7 +481,7 @@ describe('LocalDriver', () => {
     });
   });
 
-  describe('getFileMetadata', () => {
+  describe('getContentSha256', () => {
     it('should return the SHA-256 of the file content', async () => {
       const storagePath = await createTempDirectory('local-driver-storage-');
       const folderPath = path.join(storagePath, 'workspace', 'app');
@@ -492,13 +492,14 @@ describe('LocalDriver', () => {
       const driver = new LocalDriver({ storagePath });
 
       await expect(
-        driver.getFileMetadata({ filePath: 'workspace/app/file.txt' }),
-      ).resolves.toMatchObject({
-        contentSha256:
-          'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-      });
+        driver.getContentSha256({ filePath: 'workspace/app/file.txt' }),
+      ).resolves.toBe(
+        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+      );
     });
+  });
 
+  describe('getFileMetadata', () => {
     it('should return the file size', async () => {
       const storagePath = await createTempDirectory('local-driver-storage-');
       const folderPath = path.join(storagePath, 'workspace', 'app');
