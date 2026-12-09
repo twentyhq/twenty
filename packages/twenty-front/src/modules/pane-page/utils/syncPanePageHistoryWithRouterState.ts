@@ -2,7 +2,9 @@ import { type useStore } from 'jotai';
 import { type RouterState } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
+import { type PaneRoute } from '@/app/routing/split-view/types/PaneRoute';
+import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRoutes';
+import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
@@ -10,14 +12,18 @@ import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePa
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
-import { getPanePagePointers } from '@/pane-page/utils/getPanePagePointers';
+import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
-  routerState: { location, historyAction, matches },
+  routeObjects,
+  canDisplaySplitView,
+  routerState: { location, historyAction },
 }: {
   store: ReturnType<typeof useStore>;
-  routerState: Pick<RouterState, 'location' | 'historyAction' | 'matches'>;
+  routeObjects: WorkspaceRouteObject[];
+  canDisplaySplitView: boolean;
+  routerState: Pick<RouterState, 'location' | 'historyAction'>;
 }) => {
   const panePageHistory = store.get(panePageHistoryState.atom);
   const currentPanePageHistoryEntry =
@@ -45,6 +51,8 @@ export const syncPanePageHistoryWithRouterState = ({
     panePageHistoryEntry: {
       locationKey: location.key,
       pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
       panePageIds,
     },
   });
@@ -58,26 +66,48 @@ export const syncPanePageHistoryWithRouterState = ({
     return;
   }
 
-  // TODO(bosiraphael): fill the second pane page's store too once split view is mounted
-  setRouteContextStoreValues({
-    store,
-    contextStoreInstanceId: nextPanePageHistoryEntry.panePageIds.first,
+  const { panePageIds: nextPanePageIds } = nextPanePageHistoryEntry;
+  const paneRoutes = resolvePaneRoutes({
+    routeObjects,
     location,
-    routeParams: matches.at(-1)?.params,
+    canDisplaySplitView,
   });
 
-  const panePagePointers = getPanePagePointers({
-    panePageIds: nextPanePageHistoryEntry.panePageIds,
-    focusedPanePosition: store.get(focusedPanePositionState.atom),
-  });
+  const setPanePageRouteContextStoreValues = ({
+    panePageId,
+    paneRoute,
+  }: {
+    panePageId: string;
+    paneRoute: PaneRoute;
+  }) =>
+    setRouteContextStoreValues({
+      store,
+      contextStoreInstanceId: panePageId,
+      location: paneRoute.location,
+      routePath: paneRoute.routePath,
+      routeParams: paneRoute.params,
+    });
 
-  Object.entries(panePagePointers).forEach(
-    ([panePagePointerName, panePageId]) =>
-      store.set(
-        contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
-          panePagePointerName,
-        ),
-        panePageId,
-      ),
-  );
+  if (paneRoutes.type !== 'redirect') {
+    setPanePageRouteContextStoreValues({
+      panePageId: nextPanePageIds.first,
+      paneRoute: paneRoutes.first,
+    });
+  }
+
+  if (paneRoutes.type === 'split' && isDefined(nextPanePageIds.second)) {
+    setPanePageRouteContextStoreValues({
+      panePageId: nextPanePageIds.second,
+      paneRoute: paneRoutes.second,
+    });
+  }
+
+  if (paneRoutes.type === 'single') {
+    store.set(focusedPanePositionState.atom, 'first');
+  }
+
+  setPanePagePointers({
+    store,
+    panePageIds: nextPanePageIds,
+  });
 };

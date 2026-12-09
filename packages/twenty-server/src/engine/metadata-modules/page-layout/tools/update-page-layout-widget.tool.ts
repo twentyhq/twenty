@@ -49,7 +49,7 @@ const updatePageLayoutWidgetSchema = z.object({
     .exclude(['VIEW'])
     .optional()
     .describe(
-      'Display a field as Field, Card, or Editor, or restore its existing related-records view with TABLE.',
+      'Display a field as Field, Card, or Editor, or use TABLE to show its related records scoped to the open record. TABLE creates the view if the widget has none.',
     ),
   isUIEditable: z
     .boolean()
@@ -165,17 +165,24 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         }
       }
 
+      let shouldCreateRelatedRecordsView = false;
+
       if (hasDisplaySettings) {
-        resolvedConfiguration =
+        const displayConfiguration =
           await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
             {
               widgetId,
               workspaceId: context.workspaceId,
+              authContext: context.authContext,
               configuration: resolvedConfiguration,
               fieldDisplayMode,
               isUIEditable,
             },
           );
+
+        resolvedConfiguration = displayConfiguration.configuration;
+        shouldCreateRelatedRecordsView =
+          displayConfiguration.shouldCreateRelatedRecordsView;
       }
 
       const updateData = Object.fromEntries(
@@ -199,6 +206,8 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         id: widgetId,
         workspaceId: context.workspaceId,
         updateData,
+        shouldCreateRelatedRecordsView,
+        authContext: context.authContext,
       });
 
       return {

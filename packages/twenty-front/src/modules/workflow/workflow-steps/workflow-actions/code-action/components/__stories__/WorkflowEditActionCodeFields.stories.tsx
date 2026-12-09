@@ -5,6 +5,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
+import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { WorkflowStepDecorator } from '~/testing/decorators/WorkflowStepDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
@@ -16,6 +17,7 @@ const meta: Meta<typeof WorkflowEditActionCodeFields> = {
     ComponentDecorator,
     ObjectMetadataItemsDecorator,
     WorkflowStepDecorator,
+    MemoryRouterDecorator,
   ],
   args: {
     functionInput: { channels: ['fax', 'email'] },
@@ -204,5 +206,124 @@ export const DynamicEnumOptionsPerField: Story = {
     await userEvent.click(supportChannelSelect);
     expect(await body.findByText('Support channel')).toBeVisible();
     expect(body.queryByText('Sales channel')).not.toBeInTheDocument();
+  },
+};
+
+export const DynamicEnumWithDefaultOption: Story = {
+  args: DynamicEnumWithSingleOption.args,
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.mutation('ExecuteOneLogicFunction', () =>
+          HttpResponse.json({
+            data: {
+              executeOneLogicFunction: {
+                __typename: 'LogicFunctionExecutionResult',
+                data: [
+                  { value: 'C123', label: 'Sales' },
+                  { value: 'C456', label: 'Support', isDefault: true },
+                ],
+                logs: '',
+                duration: 1,
+                status: 'SUCCESS',
+                error: null,
+              },
+            },
+          }),
+        ),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('No Channel');
+
+    jotaiStore.set(metadataStoreState.atomFamily('logicFunctions'), {
+      current: [
+        { id: 'list-channels-id', universalIdentifier: 'list-channels' },
+      ],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    expect(await canvas.findByText('Support')).toBeVisible();
+    expect(args.onInputChange).toHaveBeenLastCalledWith('C456', ['channelId']);
+  },
+};
+
+export const DynamicEnumKeepsStoredValueOverDefaultOption: Story = {
+  args: {
+    ...DynamicEnumWithSingleOption.args,
+    functionInput: { channelId: 'C123' },
+  },
+  parameters: DynamicEnumWithDefaultOption.parameters,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('C123');
+
+    jotaiStore.set(metadataStoreState.atomFamily('logicFunctions'), {
+      current: [
+        { id: 'list-channels-id', universalIdentifier: 'list-channels' },
+      ],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    expect(await canvas.findByText('Sales')).toBeVisible();
+    expect(args.onInputChange).not.toHaveBeenCalled();
+  },
+};
+
+export const DynamicEnumWithCallToAction: Story = {
+  args: DynamicEnumWithSingleOption.args,
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.mutation('ExecuteOneLogicFunction', () =>
+          HttpResponse.json({
+            data: {
+              executeOneLogicFunction: {
+                __typename: 'LogicFunctionExecutionResult',
+                data: {
+                  options: [],
+                  callToAction: {
+                    label: 'Add channel',
+                    target: '/settings/app-preferences/app-id',
+                  },
+                },
+                logs: '',
+                duration: 1,
+                status: 'SUCCESS',
+                error: null,
+              },
+            },
+          }),
+        ),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText('No Channel');
+
+    jotaiStore.set(metadataStoreState.atomFamily('logicFunctions'), {
+      current: [
+        { id: 'list-channels-id', universalIdentifier: 'list-channels' },
+      ],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'No Channel' }),
+    );
+
+    expect(await body.findByText('Add channel')).toBeVisible();
   },
 };

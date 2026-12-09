@@ -32,8 +32,6 @@ import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { NavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSection';
 import { NavigationDrawerSectionTitle } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSectionTitle';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const StyledAddSectionIcon = styled.span`
   align-items: center;
@@ -67,9 +65,6 @@ export const NavigationMenuAddSectionButton = ({
 }: NavigationMenuAddSectionButtonProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const { isBuiltInSectionAvailable } =
     useNavigationMenuBuiltInSectionAvailability();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
@@ -88,10 +83,7 @@ export const NavigationMenuAddSectionButton = ({
   const { openDropdown } = useOpenDropdown();
   const dropdownId = `navigation-menu-add-section-${containerId ?? 'home'}`;
 
-  if (
-    !isCustomizableSidebarEnabled ||
-    (variant === 'row' && isContainerEmpty)
-  ) {
+  if (variant === 'row' && isContainerEmpty) {
     return null;
   }
 

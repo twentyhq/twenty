@@ -105,7 +105,7 @@ Chiedi al tuo assistente AI di interagire con il tuo CRM:
 
 Una volta connesso, il server MCP elenca gli stessi strumenti in ogni area di lavoro:
 
-* Gli **strumenti per i record** accettano l'oggetto come argomento: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records` e `merge_records`. Ad esempio, `find_records({ objectName: "company", select: ["name"] })`. Per trovare un record per nome, `search_records` cerca contemporaneamente in tutti gli oggetti che puoi leggere, come fa la barra di ricerca: `search_records({ query: "acme" })`.
+* Gli **strumenti per i record** accettano l'oggetto come argomento: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records`, `restore_records`, `destroy_records` e `merge_records`. `delete_records` sposta i record nel cestino, `restore_records` li ripristina e `destroy_records` elimina definitivamente i record. Ad esempio, `find_records({ objectName: "company", select: ["name"] })`. Per trovare un record per nome, `search_records` cerca contemporaneamente in tutti gli oggetti che puoi leggere, come fa la barra di ricerca: `search_records({ query: "acme" })`.
 * Gli **strumenti di individuazione** indicano all'assistente cosa contiene il tuo spazio di lavoro: `get_workspace_schema` descrive tutti gli oggetti che puoi leggere, con i relativi campi, relazioni e valori di selezione, in un'unica chiamata. `list_object_metadata_names` elenca gli oggetti e `get_field_metadata` i campi di un oggetto.
 * **Strumenti per i metadati** per leggere e modificare il modello di dati, come `get_object_metadata` o `create_field_metadata`.
 * **Tutti gli altri strumenti integrati**, ciascuno elencato con il proprio schema di input: workflow, dashboard, viste, navigazione, webhook, ruoli, agenti, componenti front-end e strumenti per email, calendario e file.
@@ -135,6 +135,12 @@ La modalità Meta elenca direttamente anche `get_workspace_schema`, `search_reco
 I nomi delle operazioni sui record seguono una grammatica, quindi un assistente può crearli senza una chiamata di individuazione: `find_many_companies`, `find_one_person`, `update_one_opportunity`. Se un nome non è corretto, `learn_tools` lo segnala in `notFound` insieme ai nomi corrispondenti più simili.
 
 Per qualsiasi altra cosa, `get_tool_catalog` esplora gli strumenti rimanenti una categoria alla volta. È un ripiego: una chiamata non filtrata restituisce centinaia di operazioni e la maggior parte degli assistenti troncherà la risposta.
+
+### Abilità {#skills}
+
+Il server MCP supporta anche l'[estensione MCP Skills](https://modelcontextprotocol.io/seps/2640-skills-extension). I client che la supportano, come Claude e Claude Code, caricano direttamente le skill attive del tuo spazio di lavoro, ciascuna come file `skill://\<name>/SKILL.md`. Il server elenca inoltre questi file come risorse MCP, quindi altri client possono allegare una skill come risorsa. `list_skills` e `load_skills` continuano a funzionare in ogni client.
+
+L'estensione accetta solo nomi di skill composti da lettere minuscole, cifre e trattini singoli, fino a 64 caratteri, come `meeting-prep`. Il server omette un'abilità con qualsiasi altro nome, ma `load_skills` la carica comunque.
 
 ## Permessi {#permissions}
 

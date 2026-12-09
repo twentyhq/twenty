@@ -185,7 +185,7 @@ await sendInboxMessage({
 * Un membru menționat primește conversația în mesaje primite, ca necitită, cu o mențiune de rezolvat, ca atunci când un coleg îl menționează. Nu trebuie să se afle în `workspaceMemberIds`, iar membrul care deține conversația poate fi, de asemenea, menționat. Un membru menționat care nu poate avea conversația, de exemplu fără permisiunea `AI`, este omis, iar mesajul este totuși trimis.
 * Mențiunile notifică o singură dată, atunci când mesajul este scris prima dată: trimiterea lui din nou cu aceleași chei nu notifică pe nimeni, chiar și cu un `text` diferit, iar un nou `idempotencyKey` menționează din nou.
 * Doar o mențiune completă notifică. O mențiune în cod inline sau într-un bloc de cod, una ale cărei paranteze sunt escape-uite (`\[\[`), și un `@name` tastat nu notifică pe nimeni. O referință la înregistrare nu notifică niciodată și nu partajează niciodată înregistrarea.
-* `INBOX_ASSISTANT_MENTION` scrie referința canonică a asistentului din editor. Căsuța de primire o afișează ca `@Ada`; identitatea sa stabilă este separată de eticheta sa. Această referință singură nu solicită un răspuns al asistentului dintr-un mesaj al aplicației.
+* `INBOX_ASSISTANT_MENTION` scrie referința canonică a asistentului din editor. Inboxul îl afișează ca `@Marcel`; identitatea sa stabilă este separată de eticheta sa. Această referință singură nu solicită un răspuns al asistentului dintr-un mesaj al aplicației.
 
 ## Atașarea înregistrărilor la o conversație {#attaching-records-to-a-conversation}
 

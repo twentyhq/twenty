@@ -81,6 +81,20 @@ export const NameSameAsHandle: Story = {
   },
 };
 
+export const GeneratedName: Story = {
+  args: {
+    connectedAccount: { ...APP_CONNECTION, name: 'GitHub #1' },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('jane-doe')).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByText('GitHub #1')).not.toBeInTheDocument(),
+    );
+  },
+};
+
 export const BuiltInAccount: Story = {
   args: {
     connectedAccount: {

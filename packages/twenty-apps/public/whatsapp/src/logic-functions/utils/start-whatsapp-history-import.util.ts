@@ -39,5 +39,9 @@ export const startWhatsappHistoryImport = async ({
     delayMs,
   });
 
+  console.log(
+    `[whatsapp] history run ${state.runId}: started for connection ${connectedAccountId} (policy ${state.importPolicy}, planning in ${delayMs ?? 0}ms)`,
+  );
+
   return state;
 };

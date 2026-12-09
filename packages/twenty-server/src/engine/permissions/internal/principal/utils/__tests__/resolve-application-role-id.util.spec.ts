@@ -17,7 +17,6 @@ const resolve = ({
 }) =>
   resolveApplicationRoleId({
     application: { id: applicationId, requestedRoleId, sourceType },
-    workspaceId: 'workspace-id',
     workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
     flatRoleTargetByApplicationIdMaps:
       grantRoleId === undefined

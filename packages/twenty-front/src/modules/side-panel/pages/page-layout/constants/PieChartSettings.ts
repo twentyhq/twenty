@@ -1,4 +1,5 @@
 import { CHART_SETTINGS_HEADINGS } from '@/side-panel/pages/page-layout/constants/ChartSettingsHeadings';
+import { CATEGORY_LABELS_SETTING } from '@/side-panel/pages/page-layout/constants/settings/CategoryLabelsSetting';
 import { CENTER_METRIC_SETTING } from '@/side-panel/pages/page-layout/constants/settings/CenterMetricSetting';
 import { CHART_DATA_SOURCE_SETTING } from '@/side-panel/pages/page-layout/constants/settings/ChartDataSourceSetting';
 import { COLORS_SETTING } from '@/side-panel/pages/page-layout/constants/settings/ColorsSetting';
@@ -33,6 +34,7 @@ export const PIE_CHART_SETTINGS: ChartSettingsGroup[] = [
     items: [
       COLORS_SETTING,
       DATA_LABELS_SETTING,
+      CATEGORY_LABELS_SETTING,
       FORMAT_SETTING,
       SHOW_LEGEND_SETTING,
       CENTER_METRIC_SETTING,

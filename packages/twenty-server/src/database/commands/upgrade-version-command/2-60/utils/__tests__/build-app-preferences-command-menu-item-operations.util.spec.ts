@@ -45,7 +45,7 @@ const buildCommandMenuItem = ({
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   conditionalAvailabilityExpression: 'permissionFlags.CONNECTED_ACCOUNTS',
   conditionalPinnedExpression: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
   navigationTargetObjectMetadataId: null,
@@ -86,9 +86,14 @@ const buildMaps = (commandMenuItems: FlatCommandMenuItem[]) => ({
 
 describe('buildAppPreferencesCommandMenuItemOperations', () => {
   it('lands on the shipped standard Apps preferences command', () => {
+    const { shortLabel, icon, payload } =
+      APP_PREFERENCES_COMMAND_MENU_ITEM_FIELDS;
+
     expect(STANDARD_COMMAND_MENU_ITEMS.goToSettingsAccounts).toMatchObject({
       universalIdentifier: GO_TO_SETTINGS_ACCOUNTS_UNIVERSAL_IDENTIFIER,
-      ...APP_PREFERENCES_COMMAND_MENU_ITEM_FIELDS,
+      shortLabel,
+      icon,
+      payload,
     });
   });
 

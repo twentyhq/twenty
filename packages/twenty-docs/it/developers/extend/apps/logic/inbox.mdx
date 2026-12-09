@@ -185,7 +185,7 @@ await sendInboxMessage({
 * Un membro menzionato riceve la conversazione nella propria posta in arrivo, come non letta, con una menzione da gestire, come quando viene menzionato da un collega. Non deve essere presente in `workspaceMemberIds` e può essere menzionato anche il membro proprietario della conversazione. Un membro menzionato che non può partecipare alla conversazione, ad esempio senza l'autorizzazione `AI`, viene ignorato e il messaggio viene comunque inviato.
 * Le menzioni notificano una volta, quando il messaggio viene scritto per la prima volta: inviarlo di nuovo con le stesse chiavi non notifica nessuno, anche con un `text` diverso, mentre una nuova `idempotencyKey` menziona di nuovo.
 * Solo una menzione completa invia una notifica. Una menzione nel codice in linea o in un blocco di codice, una le cui parentesi quadre sono con escape (`\[\[`), e un `@name` digitato non notificano nessuno. Un riferimento a un record non invia mai notifiche e non condivide mai il record.
-* `INBOX_ASSISTANT_MENTION` scrive il riferimento canonico dell'assistente del compositore. La posta in arrivo lo visualizza come `@Ada`; la sua identità stabile è separata dalla sua etichetta. Questo riferimento da solo non richiede una risposta dell'assistente da un messaggio dell'applicazione.
+* `INBOX_ASSISTANT_MENTION` scrive il riferimento canonico dell'assistente del compositore. La posta in arrivo lo visualizza come `@Marcel`; la sua identità stabile è separata dalla sua etichetta. Questo riferimento da solo non richiede una risposta dell'assistente da un messaggio dell'applicazione.
 
 ## Collegare record a una conversazione {#attaching-records-to-a-conversation}
 

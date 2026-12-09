@@ -44,6 +44,7 @@ export const computeAutomatedTriggerFromWorkflowVersion = ({
         type: AutomatedTriggerType.APP_EVENT,
         settings: {
           eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+          filter: trigger.settings.filter,
         },
       };
     case WorkflowTriggerType.MANUAL:

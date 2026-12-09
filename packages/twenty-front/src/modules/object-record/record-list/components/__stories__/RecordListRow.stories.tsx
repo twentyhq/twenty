@@ -2,12 +2,15 @@ import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
+import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { RecordList } from '@/object-record/record-list/components/RecordList';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { ComponentDecorator } from 'twenty-ui/testing';
+import { EngineComponentKey } from '~/generated-metadata/graphql';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
 import { FileUploadDecorator } from '~/testing/decorators/FileUploadDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -15,6 +18,7 @@ import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadat
 import { RecordTableDecorator } from '~/testing/decorators/RecordTableDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
 import { mockedViews } from '~/testing/mock-data/generated/metadata/views/mock-views-data';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -195,6 +199,84 @@ export const SelectsRecordWithRowCheckbox: Story = {
     );
 
     await expectRowCheckboxToToggleSelectionWithoutMovingTitle(canvasElement);
+  },
+};
+
+const companyPinnedCommandMenuItem = {
+  ...mockedCommandMenuItems.find(
+    (commandMenuItem) => commandMenuItem.shortLabel === 'Send Email',
+  )!,
+  label: 'Mark as done',
+  shortLabel: 'Done',
+  engineComponentKey: EngineComponentKey.MARK_AI_CHAT_AS_DONE,
+  availabilityObjectMetadataId: companyObjectMetadataItem.id,
+  conditionalAvailabilityExpression: null,
+};
+
+export const RunsPinnedCommandOnHoveredRow: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    const commandMenuItemsAtom =
+      metadataStoreState.atomFamily('commandMenuItems');
+    const initialCommandMenuItems = jotaiStore.get(commandMenuItemsAtom);
+
+    jotaiStore.set(commandMenuItemsAtom, {
+      current: [companyPinnedCommandMenuItem],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    try {
+      const [hoveredRow, otherRow] = canvas.getAllByRole('button', {
+        name: 'Open record',
+      });
+
+      const pinnedCommandButton = await waitFor(() => {
+        fireEvent.mouseOver(hoveredRow);
+
+        return within(hoveredRow).getByRole('button', {
+          name: companyPinnedCommandMenuItem.label,
+        });
+      });
+
+      await expect(
+        within(otherRow).queryByRole('button', {
+          name: companyPinnedCommandMenuItem.label,
+        }),
+      ).not.toBeInTheDocument();
+
+      await userEvent.click(pinnedCommandButton);
+
+      await waitFor(() =>
+        expect(
+          jotaiStore
+            .get(headlessCommandContextApisState.atom)
+            .get(companyPinnedCommandMenuItem.id)
+            ?.selectedRecords.map((selectedRecord) => selectedRecord.id),
+        ).toEqual([mockedCompanyRecords[0].id]),
+      );
+      await expect(hoveredRow).toHaveAttribute('data-selected', 'false');
+
+      fireEvent.mouseOut(hoveredRow);
+
+      await waitFor(() =>
+        expect(
+          within(hoveredRow).queryByRole('button', {
+            name: companyPinnedCommandMenuItem.label,
+          }),
+        ).not.toBeInTheDocument(),
+      );
+    } finally {
+      jotaiStore.set(commandMenuItemsAtom, initialCommandMenuItems);
+      jotaiStore.set(headlessCommandContextApisState.atom, new Map());
+    }
   },
 };
 

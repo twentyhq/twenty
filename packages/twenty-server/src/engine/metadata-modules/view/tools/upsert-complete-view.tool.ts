@@ -152,7 +152,7 @@ const upsertCompleteViewInputSchema = z.object({
     .array(upsertCompleteViewFilterSchema)
     .optional()
     .describe(
-      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched.',
+      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched. On a widget view, filters on the open record are kept.',
     ),
   sorts: z
     .array(upsertCompleteViewSortSchema)
@@ -196,21 +196,21 @@ export class UpsertCompleteViewTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof upsertCompleteViewInputSchema
   >): Promise<ToolOutput> {
     const existingView = isDefined(input.id)
       ? await this.viewAccessService.findModifiableViewOrThrow({
           viewId: input.id,
-          accessContext: { workspaceId, userWorkspaceId, authContext },
+          authContext,
         })
       : undefined;
 
     if (!isDefined(existingView)) {
       await this.viewAccessService.canUserCreateView({
         isPrivate: input.isPrivate ?? false,
-        accessContext: { workspaceId, userWorkspaceId, authContext },
+        authContext,
       });
     }
 
