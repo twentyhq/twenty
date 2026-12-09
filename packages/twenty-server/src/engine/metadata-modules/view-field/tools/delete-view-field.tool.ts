@@ -51,6 +51,7 @@ export class DeleteViewFieldTool extends BaseTool<
     const viewField = await this.viewFieldService.deleteOne({
       deleteViewFieldInput: { id: input.id },
       workspaceId,
+      authContext,
     });
 
     return {

@@ -8,10 +8,9 @@ describe('toStrictToolInputSchema', () => {
       z.object({ name: z.string() }),
     );
 
-    const result = strictSchema.safeParse({ name: 'Deals', type: 'KANBAN' });
-
-    expect(result.success).toBe(false);
-    expect(z.prettifyError(result.error as z.ZodError)).toContain('type');
+    expect(() => strictSchema.parse({ name: 'Deals', type: 'KANBAN' })).toThrow(
+      /"type"/,
+    );
   });
 
   it('should keep accepting the declared arguments', () => {

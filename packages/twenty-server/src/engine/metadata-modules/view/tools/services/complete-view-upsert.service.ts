@@ -19,27 +19,15 @@ import {
 } from 'src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations.util';
 import { fromCreateViewInputToFlatViewToCreate } from 'src/engine/metadata-modules/flat-view/utils/from-create-view-input-to-flat-view-to-create.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
-import { type UpdateViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/update-view.input';
 import { ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { type ViewSettingsFieldMetadataIds } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
+import { type CompleteViewSettings } from 'src/engine/metadata-modules/view/tools/types/complete-view-settings.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
-
-export type CompleteViewSettings = Pick<
-  UpdateViewInput,
-  | 'name'
-  | 'icon'
-  | 'type'
-  | 'isPrivate'
-  | 'kanbanAggregateOperation'
-  | 'calendarLayout'
-> &
-  ViewSettingsFieldMetadataIds;
 
 type ViewUpsertFlatEntityOperations = {
   view?: FlatEntityToCreateDeleteUpdate<'view'>;

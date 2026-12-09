@@ -16,7 +16,12 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
+import { isTitleCellInEditModeComponentState } from '@/object-record/record-title-cell/states/isTitleCellInEditModeComponentState';
+import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
+import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
+import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import {
   type SidePanelNavigationStackItem,
@@ -371,6 +376,96 @@ describe('PageChangeEffect', () => {
     expect(
       jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)?.page,
     ).toBe(page);
+  });
+
+  it('should give the list its hotkeys on a split URL', async () => {
+    renderPageChangeEffect();
+
+    act(() =>
+      navigateMainPage?.('/objects/people/split/object/person/person-id'),
+    );
+
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        PageFocusId.RecordIndex,
+      );
+    });
+  });
+
+  it('should give the record its hotkeys once its pane is focused', async () => {
+    const openDropdownFocusStackItem = {
+      focusId: 'open-dropdown',
+      componentInstance: {
+        componentType: FocusComponentType.DROPDOWN,
+        componentInstanceId: 'open-dropdown',
+      },
+      globalHotkeysConfig: {
+        enableGlobalHotkeysWithModifiers: true,
+        enableGlobalHotkeysConflictingWithKeyboard: false,
+      },
+    };
+
+    renderPageChangeEffect();
+
+    act(() =>
+      navigateMainPage?.('/objects/people/split/object/person/person-id'),
+    );
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        PageFocusId.RecordIndex,
+      );
+    });
+
+    act(() => {
+      jotaiStore.set(focusStackState.atom, [
+        ...jotaiStore.get(focusStackState.atom),
+        openDropdownFocusStackItem,
+      ]);
+      jotaiStore.set(focusedPanePositionState.atom, 'second');
+    });
+
+    await waitFor(() => {
+      expect(
+        jotaiStore.get(focusStackState.atom).map(({ focusId }) => focusId),
+      ).toEqual([PageFocusId.RecordShowPage, 'open-dropdown']);
+    });
+
+    act(() => {
+      jotaiStore.set(focusedPanePositionState.atom, 'first');
+    });
+  });
+
+  it('should open the title of a new record shown in the second pane', async () => {
+    const newRecordTitleCellToOpen = {
+      recordId: 'new-person-id',
+      fieldName: 'name',
+    };
+
+    renderPageChangeEffect();
+
+    act(() => {
+      jotaiStore.set(
+        newRecordTitleCellToOpenState.atom,
+        newRecordTitleCellToOpen,
+      );
+    });
+    act(() =>
+      navigateMainPage?.('/objects/people/split/object/person/new-person-id'),
+    );
+
+    await waitFor(() => {
+      expect(
+        jotaiStore.get(
+          isTitleCellInEditModeComponentState.atomFamily({
+            instanceId: getRecordFieldInputInstanceId({
+              ...newRecordTitleCellToOpen,
+              prefix: RecordTitleCellContainerType.PageHeader,
+            }),
+          }),
+        ),
+      ).toBe(true);
+    });
+    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toBeNull();
   });
 
   it('should type / and @ into a settings field instead of opening the side panel', async () => {

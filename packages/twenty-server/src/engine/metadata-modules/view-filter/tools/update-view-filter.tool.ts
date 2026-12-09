@@ -71,6 +71,7 @@ export class UpdateViewFilterTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {

@@ -51,6 +51,7 @@ export class CreateViewFieldTool extends BaseTool<
         label: input.label,
       },
       workspaceId,
+      authContext,
     });
 
     return {
