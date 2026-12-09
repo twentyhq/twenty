@@ -7,10 +7,9 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useRefreshInboxAttention } from '@/inbox/hooks/useRefreshInboxAttention';
+import { inboxMemberPreferencesSelector } from '@/settings/experience/states/inboxMemberPreferencesSelector';
 import { pendingInboxMemberPreferencesState } from '@/settings/experience/states/pendingInboxMemberPreferencesState';
-import { type InboxPreferenceChange } from '@/settings/experience/types/InboxPreferenceChange';
 import { buildInboxPreferenceInputs } from '@/settings/experience/utils/buildInboxPreferenceInputs';
-import { buildInboxPreferenceScopeWithChange } from '@/settings/experience/utils/buildInboxPreferenceScopeWithChange';
 import { SetInboxAttentionPreferencesDocument } from '~/generated-metadata/graphql';
 
 export const useSaveInboxMemberPreferences = () => {
@@ -20,10 +19,6 @@ export const useSaveInboxMemberPreferences = () => {
     SetInboxAttentionPreferencesDocument,
   );
   const { refreshInboxAttention } = useRefreshInboxAttention();
-
-  const getStoredMemberPreferences = (): InboxPreferenceScope =>
-    store.get(currentUserWorkspaceState.atom)?.inboxAttentionPreferences
-      ?.member ?? {};
 
   const setStoredMemberPreferences = (
     memberPreferences: InboxPreferenceScope,
@@ -78,10 +73,12 @@ export const useSaveInboxMemberPreferences = () => {
     });
   };
 
-  const saveMemberPreferences = async (
+  const saveInboxMemberPreferences = async (
     memberPreferences: InboxPreferenceScope,
   ) => {
-    const storedMemberPreferences = getStoredMemberPreferences();
+    const storedMemberPreferences = store.get(
+      inboxMemberPreferencesSelector.atom,
+    );
     const pendingMemberPreferences = store.get(
       pendingInboxMemberPreferencesState.atom,
     );
@@ -97,16 +94,5 @@ export const useSaveInboxMemberPreferences = () => {
     }
   };
 
-  const saveInboxPreferenceChange = ({ key, change }: InboxPreferenceChange) =>
-    saveMemberPreferences(
-      buildInboxPreferenceScopeWithChange({
-        scope: getStoredMemberPreferences(),
-        key,
-        change,
-      }),
-    );
-
-  const resetInboxMemberPreferences = () => saveMemberPreferences({});
-
-  return { saveInboxPreferenceChange, resetInboxMemberPreferences };
+  return { saveInboxMemberPreferences };
 };

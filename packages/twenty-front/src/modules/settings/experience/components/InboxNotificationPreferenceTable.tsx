@@ -12,7 +12,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { INBOX_BADGE_LEVEL_LABELS } from '@/settings/experience/constants/InboxBadgeLevelLabels';
 import { INBOX_PREFERENCE_KEY_LABELS } from '@/settings/experience/constants/InboxPreferenceKeyLabels';
-import { useSaveInboxMemberPreferences } from '@/settings/experience/hooks/useSaveInboxMemberPreferences';
+import { useSaveInboxPreferenceChange } from '@/settings/experience/hooks/useSaveInboxPreferenceChange';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
@@ -52,7 +52,7 @@ export const InboxNotificationPreferenceTable = ({
   changedKeys,
 }: InboxNotificationPreferenceTableProps) => {
   const { t, i18n } = useLingui();
-  const { saveInboxPreferenceChange } = useSaveInboxMemberPreferences();
+  const { saveInboxPreferenceChange } = useSaveInboxPreferenceChange();
   const badgeOptions = BADGE_LEVELS.map((level) => ({
     value: level,
     label: i18n._(INBOX_BADGE_LEVEL_LABELS[level]),

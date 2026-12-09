@@ -9,7 +9,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { InboxNotificationPreferenceTable } from '@/settings/experience/components/InboxNotificationPreferenceTable';
-import { useSaveInboxMemberPreferences } from '@/settings/experience/hooks/useSaveInboxMemberPreferences';
+import { useResetInboxMemberPreferences } from '@/settings/experience/hooks/useResetInboxMemberPreferences';
 import { inboxEffectivePreferencesSelector } from '@/settings/experience/states/inboxEffectivePreferencesSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -24,7 +24,7 @@ export const InboxNotificationPreferences = () => {
   const inboxEffectivePreferences = useAtomStateValue(
     inboxEffectivePreferencesSelector,
   );
-  const { resetInboxMemberPreferences } = useSaveInboxMemberPreferences();
+  const { resetInboxMemberPreferences } = useResetInboxMemberPreferences();
 
   const changedKeys = INBOX_PREFERENCE_KEYS.filter(
     (key) =>
