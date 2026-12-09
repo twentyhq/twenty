@@ -36,7 +36,6 @@ export const detachAgentChatChannelThreadsFromWorkspaceMember = async ({
   });
   const channelThreadIds = channelThreads.map(({ id }) => id);
 
-  // A repository update can read its rows first, and then refuses more than QUERY_MAX_RECORDS
   for (const channelThreadIdsBatch of chunk(
     channelThreadIds,
     QUERY_MAX_RECORDS,
