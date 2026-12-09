@@ -1,6 +1,15 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { formatInTimeZone } from 'date-fns-tz';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { isDefined } from 'twenty-shared/utils';
+
+const formatGmtOffset = (timeZone: string, referenceDate: Date) => {
+  try {
+    return formatInTimeZone(referenceDate, timeZone, doNotTranslate('O'));
+  } catch {
+    return undefined;
+  }
+};
 
 export const formatShortTimeZoneLabel = ({
   timeZone,
@@ -9,11 +18,9 @@ export const formatShortTimeZoneLabel = ({
   timeZone: string;
   referenceDate?: Date;
 }) => {
-  let gmtOffset: string;
+  const gmtOffset = formatGmtOffset(timeZone, referenceDate);
 
-  try {
-    gmtOffset = formatInTimeZone(referenceDate, timeZone, doNotTranslate('O'));
-  } catch {
+  if (!isDefined(gmtOffset)) {
     return timeZone;
   }
 
