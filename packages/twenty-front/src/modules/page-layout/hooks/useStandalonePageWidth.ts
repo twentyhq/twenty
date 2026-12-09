@@ -6,7 +6,8 @@ import { PageLayoutType } from '~/generated-metadata/graphql';
 const PROTOTYPE_WIDTH_SEARCH_PARAM = 'pageLayoutWidth';
 
 const isPageLayoutWidth = (value: string | null): value is PageLayoutWidth =>
-  value === PageLayoutWidth.REGULAR || value === PageLayoutWidth.FULL;
+  value !== null &&
+  Object.values<string>(PageLayoutWidth).includes(value);
 
 // PROTOTYPE (TWE-94): the server does not store `width` yet, so the value an app
 // declares in definePageLayout is simulated with `?pageLayoutWidth=REGULAR|FULL`.

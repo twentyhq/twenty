@@ -8,7 +8,7 @@ import { PageLayoutScrollResetEffect } from '@/page-layout/components/PageLayout
 import { PageLayoutTabList } from '@/page-layout/components/PageLayoutTabList';
 import { PageLayoutTabListEffect } from '@/page-layout/components/PageLayoutTabListEffect';
 import { PAGE_LAYOUT_LEFT_PANEL_CONTAINER_WIDTH } from '@/page-layout/constants/PageLayoutLeftPanelContainerWidth';
-import { STANDALONE_PAGE_REGULAR_WIDTH } from '@/page-layout/constants/StandalonePageRegularWidth';
+import { STANDALONE_PAGE_MAX_WIDTH } from '@/page-layout/constants/StandalonePageMaxWidth';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { usePageLayoutAddTabStrategy } from '@/page-layout/hooks/usePageLayoutAddTabStrategy';
@@ -29,7 +29,6 @@ import { useIsMobile } from 'twenty-ui/utilities';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
-import { PageLayoutWidth } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 import { PageLayoutType } from '~/generated-metadata/graphql';
@@ -110,11 +109,11 @@ const StyledTabPanel = styled.div`
 `;
 
 // The tab row keeps its full-width divider; only the tabs line up with the content column.
-const StyledTabListWidthContainer = styled.div<{ isWidthBounded: boolean }>`
+const StyledTabListWidthContainer = styled.div<{ maxWidth: number | null }>`
   box-sizing: border-box;
-  padding-inline: ${({ isWidthBounded }) =>
-    isWidthBounded
-      ? `max(0px, calc((100% - ${STANDALONE_PAGE_REGULAR_WIDTH}px) / 2))`
+  padding-inline: ${({ maxWidth }) =>
+    maxWidth !== null
+      ? `max(0px, calc((100% - ${maxWidth}px) / 2))`
       : '0'};
   position: relative;
 
@@ -122,7 +121,7 @@ const StyledTabListWidthContainer = styled.div<{ isWidthBounded: boolean }>`
     background-color: ${themeCssVariables.border.color.light};
     bottom: 0;
     content: '';
-    display: ${({ isWidthBounded }) => (isWidthBounded ? 'block' : 'none')};
+    display: ${({ maxWidth }) => (maxWidth !== null ? 'block' : 'none')};
     height: 1px;
     left: 0;
     position: absolute;
@@ -130,10 +129,10 @@ const StyledTabListWidthContainer = styled.div<{ isWidthBounded: boolean }>`
   }
 `;
 
-const StyledContentWidthContainer = styled.div<{ isWidthBounded: boolean }>`
-  display: ${({ isWidthBounded }) => (isWidthBounded ? 'grid' : 'contents')};
+const StyledContentWidthContainer = styled.div<{ maxWidth: number | null }>`
+  display: ${({ maxWidth }) => (maxWidth !== null ? 'grid' : 'contents')};
   margin-inline: auto;
-  max-width: ${STANDALONE_PAGE_REGULAR_WIDTH}px;
+  max-width: ${({ maxWidth }) => (maxWidth !== null ? `${maxWidth}px` : 'none')};
   min-height: 100%;
 `;
 
@@ -239,7 +238,11 @@ export const PageLayoutTabsRenderer = () => {
     workspaceSurface.type === 'main' && !isPageLayoutInEditMode;
   const hasTabPanels = shouldRenderTabList && !behaveAsLinks;
 
-  const isWidthBounded = useStandalonePageWidth() === PageLayoutWidth.REGULAR;
+  const standalonePageWidth = useStandalonePageWidth();
+  const maxWidth =
+    standalonePageWidth !== null
+      ? STANDALONE_PAGE_MAX_WIDTH[standalonePageWidth]
+      : null;
 
   const tabList = shouldRenderTabList && (
     <PageLayoutTabList
@@ -299,7 +302,7 @@ export const PageLayoutTabsRenderer = () => {
                 }
               />
               {!shouldRenderRecordIdentifierBar && (
-                <StyledTabListWidthContainer isWidthBounded={isWidthBounded}>
+                <StyledTabListWidthContainer maxWidth={maxWidth}>
                   {tabList}
                 </StyledTabListWidthContainer>
               )}
@@ -310,7 +313,7 @@ export const PageLayoutTabsRenderer = () => {
                   componentInstanceId={scrollWrapperInstanceId}
                   defaultEnableXScroll={false}
                 >
-                  <StyledContentWidthContainer isWidthBounded={isWidthBounded}>
+                  <StyledContentWidthContainer maxWidth={maxWidth}>
                     {isDefined(activeTabId) &&
                       activeTabExistsInRenderableTabs &&
                       tabsToMount.map((tab) =>
