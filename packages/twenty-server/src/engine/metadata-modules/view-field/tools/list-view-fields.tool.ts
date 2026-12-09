@@ -10,27 +10,27 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { ViewFieldService } from 'src/engine/metadata-modules/view-field/services/view-field.service';
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
 
-const getViewFieldsInputSchema = z.object({
+const listViewFieldsInputSchema = z.object({
   viewId: z
     .string()
     .uuid()
     .describe(
-      'The ID of the view to list fields for. Obtain this from get_views.',
+      'The ID of the view to list fields for. Obtain this from list_views.',
     ),
 });
 
 @DefineTool({
-  name: 'get_view_fields',
+  name: 'list_view_fields',
   isReadOnly: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FIELD_ACCESS_POLICY,
   description:
-    'List the columns (fields) displayed in a specific view. A view field controls which columns appear in a table or kanban view, their visibility, width, position, and aggregate operation. Use get_views first to find the view ID, then call this to inspect its column configuration.',
+    'List the columns (fields) displayed in a specific view. A view field controls which columns appear in a table or kanban view, their visibility, width, position, and aggregate operation. Use list_views first to find the view ID, then call this to inspect its column configuration.',
 })
-export class GetViewFieldsTool extends BaseTool<
-  typeof getViewFieldsInputSchema
+export class ListViewFieldsTool extends BaseTool<
+  typeof listViewFieldsInputSchema
 > {
-  readonly inputSchema = getViewFieldsInputSchema;
+  readonly inputSchema = listViewFieldsInputSchema;
 
   constructor(
     private readonly viewFieldService: ViewFieldService,
@@ -42,7 +42,7 @@ export class GetViewFieldsTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof getViewFieldsInputSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof listViewFieldsInputSchema>): Promise<ToolOutput> {
     const [viewFields, { flatFieldMetadataMaps }] = await Promise.all([
       this.viewFieldService.findByViewId({
         workspaceId,

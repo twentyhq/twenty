@@ -69,7 +69,7 @@ describe('ShareRecordTool', () => {
     authContext: WorkspaceAuthContext | undefined = USER_AUTH_CONTEXT,
   ) =>
     tool.execute(
-      { objectNameSingular: 'company', recordId: RECORD_ID, ...input },
+      { objectName: 'company', recordId: RECORD_ID, ...input },
       { workspaceId: WORKSPACE_ID, authContext },
     );
 
@@ -146,7 +146,7 @@ describe('ShareRecordTool', () => {
 
   it('fails on an unknown object', async () => {
     const result = await execute({
-      objectNameSingular: 'unknown',
+      objectName: 'unknown',
       workspaceMemberId: WORKSPACE_MEMBER_ID,
     });
 

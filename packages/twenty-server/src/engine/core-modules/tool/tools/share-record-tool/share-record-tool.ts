@@ -55,13 +55,8 @@ export class ShareRecordTool implements Tool {
       };
     }
 
-    const {
-      objectNameSingular,
-      recordId,
-      workspaceMemberId,
-      roleId,
-      accessLevel,
-    } = parseResult.data;
+    const { objectName, recordId, workspaceMemberId, roleId, accessLevel } =
+      parseResult.data;
 
     const { flatObjectMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(context.workspaceId, [
@@ -70,14 +65,14 @@ export class ShareRecordTool implements Tool {
 
     const objectMetadataId = getObjectMetadataIdByName({
       flatObjectMetadataMaps,
-      objectName: objectNameSingular,
+      objectName,
     });
 
     if (!isDefined(objectMetadataId)) {
       return {
         success: false,
         message: FAILURE_MESSAGE,
-        error: `Object "${objectNameSingular}" not found`,
+        error: `Object "${objectName}" not found`,
       };
     }
 
@@ -118,9 +113,9 @@ export class ShareRecordTool implements Tool {
 
     return {
       success: true,
-      message: `Shared ${objectNameSingular} record with ${isDefined(workspaceMemberId) ? 'workspace member' : 'role'} at ${accessLevel} access`,
+      message: `Shared ${objectName} record with ${isDefined(workspaceMemberId) ? 'workspace member' : 'role'} at ${accessLevel} access`,
       result: {
-        objectNameSingular,
+        objectName,
         recordId,
         workspaceMemberId,
         roleId,

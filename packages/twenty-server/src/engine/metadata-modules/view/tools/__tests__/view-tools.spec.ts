@@ -25,7 +25,7 @@ import { ViewService } from 'src/engine/metadata-modules/view/services/view.serv
 import { CreateViewTool } from 'src/engine/metadata-modules/view/tools/create-view.tool';
 import { DeleteViewTool } from 'src/engine/metadata-modules/view/tools/delete-view.tool';
 import { GetViewQueryParametersTool } from 'src/engine/metadata-modules/view/tools/get-view-query-parameters.tool';
-import { GetViewsTool } from 'src/engine/metadata-modules/view/tools/get-views.tool';
+import { ListViewsTool } from 'src/engine/metadata-modules/view/tools/list-views.tool';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 import { UpdateViewTool } from 'src/engine/metadata-modules/view/tools/update-view.tool';
 import { UpsertCompleteViewTool } from 'src/engine/metadata-modules/view/tools/upsert-complete-view.tool';
@@ -133,7 +133,7 @@ describe('View tools', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        GetViewsTool,
+        ListViewsTool,
         GetViewQueryParametersTool,
         UpsertCompleteViewTool,
         CreateViewTool,
@@ -261,8 +261,8 @@ describe('View tools', () => {
     };
 
     return {
-      get_views: toToolExecutor({
-        tool: testingModule.get(GetViewsTool),
+      list_views: toToolExecutor({
+        tool: testingModule.get(ListViewsTool),
         context,
       }),
       get_view_query_parameters: toToolExecutor({
@@ -297,8 +297,8 @@ describe('View tools', () => {
   };
 
   describe('read tools', () => {
-    describe('get_views tool', () => {
-      it('should return all views when no objectNameSingular filter', async () => {
+    describe('list_views tool', () => {
+      it('should return all views when no objectName filter', async () => {
         const mockViews = [mockView];
 
         viewService.findByWorkspaceId.mockResolvedValue(mockViews as any);
@@ -308,7 +308,7 @@ describe('View tools', () => {
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        const { result } = await tools.get_views.execute({
+        const { result } = await tools.list_views.execute({
           limit: 50,
         });
 
@@ -330,7 +330,7 @@ describe('View tools', () => {
         });
       });
 
-      it('should filter views by objectNameSingular', async () => {
+      it('should filter views by objectName', async () => {
         const mockViews = [mockView];
 
         viewService.findByObjectMetadataId.mockResolvedValue(mockViews as any);
@@ -340,8 +340,8 @@ describe('View tools', () => {
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        const { result } = await tools.get_views.execute({
-          objectNameSingular: mockObjectNameSingular,
+        const { result } = await tools.list_views.execute({
+          objectName: mockObjectNameSingular,
           limit: 50,
         });
 
@@ -363,7 +363,7 @@ describe('View tools', () => {
 
         const tools = buildViewTools({ workspaceId: mockWorkspaceId });
 
-        const { result } = await tools.get_views.execute({
+        const { result } = await tools.list_views.execute({
           limit: 2,
         });
 
@@ -428,7 +428,7 @@ describe('View tools', () => {
 
         const { result } = await tools.create_view.execute({
           name: 'New View',
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           icon: 'IconTable',
         });
 
@@ -446,7 +446,7 @@ describe('View tools', () => {
         expect(result).toEqual({
           id: 'new-view-id',
           name: 'New View',
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           type: ViewType.TABLE,
           icon: 'IconTable',
           isPrivate: false,
@@ -472,7 +472,7 @@ describe('View tools', () => {
 
         await tools.create_view.execute({
           name: 'Kanban View',
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           icon: 'IconLayoutKanban',
           type: ViewType.KANBAN,
           mainGroupByFieldName: 'stage',
@@ -509,7 +509,7 @@ describe('View tools', () => {
         await expect(
           tools.create_view.execute({
             name: 'Kanban View',
-            objectNameSingular: mockObjectNameSingular,
+            objectName: mockObjectNameSingular,
             type: ViewType.KANBAN,
           }),
         ).rejects.toThrow('KANBAN views require mainGroupByFieldName');
@@ -524,7 +524,7 @@ describe('View tools', () => {
         await expect(
           tools.create_view.execute({
             name: 'Calendar View',
-            objectNameSingular: mockObjectNameSingular,
+            objectName: mockObjectNameSingular,
             type: ViewType.CALENDAR,
             calendarLayout: ViewCalendarLayout.WEEK,
           }),
@@ -540,7 +540,7 @@ describe('View tools', () => {
         await expect(
           tools.create_view.execute({
             name: 'Calendar View',
-            objectNameSingular: mockObjectNameSingular,
+            objectName: mockObjectNameSingular,
             type: ViewType.CALENDAR,
             calendarFieldName: 'dueAt',
           }),
@@ -566,7 +566,7 @@ describe('View tools', () => {
 
         await tools.create_view.execute({
           name: 'New View',
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           icon: 'IconTable',
         });
 
@@ -592,7 +592,7 @@ describe('View tools', () => {
 
         const { result } = await tools.create_view.execute({
           name: 'Calendar View',
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           icon: 'IconCalendar',
           type: ViewType.CALENDAR,
           calendarLayout: ViewCalendarLayout.WEEK,
@@ -615,7 +615,7 @@ describe('View tools', () => {
         expect(result).toEqual({
           id: 'new-calendar-view-id',
           name: 'Calendar View',
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           type: ViewType.CALENDAR,
           icon: 'IconCalendar',
           isPrivate: false,
@@ -633,7 +633,7 @@ describe('View tools', () => {
         await expect(
           tools.create_view.execute({
             name: 'New View',
-            objectNameSingular: mockObjectNameSingular,
+            objectName: mockObjectNameSingular,
           }),
         ).rejects.toThrow(
           'You do not have permission to create workspace-level views',
@@ -668,7 +668,7 @@ describe('View tools', () => {
 
         await tools.create_view.execute({
           name: 'My View',
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           isPrivate: true,
         });
 
@@ -686,7 +686,7 @@ describe('View tools', () => {
         await expect(
           tools.create_view.execute({
             name: 'My View',
-            objectNameSingular: mockObjectNameSingular,
+            objectName: mockObjectNameSingular,
             isPrivate: true,
           }),
         ).rejects.toThrow(
@@ -955,7 +955,7 @@ describe('View tools', () => {
         });
 
         const { result } = await tools.upsert_complete_view.execute({
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           name: 'Pipeline',
           type: ViewType.TABLE,
           fields: [{ fieldName: 'name' }, { fieldName: 'stage' }],
@@ -1031,7 +1031,7 @@ describe('View tools', () => {
         });
 
         await tools.upsert_complete_view.execute({
-          objectNameSingular: mockObjectNameSingular,
+          objectName: mockObjectNameSingular,
           name: 'By Id',
           fields: [{ fieldMetadataId: mockStageFieldMetadataId }],
         });
@@ -1051,7 +1051,7 @@ describe('View tools', () => {
         );
       });
 
-      it('should require objectNameSingular when creating', async () => {
+      it('should require objectName when creating', async () => {
         const tools = buildViewTools({
           workspaceId: mockWorkspaceId,
           userWorkspaceId: mockUserWorkspaceId,
@@ -1062,7 +1062,7 @@ describe('View tools', () => {
             name: 'Missing object',
             fields: [{ fieldName: 'name' }],
           }),
-        ).rejects.toThrow('objectNameSingular is required');
+        ).rejects.toThrow('objectName is required');
       });
 
       it('should delegate filter replacement to upsertCompleteView when updating', async () => {
@@ -1217,7 +1217,7 @@ describe('View tools', () => {
 
         await expect(
           tools.upsert_complete_view.execute({
-            objectNameSingular: mockObjectNameSingular,
+            objectName: mockObjectNameSingular,
             name: 'Pipeline',
           }),
         ).rejects.toThrow(

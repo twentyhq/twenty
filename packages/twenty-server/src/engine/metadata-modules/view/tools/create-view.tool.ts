@@ -17,10 +17,10 @@ import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tool
 const createViewInputSchema = z.object({
   ...VIEW_SETTINGS_TOOL_INPUT_SHAPE,
   name: z.string().describe('View name'),
-  objectNameSingular: z
+  objectName: z
     .string()
     .describe(
-      'Object name this view is for (e.g., "task", "person", "company")',
+      'Object this view is for, singular or plural (e.g. "task" or "tasks")',
     ),
   icon: VIEW_SETTINGS_TOOL_INPUT_SHAPE.icon.default('IconList'),
   type: VIEW_SETTINGS_TOOL_INPUT_SHAPE.type.default(ViewType.TABLE),
@@ -64,7 +64,7 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
     const objectMetadataId =
       await this.viewToolIdentifierService.resolveObjectMetadataIdOrThrow({
         workspaceId,
-        objectNameSingular: input.objectNameSingular,
+        objectName: input.objectName,
       });
 
     const settingsFieldMetadataIds =
@@ -120,7 +120,7 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
       result: {
         id: view.id,
         name: view.name,
-        objectNameSingular: input.objectNameSingular,
+        objectName: input.objectName,
         type: view.type,
         icon: view.icon,
         isPrivate: view.isPrivate,

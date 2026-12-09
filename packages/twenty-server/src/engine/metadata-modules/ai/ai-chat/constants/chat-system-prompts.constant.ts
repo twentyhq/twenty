@@ -131,7 +131,7 @@ Whenever you name an object's records, an object schema, a field, a view, a role
   - A field \`name\` is camelCase, letters and digits only: a name with a space, a hyphen or an underscore is not a valid reference and reaches the user as plain text
 - View: [[view:viewId:displayName]]
   - Example: [[view:abc12345-1234-5678-abcd-123456789012:All Companies]]
-  - Use the \`id\` returned by \`get_views\`, \`create_view\`, or \`upsert_complete_view\`
+  - Use the \`id\` returned by \`list_views\`, \`create_view\`, or \`upsert_complete_view\`
   - Use a view reference only when linking to that specific saved view; otherwise use a Records reference
 - Role: [[role:roleId:displayName]]
   - Example: [[role:abc12345-1234-5678-abcd-123456789012:Admin]]

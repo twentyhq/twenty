@@ -9,7 +9,7 @@ import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
 
-const addPageLayoutTabSchema = z.object({
+const createPageLayoutTabSchema = z.object({
   pageLayoutId: z
     .string()
     .uuid()
@@ -28,19 +28,19 @@ const addPageLayoutTabSchema = z.object({
 });
 
 @DefineTool({
-  name: 'add_page_layout_tab',
+  name: 'create_page_layout_tab',
   description: `Add a new tab to an existing page layout (dashboard or record page).
 
 Use get_dashboard or list_record_page_layouts first to get the pageLayoutId and see existing tabs. Record-page changes affect the shared layout for that object, not only the currently open record.
-After creating a tab, use add_page_layout_widget with the returned tab ID to add widgets.`,
+After creating a tab, use create_page_layout_widget with the returned tab ID to add widgets.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
 })
-export class AddPageLayoutTabTool extends BaseTool<
-  typeof addPageLayoutTabSchema
+export class CreatePageLayoutTabTool extends BaseTool<
+  typeof createPageLayoutTabSchema
 > {
-  readonly inputSchema = addPageLayoutTabSchema;
+  readonly inputSchema = createPageLayoutTabSchema;
 
   constructor(
     private readonly pageLayoutService: PageLayoutService,
@@ -52,7 +52,7 @@ export class AddPageLayoutTabTool extends BaseTool<
   async execute({
     input: parameters,
     context,
-  }: ToolExecuteArgs<typeof addPageLayoutTabSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof createPageLayoutTabSchema>): Promise<ToolOutput> {
     try {
       const pageLayout = await this.pageLayoutService.findByIdOrThrow({
         id: parameters.pageLayoutId,

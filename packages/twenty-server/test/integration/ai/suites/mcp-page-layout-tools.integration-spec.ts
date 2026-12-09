@@ -239,7 +239,7 @@ describe('MCP page layout tools (integration)', () => {
     const { widget, view } = await runPageLayoutTool<GetPageLayoutWidgetResult>(
       {
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: relatedRecordsWidgetId },
+        toolArguments: { id: relatedRecordsWidgetId },
       },
     );
 
@@ -260,7 +260,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(view).not.toHaveProperty('overrides');
 
     const fields = await runPageLayoutTool({
-      toolName: 'get_view_fields',
+      toolName: 'list_view_fields',
       toolArguments: { viewId: view.id },
     });
     expect(fields).toMatchObject({ viewFields: expect.any(Array) });
@@ -270,12 +270,12 @@ describe('MCP page layout tools (integration)', () => {
     const updateDisplay = (displaySettings: Record<string, unknown>) =>
       executeToolThroughMcp({
         toolName: 'update_page_layout_widget',
-        toolArguments: { widgetId: relatedRecordsWidgetId, ...displaySettings },
+        toolArguments: { id: relatedRecordsWidgetId, ...displaySettings },
       });
     const readWidget = () =>
       runPageLayoutTool<GetPageLayoutWidgetResult>({
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: relatedRecordsWidgetId },
+        toolArguments: { id: relatedRecordsWidgetId },
       });
 
     expect(await readWidget()).toMatchObject({
@@ -348,7 +348,7 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await executeToolThroughMcp({
           toolName: 'update_page_layout_widget',
-          toolArguments: { widgetId: cardWidgetId, ...settings },
+          toolArguments: { id: cardWidgetId, ...settings },
         }),
       ).toMatchObject({
         success: false,
@@ -383,7 +383,7 @@ describe('MCP page layout tools (integration)', () => {
       const updated = await runPageLayoutTool({
         toolName: 'update_page_layout_widget',
         toolArguments: {
-          widgetId,
+          id: widgetId,
           isUIEditable: false,
           configuration: {
             configurationType: WidgetConfigurationType.RECORD_TABLE,
@@ -398,7 +398,10 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await runPageLayoutTool({
           toolName: 'update_page_layout_widget',
-          toolArguments: { widgetId, title: NAME_PREFIX + ' renamed table' },
+          toolArguments: {
+            id: widgetId,
+            title: NAME_PREFIX + ' renamed table',
+          },
         }),
       ).toMatchObject({
         configuration: { viewId, recordLimit: 15, isUIEditable: false },
@@ -406,7 +409,7 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await runPageLayoutTool({
           toolName: 'get_page_layout_widget',
-          toolArguments: { widgetId },
+          toolArguments: { id: widgetId },
         }),
       ).toMatchObject({
         widget: { isUIEditable: false, configuration: { recordLimit: 15 } },
@@ -424,7 +427,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(
       await runPageLayoutTool({
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: cardWidgetId },
+        toolArguments: { id: cardWidgetId },
       }),
     ).toMatchObject({ widget: { layout: 'CARD' }, view: null });
   });
@@ -468,7 +471,10 @@ describe('MCP page layout tools (integration)', () => {
       const switchToTable = () =>
         runPageLayoutTool<{ configuration: { viewId: string } }>({
           toolName: 'update_page_layout_widget',
-          toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
+          toolArguments: {
+            id: widgetId,
+            fieldDisplayMode: FieldDisplayMode.TABLE,
+          },
         });
       let createdViewId: string | undefined;
 
@@ -481,7 +487,7 @@ describe('MCP page layout tools (integration)', () => {
         const { viewFields } = await runPageLayoutTool<{
           viewFields: { fieldMetadataId: string; position: number }[];
         }>({
-          toolName: 'get_view_fields',
+          toolName: 'list_view_fields',
           toolArguments: { viewId: createdViewId },
         });
         expect(viewFields).toContainEqual(
@@ -588,7 +594,10 @@ describe('MCP page layout tools (integration)', () => {
         configuration: { viewId: string };
       }>({
         toolName: 'update_page_layout_widget',
-        toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
+        toolArguments: {
+          id: widgetId,
+          fieldDisplayMode: FieldDisplayMode.TABLE,
+        },
       });
       createdViewId = configuration.viewId;
       const { data } = await findViewFilters({
@@ -631,7 +640,7 @@ describe('MCP page layout tools (integration)', () => {
       await executeToolThroughMcp({
         toolName: 'update_page_layout_widget',
         toolArguments: {
-          widgetId: cardWidgetId,
+          id: cardWidgetId,
           fieldDisplayMode: FieldDisplayMode.TABLE,
           type: WidgetType.RECORD_TABLE,
         },
@@ -668,7 +677,7 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await executeToolThroughMcp({
           toolName: 'get_page_layout_widget',
-          toolArguments: { widgetId: cardWidgetId },
+          toolArguments: { id: cardWidgetId },
         }),
       ).toMatchObject({
         success: false,
@@ -678,7 +687,7 @@ describe('MCP page layout tools (integration)', () => {
         await executeToolThroughMcp({
           toolName: 'update_page_layout_widget',
           toolArguments: {
-            widgetId: cardWidgetId,
+            id: cardWidgetId,
             fieldDisplayMode: FieldDisplayMode.FIELD,
           },
         }),
@@ -696,7 +705,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(
       await executeToolThroughMcp({
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: inactiveWidgetId },
+        toolArguments: { id: inactiveWidgetId },
       }),
     ).toMatchObject({ success: false });
   });

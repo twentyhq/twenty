@@ -13,12 +13,12 @@ import { type ValidationRuleDTO } from 'src/engine/metadata-modules/validation-r
 import { VALIDATION_RULE_OBJECT_NAME_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-object-name-description.constant';
 import { ValidationRuleService } from 'src/engine/metadata-modules/validation-rule/validation-rule.service';
 
-const getValidationRulesInputSchema = z.object({
+const listValidationRulesInputSchema = z.object({
   objectName: z.string().describe(VALIDATION_RULE_OBJECT_NAME_DESCRIPTION),
 });
 
 @DefineTool({
-  name: 'get_validation_rules',
+  name: 'list_validation_rules',
   isReadOnly: true,
   category: ToolCategory.METADATA,
   accessPolicy: VALIDATION_RULE_READ_ACCESS_POLICY,
@@ -26,10 +26,10 @@ const getValidationRulesInputSchema = z.object({
   description:
     'List the validation rules of an object: conditions a record must meet to be saved.',
 })
-export class GetValidationRulesTool extends BaseTool<
-  typeof getValidationRulesInputSchema
+export class ListValidationRulesTool extends BaseTool<
+  typeof listValidationRulesInputSchema
 > {
-  readonly inputSchema = getValidationRulesInputSchema;
+  readonly inputSchema = listValidationRulesInputSchema;
 
   constructor(
     private readonly validationRuleService: ValidationRuleService,
@@ -41,7 +41,7 @@ export class GetValidationRulesTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof getValidationRulesInputSchema>): Promise<
+  }: ToolExecuteArgs<typeof listValidationRulesInputSchema>): Promise<
     ToolOutput<ValidationRuleDTO[]>
   > {
     const validationRules =

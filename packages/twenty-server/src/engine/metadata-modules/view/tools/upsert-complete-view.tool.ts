@@ -87,11 +87,11 @@ const upsertCompleteViewInputSchema = z.object({
     .uuid()
     .optional()
     .describe('View ID to update. Omit to create a new view.'),
-  objectNameSingular: z
+  objectName: z
     .string()
     .optional()
     .describe(
-      'Object name this view is for (e.g. "opportunity"). Required when creating (no id); ignored when id is given.',
+      'Object this view is for, singular or plural (e.g. "opportunity"). Required when creating (no id); ignored when id is given.',
     ),
   ...VIEW_SETTINGS_TOOL_INPUT_SHAPE,
   fields: z
@@ -121,7 +121,7 @@ const upsertCompleteViewInputSchema = z.object({
   accessPolicy: VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY,
   description: `Create or update a complete view — the view plus its fields (columns), filters, and sorts — in a single call.
 
-IDENTITY: Omit "id" to CREATE a new view (requires objectNameSingular). Provide "id" to UPDATE an existing view.
+IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
 FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
 
@@ -173,7 +173,7 @@ export class UpsertCompleteViewTool extends BaseTool<
       ? existingView.objectMetadataId
       : await this.resolveObjectMetadataIdToCreateOrThrow({
           workspaceId,
-          objectNameSingular: input.objectNameSingular,
+          objectName: input.objectName,
         });
 
     const settingsFieldMetadataIds =
@@ -264,21 +264,21 @@ export class UpsertCompleteViewTool extends BaseTool<
 
   private async resolveObjectMetadataIdToCreateOrThrow({
     workspaceId,
-    objectNameSingular,
+    objectName,
   }: {
     workspaceId: string;
-    objectNameSingular?: string;
+    objectName?: string;
   }): Promise<string> {
-    if (!isDefined(objectNameSingular)) {
+    if (!isDefined(objectName)) {
       throw new ViewException(
-        'objectNameSingular is required when creating a view (no id provided).',
+        'objectName is required when creating a view (no id provided).',
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
 
     return this.viewToolIdentifierService.resolveObjectMetadataIdOrThrow({
       workspaceId,
-      objectNameSingular,
+      objectName,
     });
   }
 }

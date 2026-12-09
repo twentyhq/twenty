@@ -10,12 +10,12 @@ import { VIEW_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/view/consta
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const getViewsInputSchema = z.object({
-  objectNameSingular: z
+const listViewsInputSchema = z.object({
+  objectName: z
     .string()
     .optional()
     .describe(
-      'Filter views by object name (e.g., "task", "person", "company"). If omitted, returns all views.',
+      'Only list the views of this object, singular or plural (e.g. "task" or "tasks"). Omit to list all views.',
     ),
   limit: z
     .number()
@@ -27,15 +27,15 @@ const getViewsInputSchema = z.object({
 });
 
 @DefineTool({
-  name: 'get_views',
+  name: 'list_views',
   isReadOnly: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_READ_ACCESS_POLICY,
   description:
     'List views in the workspace. Views define how records are displayed, filtered, and sorted.',
 })
-export class GetViewsTool extends BaseTool<typeof getViewsInputSchema> {
-  readonly inputSchema = getViewsInputSchema;
+export class ListViewsTool extends BaseTool<typeof listViewsInputSchema> {
+  readonly inputSchema = listViewsInputSchema;
 
   constructor(
     private readonly viewService: ViewService,
@@ -47,13 +47,13 @@ export class GetViewsTool extends BaseTool<typeof getViewsInputSchema> {
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof getViewsInputSchema>): Promise<ToolOutput> {
-    const views = isNonEmptyString(input.objectNameSingular)
+  }: ToolExecuteArgs<typeof listViewsInputSchema>): Promise<ToolOutput> {
+    const views = isNonEmptyString(input.objectName)
       ? await this.viewService.findByObjectMetadataId(
           workspaceId,
           await this.viewToolIdentifierService.resolveObjectMetadataIdOrThrow({
             workspaceId,
-            objectNameSingular: input.objectNameSingular,
+            objectName: input.objectName,
           }),
         )
       : await this.viewService.findByWorkspaceId(workspaceId);

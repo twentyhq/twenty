@@ -24,7 +24,7 @@ const updateViewSortInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_SORT_ACCESS_POLICY,
   description:
-    'Update a sort on a view. Use get_view_sorts to find the sort ID.',
+    'Update a sort on a view. Use list_view_sorts to find the sort ID.',
 })
 export class UpdateViewSortTool extends BaseTool<
   typeof updateViewSortInputSchema

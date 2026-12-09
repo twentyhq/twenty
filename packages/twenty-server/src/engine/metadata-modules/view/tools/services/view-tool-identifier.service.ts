@@ -9,7 +9,7 @@ import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
+import { getObjectMetadataIdByName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-object-metadata-id-by-name.util';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import {
   ViewException,
@@ -42,10 +42,10 @@ export class ViewToolIdentifierService {
 
   async resolveObjectMetadataIdOrThrow({
     workspaceId,
-    objectNameSingular,
+    objectName,
   }: {
     workspaceId: string;
-    objectNameSingular: string;
+    objectName: string;
   }): Promise<string> {
     const { flatObjectMetadataMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -55,15 +55,14 @@ export class ViewToolIdentifierService {
         },
       );
 
-    const { idByNameSingular } = buildObjectIdByNameMaps(
+    const objectMetadataId = getObjectMetadataIdByName({
       flatObjectMetadataMaps,
-    );
-
-    const objectMetadataId = idByNameSingular[objectNameSingular];
+      objectName,
+    });
 
     if (!isDefined(objectMetadataId)) {
       throw new ViewException(
-        `Object "${objectNameSingular}" not found. Use get_object_metadata to list available objects.`,
+        `Object "${objectName}" not found. Use get_object_metadata to list available objects.`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }

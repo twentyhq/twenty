@@ -4,10 +4,10 @@ import { z } from 'zod';
 
 export const ShareRecordToolInputZodSchema = z
   .object({
-    objectNameSingular: z
+    objectName: z
       .string()
       .describe(
-        'The singular name of the object the record belongs to (e.g. "company", "person", "opportunity")',
+        'Object the record belongs to, singular or plural (e.g. "company" or "companies")',
       ),
     recordId: z.string().uuid().describe('The id of the record to share'),
     workspaceMemberId: z

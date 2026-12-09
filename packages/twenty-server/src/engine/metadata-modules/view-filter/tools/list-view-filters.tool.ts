@@ -8,27 +8,27 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
 import { VIEW_FILTER_ACCESS_POLICY } from 'src/engine/metadata-modules/view-filter/constants/view-filter-access-policy.constant';
 
-const getViewFiltersInputSchema = z.object({
+const listViewFiltersInputSchema = z.object({
   viewId: z
     .string()
     .uuid()
     .describe(
-      'ID of the view to list filters for. Obtain this from get_views.',
+      'ID of the view to list filters for. Obtain this from list_views.',
     ),
 });
 
 @DefineTool({
-  name: 'get_view_filters',
+  name: 'list_view_filters',
   isReadOnly: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FILTER_ACCESS_POLICY,
   description:
     'List all filters applied to a view. Each filter defines a condition that records must match to appear in the view.',
 })
-export class GetViewFiltersTool extends BaseTool<
-  typeof getViewFiltersInputSchema
+export class ListViewFiltersTool extends BaseTool<
+  typeof listViewFiltersInputSchema
 > {
-  readonly inputSchema = getViewFiltersInputSchema;
+  readonly inputSchema = listViewFiltersInputSchema;
 
   constructor(private readonly viewFilterService: ViewFilterService) {
     super();
@@ -37,7 +37,7 @@ export class GetViewFiltersTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof getViewFiltersInputSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof listViewFiltersInputSchema>): Promise<ToolOutput> {
     const filters = await this.viewFilterService.findByViewId({
       workspaceId,
       viewId: input.viewId,
