@@ -4,11 +4,13 @@ import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainCo
 import { SIDE_PANEL_COMPONENT_INSTANCE_ID } from '@/side-panel/constants/SidePanelComponentInstanceId';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledSidePanelContainer = styled.div`
@@ -41,10 +43,16 @@ export const SidePanelContainer = ({ children }: SidePanelContainerProps) => {
     MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
-  const recordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
-    objectMetadataItem?.namePlural ?? '',
-    contextStoreCurrentViewId ?? '',
+  const contextStoreEntryIdByInstanceId = useAtomFamilyStateValue(
+    contextStoreEntryIdByInstanceIdFamilyState,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
+
+  const recordIndexId = getPanePageRecordIndexId({
+    objectNamePlural: objectMetadataItem?.namePlural ?? '',
+    viewId: contextStoreCurrentViewId ?? '',
+    panePageId: contextStoreEntryIdByInstanceId,
+  });
 
   return (
     <RecordComponentInstanceContextsWrapper componentInstanceId={recordIndexId}>

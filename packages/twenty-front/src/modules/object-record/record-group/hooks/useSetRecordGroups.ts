@@ -7,6 +7,8 @@ import { recordGroupIdsComponentState } from '@/object-record/record-group/state
 import { type RecordGroupDefinition } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceId';
+import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 import { mapViewGroupsToRecordGroupDefinitions } from '@/views/utils/mapViewGroupsToRecordGroupDefinitions';
 import { useCallback } from 'react';
@@ -15,6 +17,10 @@ import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const useSetRecordGroups = () => {
   const store = useStore();
+
+  const ambientViewInstanceId = useAvailableComponentInstanceId(
+    ViewComponentInstanceContext,
+  );
 
   const setRecordGroups = useCallback(
     ({
@@ -115,6 +121,7 @@ export const useSetRecordGroups = () => {
     }) => {
       const recordIndexId =
         recordIndexIdFromOptions ??
+        ambientViewInstanceId ??
         getRecordIndexIdFromObjectNamePluralAndViewId(
           objectMetadataItem.namePlural,
           viewId,
@@ -133,7 +140,7 @@ export const useSetRecordGroups = () => {
         objectMetadataItemId: objectMetadataItem.id,
       });
     },
-    [setRecordGroups],
+    [setRecordGroups, ambientViewInstanceId],
   );
 
   return {
