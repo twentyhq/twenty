@@ -71,6 +71,7 @@ export class UpdateManyViewFieldsTool extends BaseTool<
             },
           },
           workspaceId,
+          authContext,
         });
       }),
     );

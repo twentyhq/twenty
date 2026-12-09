@@ -54,9 +54,11 @@ describe('private metadata webhooks (integration)', () => {
   afterAll(async () => {
     await deleteWebhook({ id: webhookId });
 
-    for (const viewId of [unlistedViewId, workspaceViewId]) {
-      await destroyOneView({ viewId });
-    }
+    await destroyOneView({
+      viewId: unlistedViewId,
+      token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    });
+    await destroyOneView({ viewId: workspaceViewId });
   });
 
   it('should only send a workspace view', async () => {

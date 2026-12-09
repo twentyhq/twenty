@@ -10,6 +10,7 @@ import { type DestroyViewSortInput } from 'src/engine/metadata-modules/view-sort
 export const destroyOneViewSort = async ({
   input,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<DestroyViewSortInput>): CommonResponseBody<{
   destroyViewSort: boolean;
 }> => {
@@ -17,7 +18,7 @@ export const destroyOneViewSort = async ({
     input,
   });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({
