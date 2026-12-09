@@ -155,6 +155,10 @@ export const linkedinImportChatContactsHandler = async (
   const invokedAt = Date.now();
 
   if (!isDefined(await getActiveLinkedinHistoryImportState(payload))) {
+    console.log(
+      `[linkedin] history run ${payload.runId} conversation ${payload.chat.id}: contacts skipped, the run is no longer active`,
+    );
+
     return { status: 'CANCELLED' };
   }
 
