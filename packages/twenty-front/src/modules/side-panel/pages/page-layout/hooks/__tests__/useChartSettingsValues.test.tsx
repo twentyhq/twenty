@@ -15,8 +15,10 @@ import {
   FieldMetadataType,
   GraphOrderBy,
   RelationType,
+  ViewFilterOperand,
   WidgetConfigurationType,
 } from '~/generated-metadata/graphql';
+import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 import { useChartSettingsValues } from '@/side-panel/pages/page-layout/hooks/useChartSettingsValues';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 
@@ -81,7 +83,10 @@ const buildBarChartConfiguration = (
     ...overrides,
   }) as TypedBarChartConfiguration;
 
-const renderUseChartSettingsValues = (configuration: ChartConfiguration) => {
+const renderUseChartSettingsValues = (
+  configuration: ChartConfiguration,
+  connectedDateFilterCount?: number,
+) => {
   setTestObjectMetadataItemsInMetadataStore(jotaiStore, [
     mockObjectMetadataItem,
   ]);
@@ -91,6 +96,7 @@ const renderUseChartSettingsValues = (configuration: ChartConfiguration) => {
       useChartSettingsValues({
         objectMetadataId: mockObjectMetadataItem.id,
         configuration,
+        connectedDateFilterCount,
       }),
     {
       wrapper: ({ children }) => (
@@ -324,6 +330,51 @@ describe('useChartSettingsValues', () => {
       );
 
       expect(value).toBe(true);
+    });
+  });
+
+  describe('Filter setting', () => {
+    it('counts the dashboard date filters connected to the chart as rules', () => {
+      const { result } = renderUseChartSettingsValues(
+        buildBarChartConfiguration({}),
+        2,
+      );
+
+      expect(
+        result.current.getChartSettingsValues(
+          CHART_CONFIGURATION_SETTING_IDS.FILTER,
+        ),
+      ).toBe('2 rules');
+    });
+
+    it('adds the connected dashboard date filters to the record filter rules', () => {
+      const config = buildBarChartConfiguration({
+        filter: {
+          recordFilterGroups: [
+            {
+              id: 'root-group',
+              logicalOperator: RecordFilterGroupLogicalOperator.AND,
+            },
+          ],
+          recordFilters: [
+            {
+              id: 'stage-filter',
+              fieldMetadataId: 'field-stage',
+              operand: ViewFilterOperand.IS,
+              value: 'Won',
+              recordFilterGroupId: 'root-group',
+            },
+          ],
+        },
+      });
+
+      const { result } = renderUseChartSettingsValues(config, 1);
+
+      expect(
+        result.current.getChartSettingsValues(
+          CHART_CONFIGURATION_SETTING_IDS.FILTER,
+        ),
+      ).toBe('2 rules');
     });
   });
 

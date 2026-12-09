@@ -5,12 +5,13 @@ import { AdvancedFilterSidePanelRecordFilterGroupColumn } from '@/object-record/
 import { AdvancedFilterAddFilterRuleSelect } from '@/object-record/advanced-filter/components/AdvancedFilterAddFilterRuleSelect';
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
+import { type AdvancedFilterAdditionalRootFiltersComponent } from '@/object-record/advanced-filter/types/AdvancedFilterAdditionalRootFiltersComponent';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { isRecordFilterGroupChildARecordFilterGroup } from '@/object-record/advanced-filter/utils/isRecordFilterGroupChildARecordFilterGroup';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { styled } from '@linaria/react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div`
@@ -32,6 +33,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   onUpdate?: () => void;
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
+  AdditionalRootFilters?: AdvancedFilterAdditionalRootFiltersComponent;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
 };
@@ -41,6 +43,7 @@ export const AdvancedFilterSidePanelContainer = ({
   onUpdate,
   objectMetadataItem,
   VariablePicker,
+  AdditionalRootFilters,
   isWorkflowFindRecords,
   shouldHideRelationFields,
 }: AdvancedFilterSidePanelContainerProps) => {
@@ -87,6 +90,13 @@ export const AdvancedFilterSidePanelContainer = ({
                   />
                 ),
             )}
+            {isDefined(AdditionalRootFilters) && (
+              <AdditionalRootFilters
+                hasRecordFilters={isNonEmptyArray(
+                  childRecordFiltersAndRecordFilterGroups,
+                )}
+              />
+            )}
           </StyledChildContainer>
           {!readonly && (
             <AdvancedFilterAddFilterRuleSelect
@@ -95,9 +105,14 @@ export const AdvancedFilterSidePanelContainer = ({
           )}
         </StyledContainer>
       ) : (
-        <AdvancedFilterSidePanelCreateRootFilterButton
-          objectMetadataItem={objectMetadataItem}
-        />
+        <StyledContainer>
+          {isDefined(AdditionalRootFilters) && (
+            <AdditionalRootFilters hasRecordFilters={false} />
+          )}
+          <AdvancedFilterSidePanelCreateRootFilterButton
+            objectMetadataItem={objectMetadataItem}
+          />
+        </StyledContainer>
       )}
     </AdvancedFilterContext.Provider>
   );
