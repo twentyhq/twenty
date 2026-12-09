@@ -162,7 +162,7 @@ describe('S3Driver.getFileMetadata', () => {
     );
   });
 
-  it('should return the SHA-256 S3 stores when asked for it', async () => {
+  it('should return the SHA-256 S3 stores', async () => {
     mockS3Send.mockResolvedValue({
       ContentLength: 3,
       ChecksumSHA256: 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=',
@@ -174,10 +174,7 @@ describe('S3Driver.getFileMetadata', () => {
     });
 
     await expect(
-      driver.getFileMetadata({
-        filePath: 'attachments/file.pdf',
-        withContentSha256: true,
-      }),
+      driver.getFileMetadata({ filePath: 'attachments/file.pdf' }),
     ).resolves.toEqual({
       size: 3,
       contentSha256:

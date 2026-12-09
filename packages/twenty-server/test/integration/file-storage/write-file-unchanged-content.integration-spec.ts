@@ -276,10 +276,7 @@ describe('Writing a file whose stored content is unchanged', () => {
         ).getCurrentDriver(),
         'getFileMetadata',
       )
-      .mockImplementation(async ({ withContentSha256 }) => ({
-        size: 4,
-        contentSha256: withContentSha256 ? 'held-by-storage' : undefined,
-      }));
+      .mockResolvedValue({ size: 4, contentSha256: 'held-by-storage' });
 
     const resourcePath = await promoteDirectUpload('bbbb');
 

@@ -903,20 +903,13 @@ export class FileStorageService {
   private async readContentSha256FromStorage(
     resourceIdentifier: ResourceIdentifier,
   ): Promise<string | undefined> {
-    const driver = this.fileStorageDriverFactory.getCurrentDriver();
-    const { onStorageFilePath } =
-      this.validateAndBuildFileStoragePathOrThrow(resourceIdentifier);
-
     try {
-      const metadata = await driver.getFileMetadata({
-        filePath: onStorageFilePath,
-        withContentSha256: true,
-      });
+      const metadata = await this.getFileMetadata(resourceIdentifier);
 
       return metadata?.contentSha256;
     } catch (error) {
       this.logger.warn(
-        `Could not read the content checksum of ${onStorageFilePath}: ${error.message}`,
+        `Could not read the content checksum of ${resourceIdentifier.resourcePath}: ${error.message}`,
       );
 
       return undefined;

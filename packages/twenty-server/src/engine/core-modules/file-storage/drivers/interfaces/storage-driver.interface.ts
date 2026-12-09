@@ -26,7 +26,6 @@ export interface StorageDriver {
 
   getFileMetadata(params: {
     filePath: string;
-    withContentSha256?: boolean;
   }): Promise<FileStorageMetadata | null>;
 
   downloadFile(params: {

@@ -229,7 +229,6 @@ export class S3Driver implements StorageDriver {
 
   async getFileMetadata(params: {
     filePath: string;
-    withContentSha256?: boolean;
   }): Promise<FileStorageMetadata | null> {
     return this.measureRequest(
       { operation: 'HeadObject', key: params.filePath },
@@ -239,7 +238,7 @@ export class S3Driver implements StorageDriver {
             new HeadObjectCommand({
               Bucket: this.bucketName,
               Key: params.filePath,
-              ChecksumMode: params.withContentSha256 ? 'ENABLED' : undefined,
+              ChecksumMode: 'ENABLED',
             }),
           );
 
