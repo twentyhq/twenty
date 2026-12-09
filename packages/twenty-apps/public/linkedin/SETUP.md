@@ -5,7 +5,7 @@ LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API 
 ## Prerequisites
 
 - Node.js (version in `.nvmrc`) and Yarn 4
-- A Twenty server on 2.72 or later
+- A Twenty server on 2.64 or later
 - A Unipile application on [dashboardv2.unipile.com](https://dashboardv2.unipile.com)
 - A public HTTPS URL reaching the Twenty server, so Unipile can deliver webhooks (a tunnel such as `cloudflared tunnel --url http://localhost:3000` in development)
 
@@ -74,7 +74,7 @@ The steps read `{{trigger.properties.<name>}}`:
 | `senderProfileUrl` | LinkedIn profile URL of the sender |
 | `receivedAt` | When LinkedIn received the message |
 
-The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run.
+The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run. Conditions need Twenty 2.72.0 or later.
 
 - **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
 - **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
@@ -82,7 +82,7 @@ The workflow runs for the messages of every account connected in the workspace. 
 
 ## Workflow actions
 
-**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. Both have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier. The dropdown ends with an **Add account** row opening **Settings → Apps preferences → LinkedIn**, where the member connects an account; it is there with no account connected too.
+**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. Both have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier. This uses Twenty's dynamic workflow input options; older versions render a text input accepting the Twenty connection ID returned by `listConnections({ providerName: 'linkedin' })`.
 
 The input remains a regular string, with `optionsLogicFunctionUniversalIdentifier` pointing to `linkedin-list-account-options`. The dropdown displays account names and saves the chosen Twenty connection ID in `connectedAccountId`. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection. A member with a single LinkedIn account gets it preselected when the field is empty; with several accounts, the choice stays theirs.
 
