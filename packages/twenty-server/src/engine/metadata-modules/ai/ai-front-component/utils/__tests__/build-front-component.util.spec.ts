@@ -17,8 +17,10 @@ const sharedDependencies: Parameters<
       'react',
       {
         namedExports: [
+          'createContext',
           'useCallback',
           'useEffect',
+          'useMemo',
           'useRef',
           'useState',
           'useSyncExternalStore',
