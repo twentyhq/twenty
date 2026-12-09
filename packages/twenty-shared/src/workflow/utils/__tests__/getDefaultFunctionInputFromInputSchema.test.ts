@@ -108,4 +108,25 @@ describe('getDefaultFunctionInputFromInputSchema', () => {
       { company: null, people: [] },
     ]);
   });
+
+  it('should order properties by position when defined', () => {
+    const inputSchema: InputSchema = [
+      {
+        type: 'object',
+        properties: {
+          note: { type: 'string', position: 2 },
+          connectedAccountId: { type: 'string', position: 0 },
+          recipientProfileUrl: { type: 'string', position: 1 },
+        },
+      },
+    ];
+
+    const [functionInput] = getFunctionInputFromInputSchema(inputSchema);
+
+    expect(Object.keys(functionInput ?? {})).toEqual([
+      'connectedAccountId',
+      'recipientProfileUrl',
+      'note',
+    ]);
+  });
 });
