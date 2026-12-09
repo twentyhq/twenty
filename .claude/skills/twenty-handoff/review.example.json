@@ -1,0 +1,224 @@
+{
+ "prefix": "R1-",
+ "page": "review-profile",
+ "page_name": "Review · My profile",
+ "tag": "My profile",
+ "screen": "profile",
+ "viewport": [
+  1440,
+  900
+ ],
+ "code": [
+  "../app/src/front-components/my-profile.front-component.tsx",
+  "../app/src/components/company-profile-form.tsx",
+  "../app/src/components/profile-logo-field.tsx",
+  "../app/src/components/profile-select-field.tsx"
+ ],
+ "states": [
+  {
+   "dom": "profile",
+   "title": "At rest",
+   "how": "The page opens · DOM",
+   "notes": [
+    "“Autosave on” is always shown, in grey: it is a label, not a state.",
+    "The data is demo data, the description says so."
+   ],
+   "kind": "rest",
+   "verdict": "warn"
+  },
+  {
+   "dom": "state-error",
+   "title": "An invalid web address",
+   "how": "Website = “not a url”, then leave the field · DOM",
+   "notes": [
+    "The error shows under the field on blur, not while typing: good call.",
+    "The status turns to “Not all saved” in orange, and a sentence at the top repeats the faulty field: two messages for one error."
+   ],
+   "kind": "error",
+   "verdict": "warn"
+  },
+  {
+   "dom": "state-saved",
+   "title": "After an edit",
+   "how": "Company name edited, then leave the field · DOM",
+   "notes": [
+    "The status turns to “Saved”, in green, in place of “Autosave on”."
+   ],
+   "kind": "success",
+   "verdict": "ok"
+  },
+  {
+   "dom": "state-select",
+   "title": "Country, menu open",
+   "how": "Click on France · DOM",
+   "notes": [
+    "Twenty UI’s Select, assembled piece by piece in the app (10 pieces).",
+    "Menu height set in the app: <code>maxHeight: 240</code>. No flag, no search in a list of countries."
+   ],
+   "kind": "open",
+   "verdict": "warn"
+  }
+ ],
+ "layout_notes": [
+  "<span style=\"color: #c8372d; font-weight: 600\">Invented</span>: the centred 640 px column and the two-column grid. In Twenty a page is left-aligned, on one column, and its width comes from the framework."
+ ],
+ "blocks": [
+  {
+   "n": 1,
+   "dom": [
+    1
+   ],
+   "name": "Header: title, description, status",
+   "verdict": "warn",
+   "pieces": [
+    [
+     "Section.Header",
+     "ui_c"
+    ],
+    [
+     "Status",
+     "ui_p"
+    ]
+   ],
+   "file": "company-profile-form.tsx",
+   "note": "The right pieces. “Autosave on” at rest is noise: the status should only speak when something happens."
+  },
+  {
+   "n": 2,
+   "dom": [
+    2
+   ],
+   "name": "Logo",
+   "verdict": "bad",
+   "pieces": [
+    [
+     "Text",
+     "ui_p"
+    ],
+    [
+     "Avatar",
+     "ui_p"
+    ],
+    [
+     "Button",
+     "ui_p"
+    ],
+    [
+     "IconUpload",
+     "ui_p"
+    ],
+    [
+     "div flex",
+     "app"
+    ]
+   ],
+   "file": "profile-logo-field.tsx",
+   "note": "Assembled by hand. “Logo” is a dark Text, not a grey Field.Label like the other fields: it shows. Placed before the company name."
+  },
+  {
+   "n": 3,
+   "dom": [
+    3,
+    4
+   ],
+   "name": "Company name, Website",
+   "verdict": "ok",
+   "pieces": [
+    [
+     "Field.Root",
+     "ui_p"
+    ],
+    [
+     "Field.Label",
+     "ui_p"
+    ],
+    [
+     "Input",
+     "ui_p"
+    ],
+    [
+     "Field.Error",
+     "ui_p"
+    ]
+   ],
+   "file": "company-profile-form.tsx",
+   "note": "Correct assembly. This is the “full field” worth exposing as one component."
+  },
+  {
+   "n": 4,
+   "dom": [
+    5
+   ],
+   "name": "Country, Team size",
+   "verdict": "warn",
+   "pieces": [
+    [
+     "Select (10 pieces)",
+     "ui_p"
+    ],
+    [
+     "Field",
+     "ui_p"
+    ],
+    [
+     "auto-fit grid 220 px",
+     "app"
+    ]
+   ],
+   "file": "profile-select-field.tsx",
+   "note": "Two invented columns: Twenty’s forms hold on one column. The Select is rebuilt piece by piece in the app."
+  },
+  {
+   "n": 5,
+   "dom": [
+    6
+   ],
+   "name": "Short description",
+   "verdict": "ok",
+   "pieces": [
+    [
+     "Field",
+     "ui_p"
+    ],
+    [
+     "Field.Label",
+     "ui_p"
+    ],
+    [
+     "Textarea",
+     "ui_p"
+    ],
+    [
+     "Field.Description",
+     "ui_p"
+    ]
+   ],
+   "file": "company-profile-form.tsx",
+   "note": "Right. The counter goes through Field.Description."
+  }
+ ],
+ "modules": {
+  "1dz7y": "Section.Header",
+  "1izwt": "Status",
+  "1ktnp": "Avatar",
+  "iemdt": "Button",
+  "ual6o": "Field.Label",
+  "1se86": "Input",
+  "31hw5": "Select.Trigger",
+  "170li": "Textarea",
+  "yrj5x": "Field.Description",
+  "qms7s": "Text",
+  "t1hsp": "Heading"
+ },
+ "app_parts": {
+  "main:My profile": "page (main)",
+  "div:My profile": "column",
+  "div:Logo": "Logo block",
+  "div:N": "logo + button row",
+  "div:Country": "Country / Size grid",
+  "div:Team size": "grid cell"
+ },
+ "module_levels": {
+  "1dz7y": 3
+ }
+}
