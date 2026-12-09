@@ -104,7 +104,6 @@ export const convertPageLayoutDraftToUpdateInput = ({
       ? {
           filters: convertPageLayoutFiltersToUpdateInput({
             filters: pageLayoutDraft.filters,
-            tabs: pageLayoutDraft.tabs,
           }),
         }
       : {}),

@@ -1,12 +1,15 @@
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
+import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { WorkflowCodeFieldsDynamicEnumDefaultValueEffect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumDefaultValueEffect';
 import { type WorkflowCodeFieldsDynamicEnumOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/types/WorkflowCodeFieldsDynamicEnumOptions';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { type InputSchemaProperty } from 'twenty-shared/workflow';
+import { useIcons } from 'twenty-ui/icon/provider';
 
 type WorkflowEditActionCodeFieldEnumSelectProps = {
   label: string;
@@ -27,6 +30,12 @@ export const WorkflowEditActionCodeFieldEnumSelect = ({
   VariablePicker,
   dynamicEnumOptions,
 }: WorkflowEditActionCodeFieldEnumSelectProps) => {
+  const { getIcon } = useIcons();
+  const navigate = useNavigate();
+  const { closeSidePanelMenu } = useSidePanelMenu();
+
+  const { callToAction } = dynamicEnumOptions;
+
   const isInputValueEmpty = !isDefined(inputValue) || inputValue === '';
 
   // A value emptied by hand stays empty, so only a field that opens empty gets the default, once
@@ -46,6 +55,17 @@ export const WorkflowEditActionCodeFieldEnumSelect = ({
 
   const storedValue = isDefined(inputValue) ? String(inputValue) : undefined;
 
+  const callToActionButton = isDefined(callToAction)
+    ? {
+        text: callToAction.label,
+        Icon: getIcon(callToAction.icon, 'IconPlus'),
+        onClick: () => {
+          closeSidePanelMenu();
+          navigate(callToAction.target);
+        },
+      }
+    : undefined;
+
   return (
     <>
       {shouldApplyDefaultValue &&
@@ -63,6 +83,7 @@ export const WorkflowEditActionCodeFieldEnumSelect = ({
         readonly={readonly}
         onChange={onChange}
         VariablePicker={VariablePicker}
+        callToActionButton={callToActionButton}
         // Without an empty option the select would display the first loaded option while nothing is stored
         isNullable={isNonEmptyString(
           schemaProperty?.optionsLogicFunctionUniversalIdentifier,

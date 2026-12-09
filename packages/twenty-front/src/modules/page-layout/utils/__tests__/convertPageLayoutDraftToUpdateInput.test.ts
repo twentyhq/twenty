@@ -159,38 +159,10 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     ]);
   });
 
-  it('should send a null default and leave out bindings to widgets that are not saved', () => {
+  it('should send a null default when the filter has none', () => {
     const draft = {
-      ...makeDraft([
-        makeTab('tab-1', [makeDashboardChart('bar-chart')]),
-        makeTab(
-          'inactive-tab',
-          [makeDashboardChart('inactive-tab-chart')],
-          undefined,
-          { isActive: false },
-        ),
-      ]),
-      filters: [
-        {
-          ...savedDateFilter,
-          defaultValue: null,
-          bindings: [
-            ...savedDateFilter.bindings,
-            {
-              __typename: 'PageLayoutFilterBinding' as const,
-              id: 'inactive-tab-binding',
-              pageLayoutWidgetId: 'inactive-tab-chart',
-              fieldMetadataId: 'close-date',
-            },
-            {
-              __typename: 'PageLayoutFilterBinding' as const,
-              id: 'removed-widget-binding',
-              pageLayoutWidgetId: 'removed-chart',
-              fieldMetadataId: 'close-date',
-            },
-          ],
-        },
-      ],
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [{ ...savedDateFilter, defaultValue: null }],
     };
 
     const [filter] =
@@ -200,9 +172,6 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       }).filters ?? [];
 
     expect(filter.defaultValue).toBeNull();
-    expect(filter.bindings).toEqual([
-      { pageLayoutWidgetId: 'bar-chart', fieldMetadataId: 'close-date' },
-    ]);
   });
 
   it('should send an empty list once every filter is removed', () => {

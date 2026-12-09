@@ -19,6 +19,7 @@ import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/servi
 import { ToolModule } from 'src/engine/core-modules/tool/tool.module';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { McpServerToolsModule } from 'src/engine/metadata-modules/mcp-server/tools/mcp-server-tools.module';
+import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
 import { AgentToolsModule } from 'src/engine/metadata-modules/ai/ai-agent/tools/agent-tools.module';
 import { AgentChatToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/agent-chat-tools.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
@@ -64,6 +65,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     RelatedRecordPathToolsModule,
     AgentToolsModule,
     McpServerToolsModule,
+    SkillToolsModule,
     AgentChatToolsModule,
     MetadataToolsModule,
     SearchToolsModule,

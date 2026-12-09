@@ -133,6 +133,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
           logicFunction.description ||
           `Execute the ${logicFunction.name} logic function`,
         category: ToolCategory.LOGIC_FUNCTION,
+        isOpenWorld: true,
         executionRef: {
           kind: 'logic_function',
           logicFunctionId: logicFunction.id,
