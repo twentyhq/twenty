@@ -5,7 +5,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { LazyMarkdownRenderer } from '@/ai-chat/message-content/components/LazyMarkdownRenderer';
-import { SettingsFormAiFieldUpdate } from '@/settings-form-ai/components/SettingsFormAiFieldUpdate';
+import { SettingsFormAiKeptFieldEdit } from '@/settings-form-ai/components/SettingsFormAiKeptFieldEdit';
 import { type SettingsFormAiReply as SettingsFormAiReplyType } from '@/settings-form-ai/types/SettingsFormAiReply';
 
 const StyledReply = styled.div`
@@ -48,7 +48,7 @@ export const SettingsFormAiReply = ({ reply }: SettingsFormAiReplyProps) => {
     <StyledReply role="status">
       {hasText && <LazyMarkdownRenderer text={reply.text} noImage />}
       {keptFieldUpdates.map((fieldUpdate, index) => (
-        <SettingsFormAiFieldUpdate
+        <SettingsFormAiKeptFieldEdit
           key={`${fieldUpdate.fieldName}-${index}`}
           label={fieldUpdate.label}
         />

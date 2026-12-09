@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { IconInfoCircle } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-const StyledFieldUpdate = styled.div`
+const StyledKeptFieldEdit = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
@@ -11,20 +11,20 @@ const StyledFieldUpdate = styled.div`
   gap: ${themeCssVariables.spacing[1]};
 `;
 
-type SettingsFormAiFieldUpdateProps = {
+type SettingsFormAiKeptFieldEditProps = {
   label: string;
 };
 
-export const SettingsFormAiFieldUpdate = ({
+export const SettingsFormAiKeptFieldEdit = ({
   label,
-}: SettingsFormAiFieldUpdateProps) => {
+}: SettingsFormAiKeptFieldEditProps) => {
   const { t } = useLingui();
   const theme = useTheme();
 
   return (
-    <StyledFieldUpdate>
+    <StyledKeptFieldEdit>
       <IconInfoCircle size={theme.icon.size.sm} />
       {t`Kept your edit to ${label}`}
-    </StyledFieldUpdate>
+    </StyledKeptFieldEdit>
   );
 };
