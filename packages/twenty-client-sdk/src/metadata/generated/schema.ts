@@ -1316,6 +1316,7 @@ export interface ClaimableApplicationRegistration {
 }
 
 export interface ClientAiEvaluationModelConfig {
+    dataResidency?: Scalars['String']
     description?: Scalars['String']
     inputCostPerMillionTokens?: Scalars['Float']
     isAvailable: Scalars['Boolean']
@@ -1328,6 +1329,7 @@ export interface ClientAiEvaluationModelConfig {
     outputCostPerMillionTokens?: Scalars['Float']
     providerLabel?: Scalars['String']
     supportedQuestionTypes: Scalars['String'][]
+    zeroDataRetention?: Scalars['Boolean']
     __typename: 'ClientAiEvaluationModelConfig'
 }
 
@@ -6264,6 +6266,7 @@ export interface ClaimableApplicationRegistrationGenqlSelection{
 }
 
 export interface ClientAiEvaluationModelConfigGenqlSelection{
+    dataResidency?: boolean | number
     description?: boolean | number
     inputCostPerMillionTokens?: boolean | number
     isAvailable?: boolean | number
@@ -6276,6 +6279,7 @@ export interface ClientAiEvaluationModelConfigGenqlSelection{
     outputCostPerMillionTokens?: boolean | number
     providerLabel?: boolean | number
     supportedQuestionTypes?: boolean | number
+    zeroDataRetention?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }

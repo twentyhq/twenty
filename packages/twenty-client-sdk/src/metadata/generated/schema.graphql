@@ -1506,6 +1506,7 @@ type ClaimableApplicationRegistration {
 }
 
 type ClientAiEvaluationModelConfig {
+  dataResidency: String
   description: String
   inputCostPerMillionTokens: Float
   isAvailable: Boolean!
@@ -1518,6 +1519,7 @@ type ClientAiEvaluationModelConfig {
   outputCostPerMillionTokens: Float
   providerLabel: String
   supportedQuestionTypes: [String!]!
+  zeroDataRetention: Boolean
 }
 
 type ClientAiModelConfig {
