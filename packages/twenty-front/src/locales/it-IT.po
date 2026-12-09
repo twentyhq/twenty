@@ -3982,7 +3982,7 @@ msgstr "Consenti l'invito di nuovi utenti condividendo un link di invito."
 #. js-lingui-id: /4L9Bi
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow this browser to show push notifications"
-msgstr ""
+msgstr "Consenti a questo browser di mostrare notifiche push"
 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -5296,7 +5296,7 @@ msgstr "Auto"
 #. js-lingui-id: o3Pqrk
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Auto relies on Jev model, not available in this workspace."
-msgstr ""
+msgstr "Auto si basa sul modello Jev, non disponibile in questo spazio di lavoro."
 
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
@@ -5461,7 +5461,7 @@ msgstr "Torna alla personalizzazione"
 #. js-lingui-id: hIZQjn
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Back to dashboard filters"
-msgstr ""
+msgstr "Torna ai filtri della dashboard"
 
 #. js-lingui-id: dGEega
 #: src/pages/inbox/InboxPage.tsx
@@ -5520,12 +5520,12 @@ msgstr "Backup"
 #. js-lingui-id: puOJ0l
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Badge"
-msgstr ""
+msgstr "Distintivo"
 
 #. js-lingui-id: JSffYc
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Badge for {label}"
-msgstr ""
+msgstr "Badge per {label}"
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -6630,7 +6630,7 @@ msgstr "Modifica dove i fornitori di IA elaborano le richieste e cosa conservano
 #. js-lingui-id: cNsIJf
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Changed"
-msgstr ""
+msgstr "Modificato"
 
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
@@ -6774,7 +6774,7 @@ msgstr "Chat"
 #. js-lingui-id: 6PmRvN
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Chats assigned to you"
-msgstr ""
+msgstr "Chat assegnate a te"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -8135,7 +8135,7 @@ msgstr "Connetti un account email"
 #. js-lingui-id: jm9kp5
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Connect dashboard filter"
-msgstr ""
+msgstr "Collega filtro della dashboard"
 
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
@@ -14887,7 +14887,7 @@ msgstr "Filtra limiti"
 #. js-lingui-id: j4aLwW
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
 msgid "Filter name"
-msgstr ""
+msgstr "Nome del filtro"
 
 #. js-lingui-id: iSXrBT
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -15640,7 +15640,7 @@ msgstr "Ottieni la chiave Organizzazione"
 #. js-lingui-id: KM2jCC
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr ""
+msgstr "Ricevi notifiche push su questo dispositivo quando non stai guardando Twenty. Le opzioni seguenti si applicano a tutti i dispositivi"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -17753,12 +17753,12 @@ msgstr "JetBrains AI / Junie"
 #. js-lingui-id: UgqRSs
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 msgid "Jev API key not configured"
-msgstr ""
+msgstr "Chiave API Jev non configurata"
 
 #. js-lingui-id: zZ9chg
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 msgid "Jev not allowed by privacy settings"
-msgstr ""
+msgstr "Jev non consentito dalle impostazioni sulla privacy"
 
 #. js-lingui-id: FVzmEZ
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
@@ -19803,12 +19803,12 @@ msgstr "Membri che consentono a questa app di accedere all'area di lavoro per lo
 #. js-lingui-id: c4dyAu
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 msgid "Mention @{assistantName} to get a reply"
-msgstr ""
+msgstr "Menziona @{assistantName} per ricevere una risposta"
 
 #. js-lingui-id: Rj34QX
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 msgid "Mention @{assistantName} to get a reply or update {assistantName} participation behavior in settings"
-msgstr ""
+msgstr "Menziona @{assistantName} per ricevere una risposta oppure aggiorna il comportamento di partecipazione di {assistantName} nelle impostazioni"
 
 #. js-lingui-id: pbIEgB
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
@@ -20889,7 +20889,7 @@ msgstr "Nuovo pacchetto di crediti"
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "New dashboard filter"
-msgstr ""
+msgstr "Nuovo filtro della dashboard"
 
 #. js-lingui-id: ctNfZE
 #: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
@@ -22573,7 +22573,7 @@ msgstr "Notifica entro 72 ore"
 #. js-lingui-id: ygLx+D
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Notify me about"
-msgstr ""
+msgstr "Avvisami di"
 
 #. js-lingui-id: YwzE9K
 #: src/utils/date-utils.ts
@@ -23630,7 +23630,7 @@ msgstr "Altro"
 #. js-lingui-id: 2H5Whn
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Other chats you follow"
-msgstr ""
+msgstr "Altre chat che segui"
 
 #. js-lingui-id: Rq/8BA
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -25110,17 +25110,17 @@ msgstr "Viola"
 #. js-lingui-id: uO9WLl
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Push"
-msgstr ""
+msgstr "Notifiche push"
 
 #. js-lingui-id: n6H6v/
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Push for {label}"
-msgstr ""
+msgstr "Push per {label}"
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Push notifications show while your browser is running"
-msgstr ""
+msgstr "Le notifiche push vengono visualizzate mentre il browser è in esecuzione"
 
 #. js-lingui-id: GUpZQM
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
@@ -25212,7 +25212,7 @@ msgstr "Domande a cui è stata data risposta:"
 #. js-lingui-id: H87taI
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Questions on chats assigned to you"
-msgstr ""
+msgstr "Domande nelle chat assegnate a te"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -26667,7 +26667,7 @@ msgstr "Ripristina ai valori predefiniti"
 #. js-lingui-id: cdQnFM
 #: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Reset to defaults"
-msgstr ""
+msgstr "Ripristina ai valori predefiniti"
 
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -26687,7 +26687,7 @@ msgstr "Ridimensiona input"
 #. js-lingui-id: 16Ic6d
 #: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
 msgid "Resize list"
-msgstr ""
+msgstr "Ridimensiona elenco"
 
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
@@ -27820,7 +27820,7 @@ msgstr "Cerca campi..."
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Search filters"
-msgstr ""
+msgstr "Cerca filtri"
 
 #. js-lingui-id: rXrG+N
 #: src/modules/settings/accounts/components/message-folders/SettingsAccountsMessageFoldersCard.tsx
@@ -29422,7 +29422,7 @@ msgstr "Mostra la scheda Privacy e applica la relativa policy sui dati IA e le i
 #. js-lingui-id: OA41b5
 #: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
 msgid "Show the sender, chat and message text in push notifications"
-msgstr ""
+msgstr "Mostra il mittente, la chat e il testo del messaggio nelle notifiche push"
 
 #. js-lingui-id: P1iyUf
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -32053,7 +32053,7 @@ msgstr "Questo periodo di fatturazione"
 #. js-lingui-id: W3qsam
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "This browser cannot show push notifications"
-msgstr ""
+msgstr "Questo browser non può mostrare notifiche push"
 
 #. js-lingui-id: 47wc2N
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx

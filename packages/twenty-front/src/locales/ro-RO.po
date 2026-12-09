@@ -3982,7 +3982,7 @@ msgstr "Permite invitația de noi utilizatori prin distribuirea unui link de inv
 #. js-lingui-id: /4L9Bi
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow this browser to show push notifications"
-msgstr ""
+msgstr "Permite acestui browser să afișeze notificări push"
 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -5296,7 +5296,7 @@ msgstr "Auto"
 #. js-lingui-id: o3Pqrk
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Auto relies on Jev model, not available in this workspace."
-msgstr ""
+msgstr "Automat se bazează pe modelul Jev, care nu este disponibil în acest spațiu de lucru."
 
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
@@ -5461,7 +5461,7 @@ msgstr "Înapoi la personalizare"
 #. js-lingui-id: hIZQjn
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Back to dashboard filters"
-msgstr ""
+msgstr "Înapoi la filtrele tabloului de bord"
 
 #. js-lingui-id: dGEega
 #: src/pages/inbox/InboxPage.tsx
@@ -5520,12 +5520,12 @@ msgstr "Copii de siguranță"
 #. js-lingui-id: puOJ0l
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Badge"
-msgstr ""
+msgstr "Insignă"
 
 #. js-lingui-id: JSffYc
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Badge for {label}"
-msgstr ""
+msgstr "Insignă pentru {label}"
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -6630,7 +6630,7 @@ msgstr "Modificați locul în care furnizorii de IA procesează solicitările ș
 #. js-lingui-id: cNsIJf
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Changed"
-msgstr ""
+msgstr "Modificat"
 
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
@@ -6774,7 +6774,7 @@ msgstr "Conversații"
 #. js-lingui-id: 6PmRvN
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Chats assigned to you"
-msgstr ""
+msgstr "Conversații atribuite ție"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -8135,7 +8135,7 @@ msgstr "Conectați un cont de e-mail"
 #. js-lingui-id: jm9kp5
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Connect dashboard filter"
-msgstr ""
+msgstr "Conectează filtrul tabloului de bord"
 
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
@@ -14887,7 +14887,7 @@ msgstr "Filtrează limitele"
 #. js-lingui-id: j4aLwW
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
 msgid "Filter name"
-msgstr ""
+msgstr "Numele filtrului"
 
 #. js-lingui-id: iSXrBT
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -15640,7 +15640,7 @@ msgstr "Obțineți cheia Organizație"
 #. js-lingui-id: KM2jCC
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr ""
+msgstr "Primește notificări push pe acest dispozitiv atunci când nu te uiți la Twenty. Opțiunile de mai jos se aplică pe fiecare dispozitiv"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -17753,12 +17753,12 @@ msgstr "JetBrains AI / Junie"
 #. js-lingui-id: UgqRSs
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 msgid "Jev API key not configured"
-msgstr ""
+msgstr "Cheia API Jev nu este configurată"
 
 #. js-lingui-id: zZ9chg
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 msgid "Jev not allowed by privacy settings"
-msgstr ""
+msgstr "Jev nu este permis de setările de confidențialitate"
 
 #. js-lingui-id: FVzmEZ
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
@@ -19803,12 +19803,12 @@ msgstr "Membrii care permit acestei aplicații să acceseze spațiul de lucru î
 #. js-lingui-id: c4dyAu
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 msgid "Mention @{assistantName} to get a reply"
-msgstr ""
+msgstr "Menționează @{assistantName} pentru a primi un răspuns"
 
 #. js-lingui-id: Rj34QX
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 msgid "Mention @{assistantName} to get a reply or update {assistantName} participation behavior in settings"
-msgstr ""
+msgstr "Menționează @{assistantName} pentru a primi un răspuns sau actualizează comportamentul de participare al {assistantName} în setări"
 
 #. js-lingui-id: pbIEgB
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
@@ -20889,7 +20889,7 @@ msgstr "Pachet nou de credite"
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "New dashboard filter"
-msgstr ""
+msgstr "Filtru nou pentru tabloul de bord"
 
 #. js-lingui-id: ctNfZE
 #: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
@@ -22573,7 +22573,7 @@ msgstr "Notificat în termen de 72 de ore"
 #. js-lingui-id: ygLx+D
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Notify me about"
-msgstr ""
+msgstr "Notifică-mă despre"
 
 #. js-lingui-id: YwzE9K
 #: src/utils/date-utils.ts
@@ -23630,7 +23630,7 @@ msgstr "Altul"
 #. js-lingui-id: 2H5Whn
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Other chats you follow"
-msgstr ""
+msgstr "Alte conversații pe care le urmărești"
 
 #. js-lingui-id: Rq/8BA
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -25110,17 +25110,17 @@ msgstr "Mov"
 #. js-lingui-id: uO9WLl
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Push"
-msgstr ""
+msgstr "Trimite"
 
 #. js-lingui-id: n6H6v/
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Push for {label}"
-msgstr ""
+msgstr "Push pentru {label}"
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Push notifications show while your browser is running"
-msgstr ""
+msgstr "Notificările push sunt afișate cât timp browserul rulează"
 
 #. js-lingui-id: GUpZQM
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
@@ -25212,7 +25212,7 @@ msgstr "Întrebări la care s-a răspuns:"
 #. js-lingui-id: H87taI
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Questions on chats assigned to you"
-msgstr ""
+msgstr "Întrebări din conversațiile atribuite ție"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -26667,7 +26667,7 @@ msgstr "Resetați la implicit"
 #. js-lingui-id: cdQnFM
 #: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Reset to defaults"
-msgstr ""
+msgstr "Resetează la valorile implicite"
 
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -26687,7 +26687,7 @@ msgstr "Redimensionează intrarea"
 #. js-lingui-id: 16Ic6d
 #: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
 msgid "Resize list"
-msgstr ""
+msgstr "Redimensionează lista"
 
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
@@ -27820,7 +27820,7 @@ msgstr "Căutați câmpuri..."
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Search filters"
-msgstr ""
+msgstr "Caută filtre"
 
 #. js-lingui-id: rXrG+N
 #: src/modules/settings/accounts/components/message-folders/SettingsAccountsMessageFoldersCard.tsx
@@ -29422,7 +29422,7 @@ msgstr "Afișați fila Confidențialitate și aplicați politica sa privind date
 #. js-lingui-id: OA41b5
 #: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
 msgid "Show the sender, chat and message text in push notifications"
-msgstr ""
+msgstr "Afișează expeditorul, conversația și textul mesajului în notificările push"
 
 #. js-lingui-id: P1iyUf
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -32051,7 +32051,7 @@ msgstr "Această perioadă de facturare"
 #. js-lingui-id: W3qsam
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "This browser cannot show push notifications"
-msgstr ""
+msgstr "Acest browser nu poate afișa notificări push"
 
 #. js-lingui-id: 47wc2N
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx

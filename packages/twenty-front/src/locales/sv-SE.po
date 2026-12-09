@@ -3982,7 +3982,7 @@ msgstr "Tillåt inbjudan av nya användare genom att dela en inbjudningslänk."
 #. js-lingui-id: /4L9Bi
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow this browser to show push notifications"
-msgstr ""
+msgstr "Tillåt att den här webbläsaren visar pushnotiser"
 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -5296,7 +5296,7 @@ msgstr "Auto"
 #. js-lingui-id: o3Pqrk
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Auto relies on Jev model, not available in this workspace."
-msgstr ""
+msgstr "Auto är beroende av Jev-modellen, som inte är tillgänglig i den här arbetsytan."
 
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
@@ -5461,7 +5461,7 @@ msgstr "Tillbaka till anpassning"
 #. js-lingui-id: hIZQjn
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Back to dashboard filters"
-msgstr ""
+msgstr "Tillbaka till instrumentpanelsfilter"
 
 #. js-lingui-id: dGEega
 #: src/pages/inbox/InboxPage.tsx
@@ -5520,12 +5520,12 @@ msgstr "Säkerhetskopior"
 #. js-lingui-id: puOJ0l
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Badge"
-msgstr ""
+msgstr "Märke"
 
 #. js-lingui-id: JSffYc
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Badge for {label}"
-msgstr ""
+msgstr "Märke för {label}"
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -6630,7 +6630,7 @@ msgstr "Ändra var AI-leverantörer behandlar förfrågningar och vad de behåll
 #. js-lingui-id: cNsIJf
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Changed"
-msgstr ""
+msgstr "Ändrad"
 
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
@@ -6774,7 +6774,7 @@ msgstr "Chattar"
 #. js-lingui-id: 6PmRvN
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Chats assigned to you"
-msgstr ""
+msgstr "Chattar som har tilldelats dig"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -8135,7 +8135,7 @@ msgstr "Anslut e-postkonto"
 #. js-lingui-id: jm9kp5
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Connect dashboard filter"
-msgstr ""
+msgstr "Anslut instrumentpanelsfilter"
 
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
@@ -14887,7 +14887,7 @@ msgstr "Filtrera gränser"
 #. js-lingui-id: j4aLwW
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
 msgid "Filter name"
-msgstr ""
+msgstr "Filternamn"
 
 #. js-lingui-id: iSXrBT
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -15640,7 +15640,7 @@ msgstr "Skaffa Organization-nyckel"
 #. js-lingui-id: KM2jCC
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr ""
+msgstr "Få pushnotiser på den här enheten när du inte tittar på Twenty. Dina val nedan gäller för alla enheter"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -17753,12 +17753,12 @@ msgstr "JetBrains AI / Junie"
 #. js-lingui-id: UgqRSs
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 msgid "Jev API key not configured"
-msgstr ""
+msgstr "Jev API-nyckel har inte konfigurerats"
 
 #. js-lingui-id: zZ9chg
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 msgid "Jev not allowed by privacy settings"
-msgstr ""
+msgstr "Jev tillåts inte enligt sekretessinställningarna"
 
 #. js-lingui-id: FVzmEZ
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
@@ -19803,12 +19803,12 @@ msgstr "Medlemmar som låter den här appen få åtkomst till arbetsytan för de
 #. js-lingui-id: c4dyAu
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 msgid "Mention @{assistantName} to get a reply"
-msgstr ""
+msgstr "Nämn @{assistantName} för att få ett svar"
 
 #. js-lingui-id: Rj34QX
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 msgid "Mention @{assistantName} to get a reply or update {assistantName} participation behavior in settings"
-msgstr ""
+msgstr "Nämn @{assistantName} för att få ett svar eller uppdatera {assistantName}s deltagandebeteende i inställningarna"
 
 #. js-lingui-id: pbIEgB
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
@@ -20891,7 +20891,7 @@ msgstr "Nytt kreditpaket"
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "New dashboard filter"
-msgstr ""
+msgstr "Nytt instrumentpanelfilter"
 
 #. js-lingui-id: ctNfZE
 #: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
@@ -22575,7 +22575,7 @@ msgstr "Meddelas inom 72 timmar"
 #. js-lingui-id: ygLx+D
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Notify me about"
-msgstr ""
+msgstr "Meddela mig om"
 
 #. js-lingui-id: YwzE9K
 #: src/utils/date-utils.ts
@@ -23632,7 +23632,7 @@ msgstr "Annat"
 #. js-lingui-id: 2H5Whn
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Other chats you follow"
-msgstr ""
+msgstr "Andra chattar som du följer"
 
 #. js-lingui-id: Rq/8BA
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -25112,17 +25112,17 @@ msgstr "Lila"
 #. js-lingui-id: uO9WLl
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Push"
-msgstr ""
+msgstr "Pushnotis"
 
 #. js-lingui-id: n6H6v/
 #: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
 msgid "Push for {label}"
-msgstr ""
+msgstr "Push för {label}"
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Push notifications show while your browser is running"
-msgstr ""
+msgstr "Pushnotiser visas medan din webbläsare körs"
 
 #. js-lingui-id: GUpZQM
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
@@ -25214,7 +25214,7 @@ msgstr "Besvarade frågor:"
 #. js-lingui-id: H87taI
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Questions on chats assigned to you"
-msgstr ""
+msgstr "Frågor i chattar som har tilldelats dig"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -26669,7 +26669,7 @@ msgstr "Återställ till standard"
 #. js-lingui-id: cdQnFM
 #: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Reset to defaults"
-msgstr ""
+msgstr "Återställ till standardinställningarna"
 
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -26689,7 +26689,7 @@ msgstr "Ändra storlek på inmatning"
 #. js-lingui-id: 16Ic6d
 #: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
 msgid "Resize list"
-msgstr ""
+msgstr "Ändra storlek på listan"
 
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
@@ -27824,7 +27824,7 @@ msgstr "Sök efter fält..."
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Search filters"
-msgstr ""
+msgstr "Sök filter"
 
 #. js-lingui-id: rXrG+N
 #: src/modules/settings/accounts/components/message-folders/SettingsAccountsMessageFoldersCard.tsx
@@ -29426,7 +29426,7 @@ msgstr "Visa fliken Integritet och tillämpa dess policy för AI-data och instä
 #. js-lingui-id: OA41b5
 #: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
 msgid "Show the sender, chat and message text in push notifications"
-msgstr ""
+msgstr "Visa avsändaren, chatten och meddelandetexten i pushnotiser"
 
 #. js-lingui-id: P1iyUf
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -32059,7 +32059,7 @@ msgstr "Den här faktureringsperioden"
 #. js-lingui-id: W3qsam
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "This browser cannot show push notifications"
-msgstr ""
+msgstr "Den här webbläsaren kan inte visa pushnotiser"
 
 #. js-lingui-id: 47wc2N
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
