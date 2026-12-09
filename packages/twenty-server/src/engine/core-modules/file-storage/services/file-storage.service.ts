@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import { createHash } from 'crypto';
@@ -60,6 +60,8 @@ export type ResourceIdentifier = {
 
 @Injectable()
 export class FileStorageService {
+  private readonly logger = new Logger(FileStorageService.name);
+
   constructor(
     private readonly fileStorageDriverFactory: FileStorageDriverFactory,
     @InjectWorkspaceScopedRepository(FileEntity)
@@ -748,7 +750,7 @@ export class FileStorageService {
         );
 
         // The presigned PUT can still overwrite quarantine after the sniff, so only the inspected version is promoted.
-        const moved = await this.move({ from, to, ifMatchChecksum });
+        await this.move({ from, to, ifMatchChecksum });
 
         return this.markFileUploaded({
           workspaceId,
@@ -757,7 +759,8 @@ export class FileStorageService {
           chargedSize: Number(file.size),
           size,
           mimeType,
-          contentSha256: moved.contentSha256 ?? contentSha256,
+          contentSha256:
+            (await this.readContentSha256FromStorage(to)) ?? contentSha256,
         });
       },
       buildFileWriteLockKey({
@@ -894,6 +897,30 @@ export class FileStorageService {
       this.validateAndBuildFileStoragePathOrThrow(params);
 
     return driver.getFileMetadata({ filePath: onStorageFilePath });
+  }
+
+  // The file is already promoted when this runs, so a failed read only costs the checksum.
+  private async readContentSha256FromStorage(
+    resourceIdentifier: ResourceIdentifier,
+  ): Promise<string | undefined> {
+    const driver = this.fileStorageDriverFactory.getCurrentDriver();
+    const { onStorageFilePath } =
+      this.validateAndBuildFileStoragePathOrThrow(resourceIdentifier);
+
+    try {
+      const metadata = await driver.getFileMetadata({
+        filePath: onStorageFilePath,
+        withContentSha256: true,
+      });
+
+      return metadata?.contentSha256;
+    } catch (error) {
+      this.logger.warn(
+        `Could not read the content checksum of ${onStorageFilePath}: ${error.message}`,
+      );
+
+      return undefined;
+    }
   }
 
   async getPresignedUploadUrl(
@@ -1254,7 +1281,7 @@ export class FileStorageService {
     from: ResourceIdentifier;
     to: ResourceIdentifier;
     ifMatchChecksum?: string;
-  }): Promise<{ contentSha256?: string }> {
+  }): Promise<void> {
     const driver = this.fileStorageDriverFactory.getCurrentDriver();
 
     const { onStorageFilePath: fromPath } =

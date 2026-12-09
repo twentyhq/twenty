@@ -229,6 +229,7 @@ export class S3Driver implements StorageDriver {
 
   async getFileMetadata(params: {
     filePath: string;
+    withContentSha256?: boolean;
   }): Promise<FileStorageMetadata | null> {
     return this.measureRequest(
       { operation: 'HeadObject', key: params.filePath },
@@ -238,10 +239,20 @@ export class S3Driver implements StorageDriver {
             new HeadObjectCommand({
               Bucket: this.bucketName,
               Key: params.filePath,
+              ChecksumMode: params.withContentSha256 ? 'ENABLED' : undefined,
             }),
           );
 
-          return { size: head.ContentLength ?? 0, checksum: head.ETag };
+          return {
+            size: head.ContentLength ?? 0,
+            checksum: head.ETag,
+            // A composite checksum is one of part checksums, not of the content.
+            contentSha256:
+              isDefined(head.ChecksumSHA256) &&
+              head.ChecksumType !== 'COMPOSITE'
+                ? Buffer.from(head.ChecksumSHA256, 'base64').toString('hex')
+                : undefined,
+          };
         } catch (error) {
           if (error instanceof NotFound) {
             return null;
@@ -326,11 +337,11 @@ export class S3Driver implements StorageDriver {
     from: { folderPath: string; filename?: string };
     to: { folderPath: string; filename?: string };
     ifMatchChecksum?: string;
-  }): Promise<{ contentSha256?: string }> {
+  }): Promise<void> {
     if (!params.from.filename || !params.to.filename) {
       await this.moveS3Folder(params);
 
-      return {};
+      return;
     }
 
     const fromKey = `${params.from.folderPath}/${params.from.filename}`;
@@ -355,7 +366,7 @@ export class S3Driver implements StorageDriver {
         );
       }
 
-      const contentSha256 = await this.copyObjectIfMatch({
+      await this.copyObjectIfMatch({
         fromKey,
         toKey,
         ifMatchChecksum: params.ifMatchChecksum,
@@ -367,8 +378,6 @@ export class S3Driver implements StorageDriver {
           Key: fromKey,
         }),
       );
-
-      return { contentSha256 };
     } catch (error) {
       if (error.name === 'NotFound') {
         throw new FileStorageException(
@@ -397,7 +406,7 @@ export class S3Driver implements StorageDriver {
     fromKey: string;
     toKey: string;
     ifMatchChecksum?: string;
-  }): Promise<string | undefined> {
+  }): Promise<void> {
     const copyInput = {
       CopySource: `${this.bucketName}/${fromKey}`,
       Bucket: this.bucketName,
@@ -406,10 +415,12 @@ export class S3Driver implements StorageDriver {
 
     if (isDefined(ifMatchChecksum) && this.supportsConditionalCopy) {
       try {
-        return await this.copyObjectWithContentSha256({
+        await this.copyObjectWithContentSha256({
           ...copyInput,
           CopySourceIfMatch: ifMatchChecksum,
         });
+
+        return;
       } catch (error) {
         const isNotImplemented =
           error.name === 'NotImplemented' ||
@@ -426,29 +437,23 @@ export class S3Driver implements StorageDriver {
       }
     }
 
-    return this.copyObjectWithContentSha256(copyInput);
+    await this.copyObjectWithContentSha256(copyInput);
   }
 
-  // S3 hashes the copy it makes. A backend that refuses the option gets a plain copy from then on.
+  // S3 only keeps a SHA-256 of the copy when asked to. A backend that refuses the option gets a plain copy from then on.
   private async copyObjectWithContentSha256(
     copyInput: CopyObjectCommandInput,
-  ): Promise<string | undefined> {
+  ): Promise<void> {
     if (!this.supportsCopyChecksum) {
       await this.s3Client.send(new CopyObjectCommand(copyInput));
 
-      return undefined;
+      return;
     }
 
     try {
-      const { CopyObjectResult: copyResult } = await this.s3Client.send(
+      await this.s3Client.send(
         new CopyObjectCommand({ ...copyInput, ChecksumAlgorithm: 'SHA256' }),
       );
-
-      // A composite checksum is one of part checksums, not of the content.
-      return isDefined(copyResult?.ChecksumSHA256) &&
-        copyResult.ChecksumType !== 'COMPOSITE'
-        ? Buffer.from(copyResult.ChecksumSHA256, 'base64').toString('hex')
-        : undefined;
     } catch (error) {
       const statusCode = error.$metadata?.httpStatusCode;
 
@@ -463,8 +468,6 @@ export class S3Driver implements StorageDriver {
       this.logger.warn(
         'S3 backend does not support a checksum algorithm on CopyObject, copying without it',
       );
-
-      return undefined;
     }
   }
 

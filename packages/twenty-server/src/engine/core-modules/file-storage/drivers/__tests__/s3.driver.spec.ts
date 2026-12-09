@@ -161,6 +161,30 @@ describe('S3Driver.getFileMetadata', () => {
       }),
     );
   });
+
+  it('should return the SHA-256 S3 stores when asked for it', async () => {
+    mockS3Send.mockResolvedValue({
+      ContentLength: 3,
+      ChecksumSHA256: 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=',
+    });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await expect(
+      driver.getFileMetadata({
+        filePath: 'attachments/file.pdf',
+        withContentSha256: true,
+      }),
+    ).resolves.toEqual({
+      size: 3,
+      contentSha256:
+        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    });
+    expect(mockS3Send.mock.calls[0][0].input.ChecksumMode).toBe('ENABLED');
+  });
 });
 
 describe('S3Driver.getPresignedUrl', () => {
@@ -403,26 +427,16 @@ describe('S3Driver.move', () => {
     ).toEqual(['"etag"', '"etag"', undefined, undefined]);
   });
 
-  it('should return the SHA-256 S3 computed for the copy', async () => {
-    mockS3Send.mockImplementation(async (command) =>
-      command instanceof CopyObjectCommand
-        ? {
-            CopyObjectResult: {
-              ChecksumSHA256: 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=',
-            },
-          }
-        : { ETag: '"etag"' },
-    );
+  it('should ask S3 for a SHA-256 of the copy', async () => {
+    mockS3Send.mockResolvedValue({ ETag: '"etag"' });
 
     const driver = new S3Driver({
       bucketName: 'test-bucket',
       region: 'us-east-1',
     });
 
-    await expect(driver.move(moveParams)).resolves.toEqual({
-      contentSha256:
-        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-    });
+    await driver.move(moveParams);
+
     expect(getCopyCommands()[0].input.ChecksumAlgorithm).toBe('SHA256');
   });
 
@@ -446,9 +460,7 @@ describe('S3Driver.move', () => {
       region: 'us-east-1',
     });
 
-    await expect(driver.move(moveParams)).resolves.toEqual({
-      contentSha256: undefined,
-    });
+    await driver.move(moveParams);
     await driver.move(moveParams);
 
     expect(

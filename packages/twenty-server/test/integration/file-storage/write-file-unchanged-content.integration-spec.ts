@@ -7,6 +7,7 @@ import { FileFolder } from 'twenty-shared/types';
 import { type DataSource, type QueryRunner } from 'typeorm';
 import { v4 } from 'uuid';
 
+import { type FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
 import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { buildPendingUploadResourcePath } from 'src/engine/core-modules/file/file-upload/utils/build-pending-upload-resource-path.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -211,7 +212,7 @@ describe('Writing a file whose stored content is unchanged', () => {
     expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe('aaaa');
   });
 
-  it('promotes a direct upload with the content checksum handed to it', async () => {
+  const promoteDirectUpload = async (content: string) => {
     const resourcePath = `unchanged-content/${v4()}.txt`;
     const pendingFile = await fileStorageService.createPendingFile({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -232,7 +233,7 @@ describe('Writing a file whose stored content is unchanged', () => {
     mkdirSync(dirname(getStoredFilePath(pendingResourcePath)), {
       recursive: true,
     });
-    writeFileSync(getStoredFilePath(pendingResourcePath), 'bbbb');
+    writeFileSync(getStoredFilePath(pendingResourcePath), content);
 
     const storageLocation = {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -250,14 +251,41 @@ describe('Writing a file whose stored content is unchanged', () => {
       ifMatchChecksum: metadata?.checksum,
       size: 4,
       mimeType: 'text/plain',
-      contentSha256: computeSha256('bbbb'),
+      contentSha256: computeSha256(content),
     });
 
     expect(affected).toBe(1);
+
+    return resourcePath;
+  };
+
+  it('promotes a direct upload with the content checksum handed to it', async () => {
+    const resourcePath = await promoteDirectUpload('bbbb');
+
     expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe('bbbb');
     expect(await findRowContentSha256(resourcePath)).toBe(
       computeSha256('bbbb'),
     );
+  });
+
+  it('promotes a direct upload with the content checksum the storage holds', async () => {
+    const getFileMetadata = jest
+      .spyOn(
+        getAppProviderByClassName<FileStorageDriverFactory>(
+          'FileStorageDriverFactory',
+        ).getCurrentDriver(),
+        'getFileMetadata',
+      )
+      .mockImplementation(async ({ withContentSha256 }) => ({
+        size: 4,
+        contentSha256: withContentSha256 ? 'held-by-storage' : undefined,
+      }));
+
+    const resourcePath = await promoteDirectUpload('bbbb');
+
+    getFileMetadata.mockRestore();
+
+    expect(await findRowContentSha256(resourcePath)).toBe('held-by-storage');
   });
 
   it('keeps the row hash in step with the stored bytes when writes race on one path', async () => {

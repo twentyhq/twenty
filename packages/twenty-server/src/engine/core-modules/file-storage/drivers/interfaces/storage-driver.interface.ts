@@ -26,6 +26,7 @@ export interface StorageDriver {
 
   getFileMetadata(params: {
     filePath: string;
+    withContentSha256?: boolean;
   }): Promise<FileStorageMetadata | null>;
 
   downloadFile(params: {
@@ -38,7 +39,7 @@ export interface StorageDriver {
     from: { folderPath: string; filename?: string };
     to: { folderPath: string; filename?: string };
     ifMatchChecksum?: string;
-  }): Promise<{ contentSha256?: string }>;
+  }): Promise<void>;
   copy(params: {
     from: { folderPath: string; filename?: string };
     to: { folderPath: string; filename?: string };
