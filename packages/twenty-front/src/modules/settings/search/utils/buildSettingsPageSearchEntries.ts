@@ -17,8 +17,13 @@ type BuildSettingsPageSearchEntriesArgs = {
   translate: (message: MessageDescriptor) => string;
 };
 
-const isSameLabel = (label: string, otherLabel: string) =>
-  normalizeSearchText(label) === normalizeSearchText(otherLabel);
+const isSameLabel = ({
+  label,
+  otherLabel,
+}: {
+  label: string;
+  otherLabel: string;
+}) => normalizeSearchText(label) === normalizeSearchText(otherLabel);
 
 export const buildSettingsPageSearchEntries = ({
   id,
@@ -64,15 +69,17 @@ export const buildSettingsPageSearchEntries = ({
       tabId,
       tab,
       tabLabel,
-      isTabMergedIntoPage: tabIndex === 0 && isSameLabel(tabLabel, pageLabel),
+      isTabMergedIntoPage:
+        tabIndex === 0 &&
+        isSameLabel({ label: tabLabel, otherLabel: pageLabel }),
       tabKeywords: [
         ...(tab.keywords ?? []),
         ...sections
-          .filter(({ label }) => isSameLabel(label, tabLabel))
+          .filter(({ label }) => isSameLabel({ label, otherLabel: tabLabel }))
           .flatMap(({ section }) => section.keywords ?? []),
       ],
       distinctSections: sections.filter(
-        ({ label }) => !isSameLabel(label, tabLabel),
+        ({ label }) => !isSameLabel({ label, otherLabel: tabLabel }),
       ),
     };
   });

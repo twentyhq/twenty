@@ -26,9 +26,8 @@ import { useLingui } from '@lingui/react/macro';
 import { getAppPath, getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { IconArrowUpRight, IconPlus } from 'twenty-ui/icon';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
-import { SETTINGS_OBJECT_DETAIL_PAGE_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs';
 import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailTabs';
-import { getSettingsObjectDetailVisibility } from '@/settings/data-model/object-details/utils/getSettingsObjectDetailVisibility';
+import { getVisibleSettingsObjectDetailTabs } from '@/settings/data-model/object-details/utils/getVisibleSettingsObjectDetailTabs';
 import { updatedObjectNamePluralState } from '@/settings/data-model/object-details/states/updatedObjectNamePluralState';
 
 const StyledContentContainer = styled.div`
@@ -99,20 +98,12 @@ export const SettingsObjectDetailPage = () => {
     ) : null;
   }
 
-  const { isLayoutTabShown } = getSettingsObjectDetailVisibility({
-    objectMetadataItem,
-    isReadOnly: readonly,
-  });
-
-  const tabs = Object.entries(SETTINGS_OBJECT_DETAIL_PAGE_TABS).map(
-    ([id, tab]) => ({
-      id,
-      title: t(tab.label),
-      Icon: tab.Icon,
-      hide:
-        id === SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT && !isLayoutTabShown,
+  const tabs = Object.entries(
+    getVisibleSettingsObjectDetailTabs({
+      objectMetadataItem,
+      isReadOnly: readonly,
     }),
-  );
+  ).map(([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }));
 
   const renderActiveTabContent = () => {
     switch (activeTabId) {
