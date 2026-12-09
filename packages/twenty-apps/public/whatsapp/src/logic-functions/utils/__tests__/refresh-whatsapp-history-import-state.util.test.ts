@@ -425,6 +425,64 @@ describe('refreshWhatsappHistoryImportState', () => {
     expect(mocks.enqueueJobs).not.toHaveBeenCalled();
   });
 
+  it('keeps the page a job queued while the import was being refreshed', async () => {
+    const jobId = `whatsapp-history-contacts-run-1-${getWhatsappChatJobIdSegment('chat-1')}-0`;
+    const nextProgress: WhatsappHistoryImportChatProgress = {
+      status: 'IMPORTING',
+      job: {
+        kind: 'MESSAGES',
+        payload: {
+          connectedAccountId: 'connection-id',
+          runId: 'run-1',
+          chat: buildChat('chat-1'),
+          counterparts: [],
+          personIdByHandle: {},
+          pageIndex: 0,
+        },
+      },
+    };
+
+    setChats({
+      'chat-1': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-1' }),
+      },
+    });
+    mocks.getJobs.mockImplementation(async (jobIds: string[]) => {
+      if (!jobIds.includes(jobId)) {
+        return [];
+      }
+
+      mocks.kvStore.set(getChatKey('chat-1'), nextProgress);
+
+      return [{ jobId, state: 'COMPLETED' }];
+    });
+
+    await expect(
+      refreshWhatsappHistoryImportState('connection-id'),
+    ).resolves.toEqual(expect.objectContaining({ status: 'IMPORTING' }));
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(nextProgress);
+  });
+
+  it('does not fail a run whose planner paused while the import was being refreshed', async () => {
+    mocks.kvStore.set(PLANNING_KEY, {
+      planJobId: 'whatsapp-history-plan-run-1-0',
+    });
+    mocks.getJobs.mockImplementation(async () => {
+      mocks.kvStore.set(PLANNING_KEY, {
+        planJobId: 'whatsapp-history-plan-run-1-1',
+      });
+
+      return [{ jobId: 'whatsapp-history-plan-run-1-0', state: 'COMPLETED' }];
+    });
+
+    await expect(
+      refreshWhatsappHistoryImportState('connection-id'),
+    ).resolves.toEqual(expect.objectContaining({ status: 'IMPORTING' }));
+    expect(mocks.kvStore.get(STATE_KEY)).toEqual(RUNNING_STATE);
+  });
+
   it('gives up on a conversation after three recoveries', async () => {
     mockJobStates({});
     setChats({
