@@ -1,7 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { LightIconButton } from 'twenty-ui/components/input';
-import { IconMinus } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -12,34 +10,38 @@ import { THINKING_STEPS_THINKING_LABEL_KEY } from '@/ai-chat/thinking-steps/cons
 
 const StyledHeader = styled.div`
   align-items: center;
+  color: ${themeCssVariables.font.color.tertiary};
   display: flex;
-  flex-shrink: 0;
   gap: ${themeCssVariables.spacing[2]};
-  height: ${themeCssVariables.spacing[10]};
-  padding: 0 ${themeCssVariables.spacing[2]} 0 ${themeCssVariables.spacing[3]};
+  line-height: ${themeCssVariables.spacing[4]};
+  padding: ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[3]}
+    ${themeCssVariables.spacing[2]};
 `;
 
 const StyledIdentity = styled.div`
   align-items: center;
-  color: ${themeCssVariables.font.color.tertiary};
   display: flex;
-  flex: 1;
   gap: ${themeCssVariables.spacing[1]};
-  line-height: ${themeCssVariables.spacing[4]};
   min-width: 0;
+`;
+
+const StyledSeparator = styled.span`
+  color: ${themeCssVariables.font.color.light};
 `;
 
 type SettingsFormAiHeaderProps = {
   isRunning: boolean;
-  onMinimize: () => void;
+  hasReply: boolean;
 };
 
 export const SettingsFormAiHeader = ({
   isRunning,
-  onMinimize,
+  hasReply,
 }: SettingsFormAiHeaderProps) => {
   const { t } = useLingui();
   const { displayName } = useAiChatAssistantProfile();
+
+  const shouldShowInvitation = !isRunning && !hasReply;
 
   return (
     <StyledHeader>
@@ -47,7 +49,6 @@ export const SettingsFormAiHeader = ({
         size={16}
         activity={isRunning ? 'busy' : 'static'}
       />
-
       <StyledIdentity role="status">
         <Text
           render={<span />}
@@ -64,10 +65,15 @@ export const SettingsFormAiHeader = ({
             label={t`Thinking`}
           />
         )}
+        {shouldShowInvitation && (
+          <>
+            <StyledSeparator aria-hidden>·</StyledSeparator>
+            <Text render={<span />} size="md" color="tertiary" truncate>
+              {t`I can help you fill in this form`}
+            </Text>
+          </>
+        )}
       </StyledIdentity>
-      <LightIconButton size="sm" aria-label={t`Minimize`} onClick={onMinimize}>
-        <IconMinus />
-      </LightIconButton>
     </StyledHeader>
   );
 };

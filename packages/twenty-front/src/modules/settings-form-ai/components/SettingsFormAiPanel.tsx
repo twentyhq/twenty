@@ -1,24 +1,26 @@
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { useState } from 'react';
+import { type FocusEvent, useState } from 'react';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { MarkdownRenderer } from '@/ai-chat/message-content/components/MarkdownRenderer';
-import { SettingsFormAiDialog } from '@/settings-form-ai/components/SettingsFormAiDialog';
+import { SettingsFormAiComposer } from '@/settings-form-ai/components/SettingsFormAiComposer';
 import { SettingsFormAiEffect } from '@/settings-form-ai/components/SettingsFormAiEffect';
-import { SettingsFormAiIntroBubble } from '@/settings-form-ai/components/SettingsFormAiIntroBubble';
-import { SettingsFormAiLauncher } from '@/settings-form-ai/components/SettingsFormAiLauncher';
+import { SettingsFormAiHeader } from '@/settings-form-ai/components/SettingsFormAiHeader';
+import { SettingsFormAiReply } from '@/settings-form-ai/components/SettingsFormAiReply';
+import { SETTINGS_FORM_AI_COLLAPSED_WIDTH } from '@/settings-form-ai/constants/SettingsFormAiCollapsedWidth';
+import { SETTINGS_FORM_AI_EXPANDED_WIDTH } from '@/settings-form-ai/constants/SettingsFormAiExpandedWidth';
 import { SETTINGS_FORM_AI_Z_INDEX } from '@/settings-form-ai/constants/SettingsFormAiZIndex';
 import { useSettingsFormAi } from '@/settings-form-ai/hooks/useSettingsFormAi';
-import { settingsFormAiHasSeenIntroState } from '@/settings-form-ai/states/settingsFormAiHasSeenIntroState';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
-
-const LAUNCHER_HIDDEN_SCALE = 0.8;
 
 const StyledAnchor = styled.div`
-  bottom: ${themeCssVariables.spacing[6]};
+  bottom: ${themeCssVariables.spacing[8]};
+  display: flex;
+  justify-content: center;
   left: ${themeCssVariables.spacing[6]};
   pointer-events: none;
   position: absolute;
@@ -26,11 +28,42 @@ const StyledAnchor = styled.div`
   z-index: ${SETTINGS_FORM_AI_Z_INDEX};
 `;
 
-const StyledLauncherSlot = styled(motion.div)`
-  bottom: 0;
+const StyledCard = styled.div<{ isExpanded: boolean }>`
+  background:
+    linear-gradient(
+      ${themeCssVariables.background.transparent.lighter},
+      ${themeCssVariables.background.transparent.lighter}
+    ),
+    ${themeCssVariables.background.primary};
+  border: 1px solid ${themeCssVariables.border.color.medium};
+  border-radius: ${themeCssVariables.border.radius.xl};
+  box-shadow: ${themeCssVariables.boxShadow.strong};
+  box-sizing: border-box;
   display: flex;
-  position: absolute;
-  right: 0;
+  flex-direction: column;
+  max-width: 100%;
+  outline: none;
+  overflow: hidden;
+  pointer-events: auto;
+  transition: width calc(${themeCssVariables.animation.duration.normal} * 1s)
+    cubic-bezier(0.2, 0.8, 0.2, 1);
+  width: ${({ isExpanded }) =>
+    isExpanded
+      ? SETTINGS_FORM_AI_EXPANDED_WIDTH
+      : SETTINGS_FORM_AI_COLLAPSED_WIDTH};
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const StyledReveal = styled(motion.div)`
+  flex-shrink: 0;
+  overflow: hidden;
+`;
+
+const StyledConversation = styled.div`
+  border-bottom: 1px solid ${themeCssVariables.border.color.light};
 `;
 
 type SettingsFormAiPanelProps = {
@@ -41,22 +74,29 @@ export const SettingsFormAiPanel = ({
   integration,
 }: SettingsFormAiPanelProps) => {
   const { reply, isRunning, sendMessage, stop } = useSettingsFormAi();
-  const [isOpen, setIsOpen] = useState(false);
+  const [hasFocusWithin, setHasFocusWithin] = useState(false);
   const [draft, setDraft] = useState('');
-  const [shouldFocusLauncher, setShouldFocusLauncher] = useState(false);
-  const [settingsFormAiHasSeenIntro, setSettingsFormAiHasSeenIntro] =
-    useAtomState(settingsFormAiHasSeenIntroState);
   const theme = useTheme();
 
-  const open = () => {
+  const isExpanded =
+    hasFocusWithin || isNonEmptyString(draft.trim()) || isRunning;
+
+  const shouldShowReply =
+    isDefined(reply) &&
+    (isNonEmptyString(reply.text) ||
+      isNonEmptyArray(reply.fieldUpdates) ||
+      isDefined(reply.error) ||
+      reply.isStopped);
+
+  const handleFocus = () => {
     MarkdownRenderer.preload();
-    setSettingsFormAiHasSeenIntro(true);
-    setIsOpen(true);
+    setHasFocusWithin(true);
   };
 
-  const minimize = () => {
-    setShouldFocusLauncher(true);
-    setIsOpen(false);
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setHasFocusWithin(false);
+    }
   };
 
   return (
@@ -69,36 +109,50 @@ export const SettingsFormAiPanel = ({
     >
       <StyledAnchor>
         <SettingsFormAiEffect integration={integration} />
-        <AnimatePresence initial={false}>
-          {isOpen ? (
-            <SettingsFormAiDialog
-              key="dialog"
-              reply={reply}
-              isRunning={isRunning}
-              draft={draft}
-              onDraftChange={setDraft}
-              onSend={sendMessage}
-              onStop={stop}
-              onMinimize={minimize}
-            />
-          ) : (
-            <StyledLauncherSlot
-              key="launcher"
-              initial={{ opacity: 0, scale: LAUNCHER_HIDDEN_SCALE }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: LAUNCHER_HIDDEN_SCALE }}
-            >
-              {!settingsFormAiHasSeenIntro && (
-                <SettingsFormAiIntroBubble onOpen={open} />
-              )}
-              <SettingsFormAiLauncher
-                isRunning={isRunning}
-                shouldFocus={shouldFocusLauncher}
-                onOpen={open}
-              />
-            </StyledLauncherSlot>
-          )}
-        </AnimatePresence>
+        <StyledCard
+          isExpanded={isExpanded}
+          tabIndex={-1}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+        >
+          <AnimatePresence initial={false}>
+            {isExpanded && (
+              <StyledReveal
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+              >
+                <StyledConversation>
+                  <SettingsFormAiHeader
+                    isRunning={isRunning}
+                    hasReply={shouldShowReply}
+                  />
+                  <AnimatePresence initial={false}>
+                    {shouldShowReply && (
+                      <StyledReveal
+                        key={reply.runId}
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                      >
+                        <SettingsFormAiReply reply={reply} />
+                      </StyledReveal>
+                    )}
+                  </AnimatePresence>
+                </StyledConversation>
+              </StyledReveal>
+            )}
+          </AnimatePresence>
+          <SettingsFormAiComposer
+            text={draft}
+            isExpanded={isExpanded}
+            isRunning={isRunning}
+            isFollowUp={shouldShowReply}
+            onTextChange={setDraft}
+            onSend={sendMessage}
+            onStop={stop}
+          />
+        </StyledCard>
       </StyledAnchor>
     </MotionConfig>
   );

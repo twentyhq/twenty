@@ -9,14 +9,13 @@ import { SettingsFormAiKeptFieldEdit } from '@/settings-form-ai/components/Setti
 import { type SettingsFormAiReply as SettingsFormAiReplyType } from '@/settings-form-ai/types/SettingsFormAiReply';
 
 const StyledReply = styled.div`
-  border-top: 1px solid ${themeCssVariables.border.color.light};
   color: ${themeCssVariables.font.color.primary};
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[1]};
   max-height: calc(5 * ${themeCssVariables.spacing[10]});
   overflow-y: auto;
-  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
+  padding: 0 ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[2]};
 `;
 
 const StyledNotice = styled.div<{ isError: boolean }>`
