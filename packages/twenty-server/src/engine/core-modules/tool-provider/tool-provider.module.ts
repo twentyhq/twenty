@@ -12,7 +12,6 @@ import { ActionToolProvider } from 'src/engine/core-modules/tool-provider/provid
 import { DatabaseToolProvider } from 'src/engine/core-modules/tool-provider/providers/database-tool.provider';
 import { LogicFunctionToolProvider } from 'src/engine/core-modules/tool-provider/providers/logic-function-tool.provider';
 import { McpToolProvider } from 'src/engine/core-modules/tool-provider/providers/mcp-tool.provider';
-import { WorkflowToolProvider } from 'src/engine/core-modules/tool-provider/providers/workflow-tool.provider';
 import { DefinedToolRegistryService } from 'src/engine/core-modules/tool-provider/services/defined-tool-registry.service';
 import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provider/services/record-files-resolver.service';
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
@@ -79,21 +78,18 @@ import { ToolRegistryService } from './services/tool-registry.service';
     DatabaseToolProvider,
     LogicFunctionToolProvider,
     McpToolProvider,
-    WorkflowToolProvider,
     {
       provide: TOOL_PROVIDERS,
       useFactory: (
         actionProvider: ActionToolProvider,
         databaseProvider: DatabaseToolProvider,
         logicFunctionProvider: LogicFunctionToolProvider,
-        workflowProvider: WorkflowToolProvider,
         frontComponentProvider: FrontComponentToolProvider,
         mcpProvider: McpToolProvider,
       ) => [
         actionProvider,
         databaseProvider,
         logicFunctionProvider,
-        workflowProvider,
         frontComponentProvider,
         mcpProvider,
       ],
@@ -101,7 +97,6 @@ import { ToolRegistryService } from './services/tool-registry.service';
         ActionToolProvider,
         DatabaseToolProvider,
         LogicFunctionToolProvider,
-        WorkflowToolProvider,
         FrontComponentToolProvider,
         McpToolProvider,
       ],
