@@ -1,4 +1,5 @@
 import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
+import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
 import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import {
@@ -9,7 +10,7 @@ import {
 import { type PageLayout } from '@/page-layout/types/PageLayout';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   PageLayoutFilterType,
@@ -113,6 +114,10 @@ const meta: Meta<typeof DashboardDateFiltersBar> = {
       }),
       pageLayout,
     );
+    jotaiStore.set(
+      dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      {},
+    );
   },
 };
 
@@ -126,5 +131,25 @@ export const ShowsFiltersOfTheActiveTab: Story = {
     await canvas.findByText('Reporting period');
     await canvas.findByText(': Past');
     expect(canvas.queryByText('Team period')).toBeNull();
+  },
+};
+
+export const ViewerPicksAnotherOperandThenResets: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(await body.findByText('Is in past'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Is today' }),
+    );
+
+    await canvas.findByText(': Today');
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Past');
+    expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
   },
 };
