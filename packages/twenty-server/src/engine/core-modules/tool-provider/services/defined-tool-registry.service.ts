@@ -16,7 +16,6 @@ import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
 import { buildToolInputJsonSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/build-tool-input-json-schema-or-throw.util';
 import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
-import { toStrictToolInputSchema } from 'src/engine/core-modules/tool-provider/utils/to-strict-tool-input-schema.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
@@ -122,7 +121,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
     args: Record<string, unknown>;
     context: ToolContext;
   }): Promise<ToolOutput> {
-    const { options, tool, inputSchema } = definedTool;
+    const { options, tool } = definedTool;
 
     const featureFlagsMap =
       await this.featureFlagService.getWorkspaceFeatureFlagsMap(
@@ -139,7 +138,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
       return buildToolNotAvailableOutput(options.name);
     }
 
-    const parsedInput = await inputSchema.safeParseAsync(args);
+    const parsedInput = await tool.inputSchema.safeParseAsync(args);
 
     if (!parsedInput.success) {
       return buildInvalidToolArgumentsOutput({
@@ -188,17 +187,14 @@ export class DefinedToolRegistryService implements OnModuleInit {
       throw new Error(`@DefineTool "${name}" is declared more than once`);
     }
 
-    const inputSchema = toStrictToolInputSchema(instance.inputSchema);
-
     const inputJsonSchema = buildToolInputJsonSchemaOrThrow({
       toolName: name,
-      inputSchema,
+      inputSchema: instance.inputSchema,
     });
 
     this.definedToolsByName.set(name, {
       options,
       tool: instance,
-      inputSchema,
       inputJsonSchema,
     });
   }

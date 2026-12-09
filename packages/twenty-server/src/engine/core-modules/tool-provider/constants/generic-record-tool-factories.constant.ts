@@ -11,7 +11,6 @@ import { FIND_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-
 import { GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_MAX_DIMENSIONS } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-max-dimensions.constant';
 import { WRITE_RECORDS_TOOL_MAX_RECORDS } from 'src/engine/core-modules/record-crud/constants/write-records-tool-max-records.constant';
-import { toStrictToolInputSchema } from 'src/engine/core-modules/tool-provider/utils/to-strict-tool-input-schema.util';
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
 import { type GenericRecordToolFactory } from 'src/engine/core-modules/tool-provider/types/generic-record-tool-factory.type';
 
@@ -190,54 +189,46 @@ const defineGenericRecordTool = <
   // The operation reads these from the same object as the filter fields, so a field sharing a name cannot be filtered
   argumentNamesReadBesideFilter?: string[];
   toOperationArguments: (input: z.infer<TSchema>) => Record<string, unknown>;
-}): GenericRecordToolFactory => {
-  const strictInputSchema = (
-    inputSchema instanceof z.ZodObject
-      ? toStrictToolInputSchema(inputSchema)
-      : inputSchema
-  ) as TSchema;
+}): GenericRecordToolFactory => ({
+  name,
+  description,
+  inputSchema,
+  parseCall: async (parameters) => {
+    const parsed = await inputSchema.safeParseAsync(parameters);
 
-  return {
-    name,
-    description,
-    inputSchema: strictInputSchema,
-    parseCall: async (parameters) => {
-      const parsed = await strictInputSchema.safeParseAsync(parameters);
-
-      if (!parsed.success) {
-        return {
-          isValid: false,
-          output: buildInvalidToolArgumentsOutput({
-            toolName: name,
-            error: parsed.error,
-          }),
-        };
-      }
-
-      const unfilterableFieldName = argumentNamesReadBesideFilter.find(
-        (argumentName) => argumentName in (parsed.data.filter ?? {}),
-      );
-
-      if (isDefined(unfilterableFieldName)) {
-        return {
-          isValid: false,
-          output: {
-            success: false,
-            message: `Cannot filter ${name} on "${unfilterableFieldName}"`,
-            error: `A field named "${unfilterableFieldName}" cannot be used in the filter of ${name} because it is also an argument of the tool. Filter on another field.`,
-          },
-        };
-      }
-
+    if (!parsed.success) {
       return {
-        isValid: true,
-        objectName: parsed.data.objectName,
-        operation: GENERIC_RECORD_TOOL_OPERATION_BY_NAME[name],
-        args: toOperationArguments(parsed.data),
+        isValid: false,
+        output: buildInvalidToolArgumentsOutput({
+          toolName: name,
+          error: parsed.error,
+        }),
       };
-    },
-  };
-};
+    }
+
+    const unfilterableFieldName = argumentNamesReadBesideFilter.find(
+      (argumentName) => argumentName in (parsed.data.filter ?? {}),
+    );
+
+    if (isDefined(unfilterableFieldName)) {
+      return {
+        isValid: false,
+        output: {
+          success: false,
+          message: `Cannot filter ${name} on "${unfilterableFieldName}"`,
+          error: `A field named "${unfilterableFieldName}" cannot be used in the filter of ${name} because it is also an argument of the tool. Filter on another field.`,
+        },
+      };
+    }
+
+    return {
+      isValid: true,
+      objectName: parsed.data.objectName,
+      operation: GENERIC_RECORD_TOOL_OPERATION_BY_NAME[name],
+      args: toOperationArguments(parsed.data),
+    };
+  },
+});
 
 // Same definitions in every workspace: the object is an argument, so clients that snapshot tools/list stay valid
 export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [

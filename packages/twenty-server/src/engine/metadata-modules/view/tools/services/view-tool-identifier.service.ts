@@ -15,17 +15,16 @@ import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
-import { type ViewSettingsFieldMetadataIds } from 'src/engine/metadata-modules/view/tools/types/view-settings-field-metadata-ids.type';
 
 type FieldReference = { fieldName?: string; fieldMetadataId?: string };
 
-type ViewSettingsInput = {
-  type?: ViewType;
-  mainGroupByFieldName?: string;
-  kanbanAggregateOperationFieldName?: string;
-  calendarLayout?: ViewCalendarLayout;
-  calendarFieldName?: string;
-  calendarEndFieldName?: string;
+type UpsertCompleteViewIdentifiers = {
+  existingViewId?: string;
+  objectMetadataId: string;
+  mainGroupByFieldMetadataId?: string;
+  kanbanAggregateOperationFieldMetadataId?: string;
+  calendarFieldMetadataId?: string;
+  calendarEndFieldMetadataId?: string;
 };
 
 @Injectable()
@@ -194,69 +193,54 @@ export class ViewToolIdentifierService {
     );
   }
 
-  async resolveViewSettingsFieldMetadataIdsOrThrow({
-    workspaceId,
-    objectMetadataId,
-    settings,
+  async resolveUpsertCompleteViewIdentifiersOrThrow({
+    input,
     existingView,
+    workspaceId,
   }: {
+    input: {
+      objectName?: string;
+      type?: ViewType;
+      mainGroupByFieldName?: string;
+      kanbanAggregateOperationFieldName?: string;
+      calendarLayout?: ViewCalendarLayout;
+      calendarFieldName?: string;
+      calendarEndFieldName?: string;
+    };
+    existingView?: ViewDTO;
     workspaceId: string;
-    objectMetadataId: string;
-    settings: ViewSettingsInput;
-    existingView?: Pick<
-      ViewDTO,
-      | 'mainGroupByFieldMetadataId'
-      | 'calendarFieldMetadataId'
-      | 'calendarLayout'
-    >;
-  }): Promise<ViewSettingsFieldMetadataIds> {
-    const resolveIfDefined = ({
-      fieldName,
-      resolve,
-    }: {
-      fieldName: string | undefined;
-      resolve: (args: {
-        workspaceId: string;
-        objectMetadataId: string;
-        fieldName: string;
-      }) => Promise<string>;
-    }): Promise<string | undefined> =>
-      isDefined(fieldName)
-        ? resolve({ workspaceId, objectMetadataId, fieldName })
-        : Promise.resolve(undefined);
+  }): Promise<UpsertCompleteViewIdentifiers> {
+    if (isDefined(existingView)) {
+      const calendarEndFieldMetadataId = isDefined(input.calendarEndFieldName)
+        ? await this.resolveCalendarFieldMetadataIdOrThrow({
+            workspaceId,
+            objectMetadataId: existingView.objectMetadataId,
+            fieldName: input.calendarEndFieldName,
+          })
+        : undefined;
 
-    const [
-      mainGroupByFieldMetadataId,
-      kanbanAggregateOperationFieldMetadataId,
-      calendarFieldMetadataId,
-      calendarEndFieldMetadataId,
-    ] = await Promise.all([
-      resolveIfDefined({
-        fieldName: settings.mainGroupByFieldName,
-        resolve: (args) => this.resolveGroupByFieldMetadataIdOrThrow(args),
-      }),
-      resolveIfDefined({
-        fieldName: settings.kanbanAggregateOperationFieldName,
-        resolve: (args) => this.resolveFieldMetadataIdOrThrow(args),
-      }),
-      resolveIfDefined({
-        fieldName: settings.calendarFieldName,
-        resolve: (args) => this.resolveCalendarFieldMetadataIdOrThrow(args),
-      }),
-      resolveIfDefined({
-        fieldName: settings.calendarEndFieldName,
-        resolve: (args) => this.resolveCalendarFieldMetadataIdOrThrow(args),
-      }),
-    ]);
+      return {
+        existingViewId: existingView.id,
+        objectMetadataId: existingView.objectMetadataId,
+        calendarEndFieldMetadataId,
+      };
+    }
 
-    // Only a call that sets the type is checked, so a saved view never blocks unrelated edits
-    const { type } = settings;
+    if (!isDefined(input.objectName)) {
+      throw new ViewException(
+        'objectName is required when creating a view (no id provided).',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    const objectMetadataId = await this.resolveObjectMetadataIdOrThrow({
+      workspaceId,
+      objectName: input.objectName,
+    });
 
     if (
-      type === ViewType.KANBAN &&
-      !isDefined(
-        mainGroupByFieldMetadataId ?? existingView?.mainGroupByFieldMetadataId,
-      )
+      input.type === ViewType.KANBAN &&
+      !isDefined(input.mainGroupByFieldName)
     ) {
       throw new ViewException(
         'KANBAN views require mainGroupByFieldName. Provide a SELECT field name (e.g. "stage").',
@@ -265,10 +249,8 @@ export class ViewToolIdentifierService {
     }
 
     if (
-      type === ViewType.CALENDAR &&
-      !isDefined(
-        calendarFieldMetadataId ?? existingView?.calendarFieldMetadataId,
-      )
+      input.type === ViewType.CALENDAR &&
+      !isDefined(input.calendarFieldName)
     ) {
       throw new ViewException(
         'CALENDAR views require calendarFieldName (a DATE or DATE_TIME field name).',
@@ -276,17 +258,49 @@ export class ViewToolIdentifierService {
       );
     }
 
-    if (
-      type === ViewType.CALENDAR &&
-      !isDefined(settings.calendarLayout ?? existingView?.calendarLayout)
-    ) {
+    if (input.type === ViewType.CALENDAR && !isDefined(input.calendarLayout)) {
       throw new ViewException(
         'CALENDAR views require calendarLayout. Provide one of: "DAY", "WEEK", "MONTH".',
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
 
+    const mainGroupByFieldMetadataId = isDefined(input.mainGroupByFieldName)
+      ? await this.resolveGroupByFieldMetadataIdOrThrow({
+          workspaceId,
+          objectMetadataId,
+          fieldName: input.mainGroupByFieldName,
+        })
+      : undefined;
+
+    const kanbanAggregateOperationFieldMetadataId = isDefined(
+      input.kanbanAggregateOperationFieldName,
+    )
+      ? await this.resolveFieldMetadataIdOrThrow({
+          workspaceId,
+          objectMetadataId,
+          fieldName: input.kanbanAggregateOperationFieldName,
+        })
+      : undefined;
+
+    const calendarFieldMetadataId = isDefined(input.calendarFieldName)
+      ? await this.resolveCalendarFieldMetadataIdOrThrow({
+          workspaceId,
+          objectMetadataId,
+          fieldName: input.calendarFieldName,
+        })
+      : undefined;
+
+    const calendarEndFieldMetadataId = isDefined(input.calendarEndFieldName)
+      ? await this.resolveCalendarFieldMetadataIdOrThrow({
+          workspaceId,
+          objectMetadataId,
+          fieldName: input.calendarEndFieldName,
+        })
+      : undefined;
+
     return {
+      objectMetadataId,
       mainGroupByFieldMetadataId,
       kanbanAggregateOperationFieldMetadataId,
       calendarFieldMetadataId,

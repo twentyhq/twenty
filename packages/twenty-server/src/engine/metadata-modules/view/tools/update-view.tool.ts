@@ -7,13 +7,12 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-write-by-visibility-access-policy.constant';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { VIEW_SETTINGS_TOOL_INPUT_SHAPE } from 'src/engine/metadata-modules/view/tools/constants/view-settings-tool-input-shape.constant';
-import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 
 const updateViewInputSchema = z.object({
-  id: z.uuid().describe('View ID to update'),
-  ...VIEW_SETTINGS_TOOL_INPUT_SHAPE,
+  id: z.string().uuid().describe('View ID to update'),
+  name: z.string().optional().describe('New view name'),
+  icon: z.string().optional().describe('New icon identifier'),
 });
 
 @DefineTool({
@@ -21,8 +20,7 @@ const updateViewInputSchema = z.object({
   isDestructive: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY,
-  description:
-    'Update the settings of a view: name, icon, type, privacy, grouping, kanban aggregate and calendar fields. Every setting you pass is applied; omitted ones stay unchanged. To change columns, filters or sorts too, use upsert_complete_view.',
+  description: 'Update an existing view. You can change the name and icon.',
 })
 export class UpdateViewTool extends BaseTool<typeof updateViewInputSchema> {
   readonly inputSchema = updateViewInputSchema;
@@ -30,7 +28,6 @@ export class UpdateViewTool extends BaseTool<typeof updateViewInputSchema> {
   constructor(
     private readonly viewService: ViewService,
     private readonly viewAccessService: ViewAccessService,
-    private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
     super();
   }
@@ -39,34 +36,16 @@ export class UpdateViewTool extends BaseTool<typeof updateViewInputSchema> {
     input,
     context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewInputSchema>): Promise<ToolOutput> {
-    const existingView = await this.viewAccessService.findModifiableViewOrThrow(
-      {
-        viewId: input.id,
-        authContext,
-        nextIsPrivate: input.isPrivate,
-      },
-    );
-
-    const settingsFieldMetadataIds =
-      await this.viewToolIdentifierService.resolveViewSettingsFieldMetadataIdsOrThrow(
-        {
-          workspaceId,
-          objectMetadataId: existingView.objectMetadataId,
-          settings: input,
-          existingView,
-        },
-      );
+    await this.viewAccessService.findModifiableViewOrThrow({
+      viewId: input.id,
+      authContext,
+    });
 
     const view = await this.viewService.updateOne({
       updateViewInput: {
         id: input.id,
         name: input.name,
         icon: input.icon,
-        type: input.type,
-        isPrivate: input.isPrivate,
-        kanbanAggregateOperation: input.kanbanAggregateOperation,
-        calendarLayout: input.calendarLayout,
-        ...settingsFieldMetadataIds,
       },
       workspaceId,
       authContext,
@@ -82,8 +61,6 @@ export class UpdateViewTool extends BaseTool<typeof updateViewInputSchema> {
         type: view.type,
         icon: view.icon,
         isPrivate: view.isPrivate,
-        mainGroupByFieldMetadataId: view.mainGroupByFieldMetadataId,
-        calendarLayout: view.calendarLayout,
       },
     };
   }

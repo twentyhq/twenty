@@ -1,6 +1,11 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { ToolCategory } from 'twenty-shared/ai';
-import { ViewType } from 'twenty-shared/types';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  AggregateOperations,
+  ViewCalendarLayout,
+  ViewType,
+} from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -10,21 +15,78 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { ViewFieldService } from 'src/engine/metadata-modules/view-field/services/view-field.service';
 import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-write-by-visibility-access-policy.constant';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { VIEW_SETTINGS_TOOL_INPUT_SHAPE } from 'src/engine/metadata-modules/view/tools/constants/view-settings-tool-input-shape.constant';
+import { CREATABLE_VIEW_TYPES } from 'src/engine/metadata-modules/view/tools/constants/creatable-view-types.constant';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
+import {
+  ViewException,
+  ViewExceptionCode,
+} from 'src/engine/metadata-modules/view/exceptions/view.exception';
 
 const createViewInputSchema = z.object({
-  ...VIEW_SETTINGS_TOOL_INPUT_SHAPE,
   name: z.string().describe('View name'),
   objectName: z
     .string()
     .describe(
       'Object this view is for, singular or plural (e.g. "task" or "tasks")',
     ),
-  icon: VIEW_SETTINGS_TOOL_INPUT_SHAPE.icon.default('IconList'),
-  type: VIEW_SETTINGS_TOOL_INPUT_SHAPE.type.default(ViewType.TABLE),
-  isPrivate: VIEW_SETTINGS_TOOL_INPUT_SHAPE.isPrivate.default(false),
+  icon: z
+    .string()
+    .optional()
+    .default('IconList')
+    .describe('Icon identifier (e.g., "IconList", "IconCheckbox")'),
+  type: z
+    .enum(CREATABLE_VIEW_TYPES)
+    .optional()
+    .default(ViewType.TABLE)
+    .describe(
+      'View type. Use the *_WIDGET variants (TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET, CALENDAR_WIDGET) for views backing a dashboard widget so they stay out of record index view pickers.',
+    ),
+  isPrivate: z
+    .boolean()
+    .optional()
+    .default(false)
+    .describe(
+      'Whether the view is private to its creator. ALWAYS prefer false (the default): shared views and any view backing a dashboard widget must be visible to everyone. Only set true for a personal view a single user explicitly asked for, AND only when a user identity is available. A private view created without a creator is invisible to everyone (e.g. its dashboard widget renders blank), so never make widget-backing views private.',
+    ),
+  mainGroupByFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Field name to group by (required for KANBAN views, must be a SELECT field, e.g., "stage", "status")',
+    ),
+  kanbanAggregateOperation: z
+    .enum(AggregateOperations)
+    .optional()
+    .describe(
+      'Aggregate operation for kanban columns (e.g., "SUM", "AVG", "COUNT")',
+    ),
+  kanbanAggregateOperationFieldName: z
+    .string()
+    .optional()
+    .describe('Field name for the kanban aggregate operation (e.g., "amount")'),
+  calendarLayout: z
+    .enum([
+      ViewCalendarLayout.DAY,
+      ViewCalendarLayout.WEEK,
+      ViewCalendarLayout.MONTH,
+    ])
+    .optional()
+    .describe(
+      'Calendar layout (required for CALENDAR views, e.g., "DAY", "WEEK", "MONTH")',
+    ),
+  calendarFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Date field name to use for the calendar (required for CALENDAR views, must be a DATE or DATE_TIME field, e.g., "createdAt", "dueAt")',
+    ),
+  calendarEndFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Optional end date field name for the calendar. It must have the same DATE or DATE_TIME type as calendarFieldName.',
+    ),
   fieldNames: z
     .array(z.string())
     .optional()
@@ -67,10 +129,79 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
         objectName: input.objectName,
       });
 
-    const settingsFieldMetadataIds =
-      await this.viewToolIdentifierService.resolveViewSettingsFieldMetadataIdsOrThrow(
-        { workspaceId, objectMetadataId, settings: input },
+    if (
+      input.type === ViewType.KANBAN &&
+      !isNonEmptyString(input.mainGroupByFieldName)
+    ) {
+      throw new ViewException(
+        'KANBAN views require mainGroupByFieldName. Provide a SELECT field name (e.g., "stage", "status") to group records into columns.',
+        ViewExceptionCode.INVALID_VIEW_DATA,
       );
+    }
+
+    if (
+      input.type === ViewType.CALENDAR &&
+      !isNonEmptyString(input.calendarFieldName)
+    ) {
+      throw new ViewException(
+        'CALENDAR views require calendarFieldName. Provide a DATE or DATE_TIME field name (e.g., "dueAt", "createdAt").',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    if (input.type === ViewType.CALENDAR && !isDefined(input.calendarLayout)) {
+      throw new ViewException(
+        'CALENDAR views require calendarLayout. Provide one of: "DAY", "WEEK", "MONTH".',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    let mainGroupByFieldMetadataId: string | undefined;
+    let kanbanAggregateOperationFieldMetadataId: string | undefined;
+    let calendarFieldMetadataId: string | undefined;
+    let calendarEndFieldMetadataId: string | undefined;
+
+    if (isNonEmptyString(input.mainGroupByFieldName)) {
+      mainGroupByFieldMetadataId =
+        await this.viewToolIdentifierService.resolveGroupByFieldMetadataIdOrThrow(
+          {
+            workspaceId,
+            objectMetadataId,
+            fieldName: input.mainGroupByFieldName,
+          },
+        );
+    }
+
+    if (isNonEmptyString(input.kanbanAggregateOperationFieldName)) {
+      kanbanAggregateOperationFieldMetadataId =
+        await this.viewToolIdentifierService.resolveFieldMetadataIdOrThrow({
+          workspaceId,
+          objectMetadataId,
+          fieldName: input.kanbanAggregateOperationFieldName,
+        });
+    }
+
+    if (isNonEmptyString(input.calendarFieldName)) {
+      calendarFieldMetadataId =
+        await this.viewToolIdentifierService.resolveCalendarFieldMetadataIdOrThrow(
+          {
+            workspaceId,
+            objectMetadataId,
+            fieldName: input.calendarFieldName,
+          },
+        );
+    }
+
+    if (isNonEmptyString(input.calendarEndFieldName)) {
+      calendarEndFieldMetadataId =
+        await this.viewToolIdentifierService.resolveCalendarFieldMetadataIdOrThrow(
+          {
+            workspaceId,
+            objectMetadataId,
+            fieldName: input.calendarEndFieldName,
+          },
+        );
+    }
 
     const fieldMetadataIds = isNonEmptyArray(input.fieldNames)
       ? await Promise.all(
@@ -91,9 +222,12 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
         icon: input.icon,
         type: input.type,
         isPrivate: input.isPrivate,
+        mainGroupByFieldMetadataId,
         kanbanAggregateOperation: input.kanbanAggregateOperation,
+        kanbanAggregateOperationFieldMetadataId,
         calendarLayout: input.calendarLayout,
-        ...settingsFieldMetadataIds,
+        calendarFieldMetadataId,
+        calendarEndFieldMetadataId,
       },
       workspaceId,
       authContext,

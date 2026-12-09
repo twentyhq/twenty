@@ -1,15 +1,14 @@
 import { Logger } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FileFolder } from 'twenty-shared/types';
 
-import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
-import { type FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
-import { type FilesFieldService } from 'src/engine/core-modules/file/files-field/services/files-field.service';
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
+import { FilesFieldService } from 'src/engine/core-modules/file/files-field/services/files-field.service';
 import { MessageChannelException } from 'src/engine/metadata-modules/message-channel/message-channel.exception';
 import { ApplicationMessageSendAttachmentsService } from 'src/engine/metadata-modules/message-channel/services/application-message-send-attachments.service';
-import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { type WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const ATTACHMENTS = [
   { id: 'file-1', name: 'deck.pdf' },
@@ -17,43 +16,39 @@ const ATTACHMENTS = [
 ];
 
 describe('ApplicationMessageSendAttachmentsService', () => {
-  const signFileByIdUrl = jest.fn();
+  const buildSignedFileDownloads = jest.fn();
   const copyFileIntoFilesField = jest.fn();
   const deleteFilesFieldFile = jest.fn();
-  const findFiles = jest.fn();
   const executeInWorkspaceContext = jest.fn();
 
-  const service = new ApplicationMessageSendAttachmentsService(
-    { signFileByIdUrl } as unknown as FileUrlService,
-    {
-      copyFileIntoFilesField,
-      deleteFilesFieldFile,
-    } as unknown as FilesFieldService,
-    { find: findFiles } as unknown as WorkspaceScopedRepository<FileEntity>,
-    { executeInWorkspaceContext } as unknown as WorkspaceOrmManager,
-  );
+  let service: ApplicationMessageSendAttachmentsService;
+
+  beforeAll(async () => {
+    const testingModule = await Test.createTestingModule({
+      providers: [
+        ApplicationMessageSendAttachmentsService,
+        { provide: FileService, useValue: { buildSignedFileDownloads } },
+        {
+          provide: FilesFieldService,
+          useValue: { copyFileIntoFilesField, deleteFilesFieldFile },
+        },
+        {
+          provide: WorkspaceOrmManager,
+          useValue: { executeInWorkspaceContext },
+        },
+      ],
+    }).compile();
+
+    service = testingModule.get(ApplicationMessageSendAttachmentsService);
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
-    signFileByIdUrl.mockImplementation(
-      async ({ fileId }: { fileId: string }) =>
-        `https://twenty.example/file/email-attachment/${fileId}?token=signed`,
-    );
   });
 
   describe('buildAttachmentsToSendOrThrow', () => {
-    it('should describe each uploaded file with a signed download url', async () => {
-      findFiles.mockResolvedValue([
-        { id: 'file-2', mimeType: 'image/png', size: 2048 },
-        { id: 'file-1', mimeType: 'application/pdf', size: 1024 },
-      ]);
-
-      await expect(
-        service.buildAttachmentsToSendOrThrow({
-          attachments: ATTACHMENTS,
-          workspaceId: 'workspace-1',
-        }),
-      ).resolves.toEqual([
+    it('should return the signed downloads of the email attachment uploads', async () => {
+      const fileDownloads = [
         {
           filename: 'deck.pdf',
           contentType: 'application/pdf',
@@ -61,19 +56,24 @@ describe('ApplicationMessageSendAttachmentsService', () => {
           downloadUrl:
             'https://twenty.example/file/email-attachment/file-1?token=signed',
         },
-        {
-          filename: 'photo.png',
-          contentType: 'image/png',
-          size: 2048,
-          downloadUrl:
-            'https://twenty.example/file/email-attachment/file-2?token=signed',
-        },
-      ]);
+      ];
 
-      expect(signFileByIdUrl).toHaveBeenCalledWith({
-        fileId: 'file-1',
+      buildSignedFileDownloads.mockResolvedValue({
+        fileDownloads,
+        missingFileReferences: [],
+      });
+
+      await expect(
+        service.buildAttachmentsToSendOrThrow({
+          attachments: ATTACHMENTS,
+          workspaceId: 'workspace-1',
+        }),
+      ).resolves.toEqual(fileDownloads);
+
+      expect(buildSignedFileDownloads).toHaveBeenCalledWith({
+        fileReferences: ATTACHMENTS,
         workspaceId: 'workspace-1',
-        fileFolder: FileFolder.EmailAttachment,
+        allowedFileFolders: [FileFolder.EmailAttachment],
       });
     });
 
@@ -84,12 +84,14 @@ describe('ApplicationMessageSendAttachmentsService', () => {
           workspaceId: 'workspace-1',
         }),
       ).resolves.toEqual([]);
+      expect(buildSignedFileDownloads).not.toHaveBeenCalled();
     });
 
     it('should refuse a file that is not a completed email attachment upload', async () => {
-      findFiles.mockResolvedValue([
-        { id: 'file-1', mimeType: 'application/pdf', size: 1024 },
-      ]);
+      buildSignedFileDownloads.mockResolvedValue({
+        fileDownloads: [],
+        missingFileReferences: [ATTACHMENTS[1]],
+      });
 
       await expect(
         service.buildAttachmentsToSendOrThrow({
@@ -97,7 +99,6 @@ describe('ApplicationMessageSendAttachmentsService', () => {
           workspaceId: 'workspace-1',
         }),
       ).rejects.toThrow('Attachment file(s) not found: photo.png (file-2)');
-      expect(signFileByIdUrl).not.toHaveBeenCalled();
     });
 
     it('should reject a file sent twice in the same message', async () => {
@@ -107,7 +108,7 @@ describe('ApplicationMessageSendAttachmentsService', () => {
           workspaceId: 'workspace-1',
         }),
       ).rejects.toThrow(MessageChannelException);
-      expect(findFiles).not.toHaveBeenCalled();
+      expect(buildSignedFileDownloads).not.toHaveBeenCalled();
     });
   });
 
