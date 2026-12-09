@@ -326,7 +326,7 @@ describe('LinkedIn message action', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('sends nothing when the attachments are too large in total', async () => {
+    it('rejects attachments too large in total before looking the recipient up', async () => {
       await expect(
         linkedinSendMessageActionHandler(
           {
@@ -339,6 +339,8 @@ describe('LinkedIn message action', () => {
           CONTEXT,
         ),
       ).rejects.toThrow('Attachments are larger than 26214400 bytes in total');
+      expect(mocks.consumeLinkedinProfileLookupOrThrow).not.toHaveBeenCalled();
+      expect(mocks.getUnipileUser).not.toHaveBeenCalled();
       expect(fetchMock).not.toHaveBeenCalled();
       expect(mocks.sendMessage).not.toHaveBeenCalled();
     });

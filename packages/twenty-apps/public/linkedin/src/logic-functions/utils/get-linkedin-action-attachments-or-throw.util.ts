@@ -2,6 +2,8 @@ import { isNonEmptyString, isNumber, isObject, isString } from '@sniptt/guards';
 import { type SendAppMessageAttachment } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { assertSendMessageAttachmentsAnnouncedSizeOrThrow } from 'src/logic-functions/utils/assert-send-message-attachments-announced-size-or-throw.util';
+
 const isLinkedinActionAttachment = (
   attachment: unknown,
 ): attachment is SendAppMessageAttachment =>
@@ -34,6 +36,9 @@ export const getLinkedinActionAttachmentsOrThrow = (
       'attachments must be files. Update Twenty to attach files to this step.',
     );
   }
+
+  // Fails before the recipient lookup, which spends the account's daily profile lookups
+  assertSendMessageAttachmentsAnnouncedSizeOrThrow(attachments);
 
   return attachments;
 };
