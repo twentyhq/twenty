@@ -757,6 +757,11 @@ File bytes go straight to the upload URLs the server returns, without the CLI's
 credentials. Each file is checked against the build's size and SHA-256 before
 anything is uploaded.
 
+The CLI sends each file's SHA-256 with the request for upload URLs, and the
+server returns none for a file it already stores with the same content. The
+summary reports those files as unchanged. Pass `--force-upload` to upload every
+file anyway. Servers that do not know checksums receive every file.
+
 ### Record the pull baseline
 
 After an acknowledged sync, the CLI fetches the workspace ID and fresh

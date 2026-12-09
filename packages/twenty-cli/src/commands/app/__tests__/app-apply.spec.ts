@@ -321,6 +321,7 @@ const server = await startTestServer((request, response) => {
     }
 
     const isUnchanged = (file: Record<string, unknown>) =>
+      isDefined(file.sha256) &&
       state.unchangedFilePaths.some((filePath) => filePath === file.filePath);
 
     return sendJson(response, 200, {
@@ -1817,6 +1818,37 @@ describe('app apply', () => {
         filePath: path,
         sha256: hashContent(content),
       })),
+    });
+  });
+
+  it('uploads the files the server holds unchanged with --force-upload', async () => {
+    state.unchangedFilePaths = ['logic-functions/hello.mjs'];
+
+    const { envelope, exitCode } = await runJson('--force-upload');
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 2,
+      byteCount: 40,
+      unchangedFileCount: 0,
+    });
+
+    const uploadTargets = server.requests.find(
+      (request) => getOperation(request) === 'upload-targets',
+    );
+
+    expect(
+      isDefined(uploadTargets) && readGraphqlRequest(uploadTargets).arguments,
+    ).toEqual({
+      applicationUniversalIdentifier: APPLICATION.universalIdentifier,
+      files: [
+        {
+          fileFolder: 'BuiltLogicFunction',
+          filePath: 'logic-functions/hello.mjs',
+          size: 29,
+        },
+        { fileFolder: 'PublicAsset', filePath: 'public/logo.svg', size: 11 },
+      ],
     });
   });
 

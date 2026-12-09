@@ -33,7 +33,7 @@ type UploadBatchContext = {
   target: ResolvedTarget;
   signal: AbortSignal;
   progress: AppUploadProgress;
-  isChecksumSkipSupported: boolean;
+  shouldSendChecksums: boolean;
 };
 
 const createInvalidUploadResponseError = () =>
@@ -171,7 +171,7 @@ const requestUploadTargets = async ({
   artifacts: ToolingArtifact[];
   context: UploadBatchContext;
 }): Promise<{ uploadTargets: UploadTarget[]; failures: UploadFailure[] }> => {
-  const { isChecksumSkipSupported } = context;
+  const { shouldSendChecksums } = context;
   const data = await createMetadataClient({
     target: context.target,
     signal: context.signal,
@@ -184,7 +184,7 @@ const requestUploadTargets = async ({
             context.applicationUniversalIdentifier,
           files: artifacts.map((artifact) => ({
             ...toUploadRequest(artifact),
-            ...(isChecksumSkipSupported && { sha256: artifact.sha256 }),
+            ...(shouldSendChecksums && { sha256: artifact.sha256 }),
           })),
         },
         targets: {
@@ -193,20 +193,20 @@ const requestUploadTargets = async ({
           uploadUrl: true,
           contentType: true,
         },
-        ...(isChecksumSkipSupported && { unchangedFiles: { filePath: true } }),
+        ...(shouldSendChecksums && { unchangedFiles: { filePath: true } }),
         errors: { filePath: true, message: true },
       },
     })
     .catch((error: unknown) => {
-      if (isChecksumSkipSupported && isChecksumSkipUnsupportedByServer(error)) {
+      if (shouldSendChecksums && isChecksumSkipUnsupportedByServer(error)) {
         return undefined;
       }
 
       throw error;
     });
 
-  if (!isDefined(data) && isChecksumSkipSupported) {
-    context.isChecksumSkipSupported = false;
+  if (!isDefined(data) && shouldSendChecksums) {
+    context.shouldSendChecksums = false;
 
     return requestUploadTargets({ artifacts, context });
   }
@@ -227,7 +227,7 @@ const requestUploadTargets = async ({
     value: created.errors,
     idKey: 'filePath',
   });
-  const unchangedPaths = isChecksumSkipSupported
+  const unchangedPaths = shouldSendChecksums
     ? readUnchangedPaths(created.unchangedFiles)
     : [];
 
@@ -388,12 +388,14 @@ export const uploadAppFiles = async ({
   target,
   signal,
   progress,
+  shouldForceUpload,
 }: {
   build: ToolingBuild;
   snapshotDirectory: string;
   target: ResolvedTarget;
   signal: AbortSignal;
   progress: AppUploadProgress;
+  shouldForceUpload: boolean;
 }) => {
   build.files.forEach(toUploadRequest);
 
@@ -407,7 +409,7 @@ export const uploadAppFiles = async ({
     target,
     signal,
     progress,
-    isChecksumSkipSupported: true,
+    shouldSendChecksums: !shouldForceUpload,
   };
   const artifactByPath = new Map(
     build.files.map((artifact) => [artifact.path, artifact]),

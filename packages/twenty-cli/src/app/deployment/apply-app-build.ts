@@ -37,6 +37,7 @@ export const applyAppBuild = async ({
   inferDeletionFromMissingEntities,
   isCreationApproved,
   isDeletionApproved,
+  shouldForceUpload = false,
   approvalSignal,
   beforeWrite,
   flushProgress,
@@ -48,6 +49,7 @@ export const applyAppBuild = async ({
   inferDeletionFromMissingEntities: boolean | undefined;
   isCreationApproved: boolean;
   isDeletionApproved: boolean;
+  shouldForceUpload?: boolean;
   approvalSignal?: AbortSignal;
   beforeWrite?: () => void;
   flushProgress?: () => Promise<void>;
@@ -219,6 +221,7 @@ export const applyAppBuild = async ({
       target,
       signal,
       progress: upload,
+      shouldForceUpload,
     }),
   );
   output.progress({ message: 'Synchronizing the app…' });
