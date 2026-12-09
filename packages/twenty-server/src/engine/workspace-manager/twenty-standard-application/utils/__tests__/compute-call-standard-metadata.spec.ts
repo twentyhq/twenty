@@ -289,7 +289,7 @@ describe('Call standard metadata build', () => {
       ],
     ).toMatchObject({
       labelIdentifierFieldMetadataUniversalIdentifier:
-        STANDARD_OBJECTS.callParticipant.fields.displayName.universalIdentifier,
+        STANDARD_OBJECTS.callParticipant.fields.handle.universalIdentifier,
     });
   });
 

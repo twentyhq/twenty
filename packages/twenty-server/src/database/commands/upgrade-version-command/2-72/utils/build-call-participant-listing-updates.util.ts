@@ -8,31 +8,20 @@ import {
 } from 'src/engine/metadata-modules/field-metadata/utils/is-field-metadata-settings-of-type.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-type FlatObjectMetadataByUniversalIdentifier = Pick<
-  FlatEntityMaps<FlatObjectMetadata>,
-  'byUniversalIdentifier'
->;
-
-type FlatFieldMetadataByUniversalIdentifier = Pick<
-  FlatEntityMaps<FlatFieldMetadata>,
-  'byUniversalIdentifier'
->;
-
-const CALL_PARTICIPANT_DISPLAY_NAME_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.callParticipant.fields.displayName.universalIdentifier;
-
-const buildCallParticipantsFieldWithoutJunctionTarget = (
-  flatFieldMetadataMaps: FlatFieldMetadataByUniversalIdentifier,
-): FlatFieldMetadata | undefined => {
+export const buildCallParticipantListingUpdates = (
+  flatFieldMetadataMaps: Pick<
+    FlatEntityMaps<FlatFieldMetadata>,
+    'byUniversalIdentifier'
+  >,
+): FlatFieldMetadata[] => {
   const callParticipantsField =
     flatFieldMetadataMaps.byUniversalIdentifier[
       STANDARD_OBJECTS.call.fields.callParticipants.universalIdentifier
     ];
 
   if (!isDefined(callParticipantsField)) {
-    return undefined;
+    return [];
   }
 
   const { settings, universalSettings } = callParticipantsField;
@@ -45,7 +34,7 @@ const buildCallParticipantsFieldWithoutJunctionTarget = (
     ) ||
     !isDefined(universalSettings.junctionTargetFieldUniversalIdentifier)
   ) {
-    return undefined;
+    return [];
   }
 
   const { junctionTargetFieldId: _junctionTargetFieldId, ...settingsToKeep } =
@@ -56,63 +45,11 @@ const buildCallParticipantsFieldWithoutJunctionTarget = (
     ...universalSettingsToKeep
   } = universalSettings;
 
-  return {
-    ...callParticipantsField,
-    settings: settingsToKeep,
-    universalSettings: universalSettingsToKeep,
-  };
+  return [
+    {
+      ...callParticipantsField,
+      settings: settingsToKeep,
+      universalSettings: universalSettingsToKeep,
+    },
+  ];
 };
-
-const buildCallParticipantObjectLabelledByDisplayName = ({
-  flatObjectMetadataMaps,
-  flatFieldMetadataMaps,
-}: {
-  flatObjectMetadataMaps: FlatObjectMetadataByUniversalIdentifier;
-  flatFieldMetadataMaps: FlatFieldMetadataByUniversalIdentifier;
-}): FlatObjectMetadata | undefined => {
-  const callParticipantObject =
-    flatObjectMetadataMaps.byUniversalIdentifier[
-      STANDARD_OBJECTS.callParticipant.universalIdentifier
-    ];
-  const displayNameField =
-    flatFieldMetadataMaps.byUniversalIdentifier[
-      CALL_PARTICIPANT_DISPLAY_NAME_FIELD_UNIVERSAL_IDENTIFIER
-    ];
-
-  if (
-    !isDefined(callParticipantObject) ||
-    !isDefined(displayNameField) ||
-    callParticipantObject.labelIdentifierFieldMetadataUniversalIdentifier ===
-      CALL_PARTICIPANT_DISPLAY_NAME_FIELD_UNIVERSAL_IDENTIFIER
-  ) {
-    return undefined;
-  }
-
-  return {
-    ...callParticipantObject,
-    labelIdentifierFieldMetadataId: displayNameField.id,
-    labelIdentifierFieldMetadataUniversalIdentifier:
-      CALL_PARTICIPANT_DISPLAY_NAME_FIELD_UNIVERSAL_IDENTIFIER,
-  };
-};
-
-export const buildCallParticipantListingUpdates = ({
-  flatObjectMetadataMaps,
-  flatFieldMetadataMaps,
-}: {
-  flatObjectMetadataMaps: FlatObjectMetadataByUniversalIdentifier;
-  flatFieldMetadataMaps: FlatFieldMetadataByUniversalIdentifier;
-}): {
-  fieldMetadatasToUpdate: FlatFieldMetadata[];
-  objectMetadatasToUpdate: FlatObjectMetadata[];
-} => ({
-  fieldMetadatasToUpdate: [
-    buildCallParticipantsFieldWithoutJunctionTarget(flatFieldMetadataMaps),
-  ].filter(isDefined),
-  objectMetadatasToUpdate: [
-    buildCallParticipantObjectLabelledByDisplayName({
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    }),
-  ].filter(isDefined),
-});
