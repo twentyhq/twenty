@@ -3,6 +3,7 @@ import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update
 import { deleteMcpServer } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 type McpServerResult = { id: string; name: string; label: string };
 
@@ -20,7 +21,7 @@ describe('MCP server tools (integration)', () => {
   });
 
   afterAll(async () => {
-    if (mcpServerId !== undefined) {
+    if (isDefined(mcpServerId)) {
       await deleteMcpServer(mcpServerId);
     }
   });
