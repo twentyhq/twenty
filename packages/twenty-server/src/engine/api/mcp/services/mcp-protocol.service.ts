@@ -203,7 +203,11 @@ export class McpProtocolService {
       },
       [EXECUTE_TOOL_TOOL_NAME]: {
         ...createExecuteToolTool(this.toolRegistry, toolContext),
-        annotations: getMcpToolAnnotations({}),
+        // Can run any tool, deletes and sends included
+        annotations: getMcpToolAnnotations({
+          isDestructive: true,
+          isOpenWorld: true,
+        }),
       },
       [LOAD_SKILL_TOOL_NAME]: {
         ...createLoadSkillTool(
@@ -452,7 +456,7 @@ export class McpProtocolService {
   private async handleToolsList(
     context: McpCoreQueryContext,
   ): Promise<ListToolsResult> {
-    const { toolSet, toolContext } = await this.resolveMcpToolSet(context);
+    const { toolSet, toolContext } = await this.resolveMcpToolSet({ context });
 
     if (context.toolMode === 'meta') {
       return this.mcpToolExecutorService.handleToolsListing(toolSet);
@@ -525,7 +529,8 @@ export class McpProtocolService {
     const { name: toolName, arguments: toolArguments } = request.params;
     const progressToken = request.params._meta?.progressToken;
 
-    const { toolSet, toolContext } = await this.resolveMcpToolSet(context, {
+    const { toolSet, toolContext } = await this.resolveMcpToolSet({
+      context,
       approvedToolName: getMcpApprovedToolName({ toolName, toolArguments }),
     });
 
@@ -554,10 +559,13 @@ export class McpProtocolService {
     });
   }
 
-  private async resolveMcpToolSet(
-    context: McpCoreQueryContext,
-    { approvedToolName }: { approvedToolName?: string } = {},
-  ) {
+  private async resolveMcpToolSet({
+    context,
+    approvedToolName,
+  }: {
+    context: McpCoreQueryContext;
+    approvedToolName?: string;
+  }) {
     const { toolSet, toolContext } = await Sentry.startSpan(
       { name: 'mcp build tool set', op: 'mcp.tools', onlyIfParent: true },
       () =>

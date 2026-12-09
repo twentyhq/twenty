@@ -19,6 +19,17 @@ describe('getMcpApprovedToolName', () => {
     ).toBe('publish_front_component');
   });
 
+  it('should approve the tool a nested execute_tool input runs', () => {
+    expect(
+      getMcpApprovedToolName({
+        toolName: 'execute_tool',
+        toolArguments: {
+          arguments: { toolName: 'publish_front_component', arguments: {} },
+        },
+      }),
+    ).toBe('publish_front_component');
+  });
+
   it('should fall back to execute_tool when it names no tool', () => {
     expect(
       getMcpApprovedToolName({ toolName: 'execute_tool', toolArguments: {} }),

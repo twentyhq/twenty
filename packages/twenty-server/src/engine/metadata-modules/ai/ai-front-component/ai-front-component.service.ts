@@ -213,11 +213,7 @@ export class AiFrontComponentService {
 
     const input = validation.data;
 
-    if (
-      !isDefined(userWorkspaceId) ||
-      !isDefined(threadId) ||
-      !isDefined(context.authContext)
-    ) {
+    if (!isDefined(userWorkspaceId) || !isDefined(context.authContext)) {
       throw new ApplicationException(
         doNotTranslate('A signed-in chat is required.'),
         ApplicationExceptionCode.FORBIDDEN,
