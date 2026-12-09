@@ -235,11 +235,19 @@ export const UpdateClearingField: Story = {
     seedPendingProposals([
       {
         ...RECORD_UPDATES[0],
+        template: 'recordUpdate',
+        objectNameSingular: 'person',
+        recordId: FIRST_PERSON.id,
         arguments: { id: FIRST_PERSON.id, city: null },
+        currentValues: { city: FIRST_PERSON.city },
       },
       {
         ...RECORD_UPDATES[1],
+        template: 'recordUpdate',
+        objectNameSingular: 'person',
+        recordId: SECOND_PERSON.id,
         arguments: { id: SECOND_PERSON.id, jobTitle: 'Manager' },
+        currentValues: { jobTitle: SECOND_PERSON.jobTitle },
       },
     ]),
   play: async ({ canvasElement }) => {
@@ -247,7 +255,9 @@ export const UpdateClearingField: Story = {
 
     await expect(await canvas.findByText('Manager')).toBeVisible();
     await expect(canvas.getAllByText('Empty')).toHaveLength(1);
-    await expect(await canvas.findByText(FIRST_PERSON.city)).toBeVisible();
+    await expect(
+      (await canvas.findAllByText(FIRST_PERSON.city)).at(-1),
+    ).toBeVisible();
   },
 };
 

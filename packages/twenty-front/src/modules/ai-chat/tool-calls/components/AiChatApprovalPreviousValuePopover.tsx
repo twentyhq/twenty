@@ -18,7 +18,7 @@ const StyledHoverTarget = styled.span`
     pointer-events: none;
   }
 
-  &[data-static] a {
+  &[data-static] :is(a, button, input, select, textarea) {
     pointer-events: auto;
   }
 

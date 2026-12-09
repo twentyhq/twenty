@@ -7,8 +7,8 @@ import { FieldInput } from '@/object-record/record-field/ui/components/FieldInpu
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import {
   FieldInputEventContext,
-  type FieldInputClickOutsideEvent,
   type FieldInputEvent,
+  type FieldInputEventArgs,
 } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useInitDraftValue } from '@/object-record/record-field/ui/hooks/useInitDraftValue';
 import { useOpenFieldInputEditMode } from '@/object-record/record-field/ui/hooks/useOpenFieldInputEditMode';
@@ -82,40 +82,23 @@ export const AiChatApprovalRecordChangeInlineValue = ({
     onEditingChange?.(false);
   };
 
-  const applyAndClose: FieldInputEvent = ({
-    newValue,
-    skipPersist = false,
-  }) => {
+  const persist = ({ newValue, skipPersist = false }: FieldInputEventArgs) => {
     if (!skipPersist) {
       onChange(newValue ?? null);
     }
+  };
 
+  const applyAndClose: FieldInputEvent = (fieldInputEventArgs) => {
+    persist(fieldInputEventArgs);
     closeEditMode();
   };
 
-  const handleSubmit: FieldInputEvent = ({
-    newValue,
-    skipPersist = false,
-    skipClose = false,
-  }) => {
-    if (!skipPersist) {
-      onChange(newValue ?? null);
-    }
+  const handleSubmit: FieldInputEvent = (fieldInputEventArgs) => {
+    persist(fieldInputEventArgs);
 
-    if (!skipClose) {
+    if (fieldInputEventArgs.skipClose !== true) {
       closeEditMode();
     }
-  };
-
-  const handleClickOutside: FieldInputClickOutsideEvent = ({
-    newValue,
-    skipPersist = false,
-  }) => {
-    if (!skipPersist) {
-      onChange(newValue ?? null);
-    }
-
-    closeEditMode();
   };
 
   return (
@@ -159,7 +142,7 @@ export const AiChatApprovalRecordChangeInlineValue = ({
                   onTab: applyAndClose,
                   onShiftTab: applyAndClose,
                   onSubmit: handleSubmit,
-                  onClickOutside: handleClickOutside,
+                  onClickOutside: applyAndClose,
                 }}
               >
                 <RecordInlineCellEditMode>

@@ -5,7 +5,10 @@ import { AiChatApprovalPreviousValuePopover } from '@/ai-chat/tool-calls/compone
 import { type AiChatApprovalReviewCell } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCell';
 
 type AiChatApprovalRecordReviewCellValueProps = {
-  cell: AiChatApprovalReviewCell;
+  cell: Pick<
+    AiChatApprovalReviewCell,
+    'value' | 'previousValue' | 'isChanged' | 'isPreviousValueEmpty'
+  >;
 };
 
 export const AiChatApprovalRecordReviewCellValue = ({
