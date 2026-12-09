@@ -7,14 +7,11 @@ description: Inspect a Twenty app screen (or a part of one) and produce three ev
 
 ## Why
 
-Reviewing an app screen by eye, we argue about taste. This skill reads the running screen and its code, and shows what is there:
+- **Understanding what I ship is understanding what I do.** Before a PR opens, I know what the screen is made of: which pieces are Twenty UI as is, which the app restyles, which it draws itself, and which restyled pieces already exist, complete, in twenty-front.
+- **A before and an after to adjust.** Each review gives measures, not only screenshots: what sets every size and spacing (a token, a hard-coded value, the app or the library), and what each state changes on screen.
+- **An inspect, as in Figma, for what does not go through Figma.** The boards read the running screen and its code, so they work on any screen that runs.
 
-- **which pieces are Twenty UI as is**, which the app restyles, which it draws itself;
-- **which restyled pieces already exist, complete, in twenty-front** — each one is a component worth exposing in Twenty UI, with the file and line that prove it;
-- **what sets every size and spacing**: a token, a hard-coded value, the app or the library;
-- **what each state changes** on screen.
-
-It serves three uses: a designer checks a screen before showing it, a developer gets a handoff with measures instead of screenshots, and a design rule for apps is written only when a board proves it.
+A design rule for apps is written only when a board proves it.
 
 ## How
 
