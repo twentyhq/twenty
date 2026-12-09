@@ -141,6 +141,8 @@ The value is a standard [semver range](https://github.com/npm/node-semver#ranges
   install from the marketplace, the server still enforces compatibility.
 </Note>
 
+The CLI applies the same range to itself: `twenty app build`, and the `plan`, `apply` and `publish` commands that build first, fail with a `CLI_VERSION_UNSUPPORTED` error when the CLI version does not satisfy `engines.twenty`. An older CLI could otherwise build a manifest without the features your app relies on.
+
 ## Automated CI/CD (scaffolded workflows)
 
 Apps generated with `twenty app init` ship with three GitHub Actions workflows out of the box, under `.github/workflows/`. CI runs with no setup, CD requires a single secret, and publishing to npm requires a one-time npm trusted-publisher setup.
