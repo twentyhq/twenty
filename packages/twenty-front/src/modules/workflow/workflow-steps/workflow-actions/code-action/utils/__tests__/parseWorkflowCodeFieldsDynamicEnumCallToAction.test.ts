@@ -30,6 +30,9 @@ describe('parseWorkflowCodeFieldsDynamicEnumCallToAction', () => {
     'https://example.com/settings',
     '//example.com/settings',
     '/\\example.com/settings',
+    '/settings\\example.com',
+    '/\t/example.com',
+    '#settings',
     'settings/app-preferences',
     '',
   ])('should drop a call to action whose target is %j', (target) => {
