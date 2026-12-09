@@ -90,12 +90,12 @@ export class MetadataShareReachService {
 
       universalIdentifiersSharedWithCallerByMetadataName[metadataName] =
         new Set(
-          [...metadataIdsSharedWithCaller].flatMap((metadataId) => {
-            const universalIdentifier =
-              flatEntityMaps.universalIdentifierById[metadataId];
-
-            return isDefined(universalIdentifier) ? [universalIdentifier] : [];
-          }),
+          [...metadataIdsSharedWithCaller]
+            .map(
+              (metadataId) =>
+                flatEntityMaps.universalIdentifierById[metadataId],
+            )
+            .filter(isDefined),
         );
     }
 

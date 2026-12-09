@@ -12,7 +12,6 @@ import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-per
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
 import { type UniversalIdentifiersSharedWithCallerByMetadataName } from 'src/engine/permissions/metadata-share/types/universal-identifiers-shared-with-caller-by-metadata-name.type';
-import { isShareableMetadataName } from 'src/engine/permissions/metadata-share/utils/is-shareable-metadata-name.util';
 
 type UniversalFlatEntity = {
   universalIdentifier: string;
@@ -83,19 +82,6 @@ const getPrivatableEntityReferences = ({
     : parentReferences;
 };
 
-const isPrivatableEntitySharedWithCaller = ({
-  reference,
-  universalIdentifiersSharedWithCallerByMetadataName,
-}: {
-  reference: PrivatableEntityReference;
-  universalIdentifiersSharedWithCallerByMetadataName: UniversalIdentifiersSharedWithCallerByMetadataName;
-}): boolean =>
-  isShareableMetadataName(reference.metadataName) &&
-  (universalIdentifiersSharedWithCallerByMetadataName[
-    reference.metadataName
-  ]?.has(reference.universalIdentifier) ??
-    false);
-
 export const isUniversalFlatEntityVisibleToCaller = ({
   metadataName,
   universalFlatEntity,
@@ -125,10 +111,10 @@ export const isUniversalFlatEntityVisibleToCaller = ({
     return (
       !isDefined(privatableEntity) ||
       isPrivatableEntityVisibleToCaller({ privatableEntity, authContext }) ||
-      isPrivatableEntitySharedWithCaller({
-        reference,
-        universalIdentifiersSharedWithCallerByMetadataName,
-      })
+      (universalIdentifiersSharedWithCallerByMetadataName[
+        reference.metadataName
+      ]?.has(reference.universalIdentifier) ??
+        false)
     );
   });
 };

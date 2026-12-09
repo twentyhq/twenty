@@ -1,7 +1,7 @@
 /* @license Enterprise */
 
-import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 
 export type UniversalIdentifiersSharedWithCallerByMetadataName = Partial<
-  Record<ShareableMetadataName, ReadonlySet<string>>
+  Record<PrivatableMetadataName, ReadonlySet<string>>
 >;

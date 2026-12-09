@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
+import { arrangeMemberWithPermissionFlags } from 'test/integration/graphql/utils/arrange-member-with-permission-flags.util';
 import {
   createCoreWorkflow,
   deleteCoreWorkflows,
@@ -11,6 +12,8 @@ import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/wor
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
+import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
+import { unshareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/unshare-workflow-with-member.util';
 import { createNavigationMenuItem } from 'test/integration/metadata/suites/navigation-menu-item/utils/create-navigation-menu-item.util';
 import { deleteNavigationMenuItem } from 'test/integration/metadata/suites/navigation-menu-item/utils/delete-navigation-menu-item.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -149,24 +152,57 @@ describe('navigation menu item creation on a private target (integration)', () =
     },
   );
 
-  it('lets a member pin a private workflow shared with them', async () => {
-    await shareWorkflowWithMember({
-      coreWorkflowId: privateWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
-    });
+  it.each([
+    {
+      principal: 'them',
+      shareWithMember: async () => {
+        const memberShare = {
+          coreWorkflowId: privateWorkflowId,
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        };
 
-    const { data, errors } = await pinAsMember({
-      type: NavigationMenuItemType.WORKFLOW,
-      workflowId: privateWorkflowId,
-      expectToFail: false,
-    });
+        await shareWorkflowWithMember(memberShare);
 
-    expect(errors).toBeUndefined();
+        return () => unshareWorkflowWithMember(memberShare);
+      },
+    },
+    {
+      principal: 'their role',
+      shareWithMember: async () => {
+        const { roleId, cleanup } = await arrangeMemberWithPermissionFlags({
+          permissionFlagKeys: [],
+        });
 
-    await deleteNavigationMenuItem({
-      input: { id: data.createNavigationMenuItem.id },
-      expectToFail: false,
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-  });
+        await shareWorkflow({
+          coreWorkflowId: privateWorkflowId,
+          sharedWithRoleId: roleId,
+        });
+
+        return cleanup;
+      },
+    },
+  ])(
+    'lets a member pin a private workflow shared with $principal',
+    async ({ shareWithMember }) => {
+      const unshare = await shareWithMember();
+
+      try {
+        const { data, errors } = await pinAsMember({
+          type: NavigationMenuItemType.WORKFLOW,
+          workflowId: privateWorkflowId,
+          expectToFail: false,
+        });
+
+        expect(errors).toBeUndefined();
+
+        await deleteNavigationMenuItem({
+          input: { id: data.createNavigationMenuItem.id },
+          expectToFail: false,
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        });
+      } finally {
+        await unshare();
+      }
+    },
+  );
 });
