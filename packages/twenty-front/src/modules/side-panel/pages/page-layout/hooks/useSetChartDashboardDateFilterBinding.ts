@@ -1,6 +1,7 @@
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { getPageLayoutFiltersWithChartBinding } from '@/side-panel/pages/page-layout/utils/getPageLayoutFiltersWithChartBinding';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useStore } from 'jotai';
@@ -33,22 +34,14 @@ export const useSetChartDashboardDateFilterBinding = () => {
 
     setPageLayoutDraft((draft) => ({
       ...draft,
-      filters: draft.filters?.map((filter) =>
-        filter.id !== filterId
-          ? filter
-          : {
-              ...filter,
-              bindings: isDefined(fieldMetadataId)
-                ? filter.bindings.map((binding) =>
-                    binding.pageLayoutWidgetId === widgetId
-                      ? { ...binding, fieldMetadataId }
-                      : binding,
-                  )
-                : filter.bindings.filter(
-                    ({ pageLayoutWidgetId }) => pageLayoutWidgetId !== widgetId,
-                  ),
-            },
-      ),
+      filters: isDefined(draft.filters)
+        ? getPageLayoutFiltersWithChartBinding({
+            filters: draft.filters,
+            filterId,
+            widgetId,
+            fieldMetadataId,
+          })
+        : draft.filters,
     }));
   };
 

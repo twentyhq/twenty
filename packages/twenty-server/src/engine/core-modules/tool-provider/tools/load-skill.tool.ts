@@ -17,10 +17,12 @@ type LoadSkillInput = z.infer<typeof loadSkillInputSchema>;
 
 type LoadSkillResult = {
   skills: Array<{
+    id: string;
     name: string;
     label: string;
     content: string;
   }>;
+  notFound: string[];
   message: string;
 };
 
@@ -49,17 +51,23 @@ export const createLoadSkillTool = (
 
       return {
         skills: [],
+        notFound: skillNames,
         message: `No skills found with names: ${skillNames.join(', ')}. ${availableMessage}`,
       };
     }
 
+    const loadedNames = new Set(skills.map((skill) => skill.name));
+    const notFound = skillNames.filter((name) => !loadedNames.has(name));
+
     return {
       skills: skills.map((skill) => ({
+        id: skill.id,
         name: skill.name,
         label: skill.label,
         content: tipTapDocumentToMarkdown(skill.content),
       })),
-      message: `Loaded ${skills.map((skill) => skill.label).join(', ')}.`,
+      notFound,
+      message: `Loaded ${skills.map((skill) => skill.label).join(', ')}.${notFound.length > 0 ? ` Not found: ${notFound.join(', ')}.` : ''}`,
     };
   },
 });

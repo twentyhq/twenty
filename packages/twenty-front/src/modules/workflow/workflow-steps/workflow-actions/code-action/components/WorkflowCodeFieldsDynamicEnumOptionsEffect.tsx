@@ -96,6 +96,7 @@ export const WorkflowCodeFieldsDynamicEnumOptionsEffect = ({
         setWorkflowCodeFieldsDynamicEnumOptions({
           options: [],
           defaultValue: null,
+          callToAction: null,
         });
       });
 
