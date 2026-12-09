@@ -13,6 +13,7 @@ import { computeInboxChannelSummariesFromViewCounts } from '@/inbox/utils/comput
 import { computeInboxCountedViewIds } from '@/inbox/utils/computeInboxCountedViewIds';
 import { computeInboxTriageCountsFromViewCounts } from '@/inbox/utils/computeInboxTriageCountsFromViewCounts';
 import { generateInboxThreadViewCountQuery } from '@/inbox/utils/generateInboxThreadViewCountQuery';
+import { mergeInboxThreadViewCounts } from '@/inbox/utils/mergeInboxThreadViewCounts';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -83,15 +84,11 @@ export const useRefreshInboxThreadViewCounts = () => {
     const previousInboxThreadViewCounts = store.get(
       inboxThreadViewCountsState.atom,
     );
-    const inboxThreadViewCounts = { ...previousInboxThreadViewCounts };
-
-    for (const [index, viewId] of countedViewIds.entries()) {
-      const fetchedCount = fetchedCounts[index];
-
-      if (isDefined(fetchedCount)) {
-        inboxThreadViewCounts[viewId] = fetchedCount;
-      }
-    }
+    const inboxThreadViewCounts = mergeInboxThreadViewCounts({
+      previousInboxThreadViewCounts,
+      countedViewIds,
+      fetchedCounts,
+    });
 
     if (!isDeeplyEqual(previousInboxThreadViewCounts, inboxThreadViewCounts)) {
       store.set(inboxThreadViewCountsState.atom, inboxThreadViewCounts);
