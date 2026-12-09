@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import {
   PERSON_DATA_SEED_IDS,
   PERSON_DATA_SEEDS,
@@ -49,8 +51,10 @@ type CallSeedTemplate = Pick<
   ringingSeconds: number;
   talkingSeconds: number;
   workspaceMemberId: string;
+  personId: string | null;
+  contactName?: string;
   contactHandle: string;
-} & ({ personId: string } | { personId: null; contactName: string });
+};
 
 const SECOND_IN_MILLISECONDS = 1000;
 const HOUR_IN_MILLISECONDS = 60 * 60 * SECOND_IN_MILLISECONDS;
@@ -140,10 +144,13 @@ const PERSON_FULL_NAME_BY_ID = new Map(
   ]),
 );
 
-export const getCallSeedContactName = (template: CallSeedTemplate): string =>
-  template.personId === null
-    ? template.contactName
-    : (PERSON_FULL_NAME_BY_ID.get(template.personId) ?? template.contactHandle);
+export const getCallSeedContactName = ({
+  personId,
+  contactName,
+  contactHandle,
+}: CallSeedTemplate): string =>
+  (isDefined(personId) ? PERSON_FULL_NAME_BY_ID.get(personId) : contactName) ??
+  contactHandle;
 
 export const getCallDataSeeds = (): CallDataSeed[] => {
   const now = Date.now();
