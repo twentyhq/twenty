@@ -89,6 +89,10 @@ describe('connecting Telegram through Log in with Telegram', () => {
   beforeEach(() => {
     vi.stubEnv('TELEGRAM_BOT_TOKEN', '123:bot-token');
     vi.stubEnv('TELEGRAM_WEBHOOK_SECRET', 'webhook-secret');
+    vi.stubEnv(
+      'TWENTY_SERVER_ROUTES_URL',
+      'https://twenty.example/webhooks/server/registration',
+    );
     kvFake = createKvFake();
     coreFake = createCoreClientFake({
       workspaceMemberIds: ['member-jane', 'member-john'],
@@ -105,7 +109,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
     vi.unstubAllGlobals();
   });
 
-  it('links the Telegram account to the member and welcomes them', async () => {
+  it('registers the webhook, links the account to the member and welcomes them', async () => {
     await expect(connect()).resolves.toEqual({ outcome: 'LINKED' });
 
     expect(coreFake.state.links).toMatchObject([
@@ -117,11 +121,25 @@ describe('connecting Telegram through Log in with Telegram', () => {
       },
     ]);
     expect(telegramCalls).toEqual([
+      expect.objectContaining({ method: 'setWebhook' }),
       {
         method: 'sendMessage',
         params: { chat_id: 42, text: TELEGRAM_CONNECTED_TEXT },
       },
     ]);
+  });
+
+  it('links nothing until the webhook can be registered', async () => {
+    vi.unstubAllGlobals();
+    stubTelegramApi({
+      failures: {
+        setWebhook: [{ error_code: 429, description: 'Too Many Requests' }],
+      },
+    });
+
+    await expect(connect()).rejects.toThrow('Too Many Requests');
+    expect(coreFake.state.links).toEqual([]);
+    expect(kvFake.serverClaims.size).toBe(0);
   });
 
   it('keeps the link when the bot is not allowed to message the member', async () => {
@@ -152,7 +170,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
       expect.objectContaining({ connectionId: 'connection-jane' }),
     ]);
     expect(coreFake.state.links).toEqual([]);
-    expect(telegramCalls).toEqual([]);
+    expect(telegramCalls.map((call) => call.method)).toEqual(['setWebhook']);
 
     await disconnect();
 
