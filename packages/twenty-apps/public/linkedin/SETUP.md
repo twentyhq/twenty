@@ -58,6 +58,28 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 - **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
 - **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → Apps preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
 
+## Workflow trigger
+
+**LinkedIn Message Received** starts a workflow each time a connected LinkedIn account receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it.
+
+The steps read `{{trigger.properties.<name>}}`:
+
+| Property | Value |
+|---|---|
+| `connectedAccountId` | Twenty connection ID of the account that received the message |
+| `accountProfileUrl` | LinkedIn profile URL of the account that received the message |
+| `messageId` | The Message record |
+| `messageThreadId` | The conversation the message belongs to |
+| `senderPersonId` | The Person linked to the sender, left out when nobody matches |
+| `senderProfileUrl` | LinkedIn profile URL of the sender |
+| `receivedAt` | When LinkedIn received the message |
+
+The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run. Conditions need Twenty 2.72.0 or later.
+
+- **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
+- **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
+- **Runs have no member.** A run started by this trigger cannot send from a personal account, so **Send LinkedIn Message** and **Send LinkedIn Connection Request** fail in it.
+
 ## Workflow actions
 
 **Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. Both have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier. This uses Twenty's dynamic workflow input options; older versions render a text input accepting the Twenty connection ID returned by `listConnections({ providerName: 'linkedin' })`.
