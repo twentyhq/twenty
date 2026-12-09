@@ -77,10 +77,12 @@ export const SettingsFormAiPanel = ({
   const { reply, isRunning, sendMessage, stop } = useSettingsFormAi();
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
   const [draft, setDraft] = useState('');
+  const [isMinimized, setIsMinimized] = useState(false);
   const theme = useTheme();
 
   const isExpanded =
-    hasFocusWithin || isNonEmptyString(draft.trim()) || isRunning;
+    !isMinimized &&
+    (hasFocusWithin || isNonEmptyString(draft.trim()) || isRunning);
 
   const shouldShowReply =
     isDefined(reply) &&
@@ -91,12 +93,21 @@ export const SettingsFormAiPanel = ({
 
   const handleFocus = () => {
     MarkdownRenderer.preload();
+    setIsMinimized(false);
     setHasFocusWithin(true);
   };
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setHasFocusWithin(false);
+    }
+  };
+
+  const minimize = () => {
+    setIsMinimized(true);
+
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
     }
   };
 
@@ -127,6 +138,7 @@ export const SettingsFormAiPanel = ({
                   <SettingsFormAiHeader
                     isRunning={isRunning}
                     hasReply={shouldShowReply}
+                    onMinimize={minimize}
                   />
                   <AnimatePresence initial={false}>
                     {shouldShowReply && (

@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type KeyboardEvent, useRef } from 'react';
+import { type KeyboardEvent, useRef, useState } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
@@ -123,6 +123,7 @@ export const SettingsFormAiComposer = ({
   const { t } = useLingui();
   const { displayName } = useAiChatAssistantProfile();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
 
   const hasText = isNonEmptyString(text.trim());
 
@@ -186,9 +187,17 @@ export const SettingsFormAiComposer = ({
   };
 
   return (
-    <StyledComposer isExpanded={isExpanded} onClick={focusTextarea}>
+    <StyledComposer
+      isExpanded={isExpanded}
+      onClick={focusTextarea}
+      onPointerEnter={(event) => setIsHovered(event.pointerType !== 'touch')}
+      onPointerLeave={() => setIsHovered(false)}
+    >
       <StyledAvatar isExpanded={isExpanded}>
-        <AiChatAssistantAvatar size={20} />
+        <AiChatAssistantAvatar
+          size={20}
+          activity={isHovered ? 'idle' : 'static'}
+        />
       </StyledAvatar>
       <StyledTextarea
         ref={textareaRef}

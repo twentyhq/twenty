@@ -1,5 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { IconMinus } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -13,8 +15,9 @@ const StyledHeader = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
+  height: ${themeCssVariables.spacing[10]};
   line-height: ${themeCssVariables.spacing[4]};
-  padding: ${themeCssVariables.spacing[3]};
+  padding: 0 ${themeCssVariables.spacing[2]} 0 ${themeCssVariables.spacing[3]};
 `;
 
 const StyledSeparator = styled.span`
@@ -24,6 +27,7 @@ const StyledSeparator = styled.span`
 const StyledIdentity = styled.div`
   align-items: center;
   display: flex;
+  flex: 1;
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
 `;
@@ -31,11 +35,13 @@ const StyledIdentity = styled.div`
 type SettingsFormAiHeaderProps = {
   isRunning: boolean;
   hasReply: boolean;
+  onMinimize: () => void;
 };
 
 export const SettingsFormAiHeader = ({
   isRunning,
   hasReply,
+  onMinimize,
 }: SettingsFormAiHeaderProps) => {
   const { t } = useLingui();
   const { displayName } = useAiChatAssistantProfile();
@@ -73,6 +79,9 @@ export const SettingsFormAiHeader = ({
           />
         )}
       </StyledIdentity>
+      <LightIconButton size="sm" aria-label={t`Minimize`} onClick={onMinimize}>
+        <IconMinus />
+      </LightIconButton>
     </StyledHeader>
   );
 };
