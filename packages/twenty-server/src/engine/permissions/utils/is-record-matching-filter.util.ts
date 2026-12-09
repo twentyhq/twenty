@@ -25,7 +25,11 @@ import {
 } from 'twenty-shared/types';
 import {
   COMPOSITE_FIELD_SUB_FIELD_MATCHERS_MAP,
+  evaluateFieldReferenceFilter,
   isDefined,
+  isFieldReferenceFilterOperator,
+  isPlainObject,
+  parseFieldReferenceFilterValue,
   isEmptyObject,
   isMatchingCompositeFilter,
   isMatchingArrayFilter,
@@ -289,6 +293,27 @@ const evaluateRecordFilter = ({
         : undefined;
 
       return isDefined(nullCheck) ? nullCheck === 'NULL' : null;
+    }
+
+    if (isPlainObject(filterValue)) {
+      const operator = Object.keys(filterValue).find(
+        isFieldReferenceFilterOperator,
+      );
+
+      if (isDefined(operator)) {
+        const reference = parseFieldReferenceFilterValue(filterValue[operator]);
+        const referencedValue =
+          isDefined(reference) && !isDefined(reference.relationFieldName)
+            ? record[reference.fieldName]
+            : undefined;
+
+        return evaluateFieldReferenceFilter({
+          value: recordFieldValue,
+          referencedValue,
+          fieldType: objectMetadataField.type,
+          operator,
+        });
+      }
     }
 
     switch (objectMetadataField.type) {

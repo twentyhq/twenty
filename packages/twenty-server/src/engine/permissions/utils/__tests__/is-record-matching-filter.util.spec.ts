@@ -113,6 +113,18 @@ describe('isRecordMatchingFilter', () => {
 
   const fieldMetadata = [
     createMockFlatFieldMetadata(
+      'created-at-id',
+      'createdAt',
+      FieldMetadataType.DATE_TIME,
+    ),
+    createMockFlatFieldMetadata(
+      'updated-at-id',
+      'updatedAt',
+      FieldMetadataType.DATE_TIME,
+    ),
+    createMockFlatFieldMetadata('price-id', 'price', FieldMetadataType.NUMBER),
+    createMockFlatFieldMetadata('total-id', 'total', FieldMetadataType.NUMBER),
+    createMockFlatFieldMetadata(
       'job-title-id',
       'jobTitle',
       FieldMetadataType.TEXT,
@@ -188,6 +200,45 @@ describe('isRecordMatchingFilter', () => {
     });
 
     expect(result).toBe(true);
+  });
+
+  it.each([
+    { total: 10, price: 5, matches: true, matchesNegation: false },
+    { total: 5, price: 5, matches: false, matchesNegation: true },
+    { total: null, price: 5, matches: false, matchesNegation: false },
+    { total: 10, price: undefined, matches: false, matchesNegation: false },
+  ])(
+    'compares $total > $price including under NOT',
+    ({ total, price, matches, matchesNegation }) => {
+      const args = {
+        record: { ...baseRecord, total, price },
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+      };
+      const filter = { total: { gtField: 'price' } };
+
+      expect(isRecordMatchingFilter({ ...args, filter })).toBe(matches);
+      expect(isRecordMatchingFilter({ ...args, filter: { not: filter } })).toBe(
+        matchesNegation,
+      );
+    },
+  );
+
+  it('compares Date objects from the ORM without losing milliseconds', () => {
+    expect(
+      isRecordMatchingFilter({
+        record: {
+          ...baseRecord,
+          createdAt: new Date('2026-01-01T10:00:00.001Z'),
+          updatedAt: new Date('2026-01-01T10:00:00.002Z'),
+        },
+        filter: { createdAt: { ltField: 'updatedAt' } },
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+      }),
+    ).toBe(true);
   });
 
   it('never matches the unsatisfiable filter', () => {

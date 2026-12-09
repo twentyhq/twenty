@@ -238,6 +238,7 @@ export { convertViewFilterOperandToCoreOperand } from './filter/utils/convert-vi
 export { convertLikePatternToRegexOrThrow } from './filter/utils/convertLikePatternToRegexOrThrow';
 export { convertViewFilterValueToString } from './filter/utils/convertViewFilterValueToString';
 export { createAnyFieldRecordFilterBaseProperties } from './filter/utils/createAnyFieldRecordFilterBaseProperties';
+export { evaluateFieldReferenceFilter } from './filter/utils/evaluateFieldReferenceFilter';
 export {
   convertGreaterThanOrEqualRatingToArrayOfRatingValues,
   convertLessThanOrEqualRatingToArrayOfRatingValues,
