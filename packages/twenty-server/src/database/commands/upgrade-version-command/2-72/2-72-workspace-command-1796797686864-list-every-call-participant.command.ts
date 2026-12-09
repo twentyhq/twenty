@@ -14,7 +14,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 @Command({
   name: 'upgrade:2-72:list-every-call-participant',
   description:
-    'Stop resolving call.callParticipants through the linked person and label call participants by their display name, so a call lists every participant, including the ones linked to no person, in workspaces that already have the call objects',
+    'Stop resolving call.callParticipants through the linked person so workspaces that already have calls list every participant',
 })
 export class ListEveryCallParticipantCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
@@ -31,25 +31,19 @@ export class ListEveryCallParticipantCommand extends ProvisionedWorkspaceCommand
     options,
   }: RunOnWorkspaceArgs): Promise<void> {
     const isDryRun = options.dryRun ?? false;
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+    const { flatFieldMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
         'flatFieldMetadataMaps',
       ]);
-    const { fieldMetadatasToUpdate, objectMetadatasToUpdate } =
-      buildCallParticipantListingUpdates({
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      });
-    const updateCount =
-      fieldMetadatasToUpdate.length + objectMetadatasToUpdate.length;
+    const fieldMetadatasToUpdate =
+      buildCallParticipantListingUpdates(flatFieldMetadataMaps);
 
-    if (updateCount === 0) {
+    if (fieldMetadatasToUpdate.length === 0) {
       return;
     }
 
     this.logger.log(
-      `${isDryRun ? '[DRY RUN] ' : ''}Listing every call participant for workspace ${workspaceId}: ${updateCount} metadata update(s)`,
+      `${isDryRun ? '[DRY RUN] ' : ''}Listing every call participant for workspace ${workspaceId}`,
     );
 
     if (isDryRun) {
@@ -65,11 +59,6 @@ export class ListEveryCallParticipantCommand extends ProvisionedWorkspaceCommand
         {
           shouldDeferActions: false,
           allFlatEntityOperationByMetadataName: {
-            objectMetadata: {
-              flatEntityToCreate: [],
-              flatEntityToDelete: [],
-              flatEntityToUpdate: objectMetadatasToUpdate,
-            },
             fieldMetadata: {
               flatEntityToCreate: [],
               flatEntityToDelete: [],
