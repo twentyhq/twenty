@@ -211,7 +211,7 @@ describe('Writing a file whose stored content is unchanged', () => {
     expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe('aaaa');
   });
 
-  it('promotes a direct upload with the checksum storage reports for its pending object', async () => {
+  it('promotes a direct upload with the content checksum handed to it', async () => {
     const resourcePath = `unchanged-content/${v4()}.txt`;
     const pendingFile = await fileStorageService.createPendingFile({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -250,7 +250,7 @@ describe('Writing a file whose stored content is unchanged', () => {
       ifMatchChecksum: metadata?.checksum,
       size: 4,
       mimeType: 'text/plain',
-      contentSha256: metadata?.contentSha256,
+      contentSha256: computeSha256('bbbb'),
     });
 
     expect(affected).toBe(1);

@@ -115,7 +115,7 @@ export class ApplicationFileUploadService {
   }
 
   // shortcut: trusts the file row, an object removed from storage behind the server is not uploaded again; check storage if that happens.
-  // shortcut: a sanitized SVG, and any upload S3 did not checksum (no presigned URL, no declared sha256), has no checksum and uploads every time.
+  // shortcut: a sanitized SVG, and a presigned upload that declared no sha256, has no checksum and uploads every time.
   async findApplicationFiles({
     workspaceId,
     applicationUniversalIdentifier,

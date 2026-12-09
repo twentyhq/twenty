@@ -1,4 +1,3 @@
-import { createHash } from 'crypto';
 import {
   createReadStream,
   createWriteStream,
@@ -250,7 +249,6 @@ export class LocalDriver implements StorageDriver {
       return {
         size: stats.size,
         checksum: buildStatChecksum(stats),
-        contentSha256: await this.computeContentSha256(filePath),
       };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
@@ -259,14 +257,6 @@ export class LocalDriver implements StorageDriver {
 
       throw error;
     }
-  }
-
-  private async computeContentSha256(filePath: string): Promise<string> {
-    const hash = createHash('sha256');
-
-    await pipeline(createReadStream(filePath), hash);
-
-    return hash.digest('hex');
   }
 
   async downloadFile(params: {

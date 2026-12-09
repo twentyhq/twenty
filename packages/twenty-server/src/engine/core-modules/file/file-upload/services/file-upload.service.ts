@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { createHash } from 'crypto';
 import { Readable, Transform } from 'stream';
 import { pipeline } from 'stream/promises';
 
@@ -181,6 +182,7 @@ export class FileUploadService {
 
     const declaredSize = Number(file.size);
     let receivedBytes = 0;
+    const contentHash = createHash('sha256');
 
     const sizeLimiter = new Transform({
       transform: (chunk: Buffer, _encoding, callback) => {
@@ -200,6 +202,7 @@ export class FileUploadService {
           return;
         }
 
+        contentHash.update(chunk);
         callback(null, chunk);
       },
     });
@@ -242,6 +245,13 @@ export class FileUploadService {
         },
       );
     }
+
+    // shortcut: an upload racing another upload or the completion of the same file can leave a checksum that is not the stored content's; carry it on the pending object if that happens.
+    await this.fileRepository.update(
+      workspaceId,
+      { id: fileId, status: FILE_STATUS.PENDING },
+      { contentSha256: contentHash.digest('hex') },
+    );
   }
 
   async completeFileUpload({

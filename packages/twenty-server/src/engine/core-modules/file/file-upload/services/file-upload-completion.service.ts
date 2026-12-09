@@ -124,7 +124,11 @@ export class FileUploadCompletionService {
       await this.sanitizeUploadedFileIfNeeded({
         storageLocation: pendingLocation,
         mimeType,
-        metadata,
+        metadata: {
+          ...metadata,
+          contentSha256:
+            metadata.contentSha256 ?? file.contentSha256 ?? undefined,
+        },
       });
 
     const { affected } = await this.fileStorageService.promotePendingFile({
