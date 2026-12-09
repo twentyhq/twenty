@@ -6,6 +6,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-attachment-deadline-margin-milliseconds.constant';
 import { LINKEDIN_RECIPIENT_OPTIONS_MAX_COUNT } from 'src/constants/linkedin-recipient-options-max-count.constant';
 import { LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
@@ -17,8 +18,6 @@ import { listMostRecentUnipileChats } from 'src/unipile/utils/list-most-recent-u
 import { listUnipileInboxIds } from 'src/unipile/utils/list-unipile-inbox-ids.util';
 
 const LINKEDIN_LIST_RECIPIENT_OPTIONS_TIMEOUT_SECONDS = 30;
-
-const LINKEDIN_LIST_RECIPIENT_OPTIONS_DEADLINE_MARGIN_MILLISECONDS = 10 * 1000;
 
 // The workflow editor reruns the options on every input change, message text included
 const LINKEDIN_RECIPIENT_OPTIONS_CACHE_MILLISECONDS = 5 * 60 * 1000;
@@ -67,7 +66,7 @@ export const linkedinListRecipientOptionsHandler = async (
     deadlineAtMs:
       Date.now() +
       LINKEDIN_LIST_RECIPIENT_OPTIONS_TIMEOUT_SECONDS * 1000 -
-      LINKEDIN_LIST_RECIPIENT_OPTIONS_DEADLINE_MARGIN_MILLISECONDS,
+      LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS,
   });
 
   const optionByValue = new Map<string, LinkedinRecipientOption>();
