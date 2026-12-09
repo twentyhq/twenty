@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { IconArrowMerge, IconSettings } from 'twenty-ui/icon';
-import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
+import { Avatar } from 'twenty-ui/primitives/data-display';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -10,11 +10,13 @@ import { type AiChatApprovalMergePair } from '@/ai-chat/tool-calls/types/AiChatA
 import { MergePrioritySettings } from '@/object-record/record-merge/components/MergePrioritySettings';
 import { getPositionNumberIcon } from '@/object-record/record-merge/utils/getPositionNumberIcon';
 import { getPositionWordLabel } from '@/object-record/record-merge/utils/getPositionWordLabel';
+import { TabList } from '@/ui/layout/tab-list/components/TabList';
+import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
+import { type SingleTabProps } from '@/ui/layout/tab-list/types/SingleTabProps';
 
-const MERGE_REVIEW_ICON_SIZE = 16;
 const MERGE_REVIEW_HEADER_HEIGHT = 40;
-const TAB_FOCUS_RING_OUTSET = 3;
 const SOURCE_TAB_VALUES = ['first', 'second'] as const;
+const MERGE_TAB_VALUES = ['preview', ...SOURCE_TAB_VALUES, 'settings'] as const;
 
 const StyledReview = styled.div`
   margin: calc(-1 * ${themeCssVariables.spacing[2]});
@@ -47,27 +49,12 @@ const StyledSubtitle = styled.span`
   overflow-wrap: anywhere;
 `;
 
-const StyledSources = styled.div`
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${themeCssVariables.spacing[2]};
-  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
-`;
-
-const StyledTabsScrollContainer = styled.div`
-  margin: -${TAB_FOCUS_RING_OUTSET}px 0;
-  overflow-x: auto;
-  padding: ${TAB_FOCUS_RING_OUTSET}px 0;
-`;
-
-const StyledTabsList = styled.div`
-  min-width: max-content;
-  padding: 0 ${themeCssVariables.spacing[2]};
+const StyledTabs = styled.div`
+  padding: 0 ${themeCssVariables.spacing[3]};
 `;
 
 const StyledContent = styled.div`
-  padding: ${themeCssVariables.spacing[4]};
+  padding: ${themeCssVariables.spacing[3]};
 `;
 
 const StyledFields = styled.div`
@@ -106,6 +93,25 @@ export const AiChatApprovalMergeReviewContent = ({
     settings: priorityRecord,
   }[pair.activeTab];
 
+  const tabListInstanceId = `ai-chat-merge-review-${pair.id}`;
+  const tabs: SingleTabProps[] = [
+    { id: 'preview', title: t`Merge preview`, Icon: IconArrowMerge },
+    ...pair.sources.map((_, index) => ({
+      id: SOURCE_TAB_VALUES[index],
+      title: getPositionWordLabel(index),
+      Icon: getPositionNumberIcon(index),
+    })),
+    { id: 'settings', title: t`Settings`, Icon: IconSettings },
+  ];
+
+  const handleTabChange = (tabId: string) => {
+    const tab = MERGE_TAB_VALUES.find((value) => value === tabId);
+
+    if (isDefined(tab)) {
+      onTabChange(tab);
+    }
+  };
+
   return (
     <StyledReview>
       <StyledHeader>
@@ -123,57 +129,17 @@ export const AiChatApprovalMergeReviewContent = ({
           </>
         )}
       </StyledHeader>
-      <StyledSources role="group" aria-label={t`Source records`}>
-        {pair.sources.map(({ id, name }, index) => {
-          const positionLabel = getPositionWordLabel(index);
-
-          return (
-            <Chip
-              key={id}
-              variant="soft"
-              endElement={
-                id === pair.priorityRecordId ? t`Survives` : undefined
-              }
-              endElementDivider
-            >
-              {t`${positionLabel}: ${name}`}
-            </Chip>
-          );
-        })}
-      </StyledSources>
-      <Tabs.Root value={pair.activeTab} onValueChange={onTabChange}>
-        <StyledTabsScrollContainer>
-          <Tabs.List
+      <TabListRoot componentInstanceId={tabListInstanceId}>
+        <StyledTabs>
+          <TabList
             aria-label={t`Merge review tabs`}
-            render={<StyledTabsList />}
-          >
-            <Tabs.Tab
-              value="preview"
-              size="compact"
-              startIcon={<IconArrowMerge size={MERGE_REVIEW_ICON_SIZE} />}
-            >{t`Merge preview`}</Tabs.Tab>
-            {pair.sources.map((source, index) => {
-              const Icon = getPositionNumberIcon(index);
-
-              return (
-                <Tabs.Tab
-                  key={source.id}
-                  value={SOURCE_TAB_VALUES[index]}
-                  size="compact"
-                  startIcon={<Icon size={MERGE_REVIEW_ICON_SIZE} />}
-                >
-                  {getPositionWordLabel(index)}
-                </Tabs.Tab>
-              );
-            })}
-            <Tabs.Tab
-              value="settings"
-              size="compact"
-              startIcon={<IconSettings size={MERGE_REVIEW_ICON_SIZE} />}
-            >{t`Settings`}</Tabs.Tab>
-            <Tabs.Indicator />
-          </Tabs.List>
-        </StyledTabsScrollContainer>
+            tabs={tabs}
+            behaveAsLinks={false}
+            componentInstanceId={tabListInstanceId}
+            defaultActiveTabId={pair.activeTab}
+            onChangeTab={handleTabChange}
+          />
+        </StyledTabs>
         <Tabs.Panel value="preview">
           {isDefined(priorityRecord) && (
             <StyledContent>
@@ -205,7 +171,7 @@ export const AiChatApprovalMergeReviewContent = ({
             />
           </StyledContent>
         </Tabs.Panel>
-      </Tabs.Root>
+      </TabListRoot>
     </StyledReview>
   );
 };
