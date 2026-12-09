@@ -8,7 +8,7 @@ import { type UnipilePage } from 'src/unipile/types/unipile-page.type';
 
 type WhatsappChatMessagesPagePosition = Pick<
   WhatsappImportChatMessagesJobPayload,
-  'cursor' | 'offset' | 'oldestMessageTimestamp'
+  'cursor' | 'offset' | 'oldestMessage'
 >;
 
 // Unipile pages a provider by cursor or by offset: without a cursor, a full page is followed by its offset
@@ -16,13 +16,13 @@ export const getNextWhatsappChatMessagesPage = ({
   page,
   cursor,
   offset = 0,
-  oldestMessageTimestamp,
+  oldestMessage: previousOldestMessage,
 }: WhatsappChatMessagesPagePosition & {
   page: UnipilePage<UnipileMessage>;
 }): WhatsappChatMessagesPagePosition | null => {
-  const [newestMessage] = page.items;
+  const oldestMessage = page.items[page.items.length - 1];
 
-  if (!isDefined(newestMessage)) {
+  if (!isDefined(oldestMessage)) {
     return null;
   }
 
@@ -37,16 +37,18 @@ export const getNextWhatsappChatMessagesPage = ({
     return null;
   }
 
-  // A provider that ignores the offset serves its most recent page again
+  // A provider that ignores the offset serves its most recent page again, which reaches no older message
   if (
-    isDefined(oldestMessageTimestamp) &&
-    Date.parse(newestMessage.timestamp) > Date.parse(oldestMessageTimestamp)
+    isDefined(previousOldestMessage) &&
+    (oldestMessage.id === previousOldestMessage.id ||
+      Date.parse(oldestMessage.timestamp) >
+        Date.parse(previousOldestMessage.timestamp))
   ) {
     return null;
   }
 
   return {
     offset: offset + page.items.length,
-    oldestMessageTimestamp: page.items[page.items.length - 1].timestamp,
+    oldestMessage: { id: oldestMessage.id, timestamp: oldestMessage.timestamp },
   };
 };

@@ -67,7 +67,7 @@ const importChatMessagesPage = async ({
     page,
     cursor,
     offset,
-    oldestMessageTimestamp: payload.oldestMessageTimestamp,
+    oldestMessage: payload.oldestMessage,
   });
 
   console.log(
