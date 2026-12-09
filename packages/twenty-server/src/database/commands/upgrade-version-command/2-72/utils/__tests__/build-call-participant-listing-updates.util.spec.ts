@@ -1,4 +1,5 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { buildCallParticipantListingUpdates } from 'src/database/commands/upgrade-version-command/2-72/utils/build-call-participant-listing-updates.util';
@@ -40,7 +41,9 @@ describe('buildCallParticipantListingUpdates', () => {
     twentyStandardApplicationId: '20202020-2222-4222-8222-222222222222',
   });
 
-  const getStandardField = (universalIdentifier: string): FlatFieldMetadata => {
+  const getStandardFieldOrThrow = (
+    universalIdentifier: string,
+  ): FlatFieldMetadata => {
     const flatFieldMetadata =
       standardFlatFieldMetadataMaps.byUniversalIdentifier[universalIdentifier];
 
@@ -51,7 +54,7 @@ describe('buildCallParticipantListingUpdates', () => {
     return flatFieldMetadata;
   };
 
-  const getStandardCallParticipantObject = (): FlatObjectMetadata => {
+  const getStandardCallParticipantObjectOrThrow = (): FlatObjectMetadata => {
     const flatObjectMetadata =
       standardFlatObjectMetadataMaps.byUniversalIdentifier[
         CALL_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIER
@@ -65,13 +68,13 @@ describe('buildCallParticipantListingUpdates', () => {
   };
 
   const buildFlatMapsCreatedBeforeTheChange = () => {
-    const callParticipantsField = getStandardField(
+    const callParticipantsField = getStandardFieldOrThrow(
       CALL_PARTICIPANTS_FIELD_UNIVERSAL_IDENTIFIER,
     );
-    const personField = getStandardField(
+    const personField = getStandardFieldOrThrow(
       CALL_PARTICIPANT_FIELDS.person.universalIdentifier,
     );
-    const handleField = getStandardField(
+    const handleField = getStandardFieldOrThrow(
       CALL_PARTICIPANT_FIELDS.handle.universalIdentifier,
     );
 
@@ -81,20 +84,20 @@ describe('buildCallParticipantListingUpdates', () => {
         flatEntity: {
           ...callParticipantsField,
           settings: {
-            ...callParticipantsField.settings,
+            relationType: RelationType.ONE_TO_MANY,
             junctionTargetFieldId: personField.id,
           },
           universalSettings: {
-            ...callParticipantsField.universalSettings,
+            relationType: RelationType.ONE_TO_MANY,
             junctionTargetFieldUniversalIdentifier:
               personField.universalIdentifier,
           },
-        } as FlatFieldMetadata,
+        },
       }),
       flatObjectMetadataMaps: replaceFlatEntity({
         flatEntityMaps: standardFlatObjectMetadataMaps,
         flatEntity: {
-          ...getStandardCallParticipantObject(),
+          ...getStandardCallParticipantObjectOrThrow(),
           labelIdentifierFieldMetadataId: handleField.id,
           labelIdentifierFieldMetadataUniversalIdentifier:
             handleField.universalIdentifier,
@@ -122,10 +125,11 @@ describe('buildCallParticipantListingUpdates', () => {
       universalIdentifier: CALL_PARTICIPANTS_FIELD_UNIVERSAL_IDENTIFIER,
     });
     expect(fieldMetadatasToUpdate[0].settings).toEqual(
-      getStandardField(CALL_PARTICIPANTS_FIELD_UNIVERSAL_IDENTIFIER).settings,
+      getStandardFieldOrThrow(CALL_PARTICIPANTS_FIELD_UNIVERSAL_IDENTIFIER)
+        .settings,
     );
     expect(fieldMetadatasToUpdate[0].universalSettings).toEqual(
-      getStandardField(CALL_PARTICIPANTS_FIELD_UNIVERSAL_IDENTIFIER)
+      getStandardFieldOrThrow(CALL_PARTICIPANTS_FIELD_UNIVERSAL_IDENTIFIER)
         .universalSettings,
     );
   });
@@ -138,7 +142,7 @@ describe('buildCallParticipantListingUpdates', () => {
     expect(objectMetadatasToUpdate).toHaveLength(1);
     expect(objectMetadatasToUpdate[0]).toMatchObject({
       universalIdentifier: CALL_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIER,
-      labelIdentifierFieldMetadataId: getStandardField(
+      labelIdentifierFieldMetadataId: getStandardFieldOrThrow(
         CALL_PARTICIPANT_FIELDS.displayName.universalIdentifier,
       ).id,
       labelIdentifierFieldMetadataUniversalIdentifier:
