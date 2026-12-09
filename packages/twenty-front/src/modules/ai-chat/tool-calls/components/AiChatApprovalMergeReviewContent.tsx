@@ -17,9 +17,7 @@ const TAB_FOCUS_RING_OUTSET = 3;
 const SOURCE_TAB_VALUES = ['first', 'second'] as const;
 
 const StyledReview = styled.div`
-  background: ${themeCssVariables.background.primary};
-  border: 1px solid ${themeCssVariables.border.color.light};
-  border-radius: ${themeCssVariables.border.radius.sm};
+  margin: calc(-1 * ${themeCssVariables.spacing[2]});
   min-width: 0;
 `;
 
