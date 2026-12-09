@@ -8,6 +8,7 @@ import { recordIndexIsCompactComponentState } from '@/object-record/record-index
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { RecordList } from '@/object-record/record-list/components/RecordList';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { EngineComponentKey } from '~/generated-metadata/graphql';
@@ -334,6 +335,57 @@ export const PinnedField: Story = {
         1,
       );
     }
+  },
+};
+
+const RESIZABLE_LIST_CONTAINER_TEST_ID = 'resizable-list-container';
+
+export const RefitsFieldsWhenPanelDragEnds: Story = {
+  decorators: [
+    (Story) => (
+      <StyledWideListContainer data-testid={RESIZABLE_LIST_CONTAINER_TEST_ID}>
+        <Story />
+      </StyledWideListContainer>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    setRecordListIsCompact(true);
+
+    const [firstRow] = canvas.getAllByRole('button', { name: 'Open record' });
+
+    await waitFor(() =>
+      expect(firstRow).toHaveTextContent(ROW_ENDING_WITH_OVERFLOW_CHIP),
+    );
+
+    const firstRowTextAtWideWidth = firstRow.textContent;
+    const listContainer = canvas.getByTestId(RESIZABLE_LIST_CONTAINER_TEST_ID);
+
+    jotaiStore.set(isResizablePanelDraggingState.atom, true);
+
+    try {
+      await new Promise(requestAnimationFrame);
+
+      listContainer.style.width = '360px';
+
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+
+      await expect(firstRow.textContent).toBe(firstRowTextAtWideWidth);
+    } finally {
+      jotaiStore.set(isResizablePanelDraggingState.atom, false);
+    }
+
+    await waitFor(() =>
+      expect(firstRow.textContent).not.toBe(firstRowTextAtWideWidth),
+    );
   },
 };
 

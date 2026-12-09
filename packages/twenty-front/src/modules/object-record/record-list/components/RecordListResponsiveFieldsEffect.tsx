@@ -1,4 +1,6 @@
 import { recordListRowWidthComponentState } from '@/object-record/record-list/states/recordListRowWidthComponentState';
+import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useLayoutEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -15,8 +17,12 @@ export const RecordListResponsiveFieldsEffect = ({
     recordListRowWidthComponentState,
   );
 
+  const isResizablePanelDragging = useAtomStateValue(
+    isResizablePanelDraggingState,
+  );
+
   useLayoutEffect(() => {
-    if (!isDefined(containerElement)) {
+    if (!isDefined(containerElement) || isResizablePanelDragging) {
       return;
     }
 
@@ -38,7 +44,7 @@ export const RecordListResponsiveFieldsEffect = ({
     resizeObserver.observe(containerElement);
 
     return () => resizeObserver.disconnect();
-  }, [containerElement, setRecordListRowWidth]);
+  }, [containerElement, isResizablePanelDragging, setRecordListRowWidth]);
 
   return null;
 };
