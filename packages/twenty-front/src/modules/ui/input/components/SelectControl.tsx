@@ -92,15 +92,14 @@ export const StyledControlContainer = styled.div<{
 
 const StyledLeadingContent = styled.div`
   align-items: center;
-  display: flex;
+  display: grid;
   gap: ${themeCssVariables.spacing[1]};
-`;
-
-const StyledLeftComponentSlot = styled.span`
-  align-items: center;
-  display: flex;
-  justify-content: center;
-  min-width: calc(${themeCssVariables.icon.size.md} * 1px);
+  grid-auto-columns: minmax(
+    calc(${themeCssVariables.icon.size.md} * 1px),
+    auto
+  );
+  grid-auto-flow: column;
+  justify-items: center;
 `;
 
 const StyledIconChevronDownWrapper = styled.div<{
@@ -179,11 +178,7 @@ export const SelectControl = ({
               />
             )
           ) : null}
-          {isDefined(selectedOption.LeftComponent) && (
-            <StyledLeftComponentSlot>
-              {selectedOption.LeftComponent}
-            </StyledLeftComponentSlot>
-          )}
+          {selectedOption.LeftComponent}
         </StyledLeadingContent>
       ) : null}
       {renderAsTag && isDefined(selectedOption.color) ? (
