@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { type ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
@@ -11,6 +12,7 @@ import {
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 @Injectable()
@@ -19,6 +21,8 @@ export class ConnectedAccountOAuthService {
     private readonly settingPermissionsService: SettingPermissionsService,
     @InjectRepository(UserWorkspaceEntity)
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
+    @InjectRepository(ConnectedAccountEntity)
+    private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
   ) {}
 
   async verifyUserCanConnectAccount({
@@ -60,5 +64,55 @@ export class ConnectedAccountOAuthService {
         AuthExceptionCode.FORBIDDEN_EXCEPTION,
       );
     }
+  }
+
+  async verifyMailboxIsNotConnectedByAnotherMember({
+    handle,
+    provider,
+    userId,
+    workspaceId,
+  }: {
+    handle: string;
+    provider: ConnectedAccountProvider;
+    userId: string;
+    workspaceId: string;
+  }) {
+    const userWorkspace = await this.userWorkspaceRepository.findOneBy({
+      userId,
+      workspaceId,
+    });
+
+    const connectedAccounts = await this.connectedAccountRepository.find({
+      where: { handle, provider, workspaceId },
+    });
+
+    const isConnectedByCurrentMember = connectedAccounts.some(
+      (connectedAccount) =>
+        connectedAccount.userWorkspaceId === userWorkspace?.id,
+    );
+
+    if (isConnectedByCurrentMember) {
+      return;
+    }
+
+    const connectedAccountOfAnotherMember = connectedAccounts.find(
+      (connectedAccount) => !isDefined(connectedAccount.archivedAt),
+    );
+
+    if (!isDefined(connectedAccountOfAnotherMember)) {
+      return;
+    }
+
+    const ownerUserWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { id: connectedAccountOfAnotherMember.userWorkspaceId },
+      relations: { user: true },
+    });
+
+    const ownerEmail = ownerUserWorkspace?.user.email ?? 'another member';
+
+    throw new AuthException(
+      `${handle} is already connected by ${ownerEmail}. Ask them to reconnect it from Settings > Accounts.`,
+      AuthExceptionCode.FORBIDDEN_EXCEPTION,
+    );
   }
 }

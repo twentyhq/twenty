@@ -9,7 +9,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { Response } from 'express';
-import { ApiPath, SettingsPath } from 'twenty-shared/types';
+import {
+  ApiPath,
+  ConnectedAccountProvider,
+  SettingsPath,
+} from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
@@ -104,6 +108,15 @@ export class GoogleAPIsAuthController {
       });
 
       const handle = emails[0].value.toLowerCase();
+
+      await this.connectedAccountOAuthService.verifyMailboxIsNotConnectedByAnotherMember(
+        {
+          handle,
+          provider: ConnectedAccountProvider.GOOGLE,
+          userId,
+          workspaceId,
+        },
+      );
 
       const connectedAccountId =
         await this.googleAPIsService.refreshGoogleRefreshToken({
