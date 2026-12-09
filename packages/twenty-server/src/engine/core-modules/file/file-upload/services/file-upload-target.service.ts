@@ -31,6 +31,7 @@ export type BatchUploadTargetRequest = {
   fileFolder: FileFolder;
   resourcePath: string;
   size: number;
+  contentSha256?: string;
   settings: FileSettings;
 };
 
@@ -50,6 +51,7 @@ export class FileUploadTargetService {
     resourcePath,
     contentType,
     size,
+    contentSha256,
   }: {
     workspaceId: string;
     fileId: string;
@@ -58,6 +60,7 @@ export class FileUploadTargetService {
     resourcePath: string;
     contentType: string;
     size: number;
+    contentSha256?: string;
   }): Promise<FileUploadTargetDTO> {
     const pendingResourcePath = buildPendingUploadResourcePath({
       fileId,
@@ -93,6 +96,7 @@ export class FileUploadTargetService {
         resourcePath: pendingResourcePath,
         contentType,
         contentLength: size,
+        contentSha256,
         expiresInSeconds,
       });
 
@@ -154,6 +158,7 @@ export class FileUploadTargetService {
             resourcePath: request.resourcePath,
             contentType: DIRECT_UPLOAD_CONTENT_TYPE,
             size: request.size,
+            contentSha256: request.contentSha256,
           });
 
           return { success: true as const, value };

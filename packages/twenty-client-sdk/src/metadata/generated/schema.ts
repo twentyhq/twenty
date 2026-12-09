@@ -5566,7 +5566,9 @@ export interface ApplicationFileUploadErrorGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface ApplicationFileUploadRequestInput {fileFolder: FileFolder,filePath: Scalars['String'],size: Scalars['Int']}
+export interface ApplicationFileUploadRequestInput {fileFolder: FileFolder,filePath: Scalars['String'],
+/** Hex SHA-256 of the content. When set, the upload request must send it base64-encoded in an x-amz-checksum-sha256 header. */
+sha256?: (Scalars['String'] | null),size: Scalars['Int']}
 
 export interface ApplicationFileUploadTargetGenqlSelection{
     contentType?: boolean | number

@@ -23,6 +23,7 @@ type TestContext = {
   applicationUniversalIdentifier: string;
   fileFolder: string;
   filePath: string;
+  sha256?: string;
   failureLevel: FailureLevel;
 };
 
@@ -158,6 +159,16 @@ const FAILING_TEST_CASES: EachTestingContext<TestContext>[] = [
       failureLevel: 'file',
     },
   },
+  {
+    title: 'when the declared sha256 is not a hex SHA-256',
+    context: {
+      applicationUniversalIdentifier: TEST_APP_ID,
+      fileFolder: 'BuiltFrontComponent',
+      filePath: 'component.mjs',
+      sha256: 'not-a-checksum',
+      failureLevel: 'file',
+    },
+  },
 ];
 
 describe('Application file upload reservation should fail', () => {
@@ -188,6 +199,7 @@ describe('Application file upload reservation should fail', () => {
             fileFolder: context.fileFolder,
             filePath: context.filePath,
             size: 'content'.length,
+            sha256: context.sha256,
           },
         ],
         expectToFail: context.failureLevel === 'request',

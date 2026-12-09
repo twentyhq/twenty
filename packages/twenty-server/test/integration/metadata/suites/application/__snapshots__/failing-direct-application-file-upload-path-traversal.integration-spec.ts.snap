@@ -47,3 +47,5 @@ exports[`Application file upload reservation should fail when filePath is a nest
 exports[`Application file upload reservation should fail when filePath is an absolute path 1`] = `"Resource path must be relative, not absolute"`;
 
 exports[`Application file upload reservation should fail when filePath is empty 1`] = `"Resource path must not be empty"`;
+
+exports[`Application file upload reservation should fail when the declared sha256 is not a hex SHA-256 1`] = `"File "component.mjs" declares a sha256 that is not 64 lowercase hexadecimal characters."`;

@@ -466,6 +466,10 @@ describe('app apply', () => {
       ? readGraphqlRequest(request).arguments
       : undefined;
   };
+  const readUploadChecksumHeaders = () =>
+    server.requests
+      .filter((request) => request.method === 'PUT')
+      .map((request) => request.headers['x-amz-checksum-sha256']);
   const readReleasedBuildId = () =>
     readFile(join(appPath, 'released.txt'), 'utf8');
 
@@ -1819,9 +1823,17 @@ describe('app apply', () => {
     expect(readRequestArguments('upload-targets')).toEqual({
       applicationUniversalIdentifier: APPLICATION.universalIdentifier,
       files: [
-        { fileFolder: 'PublicAsset', filePath: 'public/logo.svg', size: 11 },
+        {
+          fileFolder: 'PublicAsset',
+          filePath: 'public/logo.svg',
+          size: 11,
+          sha256: hashContent(FILES[1].content),
+        },
       ],
     });
+    expect(readUploadChecksumHeaders()).toEqual([
+      Buffer.from(hashContent(FILES[1].content), 'hex').toString('base64'),
+    ]);
   });
 
   it('requests no upload when the server stores every file unchanged', async () => {
@@ -1870,7 +1882,7 @@ describe('app apply', () => {
     });
   });
 
-  it('uploads every file when the server cannot list the files it stores', async () => {
+  it('uploads every file without declaring checksums when the server cannot list the files it stores', async () => {
     state.isApplicationFilesQueryUnsupported = true;
 
     const { envelope, exitCode } = await runJson();
@@ -1881,6 +1893,18 @@ describe('app apply', () => {
       byteCount: 40,
       unchangedFileCount: 0,
     });
+    expect(readRequestArguments('upload-targets')).toEqual({
+      applicationUniversalIdentifier: APPLICATION.universalIdentifier,
+      files: [
+        {
+          fileFolder: 'BuiltLogicFunction',
+          filePath: 'logic-functions/hello.mjs',
+          size: 29,
+        },
+        { fileFolder: 'PublicAsset', filePath: 'public/logo.svg', size: 11 },
+      ],
+    });
+    expect(readUploadChecksumHeaders()).toEqual([undefined, undefined]);
   });
 
   it('reports a partial upload and never syncs', async () => {

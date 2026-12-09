@@ -227,6 +227,7 @@ export class S3Driver implements StorageDriver {
 
   async getFileMetadata(params: {
     filePath: string;
+    shouldReadContentSha256?: boolean;
   }): Promise<FileStorageMetadata | null> {
     return this.measureRequest(
       { operation: 'HeadObject', key: params.filePath },
@@ -236,10 +237,19 @@ export class S3Driver implements StorageDriver {
             new HeadObjectCommand({
               Bucket: this.bucketName,
               Key: params.filePath,
+              ChecksumMode: params.shouldReadContentSha256
+                ? 'ENABLED'
+                : undefined,
             }),
           );
 
-          return { size: head.ContentLength ?? 0, checksum: head.ETag };
+          return {
+            size: head.ContentLength ?? 0,
+            checksum: head.ETag,
+            contentSha256: isDefined(head.ChecksumSHA256)
+              ? Buffer.from(head.ChecksumSHA256, 'base64').toString('hex')
+              : undefined,
+          };
         } catch (error) {
           if (error instanceof NotFound) {
             return null;
@@ -576,6 +586,7 @@ export class S3Driver implements StorageDriver {
     filePath: string;
     contentType: string;
     contentLength: number;
+    contentSha256?: string;
     expiresInSeconds?: number;
   }): Promise<string | null> {
     if (!this.presignClient) {
@@ -587,12 +598,17 @@ export class S3Driver implements StorageDriver {
       Key: params.filePath,
       ContentType: params.contentType,
       ContentLength: params.contentLength,
+      ChecksumSHA256: isDefined(params.contentSha256)
+        ? Buffer.from(params.contentSha256, 'hex').toString('base64')
+        : undefined,
     });
 
     // Signed so the client cannot upload a different type or size than declared.
     return getSignedUrl(this.presignClient, command, {
       expiresIn: params.expiresInSeconds ?? 900,
       signableHeaders: new Set(['content-type', 'content-length']),
+      // S3 only checks the body against a checksum sent as a header, a hoisted query parameter is ignored.
+      unhoistableHeaders: new Set(['x-amz-checksum-sha256']),
     });
   }
 

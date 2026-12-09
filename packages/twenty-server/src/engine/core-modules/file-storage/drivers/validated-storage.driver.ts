@@ -49,6 +49,7 @@ export class ValidatedStorageDriver implements StorageDriver {
 
   async getFileMetadata(params: {
     filePath: string;
+    shouldReadContentSha256?: boolean;
   }): Promise<FileStorageMetadata | null> {
     assertStoragePathIsSafe(params.filePath);
 
@@ -130,6 +131,7 @@ export class ValidatedStorageDriver implements StorageDriver {
     filePath: string;
     contentType: string;
     contentLength: number;
+    contentSha256?: string;
     expiresInSeconds?: number;
   }): Promise<string | null> {
     assertStoragePathIsSafe(params.filePath);

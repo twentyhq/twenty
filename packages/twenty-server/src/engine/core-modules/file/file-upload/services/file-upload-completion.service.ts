@@ -91,8 +91,10 @@ export class FileUploadCompletionService {
     };
 
     // Never fall back to the final path: a previous upload's object there would complete an upload that sent nothing.
-    const metadata =
-      await this.fileStorageService.getFileMetadata(pendingLocation);
+    const metadata = await this.fileStorageService.getFileMetadata({
+      ...pendingLocation,
+      shouldReadContentSha256: shouldStoreContentSha256,
+    });
 
     if (!isDefined(metadata)) {
       throw new FileUploadException(
@@ -123,19 +125,12 @@ export class FileUploadCompletionService {
 
     this.assertMimeTypeAllowedForFolder(pendingLocation.fileFolder, mimeType);
 
-    const { size, checksum } = await this.sanitizeUploadedFileIfNeeded({
-      storageLocation: pendingLocation,
-      mimeType,
-      metadata,
-    });
-
-    // Hashed before taking the write lock. Without a storage checksum nothing ties the promoted bytes to the hashed ones.
-    const contentSha256 =
-      shouldStoreContentSha256 && isDefined(checksum)
-        ? await this.fileStorageService.computeContentSha256OrNull(
-            pendingLocation,
-          )
-        : null;
+    const { size, checksum, contentSha256 } =
+      await this.sanitizeUploadedFileIfNeeded({
+        storageLocation: pendingLocation,
+        mimeType,
+        metadata,
+      });
 
     const { affected } = await this.fileStorageService.promotePendingFile({
       workspaceId,
@@ -145,7 +140,8 @@ export class FileUploadCompletionService {
       ifMatchChecksum: checksum,
       size,
       mimeType,
-      contentSha256,
+      // Without a storage checksum nothing ties the promoted bytes to the ones this hash describes.
+      contentSha256: isDefined(checksum) ? (contentSha256 ?? null) : null,
     });
 
     // Losing the row means the cleanup cron reaped it; leak the promoted object rather than risk deleting a later upload.

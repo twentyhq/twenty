@@ -831,6 +831,8 @@ export type ApplicationFileUploadError = {
 export type ApplicationFileUploadRequestInput = {
   fileFolder: FileFolder;
   filePath: Scalars['String']['input'];
+  /** Hex SHA-256 of the content. When set, the upload request must send it base64-encoded in an x-amz-checksum-sha256 header. */
+  sha256?: InputMaybe<Scalars['String']['input']>;
   size: Scalars['Int']['input'];
 };
 

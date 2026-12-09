@@ -775,6 +775,11 @@ type ApplicationFileUploadError {
 input ApplicationFileUploadRequestInput {
   fileFolder: FileFolder!
   filePath: String!
+
+  """
+  Hex SHA-256 of the content. When set, the upload request must send it base64-encoded in an x-amz-checksum-sha256 header.
+  """
+  sha256: String
   size: Int!
 }
 

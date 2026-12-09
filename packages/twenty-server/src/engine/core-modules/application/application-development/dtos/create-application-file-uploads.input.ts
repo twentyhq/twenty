@@ -7,6 +7,7 @@ import {
   IsArray,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -26,6 +27,14 @@ export class ApplicationFileUploadRequestInput {
   @IsInt()
   @Min(1)
   size: number;
+
+  @Field(() => String, {
+    nullable: true,
+    description:
+      'Hex SHA-256 of the content. When set, the upload request must send it base64-encoded in an x-amz-checksum-sha256 header.',
+  })
+  @IsOptional()
+  sha256?: string;
 }
 
 @ArgsType()

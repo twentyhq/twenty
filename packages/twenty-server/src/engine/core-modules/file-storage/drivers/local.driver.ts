@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import {
   createReadStream,
   createWriteStream,
@@ -231,6 +232,7 @@ export class LocalDriver implements StorageDriver {
 
   async getFileMetadata(params: {
     filePath: string;
+    shouldReadContentSha256?: boolean;
   }): Promise<FileStorageMetadata | null> {
     const joinedPath = join(this.options.storagePath, params.filePath);
     let filePath: string;
@@ -246,7 +248,13 @@ export class LocalDriver implements StorageDriver {
     try {
       const stats = await fs.stat(filePath);
 
-      return { size: stats.size, checksum: buildStatChecksum(stats) };
+      return {
+        size: stats.size,
+        checksum: buildStatChecksum(stats),
+        contentSha256: params.shouldReadContentSha256
+          ? await this.computeContentSha256(filePath)
+          : undefined,
+      };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         return null;
@@ -254,6 +262,14 @@ export class LocalDriver implements StorageDriver {
 
       throw error;
     }
+  }
+
+  private async computeContentSha256(filePath: string): Promise<string> {
+    const hash = createHash('sha256');
+
+    await pipeline(createReadStream(filePath), hash);
+
+    return hash.digest('hex');
   }
 
   async downloadFile(params: {

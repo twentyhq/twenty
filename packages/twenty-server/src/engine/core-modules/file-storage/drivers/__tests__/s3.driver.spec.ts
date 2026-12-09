@@ -8,6 +8,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
+import { createHash } from 'crypto';
 import { Readable } from 'stream';
 
 import { isDefined } from 'twenty-shared/utils';
@@ -160,6 +161,35 @@ describe('S3Driver.getFileMetadata', () => {
         responseChecksumValidation: 'WHEN_REQUIRED',
       }),
     );
+  });
+
+  it('should return the SHA-256 S3 stored for the object as hex when asked for it', async () => {
+    const contentSha256 = createHash('sha256').update('content').digest();
+
+    mockS3Send.mockResolvedValue({
+      ContentLength: 7,
+      ETag: '"etag"',
+      ChecksumSHA256: contentSha256.toString('base64'),
+    });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await expect(
+      driver.getFileMetadata({
+        filePath: 'attachments/file.pdf',
+        shouldReadContentSha256: true,
+      }),
+    ).resolves.toEqual({
+      size: 7,
+      checksum: '"etag"',
+      contentSha256: contentSha256.toString('hex'),
+    });
+    expect(mockS3Send.mock.calls[0][0].input).toMatchObject({
+      ChecksumMode: 'ENABLED',
+    });
   });
 });
 
@@ -316,6 +346,7 @@ describe('S3Driver.getPresignedUploadUrl', () => {
       {
         expiresIn: 900,
         signableHeaders: new Set(['content-type', 'content-length']),
+        unhoistableHeaders: new Set(['x-amz-checksum-sha256']),
       },
     );
 
@@ -328,6 +359,28 @@ describe('S3Driver.getPresignedUploadUrl', () => {
       ContentType: 'application/pdf',
       ContentLength: 1024,
     });
+  });
+
+  it('should sign the declared SHA-256 so S3 rejects any other content', async () => {
+    const contentSha256 = createHash('sha256').update('content').digest();
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+      presignEnabled: true,
+    });
+
+    await driver.getPresignedUploadUrl({
+      filePath: 'some/file.pdf',
+      contentType: 'application/pdf',
+      contentLength: 7,
+      contentSha256: contentSha256.toString('hex'),
+    });
+
+    const command = (getSignedUrl as jest.Mock).mock
+      .calls[0][1] as PutObjectCommand;
+
+    expect(command.input.ChecksumSHA256).toBe(contentSha256.toString('base64'));
   });
 });
 

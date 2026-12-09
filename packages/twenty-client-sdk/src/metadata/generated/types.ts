@@ -1703,6 +1703,9 @@ export default {
             "filePath": [
                 4
             ],
+            "sha256": [
+                4
+            ],
             "size": [
                 2
             ],

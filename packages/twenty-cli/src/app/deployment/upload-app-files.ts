@@ -33,6 +33,7 @@ type UploadBatchContext = {
   target: ResolvedTarget;
   signal: AbortSignal;
   progress: AppUploadProgress;
+  shouldDeclareChecksums: boolean;
 };
 
 const createInvalidUploadResponseError = () =>
@@ -138,7 +139,12 @@ const toStoredFileKey = ({
 }) => `${fileFolder}/${path}`;
 
 // Best effort: a server that cannot answer (an older one has no such query) costs the skip, never the upload.
-const findStoredChecksums = async (context: UploadBatchContext) => {
+const findStoredChecksums = async (
+  context: Pick<
+    UploadBatchContext,
+    'target' | 'signal' | 'applicationUniversalIdentifier'
+  >,
+) => {
   try {
     const data = await createMetadataClient({
       target: context.target,
@@ -167,7 +173,7 @@ const findStoredChecksums = async (context: UploadBatchContext) => {
       throw error;
     }
 
-    return new Map<string, string | null>();
+    return undefined;
   }
 };
 
@@ -186,7 +192,12 @@ const requestUploadTargets = async ({
     createApplicationFileUploads: {
       __args: {
         applicationUniversalIdentifier: context.applicationUniversalIdentifier,
-        files: artifacts.map(toUploadRequest),
+        files: artifacts.map((artifact) => ({
+          ...toUploadRequest(artifact),
+          ...(context.shouldDeclareChecksums
+            ? { sha256: artifact.sha256 }
+            : {}),
+        })),
       },
       targets: {
         fileId: true,
@@ -269,6 +280,9 @@ const sendUploadedBytes = async ({
           target: context.target,
           uploadUrl: uploadTarget.uploadUrl,
           contentType: uploadTarget.contentType,
+          contentSha256: context.shouldDeclareChecksums
+            ? artifact.sha256
+            : undefined,
           bytes,
           signal: context.signal,
         });
@@ -380,21 +394,27 @@ export const uploadAppFiles = async ({
     await readSnapshotFile({ snapshotDirectory, artifact });
   }
 
+  const storedChecksums = await findStoredChecksums({
+    applicationUniversalIdentifier: build.application.universalIdentifier,
+    target,
+    signal,
+  });
   const context: UploadBatchContext = {
     applicationUniversalIdentifier: build.application.universalIdentifier,
     snapshotDirectory,
     target,
     signal,
     progress,
+    // An older server knows neither the lookup nor the sha256 field of an upload request.
+    shouldDeclareChecksums: isDefined(storedChecksums),
   };
   const artifactByPath = new Map(
     build.files.map((artifact) => [artifact.path, artifact]),
   );
   const failures: UploadFailure[] = [];
-  const storedChecksums = await findStoredChecksums(context);
   const filesToUpload = build.files.filter(
     (artifact) =>
-      storedChecksums.get(
+      storedChecksums?.get(
         toStoredFileKey({
           fileFolder: toUploadRequest(artifact).fileFolder,
           path: artifact.path,
