@@ -6,6 +6,7 @@ import {
   isWorkspaceAccentColor,
 } from 'twenty-shared/workspace';
 import { Dropdown } from 'twenty-ui/components/navigation';
+import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { type ThemeColor, themeCssVariables } from 'twenty-ui/theme';
 
@@ -55,10 +56,10 @@ export const WorkspaceAccentColorSelect = () => {
       <Dropdown.Trigger
         render={<StyledTrigger />}
         nativeButton={false}
-        aria-label={t`Accent color`}
         onFocus={handleTriggerFocus}
         onBlur={handleTriggerBlur}
       >
+        <VisuallyHidden>{t`Accent color`}</VisuallyHidden>
         <SelectControl
           selectSizeVariant="small"
           isFocused={isTriggerFocused}
@@ -73,7 +74,7 @@ export const WorkspaceAccentColorSelect = () => {
           }}
         />
       </Dropdown.Trigger>
-      <DropdownContent align="end">
+      <DropdownContent align="end" aria-label={t`Accent color`}>
         <ThemeColorPickerMenu
           colorNames={WORKSPACE_ACCENT_COLORS}
           selectedColor={accentColor}

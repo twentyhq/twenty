@@ -5,7 +5,13 @@ const RING_WIDTH = 1;
 const BLADE_TWIST_DEGREES = 42;
 const BLADE_CURVE_REACH = 0.62;
 
-const getPointOnCircle = (angleInDegrees: number, radius: number) => {
+const getPointOnCircle = ({
+  angleInDegrees,
+  radius,
+}: {
+  angleInDegrees: number;
+  radius: number;
+}) => {
   const angleInRadians = (angleInDegrees * Math.PI) / 180;
   const center = PINWHEEL_SIZE / 2;
   const round = (value: number) => Math.round(value * 100) / 100;
@@ -25,18 +31,24 @@ export const getPinwheelSegments = ({ count }: { count: number }) => {
   return Array.from({ length: count }, (_, index) => {
     const startAngle = -90 + (index * 360) / count;
     const endAngle = -90 + ((index + 1) * 360) / count;
-    const bladeStart = getPointOnCircle(startAngle, radius);
-    const bladeEnd = getPointOnCircle(endAngle, radius);
-    const startCurve = getPointOnCircle(
-      startAngle - BLADE_TWIST_DEGREES,
-      curveRadius,
-    );
-    const endCurve = getPointOnCircle(
-      endAngle - BLADE_TWIST_DEGREES,
-      curveRadius,
-    );
-    const ringStart = getPointOnCircle(startAngle, ringRadius);
-    const ringEnd = getPointOnCircle(endAngle, ringRadius);
+    const bladeStart = getPointOnCircle({ angleInDegrees: startAngle, radius });
+    const bladeEnd = getPointOnCircle({ angleInDegrees: endAngle, radius });
+    const startCurve = getPointOnCircle({
+      angleInDegrees: startAngle - BLADE_TWIST_DEGREES,
+      radius: curveRadius,
+    });
+    const endCurve = getPointOnCircle({
+      angleInDegrees: endAngle - BLADE_TWIST_DEGREES,
+      radius: curveRadius,
+    });
+    const ringStart = getPointOnCircle({
+      angleInDegrees: startAngle,
+      radius: ringRadius,
+    });
+    const ringEnd = getPointOnCircle({
+      angleInDegrees: endAngle,
+      radius: ringRadius,
+    });
 
     return {
       bladePath: doNotTranslate(
