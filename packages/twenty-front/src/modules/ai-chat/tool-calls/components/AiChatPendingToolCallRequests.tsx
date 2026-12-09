@@ -89,7 +89,7 @@ export const AiChatPendingToolCallRequests = () => {
   const batchHint = isLastRequestOfQueuedBatch
     ? t`Approved requests run once this one is answered`
     : t`Nothing runs until every request is answered`;
-  const pager = hasSeveralRequests ? (
+  const pager = hasSeveralRequests && (
     <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
       <CountPager
         aria-label={t`Requests`}
@@ -101,7 +101,7 @@ export const AiChatPendingToolCallRequests = () => {
         nextLabel={t`Next request`}
       />
     </Tooltip>
-  ) : null;
+  );
 
   return (
     <StyledRequests>

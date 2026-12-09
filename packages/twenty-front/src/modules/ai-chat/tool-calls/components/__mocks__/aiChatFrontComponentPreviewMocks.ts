@@ -87,6 +87,12 @@ const RUNTIME_ERROR_SOURCES: Record<string, string> = {
   'report-failure': RUNTIME_ERROR_SOURCE,
 };
 
+const PREVIEW_SOURCES: Record<string, string> = {
+  ...RUNTIME_ERROR_SOURCES,
+  companies: COMPANY_PREVIEW_SOURCE,
+  metric: METRIC_PREVIEW_SOURCE,
+};
+
 export const frontComponentPreviewReports: unknown[] = [];
 
 export const getFrontComponentPreviewMock = (draftId = 'current') => ({
@@ -96,12 +102,7 @@ export const getFrontComponentPreviewMock = (draftId = 'current') => ({
       : PageLayoutType.DASHBOARD,
   isCurrent: draftId !== 'superseded',
   publishedComponentId: draftId === 'saved' ? 'saved-component' : undefined,
-  componentSource:
-    draftId === 'companies'
-      ? COMPANY_PREVIEW_SOURCE
-      : draftId === 'metric'
-        ? METRIC_PREVIEW_SOURCE
-        : (RUNTIME_ERROR_SOURCES[draftId] ?? COMPONENT_SOURCE),
+  componentSource: PREVIEW_SOURCES[draftId] ?? COMPONENT_SOURCE,
   applicationId: 'storybook-app',
   sharedDependenciesChecksum: 'storybook-checksum',
   mockQueryResult:
