@@ -1,8 +1,10 @@
+import { ToolCategory } from 'twenty-shared/ai';
 import { VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION } from 'twenty-shared/constants';
 
 import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
 
 export const VALIDATION_RULE_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
+  registryToolCategories: [ToolCategory.METADATA],
   registryToolNames: [
     'get_object_metadata',
     'get_field_metadata',

@@ -45,6 +45,7 @@ import { RunAgentAttachmentService } from 'src/engine/metadata-modules/ai/ai-age
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
 import { type AgentRunToolsetOverride } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-toolset-override.type';
+import { type AgentRunUsageOperationType } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-usage-operation-type.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { type AgentToolLoadingStrategy } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-tool-loading-strategy.type';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
@@ -82,6 +83,7 @@ type AgentRunTurnInput = {
   executionContext: AgentRunExecutionContext;
   toolLoadingStrategy?: AgentToolLoadingStrategy;
   toolsetOverride?: AgentRunToolsetOverride;
+  usageOperationType?: AgentRunUsageOperationType;
   abortSignal?: AbortSignal;
 };
 
@@ -101,6 +103,15 @@ const buildStructuredOutput = (schema: AgentResponseSchema) =>
   Output.object({
     schema: jsonSchema(buildStrictAgentResponseSchema(schema)),
   });
+
+const WEB_SEARCH_OPERATION_TYPE_BY_USAGE_OPERATION_TYPE: Record<
+  AgentRunUsageOperationType,
+  UsageOperationType
+> = {
+  [UsageOperationType.AI_CHAT_TOKEN]: UsageOperationType.WEB_SEARCH,
+  [UsageOperationType.AI_WORKFLOW_TOKEN]:
+    UsageOperationType.AI_WORKFLOW_WEB_SEARCH,
+};
 
 const buildSpenders = ({
   persona,
@@ -135,6 +146,7 @@ export class AgentRunTurnService {
     pausingTools = {},
     canAskHumans = false,
     toolsetOverride,
+    usageOperationType = UsageOperationType.AI_WORKFLOW_TOKEN,
     abortSignal,
   }: AgentRunTurnInput): Promise<StartedAgentRunTurn> {
     if (!isNonEmptyArray(messages) && !isNonEmptyArray(priorMessages)) {
@@ -170,7 +182,7 @@ export class AgentRunTurnService {
 
     await this.aiBillingService.assertAiExecutionAllowed({
       workspaceId,
-      operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
+      operationType: usageOperationType,
       spenders,
     });
 
@@ -257,8 +269,9 @@ export class AgentRunTurnService {
       abortSignal,
       billing: {
         workspaceId,
-        operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
-        webSearchOperationType: UsageOperationType.AI_WORKFLOW_WEB_SEARCH,
+        operationType: usageOperationType,
+        webSearchOperationType:
+          WEB_SEARCH_OPERATION_TYPE_BY_USAGE_OPERATION_TYPE[usageOperationType],
         spenders,
       },
       telemetry: {
@@ -306,6 +319,7 @@ export class AgentRunTurnService {
     responseFormat,
     workspaceId,
     executionContext,
+    usageOperationType = UsageOperationType.AI_WORKFLOW_TOKEN,
     abortSignal,
   }: Pick<
     AgentRunTurnInput,
@@ -313,6 +327,7 @@ export class AgentRunTurnService {
     | 'responseFormat'
     | 'workspaceId'
     | 'executionContext'
+    | 'usageOperationType'
     | 'abortSignal'
   > & {
     started: StartedAgentRunTurn;
@@ -385,7 +400,7 @@ export class AgentRunTurnService {
           modelId: registeredModel.modelId,
           billingInput: { usage: structuredResult.usage },
           workspaceId,
-          operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
+          operationType: usageOperationType,
           spenders,
         });
 
@@ -560,6 +575,7 @@ export class AgentRunTurnService {
       return {
         type: 'allowlisted',
         toolContext,
+        toolCategories: toolsetOverride.registryToolCategories,
         toolNames: toolsetOverride.registryToolNames,
       };
     }

@@ -60,6 +60,7 @@ export type AgentRegistryAccess =
   | {
       type: 'allowlisted';
       toolContext: ToolContext;
+      toolCategories: readonly ToolCategory[];
       toolNames: readonly string[];
     }
   | { type: 'none' };
@@ -256,6 +257,7 @@ export class AgentToolsetService {
           directTools: await this.toolRegistry.getToolsByName(
             [...registryAccess.toolNames],
             toolContext,
+            { categories: [...registryAccess.toolCategories] },
           ),
           metaTools: {},
           toolCatalog: [],

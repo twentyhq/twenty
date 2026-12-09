@@ -8,7 +8,7 @@ const settingsFormAiEditableFieldSchema = z.object({
   isNullable: z.boolean(),
   options: z
     .array(z.object({ value: z.string(), label: z.string() }))
-    .max(500)
+    .max(2000)
     .optional(),
 });
 
