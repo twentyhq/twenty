@@ -23,7 +23,7 @@ import {
   useFloating,
 } from '@floating-ui/react';
 import { styled } from '@linaria/react';
-import { useId, useRef, useState } from 'react';
+import { type ReactElement, useId, useRef, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { Key } from 'ts-key-enum';
 import { isDefined } from 'twenty-shared/utils';
@@ -74,6 +74,7 @@ type FormDateFieldInputProps = {
   onChange: (value: string | null) => void;
   placeholder?: string;
   VariablePicker?: VariablePickerComponent;
+  rightElement?: ReactElement;
   readonly?: boolean;
   variant?: FormFieldInputVariant;
 };
@@ -83,6 +84,7 @@ export const FormDateFieldInput = ({
   defaultValue,
   onChange,
   VariablePicker,
+  rightElement,
   readonly,
   variant = 'default',
 }: FormDateFieldInputProps) => {
@@ -271,7 +273,10 @@ export const FormDateFieldInput = ({
             ref={refs.setReference}
             formFieldInputInstanceId={instanceId}
             enableGlobalEscapeHotkeysConflictingWithKeyboard={false}
-            hasRightElement={isDefined(VariablePicker) && !readonly}
+            hasRightElement={
+              !readonly &&
+              (isDefined(rightElement) || isDefined(VariablePicker))
+            }
             variant={variant}
           >
             {draftValue.type === 'static' ? (
@@ -319,12 +324,14 @@ export const FormDateFieldInput = ({
             </div>
           </FloatingPortal>
         ) : null}
-        {VariablePicker && !readonly ? (
-          <VariablePicker
-            instanceId={instanceId}
-            onVariableSelect={handleVariableTagInsert}
-          />
-        ) : null}
+        {!readonly &&
+          (rightElement ??
+            (VariablePicker && (
+              <VariablePicker
+                instanceId={instanceId}
+                onVariableSelect={handleVariableTagInsert}
+              />
+            )))}
       </FormFieldInputRowContainer>
     </FormFieldInputContainer>
   );

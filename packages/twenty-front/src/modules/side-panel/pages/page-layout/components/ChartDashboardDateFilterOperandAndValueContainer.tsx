@@ -1,3 +1,4 @@
+import { AdvancedFilterSidePanelValueFormInput } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelValueFormInput';
 import {
   AdvancedFilterContext,
   type RootFilterOperandAndValueContainerComponent,
@@ -5,9 +6,8 @@ import {
 import { configurableViewFilterOperands } from '@/object-record/object-filter-dropdown/utils/configurableViewFilterOperands';
 import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRemoveRecordFilter';
 import { ChartDashboardDateFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker';
-import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { styled } from '@linaria/react';
-import { createContext, type ReactNode, useContext } from 'react';
+import { useContext } from 'react';
 import { RecordFilterOperand } from 'twenty-shared/types';
 import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -30,16 +30,11 @@ const SINGLE_VALUE_DATE_OPERANDS = [
   RecordFilterOperand.IS_AFTER,
 ];
 
-const ChartDashboardDateFilterPickerContext = createContext<ReactNode>(null);
-
-const ChartDashboardDateFilterVariablePicker: VariablePickerComponent = () =>
-  useContext(ChartDashboardDateFilterPickerContext);
-
 export const ChartDashboardDateFilterOperandAndValueContainer: RootFilterOperandAndValueContainerComponent =
   ({ recordFilter, operandSelect, valueInput }) => {
-    const advancedFilterContext = useContext(AdvancedFilterContext);
+    const { objectMetadataItem } = useContext(AdvancedFilterContext);
     const { removeRecordFilter } = useRemoveRecordFilter();
-    const field = advancedFilterContext.objectMetadataItem.fields.find(
+    const field = objectMetadataItem.fields.find(
       ({ id }) => id === recordFilter.fieldMetadataId,
     );
 
@@ -76,16 +71,10 @@ export const ChartDashboardDateFilterOperandAndValueContainer: RootFilterOperand
       return (
         <>
           {operandSelect}
-          <AdvancedFilterContext.Provider
-            value={{
-              ...advancedFilterContext,
-              VariablePicker: ChartDashboardDateFilterVariablePicker,
-            }}
-          >
-            <ChartDashboardDateFilterPickerContext.Provider value={picker}>
-              {valueInput}
-            </ChartDashboardDateFilterPickerContext.Provider>
-          </AdvancedFilterContext.Provider>
+          <AdvancedFilterSidePanelValueFormInput
+            recordFilterId={recordFilter.id}
+            dateInputRightElement={picker}
+          />
         </>
       );
     }

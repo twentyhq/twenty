@@ -63,6 +63,7 @@ import { isFieldRichText } from '@/object-record/record-field/ui/types/guards/is
 import { isFieldSelect } from '@/object-record/record-field/ui/types/guards/isFieldSelect';
 import { isFieldText } from '@/object-record/record-field/ui/types/guards/isFieldText';
 import { isFieldUuid } from '@/object-record/record-field/ui/types/guards/isFieldUuid';
+import { type ReactElement } from 'react';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { type JsonValue } from 'type-fest';
 
@@ -72,6 +73,7 @@ type FormFieldInputProps = {
   onChange: (value: JsonValue) => void;
   onClear?: () => void;
   VariablePicker?: VariablePickerComponent;
+  dateInputRightElement?: ReactElement;
   readonly?: boolean;
   placeholder?: string;
   subFieldPlaceholders?: FormFieldInputSubFieldPlaceholders;
@@ -87,6 +89,7 @@ export const FormFieldInput = ({
   onChange,
   onClear,
   VariablePicker,
+  dateInputRightElement,
   readonly,
   placeholder,
   subFieldPlaceholders,
@@ -197,6 +200,7 @@ export const FormFieldInput = ({
       defaultValue={defaultValue as string | undefined}
       onChange={onChange}
       VariablePicker={VariablePicker}
+      rightElement={dateInputRightElement}
       readonly={readonly}
       placeholder={placeholder}
     />
@@ -206,6 +210,7 @@ export const FormFieldInput = ({
       defaultValue={defaultValue as string | undefined}
       onChange={onChange}
       VariablePicker={VariablePicker}
+      rightElement={dateInputRightElement}
       readonly={readonly}
       timeZone={timeZone}
     />
