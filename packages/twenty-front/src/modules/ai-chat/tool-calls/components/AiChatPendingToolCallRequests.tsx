@@ -112,29 +112,32 @@ export const AiChatPendingToolCallRequests = () => {
 
   return (
     <StyledRequests>
-      <AiChatToolCallRequestPagerContext.Provider value={pager}>
-        {toolCallRequests.map((toolCallRequest, index) => (
-          <div key={toolCallRequest.toolCallId} hidden={index !== currentIndex}>
-            <ApprovalCardPagerProvider
-              pager={index === currentIndex ? pager : null}
-            >
-              {toolCallRequest.status === 'pending' ? (
-                <AiChatAskCard
-                  pendingToolCall={toolCallRequest.pendingToolCall}
-                  isActive={index === currentIndex}
-                />
-              ) : (
-                <ApprovalCard contentVariant="plain">
-                  <AiChatPausingToolStatusRenderer
-                    toolPart={toolCallRequest.toolPart}
-                    isStreaming={false}
+      {toolCallRequests.map((toolCallRequest, index) => {
+        const isCurrentRequest = index === currentIndex;
+        const requestPager = isCurrentRequest ? pager : null;
+
+        return (
+          <div key={toolCallRequest.toolCallId} hidden={!isCurrentRequest}>
+            <AiChatToolCallRequestPagerContext.Provider value={requestPager}>
+              <ApprovalCardPagerProvider pager={requestPager}>
+                {toolCallRequest.status === 'pending' ? (
+                  <AiChatAskCard
+                    pendingToolCall={toolCallRequest.pendingToolCall}
+                    isActive={isCurrentRequest}
                   />
-                </ApprovalCard>
-              )}
-            </ApprovalCardPagerProvider>
+                ) : (
+                  <ApprovalCard contentVariant="plain">
+                    <AiChatPausingToolStatusRenderer
+                      toolPart={toolCallRequest.toolPart}
+                      isStreaming={false}
+                    />
+                  </ApprovalCard>
+                )}
+              </ApprovalCardPagerProvider>
+            </AiChatToolCallRequestPagerContext.Provider>
           </div>
-        ))}
-      </AiChatToolCallRequestPagerContext.Provider>
+        );
+      })}
     </StyledRequests>
   );
 };

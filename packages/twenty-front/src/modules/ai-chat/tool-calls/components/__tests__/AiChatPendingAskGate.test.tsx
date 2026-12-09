@@ -87,21 +87,34 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck', () => ({
   ),
 }));
 jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
+  const { useContext } = jest.requireActual('react');
   const { ApprovalCard } = jest.requireActual('twenty-ui/components/feedback');
+  const { AiChatToolCallRequestPagerContext } = jest.requireActual(
+    '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestPagerContext',
+  );
 
   return {
     AiChatToolCallApprovalCard: ({
       proposal,
     }: {
       proposal: ProposedToolCall;
-    }) => (
-      <ApprovalCard contentVariant="plain">
-        <div role="group" aria-label="Tool call approval">
-          {proposal.summary}
-          <textarea aria-label="Email body" />
-        </div>
-      </ApprovalCard>
-    ),
+    }) => {
+      const appCardPager = useContext(AiChatToolCallRequestPagerContext);
+
+      return (
+        <ApprovalCard contentVariant="plain">
+          <div role="group" aria-label="Tool call approval">
+            {proposal.summary}
+            <textarea aria-label="Email body" />
+          </div>
+          {appCardPager !== null && (
+            <div role="status" aria-label="App card pager">
+              {appCardPager.positionText}
+            </div>
+          )}
+        </ApprovalCard>
+      );
+    },
   };
 });
 
@@ -312,6 +325,31 @@ describe('AiChatPendingAskGate', () => {
       screen.queryByRole('group', { name: 'Tool call approval' }),
     ).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
+  });
+
+  it('gives the pager to the app card of the shown request only', async () => {
+    mockPendingToolCalls([
+      EMAIL_APPROVAL,
+      { ...EMAIL_APPROVAL, toolCallId: 'call-6' },
+    ]);
+
+    renderGate();
+
+    expect(
+      screen.getAllByRole('status', { name: 'App card pager', hidden: true }),
+    ).toHaveLength(1);
+    expect(
+      screen.getByRole('status', { name: 'App card pager' }),
+    ).toHaveTextContent('1/2');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
+
+    expect(
+      screen.getAllByRole('status', { name: 'App card pager', hidden: true }),
+    ).toHaveLength(1);
+    expect(
+      screen.getByRole('status', { name: 'App card pager' }),
+    ).toHaveTextContent('2/2');
   });
 
   it('says nothing runs until every request of a batch is answered', async () => {
