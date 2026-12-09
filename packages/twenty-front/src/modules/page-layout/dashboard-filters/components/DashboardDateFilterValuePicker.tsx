@@ -1,4 +1,4 @@
-import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
 import { useSetDashboardDateFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardDateFilterValue';
 import { shouldDashboardDateFilterUseTime } from '@/page-layout/dashboard-filters/utils/shouldDashboardDateFilterUseTime';
@@ -27,7 +27,9 @@ export const DashboardDateFilterValuePicker = ({
   operand,
 }: DashboardDateFilterValuePickerProps) => {
   const { userTimezone } = useUserTimezone();
-  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
   const { setDashboardDateFilterValue } = useSetDashboardDateFilterValue();
 
   const value = dateFilter.defaultValue?.value;
@@ -62,7 +64,7 @@ export const DashboardDateFilterValuePicker = ({
     shouldDashboardDateFilterUseTime({
       operand,
       dateFilter,
-      objectMetadataItems,
+      fieldMetadataItemByIdMap,
     })
   ) {
     return (

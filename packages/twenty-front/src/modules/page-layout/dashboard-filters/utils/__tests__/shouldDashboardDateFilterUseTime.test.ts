@@ -2,14 +2,10 @@ import { shouldDashboardDateFilterUseTime } from '@/page-layout/dashboard-filter
 import { FieldMetadataType } from 'twenty-shared/types';
 import { ViewFilterOperand } from '~/generated-metadata/graphql';
 
-const objectMetadataItems = [
-  {
-    fields: [
-      { id: 'close-date', type: FieldMetadataType.DATE },
-      { id: 'created-at', type: FieldMetadataType.DATE_TIME },
-    ],
-  },
-];
+const fieldMetadataItemByIdMap = new Map([
+  ['close-date', { type: FieldMetadataType.DATE }],
+  ['created-at', { type: FieldMetadataType.DATE_TIME }],
+]);
 const closeDateBinding = {
   id: 'close-date-binding',
   pageLayoutWidgetId: 'pipeline-chart',
@@ -30,7 +26,7 @@ describe('shouldDashboardDateFilterUseTime', () => {
           bindings: [closeDateBinding, createdAtBinding],
           defaultValue: null,
         },
-        objectMetadataItems,
+        fieldMetadataItemByIdMap,
       }),
     ).toBe(true);
   });
@@ -46,7 +42,7 @@ describe('shouldDashboardDateFilterUseTime', () => {
             value: '2026-12-30T18:30:00Z',
           },
         },
-        objectMetadataItems,
+        fieldMetadataItemByIdMap,
       }),
     ).toBe(true);
   });
@@ -62,7 +58,7 @@ describe('shouldDashboardDateFilterUseTime', () => {
             value: '2026-12-31',
           },
         },
-        objectMetadataItems,
+        fieldMetadataItemByIdMap,
       }),
     ).toBe(false);
   });
@@ -72,7 +68,7 @@ describe('shouldDashboardDateFilterUseTime', () => {
       shouldDashboardDateFilterUseTime({
         operand: ViewFilterOperand.IS,
         dateFilter: { bindings: [createdAtBinding], defaultValue: null },
-        objectMetadataItems,
+        fieldMetadataItemByIdMap,
       }),
     ).toBe(false);
   });

@@ -9,11 +9,11 @@ import {
 export const shouldDashboardDateFilterUseTime = ({
   operand,
   dateFilter,
-  objectMetadataItems,
+  fieldMetadataItemByIdMap,
 }: {
   operand: ViewFilterOperand;
   dateFilter: Pick<PageLayoutFilter, 'bindings' | 'defaultValue'>;
-  objectMetadataItems: { fields: Pick<FieldMetadataItem, 'id' | 'type'>[] }[];
+  fieldMetadataItemByIdMap: Map<string, Pick<FieldMetadataItem, 'type'>>;
 }) => {
   if (
     operand !== ViewFilterOperand.IS_AFTER &&
@@ -22,14 +22,10 @@ export const shouldDashboardDateFilterUseTime = ({
     return false;
   }
 
-  const isBoundToDateTimeField = objectMetadataItems.some(({ fields }) =>
-    fields.some(
-      ({ id, type }) =>
-        type === FieldMetadataType.DATE_TIME &&
-        dateFilter.bindings.some(
-          ({ fieldMetadataId }) => fieldMetadataId === id,
-        ),
-    ),
+  const isBoundToDateTimeField = dateFilter.bindings.some(
+    ({ fieldMetadataId }) =>
+      fieldMetadataItemByIdMap.get(fieldMetadataId)?.type ===
+      FieldMetadataType.DATE_TIME,
   );
 
   return (
