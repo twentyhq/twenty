@@ -123,7 +123,7 @@ describe('getDefaultFunctionInputFromInputSchema', () => {
 
     const [functionInput] = getFunctionInputFromInputSchema(inputSchema);
 
-    expect(Object.keys(functionInput as object)).toEqual([
+    expect(Object.keys(functionInput ?? {})).toEqual([
       'connectedAccountId',
       'recipientProfileUrl',
       'note',

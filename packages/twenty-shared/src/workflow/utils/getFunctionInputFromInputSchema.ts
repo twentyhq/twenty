@@ -28,8 +28,8 @@ export const getFunctionInputFromInputSchema = (
             ([, property], [, otherProperty]) =>
               (property.position ?? 0) - (otherProperty.position ?? 0),
           )
-          .forEach(([key, val]) => {
-            result[key] = getFunctionInputFromInputSchema([val])[0];
+          .forEach(([key, property]) => {
+            result[key] = getFunctionInputFromInputSchema([property])[0];
           });
       }
       return result;
