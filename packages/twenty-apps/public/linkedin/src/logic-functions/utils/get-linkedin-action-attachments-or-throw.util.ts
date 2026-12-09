@@ -18,7 +18,10 @@ const isLinkedinActionAttachment = (
 export const getLinkedinActionAttachmentsOrThrow = (
   attachments: unknown,
 ): SendAppMessageAttachment[] => {
-  if (!isDefined(attachments) || attachments === '') {
+  if (
+    !isDefined(attachments) ||
+    (isString(attachments) && !isNonEmptyString(attachments))
+  ) {
     return [];
   }
 
