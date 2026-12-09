@@ -92,6 +92,7 @@ export const SettingsFormAiPanel = ({
   const isFolded = isExpanded && isRunning;
 
   const shouldShowReply =
+    !isRunning &&
     isDefined(reply) &&
     (isNonEmptyString(reply.text) ||
       isNonEmptyArray(reply.fieldUpdates) ||
