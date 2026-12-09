@@ -5,6 +5,7 @@ import { PinnedCommandMenuItemsInlineMeasurements } from '@/command-menu-item/di
 import { PINNED_COMMAND_MENU_ITEMS_GAP } from '@/command-menu-item/display/constants/PinnedCommandMenuItemsGap';
 import { usePinnedCommandMenuItemsInlineLayout } from '@/command-menu-item/display/hooks/usePinnedCommandMenuItemsInlineLayout';
 import { getLabelledPinnedCommandMenuItemId } from '@/command-menu-item/display/utils/getLabelledPinnedCommandMenuItemId';
+import { getPinnedCommandMenuItemsLayoutKey } from '@/command-menu-item/display/utils/getPinnedCommandMenuItemsLayoutKey';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { NodeDimension } from '@/ui/utilities/dimensions/components/NodeDimension';
 import { styled } from '@linaria/react';
@@ -92,9 +93,10 @@ export const PinnedCommandMenuItemButtons = ({
     onCommandMenuItemDimensionChange,
   } = usePinnedCommandMenuItemsInlineLayout({
     pinnedCommandMenuItems,
-    layoutKey: isSidePanelFooter
-      ? 'side-panel-footer'
-      : `page-header-${pane?.panePosition ?? 'first'}`,
+    layoutKey: getPinnedCommandMenuItemsLayoutKey({
+      isSidePanelFooter,
+      panePosition: pane?.panePosition,
+    }),
     containerWidth,
   });
 
