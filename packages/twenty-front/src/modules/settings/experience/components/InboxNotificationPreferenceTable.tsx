@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import {
+  INBOX_ATTENTION_LEVEL,
   INBOX_PREFERENCE_KEYS,
   type InboxAttentionLevel,
   type InboxEffectivePreferences,
@@ -19,11 +20,11 @@ import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 
-const BADGE_LEVELS = [
-  'RED',
-  'GRAY',
-  'NONE',
-] as const satisfies readonly InboxAttentionLevel[];
+const BADGE_LEVELS: InboxAttentionLevel[] = [
+  INBOX_ATTENTION_LEVEL.RED,
+  INBOX_ATTENTION_LEVEL.GRAY,
+  INBOX_ATTENTION_LEVEL.NONE,
+];
 
 const GRID_AUTO_COLUMNS = 'minmax(0, 1fr) 200px 48px';
 
