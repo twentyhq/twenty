@@ -28,7 +28,7 @@ const ComposerHarness = ({
         isExpanded
         isRunning={isRunning}
         isFollowUp={isFollowUp}
-        examplePrompt="e.g. Every company needs a name"
+        examplePrompt="Every company needs a name"
         isFolded={false}
         unseenReplyPreview={null}
         onTextChange={setText}
@@ -95,7 +95,7 @@ describe('SettingsFormAiComposer', () => {
 
     expect(getField()).toHaveAttribute(
       'placeholder',
-      'e.g. Every company needs a name',
+      'Every company needs a name',
     );
   });
 

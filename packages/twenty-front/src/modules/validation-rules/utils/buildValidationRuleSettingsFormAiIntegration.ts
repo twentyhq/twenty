@@ -43,7 +43,7 @@ export const buildValidationRuleSettingsFormAiIntegration = ({
 
   return {
     formType: SettingsFormAiFormType.VALIDATION_RULE,
-    examplePrompt: t`e.g. Every ${objectLabel} needs a name`,
+    examplePrompt: t`Every ${objectLabel} needs a name`,
     editableFields: [
       { name: 'name', label: t`Name`, type: 'TEXT', isNullable: false },
       {

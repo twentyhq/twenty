@@ -18,6 +18,7 @@ export const SettingsFormAiStopButton = ({
       shape="round"
       size="sm"
       aria-label={t`Stop response`}
+      tooltip={t`Stop`}
       aria-busy
       onClick={onStop}
     >

@@ -37,7 +37,7 @@ const buildIntegration = ({
   onUpdate?: jest.Mock;
 }): SettingsFormAiIntegration => ({
   formType: SettingsFormAiFormType.VALIDATION_RULE,
-  examplePrompt: 'e.g. Every company needs a name',
+  examplePrompt: 'Every company needs a name',
   editableFields: [
     { name: 'expression', label: 'Condition', type: 'TEXT', isNullable: false },
     { name: 'message', label: 'Message', type: 'TEXT', isNullable: false },

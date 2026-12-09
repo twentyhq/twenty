@@ -72,6 +72,7 @@ export const SettingsFormAiHeader = ({
         <LightIconButton
           size="sm"
           aria-label={t`Minimize`}
+          tooltip={t`Minimize`}
           onClick={onMinimize}
         >
           <IconMinus />
