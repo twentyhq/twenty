@@ -64,5 +64,6 @@ export const generateFindToolInputSchema = ({
     },
     required: ['select'],
     definitions,
+    isStrict: true,
   });
 };

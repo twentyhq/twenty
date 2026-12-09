@@ -684,6 +684,22 @@ describe('MCP tool execution (integration)', () => {
       expect(toIds(result)).toEqual([linkedPersonId]);
     });
 
+    it('should refuse a field condition passed beside filter instead of inside it', async () => {
+      const result = await callMcpTool('execute_tool', {
+        toolName: TOOL_NAMES.findPeople,
+        arguments: {
+          select: ['id'],
+          company: { name: { ilike: `%${companyName}%` } },
+        },
+      });
+
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.content?.[0]?.text ?? '{}')).toMatchObject({
+        success: false,
+        error: expect.stringContaining('unknown argument(s) company'),
+      });
+    });
+
     it('should filter people by a field of their company with find_records', async () => {
       const payload = parseToolPayload<DatabaseToolPayload<FoundRecords>>(
         await callMcpTool('find_records', {

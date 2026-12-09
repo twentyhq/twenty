@@ -195,6 +195,7 @@ describe('createGenericRecordTools', () => {
       ToolCategory.DATABASE_CRUD,
     );
 
+    expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledTimes(1);
     expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledWith(
       expect.objectContaining({ outputOptions }),
     );
@@ -228,6 +229,7 @@ describe('createGenericRecordTools', () => {
         },
       });
 
+      expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledTimes(1);
       expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledWith(
         expect.objectContaining({
           args: {

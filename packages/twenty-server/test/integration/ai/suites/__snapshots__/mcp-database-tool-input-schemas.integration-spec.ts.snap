@@ -121,6 +121,7 @@ exports[`MCP database tool input schemas should list the input schemas of the no
 
 exports[`MCP database tool input schemas should list the input schemas of the note database tools: find_many_notes 1`] = `
 {
+  "additionalProperties": false,
   "properties": {
     "filter": {
       "$ref": "RecordFilter",
@@ -1517,6 +1518,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 
 exports[`MCP database tool input schemas should list the input schemas of the pet database tools: find_many_pets 1`] = `
 {
+  "additionalProperties": false,
   "properties": {
     "filter": {
       "$ref": "RecordFilter",
@@ -5402,6 +5404,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
 
 exports[`MCP database tool input schemas should list the input schemas of the survey_result database tools: find_many_survey_results 1`] = `
 {
+  "additionalProperties": false,
   "properties": {
     "filter": {
       "$ref": "RecordFilter",

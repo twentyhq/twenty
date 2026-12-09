@@ -631,23 +631,23 @@ export class McpProtocolService {
       toolContext,
     );
     const executionRef = catalogEntry?.executionRef;
+    const genericRecordToolName =
+      executionRef?.kind === 'database_crud'
+        ? GENERIC_RECORD_TOOL_NAME_BY_OPERATION[executionRef.operation]
+        : undefined;
 
-    if (executionRef?.kind === 'database_crud') {
-      const genericRecordToolName =
-        GENERIC_RECORD_TOOL_NAME_BY_OPERATION[executionRef.operation];
-
-      if (
-        isDefined(genericRecordToolName) &&
-        isDefined(toolSet[genericRecordToolName])
-      ) {
-        return {
-          toolName: genericRecordToolName,
-          toolArguments: {
-            ...toolArguments,
-            objectName: executionRef.objectNameSingular,
-          },
-        };
-      }
+    if (
+      executionRef?.kind === 'database_crud' &&
+      isDefined(genericRecordToolName) &&
+      isDefined(toolSet[genericRecordToolName])
+    ) {
+      return {
+        toolName: genericRecordToolName,
+        toolArguments: {
+          ...toolArguments,
+          objectName: executionRef.objectNameSingular,
+        },
+      };
     }
 
     const toolMeta = await this.mcpAppService.buildToolMeta({
