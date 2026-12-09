@@ -1,4 +1,5 @@
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
+import { isOnChannelInboxViewComponentSelector } from '@/ai-chat/threads/states/selectors/isOnChannelInboxViewComponentSelector';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
@@ -120,10 +121,14 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const inboxSelectedChannelView = useAtomStateValue(
     inboxSelectedChannelViewSelector,
   );
+  const isOnChannelInboxView = useAtomComponentSelectorValue(
+    isOnChannelInboxViewComponentSelector,
+  );
   const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
     {
       threadIds: inboxStatusThreadIds,
+      isInChannelView: isOnChannelInboxView,
       // Every menu on the inbox page, the open chat's included, files the
       // chats of the channel on screen for the channel
       channelId: isInboxPath(location.pathname)

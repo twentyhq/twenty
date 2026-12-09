@@ -7,6 +7,7 @@ import { RecordListDragDropProvider } from '@/object-record/record-list/componen
 import { RecordListFieldTooltip } from '@/object-record/record-list/components/RecordListFieldTooltip';
 import { RecordListRecordGroupsBody } from '@/object-record/record-list/components/RecordListRecordGroupsBody';
 import { RecordListResponsiveFieldsEffect } from '@/object-record/record-list/components/RecordListResponsiveFieldsEffect';
+import { RecordListSelectAllHotkeyEffect } from '@/object-record/record-list/components/RecordListSelectAllHotkeyEffect';
 import { RecordListSSESubscribeEffect } from '@/object-record/record-list/components/RecordListSSESubscribeEffect';
 import { RECORD_LIST_ROW_DND_TYPE } from '@/object-record/record-list/constants/RecordListRowDndType';
 import { RecordListComponentInstanceContext } from '@/object-record/record-list/states/contexts/RecordListComponentInstanceContext';
@@ -44,6 +45,7 @@ export const RecordList = () => {
     <StyledContainer ref={setContainerElement}>
       <RecordListResponsiveFieldsEffect containerElement={containerElement} />
       <RecordSelectionEscapeHotkeyEffect />
+      <RecordListSelectAllHotkeyEffect />
       <RecordListSSESubscribeEffect />
       <RecordIndexRemoveSortingModal />
       <RecordGroupTabsPortalProvider>

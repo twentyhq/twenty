@@ -1,6 +1,13 @@
 import { useExecuteAiChatThreadStatusAction } from '@/ai-chat/threads/hooks/useExecuteAiChatThreadStatusAction';
+import { isOnChannelInboxViewComponentSelector } from '@/ai-chat/threads/states/selectors/isOnChannelInboxViewComponentSelector';
 import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-command/components/HeadlessEngineCommandWrapperEffect';
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
+import { useLazyFetchAllRecords } from '@/object-record/hooks/useLazyFetchAllRecords';
+import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
+import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { type AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 type InboxThreadInboxCommandProps = {
@@ -10,17 +17,52 @@ type InboxThreadInboxCommandProps = {
 export const InboxThreadInboxCommand = ({
   action,
 }: InboxThreadInboxCommandProps) => {
-  const { selectedRecords } = useHeadlessCommandContextApi();
+  const {
+    contextStoreInstanceId,
+    selectedRecords,
+    targetedRecordsRule,
+    graphqlFilter,
+    recordIndexId,
+  } = useHeadlessCommandContextApi();
+
+  const isInChannel = useAtomComponentSelectorValue(
+    isOnChannelInboxViewComponentSelector,
+    contextStoreInstanceId,
+  );
+
   const { executeAiChatThreadStatusAction } =
     useExecuteAiChatThreadStatusAction();
 
-  const handleExecute = () =>
+  const { resetRecordSelection } = useResetRecordSelection(
+    recordIndexId ?? PLACEHOLDER_RECORD_INDEX_ID,
+  );
+
+  const { fetchAllRecords: fetchAllThreadsMatchingView } =
+    useLazyFetchAllRecords({
+      objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+      filter: graphqlFilter ?? undefined,
+      limit: QUERY_MAX_RECORDS,
+      recordGqlFields: { id: true },
+      fetchPolicy: 'network-only',
+    });
+
+  const getTargetedThreadIds = async () => {
+    if (targetedRecordsRule.mode === 'selection') {
+      return selectedRecords.map(({ id }) => id);
+    }
+
+    const threadsMatchingView = await fetchAllThreadsMatchingView();
+
+    resetRecordSelection();
+
+    return threadsMatchingView.map(({ id }) => id);
+  };
+
+  const handleExecute = async () =>
     executeAiChatThreadStatusAction({
-      threadIds: selectedRecords.map(({ id }) => id),
+      threadIds: await getTargetedThreadIds(),
       action,
-      isInChannel: selectedRecords.every(
-        (record) => record.inboxStatus?.isChannelCopy ?? false,
-      ),
+      isInChannel,
     });
 
   return <HeadlessEngineCommandWrapperEffect execute={handleExecute} />;

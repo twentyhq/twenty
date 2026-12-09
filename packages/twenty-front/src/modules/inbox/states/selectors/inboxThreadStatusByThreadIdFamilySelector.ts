@@ -13,6 +13,7 @@ import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 type InboxThreadInboxStatusByThreadIdFamilyKey = {
   threadIds: string[];
   channelId?: string | null;
+  isInChannelView?: boolean;
 };
 
 const CHANNEL_STATUS_SCOPES: Record<
@@ -31,7 +32,11 @@ export const inboxThreadStatusByThreadIdFamilySelector =
   >({
     key: 'inboxThreadStatusByThreadIdFamilySelector',
     get:
-      ({ threadIds, channelId }: InboxThreadInboxStatusByThreadIdFamilyKey) =>
+      ({
+        threadIds,
+        channelId,
+        isInChannelView = false,
+      }: InboxThreadInboxStatusByThreadIdFamilyKey) =>
       ({ get }) =>
         Object.fromEntries(
           threadIds.map((threadId) => {
@@ -41,7 +46,11 @@ export const inboxThreadStatusByThreadIdFamilySelector =
             );
             const thread = get(aiChatThreadRecordFamilySelector, threadId);
 
-            if (!isDefined(channelId) || thread?.channelId !== channelId) {
+            const isChannelCopy = isInChannelView
+              ? isDefined(thread?.channelId)
+              : isDefined(channelId) && thread?.channelId === channelId;
+
+            if (!isDefined(thread) || !isChannelCopy) {
               return [threadId, inboxStatus];
             }
 
