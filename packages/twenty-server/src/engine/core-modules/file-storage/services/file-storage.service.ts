@@ -529,7 +529,13 @@ export class FileStorageService {
           storedContentSha256ByPath.get(filePath) === contentSha256 &&
           driver
             .checkFileExists({ filePath: onStorageFilePath })
-            .catch(() => false),
+            .catch((error: unknown) => {
+              this.logger.warn(
+                `Could not check that "${filePath}" is still in storage, requesting its upload: ${error}`,
+              );
+
+              return false;
+            }),
       ),
     );
   }
