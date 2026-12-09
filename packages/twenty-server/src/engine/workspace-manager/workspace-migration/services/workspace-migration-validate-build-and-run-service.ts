@@ -84,6 +84,7 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   providedIdByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
+  cascadeDeletionParentByUniversalIdentifier: Record<string, string>;
   dryRun?: boolean;
   shouldDeferActions?: boolean;
   workspaceCustomApplicationUniversalIdentifier: string;
@@ -446,6 +447,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         providedIdByUniversalIdentifierByMetadataName:
           idByUniversalIdentifierByMetadataName,
         authContext,
+        cascadeDeletionParentByUniversalIdentifier,
         dryRun,
         shouldDeferActions,
         flatApplicationMaps,
@@ -471,6 +473,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     excludedViewReferenceUniversalIdentifiers,
     providedIdByUniversalIdentifierByMetadataName,
     authContext,
+    cascadeDeletionParentByUniversalIdentifier,
     dryRun,
     shouldDeferActions,
     flatApplicationMaps,
@@ -525,6 +528,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         isMarketplaceApplication,
         excludedViewReferenceUniversalIdentifiers,
         authContext,
+        cascadeDeletionParentByUniversalIdentifier,
       },
       fromToAllFlatEntityMaps,
       workspaceId,

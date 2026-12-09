@@ -8,8 +8,12 @@ import { getIsFirstTabPinned } from '@/page-layout/utils/getIsFirstTabPinned';
 import { getTabsByDisplayMode } from '@/page-layout/utils/getTabsByDisplayMode';
 import { getTabsRenderableForTargetObject } from '@/page-layout/utils/getTabsRenderableForTargetObject';
 import { getTabsWithVisibleWidgets } from '@/page-layout/utils/getTabsWithVisibleWidgets';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
 
@@ -17,6 +21,8 @@ export const usePageLayoutRenderableTabs = () => {
   const isMobile = useIsMobile();
   const { targetRecordIdentifier } = useLayoutRenderingContext();
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
+  const pane = useContext(PaneContext);
+  const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -56,6 +62,7 @@ export const usePageLayoutRenderableTabs = () => {
     pageLayoutType: currentPageLayout.type,
     isMobile,
     isInSidePanel,
+    isInSplitView: isDefined(pane) && isSplitViewOpen,
     isFirstTabPinned: getIsFirstTabPinned(currentPageLayout),
   });
 

@@ -39,5 +39,9 @@ export const startLinkedinHistoryImport = async ({
     delayMs,
   });
 
+  console.log(
+    `[linkedin] history run ${state.runId}: started for connection ${connectedAccountId} (policy ${state.importPolicy}, planning in ${delayMs ?? 0}ms)`,
+  );
+
   return state;
 };

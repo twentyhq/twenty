@@ -40,12 +40,12 @@ export class UpdateViewSortTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewSortInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewSort',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const sort = await this.viewSortService.updateOne({
@@ -56,6 +56,7 @@ export class UpdateViewSortTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {
