@@ -11525,6 +11525,9 @@ export default {
             "isFirstTabPinned": [
                 1
             ],
+            "isFullWidth": [
+                1
+            ],
             "isSystemSideEffect": [
                 1
             ],
