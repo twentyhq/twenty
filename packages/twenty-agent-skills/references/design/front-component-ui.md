@@ -108,8 +108,7 @@ What was found on real app screens, as it was found. Not rules yet: the list gro
 
 ### Layout
 
-- The page's column is centered, with empty space on both sides.
-- The app sets a `max-width` on the page.
+- The page is centered, at a width the app invents (640 px).
 - The app gives the page a fixed width in pixels.
 - With no width at all, fields stretch across the whole screen.
 - The app invents a grid with hard-coded column widths.
@@ -119,7 +118,7 @@ What was found on real app screens, as it was found. Not rules yet: the list gro
 
 - A `Select` is rebuilt from its parts in the app.
 - An image upload is assembled from `Text`, `Avatar` and `Button`, while `ImageInput` exists.
-- A country is picked with a `Select` and an emoji flag, while `CountrySelect` exists.
+- The country field is a select rebuilt in the app, while Twenty UI has a component made for it (`CountrySelect`).
 - A multiple select is built in the app: Twenty UI has none.
 - A field is labelled with a `Text`, not a `Field.Label`.
 - `Field.Root` carries a `style` from the app.
