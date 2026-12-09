@@ -33,15 +33,20 @@ const setMetadataSharingEnabled = (value: boolean) =>
     expectToFail: false,
   });
 
-const pinAsMember = (input: {
+const pinAsMember = ({
+  expectToFail,
+  ...input
+}: {
   type: NavigationMenuItemType;
   viewId?: string;
   agentId?: string;
   workflowId?: string;
+  expectToFail: boolean;
 }) =>
   createNavigationMenuItem({
     input: { ...input, userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY },
     gqlFields: 'id',
+    expectToFail,
     token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
   });
 
@@ -112,6 +117,7 @@ describe('navigation menu item creation on a private target (integration)', () =
         pinAsMember({
           type: NavigationMenuItemType.VIEW,
           viewId: privateViewId,
+          expectToFail: true,
         }),
     },
     {
@@ -120,6 +126,7 @@ describe('navigation menu item creation on a private target (integration)', () =
         pinAsMember({
           type: NavigationMenuItemType.AGENT,
           agentId: privateAgentId,
+          expectToFail: true,
         }),
     },
     {
@@ -128,6 +135,7 @@ describe('navigation menu item creation on a private target (integration)', () =
         pinAsMember({
           type: NavigationMenuItemType.WORKFLOW,
           workflowId: privateWorkflowId,
+          expectToFail: true,
         }),
     },
   ])(
@@ -150,6 +158,7 @@ describe('navigation menu item creation on a private target (integration)', () =
     const { data, errors } = await pinAsMember({
       type: NavigationMenuItemType.WORKFLOW,
       workflowId: privateWorkflowId,
+      expectToFail: false,
     });
 
     expect(errors).toBeUndefined();
