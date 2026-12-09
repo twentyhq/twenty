@@ -9,13 +9,11 @@ import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-a
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type MetadataIdsByMetadataName } from 'src/engine/core-modules/metadata-share/types/metadata-share-maps.type';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { type FlatMetadataShare } from 'src/engine/core-modules/metadata-share/types/flat-metadata-share.type';
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
-import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
-import { type UniversalIdentifiersSharedWithCallerByMetadataName } from 'src/engine/permissions/metadata-share/types/universal-identifiers-shared-with-caller-by-metadata-name.type';
+import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { findFlatMetadataSharesForUserWorkspace } from 'src/engine/permissions/metadata-share/utils/find-flat-metadata-shares-for-user-workspace.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -38,17 +36,16 @@ export class MetadataShareReachService {
   }): Promise<{ visible: TPrivatableEntity[]; hidden: TPrivatableEntity[] }> {
     const authContext = workspaceAuthContextStorage.getStore();
 
-    const metadataIdsByMetadataNameSharedWithCaller =
-      await this.findMetadataIdsByMetadataNameSharedWithCaller({
-        workspaceId,
-        authContext,
-      });
+    const flatMetadataSharesOfCaller =
+      await this.findFlatMetadataSharesOfCaller({ workspaceId, authContext });
 
     const metadataIdsSharedWithCaller = new Set(
-      metadataIdsByMetadataNameSharedWithCaller.flatMap(
-        (metadataIdsByMetadataName) =>
-          metadataIdsByMetadataName[metadataName] ?? [],
-      ),
+      flatMetadataSharesOfCaller
+        .filter(
+          (flatMetadataShare) =>
+            flatMetadataShare.metadataName === metadataName,
+        )
+        .map(({ metadataId }) => metadataId),
     );
 
     const visible: TPrivatableEntity[] = [];
@@ -68,67 +65,13 @@ export class MetadataShareReachService {
     return { visible, hidden };
   }
 
-  async findUniversalIdentifiersSharedWithCaller({
-    workspaceId,
-    authContext,
-    allFlatEntityMaps,
-  }: {
-    workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
-    allFlatEntityMaps: Partial<AllFlatEntityMaps>;
-  }): Promise<UniversalIdentifiersSharedWithCallerByMetadataName> {
-    const universalIdentifiersSharedWithCallerByMetadataName: UniversalIdentifiersSharedWithCallerByMetadataName =
-      {};
-
-    const hasShareableFlatEntityMaps = Object.values(
-      ShareableMetadataName,
-    ).some((metadataName) =>
-      isDefined(allFlatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)]),
-    );
-
-    if (!hasShareableFlatEntityMaps) {
-      return universalIdentifiersSharedWithCallerByMetadataName;
-    }
-
-    const metadataIdsByMetadataNameSharedWithCaller =
-      await this.findMetadataIdsByMetadataNameSharedWithCaller({
-        workspaceId,
-        authContext,
-      });
-
-    for (const metadataName of Object.values(ShareableMetadataName)) {
-      const flatEntityMaps =
-        allFlatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)];
-
-      if (!isDefined(flatEntityMaps)) {
-        continue;
-      }
-
-      universalIdentifiersSharedWithCallerByMetadataName[metadataName] =
-        new Set(
-          metadataIdsByMetadataNameSharedWithCaller
-            .flatMap(
-              (metadataIdsByMetadataName) =>
-                metadataIdsByMetadataName[metadataName] ?? [],
-            )
-            .map(
-              (metadataId) =>
-                flatEntityMaps.universalIdentifierById[metadataId],
-            )
-            .filter(isDefined),
-        );
-    }
-
-    return universalIdentifiersSharedWithCallerByMetadataName;
-  }
-
-  private async findMetadataIdsByMetadataNameSharedWithCaller({
+  private async findFlatMetadataSharesOfCaller({
     workspaceId,
     authContext,
   }: {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
-  }): Promise<MetadataIdsByMetadataName[]> {
+  }): Promise<FlatMetadataShare[]> {
     if (
       !isDefined(authContext) ||
       !isUserAuthContext(authContext) ||
@@ -140,20 +83,16 @@ export class MetadataShareReachService {
       return [];
     }
 
-    const { metadataShareMaps, userWorkspaceRoleMap } =
+    const { flatMetadataShareMaps, userWorkspaceRoleMap } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'metadataShareMaps',
+        'flatMetadataShareMaps',
         'userWorkspaceRoleMap',
       ]);
 
-    return [
-      metadataShareMaps.metadataIdsByUserWorkspaceIdAndMetadataName[
-        authContext.userWorkspaceId
-      ],
-      ...(userWorkspaceRoleMap[authContext.userWorkspaceId] ?? []).map(
-        (roleId) =>
-          metadataShareMaps.metadataIdsByRoleIdAndMetadataName[roleId],
-      ),
-    ].filter(isDefined);
+    return findFlatMetadataSharesForUserWorkspace({
+      userWorkspaceId: authContext.userWorkspaceId,
+      flatMetadataShareMaps,
+      userWorkspaceRoleMap,
+    });
   }
 }
