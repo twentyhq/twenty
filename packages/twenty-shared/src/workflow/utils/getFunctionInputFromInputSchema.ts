@@ -11,7 +11,7 @@ export const getFunctionInputFromInputSchema = (
       return null;
     }
 
-    if (param.type === 'records') {
+    if (param.type === 'records' || param.type === 'files') {
       return [];
     }
 

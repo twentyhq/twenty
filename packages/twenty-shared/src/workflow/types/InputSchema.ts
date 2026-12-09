@@ -3,10 +3,13 @@ import { type LeafType, type NodeType } from '@/workflow';
 
 export type RecordSchemaType = 'record' | 'records';
 
+export type FilesSchemaType = 'files';
+
 export type InputSchemaPropertyType =
   | LeafType
   | NodeType
   | RecordSchemaType
+  | FilesSchemaType
   | FieldMetadataType;
 
 export type InputSchemaProperty = {

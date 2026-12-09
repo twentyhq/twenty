@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
+import { FileFolder } from 'twenty-shared/types';
 import { isDefined, resolveInput } from 'twenty-shared/utils';
+import { type WorkflowActionFile } from 'twenty-shared/workflow';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
+import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { getUserFromAuthContext } from 'src/modules/workflow/workflow-executor/utils/get-user-from-auth-context.util';
@@ -18,6 +22,14 @@ import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executo
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { isWorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/guards/is-workflow-logic-function-action.guard';
 import { WorkflowLogicFunctionActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-input.type';
+import { resolveLogicFunctionFilesInputs } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/utils/resolve-logic-function-files-inputs.util';
+import { resolveEmailFiles } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/utils/resolve-email-files.util';
+
+const LOGIC_FUNCTION_FILE_INPUT_FOLDERS = [
+  FileFolder.Workflow,
+  FileFolder.FilesField,
+  FileFolder.EmailAttachment,
+];
 
 @Injectable()
 export class LogicFunctionWorkflowAction implements WorkflowAction {
@@ -25,6 +37,8 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly fileService: FileService,
+    private readonly fileUrlService: FileUrlService,
   ) {}
 
   async execute({
@@ -90,10 +104,19 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       },
     );
 
+    const payload = await resolveLogicFunctionFilesInputs({
+      input: workflowActionInput.logicFunctionInput,
+      properties:
+        logicFunction.workflowActionTriggerSettings.inputSchema?.[0]
+          ?.properties,
+      resolveFiles: (files) =>
+        this.resolveWorkflowActionFiles({ files, workspaceId }),
+    });
+
     const result = await this.logicFunctionExecutorService.execute({
       logicFunctionId: workflowActionInput.logicFunctionId,
       workspaceId,
-      payload: workflowActionInput.logicFunctionInput,
+      payload,
       ...getUserFromAuthContext(authContext),
     });
 
@@ -102,5 +125,46 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     }
 
     return { result: result.data || {} };
+  }
+
+  private async resolveWorkflowActionFiles({
+    files,
+    workspaceId,
+  }: {
+    files: unknown;
+    workspaceId: string;
+  }): Promise<WorkflowActionFile[]> {
+    return Promise.all(
+      resolveEmailFiles(files, {}).map(async ({ id, name }) => {
+        const file = await this.fileService.getFileById({
+          fileId: id,
+          workspaceId,
+          allowedFileFolders: LOGIC_FUNCTION_FILE_INPUT_FOLDERS,
+        });
+
+        const fileFolder = LOGIC_FUNCTION_FILE_INPUT_FOLDERS.find(
+          (allowedFileFolder) => file?.path.startsWith(`${allowedFileFolder}/`),
+        );
+
+        if (!isDefined(file) || !isDefined(fileFolder)) {
+          throw new WorkflowStepExecutorException(
+            `File not found: ${name} (${id})`,
+            WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+          );
+        }
+
+        return {
+          id,
+          name,
+          mimeType: file.mimeType,
+          size: file.size,
+          url: await this.fileUrlService.signFileByIdUrl({
+            fileId: id,
+            workspaceId,
+            fileFolder,
+          }),
+        };
+      }),
+    );
   }
 }
