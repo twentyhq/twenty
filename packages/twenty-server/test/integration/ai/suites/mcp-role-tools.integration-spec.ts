@@ -17,6 +17,8 @@ const ROLE_TOOL_NAMES = [
   'delete_role',
   'assign_role_to_workspace_member',
   'upsert_object_permissions',
+  'upsert_field_permissions',
+  'upsert_permission_flags',
   'upsert_row_level_permission_rules',
 ];
 
