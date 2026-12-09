@@ -7,7 +7,7 @@ import {
 } from 'src/engine/metadata-modules/skill/skill.exception';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 
-export const computeStandardSkillContentByUniversalIdentifier = ({
+export const computeStandardSkillContentByUniversalIdentifierOrThrow = ({
   universalIdentifiers,
   existingSkill,
 }: {
