@@ -9,6 +9,7 @@ import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvata
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
 import { THINKING_STEPS_THINKING_LABEL_KEY } from '@/ai-chat/thinking-steps/constants/ThinkingStepsThinkingLabelKey';
+import { SettingsFormAiStopButton } from '@/settings-form-ai/components/SettingsFormAiStopButton';
 
 const StyledHeader = styled.div`
   align-items: center;
@@ -31,11 +32,13 @@ const StyledIdentity = styled.div`
 type SettingsFormAiHeaderProps = {
   isRunning: boolean;
   onMinimize: () => void;
+  onStop: () => void;
 };
 
 export const SettingsFormAiHeader = ({
   isRunning,
   onMinimize,
+  onStop,
 }: SettingsFormAiHeaderProps) => {
   const { t } = useLingui();
   const { displayName } = useAiChatAssistantProfile();
@@ -63,9 +66,17 @@ export const SettingsFormAiHeader = ({
           />
         )}
       </StyledIdentity>
-      <LightIconButton size="sm" aria-label={t`Minimize`} onClick={onMinimize}>
-        <IconMinus />
-      </LightIconButton>
+      {isRunning ? (
+        <SettingsFormAiStopButton onStop={onStop} />
+      ) : (
+        <LightIconButton
+          size="sm"
+          aria-label={t`Minimize`}
+          onClick={onMinimize}
+        >
+          <IconMinus />
+        </LightIconButton>
+      )}
     </StyledHeader>
   );
 };

@@ -63,8 +63,12 @@ const StyledReveal = styled(motion.div)`
   overflow: hidden;
 `;
 
-const StyledConversation = styled.div`
-  border-bottom: 1px solid ${themeCssVariables.border.color.medium};
+const StyledConversation = styled.div<{ hasDivider: boolean }>`
+  border-bottom: 1px solid
+    ${({ hasDivider }) =>
+      hasDivider ? themeCssVariables.border.color.medium : 'transparent'};
+  transition: border-color
+    calc(${themeCssVariables.animation.duration.normal} * 1s);
 `;
 
 type SettingsFormAiPanelProps = {
@@ -84,6 +88,8 @@ export const SettingsFormAiPanel = ({
   const isExpanded =
     !isMinimized &&
     (hasFocusWithin || isNonEmptyString(draft.trim()) || isRunning);
+
+  const isFolded = isExpanded && isRunning;
 
   const shouldShowReply =
     isDefined(reply) &&
@@ -145,10 +151,11 @@ export const SettingsFormAiPanel = ({
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
               >
-                <StyledConversation>
+                <StyledConversation hasDivider={!isFolded}>
                   <SettingsFormAiHeader
                     isRunning={isRunning}
                     onMinimize={minimize}
+                    onStop={stopRun}
                   />
                   <AnimatePresence initial={false}>
                     {shouldShowReply && (
@@ -173,7 +180,7 @@ export const SettingsFormAiPanel = ({
             isFollowUp={shouldShowReply}
             examplePrompt={integration.examplePrompt}
             onTextChange={setDraft}
-            runningPrompt={runningPrompt}
+            isFolded={isFolded}
             onSend={send}
             onStop={stopRun}
           />
