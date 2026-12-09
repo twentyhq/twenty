@@ -38,8 +38,8 @@ const StyledChangedDot = styled.span`
   background: ${themeCssVariables.color.blue};
   border-radius: ${themeCssVariables.border.radius.rounded};
   flex-shrink: 0;
-  height: 6px;
-  width: 6px;
+  height: ${themeCssVariables.spacing[1.5]};
+  width: ${themeCssVariables.spacing[1.5]};
 `;
 
 type InboxNotificationPreferenceTableProps = {
