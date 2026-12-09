@@ -35,12 +35,12 @@ export class DeleteViewSortTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteViewSortInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewSort',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const sort = await this.viewSortService.deleteOne({

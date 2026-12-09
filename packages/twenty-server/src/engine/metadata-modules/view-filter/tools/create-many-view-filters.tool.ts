@@ -39,7 +39,7 @@ export class CreateManyViewFiltersTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof createManyViewFiltersInputSchema
   >): Promise<ToolOutput> {
@@ -47,7 +47,7 @@ export class CreateManyViewFiltersTool extends BaseTool<
       input.filters.map(({ viewId }) =>
         this.viewAccessService.findModifiableViewOrThrow({
           viewId,
-          accessContext: { workspaceId, userWorkspaceId, authContext },
+          authContext,
         }),
       ),
     );
