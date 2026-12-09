@@ -54,14 +54,10 @@ const StyledRow = styled.div`
   padding: ${themeCssVariables.spacing['1.5']} 0;
 `;
 
-const StyledColorSampleContainer = styled.span`
+const StyledColorButtonContainer = styled.span`
   align-items: center;
-  cursor: pointer;
   display: flex;
-  margin-bottom: ${themeCssVariables.spacing[1]};
-  margin-left: 14px;
-  margin-right: 14px;
-  margin-top: ${themeCssVariables.spacing[1]};
+  margin: 0 ${themeCssVariables.spacing[2]};
 `;
 
 const StyledOptionInputContainer = styled.div`
@@ -150,14 +146,16 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
         </Collapsible.Panel>
       </Collapsible.Root>
       <DropdownRoot dropdownId={SELECT_COLOR_DROPDOWN_ID} type="picker">
-        <Dropdown.Trigger
-          render={<StyledColorSampleContainer />}
-          nativeButton={false}
-          aria-label={t`Color`}
-          disabled={isInactive}
-        >
-          <ColorSample colorName={option.color} />
-        </Dropdown.Trigger>
+        <StyledColorButtonContainer>
+          <Dropdown.Trigger
+            render={
+              <LightIconButton aria-label={t`Color`}>
+                <ColorSample colorName={option.color} />
+              </LightIconButton>
+            }
+            disabled={isInactive}
+          />
+        </StyledColorButtonContainer>
         <DropdownContent align="start">
           <ThemeColorPickerMenu
             selectedColor={option.color}
