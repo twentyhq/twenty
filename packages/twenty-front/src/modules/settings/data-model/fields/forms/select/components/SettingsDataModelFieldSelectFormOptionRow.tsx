@@ -6,6 +6,7 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { SettingsDataModelFieldSelectFormOptionDescriptionInput } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionDescriptionInput';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
+import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isFieldMetadataOptionActive } from 'twenty-shared/utils';
@@ -54,10 +55,15 @@ const StyledRow = styled.div`
   padding: ${themeCssVariables.spacing['1.5']} 0;
 `;
 
-const StyledColorButtonContainer = styled.span`
-  align-items: center;
-  display: flex;
+const colorButtonClassName = css`
   margin: 0 ${themeCssVariables.spacing[2]};
+`;
+
+const StyledColorSample = styled(ColorSample)`
+  && {
+    height: calc(${themeCssVariables.icon.size.md} * 1px);
+    width: calc(${themeCssVariables.icon.size.md} * 1px);
+  }
 `;
 
 const StyledOptionInputContainer = styled.div`
@@ -146,16 +152,17 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
         </Collapsible.Panel>
       </Collapsible.Root>
       <DropdownRoot dropdownId={SELECT_COLOR_DROPDOWN_ID} type="picker">
-        <StyledColorButtonContainer>
-          <Dropdown.Trigger
-            render={
-              <LightIconButton size="md" aria-label={t`Color`}>
-                <ColorSample colorName={option.color} />
-              </LightIconButton>
-            }
-            disabled={isInactive}
-          />
-        </StyledColorButtonContainer>
+        <Dropdown.Trigger
+          render={
+            <LightIconButton
+              className={colorButtonClassName}
+              aria-label={t`Color`}
+            >
+              <StyledColorSample colorName={option.color} />
+            </LightIconButton>
+          }
+          disabled={isInactive}
+        />
         <DropdownContent align="start">
           <ThemeColorPickerMenu
             selectedColor={option.color}

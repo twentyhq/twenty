@@ -2,8 +2,8 @@
   box-sizing: border-box;
   display: block;
   flex-shrink: 0;
-  width: calc(var(--tw-icon-button-icon-size, var(--t-icon-size-sm)) * 1px);
-  height: calc(var(--tw-icon-button-icon-size, var(--t-icon-size-sm)) * 1px);
+  width: calc(var(--t-icon-size-sm) * 1px);
+  height: calc(var(--t-icon-size-sm) * 1px);
   border: 1px solid var(--color-sample-border-color);
   border-radius: 50%;
   corner-shape: round;
