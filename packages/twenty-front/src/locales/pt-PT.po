@@ -4208,6 +4208,7 @@ msgstr "e"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "E"
@@ -4889,12 +4890,12 @@ msgstr "Pergunte à IA"
 #. js-lingui-id: hwRbaA
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
-msgstr ""
+msgstr "Peça à IA para preencher este formulário"
 
 #. js-lingui-id: xoJvpa
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form..."
-msgstr ""
+msgstr "Peça à IA para preencher este formulário..."
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -10161,6 +10162,11 @@ msgstr "Data e hora"
 msgid "Date field"
 msgstr "Campo de data"
 
+#. js-lingui-id: SkfL05
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Date field: {fieldLabel}"
+msgstr "Campo de data: {fieldLabel}"
+
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
@@ -11236,6 +11242,11 @@ msgstr "Desativado"
 #: src/modules/side-panel/pages/compose-email/components/SidePanelComposeEmailPage.tsx
 msgid "Discard"
 msgstr "Descartar"
+
+#. js-lingui-id: DXsVbj
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Disconnect {filterLabel}"
+msgstr "Desconectar {filterLabel}"
 
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -17838,7 +17849,7 @@ msgstr "Manter o Twenty"
 #. js-lingui-id: PIXdFZ
 #: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
 msgid "Kept your edit to {label}"
-msgstr ""
+msgstr "Manteve sua edição em {label}"
 
 #. js-lingui-id: 7sMeHQ
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
@@ -19849,7 +19860,7 @@ msgstr "Ações de mensagem"
 #. js-lingui-id: Vjat/X
 #: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Message is required"
-msgstr ""
+msgstr "A mensagem é obrigatória"
 
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -24153,10 +24164,20 @@ msgstr "Exclusão permanente. Insira o número de dias."
 msgid "Permanently deleted"
 msgstr "Eliminado permanentemente"
 
+#. js-lingui-id: kPkXFE
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleted {objectLabel}"
+msgstr "{objectLabel} excluído permanentemente"
+
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
 msgid "Permanently deleted records keep no values."
 msgstr "Os registos eliminados permanentemente não mantêm valores."
+
+#. js-lingui-id: DSzW1B
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleting {objectLabel}"
+msgstr "Excluindo {objectLabel} permanentemente"
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -25608,12 +25629,12 @@ msgid "Record is deleted"
 msgstr "Registro excluído"
 
 #. js-lingui-id: B6/jGB
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is permanently deleted"
 msgstr "O registro é excluído permanentemente"
 
 #. js-lingui-id: 72O3vf
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is restored"
 msgstr "O registro é restaurado"
 
@@ -26581,6 +26602,11 @@ msgstr "Redimensionar coluna {label}"
 msgid "Resize input"
 msgstr "Redimensionar entrada"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -26686,10 +26712,20 @@ msgstr "Restaurar as configurações do tipo de atividade definidas pela aplica�
 msgid "Restored"
 msgstr "Restaurado"
 
+#. js-lingui-id: 5D/gOm
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restored {objectLabel}"
+msgstr "{objectLabel} restaurado"
+
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Restored from trash"
 msgstr "Restaurado do lixo"
+
+#. js-lingui-id: DjXITL
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restoring {objectLabel}"
+msgstr "Restaurando {objectLabel}"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -29563,6 +29599,11 @@ msgstr "Ignoradas"
 msgid "Sky"
 msgstr "Céu"
 
+#. js-lingui-id: mYvccP
+#: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
+msgid "Slice names"
+msgstr "Nomes das fatias"
+
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
 msgid "Small heading that hides its content"
@@ -31169,7 +31210,7 @@ msgstr "O aplicativo continua funcionando com o acesso atual até que um adminis
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
-msgstr ""
+msgstr "O assistente não conseguiu responder."
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -33969,7 +34010,7 @@ msgstr "Atualizado (em campos específicos)"
 #. js-lingui-id: /4YBZU
 #: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
 msgid "Updated {label}"
-msgstr ""
+msgstr "{label} atualizado"
 
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -35618,6 +35659,7 @@ msgstr "Quando o seu período de avaliação terminar, será cobrado {priceLabel
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "Onde"

@@ -5904,7 +5904,6 @@ input UpdateGettingStartedInput {
 }
 
 input UpdateInboxNotificationSettingsInput {
-  inboxNotificationLevel: String!
   isInboxNotificationPreviewEnabled: Boolean!
 }
 
@@ -6754,7 +6753,7 @@ type UserWorkspace {
   deletedAt: DateTime
   id: UUID!
   inboxAttentionPreferences: InboxAttentionPreferences!
-  inboxNotificationLevel: String
+  inboxNotificationLevel: String @deprecated(reason: "Use inboxAttentionPreferences instead.")
   isImpersonating: Boolean
   isInboxNotificationPreviewEnabled: Boolean
   locale: String!

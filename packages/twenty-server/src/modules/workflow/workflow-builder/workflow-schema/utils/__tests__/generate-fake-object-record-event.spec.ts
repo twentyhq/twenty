@@ -184,6 +184,19 @@ describe('generateFakeObjectRecordEvent', () => {
     });
   });
 
+  it('should generate record with "after" prefix for RESTORED action', () => {
+    const result = generateFakeObjectRecordEvent(
+      mockCompanyObjectMetadataInfo,
+      DatabaseEventAction.RESTORED,
+    );
+
+    expect(result.object.fieldIdName).toBe('properties.after.id');
+    expect(Object.keys(result.fields)).toEqual([
+      'properties.after.field1',
+      'properties.after.field2',
+    ]);
+  });
+
   it('should throw error for unknown action', () => {
     expect(() => {
       generateFakeObjectRecordEvent(

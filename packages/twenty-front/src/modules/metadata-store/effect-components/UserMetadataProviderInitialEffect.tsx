@@ -1,4 +1,5 @@
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
+import { buildInboxAttentionPreferences } from '@/settings/experience/utils/buildInboxAttentionPreferences';
 import { toOpenRecordInPreference } from '@/workspace-member/utils/toOpenRecordInPreference';
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
 import { currentUserState } from '@/auth/states/currentUserState';
@@ -117,11 +118,18 @@ export const UserMetadataProviderInitialEffect = () => {
         isImpersonating:
           userQueryData.currentUser.currentUserWorkspace.isImpersonating ??
           false,
-        inboxNotificationLevel:
-          userQueryData.currentUser.currentUserWorkspace.inboxNotificationLevel,
         isInboxNotificationPreviewEnabled:
           userQueryData.currentUser.currentUserWorkspace
             .isInboxNotificationPreviewEnabled,
+        inboxAttentionPreferences: isDefined(
+          userQueryData.currentUser.currentUserWorkspace
+            .inboxAttentionPreferences,
+        )
+          ? buildInboxAttentionPreferences(
+              userQueryData.currentUser.currentUserWorkspace
+                .inboxAttentionPreferences,
+            )
+          : undefined,
       });
     }
 
