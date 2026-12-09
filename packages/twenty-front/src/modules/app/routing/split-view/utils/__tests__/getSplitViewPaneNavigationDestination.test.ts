@@ -2,26 +2,28 @@ import { resolvePath, type To } from 'react-router-dom';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
-import { getSplitViewPathAfterPaneNavigation } from '@/app/routing/split-view/utils/getSplitViewPathAfterPaneNavigation';
+import { getSplitViewPaneNavigationDestination } from '@/app/routing/split-view/utils/getSplitViewPaneNavigationDestination';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
-const navigateFromPane = ({
-  splitViewPath,
-  sourcePanePosition,
-  to,
-  shouldStayInPane,
-}: {
+type PaneNavigation = {
   splitViewPath: string;
   sourcePanePosition: PanePosition;
   to: To;
   shouldStayInPane?: boolean;
-}) => {
+};
+
+const getPaneNavigationResult = ({
+  splitViewPath,
+  sourcePanePosition,
+  to,
+  shouldStayInPane,
+}: PaneNavigation) => {
   const paneLocations = parseSplitViewPaneLocationsFromPath(
     new URL(splitViewPath, 'https://example.com'),
   );
   assertIsDefinedOrThrow(paneLocations);
 
-  return getSplitViewPathAfterPaneNavigation({
+  return getSplitViewPaneNavigationDestination({
     sourcePanePosition,
     paneLocations,
     destinationLocation: resolvePath(to),
@@ -29,7 +31,10 @@ const navigateFromPane = ({
   });
 };
 
-describe('getSplitViewPathAfterPaneNavigation', () => {
+const navigateFromPane = (paneNavigation: PaneNavigation) =>
+  getPaneNavigationResult(paneNavigation).splitViewPath;
+
+describe('getSplitViewPaneNavigationDestination', () => {
   it('opens a page clicked in the first pane in the second pane', () => {
     expect(
       navigateFromPane({
@@ -107,6 +112,32 @@ describe('getSplitViewPathAfterPaneNavigation', () => {
       }),
     ).toBe('/object/company/acme/split/object/company/acme');
   });
+
+  it.each([
+    {
+      name: 'the second pane for a page clicked in the first pane',
+      sourcePanePosition: 'first' as const,
+      to: '/object/company/acme',
+      destinationPanePosition: 'second',
+    },
+    {
+      name: 'the first pane for a navigation to the same page',
+      sourcePanePosition: 'first' as const,
+      to: '/objects/companies',
+      destinationPanePosition: 'first',
+    },
+  ])(
+    'opens the destination in $name',
+    ({ sourcePanePosition, to, destinationPanePosition }) => {
+      expect(
+        getPaneNavigationResult({
+          splitViewPath: '/objects/companies/split/object/company/acme',
+          sourcePanePosition,
+          to,
+        }).destinationPanePosition,
+      ).toBe(destinationPanePosition);
+    },
+  );
 
   it('returns null for a destination that is not a pane page', () => {
     expect(
