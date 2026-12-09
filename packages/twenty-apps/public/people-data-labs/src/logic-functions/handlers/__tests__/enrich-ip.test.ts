@@ -74,16 +74,19 @@ describe('enrichIpCore', () => {
     });
   });
 
-  it('treats an empty minimum confidence as not set', async () => {
-    enrichIpMock.mockResolvedValue({ outcome: 'not_found', httpStatus: 404 });
+  it.each(['', null])(
+    'treats the minimum confidence %j as not set',
+    async (minConfidence) => {
+      enrichIpMock.mockResolvedValue({ outcome: 'not_found', httpStatus: 404 });
 
-    await enrichIpCore({ input: { ip: IP, minConfidence: '' } });
+      await enrichIpCore({ input: { ip: IP, minConfidence } });
 
-    expect(enrichIpMock).toHaveBeenCalledExactlyOnceWith({
-      ip: IP,
-      minConfidence: undefined,
-    });
-  });
+      expect(enrichIpMock).toHaveBeenCalledExactlyOnceWith({
+        ip: IP,
+        minConfidence: undefined,
+      });
+    },
+  );
 
   it('reports NOT_FOUND without charging when PDL has no record', async () => {
     enrichIpMock.mockResolvedValue({ outcome: 'not_found', httpStatus: 404 });
@@ -131,7 +134,7 @@ describe('enrichIpCore', () => {
     expect(chargeCredits).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, '', 'not-an-ip', '999.1.1.1'])(
+  it.each([undefined, null, '', 'not-an-ip', '999.1.1.1', 1234, { address: IP }])(
     'rejects the invalid IP %j without calling PDL',
     async (ip) => {
       const result = await enrichIpCore({ input: { ip } });
@@ -140,6 +143,7 @@ describe('enrichIpCore', () => {
       expect(result.success).toBe(false);
       expect(result.error).toBe('A valid IPv4 or IPv6 address is required.');
       expect(enrichIpMock).not.toHaveBeenCalled();
+      expect(chargeCredits).not.toHaveBeenCalled();
     },
   );
 
@@ -151,17 +155,19 @@ describe('enrichIpCore', () => {
     expect(result.status).toBe('NOT_FOUND');
   });
 
-  it('rejects an unknown minimum confidence without calling PDL', async () => {
-    const result = await enrichIpCore({
-      input: { ip: IP, minConfidence: 'certain' },
-    });
+  it.each(['certain', 3, true, ['high']])(
+    'rejects the invalid minimum confidence %j without calling PDL',
+    async (minConfidence) => {
+      const result = await enrichIpCore({ input: { ip: IP, minConfidence } });
 
-    expect(result.status).toBe('ERROR');
-    expect(result.error).toBe(
-      'Minimum confidence must be one of: very high, high, moderate, low, very low.',
-    );
-    expect(enrichIpMock).not.toHaveBeenCalled();
-  });
+      expect(result.status).toBe('ERROR');
+      expect(result.error).toBe(
+        'Minimum confidence must be one of: very high, high, moderate, low, very low.',
+      );
+      expect(enrichIpMock).not.toHaveBeenCalled();
+      expect(chargeCredits).not.toHaveBeenCalled();
+    },
+  );
 
   it('hides PDL account errors behind the access message', async () => {
     enrichIpMock.mockResolvedValue({

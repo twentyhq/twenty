@@ -1,6 +1,6 @@
 import { isIP } from 'node:net';
 
-import { isNonEmptyString } from '@sniptt/guards';
+import { isString } from '@sniptt/guards';
 
 import { IP_MATCH_PRICE_DOLLARS } from 'src/constants/ip-match-price-dollars';
 import { PDL_ACCESS_ERROR_MESSAGE } from 'src/constants/pdl-access-error-message';
@@ -26,7 +26,7 @@ const NOT_FOUND_MESSAGE =
 const NOT_ENRICHABLE_MESSAGE =
   'People Data Labs cannot enrich this IP address (hosting provider, proxy, Tor, relay or service).';
 
-const isPdlIpConfidence = (value: string): value is PdlIpConfidence =>
+const isPdlIpConfidence = (value: unknown): value is PdlIpConfidence =>
   PDL_IP_CONFIDENCE_VALUES.some((confidence) => confidence === value);
 
 const buildIpErrorResult = ({
@@ -48,19 +48,22 @@ export const enrichIpCore = async ({
 }: {
   input: EnrichIpInput;
 }): Promise<EnrichIpResult> => {
-  const ip = input.ip?.trim() ?? '';
+  const ip = isString(input.ip) ? input.ip.trim() : '';
 
   if (isIP(ip) === 0) {
     return buildIpErrorResult({ ip, error: INVALID_IP_MESSAGE });
   }
 
-  const minConfidence = isNonEmptyString(input.minConfidence)
-    ? input.minConfidence
-    : undefined;
+  const hasMinConfidence =
+    isDefined(input.minConfidence) && input.minConfidence !== '';
 
-  if (isDefined(minConfidence) && !isPdlIpConfidence(minConfidence)) {
+  if (hasMinConfidence && !isPdlIpConfidence(input.minConfidence)) {
     return buildIpErrorResult({ ip, error: INVALID_MIN_CONFIDENCE_MESSAGE });
   }
+
+  const minConfidence = isPdlIpConfidence(input.minConfidence)
+    ? input.minConfidence
+    : undefined;
 
   let enrichmentOutcome: PdlEnrichResult<PdlIpData>;
   try {
