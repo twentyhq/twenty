@@ -14,6 +14,7 @@ import { WorkflowFilesInput } from '@/workflow/workflow-steps/workflow-actions/c
 import { WorkflowEditActionCodeFieldEnumSelect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFieldEnumSelect';
 import { workflowCodeFieldsDynamicEnumOptionsFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumOptionsFamilyState';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
+import { getWorkflowFilesInputValue } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowFilesInputValue';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
 import {
   isBoolean,
@@ -129,13 +130,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     return (
       <WorkflowFilesInput
         label={label}
-        files={
-          Array.isArray(inputValue)
-            ? inputValue
-            : isStandaloneVariableString(inputValue)
-              ? [inputValue]
-              : []
-        }
+        files={getWorkflowFilesInputValue(inputValue)}
         onChange={onChange}
         readonly={readonly}
         VariablePicker={VariablePicker}

@@ -147,7 +147,7 @@ export class FileService {
     file,
     allowedFileFolders,
   }: {
-    file: FileEntity;
+    file: Pick<FileEntity, 'path'>;
     allowedFileFolders: FileFolder[];
   }): boolean {
     const [fileFolder] = file.path.split('/');
