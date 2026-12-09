@@ -4410,6 +4410,8 @@ export interface UserWorkspace {
     deletedAt?: Scalars['DateTime']
     id: Scalars['UUID']
     inboxAttentionPreferences: InboxAttentionPreferences
+    /** @deprecated Use inboxAttentionPreferences instead. */
+    inboxNotificationLevel?: Scalars['String']
     isImpersonating?: Scalars['Boolean']
     isInboxNotificationPreviewEnabled?: Scalars['Boolean']
     locale: Scalars['String']
@@ -10040,6 +10042,8 @@ export interface UserWorkspaceGenqlSelection{
     deletedAt?: boolean | number
     id?: boolean | number
     inboxAttentionPreferences?: InboxAttentionPreferencesGenqlSelection
+    /** @deprecated Use inboxAttentionPreferences instead. */
+    inboxNotificationLevel?: boolean | number
     isImpersonating?: boolean | number
     isInboxNotificationPreviewEnabled?: boolean | number
     locale?: boolean | number

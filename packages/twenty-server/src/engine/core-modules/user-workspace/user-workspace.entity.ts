@@ -94,6 +94,10 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
   @Column({ nullable: false, default: SOURCE_LOCALE, type: 'varchar' })
   locale: keyof typeof APP_LOCALES;
 
+  @Field(() => String, {
+    nullable: true,
+    deprecationReason: 'Use inboxAttentionPreferences instead.',
+  })
   @Column({
     nullable: false,
     default: 'ALL_FOLLOWED',

@@ -6752,6 +6752,7 @@ type UserWorkspace {
   deletedAt: DateTime
   id: UUID!
   inboxAttentionPreferences: InboxAttentionPreferences!
+  inboxNotificationLevel: String @deprecated(reason: "Use inboxAttentionPreferences instead.")
   isImpersonating: Boolean
   isInboxNotificationPreviewEnabled: Boolean
   locale: String!
