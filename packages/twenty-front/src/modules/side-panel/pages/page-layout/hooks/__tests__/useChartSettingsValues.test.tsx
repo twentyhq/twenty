@@ -837,9 +837,11 @@ describe('useChartSettingsValues', () => {
       }) as TypedPieChartConfiguration;
 
     it('should return displayCategoryLabel for CATEGORY_LABELS on a pie chart', () => {
-      const { result } = renderUseChartSettingsValues(
-        buildPieChartConfiguration({ displayCategoryLabel: true }),
-      );
+      const { result } = renderUseChartSettingsValues({
+        configuration: buildPieChartConfiguration({
+          displayCategoryLabel: true,
+        }),
+      });
 
       expect(
         result.current.getChartSettingsValues(
@@ -849,9 +851,9 @@ describe('useChartSettingsValues', () => {
     });
 
     it('should leave CATEGORY_LABELS unset when the pie chart has no value', () => {
-      const { result } = renderUseChartSettingsValues(
-        buildPieChartConfiguration({}),
-      );
+      const { result } = renderUseChartSettingsValues({
+        configuration: buildPieChartConfiguration({}),
+      });
 
       expect(
         result.current.getChartSettingsValues(
