@@ -92,14 +92,8 @@ export const StyledControlContainer = styled.div<{
 
 const StyledLeadingContent = styled.div`
   align-items: center;
-  display: grid;
+  display: flex;
   gap: ${themeCssVariables.spacing[1]};
-  grid-auto-columns: minmax(
-    calc(${themeCssVariables.icon.size.md} * 1px),
-    auto
-  );
-  grid-auto-flow: column;
-  justify-items: center;
 `;
 
 const StyledIconChevronDownWrapper = styled.div<{

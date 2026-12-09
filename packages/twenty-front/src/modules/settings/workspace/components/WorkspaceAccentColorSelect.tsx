@@ -7,7 +7,7 @@ import {
 } from 'twenty-shared/workspace';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
-import { type ThemeColor } from 'twenty-ui/theme';
+import { type ThemeColor, themeCssVariables } from 'twenty-ui/theme';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
@@ -21,6 +21,13 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 
 const StyledTrigger = styled.div`
   outline: none;
+`;
+
+const StyledColorSampleContainer = styled.span`
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  width: calc(${themeCssVariables.icon.size.md} * 1px);
 `;
 
 export const WorkspaceAccentColorSelect = () => {
@@ -58,7 +65,11 @@ export const WorkspaceAccentColorSelect = () => {
           selectedOption={{
             value: accentColor,
             label: colorLabels[accentColor],
-            LeftComponent: <ColorSample colorName={accentColor} />,
+            LeftComponent: (
+              <StyledColorSampleContainer>
+                <ColorSample colorName={accentColor} />
+              </StyledColorSampleContainer>
+            ),
           }}
         />
       </Dropdown.Trigger>
