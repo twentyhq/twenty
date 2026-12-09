@@ -3,7 +3,6 @@ import { ListItem } from 'twenty-ui/primitives/navigation';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { useObjectOptionsDropdown } from '@/object-record/object-options-dropdown/hooks/useObjectOptionsDropdown';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
-import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
@@ -16,9 +15,7 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useOpenCreateViewDropdown } from '@/views/hooks/useOpenCreateViewDropown';
 import { useLingui } from '@lingui/react/macro';
-import { useContext } from 'react';
-import { createPath } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
+import { createPath, useLocation } from 'react-router-dom';
 import {
   IconCopy,
   IconLayout,
@@ -64,15 +61,13 @@ export const ObjectOptionsDropdownDefaultView = () => {
   };
 
   const { copyToClipboard } = useCopyToClipboard();
-  const pane = useContext(PaneContext);
+  const location = useLocation();
 
   const handleCopyLinkToView = () => {
-    const paneLocation = pane?.getLocation();
-    const viewUrl = isDefined(paneLocation)
-      ? `${window.location.origin}${createPath(paneLocation)}`
-      : window.location.href;
-
-    copyToClipboard(viewUrl, t`Link copied to clipboard`);
+    copyToClipboard(
+      new URL(createPath(location), window.location.origin).toString(),
+      t`Link copied to clipboard`,
+    );
   };
 
   const { getIcon } = useIcons();
