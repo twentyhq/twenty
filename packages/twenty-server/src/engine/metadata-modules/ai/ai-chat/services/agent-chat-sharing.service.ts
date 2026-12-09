@@ -452,28 +452,32 @@ export class AgentChatSharingService {
 
     return this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
-        const hasMessageFromAnotherSender = await transactionScope
-          .getRepositoryWithoutPermissionChecks<AgentMessageWorkspaceEntity>(
-            'inboxMessage',
-            { shouldSkipEventEmission: true },
-          )
-          .exists({
-            where: [
-              {
-                threadId,
-                role: AgentMessageRole.USER,
-                senderWorkspaceMemberId: Not(workspaceMemberId),
-              },
-              {
-                threadId,
-                role: AgentMessageRole.USER,
-                senderWorkspaceMemberId: IsNull(),
-              },
-            ],
-            withDeleted: true,
-          });
+        const hasUserMessageFromAnotherSender = () =>
+          transactionScope
+            .getRepositoryWithoutPermissionChecks<AgentMessageWorkspaceEntity>(
+              'inboxMessage',
+              { shouldSkipEventEmission: true },
+            )
+            .exists({
+              where: [
+                {
+                  threadId,
+                  role: AgentMessageRole.USER,
+                  senderWorkspaceMemberId: Not(workspaceMemberId),
+                },
+                {
+                  threadId,
+                  role: AgentMessageRole.USER,
+                  senderWorkspaceMemberId: IsNull(),
+                },
+              ],
+              withDeleted: true,
+            });
 
-        if (hasMessageFromAnotherSender) {
+        const hasUserMessageBeforeClaim =
+          await hasUserMessageFromAnotherSender();
+
+        if (hasUserMessageBeforeClaim) {
           return false;
         }
 
@@ -489,6 +493,16 @@ export class AgentChatSharingService {
 
         if (!isNonEmptyArray(claimedThreads)) {
           return false;
+        }
+
+        const hasUserMessageDuringClaim =
+          await hasUserMessageFromAnotherSender();
+
+        if (hasUserMessageDuringClaim) {
+          throw new AiException(
+            'Another member wrote in the thread while it was being claimed',
+            AiExceptionCode.THREAD_NOT_FOUND,
+          );
         }
 
         const claimedAt = new Date().toISOString();
@@ -609,7 +623,6 @@ export class AgentChatSharingService {
       return thread;
     }
 
-    // Restored as the caller, so access revoked since the check restores nothing
     const { affected: restoredThreadCount } =
       await this.workspaceOrmManager.executeInWorkspaceContext(
         () =>
