@@ -3487,7 +3487,7 @@ msgstr "ШІ зіставляє ваші стовпці з полями, нав�
 #. js-lingui-id: OCOAU3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI on settings forms"
-msgstr ""
+msgstr "ШІ у формах налаштувань"
 
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -7347,7 +7347,7 @@ msgstr "Закрити бічну панель"
 #. js-lingui-id: DywiB6
 #: src/modules/pane-page/components/SecondPaneCloseButton.tsx
 msgid "Close split view"
-msgstr ""
+msgstr "Закрити розділений перегляд"
 
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
@@ -23202,7 +23202,7 @@ msgstr "Відкривати записи поруч із поточною ст�
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Open records beside their list"
-msgstr ""
+msgstr "Відкривати записи поруч із їхнім списком"
 
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
@@ -28868,7 +28868,7 @@ msgstr "Налаштуйте {applicationName} для свого робочог�
 #. js-lingui-id: 7LqHQ2
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Set up {displayName} for your account"
-msgstr ""
+msgstr "Налаштувати {displayName} для вашого облікового запису"
 
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -29149,7 +29149,7 @@ msgstr "Показати {hiddenOptionalCount} необов’язкових а�
 #. js-lingui-id: 0gwNwd
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr ""
+msgstr "Показувати плаваюче поле вводу ШІ у формах налаштувань, яке заповнює поля для вашої перевірки та збереження."
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx

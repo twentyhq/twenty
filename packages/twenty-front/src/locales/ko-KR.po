@@ -3487,7 +3487,7 @@ msgstr "AI가 이름이 변경된 열을 포함하여 열을 필드에 매칭합
 #. js-lingui-id: OCOAU3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI on settings forms"
-msgstr ""
+msgstr "설정 양식의 AI"
 
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -7347,7 +7347,7 @@ msgstr "사이드 패널 닫기"
 #. js-lingui-id: DywiB6
 #: src/modules/pane-page/components/SecondPaneCloseButton.tsx
 msgid "Close split view"
-msgstr ""
+msgstr "분할 보기 닫기"
 
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
@@ -23202,7 +23202,7 @@ msgstr "현재 페이지와 나란히 레코드를 열기"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Open records beside their list"
-msgstr ""
+msgstr "목록 옆에서 레코드 열기"
 
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
@@ -28868,7 +28868,7 @@ msgstr "워크스페이스에 {applicationName} 설정하기"
 #. js-lingui-id: 7LqHQ2
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Set up {displayName} for your account"
-msgstr ""
+msgstr "계정에 {displayName} 설정"
 
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -29149,7 +29149,7 @@ msgstr "선택적 인수 {hiddenOptionalCount}개 표시"
 #. js-lingui-id: 0gwNwd
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr ""
+msgstr "검토하고 저장할 수 있도록 필드를 채워 주는 부동 AI 입력란을 설정 양식에 표시합니다."
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx

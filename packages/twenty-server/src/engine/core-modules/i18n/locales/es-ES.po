@@ -4936,13 +4936,13 @@ msgstr "Diseño predeterminado del participante del evento de calendario"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Layout"
-msgstr ""
+msgstr "Diseño de llamada predeterminado"
 
 #. js-lingui-id: Yqo/b1
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Participant Layout"
-msgstr ""
+msgstr "Diseño predeterminado de participante de llamada"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
