@@ -1,4 +1,4 @@
-import { msg } from '@lingui/core/macro';
+import { msg, plural } from '@lingui/core/macro';
 import { styled } from '@linaria/react';
 import {
   IconBug,
@@ -13,7 +13,7 @@ import {
   IconWorldWww,
   ArrowUpRight,
 } from '@/icons';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
 
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import { SITE_URLS } from '@/platform/site-urls';
@@ -120,17 +120,16 @@ const dropRepeatedLede = (markdown: string, tagline: string) => {
 
   // the opening starts with the tagline's first sentence, links and
   // emphasis aside ("Structured web search powered by [Exa](…), …")
-  const repeatsTagline = plainText(lede).startsWith(
-    plainText(firstSentence(tagline)).replace(/[.!?]$/, ''),
-  );
+  const taglineLede = plainText(firstSentence(tagline)).replace(/[.!?]$/, '');
+  const repeatsTagline =
+    isNonEmptyString(taglineLede) && plainText(lede).startsWith(taglineLede);
   const isPitchBeforeHeading =
     isBoldPitch(lede) && rest[0]?.trimStart().startsWith('#') === true;
 
   return repeatsTagline || isPitchBeforeHeading ? rest.join('\n\n') : markdown;
 };
 
-const counted = (count: number, one: string, many: string) =>
-  count === 0 ? [] : [count === 1 ? one : many];
+const counted = (count: number, label: string) => (count === 0 ? [] : [label]);
 
 type AppDetailProps = {
   app: MarketplaceAppDetail;
@@ -140,14 +139,14 @@ type AppDetailProps = {
 
 export function AppDetail({ app, apps, locale }: AppDetailProps) {
   const i18n = getServerI18n();
-  const { content } = app;
+  const { content, installCount } = app;
   const others = apps.filter((candidate) => candidate.slug !== app.slug);
   const related = [
     ...others.filter((candidate) => candidate.category === app.category),
     ...others.filter((candidate) => candidate.category !== app.category),
   ].slice(0, RELATED_COUNT);
-  const installs = isDefined(app.installCount)
-    ? new Intl.NumberFormat(locale).format(app.installCount)
+  const installs = isDefined(installCount)
+    ? new Intl.NumberFormat(locale).format(installCount)
     : undefined;
 
   const install = (
@@ -186,8 +185,9 @@ export function AppDetail({ app, apps, locale }: AppDetailProps) {
         ...names(content.objects),
         ...counted(
           fieldCount,
-          i18n._(msg`1 field`),
-          i18n._(msg`${fieldCount} fields`),
+          i18n._(
+            msg`${plural(fieldCount, { one: '# field', other: '# fields' })}`,
+          ),
         ),
       ],
     },
@@ -211,8 +211,12 @@ export function AppDetail({ app, apps, locale }: AppDetailProps) {
         ...names(content.workflows),
         ...counted(
           functionCount,
-          i18n._(msg`1 function`),
-          i18n._(msg`${functionCount} functions`),
+          i18n._(
+            msg`${plural(functionCount, {
+              one: '# function',
+              other: '# functions',
+            })}`,
+          ),
         ),
       ],
     },
@@ -268,10 +272,15 @@ export function AppDetail({ app, apps, locale }: AppDetailProps) {
               <FactRow icon={IconCode} label={i18n._(msg`Developer`)}>
                 <Body size="sm">{i18n._(msg`By ${app.author}`)}</Body>
               </FactRow>
-              {isDefined(installs) && (
+              {isDefined(installCount) && (
                 <FactRow icon={IconDownload} label={i18n._(msg`Installed by`)}>
                   <Body size="sm">
-                    {i18n._(msg`Installed by ${installs} workspaces`)}
+                    {i18n._(
+                      msg`${plural(installCount, {
+                        one: `Installed by ${installs} workspace`,
+                        other: `Installed by ${installs} workspaces`,
+                      })}`,
+                    )}
                   </Body>
                 </FactRow>
               )}

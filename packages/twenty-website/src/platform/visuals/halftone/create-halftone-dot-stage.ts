@@ -85,8 +85,10 @@ export function createHalftoneDotStage(
     shape = 'dots',
     cellPx = HALFTONE.cellPx,
     dotColor = paletteColorNumber('blue'),
+    canvasContainer = frame,
   }: {
     fov: number;
+    canvasContainer?: HTMLElement;
     // the dots' ink, blue unless a scene asks otherwise
     dotColor?: number;
     // 'mixed' turns the stronger tones into dashes
@@ -101,7 +103,7 @@ export function createHalftoneDotStage(
   const pixelRatio = Math.min(window.devicePixelRatio, 2);
   renderer.setPixelRatio(pixelRatio);
   renderer.autoClear = false;
-  frame.prepend(renderer.domElement);
+  canvasContainer.prepend(renderer.domElement);
 
   const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 200);
   const tone = new THREE.Scene();

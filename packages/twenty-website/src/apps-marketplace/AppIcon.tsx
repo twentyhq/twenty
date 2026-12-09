@@ -1,13 +1,12 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { useMemo } from 'react';
 import { isNonEmptyString } from 'twenty-shared/utils';
 
 import { LogoTile } from '@/ui';
 
 import { type MarketplaceApp } from './marketplace-app';
-import { useAppLogoInks } from './use-app-logo-inks';
+import { useAppLogoInk } from './use-app-logo-ink';
 
 const Logo = styled.img`
   height: 58%;
@@ -31,11 +30,9 @@ type AppIconProps = {
 };
 
 export function AppIcon({ app, sizePx }: AppIconProps) {
-  // A stable list: a fresh array each render would re-run the read forever.
-  const apps = useMemo(() => [app], [app]);
-  const inks = useAppLogoInks(apps);
+  const ink = useAppLogoInk(app.logoUrl);
 
-  const kind = inks[app.slug]?.kind ?? 'unknown';
+  const kind = ink?.kind ?? 'unknown';
 
   return (
     <LogoTile

@@ -47,7 +47,7 @@ const APP_TEXTURE_PX = 256;
 const APP_CORNER = (2 * UNITS.radiusBasePx) / 34;
 const APP_CORNER_SEGMENTS = 8;
 
-type MarkOrbitSessionOptions = {
+export type MarkOrbitSessionOptions = {
   rings: readonly {
     radius: number;
     tilt: number;
@@ -66,6 +66,8 @@ type MarkOrbitSessionOptions = {
   readLogoInk: (
     logoUrl: string,
   ) => Promise<{ kind: 'plate' | 'glyph'; tint: string }>;
+  canvasContainer: HTMLElement;
+  reducedMotion: boolean;
 };
 
 // The tile an app's logo sits on, as the site's app icon draws it
@@ -186,9 +188,12 @@ export function createMarkOrbitSession(
     labelRefs,
     markModelFill,
     readLogoInk,
+    canvasContainer,
+    reducedMotion,
   }: MarkOrbitSessionOptions,
 ): (() => void) | undefined {
   const stage = createHalftoneDotStage(frame, {
+    canvasContainer,
     // the stage draws only the rings: a fine grain keeps them fine lines
     cellPx: 4,
     dotColor: paletteColorNumber('ash'),
@@ -196,9 +201,6 @@ export function createMarkOrbitSession(
     shape: 'mixed',
   });
   if (!isDefined(stage)) return;
-  const reducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)',
-  ).matches;
 
   // the camera keeps the outer ring at about 67% of the banner's width,
   // so on wide screens the scene grows instead of shrinking to the middle
@@ -597,6 +599,9 @@ export function createMarkOrbitSession(
   return () => {
     disposed = true;
     cancelAnimationFrame(animationFrame);
+    if (hovered >= 0) {
+      labelRefs.current[hovered]?.removeAttribute('data-shown');
+    }
     frame.removeEventListener('pointerdown', onDown);
     frame.removeEventListener('pointermove', onMove);
     frame.removeEventListener('pointerup', onUp);

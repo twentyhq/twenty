@@ -1,13 +1,14 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { useEffect, useMemo, useRef } from 'react';
-import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
+import { useMemo, useRef } from 'react';
+import { isNonEmptyString } from 'twenty-shared/utils';
 
 import {
   HalftoneModel,
   type HalftoneModelProps,
 } from '@/platform/visuals/rigs/HalftoneModel';
+import { HalftoneMarkOrbit } from '@/platform/visuals/rigs/HalftoneMarkOrbit';
 import {
   color,
   FONT_WEIGHT,
@@ -215,39 +216,21 @@ export function AppsMarkOrbit({ apps }: AppsMarkOrbitProps) {
     [appsWithLogo.length],
   );
 
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!isDefined(frame) || appsWithLogo.length === 0) return;
-    // three stays out of the page's bundle: the orbit's drawing loads once
-    // the frame is there.
-    let isCancelled = false;
-    let dispose: (() => void) | undefined;
-    void import('@/platform/visuals/halftone/create-mark-orbit-session').then(
-      ({ createMarkOrbitSession }) => {
-        if (isCancelled) return;
-        dispose = createMarkOrbitSession(frame, {
-          rings: RINGS,
-          slots,
-          apps: appsWithLogo,
-          labelRefs,
-          markModelFill: MARK_MODEL_FILL,
-          readLogoInk: readAppLogoInk,
-        });
-      },
-    );
-
-    return () => {
-      isCancelled = true;
-      dispose?.();
-    };
-  }, [appsWithLogo, slots]);
-
   if (appsWithLogo.length === 0) {
     return null;
   }
 
   return (
     <Banner aria-hidden ref={frameRef}>
+      <HalftoneMarkOrbit
+        apps={appsWithLogo}
+        frameRef={frameRef}
+        labelRefs={labelRefs}
+        markModelFill={MARK_MODEL_FILL}
+        readLogoInk={readAppLogoInk}
+        rings={RINGS}
+        slots={slots}
+      />
       <MarkLayer>
         <HalftoneModel
           modelUrl={MARK_MODEL_URL}
