@@ -55,10 +55,15 @@ export class RecordEventPermissionsReadService {
     authContext,
     eventBatch,
     events = eventBatch.events,
+    enrichReadableEvents,
   }: {
     authContext: PermissionsAuthContext;
     eventBatch: WorkspaceEventBatch<TEvent>;
     events?: TEvent[];
+    enrichReadableEvents?: (
+      events: TEvent[],
+      unreadableFieldIds: string[],
+    ) => Promise<TEvent[]>;
   }): Promise<TEvent[]> {
     const principals =
       await this.principalPermissionsReadService.resolvePermissionsPrincipals({
@@ -85,8 +90,20 @@ export class RecordEventPermissionsReadService {
     const readableEvents = events.filter((event) =>
       readableRecordIds.has(event.recordId),
     );
+
+    if (readableEvents.length === 0) {
+      return [];
+    }
+
     const computedRecordPermissions =
       getPermissionsPrincipalsRecordsPermissions({ principals, metadataMaps });
+    const eventsWithFields = enrichReadableEvents
+      ? await enrichReadableEvents(
+          readableEvents,
+          computedRecordPermissions.objects[eventBatch.objectMetadata.id]
+            ?.unreadableFields ?? [],
+        )
+      : readableEvents;
 
     const eventsWithoutUnreadableFields = omitUnreadableFieldsFromEvents({
       unreadableFieldsOnMatchingRecords:
@@ -95,14 +112,14 @@ export class RecordEventPermissionsReadService {
           metadataMaps,
           computedRecordPermissions,
           flatObjectMetadata: eventBatch.objectMetadata,
-          records: resolveEventRecordSnapshots(readableEvents),
+          records: resolveEventRecordSnapshots(eventsWithFields),
           findRelationJoinValues: (args) =>
             this.recordPermissionReadRepository.findRelationJoinValues({
               ...args,
               workspaceId: eventBatch.workspaceId,
             }),
         }),
-      events: readableEvents,
+      events: eventsWithFields,
       objectMetadata: eventBatch.objectMetadata,
       recordsPermissions: computedRecordPermissions,
       metadataMaps,

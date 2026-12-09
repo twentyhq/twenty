@@ -10,9 +10,9 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { isDefined } from 'twenty-shared/utils';
+import { getRootFilterFieldNames } from 'src/engine/record-filter/utils/get-root-filter-field-names.util';
 
 const SEARCH_VECTOR_FIELD = 'searchVector';
-const LOGICAL_OPERATORS = new Set(['and', 'or', 'not']);
 
 const SUB_FIELDS_TO_EXCLUDE_BY_FIELD_TYPE: Partial<
   Record<FieldMetadataType, Set<string>>
@@ -112,33 +112,6 @@ const buildSelectedField = ({
   };
 };
 
-const extractFilterFieldNames = (
-  filter:
-    | Record<string, unknown>
-    | Record<string, unknown>[]
-    | Partial<ObjectRecordFilter>
-    | Partial<ObjectRecordFilter>[]
-    | undefined,
-): string[] => {
-  if (Array.isArray(filter)) {
-    return filter.flatMap((filterItem) => extractFilterFieldNames(filterItem));
-  }
-
-  if (!isDefined(filter)) {
-    return [];
-  }
-
-  return Object.entries(filter).flatMap(([key, value]) => {
-    if (LOGICAL_OPERATORS.has(key)) {
-      return extractFilterFieldNames(
-        value as Record<string, unknown> | Record<string, unknown>[],
-      );
-    }
-
-    return [key];
-  });
-};
-
 const extractOrderByFieldNames = (orderBy: unknown): string[] => {
   if (!Array.isArray(orderBy)) {
     return [];
@@ -190,7 +163,7 @@ export const buildEffectiveSelectedFields = ({
   selectableRelationFields: CommonSelectedFields['relations'];
   unreadableFieldMetadataIds: ReadonlySet<string>;
 }): { effectiveSelectedFields: CommonSelectedFields; warnings: string[] } => {
-  const filterFieldNames = extractFilterFieldNames(filter);
+  const filterFieldNames = getRootFilterFieldNames(filter);
   const orderByFieldNames = extractOrderByFieldNames(orderBy);
 
   const labelIdentifierField = flatObjectMetadata.labelIdentifierFieldMetadataId

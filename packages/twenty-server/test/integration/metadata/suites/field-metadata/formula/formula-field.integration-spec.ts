@@ -1,5 +1,11 @@
+import { randomUUID } from 'node:crypto';
+
+import { createClient } from 'graphql-sse';
 import gql from 'graphql-tag';
+import { createManyOperationFactory } from 'test/integration/graphql/utils/create-many-operation-factory.util';
+import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
@@ -882,6 +888,162 @@ describe('Formula fields', () => {
     expect(response.body.data.updateFormulaGadgets).toEqual([
       { name: 'Widget' },
     ]);
+  });
+
+  it('should notify a subscriber when another member creates a record matching a query-time formula filter', async () => {
+    await createOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        name: 'liveValue',
+        label: 'Live value',
+        type: FieldMetadataType.CURRENCY,
+        objectMetadataId: gadgetObjectMetadataId,
+        isLabelSyncedWithName: false,
+        formula: {
+          expression: 'price * quantity * 1000000',
+          currencyCodeExpression: '"USD"',
+        },
+      },
+      gqlFields: 'id',
+    });
+    const matchingId = randomUUID();
+    const nonmatchingId = randomUUID();
+    const ids = { id: { in: [matchingId, nonmatchingId] } };
+    const filters = {
+      control: ids,
+      formula: { and: [ids, { total: { gt: 100 } }] },
+      formulaOperand: { and: [ids, { total: { gtField: 'price' } }] },
+      formulaReference: { and: [ids, { price: { ltField: 'total' } }] },
+      currency: {
+        and: [ids, { liveValue: { amountMicros: { gt: 100_000_000 } } }],
+      },
+    };
+    const objectNames = {
+      objectMetadataSingularName: GADGET_NAME_SINGULAR,
+      objectMetadataPluralName: 'formulaGadgets',
+    };
+    const eventStreamId = randomUUID();
+    const client = createClient({
+      url: `http://localhost:${APP_PORT}/metadata`,
+      headers: { Authorization: `Bearer ${APPLE_JONY_MEMBER_ACCESS_TOKEN}` },
+      retryAttempts: 0,
+    });
+    const events = client.iterate<{
+      onEventSubscription: {
+        objectRecordEventsWithQueryIds: {
+          queryIds: string[];
+          objectRecordEvent: {
+            recordId: string;
+            action: string;
+            properties: { after: { total?: number } };
+          };
+        }[];
+      };
+    }>({
+      query: `subscription WatchCreates($eventStreamId: String!) {
+        onEventSubscription(eventStreamId: $eventStreamId) {
+          objectRecordEventsWithQueryIds {
+            queryIds
+            objectRecordEvent { recordId action properties { after } }
+          }
+        }
+      }`,
+      variables: { eventStreamId },
+    });
+
+    const deadline = setTimeout(() => client.dispose(), 30_000);
+    try {
+      expect((await events.next()).value).toMatchObject({
+        data: { onEventSubscription: { objectRecordEventsWithQueryIds: [] } },
+      });
+      for (const [queryId, filter] of Object.entries(filters)) {
+        const subscribed = await makeMetadataApiRequest(
+          {
+            query: gql`
+              mutation Subscribe($input: AddQuerySubscriptionInput!) {
+                addQueryToEventStream(input: $input)
+              }
+            `,
+            variables: {
+              input: {
+                eventStreamId,
+                queryId,
+                operationSignature: {
+                  objectNameSingular: GADGET_NAME_SINGULAR,
+                  variables: { filter },
+                },
+              },
+            },
+          },
+          APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        );
+        expect(subscribed.body.data?.addQueryToEventStream).toBe(true);
+      }
+
+      const created = await makeGraphqlApiRequest(
+        createManyOperationFactory({
+          ...objectNames,
+          gqlFields: 'id',
+          data: [
+            { id: matchingId, price: 42, quantity: 3 },
+            { id: nonmatchingId, price: 7, quantity: 1 },
+          ],
+        }),
+        APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      );
+      expect(created.body.errors).toBeUndefined();
+
+      const list = await makeGraphqlApiRequest(
+        findManyOperationFactory({
+          ...objectNames,
+          gqlFields: 'id total liveValue { amountMicros currencyCode }',
+          filter: {
+            and: [
+              filters.formula,
+              filters.formulaOperand,
+              filters.formulaReference,
+              filters.currency,
+            ],
+          },
+        }),
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
+      expect(list.body.data?.formulaGadgets.edges).toMatchObject([
+        {
+          node: {
+            id: matchingId,
+            total: 126,
+            liveValue: { amountMicros: 126_000_000, currencyCode: 'USD' },
+          },
+        },
+      ]);
+
+      const subscriptionsByRecordId = new Map<string, string[]>();
+      let deliveredTotal: number | undefined;
+      for await (const event of events) {
+        expect(event.errors).toBeUndefined();
+        for (const { objectRecordEvent, queryIds } of event.data
+          ?.onEventSubscription.objectRecordEventsWithQueryIds ?? []) {
+          if (objectRecordEvent.action === 'CREATED') {
+            subscriptionsByRecordId.set(objectRecordEvent.recordId, queryIds);
+            if (objectRecordEvent.recordId === matchingId) {
+              deliveredTotal = objectRecordEvent.properties.after.total;
+            }
+          }
+        }
+        if (subscriptionsByRecordId.size === 2) {
+          break;
+        }
+      }
+      expect(subscriptionsByRecordId.get(matchingId)?.sort()).toEqual(
+        Object.keys(filters).sort(),
+      );
+      expect(subscriptionsByRecordId.get(nonmatchingId)).toEqual(['control']);
+      expect(deliveredTotal).toBe(126);
+    } finally {
+      clearTimeout(deadline);
+      client.dispose();
+    }
   });
 
   it.each([

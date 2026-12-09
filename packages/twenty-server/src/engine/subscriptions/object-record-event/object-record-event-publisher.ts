@@ -1,5 +1,6 @@
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { Injectable, Logger } from '@nestjs/common';
+import { Any } from 'typeorm';
 
 import { QUERY_MAX_RECORDS_FROM_RELATION } from 'twenty-shared/constants';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
@@ -8,7 +9,14 @@ import {
   ObjectRecord,
   type RecordGqlOperationSignature,
 } from 'twenty-shared/types';
-import { isDefined, isRecordGqlOperationSignature } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isQueryTimeFormulaFieldMetadata,
+  isRecordGqlOperationSignature,
+} from 'twenty-shared/utils';
+import { computeCompositeFieldColumnNames } from 'src/engine/metadata-modules/field-metadata/utils/compute-composite-field-column-names.util';
+import { getRootFilterFieldNames } from 'src/engine/record-filter/utils/get-root-filter-field-names.util';
+import { findFlatFieldMetadataByName } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-flat-field-metadata-by-name.util';
 
 import { ProcessNestedRelationsHelper } from 'src/engine/api/common/common-nested-relations-processor/process-nested-relations.helper';
 import { CommonSelectFieldsBuilder } from 'src/engine/api/common/common-select-fields/common-select-fields-builder';
@@ -157,13 +165,11 @@ export class ObjectRecordEventPublisher {
 
     const objectNameSingular = workspaceEventBatch.objectMetadata.nameSingular;
 
-    if (
-      !Object.values(streamData.queries).some(
-        (operationSignature) =>
-          isRecordGqlOperationSignature(operationSignature) &&
-          operationSignature.objectNameSingular === objectNameSingular,
-      )
-    ) {
+    const queriesForObject = Object.values(streamData.queries)
+      .filter(isRecordGqlOperationSignature)
+      .filter((query) => query.objectNameSingular === objectNameSingular);
+
+    if (queriesForObject.length === 0) {
       return;
     }
 
@@ -182,15 +188,35 @@ export class ObjectRecordEventPublisher {
       objectRecordEvent: ObjectRecordSubscriptionEvent;
     }[] = [];
 
+    const { action } = parseEventNameOrThrow(workspaceEventBatch.name);
+    const getSubscriberAuthContext = () =>
+      this.findSubscriberAuthContext({
+        subscriberAuthContexts,
+        workspaceId: workspaceEventBatch.workspaceId,
+        userWorkspaceId,
+        applicationId,
+      });
+
     const readableEvents =
       await this.recordEventPermissionsReadService.filterReadableEvents({
         authContext: permissionsAuthContext,
         eventBatch: workspaceEventBatch,
+        enrichReadableEvents:
+          action === DatabaseEventAction.CREATED
+            ? (events, unreadableFieldIds) =>
+                this.enrichCreatedEventsWithFormulaValues({
+                  events,
+                  queries: queriesForObject,
+                  objectMetadata: workspaceEventBatch.objectMetadata,
+                  flatFieldMetadataMaps:
+                    permissionsContext.flatFieldMetadataMaps,
+                  unreadableFieldIds,
+                  getSubscriberAuthContext,
+                })
+            : undefined,
       });
 
     for (const event of readableEvents) {
-      const { action } = parseEventNameOrThrow(workspaceEventBatch.name);
-
       const filteredEvent: ObjectRecordSubscriptionEvent = {
         action,
         objectNameSingular,
@@ -216,13 +242,7 @@ export class ObjectRecordEventPublisher {
 
     if (matchedEvents.length > 0) {
       try {
-        const subscriberWorkspaceAuthContext =
-          await this.findSubscriberAuthContext({
-            subscriberAuthContexts,
-            workspaceId: workspaceEventBatch.workspaceId,
-            userWorkspaceId,
-            applicationId: subscriberAuthContext.applicationId,
-          });
+        const subscriberWorkspaceAuthContext = await getSubscriberAuthContext();
 
         await this.enrichEventBatchWithNestedRelations({
           objectMetadata: workspaceEventBatch.objectMetadata,
@@ -256,6 +276,89 @@ export class ObjectRecordEventPublisher {
         eventStreamChannelId: streamChannelId,
         payload,
       });
+    }
+  }
+
+  private async enrichCreatedEventsWithFormulaValues({
+    events,
+    queries,
+    objectMetadata,
+    flatFieldMetadataMaps,
+    unreadableFieldIds,
+    getSubscriberAuthContext,
+  }: {
+    events: ObjectRecordEvent[];
+    queries: RecordGqlOperationSignature[];
+    objectMetadata: FlatObjectMetadata;
+    flatFieldMetadataMaps: StreamPermissionsContext['flatFieldMetadataMaps'];
+    unreadableFieldIds: string[];
+    getSubscriberAuthContext: () => Promise<WorkspaceAuthContext>;
+  }): Promise<ObjectRecordEvent[]> {
+    const filterFieldNames = new Set(
+      queries.flatMap((query) =>
+        getRootFilterFieldNames(query.variables?.filter, {
+          shouldIncludeFieldReferences: true,
+        }),
+      ),
+    );
+    const formulaColumns = [...filterFieldNames].flatMap((fieldName) => {
+      const field = findFlatFieldMetadataByName({
+        fieldName,
+        flatObjectMetadata: objectMetadata,
+        flatFieldMetadataMaps,
+      });
+      if (
+        !isDefined(field) ||
+        !isQueryTimeFormulaFieldMetadata(field) ||
+        unreadableFieldIds.includes(field.id)
+      ) {
+        return [];
+      }
+
+      const compositeColumns = computeCompositeFieldColumnNames(field);
+
+      return compositeColumns.length > 0 ? compositeColumns : [fieldName];
+    });
+
+    if (formulaColumns.length === 0) {
+      return events;
+    }
+
+    try {
+      const records = await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          this.workspaceOrmManager
+            .getRepository(objectMetadata.nameSingular)
+            .find({
+              select: ['id', ...formulaColumns],
+              where: { id: Any(events.map((event) => event.recordId)) },
+            }),
+        await getSubscriberAuthContext(),
+      );
+      const recordById = new Map(records.map((record) => [record.id, record]));
+
+      return events.map((event) => {
+        const record = recordById.get(event.recordId);
+
+        if (!isDefined(record) || !('after' in event.properties)) {
+          return event;
+        }
+
+        return {
+          ...event,
+          properties: {
+            ...event.properties,
+            after: { ...event.properties.after, ...record },
+          },
+        };
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Failed to load formula values for ${objectMetadata.nameSingular} subscription events`,
+        error instanceof Error ? error.stack : undefined,
+      );
+
+      return events;
     }
   }
 
