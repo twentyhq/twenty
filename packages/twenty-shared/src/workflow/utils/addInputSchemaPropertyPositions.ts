@@ -14,7 +14,10 @@ const addPropertyPositions = (
         properties: Object.fromEntries(
           Object.entries(property.properties).map(([key, value], index) => [
             key,
-            { ...addPropertyPositions(value), position: index },
+            {
+              ...addPropertyPositions(value),
+              position: value.position ?? index,
+            },
           ]),
         ),
       }
