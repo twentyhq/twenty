@@ -153,6 +153,10 @@ describe('connecting Telegram through Log in with Telegram', () => {
     ]);
     expect(coreFake.state.links).toEqual([]);
     expect(telegramCalls).toEqual([]);
+
+    await disconnect();
+
+    expect(kvFake.serverClaims.get('telegram-user:42')).toBe('workspace-2');
   });
 
   it('flags the connection when another member already holds the account', async () => {
