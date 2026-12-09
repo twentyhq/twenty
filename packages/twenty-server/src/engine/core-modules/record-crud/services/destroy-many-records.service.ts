@@ -76,7 +76,9 @@ export class DestroyManyRecordsService {
         };
       }
 
-      this.logger.error(`Failed to permanently delete records: ${error}`);
+      this.logger.error(
+        `Failed to permanently delete records of ${objectName} in workspace ${authContext.workspace.id}: ${error}`,
+      );
 
       return {
         success: false,

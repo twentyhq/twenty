@@ -131,26 +131,23 @@ const updateRecordsInputSchema = z.object({
   ),
 });
 
-const deleteRecordsInputSchema = z.object({
-  objectName,
-  filter: filter.describe(
-    `Selects the records to delete; use { id: { in: [...] } } to delete by id. A broad filter deletes many records at once: verify its scope with find_records first. ${FILTER_DESCRIPTION}`,
-  ),
-});
+const buildFilteredRecordsInputSchema = (filterDescription: string) =>
+  z.object({
+    objectName,
+    filter: filter.describe(`${filterDescription} ${FILTER_DESCRIPTION}`),
+  });
 
-const restoreRecordsInputSchema = z.object({
-  objectName,
-  filter: filter.describe(
-    `Selects the deleted records to restore; use { id: { in: [...] } } to restore by id. ${FILTER_DESCRIPTION}`,
-  ),
-});
+const deleteRecordsInputSchema = buildFilteredRecordsInputSchema(
+  'Selects the records to delete; use { id: { in: [...] } } to delete by id. A broad filter deletes many records at once: verify its scope with find_records first.',
+);
 
-const destroyRecordsInputSchema = z.object({
-  objectName,
-  filter: filter.describe(
-    `Selects the records to permanently delete; use { id: { in: [...] } } to target ids. ${FILTER_DESCRIPTION}`,
-  ),
-});
+const restoreRecordsInputSchema = buildFilteredRecordsInputSchema(
+  'Selects the deleted records to restore; use { id: { in: [...] } } to restore by id.',
+);
+
+const destroyRecordsInputSchema = buildFilteredRecordsInputSchema(
+  'Selects the records to permanently delete; use { id: { in: [...] } } to target ids.',
+);
 
 const mergeRecordsInputSchema = z.object({
   objectName,

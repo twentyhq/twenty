@@ -79,7 +79,9 @@ export class RestoreManyRecordsService {
         };
       }
 
-      this.logger.error(`Failed to restore records: ${error}`);
+      this.logger.error(
+        `Failed to restore records of ${objectName} in workspace ${authContext.workspace.id}: ${error}`,
+      );
 
       return {
         success: false,
