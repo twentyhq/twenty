@@ -40,7 +40,7 @@ export class UpdateManyViewFieldsTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof updateManyViewFieldsInputSchema
   >): Promise<ToolOutput> {
@@ -49,7 +49,7 @@ export class UpdateManyViewFieldsTool extends BaseTool<
         this.viewAccessService.findModifiableParentViewOrThrow({
           kind: 'viewField',
           entityId: id,
-          accessContext: { workspaceId, userWorkspaceId, authContext },
+          authContext,
         }),
       ),
     );

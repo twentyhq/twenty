@@ -249,6 +249,7 @@ describe('View tools', () => {
       authContext: {
         type: 'user',
         userSessionVariant: 'standard',
+        workspace: { id: workspaceId },
         userWorkspaceId,
       } as UserWorkspaceAuthContext,
       actorMetadata: workspaceMemberId

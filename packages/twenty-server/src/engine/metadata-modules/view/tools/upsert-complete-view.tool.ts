@@ -150,14 +150,14 @@ export class UpsertCompleteViewTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof upsertCompleteViewInputSchema
   >): Promise<ToolOutput> {
     const existingView = isDefined(input.id)
       ? await this.viewAccessService.findModifiableViewOrThrow({
           viewId: input.id,
-          accessContext: { workspaceId, userWorkspaceId, authContext },
+          authContext,
           nextIsPrivate: input.isPrivate,
         })
       : undefined;
@@ -165,7 +165,7 @@ export class UpsertCompleteViewTool extends BaseTool<
     if (!isDefined(existingView)) {
       await this.viewAccessService.canUserCreateView({
         isPrivate: input.isPrivate ?? false,
-        accessContext: { workspaceId, userWorkspaceId, authContext },
+        authContext,
       });
     }
 

@@ -1,6 +1,3 @@
-import { type ComputedDatum } from '@nivo/pie';
-
-import { type PieChartDataItemWithColor } from '@ui/components/charts/internal/pie-chart/types/PieChartDataItem';
 import { type PieChartEnrichedData } from '@ui/components/charts/internal/pie-chart/types/PieChartEnrichedData';
 import { getPieChartArcLinkLabel } from '@ui/components/charts/internal/pie-chart/utils/getPieChartArcLinkLabel';
 
@@ -23,34 +20,12 @@ const colorScheme: PieChartEnrichedData['colorScheme'] = {
   ],
 };
 
-const enrichedData: PieChartEnrichedData[] = [
-  { key: 'Won', value: 30, percentage: 75, colorScheme },
-  { key: 'Lost', value: 10, percentage: 25, colorScheme },
-];
-
-const createDatum = (
-  key: string,
-  value: number,
-): ComputedDatum<PieChartDataItemWithColor> => ({
-  id: `chart:${key}`,
-  label: key,
-  hidden: false,
-  arc: {
-    index: 0,
-    startAngle: 0,
-    endAngle: 0,
-    angle: 0,
-    angleDeg: 0,
-    padAngle: 0,
-    innerRadius: 0,
-    outerRadius: 0,
-    thickness: 0,
-  },
-  color: '#color',
-  formattedValue: String(value),
-  value,
-  data: { key, value },
-});
+const won: PieChartEnrichedData = {
+  key: 'Won',
+  value: 30,
+  percentage: 75,
+  colorScheme,
+};
 
 const formatValue = (value: number) => `€${value}`;
 
@@ -58,8 +33,7 @@ describe('getPieChartArcLinkLabel', () => {
   it('shows the category alone', () => {
     expect(
       getPieChartArcLinkLabel({
-        datum: createDatum('Won', 30),
-        enrichedData,
+        item: won,
         formatValue,
         showCategoryLabels: true,
         showValueLabels: false,
@@ -70,8 +44,7 @@ describe('getPieChartArcLinkLabel', () => {
   it('shows the value and share alone', () => {
     expect(
       getPieChartArcLinkLabel({
-        datum: createDatum('Won', 30),
-        enrichedData,
+        item: won,
         formatValue,
         showCategoryLabels: false,
         showValueLabels: true,
@@ -82,24 +55,11 @@ describe('getPieChartArcLinkLabel', () => {
   it('joins the category and the value when both are shown', () => {
     expect(
       getPieChartArcLinkLabel({
-        datum: createDatum('Lost', 10),
-        enrichedData,
+        item: won,
         formatValue,
         showCategoryLabels: true,
         showValueLabels: true,
       }),
-    ).toBe('Lost · €10 (25.0%)');
-  });
-
-  it('falls back to the raw value for a slice outside the enriched data', () => {
-    expect(
-      getPieChartArcLinkLabel({
-        datum: createDatum('Other', 4),
-        enrichedData,
-        formatValue,
-        showCategoryLabels: false,
-        showValueLabels: true,
-      }),
-    ).toBe('4');
+    ).toBe('Won · €30 (75.0%)');
   });
 });
