@@ -13,7 +13,7 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { WorkspaceMigrationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/workspace-migration-runner.service';
 
-@RegisteredWorkspaceCommand('2.72.0', 1796750294463)
+@RegisteredWorkspaceCommand('2.72.0', 1796808930368)
 @Command({
   name: 'upgrade:2-72:weight-search-vector-label-identifier',
   description:
