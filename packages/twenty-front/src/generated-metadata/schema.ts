@@ -143,17 +143,6 @@ export enum AgentChatInboxAction {
   UNSUBSCRIBE = 'UNSUBSCRIBE'
 }
 
-export type AgentChatOpenThreadsSummary = {
-  __typename?: 'AgentChatOpenThreadsSummary';
-  assignedThreadCount: Scalars['Int']['output'];
-  assignedToMeThreadCount: Scalars['Int']['output'];
-  mentionThreadCount: Scalars['Int']['output'];
-  needsInputThreadCount: Scalars['Int']['output'];
-  openThreadCount: Scalars['Int']['output'];
-  unassignedThreadCount: Scalars['Int']['output'];
-  unreadOpenThreadCount: Scalars['Int']['output'];
-};
-
 export type AgentChatThread = {
   __typename?: 'AgentChatThread';
   contextWindowTokens?: Maybe<Scalars['Int']['output']>;
@@ -6574,7 +6563,6 @@ export type Query = {
   agentChatChannelSummaries: Array<AgentChatChannelSummary>;
   agentChatChannelThreadIds: AgentChatChannelThreadIds;
   agentChatChannels: Array<AgentChatChannel>;
-  agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary;
   agentRunInsights: AgentRunInsights;
   agentRunSummaries: Array<AgentRunSummary>;
   agentRuns: Array<AgentRun>;

@@ -118,16 +118,6 @@ enum AgentChatInboxAction {
   UNSUBSCRIBE
 }
 
-type AgentChatOpenThreadsSummary {
-  assignedThreadCount: Int!
-  assignedToMeThreadCount: Int!
-  mentionThreadCount: Int!
-  needsInputThreadCount: Int!
-  openThreadCount: Int!
-  unassignedThreadCount: Int!
-  unreadOpenThreadCount: Int!
-}
-
 type AgentChatThread {
   contextWindowTokens: Int
   conversationSize: Int!
@@ -4695,7 +4685,6 @@ type Query {
   agentChatChannelSummaries: [AgentChatChannelSummary!]!
   agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds!
   agentChatChannels: [AgentChatChannel!]!
-  agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary!
   agentRunInsights(
     agentId: UUID!
 

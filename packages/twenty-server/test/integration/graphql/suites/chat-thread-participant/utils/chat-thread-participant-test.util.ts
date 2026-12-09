@@ -123,29 +123,6 @@ type Participant = {
   mentionsResolvedAt: string | null;
 };
 
-const OPEN_THREADS_SUMMARY = parse(
-  `query OpenThreadsSummary { agentChatOpenThreadsSummary { openThreadCount unreadOpenThreadCount needsInputThreadCount } }`,
-);
-
-type OpenThreadsSummary = {
-  openThreadCount: number;
-  unreadOpenThreadCount: number;
-  needsInputThreadCount: number;
-};
-
-export const findOpenThreadsSummary = async (
-  token: string = APPLE_JONY_MEMBER_ACCESS_TOKEN,
-): Promise<OpenThreadsSummary> => {
-  const response = await makeMetadataApiRequest(
-    { query: OPEN_THREADS_SUMMARY },
-    token,
-  );
-
-  expect(response.body.errors).toBeUndefined();
-
-  return response.body.data.agentChatOpenThreadsSummary;
-};
-
 export const runInboxAction = (
   action: string,
   threadIds: string | string[],
