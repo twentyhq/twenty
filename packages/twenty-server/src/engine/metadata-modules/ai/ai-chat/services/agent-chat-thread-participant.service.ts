@@ -30,7 +30,7 @@ import { buildAgentChatThreadParticipantOwnerShareInsert } from 'src/engine/meta
 import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
 import { buildAgentChatThreadParticipantLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-lock-key.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
-import { computeInboxThreadArchivedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-archived-at.util';
+import { buildInboxActionStampParameters } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-action-stamp-parameters.util';
 import { computeInboxThreadSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-snooze-remaining-delay.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -163,32 +163,6 @@ const INBOX_ACTION_QUERIES: Record<
        "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT},
        "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
      RETURNING *`,
-};
-
-const buildInboxActionStampParameters = ({
-  action,
-  snoozedUntil,
-}: {
-  action: AgentChatInboxAction;
-  snoozedUntil: Date | null;
-}): (Date | null)[] => {
-  const writtenAt = new Date();
-
-  if (action === AgentChatInboxAction.SNOOZE) {
-    return [
-      snoozedUntil,
-      computeInboxThreadArchivedAt({ snoozedUntil, writtenAt }),
-    ];
-  }
-
-  if (
-    action === AgentChatInboxAction.ARCHIVE ||
-    action === AgentChatInboxAction.UNSUBSCRIBE
-  ) {
-    return [writtenAt];
-  }
-
-  return [];
 };
 
 // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
