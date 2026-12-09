@@ -150,7 +150,6 @@ const PageLayoutTabListPlayground = ({
             __typename: 'PageLayoutTab',
             isActive: true,
             applicationId: '',
-            isFullWidth: true,
             isSystemSideEffect: false,
             universalIdentifier: 'universal-identifier-mock',
             id: `new-tab-${nextIndex}`,
@@ -245,7 +244,6 @@ const meta: Meta<typeof PageLayoutTabListPlayground> = {
         objectMetadataId: null,
         defaultTabToFocusOnMobileAndSidePanelId: null,
         isFirstTabPinned: false,
-        isFullWidth: true,
       },
     );
     const draft = jotaiStore.get(

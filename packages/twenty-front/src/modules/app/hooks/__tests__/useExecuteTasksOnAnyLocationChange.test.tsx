@@ -66,7 +66,6 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
     store.set(draftState, {
       ...toDraftPageLayout(persistedPageLayout),
       isFirstTabPinned: true,
-      isFullWidth: true,
       defaultTabToFocusOnMobileAndSidePanelId: 'tab-2',
     });
 
