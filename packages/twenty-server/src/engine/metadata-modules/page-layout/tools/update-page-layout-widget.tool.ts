@@ -172,7 +172,8 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
           await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
             {
               widgetId,
-              accessContext: context,
+              workspaceId: context.workspaceId,
+              authContext: context.authContext,
               configuration: resolvedConfiguration,
               fieldDisplayMode,
               isUIEditable,

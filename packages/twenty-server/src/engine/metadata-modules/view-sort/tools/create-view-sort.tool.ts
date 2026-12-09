@@ -31,11 +31,11 @@ export class CreateViewSortTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof createViewSortInputSchema>): Promise<ToolOutput> {
     const view = await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.viewId,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
     const fieldMetadataId =
       await this.viewToolIdentifierService.getFieldMetadataIdOrThrow({

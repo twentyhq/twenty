@@ -41,7 +41,7 @@ export class CreateManyViewFieldsTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof createManyViewFieldsInputSchema
   >): Promise<ToolOutput> {
@@ -49,7 +49,7 @@ export class CreateManyViewFieldsTool extends BaseTool<
       input.viewFields.map(({ viewId }) =>
         this.viewAccessService.findModifiableViewOrThrow({
           viewId,
-          accessContext: { workspaceId, userWorkspaceId, authContext },
+          authContext,
         }),
       ),
     );

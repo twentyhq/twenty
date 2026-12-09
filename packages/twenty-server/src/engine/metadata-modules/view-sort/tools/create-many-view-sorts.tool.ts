@@ -41,7 +41,7 @@ export class CreateManyViewSortsTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof createManyViewSortsInputSchema
   >): Promise<ToolOutput> {
@@ -49,7 +49,7 @@ export class CreateManyViewSortsTool extends BaseTool<
       input.sorts.map(({ viewId }) =>
         this.viewAccessService.findModifiableViewOrThrow({
           viewId,
-          accessContext: { workspaceId, userWorkspaceId, authContext },
+          authContext,
         }),
       ),
     );

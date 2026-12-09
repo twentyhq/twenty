@@ -44,6 +44,8 @@ describe('createGenericRecordTools', () => {
       'update_records',
       'upsert_records',
       'delete_records',
+      'restore_records',
+      'destroy_records',
       'merge_records',
     ]);
   });
@@ -117,6 +119,18 @@ describe('createGenericRecordTools', () => {
       'delete_records',
       { objectName: 'company', filter: { id: { in: ['a'] } } },
       'delete_many',
+      { filter: { id: { in: ['a'] } } },
+    ],
+    [
+      'restore_records',
+      { objectName: 'company', filter: { id: { in: ['a'] } } },
+      'restore_many',
+      { filter: { id: { in: ['a'] } } },
+    ],
+    [
+      'destroy_records',
+      { objectName: 'company', filter: { id: { in: ['a'] } } },
+      'destroy_many',
       { filter: { id: { in: ['a'] } } },
     ],
     [

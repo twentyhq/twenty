@@ -13,6 +13,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
 import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -41,11 +42,25 @@ const rowLevelPermissionPredicateSchema = z.object({
   fieldName: z
     .string()
     .optional()
-    .describe('Field of the target object the rule filters on (e.g. "owner")'),
+    .describe(
+      'Field the predicate compares (e.g. "owner"): a field of the target object, or of the related records when relationFieldName is set',
+    ),
   fieldMetadataId: z
     .uuid()
     .optional()
     .describe('Id of the field, instead of fieldName'),
+  relationFieldName: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'Relation field of the target object. When set, fieldName names a field of the records related through it, and the predicate matches when any of them matches.',
+    ),
+  relationFieldMetadataId: z
+    .uuid()
+    .nullable()
+    .optional()
+    .describe('Id of the relation field, instead of relationFieldName'),
   operand: z
     .enum(RowLevelPermissionPredicateOperand)
     .describe('Comparison operator'),
@@ -62,7 +77,7 @@ const rowLevelPermissionPredicateSchema = z.object({
     .nullable()
     .optional()
     .describe(
-      'Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.',
+      'Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time, or of the records reached through workspaceMemberRelationFieldName. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.',
     ),
   workspaceMemberFieldMetadataId: z
     .uuid()
@@ -77,6 +92,41 @@ const rowLevelPermissionPredicateSchema = z.object({
     .optional()
     .describe(
       'Sub-field of the workspace member field when it is a composite field',
+    ),
+  workspaceMemberRelationFieldName: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'One-to-many relation field of the workspaceMember object. When set, workspaceMemberFieldName names a field of the records related to the CURRENT user through it, and the predicate matches when the record field equals the value of any of them (e.g. "opportunities of the teams I belong to").',
+    ),
+  workspaceMemberRelationFieldMetadataId: z
+    .uuid()
+    .nullable()
+    .optional()
+    .describe(
+      'Id of the workspaceMember relation field, instead of workspaceMemberRelationFieldName',
+    ),
+  workspaceMemberRelationFilterFieldName: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'Select, text or boolean field of the records reached through workspaceMemberRelationFieldName, used to keep only some of them. Set with workspaceMemberRelationFilterValues.',
+    ),
+  workspaceMemberRelationFilterFieldMetadataId: z
+    .uuid()
+    .nullable()
+    .optional()
+    .describe(
+      'Id of the filter field, instead of workspaceMemberRelationFilterFieldName',
+    ),
+  workspaceMemberRelationFilterValues: z
+    .array(z.string())
+    .nullable()
+    .optional()
+    .describe(
+      'Values of workspaceMemberRelationFilterFieldName to keep, e.g. ["CONFIRMED"]',
     ),
   position: z
     .number()
@@ -105,12 +155,21 @@ const rowLevelPermissionPredicateGroupFields = {
   predicates: z.array(rowLevelPermissionPredicateSchema).optional(),
 };
 
+// Spelled out to a fixed depth: some MCP clients reject the $ref a recursive schema produces
+const nestedGroupsSchema = <TGroupSchema extends z.ZodType>(
+  groupSchema: TGroupSchema,
+) => z.array(groupSchema).optional().describe('Nested groups');
+
 const rowLevelPermissionPredicateGroupSchema = z.object({
   ...rowLevelPermissionPredicateGroupFields,
-  predicateGroups: z
-    .array(z.object(rowLevelPermissionPredicateGroupFields))
-    .optional()
-    .describe('Nested groups'),
+  predicateGroups: nestedGroupsSchema(
+    z.object({
+      ...rowLevelPermissionPredicateGroupFields,
+      predicateGroups: nestedGroupsSchema(
+        z.object(rowLevelPermissionPredicateGroupFields),
+      ),
+    }),
+  ),
 });
 
 const operationSchema = (description: string) =>
@@ -172,7 +231,10 @@ const upsertRowLevelPermissionRulesInputSchema = z.object({
 
 Example, "members with this role only see records where the owner field matches the current user": pass one predicate with fieldName "owner", operand IS and workspaceMemberFieldName "id" (resolved to the current user at query time).
 The same works between relations: for "only records in my region", pass fieldName = a many-to-one relation on the object and workspaceMemberFieldName = a many-to-one relation on workspaceMember pointing at the same object, with operand IS.
+To reach records through the current user's own related records ("opportunities of the teams I am on"), set workspaceMemberRelationFieldName to a one-to-many relation of workspaceMember and workspaceMemberFieldName to a field of those related records. To compare a field of the records related to the target record instead, set relationFieldName.
 Each rule has its own operations (canReadRecords, canUpdateRecords, ...) and its own conditions. Combine conditions with predicateGroups (AND / OR) nested in the rule.
+To hide or lock fields only on the records a rule matches, use upsert_field_permissions with that rule's top-level predicate group id.
+Read the current rules with list_roles (includeRowLevelPermissionRules), which returns them in this same shape. Record access is recomputed in the background after a change: list_roles reports the progress, and check_record_access shows the result for one member.
 An object-level permission granting all records on this object wins over the rules, so turn it off for the operations the rules should restrict.
 IMPORTANT: this replaces the full rule set for the role + object. Rules, groups or predicates omitted are deleted; an empty rules list clears them all. System-managed roles (like Admin) cannot be changed.`,
 })
@@ -211,43 +273,105 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
         flatObjectMetadataMaps,
       });
 
+    const resolveFieldReference = ({
+      fieldMetadataId,
+      fieldName,
+      fieldObjectMetadataId,
+      argumentName,
+    }: {
+      fieldMetadataId?: string | null;
+      fieldName?: string | null;
+      fieldObjectMetadataId: string;
+      argumentName: string;
+    }) =>
+      resolveFieldMetadataReferenceOrThrow({
+        fieldMetadataId,
+        fieldName,
+        objectMetadataId: fieldObjectMetadataId,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+        argumentName,
+      });
+
+    const resolveOptionalFieldReference = (
+      args: Parameters<typeof resolveFieldReference>[0],
+    ) =>
+      isNonEmptyString(args.fieldName) && !isDefined(args.fieldMetadataId)
+        ? resolveFieldReference(args)
+        : args.fieldMetadataId;
+
+    const getRelationTargetObjectMetadataId = (
+      relationFieldMetadataId: string | null | undefined,
+      fallbackObjectMetadataId: string,
+    ) =>
+      (isDefined(relationFieldMetadataId)
+        ? findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: relationFieldMetadataId,
+            flatEntityMaps: flatFieldMetadataMapsOrm,
+          })?.relationTargetObjectMetadataId
+        : undefined) ?? fallbackObjectMetadataId;
+
     const resolvePredicate = ({
       fieldName,
       fieldMetadataId,
+      relationFieldName,
+      relationFieldMetadataId,
       workspaceMemberFieldName,
       workspaceMemberFieldMetadataId,
+      workspaceMemberRelationFieldName,
+      workspaceMemberRelationFieldMetadataId,
+      workspaceMemberRelationFilterFieldName,
+      workspaceMemberRelationFilterFieldMetadataId,
       ...predicate
     }: RowLevelPermissionPredicateInput) => {
-      const resolvedFieldMetadataId = resolveFieldMetadataReferenceOrThrow({
-        fieldMetadataId,
-        fieldName,
-        objectMetadataId,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+      const resolvedRelationFieldMetadataId = resolveOptionalFieldReference({
+        fieldMetadataId: relationFieldMetadataId,
+        fieldName: relationFieldName,
+        fieldObjectMetadataId: objectMetadataId,
+        argumentName: 'relationFieldName',
       });
 
-      if (
-        !isDefined(workspaceMemberFieldMetadataId) &&
-        !isNonEmptyString(workspaceMemberFieldName)
-      ) {
-        return {
-          ...predicate,
-          fieldMetadataId: resolvedFieldMetadataId,
-          workspaceMemberFieldMetadataId,
-        };
-      }
+      const resolvedWorkspaceMemberRelationFieldMetadataId =
+        resolveOptionalFieldReference({
+          fieldMetadataId: workspaceMemberRelationFieldMetadataId,
+          fieldName: workspaceMemberRelationFieldName,
+          fieldObjectMetadataId: workspaceMemberObjectMetadataId,
+          argumentName: 'workspaceMemberRelationFieldName',
+        });
+
+      const workspaceMemberRelatedObjectMetadataId =
+        getRelationTargetObjectMetadataId(
+          resolvedWorkspaceMemberRelationFieldMetadataId,
+          workspaceMemberObjectMetadataId,
+        );
 
       return {
         ...predicate,
-        fieldMetadataId: resolvedFieldMetadataId,
-        workspaceMemberFieldMetadataId: resolveFieldMetadataReferenceOrThrow({
+        fieldMetadataId: resolveFieldReference({
+          fieldMetadataId,
+          fieldName,
+          fieldObjectMetadataId: getRelationTargetObjectMetadataId(
+            resolvedRelationFieldMetadataId,
+            objectMetadataId,
+          ),
+          argumentName: 'fieldName',
+        }),
+        relationFieldMetadataId: resolvedRelationFieldMetadataId,
+        workspaceMemberFieldMetadataId: resolveOptionalFieldReference({
           fieldMetadataId: workspaceMemberFieldMetadataId,
           fieldName: workspaceMemberFieldName,
-          objectMetadataId: workspaceMemberObjectMetadataId,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+          fieldObjectMetadataId: workspaceMemberRelatedObjectMetadataId,
           argumentName: 'workspaceMemberFieldName',
         }),
+        workspaceMemberRelationFieldMetadataId:
+          resolvedWorkspaceMemberRelationFieldMetadataId,
+        workspaceMemberRelationFilterFieldMetadataId:
+          resolveOptionalFieldReference({
+            fieldMetadataId: workspaceMemberRelationFilterFieldMetadataId,
+            fieldName: workspaceMemberRelationFilterFieldName,
+            fieldObjectMetadataId: workspaceMemberRelatedObjectMetadataId,
+            argumentName: 'workspaceMemberRelationFilterFieldName',
+          }),
       };
     };
 
@@ -269,8 +393,13 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
               predicates: rule.predicates?.map(resolvePredicate),
               predicateGroups: rule.predicateGroups?.map((predicateGroup) => ({
                 ...resolveGroup(predicateGroup),
-                predicateGroups:
-                  predicateGroup.predicateGroups?.map(resolveGroup),
+                predicateGroups: predicateGroup.predicateGroups?.map(
+                  (nestedPredicateGroup) => ({
+                    ...resolveGroup(nestedPredicateGroup),
+                    predicateGroups:
+                      nestedPredicateGroup.predicateGroups?.map(resolveGroup),
+                  }),
+                ),
               })),
             })),
           },
@@ -279,7 +408,7 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
 
     return {
       success: true,
-      message: `Row-level permission rules updated (${rules.length} rule${rules.length === 1 ? '' : 's'})`,
+      message: `Row-level permission rules updated (${rules.length} rule${rules.length === 1 ? '' : 's'}). Record access is being recomputed in the background.`,
       result: { rules, predicates, predicateGroups },
     };
   }

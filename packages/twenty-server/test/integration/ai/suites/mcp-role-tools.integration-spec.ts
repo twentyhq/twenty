@@ -17,6 +17,8 @@ const ROLE_TOOL_NAMES = [
   'delete_role',
   'assign_role_to_workspace_member',
   'upsert_object_permissions',
+  'upsert_field_permissions',
+  'upsert_permission_flags',
   'upsert_row_level_permission_rules',
 ];
 
@@ -129,6 +131,34 @@ describe('MCP role tools (integration)', () => {
       },
     });
 
+    const fieldRestricted = await executeToolThroughMcp({
+      toolName: 'upsert_field_permissions',
+      toolArguments: {
+        roleId,
+        fieldPermissions: [
+          {
+            objectName: 'company',
+            fieldName: 'employees',
+            canReadFieldValue: false,
+          },
+        ],
+      },
+    });
+
+    expect(fieldRestricted).toMatchObject({
+      success: true,
+      result: {
+        roleId,
+        fieldPermissions: [
+          {
+            objectMetadataId: await findObjectMetadataIdByName('company'),
+            fieldMetadataId: expect.any(String),
+            canReadFieldValue: false,
+          },
+        ],
+      },
+    });
+
     const renamed = await executeToolThroughMcp<RoleSummary>({
       toolName: 'update_role',
       toolArguments: { id: roleId, label: RENAMED_ROLE_LABEL },
@@ -178,7 +208,7 @@ describe('MCP role tools (integration)', () => {
 
     const rolesWithRules = await executeToolThroughMcp<{
       roles: (RoleSummary & {
-        rowLevelPermissionPredicateGroups: unknown[];
+        rowLevelPermissionRules: unknown[];
       })[];
     }>({
       toolName: 'list_roles',
@@ -187,7 +217,7 @@ describe('MCP role tools (integration)', () => {
 
     expect(
       rolesWithRules.result?.roles.find(({ id }) => id === nonEditableRole.id)
-        ?.rowLevelPermissionPredicateGroups,
+        ?.rowLevelPermissionRules,
     ).toEqual([]);
   });
 

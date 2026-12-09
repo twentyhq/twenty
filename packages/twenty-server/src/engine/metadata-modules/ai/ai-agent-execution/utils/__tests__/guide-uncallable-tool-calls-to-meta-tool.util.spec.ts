@@ -60,7 +60,7 @@ describe('guideUncallableToolCallsToMetaTool', () => {
     });
 
     expect(errorTextOf(part)).toContain(
-      'Record tools take the object as an argument: call find_records, group_records, create_records, update_record, update_records, upsert_records, delete_records, merge_records directly with objectName.',
+      'Record tools take the object as an argument: call find_records, group_records, create_records, update_record, update_records, upsert_records, delete_records, restore_records, destroy_records, merge_records directly with objectName.',
     );
     expect(errorTextOf(part)).not.toContain('learn_tools');
   });
