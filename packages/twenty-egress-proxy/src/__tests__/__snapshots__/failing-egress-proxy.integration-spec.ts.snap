@@ -38,6 +38,21 @@ exports[`Egress proxy refuses what a run is not allowed to reach (integration) >
 }
 `;
 
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > drops connections past the global cap 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": null,
+      "reason": "too-many-connections",
+      "target": null,
+      "workspaceId": null,
+    },
+  ],
+  "responseLines": [],
+}
+`;
+
 exports[`Egress proxy refuses what a run is not allowed to reach (integration) > logs an unexpected error and closes the connection 1`] = `
 {
   "logEvents": [

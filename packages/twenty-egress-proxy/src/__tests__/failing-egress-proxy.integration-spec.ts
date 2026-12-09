@@ -1,4 +1,5 @@
 import { once } from 'node:events';
+import { connect } from 'node:net';
 
 import { signEgressProxyToken } from 'twenty-shared/logic-function';
 import { describe, expect, it } from 'vitest';
@@ -83,6 +84,24 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
       expect({ responseLines, logEvents }).toMatchSnapshot();
     },
   );
+
+  it('drops connections past the global cap', async () => {
+    const { proxyServer, proxyPort, sendConnect, signToken, logEvents } =
+      await startEgressProxy({ maxConnections: 1 });
+    const firstConnectionAccepted = once(proxyServer, 'connection');
+    const firstConnection = connect({ host: '127.0.0.1', port: proxyPort });
+
+    await firstConnectionAccepted;
+
+    const { responseLines } = await sendConnect({
+      port: 443,
+      token: await signToken(),
+    });
+
+    firstConnection.destroy();
+
+    expect({ responseLines, logEvents }).toMatchSnapshot();
+  });
 
   it('logs an unexpected error and closes the connection', async () => {
     const { sendConnect, signToken, logEvents } = await startEgressProxy({

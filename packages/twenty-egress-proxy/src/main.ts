@@ -8,6 +8,8 @@ import { resolveHostAddresses } from './utils/resolve-host-addresses';
 import { writeLogEvent } from './utils/write-log-event';
 
 const DEFAULT_PORT = 3128;
+// About half of what a 512 MB replica holds, at roughly 20 KB per tunnel.
+const DEFAULT_MAX_CONNECTIONS = 10_000;
 const TUNNEL_IDLE_TIMEOUT_MS = 5 * 60_000;
 // Exits before the orchestrator's kill, which comes 30 seconds after SIGTERM by default on ECS and Kubernetes.
 const SHUTDOWN_GRACE_PERIOD_MS = 25_000;
@@ -20,12 +22,34 @@ if (tokenPublicKeys.length === 0) {
   throw new Error('EGRESS_PROXY_TOKEN_PUBLIC_KEYS is required');
 }
 
-// An empty value would otherwise become port 0, which listens on a random port.
-const port = Number(process.env.EGRESS_PROXY_PORT || DEFAULT_PORT);
+// An empty value would otherwise become 0, which means a random port or no connection at all.
+const readIntegerSetting = ({
+  name,
+  defaultValue,
+  max = Number.MAX_SAFE_INTEGER,
+}: {
+  name: string;
+  defaultValue: number;
+  max?: number;
+}): number => {
+  const value = Number(process.env[name] || defaultValue);
 
-if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-  throw new Error('EGRESS_PROXY_PORT must be a port number from 1 to 65535');
-}
+  if (!Number.isInteger(value) || value < 1 || value > max) {
+    throw new Error(`${name} must be an integer from 1 to ${max}`);
+  }
+
+  return value;
+};
+
+const port = readIntegerSetting({
+  name: 'EGRESS_PROXY_PORT',
+  defaultValue: DEFAULT_PORT,
+  max: 65_535,
+});
+const maxConnections = readIntegerSetting({
+  name: 'EGRESS_PROXY_MAX_CONNECTIONS',
+  defaultValue: DEFAULT_MAX_CONNECTIONS,
+});
 
 const server = createEgressProxyServer({
   tokenPublicKeys: await Promise.all(
@@ -37,6 +61,7 @@ const server = createEgressProxyServer({
   lookupAddresses: resolveHostAddresses,
   isAllowedAddress: isPublicAddress,
   log: writeLogEvent,
+  maxConnections,
 }).listen(port);
 
 process.once('SIGTERM', () => {
