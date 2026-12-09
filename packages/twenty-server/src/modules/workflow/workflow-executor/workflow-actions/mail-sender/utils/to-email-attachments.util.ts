@@ -6,7 +6,10 @@ import { type WorkflowAttachment } from 'twenty-shared/workflow';
 import { type FileOutput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/file-item.type';
 
 // Labels usually already hold the full uploaded filename
-const buildFilesFieldItemName = ({ label, extension }: FileOutput): string => {
+const buildFilesFieldItemName = ({
+  label,
+  extension,
+}: Pick<FileOutput, 'label' | 'extension'>): string => {
   if (!isNonEmptyString(label)) {
     return '';
   }

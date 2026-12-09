@@ -19,6 +19,8 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { type Manifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { FieldMetadataType, FileFolder } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+import { z } from 'zod';
 
 import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
@@ -86,39 +88,45 @@ const TEST_FILES = [
   FORBIDDEN_FOLDER_FILE,
 ];
 
-const buildFilesInputWorkflow = (
-  name: string,
-  input: Record<string, unknown>,
-): TestApplicationWorkflow =>
+const buildFilesInputWorkflow = ({
+  name,
+  input,
+}: {
+  name: string;
+  input: Record<string, unknown>;
+}): TestApplicationWorkflow =>
   buildTestApplicationWorkflow(`${RUN_PREFIX} ${name}`, [
     logicFunctionStep(FUNCTION_ID, input),
   ]);
 
-const ALLOWED_FILES_WORKFLOW = buildFilesInputWorkflow('allowed files', {
-  messageText: 'Hello',
-  attachments: [{ id: WORKFLOW_FILE.id, name: 'proposal.txt' }],
-  message: {
-    attachments: [
-      { fileId: FILES_FIELD_FILE.id, label: 'contract', extension: '.txt' },
-    ],
+const ALLOWED_FILES_WORKFLOW = buildFilesInputWorkflow({
+  name: 'allowed files',
+  input: {
+    messageText: 'Hello',
+    attachments: [{ id: WORKFLOW_FILE.id, name: 'proposal.txt' }],
+    message: {
+      attachments: [
+        { fileId: FILES_FIELD_FILE.id, label: 'contract', extension: '.txt' },
+      ],
+    },
   },
 });
-const OTHER_WORKSPACE_FILE_WORKFLOW = buildFilesInputWorkflow(
-  'other workspace file',
-  {
+const OTHER_WORKSPACE_FILE_WORKFLOW = buildFilesInputWorkflow({
+  name: 'other workspace file',
+  input: {
     attachments: [{ id: OTHER_WORKSPACE_FILE.id, name: 'other-workspace.txt' }],
   },
-);
-const FORBIDDEN_FOLDER_FILE_WORKFLOW = buildFilesInputWorkflow(
-  'forbidden folder file',
-  {
+});
+const FORBIDDEN_FOLDER_FILE_WORKFLOW = buildFilesInputWorkflow({
+  name: 'forbidden folder file',
+  input: {
     message: {
       attachments: [
         { id: FORBIDDEN_FOLDER_FILE.id, name: 'forbidden-folder.txt' },
       ],
     },
   },
-);
+});
 
 const TEST_WORKFLOWS = [
   ALLOWED_FILES_WORKFLOW,
@@ -204,7 +212,12 @@ const runWorkflowToEnd = async (
     applicationUniversalIdentifier: APP_ID,
     workflow,
   });
-  const response = await runCoreWorkflowVersion(coreWorkflowVersionId ?? '');
+
+  if (!isDefined(coreWorkflowVersionId)) {
+    throw new Error(`Workflow version of "${workflow.name}" was not synced`);
+  }
+
+  const response = await runCoreWorkflowVersion(coreWorkflowVersionId);
 
   expect(response.body.errors).toBeUndefined();
 
@@ -214,9 +227,17 @@ const runWorkflowToEnd = async (
   );
 };
 
-const downloadText = async (downloadUrl: unknown): Promise<string> => {
+const attachmentsWithDownloadUrlSchema = z.array(
+  z.object({ downloadUrl: z.string() }),
+);
+const payloadWithDownloadUrlsSchema = z.object({
+  attachments: attachmentsWithDownloadUrlSchema,
+  message: z.object({ attachments: attachmentsWithDownloadUrlSchema }),
+});
+
+const downloadText = async (downloadUrl: string): Promise<string> => {
   const response = await request(global.app.getHttpServer()).get(
-    extractPathAndQueryFromUrl(String(downloadUrl)),
+    extractPathAndQueryFromUrl(downloadUrl),
   );
 
   expect(response.status).toBe(200);
@@ -228,7 +249,9 @@ describe('logic function step files inputs', () => {
   let fileStorageService: FileStorageService;
   let logicFunctionExecutorService: LogicFunctionExecutorService;
   let executeSpy: jest.SpiedFunction<LogicFunctionExecutorService['execute']>;
-  const applicationUniversalIdentifierByWorkspaceId = new Map<string, string>();
+  const writtenFiles: (TestFile & {
+    applicationUniversalIdentifier: string;
+  })[] = [];
 
   beforeAll(async () => {
     await setupApplicationForSync({
@@ -248,15 +271,9 @@ describe('logic function step files inputs', () => {
 
     for (const file of TEST_FILES) {
       const applicationUniversalIdentifier =
-        applicationUniversalIdentifierByWorkspaceId.get(file.workspaceId) ??
-        (await findWorkspaceCustomApplicationUniversalIdentifier(
+        await findWorkspaceCustomApplicationUniversalIdentifier(
           file.workspaceId,
-        ));
-
-      applicationUniversalIdentifierByWorkspaceId.set(
-        file.workspaceId,
-        applicationUniversalIdentifier,
-      );
+        );
 
       await fileStorageService.writeFile({
         workspaceId: file.workspaceId,
@@ -267,6 +284,7 @@ describe('logic function step files inputs', () => {
         sourceFile: file.content,
         settings: { isTemporaryFile: false, toDelete: false },
       });
+      writtenFiles.push({ ...file, applicationUniversalIdentifier });
     }
 
     const installation = await syncApplication({ manifest: MANIFEST });
@@ -302,12 +320,10 @@ describe('logic function step files inputs', () => {
       ],
     );
 
-    for (const file of TEST_FILES) {
+    for (const file of writtenFiles) {
       await fileStorageService.deleteFile({
         workspaceId: file.workspaceId,
-        applicationUniversalIdentifier:
-          applicationUniversalIdentifierByWorkspaceId.get(file.workspaceId) ??
-          '',
+        applicationUniversalIdentifier: file.applicationUniversalIdentifier,
         fileFolder: file.fileFolder,
         resourcePath: file.resourcePath,
       });
@@ -348,10 +364,8 @@ describe('logic function step files inputs', () => {
       },
     });
 
-    const { attachments, message } = payload as {
-      attachments: { downloadUrl: string }[];
-      message: { attachments: { downloadUrl: string }[] };
-    };
+    const { attachments, message } =
+      payloadWithDownloadUrlsSchema.parse(payload);
 
     expect(await downloadText(attachments[0].downloadUrl)).toBe(
       WORKFLOW_FILE.content,
