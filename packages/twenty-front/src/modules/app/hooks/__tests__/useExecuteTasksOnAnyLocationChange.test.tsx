@@ -14,7 +14,6 @@ import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { PageLayoutWidth } from '~/generated-metadata/graphql';
 
 const mockCloseAnyOpenDropdown = jest.fn();
 
@@ -51,7 +50,7 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
       updatedAt: '2024-01-01',
       deletedAt: null,
       isFirstTabPinned: false,
-      width: PageLayoutWidth.FULL,
+      isFullWidth: true,
       defaultTabToFocusOnMobileAndSidePanelId: 'tab-1',
     };
     const draftState = pageLayoutDraftComponentState.atomFamily({
@@ -67,7 +66,7 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
     store.set(draftState, {
       ...toDraftPageLayout(persistedPageLayout),
       isFirstTabPinned: true,
-      width: PageLayoutWidth.FULL,
+      isFullWidth: true,
       defaultTabToFocusOnMobileAndSidePanelId: 'tab-2',
     });
 

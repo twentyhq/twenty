@@ -4389,6 +4389,7 @@ type PageLayout {
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
+  isFullWidth: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4396,7 +4397,6 @@ type PageLayout {
   type: PageLayoutType!
   universalIdentifier: UUID!
   updatedAt: DateTime!
-  width: PageLayoutWidth!
 }
 
 type PageLayoutFilter {
@@ -4509,11 +4509,6 @@ type PageLayoutWidgetVerticalListPosition {
   heightBehavior: PageLayoutWidgetVerticalListHeightBehavior
   index: Int!
   layoutMode: PageLayoutTabLayoutMode!
-}
-
-enum PageLayoutWidth {
-  FULL
-  NARROW
 }
 
 type PathCommandMenuItemPayload {

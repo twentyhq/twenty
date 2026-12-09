@@ -3,21 +3,17 @@ import { type QueryRunner } from 'typeorm';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/fast-instance-command.interface';
 
-@RegisteredInstanceCommand('2.72.0', 1796825750000)
-export class AddPageLayoutWidthFastInstanceCommand implements FastInstanceCommand {
+@RegisteredInstanceCommand('2.72.0', 1796827704000)
+export class AddPageLayoutIsFullWidthFastInstanceCommand implements FastInstanceCommand {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `CREATE TYPE "core"."pageLayout_width_enum" AS ENUM('NARROW', 'FULL')`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "core"."pageLayout" ADD "width" "core"."pageLayout_width_enum" NOT NULL DEFAULT 'FULL'`,
+      'ALTER TABLE "core"."pageLayout" ADD "isFullWidth" boolean NOT NULL DEFAULT true',
     );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      'ALTER TABLE "core"."pageLayout" DROP COLUMN "width"',
+      'ALTER TABLE "core"."pageLayout" DROP COLUMN "isFullWidth"',
     );
-    await queryRunner.query('DROP TYPE "core"."pageLayout_width_enum"');
   }
 }

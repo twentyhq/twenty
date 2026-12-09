@@ -268,7 +268,6 @@ export {
   ObjectRecordGroupByDateGranularity,
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
-  PageLayoutWidth,
   PageLayoutType,
   RecordFilterGroupLogicalOperator,
   StepLogicalOperator,

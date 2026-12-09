@@ -12,7 +12,7 @@ export const PAGE_LAYOUT_FRAGMENT = gql`
     universalIdentifier
     isSystemSideEffect
     isFirstTabPinned
-    width
+    isFullWidth
     defaultTabToFocusOnMobileAndSidePanelId
     createdAt
     updatedAt

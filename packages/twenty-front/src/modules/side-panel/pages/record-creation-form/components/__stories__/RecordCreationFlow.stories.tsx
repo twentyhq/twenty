@@ -47,7 +47,6 @@ import {
   EngineComponentKey,
   PageLayoutTabLayoutMode,
   PageLayoutType,
-  PageLayoutWidth,
   WidgetConfigurationType,
   WidgetType,
 } from '~/generated-metadata/graphql';
@@ -99,7 +98,7 @@ const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
         type: PageLayoutType.RECORD_FORM,
         objectMetadataId: objectMetadataItem.id,
         isFirstTabPinned: false,
-        width: PageLayoutWidth.FULL,
+        isFullWidth: true,
       },
     ]);
     replaceDraft('pageLayoutTabs', [

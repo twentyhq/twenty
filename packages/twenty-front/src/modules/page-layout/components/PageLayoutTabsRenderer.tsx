@@ -15,7 +15,7 @@ import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageL
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { usePageLayoutAddTabStrategy } from '@/page-layout/hooks/usePageLayoutAddTabStrategy';
 import { usePageLayoutRenderableTabs } from '@/page-layout/hooks/usePageLayoutRenderableTabs';
-import { useStandalonePageWidth } from '@/page-layout/hooks/useStandalonePageWidth';
+import { useIsStandalonePageFullWidth } from '@/page-layout/hooks/useIsStandalonePageFullWidth';
 import { PageLayoutMainContent } from '@/page-layout/PageLayoutMainContent';
 import { pageLayoutPrerenderedTabIdsComponentState } from '@/page-layout/states/pageLayoutPrerenderedTabIdsComponentState';
 import { getScrollWrapperInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getScrollWrapperInstanceIdFromPageLayoutAndRecord';
@@ -238,7 +238,8 @@ export const PageLayoutTabsRenderer = () => {
     workspaceSurface.type === 'main' && !isPageLayoutInEditMode;
   const hasTabPanels = shouldRenderTabList && !behaveAsLinks;
 
-  const maxWidth = STANDALONE_PAGE_MAX_WIDTH[useStandalonePageWidth()];
+  const isStandalonePageFullWidth = useIsStandalonePageFullWidth();
+  const maxWidth = isStandalonePageFullWidth ? null : STANDALONE_PAGE_MAX_WIDTH;
 
   const tabList = shouldRenderTabList && (
     <PageLayoutTabList

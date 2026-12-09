@@ -6,7 +6,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { type CreatePageLayoutInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/create-page-layout.input';
-import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
+import { PageLayoutType } from 'twenty-shared/types';
 
 export type FromCreatePageLayoutInputToFlatPageLayoutToCreateArgs = {
   createPageLayoutInput: CreatePageLayoutInput;
@@ -46,7 +46,7 @@ export const fromCreatePageLayoutInputToFlatPageLayoutToCreate = ({
     objectMetadataUniversalIdentifier,
     isSystemSideEffect: false,
     isFirstTabPinned: true,
-    width: PageLayoutWidth.FULL,
+    isFullWidth: true,
     workspaceId,
     createdAt,
     updatedAt: createdAt,

@@ -212,7 +212,7 @@ This section only calls out the fields that matter for standalone pages. Use `la
 - Define at least one tab. Use one tab unless the page needs real top-level modes.
 - Use `PageLayoutTabLayoutMode.VERTICAL_LIST`; widgets inherit the tab's layout mode and follow their order in the `widgets` array. Put the `FRONT_COMPONENT` last and set its top-level `heightBehavior` to `'TAB_VIEWPORT'`.
 - Use a `FRONT_COMPONENT` widget with `configurationType: 'FRONT_COMPONENT'` and `frontComponentUniversalIdentifier`.
-- Set `width: 'NARROW'` to center the tabs and content in a 720px column, for forms and reading pages. Omit it, or use `'FULL'`, to fill the page. `width` is rejected on other page layout types.
+- Set `isFullWidth: false` to center the tabs and content in a 720px column, for forms and reading pages. Omit it to fill the page. `isFullWidth` is rejected on other page layout types.
 
 `defineFrontComponent` owns the actual page experience:
 

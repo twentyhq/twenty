@@ -2,7 +2,6 @@ import {
   type PageLayoutManifest,
   type PageLayoutTabManifest,
 } from 'twenty-shared/application';
-import { PageLayoutWidth } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type UniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout.type';
@@ -32,8 +31,6 @@ export const fromFlatPageLayoutToPageLayoutManifest = ({
       }
     : {}),
   ...(!flatPageLayout.isFirstTabPinned ? { isFirstTabPinned: false } : {}),
-  ...(flatPageLayout.width !== PageLayoutWidth.FULL
-    ? { width: flatPageLayout.width }
-    : {}),
+  ...(!flatPageLayout.isFullWidth ? { isFullWidth: false } : {}),
   ...(isNonEmptyArray(tabs) ? { tabs } : {}),
 });

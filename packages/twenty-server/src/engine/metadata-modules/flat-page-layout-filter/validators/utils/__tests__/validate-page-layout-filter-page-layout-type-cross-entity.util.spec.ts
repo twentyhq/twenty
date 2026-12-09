@@ -1,4 +1,4 @@
-import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
+import { PageLayoutType } from 'twenty-shared/types';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { validatePageLayoutFilterPageLayoutTypeCrossEntity } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util';
@@ -21,7 +21,7 @@ const buildUniversalFlatPageLayout = (
   type,
   isSystemSideEffect: false,
   isFirstTabPinned: false,
-  width: PageLayoutWidth.FULL,
+  isFullWidth: true,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: null,
   tabUniversalIdentifiers: [],

@@ -7,7 +7,6 @@ import {
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
-  PageLayoutWidth,
   WidgetType,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -206,7 +205,7 @@ export const computeStandardRecordFormFlatEntities = ({
       name: STANDARD_RECORD_FORM_NAME,
       type: PageLayoutType.RECORD_FORM,
       isFirstTabPinned: true,
-      width: PageLayoutWidth.FULL,
+      isFullWidth: true,
       objectMetadataId: flatObjectMetadata.id,
       objectMetadataUniversalIdentifier: flatObjectMetadata.universalIdentifier,
       isSystemSideEffect: true,

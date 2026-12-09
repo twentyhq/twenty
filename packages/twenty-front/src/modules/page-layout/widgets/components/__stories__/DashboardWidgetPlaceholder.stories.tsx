@@ -15,7 +15,6 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
-  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
@@ -25,7 +24,7 @@ const mockPageLayout: PageLayout = {
   name: 'Test Layout',
   type: PageLayoutType.DASHBOARD,
   isFirstTabPinned: true,
-  width: PageLayoutWidth.FULL,
+  isFullWidth: true,
   isSystemSideEffect: false,
   objectMetadataId: null,
   universalIdentifier: '20202020-0000-0000-0000-000000000001',

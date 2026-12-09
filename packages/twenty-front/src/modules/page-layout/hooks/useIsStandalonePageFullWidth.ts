@@ -1,15 +1,15 @@
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
+import { PageLayoutType } from '~/generated-metadata/graphql';
 
-export const useStandalonePageWidth = (): PageLayoutWidth => {
+export const useIsStandalonePageFullWidth = (): boolean => {
   const pageLayoutPersisted = useAtomComponentStateValue(
     pageLayoutPersistedComponentState,
   );
 
   if (pageLayoutPersisted?.type !== PageLayoutType.STANDALONE_PAGE) {
-    return PageLayoutWidth.FULL;
+    return true;
   }
 
-  return pageLayoutPersisted.width;
+  return pageLayoutPersisted.isFullWidth;
 };

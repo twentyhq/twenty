@@ -2,11 +2,7 @@ import {
   type PageLayoutManifest,
   type PageLayoutTabManifest,
 } from 'twenty-shared/application';
-import {
-  PageLayoutTabLayoutMode,
-  PageLayoutType,
-  PageLayoutWidth,
-} from 'twenty-shared/types';
+import { PageLayoutTabLayoutMode, PageLayoutType } from 'twenty-shared/types';
 
 import { fromFlatPageLayoutToPageLayoutManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-to-page-layout-manifest.util';
 import { fromPageLayoutManifestToUniversalFlatPageLayout } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-manifest-to-universal-flat-page-layout.util';
@@ -32,7 +28,7 @@ const PAGE_LAYOUT_MANIFEST: Required<Omit<PageLayoutManifest, 'tabs'>> = {
   objectUniversalIdentifier: OBJECT_UID,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: TAB_UID,
   isFirstTabPinned: false,
-  width: PageLayoutWidth.NARROW,
+  isFullWidth: false,
 };
 
 const MINIMAL_PAGE_LAYOUT_MANIFEST: PageLayoutManifest = {

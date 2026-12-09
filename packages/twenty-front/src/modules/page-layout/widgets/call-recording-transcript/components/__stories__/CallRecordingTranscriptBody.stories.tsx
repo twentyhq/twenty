@@ -27,7 +27,6 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
-  PageLayoutWidth,
   WidgetConfigurationType,
   WidgetType,
 } from '~/generated-metadata/graphql';
@@ -74,7 +73,7 @@ const pageLayoutWithTranscriptWidget: PageLayout = {
   name: 'Calendar Event Layout',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
-  width: PageLayoutWidth.FULL,
+  isFullWidth: true,
   applicationId: '',
   isSystemSideEffect: false,
   objectMetadataId: null,

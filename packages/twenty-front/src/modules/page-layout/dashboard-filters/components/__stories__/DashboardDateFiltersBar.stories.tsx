@@ -15,7 +15,6 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   PageLayoutFilterType,
   PageLayoutType,
-  PageLayoutWidth,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 import { MOCKED_DATE } from '~/testing/constants/MockedDate';
@@ -68,7 +67,7 @@ const pageLayout: PageLayout = {
   id: PAGE_LAYOUT_ID,
   type: PageLayoutType.DASHBOARD,
   applicationId: '',
-  width: PageLayoutWidth.FULL,
+  isFullWidth: true,
   universalIdentifier: PAGE_LAYOUT_ID,
   isSystemSideEffect: false,
   createdAt: MOCKED_DATE,

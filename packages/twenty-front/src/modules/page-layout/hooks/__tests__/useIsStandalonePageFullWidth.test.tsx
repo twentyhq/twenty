@@ -2,19 +2,19 @@ import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
   PageLayoutTestWrapper,
 } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
-import { useStandalonePageWidth } from '@/page-layout/hooks/useStandalonePageWidth';
+import { useIsStandalonePageFullWidth } from '@/page-layout/hooks/useIsStandalonePageFullWidth';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
-import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
+import { PageLayoutType } from '~/generated-metadata/graphql';
 
-const renderWidth = ({
+const renderIsFullWidth = ({
   type,
-  width,
+  isFullWidth,
 }: {
   type: PageLayoutType;
-  width: PageLayoutWidth;
+  isFullWidth: boolean;
 }) => {
   const store = createStore();
 
@@ -30,7 +30,7 @@ const renderWidth = ({
       type,
       isSystemSideEffect: false,
       isFirstTabPinned: false,
-      width,
+      isFullWidth,
       objectMetadataId: null,
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
       createdAt: new Date().toISOString(),
@@ -47,25 +47,26 @@ const renderWidth = ({
     </PageLayoutTestWrapper>
   );
 
-  return renderHook(() => useStandalonePageWidth(), { wrapper }).result.current;
+  return renderHook(() => useIsStandalonePageFullWidth(), { wrapper }).result
+    .current;
 };
 
-describe('useStandalonePageWidth', () => {
-  it('should return the stored width on a standalone page', () => {
+describe('useIsStandalonePageFullWidth', () => {
+  it('should return the stored value on a standalone page', () => {
     expect(
-      renderWidth({
+      renderIsFullWidth({
         type: PageLayoutType.STANDALONE_PAGE,
-        width: PageLayoutWidth.NARROW,
+        isFullWidth: false,
       }),
-    ).toBe(PageLayoutWidth.NARROW);
+    ).toBe(false);
   });
 
   it('should stay full width on other page layout types', () => {
     expect(
-      renderWidth({
+      renderIsFullWidth({
         type: PageLayoutType.RECORD_PAGE,
-        width: PageLayoutWidth.NARROW,
+        isFullWidth: false,
       }),
-    ).toBe(PageLayoutWidth.FULL);
+    ).toBe(true);
   });
 });
