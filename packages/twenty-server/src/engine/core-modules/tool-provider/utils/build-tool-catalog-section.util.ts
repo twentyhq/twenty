@@ -34,6 +34,8 @@ const getCategoryLabel = (category: ToolCategory): string => {
       return 'Agent Tools (create/manage AI agents and their triggers)';
     case ToolCategory.MCP:
       return 'MCP Server Tools (external tools, grouped by server)';
+    case ToolCategory.MCP_SERVER:
+      return 'MCP Server Settings Tools (connect, sync and remove external MCP servers)';
     default:
       return assertUnreachable(category);
   }

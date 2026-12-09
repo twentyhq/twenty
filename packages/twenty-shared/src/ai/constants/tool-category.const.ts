@@ -13,4 +13,5 @@ export enum ToolCategory {
   ROLE = 'ROLE',
   AGENT = 'AGENT',
   MCP = 'MCP',
+  MCP_SERVER = 'MCP_SERVER',
 }
