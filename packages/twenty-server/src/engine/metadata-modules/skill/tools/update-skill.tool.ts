@@ -6,12 +6,10 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { SKILL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-access-policies.constant';
-import {
-  SKILL_CONTENT_DESCRIPTION,
-  SKILL_DESCRIPTION_DESCRIPTION,
-  SKILL_NAME_DESCRIPTION,
-} from 'src/engine/metadata-modules/skill/constants/skill-tool-input-descriptions.constant';
+import { SKILL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-write-access-policy.constant';
+import { SKILL_CONTENT_DESCRIPTION } from 'src/engine/metadata-modules/skill/constants/skill-content-description.constant';
+import { SKILL_DESCRIPTION_DESCRIPTION } from 'src/engine/metadata-modules/skill/constants/skill-description-description.constant';
+import { SKILL_NAME_DESCRIPTION } from 'src/engine/metadata-modules/skill/constants/skill-name-description.constant';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';

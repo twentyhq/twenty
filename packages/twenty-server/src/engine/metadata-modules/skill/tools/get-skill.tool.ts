@@ -6,7 +6,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-access-policies.constant';
+import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-read-access-policy.constant';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';

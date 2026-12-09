@@ -24,10 +24,8 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-entity-property.util';
 import { CreateSkillInput } from 'src/engine/metadata-modules/skill/dtos/create-skill.input';
-import {
-  SKILL_READ_ACCESS_POLICY,
-  SKILL_WRITE_ACCESS_POLICY,
-} from 'src/engine/metadata-modules/skill/constants/skill-access-policies.constant';
+import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-read-access-policy.constant';
+import { SKILL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-write-access-policy.constant';
 import { SkillDTO } from 'src/engine/metadata-modules/skill/dtos/skill.dto';
 import { UpdateSkillInput } from 'src/engine/metadata-modules/skill/dtos/update-skill.input';
 import { IS_CUSTOM_DEPRECATION_REASON } from 'src/engine/metadata-modules/utils/constants/is-custom-deprecation-reason.constant';

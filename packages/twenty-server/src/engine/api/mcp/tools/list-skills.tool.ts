@@ -11,7 +11,7 @@ const listSkillsInputSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      'Also list deactivated skills, which agents cannot load, e.g. to reactivate one with update_skill.',
+      'Also list deactivated skills, which agents cannot load, e.g. to reactivate one with update_skill. Needs the AI permission; ignored without it.',
     ),
 });
 
@@ -26,19 +26,25 @@ type ListSkillsResult = {
   message: string;
 };
 
-export const createListSkillsTool = (
-  skillService: SkillService,
-  context: Pick<ToolContext, 'workspaceId' | 'application' | 'authContext'>,
-) => ({
+export const createListSkillsTool = ({
+  skillService,
+  context,
+  canReadInactiveSkills,
+}: {
+  skillService: SkillService;
+  context: Pick<ToolContext, 'workspaceId' | 'application' | 'authContext'>;
+  canReadInactiveSkills: () => Promise<boolean>;
+}) => ({
   description:
     'List the active skills in the workspace with what each is for. Use it to pick skills for load_skills, or to get the id of one to edit.',
   inputSchema: listSkillsInputSchema,
   execute: async ({
     includeInactive = false,
   }: z.infer<typeof listSkillsInputSchema> = {}): Promise<ListSkillsResult> => {
-    const workspaceSkills = includeInactive
-      ? await skillService.findAll(context.workspaceId)
-      : await skillService.findAllFlatSkills(context.workspaceId);
+    const workspaceSkills =
+      includeInactive && (await canReadInactiveSkills())
+        ? await skillService.findAll(context.workspaceId)
+        : await skillService.findAllFlatSkills(context.workspaceId);
 
     const skills = workspaceSkills.filter((skill) =>
       canCallerReachSkill({ skill, context, operation: 'read' }),
