@@ -5,7 +5,10 @@ import { type InboxAttentionPreferencesFragmentFragment } from '~/generated-meta
 
 export const buildInboxAttentionPreferences = ({
   member,
-}: InboxAttentionPreferencesFragmentFragment): InboxAttentionPreferences => ({
+}: Pick<
+  InboxAttentionPreferencesFragmentFragment,
+  'member'
+>): InboxAttentionPreferences => ({
   member: Object.fromEntries(
     member.map(({ key, badge, push }) => [
       key,

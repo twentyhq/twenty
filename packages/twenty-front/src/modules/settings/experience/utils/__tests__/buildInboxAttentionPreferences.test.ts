@@ -8,7 +8,6 @@ describe('buildInboxAttentionPreferences', () => {
   it('builds an empty member scope when nothing is stored', () => {
     expect(
       buildInboxAttentionPreferences({
-        __typename: 'InboxAttentionPreferences',
         member: [],
       }),
     ).toEqual({ member: {} });
@@ -17,7 +16,6 @@ describe('buildInboxAttentionPreferences', () => {
   it('keys the member scope by preference key and leaves out null values', () => {
     expect(
       buildInboxAttentionPreferences({
-        __typename: 'InboxAttentionPreferences',
         member: [
           {
             __typename: 'InboxPreference',

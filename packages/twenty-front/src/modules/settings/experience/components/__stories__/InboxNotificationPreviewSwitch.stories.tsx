@@ -10,8 +10,18 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { InboxNotificationPreviewSwitch } from '@/settings/experience/components/InboxNotificationPreviewSwitch';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { type UpdateInboxNotificationSettingsInput } from '~/generated-metadata/graphql';
+import {
+  type UpdateInboxNotificationSettingsInput,
+  type UserWorkspace,
+} from '~/generated-metadata/graphql';
 import { mockedUserData } from '~/testing/mock-data/users';
+
+type UpdateInboxNotificationSettingsResponse = {
+  updateInboxNotificationSettings: Pick<
+    UserWorkspace,
+    '__typename' | 'id' | 'isInboxNotificationPreviewEnabled'
+  >;
+};
 
 const saveRequest = fn();
 
@@ -34,7 +44,7 @@ const meta: Meta<typeof InboxNotificationPreviewSwitch> = {
     msw: {
       handlers: [
         graphql.mutation<
-          Record<string, unknown>,
+          UpdateInboxNotificationSettingsResponse,
           { input: UpdateInboxNotificationSettingsInput }
         >('UpdateInboxNotificationSettings', ({ variables }) => {
           saveRequest(variables.input);
