@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, resolveInput } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/is-failed-tool-output.util';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { getUserFromAuthContext } from 'src/modules/workflow/workflow-executor/utils/get-user-from-auth-context.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -99,6 +101,17 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
 
     if (result.error) {
       return { error: result.error.errorMessage };
+    }
+
+    // Apps report a failure as a returned { success: false } rather than a throw
+    if (isFailedToolOutput(result.data)) {
+      const { error, message } = result.data;
+
+      return {
+        error:
+          [error, message].find(isNonEmptyString) ??
+          `Logic function "${logicFunction.name}" reported a failure`,
+      };
     }
 
     return { result: result.data || {} };
