@@ -54,24 +54,24 @@ export const buildFilterQueryParams = ({
         );
       }
     }
-  }
+  } else {
+    const parentlessFilters = recordFilters.filter(
+      (filter) => !isDefined(filter.recordFilterGroupId),
+    );
 
-  const parentlessFilters = recordFilters.filter(
-    (filter) => !isDefined(filter.recordFilterGroupId),
-  );
+    for (const filter of parentlessFilters) {
+      const urlFilter = mapRecordFilterToUrlFilter({
+        recordFilter: filter,
+        objectMetadataItem,
+      });
 
-  for (const filter of parentlessFilters) {
-    const urlFilter = mapRecordFilterToUrlFilter({
-      recordFilter: filter,
-      objectMetadataItem,
-    });
+      if (isDefined(urlFilter)) {
+        const fieldName = isDefined(urlFilter.subField)
+          ? `${urlFilter.field}.${urlFilter.subField}`
+          : urlFilter.field;
 
-    if (isDefined(urlFilter)) {
-      const fieldName = isDefined(urlFilter.subField)
-        ? `${urlFilter.field}.${urlFilter.subField}`
-        : urlFilter.field;
-
-      params.append(`filter[${fieldName}][${urlFilter.op}]`, urlFilter.value);
+        params.append(`filter[${fieldName}][${urlFilter.op}]`, urlFilter.value);
+      }
     }
   }
 

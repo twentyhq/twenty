@@ -1,4 +1,3 @@
-import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardChartRecordFilters';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetErrorDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
@@ -52,11 +51,6 @@ export const GraphWidgetLineChartRenderer = () => {
     widgetId: widget.id,
     objectMetadataItemId: widget.objectMetadataId,
     configuration: widget.configuration,
-  });
-
-  const dashboardRecordFilters = useDashboardChartRecordFilters({
-    widgetId: widget.id,
-    fieldMetadataItems: objectMetadataItem.fields,
   });
 
   const navigate = useNavigate();
@@ -118,7 +112,6 @@ export const GraphWidgetLineChartRenderer = () => {
     const queryParams = buildChartDrilldownQueryParams({
       objectMetadataItem,
       configuration,
-      dashboardRecordFilters,
       clickedData: {
         primaryBucketRawValue: rawValue,
       },
