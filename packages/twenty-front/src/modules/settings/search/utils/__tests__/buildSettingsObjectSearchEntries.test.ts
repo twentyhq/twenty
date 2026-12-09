@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconBox, IconBuildingSkyscraper, IconUser } from 'twenty-ui/icon';
 
 import { buildSettingsObjectSearchEntries } from '@/settings/search/utils/buildSettingsObjectSearchEntries';
+import { searchSettingsEntries } from '@/settings/search/utils/searchSettingsEntries';
 
 const ICONS_BY_KEY: Record<string, typeof IconBox> = {
   IconBuildingSkyscraper,
@@ -131,6 +132,18 @@ describe('buildSettingsObjectSearchEntries', () => {
       }),
     ]);
     expect(new Set(entries.map(({ id }) => id)).size).toBe(entries.length);
+  });
+
+  it('should find a section by the object name in its plural or singular form', () => {
+    const entries = buildEntries();
+
+    expect(
+      searchSettingsEntries({ entries, search: 'companies relations' })[0]
+        ?.link,
+    ).toBe('/settings/objects/companies#fields/relations');
+    expect(
+      searchSettingsEntries({ entries, search: 'company relations' })[0]?.link,
+    ).toBe('/settings/objects/companies#fields/relations');
   });
 
   it('should skip the Relations section when the object has no relation field', () => {
