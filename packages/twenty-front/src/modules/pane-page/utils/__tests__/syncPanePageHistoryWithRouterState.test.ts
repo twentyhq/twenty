@@ -5,6 +5,7 @@ import { AppPath } from 'twenty-shared/types';
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
 
 jest.mock('@/context-store/utils/setRouteContextStoreValues', () => ({
@@ -97,11 +98,15 @@ describe('syncPanePageHistoryWithRouterState', () => {
     );
   });
 
-  it('points main back to the first pane once the second pane closes', () => {
+  it('points main to the focused pane until the second pane closes', () => {
     const store = createStore();
 
     syncWithPath({ store, path: SPLIT_VIEW_PATH });
-    store.set(focusedPanePositionState.atom, 'second');
+    setFocusedPanePosition({ store, panePosition: 'second' });
+
+    expect(
+      getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
+    ).toBe(getContextStoreEntryId({ store, contextStoreInstanceId: 'second' }));
 
     syncWithPath({ store, path: '/objects/people' });
 

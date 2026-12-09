@@ -15,6 +15,7 @@ import { SettingsValidationRuleNameForm } from '@/validation-rules/components/Se
 import { SettingsValidationRulePreview } from '@/validation-rules/components/SettingsValidationRulePreview';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
+import { getValidationRuleErrorFields } from '@/validation-rules/utils/getValidationRuleErrorFields';
 
 const RECORD_LEVEL_OPTION_VALUE = 'record-level';
 
@@ -49,18 +50,15 @@ export const SettingsValidationRuleForm = ({
       value: RECORD_LEVEL_OPTION_VALUE,
       Icon: IconAddressBook,
     },
-    ...objectMetadataItem.fields
-      .filter(
-        (field) =>
-          !field.isSystem &&
-          (field.isActive || field.id === values.errorFieldMetadataId),
-      )
-      .map((field) => ({
-        label: field.label,
-        value: field.id,
-        Icon: getIcon(field.icon),
-        contextualText: field.isActive ? undefined : t`Deactivated`,
-      })),
+    ...getValidationRuleErrorFields({
+      objectMetadataItem,
+      errorFieldMetadataId: values.errorFieldMetadataId,
+    }).map((field) => ({
+      label: field.label,
+      value: field.id,
+      Icon: getIcon(field.icon),
+      contextualText: field.isActive ? undefined : t`Deactivated`,
+    })),
   ];
 
   return (
