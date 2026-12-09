@@ -3,7 +3,13 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
-const formatGmtOffset = (timeZone: string, referenceDate: Date) => {
+const formatGmtOffset = ({
+  timeZone,
+  referenceDate,
+}: {
+  timeZone: string;
+  referenceDate: Date;
+}) => {
   try {
     return formatInTimeZone(referenceDate, timeZone, doNotTranslate('O'));
   } catch {
@@ -18,7 +24,7 @@ export const formatShortTimeZoneLabel = ({
   timeZone: string;
   referenceDate?: Date;
 }) => {
-  const gmtOffset = formatGmtOffset(timeZone, referenceDate);
+  const gmtOffset = formatGmtOffset({ timeZone, referenceDate });
 
   if (!isDefined(gmtOffset)) {
     return timeZone;
