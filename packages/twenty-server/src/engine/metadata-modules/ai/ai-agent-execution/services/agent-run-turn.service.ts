@@ -55,7 +55,10 @@ import { getCallLevelProviderOptions } from 'src/engine/metadata-modules/ai/ai-a
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
 import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/structured-output-system-prompt.const';
 import { NATIVE_WEB_SEARCH_COST_PER_CALL_DOLLARS } from 'src/engine/metadata-modules/ai/ai-billing/constants/native-web-search-cost-per-call-dollars';
-import { AiBillingService } from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
+import {
+  AiBillingService,
+  type WebSearchOperationType,
+} from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
 import { type AgentTurnUsageStep } from 'src/engine/metadata-modules/ai/ai-billing/utils/add-step-to-agent-turn-usage.util';
 import { convertDollarsToCreditsMicro } from 'src/engine/metadata-modules/ai/ai-billing/utils/convert-dollars-to-credits-micro.util';
 import { countNativeWebSearchCallsFromSteps } from 'src/engine/metadata-modules/ai/ai-billing/utils/count-native-web-search-calls-from-steps.util';
@@ -106,7 +109,7 @@ const buildStructuredOutput = (schema: AgentResponseSchema) =>
 
 const WEB_SEARCH_OPERATION_TYPE_BY_USAGE_OPERATION_TYPE: Record<
   AgentRunUsageOperationType,
-  UsageOperationType
+  WebSearchOperationType
 > = {
   [UsageOperationType.AI_CHAT_TOKEN]: UsageOperationType.WEB_SEARCH,
   [UsageOperationType.AI_WORKFLOW_TOKEN]:
