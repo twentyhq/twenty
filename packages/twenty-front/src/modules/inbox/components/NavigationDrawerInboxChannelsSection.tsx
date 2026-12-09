@@ -1,13 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode, useState } from 'react';
+import { getLoudestInboxAttentionLevel } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconHash, IconPlus } from 'twenty-ui/icon';
 
 import { INBOX_CHANNELS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxChannelsNavigationSectionId';
 import { NavigationDrawerInboxChannelItem } from '@/inbox/components/NavigationDrawerInboxChannelItem';
+import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
 import { useCreateInboxChannel } from '@/inbox/hooks/useCreateInboxChannel';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { useOpenInboxChannel } from '@/inbox/hooks/useOpenInboxChannel';
 import { inboxChannelSummariesState } from '@/inbox/states/inboxChannelSummariesState';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
@@ -37,6 +40,8 @@ export const NavigationDrawerInboxChannelsSection = ({
     aiChatAccessibleChannelsSelector,
   );
   const inboxChannelSummaries = useAtomStateValue(inboxChannelSummariesState);
+  const { channels: channelAttentions, getChannelAttention } =
+    useInboxAttention();
   const { openNavigationSection } = useNavigationSection(
     INBOX_CHANNELS_NAVIGATION_SECTION_ID,
   );
@@ -79,6 +84,7 @@ export const NavigationDrawerInboxChannelsSection = ({
       key={channel.id}
       channel={channel}
       summary={isAccessible ? inboxChannelSummaries[channel.id] : undefined}
+      attention={isAccessible ? getChannelAttention(channel.id) : undefined}
       destinationChannels={
         isAccessible
           ? aiChatAccessibleChannels.filter(({ id }) => id !== channel.id)
@@ -113,6 +119,13 @@ export const NavigationDrawerInboxChannelsSection = ({
     <CollapsibleNavigationDrawerSection
       sectionId={INBOX_CHANNELS_NAVIGATION_SECTION_ID}
       label={t`Channels`}
+      collapsedLabelAccessory={
+        <NavigationDrawerInboxSectionAttentionDot
+          attentionLevel={getLoudestInboxAttentionLevel(
+            channelAttentions.map(({ level }) => level),
+          )}
+        />
+      }
       alwaysShowRightIcon={
         isDefined(headerAction) || aiChatAccessibleChannels.length === 0
       }

@@ -25,6 +25,7 @@ input AddQuerySubscriptionInput {
 type Agent {
   applicationId: UUID
   avatarColor: String
+  avatarFace: String
   avatarShape: String
   createdAt: DateTime!
   description: String
@@ -488,6 +489,7 @@ type AppConnection {
   externalAccountId: String
   handle: String!
   id: ID!
+  logoUrl: String
   name: String!
   providerName: String!
   providerType: String!
@@ -1604,7 +1606,8 @@ type CollectionHash {
 
 type CommandMenuItem {
   applicationId: UUID
-  availabilityCoreObjectName: String
+  availabilityCoreObjectName: String @deprecated(reason: "Use availabilityNativePageKey instead.")
+  availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType!
   conditionalAvailabilityExpression: String
@@ -1716,6 +1719,7 @@ input CreateAgentChatChannelInput {
 
 input CreateAgentInput {
   avatarColor: String
+  avatarFace: String
   avatarShape: String
   description: String
   icon: String
@@ -1792,7 +1796,8 @@ type CreateCalendarEventOutput {
 }
 
 input CreateCommandMenuItemInput {
-  availabilityCoreObjectName: String
+  availabilityCoreObjectName: String @deprecated(reason: "Use availabilityNativePageKey instead.")
+  availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
   conditionalAvailabilityExpression: String
@@ -2656,7 +2661,6 @@ enum FeatureFlagKey {
   IS_APPLICATION_GRANT_APPROVAL_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
-  IS_CUSTOMIZABLE_SIDEBAR_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FORMULA_FIELD_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
@@ -3086,6 +3090,19 @@ type Impersonate {
   workspace: WorkspaceUrlsAndId!
 }
 
+type InboxAttention {
+  channels: [InboxChannelAttention!]!
+  directMessages: [InboxDirectMessageAttention!]!
+  total: InboxAttentionCount!
+  triage: InboxAttentionCount!
+  triageCounts: InboxTriageCounts!
+}
+
+type InboxAttentionCount {
+  count: Int!
+  level: InboxAttentionLevel!
+}
+
 enum InboxAttentionLevel {
   GRAY
   NONE
@@ -3094,6 +3111,17 @@ enum InboxAttentionLevel {
 
 type InboxAttentionPreferences {
   member: [InboxPreference!]!
+}
+
+type InboxChannelAttention {
+  channelId: UUID!
+  count: Int!
+  level: InboxAttentionLevel!
+}
+
+type InboxDirectMessageAttention {
+  level: InboxAttentionLevel!
+  threadId: UUID!
 }
 
 type InboxPreference {
@@ -3120,6 +3148,15 @@ input InboxThreadRecordInput {
   objectNameSingular: String!
   recordId: UUID!
   threadId: UUID!
+}
+
+type InboxTriageCounts {
+  assignedCount: Int!
+  assignedToMeCount: Int!
+  mentionedCount: Int!
+  needsInputCount: Int!
+  openCount: Int!
+  unassignedCount: Int!
 }
 
 type Index {
@@ -3657,7 +3694,8 @@ enum MetadataEventAction {
 type MetadataShareDTO {
   createdAt: DateTime!
   id: UUID!
-  sharedWithUserWorkspaceId: UUID!
+  sharedWithRoleId: UUID
+  sharedWithUserWorkspaceId: UUID
 }
 
 type MetadataSharingDTO {
@@ -3909,7 +3947,7 @@ type Mutation {
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
-  removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID!): MetadataSharingDTO!
+  removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
   removeRecordShare(principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   removeRoleFromAgent(agentId: UUID!): Boolean!
@@ -3950,7 +3988,7 @@ type Mutation {
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
   setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
-  setMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID!): MetadataSharingDTO!
+  setMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!
@@ -4790,6 +4828,7 @@ type Query {
   gettingStartedProgress: GettingStartedProgress!
   gettingStartedWorkflowPreviews: [GettingStartedWorkflowPreview!]!
   githubClaimAuthorizationUrl(applicationRegistrationId: String!): String!
+  inboxAttention: InboxAttention!
   isApplicationStopped(applicationUniversalIdentifier: String!): Boolean!
   lineChartData(input: LineChartDataInput!): LineChartData!
   listPlans: [BillingPlan!]! @deprecated(reason: "Use billingPlans instead.")
@@ -5701,6 +5740,7 @@ input UpdateAgentChatChannelInput {
 
 input UpdateAgentInput {
   avatarColor: String
+  avatarFace: String
   avatarShape: String
   description: String
   icon: String
@@ -5772,7 +5812,8 @@ input UpdateCalendarChannelInputUpdates {
 }
 
 input UpdateCommandMenuItemInput {
-  availabilityCoreObjectName: String
+  availabilityCoreObjectName: String @deprecated(reason: "Use availabilityNativePageKey instead.")
+  availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
   engineComponentKey: EngineComponentKey

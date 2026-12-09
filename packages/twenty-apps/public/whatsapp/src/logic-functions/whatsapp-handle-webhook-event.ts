@@ -19,6 +19,8 @@ import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-sett
 import { ingestWhatsappMessages } from 'src/logic-functions/utils/ingest-whatsapp-messages.util';
 import { isTransientWhatsappError } from 'src/logic-functions/utils/is-transient-whatsapp-error.util';
 import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-chat-selected.util';
+import { refreshWhatsappHistoryImportState } from 'src/logic-functions/utils/refresh-whatsapp-history-import-state.util';
+import { restartWhatsappHistoryImport } from 'src/logic-functions/utils/restart-whatsapp-history-import.util';
 import { withWhatsappGroupParticipants } from 'src/logic-functions/utils/with-whatsapp-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipileWebhookEvent } from 'src/unipile/types/unipile-webhook-event.type';
@@ -99,6 +101,35 @@ const ingestUnipileMessage = async ({
   return { handled: true };
 };
 
+const restartHistoryImportAfterInitialSync = async ({
+  connectedAccountId,
+  completedAt,
+}: {
+  connectedAccountId: string;
+  completedAt: string;
+}): Promise<WhatsappWebhookEventResult> => {
+  const historyImport =
+    await refreshWhatsappHistoryImportState(connectedAccountId);
+
+  // A run only counts once it has listed its conversations: one that was saved but never queued must start again
+  if (
+    isDefined(historyImport?.listingStartedAt) &&
+    Date.parse(historyImport.listingStartedAt) > Date.parse(completedAt)
+  ) {
+    return {
+      handled: false,
+      reason: 'History already listed after the initial sync',
+    };
+  }
+
+  await restartWhatsappHistoryImport({
+    connectedAccountId,
+    settings: await getWhatsappSettings(connectedAccountId),
+  });
+
+  return { handled: true };
+};
+
 const handleWebhookEvent = async (
   event: UnipileWebhookEvent,
 ): Promise<WhatsappWebhookEventResult> => {
@@ -133,6 +164,11 @@ const handleWebhookEvent = async (
       });
 
       return { handled: true };
+    case 'account.initial_sync.completed':
+      return restartHistoryImportAfterInitialSync({
+        connectedAccountId: connection.id,
+        completedAt: event.created_at,
+      });
     default:
       return { handled: false, reason: `Unhandled event ${eventType}` };
   }
@@ -195,7 +231,7 @@ export default defineLogicFunction({
   universalIdentifier: WHATSAPP_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-handle-webhook-event',
   description:
-    'Imports new WhatsApp messages into the connection message channel and flags connections unlinked from the phone.',
+    'Imports new WhatsApp messages into the connection message channel, flags connections unlinked from the phone and imports the history again once WhatsApp has handed it over.',
   timeoutSeconds: WHATSAPP_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,

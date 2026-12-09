@@ -24,6 +24,7 @@ export interface AccessGroupPropagationProgress {
 export interface Agent {
     applicationId?: Scalars['UUID']
     avatarColor?: Scalars['String']
+    avatarFace?: Scalars['String']
     avatarShape?: Scalars['String']
     createdAt: Scalars['DateTime']
     description?: Scalars['String']
@@ -388,6 +389,7 @@ export interface AppConnection {
     externalAccountId?: Scalars['String']
     handle: Scalars['String']
     id: Scalars['ID']
+    logoUrl?: Scalars['String']
     name: Scalars['String']
     providerName: Scalars['String']
     providerType: Scalars['String']
@@ -1420,7 +1422,9 @@ export interface CollectionHash {
 
 export interface CommandMenuItem {
     applicationId?: Scalars['UUID']
+    /** @deprecated Use availabilityNativePageKey instead. */
     availabilityCoreObjectName?: Scalars['String']
+    availabilityNativePageKey?: Scalars['String']
     availabilityObjectMetadataId?: Scalars['UUID']
     availabilityType: CommandMenuItemAvailabilityType
     conditionalAvailabilityExpression?: Scalars['String']
@@ -1752,7 +1756,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2067,11 +2071,39 @@ export interface Impersonate {
     __typename: 'Impersonate'
 }
 
+export interface InboxAttention {
+    channels: InboxChannelAttention[]
+    directMessages: InboxDirectMessageAttention[]
+    total: InboxAttentionCount
+    triage: InboxAttentionCount
+    triageCounts: InboxTriageCounts
+    __typename: 'InboxAttention'
+}
+
+export interface InboxAttentionCount {
+    count: Scalars['Int']
+    level: InboxAttentionLevel
+    __typename: 'InboxAttentionCount'
+}
+
 export type InboxAttentionLevel = 'GRAY' | 'NONE' | 'RED'
 
 export interface InboxAttentionPreferences {
     member: InboxPreference[]
     __typename: 'InboxAttentionPreferences'
+}
+
+export interface InboxChannelAttention {
+    channelId: Scalars['UUID']
+    count: Scalars['Int']
+    level: InboxAttentionLevel
+    __typename: 'InboxChannelAttention'
+}
+
+export interface InboxDirectMessageAttention {
+    level: InboxAttentionLevel
+    threadId: Scalars['UUID']
+    __typename: 'InboxDirectMessageAttention'
 }
 
 export interface InboxPreference {
@@ -2082,6 +2114,16 @@ export interface InboxPreference {
 }
 
 export type InboxPreferenceKey = 'ASSIGNED' | 'ASSIGNED_INPUT' | 'DIRECT_MESSAGE' | 'FOLLOWED' | 'MENTION'
+
+export interface InboxTriageCounts {
+    assignedCount: Scalars['Int']
+    assignedToMeCount: Scalars['Int']
+    mentionedCount: Scalars['Int']
+    needsInputCount: Scalars['Int']
+    openCount: Scalars['Int']
+    unassignedCount: Scalars['Int']
+    __typename: 'InboxTriageCounts'
+}
 
 export interface Index {
     applicationId: Scalars['UUID']
@@ -2517,7 +2559,8 @@ export type MetadataEventAction = 'CREATED' | 'DELETED' | 'UPDATED'
 export interface MetadataShareDTO {
     createdAt: Scalars['DateTime']
     id: Scalars['UUID']
-    sharedWithUserWorkspaceId: Scalars['UUID']
+    sharedWithRoleId?: Scalars['UUID']
+    sharedWithUserWorkspaceId?: Scalars['UUID']
     __typename: 'MetadataShareDTO'
 }
 
@@ -3532,6 +3575,7 @@ export interface Query {
     gettingStartedProgress: GettingStartedProgress
     gettingStartedWorkflowPreviews: GettingStartedWorkflowPreview[]
     githubClaimAuthorizationUrl: Scalars['String']
+    inboxAttention: InboxAttention
     isApplicationStopped: Scalars['Boolean']
     lineChartData: LineChartData
     /** @deprecated Use billingPlans instead. */
@@ -4849,6 +4893,7 @@ export interface AddQuerySubscriptionInput {eventStreamId: Scalars['String'],ope
 export interface AgentGenqlSelection{
     applicationId?: boolean | number
     avatarColor?: boolean | number
+    avatarFace?: boolean | number
     avatarShape?: boolean | number
     createdAt?: boolean | number
     description?: boolean | number
@@ -5231,6 +5276,7 @@ export interface AppConnectionGenqlSelection{
     externalAccountId?: boolean | number
     handle?: boolean | number
     id?: boolean | number
+    logoUrl?: boolean | number
     name?: boolean | number
     providerName?: boolean | number
     providerType?: boolean | number
@@ -6314,7 +6360,9 @@ export interface CollectionHashGenqlSelection{
 
 export interface CommandMenuItemGenqlSelection{
     applicationId?: boolean | number
+    /** @deprecated Use availabilityNativePageKey instead. */
     availabilityCoreObjectName?: boolean | number
+    availabilityNativePageKey?: boolean | number
     availabilityObjectMetadataId?: boolean | number
     availabilityType?: boolean | number
     conditionalAvailabilityExpression?: boolean | number
@@ -6403,7 +6451,7 @@ export interface ConnectionParametersInput {connectionSecurity?: (EmailConnectio
 
 export interface CreateAgentChatChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name: Scalars['String'],roleIds: Scalars['UUID'][]}
 
-export interface CreateAgentInput {avatarColor?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isPrivate?: (Scalars['Boolean'] | null),label: Scalars['String'],modelConfiguration?: (Scalars['JSON'] | null),modelId: Scalars['String'],name?: (Scalars['String'] | null),prompt: Scalars['String'],responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
+export interface CreateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isPrivate?: (Scalars['Boolean'] | null),label: Scalars['String'],modelConfiguration?: (Scalars['JSON'] | null),modelId: Scalars['String'],name?: (Scalars['String'] | null),prompt: Scalars['String'],responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
 
 export interface CreateApiKeyInput {expiresAt: Scalars['String'],name: Scalars['String'],revokedAt?: (Scalars['String'] | null),roleId: Scalars['UUID']}
 
@@ -6439,7 +6487,7 @@ export interface CreateCalendarEventOutputGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface CreateCommandMenuItemInput {availabilityCoreObjectName?: (Scalars['String'] | null),availabilityObjectMetadataId?: (Scalars['UUID'] | null),availabilityType?: (CommandMenuItemAvailabilityType | null),conditionalAvailabilityExpression?: (Scalars['String'] | null),conditionalPinnedExpression?: (Scalars['String'] | null),coreWorkflowVersionId?: (Scalars['UUID'] | null),engineComponentKey: EngineComponentKey,frontComponentId?: (Scalars['UUID'] | null),hotKeys?: (Scalars['String'][] | null),icon?: (Scalars['String'] | null),isPinned?: (Scalars['Boolean'] | null),label: Scalars['String'],navigationTargetObjectMetadataId?: (Scalars['UUID'] | null),pageLayoutId?: (Scalars['UUID'] | null),payload?: (Scalars['JSON'] | null),position?: (Scalars['Float'] | null),shortLabel?: (Scalars['String'] | null),workflowVersionId?: (Scalars['UUID'] | null)}
+export interface CreateCommandMenuItemInput {availabilityCoreObjectName?: (Scalars['String'] | null),availabilityNativePageKey?: (Scalars['String'] | null),availabilityObjectMetadataId?: (Scalars['UUID'] | null),availabilityType?: (CommandMenuItemAvailabilityType | null),conditionalAvailabilityExpression?: (Scalars['String'] | null),conditionalPinnedExpression?: (Scalars['String'] | null),coreWorkflowVersionId?: (Scalars['UUID'] | null),engineComponentKey: EngineComponentKey,frontComponentId?: (Scalars['UUID'] | null),hotKeys?: (Scalars['String'][] | null),icon?: (Scalars['String'] | null),isPinned?: (Scalars['Boolean'] | null),label: Scalars['String'],navigationTargetObjectMetadataId?: (Scalars['UUID'] | null),pageLayoutId?: (Scalars['UUID'] | null),payload?: (Scalars['JSON'] | null),position?: (Scalars['Float'] | null),shortLabel?: (Scalars['String'] | null),workflowVersionId?: (Scalars['UUID'] | null)}
 
 export interface CreateEmailGroupChannelInput {displayName?: (Scalars['String'] | null),handle: Scalars['String']}
 
@@ -7194,8 +7242,40 @@ export interface ImpersonateGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface InboxAttentionGenqlSelection{
+    channels?: InboxChannelAttentionGenqlSelection
+    directMessages?: InboxDirectMessageAttentionGenqlSelection
+    total?: InboxAttentionCountGenqlSelection
+    triage?: InboxAttentionCountGenqlSelection
+    triageCounts?: InboxTriageCountsGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxAttentionCountGenqlSelection{
+    count?: boolean | number
+    level?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface InboxAttentionPreferencesGenqlSelection{
     member?: InboxPreferenceGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxChannelAttentionGenqlSelection{
+    channelId?: boolean | number
+    count?: boolean | number
+    level?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxDirectMessageAttentionGenqlSelection{
+    level?: boolean | number
+    threadId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -7211,6 +7291,17 @@ export interface InboxPreferenceGenqlSelection{
 export interface InboxPreferenceInput {badge?: (InboxAttentionLevel | null),key: InboxPreferenceKey,push?: (Scalars['Boolean'] | null)}
 
 export interface InboxThreadRecordInput {objectNameSingular: Scalars['String'],recordId: Scalars['UUID'],threadId: Scalars['UUID']}
+
+export interface InboxTriageCountsGenqlSelection{
+    assignedCount?: boolean | number
+    assignedToMeCount?: boolean | number
+    mentionedCount?: boolean | number
+    needsInputCount?: boolean | number
+    openCount?: boolean | number
+    unassignedCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
 
 export interface IndexGenqlSelection{
     applicationId?: boolean | number
@@ -7660,6 +7751,7 @@ export interface MetadataEventGenqlSelection{
 export interface MetadataShareDTOGenqlSelection{
     createdAt?: boolean | number
     id?: boolean | number
+    sharedWithRoleId?: boolean | number
     sharedWithUserWorkspaceId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -7901,7 +7993,7 @@ export interface MutationGenqlSelection{
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
-    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithUserWorkspaceId: Scalars['UUID']} })
+    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithRoleId?: (Scalars['UUID'] | null), sharedWithUserWorkspaceId?: (Scalars['UUID'] | null)} })
     removeQueryFromEventStream?: { __args: {input: RemoveQueryFromEventStreamInput} }
     removeRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     removeRoleFromAgent?: { __args: {agentId: Scalars['UUID']} }
@@ -7943,7 +8035,7 @@ export interface MutationGenqlSelection{
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
     setInboxAttentionPreferences?: (UserWorkspaceGenqlSelection & { __args: {input: SetInboxAttentionPreferencesInput} })
-    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithUserWorkspaceId: Scalars['UUID']} })
+    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithRoleId?: (Scalars['UUID'] | null), sharedWithUserWorkspaceId?: (Scalars['UUID'] | null)} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     setResourceCreditSubscriptionPrice?: (BillingUpdateGenqlSelection & { __args: {priceId: Scalars['String']} })
@@ -8734,6 +8826,7 @@ export interface QueryGenqlSelection{
     gettingStartedProgress?: GettingStartedProgressGenqlSelection
     gettingStartedWorkflowPreviews?: GettingStartedWorkflowPreviewGenqlSelection
     githubClaimAuthorizationUrl?: { __args: {applicationRegistrationId: Scalars['String']} }
+    inboxAttention?: InboxAttentionGenqlSelection
     isApplicationStopped?: { __args: {applicationUniversalIdentifier: Scalars['String']} }
     lineChartData?: (LineChartDataGenqlSelection & { __args: {input: LineChartDataInput} })
     /** @deprecated Use billingPlans instead. */
@@ -9480,7 +9573,7 @@ export interface UnsubscribeTopicGenqlSelection{
 
 export interface UpdateAgentChatChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),roleIds?: (Scalars['UUID'][] | null)}
 
-export interface UpdateAgentInput {avatarColor?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isPrivate?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),modelConfiguration?: (Scalars['JSON'] | null),modelId?: (Scalars['String'] | null),name?: (Scalars['String'] | null),prompt?: (Scalars['String'] | null),responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
+export interface UpdateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isPrivate?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),modelConfiguration?: (Scalars['JSON'] | null),modelId?: (Scalars['String'] | null),name?: (Scalars['String'] | null),prompt?: (Scalars['String'] | null),responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
 
 export interface UpdateApiKeyInput {expiresAt?: (Scalars['String'] | null),id: Scalars['UUID'],name?: (Scalars['String'] | null),revokedAt?: (Scalars['String'] | null)}
 
@@ -9500,7 +9593,7 @@ export interface UpdateCalendarChannelInput {id: Scalars['UUID'],update: UpdateC
 
 export interface UpdateCalendarChannelInputUpdates {contactAutoCreationPolicy?: (CalendarChannelContactAutoCreationPolicy | null),excludePrivateEvents?: (Scalars['Boolean'] | null),isContactAutoCreationEnabled?: (Scalars['Boolean'] | null),isSyncEnabled?: (Scalars['Boolean'] | null),visibility?: (CalendarChannelVisibility | null)}
 
-export interface UpdateCommandMenuItemInput {availabilityCoreObjectName?: (Scalars['String'] | null),availabilityObjectMetadataId?: (Scalars['UUID'] | null),availabilityType?: (CommandMenuItemAvailabilityType | null),engineComponentKey?: (EngineComponentKey | null),hotKeys?: (Scalars['String'][] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isPinned?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),pageLayoutId?: (Scalars['UUID'] | null),position?: (Scalars['Float'] | null),shortLabel?: (Scalars['String'] | null)}
+export interface UpdateCommandMenuItemInput {availabilityCoreObjectName?: (Scalars['String'] | null),availabilityNativePageKey?: (Scalars['String'] | null),availabilityObjectMetadataId?: (Scalars['UUID'] | null),availabilityType?: (CommandMenuItemAvailabilityType | null),engineComponentKey?: (EngineComponentKey | null),hotKeys?: (Scalars['String'][] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isPinned?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),pageLayoutId?: (Scalars['UUID'] | null),position?: (Scalars['Float'] | null),shortLabel?: (Scalars['String'] | null)}
 
 export interface UpdateEmailGroupChannelInput {displayName?: (Scalars['String'] | null),id: Scalars['UUID']}
 
@@ -11966,6 +12059,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const InboxAttention_possibleTypes: string[] = ['InboxAttention']
+    export const isInboxAttention = (obj?: { __typename?: any } | null): obj is InboxAttention => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxAttention"')
+      return InboxAttention_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxAttentionCount_possibleTypes: string[] = ['InboxAttentionCount']
+    export const isInboxAttentionCount = (obj?: { __typename?: any } | null): obj is InboxAttentionCount => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxAttentionCount"')
+      return InboxAttentionCount_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const InboxAttentionPreferences_possibleTypes: string[] = ['InboxAttentionPreferences']
     export const isInboxAttentionPreferences = (obj?: { __typename?: any } | null): obj is InboxAttentionPreferences => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInboxAttentionPreferences"')
@@ -11974,10 +12083,34 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const InboxChannelAttention_possibleTypes: string[] = ['InboxChannelAttention']
+    export const isInboxChannelAttention = (obj?: { __typename?: any } | null): obj is InboxChannelAttention => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxChannelAttention"')
+      return InboxChannelAttention_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxDirectMessageAttention_possibleTypes: string[] = ['InboxDirectMessageAttention']
+    export const isInboxDirectMessageAttention = (obj?: { __typename?: any } | null): obj is InboxDirectMessageAttention => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxDirectMessageAttention"')
+      return InboxDirectMessageAttention_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const InboxPreference_possibleTypes: string[] = ['InboxPreference']
     export const isInboxPreference = (obj?: { __typename?: any } | null): obj is InboxPreference => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInboxPreference"')
       return InboxPreference_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxTriageCounts_possibleTypes: string[] = ['InboxTriageCounts']
+    export const isInboxTriageCounts = (obj?: { __typename?: any } | null): obj is InboxTriageCounts => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxTriageCounts"')
+      return InboxTriageCounts_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14032,7 +14165,6 @@ export const enumFeatureFlagKey = {
    IS_APPLICATION_GRANT_APPROVAL_ENABLED: 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
-   IS_CUSTOMIZABLE_SIDEBAR_ENABLED: 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED' as const,
    IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
    IS_FORMULA_FIELD_ENABLED: 'IS_FORMULA_FIELD_ENABLED' as const,
    IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED: 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' as const,

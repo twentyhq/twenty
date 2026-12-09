@@ -306,6 +306,7 @@ export const refreshWhatsappHistoryImportState = async (
   ).length;
   const currentState: WhatsappHistoryImportState = {
     ...state,
+    listingStartedAt: planning.listingStartedAt,
     importedConversationCount,
     processedConversationCount:
       progresses.length - importingProgresses.length - pendingCount,
