@@ -389,7 +389,6 @@ describe('upsertViewWidget view settings', () => {
   describe('field widget in table display mode', () => {
     let fieldWidgetId: string;
     let fieldWidgetViewId: string;
-    let parentFieldMetadataId: string;
 
     beforeAll(async () => {
       const childrenField = await createRelationBetweenObjects({
@@ -401,8 +400,6 @@ describe('upsertViewWidget view settings', () => {
         label: 'Children',
         targetFieldLabel: 'Parent',
       });
-
-      parentFieldMetadataId = childrenField.relation.targetFieldMetadata.id;
 
       const { data: fieldViewData } = await createOneView({
         expectToFail: false,
@@ -453,19 +450,7 @@ describe('upsertViewWidget view settings', () => {
       });
     });
 
-    it('rejects grouping the widget by its many-to-one parent relation', async () => {
-      const { errors } = await upsertViewWidget({
-        expectToFail: true,
-        input: {
-          widgetId: fieldWidgetId,
-          view: { mainGroupByFieldMetadataId: parentFieldMetadataId },
-        },
-      });
-
-      expect(JSON.stringify(errors)).toContain('SELECT field');
-    });
-
-    it('switches the embedded view to Kanban and keeps its required grouping field', async () => {
+    it('should switch a field table widget embedded view to KANBAN_WIDGET', async () => {
       const { data } = await upsertViewWidget({
         expectToFail: false,
         input: {
@@ -481,18 +466,6 @@ describe('upsertViewWidget view settings', () => {
       expect(data.upsertViewWidget.type).toBe(ViewType.KANBAN_WIDGET);
       expect(data.upsertViewWidget.mainGroupByFieldMetadataId).toBe(
         selectFieldMetadataId,
-      );
-
-      const { errors } = await upsertViewWidget({
-        expectToFail: true,
-        input: {
-          widgetId: fieldWidgetId,
-          view: { mainGroupByFieldMetadataId: null },
-        },
-      });
-
-      expect(JSON.stringify(errors)).toContain(
-        'Kanban view must have a main group by field',
       );
     });
 

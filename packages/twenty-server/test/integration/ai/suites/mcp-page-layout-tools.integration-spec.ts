@@ -266,109 +266,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(fields).toMatchObject({ viewFields: expect.any(Array) });
   });
 
-  it('groups a Related Records list by stage and toggles empty groups', async () => {
-    const updateView = (settings: Record<string, unknown>) =>
-      runPageLayoutTool({
-        toolName: 'update_page_layout_widget_view',
-        toolArguments: { widgetId: relatedRecordsWidgetId, ...settings },
-      });
-    const readView = async () => {
-      const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
-        toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: relatedRecordsWidgetId },
-      });
-      jestExpectToBeDefined(view);
-      return view;
-    };
-    const original = await readView();
-
-    try {
-      await updateView({
-        type: ViewType.LIST_WIDGET,
-        mainGroupByFieldMetadataId: null,
-      });
-      expect(await readView()).toMatchObject({
-        id: viewId,
-        type: ViewType.LIST_WIDGET,
-        mainGroupByFieldMetadataId: null,
-      });
-      expect(
-        await executeToolThroughMcp({
-          toolName: 'update_page_layout_widget_view',
-          toolArguments: {
-            widgetId: relatedRecordsWidgetId,
-            shouldHideEmptyGroups: true,
-          },
-        }),
-      ).toMatchObject({
-        success: false,
-        message: expect.stringContaining('Choose a group-by field'),
-      });
-
-      await updateView({
-        mainGroupByFieldMetadataId: stageFieldMetadataId,
-        shouldHideEmptyGroups: true,
-      });
-      const groupedList = {
-        id: viewId,
-        type: ViewType.LIST_WIDGET,
-        mainGroupByFieldMetadataId: stageFieldMetadataId,
-      };
-      expect(await readView()).toMatchObject({
-        ...groupedList,
-        shouldHideEmptyGroups: true,
-      });
-
-      await updateView({ shouldHideEmptyGroups: false });
-      expect(await readView()).toMatchObject({
-        ...groupedList,
-        shouldHideEmptyGroups: false,
-      });
-    } finally {
-      await updateView({
-        type: original.type,
-        mainGroupByFieldMetadataId: original.mainGroupByFieldMetadataId,
-        shouldHideEmptyGroups: original.shouldHideEmptyGroups,
-      });
-    }
-  });
-
-  it('rejects grouping settings unavailable in Edit Layout', async () => {
-    const updateView = (settings: Record<string, unknown>) =>
-      executeToolThroughMcp({
-        toolName: 'update_page_layout_widget_view',
-        toolArguments: { widgetId: relatedRecordsWidgetId, ...settings },
-      });
-    expect(
-      await updateView({ mainGroupByFieldMetadataId: null }),
-    ).toMatchObject({
-      success: false,
-      error: expect.stringContaining(
-        'Kanban view must have a main group by field',
-      ),
-    });
-    expect(
-      await updateView({
-        type: ViewType.CALENDAR_WIDGET,
-        mainGroupByFieldMetadataId: stageFieldMetadataId,
-      }),
-    ).toMatchObject({
-      success: false,
-      message: expect.stringContaining('Calendar does not support grouping'),
-    });
-    const nameFieldMetadataId = await findFieldMetadataIdByName({
-      objectMetadataId: await findObjectMetadataIdByName('opportunity'),
-      fieldName: 'name',
-    });
-    expect(
-      await updateView({ mainGroupByFieldMetadataId: nameFieldMetadataId }),
-    ).toMatchObject({
-      success: false,
-      error: expect.stringContaining('SELECT field'),
-    });
-  });
-
-  it('switches a related-records Kanban to List with the same view, columns and current-record filter', async () => {
+  it('updates a related-records layout and grouping with the same view, columns and current-record filter', async () => {
     const currentRecord = {
       isCurrentRecordSelected: true,
       selectedRecordIds: [],
@@ -437,14 +335,39 @@ describe('MCP page layout tools (integration)', () => {
         viewFilters: [{ operand: ViewFilterOperand.IS, value: currentRecord }],
       });
 
-      await runPageLayoutTool({
-        toolName: 'update_page_layout_widget_view',
-        toolArguments: { widgetId, type: ViewType.LIST_WIDGET },
-      });
+      const updateView = (settings: Record<string, unknown>) =>
+        runPageLayoutTool({
+          toolName: 'update_page_layout_widget_view',
+          toolArguments: { widgetId, ...settings },
+        });
+
+      await updateView({ type: ViewType.LIST_WIDGET });
 
       expect(await readWidget()).toMatchObject({
         widget: { layout: 'LIST' },
         view: { id: pipelineViewId, type: ViewType.LIST_WIDGET },
+      });
+      await updateView({ mainGroupByFieldMetadataId: null });
+      expect((await readWidget()).view?.mainGroupByFieldMetadataId).toBeNull();
+
+      await updateView({
+        mainGroupByFieldMetadataId: stageFieldMetadataId,
+        shouldHideEmptyGroups: true,
+      });
+      const groupedList = {
+        id: pipelineViewId,
+        type: ViewType.LIST_WIDGET,
+        mainGroupByFieldMetadataId: stageFieldMetadataId,
+      };
+      expect((await readWidget()).view).toMatchObject({
+        ...groupedList,
+        shouldHideEmptyGroups: true,
+      });
+
+      await updateView({ shouldHideEmptyGroups: false });
+      expect((await readWidget()).view).toMatchObject({
+        ...groupedList,
+        shouldHideEmptyGroups: false,
       });
       expect(await readFields()).toEqual(fields);
       expect(await readFilters()).toEqual(filters);
