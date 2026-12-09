@@ -4,8 +4,6 @@ import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth
 import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build-api-key-auth-context.util';
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { type WorkspaceMigrationActionType } from 'src/engine/metadata-modules/flat-entity/types/metadata-workspace-migration-action.type';
 import { getUniversalIdentifiersNotVisibleToCallerByMetadataName } from 'src/engine/permissions/metadata-permissions/utils/get-universal-identifiers-not-visible-to-caller-by-metadata-name.util';
 
@@ -65,7 +63,7 @@ const ALL_FLAT_ENTITY_MAPS = {
       }),
     },
   },
-} as unknown as Partial<AllFlatEntityMaps>;
+};
 
 const OPERATION_RECORD_KEY_BY_ACTION_TYPE = {
   create: 'flatEntityToCreate',
@@ -81,17 +79,16 @@ const buildOperationRecord = ({
   metadataName: AllMetadataName;
   type: WorkspaceMigrationActionType;
   entity: { universalIdentifier: string } & Record<string, unknown>;
-}) =>
-  ({
-    [metadataName]: {
-      flatEntityToCreate: {},
-      flatEntityToUpdate: {},
-      flatEntityToDelete: {},
-      [OPERATION_RECORD_KEY_BY_ACTION_TYPE[type]]: {
-        [entity.universalIdentifier]: entity,
-      },
+}) => ({
+  [metadataName]: {
+    flatEntityToCreate: {},
+    flatEntityToUpdate: {},
+    flatEntityToDelete: {},
+    [OPERATION_RECORD_KEY_BY_ACTION_TYPE[type]]: {
+      [entity.universalIdentifier]: entity,
     },
-  }) as unknown as AllFlatEntityOperationRecordByMetadataName;
+  },
+});
 
 const buildViewSortOnView = (viewUniversalIdentifier: string) => ({
   universalIdentifier: 'view-sort-1',
