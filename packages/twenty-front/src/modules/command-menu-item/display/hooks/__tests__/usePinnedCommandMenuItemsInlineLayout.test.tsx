@@ -58,7 +58,7 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 
 const renderLayout = (containerWidth: number) => {
   jotaiStore.set(
-    commandMenuPinnedInlineLayoutFamilyState.atomFamily('page-header'),
+    commandMenuPinnedInlineLayoutFamilyState.atomFamily('page-header-first'),
     { containerWidth, commandMenuItemWidthsByKey: ITEM_WIDTHS },
   );
 
@@ -66,7 +66,7 @@ const renderLayout = (containerWidth: number) => {
     () =>
       usePinnedCommandMenuItemsInlineLayout({
         pinnedCommandMenuItems: [SNOOZE, DONE],
-        layoutKey: 'page-header',
+        layoutKey: 'page-header-first',
       }),
     { wrapper: Wrapper },
   ).result.current;
