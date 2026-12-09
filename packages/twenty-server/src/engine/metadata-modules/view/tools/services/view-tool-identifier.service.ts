@@ -15,6 +15,7 @@ import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
+import { type ViewSettingsFieldMetadataIds } from 'src/engine/metadata-modules/view/tools/types/view-settings-field-metadata-ids.type';
 
 type FieldReference = { fieldName?: string; fieldMetadataId?: string };
 
@@ -25,13 +26,6 @@ type ViewSettingsInput = {
   calendarLayout?: ViewCalendarLayout;
   calendarFieldName?: string;
   calendarEndFieldName?: string;
-};
-
-export type ViewSettingsFieldMetadataIds = {
-  mainGroupByFieldMetadataId?: string;
-  kanbanAggregateOperationFieldMetadataId?: string;
-  calendarFieldMetadataId?: string;
-  calendarEndFieldMetadataId?: string;
 };
 
 @Injectable()
