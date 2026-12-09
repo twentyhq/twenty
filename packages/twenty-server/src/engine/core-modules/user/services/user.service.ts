@@ -477,7 +477,7 @@ export class UserService {
       ]);
 
     await detachAgentChatChannelThreadsFromWorkspaceMember({
-      threadRepository: this.agentChatThreadRepository,
+      workspaceOrmManager: this.workspaceOrmManager,
       flatFieldMetadataMaps,
       workspaceId,
       workspaceMemberId: workspaceMember.id,

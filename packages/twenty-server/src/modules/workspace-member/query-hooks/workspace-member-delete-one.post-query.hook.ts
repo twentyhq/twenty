@@ -116,7 +116,7 @@ export class WorkspaceMemberDeleteOnePostQueryHook implements WorkspacePostQuery
       ]);
 
     await detachAgentChatChannelThreadsFromWorkspaceMember({
-      threadRepository: this.agentChatThreadRepository,
+      workspaceOrmManager: this.workspaceOrmManager,
       flatFieldMetadataMaps,
       workspaceId: workspace.id,
       workspaceMemberId: workspaceMember.id,
