@@ -33,7 +33,7 @@ import {
 } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { fromFlatPageLayoutWidgetToPageLayoutWidgetDto } from 'src/engine/metadata-modules/page-layout-widget/utils/from-flat-page-layout-widget-to-page-layout-widget-dto.util';
-import { buildRelatedRecordsWidgetViewOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util';
+import { buildPageLayoutWidgetViewOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/build-page-layout-widget-view-or-throw.util';
 import { getVerticalListWidgetInsertionPositions } from 'src/engine/metadata-modules/page-layout-widget/utils/get-vertical-list-widget-insertion-positions.util';
 import { validateChartConfigurationFieldReferencesOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-chart-configuration-field-references.util';
 import { validateFieldConfigurationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util';
@@ -252,8 +252,12 @@ export class PageLayoutWidgetService {
   async create({
     input,
     workspaceId,
+    shouldCreateWidgetView = false,
+    authContext,
   }: {
     input: CreatePageLayoutWidgetInput;
+    shouldCreateWidgetView?: boolean;
+    authContext?: WorkspaceAuthContext;
     workspaceId: string;
   }): Promise<PageLayoutWidgetDTO> {
     const createInput = isDefined(input.configuration)
@@ -270,15 +274,7 @@ export class PageLayoutWidgetService {
         { workspaceId },
       );
 
-    const {
-      flatPageLayoutTabMaps,
-      flatPageLayoutWidgetMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      flatFrontComponentMaps,
-      flatViewFieldGroupMaps,
-      flatViewMaps,
-    } =
+    const maps =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
@@ -294,23 +290,51 @@ export class PageLayoutWidgetService {
         },
       );
 
+    let widgetView:
+      | ReturnType<typeof buildPageLayoutWidgetViewOrThrow>
+      | undefined;
+    if (
+      shouldCreateWidgetView &&
+      (createInput.configuration?.configurationType ===
+        WidgetConfigurationType.FIELD ||
+        createInput.configuration?.configurationType ===
+          WidgetConfigurationType.FIELDS)
+    ) {
+      const viewMaps =
+        await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+          {
+            workspaceId,
+            flatMapsKeys: [
+              'flatFieldMetadataOptionMaps',
+              'flatViewFilterGroupMaps',
+            ],
+          },
+        );
+      widgetView = buildPageLayoutWidgetViewOrThrow({
+        configuration: createInput.configuration,
+        objectMetadataId: createInput.objectMetadataId,
+        flatApplication: workspaceCustomFlatApplication,
+        ...maps,
+        ...viewMaps,
+      });
+    }
+
     const flatPageLayoutWidgetToCreate =
       fromCreatePageLayoutWidgetInputToFlatPageLayoutWidgetToCreate({
-        createPageLayoutWidgetInput: createInput,
+        createPageLayoutWidgetInput: {
+          ...createInput,
+          configuration: widgetView?.configuration ?? createInput.configuration,
+        },
         workspaceId,
         flatApplication: workspaceCustomFlatApplication,
-        flatPageLayoutTabMaps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        flatFrontComponentMaps,
-        flatViewFieldGroupMaps,
-        flatViewMaps,
+        ...maps,
+        flatViewMaps: widgetView?.flatViewMaps ?? maps.flatViewMaps,
       });
 
     if (isDefined(createInput.configuration)) {
       await this.validateConfigurationFieldReferences({
         configuration: createInput.configuration,
-        objectMetadataId: createInput.objectMetadataId ?? null,
+        objectMetadataId: createInput.objectMetadataId,
         widgetTitle: createInput.title,
         workspaceId,
       });
@@ -324,12 +348,14 @@ export class PageLayoutWidgetService {
     ) {
       const parentTab = findFlatEntityByIdInFlatEntityMapsOrThrow({
         flatEntityId: createInput.pageLayoutTabId,
-        flatEntityMaps: flatPageLayoutTabMaps,
+        flatEntityMaps: maps.flatPageLayoutTabMaps,
       });
       const siblings = parentTab.widgetUniversalIdentifiers
         .map(
           (universalIdentifier) =>
-            flatPageLayoutWidgetMaps.byUniversalIdentifier[universalIdentifier],
+            maps.flatPageLayoutWidgetMaps.byUniversalIdentifier[
+              universalIdentifier
+            ],
         )
         .filter(isDefined)
         .filter((widget) => !isDefined(widget.deletedAt))
@@ -364,13 +390,7 @@ export class PageLayoutWidgetService {
         widgetsToUpdate.push(
           fromUpdatePageLayoutWidgetInputToFlatPageLayoutWidgetToUpdateOrThrow({
             updatePageLayoutWidgetInput: { id, update: { position } },
-            flatPageLayoutWidgetMaps,
-            flatPageLayoutTabMaps,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-            flatFrontComponentMaps,
-            flatViewFieldGroupMaps,
-            flatViewMaps,
+            ...maps,
             callerApplicationUniversalIdentifier:
               workspaceCustomFlatApplication.universalIdentifier,
             workspaceCustomApplicationUniversalIdentifier:
@@ -382,7 +402,9 @@ export class PageLayoutWidgetService {
 
     await this.validateAndRunWidgetMigration({
       workspaceId,
+      authContext,
       allFlatEntityOperationByMetadataName: {
+        ...widgetView?.flatEntityOperations,
         pageLayoutWidget: {
           flatEntityToCreate: [flatPageLayoutWidgetToCreate],
           flatEntityToUpdate: widgetsToUpdate,
@@ -467,7 +489,7 @@ export class PageLayoutWidgetService {
       shouldCreateRelatedRecordsView &&
       updateData.configuration?.configurationType ===
         WidgetConfigurationType.FIELD
-        ? buildRelatedRecordsWidgetViewOrThrow({
+        ? buildPageLayoutWidgetViewOrThrow({
             configuration: updateData.configuration,
             flatApplication: workspaceCustomFlatApplication,
             flatFieldMetadataMaps: existingFlatFieldMetadataMaps,

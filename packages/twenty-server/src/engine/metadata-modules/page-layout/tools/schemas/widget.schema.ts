@@ -1,6 +1,7 @@
 import { isNumber } from '@sniptt/guards';
 import {
   AggregateOperations,
+  FieldDisplayMode,
   ObjectRecordGroupByDateGranularity,
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
@@ -666,6 +667,23 @@ export const widgetConfigurationSchema = z
   ])
   .optional()
   .describe('Widget configuration - structure depends on widget type');
+
+export const addWidgetConfigurationSchema = z.discriminatedUnion(
+  'configurationType',
+  [
+    ...widgetConfigurationSchema.unwrap().options,
+    z.object({
+      configurationType: z.literal(WidgetConfigurationType.FIELD),
+      fieldName: z.string().optional(),
+      fieldMetadataId: z.uuid().optional(),
+      fieldDisplayMode: z.enum(FieldDisplayMode).exclude(['VIEW']),
+      nestedRelationFieldMetadataId: z.uuid().optional(),
+    }),
+    z.object({
+      configurationType: z.literal(WidgetConfigurationType.FIELDS),
+    }),
+  ],
+);
 
 export const widgetConfigurationSchemaWithoutDefaults = z
   .discriminatedUnion('configurationType', [
