@@ -5,7 +5,13 @@ import {
   plainDateOrInstantFilterValueSchema,
 } from 'twenty-shared/utils';
 
-const compareDateFilterValues = (valueA: string, valueB: string) => {
+const compareDateFilterValues = ({
+  valueA,
+  valueB,
+}: {
+  valueA: string;
+  valueB: string;
+}) => {
   const dateA = plainDateOrInstantFilterValueSchema.safeParse(valueA).data;
   const dateB = plainDateOrInstantFilterValueSchema.safeParse(valueB).data;
 
@@ -32,7 +38,10 @@ export const getStricterDateFilterValue = ({
   currentValue: string;
   nextValue: string;
 }) => {
-  const comparison = compareDateFilterValues(currentValue, nextValue);
+  const comparison = compareDateFilterValues({
+    valueA: currentValue,
+    valueB: nextValue,
+  });
 
   if (!isDefined(comparison)) {
     return nextValue;
