@@ -4,7 +4,7 @@
 
 ### Breaking changes
 
-`ColorSample` is always a 14px circle, sized by `--t-icon-size-sm`. The `variant` prop and the `ColorSampleVariant` type are removed; drop `variant` from call sites. To keep the old 12×16 pill, pass `style` or `className`.
+`ColorSample` is always a circle, sized like an icon: 14px (`--t-icon-size-sm`), or the icon size of the icon button that wraps it (16px in a `md` button). The `variant` prop and the `ColorSampleVariant` type are removed; drop `variant` from call sites. To keep the old 12×16 pill, pass `style` or `className`.
 
 `IconsProvider`, `useIcons`, `Icon` (the by-name icon) and `IconProps` moved from `twenty-ui/icon` (and the root `twenty-ui` entry) to `twenty-ui/icon/provider`. The provider loads the full Tabler catalog, so `twenty-ui/icon` now ships only the named icons and icon types. Change `import { IconsProvider, useIcons } from 'twenty-ui/icon'` to `import { IconsProvider, useIcons } from 'twenty-ui/icon/provider'`.
 

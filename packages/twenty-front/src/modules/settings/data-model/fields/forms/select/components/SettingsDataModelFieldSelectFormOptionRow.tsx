@@ -149,7 +149,7 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
         <StyledColorButtonContainer>
           <Dropdown.Trigger
             render={
-              <LightIconButton aria-label={t`Color`}>
+              <LightIconButton size="md" aria-label={t`Color`}>
                 <ColorSample colorName={option.color} />
               </LightIconButton>
             }
