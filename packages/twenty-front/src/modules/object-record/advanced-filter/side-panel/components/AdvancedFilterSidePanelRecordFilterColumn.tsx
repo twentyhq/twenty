@@ -50,6 +50,25 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
   const valueInput = (
     <AdvancedFilterSidePanelValueFormInput recordFilterId={recordFilter.id} />
   );
+  let operandAndValue = (
+    <>
+      {operandSelect}
+      {valueInput}
+    </>
+  );
+
+  if (
+    isEditableRootAndFilter &&
+    isDefined(RootFilterOperandAndValueContainer)
+  ) {
+    operandAndValue = (
+      <RootFilterOperandAndValueContainer
+        recordFilter={recordFilter}
+        operandSelect={operandSelect}
+        valueInput={valueInput}
+      />
+    );
+  }
 
   return (
     <ObjectFilterDropdownComponentInstanceContext.Provider
@@ -80,19 +99,7 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
             recordFilterId={recordFilter.id}
           />
         )}
-        {isEditableRootAndFilter &&
-        isDefined(RootFilterOperandAndValueContainer) ? (
-          <RootFilterOperandAndValueContainer
-            recordFilter={recordFilter}
-            operandSelect={operandSelect}
-            valueInput={valueInput}
-          />
-        ) : (
-          <>
-            {operandSelect}
-            {valueInput}
-          </>
-        )}
+        {operandAndValue}
       </AdvancedFilterSidePanelColumn>
     </ObjectFilterDropdownComponentInstanceContext.Provider>
   );

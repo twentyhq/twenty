@@ -27,6 +27,39 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 const CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET = 4;
 
+const ChartDashboardDateFilterPickerTrigger = ({
+  isAttachedToInput,
+}: {
+  isAttachedToInput: boolean;
+}) => {
+  const { t } = useLingui();
+  const theme = useTheme();
+
+  if (isAttachedToInput) {
+    return (
+      <VariablePickerContainer>
+        <Dropdown.Trigger
+          aria-label={t`Connect dashboard filter`}
+          render={<VariablePickerTrigger />}
+          nativeButton={false}
+        >
+          <IconVariablePlus size={theme.icon.size.md} />
+        </Dropdown.Trigger>
+      </VariablePickerContainer>
+    );
+  }
+
+  return (
+    <Dropdown.Trigger
+      render={
+        <IconButton aria-label={t`Connect dashboard filter`} variant="ghost">
+          <IconVariablePlus color={themeCssVariables.font.color.tertiary} />
+        </IconButton>
+      }
+    />
+  );
+};
+
 type ChartDashboardDateFilterPickerProps = {
   dropdownId: string;
   fieldMetadataId: string;
@@ -43,7 +76,6 @@ export const ChartDashboardDateFilterPicker = ({
   onConnected,
 }: ChartDashboardDateFilterPickerProps) => {
   const { t } = useLingui();
-  const theme = useTheme();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
   const dateFilters = useAtomComponentSelectorValue(
@@ -117,28 +149,9 @@ export const ChartDashboardDateFilterPicker = ({
       type="picker"
       onOpenChange={handleOpenChange}
     >
-      {isAttachedToInput ? (
-        <VariablePickerContainer>
-          <Dropdown.Trigger
-            aria-label={t`Connect dashboard filter`}
-            render={<VariablePickerTrigger />}
-            nativeButton={false}
-          >
-            <IconVariablePlus size={theme.icon.size.md} />
-          </Dropdown.Trigger>
-        </VariablePickerContainer>
-      ) : (
-        <Dropdown.Trigger
-          render={
-            <IconButton
-              aria-label={t`Connect dashboard filter`}
-              variant="ghost"
-            >
-              <IconVariablePlus color={themeCssVariables.font.color.tertiary} />
-            </IconButton>
-          }
-        />
-      )}
+      <ChartDashboardDateFilterPickerTrigger
+        isAttachedToInput={isAttachedToInput}
+      />
       <DropdownContent
         align="end"
         sideOffset={CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET}
