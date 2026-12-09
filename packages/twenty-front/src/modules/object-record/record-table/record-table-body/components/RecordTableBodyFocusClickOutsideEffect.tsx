@@ -6,6 +6,7 @@ import { useRecordTableContextOrThrow } from '@/object-record/record-table/conte
 import { useLeaveTableFocus } from '@/object-record/record-table/hooks/internal/useLeaveTableFocus';
 import { useLeaveTableKeyboardFocus } from '@/object-record/record-table/hooks/internal/useLeaveTableKeyboardFocus';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isOutsideFocusedPane } from '@/pane-page/utils/isOutsideFocusedPane';
 import { DIALOG_BACKDROP_CLICK_OUTSIDE_ID } from '@/ui/layout/dialog/constants/DialogBackdropClickOutsideId';
 import { PAGE_ACTION_CONTAINER_CLICK_OUTSIDE_ID } from '@/ui/layout/page/constants/PageActionContainerClickOutsideId';
 import { currentFocusedItemSelector } from '@/ui/utilities/focus/states/currentFocusedItemSelector';
@@ -13,7 +14,6 @@ import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentTyp
 import { useListenClickOutside } from '@/ui/utilities/pointer-event/hooks/useListenClickOutside';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useContext } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
 type RecordTableBodyFocusClickOutsideEffectProps = {
   tableBodyRef: React.RefObject<HTMLDivElement | null>;
@@ -52,7 +52,7 @@ export const RecordTableBodyFocusClickOutsideEffect = ({
         return;
       }
 
-      if (isDefined(pane) && !pane.isFocused()) {
+      if (isOutsideFocusedPane(pane)) {
         leaveTableKeyboardFocus();
 
         return;

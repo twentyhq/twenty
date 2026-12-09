@@ -12,6 +12,7 @@ import { getReplySenderConnectedAccountId } from '@/activities/emails/utils/getR
 import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
 import { EmailThreadComposerCommandMenuItemsEffect } from '@/page-layout/widgets/email-thread/components/EmailThreadComposerCommandMenuItemsEffect';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isOutsideFocusedPane } from '@/pane-page/utils/isOutsideFocusedPane';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
@@ -214,8 +215,8 @@ export const EmailThreadComposer = ({
 
   const pane = useContext(PaneContext);
 
-  const isOutsideFocusedPane = useCallback(
-    () => isDefined(pane) && !pane.isFocused(),
+  const isComposerOutsideFocusedPane = useCallback(
+    () => isOutsideFocusedPane(pane),
     [pane],
   );
 
@@ -224,7 +225,7 @@ export const EmailThreadComposer = ({
     callback: handleSendHotkey,
     focusId: isInSidePanel ? SIDE_PANEL_FOCUS_ID : PageFocusId.RecordShowPage,
     dependencies: [handleSendHotkey],
-    options: { ignoreEventWhen: isOutsideFocusedPane },
+    options: { ignoreEventWhen: isComposerOutsideFocusedPane },
   });
 
   return (
