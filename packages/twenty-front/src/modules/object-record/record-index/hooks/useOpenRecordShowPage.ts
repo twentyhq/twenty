@@ -4,6 +4,7 @@ import { contextStoreCurrentPageTypeComponentState } from '@/context-store/state
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { useStore } from 'jotai';
 import { useCallback, useContext } from 'react';
 import { AppPath, type OpenRecordIn } from 'twenty-shared/types';
@@ -40,7 +41,7 @@ export const useOpenRecordShowPage = () => {
           isLayoutCustomizationModeEnabled: store.get(
             isLayoutCustomizationModeEnabledState.atom,
           ),
-          isInSplitView: pane.isInSplitView,
+          isInSplitView: store.get(isSplitViewOpenSelector.atom),
           pageType: store.get(
             contextStoreCurrentPageTypeComponentState.atomFamily({
               instanceId: contextStoreInstanceId,

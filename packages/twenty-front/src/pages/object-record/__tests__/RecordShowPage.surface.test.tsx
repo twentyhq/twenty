@@ -4,6 +4,7 @@ import { RecordShowPage } from '~/pages/object-record/RecordShowPage';
 import { render, screen } from '@testing-library/react';
 
 let mockObjectMetadataItems = [{ nameSingular: 'person' }];
+let mockIsSplitViewOpen = false;
 let mockParameters = {
   objectNameSingular: 'person',
   objectRecordId: 'record-1',
@@ -58,7 +59,7 @@ jest.mock('@/ui/layout/page/components/WorkspaceRouteUnavailable', () => ({
 }));
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
-  useAtomStateValue: () => false,
+  useAtomStateValue: () => mockIsSplitViewOpen,
 }));
 
 jest.mock(
@@ -134,6 +135,7 @@ jest.mock('@/side-panel/components/SidePanelToggleButton', () => ({
 describe('RecordShowPage workspace surface composition', () => {
   beforeEach(() => {
     mockObjectMetadataItems = [{ nameSingular: 'person' }];
+    mockIsSplitViewOpen = false;
     mockParameters = {
       objectNameSingular: 'person',
       objectRecordId: 'record-1',
@@ -222,11 +224,12 @@ describe('RecordShowPage workspace surface composition', () => {
   it('contains a removed object in its own split view pane', () => {
     mockObjectMetadataItems = [];
 
+    mockIsSplitViewOpen = true;
+
     render(
       <PaneContext.Provider
         value={{
           panePosition: 'first',
-          isInSplitView: true,
           isFocused: () => true,
           getLocation: () => null,
           openInSecondPane: jest.fn(),

@@ -11,11 +11,14 @@ import {
 } from '@/object-record/record-show/components/RecordShowPageContent';
 import { RecordShowPageUnavailable } from '@/object-record/record-show/components/RecordShowPageUnavailable';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const RecordShowPage = () => {
   const parameters = useParams<RecordShowPageParameters>();
   const workspaceSurface = useWorkspaceSurface();
   const pane = useContext(PaneContext);
+  const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const isInSidePanel = workspaceSurface.type === 'side-panel';
@@ -28,7 +31,7 @@ export const RecordShowPage = () => {
 
   if (
     !isRouteObjectMetadataAvailable &&
-    (isInSidePanel || pane?.isInSplitView)
+    (isInSidePanel || (isDefined(pane) && isSplitViewOpen))
   ) {
     return <RecordShowPageUnavailable />;
   }

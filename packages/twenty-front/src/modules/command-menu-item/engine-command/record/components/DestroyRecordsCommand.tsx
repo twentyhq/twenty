@@ -6,6 +6,7 @@ import { useRemoveSelectedRecordsFromRecordBoard } from '@/object-record/record-
 import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import {
   AppPath,
@@ -17,6 +18,7 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
 import { useLingui } from '@lingui/react/macro';
+import { useStore } from 'jotai';
 import { useContext } from 'react';
 
 export const DestroyRecordsCommand = () => {
@@ -39,6 +41,7 @@ export const DestroyRecordsCommand = () => {
 
   const navigateApp = useNavigateApp();
   const pane = useContext(PaneContext);
+  const store = useStore();
   const { closeSidePanelMenu } = useSidePanelMenu();
 
   const { resetRecordSelection } = useResetRecordSelection(
@@ -97,7 +100,7 @@ export const DestroyRecordsCommand = () => {
       objectNamePlural: objectMetadataItem.namePlural,
     };
 
-    if (!isDefined(pane) || !pane.isInSplitView) {
+    if (!isDefined(pane) || !store.get(isSplitViewOpenSelector.atom)) {
       navigateApp(AppPath.RecordIndexPage, recordIndexPathParams);
 
       return;

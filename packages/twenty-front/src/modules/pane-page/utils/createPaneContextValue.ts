@@ -16,13 +16,11 @@ export const createPaneContextValue = ({
   store,
   panePosition,
   panePageId,
-  isInSplitView,
   parentAppNavigator,
 }: {
   store: ReturnType<typeof useStore>;
   panePosition: PanePosition;
   panePageId?: string;
-  isInSplitView: boolean;
   parentAppNavigator: AppNavigator;
 }): PaneContextValue => {
   const getLocationOfPane = (locatedPanePosition: PanePosition) => {
@@ -42,7 +40,6 @@ export const createPaneContextValue = ({
 
   return {
     panePosition,
-    isInSplitView,
     isFocused: () => store.get(focusedPanePositionState.atom) === panePosition,
     getLocation: () => getLocationOfPane(panePosition),
     openInSecondPane: ({ to, options }) => {

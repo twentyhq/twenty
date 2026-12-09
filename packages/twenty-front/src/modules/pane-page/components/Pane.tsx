@@ -35,14 +35,12 @@ const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
 type PaneProps = {
   panePosition: PanePosition;
   location: Path;
-  isInSplitView: boolean;
   hasListPaneWidth?: boolean;
 };
 
 export const Pane = ({
   panePosition,
   location,
-  isInSplitView,
   hasListPaneWidth = false,
 }: PaneProps) => {
   const store = useStore();
@@ -58,10 +56,7 @@ export const Pane = ({
       <ContextStoreComponentInstanceContext.Provider
         value={CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[panePosition]}
       >
-        <PaneNavigatorProvider
-          panePosition={panePosition}
-          isInSplitView={isInSplitView}
-        >
+        <PaneNavigatorProvider panePosition={panePosition}>
           <WorkspaceRoutes
             location={location}
             fallback={<WorkspaceRouteUnavailable />}

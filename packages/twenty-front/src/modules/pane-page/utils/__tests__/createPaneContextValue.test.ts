@@ -27,7 +27,6 @@ const createSecondPaneContextValue = ({
     store,
     panePosition: 'second',
     panePageId,
-    isInSplitView: true,
     parentAppNavigator,
   });
 
