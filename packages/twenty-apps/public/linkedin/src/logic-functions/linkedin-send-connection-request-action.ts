@@ -64,7 +64,7 @@ export default defineLogicFunction({
           connectedAccountId: LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
           recipientProfileUrl: {
             type: 'string',
-            label: 'Recipient LinkedIn profile',
+            label: 'Recipient (eg: john-ternus)',
           },
           note: { type: 'string', label: 'Note', multiline: true },
         },
