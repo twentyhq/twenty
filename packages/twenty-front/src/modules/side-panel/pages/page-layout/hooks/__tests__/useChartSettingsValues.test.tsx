@@ -87,7 +87,7 @@ const renderUseChartSettingsValues = ({
   configuration,
   connectedDateFilterCount,
 }: {
-  configuration: ChartConfiguration;
+  configuration?: ChartConfiguration;
   connectedDateFilterCount?: number;
 }) => {
   setTestObjectMetadataItemsInMetadataStore(jotaiStore, [
@@ -541,7 +541,7 @@ describe('useChartSettingsValues', () => {
   describe('No configuration', () => {
     it('should return undefined function when configuration is undefined', () => {
       const { result } = renderUseChartSettingsValues({
-        configuration: undefined as any,
+        configuration: undefined,
       });
 
       const value = result.current.getChartSettingsValues(

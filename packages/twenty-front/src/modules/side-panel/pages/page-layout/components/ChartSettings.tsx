@@ -102,15 +102,17 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
     (item) => item.id === widget.objectMetadataId,
   );
 
-  const connectedDateFilterCount =
+  const canConnectDashboardDateFilter =
     isDashboardFiltersEnabled &&
-    isDashboardDateFilterChart(configuration.configurationType)
-      ? getChartDashboardDateFilterRules({
-          dateFilters: draftDateFilters,
-          widgetId: widget.id,
-          fieldMetadataItems: objectMetadataItem?.fields ?? [],
-        }).length
-      : 0;
+    isDashboardDateFilterChart(configuration.configurationType);
+
+  const connectedDateFilterCount = canConnectDashboardDateFilter
+    ? getChartDashboardDateFilterRules({
+        dateFilters: draftDateFilters,
+        widgetId: widget.id,
+        fieldMetadataItems: objectMetadataItem?.fields ?? [],
+      }).length
+    : 0;
 
   const visibleItemIds = chartSettings.flatMap((group) =>
     group.items
