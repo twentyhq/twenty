@@ -42,6 +42,10 @@ import {
   CALL_PARTICIPANT_DATA_SEEDS,
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/call-participant-data-seeds.constant';
 import {
+  CALL_TARGET_DATA_SEED_COLUMNS,
+  getCallTargetDataSeeds,
+} from 'src/engine/workspace-manager/dev-seeder/data/constants/call-target-data-seeds.constant';
+import {
   COMPANY_DATA_SEED_COLUMNS,
   COMPANY_DATA_SEEDS,
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/company-data-seeds.constant';
@@ -71,9 +75,7 @@ import {
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/message-list-member-data-seeds.constant';
 import {
   CALENDAR_EVENT_TARGET_DATA_SEED_COLUMNS,
-  CALL_TARGET_DATA_SEED_COLUMNS,
   getCalendarEventTargetDataSeeds,
-  getCallTargetDataSeeds,
   getMessageThreadTargetDataSeeds,
   MESSAGE_THREAD_TARGET_DATA_SEED_COLUMNS,
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/message-calendar-target-data-seeds.constant';

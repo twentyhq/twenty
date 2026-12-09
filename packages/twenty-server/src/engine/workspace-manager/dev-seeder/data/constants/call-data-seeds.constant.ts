@@ -1,4 +1,7 @@
-import { PERSON_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/person-data-seeds.constant';
+import {
+  PERSON_DATA_SEED_IDS,
+  PERSON_DATA_SEEDS,
+} from 'src/engine/workspace-manager/dev-seeder/data/constants/person-data-seeds.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
   type CallDirection,
@@ -46,10 +49,8 @@ type CallSeedTemplate = Pick<
   ringingSeconds: number;
   talkingSeconds: number;
   workspaceMemberId: string;
-  personId: string | null;
-  contactName: string;
   contactHandle: string;
-};
+} & ({ personId: string } | { personId: null; contactName: string });
 
 const SECOND_IN_MILLISECONDS = 1000;
 const HOUR_IN_MILLISECONDS = 60 * 60 * SECOND_IN_MILLISECONDS;
@@ -67,7 +68,6 @@ export const CALL_SEED_TEMPLATES: CallSeedTemplate[] = [
     talkingSeconds: 734,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
     personId: PERSON_DATA_SEED_IDS.ID_1,
-    contactName: 'Mark Young',
     contactHandle: '+15551234567',
   },
   {
@@ -80,7 +80,6 @@ export const CALL_SEED_TEMPLATES: CallSeedTemplate[] = [
     talkingSeconds: 312,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     personId: PERSON_DATA_SEED_IDS.ID_2,
-    contactName: 'Gabriel Robinson',
     contactHandle: '+15552345678',
   },
   {
@@ -93,7 +92,6 @@ export const CALL_SEED_TEMPLATES: CallSeedTemplate[] = [
     talkingSeconds: 0,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
     personId: PERSON_DATA_SEED_IDS.ID_3,
-    contactName: 'Kimberly Gordon',
     contactHandle: '+15553456789',
   },
   {
@@ -106,7 +104,6 @@ export const CALL_SEED_TEMPLATES: CallSeedTemplate[] = [
     talkingSeconds: 41,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
     personId: PERSON_DATA_SEED_IDS.ID_4,
-    contactName: 'Cindy Baker',
     contactHandle: '+15554567890',
   },
   {
@@ -132,10 +129,21 @@ export const CALL_SEED_TEMPLATES: CallSeedTemplate[] = [
     talkingSeconds: 0,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     personId: PERSON_DATA_SEED_IDS.ID_1,
-    contactName: 'Mark Young',
     contactHandle: '+15551234567',
   },
 ];
+
+const PERSON_FULL_NAME_BY_ID = new Map(
+  PERSON_DATA_SEEDS.map((person) => [
+    person.id,
+    `${person.nameFirstName} ${person.nameLastName}`,
+  ]),
+);
+
+export const getCallSeedContactName = (template: CallSeedTemplate): string =>
+  template.personId === null
+    ? template.contactName
+    : (PERSON_FULL_NAME_BY_ID.get(template.personId) ?? template.contactHandle);
 
 export const getCallDataSeeds = (): CallDataSeed[] => {
   const now = Date.now();
@@ -148,7 +156,7 @@ export const getCallDataSeeds = (): CallDataSeed[] => {
 
     return {
       id: template.id,
-      title: `Call with ${template.contactName}`,
+      title: `Call with ${getCallSeedContactName(template)}`,
       direction: template.direction,
       status: template.status,
       outcome: template.outcome,
