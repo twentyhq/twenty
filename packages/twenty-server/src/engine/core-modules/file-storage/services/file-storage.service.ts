@@ -531,7 +531,7 @@ export class FileStorageService {
             .checkFileExists({ filePath: onStorageFilePath })
             .catch((error: unknown) => {
               this.logger.warn(
-                `Could not check that "${filePath}" is still in storage, requesting its upload: ${error}`,
+                `Could not check that "${onStorageFilePath}" is still in storage, requesting its upload: ${error}`,
               );
 
               return false;
@@ -965,7 +965,7 @@ export class FileStorageService {
     } catch (error) {
       abortController.abort();
       this.logger.warn(
-        `Could not hash "${resourceIdentifier.resourcePath}", it will be uploaded again next time: ${error}`,
+        `Could not hash "${resourceIdentifier.resourcePath}" of application ${resourceIdentifier.applicationUniversalIdentifier} in workspace ${resourceIdentifier.workspaceId}, it will be uploaded again next time: ${error}`,
       );
 
       return null;
