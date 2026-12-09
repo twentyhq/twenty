@@ -179,12 +179,14 @@ const requestUploadTargets = async ({
       },
     })
     .catch((error: unknown) => {
-      if (shouldSendChecksums &&
+      if (
+        shouldSendChecksums &&
         isFieldUnsupportedByServer({
           error,
           fieldName: 'unchangedFiles',
           typeName: 'CreateApplicationFileUploadsResult',
-        })) {
+        })
+      ) {
         return undefined;
       }
 

@@ -29,11 +29,13 @@ export const waitForAppDeferredOperations = async ({
         },
       })
       .catch((error: unknown) => {
-        if (isFieldUnsupportedByServer({
+        if (
+          isFieldUnsupportedByServer({
             error,
             fieldName: 'findApplicationPendingDeferredOperationCount',
             typeName: 'Query',
-          })) {
+          })
+        ) {
           return { findApplicationPendingDeferredOperationCount: 0 };
         }
 
