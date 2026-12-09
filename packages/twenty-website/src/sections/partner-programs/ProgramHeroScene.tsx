@@ -13,27 +13,25 @@ import {
   paletteColorNumber,
   REDUCED_MOTION,
 } from '@/tokens';
+import { cssVariableStyle } from '@/ui/css-variable-style';
 
-import { CREATOR_HERO_BACKDROP } from './creator-hero-backdrop';
+import { PROGRAM_HERO_BACKDROP } from './program-hero-backdrop';
 
 const SCENE_IMAGE = {
-  url: '/images/partners/hero/creator-scene.webp',
-  aspectRatio: '2210 / 1000',
   heightShare: 1.08,
   overhang: 0.14,
 } as const;
 
 const SCENE_SETTINGS: HalftoneImageBackdropProps['settings'] = {
-  ...CREATOR_HERO_BACKDROP.settings,
+  ...PROGRAM_HERO_BACKDROP.settings,
   imageFit: 'contain',
-  contrast: 1.6,
   halftone: {
-    ...CREATOR_HERO_BACKDROP.settings.halftone,
+    ...PROGRAM_HERO_BACKDROP.settings.halftone,
     scale:
-      CREATOR_HERO_BACKDROP.settings.halftone.scale / SCENE_IMAGE.heightShare,
+      PROGRAM_HERO_BACKDROP.settings.halftone.scale / SCENE_IMAGE.heightShare,
     dashColor: paletteColorNumber('blue'),
   },
-  wave: { ...CREATOR_HERO_BACKDROP.settings.wave, enabled: false },
+  wave: { ...PROGRAM_HERO_BACKDROP.settings.wave, enabled: false },
 };
 
 const Backdrop = styled.div`
@@ -64,7 +62,7 @@ const Scene = styled.div`
 `;
 
 const Picture = styled.div`
-  aspect-ratio: ${SCENE_IMAGE.aspectRatio};
+  aspect-ratio: var(--scene-aspect-ratio);
   bottom: -${SCENE_IMAGE.overhang * 100}%;
   height: ${SCENE_IMAGE.heightShare * 100}%;
   left: 50%;
@@ -72,15 +70,27 @@ const Picture = styled.div`
   transform: translateX(-50%);
 `;
 
-export function CreatorReferralScene() {
+type ProgramHeroSceneProps = {
+  imageUrl: string;
+  aspectRatio: string;
+  contrast: number;
+};
+
+export function ProgramHeroScene({
+  imageUrl,
+  aspectRatio,
+  contrast,
+}: ProgramHeroSceneProps) {
   return (
     <Backdrop aria-hidden>
       <Scene>
-        <Picture>
+        <Picture
+          style={cssVariableStyle({ '--scene-aspect-ratio': aspectRatio })}
+        >
           <HalftoneImageBackdrop
-            imageUrl={SCENE_IMAGE.url}
+            imageUrl={imageUrl}
             priority
-            settings={SCENE_SETTINGS}
+            settings={{ ...SCENE_SETTINGS, contrast }}
           />
         </Picture>
       </Scene>

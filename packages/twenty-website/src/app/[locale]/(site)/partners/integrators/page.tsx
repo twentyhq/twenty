@@ -18,13 +18,14 @@ import { BecomePartnerFaq } from '@/sections/faq';
 import { StepperWithVisuals } from '@/sections/home-stepper';
 import { Menu } from '@/sections/menu';
 import {
+  ApplyStepVisual,
   INTEGRATOR_STEPPER_STEPS,
   IntegratorApplyButton,
   IntegratorEarnings,
   IntegratorLevelCards,
   PARTNER_LEVELS,
-  IntegratorNetworkScene,
   ProgramHero,
+  ProgramHeroScene,
 } from '@/sections/partner-programs';
 import { PartnerTestimonials } from '@/sections/testimonials';
 import { Button, Signoff } from '@/ui';
@@ -61,7 +62,13 @@ export default async function IntegratorProgramPage({
       <main>
         <ProgramHero
           bodyMeasurePx={440}
-          backdrop={<IntegratorNetworkScene />}
+          backdrop={
+            <ProgramHeroScene
+              aspectRatio="2410 / 1000"
+              contrast={1}
+              imageUrl="/images/partners/program-hero/integrator-scene.webp"
+            />
+          }
           actions={
             <>
               <IntegratorApplyButton />
@@ -75,13 +82,13 @@ export default async function IntegratorProgramPage({
           body={msg`Implement Twenty for your clients. Earn 20% on every client you bring, every month for a year.`}
           heading={msg`Become a\n*Twenty integrator*`}
           scheme="light"
-          underMenu
         />
         <IntegratorLevelCards levels={PARTNER_LEVELS} />
         <IntegratorEarnings />
         <StepperWithVisuals
           anchorId={HOW_IT_WORKS_ANCHOR_ID}
           steps={INTEGRATOR_STEPPER_STEPS}
+          Visual={ApplyStepVisual}
         />
         <PartnerTestimonials />
         <Signoff

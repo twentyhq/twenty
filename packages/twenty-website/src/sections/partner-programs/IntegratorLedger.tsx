@@ -350,6 +350,7 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
     maximumFractionDigits: 0,
   });
   const shownSeats = new Intl.NumberFormat(i18n.locale).format(seats);
+  const seatPrice = currency.format(seatPricePerMonth);
 
   const footnoteLines: {
     icon: keyof typeof FOOTNOTE_ICONS;
@@ -370,8 +371,8 @@ export function IntegratorLedger({ intro }: IntegratorLedgerProps) {
       icon: 'plan',
       text: (
         <Trans>
-          <LegendFigure>${seatPricePerMonth} a seat a month</LegendFigure> on
-          the Organization plan, billed yearly
+          <LegendFigure>{seatPrice} a seat a month</LegendFigure> on the
+          Organization plan, billed yearly
         </Trans>
       ),
     },

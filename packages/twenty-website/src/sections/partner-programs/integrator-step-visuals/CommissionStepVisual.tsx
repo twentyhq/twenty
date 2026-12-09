@@ -21,13 +21,11 @@ import {
 
 import { cssVariableStyle } from '@/ui/css-variable-style';
 
+import { INTEGRATOR_LEDGER } from '../integrator-ledger-config';
 import { STEP_CARD_CHROME } from './step-card-chrome';
 import { useStepAutoplayTime } from './use-step-autoplay-time';
 
 const { Row, RowLabel, RowValue } = STEP_CARD_CHROME;
-
-const SEAT_PRICE_USD = 39;
-const COMMISSION_SHARE = 0.2;
 
 const CLIENTS = [
   { name: 'Anthropic', logo: 'anthropic-ivory.svg', seats: 40 },
@@ -39,7 +37,11 @@ const CLIENTS = [
 ];
 
 const commissionFor = (seatCount: number) =>
-  Math.round(seatCount * SEAT_PRICE_USD * COMMISSION_SHARE);
+  Math.round(
+    seatCount *
+      INTEGRATOR_LEDGER.seatPricePerMonth *
+      INTEGRATOR_LEDGER.commissionRate,
+  );
 
 const ROW_REVEAL_MS = 300;
 const ROW_INTERVAL_MS = ROW_REVEAL_MS + 180;

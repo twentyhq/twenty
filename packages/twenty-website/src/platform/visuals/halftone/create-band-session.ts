@@ -1,4 +1,3 @@
-import { isDefined } from 'twenty-shared/utils';
 import * as THREE from 'three';
 
 import {
@@ -6,8 +5,6 @@ import {
   type VisualFrame,
 } from '../engine/create-visual-frame-loop';
 import { createVisualRenderer } from '../three-runtime/create-visual-renderer';
-import { readGeometryParts } from '../three-runtime/read-geometry-parts';
-import { createPartFloat } from '../three-runtime/part-float';
 import { createRenderTarget } from './create-render-target';
 import { HALFTONE_CONSTANTS } from './halftone-constants';
 import { createVirtualSize } from './virtual-size';
@@ -270,12 +267,7 @@ export async function createBandSession({
   const material = halftoneMaterials.create();
   halftoneMaterials.applySettings(material, settings.material, materialAssets);
 
-  const parts = readGeometryParts(geometry);
-  const meshGeometry = parts.length > 0 ? geometry.clone() : geometry;
-  const floatParts =
-    parts.length > 0 ? createPartFloat(meshGeometry, parts) : null;
-
-  const mesh = new THREE.Mesh(meshGeometry, material);
+  const mesh = new THREE.Mesh(geometry, material);
   scene3d.add(mesh);
 
   const sceneTarget = createRenderTarget(getVirtualWidth(), getVirtualHeight());
@@ -500,11 +492,7 @@ export async function createBandSession({
     if (animation.floatEnabled) {
       const floatPhase = elapsedTime * animation.floatSpeed;
       const driftAmount = (animation.driftAmount * Math.PI) / 180;
-      if (!isDefined(floatParts)) {
-        meshOffsetY += Math.sin(floatPhase) * animation.floatAmplitude;
-      } else {
-        floatParts(floatPhase, animation.floatAmplitude);
-      }
+      meshOffsetY += Math.sin(floatPhase) * animation.floatAmplitude;
       baseRotationX += Math.sin(floatPhase * 0.72) * driftAmount * 0.45;
       baseRotationZ += Math.cos(floatPhase * 0.93) * driftAmount * 0.3;
     }
@@ -722,9 +710,6 @@ export async function createBandSession({
     halftoneMaterial.dispose();
     fullScreenGeometry.dispose();
     material.dispose();
-    if (meshGeometry !== geometry) {
-      meshGeometry.dispose();
-    }
     sceneTarget.dispose();
     transmissionBacksideTarget.dispose();
     transmissionTarget.dispose();

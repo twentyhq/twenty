@@ -9,6 +9,7 @@ import { HalftoneModel } from '@/platform/visuals/rigs/HalftoneModel';
 import {
   buildSchemeDeclarations,
   color,
+  FONT_WEIGHT,
   fontFamily,
   fontSize,
   mediaUp,
@@ -18,7 +19,7 @@ import {
 } from '@/tokens';
 import {
   Body,
-  Button,
+  ButtonShape,
   Eyebrow,
   Heading,
   SectionIntro,
@@ -172,6 +173,32 @@ const Action = styled.div`
   }
 `;
 
+const REQUIREMENT_HEIGHT_PX = 40;
+
+const Requirement = styled.p`
+  --button-fill: ${color('black')};
+  align-items: center;
+  color: ${color('white')};
+  font-family: ${fontFamily('mono')};
+  font-size: ${fontSize(3)};
+  font-weight: ${FONT_WEIGHT.medium};
+  height: ${REQUIREMENT_HEIGHT_PX}px;
+  justify-content: center;
+  opacity: 0.5;
+  padding: 0 ${spacing(5)};
+  position: relative;
+  text-transform: uppercase;
+
+  [data-scheme='dark'] & {
+    --button-fill: ${color('white')};
+    color: ${color('black')};
+  }
+`;
+
+const RequirementLabel = styled.span`
+  position: relative;
+`;
+
 type IntegratorLevelCardsProps = {
   levels: readonly IntegratorLevel[];
 };
@@ -263,7 +290,12 @@ export function IntegratorLevelCards({ levels }: IntegratorLevelCardsProps) {
                 </div>
                 <Action>
                   {isDefined(level.requirement) ? (
-                    <Button disabled label={i18n._(level.requirement)} />
+                    <Requirement>
+                      <ButtonShape heightPx={REQUIREMENT_HEIGHT_PX} />
+                      <RequirementLabel>
+                        {i18n._(level.requirement)}
+                      </RequirementLabel>
+                    </Requirement>
                   ) : (
                     <IntegratorApplyButton />
                   )}

@@ -403,11 +403,9 @@ const FIELDS = [
 ];
 
 export function ApplyStepVisual({
-  active,
   progress,
   stepOffset = 0,
 }: {
-  active: boolean;
   progress?: number;
   stepOffset?: number;
 }) {
@@ -415,23 +413,17 @@ export function ApplyStepVisual({
   const confirmed = stepOffset > 0;
   const showCommission = stepOffset === 2;
   const reducedMotion = usePrefersReducedMotion();
-  const autoplay =
-    active && !confirmed && !isDefined(progress) && !reducedMotion;
+  const autoplay = !confirmed && !isDefined(progress) && !reducedMotion;
   const swipeTime = useStepAutoplayTime(autoplay, TIMELINE_MS);
   const elapsed = !isDefined(progress)
     ? swipeTime
     : scrubTime(progress, TIMELINE_MS);
-  const typingTime =
-    active && !confirmed && !reducedMotion ? elapsed : TIMELINE_MS;
+  const typingTime = !confirmed && !reducedMotion ? elapsed : TIMELINE_MS;
   const sent = confirmed || (isDefined(progress) && elapsed >= SEND_DELAY_MS);
   const formProgress = confirmed && isDefined(progress) ? 1 : progress;
 
   return (
-    <Stage
-      aria-hidden
-      data-active={active ? '' : undefined}
-      {...scrub(formProgress, TIMELINE_MS)}
-    >
+    <Stage aria-hidden data-active="" {...scrub(formProgress, TIMELINE_MS)}>
       <ApplicationPanel
         data-confirmed={confirmed ? '' : undefined}
         style={cssVariableStyle({
@@ -481,9 +473,7 @@ export function ApplyStepVisual({
               <SentStatus
                 as="div"
                 data-sent={sent ? '' : undefined}
-                data-timed-send={
-                  active && !isDefined(progress) && !sent ? '' : undefined
-                }
+                data-timed-send={!isDefined(progress) && !sent ? '' : undefined}
               >
                 <MovingCardTitle>
                   <ButtonTitle>
@@ -502,19 +492,16 @@ export function ApplyStepVisual({
               </SentStatus>
             </SentLayer>
             <PartnerCodeStepVisual
-              active={active && confirmed}
+              active={confirmed}
               progress={showCommission && isDefined(progress) ? 1 : progress}
             />
 
             <CommissionStepVisual
-              active={active && showCommission}
+              active={showCommission}
               progress={isDefined(progress) && !showCommission ? 0 : progress}
             />
             <SubmitCursorTarget>
-              <StepClickCursor
-                active={active && !confirmed}
-                clickAtMs={SEND_DELAY_MS}
-              />
+              <StepClickCursor active={!confirmed} clickAtMs={SEND_DELAY_MS} />
             </SubmitCursorTarget>
           </ResultCard>
         </CardTrack>
