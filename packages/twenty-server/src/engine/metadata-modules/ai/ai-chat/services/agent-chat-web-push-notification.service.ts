@@ -4,12 +4,12 @@ import {
   type AgentChatInboxState,
   getInboxThreadQuestionOwnerId,
   INBOX_PREFERENCE_DEFINITIONS,
+  type InboxAttentionPreferences,
   type InboxPreferenceKey,
   isAgentChatMentionUnresolved,
 } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
-import { In } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -17,6 +17,7 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { TabPresenceService } from 'src/engine/core-modules/tab-presence/services/tab-presence.service';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
+import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
 import { type WebPushSubscriptionEntity } from 'src/engine/core-modules/web-push/web-push-subscription.entity';
 import { WebPushService } from 'src/engine/core-modules/web-push/services/web-push.service';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -33,7 +34,7 @@ import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { toIsoStringOrNull } from 'src/utils/date/toIsoStringOrNull';
 
 const RENOTIFY_COOLDOWN_MS = 15_000;
@@ -58,6 +59,7 @@ export class AgentChatWebPushNotificationService {
     private readonly webPushService: WebPushService,
     private readonly tabPresenceService: TabPresenceService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async sendWebPushNotifications({
@@ -177,6 +179,8 @@ export class AgentChatWebPushNotificationService {
               {
                 workspaceMember,
                 preferenceKey,
+                preferences:
+                  inboxNotificationSettings.inboxAttentionPreferences,
                 isPreviewEnabled:
                   inboxNotificationSettings.isInboxNotificationPreviewEnabled,
               },
@@ -200,6 +204,7 @@ export class AgentChatWebPushNotificationService {
     for (const {
       workspaceMember,
       preferenceKey,
+      preferences,
       isPreviewEnabled,
     } of recipients) {
       const webPushSubscriptions =
@@ -216,6 +221,7 @@ export class AgentChatWebPushNotificationService {
           event,
           recipient: workspaceMember,
           preferenceKey,
+          preferences,
           isPreviewEnabled,
           webPushSubscriptions,
           workspaceMemberById,
@@ -237,6 +243,7 @@ export class AgentChatWebPushNotificationService {
     event,
     recipient,
     preferenceKey,
+    preferences,
     isPreviewEnabled,
     webPushSubscriptions,
     workspaceMemberById,
@@ -245,30 +252,31 @@ export class AgentChatWebPushNotificationService {
     workspaceId: string;
     thread: AgentChatThreadWorkspaceEntity;
     event: AgentChatWebPushEvent;
-    recipient: Pick<WorkspaceMemberWorkspaceEntity, 'id' | 'userId' | 'locale'>;
+    recipient: Pick<FlatWorkspaceMember, 'id' | 'userId' | 'locale'>;
     preferenceKey: InboxPreferenceKey;
+    preferences: InboxAttentionPreferences;
     isPreviewEnabled: boolean;
     webPushSubscriptions: WebPushSubscriptionEntity[];
-    workspaceMemberById: Partial<
-      Record<string, WorkspaceMemberWorkspaceEntity>
-    >;
+    workspaceMemberById: Partial<Record<string, FlatWorkspaceMember>>;
     assistantDisplayName: string;
   }): Promise<void> {
-    const [readableThreadId] = await this.sharingService.findReadableThreadIds({
+    const authContext = await this.sharingService.getAuthContextOrThrow({
       workspaceId,
       workspaceMemberId: recipient.id,
-      threadIds: [thread.id],
     });
+    const [readableThreadId] =
+      await this.sharingService.findCallerReadableThreadIds({
+        authContext,
+        threadIds: [thread.id],
+      });
 
     if (!isDefined(readableThreadId)) {
       return;
     }
 
-    const inboxAttention = await this.inboxAttentionService.findInboxAttention({
-      authContext: await this.sharingService.getAuthContextOrThrow({
-        workspaceId,
-        workspaceMemberId: recipient.id,
-      }),
+    const badgeCount = await this.inboxAttentionService.countInboxAttention({
+      authContext,
+      preferences,
     });
     const isOutsideRenotifyCooldown =
       await this.cacheStorageService.setIfAbsent(
@@ -295,7 +303,7 @@ export class AgentChatWebPushNotificationService {
         renotify:
           INBOX_PREFERENCE_DEFINITIONS[preferenceKey].isAlwaysRealerted ||
           isOutsideRenotifyCooldown,
-        badgeCount: inboxAttention.total.count,
+        badgeCount,
       },
     });
   }
@@ -404,24 +412,25 @@ export class AgentChatWebPushNotificationService {
   }: {
     workspaceId: string;
     workspaceMemberIds: string[];
-  }): Promise<Partial<Record<string, WorkspaceMemberWorkspaceEntity>>> {
-    const workspaceMembers =
-      await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-        const workspaceMemberRepository =
-          this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
-            'workspaceMember',
-          );
-
-        return workspaceMemberRepository.find({
-          where: { id: In(workspaceMemberIds) },
-        });
-      }, buildSystemAuthContext(workspaceId));
+  }): Promise<Partial<Record<string, FlatWorkspaceMember>>> {
+    const { flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkspaceMemberMaps',
+      ]);
 
     return Object.fromEntries(
-      workspaceMembers.map((workspaceMember) => [
-        workspaceMember.id,
-        workspaceMember,
-      ]),
+      workspaceMemberIds.flatMap((workspaceMemberId) => {
+        const workspaceMember = flatWorkspaceMemberMaps.byId[workspaceMemberId];
+
+        if (
+          !isDefined(workspaceMember) ||
+          isDefined(workspaceMember.deletedAt)
+        ) {
+          return [];
+        }
+
+        return [[workspaceMemberId, workspaceMember]];
+      }),
     );
   }
 }
