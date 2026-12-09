@@ -1,5 +1,3 @@
-import { type AllMetadataName } from 'twenty-shared/metadata';
-
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type InferDeletionFromMissingEntities } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/infer-deletion-from-missing-entities.type';
@@ -12,9 +10,7 @@ export type WorkspaceMigrationBuilderOptions = {
   isMarketplaceApplication?: boolean;
   excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   authContext?: WorkspaceAuthContext;
-  universalIdentifiersNotVisibleToCallerByMetadataName?: Partial<
-    Record<AllMetadataName, ReadonlySet<string>>
-  >;
+  cascadeDeletionParentByUniversalIdentifier?: Record<string, string>;
 };
 
 // The migration runner resolves the workspace Custom application and the application maps for every build.

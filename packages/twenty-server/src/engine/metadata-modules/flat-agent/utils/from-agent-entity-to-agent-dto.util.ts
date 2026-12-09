@@ -21,6 +21,7 @@ export const fromFlatAgentWithRoleIdToAgentDto = ({
     icon,
     avatarColor,
     avatarShape,
+    avatarFace,
     id,
     isActive,
     isPrivate,
@@ -65,6 +66,7 @@ export const fromFlatAgentWithRoleIdToAgentDto = ({
     icon: icon ?? undefined,
     avatarColor: avatarColor ?? undefined,
     avatarShape: avatarShape ?? undefined,
+    avatarFace: avatarFace ?? undefined,
     roleId: roleId ?? undefined,
   };
 };

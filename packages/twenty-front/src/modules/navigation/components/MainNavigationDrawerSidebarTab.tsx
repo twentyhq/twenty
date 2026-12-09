@@ -1,12 +1,14 @@
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
-import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
 import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel';
 import { NavigationMenuCustomizeSidebarMenuContent } from '@/navigation-menu-item/edit/components/NavigationMenuCustomizeSidebarMenuContent';
@@ -31,7 +33,7 @@ type MainNavigationDrawerSidebarTabProps = {
   isExpanded: boolean;
   shouldShowTooltip: boolean;
   isLabelHidden: boolean;
-  attention: InboxChatAttention | null;
+  attentionLevel: InboxAttentionLevel;
 };
 
 export const MainNavigationDrawerSidebarTab = ({
@@ -40,7 +42,7 @@ export const MainNavigationDrawerSidebarTab = ({
   isExpanded,
   shouldShowTooltip,
   isLabelHidden,
-  attention,
+  attentionLevel,
 }: MainNavigationDrawerSidebarTabProps) => {
   const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const getNavigationMenuTabAttentionLabel =
@@ -102,12 +104,12 @@ export const MainNavigationDrawerSidebarTab = ({
       }
       ariaLabel={getNavigationMenuTabAttentionLabel({
         tabName: tabLabel,
-        attention,
+        attentionLevel,
       })}
       iconAccessory={
-        isDefined(attention) && (
+        attentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
           <StyledNavigationDrawerAttentionDot
-            data-attention={attention}
+            data-attention-level={attentionLevel}
             aria-hidden="true"
           />
         )

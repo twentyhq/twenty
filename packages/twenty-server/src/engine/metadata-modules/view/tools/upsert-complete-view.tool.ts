@@ -152,7 +152,7 @@ const upsertCompleteViewInputSchema = z.object({
     .array(upsertCompleteViewFilterSchema)
     .optional()
     .describe(
-      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched.',
+      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched. On a widget view, filters on the open record are kept.',
     ),
   sorts: z
     .array(upsertCompleteViewSortSchema)
