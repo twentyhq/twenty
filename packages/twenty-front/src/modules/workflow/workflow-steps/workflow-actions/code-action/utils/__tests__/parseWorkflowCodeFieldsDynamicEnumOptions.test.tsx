@@ -14,6 +14,7 @@ describe('parseWorkflowCodeFieldsDynamicEnumOptions', () => {
         { value: 'C123', label: 'Sales' },
       ],
       defaultValue: null,
+      callToAction: null,
     });
   });
 
@@ -42,6 +43,7 @@ describe('parseWorkflowCodeFieldsDynamicEnumOptions', () => {
         },
       ],
       defaultValue: null,
+      callToAction: null,
     });
   });
 
@@ -63,6 +65,7 @@ describe('parseWorkflowCodeFieldsDynamicEnumOptions', () => {
         { value: 'C789', label: 'Ops' },
       ],
       defaultValue: null,
+      callToAction: null,
     });
   });
 
@@ -83,11 +86,16 @@ describe('parseWorkflowCodeFieldsDynamicEnumOptions', () => {
         { value: 'C789', label: 'Ops' },
       ],
       defaultValue: 'C456',
+      callToAction: null,
     });
   });
 
   it('should drop malformed options and non-array results', () => {
-    const noOptions = { options: [], defaultValue: null };
+    const noOptions = {
+      options: [],
+      defaultValue: null,
+      callToAction: null,
+    };
 
     expect(
       parseWorkflowCodeFieldsDynamicEnumOptions([
@@ -103,5 +111,36 @@ describe('parseWorkflowCodeFieldsDynamicEnumOptions', () => {
     expect(parseWorkflowCodeFieldsDynamicEnumOptions(undefined)).toEqual(
       noOptions,
     );
+  });
+
+  it('should read the options and the call to action of an object result', () => {
+    expect(
+      parseWorkflowCodeFieldsDynamicEnumOptions({
+        options: [{ value: 'C123', label: 'Sales', isDefault: true }],
+        callToAction: {
+          label: 'Add account',
+          target: '/settings/app-preferences/app-id',
+        },
+      }),
+    ).toEqual({
+      options: [{ value: 'C123', label: 'Sales' }],
+      defaultValue: 'C123',
+      callToAction: {
+        label: 'Add account',
+        target: '/settings/app-preferences/app-id',
+      },
+    });
+  });
+
+  it('should keep the call to action of an object result without options', () => {
+    expect(
+      parseWorkflowCodeFieldsDynamicEnumOptions({
+        callToAction: { label: 'Add account', target: '/settings' },
+      }),
+    ).toEqual({
+      options: [],
+      defaultValue: null,
+      callToAction: { label: 'Add account', target: '/settings' },
+    });
   });
 });

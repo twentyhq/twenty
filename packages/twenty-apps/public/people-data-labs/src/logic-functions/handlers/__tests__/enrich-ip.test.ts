@@ -162,7 +162,7 @@ describe('enrichIpCore', () => {
 
       expect(result.status).toBe('ERROR');
       expect(result.error).toBe(
-        'Minimum confidence must be one of: very high, high, moderate, low, very low.',
+        'Minimum confidence must be one of: very low, low, moderate, high, very high.',
       );
       expect(enrichIpMock).not.toHaveBeenCalled();
       expect(chargeCredits).not.toHaveBeenCalled();

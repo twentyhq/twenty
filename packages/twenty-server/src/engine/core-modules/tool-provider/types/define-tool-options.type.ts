@@ -12,4 +12,6 @@ export type DefineToolOptions = {
   isDestructive?: boolean;
   isReadOnly?: boolean;
   approval?: ToolIndexEntry['approval'];
+  // Reaches systems outside the workspace: sends email, calls a third-party API
+  isOpenWorld?: boolean;
 };

@@ -29,6 +29,8 @@ const runWorkflowVersionSchema = z.object({
   category: ToolCategory.WORKFLOW,
   accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
   icon: 'IconSettingsAutomation',
+  isDestructive: true,
+  isOpenWorld: true,
   description:
     'Run a workflow version now, the same way the Test button in the workflow builder does. The run has real side effects: records are created or updated, emails are sent and HTTP requests are made, so confirm with the user before running a workflow that has them. The run is queued and executes in the background: follow it with get_workflow_run, which returns each step status, output and error.',
 })

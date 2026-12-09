@@ -90,6 +90,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
             isDestructive,
             isReadOnly,
             approval,
+            isOpenWorld,
           },
           inputJsonSchema,
         }) => {
@@ -103,6 +104,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
             ...(isDestructive && { isDestructive }),
             ...(isReadOnly && { isReadOnly }),
             ...(isDefined(approval) && { approval }),
+            ...(isOpenWorld && { isOpenWorld }),
           };
 
           return includeSchemas
