@@ -18,6 +18,19 @@ describe('LinkedIn app deployed functions', () => {
     'linkedin-follow-person-action',
     'linkedin-follow-company-action',
     'linkedin-visit-profile-action',
+    'linkedin-enrich-person-action',
+    'linkedin-enrich-company-action',
+    'linkedin-unfollow-person-action',
+    'linkedin-remove-connection-action',
+    'linkedin-withdraw-connection-request-action',
+    'linkedin-endorse-skill-action',
+    'linkedin-react-to-latest-post-action',
+    'linkedin-comment-on-latest-post-action',
+    'linkedin-send-inmail-action',
+    'linkedin-search-people-action',
+    'linkedin-search-companies-action',
+    'linkedin-save-sales-navigator-lead-action',
+    'linkedin-save-sales-navigator-account-action',
   ])(
     'rejects an unavailable account when executing %s',
     async (functionName) => {
@@ -27,6 +40,10 @@ describe('LinkedIn app deployed functions', () => {
           connectedAccountId: '5b43def5-f2dd-44ca-bb70-8925d2617a29',
           recipientProfileUrl: 'https://www.linkedin.com/in/ada-lovelace',
           messageText: 'Hello',
+          commentText: 'Hello',
+          skillName: 'Python',
+          keywords: 'crm',
+          listId: 'list-1',
         },
       });
 
