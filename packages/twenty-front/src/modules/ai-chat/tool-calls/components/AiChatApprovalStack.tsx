@@ -17,11 +17,26 @@ const StyledStackEdge = styled.div<{ inset: number }>`
   margin: 0 ${({ inset }) => inset}px calc(-1 * ${STACK_CARD_RADIUS});
 `;
 
+const StyledStack = styled.div`
+  isolation: isolate;
+`;
+
 const StyledCardSurface = styled.div`
-  border-radius: ${STACK_CARD_RADIUS} ${STACK_CARD_RADIUS}
+  --stack-surface-radius: ${STACK_CARD_RADIUS} ${STACK_CARD_RADIUS}
     var(--dock-bottom-radius, ${STACK_CARD_RADIUS})
     var(--dock-bottom-radius, ${STACK_CARD_RADIUS});
-  box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
+  border-radius: var(--stack-surface-radius);
+  position: relative;
+
+  &::before {
+    border-radius: var(--stack-surface-radius);
+    box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+  }
 `;
 
 type AiChatApprovalStackProps = {
@@ -33,9 +48,9 @@ export const AiChatApprovalStack = ({
   cardCount,
   children,
 }: AiChatApprovalStackProps) => (
-  <>
+  <StyledStack>
     {cardCount > 2 && <StyledStackEdge inset={STACK_BACK_EDGE_INSET_PX} />}
     {cardCount > 1 && <StyledStackEdge inset={STACK_MIDDLE_EDGE_INSET_PX} />}
     <StyledCardSurface>{children}</StyledCardSurface>
-  </>
+  </StyledStack>
 );
