@@ -1,3 +1,4 @@
+import { type WorkflowActionTriggerSettings } from 'twenty-shared/application';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -67,7 +68,12 @@ describe('WorkflowSchemaWorkspaceService', () => {
       },
     };
 
-    const buildService = (workflowActionTriggerSettings: unknown) => {
+    const buildService = (
+      workflowActionTriggerSettings: Pick<
+        WorkflowActionTriggerSettings,
+        'outputSchema'
+      >,
+    ) => {
       const flatLogicFunctionMaps = addFlatEntityToFlatEntityMapsOrThrow({
         flatEntity: {
           id: LOGIC_FUNCTION_ID,

@@ -18,8 +18,8 @@ import { WorkflowStepTabPanel } from '@/workflow/workflow-steps/components/Workf
 import { WorkflowEditActionCodeFields } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFields';
 import { mergeDefaultFunctionInputAndFunctionInput } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/mergeDefaultFunctionInputAndFunctionInput';
 import { setNestedValue } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/setNestedValue';
+import { WorkflowLogicFunctionDeclaredOutput } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput';
 import { WORKFLOW_LOGIC_FUNCTION_ACTION_TAB_LIST_COMPONENT_ID } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/constants/WorkflowLogicFunctionActionTabListComponentId';
-import { getDeclaredOutputPreview } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/utils/getDeclaredOutputPreview';
 import { getLogicFunctionActionInput } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/utils/getLogicFunctionActionInput';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { styled } from '@linaria/react';
@@ -30,13 +30,11 @@ import {
   getOutputSchemaFromValue,
 } from 'twenty-shared/logic-function';
 import { type FunctionInput } from 'twenty-shared/workflow';
-import { JsonTree } from 'twenty-ui/components/data-display';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconPlayerPlay, IconSettingsAutomation } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
-import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
 
 const INPUT_TAB_ID = 'input';
 const TEST_TAB_ID = 'test';
@@ -50,10 +48,6 @@ const StyledContainer = styled.div`
 const StyledTabListContainer = styled.div`
   background-color: ${themeCssVariables.background.secondary};
   padding-left: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledJsonTreeContainer = styled.div`
-  overflow-x: auto;
 `;
 
 const StyledResultContainer = styled.div`
@@ -91,7 +85,6 @@ export const WorkflowEditActionLogicFunction = ({
   actionOptions,
 }: WorkflowEditActionLogicFunctionProps) => {
   const { t } = useLingui();
-  const { copyToClipboard } = useCopyToClipboard();
 
   const logicFunctionId = action.settings.input.logicFunctionId;
 
@@ -302,20 +295,9 @@ export const WorkflowEditActionLogicFunction = ({
             />
           )}
           {isDefined(declaredOutputSchema) ? (
-            <div>
-              <InputLabel>{t`Expected Output Body`}</InputLabel>
-              <StyledJsonTreeContainer>
-                <JsonTree
-                  value={getDeclaredOutputPreview(declaredOutputSchema)}
-                  emptyArrayLabel={t`Empty Array`}
-                  emptyObjectLabel={t`Empty Object`}
-                  emptyStringLabel={t`[empty string]`}
-                  arrowButtonCollapsedLabel={t`Expand`}
-                  arrowButtonExpandedLabel={t`Collapse`}
-                  onNodeValueClick={copyToClipboard}
-                />
-              </StyledJsonTreeContainer>
-            </div>
+            <WorkflowLogicFunctionDeclaredOutput
+              declaredOutputSchema={declaredOutputSchema}
+            />
           ) : (
             <WorkflowExpectedOutputBodyInput
               defaultValue={action.settings.expectedOutputSchema}

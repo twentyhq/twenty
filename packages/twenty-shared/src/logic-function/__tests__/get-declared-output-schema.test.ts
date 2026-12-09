@@ -21,4 +21,32 @@ describe('getDeclaredOutputSchema', () => {
 
     expect(Object.keys(outputSchema ?? {})).toEqual(['chatId']);
   });
+
+  it('gives declared arrays a sample item so iterators can infer item fields', () => {
+    const outputSchema = getDeclaredOutputSchema([
+      {
+        type: 'object',
+        properties: {
+          channels: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                position: { type: 'number' },
+              },
+            },
+          },
+          tags: { type: 'array' },
+        },
+      },
+    ]);
+
+    expect(outputSchema?.channels).toMatchObject({
+      isLeaf: true,
+      type: 'array',
+      value: [{ id: '', position: 0 }],
+    });
+    expect(outputSchema?.tags).toMatchObject({ type: 'array', value: null });
+  });
 });
