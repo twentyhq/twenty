@@ -87,14 +87,16 @@ export class AgentChatMemberMessageSenderService {
         workspaceId: actor.workspaceId,
         message,
       });
-    const isAssistantMentioned =
-      assistant.isMentioned ||
-      (isDefined(message.quotedMessageId) &&
-        (await this.agentChatService.isBuiltInAssistantMessageInThread({
+    const quotedMessageAuthor = isDefined(message.quotedMessageId)
+      ? await this.agentChatService.findQuotedMessageAuthor({
           workspaceId: actor.workspaceId,
           threadId: target.threadId,
           messageId: message.quotedMessageId,
-        })));
+        })
+      : null;
+    const isAssistantMentioned =
+      assistant.isMentioned ||
+      (quotedMessageAuthor?.isBuiltInAssistant ?? false);
 
     const shouldValidateRecipients =
       !assistant.isInitiallyIncluded &&
@@ -198,13 +200,8 @@ export class AgentChatMemberMessageSenderService {
           messageAddressing.initialRecipientWorkspaceMemberIds,
         isReplyRequested: assistant.isReplyRequested,
       }));
-    const quotedWorkspaceMemberId = isDefined(message.quotedMessageId)
-      ? await this.agentChatService.findMessageSenderWorkspaceMemberId({
-          workspaceId: actor.workspaceId,
-          threadId: thread.id,
-          messageId: message.quotedMessageId,
-        })
-      : null;
+    const quotedWorkspaceMemberId =
+      quotedMessageAuthor?.senderWorkspaceMemberId ?? null;
     const assistantReplyPolicyArgs = {
       actor,
       thread,

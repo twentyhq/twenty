@@ -299,7 +299,7 @@ export class AgentChatService {
     });
   }
 
-  async isBuiltInAssistantMessageInThread({
+  async findQuotedMessageAuthor({
     messageId,
     threadId,
     workspaceId,
@@ -307,37 +307,39 @@ export class AgentChatService {
     messageId: string;
     threadId: string;
     workspaceId: string;
-  }): Promise<boolean> {
+  }): Promise<{
+    isBuiltInAssistant: boolean;
+    senderWorkspaceMemberId: string | null;
+  }> {
     const message = await this.messageRepository.findOne(workspaceId, {
-      where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
+      where: {
+        id: messageId,
+        threadId,
+        role: In([AgentMessageRole.USER, AgentMessageRole.ASSISTANT]),
+      },
     });
 
-    if (!isDefined(message?.turnId)) {
-      return false;
+    if (!isDefined(message)) {
+      return { isBuiltInAssistant: false, senderWorkspaceMemberId: null };
     }
 
-    const turn = await this.turnRepository.findOne(workspaceId, {
-      where: { id: message.turnId, threadId },
-    });
+    if (message.role === AgentMessageRole.USER) {
+      return {
+        isBuiltInAssistant: false,
+        senderWorkspaceMemberId: message.senderWorkspaceMemberId,
+      };
+    }
 
-    return isBuiltInAssistantMessage({ message, turn });
-  }
+    const turn = isDefined(message.turnId)
+      ? await this.turnRepository.findOne(workspaceId, {
+          where: { id: message.turnId, threadId },
+        })
+      : null;
 
-  async findMessageSenderWorkspaceMemberId({
-    messageId,
-    threadId,
-    workspaceId,
-  }: {
-    messageId: string;
-    threadId: string;
-    workspaceId: string;
-  }): Promise<string | null> {
-    const message = await this.messageRepository.findOne(workspaceId, {
-      where: { id: messageId, threadId, role: AgentMessageRole.USER },
-      select: ['senderWorkspaceMemberId'],
-    });
-
-    return message?.senderWorkspaceMemberId ?? null;
+    return {
+      isBuiltInAssistant: isBuiltInAssistantMessage({ message, turn }),
+      senderWorkspaceMemberId: null,
+    };
   }
 
   async deleteAssistantMessagesForTurn({
