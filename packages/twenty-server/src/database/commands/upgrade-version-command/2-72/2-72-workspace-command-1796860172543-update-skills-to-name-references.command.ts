@@ -15,17 +15,18 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const UPDATED_SKILL_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_SKILL['view-building'].universalIdentifier,
   STANDARD_SKILL['dashboard-building'].universalIdentifier,
+  STANDARD_SKILL['workspace-demo-seeding'].universalIdentifier,
+  STANDARD_SKILL.roles.universalIdentifier,
 ];
 
-@RegisteredWorkspaceCommand('2.72.0', 1796822571632)
+@RegisteredWorkspaceCommand('2.72.0', 1796860172543)
 @Command({
-  name: 'upgrade:2-72:update-view-and-dashboard-building-skills-tool-arguments',
+  name: 'upgrade:2-72:update-skills-to-name-references',
   description:
-    'Update the standard view-building and dashboard-building skills to the renamed tool arguments',
+    'Update the standard dashboard-building, workspace-demo-seeding and roles skills to reference objects and fields by name',
 })
-export class UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand extends ProvisionedWorkspaceCommandRunner {
+export class UpdateSkillsToNameReferencesCommand extends ProvisionedWorkspaceCommandRunner {
   private cachedStandardContentByUniversalIdentifier:
     | Record<string, string>
     | undefined;
@@ -95,7 +96,7 @@ export class UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand extends Pr
     if (result.status === 'fail') {
       throw new WorkspaceMigrationBuilderException(
         result,
-        `Failed to update the view-building and dashboard-building skills for workspace ${workspaceId}`,
+        `Failed to update the skills to name references for workspace ${workspaceId}`,
       );
     }
   }

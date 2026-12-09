@@ -10,7 +10,9 @@ import { pickStatusLabel } from '@/ai/utils/tool-display/pickStatusLabel';
 
 // Messages saved before the argument was renamed carry objectNameSingular
 const RecordToAttachSchema = z.union([
-  z.object({ objectName: z.string() }).transform(({ objectName }) => objectName),
+  z
+    .object({ objectName: z.string() })
+    .transform(({ objectName }) => objectName),
   z
     .object({ objectNameSingular: z.string() })
     .transform(({ objectNameSingular }) => objectNameSingular),
