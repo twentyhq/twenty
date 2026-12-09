@@ -1,0 +1,1 @@
+export const SPLIT_VIEW_LIST_PANE_WIDTH = 400;

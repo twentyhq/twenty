@@ -42,6 +42,7 @@ export class DeleteViewTool extends BaseTool<typeof deleteViewInputSchema> {
     const view = await this.viewService.deleteOne({
       deleteViewInput: { id: input.id },
       workspaceId,
+      authContext,
     });
 
     return {

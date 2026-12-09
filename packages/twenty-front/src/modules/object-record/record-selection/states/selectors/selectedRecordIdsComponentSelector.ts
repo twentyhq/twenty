@@ -17,12 +17,11 @@ export const selectedRecordIdsComponentSelector = createAtomComponentSelector<
         instanceId,
       });
 
-      return allRecordIds.filter(
-        (recordId) =>
-          get(isRecordSelectedComponentFamilyState, {
-            instanceId,
-            familyKey: recordId,
-          }) === true,
+      return allRecordIds.filter((recordId) =>
+        get(isRecordSelectedComponentFamilyState, {
+          instanceId,
+          familyKey: recordId,
+        }),
       );
     },
 });

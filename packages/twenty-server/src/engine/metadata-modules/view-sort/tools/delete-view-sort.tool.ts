@@ -46,6 +46,7 @@ export class DeleteViewSortTool extends BaseTool<
     const sort = await this.viewSortService.deleteOne({
       deleteViewSortInput: { id: input.id },
       workspaceId,
+      authContext,
     });
 
     return {

@@ -45,7 +45,9 @@ Operations are structured entries discriminated by 'kind':
 - {kind:'metadata', metadataName:'workflow', operation:'updated'} → fires when a workflow definition is updated (compiles to 'metadata.workflow.updated').
 - {kind:'metadata', metadataName:'*', operation:'*'} → fires on every metadata change.
 
-Mix as needed: pass one array containing both record and metadata operations.`,
+Mix as needed: pass one array containing both record and metadata operations.
+
+Returns the signing secret. Give it to the receiver: each payload carries X-Twenty-Webhook-Signature, the hex HMAC-SHA256 of "<X-Twenty-Webhook-Timestamp>:<JSON body>" keyed with the secret.`,
 })
 export class CreateWebhookTool extends BaseTool<
   typeof createWebhookInputSchema
@@ -79,6 +81,7 @@ export class CreateWebhookTool extends BaseTool<
         targetUrl: webhook.targetUrl,
         operations: webhook.operations,
         description: webhook.description,
+        secret: webhook.secret,
       },
     };
   }
