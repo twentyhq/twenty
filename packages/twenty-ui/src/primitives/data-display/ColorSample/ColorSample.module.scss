@@ -4,7 +4,6 @@
   flex-shrink: 0;
   width: calc(var(--t-icon-size-sm) * 1px);
   height: calc(var(--t-icon-size-sm) * 1px);
-  margin: calc((var(--t-icon-size-md) - var(--t-icon-size-sm)) * 0.5px);
   border: 1px solid var(--color-sample-border-color);
   border-radius: 50%;
   corner-shape: round;
@@ -13,6 +12,5 @@
   &[data-color-sample-size='md'] {
     width: calc(var(--t-icon-size-md) * 1px);
     height: calc(var(--t-icon-size-md) * 1px);
-    margin: 0;
   }
 }

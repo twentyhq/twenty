@@ -96,6 +96,13 @@ const StyledLeadingContent = styled.div`
   gap: ${themeCssVariables.spacing[1]};
 `;
 
+const StyledLeftComponentSlot = styled.span`
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-width: calc(${themeCssVariables.icon.size.md} * 1px);
+`;
+
 const StyledIconChevronDownWrapper = styled.div<{
   disabled?: boolean;
 }>`
@@ -172,7 +179,11 @@ export const SelectControl = ({
               />
             )
           ) : null}
-          {selectedOption.LeftComponent}
+          {isDefined(selectedOption.LeftComponent) && (
+            <StyledLeftComponentSlot>
+              {selectedOption.LeftComponent}
+            </StyledLeftComponentSlot>
+          )}
         </StyledLeadingContent>
       ) : null}
       {renderAsTag && isDefined(selectedOption.color) ? (

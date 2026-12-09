@@ -5,10 +5,6 @@ const StyledPaletteSample = styled.svg`
   display: block;
   flex-shrink: 0;
   height: calc(${themeCssVariables.icon.size.sm} * 1px);
-  margin: calc(
-    (${themeCssVariables.icon.size.md} - ${themeCssVariables.icon.size.sm}) *
-      0.5px
-  );
   width: calc(${themeCssVariables.icon.size.sm} * 1px);
 `;
 
