@@ -17,12 +17,6 @@ Pay only for matches, in Twenty credits — **not found and skipped records are 
 - **Company match:** $0.075
 - **IP match:** $0.075
 
-## Identify website visitors
-
-**Know which companies are on your site.** Send a visitor's IP address and get back the company behind it — name, website, industry, size and location — ready to match with your CRM.
-
-Use it as a workflow step, from AI chat, or through the API. See the [setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/people-data-labs/SETUP.md#ip-enrichment).
-
 ## Match requirements
 
 In the app settings, **Required fields for people matches** and **Required fields for company matches** select the output fields a match must contain, using PDL's [`required` parameter](https://docs.peopledatalabs.com/docs/input-parameters-person-enrichment-api#required). Both are empty by default.
