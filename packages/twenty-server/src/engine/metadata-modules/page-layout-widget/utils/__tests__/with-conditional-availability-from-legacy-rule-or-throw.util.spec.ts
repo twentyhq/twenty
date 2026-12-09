@@ -39,7 +39,10 @@ describe('withConditionalAvailabilityFromLegacyRuleOrThrow', () => {
   });
 
   it('leaves an input without a rule as it is', () => {
-    const input = { id: 'widget' };
+    const input = {
+      id: 'widget',
+      conditionalAvailabilityExpression: undefined,
+    };
 
     expect(withConditionalAvailabilityFromLegacyRuleOrThrow(input)).toBe(input);
   });
