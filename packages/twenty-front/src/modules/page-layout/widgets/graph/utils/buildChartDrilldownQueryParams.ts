@@ -1,3 +1,4 @@
+import { attachUngroupedRecordFiltersToRootRecordFilterGroup } from '@/object-record/record-filter-group/utils/attachUngroupedRecordFiltersToRootRecordFilterGroup';
 import { findChartGroupByFieldMetadataItem } from '@/page-layout/widgets/graph/utils/findChartGroupByFieldMetadataItem';
 import { type BuildChartDrilldownQueryParamsInput } from '@/page-layout/widgets/graph/types/BuildChartDrilldownQueryParamsInput';
 import { buildFilterFromChartBucket } from '@/page-layout/widgets/graph/utils/buildFilterFromChartBucket';
@@ -10,6 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 export const buildChartDrilldownQueryParams = ({
   objectMetadataItem,
   configuration,
+  dashboardRecordFilters = [],
   clickedData,
   viewId,
   timezone,
@@ -17,22 +19,29 @@ export const buildChartDrilldownQueryParams = ({
 }: BuildChartDrilldownQueryParamsInput): URLSearchParams => {
   const drilldownQueryParams = new URLSearchParams();
 
-  if (isDefined(configuration.filter)) {
-    const { recordFilters, recordFilterGroups } = sanitizeChartRecordFilters({
-      chartFilters: configuration.filter,
-      fieldMetadataItems: objectMetadataItem.fields,
+  const chartRecordFilters = isDefined(configuration.filter)
+    ? sanitizeChartRecordFilters({
+        chartFilters: configuration.filter,
+        fieldMetadataItems: objectMetadataItem.fields,
+      })
+    : undefined;
+
+  const { recordFilters, recordFilterGroups } =
+    attachUngroupedRecordFiltersToRootRecordFilterGroup({
+      recordFilters: [
+        ...(chartRecordFilters?.recordFilters ?? []),
+        ...dashboardRecordFilters,
+      ],
+      recordFilterGroups: chartRecordFilters?.recordFilterGroups ?? [],
     });
 
-    const chartFilterParams = buildFilterQueryParams({
-      recordFilters,
-      recordFilterGroups,
-      objectMetadataItem,
-    });
-
-    chartFilterParams.forEach((value, key) => {
-      drilldownQueryParams.append(key, value);
-    });
-  }
+  buildFilterQueryParams({
+    recordFilters,
+    recordFilterGroups,
+    objectMetadataItem,
+  }).forEach((value, key) => {
+    drilldownQueryParams.append(key, value);
+  });
 
   const { groupByFieldMetadataId, dateGranularity, groupBySubFieldName } =
     normalizeChartConfigurationFields(configuration);
