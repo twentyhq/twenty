@@ -6,15 +6,11 @@ import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { buildStandardSkillContentUpdates } from 'src/database/commands/upgrade-version-command/2-72/utils/build-standard-skill-content-updates.util';
+import { computeStandardSkillContentByUniversalIdentifier } from 'src/database/commands/upgrade-version-command/2-72/utils/compute-standard-skill-content-by-universal-identifier.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
-import {
-  SkillException,
-  SkillExceptionCode,
-} from 'src/engine/metadata-modules/skill/skill.exception';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
-import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -63,7 +59,7 @@ export class UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand extends Pr
     const flatSkillsToUpdate = buildStandardSkillContentUpdates({
       existingFlatSkillMaps: flatSkillMaps,
       standardContentByUniversalIdentifier:
-        this.getStandardContentByUniversalIdentifierOrThrow(anyStandardSkill),
+        this.getStandardContentByUniversalIdentifier(anyStandardSkill),
     });
 
     if (flatSkillsToUpdate.length === 0) {
@@ -104,40 +100,15 @@ export class UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand extends Pr
     }
   }
 
-  private getStandardContentByUniversalIdentifierOrThrow(
+  private getStandardContentByUniversalIdentifier(
     existingSkill: Pick<FlatSkill, 'workspaceId' | 'applicationId'>,
   ): Record<string, string> {
-    if (isDefined(this.cachedStandardContentByUniversalIdentifier)) {
-      return this.cachedStandardContentByUniversalIdentifier;
-    }
+    this.cachedStandardContentByUniversalIdentifier ??=
+      computeStandardSkillContentByUniversalIdentifier({
+        universalIdentifiers: UPDATED_SKILL_UNIVERSAL_IDENTIFIERS,
+        existingSkill,
+      });
 
-    const standardFlatSkillMaps =
-      computeTwentyStandardApplicationAllFlatEntityMaps({
-        now: new Date().toISOString(),
-        workspaceId: existingSkill.workspaceId,
-        twentyStandardApplicationId: existingSkill.applicationId,
-      }).allFlatEntityMaps.flatSkillMaps;
-
-    const standardContentByUniversalIdentifier = Object.fromEntries(
-      UPDATED_SKILL_UNIVERSAL_IDENTIFIERS.map((universalIdentifier) => {
-        const standardContent =
-          standardFlatSkillMaps.byUniversalIdentifier[universalIdentifier]
-            ?.content;
-
-        if (!isDefined(standardContent)) {
-          throw new SkillException(
-            `Standard skill ${universalIdentifier} is missing from the standard application definition`,
-            SkillExceptionCode.SKILL_NOT_FOUND,
-          );
-        }
-
-        return [universalIdentifier, standardContent];
-      }),
-    );
-
-    this.cachedStandardContentByUniversalIdentifier =
-      standardContentByUniversalIdentifier;
-
-    return standardContentByUniversalIdentifier;
+    return this.cachedStandardContentByUniversalIdentifier;
   }
 }
