@@ -5,8 +5,7 @@ import { PinnedCommandMenuItemsInlineMeasurements } from '@/command-menu-item/di
 import { PINNED_COMMAND_MENU_ITEMS_GAP } from '@/command-menu-item/display/constants/PinnedCommandMenuItemsGap';
 import { usePinnedCommandMenuItemsInlineLayout } from '@/command-menu-item/display/hooks/usePinnedCommandMenuItemsInlineLayout';
 import { getLabelledPinnedCommandMenuItemId } from '@/command-menu-item/display/utils/getLabelledPinnedCommandMenuItemId';
-import { getPinnedCommandMenuItemsLayoutKey } from '@/command-menu-item/display/utils/getPinnedCommandMenuItemsLayoutKey';
-import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { NodeDimension } from '@/ui/utilities/dimensions/components/NodeDimension';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
@@ -59,7 +58,7 @@ export const PinnedCommandMenuItemButtons = ({
   const theme = useTheme();
   const { commandMenuItems, containerType } = useContext(CommandMenuContext);
   const isMobile = useIsMobile();
-  const pane = useContext(PaneContext);
+  const contextStoreInstanceId = useContextStoreInstanceId();
 
   const isSidePanelFooter =
     containerType === CommandMenuItemContainerType.SidePanelFooter;
@@ -93,10 +92,9 @@ export const PinnedCommandMenuItemButtons = ({
     onCommandMenuItemDimensionChange,
   } = usePinnedCommandMenuItemsInlineLayout({
     pinnedCommandMenuItems,
-    layoutKey: getPinnedCommandMenuItemsLayoutKey({
-      isSidePanelFooter,
-      panePosition: pane?.panePosition,
-    }),
+    layoutKey: isSidePanelFooter
+      ? 'side-panel-footer'
+      : `page-header-${contextStoreInstanceId}`,
     containerWidth,
   });
 
