@@ -18,7 +18,7 @@ import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 export const useSetRecordGroups = () => {
   const store = useStore();
 
-  const ambientViewInstanceId = useAvailableComponentInstanceId(
+  const recordIndexIdFromContext = useAvailableComponentInstanceId(
     ViewComponentInstanceContext,
   );
 
@@ -121,7 +121,7 @@ export const useSetRecordGroups = () => {
     }) => {
       const recordIndexId =
         recordIndexIdFromOptions ??
-        ambientViewInstanceId ??
+        recordIndexIdFromContext ??
         getRecordIndexIdFromObjectNamePluralAndViewId(
           objectMetadataItem.namePlural,
           viewId,
@@ -140,7 +140,7 @@ export const useSetRecordGroups = () => {
         objectMetadataItemId: objectMetadataItem.id,
       });
     },
-    [setRecordGroups, ambientViewInstanceId],
+    [setRecordGroups, recordIndexIdFromContext],
   );
 
   return {
