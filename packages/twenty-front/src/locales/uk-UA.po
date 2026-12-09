@@ -10165,7 +10165,7 @@ msgstr "Поле дати"
 #. js-lingui-id: SkfL05
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 msgid "Date field: {fieldLabel}"
-msgstr ""
+msgstr "Поле дати: {fieldLabel}"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
@@ -11246,7 +11246,7 @@ msgstr "Відхилити"
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 msgid "Disconnect {filterLabel}"
-msgstr ""
+msgstr "Відключити {filterLabel}"
 
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -24167,7 +24167,7 @@ msgstr "Видалено назавжди"
 #. js-lingui-id: kPkXFE
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Permanently deleted {objectLabel}"
-msgstr ""
+msgstr "Назавжди видалено {objectLabel}"
 
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
@@ -24177,7 +24177,7 @@ msgstr "Назавжди видалені записи не зберігають
 #. js-lingui-id: DSzW1B
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Permanently deleting {objectLabel}"
-msgstr ""
+msgstr "Назавжди видаляється {objectLabel}"
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -26602,6 +26602,11 @@ msgstr "Змінити розмір стовпця {label}"
 msgid "Resize input"
 msgstr "Змінити розмір введення"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -26710,7 +26715,7 @@ msgstr "Відновлено"
 #. js-lingui-id: 5D/gOm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Restored {objectLabel}"
-msgstr ""
+msgstr "Відновлено {objectLabel}"
 
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -26720,7 +26725,7 @@ msgstr "Відновлено з кошика"
 #. js-lingui-id: DjXITL
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Restoring {objectLabel}"
-msgstr ""
+msgstr "Відновлення {objectLabel}"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -29597,7 +29602,7 @@ msgstr "Небесний"
 #. js-lingui-id: mYvccP
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Slice names"
-msgstr ""
+msgstr "Назви секторів"
 
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts

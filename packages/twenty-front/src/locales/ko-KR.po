@@ -10165,7 +10165,7 @@ msgstr "날짜 필드"
 #. js-lingui-id: SkfL05
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 msgid "Date field: {fieldLabel}"
-msgstr ""
+msgstr "날짜 필드: {fieldLabel}"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
@@ -11246,7 +11246,7 @@ msgstr "버리기"
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 msgid "Disconnect {filterLabel}"
-msgstr ""
+msgstr "{filterLabel} 연결 해제"
 
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -24167,7 +24167,7 @@ msgstr "영구 삭제됨"
 #. js-lingui-id: kPkXFE
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Permanently deleted {objectLabel}"
-msgstr ""
+msgstr "{objectLabel} 영구적으로 삭제됨"
 
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
@@ -24177,7 +24177,7 @@ msgstr "영구 삭제된 레코드에는 값이 보관되지 않습니다."
 #. js-lingui-id: DSzW1B
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Permanently deleting {objectLabel}"
-msgstr ""
+msgstr "{objectLabel} 영구적으로 삭제 중"
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -26602,6 +26602,11 @@ msgstr "{label} 열 크기 조정"
 msgid "Resize input"
 msgstr "입력 크기 조정"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -26710,7 +26715,7 @@ msgstr "복원됨"
 #. js-lingui-id: 5D/gOm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Restored {objectLabel}"
-msgstr ""
+msgstr "{objectLabel} 복원됨"
 
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -26720,7 +26725,7 @@ msgstr "휴지통에서 복원됨"
 #. js-lingui-id: DjXITL
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Restoring {objectLabel}"
-msgstr ""
+msgstr "{objectLabel} 복원 중"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -29597,7 +29602,7 @@ msgstr "하늘색"
 #. js-lingui-id: mYvccP
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Slice names"
-msgstr ""
+msgstr "슬라이스 이름"
 
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts

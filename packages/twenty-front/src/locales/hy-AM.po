@@ -10165,7 +10165,7 @@ msgstr "Ամսաթվի դաշտ"
 #. js-lingui-id: SkfL05
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 msgid "Date field: {fieldLabel}"
-msgstr ""
+msgstr "Ամսաթվի դաշտ՝ {fieldLabel}"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
@@ -11246,7 +11246,7 @@ msgstr "Ջնջել սևագիրը"
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 msgid "Disconnect {filterLabel}"
-msgstr ""
+msgstr "Անջատել {filterLabel}-ը"
 
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -24167,7 +24167,7 @@ msgstr "Վերջնականապես ջնջվել է"
 #. js-lingui-id: kPkXFE
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Permanently deleted {objectLabel}"
-msgstr ""
+msgstr "{objectLabel}-ը վերջնականապես ջնջվել է"
 
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
@@ -24177,7 +24177,7 @@ msgstr "Վերջնականապես ջնջված գրառումները արժե�
 #. js-lingui-id: DSzW1B
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Permanently deleting {objectLabel}"
-msgstr ""
+msgstr "{objectLabel}-ը վերջնականապես ջնջվում է"
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -26602,6 +26602,11 @@ msgstr "Փոխել {label} սյունակի չափը"
 msgid "Resize input"
 msgstr "Փոխել մուտքագրման դաշտի չափը"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -26710,7 +26715,7 @@ msgstr "Վերականգնվել է"
 #. js-lingui-id: 5D/gOm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Restored {objectLabel}"
-msgstr ""
+msgstr "Վերականգնված է {objectLabel}"
 
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -26720,7 +26725,7 @@ msgstr "Վերականգնվել է աղբարկղից"
 #. js-lingui-id: DjXITL
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Restoring {objectLabel}"
-msgstr ""
+msgstr "Վերականգնվում է {objectLabel}"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -29597,7 +29602,7 @@ msgstr "Երկինք"
 #. js-lingui-id: mYvccP
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Slice names"
-msgstr ""
+msgstr "Հատվածների անուններ"
 
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts

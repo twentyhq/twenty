@@ -10165,7 +10165,7 @@ msgstr "Pole daty"
 #. js-lingui-id: SkfL05
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 msgid "Date field: {fieldLabel}"
-msgstr ""
+msgstr "Pole daty: {fieldLabel}"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
@@ -11246,7 +11246,7 @@ msgstr "Odrzuć"
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 msgid "Disconnect {filterLabel}"
-msgstr ""
+msgstr "Odłącz {filterLabel}"
 
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -24167,7 +24167,7 @@ msgstr "Trwale usunięto"
 #. js-lingui-id: kPkXFE
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Permanently deleted {objectLabel}"
-msgstr ""
+msgstr "Trwale usunięto {objectLabel}"
 
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
@@ -24177,7 +24177,7 @@ msgstr "Trwale usunięte rekordy nie zachowują żadnych wartości."
 #. js-lingui-id: DSzW1B
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Permanently deleting {objectLabel}"
-msgstr ""
+msgstr "Trwa trwałe usuwanie {objectLabel}"
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -26602,6 +26602,11 @@ msgstr "Zmień rozmiar kolumny {label}"
 msgid "Resize input"
 msgstr "Zmień rozmiar danych wejściowych"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -26710,7 +26715,7 @@ msgstr "Przywrócono"
 #. js-lingui-id: 5D/gOm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Restored {objectLabel}"
-msgstr ""
+msgstr "Przywrócono {objectLabel}"
 
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -26720,7 +26725,7 @@ msgstr "Przywrócono z kosza"
 #. js-lingui-id: DjXITL
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Restoring {objectLabel}"
-msgstr ""
+msgstr "Przywracanie {objectLabel}"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -29597,7 +29602,7 @@ msgstr "Błękitny"
 #. js-lingui-id: mYvccP
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Slice names"
-msgstr ""
+msgstr "Nazwy wycinków"
 
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
