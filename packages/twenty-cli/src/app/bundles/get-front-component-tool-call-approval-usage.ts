@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { type FrontComponentManifest } from 'twenty-shared/application';
 
 import { SCRIPT_EXTENSION } from '@/app/bundles/constants/script-extension';
-import { doesSourceUseNamedImport } from '@/app/bundles/does-source-use-named-import';
+import { doSourcesUseNamedExport } from '@/app/bundles/do-sources-use-named-export';
 
 type FrontComponentToolCallApprovalUsage = Required<
   Pick<FrontComponentManifest, 'usesToolCallApproval' | 'usesApprovalCard'>
@@ -29,22 +29,22 @@ export const getFrontComponentToolCallApprovalUsage = async ({
     );
 
     usage.set(sourceComponentPath, {
-      usesToolCallApproval: sources.some((source) =>
-        doesSourceUseNamedImport({
-          ...source,
-          importName: 'useToolCallApproval',
-          moduleSpecifier: 'twenty-sdk/front-component',
-        }),
-      ),
-      // A local barrel re-exporting the card is used from files this check cannot link back
-      usesApprovalCard: sources.some((source) =>
-        doesSourceUseNamedImport({
-          ...source,
-          importName: 'ApprovalCard',
-          moduleSpecifier: 'twenty-ui/components/feedback',
-          isReExportCounted: true,
-        }),
-      ),
+      usesToolCallApproval: doSourcesUseNamedExport({
+        sources,
+        exportName: 'useToolCallApproval',
+        moduleSpecifiers: ['twenty-sdk/front-component'],
+        usage: 'call',
+      }),
+      usesApprovalCard: doSourcesUseNamedExport({
+        sources,
+        exportName: 'ApprovalCard',
+        moduleSpecifiers: [
+          'twenty-ui',
+          'twenty-ui/components',
+          'twenty-ui/components/feedback',
+        ],
+        usage: 'render',
+      }),
     });
   }
 

@@ -38,13 +38,23 @@ const buildManifest = ({
 });
 
 describe('getToolFrontComponentsWithoutApprovalCard', () => {
-  it('lists the front component of a tool that answers approvals without ApprovalCard', () => {
+  it.each([
+    [
+      'calls useToolCallApproval without rendering ApprovalCard',
+      { usesToolCallApproval: true, usesApprovalCard: false },
+    ],
+    [
+      'renders ApprovalCard without calling useToolCallApproval',
+      { usesToolCallApproval: false, usesApprovalCard: true },
+    ],
+    [
+      'only displays the call',
+      { usesToolCallApproval: false, usesApprovalCard: false },
+    ],
+  ])('lists the front component of a tool when it %s', (_case, flags) => {
     expect(
       getToolFrontComponentsWithoutApprovalCard({
-        manifest: buildManifest({
-          usesToolCallApproval: true,
-          usesApprovalCard: false,
-        }),
+        manifest: buildManifest(flags),
       }),
     ).toEqual([
       {
@@ -52,18 +62,15 @@ describe('getToolFrontComponentsWithoutApprovalCard', () => {
         logicFunctionName: 'book-meeting',
         frontComponentUniversalIdentifier: 'front-component-id',
         frontComponentName: 'BookMeetingCard',
+        ...flags,
       },
     ]);
   });
 
   it.each([
     [
-      'uses ApprovalCard',
+      'calls useToolCallApproval and renders ApprovalCard',
       { usesToolCallApproval: true, usesApprovalCard: true },
-    ],
-    [
-      'only displays the call',
-      { usesToolCallApproval: false, usesApprovalCard: false },
     ],
     ['was built before the flags existed', {}],
     [
@@ -84,16 +91,34 @@ describe('getToolFrontComponentsWithoutApprovalCard', () => {
 });
 
 describe('formatToolFrontComponentWithoutApprovalCard', () => {
-  it('names the tool, the front component and the expected import', () => {
+  const violation = {
+    logicFunctionUniversalIdentifier: 'tool-id',
+    logicFunctionName: 'book-meeting',
+    frontComponentUniversalIdentifier: 'front-component-id',
+    frontComponentName: 'BookMeetingCard',
+  };
+
+  it('names the tool, the front component and the missing card', () => {
     expect(
       formatToolFrontComponentWithoutApprovalCard({
-        logicFunctionUniversalIdentifier: 'tool-id',
-        logicFunctionName: 'book-meeting',
-        frontComponentUniversalIdentifier: 'front-component-id',
-        frontComponentName: 'BookMeetingCard',
+        ...violation,
+        usesToolCallApproval: true,
+        usesApprovalCard: false,
       }),
     ).toBe(
-      'Front component "BookMeetingCard" (front-component-id) answers the approvals of tool "book-meeting" with useToolCallApproval but does not use ApprovalCard from twenty-ui/components/feedback. Draw the approval with an ApprovalCard.',
+      'Front component "BookMeetingCard" (front-component-id) draws the calls of tool "book-meeting" but does not render an ApprovalCard from twenty-ui/components/feedback. The chat shows it in place of its own approval card, so it must do both.',
+    );
+  });
+
+  it('names both usages when the component has neither', () => {
+    expect(
+      formatToolFrontComponentWithoutApprovalCard({
+        ...violation,
+        usesToolCallApproval: false,
+        usesApprovalCard: false,
+      }),
+    ).toBe(
+      'Front component "BookMeetingCard" (front-component-id) draws the calls of tool "book-meeting" but does not call useToolCallApproval() from twenty-sdk/front-component or render an ApprovalCard from twenty-ui/components/feedback. The chat shows it in place of its own approval card, so it must do both.',
     );
   });
 });

@@ -8,6 +8,8 @@ export type ToolFrontComponentWithoutApprovalCard = {
   logicFunctionName: string;
   frontComponentUniversalIdentifier: string;
   frontComponentName: string;
+  usesToolCallApproval: boolean;
+  usesApprovalCard: boolean;
 };
 
 export const getToolFrontComponentsWithoutApprovalCard = ({
@@ -43,8 +45,9 @@ export const getToolFrontComponentsWithoutApprovalCard = ({
 
     // Packages built before these flags existed leave them undefined and stay installable
     if (
-      frontComponent?.usesToolCallApproval !== true ||
-      frontComponent.usesApprovalCard !== false
+      !isDefined(frontComponent?.usesToolCallApproval) ||
+      !isDefined(frontComponent.usesApprovalCard) ||
+      (frontComponent.usesToolCallApproval && frontComponent.usesApprovalCard)
     ) {
       return [];
     }
@@ -56,6 +59,8 @@ export const getToolFrontComponentsWithoutApprovalCard = ({
           logicFunction.name ?? logicFunction.universalIdentifier,
         frontComponentUniversalIdentifier,
         frontComponentName: frontComponent.name ?? frontComponent.componentName,
+        usesToolCallApproval: frontComponent.usesToolCallApproval,
+        usesApprovalCard: frontComponent.usesApprovalCard,
       },
     ];
   });
@@ -64,7 +69,19 @@ export const formatToolFrontComponentWithoutApprovalCard = ({
   logicFunctionName,
   frontComponentName,
   frontComponentUniversalIdentifier,
-}: ToolFrontComponentWithoutApprovalCard): string =>
-  doNotTranslate(
-    `Front component "${frontComponentName}" (${frontComponentUniversalIdentifier}) answers the approvals of tool "${logicFunctionName}" with useToolCallApproval but does not use ApprovalCard from twenty-ui/components/feedback. Draw the approval with an ApprovalCard.`,
+  usesToolCallApproval,
+  usesApprovalCard,
+}: ToolFrontComponentWithoutApprovalCard): string => {
+  const missingUsages = [
+    ...(usesToolCallApproval
+      ? []
+      : ['call useToolCallApproval() from twenty-sdk/front-component']),
+    ...(usesApprovalCard
+      ? []
+      : ['render an ApprovalCard from twenty-ui/components/feedback']),
+  ];
+
+  return doNotTranslate(
+    `Front component "${frontComponentName}" (${frontComponentUniversalIdentifier}) draws the calls of tool "${logicFunctionName}" but does not ${missingUsages.join(' or ')}. The chat shows it in place of its own approval card, so it must do both.`,
   );
+};

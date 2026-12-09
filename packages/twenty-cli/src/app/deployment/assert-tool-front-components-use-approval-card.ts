@@ -29,7 +29,7 @@ export const assertToolFrontComponentsUseApprovalCardOrThrow = ({
 
   throw new CliError({
     code: 'INVALID_INPUT',
-    message: `${build.application.displayName} has tool front components that answer approvals without ApprovalCard:\n${violations.map((violation) => `- ${formatToolFrontComponentWithoutApprovalCard(violation)}`).join('\n')}`,
-    hint: 'Draw the approval of each tool call with ApprovalCard from twenty-ui/components/feedback.',
+    message: `${build.application.displayName} has tool front components that cannot answer an approval:\n${violations.map((violation) => `- ${formatToolFrontComponentWithoutApprovalCard(violation)}`).join('\n')}`,
+    hint: "In each tool's front component, call useToolCallApproval() from twenty-sdk/front-component and render an ApprovalCard from twenty-ui/components/feedback.",
   });
 };

@@ -26,7 +26,7 @@ export const assertToolFrontComponentsUseApprovalCardOrThrow = ({
     violations.map(formatToolFrontComponentWithoutApprovalCard).join('\n'),
     ApplicationExceptionCode.INVALID_INPUT,
     {
-      userFriendlyMessage: msg`This app answers tool approvals without the standard approval card, so it cannot be installed.`,
+      userFriendlyMessage: msg`A tool card of this app cannot answer approvals, so the app cannot be installed.`,
     },
   );
 };

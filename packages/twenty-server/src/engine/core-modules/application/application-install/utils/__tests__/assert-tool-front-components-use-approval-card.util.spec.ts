@@ -29,13 +29,19 @@ const buildManifest = (
   }) as Pick<Manifest, 'logicFunctions' | 'frontComponents'>;
 
 describe('assertToolFrontComponentsUseApprovalCardOrThrow', () => {
-  it('rejects a package whose tool front component answers approvals without ApprovalCard', () => {
+  it.each([
+    [
+      'calls useToolCallApproval without rendering ApprovalCard',
+      { usesToolCallApproval: true, usesApprovalCard: false },
+    ],
+    [
+      'only displays the call',
+      { usesToolCallApproval: false, usesApprovalCard: false },
+    ],
+  ])('rejects a package whose tool front component %s', (_case, flags) => {
     expect(() =>
       assertToolFrontComponentsUseApprovalCardOrThrow({
-        manifest: buildManifest({
-          usesToolCallApproval: true,
-          usesApprovalCard: false,
-        }),
+        manifest: buildManifest(flags),
       }),
     ).toThrow(
       expect.objectContaining({
@@ -47,12 +53,8 @@ describe('assertToolFrontComponentsUseApprovalCardOrThrow', () => {
 
   it.each([
     [
-      'uses ApprovalCard',
+      'calls useToolCallApproval and renders ApprovalCard',
       { usesToolCallApproval: true, usesApprovalCard: true },
-    ],
-    [
-      'only displays the call',
-      { usesToolCallApproval: false, usesApprovalCard: false },
     ],
     ['was built before the flags existed', {}],
   ])('accepts a package whose tool front component %s', (_case, flags) => {

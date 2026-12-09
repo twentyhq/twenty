@@ -36,7 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- **`ApprovalCard` is required to answer a tool approval.** A tool's front component that calls `useToolCallApproval()` without rendering an `ApprovalCard` gets a build warning. `twenty app publish` then fails, and Twenty refuses to install the package. A component that only displays the call is not concerned.
+- **A tool's front component must answer approvals with `ApprovalCard` and `useToolCallApproval()`.** The agent can ask for approval of any tool, and the chat then shows the tool's front component in place of its own card. A tool's front component that does not both render an `ApprovalCard` and call `useToolCallApproval()` gets a build warning; importing them is not enough. `twenty app publish` then fails, and Twenty refuses to install the package. Packages built with an earlier SDK are not checked.
 
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.
 
