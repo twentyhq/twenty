@@ -1,6 +1,5 @@
 import { Logger } from '@nestjs/common';
 
-import { resolveCname } from 'node:dns/promises';
 import { VerifyDomainDkimCommand } from '@aws-sdk/client-ses';
 import {
   AlreadyExistsException,
@@ -49,7 +48,7 @@ import {
   EmailingDomainExceptionCode,
 } from 'src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception';
 import { type VerificationRecord } from 'src/engine/core-modules/emailing-domain/drivers/types/verifications-record.type';
-import { isMissingDnsRecordError } from 'src/engine/core-modules/emailing-domain/utils/is-missing-dns-record-error.util';
+import { areCnameRecordsPublished } from 'src/engine/core-modules/emailing-domain/utils/are-cname-records-published.util';
 
 export class AwsSesDriver implements EmailingDomainDriverInterface {
   private readonly logger = new Logger(AwsSesDriver.name);
@@ -194,10 +193,18 @@ export class AwsSesDriver implements EmailingDomainDriverInterface {
         return;
       }
 
-      const areDkimRecordsPublished = await this.areDkimRecordsPublished({
+      const dkimRecords = buildAwsSesVerificationRecords({
         domain: input.domain,
         dkimTokens: identity.DkimAttributes.Tokens ?? [],
-      });
+        region: this.config.region,
+      }).filter((record) => record.type === 'CNAME');
+
+      if (!isNonEmptyArray(dkimRecords)) {
+        return;
+      }
+
+      const areDkimRecordsPublished =
+        await areCnameRecordsPublished(dkimRecords);
 
       if (!areDkimRecordsPublished) {
         return;
@@ -511,52 +518,6 @@ export class AwsSesDriver implements EmailingDomainDriverInterface {
       'AWS SES account is in the sandbox and cannot send to unverified recipients',
       EmailingDomainDriverExceptionCode.SANDBOX_ACCOUNT,
     );
-  }
-
-  private async areDkimRecordsPublished({
-    domain,
-    dkimTokens,
-  }: {
-    domain: string;
-    dkimTokens: string[];
-  }): Promise<boolean> {
-    const dkimRecords = buildAwsSesVerificationRecords({
-      domain,
-      dkimTokens,
-      region: this.config.region,
-    }).filter((record) => record.type === 'CNAME');
-
-    if (!isNonEmptyArray(dkimRecords)) {
-      return false;
-    }
-
-    for (const dkimRecord of dkimRecords) {
-      const cnameTargets = await this.resolveCnameTargets(dkimRecord.key);
-
-      if (!cnameTargets.includes(dkimRecord.value)) {
-        return false;
-      }
-    }
-
-    return true;
-  }
-
-  private async resolveCnameTargets(hostname: string): Promise<string[]> {
-    try {
-      const cnameTargets = await resolveCname(hostname);
-
-      return cnameTargets.map((cnameTarget) => cnameTarget.toLowerCase());
-    } catch (error) {
-      if (!isMissingDnsRecordError(error)) {
-        this.logger.warn(
-          `Could not resolve the CNAME record of ${hostname}: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        );
-      }
-
-      return [];
-    }
   }
 
   private async enableDkimSigning(domain: string): Promise<void> {
