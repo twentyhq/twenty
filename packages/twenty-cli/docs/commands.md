@@ -762,6 +762,10 @@ stores and their SHA-256, and leaves out the ones whose checksum matches the
 build. The summary reports them as unchanged. If the server cannot answer, every
 file is uploaded.
 
+Each upload request declares the file's SHA-256 and the upload sends it in an
+`x-amz-checksum-sha256` header. S3 rejects content that does not match it and
+keeps it, and the server stores it for the next apply.
+
 ### Record the pull baseline
 
 After an acknowledged sync, the CLI fetches the workspace ID and fresh
