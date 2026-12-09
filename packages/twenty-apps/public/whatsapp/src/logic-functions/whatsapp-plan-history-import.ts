@@ -188,6 +188,8 @@ const planHistoryImport = async ({
     ...payload,
     planning: {
       chatIds: chats.map((chat) => chat.id),
+      // A sync that completes while the listing runs must still count as later than it
+      listingStartedAt: new Date(invokedAt).toISOString(),
       planJobId: getWhatsappPlanHistoryImportJobId(payload),
     },
   });
