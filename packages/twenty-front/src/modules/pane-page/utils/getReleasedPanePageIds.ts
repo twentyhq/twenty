@@ -1,13 +1,5 @@
-import { isDefined } from 'twenty-shared/utils';
-
 import { type PanePageHistory } from '@/pane-page/types/PanePageHistory';
-
-const getPanePageIdsInHistory = ({
-  entries,
-}: Pick<PanePageHistory, 'entries'>) =>
-  entries
-    .flatMap(({ panePageIds }) => [panePageIds.first, panePageIds.second])
-    .filter(isDefined);
+import { getPanePageIdsInHistory } from '@/pane-page/utils/getPanePageIdsInHistory';
 
 export const getReleasedPanePageIds = ({
   previousPanePageHistory,
