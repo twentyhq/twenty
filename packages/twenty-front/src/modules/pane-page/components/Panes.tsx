@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { useId, useRef } from 'react';
+import { useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -39,7 +39,6 @@ export const Panes = () => {
   const routeObjects = useWorkspaceRouteObjects();
   const canDisplaySplitView = useCanDisplaySplitView();
   const panesRef = useRef<HTMLDivElement>(null);
-  const firstPaneId = useId();
 
   const paneRoutes = resolvePaneRoutes({
     routeObjects,
@@ -65,16 +64,11 @@ export const Panes = () => {
       ref={panesRef}
       data-has-list-pane-width={isDefined(listBesideRecordObjectNamePlural)}
     >
-      <Pane
-        id={firstPaneId}
-        panePosition="first"
-        location={paneRoutes.first.location}
-      />
+      <Pane panePosition="first" location={paneRoutes.first.location} />
       {isDefined(listBesideRecordObjectNamePlural) && (
         <SplitViewListPaneResizeHandle
           objectNamePlural={listBesideRecordObjectNamePlural}
           panesRef={panesRef}
-          listPaneId={firstPaneId}
         />
       )}
       {isDefined(secondPaneRoute) && (

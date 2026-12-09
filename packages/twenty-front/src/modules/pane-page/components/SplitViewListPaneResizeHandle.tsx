@@ -16,13 +16,11 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 type SplitViewListPaneResizeHandleProps = {
   objectNamePlural: string;
   panesRef: RefObject<HTMLDivElement | null>;
-  listPaneId: string;
 };
 
 export const SplitViewListPaneResizeHandle = ({
   objectNamePlural,
   panesRef,
-  listPaneId,
 }: SplitViewListPaneResizeHandleProps) => {
   const { t } = useLingui();
   const store = useStore();
@@ -98,7 +96,7 @@ export const SplitViewListPaneResizeHandle = ({
         onResizeEnd={handleResizeEnd}
         scale={getUiZoom}
         aria-label={t`Resize list`}
-        aria-controls={listPaneId}
+        aria-controls="first"
       />
     </>
   );

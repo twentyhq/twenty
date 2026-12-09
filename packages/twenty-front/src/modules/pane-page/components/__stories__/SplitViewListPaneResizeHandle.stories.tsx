@@ -39,11 +39,10 @@ const SplitViewListPaneResizeHandleStory = ({
 
   return (
     <StyledPanes ref={panesRef} widthInPixels={panesWidth}>
-      <StyledListPane id="list-pane">List</StyledListPane>
+      <StyledListPane id="first">List</StyledListPane>
       <SplitViewListPaneResizeHandle
         objectNamePlural="companies"
         panesRef={panesRef}
-        listPaneId="list-pane"
       />
       <StyledRecordPane>Record</StyledRecordPane>
     </StyledPanes>

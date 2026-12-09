@@ -28,24 +28,25 @@ const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
 } satisfies Record<PanePosition, { instanceId: PanePosition }>;
 
 type PaneProps = {
-  id?: string;
   panePosition: PanePosition;
   location: Path;
 };
 
-export const Pane = ({ id, panePosition, location }: PaneProps) => {
+export const Pane = ({ panePosition, location }: PaneProps) => {
   const store = useStore();
+  const contextStoreComponentInstance =
+    CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[panePosition];
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
 
   return (
     <StyledPane
-      id={id}
+      id={contextStoreComponentInstance.instanceId}
       onPointerDownCapture={focusPane}
       onFocusCapture={focusPane}
     >
       <ContextStoreComponentInstanceContext.Provider
-        value={CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[panePosition]}
+        value={contextStoreComponentInstance}
       >
         <PaneNavigatorProvider panePosition={panePosition}>
           <WorkspaceRoutes
