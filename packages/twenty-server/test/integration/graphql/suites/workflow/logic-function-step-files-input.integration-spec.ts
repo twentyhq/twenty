@@ -96,7 +96,7 @@ const buildFilesInputWorkflow = ({
   input: Record<string, unknown>;
 }): TestApplicationWorkflow =>
   buildTestApplicationWorkflow(`${RUN_PREFIX} ${name}`, [
-    logicFunctionStep(FUNCTION_ID, input),
+    { ...logicFunctionStep(FUNCTION_ID), input },
   ]);
 
 const ALLOWED_FILES_WORKFLOW = buildFilesInputWorkflow({

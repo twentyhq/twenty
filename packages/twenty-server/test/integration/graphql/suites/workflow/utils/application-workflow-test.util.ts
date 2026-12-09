@@ -85,13 +85,12 @@ export const formStep = (): WorkflowStepManifestWithoutEdges =>
 
 export const logicFunctionStep = (
   logicFunctionUniversalIdentifier: string,
-  input: Record<string, unknown> = {},
 ): WorkflowStepManifestWithoutEdges =>
   ({
     name: 'Call the application function',
     type: 'LOGIC_FUNCTION',
     logicFunctionUniversalIdentifier,
-    input,
+    input: {},
   }) as WorkflowStepManifestWithoutEdges;
 
 export const buildTestApplicationManifest = ({
