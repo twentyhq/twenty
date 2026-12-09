@@ -106,10 +106,15 @@ describe('toRowLevelPermissionRuleTrees', () => {
           ],
         },
       ],
-      unreadableFieldMetadataIds: ['amount-field-id'],
-      unreadableFieldNames: ['amount'],
-      uneditableFieldMetadataIds: [],
-      uneditableFieldNames: [],
+      fieldPermissions: [
+        {
+          rowLevelPermissionPredicateGroupId: 'root-group-id',
+          fieldMetadataId: 'amount-field-id',
+          fieldName: 'amount',
+          canReadFieldValue: false,
+          canUpdateFieldValue: null,
+        },
+      ],
     });
   });
 });

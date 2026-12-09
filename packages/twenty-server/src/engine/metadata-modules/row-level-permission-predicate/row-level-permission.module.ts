@@ -13,7 +13,6 @@ import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
-import { ObjectPermissionModule } from 'src/engine/metadata-modules/object-permission/object-permission.module';
 
 @Module({
   imports: [
@@ -24,7 +23,6 @@ import { ObjectPermissionModule } from 'src/engine/metadata-modules/object-permi
     BillingModule,
     ApplicationModule,
     EnterpriseModule,
-    ObjectPermissionModule,
   ],
   providers: [
     RowLevelPermissionPredicateService,

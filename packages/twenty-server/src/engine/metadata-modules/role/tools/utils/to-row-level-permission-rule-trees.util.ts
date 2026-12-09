@@ -91,7 +91,8 @@ type PredicateGroupNode = {
   predicateGroups: PredicateGroupNode[];
 };
 
-// Same shape as the upsert_row_level_permission_rules input, with names next to ids, so a rule can be read, edited and sent back
+// Same shape as the upsert_row_level_permission_rules input, with names next to ids, so a rule can be read, edited and sent back;
+// fieldPermissions is read-only here and is written with upsert_field_permissions
 export const toRowLevelPermissionRuleTrees = ({
   rules,
   predicateGroups,
@@ -156,22 +157,6 @@ export const toRowLevelPermissionRuleTrees = ({
         ruleIdByPredicateGroupId.get(rowLevelPermissionPredicateGroupId) ===
           rule.id,
     );
-    const fieldMetadataIdsWhere = (
-      isRestricted: (fieldPermission: FieldPermissionDTO) => boolean,
-    ) => [
-      ...new Set(
-        fieldPermissionsOfRule
-          .filter(isRestricted)
-          .map(({ fieldMetadataId }) => fieldMetadataId),
-      ),
-    ];
-    const unreadableFieldMetadataIds = fieldMetadataIdsWhere(
-      ({ canReadFieldValue }) => canReadFieldValue === false,
-    );
-    const uneditableFieldMetadataIds = fieldMetadataIdsWhere(
-      ({ canUpdateFieldValue }) => canUpdateFieldValue === false,
-    );
-
     return {
       id: rule.id,
       objectMetadataId: rule.objectMetadataId,
@@ -185,10 +170,20 @@ export const toRowLevelPermissionRuleTrees = ({
         rowLevelPermissionRuleId: rule.id,
         parentPredicateGroupId: null,
       }),
-      unreadableFieldMetadataIds,
-      unreadableFieldNames: unreadableFieldMetadataIds.map(findFieldName),
-      uneditableFieldMetadataIds,
-      uneditableFieldNames: uneditableFieldMetadataIds.map(findFieldName),
+      fieldPermissions: fieldPermissionsOfRule.map(
+        ({
+          rowLevelPermissionPredicateGroupId,
+          fieldMetadataId,
+          canReadFieldValue,
+          canUpdateFieldValue,
+        }) => ({
+          rowLevelPermissionPredicateGroupId,
+          fieldMetadataId,
+          fieldName: findFieldName(fieldMetadataId),
+          canReadFieldValue,
+          canUpdateFieldValue,
+        }),
+      ),
     };
   });
 };

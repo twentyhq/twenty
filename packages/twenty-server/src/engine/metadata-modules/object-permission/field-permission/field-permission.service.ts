@@ -87,85 +87,6 @@ export class FieldPermissionService {
     workspaceId: string;
     input: UpsertFieldPermissionsInput;
   }): Promise<FlatFieldPermission[]> {
-    const {
-      flatEntityToCreate,
-      flatEntityToUpdate,
-      flatEntityToDelete,
-      currentFieldPermissionsForRole,
-      roleUniversalIdentifier,
-      workspaceCustomFlatApplication,
-    } = await this.buildFieldPermissionOperations({ workspaceId, input });
-
-    if (
-      flatEntityToCreate.length === 0 &&
-      flatEntityToUpdate.length === 0 &&
-      flatEntityToDelete.length === 0
-    ) {
-      return filterFieldPermissionsOfInput({
-        fieldPermissions: currentFieldPermissionsForRole,
-        input,
-      });
-    }
-
-    const buildAndRunResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-        {
-          allFlatEntityOperationByMetadataName: {
-            fieldPermission: {
-              flatEntityToCreate,
-              flatEntityToUpdate,
-              flatEntityToDelete,
-            },
-          },
-          workspaceId,
-          isSystemBuild: false,
-          applicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
-        } as Parameters<
-          WorkspaceMigrationValidateBuildAndRunService['validateBuildAndRunWorkspaceMigration']
-        >[0],
-      );
-
-    if (buildAndRunResult.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        buildAndRunResult,
-        'Validation errors occurred while upserting field permissions',
-      );
-    }
-
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'rolesPermissions',
-    ]);
-
-    const { flatFieldPermissionMaps: freshFlatFieldPermissionMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatFieldPermissionMaps',
-      ]);
-
-    const resultFieldPermissions = Object.values(
-      freshFlatFieldPermissionMaps.byUniversalIdentifier,
-    ).filter(
-      (fp): fp is FlatFieldPermission =>
-        isDefined(fp) && fp.roleUniversalIdentifier === roleUniversalIdentifier,
-    );
-
-    return filterFieldPermissionsOfInput({
-      fieldPermissions: resultFieldPermissions,
-      input,
-    });
-  }
-
-  // Validates and diffs without writing, so a caller can run the result in its own migration
-  public async buildFieldPermissionOperations({
-    workspaceId,
-    input,
-    flatRowLevelPermissionPredicateGroupMaps:
-      flatRowLevelPermissionPredicateGroupMapsOverride,
-  }: {
-    workspaceId: string;
-    input: UpsertFieldPermissionsInput;
-    flatRowLevelPermissionPredicateGroupMaps?: FlatRowLevelPermissionPredicateGroupMaps;
-  }) {
     const [flatMapsForRoleObjectField, flatFieldPermissionMapsResult] =
       await Promise.all([
         this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -189,7 +110,6 @@ export class FieldPermissionService {
     const flatFieldMetadataMaps =
       flatMapsForRoleObjectField.flatFieldMetadataMaps;
     const flatRowLevelPermissionPredicateGroupMaps =
-      flatRowLevelPermissionPredicateGroupMapsOverride ??
       flatMapsForRoleObjectField.flatRowLevelPermissionPredicateGroupMaps;
     const flatFieldPermissionMapsResolved: FlatFieldPermissionMaps =
       flatFieldPermissionMapsResult.flatFieldPermissionMaps;
@@ -368,14 +288,63 @@ export class FieldPermissionService {
       }
     }
 
-    return {
-      flatEntityToCreate,
-      flatEntityToUpdate,
-      flatEntityToDelete,
-      currentFieldPermissionsForRole,
-      roleUniversalIdentifier,
-      workspaceCustomFlatApplication,
-    };
+    if (
+      flatEntityToCreate.length === 0 &&
+      flatEntityToUpdate.length === 0 &&
+      flatEntityToDelete.length === 0
+    ) {
+      return filterFieldPermissionsOfInput({
+        fieldPermissions: currentFieldPermissionsForRole,
+        input,
+      });
+    }
+
+    const buildAndRunResult =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+        {
+          allFlatEntityOperationByMetadataName: {
+            fieldPermission: {
+              flatEntityToCreate,
+              flatEntityToUpdate,
+              flatEntityToDelete,
+            },
+          },
+          workspaceId,
+          isSystemBuild: false,
+          applicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+        } as Parameters<
+          WorkspaceMigrationValidateBuildAndRunService['validateBuildAndRunWorkspaceMigration']
+        >[0],
+      );
+
+    if (buildAndRunResult.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(
+        buildAndRunResult,
+        'Validation errors occurred while upserting field permissions',
+      );
+    }
+
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'rolesPermissions',
+    ]);
+
+    const { flatFieldPermissionMaps: freshFlatFieldPermissionMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldPermissionMaps',
+      ]);
+
+    const resultFieldPermissions = Object.values(
+      freshFlatFieldPermissionMaps.byUniversalIdentifier,
+    ).filter(
+      (fp): fp is FlatFieldPermission =>
+        isDefined(fp) && fp.roleUniversalIdentifier === roleUniversalIdentifier,
+    );
+
+    return filterFieldPermissionsOfInput({
+      fieldPermissions: resultFieldPermissions,
+      input,
+    });
   }
 
   private validateFieldPermission({
