@@ -1,3 +1,4 @@
+import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { usePieChartCenterMetricData } from '@/page-layout/widgets/graph/graph-widget-pie-chart/hooks/usePieChartCenterMetricData';
 import { type PieChartDataItemWithColor } from '@/page-layout/widgets/graph/graph-widget-pie-chart/types/PieChartDataItem';
 import { useGraphWidgetChartLabels } from '@/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels';
@@ -20,6 +21,7 @@ type GraphWidgetPieChartProps = {
   onCategoryClick?: (category: string) => void;
   showDataLabels?: boolean;
   showCenterMetric?: boolean;
+  dashboardRecordFilters?: PersistedRecordFilter[];
   tooltipDisplayType?: GraphValueFormatOptions['displayType'];
 } & Omit<GraphValueFormatOptions, 'formatNumberFn'>;
 
@@ -40,6 +42,7 @@ export const GraphWidgetPieChart = ({
   onCategoryClick,
   showDataLabels = false,
   showCenterMetric = true,
+  dashboardRecordFilters,
 }: GraphWidgetPieChartProps) => {
   const { emptyLabel, clickHintLabel, previousLabel, nextLabel } =
     useGraphWidgetChartLabels();
@@ -56,6 +59,7 @@ export const GraphWidgetPieChart = ({
     objectMetadataItemId,
     configuration,
     skip: !showCenterMetric,
+    dashboardRecordFilters,
   });
 
   const { color, items } = getChartColorProps({ colorMode, items: data });

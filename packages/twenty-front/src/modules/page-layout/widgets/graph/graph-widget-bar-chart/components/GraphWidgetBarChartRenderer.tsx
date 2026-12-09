@@ -1,3 +1,4 @@
+import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardChartRecordFilters';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraggingWidgetIdComponentState } from '@/page-layout/states/pageLayoutDraggingWidgetIdComponentState';
 import { pageLayoutResizingWidgetIdComponentState } from '@/page-layout/states/pageLayoutResizingWidgetIdComponentState';
@@ -61,6 +62,11 @@ export const GraphWidgetBarChartRenderer = () => {
     configuration: widget.configuration,
   });
 
+  const dashboardRecordFilters = useDashboardChartRecordFilters({
+    widgetId: widget.id,
+    fieldMetadataItems: objectMetadataItem.fields,
+  });
+
   const navigate = useNavigate();
   const configuration = widget.configuration;
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
@@ -115,6 +121,7 @@ export const GraphWidgetBarChartRenderer = () => {
     const queryParams = buildChartDrilldownQueryParams({
       objectMetadataItem,
       configuration,
+      dashboardRecordFilters,
       clickedData: {
         primaryBucketRawValue: rawValue,
       },
