@@ -9,6 +9,8 @@ export type WhatsappImportChatMessagesJobPayload = {
   personIdByHandle: Record<string, string>;
   pageIndex: number;
   cursor?: string;
+  offset?: number;
+  oldestMessageTimestamp?: string;
   hasImportedMessages?: boolean;
   attempt?: number;
 };

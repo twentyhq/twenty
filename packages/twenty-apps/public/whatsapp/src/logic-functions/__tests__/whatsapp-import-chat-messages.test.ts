@@ -79,6 +79,15 @@ const PAYLOAD = {
   pageIndex: 0,
 };
 
+// One message a second, most recent first, as Unipile lists them
+const buildFullPage = (newestTimestamp: string) =>
+  Array.from({ length: 20 }, (_, index) => ({
+    id: `message-${newestTimestamp}-${index}`,
+    timestamp: new Date(
+      Date.parse(newestTimestamp) - index * 1000,
+    ).toISOString(),
+  }));
+
 const getEnqueueInputs = () =>
   mocks.enqueueJobs.mock.calls.map(([input]) => input);
 
@@ -112,6 +121,7 @@ describe('whatsappImportChatMessagesHandler', () => {
       accountId: 'acc_1',
       chatId: 'chat-1',
       cursor: undefined,
+      offset: undefined,
     });
     expect(mocks.ingestWhatsappChatMessages).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -183,6 +193,76 @@ describe('whatsappImportChatMessagesHandler', () => {
     mocks.listUnipileChatMessagesPage.mockResolvedValue({
       items: [{ id: 'message-1' }],
       nextCursor: 'cursor-1',
+    });
+
+    await expect(
+      whatsappImportChatMessagesHandler({
+        ...PAYLOAD,
+        cursor: 'cursor-1',
+        pageIndex: 1,
+      }),
+    ).resolves.toEqual({ status: 'COMPLETED' });
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
+  it('follows the offset when a full page comes without a cursor', async () => {
+    mocks.listUnipileChatMessagesPage.mockResolvedValue({
+      items: buildFullPage('2026-10-29T10:00:00.000Z'),
+    });
+
+    await expect(whatsappImportChatMessagesHandler(PAYLOAD)).resolves.toEqual({
+      status: 'CONTINUED',
+    });
+
+    const nextPayload = {
+      ...PAYLOAD,
+      offset: 20,
+      oldestMessageTimestamp: '2026-10-29T09:59:41.000Z',
+      pageIndex: 1,
+      hasImportedMessages: true,
+    };
+
+    expect(getEnqueueInputs()[0].jobs[0].payload).toEqual(nextPayload);
+
+    mocks.listUnipileChatMessagesPage.mockResolvedValue({
+      items: buildFullPage('2026-10-29T09:59:41.000Z'),
+    });
+
+    await whatsappImportChatMessagesHandler(nextPayload);
+
+    expect(mocks.listUnipileChatMessagesPage).toHaveBeenLastCalledWith({
+      accountId: 'acc_1',
+      chatId: 'chat-1',
+      cursor: undefined,
+      offset: 20,
+    });
+    expect(getEnqueueInputs()[1].jobs[0].payload).toEqual({
+      ...nextPayload,
+      offset: 40,
+      oldestMessageTimestamp: '2026-10-29T09:59:22.000Z',
+      pageIndex: 2,
+    });
+  });
+
+  it('stops when the offset brings the most recent page back', async () => {
+    mocks.listUnipileChatMessagesPage.mockResolvedValue({
+      items: buildFullPage('2026-10-29T10:00:00.000Z'),
+    });
+
+    await expect(
+      whatsappImportChatMessagesHandler({
+        ...PAYLOAD,
+        offset: 20,
+        oldestMessageTimestamp: '2026-10-29T09:59:41.000Z',
+        pageIndex: 1,
+      }),
+    ).resolves.toEqual({ status: 'COMPLETED' });
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
+  it('stops after a full page that ends a cursor listing', async () => {
+    mocks.listUnipileChatMessagesPage.mockResolvedValue({
+      items: buildFullPage('2026-10-29T10:00:00.000Z'),
     });
 
     await expect(
