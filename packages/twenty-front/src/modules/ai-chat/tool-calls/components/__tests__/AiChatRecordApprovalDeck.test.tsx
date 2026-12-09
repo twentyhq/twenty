@@ -55,10 +55,13 @@ const RECORD_UPDATE: AiChatPendingRecordApproval = {
   },
 };
 
-const renderDeck = (
+const renderDeck = ({
   store = createStore(),
   recordApprovals = RECORD_CREATIONS,
-) =>
+}: {
+  store?: ReturnType<typeof createStore>;
+  recordApprovals?: AiChatPendingRecordApproval[];
+} = {}) =>
   render(
     <I18nProvider i18n={i18n}>
       <Provider store={store}>
@@ -134,7 +137,7 @@ describe('AiChatRecordApprovalDeck', () => {
   it('sends the values edited on a single record update', async () => {
     const user = userEvent.setup();
 
-    renderDeck(createStore(), [RECORD_UPDATE, ...RECORD_CREATIONS]);
+    renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
 
     await user.click(screen.getByRole('button', { name: 'Edit city' }));
     await user.click(screen.getByRole('button', { name: 'Update person' }));
@@ -150,7 +153,7 @@ describe('AiChatRecordApprovalDeck', () => {
   });
 
   it('counts records, not cards, in the approve all label', () => {
-    renderDeck(createStore(), [RECORD_UPDATE, ...RECORD_CREATIONS]);
+    renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
 
     expect(
       screen.getByRole('button', { name: 'Approve all 4' }),
@@ -181,7 +184,7 @@ describe('AiChatRecordApprovalDeck', () => {
       return true;
     });
 
-    renderDeck(store);
+    renderDeck({ store });
 
     await user.click(screen.getByRole('button', { name: 'Create 3' }));
 
