@@ -15,6 +15,7 @@ import { SETTINGS_FORM_AI_EXPANDED_WIDTH } from '@/settings-form-ai/constants/Se
 import { SETTINGS_FORM_AI_Z_INDEX } from '@/settings-form-ai/constants/SettingsFormAiZIndex';
 import { useSettingsFormAi } from '@/settings-form-ai/hooks/useSettingsFormAi';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
+import { getSettingsFormAiReplyPreview } from '@/settings-form-ai/utils/getSettingsFormAiReplyPreview';
 import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 
 const StyledAnchor = styled.div`
@@ -83,6 +84,7 @@ export const SettingsFormAiPanel = ({
   const [draft, setDraft] = useState('');
   const [isMinimized, setIsMinimized] = useState(false);
   const [runningPrompt, setRunningPrompt] = useState('');
+  const [seenReplyRunId, setSeenReplyRunId] = useState<string | null>(null);
   const theme = useTheme();
 
   const isExpanded =
@@ -90,6 +92,15 @@ export const SettingsFormAiPanel = ({
     (hasFocusWithin || isNonEmptyString(draft.trim()) || isRunning);
 
   const isFolded = isExpanded && isRunning;
+
+  if (isExpanded && isDefined(reply) && reply.runId !== seenReplyRunId) {
+    setSeenReplyRunId(reply.runId);
+  }
+
+  const unseenReplyPreview =
+    isDefined(reply) && reply.runId !== seenReplyRunId
+      ? getSettingsFormAiReplyPreview(reply)
+      : null;
 
   const shouldShowReply =
     !isRunning &&
@@ -190,6 +201,7 @@ export const SettingsFormAiPanel = ({
             examplePrompt={integration.examplePrompt}
             onTextChange={setDraft}
             isFolded={isFolded}
+            unseenReplyPreview={unseenReplyPreview}
             onSend={send}
             onStop={stopRun}
           />

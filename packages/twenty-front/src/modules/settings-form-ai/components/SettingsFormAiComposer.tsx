@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -44,6 +45,33 @@ const StyledAvatar = styled.div<{ isExpanded: boolean }>`
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+`;
+
+const StyledUnseenDot = styled.span`
+  background: ${themeCssVariables.accent.accent9};
+  border: 2px solid ${themeCssVariables.background.primary};
+  border-radius: ${themeCssVariables.border.radius.rounded};
+  box-sizing: content-box;
+  corner-shape: round;
+  height: ${themeCssVariables.spacing[1]};
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: ${themeCssVariables.spacing[1]};
+`;
+
+const StyledReplyPreview = styled.div`
+  color: ${themeCssVariables.font.color.primary};
+  font-size: ${themeCssVariables.font.size.md};
+  left: calc(${themeCssVariables.spacing[9]} + 1px);
+  line-height: ${themeCssVariables.spacing[4]};
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  right: ${themeCssVariables.spacing[10]};
+  text-overflow: ellipsis;
+  top: calc(${themeCssVariables.spacing[3]} - 1px);
+  white-space: nowrap;
 `;
 
 const StyledTextarea = styled.textarea<{ isExpanded: boolean }>`
@@ -111,6 +139,7 @@ type SettingsFormAiComposerProps = {
   isFollowUp: boolean;
   examplePrompt: string;
   isFolded: boolean;
+  unseenReplyPreview: string | null;
   onTextChange: (text: string) => void;
   onSend: (text: string) => void;
   onStop: () => void;
@@ -123,6 +152,7 @@ export const SettingsFormAiComposer = ({
   isFollowUp,
   examplePrompt,
   isFolded,
+  unseenReplyPreview,
   onTextChange,
   onSend,
   onStop,
@@ -134,8 +164,10 @@ export const SettingsFormAiComposer = ({
 
   const hasText = isNonEmptyString(text.trim());
 
+  const shouldShowUnseenReply = !isExpanded && isDefined(unseenReplyPreview);
+
   const getPlaceholder = () => {
-    if (isFolded) {
+    if (isFolded || shouldShowUnseenReply) {
       return '';
     }
 
@@ -210,6 +242,7 @@ export const SettingsFormAiComposer = ({
           size={20}
           activity={isHovered ? 'idle' : 'static'}
         />
+        {shouldShowUnseenReply && <StyledUnseenDot aria-hidden />}
       </StyledAvatar>
       <StyledTextarea
         ref={textareaRef}
@@ -222,6 +255,9 @@ export const SettingsFormAiComposer = ({
         onChange={(event) => onTextChange(event.target.value)}
         onKeyDown={handleKeyDown}
       />
+      {shouldShowUnseenReply && (
+        <StyledReplyPreview>{unseenReplyPreview}</StyledReplyPreview>
+      )}
       <StyledActions onClick={(event) => event.stopPropagation()}>
         <SettingsFormAiSendButton
           isRunning={isRunning}

@@ -30,6 +30,7 @@ const ComposerHarness = ({
         isFollowUp={isFollowUp}
         examplePrompt="e.g. Every company needs a name"
         isFolded={false}
+        unseenReplyPreview={null}
         onTextChange={setText}
         onSend={onSend}
         onStop={onStop}
