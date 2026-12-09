@@ -3,6 +3,30 @@ import { describe, expect, it } from 'vitest';
 import { executeDeployedFunctionOrThrow } from './execute-deployed-function-or-throw';
 
 describe('LinkedIn app deployed functions', () => {
+  it.each([
+    'linkedin-send-message-action',
+    'linkedin-send-connection-request-action',
+  ])(
+    'rejects an unavailable account when executing %s',
+    async (functionName) => {
+      const execution = await executeDeployedFunctionOrThrow({
+        functionName,
+        payload: {
+          connectedAccountId: '5b43def5-f2dd-44ca-bb70-8925d2617a29',
+          recipientProfileUrl: 'https://www.linkedin.com/in/ada-lovelace',
+          messageText: 'Hello',
+        },
+      });
+
+      expect(execution.status).toBe('SUCCESS');
+      expect(execution.data).toEqual({
+        success: false,
+        error:
+          'This LinkedIn account is unavailable to the member running the workflow. Personal accounts require a run as their owner.',
+      });
+    },
+  );
+
   it('points the workspace settings page to the member app preferences', async () => {
     const execution = await executeDeployedFunctionOrThrow({
       functionName: 'linkedin-health-check',

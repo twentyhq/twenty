@@ -224,6 +224,7 @@ export const WorkflowEditActionLogicFunction = ({
         <>
           <WorkflowEditActionCodeFields
             functionInput={testInput}
+            applicationId={logicFunction?.applicationId ?? undefined}
             inputSchema={
               logicFunction?.workflowActionTriggerSettings?.inputSchema
             }
@@ -251,6 +252,7 @@ export const WorkflowEditActionLogicFunction = ({
           {hasInputFields ? (
             <WorkflowEditActionCodeFields
               functionInput={functionInput}
+              applicationId={logicFunction?.applicationId ?? undefined}
               inputSchema={
                 logicFunction?.workflowActionTriggerSettings?.inputSchema
               }

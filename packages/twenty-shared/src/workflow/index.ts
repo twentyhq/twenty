@@ -147,6 +147,7 @@ export type {
   InputSchemaProperty,
   InputSchema,
 } from './types/InputSchema';
+export type { InputSelectOptionsSource } from './types/InputSelectOptionsSource';
 export type { StepIfElseBranch } from './types/StepIfElseBranch';
 export { WorkflowActionType } from './types/WorkflowActionType';
 export type { WorkflowAttachment } from './types/WorkflowAttachment';

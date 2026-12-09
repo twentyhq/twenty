@@ -10,6 +10,7 @@ import { type InputSchemaProperty } from 'twenty-shared/workflow';
 type WorkflowCodeFieldsLeafKind =
   | 'array'
   | 'boolean'
+  | 'dynamic-select'
   | 'enum'
   | 'enum-array'
   | 'number'
@@ -22,6 +23,13 @@ export const getWorkflowCodeFieldsLeafKind = (
 ): WorkflowCodeFieldsLeafKind => {
   if (!isDefined(property)) {
     return 'text';
+  }
+
+  if (
+    (property.type === 'string' || property.type === FieldMetadataType.TEXT) &&
+    property.optionsSource?.type === 'myConnectedAccounts'
+  ) {
+    return 'dynamic-select';
   }
 
   if (isRecordObjectSchema(property)) {

@@ -1,5 +1,6 @@
 import { type FieldMetadataType } from '@/types';
 import { type LeafType, type NodeType } from '@/workflow';
+import { type InputSelectOptionsSource } from '@/workflow/types/InputSelectOptionsSource';
 
 export type RecordSchemaType = 'record' | 'records';
 
@@ -12,6 +13,7 @@ export type InputSchemaPropertyType =
 export type InputSchemaProperty = {
   type: InputSchemaPropertyType;
   enum?: string[];
+  optionsSource?: InputSelectOptionsSource;
   items?: InputSchemaProperty;
   properties?: Properties;
   multiline?: boolean;

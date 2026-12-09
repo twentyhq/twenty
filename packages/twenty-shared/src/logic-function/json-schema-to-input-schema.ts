@@ -57,6 +57,10 @@ const convertProperty = (jsonSchema: InputJsonSchema): InputSchemaProperty => {
     property.multiline = true;
   }
 
+  if (jsonSchema.optionsSource?.type === 'myConnectedAccounts') {
+    property.optionsSource = jsonSchema.optionsSource;
+  }
+
   if (isNonEmptyString(jsonSchema.label)) {
     property.label = jsonSchema.label;
   }

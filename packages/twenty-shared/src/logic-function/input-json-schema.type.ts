@@ -1,3 +1,5 @@
+import { type InputSelectOptionsSource } from '@/workflow/types/InputSelectOptionsSource';
+
 export type InputJsonSchema = {
   type?:
     | 'string'
@@ -12,6 +14,7 @@ export type InputJsonSchema = {
   description?: string;
   format?: string;
   enum?: unknown[];
+  optionsSource?: InputSelectOptionsSource;
   items?: InputJsonSchema;
   properties?: Record<string, InputJsonSchema>;
   required?: string[];

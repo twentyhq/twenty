@@ -1,6 +1,18 @@
 import { buildToolInputJsonSchema } from '@/logic-function/build-tool-input-json-schema';
 
 describe('buildToolInputJsonSchema', () => {
+  it('removes the editor option source from the tool schema', () => {
+    expect(
+      buildToolInputJsonSchema({
+        type: 'string',
+        optionsSource: {
+          type: 'myConnectedAccounts',
+          connectionProviderName: 'linkedin',
+        },
+      }),
+    ).toEqual({ type: 'string' });
+  });
+
   it('should collapse a record-typed object to an id string with a resolved label', () => {
     const result = buildToolInputJsonSchema(
       {

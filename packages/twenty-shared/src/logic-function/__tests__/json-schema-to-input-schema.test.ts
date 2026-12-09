@@ -1,6 +1,29 @@
 import { jsonSchemaToInputSchema } from '@/logic-function/json-schema-to-input-schema';
 
 describe('jsonSchemaToInputSchema', () => {
+  it('keeps the dynamic option source on a string input', () => {
+    expect(
+      jsonSchemaToInputSchema({
+        type: 'object',
+        properties: {
+          account: {
+            type: 'string',
+            optionsSource: {
+              type: 'myConnectedAccounts',
+              connectionProviderName: 'linkedin',
+            },
+          },
+        },
+      })[0]?.properties?.account,
+    ).toEqual({
+      type: 'string',
+      optionsSource: {
+        type: 'myConnectedAccounts',
+        connectionProviderName: 'linkedin',
+      },
+    });
+  });
+
   it('wraps a JSON Schema object into a single-element InputSchema array', () => {
     const result = jsonSchemaToInputSchema({
       type: 'object',

@@ -3,6 +3,17 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
 
 describe('getWorkflowCodeFieldsLeafKind', () => {
+  it('uses a dynamic select for a string with an option source', () => {
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: 'string',
+        optionsSource: {
+          type: 'myConnectedAccounts',
+          connectionProviderName: 'linkedin',
+        },
+      }),
+    ).toBe('dynamic-select');
+  });
   it('should map schema types to leaf editor kind', () => {
     expect(getWorkflowCodeFieldsLeafKind({ type: 'boolean' })).toBe('boolean');
     expect(
