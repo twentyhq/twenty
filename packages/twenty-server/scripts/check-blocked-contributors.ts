@@ -12,6 +12,8 @@ const SIGNATURE_PATTERNS = [
   /Co-Authored-By:[^\n]*cursoragent/i,
 ];
 
+const CO_AUTHOR_TRAILER_PATTERN = /^Co-authored-by:.*$/gim;
+
 type Commit = {
   sha: string;
   commit: {
@@ -95,6 +97,84 @@ function findCommitMatches(commit: Commit): string[] {
   ];
 }
 
+// A squash commit's message is the PR description, which is not checked here.
+function findCommitAuthorMatches(commit: Commit): string[] {
+  const identityHaystack = [
+    commit.commit.author.name,
+    commit.commit.author.email,
+    commit.commit.committer.name,
+    commit.commit.committer.email,
+    ...(commit.commit.message.match(CO_AUTHOR_TRAILER_PATTERN) ?? []),
+  ].join(' ');
+
+  return matchPatterns(identityHaystack, IDENTITY_PATTERNS);
+}
+
+function reportCommitViolations(
+  commits: Commit[],
+  findMatches: (commit: Commit) => string[],
+): number {
+  let violations = 0;
+
+  for (const commit of commits) {
+    const matches = findMatches(commit);
+
+    if (matches.length > 0) {
+      console.error(
+        `::error::Commit ${commit.sha} contains a blocked bot attribution or signature (matched: ${matches.join(', ')})`,
+      );
+      violations += 1;
+    }
+  }
+
+  return violations;
+}
+
+function printCommitRewriteHint(): void {
+  console.error(
+    'For commits: rewrite the author/committer and strip Co-Authored-By trailers, then force-push:',
+  );
+  console.error(
+    "  git rebase -i --exec 'git commit --amend --reset-author --no-edit' origin/main",
+  );
+}
+
+async function fetchMergeGroupCommits(
+  repo: string,
+  baseSha: string,
+  headSha: string,
+  token: string,
+): Promise<Commit[]> {
+  const comparison = await githubGet<{ commits: Commit[] }>(
+    `https://api.github.com/repos/${repo}/compare/${baseSha}...${headSha}`,
+    token,
+  );
+
+  return comparison.commits;
+}
+
+async function checkMergeGroup(
+  repo: string,
+  baseSha: string,
+  headSha: string,
+  token: string,
+): Promise<void> {
+  const commits = await fetchMergeGroupCommits(repo, baseSha, headSha, token);
+  const violations = reportCommitViolations(commits, findCommitAuthorMatches);
+
+  if (violations > 0) {
+    console.error(
+      `\nFound ${violations} commit(s) about to land on main attributed to blocked bot contributors.`,
+    );
+    printCommitRewriteHint();
+    process.exit(1);
+  }
+
+  console.log(
+    `No blocked contributors among the ${commits.length} commit(s) about to land on main.`,
+  );
+}
+
 async function fetchPrCommits(
   repo: string,
   prNumber: string,
@@ -167,6 +247,13 @@ async function main(): Promise<void> {
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPOSITORY;
   const prNumber = process.env.PR_NUMBER;
+  const mergeGroupBaseSha = process.env.MERGE_GROUP_BASE_SHA;
+  const mergeGroupHeadSha = process.env.MERGE_GROUP_HEAD_SHA;
+
+  if (token && repo && mergeGroupBaseSha && mergeGroupHeadSha) {
+    await checkMergeGroup(repo, mergeGroupBaseSha, mergeGroupHeadSha, token);
+    return;
+  }
 
   if (!token || !repo || !prNumber) {
     console.error(
@@ -180,18 +267,7 @@ async function main(): Promise<void> {
     fetchProseSources(repo, prNumber, token),
   ]);
 
-  let violations = 0;
-
-  for (const commit of commits) {
-    const matches = findCommitMatches(commit);
-
-    if (matches.length > 0) {
-      console.error(
-        `::error::Commit ${commit.sha} contains a blocked bot attribution or signature (matched: ${matches.join(', ')})`,
-      );
-      violations += 1;
-    }
-  }
+  let violations = reportCommitViolations(commits, findCommitMatches);
 
   for (const source of proseSources) {
     const matches = matchPatterns(source.body, SIGNATURE_PATTERNS);
@@ -208,19 +284,16 @@ async function main(): Promise<void> {
     console.error(
       `\nFound ${violations} item(s) attributed to blocked bot contributors.`,
     );
-    console.error(
-      'For commits: rewrite the author/committer and strip Co-Authored-By trailers, then force-push:',
-    );
-    console.error(
-      "  git rebase -i --exec 'git commit --amend --reset-author --no-edit' origin/main",
-    );
+    printCommitRewriteHint();
     console.error(
       'For the PR description, comments or reviews: remove the auto-generated attribution footer.',
     );
     process.exit(1);
   }
 
-  console.log('No blocked contributors found in PR commits, description, comments or reviews.');
+  console.log(
+    'No blocked contributors found in PR commits, description, comments or reviews.',
+  );
 }
 
 main().catch((error) => {

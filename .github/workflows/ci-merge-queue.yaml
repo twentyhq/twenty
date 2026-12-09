@@ -69,11 +69,37 @@ jobs:
           allow_previous_version_mutation: ${{ steps.labels.outputs.allow_previous }}
           allow_next_version_mutation: ${{ steps.labels.outputs.allow_next }}
 
+  # Checks the squash commit itself, which carries the Co-authored-by trailers
+  # GitHub adds for the PR's commit authors.
+  blocked-contributors:
+    if: github.event_name == 'merge_group'
+    timeout-minutes: 5
+    runs-on: ubuntu-latest-2-cores
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          sparse-checkout: |
+            /.nvmrc
+            /packages/twenty-server/scripts/check-blocked-contributors.ts
+          sparse-checkout-cone-mode: false
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check commit authors about to land on main
+        run: node packages/twenty-server/scripts/check-blocked-contributors.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          MERGE_GROUP_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+
   ci-merge-queue-status-check:
     if: always() && !cancelled()
     timeout-minutes: 5
     runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
-    needs: [upgrade-mutation-guard]
+    needs: [upgrade-mutation-guard, blocked-contributors]
     steps:
       - name: Fail job if any needs failed
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
