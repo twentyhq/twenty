@@ -13978,11 +13978,6 @@ msgctxt "fieldMetadata.description"
 msgid "Share of delivered recipients who opened the email, excluding Apple Mail privacy opens"
 msgstr "Proporția destinatarilor cărora li s-a livrat mesajul și care au deschis e-mailul, excluzând deschiderile pentru confidențialitate din Apple Mail"
 
-#. js-lingui-id: FiE0YS
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Share Record"
-msgstr "Partajează înregistrarea"
-
 #. js-lingui-id: mPgP26
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -17927,11 +17922,11 @@ msgctxt "skill.description"
 msgid "Use when the user asks to research or enrich a company or a person, fill in what the CRM does not know about them, or find out what a company actually does"
 msgstr "Utilizați când utilizatorul solicită cercetarea sau îmbogățirea unei companii ori a unei persoane, completarea informațiilor pe care CRM-ul nu le cunoaște despre acestea sau aflarea activității reale a unei companii"
 
-#. js-lingui-id: WXgRGD
+#. js-lingui-id: zo71Db
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
-msgid "Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone"
-msgstr "Utilizați când utilizatorul întreabă cine poate vedea sau modifica ce: crearea unui rol, editarea permisiunilor sau atribuirea unui rol unei persoane"
+msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
+msgstr ""
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts

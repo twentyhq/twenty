@@ -25619,7 +25619,7 @@ msgid "Record is deleted"
 msgstr "Tietue poistetaan"
 
 #. js-lingui-id: B6/jGB
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is permanently deleted"
 msgstr "Tietue poistetaan pysyvästi"
 

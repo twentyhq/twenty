@@ -25619,7 +25619,7 @@ msgid "Record is deleted"
 msgstr "记录已删除"
 
 #. js-lingui-id: B6/jGB
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is permanently deleted"
 msgstr "记录已被永久删除"
 
