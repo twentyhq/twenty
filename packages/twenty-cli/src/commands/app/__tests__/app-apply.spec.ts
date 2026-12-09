@@ -30,6 +30,7 @@ import {
 } from 'vitest';
 
 import { createStandardInputStub } from '@/__tests__/utils/create-standard-input-stub';
+import { RESPONSE_BYTE_LIMIT } from '@/transport/constants/response-byte-limit.constant';
 import {
   parseSingleJsonLine,
   runCliForTest,
@@ -1925,6 +1926,26 @@ describe('app apply', () => {
     expect(envelope.error.code).toBe('GRAPHQL_ERROR');
     expect(operations()).not.toContain('upload-targets');
     expect(operations()).not.toContain('sync');
+  });
+
+  it('uploads every file when the list of stored files is larger than a response can be', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'BuiltLogicFunction',
+        path: 'a'.repeat(RESPONSE_BYTE_LIMIT),
+        sha256: null,
+      },
+    ];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 2,
+      byteCount: 40,
+      unchangedFileCount: 0,
+    });
+    expect(readUploadChecksumHeaders()).not.toContain(undefined);
   });
 
   it('reports a partial upload and never syncs', async () => {

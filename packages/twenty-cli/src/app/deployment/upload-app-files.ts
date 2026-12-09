@@ -180,6 +180,11 @@ const findStoredChecksums = async (
       return undefined;
     }
 
+    // shortcut: a list above the response limit is ignored and every file uploads; paginate the query when an app gets there (about 100,000 files).
+    if (error instanceof CliError && error.code === 'RESPONSE_LIMIT_EXCEEDED') {
+      return new Map<string, string | null>();
+    }
+
     throw error;
   }
 };

@@ -793,7 +793,12 @@ export class FileStorageService {
             status: FILE_STATUS.PENDING,
             updatedAt: LessThan(staleThreshold),
           },
-          { status: FILE_STATUS.UPLOADED, ...storedFileInfo },
+          // The upload route may have left the abandoned upload's checksum on the row.
+          {
+            status: FILE_STATUS.UPLOADED,
+            ...storedFileInfo,
+            contentSha256: null,
+          },
         );
 
         if (affected === 0) {
