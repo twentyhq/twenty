@@ -10,7 +10,7 @@ import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerCom
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { WorkflowCodeFieldsDynamicEnumOptionsEffect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect';
-import { WorkflowSendEmailAttachments } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowSendEmailAttachments';
+import { WorkflowFilesInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowFilesInput';
 import { WorkflowEditActionCodeFieldEnumSelect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFieldEnumSelect';
 import { workflowCodeFieldsDynamicEnumOptionsFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumOptionsFamilyState';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
@@ -127,7 +127,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
 
   if (leafKind === 'files') {
     return (
-      <WorkflowSendEmailAttachments
+      <WorkflowFilesInput
         label={label}
         files={
           Array.isArray(inputValue)

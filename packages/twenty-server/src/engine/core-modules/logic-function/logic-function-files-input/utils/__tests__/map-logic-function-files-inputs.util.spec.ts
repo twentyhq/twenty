@@ -1,4 +1,4 @@
-import { mapLogicFunctionFilesInputs } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/utils/map-logic-function-files-inputs.util';
+import { mapLogicFunctionFilesInputs } from 'src/engine/core-modules/logic-function/logic-function-files-input/utils/map-logic-function-files-inputs.util';
 
 const mapFiles = (files: unknown) => ({ mapped: files });
 

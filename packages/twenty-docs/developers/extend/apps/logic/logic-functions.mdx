@@ -1046,7 +1046,7 @@ workflowActionTriggerSettings: {
 },
 ```
 
-When the step runs, the handler receives each file as a `WorkflowActionFile` (`id`, `name`, `mimeType`, `size` and `url`). `url` is a signed link to download the file's content, with no other authentication needed. The step fails when a file no longer exists.
+When the step runs, the handler receives each file as a `WorkflowActionFile` (`id`, `name`, `mimeType`, `size` and `url`). `url` is a signed link to download the file's content, with no other authentication needed. The step fails when a file no longer exists. The **Test** tab of the step passes files the same way.
 
 ```ts
 import { type WorkflowActionFile } from 'twenty-sdk/logic-function';
@@ -1064,6 +1064,8 @@ const handler = async ({
   }
 };
 ```
+
+This needs Twenty 2.72 or later: an earlier server passes the raw file references without `url`, so declare `"twenty": ">=2.72.0"` in the `engines` of an app that uses a `files` input.
 
 <Note>
   **Write a good `description`.** AI agents rely on the function's `description`
