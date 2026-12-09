@@ -275,7 +275,7 @@ describe('MCP page layout tools (integration)', () => {
       toolName: 'upsert_complete_view',
       toolArguments: {
         name: NAME_PREFIX + ' pipeline',
-        objectNameSingular: 'opportunity',
+        objectName: 'opportunity',
         type: ViewType.KANBAN_WIDGET,
         mainGroupByFieldName: 'stage',
         fields: [
@@ -306,16 +306,16 @@ describe('MCP page layout tools (integration)', () => {
       const readWidget = () =>
         runPageLayoutTool<GetPageLayoutWidgetResult>({
           toolName: 'get_page_layout_widget',
-          toolArguments: { widgetId },
+          toolArguments: { id: widgetId },
         });
       const readFields = () =>
         runPageLayoutTool({
-          toolName: 'get_view_fields',
+          toolName: 'list_view_fields',
           toolArguments: { viewId: pipelineViewId },
         });
       const readFilters = () =>
         runPageLayoutTool({
-          toolName: 'get_view_filters',
+          toolName: 'list_view_filters',
           toolArguments: { viewId: pipelineViewId },
         });
 
@@ -337,7 +337,7 @@ describe('MCP page layout tools (integration)', () => {
 
       await runPageLayoutTool({
         toolName: 'update_page_layout_widget_view',
-        toolArguments: { widgetId, type: ViewType.LIST_WIDGET },
+        toolArguments: { id: widgetId, type: ViewType.LIST_WIDGET },
       });
 
       expect(await readWidget()).toMatchObject({
