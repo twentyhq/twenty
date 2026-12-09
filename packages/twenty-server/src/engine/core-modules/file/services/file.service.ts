@@ -186,14 +186,12 @@ export class FileService {
         return [
           this.fileUrlService
             .signFileByIdUrl({ fileId: id, workspaceId, fileFolder })
-            .then(
-              (downloadUrl): SendAppMessageAttachment => ({
-                filename: name,
-                contentType: file.mimeType,
-                size: file.size,
-                downloadUrl,
-              }),
-            ),
+            .then((downloadUrl): SendAppMessageAttachment => ({
+              filename: name,
+              contentType: file.mimeType,
+              size: file.size,
+              downloadUrl,
+            })),
         ];
       }),
     );
