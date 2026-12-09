@@ -10,7 +10,6 @@ import { CORE_RECORD_REFERENCE_FIELDS } from '@/app/constants/CoreRecordReferenc
 import { GotoHotkeysEffectsProvider } from '@/app/effect-components/GotoHotkeysEffectsProvider';
 import { InitializeQueryParamStateEffect } from '@/app/effect-components/InitializeQueryParamStateEffect';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
-import { PanePageStateReleaseEffect } from '@/app/effect-components/PanePageStateReleaseEffect';
 import { ApplicationsLoadEffect } from '@/applications/components/ApplicationsLoadEffect';
 import { MyConnectedAccountsLoadEffect } from '@/accounts/components/MyConnectedAccountsLoadEffect';
 import { AuthProvider } from '@/auth/components/AuthProvider';
@@ -102,7 +101,6 @@ export const WorkspaceAppProviders = () => {
                   <InitializeQueryParamStateEffect />
                   <TrackPageViewEffect />
                   <RequestFreshCaptchaTokenEffect />
-                  <PanePageStateReleaseEffect />
                   <PageChangeEffect />
                   <CompanyEnrichmentOnboardingEffect />
                   <SignOutOnOtherTabSignOutEffect />

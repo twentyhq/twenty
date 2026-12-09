@@ -12,7 +12,9 @@ import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePa
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
+import { getReleasedPanePageIds } from '@/pane-page/utils/getReleasedPanePageIds';
 import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
+import { releaseComponentStatesByInstanceIdPart } from '@/ui/utilities/state/component-state/utils/releaseComponentStatesByInstanceIdPart';
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
@@ -61,6 +63,11 @@ export const syncPanePageHistoryWithRouterState = ({
     getCurrentPanePageHistoryEntry(nextPanePageHistory);
 
   store.set(panePageHistoryState.atom, nextPanePageHistory);
+
+  getReleasedPanePageIds({
+    previousPanePageHistory: panePageHistory,
+    panePageHistory: nextPanePageHistory,
+  }).forEach(releaseComponentStatesByInstanceIdPart);
 
   if (!isDefined(nextPanePageHistoryEntry)) {
     return;
