@@ -14,7 +14,7 @@ const StyledReply = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[1]};
-  max-height: 200px;
+  max-height: calc(5 * ${themeCssVariables.spacing[10]});
   overflow-y: auto;
   padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
 `;

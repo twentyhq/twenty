@@ -23,11 +23,13 @@ const StyledLauncher = styled.button`
 
 type SettingsFormAiLauncherProps = {
   isRunning: boolean;
+  shouldFocus: boolean;
   onOpen: () => void;
 };
 
 export const SettingsFormAiLauncher = ({
   isRunning,
+  shouldFocus,
   onOpen,
 }: SettingsFormAiLauncherProps) => {
   const { t } = useLingui();
@@ -35,6 +37,7 @@ export const SettingsFormAiLauncher = ({
   return (
     <StyledLauncher
       type="button"
+      autoFocus={shouldFocus}
       aria-label={t`Open the form assistant`}
       onClick={onOpen}
     >

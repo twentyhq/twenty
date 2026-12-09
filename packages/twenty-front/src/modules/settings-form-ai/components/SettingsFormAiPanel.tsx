@@ -19,6 +19,7 @@ const LAUNCHER_HIDDEN_SCALE = 0.8;
 
 const StyledAnchor = styled.div`
   bottom: ${themeCssVariables.spacing[6]};
+  left: ${themeCssVariables.spacing[6]};
   pointer-events: none;
   position: absolute;
   right: ${themeCssVariables.spacing[6]};
@@ -42,6 +43,7 @@ export const SettingsFormAiPanel = ({
   const { reply, isRunning, sendMessage, stop } = useSettingsFormAi();
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState('');
+  const [shouldFocusLauncher, setShouldFocusLauncher] = useState(false);
   const [settingsFormAiHasSeenIntro, setSettingsFormAiHasSeenIntro] =
     useAtomState(settingsFormAiHasSeenIntroState);
   const theme = useTheme();
@@ -50,6 +52,11 @@ export const SettingsFormAiPanel = ({
     MarkdownRenderer.preload();
     setSettingsFormAiHasSeenIntro(true);
     setIsOpen(true);
+  };
+
+  const minimize = () => {
+    setShouldFocusLauncher(true);
+    setIsOpen(false);
   };
 
   return (
@@ -72,7 +79,7 @@ export const SettingsFormAiPanel = ({
               onDraftChange={setDraft}
               onSend={sendMessage}
               onStop={stop}
-              onMinimize={() => setIsOpen(false)}
+              onMinimize={minimize}
             />
           ) : (
             <StyledLauncherSlot
@@ -82,12 +89,13 @@ export const SettingsFormAiPanel = ({
               exit={{ opacity: 0, scale: LAUNCHER_HIDDEN_SCALE }}
             >
               {!settingsFormAiHasSeenIntro && (
-                <SettingsFormAiIntroBubble
-                  onOpen={open}
-                  onDone={() => setSettingsFormAiHasSeenIntro(true)}
-                />
+                <SettingsFormAiIntroBubble onOpen={open} />
               )}
-              <SettingsFormAiLauncher isRunning={isRunning} onOpen={open} />
+              <SettingsFormAiLauncher
+                isRunning={isRunning}
+                shouldFocus={shouldFocusLauncher}
+                onOpen={open}
+              />
             </StyledLauncherSlot>
           )}
         </AnimatePresence>

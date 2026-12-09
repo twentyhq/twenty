@@ -22,7 +22,7 @@ const StyledTextarea = styled.textarea`
   font-family: inherit;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.regular};
-  height: 34px;
+  height: ${themeCssVariables.spacing[8]};
   left: ${themeCssVariables.spacing[3]};
   line-height: ${themeCssVariables.spacing[4]};
   margin: 0;

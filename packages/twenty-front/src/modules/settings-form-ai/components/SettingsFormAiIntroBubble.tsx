@@ -3,6 +3,8 @@ import { useLingui } from '@lingui/react/macro';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { SETTINGS_FORM_AI_INTRO_BUBBLE_DURATION_IN_SECONDS } from '@/settings-form-ai/constants/SettingsFormAiIntroBubbleDurationInSeconds';
+import { settingsFormAiHasSeenIntroState } from '@/settings-form-ai/states/settingsFormAiHasSeenIntroState';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
 const StyledBubble = styled.button`
   animation: settings-form-ai-intro-bubble
@@ -45,17 +47,22 @@ const StyledBubble = styled.button`
 
 type SettingsFormAiIntroBubbleProps = {
   onOpen: () => void;
-  onDone: () => void;
 };
 
 export const SettingsFormAiIntroBubble = ({
   onOpen,
-  onDone,
 }: SettingsFormAiIntroBubbleProps) => {
   const { t } = useLingui();
+  const setSettingsFormAiHasSeenIntro = useSetAtomState(
+    settingsFormAiHasSeenIntroState,
+  );
 
   return (
-    <StyledBubble type="button" onAnimationEnd={onDone} onClick={onOpen}>
+    <StyledBubble
+      type="button"
+      onAnimationEnd={() => setSettingsFormAiHasSeenIntro(true)}
+      onClick={onOpen}
+    >
       {t`I can help you fill in this form`}
     </StyledBubble>
   );

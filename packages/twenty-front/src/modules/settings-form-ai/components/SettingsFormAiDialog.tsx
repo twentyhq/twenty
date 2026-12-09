@@ -24,7 +24,7 @@ const StyledDialog = styled(motion.div)`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  max-width: calc(100vw - 2 * ${themeCssVariables.spacing[6]});
+  max-width: 100%;
   overflow: hidden;
   pointer-events: auto;
   position: absolute;
