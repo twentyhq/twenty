@@ -180,6 +180,17 @@ describe('validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow', () => {
     ).not.toThrow();
   });
 
+  it('allows the upsert when a role the actor holds never had the ROLES flag', () => {
+    expect(() =>
+      validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow({
+        flatRole: createFlatRole({ canUpdateAllSettings: false }),
+        permissionFlagKeys: [],
+        actingRoleIds: [actingRoleId],
+        flatRolePermissionFlagMaps: rolesFlagMaps,
+      }),
+    ).not.toThrow();
+  });
+
   it('allows removing the ROLES flag from a role the actor does not hold', () => {
     expect(() =>
       validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow({

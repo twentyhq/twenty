@@ -28,7 +28,7 @@ const upsertPermissionFlagsInputSchema = z.object({
   description: `Set which settings pages and tools a role can use, as permission flags (e.g. WORKFLOWS, DATA_MODEL, SEND_EMAIL_TOOL).
 
 Flags only matter for what the role-wide switches leave closed: canUpdateAllSettings opens every settings flag and canAccessAllTools every tool flag (set those with update_role).
-IMPORTANT: this replaces the role's full flag set. Read the current flags with list_roles and include every flag to keep. System-managed roles (like Admin) cannot be changed.`,
+IMPORTANT: this replaces the role's full flag set. Read the current flags with list_roles and include every flag to keep. System-managed roles (like Admin) cannot be changed. Updates that would remove your own access to role management are rejected.`,
 })
 export class UpsertPermissionFlagsTool extends BaseTool<
   typeof upsertPermissionFlagsInputSchema
