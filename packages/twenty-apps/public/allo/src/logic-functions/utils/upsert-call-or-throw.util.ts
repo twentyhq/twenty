@@ -60,7 +60,10 @@ export const upsertCallOrThrow = async ({
   }
 
   if (
-    await doesCallMatchOrThrow({ coreApiClient, filter: { id: { eq: callId } } })
+    await doesCallMatchOrThrow({
+      coreApiClient,
+      filter: { id: { eq: callId } },
+    })
   ) {
     await updateCallOrThrow({ coreApiClient, callId, fields });
 

@@ -1,7 +1,6 @@
 import { defineApplication } from 'twenty-sdk/define';
 
 import {
-  ALLO_API_KEY_VARIABLE_UNIVERSAL_IDENTIFIER,
   ALLO_WEBHOOK_SECRET_VARIABLE_UNIVERSAL_IDENTIFIER,
   APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
@@ -19,16 +18,11 @@ export default defineApplication({
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
   applicationVariables: {
-    ALLO_API_KEY: {
-      universalIdentifier: ALLO_API_KEY_VARIABLE_UNIVERSAL_IDENTIFIER,
-      label: 'Allo API key',
-      description: 'API key from your Allo account.',
-      isSecret: true,
-    },
     ALLO_WEBHOOK_SECRET: {
       universalIdentifier: ALLO_WEBHOOK_SECRET_VARIABLE_UNIVERSAL_IDENTIFIER,
       label: 'Allo webhook secret',
-      description: 'Signing secret of the Allo webhook that points at Twenty.',
+      description:
+        'Signing secret (whsec_...) of the Allo webhook that sends call.completed to Twenty.',
       isSecret: true,
     },
   },

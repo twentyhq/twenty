@@ -21,7 +21,9 @@ const findExistingOrDeletedIds = async ({
   return new Set([...activeIds, ...deletedIds]);
 };
 
-export const createMissingRecordsOrThrow = async <TRecord extends RecordWithId>({
+export const createMissingRecordsOrThrow = async <
+  TRecord extends RecordWithId,
+>({
   records,
   findIds,
   createRecords,
