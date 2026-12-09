@@ -484,7 +484,7 @@ describe('MCP metadata tools (integration)', () => {
       message: 'Age cannot be negative',
       errorFieldMetadataId: ageField.id,
       objectMetadataId: petId,
-      isActive: false,
+      isActive: true,
     });
 
     expect(
@@ -493,13 +493,13 @@ describe('MCP metadata tools (integration)', () => {
         toolArguments: {
           id: validationRule.id,
           message: 'An age cannot be negative',
-          isActive: true,
+          isActive: false,
         },
       }),
     ).toMatchObject({
       id: validationRule.id,
       message: 'An age cannot be negative',
-      isActive: true,
+      isActive: false,
     });
 
     expect(

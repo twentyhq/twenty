@@ -30,9 +30,9 @@ const createValidationRuleInputSchema = z.object({
     ),
   isActive: z
     .boolean()
-    .default(false)
+    .optional()
     .describe(
-      'Whether the rule blocks saves right away. Defaults to false: the rule is saved inactive and only its syntax is checked. Set true only when the user asks for an active rule.',
+      'Whether the rule blocks saves right away. Defaults to true. Set false to save a draft: an inactive rule blocks nothing and only its syntax is checked.',
     ),
 });
 
@@ -42,7 +42,7 @@ const createValidationRuleInputSchema = z.object({
   accessPolicy: VALIDATION_RULE_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    'Create a validation rule on an object. It is created inactive unless isActive is true, so it blocks no save until activated with update_validation_rule; check the expression first with validate_validation_rule_expression. An active rule rejects an invalid expression with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), they mean that rule: update it with update_validation_rule instead of creating another one.',
+    'Create a validation rule on an object. It blocks saves right away; pass isActive: false to save it as an inactive draft and activate it later with update_validation_rule. Check the expression first with validate_validation_rule_expression. An active rule rejects an invalid expression with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), they mean that rule: update it with update_validation_rule instead of creating another one.',
 })
 export class CreateValidationRuleTool extends BaseTool<
   typeof createValidationRuleInputSchema
