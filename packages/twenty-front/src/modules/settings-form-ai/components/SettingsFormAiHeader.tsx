@@ -62,7 +62,7 @@ export const SettingsFormAiHeader = ({
           <>
             <StyledSeparator aria-hidden>·</StyledSeparator>
             <Text render={<span />} size="md" color="tertiary" truncate>
-              {t`Ask me to fill this form`}
+              {t`Describe it, I'll fill it in`}
             </Text>
           </>
         )}
