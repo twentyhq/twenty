@@ -5,6 +5,7 @@ import {
   realpathSync,
   type Stats,
 } from 'fs';
+import { createHash } from 'crypto';
 import * as fs from 'fs/promises';
 import path, { dirname, join } from 'path';
 import { Readable } from 'stream';
@@ -245,8 +246,17 @@ export class LocalDriver implements StorageDriver {
 
     try {
       const stats = await fs.stat(filePath);
+      const contentHash = createHash('sha256');
 
-      return { size: stats.size, checksum: buildStatChecksum(stats) };
+      for await (const chunk of createReadStream(filePath)) {
+        contentHash.update(chunk);
+      }
+
+      return {
+        size: stats.size,
+        checksum: buildStatChecksum(stats),
+        contentSha256: contentHash.digest('hex'),
+      };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         return null;

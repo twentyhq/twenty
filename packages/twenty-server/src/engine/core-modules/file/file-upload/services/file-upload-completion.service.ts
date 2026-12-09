@@ -134,8 +134,6 @@ export class FileUploadCompletionService {
       ifMatchChecksum: checksum,
       size,
       mimeType,
-      // Sanitizing rewrites an SVG, so the checksum of what was uploaded no longer describes it.
-      contentSha256: mimeType === 'image/svg+xml' ? null : file.contentSha256,
     });
 
     // Losing the row means the cleanup cron reaped it; leak the promoted object rather than risk deleting a later upload.

@@ -730,7 +730,6 @@ export class FileStorageService {
     ifMatchChecksum,
     size,
     mimeType,
-    contentSha256 = null,
   }: {
     workspaceId: string;
     file: Pick<FileEntity, 'id' | 'path' | 'applicationId' | 'size'>;
@@ -739,7 +738,6 @@ export class FileStorageService {
     ifMatchChecksum?: string;
     size: number;
     mimeType: string;
-    contentSha256?: string | null;
   }): Promise<UpdateResult> {
     return this.cacheLockService.withLock(
       async () => {
@@ -759,8 +757,7 @@ export class FileStorageService {
           chargedSize: Number(file.size),
           size,
           mimeType,
-          contentSha256:
-            (await this.readContentSha256FromStorage(to)) ?? contentSha256,
+          contentSha256: (await this.readContentSha256FromStorage(to)) ?? null,
         });
       },
       buildFileWriteLockKey({
@@ -796,12 +793,7 @@ export class FileStorageService {
             status: FILE_STATUS.PENDING,
             updatedAt: LessThan(staleThreshold),
           },
-          // The upload route may have left the abandoned upload's checksum on the row.
-          {
-            status: FILE_STATUS.UPLOADED,
-            ...storedFileInfo,
-            contentSha256: null,
-          },
+          { status: FILE_STATUS.UPLOADED, ...storedFileInfo },
         );
 
         if (affected === 0) {

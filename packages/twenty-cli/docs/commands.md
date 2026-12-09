@@ -764,9 +764,9 @@ this lookup gets every file, and so does an application whose list of stored
 files is larger than a response can be (16 MiB, about 100,000 files); any other
 failure of the lookup stops the apply before anything is uploaded.
 
-The stored checksum is never the client's: S3 computes it when the server copies
-the upload to its final path, and the server computes it when the upload goes
-through its own route. A storage backend that does not hash its copies stores
+The stored checksum is never the client's: the server reads it from storage once
+the upload is promoted to its final path. S3 computes it on that copy, and local
+storage hashes the file. A storage backend that does not hash its copies stores
 none, and its files upload on every apply.
 
 ### Record the pull baseline

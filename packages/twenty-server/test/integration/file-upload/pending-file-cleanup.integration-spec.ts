@@ -132,26 +132,6 @@ describe('PendingFileCleanupService', () => {
     expect(await storage.checkFileExists(quarantineOf(id))).toBe(false);
   });
 
-  it('drops the checksum an abandoned upload left on the row it restores', async () => {
-    const { id } = await deploy(LIVE_CONTENT);
-
-    await stage(ABANDONED_CONTENT);
-    await globalThis.testDataSource.query(
-      `UPDATE core.file SET "contentSha256" = $2 WHERE id = $1`,
-      [id, 'a'.repeat(64)],
-    );
-    await ageBeyondMaxPendingAge(id);
-
-    await cleanup.cleanupStaleFiles();
-
-    const [row] = await globalThis.testDataSource.query(
-      'SELECT status, "contentSha256" FROM core.file WHERE id = $1',
-      [id],
-    );
-
-    expect(row).toEqual({ status: 'UPLOADED', contentSha256: null });
-  });
-
   it('leaves an old row alone while a deploy is re-staging it', async () => {
     const { id } = await deploy(LIVE_CONTENT);
 
