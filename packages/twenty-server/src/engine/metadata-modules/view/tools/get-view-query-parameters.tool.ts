@@ -21,7 +21,7 @@ const getViewQueryParamsInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_READ_ACCESS_POLICY,
   description:
-    'Get filter and sort parameters from a view. Use these parameters with find_* tools to query records matching the view.',
+    'Get the filter and sort of a view, to query the records it shows: pass objectNameSingular, filter and orderBy to find_records (or find_many_<objects>).',
 })
 export class GetViewQueryParametersTool extends BaseTool<
   typeof getViewQueryParamsInputSchema
