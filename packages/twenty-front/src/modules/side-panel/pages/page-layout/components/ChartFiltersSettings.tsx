@@ -1,5 +1,6 @@
 import { SidePanelRecordFiltersDeletedFieldsWarning } from '@/side-panel/components/SidePanelRecordFiltersDeletedFieldsWarning';
 import { ChartDashboardDateFilterRules } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterRules';
+import { ChartDashboardDateFilterOperandAndValueContainer } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterOperandAndValueContainer';
 import { ChartFiltersSettingsInitializeStateEffect } from '@/side-panel/pages/page-layout/components/ChartFiltersSettingsInitializeStateEffect';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
@@ -129,6 +130,11 @@ export const ChartFiltersSettings = ({
               onUpdate={handleFiltersUpdate}
               objectMetadataItem={objectMetadataItem}
               isWorkflowFindRecords={false}
+              RootFilterOperandAndValueContainer={
+                canConnectDashboardDateFilter
+                  ? ChartDashboardDateFilterOperandAndValueContainer
+                  : undefined
+              }
               AdditionalRootFilters={
                 canConnectDashboardDateFilter
                   ? ChartDashboardDateFilterRules
