@@ -5,7 +5,7 @@ import { createMissingRecordsOrThrow } from 'src/logic-functions/utils/create-mi
 
 const RECORDS = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 
-const isDeletedFilter = (filter: { deletedAt?: unknown }) =>
+const isDeletedFilter = (filter: { deletedAt?: { is: 'NOT_NULL' } }) =>
   isDefined(filter.deletedAt);
 
 const buildFindIds = ({
@@ -15,7 +15,7 @@ const buildFindIds = ({
   activeIds: string[];
   deletedIds: string[];
 }) =>
-  vi.fn(async (filter: { deletedAt?: unknown }) =>
+  vi.fn(async (filter: { deletedAt?: { is: 'NOT_NULL' } }) =>
     isDeletedFilter(filter) ? deletedIds : activeIds,
   );
 

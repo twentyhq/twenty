@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-sdk/utils';
 import { describe, expect, it, vi } from 'vitest';
 
-import { findPersonIdsByPhone } from 'src/logic-functions/utils/find-person-ids-by-phone.util';
+import { findPersonIdsByPhoneOrThrow } from 'src/logic-functions/utils/find-person-ids-by-phone-or-throw.util';
 
 const buildPeoplePage = ({
   people,
@@ -29,7 +29,7 @@ const JANE = {
   },
 };
 
-describe('findPersonIdsByPhone', () => {
+describe('findPersonIdsByPhoneOrThrow', () => {
   it('should match a person whose calling code and number add up to the phone number', async () => {
     const coreApiClient = buildCoreApiClient([
       JANE,
@@ -44,7 +44,10 @@ describe('findPersonIdsByPhone', () => {
     ]);
 
     await expect(
-      findPersonIdsByPhone({ coreApiClient, phoneNumber: '+33 6 12 34 56 78' }),
+      findPersonIdsByPhoneOrThrow({
+        coreApiClient,
+        phoneNumber: '+33 6 12 34 56 78',
+      }),
     ).resolves.toEqual(['jane']);
   });
 
@@ -61,7 +64,10 @@ describe('findPersonIdsByPhone', () => {
     ]);
 
     await expect(
-      findPersonIdsByPhone({ coreApiClient, phoneNumber: '+33612345678' }),
+      findPersonIdsByPhoneOrThrow({
+        coreApiClient,
+        phoneNumber: '+33612345678',
+      }),
     ).resolves.toEqual(['john']);
   });
 
@@ -76,7 +82,10 @@ describe('findPersonIdsByPhone', () => {
     };
 
     await expect(
-      findPersonIdsByPhone({ coreApiClient, phoneNumber: '+33612345678' }),
+      findPersonIdsByPhoneOrThrow({
+        coreApiClient,
+        phoneNumber: '+33612345678',
+      }),
     ).resolves.toEqual(['jane']);
     expect(coreApiClient.query).toHaveBeenCalledTimes(2);
     expect(coreApiClient.query).toHaveBeenLastCalledWith({
@@ -90,7 +99,7 @@ describe('findPersonIdsByPhone', () => {
     const coreApiClient = buildCoreApiClient([]);
 
     await expect(
-      findPersonIdsByPhone({ coreApiClient, phoneNumber: 'anonymous' }),
+      findPersonIdsByPhoneOrThrow({ coreApiClient, phoneNumber: 'anonymous' }),
     ).resolves.toEqual([]);
     expect(coreApiClient.query).not.toHaveBeenCalled();
   });

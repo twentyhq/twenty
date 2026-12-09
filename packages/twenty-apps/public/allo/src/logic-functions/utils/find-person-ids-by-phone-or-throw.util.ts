@@ -49,7 +49,7 @@ const hasPhone = ({
       getDigits(callingCode) + getDigits(number) === digits,
   );
 
-export const findPersonIdsByPhone = async ({
+export const findPersonIdsByPhoneOrThrow = async ({
   coreApiClient,
   phoneNumber,
 }: {

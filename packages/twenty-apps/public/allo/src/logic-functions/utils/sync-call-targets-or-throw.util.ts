@@ -6,7 +6,7 @@ import { createMissingRecordsOrThrow } from 'src/logic-functions/utils/create-mi
 
 const CALL_TARGETS_PER_CALL_MAX = 100;
 
-const findTargetedPersonIds = async ({
+const findTargetedPersonIdsOrThrow = async ({
   coreApiClient,
   filter,
 }: {
@@ -49,11 +49,11 @@ export const syncCallTargetsOrThrow = async ({
 
   // Deleted targets count too, so a link the user removed is never filed again
   const [activePersonIds, deletedPersonIds] = await Promise.all([
-    findTargetedPersonIds({
+    findTargetedPersonIdsOrThrow({
       coreApiClient,
       filter: { callId: { eq: callId } },
     }),
-    findTargetedPersonIds({
+    findTargetedPersonIdsOrThrow({
       coreApiClient,
       filter: { callId: { eq: callId }, deletedAt: { is: 'NOT_NULL' } },
     }),

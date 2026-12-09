@@ -2,7 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-export const findWorkspaceMemberIdByEmail = async ({
+export const findWorkspaceMemberIdByEmailOrThrow = async ({
   coreApiClient,
   email,
 }: {

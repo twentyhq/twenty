@@ -19,6 +19,22 @@ const parseDate = (value: string | null): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
+const computeEndedAt = ({
+  startedAt,
+  lengthInMinutes,
+}: {
+  startedAt: Date | null;
+  lengthInMinutes: number | null;
+}): Date | null => {
+  if (!isDefined(startedAt) || !isDefined(lengthInMinutes)) {
+    return null;
+  }
+
+  return new Date(
+    startedAt.getTime() + lengthInMinutes * MILLISECONDS_PER_MINUTE,
+  );
+};
+
 export const buildAlloCallSyncFields = ({
   call,
   applicationId,
@@ -38,12 +54,10 @@ export const buildAlloCallSyncFields = ({
   applicationId: string;
 }): CallSyncFields => {
   const startedAt = parseDate(call.startDate);
-  const endedAt =
-    isDefined(startedAt) && isDefined(call.lengthInMinutes)
-      ? new Date(
-          startedAt.getTime() + call.lengthInMinutes * MILLISECONDS_PER_MINUTE,
-        )
-      : null;
+  const endedAt = computeEndedAt({
+    startedAt,
+    lengthInMinutes: call.lengthInMinutes,
+  });
   const externalParty = getAlloCallExternalParty(call);
 
   return {

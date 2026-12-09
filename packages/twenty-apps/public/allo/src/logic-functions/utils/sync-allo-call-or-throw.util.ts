@@ -7,8 +7,8 @@ import { type CallUpsertOutcome } from 'src/logic-functions/types/call-upsert-ou
 import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
 import { computeAlloCallId } from 'src/logic-functions/utils/compute-allo-call-id.util';
 import { computeAlloCallParticipantId } from 'src/logic-functions/utils/compute-allo-call-participant-id.util';
-import { findPersonIdsByPhone } from 'src/logic-functions/utils/find-person-ids-by-phone.util';
-import { findWorkspaceMemberIdByEmail } from 'src/logic-functions/utils/find-workspace-member-id-by-email.util';
+import { findPersonIdsByPhoneOrThrow } from 'src/logic-functions/utils/find-person-ids-by-phone-or-throw.util';
+import { findWorkspaceMemberIdByEmailOrThrow } from 'src/logic-functions/utils/find-workspace-member-id-by-email-or-throw.util';
 import { getAlloCallDirection } from 'src/logic-functions/utils/get-allo-call-direction.util';
 import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
 import { normalizePhoneHandle } from 'src/logic-functions/utils/normalize-phone-handle.util';
@@ -47,12 +47,15 @@ export const syncAlloCallOrThrow = async ({
 
   const [personIds, workspaceMemberId] = await Promise.all([
     isNonEmptyString(externalParty.number)
-      ? findPersonIdsByPhone({
+      ? findPersonIdsByPhoneOrThrow({
           coreApiClient,
           phoneNumber: externalParty.number,
         })
       : Promise.resolve([]),
-    findWorkspaceMemberIdByEmail({ coreApiClient, email: call.userEmail }),
+    findWorkspaceMemberIdByEmailOrThrow({
+      coreApiClient,
+      email: call.userEmail,
+    }),
   ]);
 
   const externalSide = {
