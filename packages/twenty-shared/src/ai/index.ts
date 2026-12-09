@@ -88,6 +88,7 @@ export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-v
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-scope-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
+export { settingsFormAiFormSchema } from './schemas/settings-form-ai-form-schema';
 export type { AgentChatInboxAction } from './types/AgentChatInboxAction';
 export type { AgentChatInboxState } from './types/AgentChatInboxState';
 export type { AgentChatSubscriptionEvent } from './types/AgentChatSubscriptionEvent';
@@ -173,6 +174,11 @@ export type {
   RequestFormToolStatus,
   RequestFormToolResult,
 } from './types/RequestFormToolResult';
+export type {
+  SettingsFormAiForm,
+  SettingsFormAiEditableField,
+  SettingsFormAiValidationError,
+} from './types/SettingsFormAiForm';
 export type { ToolApproval } from './types/ToolApproval';
 export type { ToolCallApprovalResponse } from './types/ToolCallApprovalResponse';
 export { applyAgentChatInboxAction } from './utils/apply-agent-chat-inbox-action.util';

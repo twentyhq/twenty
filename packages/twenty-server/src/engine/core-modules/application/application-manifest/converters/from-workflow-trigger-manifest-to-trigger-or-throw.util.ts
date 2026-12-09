@@ -254,11 +254,13 @@ const fromWebhookTriggerManifest = (
 const fromAppEventTriggerManifestOrThrow = ({
   trigger,
   references,
+  resolvers,
 }: {
   trigger: AppEventTriggerManifest;
   references: Pick<WorkflowManifestReferences, 'eventByUniversalIdentifier'>;
+  resolvers: WorkflowManifestReferenceResolvers;
 }): WorkflowAppEventTrigger => {
-  const { eventUniversalIdentifier } = trigger.settings;
+  const { eventUniversalIdentifier, filter } = trigger.settings;
   const eventByUniversalIdentifier =
     references.eventByUniversalIdentifier ?? new Map();
 
@@ -278,7 +280,20 @@ const fromAppEventTriggerManifestOrThrow = ({
   return {
     ...base,
     type: WorkflowTriggerType.APP_EVENT,
-    settings: { eventUniversalIdentifier, outputSchema },
+    settings: {
+      eventUniversalIdentifier,
+      ...(isDefined(filter)
+        ? {
+            filter: {
+              stepFilterGroups: filter.stepFilterGroups,
+              stepFilters: filter.stepFilters.map((stepFilter) =>
+                resolvers.fieldReference(stepFilter),
+              ),
+            },
+          }
+        : {}),
+      outputSchema,
+    },
   } satisfies WorkflowAppEventTrigger;
 };
 
@@ -304,7 +319,11 @@ export const fromWorkflowTriggerManifestToTriggerOrThrow = ({
     case 'WEBHOOK':
       return fromWebhookTriggerManifest(trigger);
     case 'APP_EVENT':
-      return fromAppEventTriggerManifestOrThrow({ trigger, references });
+      return fromAppEventTriggerManifestOrThrow({
+        trigger,
+        references,
+        resolvers,
+      });
     default:
       return assertNever(trigger);
   }

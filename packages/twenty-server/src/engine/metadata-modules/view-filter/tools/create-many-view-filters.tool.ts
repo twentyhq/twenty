@@ -64,6 +64,7 @@ export class CreateManyViewFiltersTool extends BaseTool<
           subFieldName: filterInput.subFieldName,
         },
         workspaceId,
+        authContext,
       });
 
       results.push({

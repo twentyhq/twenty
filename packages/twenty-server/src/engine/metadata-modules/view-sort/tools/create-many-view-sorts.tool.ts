@@ -62,6 +62,7 @@ export class CreateManyViewSortsTool extends BaseTool<
           direction: sortInput.direction,
         },
         workspaceId,
+        authContext,
       });
 
       results.push({

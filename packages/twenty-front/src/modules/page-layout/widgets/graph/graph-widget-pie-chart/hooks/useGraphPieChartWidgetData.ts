@@ -36,6 +36,7 @@ type UseGraphPieChartWidgetDataResult = {
   formattedToRawLookup: Map<string, RawDimensionValue>;
   colorMode: GraphColorMode;
   showDataLabels: boolean;
+  showCategoryLabels: boolean;
   showCenterMetric: boolean;
 };
 
@@ -116,6 +117,7 @@ export const useGraphPieChartWidgetData = ({
     data: chartData ?? [],
     showLegend: configuration.displayLegend ?? true,
     showDataLabels: configuration.displayDataLabel ?? false,
+    showCategoryLabels: configuration.displayCategoryLabel ?? false,
     showCenterMetric: configuration.showCenterMetric ?? true,
     hasTooManyGroups: queryData?.pieChartData?.hasTooManyGroups ?? false,
     colorMode,

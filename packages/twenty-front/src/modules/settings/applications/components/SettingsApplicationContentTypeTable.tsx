@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -26,7 +27,7 @@ export type SettingsApplicationContentTypeTableRow = {
 type SettingsApplicationContentTypeTableProps = {
   rows: SettingsApplicationContentTypeTableRow[];
   secondaryColumnLabel: string;
-  location: ApplicationContentLocation;
+  location?: ApplicationContentLocation;
 };
 
 export const SettingsApplicationContentTypeTable = ({
@@ -48,7 +49,11 @@ export const SettingsApplicationContentTypeTable = ({
         <TableRow
           key={contentType}
           gridTemplateColumns={CONTENT_TYPE_TABLE_GRID_TEMPLATE_COLUMNS}
-          to={getApplicationContentPath({ location, contentType })}
+          to={
+            isDefined(location)
+              ? getApplicationContentPath({ location, contentType })
+              : undefined
+          }
         >
           <StyledNameTableCell minWidth="0" overflow="hidden">
             <SettingsApplicationContentTypeIcon contentType={contentType} />
@@ -73,7 +78,7 @@ export const SettingsApplicationContentTypeTable = ({
             align="right"
             padding={`0 ${themeCssVariables.spacing[2]} 0 0`}
           >
-            <SettingsApplicationTableRowChevronIcon />
+            {isDefined(location) && <SettingsApplicationTableRowChevronIcon />}
           </TableCell>
         </TableRow>
       ))}

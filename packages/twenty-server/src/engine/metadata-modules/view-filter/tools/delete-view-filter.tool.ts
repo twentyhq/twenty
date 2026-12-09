@@ -46,6 +46,7 @@ export class DeleteViewFilterTool extends BaseTool<
     const filter = await this.viewFilterService.deleteOne({
       deleteViewFilterInput: { id: input.id },
       workspaceId,
+      authContext,
     });
 
     return {
