@@ -1,22 +1,31 @@
 import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { type ThemeColor, MAIN_COLOR_NAMES } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
+const PINNED_OPTION_VALUE = 'pinned-option';
+
 type ThemeColorPickerMenuProps = {
-  selectedColor: ThemeColor;
+  selectedColor?: ThemeColor;
   onSelectColor: (color: ThemeColor) => void;
   colorNames?: readonly ThemeColor[];
+  pinnedOption?: {
+    label: string;
+    startIcon: ReactNode;
+    isSelected: boolean;
+    onSelect: () => void;
+  };
 };
 
 export const ThemeColorPickerMenu = ({
   selectedColor,
   onSelectColor,
   colorNames = MAIN_COLOR_NAMES,
+  pinnedOption,
 }: ThemeColorPickerMenuProps) => {
   const { t } = useLingui();
   const colorLabels = useColorLabels();
@@ -29,6 +38,8 @@ export const ThemeColorPickerMenu = ({
           (colorLabels[colorName] ?? '').toLowerCase().includes(query),
       )
     : colorNames;
+  const shouldShowPinnedOption =
+    isDefined(pinnedOption) && pinnedOption.label.toLowerCase().includes(query);
 
   return (
     <>
@@ -41,8 +52,17 @@ export const ThemeColorPickerMenu = ({
       <Dropdown.Separator />
       <Dropdown.SelectionGroup
         aria-label={t`Colors`}
-        value={selectedColor}
+        value={
+          pinnedOption?.isSelected === true
+            ? PINNED_OPTION_VALUE
+            : (selectedColor ?? null)
+        }
         onValueChange={(selectedColorName) => {
+          if (selectedColorName === PINNED_OPTION_VALUE) {
+            pinnedOption?.onSelect();
+            return;
+          }
+
           const colorName = colorNames.find(
             (colorName) => colorName === selectedColorName,
           );
@@ -52,6 +72,19 @@ export const ThemeColorPickerMenu = ({
           }
         }}
       >
+        {shouldShowPinnedOption && (
+          <Dropdown.Section>
+            <Dropdown.OptionItem
+              value={PINNED_OPTION_VALUE}
+              startIcon={pinnedOption.startIcon}
+            >
+              {pinnedOption.label}
+            </Dropdown.OptionItem>
+          </Dropdown.Section>
+        )}
+        {shouldShowPinnedOption && isNonEmptyArray(filteredColorNames) && (
+          <Dropdown.Separator />
+        )}
         <Dropdown.Section scrollable>
           {filteredColorNames.map((colorName) => (
             <Dropdown.OptionItem
@@ -64,7 +97,7 @@ export const ThemeColorPickerMenu = ({
           ))}
         </Dropdown.Section>
       </Dropdown.SelectionGroup>
-      {!isNonEmptyArray(filteredColorNames) && (
+      {!isNonEmptyArray(filteredColorNames) && !shouldShowPinnedOption && (
         <Dropdown.Empty>{t`No results found`}</Dropdown.Empty>
       )}
     </>
