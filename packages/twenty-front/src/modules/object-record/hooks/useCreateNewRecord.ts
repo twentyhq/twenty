@@ -134,40 +134,46 @@ export const useCreateNewRecord = ({
           isNewRecord: shouldOpenLabelIdentifierInEditMode,
           resetNavigationStack: false,
         });
-      } else if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
+
+        return createdRecord;
+      }
+
+      if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
         openRecordInSidePanel({
           recordId,
           objectNameSingular: objectMetadataItem.nameSingular,
           isNewRecord: shouldOpenLabelIdentifierInEditMode,
         });
-      } else {
-        if (
-          shouldOpenLabelIdentifierInEditMode &&
-          isDefined(labelIdentifierFieldMetadataItem)
-        ) {
-          store.set(newRecordTitleCellToOpenState.atom, {
-            recordId,
-            fieldName: labelIdentifierFieldMetadataItem.name,
-          });
-        }
 
-        closeSidePanelMenu();
+        return createdRecord;
+      }
 
-        openRecordShowPage({
-          objectNameSingular: objectMetadataItem.nameSingular,
+      if (
+        shouldOpenLabelIdentifierInEditMode &&
+        isDefined(labelIdentifierFieldMetadataItem)
+      ) {
+        store.set(newRecordTitleCellToOpenState.atom, {
           recordId,
-          openRecordIn,
-          onDestinationPageInitialization:
-            buildRecordShowParentViewInitialization({
-              store,
-              parentView: buildRecordShowParentViewFromContextStore({
-                store,
-                contextStoreInstanceId,
-                objectMetadataItem,
-              }),
-            }),
+          fieldName: labelIdentifierFieldMetadataItem.name,
         });
       }
+
+      closeSidePanelMenu();
+
+      openRecordShowPage({
+        objectNameSingular: objectMetadataItem.nameSingular,
+        recordId,
+        openRecordIn,
+        onDestinationPageInitialization:
+          buildRecordShowParentViewInitialization({
+            store,
+            parentView: buildRecordShowParentViewFromContextStore({
+              store,
+              contextStoreInstanceId,
+              objectMetadataItem,
+            }),
+          }),
+      });
 
       return createdRecord;
     },
