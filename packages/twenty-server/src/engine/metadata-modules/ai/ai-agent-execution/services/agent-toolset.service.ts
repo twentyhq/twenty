@@ -57,6 +57,12 @@ export type AgentRegistryAccess =
       categories: readonly ToolCategory[];
       isToolOffered: (tool: ToolIndexEntry) => boolean;
     }
+  | {
+      type: 'allowlisted';
+      toolContext: ToolContext;
+      toolCategories: readonly ToolCategory[];
+      toolNames: readonly string[];
+    }
   | { type: 'none' };
 
 export type AgentToolsetInput = {
@@ -246,6 +252,17 @@ export class AgentToolsetService {
           },
         };
       }
+      case 'allowlisted':
+        return {
+          directTools: await this.toolRegistry.getToolsByName(
+            [...registryAccess.toolNames],
+            toolContext,
+            { categories: [...registryAccess.toolCategories] },
+          ),
+          metaTools: {},
+          toolCatalog: [],
+          replacedRecordToolNames: NO_TOOL_NAMES,
+        };
     }
   }
 

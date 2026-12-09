@@ -1,0 +1,11 @@
+import { SettingsFormAiFormType } from 'src/engine/metadata-modules/ai/ai-settings-form/enums/settings-form-ai-form-type.enum';
+import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
+import { VALIDATION_RULE_SETTINGS_FORM_AI_CONFIG } from 'src/engine/metadata-modules/validation-rule/constants/validation-rule-settings-form-ai-config.constant';
+
+export const SETTINGS_FORM_AI_CONFIG_BY_FORM_TYPE: Record<
+  SettingsFormAiFormType,
+  SettingsFormAiConfig
+> = {
+  [SettingsFormAiFormType.VALIDATION_RULE]:
+    VALIDATION_RULE_SETTINGS_FORM_AI_CONFIG,
+};
