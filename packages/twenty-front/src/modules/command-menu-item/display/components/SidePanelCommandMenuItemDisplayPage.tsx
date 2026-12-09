@@ -55,6 +55,7 @@ import {
   IconPlus,
   IconSearch,
   IconSearchOff,
+  IconSettings,
   IconSparkles,
   IconTable,
   type IconComponent,
@@ -74,6 +75,7 @@ const SECTION_ICONS: Record<DisplayedCommandMenuItemSection, IconComponent> = {
   THIS_OBJECT: IconBox,
   WORKSPACE: IconApps,
   GO_TO: IconArrowUpRight,
+  SETTINGS: IconSettings,
   CREATE_RECORD: IconPlus,
   DEVELOPER: IconCommand,
   ASK_AI: IconSparkles,
@@ -189,9 +191,10 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
 
   const settingsSearchEntries = useSettingsSearchCommandMenuEntries({
     search: sidePanelSearch,
-    excludedLinks: getCommandMenuItemNavigationPaths(
-      commandMenuItemsBySection.GO_TO,
-    ),
+    excludedLinks: getCommandMenuItemNavigationPaths([
+      ...commandMenuItemsBySection.GO_TO,
+      ...commandMenuItemsBySection.SETTINGS,
+    ]),
   });
 
   const {
@@ -252,6 +255,8 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
         return t`Workspace`;
       case 'GO_TO':
         return t`Go to`;
+      case 'SETTINGS':
+        return t`Settings`;
       case 'CREATE_RECORD':
         return t`Create record`;
       case 'DEVELOPER':
@@ -293,7 +298,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
       return coreSelectionCommandIds;
     }
 
-    if (section === 'GO_TO') {
+    if (section === 'SETTINGS') {
       return [
         ...getSectionAppActions(section).map((item) => item.id),
         ...settingsSearchEntries.map((entry) => entry.id),
@@ -399,7 +404,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           navigationTargetObjectMetadataId:
             item.navigationTargetObjectMetadataId,
         })),
-        ...(section === 'GO_TO'
+        ...(section === 'SETTINGS'
           ? settingsSearchEntries.map(({ label }) => ({ label }))
           : []),
       ],
@@ -486,7 +491,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           </SelectableListItem>
         );
       })}
-      {section === 'GO_TO' && (
+      {section === 'SETTINGS' && (
         <SettingsSearchCommandMenuItems entries={settingsSearchEntries} />
       )}
     </>
