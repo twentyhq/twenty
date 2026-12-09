@@ -27,6 +27,7 @@ import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/to
 import { getModelInputFile } from 'src/engine/core-modules/tool/utils/get-model-input-file.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
+import { MCP_MAX_IMAGE_SIZE_BYTES } from 'src/engine/api/mcp/constants/mcp-max-image-size-bytes.constant';
 import {
   McpException,
   McpExceptionCode,
@@ -34,9 +35,6 @@ import {
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 
 const VIEW_ONLY_TOOL_RESULT_TEXT = 'Result delivered to the view';
-
-// Anthropic rejects images above 5MB
-const MCP_MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 @Injectable()
 export class McpToolExecutorService {
