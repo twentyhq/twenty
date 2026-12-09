@@ -15654,6 +15654,27 @@
     ]
   },
   {
+    "name": "ApprovalCardPagerProvider",
+    "entryPoint": "twenty-ui/components/feedback",
+    "slug": "components/feedback/approval-card-pager-provider",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "defaultValue": null,
+        "description": "Content whose ApprovalCard instances show the pager."
+      },
+      {
+        "name": "pager",
+        "type": "ApprovalCardPager | null",
+        "required": true,
+        "defaultValue": null,
+        "description": "Position and navigation of the request shown, drawn as a CountPager before the actions of every ApprovalCard inside. The caller formats `positionText` and supplies `previousLabel`, `nextLabel` and the `aria-label` naming the group. `tooltip` is optional text shown when hovering the pager. Pass null for no pager."
+      }
+    ]
+  },
+  {
     "name": "Callout",
     "entryPoint": "twenty-ui/components/feedback",
     "slug": "components/feedback/callout",

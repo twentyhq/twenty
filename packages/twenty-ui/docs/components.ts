@@ -26,6 +26,7 @@ import { COMMAND_BLOCK_PROP_DESCRIPTIONS } from './commandBlockPropDescriptions'
 import { JSON_TREE_PROP_DESCRIPTIONS } from './jsonTreePropDescriptions';
 import { STACK_ICON_PROP_DESCRIPTIONS } from './stackIconPropDescriptions';
 import { TINTED_ICON_TILE_PROP_DESCRIPTIONS } from './tintedIconTilePropDescriptions';
+import { APPROVAL_CARD_PAGER_PROVIDER_PROP_DESCRIPTIONS } from './approvalCardPagerProviderPropDescriptions';
 import { APPROVAL_CARD_PROP_DESCRIPTIONS } from './approvalCardPropDescriptions';
 import { CALLOUT_PROP_DESCRIPTIONS } from './calloutPropDescriptions';
 import { INLINE_BANNER_PROP_DESCRIPTIONS } from './inlineBannerPropDescriptions';
@@ -1126,6 +1127,13 @@ export const DOCUMENTED_COMPONENTS = [
     propDefaults: {
       contentVariant: 'boxed',
     },
+  },
+  {
+    name: 'ApprovalCardPagerProvider',
+    source: 'components/feedback/ApprovalCard/ApprovalCardPagerProvider.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/approval-card-pager-provider',
+    propDescriptions: APPROVAL_CARD_PAGER_PROVIDER_PROP_DESCRIPTIONS,
   },
   {
     name: 'Callout',

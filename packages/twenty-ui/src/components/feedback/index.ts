@@ -8,7 +8,10 @@
  */
 
 export { ApprovalCard } from './ApprovalCard/ApprovalCard';
+export { ApprovalCardPagerProvider } from './ApprovalCard/ApprovalCardPagerProvider';
 export type { ApprovalCardContentVariant } from './ApprovalCard/types/ApprovalCardContentVariant';
+export type { ApprovalCardPager } from './ApprovalCard/types/ApprovalCardPager';
+export type { ApprovalCardPagerProviderProps } from './ApprovalCard/types/ApprovalCardPagerProviderProps';
 export type { ApprovalCardProps } from './ApprovalCard/types/ApprovalCardProps';
 export { Callout } from './Callout/Callout';
 export type { CalloutActionProps } from './Callout/types/CalloutActionProps';
