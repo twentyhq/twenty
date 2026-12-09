@@ -77,6 +77,7 @@ describe('useNavigateToInstalledApplication', () => {
       result.current.navigateToInstalledApplication(APPLICATION_ID),
     );
 
+    expect(mockNavigateSettings).toHaveBeenCalledTimes(1);
     expect(mockNavigateSettings).toHaveBeenCalledWith(
       SettingsPath.AppPreferencesApp,
       { applicationId: APPLICATION_ID },
@@ -92,6 +93,7 @@ describe('useNavigateToInstalledApplication', () => {
       result.current.navigateToInstalledApplication(APPLICATION_ID),
     );
 
+    expect(mockNavigateSettings).toHaveBeenCalledTimes(1);
     expect(mockNavigateSettings).toHaveBeenCalledWith(
       SettingsPath.ApplicationDetail,
       { applicationId: APPLICATION_ID },
@@ -110,6 +112,7 @@ describe('useNavigateToInstalledApplication', () => {
       result.current.navigateToInstalledApplication(APPLICATION_ID),
     );
 
+    expect(mockNavigateSettings).toHaveBeenCalledTimes(1);
     expect(mockNavigateSettings).toHaveBeenCalledWith(
       SettingsPath.ApplicationDetail,
       { applicationId: APPLICATION_ID },
