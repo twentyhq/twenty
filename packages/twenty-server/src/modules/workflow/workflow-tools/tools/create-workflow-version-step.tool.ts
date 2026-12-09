@@ -107,7 +107,7 @@ export class CreateWorkflowVersionStepTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof createWorkflowVersionStepSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const { workspaceId } = context;

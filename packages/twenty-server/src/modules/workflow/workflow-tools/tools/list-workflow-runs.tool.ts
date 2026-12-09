@@ -61,7 +61,7 @@ export class ListWorkflowRunsTool extends WorkflowBaseTool<
     input: parameters,
     context: toolContext,
   }: ToolExecuteArgs<typeof listWorkflowRunsSchema>): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       return await this.workspaceOrmManager.executeInWorkspaceContext(

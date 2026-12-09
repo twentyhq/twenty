@@ -40,7 +40,7 @@ export class ActivateWorkflowVersionTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof activateWorkflowVersionSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       await this.coreWorkflowLifecycleService.activateCoreWorkflowVersion({

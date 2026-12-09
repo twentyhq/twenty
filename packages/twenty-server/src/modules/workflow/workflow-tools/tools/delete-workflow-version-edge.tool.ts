@@ -46,7 +46,7 @@ export class DeleteWorkflowVersionEdgeTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof deleteWorkflowVersionEdgeSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const stepChanges =

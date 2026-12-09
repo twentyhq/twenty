@@ -142,7 +142,7 @@ export class CreateCompleteWorkflowTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof createCompleteWorkflowSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     const creation = await createWorkflowOrBuildFailure({
       deps: {

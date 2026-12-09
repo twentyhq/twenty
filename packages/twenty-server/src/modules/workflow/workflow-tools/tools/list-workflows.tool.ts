@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import {
@@ -64,7 +65,7 @@ export class ListWorkflowsTool extends WorkflowBaseTool<
     input: parameters,
     context: toolContext,
   }: ToolExecuteArgs<typeof listWorkflowsSchema>): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const { edges, pageInfo, totalCount } =
@@ -75,7 +76,7 @@ export class ListWorkflowsTool extends WorkflowBaseTool<
           after: parameters.after,
           orderBy: CoreWorkflowOrderByField.UPDATED_AT,
           orderByDirection: CoreWorkflowOrderByDirection.DESC,
-          filter: parameters.status
+          filter: isDefined(parameters.status)
             ? {
                 logicalOperator: CoreWorkflowFilterLogicalOperator.AND,
                 rules: [

@@ -22,11 +22,14 @@ export abstract class WorkflowBaseTool<
     );
   }
 
-  protected toWorkflowToolContext({
+  protected toWorkflowToolContextOrThrow({
     workspaceId,
     userWorkspaceId,
     authContext,
-  }: ToolContext): WorkflowToolContext {
+  }: Pick<
+    ToolContext,
+    'workspaceId' | 'userWorkspaceId' | 'authContext'
+  >): WorkflowToolContext {
     if (!isDefined(authContext)) {
       throw new Error('Workflow tools require an authenticated caller');
     }

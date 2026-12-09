@@ -49,7 +49,7 @@ export class GetWorkflowRunTool extends WorkflowBaseTool<
     input: parameters,
     context: toolContext,
   }: ToolExecuteArgs<typeof getWorkflowRunSchema>): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       return await this.workspaceOrmManager.executeInWorkspaceContext(

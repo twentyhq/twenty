@@ -47,7 +47,7 @@ export class GetWorkflowCurrentVersionTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof getWorkflowCurrentVersionSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const { workspaceId } = context;

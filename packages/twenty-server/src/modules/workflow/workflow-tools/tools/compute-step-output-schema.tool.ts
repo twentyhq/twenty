@@ -53,7 +53,7 @@ export class ComputeStepOutputSchemaTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof computeStepOutputSchemaSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const coreWorkflowVersion =

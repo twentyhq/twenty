@@ -40,7 +40,7 @@ export class DeactivateWorkflowVersionTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof deactivateWorkflowVersionSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       await this.coreWorkflowLifecycleService.deactivateCoreWorkflowVersion({

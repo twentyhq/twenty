@@ -41,7 +41,7 @@ export class CreateDraftFromWorkflowVersionTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof createDraftFromWorkflowVersionSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const coreWorkflowVersion =

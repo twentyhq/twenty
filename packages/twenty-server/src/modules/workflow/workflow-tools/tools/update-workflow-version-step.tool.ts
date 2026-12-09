@@ -47,7 +47,7 @@ export class UpdateWorkflowVersionStepTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof updateWorkflowVersionStepSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const step = parameters.step as WorkflowAction;

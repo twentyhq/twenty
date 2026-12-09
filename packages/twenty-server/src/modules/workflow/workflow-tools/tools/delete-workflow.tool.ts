@@ -41,7 +41,7 @@ export class DeleteWorkflowTool extends WorkflowBaseTool<
     input: parameters,
     context: toolContext,
   }: ToolExecuteArgs<typeof deleteWorkflowSchema>): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const { coreWorkflowId } = parameters;

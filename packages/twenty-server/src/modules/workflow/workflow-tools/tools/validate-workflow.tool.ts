@@ -40,7 +40,7 @@ export class ValidateWorkflowTool extends WorkflowBaseTool<
     input: parameters,
     context: toolContext,
   }: ToolExecuteArgs<typeof validateWorkflowSchema>): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       await this.coreWorkflowLifecycleService.validateCoreWorkflowVersion({

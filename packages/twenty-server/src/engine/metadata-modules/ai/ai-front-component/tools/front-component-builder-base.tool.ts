@@ -7,14 +7,13 @@ import { type ToolInputSchema } from 'src/engine/core-modules/tool-provider/type
 export abstract class FrontComponentBuilderBaseTool<
   TInputSchema extends ToolInputSchema = ToolInputSchema,
 > extends BaseTool<TInputSchema> {
-  // Drafts belong to a workspace member
-  isAvailableToCaller(context: ToolContext): boolean {
+  isAvailableToCaller(context: Pick<ToolContext, 'userWorkspaceId'>): boolean {
     return isDefined(context.userWorkspaceId);
   }
 
   protected getUserWorkspaceIdOrThrow({
     userWorkspaceId,
-  }: ToolContext): string {
+  }: Pick<ToolContext, 'userWorkspaceId'>): string {
     if (!isDefined(userWorkspaceId)) {
       throw new Error('Frontend component tools require a workspace member');
     }

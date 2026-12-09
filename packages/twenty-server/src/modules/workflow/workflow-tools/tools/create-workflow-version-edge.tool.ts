@@ -46,7 +46,7 @@ export class CreateWorkflowVersionEdgeTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof createWorkflowVersionEdgeSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     try {
       const stepChanges =

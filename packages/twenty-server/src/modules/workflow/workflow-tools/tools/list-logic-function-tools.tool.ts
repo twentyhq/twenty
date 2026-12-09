@@ -37,7 +37,7 @@ export class ListLogicFunctionToolsTool extends WorkflowBaseTool<
   }: ToolExecuteArgs<
     typeof listLogicFunctionToolsSchema
   >): Promise<ToolOutput> {
-    const context = this.toWorkflowToolContext(toolContext);
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
 
     const { flatLogicFunctionMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -50,21 +50,23 @@ export class ListLogicFunctionToolsTool extends WorkflowBaseTool<
     const workflowActionFunctions = Object.values(
       flatLogicFunctionMaps.byUniversalIdentifier,
     ).filter(
-      (fn): fn is FlatLogicFunction =>
-        isDefined(fn) &&
-        isDefined(fn.workflowActionTriggerSettings) &&
-        fn.deletedAt === null,
+      (logicFunction): logicFunction is FlatLogicFunction =>
+        isDefined(logicFunction) &&
+        isDefined(logicFunction.workflowActionTriggerSettings) &&
+        logicFunction.deletedAt === null,
     );
 
     return {
       success: true,
       message: `Found ${workflowActionFunctions.length} logic functions`,
       result: {
-        logicFunctions: workflowActionFunctions.map((fn) => ({
-          id: fn.id,
-          name: fn.name,
-          displayName: fn.workflowActionTriggerSettings?.label ?? fn.name,
-          description: fn.description,
+        logicFunctions: workflowActionFunctions.map((logicFunction) => ({
+          id: logicFunction.id,
+          name: logicFunction.name,
+          displayName:
+            logicFunction.workflowActionTriggerSettings?.label ??
+            logicFunction.name,
+          description: logicFunction.description,
         })),
       },
     };
