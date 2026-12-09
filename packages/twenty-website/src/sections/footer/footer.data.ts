@@ -107,7 +107,7 @@ export const FOOTER: {
         {
           kind: 'link',
           label: msg`Get started`,
-          href: SITE_URLS.appWelcome,
+          href: SITE_URLS.appSignUp,
           variant: 'outlined',
         },
       ],

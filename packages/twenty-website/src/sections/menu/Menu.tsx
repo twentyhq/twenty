@@ -156,13 +156,13 @@ export function Menu({ communityStats, scheme = 'light' }: MenuProps) {
                 variant="outlined"
               />
               <Button
-                href={MENU.appUrl}
+                href={MENU.signUpUrl}
                 label={i18n._(msg`Get started`)}
                 size="small"
               />
             </DesktopActions>
             <MobileActions>
-              <Button href={MENU.appUrl} label={i18n._(msg`Get started`)} />
+              <Button href={MENU.signUpUrl} label={i18n._(msg`Get started`)} />
               <IconButton
                 ariaLabel={
                   isDrawerOpen

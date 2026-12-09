@@ -1,5 +1,6 @@
 // Sections and data files never inline external URLs.
 export const SITE_URLS: Record<
+  | 'appSignUp'
   | 'appWelcome'
   | 'calBooking'
   | 'discord'
@@ -17,6 +18,7 @@ export const SITE_URLS: Record<
   | 'x',
   string
 > = {
+  appSignUp: 'https://app.twenty.com/welcome?action=create-new-workspace',
   appWelcome: 'https://app.twenty.com/welcome',
   calBooking: 'https://cal.com/forms/f7841033-0a20-4958-8c92-4e34ec128a81',
   discord: 'https://discord.gg/cx5n4Jzs57',

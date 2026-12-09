@@ -14,7 +14,7 @@ export function ProductSignoff() {
       heading={i18n._(msg`Start moving *faster today.*`)}
       scheme="light"
     >
-      <Button href={SITE_URLS.appWelcome} label={i18n._(msg`Get started`)} />
+      <Button href={SITE_URLS.appSignUp} label={i18n._(msg`Get started`)} />
       <TalkToUsButton label={msg`Talk to us`} variant="outlined" />
     </Signoff>
   );

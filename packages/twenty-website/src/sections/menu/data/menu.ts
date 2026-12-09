@@ -23,10 +23,12 @@ const PREVIEW_DRAWING_SCALE = 1.15;
 
 export const MENU: {
   appUrl: string;
+  signUpUrl: string;
   navItems: readonly MenuNavItem[];
   socialLinks: readonly MenuSocialLink[];
 } = {
   appUrl: SITE_URLS.appWelcome,
+  signUpUrl: SITE_URLS.appSignUp,
   navItems: [
     { href: '/product', label: msg`Product` },
     {

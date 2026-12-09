@@ -99,10 +99,7 @@ export function HomeHero() {
           </BodyMeasure>
         </HeadingPair>
         <CtaRow>
-          <Button
-            href={SITE_URLS.appWelcome}
-            label={i18n._(msg`Get started`)}
-          />
+          <Button href={SITE_URLS.appSignUp} label={i18n._(msg`Get started`)} />
           <TalkToUsButton label={msg`Talk to us`} variant="outlined" />
         </CtaRow>
       </IntroStack>
