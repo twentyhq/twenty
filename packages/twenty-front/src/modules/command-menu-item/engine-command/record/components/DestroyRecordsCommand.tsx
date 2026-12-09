@@ -15,6 +15,7 @@ import {
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { isMatchingPathname } from '~/utils/isMatchingPathname';
 import { useLingui } from '@lingui/react/macro';
 import { useContext } from 'react';
 
@@ -99,6 +100,15 @@ export const DestroyRecordsCommand = () => {
     if (!isDefined(pane) || !pane.isInSplitView) {
       navigateApp(AppPath.RecordIndexPage, recordIndexPathParams);
 
+      return;
+    }
+
+    const paneLocation = pane.getLocation();
+    const isDestroyedRecordPage =
+      isDefined(paneLocation) &&
+      isMatchingPathname(paneLocation.pathname, AppPath.RecordShowPage);
+
+    if (!isDestroyedRecordPage) {
       return;
     }
 
