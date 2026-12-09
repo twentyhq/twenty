@@ -2,13 +2,13 @@ import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
-import { LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-attachment-deadline-margin-milliseconds.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_RECIPIENT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-recipient-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
-import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
+import { getLinkedinActionRecipientOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-or-throw.util';
+import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
 import { sendLinkedinMessageToProfileOrThrow } from 'src/logic-functions/utils/send-linkedin-message-to-profile-or-throw.util';
 
 type LinkedinSendMessageActionInput = {
@@ -25,32 +25,26 @@ export const linkedinSendMessageActionHandler = async (
   }: LinkedinSendMessageActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<{ chatId: string; messageId: string }> => {
-  const deadlineAtMs =
-    Date.now() +
-    LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS * 1000 -
-    LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS;
+  const deadlineAtMs = getLinkedinSendDeadlineAtMs();
 
   if (!isString(messageText) || !isNonEmptyString(messageText.trim())) {
     throw new Error('messageText is required.');
   }
 
-  const recipientProfileIdentifier =
-    getLinkedinActionRecipientIdentifier(recipientProfileUrl);
-
-  if (!isNonEmptyString(recipientProfileIdentifier)) {
-    throw new Error(
-      `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
-    );
-  }
-
-  const actionSender = await findLinkedinActionSenderOrThrow({
+  const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
     context,
   });
 
+  const { providerId } = await getLinkedinActionRecipientOrThrow({
+    recipientProfileUrl,
+    unipileAccountId,
+    deadlineAtMs,
+  });
+
   return sendLinkedinMessageToProfileOrThrow({
-    ...actionSender,
-    profileIdentifier: recipientProfileIdentifier,
+    unipileAccountId,
+    providerId,
     text: messageText,
     deadlineAtMs,
   });

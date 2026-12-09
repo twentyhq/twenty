@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<typeof LogicFunctionRuntime>()),
+  kv: { get: vi.fn(), set: vi.fn() },
   listConnections: mocks.listConnections,
 }));
 

@@ -7,6 +7,8 @@ import {
 } from 'src/constants/universal-identifiers';
 
 const mocks = vi.hoisted(() => ({
+  kvGet: vi.fn(),
+  kvSet: vi.fn(),
   listConnections: vi.fn(),
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
   getUnipileUser: vi.fn(),
@@ -17,6 +19,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<typeof LogicFunctionRuntime>()),
+  kv: { get: mocks.kvGet, set: mocks.kvSet },
   listConnections: mocks.listConnections,
 }));
 
@@ -171,7 +174,28 @@ describe.each([
         CONTEXT,
       ),
     ).rejects.toThrow('is not a LinkedIn profile URL.');
-    expect(mocks.listConnections).not.toHaveBeenCalled();
+    expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+  });
+
+  it('looks a recipient up once, then reuses its provider id', async () => {
+    await runAction(INPUT, CONTEXT);
+
+    expect(mocks.kvSet).toHaveBeenCalledExactlyOnceWith(
+      'linkedin-provider-id:Grace-Hopper',
+      'ACoGRACE',
+    );
+
+    mocks.kvGet.mockResolvedValue('ACoGRACE');
+    mocks.consumeLinkedinProfileLookupOrThrow.mockClear();
+    mocks.getUnipileUser.mockClear();
+
+    await runAction(INPUT, CONTEXT);
+
+    expect(mocks.kvGet).toHaveBeenLastCalledWith(
+      'linkedin-provider-id:Grace-Hopper',
+    );
+    expect(mocks.consumeLinkedinProfileLookupOrThrow).not.toHaveBeenCalled();
+    expect(mocks.getUnipileUser).not.toHaveBeenCalled();
   });
 
   it('does not send after the profile lookup budget is exhausted', async () => {
@@ -309,7 +333,7 @@ describe.each([
         .properties?.connectedAccountId,
     ).toEqual({
       type: 'string',
-      label: 'Send from',
+      label: 'Send from (manual runs only)',
       optionsLogicFunctionUniversalIdentifier:
         LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
     });

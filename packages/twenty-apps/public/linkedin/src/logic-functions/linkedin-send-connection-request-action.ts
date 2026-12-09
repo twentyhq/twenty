@@ -2,16 +2,13 @@ import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
-import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
-import { LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-attachment-deadline-margin-milliseconds.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEND_CONNECTION_REQUEST_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
-import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
+import { getLinkedinActionRecipientOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-or-throw.util';
+import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
 import { createUnipileRelationRequest } from 'src/unipile/utils/create-unipile-relation-request.util';
-import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
 type LinkedinSendConnectionRequestActionInput = {
   connectedAccountId?: unknown;
@@ -27,40 +24,23 @@ export const linkedinSendConnectionRequestActionHandler = async (
   }: LinkedinSendConnectionRequestActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<{ invitationId: string }> => {
-  const deadlineAtMs =
-    Date.now() +
-    LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS * 1000 -
-    LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS;
-
-  const recipientProfileIdentifier =
-    getLinkedinActionRecipientIdentifier(recipientProfileUrl);
-
-  if (!isNonEmptyString(recipientProfileIdentifier)) {
-    throw new Error(
-      `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
-    );
-  }
+  const deadlineAtMs = getLinkedinSendDeadlineAtMs();
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
     context,
   });
 
-  await consumeLinkedinProfileLookupOrThrow({
+  const { providerId } = await getLinkedinActionRecipientOrThrow({
+    recipientProfileUrl,
     unipileAccountId,
-    dailyLimit: LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT,
-  });
-
-  const recipient = await getUnipileUser({
-    accountId: unipileAccountId,
-    userId: recipientProfileIdentifier,
     deadlineAtMs,
   });
 
   const trimmedNote = isString(note) ? note.trim() : undefined;
   const invitationId = await createUnipileRelationRequest({
     accountId: unipileAccountId,
-    userId: recipient.id,
+    userId: providerId,
     message: isNonEmptyString(trimmedNote) ? trimmedNote : undefined,
   });
 

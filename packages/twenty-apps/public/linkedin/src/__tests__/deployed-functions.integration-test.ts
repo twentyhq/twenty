@@ -30,7 +30,7 @@ describe('LinkedIn app deployed functions', () => {
       expect(execution.status).toBe('ERROR');
       expect(execution.error).toMatchObject({
         errorMessage:
-          'This LinkedIn account is unavailable to the member running the workflow. Personal accounts require a run as their owner.',
+          'This LinkedIn account is unavailable to this run. A personal account only works in a workflow launched manually by its owner, not from a record, schedule or webhook trigger.',
       });
     },
   );
