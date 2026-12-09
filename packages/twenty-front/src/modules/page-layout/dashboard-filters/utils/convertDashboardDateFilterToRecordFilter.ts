@@ -1,5 +1,9 @@
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { instantFilterValueSchema, isDefined } from 'twenty-shared/utils';
+import {
+  instantFilterValueSchema,
+  isDefined,
+  isRecordFilterValueValid,
+} from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const convertDashboardDateFilterToRecordFilter = ({
@@ -12,7 +16,11 @@ export const convertDashboardDateFilterToRecordFilter = ({
   | undefined => {
   const [binding] = bindings;
 
-  if (!isDefined(binding) || !isDefined(defaultValue)) {
+  if (
+    !isDefined(binding) ||
+    !isDefined(defaultValue) ||
+    !isRecordFilterValueValid(defaultValue)
+  ) {
     return undefined;
   }
 

@@ -15,21 +15,16 @@ export const getDashboardDateFilterValueForOperand = ({
   timeZone,
 }: {
   operand: ViewFilterOperand;
-  value: string | undefined;
+  value: string;
   timeZone: string;
 }): PageLayoutFilterDefaultValue => {
-  if (!isRecordFilterOperandExpectingValue(operand)) {
-    return { operand, value: '' };
-  }
-
-  const instant = instantFilterValueSchema.safeParse(value);
-
-  if (
-    instant.success &&
+  const isInstantBoundary =
     (operand === ViewFilterOperand.IS_AFTER ||
-      operand === ViewFilterOperand.IS_BEFORE)
-  ) {
-    return { operand, value: instant.data.toString() };
+      operand === ViewFilterOperand.IS_BEFORE) &&
+    instantFilterValueSchema.safeParse(value).success;
+
+  if (!isRecordFilterOperandExpectingValue(operand) || isInstantBoundary) {
+    return { operand, value };
   }
 
   const dateRange = getDateRangeFilterValueFromDateFilterValue({
