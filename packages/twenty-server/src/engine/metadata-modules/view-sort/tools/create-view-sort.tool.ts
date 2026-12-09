@@ -8,13 +8,13 @@ import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/
 import { createViewSortInputSchema } from 'src/engine/metadata-modules/view-sort/tools/schemas/create-view-sort-input.schema';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_SORT_ACCESS_POLICY } from 'src/engine/metadata-modules/view-sort/constants/view-sort-access-policy.constant';
+import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
 @DefineTool({
   name: 'create_view_sort',
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_SORT_ACCESS_POLICY,
-  description:
-    'Add a sort to a view. Use get_field_metadata to get fieldMetadataId values.',
+  description: 'Add a sort to a view. Reference the field by name.',
 })
 export class CreateViewSortTool extends BaseTool<
   typeof createViewSortInputSchema
@@ -24,6 +24,7 @@ export class CreateViewSortTool extends BaseTool<
   constructor(
     private readonly viewSortService: ViewSortService,
     private readonly viewAccessService: ViewAccessService,
+    private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
     super();
   }
@@ -32,15 +33,21 @@ export class CreateViewSortTool extends BaseTool<
     input,
     context: { workspaceId, userWorkspaceId, authContext },
   }: ToolExecuteArgs<typeof createViewSortInputSchema>): Promise<ToolOutput> {
-    await this.viewAccessService.findModifiableViewOrThrow({
+    const view = await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.viewId,
       accessContext: { workspaceId, userWorkspaceId, authContext },
     });
+    const fieldMetadataId =
+      await this.viewToolIdentifierService.getFieldMetadataIdOrThrow({
+        workspaceId,
+        objectMetadataId: view.objectMetadataId,
+        reference: input,
+      });
 
     const sort = await this.viewSortService.createOne({
       createViewSortInput: {
         viewId: input.viewId,
-        fieldMetadataId: input.fieldMetadataId,
+        fieldMetadataId,
         direction: input.direction,
       },
       workspaceId,

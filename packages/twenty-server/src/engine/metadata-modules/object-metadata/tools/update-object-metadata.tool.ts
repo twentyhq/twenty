@@ -9,6 +9,8 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { OBJECT_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/object-metadata/constants/object-metadata-write-access-policy.constant';
 import { ObjectMetadataService } from 'src/engine/metadata-modules/object-metadata/object-metadata.service';
 import { updateObjectMetadataInputSchema } from 'src/engine/metadata-modules/object-metadata/tools/schemas/update-object-metadata-input.schema';
+import { resolveUpdateObjectIdentifierFieldReferences } from 'src/engine/metadata-modules/object-metadata/tools/utils/resolve-update-object-identifier-field-references.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @DefineTool({
   name: 'update_object_metadata',
@@ -16,14 +18,18 @@ import { updateObjectMetadataInputSchema } from 'src/engine/metadata-modules/obj
   category: ToolCategory.METADATA,
   accessPolicy: OBJECT_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
-  description: 'Update an object. Provide object ID and properties to change.',
+  description:
+    'Update an object. Provide its id and the properties to change. Set the record title field with labelIdentifierFieldName.',
 })
 export class UpdateObjectMetadataTool extends BaseTool<
   typeof updateObjectMetadataInputSchema
 > {
   readonly inputSchema = updateObjectMetadataInputSchema;
 
-  constructor(private readonly objectMetadataService: ObjectMetadataService) {
+  constructor(
+    private readonly objectMetadataService: ObjectMetadataService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+  ) {
     super();
   }
 
@@ -33,7 +39,17 @@ export class UpdateObjectMetadataTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof updateObjectMetadataInputSchema
   >): Promise<ToolOutput> {
-    const { id, icon, ...update } = input;
+    const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMapsOrm',
+      ]);
+    const { id, icon, ...update } =
+      resolveUpdateObjectIdentifierFieldReferences(
+        input,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMapsOrm,
+      );
     const normalizedIcon = normalizeIconName(icon);
 
     const flatObjectMetadata = await this.objectMetadataService.updateOneObject(

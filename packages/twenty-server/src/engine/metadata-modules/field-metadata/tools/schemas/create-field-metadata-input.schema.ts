@@ -11,7 +11,17 @@ import {
 
 const relationCreationPayloadSchema = z.object({
   type: z.nativeEnum(RelationType).describe(RELATION_TYPE_DESCRIPTION),
-  targetObjectMetadataId: z.string().uuid().describe('Target object ID'),
+  targetObjectName: z
+    .string()
+    .optional()
+    .describe(
+      'Object the relation points to, singular or plural (e.g. "company")',
+    ),
+  targetObjectMetadataId: z
+    .string()
+    .uuid()
+    .optional()
+    .describe('Id of the target object, instead of targetObjectName'),
   targetFieldLabel: z
     .string()
     .describe(
@@ -26,7 +36,17 @@ const relationCreationPayloadSchema = z.object({
 });
 
 export const createFieldMetadataInputSchema = z.object({
-  objectMetadataId: z.string().uuid().describe('Target object ID'),
+  objectName: z
+    .string()
+    .optional()
+    .describe(
+      'Object to add the field to, singular or plural (e.g. "company")',
+    ),
+  objectMetadataId: z
+    .string()
+    .uuid()
+    .optional()
+    .describe('Id of the object, instead of objectName'),
   type: z.nativeEnum(FieldMetadataType).describe('Field type'),
   name: z.string().describe('Field name (camelCase)'),
   label: z.string().describe('Display label'),

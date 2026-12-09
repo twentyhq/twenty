@@ -13,16 +13,26 @@ export const updateObjectMetadataInputSchema = z.object({
     .describe('Tabler icon name (e.g. IconBuildingSkyscraper)'),
   shortcut: z.string().optional().describe('Keyboard shortcut'),
   isActive: z.boolean().optional().describe('Active state'),
+  labelIdentifierFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Name of the field shown as the record title, e.g. "name". Must be a field of this object.',
+    ),
   labelIdentifierFieldMetadataId: z
-    .string()
     .uuid()
     .optional()
-    .describe('Label identifier field ID'),
+    .describe('Alternative to labelIdentifierFieldName: the field id.'),
+  imageIdentifierFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Name of the field shown as the record avatar. Must be a field of this object.',
+    ),
   imageIdentifierFieldMetadataId: z
-    .string()
     .uuid()
     .optional()
-    .describe('Image identifier field ID'),
+    .describe('Alternative to imageIdentifierFieldName: the field id.'),
   isLabelSyncedWithName: z
     .boolean()
     .optional()

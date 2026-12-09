@@ -8,6 +8,7 @@ import {
 import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getObjectMetadataIdByName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-object-metadata-id-by-name.util';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
@@ -171,6 +172,129 @@ export class ViewToolIdentifierService {
     }
 
     return fieldMetadata.id;
+  }
+
+  async resolveRelationTargetFieldMetadataIdOrThrow({
+    workspaceId,
+    relationFieldMetadataId,
+    fieldName,
+  }: {
+    workspaceId: string;
+    relationFieldMetadataId: string;
+    fieldName: string;
+  }): Promise<string> {
+    const { flatFieldMetadataMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatFieldMetadataMaps'],
+        },
+      );
+
+    const relationTargetObjectMetadataId = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: relationFieldMetadataId,
+      flatEntityMaps: flatFieldMetadataMaps,
+    })?.relationTargetObjectMetadataId;
+
+    if (!isDefined(relationTargetObjectMetadataId)) {
+      throw new ViewException(
+        'relationTargetFieldName needs a relation field.',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    return this.resolveFieldMetadataIdOrThrow({
+      workspaceId,
+      objectMetadataId: relationTargetObjectMetadataId,
+      fieldName,
+    });
+  }
+
+  async resolveViewFieldReferencesOrThrow({
+    workspaceId,
+    objectMetadataId,
+    viewField,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    viewField: FieldReference & {
+      relationTargetFieldName?: string;
+      relationTargetFieldMetadataId?: string;
+    };
+  }): Promise<{
+    fieldMetadataId: string;
+    relationTargetFieldMetadataId?: string;
+  }> {
+    const fieldMetadataId = await this.getFieldMetadataIdOrThrow({
+      workspaceId,
+      objectMetadataId,
+      reference: viewField,
+    });
+
+    if (
+      isDefined(viewField.relationTargetFieldMetadataId) ||
+      !isDefined(viewField.relationTargetFieldName)
+    ) {
+      return {
+        fieldMetadataId,
+        relationTargetFieldMetadataId: viewField.relationTargetFieldMetadataId,
+      };
+    }
+
+    return {
+      fieldMetadataId,
+      relationTargetFieldMetadataId:
+        await this.resolveRelationTargetFieldMetadataIdOrThrow({
+          workspaceId,
+          relationFieldMetadataId: fieldMetadataId,
+          fieldName: viewField.relationTargetFieldName,
+        }),
+    };
+  }
+
+  async resolveUpdatedRelationTargetFieldMetadataIdOrThrow({
+    workspaceId,
+    viewFieldId,
+    relationTargetFieldName,
+    relationTargetFieldMetadataId,
+  }: {
+    workspaceId: string;
+    viewFieldId: string;
+    relationTargetFieldName?: string;
+    relationTargetFieldMetadataId?: string | null;
+  }): Promise<string | null | undefined> {
+    if (
+      relationTargetFieldMetadataId !== undefined ||
+      !isDefined(relationTargetFieldName)
+    ) {
+      return relationTargetFieldMetadataId;
+    }
+
+    const { flatViewFieldMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatViewFieldMaps'],
+        },
+      );
+
+    const viewField = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: viewFieldId,
+      flatEntityMaps: flatViewFieldMaps,
+    });
+
+    if (!isDefined(viewField)) {
+      throw new ViewException(
+        `View field ${viewFieldId} not found`,
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    return this.resolveRelationTargetFieldMetadataIdOrThrow({
+      workspaceId,
+      relationFieldMetadataId: viewField.fieldMetadataId,
+      fieldName: relationTargetFieldName,
+    });
   }
 
   async getFieldMetadataIdOrThrow({

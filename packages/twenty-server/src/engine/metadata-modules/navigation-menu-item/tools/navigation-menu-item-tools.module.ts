@@ -5,9 +5,10 @@ import { CreateNavigationMenuItemTool } from 'src/engine/metadata-modules/naviga
 import { DeleteNavigationMenuItemTool } from 'src/engine/metadata-modules/navigation-menu-item/tools/delete-navigation-menu-item.tool';
 import { ListNavigationMenuItemsTool } from 'src/engine/metadata-modules/navigation-menu-item/tools/list-navigation-menu-items.tool';
 import { UpdateNavigationMenuItemTool } from 'src/engine/metadata-modules/navigation-menu-item/tools/update-navigation-menu-item.tool';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
-  imports: [NavigationMenuItemModule],
+  imports: [NavigationMenuItemModule, WorkspaceCacheModule],
   providers: [
     ListNavigationMenuItemsTool,
     CreateNavigationMenuItemTool,

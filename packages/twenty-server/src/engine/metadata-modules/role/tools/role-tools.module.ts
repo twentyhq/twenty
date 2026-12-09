@@ -13,6 +13,7 @@ import { UpsertRowLevelPermissionRulesTool } from 'src/engine/metadata-modules/r
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/role-assignment.module';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/rol
     RowLevelPermissionModule,
     ApplicationModule,
     PermissionsModule,
+    WorkspaceCacheModule,
   ],
   providers: [
     ListRolesTool,

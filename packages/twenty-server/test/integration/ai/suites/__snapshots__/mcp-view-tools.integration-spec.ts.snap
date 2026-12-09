@@ -529,7 +529,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
     "name": "delete_view",
   },
   {
-    "description": "Add a new column to a view. View fields define which columns are shown in table or kanban views. First call get_field_metadata to find the fieldMetadataId of the column to add, and list_views to find the target viewId.",
+    "description": "Add a column to a view, by field name (e.g. "amount"). Use list_views to find the viewId.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -552,8 +552,12 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
           "type": "string",
         },
         "fieldMetadataId": {
-          "description": "The ID of the field metadata to add. Use get_field_metadata to find available fields.",
+          "description": "ID of the field to show, instead of fieldName.",
           "format": "uuid",
+          "type": "string",
+        },
+        "fieldName": {
+          "description": "Field to show (e.g. "name"). get_field_metadata lists the fields of the view's object.",
           "type": "string",
         },
         "isCanonical": {
@@ -757,8 +761,12 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
           "type": "object",
         },
         "relationTargetFieldMetadataId": {
-          "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Must be a non-relation field of the related object.",
+          "description": "ID of the related field, instead of relationTargetFieldName.",
           "format": "uuid",
+          "type": "string",
+        },
+        "relationTargetFieldName": {
+          "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Must be a non-relation field of the related object.",
           "type": "string",
         },
         "size": {
@@ -774,7 +782,6 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
       },
       "required": [
         "viewId",
-        "fieldMetadataId",
       ],
       "type": "object",
     },
@@ -1022,7 +1029,11 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
               "type": "null",
             },
           ],
-          "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Null shows the related records again.",
+          "description": "ID of the related field, instead of relationTargetFieldName. Null shows the related records again.",
+        },
+        "relationTargetFieldName": {
+          "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records.",
+          "type": "string",
         },
         "size": {
           "description": "Column width in pixels.",
@@ -1082,8 +1093,12 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
                 "type": "string",
               },
               "fieldMetadataId": {
-                "description": "The ID of the field metadata to add. Use get_field_metadata to find available fields.",
+                "description": "ID of the field to show, instead of fieldName.",
                 "format": "uuid",
+                "type": "string",
+              },
+              "fieldName": {
+                "description": "Field to show (e.g. "name"). get_field_metadata lists the fields of the view's object.",
                 "type": "string",
               },
               "isCanonical": {
@@ -1287,8 +1302,12 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
                 "type": "object",
               },
               "relationTargetFieldMetadataId": {
-                "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Must be a non-relation field of the related object.",
+                "description": "ID of the related field, instead of relationTargetFieldName.",
                 "format": "uuid",
+                "type": "string",
+              },
+              "relationTargetFieldName": {
+                "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Must be a non-relation field of the related object.",
                 "type": "string",
               },
               "size": {
@@ -1304,7 +1323,6 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
             },
             "required": [
               "viewId",
-              "fieldMetadataId",
             ],
             "type": "object",
           },
@@ -1566,7 +1584,11 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
                     "type": "null",
                   },
                 ],
-                "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Null shows the related records again.",
+                "description": "ID of the related field, instead of relationTargetFieldName. Null shows the related records again.",
+              },
+              "relationTargetFieldName": {
+                "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records.",
+                "type": "string",
               },
               "size": {
                 "description": "Column width in pixels.",
@@ -1591,13 +1613,17 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
     "name": "update_many_view_fields",
   },
   {
-    "description": "Add a filter to a view. Use get_field_metadata to get fieldMetadataId values.",
+    "description": "Add a filter to a view. Reference the field by name.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "fieldMetadataId": {
-          "description": "ID of the field to filter on. Use get_field_metadata to find field IDs.",
+          "description": "ID of the field to filter on, instead of fieldName.",
           "format": "uuid",
+          "type": "string",
+        },
+        "fieldName": {
+          "description": "Field to filter on (e.g. "name"). get_field_metadata lists the fields of the view's object.",
           "type": "string",
         },
         "operand": {
@@ -1662,7 +1688,6 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
       },
       "required": [
         "viewId",
-        "fieldMetadataId",
         "operand",
         "value",
       ],
@@ -1671,7 +1696,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
     "name": "create_view_filter",
   },
   {
-    "description": "Add multiple filters to a view in one call. Use get_field_metadata to get fieldMetadataId values.",
+    "description": "Add multiple filters to a view in one call. Reference each field by name.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1680,8 +1705,12 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
           "items": {
             "properties": {
               "fieldMetadataId": {
-                "description": "ID of the field to filter on. Use get_field_metadata to find field IDs.",
+                "description": "ID of the field to filter on, instead of fieldName.",
                 "format": "uuid",
+                "type": "string",
+              },
+              "fieldName": {
+                "description": "Field to filter on (e.g. "name"). get_field_metadata lists the fields of the view's object.",
                 "type": "string",
               },
               "operand": {
@@ -1746,7 +1775,6 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
             },
             "required": [
               "viewId",
-              "fieldMetadataId",
               "operand",
               "value",
             ],
@@ -1855,7 +1883,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
     "name": "delete_view_filter",
   },
   {
-    "description": "Add a sort to a view. Use get_field_metadata to get fieldMetadataId values.",
+    "description": "Add a sort to a view. Reference the field by name.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1869,8 +1897,12 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
           "type": "string",
         },
         "fieldMetadataId": {
-          "description": "ID of the field to sort by. Use get_field_metadata to find field IDs.",
+          "description": "ID of the field to sort by, instead of fieldName.",
           "format": "uuid",
+          "type": "string",
+        },
+        "fieldName": {
+          "description": "Field to sort by (e.g. "createdAt"). get_field_metadata lists the fields of the view's object.",
           "type": "string",
         },
         "viewId": {
@@ -1881,14 +1913,13 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
       },
       "required": [
         "viewId",
-        "fieldMetadataId",
       ],
       "type": "object",
     },
     "name": "create_view_sort",
   },
   {
-    "description": "Add multiple sorts to a view in one call. Use get_field_metadata to get fieldMetadataId values.",
+    "description": "Add multiple sorts to a view in one call. Reference each field by name.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1906,8 +1937,12 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
                 "type": "string",
               },
               "fieldMetadataId": {
-                "description": "ID of the field to sort by. Use get_field_metadata to find field IDs.",
+                "description": "ID of the field to sort by, instead of fieldName.",
                 "format": "uuid",
+                "type": "string",
+              },
+              "fieldName": {
+                "description": "Field to sort by (e.g. "createdAt"). get_field_metadata lists the fields of the view's object.",
                 "type": "string",
               },
               "viewId": {
@@ -1918,7 +1953,6 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
             },
             "required": [
               "viewId",
-              "fieldMetadataId",
             ],
             "type": "object",
           },

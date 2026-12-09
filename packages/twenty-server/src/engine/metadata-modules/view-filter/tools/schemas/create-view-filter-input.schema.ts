@@ -3,12 +3,17 @@ import { z } from 'zod';
 
 export const createViewFilterInputSchema = z.object({
   viewId: z.string().uuid().describe('ID of the view to add the filter to'),
+  fieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Field to filter on (e.g. "name"). get_field_metadata lists the fields of the view\'s object.',
+    ),
   fieldMetadataId: z
     .string()
     .uuid()
-    .describe(
-      'ID of the field to filter on. Use get_field_metadata to find field IDs.',
-    ),
+    .optional()
+    .describe('ID of the field to filter on, instead of fieldName.'),
   operand: z
     .enum(ViewFilterOperand)
     .describe(

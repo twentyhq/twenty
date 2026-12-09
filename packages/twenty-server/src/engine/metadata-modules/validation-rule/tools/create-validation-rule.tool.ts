@@ -2,6 +2,7 @@
 
 import { ToolCategory } from 'twenty-shared/ai';
 import { VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -14,6 +15,8 @@ import { type ValidationRuleDTO } from 'src/engine/metadata-modules/validation-r
 import { VALIDATION_RULE_MESSAGE_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-message-description.constant';
 import { VALIDATION_RULE_OBJECT_NAME_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-object-name-description.constant';
 import { ValidationRuleService } from 'src/engine/metadata-modules/validation-rule/validation-rule.service';
+import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const createValidationRuleInputSchema = z.object({
   objectName: z.string().describe(VALIDATION_RULE_OBJECT_NAME_DESCRIPTION),
@@ -22,11 +25,17 @@ const createValidationRuleInputSchema = z.object({
     .string()
     .describe(VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION),
   message: z.string().describe(VALIDATION_RULE_MESSAGE_DESCRIPTION),
+  errorFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'Field the message is shown on (e.g. "closeDate"). Omit to show it on the whole record.',
+    ),
   errorFieldMetadataId: z
     .uuid()
     .optional()
     .describe(
-      'ID of the field the message is shown on. Omit to show it on the whole record.',
+      'ID of the field the message is shown on, instead of errorFieldName.',
     ),
 });
 
@@ -46,24 +55,33 @@ export class CreateValidationRuleTool extends BaseTool<
   constructor(
     private readonly validationRuleService: ValidationRuleService,
     private readonly metadataToolIdentifierService: MetadataToolIdentifierService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {
     super();
   }
 
   async execute({
-    input: { objectName, ...input },
+    input: { objectName, errorFieldName, errorFieldMetadataId, ...input },
     context: { workspaceId },
   }: ToolExecuteArgs<typeof createValidationRuleInputSchema>): Promise<
     ToolOutput<ValidationRuleDTO>
   > {
+    const objectMetadataId =
+      await this.metadataToolIdentifierService.getObjectMetadataIdOrThrow({
+        workspaceId,
+        objectName,
+      });
+
     const validationRule = await this.validationRuleService.create({
       input: {
         ...input,
-        objectMetadataId:
-          await this.metadataToolIdentifierService.getObjectMetadataIdOrThrow({
-            workspaceId,
-            objectName,
-          }),
+        objectMetadataId,
+        errorFieldMetadataId: await this.resolveErrorFieldMetadataId({
+          workspaceId,
+          objectMetadataId,
+          errorFieldName,
+          errorFieldMetadataId,
+        }),
       },
       workspaceId,
     });
@@ -73,5 +91,35 @@ export class CreateValidationRuleTool extends BaseTool<
       message: `Created the validation rule "${validationRule.name}".`,
       result: validationRule,
     };
+  }
+
+  private async resolveErrorFieldMetadataId({
+    workspaceId,
+    objectMetadataId,
+    errorFieldName,
+    errorFieldMetadataId,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    errorFieldName?: string;
+    errorFieldMetadataId?: string;
+  }): Promise<string | undefined> {
+    if (!isDefined(errorFieldName) || isDefined(errorFieldMetadataId)) {
+      return errorFieldMetadataId;
+    }
+
+    const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMapsOrm',
+      ]);
+
+    return resolveFieldMetadataReferenceOrThrow({
+      fieldName: errorFieldName,
+      objectMetadataId,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+      argumentName: 'errorFieldName',
+    });
   }
 }

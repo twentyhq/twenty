@@ -571,6 +571,65 @@ describe('MCP view tools (integration)', () => {
     ).not.toContain(viewName);
   });
 
+  it('should take fields by name in the view field, filter and sort tools', async () => {
+    const createdView = await runViewTool<ViewSummary>({
+      toolName: 'create_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} opportunities by field name`,
+        objectName: 'opportunity',
+        fieldNames: ['name'],
+      },
+    });
+    const viewId = createdView?.id;
+
+    jestExpectToBeDefined(viewId);
+
+    expect(
+      await runViewTool({
+        toolName: 'create_view_field',
+        toolArguments: { viewId, fieldName: 'amount', position: 1 },
+      }),
+    ).toMatchObject({ viewId });
+    expect(
+      (await listViewFields(viewId)).map(({ fieldName }) => fieldName).sort(),
+    ).toEqual(['amount', 'name']);
+
+    expect(
+      await runViewTool({
+        toolName: 'create_view_filter',
+        toolArguments: {
+          viewId,
+          fieldName: 'name',
+          operand: 'CONTAINS',
+          value: 'acme',
+        },
+      }),
+    ).toMatchObject({ viewId, operand: 'CONTAINS' });
+    expect(
+      await runViewTool({
+        toolName: 'create_many_view_sorts',
+        toolArguments: {
+          sorts: [{ viewId, fieldName: 'closeDate', direction: 'DESC' }],
+        },
+      }),
+    ).toMatchObject({ created: [{ viewId, direction: 'DESC' }] });
+
+    expect(
+      await runFailingViewTool({
+        toolName: 'create_view_sort',
+        toolArguments: { viewId, fieldName: 'unknownField' },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('"unknownField"'),
+    });
+
+    await runViewTool({
+      toolName: 'delete_view',
+      toolArguments: { id: viewId },
+    });
+  });
+
   it.each([
     { toolName: 'update_view', toolArguments: { name: 'Renamed' } },
     { toolName: 'upsert_complete_view', toolArguments: { name: 'Renamed' } },

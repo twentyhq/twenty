@@ -1,8 +1,10 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { ToolCategory } from 'twenty-shared/ai';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -11,6 +13,9 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
+import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
+import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const predicateValueSchema = z
   .union([
@@ -23,7 +28,7 @@ const predicateValueSchema = z
   ])
   .optional()
   .describe(
-    'Static value to compare the field against. Omit when using workspaceMemberFieldMetadataId or a value-less operand (IS_EMPTY, IS_IN_PAST, ...).',
+    'Static value to compare the field against. Omit when using workspaceMemberFieldName or a value-less operand (IS_EMPTY, IS_IN_PAST, ...).',
   );
 
 const rowLevelPermissionPredicateSchema = z.object({
@@ -33,9 +38,14 @@ const rowLevelPermissionPredicateSchema = z.object({
     .describe(
       'Id of an existing predicate to update. Omit to create a new one.',
     ),
+  fieldName: z
+    .string()
+    .optional()
+    .describe('Field of the target object the rule filters on (e.g. "owner")'),
   fieldMetadataId: z
     .uuid()
-    .describe('Id of the field (on the target object) the rule filters on'),
+    .optional()
+    .describe('Id of the field, instead of fieldName'),
   operand: z
     .enum(RowLevelPermissionPredicateOperand)
     .describe('Comparison operator'),
@@ -47,12 +57,19 @@ const rowLevelPermissionPredicateSchema = z.object({
     .describe(
       'Sub-field for composite fields (e.g. "firstName" of a FULL_NAME field)',
     ),
+  workspaceMemberFieldName: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.',
+    ),
   workspaceMemberFieldMetadataId: z
     .uuid()
     .nullable()
     .optional()
     .describe(
-      'Dynamic comparison: id of a field on the workspaceMember object whose value for the CURRENT user is substituted at query time. Use the workspaceMember "id" field to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.',
+      'Id of the workspaceMember field, instead of workspaceMemberFieldName',
     ),
   workspaceMemberSubFieldName: z
     .string()
@@ -67,6 +84,10 @@ const rowLevelPermissionPredicateSchema = z.object({
     .optional()
     .describe('Position of this predicate within its rule or group'),
 });
+
+type RowLevelPermissionPredicateInput = z.infer<
+  typeof rowLevelPermissionPredicateSchema
+>;
 
 const rowLevelPermissionPredicateGroupFields = {
   id: z
@@ -127,7 +148,14 @@ const rowLevelPermissionRuleSchema = z.object({
 
 const upsertRowLevelPermissionRulesInputSchema = z.object({
   roleId: z.uuid().describe('Id of the role the rules apply to'),
-  objectMetadataId: z.uuid().describe('Id of the object the rules restrict'),
+  objectName: z
+    .string()
+    .optional()
+    .describe('Object the rules restrict, singular or plural (e.g. "company")'),
+  objectMetadataId: z
+    .uuid()
+    .optional()
+    .describe('Id of the object, instead of objectName'),
   rules: z
     .array(rowLevelPermissionRuleSchema)
     .describe(
@@ -142,8 +170,8 @@ const upsertRowLevelPermissionRulesInputSchema = z.object({
   accessPolicy: ROLE_WRITE_ACCESS_POLICY,
   description: `Set row-level permission rules restricting which records members with a role can see on a given object (enterprise feature).
 
-Example, "members with this role only see records where the owner field matches the current user": pass one predicate with fieldMetadataId = the owner field on the object, operand = IS, and workspaceMemberFieldMetadataId = the "id" field of the workspaceMember object (resolved to the current user at query time). Use metadata tools to look up field ids.
-The same works between relations: for "only records in my region", pass fieldMetadataId = a many-to-one relation on the object and workspaceMemberFieldMetadataId = a many-to-one relation on workspaceMember pointing at the same object, with operand IS.
+Example, "members with this role only see records where the owner field matches the current user": pass one predicate with fieldName "owner", operand IS and workspaceMemberFieldName "id" (resolved to the current user at query time).
+The same works between relations: for "only records in my region", pass fieldName = a many-to-one relation on the object and workspaceMemberFieldName = a many-to-one relation on workspaceMember pointing at the same object, with operand IS.
 Each rule has its own operations (canReadRecords, canUpdateRecords, ...) and its own conditions. Combine conditions with predicateGroups (AND / OR) nested in the rule.
 An object-level permission granting all records on this object wins over the rules, so turn it off for the operations the rules should restrict.
 IMPORTANT: this replaces the full rule set for the role + object. Rules, groups or predicates omitted are deleted; an empty rules list clears them all. System-managed roles (like Admin) cannot be changed.`,
@@ -155,6 +183,7 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
 
   constructor(
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {
     super();
   }
@@ -165,9 +194,76 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof upsertRowLevelPermissionRulesInputSchema
   >): Promise<ToolOutput> {
+    const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMapsOrm',
+      ]);
+
+    const objectMetadataId = resolveObjectMetadataReferenceOrThrow({
+      objectMetadataId: input.objectMetadataId,
+      objectName: input.objectName,
+      flatObjectMetadataMaps,
+    });
+    const workspaceMemberObjectMetadataId =
+      resolveObjectMetadataReferenceOrThrow({
+        objectName: 'workspaceMember',
+        flatObjectMetadataMaps,
+      });
+
+    const resolvePredicate = ({
+      fieldName,
+      fieldMetadataId,
+      workspaceMemberFieldName,
+      workspaceMemberFieldMetadataId,
+      ...predicate
+    }: RowLevelPermissionPredicateInput) => ({
+      ...predicate,
+      fieldMetadataId: resolveFieldMetadataReferenceOrThrow({
+        fieldMetadataId,
+        fieldName,
+        objectMetadataId,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+      }),
+      workspaceMemberFieldMetadataId:
+        isDefined(workspaceMemberFieldMetadataId) ||
+        isNonEmptyString(workspaceMemberFieldName)
+          ? resolveFieldMetadataReferenceOrThrow({
+              fieldMetadataId: workspaceMemberFieldMetadataId,
+              fieldName: workspaceMemberFieldName,
+              objectMetadataId: workspaceMemberObjectMetadataId,
+              flatObjectMetadataMaps,
+              flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+              argumentName: 'workspaceMemberFieldName',
+            })
+          : workspaceMemberFieldMetadataId,
+    });
+
+    const resolveGroup = <
+      TGroup extends { predicates?: RowLevelPermissionPredicateInput[] },
+    >(
+      group: TGroup,
+    ) => ({ ...group, predicates: group.predicates?.map(resolvePredicate) });
+
     const { rules, predicates, predicateGroups } =
       await this.rowLevelPermissionPredicateService.upsertRowLevelPermissionRules(
-        { workspaceId, input },
+        {
+          workspaceId,
+          input: {
+            roleId: input.roleId,
+            objectMetadataId,
+            rules: input.rules.map((rule) => ({
+              ...rule,
+              predicates: rule.predicates?.map(resolvePredicate),
+              predicateGroups: rule.predicateGroups?.map((predicateGroup) => ({
+                ...resolveGroup(predicateGroup),
+                predicateGroups:
+                  predicateGroup.predicateGroups?.map(resolveGroup),
+              })),
+            })),
+          },
+        },
       );
 
     return {

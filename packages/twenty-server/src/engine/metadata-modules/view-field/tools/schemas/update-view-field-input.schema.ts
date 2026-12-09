@@ -17,12 +17,18 @@ export const updateViewFieldInputSchema = z.object({
     .enum(AggregateOperations)
     .optional()
     .describe('Aggregate operation for this field.'),
+  relationTargetFieldName: z
+    .string()
+    .optional()
+    .describe(
+      'On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records.',
+    ),
   relationTargetFieldMetadataId: z
     .uuid()
     .nullable()
     .optional()
     .describe(
-      'On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Null shows the related records again.',
+      'ID of the related field, instead of relationTargetFieldName. Null shows the related records again.',
     ),
   relationScope: viewFieldRelationScopeSchema
     .nullable()

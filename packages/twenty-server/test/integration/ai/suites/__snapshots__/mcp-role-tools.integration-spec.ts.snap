@@ -204,7 +204,7 @@ You cannot change your own role, assign a role that does not allow user assignme
     "description": "Set per-object permission overrides on a role, e.g. make an object read-only for that role.
 
 IMPORTANT: this replaces the role's full override list. Include every override you want to keep; objects omitted from the list revert to the role's global permissions (canReadAllObjectRecords, ...). Use list_roles first to see current overrides.
-Example read-only override: { objectMetadataId, canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }.
+Example read-only override: { objectName: "company", canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }.
 Granting write access without read access is rejected. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
       "additionalProperties": false,
@@ -230,14 +230,15 @@ Granting write access without read access is rejected. System-managed roles (lik
                 "type": "boolean",
               },
               "objectMetadataId": {
-                "description": "Id of the object metadata the override applies to",
+                "description": "Id of the object, instead of objectName",
                 "format": "uuid",
                 "type": "string",
               },
+              "objectName": {
+                "description": "Object the override applies to, singular or plural (e.g. "company")",
+                "type": "string",
+              },
             },
-            "required": [
-              "objectMetadataId",
-            ],
             "type": "object",
           },
           "minItems": 1,
@@ -260,8 +261,8 @@ Granting write access without read access is rejected. System-managed roles (lik
   {
     "description": "Set row-level permission rules restricting which records members with a role can see on a given object (enterprise feature).
 
-Example, "members with this role only see records where the owner field matches the current user": pass one predicate with fieldMetadataId = the owner field on the object, operand = IS, and workspaceMemberFieldMetadataId = the "id" field of the workspaceMember object (resolved to the current user at query time). Use metadata tools to look up field ids.
-The same works between relations: for "only records in my region", pass fieldMetadataId = a many-to-one relation on the object and workspaceMemberFieldMetadataId = a many-to-one relation on workspaceMember pointing at the same object, with operand IS.
+Example, "members with this role only see records where the owner field matches the current user": pass one predicate with fieldName "owner", operand IS and workspaceMemberFieldName "id" (resolved to the current user at query time).
+The same works between relations: for "only records in my region", pass fieldName = a many-to-one relation on the object and workspaceMemberFieldName = a many-to-one relation on workspaceMember pointing at the same object, with operand IS.
 Each rule has its own operations (canReadRecords, canUpdateRecords, ...) and its own conditions. Combine conditions with predicateGroups (AND / OR) nested in the rule.
 An object-level permission granting all records on this object wins over the rules, so turn it off for the operations the rules should restrict.
 IMPORTANT: this replaces the full rule set for the role + object. Rules, groups or predicates omitted are deleted; an empty rules list clears them all. System-managed roles (like Admin) cannot be changed.",
@@ -269,8 +270,12 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
       "additionalProperties": false,
       "properties": {
         "objectMetadataId": {
-          "description": "Id of the object the rules restrict",
+          "description": "Id of the object, instead of objectName",
           "format": "uuid",
+          "type": "string",
+        },
+        "objectName": {
+          "description": "Object the rules restrict, singular or plural (e.g. "company")",
           "type": "string",
         },
         "roleId": {
@@ -359,8 +364,12 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                             "items": {
                               "properties": {
                                 "fieldMetadataId": {
-                                  "description": "Id of the field (on the target object) the rule filters on",
+                                  "description": "Id of the field, instead of fieldName",
                                   "format": "uuid",
+                                  "type": "string",
+                                },
+                                "fieldName": {
+                                  "description": "Field of the target object the rule filters on (e.g. "owner")",
                                   "type": "string",
                                 },
                                 "id": {
@@ -433,7 +442,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Static value to compare the field against. Omit when using workspaceMemberFieldMetadataId or a value-less operand (IS_EMPTY, IS_IN_PAST, ...).",
+                                  "description": "Static value to compare the field against. Omit when using workspaceMemberFieldName or a value-less operand (IS_EMPTY, IS_IN_PAST, ...).",
                                 },
                                 "workspaceMemberFieldMetadataId": {
                                   "anyOf": [
@@ -445,7 +454,14 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Dynamic comparison: id of a field on the workspaceMember object whose value for the CURRENT user is substituted at query time. Use the workspaceMember "id" field to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
+                                  "description": "Id of the workspaceMember field, instead of workspaceMemberFieldName",
+                                },
+                                "workspaceMemberFieldName": {
+                                  "description": "Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
+                                  "type": [
+                                    "string",
+                                    "null",
+                                  ],
                                 },
                                 "workspaceMemberSubFieldName": {
                                   "description": "Sub-field of the workspace member field when it is a composite field",
@@ -456,7 +472,6 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                 },
                               },
                               "required": [
-                                "fieldMetadataId",
                                 "operand",
                               ],
                               "type": "object",
@@ -475,8 +490,12 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                       "items": {
                         "properties": {
                           "fieldMetadataId": {
-                            "description": "Id of the field (on the target object) the rule filters on",
+                            "description": "Id of the field, instead of fieldName",
                             "format": "uuid",
+                            "type": "string",
+                          },
+                          "fieldName": {
+                            "description": "Field of the target object the rule filters on (e.g. "owner")",
                             "type": "string",
                           },
                           "id": {
@@ -549,7 +568,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                 "type": "null",
                               },
                             ],
-                            "description": "Static value to compare the field against. Omit when using workspaceMemberFieldMetadataId or a value-less operand (IS_EMPTY, IS_IN_PAST, ...).",
+                            "description": "Static value to compare the field against. Omit when using workspaceMemberFieldName or a value-less operand (IS_EMPTY, IS_IN_PAST, ...).",
                           },
                           "workspaceMemberFieldMetadataId": {
                             "anyOf": [
@@ -561,7 +580,14 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                 "type": "null",
                               },
                             ],
-                            "description": "Dynamic comparison: id of a field on the workspaceMember object whose value for the CURRENT user is substituted at query time. Use the workspaceMember "id" field to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
+                            "description": "Id of the workspaceMember field, instead of workspaceMemberFieldName",
+                          },
+                          "workspaceMemberFieldName": {
+                            "description": "Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
+                            "type": [
+                              "string",
+                              "null",
+                            ],
                           },
                           "workspaceMemberSubFieldName": {
                             "description": "Sub-field of the workspace member field when it is a composite field",
@@ -572,7 +598,6 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                           },
                         },
                         "required": [
-                          "fieldMetadataId",
                           "operand",
                         ],
                         "type": "object",
@@ -592,8 +617,12 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                 "items": {
                   "properties": {
                     "fieldMetadataId": {
-                      "description": "Id of the field (on the target object) the rule filters on",
+                      "description": "Id of the field, instead of fieldName",
                       "format": "uuid",
+                      "type": "string",
+                    },
+                    "fieldName": {
+                      "description": "Field of the target object the rule filters on (e.g. "owner")",
                       "type": "string",
                     },
                     "id": {
@@ -666,7 +695,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                           "type": "null",
                         },
                       ],
-                      "description": "Static value to compare the field against. Omit when using workspaceMemberFieldMetadataId or a value-less operand (IS_EMPTY, IS_IN_PAST, ...).",
+                      "description": "Static value to compare the field against. Omit when using workspaceMemberFieldName or a value-less operand (IS_EMPTY, IS_IN_PAST, ...).",
                     },
                     "workspaceMemberFieldMetadataId": {
                       "anyOf": [
@@ -678,7 +707,14 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                           "type": "null",
                         },
                       ],
-                      "description": "Dynamic comparison: id of a field on the workspaceMember object whose value for the CURRENT user is substituted at query time. Use the workspaceMember "id" field to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
+                      "description": "Id of the workspaceMember field, instead of workspaceMemberFieldName",
+                    },
+                    "workspaceMemberFieldName": {
+                      "description": "Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
+                      "type": [
+                        "string",
+                        "null",
+                      ],
                     },
                     "workspaceMemberSubFieldName": {
                       "description": "Sub-field of the workspace member field when it is a composite field",
@@ -689,7 +725,6 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                     },
                   },
                   "required": [
-                    "fieldMetadataId",
                     "operand",
                   ],
                   "type": "object",
@@ -704,7 +739,6 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
       },
       "required": [
         "roleId",
-        "objectMetadataId",
         "rules",
       ],
       "type": "object",

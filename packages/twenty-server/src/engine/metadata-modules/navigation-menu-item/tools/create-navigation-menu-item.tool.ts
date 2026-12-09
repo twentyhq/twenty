@@ -15,6 +15,10 @@ import { NAVIGATION_MENU_ITEM_WRITE_ACCESS_POLICY } from 'src/engine/metadata-mo
 import { type CreateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/create-navigation-menu-item.input';
 import { NavigationMenuItemService } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.service';
 import { navigationMenuItemScopeSchema } from 'src/engine/metadata-modules/navigation-menu-item/tools/schemas/navigation-menu-item-scope.schema';
+import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const commonOptionalFields = {
   icon: z
@@ -88,10 +92,15 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal(NavigationMenuItemType.OBJECT),
     scope: navigationMenuItemScopeSchema,
+    targetObjectName: z
+      .string()
+      .optional()
+      .describe('Object to pin, singular or plural (e.g. "company")'),
     targetObjectMetadataId: z
       .string()
       .uuid()
-      .describe('Id of the object to pin'),
+      .optional()
+      .describe('Id of the object to pin, instead of targetObjectName'),
     name: derivedNameField,
     ...commonOptionalFields,
   }),
@@ -106,10 +115,15 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     type: z.literal(NavigationMenuItemType.RECORD),
     scope: navigationMenuItemScopeSchema,
     targetRecordId: z.string().uuid().describe('Id of the record to pin'),
+    targetObjectName: z
+      .string()
+      .optional()
+      .describe('The record\'s object, singular or plural (e.g. "company")'),
     targetObjectMetadataId: z
       .string()
       .uuid()
-      .describe("Id of the record's object metadata"),
+      .optional()
+      .describe("Id of the record's object, instead of targetObjectName"),
     name: derivedNameField,
     ...commonOptionalFields,
   }),
@@ -138,6 +152,7 @@ type CreateNavigationMenuItemParams = z.infer<
 const toServiceInput = (
   params: CreateNavigationMenuItemParams,
   userWorkspaceId: string | undefined,
+  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>,
 ): CreateNavigationMenuItemInput => {
   const resolvedUserWorkspaceId =
     params.scope === 'user' ? userWorkspaceId : undefined;
@@ -166,7 +181,12 @@ const toServiceInput = (
       return {
         ...base,
         name: params.name,
-        targetObjectMetadataId: params.targetObjectMetadataId,
+        targetObjectMetadataId: resolveObjectMetadataReferenceOrThrow({
+          objectMetadataId: params.targetObjectMetadataId,
+          objectName: params.targetObjectName,
+          flatObjectMetadataMaps,
+          argumentName: 'targetObjectName',
+        }),
       };
     case NavigationMenuItemType.VIEW:
       return { ...base, name: params.name, viewId: params.viewId };
@@ -175,7 +195,12 @@ const toServiceInput = (
         ...base,
         name: params.name,
         targetRecordId: params.targetRecordId,
-        targetObjectMetadataId: params.targetObjectMetadataId,
+        targetObjectMetadataId: resolveObjectMetadataReferenceOrThrow({
+          objectMetadataId: params.targetObjectMetadataId,
+          objectName: params.targetObjectName,
+          flatObjectMetadataMaps,
+          argumentName: 'targetObjectName',
+        }),
       };
     case NavigationMenuItemType.PAGE_LAYOUT:
       return {
@@ -218,6 +243,7 @@ export class CreateNavigationMenuItemTool extends BaseTool<
 
   constructor(
     private readonly navigationMenuItemService: NavigationMenuItemService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {
     super();
   }
@@ -278,7 +304,15 @@ export class CreateNavigationMenuItemTool extends BaseTool<
       }
 
       const created = await this.navigationMenuItemService.create({
-        input: toServiceInput(input, userWorkspaceId),
+        input: toServiceInput(
+          input,
+          userWorkspaceId,
+          (
+            await this.workspaceCacheService.getOrRecompute(workspaceId, [
+              'flatObjectMetadataMaps',
+            ])
+          ).flatObjectMetadataMaps,
+        ),
         workspaceId,
         authUserWorkspaceId: userWorkspaceId,
       });
