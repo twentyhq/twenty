@@ -1,4 +1,4 @@
-import { releaseComponentStatesByInstanceIdPart } from '@/ui/utilities/state/component-state/utils/releaseComponentStatesByInstanceIdPart';
+import { releaseComponentStatesByCacheKey } from '@/ui/utilities/state/component-state/utils/releaseComponentStatesByCacheKey';
 import { createAtomComponentFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomComponentFamilySelector';
 import { createAtomComponentFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomComponentFamilyState';
 import { createAtomComponentSelector } from '@/ui/utilities/state/jotai/utils/createAtomComponentSelector';
@@ -7,7 +7,7 @@ import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/creat
 const RELEASED_INSTANCE_ID = 'companies-view-id-released-page';
 const KEPT_INSTANCE_ID = 'companies-view-id-kept-page';
 
-describe('releaseComponentStatesByInstanceIdPart', () => {
+describe('releaseComponentStatesByCacheKey', () => {
   it('drops the atoms of the matching instances and keeps the others', () => {
     const componentState = createAtomComponentState({
       key: 'releaseTestComponentState',
@@ -58,7 +58,9 @@ describe('releaseComponentStatesByInstanceIdPart', () => {
     });
     const keptAtoms = getAtoms(KEPT_INSTANCE_ID);
 
-    releaseComponentStatesByInstanceIdPart('released-page');
+    releaseComponentStatesByCacheKey((cacheKey) =>
+      cacheKey.includes('released-page'),
+    );
 
     getAtoms(RELEASED_INSTANCE_ID).forEach((atom, index) =>
       expect(atom).not.toBe(releasedAtoms[index]),

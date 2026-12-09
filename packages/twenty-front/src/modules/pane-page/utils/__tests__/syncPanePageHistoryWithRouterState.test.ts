@@ -4,6 +4,7 @@ import { AppPath } from 'twenty-shared/types';
 
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
+import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
@@ -150,9 +151,14 @@ describe('syncPanePageHistoryWithRouterState', () => {
     syncWithPath({ store, path: '/objects/people' });
     syncWithPath({ store, path: '/objects/companies' });
 
-    const companiesListInstanceId = `companies-view-id-${getContextStoreEntryId(
-      { store, contextStoreInstanceId: 'first' },
-    )}`;
+    const companiesListInstanceId = getPanePageRecordIndexId({
+      objectNamePlural: 'companies',
+      viewId: 'view-id',
+      panePageId: getContextStoreEntryId({
+        store,
+        contextStoreInstanceId: 'first',
+      }),
+    });
 
     store.set(
       listComponentState.atomFamily({ instanceId: companiesListInstanceId }),

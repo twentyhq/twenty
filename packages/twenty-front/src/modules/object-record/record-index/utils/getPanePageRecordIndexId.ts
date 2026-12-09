@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 
 export const getPanePageRecordIndexId = ({
@@ -17,6 +18,6 @@ export const getPanePageRecordIndexId = ({
   );
 
   return isDefined(panePageId)
-    ? `${recordIndexId}-${panePageId}`
+    ? getPanePageScopedId({ id: recordIndexId, panePageId })
     : recordIndexId;
 };
