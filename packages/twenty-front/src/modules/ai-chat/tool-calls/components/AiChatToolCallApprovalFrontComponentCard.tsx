@@ -64,8 +64,9 @@ const AiChatToolCallApprovalFrontComponentContent = ({
 
   return (
     <AiChatToolCallApprovalCardLayout
-      title={proposal.toolLabel}
+      title={t`Publish component`}
       Icon={IconApps}
+      isContentBoxed={false}
       actions={
         <>
           <Button
@@ -92,6 +93,7 @@ const AiChatToolCallApprovalFrontComponentContent = ({
       {canLoadPreview ? (
         <AiChatFrontComponentPreviewContent
           draftId={draftId}
+          isFramed={false}
           preview={preview}
           error={error}
           isRendered={isRendered}
