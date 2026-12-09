@@ -8,8 +8,6 @@ export const getDeclaredOutputPreview = (
   Object.fromEntries(
     Object.entries(outputSchema).map(([key, entry]) => [
       key,
-      entry.isLeaf
-        ? entry.type
-        : getDeclaredOutputPreview(entry.value as BaseOutputSchemaV2),
+      entry.isLeaf ? entry.type : getDeclaredOutputPreview(entry.value),
     ]),
   );

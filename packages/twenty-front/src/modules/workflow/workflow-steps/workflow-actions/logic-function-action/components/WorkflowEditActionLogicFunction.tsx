@@ -162,7 +162,7 @@ export const WorkflowEditActionLogicFunction = ({
   };
 
   const updateOutputSchemaFromTestResult = (testResult: object) => {
-    if (actionOptions.readonly === true) {
+    if (actionOptions.readonly === true || isDefined(declaredOutputSchema)) {
       return;
     }
 
