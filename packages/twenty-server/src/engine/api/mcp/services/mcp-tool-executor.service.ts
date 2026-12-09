@@ -6,15 +6,14 @@ import {
   type ImageContent,
   type JSONObject,
   type ListToolsResult,
+  type TextContent,
   type Tool,
 } from '@modelcontextprotocol/server';
 import { isString } from '@sniptt/guards';
 import { asSchema, type ToolExecuteFunction } from 'ai';
 import { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from 'twenty-shared/application';
-import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
-import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { TOOL_EXECUTION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-execution-duration-ms-bucket-boundaries.constant';
 import { TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-output-tokens-bucket-boundaries.constant';
@@ -26,6 +25,7 @@ import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
 import { getModelInputFile } from 'src/engine/core-modules/tool/utils/get-model-input-file.util';
+import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
 import {
   McpException,
@@ -34,6 +34,9 @@ import {
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 
 const VIEW_ONLY_TOOL_RESULT_TEXT = 'Result delivered to the view';
+
+// Anthropic rejects images above 5MB
+const MCP_MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 @Injectable()
 export class McpToolExecutorService {
@@ -162,7 +165,7 @@ export class McpToolExecutorService {
   }: {
     result: unknown;
     workspaceId: string;
-  }): Promise<ImageContent | undefined> {
+  }): Promise<ImageContent | TextContent | undefined> {
     const modelInputFile = getModelInputFile(result);
 
     if (
@@ -172,29 +175,35 @@ export class McpToolExecutorService {
       return undefined;
     }
 
-    const fileId = extractFileIdFromUrl(
-      modelInputFile.url,
-      FileFolder.FilesField,
-    );
-
-    if (!isDefined(fileId)) {
-      return undefined;
-    }
-
-    const fileContent = await this.fileService.getFileContentById({
-      fileId,
+    const file = await this.fileService.getFileBySignedUrl({
+      fileUrl: modelInputFile.url,
       workspaceId,
-      fileFolder: FileFolder.FilesField,
     });
 
-    if (!isDefined(fileContent)) {
-      return undefined;
+    if (isDefined(file) && file.size > MCP_MAX_IMAGE_SIZE_BYTES) {
+      return {
+        type: 'text',
+        text: `${modelInputFile.filename} is larger than ${MCP_MAX_IMAGE_SIZE_BYTES / 1024 / 1024}MB, so it could not be attached.`,
+      };
     }
+
+    const fileStream = isDefined(file)
+      ? await this.fileService.getFileStream({ file, workspaceId })
+      : null;
+
+    if (!isDefined(fileStream)) {
+      return {
+        type: 'text',
+        text: `${modelInputFile.filename} could not be loaded.`,
+      };
+    }
+
+    const buffer = await streamToBuffer(fileStream.stream);
 
     return {
       type: 'image',
-      data: fileContent.buffer.toString('base64'),
-      mimeType: fileContent.mimeType,
+      data: buffer.toString('base64'),
+      mimeType: fileStream.mimeType,
     };
   }
 

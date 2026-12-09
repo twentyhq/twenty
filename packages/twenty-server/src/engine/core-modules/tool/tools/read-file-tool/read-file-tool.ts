@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -91,14 +90,15 @@ export class ReadFileTool implements Tool {
       );
     }
 
-    const file = await this.fileService.getFileById({
-      fileId: fileOfField.fileId,
+    const file = await this.fileService.getFileBySignedUrl({
+      fileUrl: fileOfField.url,
       workspaceId: context.workspaceId,
-      allowedFileFolders: [FileFolder.FilesField],
     });
 
-    if (!isDefined(file)) {
-      return failure('This file no longer exists.');
+    if (!isDefined(file) || file.id !== fileOfField.fileId) {
+      return failure(
+        `No file found for this field. Check that "${fieldName}" is a FILES field.`,
+      );
     }
 
     return {

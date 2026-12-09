@@ -4,6 +4,7 @@ import request from 'supertest';
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
 import { uploadFileWithDirectUpload } from 'test/integration/graphql/utils/upload-file-with-direct-upload.util';
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
+import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 
 type McpCallResult = {
   content: Array<
@@ -57,11 +58,23 @@ describe('read_file through MCP (integration)', () => {
       },
     });
 
-    const attachmentId = created.result?.id as string;
+    jestExpectToBeDefined(created.result);
 
-    createdAttachmentIds.push(attachmentId);
+    createdAttachmentIds.push(created.result.id);
 
-    return { attachmentId, fileId: uploadedFile.id };
+    const saved = await executeToolThroughMcp<{
+      records: { file: { fileId: string }[] }[];
+    }>({
+      toolName: 'find_one_attachment',
+      toolArguments: { id: created.result.id, select: ['file'] },
+    });
+
+    jestExpectToBeDefined(saved.result);
+
+    return {
+      attachmentId: created.result.id,
+      fileId: saved.result.records[0].file[0].fileId,
+    };
   };
 
   beforeAll(() => {
@@ -90,11 +103,18 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should refuse a file that is not in the given record', async () => {
-    const { fileId: otherRecordFileId } = await attachFile(
-      'confidential.png',
-      ONE_PIXEL_PNG,
-    );
+    const { attachmentId: otherAttachmentId, fileId: otherRecordFileId } =
+      await attachFile('confidential.png', ONE_PIXEL_PNG);
     const { attachmentId } = await attachFile('public.png', ONE_PIXEL_PNG);
+
+    const ownRecordResult = await readFileThroughMcp({
+      objectName: 'attachment',
+      recordId: otherAttachmentId,
+      fieldName: 'file',
+      fileId: otherRecordFileId,
+    });
+
+    expect(ownRecordResult.isError).toBe(false);
 
     const result = await readFileThroughMcp({
       objectName: 'attachment',
