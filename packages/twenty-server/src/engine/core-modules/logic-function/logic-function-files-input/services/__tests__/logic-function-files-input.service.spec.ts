@@ -1,4 +1,6 @@
-import { type FileService } from 'src/engine/core-modules/file/services/file.service';
+import { Test } from '@nestjs/testing';
+
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { LogicFunctionFilesInputService } from 'src/engine/core-modules/logic-function/logic-function-files-input/services/logic-function-files-input.service';
 import { LogicFunctionException } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 
@@ -24,9 +26,18 @@ const buildFileDownload = (filename: string) => ({
 describe('LogicFunctionFilesInputService', () => {
   const buildSignedFileDownloads = jest.fn();
 
-  const service = new LogicFunctionFilesInputService({
-    buildSignedFileDownloads,
-  } as unknown as FileService);
+  let service: LogicFunctionFilesInputService;
+
+  beforeAll(async () => {
+    const testingModule = await Test.createTestingModule({
+      providers: [
+        LogicFunctionFilesInputService,
+        { provide: FileService, useValue: { buildSignedFileDownloads } },
+      ],
+    }).compile();
+
+    service = testingModule.get(LogicFunctionFilesInputService);
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();

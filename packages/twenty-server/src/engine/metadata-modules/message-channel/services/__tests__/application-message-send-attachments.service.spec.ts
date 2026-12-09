@@ -1,13 +1,14 @@
 import { Logger } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FileFolder } from 'twenty-shared/types';
 
-import { type FileService } from 'src/engine/core-modules/file/services/file.service';
-import { type FilesFieldService } from 'src/engine/core-modules/file/files-field/services/files-field.service';
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
+import { FilesFieldService } from 'src/engine/core-modules/file/files-field/services/files-field.service';
 import { MessageChannelException } from 'src/engine/metadata-modules/message-channel/message-channel.exception';
 import { ApplicationMessageSendAttachmentsService } from 'src/engine/metadata-modules/message-channel/services/application-message-send-attachments.service';
-import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const ATTACHMENTS = [
   { id: 'file-1', name: 'deck.pdf' },
@@ -20,14 +21,26 @@ describe('ApplicationMessageSendAttachmentsService', () => {
   const deleteFilesFieldFile = jest.fn();
   const executeInWorkspaceContext = jest.fn();
 
-  const service = new ApplicationMessageSendAttachmentsService(
-    { buildSignedFileDownloads } as unknown as FileService,
-    {
-      copyFileIntoFilesField,
-      deleteFilesFieldFile,
-    } as unknown as FilesFieldService,
-    { executeInWorkspaceContext } as unknown as WorkspaceOrmManager,
-  );
+  let service: ApplicationMessageSendAttachmentsService;
+
+  beforeAll(async () => {
+    const testingModule = await Test.createTestingModule({
+      providers: [
+        ApplicationMessageSendAttachmentsService,
+        { provide: FileService, useValue: { buildSignedFileDownloads } },
+        {
+          provide: FilesFieldService,
+          useValue: { copyFileIntoFilesField, deleteFilesFieldFile },
+        },
+        {
+          provide: WorkspaceOrmManager,
+          useValue: { executeInWorkspaceContext },
+        },
+      ],
+    }).compile();
+
+    service = testingModule.get(ApplicationMessageSendAttachmentsService);
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
