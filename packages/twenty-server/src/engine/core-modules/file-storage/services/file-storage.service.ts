@@ -473,6 +473,37 @@ export class FileStorageService {
     return driver.checkFileExists({ filePath: onStorageFilePath });
   }
 
+  async isUploadedFileContentUnchanged({
+    applicationId,
+    contentSha256,
+    ...resourceIdentifier
+  }: ResourceIdentifier & {
+    applicationId: string;
+    contentSha256: string;
+  }): Promise<boolean> {
+    const { onStorageFilePath, filePath } =
+      this.validateAndBuildFileStoragePathOrThrow(resourceIdentifier);
+
+    const hasMatchingFile = await this.fileRepository.exists(
+      resourceIdentifier.workspaceId,
+      {
+        where: {
+          path: filePath,
+          applicationId,
+          status: FILE_STATUS.UPLOADED,
+          contentSha256,
+        },
+      },
+    );
+
+    return (
+      hasMatchingFile &&
+      this.fileStorageDriverFactory
+        .getCurrentDriver()
+        .checkFileExists({ filePath: onStorageFilePath })
+    );
+  }
+
   async writeFile({
     sourceFile,
     fileFolder,
@@ -728,6 +759,7 @@ export class FileStorageService {
     ifMatchChecksum,
     size,
     mimeType,
+    shouldStoreContentSha256 = false,
   }: {
     workspaceId: string;
     file: Pick<FileEntity, 'id' | 'path' | 'applicationId' | 'size'>;
@@ -736,6 +768,7 @@ export class FileStorageService {
     ifMatchChecksum?: string;
     size: number;
     mimeType: string;
+    shouldStoreContentSha256?: boolean;
   }): Promise<UpdateResult> {
     return this.cacheLockService.withLock(
       async () => {
@@ -748,6 +781,11 @@ export class FileStorageService {
         // The presigned PUT can still overwrite quarantine after the sniff, so only the inspected version is promoted.
         await this.move({ from, to, ifMatchChecksum });
 
+        // Hashed after the move: the presigned PUT can still rewrite the pending object, never the promoted one.
+        const contentSha256 = shouldStoreContentSha256
+          ? await this.computeContentSha256(to)
+          : null;
+
         return this.markFileUploaded({
           workspaceId,
           applicationId: file.applicationId,
@@ -755,6 +793,7 @@ export class FileStorageService {
           chargedSize: Number(file.size),
           size,
           mimeType,
+          contentSha256,
         });
       },
       buildFileWriteLockKey({
@@ -832,6 +871,7 @@ export class FileStorageService {
     chargedSize,
     size,
     mimeType,
+    contentSha256,
   }: {
     workspaceId: string;
     applicationId: string;
@@ -839,11 +879,12 @@ export class FileStorageService {
     chargedSize: number;
     size: number;
     mimeType: string;
+    contentSha256: string | null;
   }): Promise<UpdateResult> {
     const updateResult = await this.fileRepository.update(
       workspaceId,
       { id: fileId },
-      { status: FILE_STATUS.UPLOADED, mimeType, size },
+      { status: FILE_STATUS.UPLOADED, mimeType, size, contentSha256 },
     );
 
     if (updateResult.affected === 0 || size === chargedSize) {
@@ -857,6 +898,18 @@ export class FileStorageService {
     });
 
     return updateResult;
+  }
+
+  private async computeContentSha256(
+    resourceIdentifier: ResourceIdentifier,
+  ): Promise<string> {
+    const hash = createHash('sha256');
+
+    for await (const chunk of await this.readFile(resourceIdentifier)) {
+      hash.update(chunk);
+    }
+
+    return hash.digest('hex');
   }
 
   async writeFileStream(

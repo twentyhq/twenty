@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -199,6 +200,60 @@ describe('Direct application file upload', () => {
       expect(readStoredFile('source', filePath)).toBe(content);
     },
   );
+
+  it('should skip a file whose checksum matches the stored content, and only that one', async () => {
+    jest.useRealTimers();
+
+    const filePath = 'src/unchanged.js';
+    const body = Buffer.from('export const unchanged = true;');
+    const sha256 = createHash('sha256').update(body).digest('hex');
+    const requestUploads = async (requestedSha256: string) => {
+      const { data } = await createApplicationFileUploads({
+        applicationUniversalIdentifier: TEST_APP_UID,
+        files: [
+          {
+            fileFolder: 'Source',
+            filePath,
+            size: body.length,
+            sha256: requestedSha256,
+          },
+        ],
+      });
+
+      return data!.createApplicationFileUploads;
+    };
+
+    const firstUpload = await requestUploads(sha256);
+
+    expect(firstUpload.unchangedFiles).toEqual([]);
+    expect(firstUpload.targets).toHaveLength(1);
+
+    await putApplicationFileUploadTarget({
+      uploadTarget: firstUpload.targets[0],
+      body,
+    });
+    await completeApplicationFileUploads({
+      applicationUniversalIdentifier: TEST_APP_UID,
+      fileIds: [firstUpload.targets[0].fileId],
+    });
+
+    const sameContentUpload = await requestUploads(sha256);
+
+    expect(sameContentUpload.errors).toEqual([]);
+    expect(sameContentUpload.targets).toEqual([]);
+    expect(sameContentUpload.unchangedFiles).toEqual([
+      { fileFolder: 'Source', filePath },
+    ]);
+
+    const changedContentUpload = await requestUploads(
+      createHash('sha256').update('changed').digest('hex'),
+    );
+
+    jest.useFakeTimers();
+
+    expect(changedContentUpload.unchangedFiles).toEqual([]);
+    expect(changedContentUpload.targets).toHaveLength(1);
+  }, 60000);
 
   it('should fail slow: reserve valid files and report a disallowed folder as a per-file error', async () => {
     jest.useRealTimers();

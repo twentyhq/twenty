@@ -1,4 +1,4 @@
-import { isArray, isNonEmptyString } from '@sniptt/guards';
+import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { APPLICATION_FILE_UPLOAD_BATCH_SIZE } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
@@ -33,6 +33,7 @@ type UploadBatchContext = {
   target: ResolvedTarget;
   signal: AbortSignal;
   progress: AppUploadProgress;
+  isChecksumSkipSupported: boolean;
 };
 
 const createInvalidUploadResponseError = () =>
@@ -72,6 +73,41 @@ const readUploadErrors = ({
         ? entry.message
         : 'The server refused this file.',
     };
+  });
+};
+
+// Servers older than the checksum skip reject the whole mutation on the unknown field.
+const isChecksumSkipUnsupportedByServer = (error: unknown) => {
+  if (!(error instanceof CliError) || error.code !== 'GRAPHQL_ERROR') {
+    return false;
+  }
+
+  const errors = error.details?.errors;
+
+  return (
+    isArray(errors) &&
+    errors.some(
+      (entry: unknown) =>
+        isPlainObject(entry) &&
+        isString(entry.message) &&
+        entry.message.startsWith(
+          'Cannot query field "unchangedFiles" on type "CreateApplicationFileUploadsResult".',
+        ),
+    )
+  );
+};
+
+const readUnchangedPaths = (value: unknown) => {
+  if (!isArray(value)) {
+    throw createInvalidUploadResponseError();
+  }
+
+  return value.map((entry) => {
+    if (!isPlainObject(entry) || !isNonEmptyString(entry.filePath)) {
+      throw createInvalidUploadResponseError();
+    }
+
+    return entry.filePath;
   });
 };
 
@@ -135,26 +171,47 @@ const requestUploadTargets = async ({
 }: {
   artifacts: ToolingArtifact[];
   context: UploadBatchContext;
-}) => {
+}): Promise<{ uploadTargets: UploadTarget[]; failures: UploadFailure[] }> => {
+  const { isChecksumSkipSupported } = context;
   const data = await createMetadataClient({
     target: context.target,
     signal: context.signal,
-  }).mutation({
-    __name: 'CreateApplicationFileUploads',
-    createApplicationFileUploads: {
-      __args: {
-        applicationUniversalIdentifier: context.applicationUniversalIdentifier,
-        files: artifacts.map(toUploadRequest),
+  })
+    .mutation({
+      __name: 'CreateApplicationFileUploads',
+      createApplicationFileUploads: {
+        __args: {
+          applicationUniversalIdentifier:
+            context.applicationUniversalIdentifier,
+          files: artifacts.map((artifact) => ({
+            ...toUploadRequest(artifact),
+            ...(isChecksumSkipSupported && { sha256: artifact.sha256 }),
+          })),
+        },
+        targets: {
+          fileId: true,
+          filePath: true,
+          uploadUrl: true,
+          contentType: true,
+        },
+        ...(isChecksumSkipSupported && { unchangedFiles: { filePath: true } }),
+        errors: { filePath: true, message: true },
       },
-      targets: {
-        fileId: true,
-        filePath: true,
-        uploadUrl: true,
-        contentType: true,
-      },
-      errors: { filePath: true, message: true },
-    },
-  });
+    })
+    .catch((error: unknown) => {
+      if (isChecksumSkipSupported && isChecksumSkipUnsupportedByServer(error)) {
+        return undefined;
+      }
+
+      throw error;
+    });
+
+  if (!isDefined(data) && isChecksumSkipSupported) {
+    context.isChecksumSkipSupported = false;
+
+    return requestUploadTargets({ artifacts, context });
+  }
+
   const created = data?.createApplicationFileUploads;
 
   if (
@@ -171,8 +228,15 @@ const requestUploadTargets = async ({
     value: created.errors,
     idKey: 'filePath',
   });
+  const unchangedPaths = isChecksumSkipSupported
+    ? readUnchangedPaths(created.unchangedFiles)
+    : [];
+
+  context.progress.unchangedFileCount += unchangedPaths.length;
+
   const answeredPaths = new Set([
     ...created.targets.map((uploadTarget) => uploadTarget.filePath),
+    ...unchangedPaths,
     ...refusals.map(({ id }) => id),
   ]);
 
@@ -344,6 +408,7 @@ export const uploadAppFiles = async ({
     target,
     signal,
     progress,
+    isChecksumSkipSupported: true,
   };
   const artifactByPath = new Map(
     build.files.map((artifact) => [artifact.path, artifact]),

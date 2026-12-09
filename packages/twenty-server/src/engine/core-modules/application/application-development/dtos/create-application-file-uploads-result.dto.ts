@@ -16,10 +16,22 @@ export class ApplicationFileUploadErrorDTO {
   message: string;
 }
 
+@ObjectType('ApplicationFileUploadUnchangedFile')
+export class ApplicationFileUploadUnchangedFileDTO {
+  @Field(() => FileFolder)
+  fileFolder: FileFolder;
+
+  @Field()
+  filePath: string;
+}
+
 @ObjectType('CreateApplicationFileUploadsResult')
 export class CreateApplicationFileUploadsResultDTO {
   @Field(() => [ApplicationFileUploadTargetDTO])
   targets: ApplicationFileUploadTargetDTO[];
+
+  @Field(() => [ApplicationFileUploadUnchangedFileDTO])
+  unchangedFiles: ApplicationFileUploadUnchangedFileDTO[];
 
   @Field(() => [ApplicationFileUploadErrorDTO])
   errors: ApplicationFileUploadErrorDTO[];

@@ -824,6 +824,7 @@ export type ApplicationFileUploadError = {
 export type ApplicationFileUploadRequestInput = {
   fileFolder: FileFolder;
   filePath: Scalars['String']['input'];
+  sha256?: InputMaybe<Scalars['String']['input']>;
   size: Scalars['Int']['input'];
 };
 
@@ -835,6 +836,12 @@ export type ApplicationFileUploadTarget = {
   fileId: Scalars['UUID']['output'];
   filePath: Scalars['String']['output'];
   uploadUrl: Scalars['String']['output'];
+};
+
+export type ApplicationFileUploadUnchangedFile = {
+  __typename?: 'ApplicationFileUploadUnchangedFile';
+  fileFolder: FileFolder;
+  filePath: Scalars['String']['output'];
 };
 
 export type ApplicationHealthCheckAction = {
@@ -1878,6 +1885,7 @@ export type CreateApplicationFileUploadsResult = {
   __typename?: 'CreateApplicationFileUploadsResult';
   errors: Array<ApplicationFileUploadError>;
   targets: Array<ApplicationFileUploadTarget>;
+  unchangedFiles: Array<ApplicationFileUploadUnchangedFile>;
 };
 
 export type CreateApplicationRegistration = {

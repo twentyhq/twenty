@@ -647,6 +647,12 @@ export interface ApplicationFileUploadTarget {
     __typename: 'ApplicationFileUploadTarget'
 }
 
+export interface ApplicationFileUploadUnchangedFile {
+    fileFolder: FileFolder
+    filePath: Scalars['String']
+    __typename: 'ApplicationFileUploadUnchangedFile'
+}
+
 export interface ApplicationHealthCheckAction {
     label: Scalars['String']
     location?: Scalars['String']
@@ -1507,6 +1513,7 @@ export type ConnectionProviderScope = 'USER' | 'WORKSPACE'
 export interface CreateApplicationFileUploadsResult {
     errors: ApplicationFileUploadError[]
     targets: ApplicationFileUploadTarget[]
+    unchangedFiles: ApplicationFileUploadUnchangedFile[]
     __typename: 'CreateApplicationFileUploadsResult'
 }
 
@@ -5536,7 +5543,7 @@ export interface ApplicationFileUploadErrorGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface ApplicationFileUploadRequestInput {fileFolder: FileFolder,filePath: Scalars['String'],size: Scalars['Int']}
+export interface ApplicationFileUploadRequestInput {fileFolder: FileFolder,filePath: Scalars['String'],sha256?: (Scalars['String'] | null),size: Scalars['Int']}
 
 export interface ApplicationFileUploadTargetGenqlSelection{
     contentType?: boolean | number
@@ -5545,6 +5552,13 @@ export interface ApplicationFileUploadTargetGenqlSelection{
     fileId?: boolean | number
     filePath?: boolean | number
     uploadUrl?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationFileUploadUnchangedFileGenqlSelection{
+    fileFolder?: boolean | number
+    filePath?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -6460,6 +6474,7 @@ export interface CreateAppMessageChannelInput {connectedAccountId: Scalars['UUID
 export interface CreateApplicationFileUploadsResultGenqlSelection{
     errors?: ApplicationFileUploadErrorGenqlSelection
     targets?: ApplicationFileUploadTargetGenqlSelection
+    unchangedFiles?: ApplicationFileUploadUnchangedFileGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -10919,6 +10934,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationFileUploadTarget = (obj?: { __typename?: any } | null): obj is ApplicationFileUploadTarget => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationFileUploadTarget"')
       return ApplicationFileUploadTarget_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationFileUploadUnchangedFile_possibleTypes: string[] = ['ApplicationFileUploadUnchangedFile']
+    export const isApplicationFileUploadUnchangedFile = (obj?: { __typename?: any } | null): obj is ApplicationFileUploadUnchangedFile => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationFileUploadUnchangedFile"')
+      return ApplicationFileUploadUnchangedFile_possibleTypes.includes(obj.__typename)
     }
     
 

@@ -769,6 +769,7 @@ type ApplicationFileUploadError {
 input ApplicationFileUploadRequestInput {
   fileFolder: FileFolder!
   filePath: String!
+  sha256: String
   size: Int!
 }
 
@@ -779,6 +780,11 @@ type ApplicationFileUploadTarget {
   fileId: UUID!
   filePath: String!
   uploadUrl: String!
+}
+
+type ApplicationFileUploadUnchangedFile {
+  fileFolder: FileFolder!
+  filePath: String!
 }
 
 type ApplicationHealthCheckAction {
@@ -1753,6 +1759,7 @@ input CreateAppMessageChannelInput {
 type CreateApplicationFileUploadsResult {
   errors: [ApplicationFileUploadError!]!
   targets: [ApplicationFileUploadTarget!]!
+  unchangedFiles: [ApplicationFileUploadUnchangedFile!]!
 }
 
 type CreateApplicationRegistration {

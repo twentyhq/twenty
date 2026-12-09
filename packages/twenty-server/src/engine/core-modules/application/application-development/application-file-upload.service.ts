@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import bytes from 'bytes';
 import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
@@ -14,6 +15,7 @@ import {
 } from 'src/engine/core-modules/application/application.exception';
 import { ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
 import { settings } from 'src/engine/constants/settings';
+import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { validateFilePath } from 'src/engine/core-modules/file-storage/utils/validate-file-path.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import {
@@ -33,6 +35,7 @@ const APPLICATION_FILE_SETTINGS = {
 export class ApplicationFileUploadService {
   constructor(
     private readonly applicationLookupService: ApplicationLookupService,
+    private readonly fileStorageService: FileStorageService,
     private readonly fileUploadTargetService: FileUploadTargetService,
     private readonly fileUploadCompletionService: FileUploadCompletionService,
     @InjectWorkspaceScopedRepository(FileEntity)
@@ -57,6 +60,7 @@ export class ApplicationFileUploadService {
 
     const result: CreateApplicationFileUploadsResultDTO = {
       targets: [],
+      unchangedFiles: [],
       errors: [],
     };
 
@@ -77,7 +81,31 @@ export class ApplicationFileUploadService {
       validFiles.push(file);
     }
 
-    const requests: BatchUploadTargetRequest[] = validFiles.map((file) => ({
+    // shortcut: a file the server rewrites on upload (a sanitized SVG) never matches and uploads every time; upgrade if those get large.
+    const unchangedFlags = await Promise.all(
+      validFiles.map(
+        (file) =>
+          isNonEmptyString(file.sha256) &&
+          this.fileStorageService.isUploadedFileContentUnchanged({
+            workspaceId,
+            applicationUniversalIdentifier,
+            applicationId: application.id,
+            fileFolder: file.fileFolder,
+            resourcePath: file.filePath,
+            contentSha256: file.sha256,
+          }),
+      ),
+    );
+
+    result.unchangedFiles = validFiles
+      .filter((_file, index) => unchangedFlags[index])
+      .map(({ fileFolder, filePath }) => ({ fileFolder, filePath }));
+
+    const filesToUpload = validFiles.filter(
+      (_file, index) => !unchangedFlags[index],
+    );
+
+    const requests: BatchUploadTargetRequest[] = filesToUpload.map((file) => ({
       workspaceId,
       applicationUniversalIdentifier,
       applicationId: application.id,
@@ -91,7 +119,7 @@ export class ApplicationFileUploadService {
       await this.fileUploadTargetService.createUploadTargetsBatch(requests);
 
     batchResults.forEach((batchResult, index) => {
-      const file = validFiles[index];
+      const file = filesToUpload[index];
 
       if (batchResult.success) {
         result.targets.push({

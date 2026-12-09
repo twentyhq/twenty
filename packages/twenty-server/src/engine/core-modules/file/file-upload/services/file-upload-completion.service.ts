@@ -60,6 +60,7 @@ export class FileUploadCompletionService {
             workspaceId: request.workspaceId,
             file: request.file,
             storageLocation: this.getApplicationFileStorageLocation(request),
+            shouldStoreContentSha256: true,
           });
 
           return { success: true as const, value };
@@ -74,10 +75,12 @@ export class FileUploadCompletionService {
     workspaceId,
     file,
     storageLocation,
+    shouldStoreContentSha256,
   }: {
     workspaceId: string;
     file: FileEntity;
     storageLocation: FileUploadStorageLocation;
+    shouldStoreContentSha256?: boolean;
   }): Promise<CompletedUploadedFile> {
     const pendingLocation: FileUploadStorageLocation = {
       ...storageLocation,
@@ -134,6 +137,7 @@ export class FileUploadCompletionService {
       ifMatchChecksum: checksum,
       size,
       mimeType,
+      shouldStoreContentSha256,
     });
 
     // Losing the row means the cleanup cron reaped it; leak the promoted object rather than risk deleting a later upload.

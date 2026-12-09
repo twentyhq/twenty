@@ -144,6 +144,8 @@ type ServerState = {
   heldSchemaResponse?: ServerResponse;
   pendingDeferredOperationCounts: number[];
   isDeferredOperationQueryUnsupported: boolean;
+  unchangedFilePaths: string[];
+  isChecksumSkipUnsupported: boolean;
 };
 
 const state: ServerState = {
@@ -154,6 +156,8 @@ const state: ServerState = {
   snapshotPath: '',
   pendingDeferredOperationCounts: [],
   isDeferredOperationQueryUnsupported: false,
+  unchangedFilePaths: [],
+  isChecksumSkipUnsupported: false,
 };
 
 const graphqlError = (code: string, subCode?: string) => ({
@@ -298,20 +302,46 @@ const server = await startTestServer((request, response) => {
       });
     }
 
-    const files = isArray(variables.files) ? variables.files : [];
+    const files = (isArray(variables.files) ? variables.files : []).filter(
+      isPlainObject,
+    );
+
+    if (
+      state.isChecksumSkipUnsupported &&
+      files.some((file) => isDefined(file.sha256))
+    ) {
+      return sendJson(response, 400, {
+        errors: [
+          {
+            message:
+              'Cannot query field "unchangedFiles" on type "CreateApplicationFileUploadsResult".',
+          },
+        ],
+      });
+    }
+
+    const isUnchanged = (file: Record<string, unknown>) =>
+      state.unchangedFilePaths.some((filePath) => filePath === file.filePath);
 
     return sendJson(response, 200, {
       data: {
         createApplicationFileUploads: {
-          targets: files.filter(isPlainObject).map((file, index) => ({
-            fileId: `file-${index}`,
-            filePath: file.filePath,
-            uploadUrl:
-              state.hasInvalidFirstUploadUrl && index === 0
-                ? 'ftp://storage.example.com/upload'
-                : `${server.url}/upload/file-${index}`,
-            contentType: 'application/octet-stream',
-          })),
+          targets: files
+            .filter((file) => !isUnchanged(file))
+            .map((file, index) => ({
+              fileId: `file-${index}`,
+              filePath: file.filePath,
+              uploadUrl:
+                state.hasInvalidFirstUploadUrl && index === 0
+                  ? 'ftp://storage.example.com/upload'
+                  : `${server.url}/upload/file-${index}`,
+              contentType: 'application/octet-stream',
+            })),
+          ...(!state.isChecksumSkipUnsupported && {
+            unchangedFiles: files
+              .filter(isUnchanged)
+              .map((file) => ({ filePath: file.filePath })),
+          }),
           errors: [],
         },
       },
@@ -558,6 +588,8 @@ describe('app apply', () => {
       heldSchemaResponse: undefined,
       pendingDeferredOperationCounts: [],
       isDeferredOperationQueryUnsupported: false,
+      unchangedFilePaths: [],
+      isChecksumSkipUnsupported: false,
     });
     server.requests.length = 0;
   });
@@ -1758,6 +1790,51 @@ describe('app apply', () => {
       expect(operations().at(-1)).toBe(lastOperation);
     },
   );
+
+  it('sends each file checksum and uploads only the files the server does not hold', async () => {
+    state.unchangedFilePaths = ['logic-functions/hello.mjs'];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 1,
+      byteCount: 11,
+      unchangedFileCount: 1,
+    });
+    expect(operations().filter((operation) => operation === 'put')).toEqual([
+      'put',
+    ]);
+
+    const uploadTargets = server.requests.find(
+      (request) => getOperation(request) === 'upload-targets',
+    );
+
+    expect(
+      isDefined(uploadTargets) && readGraphqlRequest(uploadTargets).arguments,
+    ).toMatchObject({
+      files: FILES.map(({ path, content }) => ({
+        filePath: path,
+        sha256: hashContent(content),
+      })),
+    });
+  });
+
+  it('uploads every file to a server that does not know checksums', async () => {
+    state.isChecksumSkipUnsupported = true;
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 2,
+      byteCount: 40,
+      unchangedFileCount: 0,
+    });
+    expect(
+      operations().filter((operation) => operation === 'upload-targets'),
+    ).toHaveLength(2);
+  });
 
   it('reports a partial upload and never syncs', async () => {
     state.failingUploadFileId = 'file-1';
