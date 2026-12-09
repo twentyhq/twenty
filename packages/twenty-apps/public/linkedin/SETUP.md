@@ -67,15 +67,16 @@ The steps read `{{trigger.properties.<name>}}`:
 | Property | Value |
 |---|---|
 | `connectedAccountId` | Twenty connection ID of the account that received the message |
+| `accountProfileUrl` | LinkedIn profile URL of the account that received the message |
 | `messageId` | The Message record |
 | `messageThreadId` | The conversation the message belongs to |
 | `senderPersonId` | The Person linked to the sender, left out when nobody matches |
 | `senderProfileUrl` | LinkedIn profile URL of the sender |
 | `receivedAt` | When LinkedIn received the message |
 
-The trigger has an **Account** dropdown listing the LinkedIn accounts of the member configuring it. Left on **All**, the workflow runs for the messages of every account connected in the workspace. This needs Twenty 2.72.0 or later; earlier versions show no dropdown and always run for every account.
+The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run. Conditions need Twenty 2.72.0 or later.
 
-- **History imports start it too.** Each received message of an imported conversation starts a run, however old. Filter on `receivedAt` in a workflow that must only react to new messages.
+- **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
 - **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
 - **Runs have no member.** A run started by this trigger cannot send from a personal account, so **Send LinkedIn Message** and **Send LinkedIn Connection Request** fail in it.
 

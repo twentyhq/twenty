@@ -503,6 +503,7 @@ describe('ingestLinkedinMessages', () => {
       id: 'linkedin-message-received.connection-id.id-message-received',
       properties: {
         connectedAccountId: 'connection-id',
+        accountProfileUrl: 'https://www.linkedin.com/in/me',
         messageId: 'id-message-received',
         messageThreadId: 'thread-id',
         senderPersonId: 'person-id',

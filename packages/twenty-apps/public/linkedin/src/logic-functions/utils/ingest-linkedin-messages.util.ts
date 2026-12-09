@@ -281,6 +281,7 @@ export const ingestLinkedinChatMessages = async ({
 
   await emitLinkedinMessageReceivedEvents({
     connectedAccountId: channel.connectedAccountId,
+    accountProfileUrl: channel.handle,
     receivedMessages: ingestMessagesInput.filter(
       (message) => !sentMessageExternalIds.has(message.externalId),
     ),

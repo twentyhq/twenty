@@ -3,7 +3,6 @@ import {
   defineEvent,
 } from 'twenty-sdk/define';
 
-import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 export default defineEvent({
@@ -16,10 +15,8 @@ export default defineEvent({
   schema: {
     type: 'object',
     properties: {
-      connectedAccountId: {
-        ...LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
-        label: 'Account',
-      },
+      connectedAccountId: { type: 'string', label: 'Account ID' },
+      accountProfileUrl: { type: 'string', label: 'Account profile URL' },
       messageId: {
         type: 'record',
         label: 'Message',
@@ -49,6 +46,7 @@ export default defineEvent({
     },
     required: [
       'connectedAccountId',
+      'accountProfileUrl',
       'messageId',
       'messageThreadId',
       'senderProfileUrl',

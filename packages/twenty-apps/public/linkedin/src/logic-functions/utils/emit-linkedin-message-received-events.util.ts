@@ -27,10 +27,12 @@ const rejectAt = (
 
 export const emitLinkedinMessageReceivedEvents = async ({
   connectedAccountId,
+  accountProfileUrl,
   receivedMessages,
   ingestedMessages,
 }: {
   connectedAccountId: string;
+  accountProfileUrl: string;
   receivedMessages: Pick<
     IngestMessage,
     'externalId' | 'receivedAt' | 'participants'
@@ -75,6 +77,7 @@ export const emitLinkedinMessageReceivedEvents = async ({
           id: `linkedin-message-received.${connectedAccountId}.${ingestedMessage.messageId}`,
           properties: {
             connectedAccountId,
+            accountProfileUrl,
             messageId: ingestedMessage.messageId,
             messageThreadId: ingestedMessage.messageThreadId,
             ...(isDefined(sender.personId)
