@@ -5,7 +5,7 @@ description: Calcola i valori dei campi con workflow quando un campo formula nat
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 <Tip>
 Twenty ora dispone di campi formula nativi, disponibili in Accesso anticipato. Attiva **Campi formula** in **Impostazioni → Community → Funzionalità** (consulta [Impostazioni della community](/it/user-guide/settings/capabilities/community-settings)), quindi aggiungi una formula nella sezione **Formula** delle impostazioni di un campo. Usa le formule native quando possibile: restano aggiornate senza un workflow.
@@ -13,7 +13,7 @@ Twenty ora dispone di campi formula nativi, disponibili in Accesso anticipato. A
 
 I workflow restano utili quando un calcolo richiede più di quanto possa fare una formula, ad esempio chiamare un'API esterna, scrivere in un altro record o eseguire codice personalizzato. Questa pagina mostra come calcolare e compilare i valori dei campi con workflow, dalle semplici concatenazioni alla logica aziendale più complessa.
 
-## Casi d'Uso Comuni
+## Casi d'Uso Comuni {#common-use-cases}
 
 | Caso d'uso               | Esempio di formula                 |
 | ------------------------ | ---------------------------------- |
@@ -27,13 +27,13 @@ I workflow restano utili quando un calcolo richiede più di quanto possa fare un
 Per un esempio completo del monitoraggio del tempo nelle fasi della pipeline, vedi [Traccia quanto tempo le opportunità restano in ogni fase](/it/user-guide/views-pipelines/how-tos/track-time-in-stage).
 </Tip>
 
-## Formula di base: concatenazione
+## Formula di base: concatenazione {#basic-formula-concatenation}
 
-### Esempio: compilazione automatica del nome completo
+### Esempio: compilazione automatica del nome completo {#example-auto-fill-full-name}
 
 **Obiettivo**: combinare automaticamente nome e cognome in un campo nome completo.
 
-### Impostazione
+### Impostazione {#setup}
 
 1. **Trigger**: il record è stato creato o aggiornato (People)
 
@@ -55,15 +55,15 @@ export const main = async (params) => {
 
 4. **Aggiorna record**: imposta Nome completo su `{{code.fullName}}`
 
-## Formula numerica: importo previsto
+## Formula numerica: importo previsto {#numeric-formula-expected-amount}
 
-### Esempio: calcolare il ricavo previsto
+### Esempio: calcolare il ricavo previsto {#example-calculate-expected-revenue}
 
 **Obiettivo**: moltiplicare l'importo dell'opportunità per la probabilità per ottenere l'importo previsto.
 
 Vedi [Come mostrare l'importo previsto nella pipeline](/it/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline) per il flusso di lavoro completo.
 
-### Impostazione
+### Impostazione {#setup-2}
 
 1. **Trigger**: il record viene aggiornato (Opportunità, campo Importo oppure Probabilità)
 
@@ -81,13 +81,13 @@ export const main = async (params) => {
 
 3. **Aggiorna record**: imposta Importo previsto su `{{code.expectedAmount}}`
 
-## Formula sulle date: calcolo dei giorni
+## Formula sulle date: calcolo dei giorni {#date-formula-days-calculation}
 
-### Esempio: giorni alla scadenza dell'attività
+### Esempio: giorni alla scadenza dell'attività {#example-days-until-task-due}
 
 **Obiettivo**: calcolare quanti giorni mancano alla data di scadenza di un'attività.
 
-### Impostazione
+### Impostazione {#setup-3}
 
 1. **Trigger**: il record è stato creato o aggiornato (attività, campo Data di scadenza)
 
@@ -116,13 +116,13 @@ export const main = async (params) => {
 I valori negativi indicano attività scadute. Puoi usare questo campo per filtrare o ordinare le attività per urgenza.
 </Note>
 
-## Formula condizionale: punteggio lead
+## Formula condizionale: punteggio lead {#conditional-formula-lead-score}
 
-### Esempio: calcolare il punteggio lead in base a criteri
+### Esempio: calcolare il punteggio lead in base a criteri {#example-calculate-lead-score-based-on-criteria}
 
 **Obiettivo**: assegnare un punteggio ai lead in base alla dimensione aziendale, al settore e al coinvolgimento.
 
-### Impostazione
+### Impostazione {#setup-4}
 
 1. **Trigger**: il record viene aggiornato (Persone o Aziende)
 
@@ -157,13 +157,13 @@ export const main = async (params) => {
 
 3. **Aggiorna record**: imposta Punteggio lead su `{{code.leadScore}}`
 
-## Formula di testo: estrazione del dominio
+## Formula di testo: estrazione del dominio {#text-formula-domain-extraction}
 
-### Esempio: estrarre il dominio dall'email
+### Esempio: estrarre il dominio dall'email {#example-extract-domain-from-email}
 
 **Obiettivo**: estrarre e archiviare automaticamente il dominio dell'email.
 
-### Impostazione
+### Impostazione {#setup-5}
 
 1. **Trigger**: il record viene aggiornato (Persone, campo Email)
 
@@ -183,15 +183,15 @@ export const main = async (params) => {
 
 3. **Aggiorna record**: imposta il campo Dominio su `{{code.domain}}`
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
-### Prestazioni
+### Prestazioni {#performance}
 
 * Attiva solo in caso di modifiche ai campi rilevanti
 * Usa filtri per ignorare i record che non richiedono calcolo
 * Evita calcoli complessi in flussi di lavoro ad alto volume
 
-### Gestione degli errori
+### Gestione degli errori {#error-handling}
 
 * Verifica i valori null/undefined prima dei calcoli
 * Usa valori predefiniti quando i dati mancano
@@ -203,7 +203,7 @@ export const main = async (params) => {
 * Verifica manualmente i calcoli prima dell'attivazione
 * Monitora le esecuzioni dei flussi di lavoro per risultati imprevisti
 
-## Correlati
+## Correlati {#related}
 
 * [Come mostrare l'importo previsto nella pipeline](/it/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline)
 * [Come tracciare il tempo in fase](/it/user-guide/views-pipelines/how-tos/track-time-in-stage)

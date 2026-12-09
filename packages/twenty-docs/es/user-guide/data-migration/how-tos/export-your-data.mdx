@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Exporta los datos de tu espacio de trabajo a CSV para copias de seguridad, informes o migración.
 
@@ -18,9 +18,9 @@ Exporta los datos de tu espacio de trabajo a CSV para copias de seguridad, infor
 * **Migración** — mueve datos a otro sistema
 * **Actualizaciones masivas** — exporta, edita y vuelve a importar para actualizar registros
 
-## Lo que necesitas saber
+## Lo que necesitas saber {#what-you-need-to-know}
 
-### Límites de exportación
+### Límites de exportación {#export-limits}
 
 * **Máximo 20.000 registros** por exportación
 * Solo se exportan las **columnas visibles**
@@ -28,11 +28,11 @@ Exporta los datos de tu espacio de trabajo a CSV para copias de seguridad, infor
 
 <Note>Para exportaciones más grandes (más de 20.000 registros), usa filtros para exportar por lotes o usa la [API](/es/developers/extend/api).</Note>
 
-### Permisos
+### Permisos {#permissions}
 
 Necesitas el permiso **"Export CSV"** para exportar datos. Contacta con el administrador de tu espacio de trabajo si no tienes esta opción.
 
-## Paso 1: Navega al objeto
+## Paso 1: Navega al objeto {#step-1-navigate-to-the-object}
 
 Ve al objeto que quieres exportar:
 
@@ -41,17 +41,17 @@ Ve al objeto que quieres exportar:
 * **Oportunidades** — para negocios
 * **Objetos personalizados** — cualquier objeto que hayas creado
 
-## Paso 2: Configura tu vista
+## Paso 2: Configura tu vista {#step-2-configure-your-view}
 
 **Importante:** La exportación solo incluye lo que es visible en tu vista actual.
 
-### Agregar/Quitar columnas
+### Agregar/Quitar columnas {#add/remove-columns}
 
 1. Haz clic en **Opciones → Campos** (o en el **+** al final de las columnas)
 2. Marca los campos que quieres exportar
 3. Desmarca los campos que no necesitas
 
-### Filtrar registros (opcional)
+### Filtrar registros (opcional) {#filter-records-optional}
 
 Si solo necesitas un subconjunto de datos:
 
@@ -59,21 +59,21 @@ Si solo necesitas un subconjunto de datos:
 2. Añade condiciones de filtro (p. ej., "Created date > January 1, 2024")
 3. Solo se exportarán los registros coincidentes
 
-### Ordenar registros (opcional)
+### Ordenar registros (opcional) {#sort-records-optional}
 
 1. Haz clic en el encabezado de una columna para ordenar
 2. La exportación seguirá tu orden de clasificación
 
 <Note>**Crea una vista de exportación dedicada.** Guarda una vista configurada específicamente para exportaciones, así no tendrás que reconfigurar cada vez.</Note>
 
-## Paso 3: Exporta los datos
+## Paso 3: Exporta los datos {#step-3-export-the-data}
 
 1. Haz clic en el icono **⋮** en la parte superior derecha de la tabla
 2. Selecciona **Exportar vista**
 3. Elige dónde guardar el archivo CSV
 4. Espera a que la descarga finalice
 
-## Qué se exporta
+## Qué se exporta {#what-gets-exported}
 
 | Incluido                                         | No incluido                         |
 | ------------------------------------------------ | ----------------------------------- |
@@ -83,7 +83,7 @@ Si solo necesitas un subconjunto de datos:
 | ID de registro                                   | Archivos adjuntos                   |
 | ID de relación                                   | Imágenes                            |
 
-### Campos de Relación
+### Campos de Relación {#relation-fields}
 
 Los ID de relación solo se exportan en el **lado "muchos"** de una relación:
 
@@ -92,9 +92,9 @@ Los ID de relación solo se exportan en el **lado "muchos"** de una relación:
 
 Esto significa que puedes usar la exportación de Personas para volver a importar y mantener el vínculo con Empresa, pero necesitarás volver a importar Personas después de Empresas para recrear las relaciones.
 
-## Exportación para fines específicos
+## Exportación para fines específicos {#exporting-for-specific-purposes}
 
-### Para copias de seguridad
+### Para copias de seguridad {#for-backups}
 
 1. Crea una vista con **todos los campos** visibles
 2. Elimina todos los filtros para incluir todos los registros
@@ -102,13 +102,13 @@ Esto significa que puedes usar la exportación de Personas para volver a importa
 4. Guarda las exportaciones en un lugar seguro
 5. Configura un recordatorio recurrente (semanal/mensual)
 
-### Para informes externos
+### Para informes externos {#for-external-reporting}
 
 1. Incluye solo los campos que necesitas para el análisis
 2. Aplica filtros para concentrarte en los datos relevantes
 3. Considera ordenar por el campo que analizarás
 
-### Para actualizaciones masivas
+### Para actualizaciones masivas {#for-bulk-updates}
 
 1. Exporta los registros que quieres actualizar
 2. Incluye el identificador único (`email`, `domain` o `id`)
@@ -116,7 +116,7 @@ Esto significa que puedes usar la exportación de Personas para volver a importa
 4. Vuelve a importar para actualizar registros
    Consulta: [Cómo actualizar registros existentes](/es/user-guide/data-migration/how-tos/update-existing-records-via-import)
 
-### Para migración
+### Para migración {#for-migration}
 
 Si estás exportando para migrar a otro sistema:
 
@@ -124,11 +124,11 @@ Si estás exportando para migrar a otro sistema:
 2. **Incluye los campos de ID** — ayudan a mantener las relaciones
 3. **Documenta las asignaciones de campos** — anota cómo los campos de Twenty se asignan a tu sistema de destino
 
-## Gestión de conjuntos de datos grandes (más de 20.000 registros)
+## Gestión de conjuntos de datos grandes (más de 20.000 registros) {#handling-large-datasets}
 
 El límite de exportación es de 20.000 registros. Para conjuntos de datos más grandes:
 
-### Opción 1: Exportar por lotes
+### Opción 1: Exportar por lotes {#option-1-export-in-batches}
 
 1. Añade un filtro (p. ej., rangos de "Created date")
 2. Exporta el primer lote
@@ -142,7 +142,7 @@ El límite de exportación es de 20.000 registros. Para conjuntos de datos más 
 * Por propietario (miembro del equipo A, miembro del equipo B...)
 * Por estado (Activo, Inactivo...)
 
-### Opción 2: Usar la API
+### Opción 2: Usar la API {#option-2-use-the-api}
 
 La API no tiene límite de registros:
 
@@ -152,9 +152,9 @@ La API no tiene límite de registros:
 
 Consulta: [Documentación de la API](/es/developers/extend/api)
 
-## Consejos y mejores prácticas
+## Consejos y mejores prácticas {#tips-and-best-practices}
 
-### Crea vistas de exportación
+### Crea vistas de exportación {#create-export-views}
 
 Guarda vistas configuradas específicamente para exportaciones:
 
@@ -162,7 +162,7 @@ Guarda vistas configuradas específicamente para exportaciones:
 2. Haz clic en **Opciones de vista** → **Guardar como nueva vista**
 3. Ponle el nombre "Exportación - [Propósito]"
 
-### Protege tus exportaciones
+### Protege tus exportaciones {#secure-your-exports}
 
 Los archivos exportados pueden contener datos sensibles:
 
@@ -170,13 +170,13 @@ Los archivos exportados pueden contener datos sensibles:
 * Elimina las exportaciones antiguas cuando ya no sean necesarias
 * Ten cuidado al compartir archivos de exportación
 
-### Verifica antes de exportar
+### Verifica antes de exportar {#check-before-exporting}
 
 <Check>Las columnas correctas están visibles</Check>
 <Check>Los filtros están configurados correctamente (o eliminados para exportación completa)</Check>
 <Check>Tienes permiso de exportación</Check>
 
-## Preguntas frecuentes
+## Preguntas frecuentes {#faq}
 
 <AccordionGroup>
   <Accordion title="¿Por qué faltan algunas columnas en mi exportación?">
@@ -204,7 +204,7 @@ Los archivos exportados pueden contener datos sensibles:
   </Accordion>
 </AccordionGroup>
 
-## Próximos Pasos
+## Próximos Pasos {#next-steps}
 
 * [Cómo actualizar registros existentes](/es/user-guide/data-migration/how-tos/update-existing-records-via-import) — edita y vuelve a importar tu exportación
 * [Cómo importar datos mediante la API](/es/user-guide/data-migration/how-tos/import-data-via-api) — para conjuntos de datos grandes

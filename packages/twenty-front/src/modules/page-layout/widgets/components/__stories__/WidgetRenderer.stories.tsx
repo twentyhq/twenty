@@ -1534,6 +1534,36 @@ export const WithOneToManyRelationFieldWidget: Story = {
   },
 };
 
+const ONE_TO_MANY_RELATION_FIELD_WIDGET: PageLayoutWidget = {
+  isSystemSideEffect: false,
+  universalIdentifier: 'universal-identifier-mock',
+  __typename: 'PageLayoutWidget',
+  applicationId: '',
+  isActive: true,
+  id: WIDGET_ID_ONE_TO_MANY_RELATION,
+  pageLayoutTabId: TAB_ID_OVERVIEW,
+  type: WidgetType.FIELD,
+  title: 'People',
+  objectMetadataId: companyObjectMetadataItem.id,
+  position: {
+    layoutMode: PageLayoutTabLayoutMode.GRID,
+    __typename: 'PageLayoutWidgetGridPosition',
+    row: 0,
+    column: 0,
+    rowSpan: 1,
+    columnSpan: 2,
+  },
+  configuration: {
+    __typename: 'FieldConfiguration',
+    configurationType: WidgetConfigurationType.FIELD,
+    fieldMetadataId: companyPeopleField.id,
+    fieldDisplayMode: FieldDisplayMode.FIELD,
+  },
+  createdAt: '2024-01-01T00:00:00Z',
+  updatedAt: '2024-01-01T00:00:00Z',
+  deletedAt: null,
+};
+
 export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
   parameters: {
     docs: {
@@ -1543,37 +1573,8 @@ export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
       },
     },
   },
-  render: () => {
-    const widget: PageLayoutWidget = {
-      isSystemSideEffect: false,
-      universalIdentifier: 'universal-identifier-mock',
-      __typename: 'PageLayoutWidget',
-      applicationId: '',
-      isActive: true,
-      id: WIDGET_ID_ONE_TO_MANY_RELATION,
-      pageLayoutTabId: TAB_ID_OVERVIEW,
-      type: WidgetType.FIELD,
-      title: 'People',
-      objectMetadataId: companyObjectMetadataItem.id,
-      position: {
-        layoutMode: PageLayoutTabLayoutMode.GRID,
-        __typename: 'PageLayoutWidgetGridPosition',
-        row: 0,
-        column: 0,
-        rowSpan: 1,
-        columnSpan: 2,
-      },
-      configuration: {
-        __typename: 'FieldConfiguration',
-        configurationType: WidgetConfigurationType.FIELD,
-        fieldMetadataId: companyPeopleField.id,
-        fieldDisplayMode: FieldDisplayMode.FIELD,
-      },
-      createdAt: '2024-01-01T00:00:00Z',
-      updatedAt: '2024-01-01T00:00:00Z',
-      deletedAt: null,
-    };
-
+  args: { widget: ONE_TO_MANY_RELATION_FIELD_WIDGET },
+  render: ({ widget }) => {
     setTestObjectMetadataItemsInMetadataStore(
       jotaiStore,
       getTestEnrichedObjectMetadataItemsMock(),
@@ -1682,6 +1683,30 @@ export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
     const href = seeAllLink.getAttribute('href');
     expect(href).toContain('/objects/people');
     expect(href).toContain('filter');
+  },
+};
+
+export const UnavailableRelationTableView: Story = {
+  args: {
+    widget: {
+      ...ONE_TO_MANY_RELATION_FIELD_WIDGET,
+      configuration: {
+        __typename: 'FieldConfiguration',
+        configurationType: WidgetConfigurationType.FIELD,
+        fieldMetadataId: companyPeopleField.id,
+        fieldDisplayMode: FieldDisplayMode.TABLE,
+        viewId: 'unavailable-view-id',
+      },
+    },
+  },
+  render: OneToManyRelationFieldWidgetWithSeeAllButton.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('View unavailable')).toBeVisible();
+    expect(
+      canvas.queryByRole('button', { name: 'Edit relation' }),
+    ).not.toBeInTheDocument();
   },
 };
 

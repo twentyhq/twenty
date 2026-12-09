@@ -4,15 +4,15 @@ title: Zapier App
 
 Snadno synchronizujte Twenty s více než 3000 aplikacemi pomocí [Zapier](https://zapier.com/). Automatizujte úkoly, zvyšte produktivitu a zlepšete vztahy se zákazníky!
 
-## O Zapier
+## O Zapier {#about-zapier}
 
 Zapier je nástroj, který umožňuje automatizovat pracovní postupy připojením aplikací, které váš tým používá každý den. Základním konceptem Zapier je automatizace pracovních postupů, nazývaných Zaps, které zahrnují spouštěče a akce.
 
 Více o tom, jak Zapier funguje, se dozvíte [zde](https://zapier.com/how-it-works).
 
-## Nastavení
+## Nastavení {#setup}
 
-### Krok 1: Nainstalujte balíčky Zapier
+### Krok 1: Nainstalujte balíčky Zapier {#step-1-install-zapier-packages}
 
 ```bash
 cd packages/twenty-zapier
@@ -20,7 +20,7 @@ cd packages/twenty-zapier
 yarn
 ```
 
-### Krok 2: Přihlaste se pomocí CLI
+### Krok 2: Přihlaste se pomocí CLI {#step-2-login-with-the-cli}
 
 Použijte své Zapier přihlašovací údaje k přihlášení pomocí CLI:
 
@@ -28,7 +28,7 @@ Použijte své Zapier přihlašovací údaje k přihlášení pomocí CLI:
 zapier login
 ```
 
-### Krok 3: Nastavte proměnné prostředí
+### Krok 3: Nastavte proměnné prostředí {#step-3-set-environment-variables}
 
 Z adresáře `packages/twenty-zapier` spusťte:
 
@@ -40,7 +40,7 @@ Spusťte aplikaci lokálně, přejděte na [http://localhost:3000/settings/api-w
 
 Nahraďte hodnotu **YOUR_API_KEY** v souboru `.env` klíčem API, který jste právě vygenerovali.
 
-## Vývoj
+## Vývoj {#development}
 
 <Warning>
 
@@ -48,37 +48,37 @@ Ujistěte se, že před jakýmkoli příkazem `zapier` spustíte `yarn build`.
 
 </Warning>
 
-### Testovat
+### Testovat {#test}
 
 ```bash
 yarn test
 ```
 
-### Linter
+### Linter {#lint}
 
 ```bash
 yarn format
 ```
 
-### Sledování a kompilace při úpravě kódu
+### Sledování a kompilace při úpravě kódu {#watch-and-compile-as-you-edit-code}
 
 ```bash
 yarn watch
 ```
 
-### Ověřte svou aplikaci Zapier
+### Ověřte svou aplikaci Zapier {#validate-your-zapier-app}
 
 ```bash
 yarn validate
 ```
 
-### Nasazení vaší aplikace Zapier
+### Nasazení vaší aplikace Zapier {#deploy-your-zapier-app}
 
 ```bash
 yarn deploy
 ```
 
-### Seznam všech příkazů Zapier CLI
+### Seznam všech příkazů Zapier CLI {#list-all-zapier-cli-commands}
 
 ```bash
 zapier

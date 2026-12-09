@@ -1,3 +1,5 @@
+import { useDashboardChartTimezone } from '@/page-layout/dashboard-filters/hooks/useDashboardChartTimezone';
+import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type PieChartDataItemWithColor } from '@/page-layout/widgets/graph/graph-widget-pie-chart/types/PieChartDataItem';
@@ -19,6 +21,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type UseGraphPieChartWidgetDataProps = {
+  widgetId: string;
   objectMetadataItemId: string;
   configuration: PieChartConfiguration;
 };
@@ -33,10 +36,12 @@ type UseGraphPieChartWidgetDataResult = {
   formattedToRawLookup: Map<string, RawDimensionValue>;
   colorMode: GraphColorMode;
   showDataLabels: boolean;
+  showCategoryLabels: boolean;
   showCenterMetric: boolean;
 };
 
 export const useGraphPieChartWidgetData = ({
+  widgetId,
   objectMetadataItemId,
   configuration,
 }: UseGraphPieChartWidgetDataProps): UseGraphPieChartWidgetDataResult => {
@@ -44,9 +49,13 @@ export const useGraphPieChartWidgetData = ({
     objectId: objectMetadataItemId,
   });
 
+  const dashboardChartFilterInput = useDashboardChartFilterInput(widgetId);
+
+  const timezone = useDashboardChartTimezone(configuration.timezone);
+
   const dataConfiguration = useMemo(
-    () => extractPieChartDataConfiguration(configuration),
-    [configuration],
+    () => ({ ...extractPieChartDataConfiguration(configuration), timezone }),
+    [configuration, timezone],
   );
 
   const {
@@ -57,6 +66,7 @@ export const useGraphPieChartWidgetData = ({
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,
+        ...dashboardChartFilterInput,
         configuration: dataConfiguration,
       },
     },
@@ -107,6 +117,7 @@ export const useGraphPieChartWidgetData = ({
     data: chartData ?? [],
     showLegend: configuration.displayLegend ?? true,
     showDataLabels: configuration.displayDataLabel ?? false,
+    showCategoryLabels: configuration.displayCategoryLabel ?? false,
     showCenterMetric: configuration.showCenterMetric ?? true,
     hasTooManyGroups: queryData?.pieChartData?.hasTooManyGroups ?? false,
     colorMode,

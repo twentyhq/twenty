@@ -4,6 +4,7 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ChartConfiguration } from '@/side-panel/pages/page-layout/types/ChartConfiguration';
 import { CHART_CONFIGURATION_SETTING_IDS } from '@/side-panel/pages/page-layout/types/ChartConfigurationSettingIds';
 import { type TypedBarChartConfiguration } from '@/side-panel/pages/page-layout/types/TypedBarChartConfiguration';
+import { type TypedPieChartConfiguration } from '@/side-panel/pages/page-layout/types/TypedPieChartConfiguration';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 import {
@@ -700,6 +701,44 @@ describe('useChartSettingsValues', () => {
       );
 
       expect(value).toBe('Short');
+    });
+  });
+
+  describe('Slice names setting', () => {
+    const buildPieChartConfiguration = (
+      overrides: Partial<TypedPieChartConfiguration>,
+    ): TypedPieChartConfiguration =>
+      ({
+        __typename: 'PieChartConfiguration',
+        configurationType: WidgetConfigurationType.PIE_CHART,
+        aggregateFieldMetadataId: 'field-amount',
+        aggregateOperation: AggregateOperations.SUM,
+        groupByFieldMetadataId: 'field-stage',
+        ...overrides,
+      }) as TypedPieChartConfiguration;
+
+    it('should return displayCategoryLabel for CATEGORY_LABELS on a pie chart', () => {
+      const { result } = renderUseChartSettingsValues(
+        buildPieChartConfiguration({ displayCategoryLabel: true }),
+      );
+
+      expect(
+        result.current.getChartSettingsValues(
+          CHART_CONFIGURATION_SETTING_IDS.CATEGORY_LABELS,
+        ),
+      ).toBe(true);
+    });
+
+    it('should leave CATEGORY_LABELS unset when the pie chart has no value', () => {
+      const { result } = renderUseChartSettingsValues(
+        buildPieChartConfiguration({}),
+      );
+
+      expect(
+        result.current.getChartSettingsValues(
+          CHART_CONFIGURATION_SETTING_IDS.CATEGORY_LABELS,
+        ),
+      ).toBeUndefined();
     });
   });
 });

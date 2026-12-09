@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { type RawDimensionValue } from '@/page-layout/widgets/graph/types/RawDimensionValue';
 import { type FirstDayOfTheWeek } from 'twenty-shared/types';
 import {
@@ -13,6 +14,7 @@ export type BuildChartDrilldownQueryParamsInput = {
     | BarChartConfiguration
     | LineChartConfiguration
     | PieChartConfiguration;
+  dashboardRecordFilters?: PersistedRecordFilter[];
   clickedData: {
     primaryBucketRawValue: RawDimensionValue;
   };

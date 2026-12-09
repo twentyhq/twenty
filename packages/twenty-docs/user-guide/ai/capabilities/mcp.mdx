@@ -136,6 +136,12 @@ Record operation names follow a grammar, so an assistant can build them without 
 
 For anything else, `get_tool_catalog` browses the remaining tools one category at a time. It is a fallback: an unfiltered call returns hundreds of operations and most assistants will truncate the response.
 
+### Skills
+
+The MCP server also supports the [MCP Skills extension](https://modelcontextprotocol.io/seps/2640-skills-extension). Clients that support it, such as Claude and Claude Code, load your workspace's active skills directly, each as a `skill://<name>/SKILL.md` file. The server also lists these files as MCP resources, so other clients can attach a skill as a resource. `list_skills` and `load_skills` keep working in every client.
+
+The extension only accepts skill names made of lowercase letters, digits and single hyphens, up to 64 characters, such as `meeting-prep`. The server leaves out a skill with any other name, but `load_skills` still loads it.
+
 ## Permissions
 
 MCP connections inherit the permissions of the authenticated user (OAuth) or the role assigned to the API key. To restrict what the MCP server can do:

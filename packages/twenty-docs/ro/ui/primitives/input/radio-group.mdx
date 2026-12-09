@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import RadioGroupReference from '/snippets/ui/generated/input/radio-group.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `RadioGroup` coordonează valoarea, navigarea cu tastatura și trimiterea formularului pentru elementele sale fiice [Radio](/ro/ui/primitives/input/radio).
 
 <StoryEmbed storyId="ui-input-radiogroup--display" title="Exemplu RadioGroup" height={110} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată.
+### Stare necontrolată. {#uncontrolled-state}
 
 Utilizează `defaultValue` pentru a seta frecvența inițială de facturare. Grupul gestionează modificările ulterioare.
 
@@ -37,7 +37,7 @@ export const BillingFrequency = () => (
 
 `name` al grupului identifică valoarea selectată la trimiterea formularului. Oferă grupului un nume accesibil, precum și o etichetă fiecărui buton radio.
 
-### Dispunere orizontală
+### Dispunere orizontală {#horizontal-layout}
 
 Grupurile folosesc implicit o coloană verticală. Setați `orientation="horizontal"` pentru un rând. Proprietatea controlează dispunerea vizuală prin `data-orientation`; nu setează `aria-orientation` și nu modifică navigarea cu tastatura. Atât tastele săgeată orizontale, cât și cele verticale păstrează comportamentul existent al Base UI, inclusiv navigarea de la dreapta la stânga prin [DirectionProvider](/ro/ui/primitives/layout/direction-provider).
 
@@ -61,7 +61,7 @@ export const HorizontalBillingFrequency = () => (
 
 Spațiul implicit rămâne același în ambele direcții.
 
-## Anatomie
+## Anatomie {#anatomy}
 
 Plasați fiecare `Radio` sau `Radio.Root` în interiorul grupului și asociați-l cu o etichetă. Utilizați `Radio.Indicator` pentru a compune un indicator personalizat. `RadioGroup` și `Radio` sunt exporturi separate.
 
@@ -84,7 +84,7 @@ fieldset
 
 Oferă grupului propriul nume accesibil folosind `aria-label` sau `aria-labelledby`. În exemplele de mai jos, `aria-labelledby` conectează grupul la legendă. Fiecare buton radio are nevoie și de propriul nume. Pune props-urile de selecție pe `RadioGroup` și valorile opțiunilor pe `Radio`.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmite `value` și actualizează-l cu `onValueChange` pentru a gestiona aceeași frecvență de facturare în starea React. Selecția aparține grupului, nu controalelor radio individuale.
 
@@ -121,7 +121,7 @@ export const BillingFrequency = () => {
 
 `onValueChange` primește următoarea valoare și detaliile evenimentului. Tipul de valoare generic este dedus din props. Utilizează `disabled` pe grup pentru a dezactiva fiecare opțiune sau pe un buton radio individual pentru a dezactiva o alegere. Tastele săgeată navighează și selectează opțiunile activate; Tab mută în afara grupului. Versiunea Base UI instalată acceptă tastele săgeată atât pe orizontală, cât și pe verticală. RadioGroup adaugă proprietatea `orientation` doar pentru aspectul vizual, fără a modifica acel comportament al tastaturii.
 
-## Integrare nativă și detalii despre evenimente
+## Integrare nativă și detalii despre evenimente {#native-integration-and-event-details}
 
 `RadioGroup` redă implicit un div. Proprietățile native și `ref` vizează acel element; `render` compune un alt element și modifică ținta reală a lui ref. `inputRef` vizează input-ul ascuns reprezentativ al unui radio copil, utilizând opțiunea activată selectată sau o opțiune activată de rezervă. Tipurile publice includ `RadioGroupProps`, `RadioGroupState`, `RadioGroupChangeEventReason` și `RadioGroupChangeEventDetails` generice.
 
@@ -133,7 +133,7 @@ Păstrați `name`, `form`, `required`, `disabled` și `readOnly` în grup pentru
 
 [SegmentedControl](/ro/ui/components/input/segmented-control) este o presetare convenabilă alcătuită din aceste primitive pentru o alegere exclusivă scurtă. Folosește semantica radio și necesită un nume de grup accesibil. Filele și navigarea prin panouri de file sunt controale separate.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile publice ale componentelor. Atributele native, inclusiv numele accesibile și gestionarii de evenimente, sunt acceptate și pentru părțile care redau elemente.
 

@@ -240,6 +240,10 @@ export const useChartSettingsValues = ({
         return groupByOrderByLabel;
       case CHART_CONFIGURATION_SETTING_IDS.DATA_LABELS:
         return configuration.displayDataLabel ?? undefined;
+      case CHART_CONFIGURATION_SETTING_IDS.CATEGORY_LABELS:
+        return isPieChart
+          ? (configuration.displayCategoryLabel ?? undefined)
+          : undefined;
       case CHART_CONFIGURATION_SETTING_IDS.FILTER: {
         const filterRulesCount = getChartFilterRulesCount(configuration.filter);
         return filterRulesCount > 0

@@ -1,3 +1,4 @@
+import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardChartRecordFilters';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetErrorDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
@@ -40,12 +41,19 @@ export const GraphWidgetPieChartRenderer = () => {
     objectMetadataItem,
     showLegend,
     showDataLabels,
+    showCategoryLabels,
     showCenterMetric,
     formattedToRawLookup,
     colorMode,
   } = useGraphPieChartWidgetData({
+    widgetId: widget.id,
     objectMetadataItemId: widget.objectMetadataId,
     configuration: widget.configuration,
+  });
+
+  const dashboardRecordFilters = useDashboardChartRecordFilters({
+    widgetId: widget.id,
+    fieldMetadataItems: objectMetadataItem.fields,
   });
 
   const navigate = useNavigate();
@@ -77,6 +85,7 @@ export const GraphWidgetPieChartRenderer = () => {
     const drilldownQueryParams = buildChartDrilldownQueryParams({
       objectMetadataItem,
       configuration: widget.configuration,
+      dashboardRecordFilters,
       clickedData: {
         primaryBucketRawValue: rawValue,
       },
@@ -126,7 +135,9 @@ export const GraphWidgetPieChartRenderer = () => {
             : handleCategoryClick
         }
         showDataLabels={showDataLabels}
+        showCategoryLabels={showCategoryLabels}
         showCenterMetric={showCenterMetric}
+        dashboardRecordFilters={dashboardRecordFilters}
       />
     </Suspense>
   );

@@ -46,7 +46,7 @@ const arrangeViewFilterGroup = async ({
     viewFilterGroupId: childIdByChildName['view filter group'],
     viewId,
     cleanup: async () => {
-      await destroyOneView({ viewId, expectToFail: false });
+      await destroyOneView({ viewId, expectToFail: false, token });
     },
   };
 
