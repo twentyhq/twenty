@@ -1,7 +1,7 @@
 import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { type ThemeColor, MAIN_COLOR_NAMES } from 'twenty-ui/theme';
@@ -10,29 +10,31 @@ import { useLingui } from '@lingui/react/macro';
 type ThemeColorPickerMenuProps = {
   selectedColor: ThemeColor;
   onSelectColor: (color: ThemeColor) => void;
+  colorNames?: readonly ThemeColor[];
 };
 
 export const ThemeColorPickerMenu = ({
   selectedColor,
   onSelectColor,
+  colorNames = MAIN_COLOR_NAMES,
 }: ThemeColorPickerMenuProps) => {
   const { t } = useLingui();
   const colorLabels = useColorLabels();
   const [searchValue, setSearchValue] = useState('');
   const query = searchValue.trim().toLowerCase();
   const filteredColorNames = isNonEmptyString(query)
-    ? MAIN_COLOR_NAMES.filter(
+    ? colorNames.filter(
         (colorName) =>
           colorName.toLowerCase().includes(query) ||
           (colorLabels[colorName] ?? '').toLowerCase().includes(query),
       )
-    : MAIN_COLOR_NAMES;
+    : colorNames;
 
   return (
     <>
       <Dropdown.Search
         aria-label={t`Search colors`}
-        placeholder={t`Search colors...`}
+        placeholder={t`Search colors`}
         value={searchValue}
         onValueChange={setSearchValue}
       />
@@ -41,7 +43,7 @@ export const ThemeColorPickerMenu = ({
         aria-label={t`Colors`}
         value={selectedColor}
         onValueChange={(selectedColorName) => {
-          const colorName = MAIN_COLOR_NAMES.find(
+          const colorName = colorNames.find(
             (colorName) => colorName === selectedColorName,
           );
 
@@ -62,6 +64,9 @@ export const ThemeColorPickerMenu = ({
           ))}
         </Dropdown.Section>
       </Dropdown.SelectionGroup>
+      {!isNonEmptyArray(filteredColorNames) && (
+        <Dropdown.Empty>{t`No results found`}</Dropdown.Empty>
+      )}
     </>
   );
 };

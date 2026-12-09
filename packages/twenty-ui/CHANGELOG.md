@@ -4,6 +4,8 @@
 
 ### Breaking changes
 
+`ColorSample` is always a 14px circle, sized by `--t-icon-size-sm`. The `variant` prop and the `ColorSampleVariant` type are removed; drop `variant` from call sites. To keep the old 12×16 pill, pass `style` or `className`.
+
 `IconsProvider`, `useIcons`, `Icon` (the by-name icon) and `IconProps` moved from `twenty-ui/icon` (and the root `twenty-ui` entry) to `twenty-ui/icon/provider`. The provider loads the full Tabler catalog, so `twenty-ui/icon` now ships only the named icons and icon types. Change `import { IconsProvider, useIcons } from 'twenty-ui/icon'` to `import { IconsProvider, useIcons } from 'twenty-ui/icon/provider'`.
 
 `AssistantAvatar` and its `AssistantAvatarProps`, `AssistantAvatarShape`, `AssistantAvatarFace`, `AssistantAvatarColor` and `AssistantAvatarSize` types moved from `twenty-ui/components/data-display` (and the aggregate `twenty-ui/components` and root entries) to `twenty-ui/components/assistant-avatar`, which ships the avatar with its pose sheets and motion effects. Change `import { AssistantAvatar } from 'twenty-ui/components/data-display'` to `import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar'`.

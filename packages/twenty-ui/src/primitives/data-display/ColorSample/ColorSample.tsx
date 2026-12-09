@@ -11,7 +11,6 @@ import styles from './ColorSample.module.scss';
 export const ColorSample = ({
   colorName,
   color,
-  variant,
   className,
   style,
   render,
@@ -24,11 +23,7 @@ export const ColorSample = ({
     ref,
     props: {
       ...props,
-      className: clsx(
-        styles.root,
-        variant === 'circle' && styles.circle,
-        className,
-      ),
+      className: clsx(styles.root, className),
       style: {
         '--color-sample-color':
           color ?? themeCssVariables.tag.background[colorName],

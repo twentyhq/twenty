@@ -3,14 +3,18 @@ import {
   DEFAULT_WORKSPACE_ACCENT_COLOR,
   WORKSPACE_ACCENT_COLORS,
   isWorkspaceAccentColor,
-  type WorkspaceAccentColor,
 } from 'twenty-shared/workspace';
+import { Dropdown } from 'twenty-ui/components/navigation';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
+import { type ThemeColor } from 'twenty-ui/theme';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
-import { Select } from '@/ui/input/components/Select';
+import { SelectControl } from '@/ui/input/components/SelectControl';
+import { ThemeColorPickerMenu } from '@/ui/input/components/ThemeColorPickerMenu';
 import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
+import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
+import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const WorkspaceAccentColorSelect = () => {
@@ -23,14 +27,8 @@ export const WorkspaceAccentColorSelect = () => {
     ? currentWorkspace.accentColor
     : DEFAULT_WORKSPACE_ACCENT_COLOR;
 
-  const options = WORKSPACE_ACCENT_COLORS.map((color) => ({
-    value: color,
-    label: colorLabels[color],
-    LeftComponent: <ColorSample colorName={color} variant="circle" />,
-  }));
-
-  const handleChange = (color: WorkspaceAccentColor) => {
-    if (color === accentColor) {
+  const handleSelectColor = (color: ThemeColor) => {
+    if (!isWorkspaceAccentColor(color) || color === accentColor) {
       return;
     }
 
@@ -38,16 +36,28 @@ export const WorkspaceAccentColorSelect = () => {
   };
 
   return (
-    <Select<WorkspaceAccentColor>
-      dropdownId="workspace-accent-color-select"
-      ariaLabel={t`Accent color`}
-      dropdownWidthAuto
-      fullWidth
-      needIconCheck
-      selectSizeVariant="small"
-      value={accentColor}
-      options={options}
-      onChange={handleChange}
-    />
+    <DropdownRoot dropdownId="workspace-accent-color-select" type="picker">
+      <Dropdown.Trigger
+        render={<div />}
+        nativeButton={false}
+        aria-label={t`Accent color`}
+      >
+        <SelectControl
+          selectSizeVariant="small"
+          selectedOption={{
+            value: accentColor,
+            label: colorLabels[accentColor],
+            LeftComponent: <ColorSample colorName={accentColor} />,
+          }}
+        />
+      </Dropdown.Trigger>
+      <DropdownContent align="end">
+        <ThemeColorPickerMenu
+          colorNames={WORKSPACE_ACCENT_COLORS}
+          selectedColor={accentColor}
+          onSelectColor={handleSelectColor}
+        />
+      </DropdownContent>
+    </DropdownRoot>
   );
 };

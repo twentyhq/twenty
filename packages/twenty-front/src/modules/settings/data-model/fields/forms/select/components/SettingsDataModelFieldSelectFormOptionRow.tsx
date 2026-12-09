@@ -1,7 +1,7 @@
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { OPTION_VALUE_MAXIMUM_LENGTH } from '@/settings/data-model/constants/OptionValueMaximumLength';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
-import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
+import { ThemeColorPickerMenu } from '@/ui/input/components/ThemeColorPickerMenu';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { SettingsDataModelFieldSelectFormOptionDescriptionInput } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionDescriptionInput';
@@ -25,7 +25,7 @@ import {
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
-import { MAIN_COLOR_NAMES, useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
 import { useLingui } from '@lingui/react/macro';
@@ -110,7 +110,6 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
 }: SettingsDataModelFieldSelectFormOptionRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const colorLabels = useColorLabels();
   const SELECT_COLOR_DROPDOWN_ID = `select-color-dropdown-${option.id}`;
   const SELECT_ACTIONS_DROPDOWN_ID = `select-actions-dropdown-${option.id}`;
 
@@ -160,18 +159,10 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
           <ColorSample colorName={option.color} />
         </Dropdown.Trigger>
         <DropdownContent align="start">
-          <Dropdown.Section>
-            {MAIN_COLOR_NAMES.map((colorName) => (
-              <Dropdown.OptionItem
-                key={colorName}
-                selected={colorName === option.color}
-                onSelect={() => onChange({ ...option, color: colorName })}
-                startIcon={<ColorSample colorName={colorName} />}
-              >
-                {colorLabels[colorName]}
-              </Dropdown.OptionItem>
-            ))}
-          </Dropdown.Section>
+          <ThemeColorPickerMenu
+            selectedColor={option.color}
+            onSelectColor={(color) => onChange({ ...option, color })}
+          />
         </DropdownContent>
       </DropdownRoot>
       <StyledOptionInputContainer>

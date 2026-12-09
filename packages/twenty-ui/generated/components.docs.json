@@ -1458,13 +1458,6 @@
         "required": false,
         "defaultValue": null,
         "description": "Native styles merged with the swatch color defaults. Explicit styles win."
-      },
-      {
-        "name": "variant",
-        "type": "\"circle\" | \"default\"",
-        "required": false,
-        "defaultValue": null,
-        "description": "Generic swatch shape: `default` or `circle`. Omitting it uses the default shape."
       }
     ]
   },

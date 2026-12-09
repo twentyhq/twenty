@@ -30,7 +30,6 @@ export type { ChipSize } from './Chip/types/ChipSize';
 export type { ChipVariant } from './Chip/types/ChipVariant';
 export { ColorSample } from './ColorSample/ColorSample';
 export type { ColorSampleProps } from './ColorSample/types/ColorSampleProps';
-export type { ColorSampleVariant } from './ColorSample/types/ColorSampleVariant';
 export { Status } from './Status/Status';
 export type { StatusProps } from './Status/types/StatusProps';
 export type { StatusState } from './Status/types/StatusState';

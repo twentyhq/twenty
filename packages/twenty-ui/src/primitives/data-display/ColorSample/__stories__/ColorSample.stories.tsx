@@ -26,15 +26,11 @@ export const Display: Story = {
 };
 
 export const Default: Story = {
-  args: { 'aria-hidden': true },
-};
-
-export const Circle: Story = {
-  args: { variant: 'circle', role: 'img', 'aria-label': 'Green' },
+  args: { role: 'img', 'aria-label': 'Green' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: 'Green' })).toHaveStyle({
-      width: '16px',
-      height: '16px',
+      width: '14px',
+      height: '14px',
       borderRadius: '50%',
     });
   },
@@ -56,7 +52,7 @@ export const CustomColor: Story = {
     await expect(swatch).toHaveStyle({
       backgroundColor: 'rgb(18, 52, 86)',
       width: '24px',
-      height: '16px',
+      height: '14px',
       borderWidth: '1px',
     });
   },

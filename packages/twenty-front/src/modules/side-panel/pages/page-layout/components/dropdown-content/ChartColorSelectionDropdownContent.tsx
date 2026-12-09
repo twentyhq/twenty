@@ -7,11 +7,12 @@ import { type ChartConfiguration } from '@/side-panel/pages/page-layout/types/Ch
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
 import { ChartSettingsDropdownSection } from '@/side-panel/pages/page-layout/components/chart-settings/ChartSettingsDropdownSection';
 import { useState } from 'react';
-import { capitalize, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { MAIN_COLOR_NAMES, type ThemeColor } from 'twenty-ui/theme';
 import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
+import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
 import { useLingui } from '@lingui/react/macro';
 
 type ColorOption = {
@@ -22,6 +23,7 @@ type ColorOption = {
 
 export const ChartColorSelectionDropdownContent = () => {
   const { t } = useLingui();
+  const colorLabels = useColorLabels();
   const [searchQuery, setSearchQuery] = useState('');
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { widgetInEditMode } = useWidgetInEditMode(pageLayoutId);
@@ -66,7 +68,7 @@ export const ChartColorSelectionDropdownContent = () => {
     },
     ...MAIN_COLOR_NAMES.map((colorName) => ({
       id: colorName,
-      name: capitalize(colorName),
+      name: colorLabels[colorName],
       colorName: colorName,
     })),
   ];
@@ -74,7 +76,7 @@ export const ChartColorSelectionDropdownContent = () => {
   const filteredColorOptions = filterBySearchQuery({
     items: colorOptions,
     searchQuery,
-    getSearchableValues: (item) => [item.name],
+    getSearchableValues: (item) => [item.name, item.id],
   });
 
   const handleSelectColor = (colorName: ThemeColor | 'auto') => {
@@ -101,6 +103,7 @@ export const ChartColorSelectionDropdownContent = () => {
         onValueChange={setSearchQuery}
         value={searchQuery}
       />
+      <Dropdown.Separator />
       <ChartSettingsDropdownSection>
         <Dropdown.SelectionGroup
           aria-label={t`Colors`}
