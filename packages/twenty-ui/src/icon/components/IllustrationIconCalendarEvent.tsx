@@ -14,7 +14,7 @@ export const IllustrationIconCalendarEvent = (
     <IllustrationIconWrapper>
       <IllustrationIconCalendarEventRaw
         fill={theme.accent.accent3}
-        color={theme.accent.accent8}
+        color={theme.accent.accent11}
         height={size}
         width={size}
       />

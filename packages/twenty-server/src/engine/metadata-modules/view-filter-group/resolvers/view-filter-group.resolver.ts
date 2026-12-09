@@ -3,6 +3,8 @@ import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -59,10 +61,12 @@ export class ViewFilterGroupResolver {
   async createViewFilterGroup(
     @Args('input') input: CreateViewFilterGroupInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterGroupDTO> {
     return this.viewFilterGroupService.createOne({
       createViewFilterGroupInput: input,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -72,11 +76,13 @@ export class ViewFilterGroupResolver {
     @Args('id', { type: () => String }) id: string,
     @Args('input') input: UpdateViewFilterGroupInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterGroupDTO> {
     return this.viewFilterGroupService.updateOne({
       id,
       updateViewFilterGroupInput: input,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -85,10 +91,12 @@ export class ViewFilterGroupResolver {
   async deleteViewFilterGroup(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<boolean> {
     const deletedViewFilterGroup = await this.viewFilterGroupService.deleteOne({
       deleteViewFilterGroupInput: { id },
       workspaceId: workspace.id,
+      authContext,
     });
 
     return isDefined(deletedViewFilterGroup);
@@ -99,11 +107,13 @@ export class ViewFilterGroupResolver {
   async destroyViewFilterGroup(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<boolean> {
     const destroyedViewFilterGroup =
       await this.viewFilterGroupService.destroyOne({
         destroyViewFilterGroupInput: { id },
         workspaceId: workspace.id,
+        authContext,
       });
 
     return isDefined(destroyedViewFilterGroup);

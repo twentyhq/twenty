@@ -2673,6 +2673,7 @@ enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
+  IS_SETTINGS_FORM_AI_ENABLED
   IS_SETTINGS_SEARCH_ENABLED
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
 }
@@ -3975,6 +3976,7 @@ type Mutation {
   runAgent(input: RunAgentInput!): RunAgentResult!
   runApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
+  runSettingsFormAi(input: RunSettingsFormAiInput!): SettingsFormAiResult!
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
   sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, quotedMessageId: UUID, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
@@ -4562,6 +4564,7 @@ type PieChartConfiguration {
   configurationType: WidgetConfigurationType!
   dateGranularity: ObjectRecordGroupByDateGranularity
   description: String
+  displayCategoryLabel: Boolean
   displayDataLabel: Boolean
   displayLegend: Boolean
   filter: JSON
@@ -5234,6 +5237,14 @@ input RunAgentThreadInput {
   title: String
 }
 
+input RunSettingsFormAiInput {
+  form: JSON!
+  formType: SettingsFormAiFormType!
+  messages: [RunAgentMessageInput!]!
+  modelId: String
+  runId: UUID!
+}
+
 type SSOConnection {
   id: UUID!
   issuer: String!
@@ -5397,6 +5408,20 @@ input SetAppKeyValueInput {
 
 input SetInboxAttentionPreferencesInput {
   preferences: [InboxPreferenceInput!]!
+}
+
+enum SettingsFormAiFormType {
+  VALIDATION_RULE
+}
+
+type SettingsFormAiResult {
+  error: String
+  formUpdate: JSON!
+  object: JSON
+  runId: UUID!
+  success: Boolean!
+  text: String
+  usage: AiRunUsage!
 }
 
 type SettingsMenuItem {

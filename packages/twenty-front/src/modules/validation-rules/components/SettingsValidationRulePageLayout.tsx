@@ -21,6 +21,7 @@ type SettingsValidationRulePageLayoutProps = {
   saveLabel: string;
   isSaveDisabled: boolean;
   onSave: () => void;
+  floatingContent?: ReactNode;
   children: ReactNode;
 };
 
@@ -31,6 +32,7 @@ export const SettingsValidationRulePageLayout = ({
   saveLabel,
   isSaveDisabled,
   onSave,
+  floatingContent,
   children,
 }: SettingsValidationRulePageLayoutProps) => {
   const { t } = useLingui();
@@ -47,6 +49,7 @@ export const SettingsValidationRulePageLayout = ({
         />
       }
       titleColor={themeCssVariables.font.color.tertiary}
+      floatingContent={floatingContent}
       links={[
         {
           children: t(SETTINGS_DATA_MODEL_PAGE.label),

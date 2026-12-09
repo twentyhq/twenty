@@ -116,11 +116,11 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof createViewInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.canUserCreateView({
       isPrivate: input.isPrivate,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const objectMetadataId =
@@ -245,6 +245,7 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
           }),
         ),
         workspaceId,
+        authContext,
       });
     }
 
