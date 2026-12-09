@@ -29,7 +29,7 @@ export const CommandRunner = () => {
                 onError={() => unmountCommand(commandMenuItemId)}
               >
                 <CommandPaneNavigatorProvider
-                  sourcePanePage={context.sourcePanePage ?? null}
+                  sourcePanePage={context.sourcePanePage}
                 >
                   {
                     ENGINE_COMPONENT_KEY_COMPONENT_MAP[

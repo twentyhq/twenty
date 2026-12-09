@@ -17,7 +17,7 @@ import {
 export type HeadlessEngineCommandContextApi = {
   engineComponentKey: EngineComponentKey;
   contextStoreInstanceId: string;
-  sourcePanePage?: PanePagePlacement | null;
+  sourcePanePage: PanePagePlacement | null;
   objectMetadataItem: Nullable<EnrichedObjectMetadataItem>;
   nativePageKey: NativePageKey | null;
   currentViewId: Nullable<string>;
