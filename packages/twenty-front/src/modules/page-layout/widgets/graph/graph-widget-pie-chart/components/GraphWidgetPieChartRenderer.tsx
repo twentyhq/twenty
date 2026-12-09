@@ -135,6 +135,7 @@ export const GraphWidgetPieChartRenderer = () => {
         }
         showDataLabels={showDataLabels}
         showCenterMetric={showCenterMetric}
+        dashboardRecordFilters={dashboardRecordFilters}
       />
     </Suspense>
   );
