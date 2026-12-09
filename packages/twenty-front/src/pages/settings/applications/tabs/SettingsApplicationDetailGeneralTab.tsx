@@ -129,16 +129,16 @@ export const SettingsApplicationDetailGeneralTab = ({
     upgradeProgress ?? 0,
   );
 
+  const MarketplaceLinkIcon = isMarketplaceApplication
+    ? IconShoppingBag
+    : IconInfoCircle;
+
   const marketplaceLink = isNonEmptyString(marketplaceUniversalIdentifier)
     ? {
         label: isMarketplaceApplication
           ? t`View in marketplace`
           : t`See app page`,
-        Icon: isMarketplaceApplication ? (
-          <IconShoppingBag />
-        ) : (
-          <IconInfoCircle />
-        ),
+        Icon: <MarketplaceLinkIcon />,
         onClick: () =>
           navigateSettings(SettingsPath.AvailableApplicationDetail, {
             availableApplicationId: marketplaceUniversalIdentifier,
