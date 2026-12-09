@@ -12,14 +12,14 @@ describe('getDashboardDateFilterValueForOperand', () => {
     jest.useRealTimers();
   });
 
-  it('should clear the date for an operand that takes no value', () => {
+  it('should keep the date through an operand that takes no value', () => {
     expect(
       getDashboardDateFilterValueForOperand({
         operand: ViewFilterOperand.IS_IN_PAST,
         value: '2026-12-04',
         timeZone,
       }),
-    ).toEqual({ operand: ViewFilterOperand.IS_IN_PAST, value: '' });
+    ).toEqual({ operand: ViewFilterOperand.IS_IN_PAST, value: '2026-12-04' });
   });
 
   it('should start from today in the viewer time zone when there was no date', () => {
@@ -78,16 +78,16 @@ describe('getDashboardDateFilterValueForOperand', () => {
     });
   });
 
-  it('should keep a time between before and after', () => {
+  it('should keep a time as written between before and after', () => {
     expect(
       getDashboardDateFilterValueForOperand({
         operand: ViewFilterOperand.IS_AFTER,
-        value: '2026-12-30T18:30:00Z',
+        value: '2026-12-30T18:30:00.000Z',
         timeZone,
       }),
     ).toEqual({
       operand: ViewFilterOperand.IS_AFTER,
-      value: '2026-12-30T18:30:00Z',
+      value: '2026-12-30T18:30:00.000Z',
     });
   });
 

@@ -44,6 +44,14 @@ describe('convertDashboardDateFilterToRecordFilter', () => {
     ).toBe('DATE_TIME');
   });
 
+  it('returns undefined for a date operand without a date', () => {
+    expect(
+      convertDashboardDateFilterToRecordFilter(
+        makeDateFilter({ operand: ViewFilterOperand.IS, value: '' }),
+      ),
+    ).toBeUndefined();
+  });
+
   it('returns undefined without a default value', () => {
     expect(
       convertDashboardDateFilterToRecordFilter(makeDateFilter(null)),
