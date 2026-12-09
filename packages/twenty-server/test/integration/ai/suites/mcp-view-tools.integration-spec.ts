@@ -432,6 +432,52 @@ describe('MCP view tools (integration)', () => {
     });
   });
 
+  it('should apply every setting passed when updating a view', async () => {
+    const tableView = await runViewTool<ViewSummary>({
+      toolName: 'create_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} pipeline to regroup`,
+        objectNameSingular: 'opportunity',
+      },
+    });
+
+    jestExpectToBeDefined(tableView);
+
+    expect(
+      await runViewTool({
+        toolName: 'upsert_complete_view',
+        toolArguments: {
+          id: tableView.id,
+          type: 'KANBAN',
+          mainGroupByFieldName: 'stage',
+        },
+      }),
+    ).toMatchObject({ id: tableView.id, type: 'KANBAN' });
+
+    expect(
+      await runViewTool({
+        toolName: 'update_view',
+        toolArguments: { id: tableView.id, type: 'TABLE' },
+      }),
+    ).toMatchObject({ id: tableView.id, type: 'TABLE' });
+
+    expect(
+      await runFailingViewTool({
+        toolName: 'update_view',
+        toolArguments: { id: tableView.id, groupBy: 'stage' },
+      }),
+    ).toMatchObject({
+      success: false,
+      message: 'Invalid arguments for update_view',
+      error: expect.stringContaining('groupBy'),
+    });
+
+    await runViewTool({
+      toolName: 'delete_view',
+      toolArguments: { id: tableView.id },
+    });
+  });
+
   it.each([
     {
       title: 'a kanban grouped by a relation field',

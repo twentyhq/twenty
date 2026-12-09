@@ -8,6 +8,7 @@ exports[`MCP role tools (integration) should describe the role tools to the mode
 Returns for each role: global record permissions (canReadAllObjectRecords, ...), settings access (canUpdateAllSettings), per-object permission overrides, permission flags, and assignability (users, agents, API keys).
 Roles with isEditable=false (like Admin) are system-managed and cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "includeRowLevelPermissionRules": {
           "description": "When true, include each role's row-level permission predicates and predicate groups (enterprise feature; empty when disabled).",
@@ -25,6 +26,7 @@ Global record permissions (canReadAllObjectRecords, canUpdateAllObjectRecords, .
 After creating the role, use upsert_object_permissions to set per-object overrides and upsert_row_level_permission_rules to restrict which records are visible.
 Granting write access on an object without read access is invalid.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "canAccessAllTools": {
           "description": "Grants access to all workspace tools",
@@ -88,6 +90,7 @@ Granting write access on an object without read access is invalid.",
 
 System-managed roles (isEditable=false, like Admin) cannot be updated. Updates that would remove your own access to role management are rejected.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "roleId": {
           "description": "Id of the role to update",
@@ -163,6 +166,7 @@ System-managed roles (isEditable=false, like Admin) cannot be updated. Updates t
 
 System-managed roles (isEditable=false, like Admin), the workspace default role, and roles you are assigned to cannot be deleted.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "roleId": {
           "description": "Id of the role to delete",
@@ -182,6 +186,7 @@ System-managed roles (isEditable=false, like Admin), the workspace default role,
 
 You cannot change your own role, assign a role that does not allow user assignment (canBeAssignedToUsers=false), or remove the admin role from the last administrator.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "roleId": {
           "description": "Id of the role to assign",
@@ -209,6 +214,7 @@ IMPORTANT: this replaces the role's full override list. Include every override y
 Example read-only override: { objectMetadataId, canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }.
 Granting write access without read access is rejected. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "objectPermissions": {
           "description": "The complete set of per-object overrides to keep on the role. Overrides for objects omitted from this list are removed and fall back to the role's global permissions.",
@@ -267,6 +273,7 @@ Each rule has its own operations (canReadRecords, canUpdateRecords, ...) and its
 An object-level permission granting all records on this object wins over the rules, so turn it off for the operations the rules should restrict.
 IMPORTANT: this replaces the full rule set for the role + object. Rules, groups or predicates omitted are deleted; an empty rules list clears them all. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "objectMetadataId": {
           "description": "Id of the object the rules restrict",

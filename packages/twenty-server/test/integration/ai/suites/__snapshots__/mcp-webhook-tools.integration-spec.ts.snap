@@ -5,6 +5,7 @@ exports[`MCP webhook tools (integration) should describe the webhook tools to th
   {
     "description": "List every webhook registered in the workspace. Returns id, targetUrl, operations (e.g. ['person.created','company.updated']), description and timestamps.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {},
       "type": "object",
     },
@@ -21,6 +22,7 @@ Operations are structured entries discriminated by 'kind':
 
 Mix as needed: pass one array containing both record and metadata operations.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "description": {
           "description": "Optional human description for the webhook",
@@ -122,6 +124,7 @@ Mix as needed: pass one array containing both record and metadata operations.",
   {
     "description": "Update an existing webhook. Only the fields you pass are modified; everything else is preserved.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "description": {
           "type": "string",
@@ -224,6 +227,7 @@ Mix as needed: pass one array containing both record and metadata operations.",
   {
     "description": "Delete a webhook by id. Use list_webhooks first if you don't know the id.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "The id of the webhook to delete",

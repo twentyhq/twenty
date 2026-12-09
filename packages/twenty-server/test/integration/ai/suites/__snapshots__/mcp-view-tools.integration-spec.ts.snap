@@ -5,6 +5,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
   {
     "description": "List views in the workspace. Views define how records are displayed, filtered, and sorted.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "limit": {
           "default": 50,
@@ -23,6 +24,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
   {
     "description": "Get filter and sort parameters from a view. Use these parameters with find_* tools to query records matching the view.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "viewId": {
           "description": "ID of the view to get query parameters for.",
@@ -40,6 +42,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
   {
     "description": "List the columns (fields) displayed in a specific view. A view field controls which columns appear in a table or kanban view, their visibility, width, position, and aggregate operation. Use get_views first to find the view ID, then call this to inspect its column configuration.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "viewId": {
           "description": "The ID of the view to list fields for. Obtain this from get_views.",
@@ -57,6 +60,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
   {
     "description": "List all filters applied to a view. Each filter defines a condition that records must match to appear in the view.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "viewId": {
           "description": "ID of the view to list filters for. Obtain this from get_views.",
@@ -74,6 +78,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
   {
     "description": "List all sorts applied to a view. Each sort defines a field and direction that determines the order records appear in the view.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "viewId": {
           "description": "ID of the view to list sorts for. Obtain this from get_views.",
@@ -101,19 +106,22 @@ DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each descri
 - Omitting the key leaves existing entries untouched.
 This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
 
-VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).",
+VIEW SETTINGS: on update, every setting you pass is applied (name, icon, type, isPrivate, grouping, kanban aggregate, calendar fields) and omitted ones stay unchanged. Defaults on create: TABLE, not private.
+
+VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "calendarEndFieldName": {
-          "description": "Optional end date field name for the calendar. It must match the type of calendarFieldName.",
+          "description": "Optional end date field for the calendar, of the same type as calendarFieldName.",
           "type": "string",
         },
         "calendarFieldName": {
-          "description": "Date field name for the calendar (required for CALENDAR, must be DATE or DATE_TIME).",
+          "description": "DATE or DATE_TIME field placing records on the calendar (e.g. "dueAt"). Required for CALENDAR.",
           "type": "string",
         },
         "calendarLayout": {
-          "description": "Calendar layout (required for CALENDAR).",
+          "description": "Calendar layout. Required for CALENDAR.",
           "enum": [
             "DAY",
             "WEEK",
@@ -235,11 +243,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "isPrivate": {
-          "description": "Whether the view is private to its creator. Defaults to false on create, which is almost always the best fit: the view is visible to everyone, as REQUIRED for any view backing a dashboard widget. Only set true for a personal view a specific user explicitly asked for, AND only when a user identity is available. A private view created without a creator is invisible to everyone (its dashboard widget renders blank), so never make widget-backing views private.",
+          "description": "Whether the view is private to its creator. Keep false for shared views and for any view backing a dashboard widget. Only set true for a personal view a user explicitly asked for, and only when a user identity is available: a private view without a creator is invisible to everyone.",
           "type": "boolean",
         },
         "kanbanAggregateOperation": {
-          "description": "Aggregate operation for kanban columns (e.g. "SUM", "COUNT").",
+          "description": "Aggregate shown on kanban columns (e.g. "SUM", "COUNT").",
           "enum": [
             "MIN",
             "MAX",
@@ -257,11 +265,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "kanbanAggregateOperationFieldName": {
-          "description": "Field name for the kanban aggregate operation (e.g. "amount").",
+          "description": "Field the kanban aggregate runs on (e.g. "amount").",
           "type": "string",
         },
         "mainGroupByFieldName": {
-          "description": "Field name to group by (required for KANBAN, must be a SELECT field, e.g. "stage").",
+          "description": "SELECT field to group by (e.g. "stage"). Required for KANBAN; changing it rebuilds the columns.",
           "type": "string",
         },
         "name": {
@@ -300,7 +308,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "array",
         },
         "type": {
-          "description": "View type. Defaults to TABLE on create. Use the *_WIDGET variants for views backing a dashboard widget so they stay out of record index view pickers.",
+          "description": "View type. Use the *_WIDGET variants for views backing a dashboard widget so they stay out of record index view pickers.",
           "enum": [
             "TABLE",
             "LIST",
@@ -321,17 +329,18 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Create a new view for an object. Views define how records are displayed. For KANBAN views, mainGroupByFieldName is required and must be a SELECT field (e.g., "stage", "status"). For CALENDAR views, calendarFieldName and calendarLayout are required.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "calendarEndFieldName": {
-          "description": "Optional end date field name for the calendar. It must have the same DATE or DATE_TIME type as calendarFieldName.",
+          "description": "Optional end date field for the calendar, of the same type as calendarFieldName.",
           "type": "string",
         },
         "calendarFieldName": {
-          "description": "Date field name to use for the calendar (required for CALENDAR views, must be a DATE or DATE_TIME field, e.g., "createdAt", "dueAt")",
+          "description": "DATE or DATE_TIME field placing records on the calendar (e.g. "dueAt"). Required for CALENDAR.",
           "type": "string",
         },
         "calendarLayout": {
-          "description": "Calendar layout (required for CALENDAR views, e.g., "DAY", "WEEK", "MONTH")",
+          "description": "Calendar layout. Required for CALENDAR.",
           "enum": [
             "DAY",
             "WEEK",
@@ -348,16 +357,16 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
         },
         "icon": {
           "default": "IconList",
-          "description": "Icon identifier (e.g., "IconList", "IconCheckbox")",
+          "description": "Icon identifier (e.g. "IconList")",
           "type": "string",
         },
         "isPrivate": {
           "default": false,
-          "description": "Whether the view is private to its creator. ALWAYS prefer false (the default): shared views and any view backing a dashboard widget must be visible to everyone. Only set true for a personal view a single user explicitly asked for, AND only when a user identity is available. A private view created without a creator is invisible to everyone (e.g. its dashboard widget renders blank), so never make widget-backing views private.",
+          "description": "Whether the view is private to its creator. Keep false for shared views and for any view backing a dashboard widget. Only set true for a personal view a user explicitly asked for, and only when a user identity is available: a private view without a creator is invisible to everyone.",
           "type": "boolean",
         },
         "kanbanAggregateOperation": {
-          "description": "Aggregate operation for kanban columns (e.g., "SUM", "AVG", "COUNT")",
+          "description": "Aggregate shown on kanban columns (e.g. "SUM", "COUNT").",
           "enum": [
             "MIN",
             "MAX",
@@ -375,11 +384,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "kanbanAggregateOperationFieldName": {
-          "description": "Field name for the kanban aggregate operation (e.g., "amount")",
+          "description": "Field the kanban aggregate runs on (e.g. "amount").",
           "type": "string",
         },
         "mainGroupByFieldName": {
-          "description": "Field name to group by (required for KANBAN views, must be a SELECT field, e.g., "stage", "status")",
+          "description": "SELECT field to group by (e.g. "stage"). Required for KANBAN; changing it rebuilds the columns.",
           "type": "string",
         },
         "name": {
@@ -392,7 +401,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
         },
         "type": {
           "default": "TABLE",
-          "description": "View type. Use the *_WIDGET variants (TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET, CALENDAR_WIDGET) for views backing a dashboard widget so they stay out of record index view pickers.",
+          "description": "View type. Use the *_WIDGET variants for views backing a dashboard widget so they stay out of record index view pickers.",
           "enum": [
             "TABLE",
             "LIST",
@@ -415,11 +424,29 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "create_view",
   },
   {
-    "description": "Update an existing view. You can change the name and icon.",
+    "description": "Update the settings of a view: name, icon, type, privacy, grouping, kanban aggregate and calendar fields. Every setting you pass is applied; omitted ones stay unchanged. To change columns, filters or sorts too, use upsert_complete_view.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
+        "calendarEndFieldName": {
+          "description": "Optional end date field for the calendar, of the same type as calendarFieldName.",
+          "type": "string",
+        },
+        "calendarFieldName": {
+          "description": "DATE or DATE_TIME field placing records on the calendar (e.g. "dueAt"). Required for CALENDAR.",
+          "type": "string",
+        },
+        "calendarLayout": {
+          "description": "Calendar layout. Required for CALENDAR.",
+          "enum": [
+            "DAY",
+            "WEEK",
+            "MONTH",
+          ],
+          "type": "string",
+        },
         "icon": {
-          "description": "New icon identifier",
+          "description": "Icon identifier (e.g. "IconList")",
           "type": "string",
         },
         "id": {
@@ -427,8 +454,52 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "format": "uuid",
           "type": "string",
         },
+        "isPrivate": {
+          "description": "Whether the view is private to its creator. Keep false for shared views and for any view backing a dashboard widget. Only set true for a personal view a user explicitly asked for, and only when a user identity is available: a private view without a creator is invisible to everyone.",
+          "type": "boolean",
+        },
+        "kanbanAggregateOperation": {
+          "description": "Aggregate shown on kanban columns (e.g. "SUM", "COUNT").",
+          "enum": [
+            "MIN",
+            "MAX",
+            "AVG",
+            "SUM",
+            "COUNT",
+            "COUNT_UNIQUE_VALUES",
+            "COUNT_EMPTY",
+            "COUNT_NOT_EMPTY",
+            "COUNT_TRUE",
+            "COUNT_FALSE",
+            "PERCENTAGE_EMPTY",
+            "PERCENTAGE_NOT_EMPTY",
+          ],
+          "type": "string",
+        },
+        "kanbanAggregateOperationFieldName": {
+          "description": "Field the kanban aggregate runs on (e.g. "amount").",
+          "type": "string",
+        },
+        "mainGroupByFieldName": {
+          "description": "SELECT field to group by (e.g. "stage"). Required for KANBAN; changing it rebuilds the columns.",
+          "type": "string",
+        },
         "name": {
-          "description": "New view name",
+          "description": "View name",
+          "type": "string",
+        },
+        "type": {
+          "description": "View type. Use the *_WIDGET variants for views backing a dashboard widget so they stay out of record index view pickers.",
+          "enum": [
+            "TABLE",
+            "LIST",
+            "KANBAN",
+            "CALENDAR",
+            "TABLE_WIDGET",
+            "KANBAN_WIDGET",
+            "LIST_WIDGET",
+            "CALENDAR_WIDGET",
+          ],
           "type": "string",
         },
       },
@@ -442,6 +513,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Delete a view by its ID.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "View ID to delete",
@@ -459,6 +531,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Add a new column to a view. View fields define which columns are shown in table or kanban views. First call get_field_metadata to find the fieldMetadataId of the column to add, and get_views to find the target viewId.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "aggregateOperation": {
           "description": "Aggregate operation for this field (e.g., "SUM", "AVG", "COUNT").",
@@ -710,6 +783,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Update properties of a column in a view. You can change its visibility, width (size in pixels), display position, or aggregate operation. Use get_view_fields to find the view field ID. Constraints: position must not be -1, must not precede the label identifier field, and must not conflict with another field's position.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "aggregateOperation": {
           "description": "Aggregate operation for this field.",
@@ -965,6 +1039,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Remove a column from a view. This removes the field from the view's displayed columns. Use get_view_fields to find the view field ID to delete.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "The ID of the view field to delete. Obtain this from get_view_fields.",
@@ -982,6 +1057,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Add multiple columns to a view at once. More efficient than calling create_view_field multiple times. Each item follows the same schema as create_view_field. All view fields can target the same or different views.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "viewFields": {
           "description": "Array of view fields to create (1-50 items).",
@@ -1247,6 +1323,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Update multiple columns in a view at once. More efficient than calling update_view_field multiple times. Each item must include the view field ID and properties to update. Same constraints as update_view_field apply to each item.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "viewFields": {
           "description": "Array of view field updates to apply (1-50 items).",
@@ -1516,6 +1593,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Add a filter to a view. Use get_field_metadata to get fieldMetadataId values.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "fieldMetadataId": {
           "description": "ID of the field to filter on. Use get_field_metadata to find field IDs.",
@@ -1595,6 +1673,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Add multiple filters to a view in one call. Use get_field_metadata to get fieldMetadataId values.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "filters": {
           "description": "Array of filters to create (1-20 items)",
@@ -1688,6 +1767,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Update a filter on a view. Use get_view_filters to find the filter ID.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "ID of the view filter to update",
@@ -1759,6 +1839,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Remove a filter from a view. Use get_view_filters to find the filter ID.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "ID of the view filter to delete",
@@ -1776,6 +1857,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Add a sort to a view. Use get_field_metadata to get fieldMetadataId values.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "direction": {
           "default": "ASC",
@@ -1808,6 +1890,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Add multiple sorts to a view in one call. Use get_field_metadata to get fieldMetadataId values.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "sorts": {
           "description": "Array of sorts to create (1-10 items)",
@@ -1854,6 +1937,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Update a sort on a view. Use get_view_sorts to find the sort ID.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "direction": {
           "description": "New sort direction: ASC or DESC",
@@ -1879,6 +1963,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
   {
     "description": "Remove a sort from a view. Use get_view_sorts to find the sort ID.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "ID of the view sort to delete",

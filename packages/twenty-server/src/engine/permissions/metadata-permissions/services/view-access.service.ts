@@ -89,9 +89,11 @@ export class ViewAccessService {
   async findModifiableViewOrThrow({
     viewId,
     accessContext,
+    nextIsPrivate,
   }: {
     viewId: string;
     accessContext: ViewAccessContext;
+    nextIsPrivate?: boolean;
   }): Promise<ViewDTO> {
     const view = await this.viewService.findById(
       viewId,
@@ -105,7 +107,11 @@ export class ViewAccessService {
       );
     }
 
-    await this.assertCanModifyViewOrThrow({ view, accessContext });
+    await this.assertCanModifyViewOrThrow({
+      view,
+      accessContext,
+      nextIsPrivate,
+    });
 
     return view;
   }
