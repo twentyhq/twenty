@@ -29,6 +29,7 @@ import { UpdatePageLayoutWidgetWithIdInput } from 'src/engine/metadata-modules/p
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { validateChartConfigurationFieldReferencesOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-chart-configuration-field-references.util';
 import { validateFieldConfigurationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util';
+import { withConditionalAvailabilityFromLegacyRuleOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/with-conditional-availability-from-legacy-rule-or-throw.util';
 import { UpdatePageLayoutWithTabsInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/update-page-layout-with-tabs.input';
 import { PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 import {
@@ -549,7 +550,9 @@ export class PageLayoutUpdateService {
       const { widgetsToCreate, widgetsToUpdate, widgetsToDelete } =
         this.computeWidgetOperationsForTab({
           tabId: tabInput.id,
-          widgets: tabInput.widgets,
+          widgets: tabInput.widgets.map(
+            withConditionalAvailabilityFromLegacyRuleOrThrow,
+          ),
           widgetIdsAcrossAllTabs,
           flatPageLayoutWidgetMaps,
           flatPageLayoutTabMaps,
