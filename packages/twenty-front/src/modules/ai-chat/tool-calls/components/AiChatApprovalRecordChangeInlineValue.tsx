@@ -93,10 +93,13 @@ export const AiChatApprovalRecordChangeInlineValue = ({
     closeEditMode();
   };
 
-  const handleSubmit: FieldInputEvent = (fieldInputEventArgs) => {
-    persist(fieldInputEventArgs);
+  const handleSubmit: FieldInputEvent = ({
+    skipClose = false,
+    ...persistArgs
+  }) => {
+    persist(persistArgs);
 
-    if (fieldInputEventArgs.skipClose !== true) {
+    if (!skipClose) {
       closeEditMode();
     }
   };
