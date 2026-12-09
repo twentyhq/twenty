@@ -146,6 +146,7 @@ export const ViewerPicksAnotherOperandThenResets: Story = {
     );
 
     await canvas.findByText(': Today');
+    await userEvent.click(await body.findByRole('button', { name: 'Go back' }));
 
     await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
 
