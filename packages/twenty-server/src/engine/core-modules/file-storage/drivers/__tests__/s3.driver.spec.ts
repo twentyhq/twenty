@@ -188,6 +188,28 @@ describe('S3Driver.getFileMetadata', () => {
       ChecksumMode: 'ENABLED',
     });
   });
+
+  it('should not take the composite checksum of a multipart object for its content SHA-256', async () => {
+    mockS3Send.mockResolvedValue({
+      ContentLength: 7,
+      ETag: '"etag"',
+      ChecksumSHA256: 'part-checksums-digest-2',
+      ChecksumType: 'COMPOSITE',
+    });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await expect(
+      driver.getFileMetadata({ filePath: 'attachments/file.pdf' }),
+    ).resolves.toEqual({
+      size: 7,
+      checksum: '"etag"',
+      contentSha256: undefined,
+    });
+  });
 });
 
 describe('S3Driver.getPresignedUrl', () => {

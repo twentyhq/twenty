@@ -243,9 +243,12 @@ export class S3Driver implements StorageDriver {
           return {
             size: head.ContentLength ?? 0,
             checksum: head.ETag,
-            contentSha256: isDefined(head.ChecksumSHA256)
-              ? Buffer.from(head.ChecksumSHA256, 'base64').toString('hex')
-              : undefined,
+            // A multipart object carries a checksum of its part checksums, not of its content.
+            contentSha256:
+              isDefined(head.ChecksumSHA256) &&
+              head.ChecksumType !== 'COMPOSITE'
+                ? Buffer.from(head.ChecksumSHA256, 'base64').toString('hex')
+                : undefined,
           };
         } catch (error) {
           if (error instanceof NotFound) {
