@@ -1,0 +1,130 @@
+import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
+import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
+import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
+import {
+  makeDraft,
+  makeTab,
+  makeWidget,
+} from '@/page-layout/testing/pageLayoutDraftFixtures';
+import { type PageLayout } from '@/page-layout/types/PageLayout';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
+import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
+import { ComponentDecorator } from 'twenty-ui/testing';
+import {
+  PageLayoutFilterType,
+  PageLayoutType,
+  ViewFilterOperand,
+} from '~/generated-metadata/graphql';
+import { MOCKED_DATE } from '~/testing/constants/MockedDate';
+import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
+
+const PAGE_LAYOUT_ID = 'dashboard-date-filters-bar-story';
+const OVERVIEW_TAB_ID = 'overview';
+const TEAM_TAB_ID = 'team';
+const PIPELINE_CHART_ID = 'pipeline-chart';
+const TEAM_CHART_ID = 'team-chart';
+
+const makeDateFilter = ({
+  id,
+  label,
+  widgetId,
+}: {
+  id: string;
+  label: string;
+  widgetId: string;
+}): NonNullable<PageLayout['filters']>[number] => ({
+  __typename: 'PageLayoutFilter',
+  id,
+  type: PageLayoutFilterType.DATE,
+  label,
+  icon: null,
+  position: 0,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.IS_IN_PAST,
+    value: '',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `${id}-${widgetId}`,
+      pageLayoutWidgetId: widgetId,
+      fieldMetadataId: 'close-date-field',
+    },
+  ],
+});
+
+const pageLayout: PageLayout = {
+  ...makeDraft([
+    makeTab(OVERVIEW_TAB_ID, [
+      makeWidget(PIPELINE_CHART_ID, 0, OVERVIEW_TAB_ID),
+    ]),
+    makeTab(TEAM_TAB_ID, [makeWidget(TEAM_CHART_ID, 0, TEAM_TAB_ID)], 1),
+  ]),
+  id: PAGE_LAYOUT_ID,
+  type: PageLayoutType.DASHBOARD,
+  applicationId: '',
+  universalIdentifier: PAGE_LAYOUT_ID,
+  isSystemSideEffect: false,
+  createdAt: MOCKED_DATE,
+  updatedAt: MOCKED_DATE,
+  deletedAt: null,
+  filters: [
+    makeDateFilter({
+      id: 'reporting-period',
+      label: 'Reporting period',
+      widgetId: PIPELINE_CHART_ID,
+    }),
+    makeDateFilter({
+      id: 'team-period',
+      label: 'Team period',
+      widgetId: TEAM_CHART_ID,
+    }),
+  ],
+};
+
+const meta: Meta<typeof DashboardDateFiltersBar> = {
+  title: 'Modules/PageLayout/DashboardFilters/DashboardDateFiltersBar',
+  component: DashboardDateFiltersBar,
+  decorators: [
+    (Story) => (
+      <PageLayoutTestWrapper
+        instanceId={PAGE_LAYOUT_ID}
+        layoutType={PageLayoutType.DASHBOARD}
+        store={jotaiStore}
+      >
+        <Story />
+      </PageLayoutTestWrapper>
+    ),
+    ComponentDecorator,
+    MemoryRouterDecorator,
+    ObjectMetadataItemsDecorator,
+  ],
+  parameters: {
+    container: { width: 700 },
+  },
+  args: { activeTabId: OVERVIEW_TAB_ID },
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      pageLayout,
+    );
+  },
+};
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const ShowsFiltersOfTheActiveTab: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Reporting period');
+    await canvas.findByText(': Past');
+    expect(canvas.queryByText('Team period')).toBeNull();
+  },
+};
