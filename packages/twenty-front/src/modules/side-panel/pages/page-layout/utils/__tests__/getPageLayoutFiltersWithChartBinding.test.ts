@@ -46,6 +46,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
   it('changes the field of the chart binding and keeps the binding id', () => {
     const result = getPageLayoutFiltersWithChartBinding({
       filters,
+      savedFilterIds: ['quarter', 'period'],
       filterId: 'quarter',
       widgetId: 'pipeline-chart',
       fieldMetadataId: 'created-at',
@@ -58,9 +59,46 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
     expect(result[0].bindings[0].id).toBe('quarter-pipeline-chart');
   });
 
-  it('keeps the filter after its last chart is disconnected', () => {
+  it('connects the chart to a filter it was not bound to', () => {
     const result = getPageLayoutFiltersWithChartBinding({
       filters,
+      savedFilterIds: ['quarter', 'period'],
+      filterId: 'period',
+      widgetId: 'pipeline-chart',
+      fieldMetadataId: 'created-at',
+    });
+
+    expect(getBindings(result)).toEqual([
+      ['quarter', ['pipeline-chart:close-date', 'revenue-chart:close-date']],
+      ['period', ['revenue-chart:close-date', 'pipeline-chart:created-at']],
+    ]);
+  });
+
+  it('creates a date filter after the last one when the filter is new', () => {
+    const result = getPageLayoutFiltersWithChartBinding({
+      filters,
+      savedFilterIds: ['quarter', 'period'],
+      filterId: 'closing-window',
+      widgetId: 'pipeline-chart',
+      fieldMetadataId: 'close-date',
+      label: 'Closing window',
+    });
+
+    expect(result[2]).toMatchObject({
+      id: 'closing-window',
+      type: PageLayoutFilterType.DATE,
+      label: 'Closing window',
+      position: 4,
+      bindings: [
+        { pageLayoutWidgetId: 'pipeline-chart', fieldMetadataId: 'close-date' },
+      ],
+    });
+  });
+
+  it('keeps a saved filter after its last chart is disconnected', () => {
+    const result = getPageLayoutFiltersWithChartBinding({
+      filters,
+      savedFilterIds: ['quarter', 'period'],
       filterId: 'period',
       widgetId: 'revenue-chart',
       fieldMetadataId: null,
@@ -70,5 +108,31 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
       ['quarter', ['pipeline-chart:close-date', 'revenue-chart:close-date']],
       ['period', []],
     ]);
+  });
+
+  it('drops an unsaved filter once no chart uses it', () => {
+    const result = getPageLayoutFiltersWithChartBinding({
+      filters,
+      savedFilterIds: ['quarter'],
+      filterId: 'period',
+      widgetId: 'revenue-chart',
+      fieldMetadataId: null,
+    });
+
+    expect(getBindings(result)).toEqual([
+      ['quarter', ['pipeline-chart:close-date', 'revenue-chart:close-date']],
+    ]);
+  });
+
+  it('ignores an unknown filter without a label', () => {
+    expect(
+      getPageLayoutFiltersWithChartBinding({
+        filters,
+        savedFilterIds: [],
+        filterId: 'unknown',
+        widgetId: 'pipeline-chart',
+        fieldMetadataId: 'close-date',
+      }),
+    ).toBe(filters);
   });
 });
