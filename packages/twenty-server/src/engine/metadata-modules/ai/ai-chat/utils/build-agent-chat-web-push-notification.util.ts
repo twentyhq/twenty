@@ -115,6 +115,10 @@ export const buildAgentChatWebPushNotification = ({
       return inputNeededLabel;
     }
 
+    if (preferenceKey === 'MENTION') {
+      return i18n._(msg`You have been mentioned`);
+    }
+
     if (
       thread.conversationType ===
         AgentChatThreadConversationType.DIRECT_MESSAGE ||
@@ -123,9 +127,7 @@ export const buildAgentChatWebPushNotification = ({
       return threadLabel;
     }
 
-    return preferenceKey === 'MENTION'
-      ? i18n._(msg`${senderName} mentioned you`)
-      : i18n._(msg`${senderName} in ${threadLabel}`);
+    return i18n._(msg`${senderName} in ${threadLabel}`);
   };
 
   return { title: getTitle(), body, url, tag };

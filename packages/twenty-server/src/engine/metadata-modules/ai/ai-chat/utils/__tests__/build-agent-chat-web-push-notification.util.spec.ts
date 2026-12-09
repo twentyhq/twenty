@@ -188,9 +188,9 @@ describe('buildAgentChatWebPushNotification', () => {
     );
   });
 
-  it('should name the member who mentioned me', () => {
+  it('should say I was mentioned without naming the last sender', () => {
     expect(build({ preferenceKey: 'MENTION' }).title).toBe(
-      'Felix Martin mentioned you',
+      'You have been mentioned',
     );
   });
 });
