@@ -5,7 +5,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
+import { useDashboardChartTimezone } from '@/page-layout/dashboard-filters/hooks/useDashboardChartTimezone';
 import { LayoutRenderingProvider } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 import {
@@ -13,9 +13,9 @@ import {
   mockedWorkspaceMemberData,
 } from '~/testing/mock-data/users';
 
-const SAVED_CONFIGURATION = { timezone: 'Europe/Paris' };
+const SAVED_TIMEZONE = 'Europe/Paris';
 
-const renderChartConfiguration = ({
+const renderChartTimezone = ({
   isDashboardFiltersEnabled,
   layoutType,
 }: {
@@ -48,41 +48,39 @@ const renderChartConfiguration = ({
     </JotaiProvider>
   );
 
-  return renderHook(
-    () =>
-      useDashboardChartConfiguration({ configuration: SAVED_CONFIGURATION }),
-    { wrapper },
-  ).result.current;
+  return renderHook(() => useDashboardChartTimezone(SAVED_TIMEZONE), {
+    wrapper,
+  }).result.current;
 };
 
-describe('useDashboardChartConfiguration', () => {
+describe('useDashboardChartTimezone', () => {
   it.each([PageLayoutType.DASHBOARD, PageLayoutType.STANDALONE_PAGE])(
     'should use the viewer time zone on a %s',
     (layoutType) => {
       expect(
-        renderChartConfiguration({
+        renderChartTimezone({
           isDashboardFiltersEnabled: true,
           layoutType,
         }),
-      ).toEqual({ timezone: 'Asia/Kolkata' });
+      ).toBe('Asia/Kolkata');
     },
   );
 
   it('should keep the saved time zone when dashboard filters are disabled', () => {
     expect(
-      renderChartConfiguration({
+      renderChartTimezone({
         isDashboardFiltersEnabled: false,
         layoutType: PageLayoutType.DASHBOARD,
       }),
-    ).toBe(SAVED_CONFIGURATION);
+    ).toBe(SAVED_TIMEZONE);
   });
 
   it('should keep the saved time zone on a record page', () => {
     expect(
-      renderChartConfiguration({
+      renderChartTimezone({
         isDashboardFiltersEnabled: true,
         layoutType: PageLayoutType.RECORD_PAGE,
       }),
-    ).toBe(SAVED_CONFIGURATION);
+    ).toBe(SAVED_TIMEZONE);
   });
 });

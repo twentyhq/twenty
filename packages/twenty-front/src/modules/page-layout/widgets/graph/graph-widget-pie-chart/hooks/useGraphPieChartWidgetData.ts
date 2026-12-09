@@ -1,4 +1,4 @@
-import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
+import { useDashboardChartTimezone } from '@/page-layout/dashboard-filters/hooks/useDashboardChartTimezone';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type PieChartDataItemWithColor } from '@/page-layout/widgets/graph/graph-widget-pie-chart/types/PieChartDataItem';
@@ -45,11 +45,11 @@ export const useGraphPieChartWidgetData = ({
     objectId: objectMetadataItemId,
   });
 
-  const chartConfiguration = useDashboardChartConfiguration({ configuration });
+  const timezone = useDashboardChartTimezone(configuration.timezone);
 
   const dataConfiguration = useMemo(
-    () => extractPieChartDataConfiguration(chartConfiguration),
-    [chartConfiguration],
+    () => ({ ...extractPieChartDataConfiguration(configuration), timezone }),
+    [configuration, timezone],
   );
 
   const {
