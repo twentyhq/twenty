@@ -24,19 +24,25 @@ describe('Logic functions on the Lambda driver go out through the egress proxy',
   }, TEST_TIMEOUT_MS);
 
   it(
-    'sends fetch, the default agent and a self-made agent to a declared host through the proxy, logged with the run',
+    'sends fetch, the default agent and a self-made agent to a declared host through the proxy, logged with the run, without exposing its token to the code',
     async () => {
       await lambdaEgressProxy.setDeclaredHosts(['twenty.com']);
 
       const { result, readRunLogEvents } =
-        await lambdaEgressProxy.runOutboundRequests([
-          { url: 'https://twenty.com/', client: 'fetch' },
-          { url: 'https://twenty.com/', client: 'default-agent' },
-          { url: 'https://twenty.com/', client: 'self-made-agent' },
-        ]);
+        await lambdaEgressProxy.runOutboundRequests(
+          [
+            { url: 'https://twenty.com/', client: 'fetch' },
+            { url: 'https://twenty.com/', client: 'default-agent' },
+            { url: 'https://twenty.com/', client: 'self-made-agent' },
+          ],
+          { isEgressProxyEnvReported: true },
+        );
 
       expect(result.status).toBe(LogicFunctionExecutionStatus.SUCCESS);
-      expect(result.data).toEqual({ outcomes: [REACHED, REACHED, REACHED] });
+      expect(result.data).toEqual({
+        outcomes: [REACHED, REACHED, REACHED],
+        isEgressProxyUrlInEnv: false,
+      });
 
       const openedLogEvents = (
         await readRunLogEvents(

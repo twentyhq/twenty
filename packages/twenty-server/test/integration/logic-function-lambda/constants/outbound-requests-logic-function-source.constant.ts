@@ -37,8 +37,13 @@ const send = ({ url, client }: OutboundRequest): Promise<string> => {
 
 export const main = async ({
   requests,
+  isEgressProxyEnvReported = false,
 }: {
   requests: OutboundRequest[];
+  isEgressProxyEnvReported?: boolean;
 }): Promise<object> => ({
   outcomes: await Promise.all(requests.map(send)),
+  ...(isEgressProxyEnvReported && {
+    isEgressProxyUrlInEnv: 'TWENTY_EGRESS_PROXY_URL' in process.env,
+  }),
 });`;

@@ -76,8 +76,13 @@ export const handler = async (event) => {
   const oldProcessEnv = { ...process.env };
 
   try {
+    const appEnv = { ...env };
+
+    // The relay already holds the run's token, so app code never sees it and cannot leak it by accident.
+    delete appEnv.TWENTY_EGRESS_PROXY_URL;
+
     // oxlint-disable-next-line no-undef
-    process.env = { ...process.env, ...(env ?? {}) };
+    process.env = { ...process.env, ...appEnv };
 
     const egressProxyHosts = await routeEgress(env);
 

@@ -39,7 +39,10 @@ export type LambdaEgressProxy = {
   logicFunctionId: string;
   setDeclaredHosts: (allowedOutboundHosts: string[] | null) => Promise<void>;
   setEgressProxyFlag: (value: boolean) => Promise<void>;
-  runOutboundRequests: (requests: OutboundRequest[]) => Promise<{
+  runOutboundRequests: (
+    requests: OutboundRequest[],
+    options?: { isEgressProxyEnvReported?: boolean },
+  ) => Promise<{
     result: LogicFunctionExecutionResultDTO;
     readRunLogEvents: (
       isComplete: (logEvents: EgressProxyLogEvent[]) => boolean,
@@ -127,10 +130,11 @@ export const setupLambdaEgressProxy = async (): Promise<LambdaEgressProxy> => {
 
   const runOutboundRequests: LambdaEgressProxy['runOutboundRequests'] = async (
     requests,
+    options,
   ) => {
     const firstRunLogEventIndex = egressProxy.logEvents.length;
     const { data } = await executeLogicFunction({
-      input: { id: logicFunctionId, payload: { requests } },
+      input: { id: logicFunctionId, payload: { requests, ...options } },
       expectToFail: false,
     });
 
