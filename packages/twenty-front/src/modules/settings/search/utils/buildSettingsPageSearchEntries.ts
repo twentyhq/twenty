@@ -45,6 +45,7 @@ export const buildSettingsPageSearchEntries = ({
     label,
     keywords,
     breadcrumb: entryBreadcrumb,
+    breadcrumbKeywords: isDefined(hash) ? pageKeywords : [],
     Icon,
     link: getLink(hash),
   });

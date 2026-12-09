@@ -52,18 +52,22 @@ describe('buildSettingsObjectSearchEntries', () => {
     const entries = buildEntries();
 
     expect(
-      entries.map(({ label, keywords, breadcrumb, Icon, link }) => ({
-        label,
-        keywords,
-        breadcrumb,
-        Icon,
-        link,
-      })),
+      entries.map(
+        ({ label, keywords, breadcrumb, breadcrumbKeywords, Icon, link }) => ({
+          label,
+          keywords,
+          breadcrumb,
+          breadcrumbKeywords,
+          Icon,
+          link,
+        }),
+      ),
     ).toEqual([
       {
         label: 'Companies',
         keywords: ['Company'],
         breadcrumb: ['Data model'],
+        breadcrumbKeywords: [],
         Icon: IconBuildingSkyscraper,
         link: '/settings/objects/companies',
       },
@@ -75,6 +79,7 @@ describe('buildSettingsObjectSearchEntries', () => {
       expect.objectContaining({
         label: 'Relations',
         breadcrumb: ['Data model', 'Companies', 'Fields'],
+        breadcrumbKeywords: ['Company'],
         Icon: IconBuildingSkyscraper,
         link: '/settings/objects/companies#fields/relations',
       }),

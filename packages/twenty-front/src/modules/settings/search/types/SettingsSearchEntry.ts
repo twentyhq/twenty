@@ -5,6 +5,7 @@ export type SettingsSearchEntry = {
   label: string;
   keywords: string[];
   breadcrumb: string[];
+  breadcrumbKeywords?: string[];
   Icon: IconComponent;
   link: string;
 };

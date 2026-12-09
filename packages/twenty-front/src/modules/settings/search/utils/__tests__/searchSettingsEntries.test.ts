@@ -65,6 +65,19 @@ describe('searchSettingsEntries', () => {
     expect(searchLabels('developers webhooks')).toEqual(['Webhooks']);
   });
 
+  it('should match breadcrumb keywords like the breadcrumb, without listing children on them alone', () => {
+    const entries = [
+      buildEntry({ label: 'Companies', keywords: ['Company'] }),
+      {
+        ...buildEntry({ label: 'Relations', breadcrumb: ['Companies'] }),
+        breadcrumbKeywords: ['Company'],
+      },
+    ];
+
+    expect(searchLabels('company relations', entries)).toEqual(['Relations']);
+    expect(searchLabels('company', entries)).toEqual(['Companies']);
+  });
+
   it('should only match the breadcrumb at the start of a word', () => {
     expect(searchLabels('webhooks lop')).toEqual([]);
   });

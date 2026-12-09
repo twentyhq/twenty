@@ -38,13 +38,18 @@ const getMatchTier = ({
   tokens,
   normalizedSearch,
 }: {
-  entry: Pick<SettingsSearchEntry, 'label' | 'keywords' | 'breadcrumb'>;
+  entry: Pick<
+    SettingsSearchEntry,
+    'label' | 'keywords' | 'breadcrumb' | 'breadcrumbKeywords'
+  >;
   tokens: string[];
   normalizedSearch: string;
 }): number | undefined => {
   const label = normalizeSearchText(entry.label);
   const keywords = entry.keywords.map(normalizeSearchText);
-  const breadcrumb = normalizeSearchText(entry.breadcrumb.join(' '));
+  const breadcrumb = normalizeSearchText(
+    [...entry.breadcrumb, ...(entry.breadcrumbKeywords ?? [])].join(' '),
+  );
   const ownTexts = [label, ...keywords];
 
   const isEveryTokenFound = tokens.every(
