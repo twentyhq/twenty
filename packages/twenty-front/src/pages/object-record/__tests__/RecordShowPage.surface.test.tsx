@@ -1,3 +1,4 @@
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { RecordShowPage } from '~/pages/object-record/RecordShowPage';
 import { render, screen } from '@testing-library/react';
@@ -212,6 +213,30 @@ describe('RecordShowPage workspace surface composition', () => {
       >
         <RecordShowPage />
       </WorkspaceSurfaceContext.Provider>,
+    );
+
+    expect(screen.getByTestId('route-unavailable')).toBeInTheDocument();
+    expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
+  });
+
+  it('contains a removed object in its own split view pane', () => {
+    mockObjectMetadataItems = [];
+
+    render(
+      <PaneContext.Provider
+        value={{
+          panePosition: 'first',
+          isInSplitView: true,
+          isFocused: () => true,
+          getLocation: () => null,
+          openInSecondPane: jest.fn(),
+          openInSamePane: jest.fn(),
+          openOutsideSplitView: jest.fn(),
+          closeSecondPane: jest.fn(),
+        }}
+      >
+        <RecordShowPage />
+      </PaneContext.Provider>,
     );
 
     expect(screen.getByTestId('route-unavailable')).toBeInTheDocument();
