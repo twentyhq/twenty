@@ -1,11 +1,7 @@
-import { isNonEmptyString } from '@sniptt/guards';
-import { Temporal } from 'temporal-polyfill';
-
 import { useUpsertObjectFilterDropdownCurrentFilter } from '@/object-record/object-filter-dropdown/hooks/useUpsertObjectFilterDropdownCurrentFilter';
 import { fieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemUsedInDropdownComponentSelector';
 import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownCurrentRecordFilterComponentState';
-import { convertDateTimeFilterValue } from '@/object-record/object-filter-dropdown/utils/convertDateTimeFilterValue';
-import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
+import { getDateFilterValueForOperand } from '@/object-record/object-filter-dropdown/utils/getDateFilterValueForOperand';
 import { selectedOperandInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/selectedOperandInDropdownComponentState';
 import { useCreateEmptyRecordFilterFromFieldMetadataItem } from '@/object-record/record-filter/hooks/useCreateEmptyRecordFilterFromFieldMetadataItem';
 import { useGetRelativeDateFilterWithUserTimezone } from '@/object-record/record-filter/hooks/useGetRelativeDateFilterWithUserTimezone';
@@ -18,12 +14,7 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/stringifyRelativeDateFilter';
 
 import { DEFAULT_RELATIVE_DATE_FILTER_VALUE } from 'twenty-shared/constants';
-import {
-  dateRangeFilterValueSchema,
-  isDefined,
-  relativeDateFilterStringifiedSchema,
-  stringifyDateRangeFilterValue,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const useApplyObjectFilterDropdownOperand = () => {
@@ -96,10 +87,6 @@ export const useApplyObjectFilterDropdownOperand = () => {
       (recordFilterToUpsert.type === 'DATE' ||
         recordFilterToUpsert.type === 'DATE_TIME')
     ) {
-      const previousDateRange = dateRangeFilterValueSchema.safeParse(
-        recordFilterToUpsert.value,
-      );
-
       if (newOperand === RecordFilterOperand.IS_RELATIVE) {
         const newRelativeDateFilter = getRelativeDateFilterWithUserTimezone(
           DEFAULT_RELATIVE_DATE_FILTER_VALUE,
@@ -108,77 +95,21 @@ export const useApplyObjectFilterDropdownOperand = () => {
         recordFilterToUpsert.value = stringifyRelativeDateFilter(
           newRelativeDateFilter,
         );
-      } else if (newOperand === RecordFilterOperand.IS_BETWEEN) {
-        if (isDefined(recordFilterToUpsert.rlsDynamicValue)) {
+      } else {
+        if (
+          newOperand === RecordFilterOperand.IS_BETWEEN &&
+          isDefined(recordFilterToUpsert.rlsDynamicValue)
+        ) {
           recordFilterToUpsert.rlsDynamicValue = null;
         }
 
-        recordFilterToUpsert.value = stringifyDateRangeFilterValue(
-          getDateRangeFilterValueFromDateFilterValue({
-            value: recordFilterToUpsert.value,
-            timeZone: userTimezone,
-          }),
-        );
-      } else if (previousDateRange.success) {
-        const startDay = previousDateRange.data.start.toString();
-
-        recordFilterToUpsert.value =
-          recordFilterToUpsert.type === 'DATE' ||
-          newOperand === RecordFilterOperand.IS
-            ? startDay
-            : (convertDateTimeFilterValue({
-                value: startDay,
-                targetOperand: newOperand,
-                timeZone: userTimezone,
-              }) ?? '');
-      } else {
-        const filterValueIsEmpty = !isNonEmptyString(
-          recordFilterToUpsert.value,
-        );
-
-        const isStillRelativeFilterValue =
-          relativeDateFilterStringifiedSchema.safeParse(
-            recordFilterToUpsert.value,
-          );
-
-        const previousOperand =
-          objectFilterDropdownCurrentRecordFilter?.operand;
-
-        const isDateTimeOperandFormatChange =
-          recordFilterToUpsert.type === 'DATE_TIME' &&
-          !filterValueIsEmpty &&
-          !isStillRelativeFilterValue.success &&
-          (previousOperand === RecordFilterOperand.IS ||
-            newOperand === RecordFilterOperand.IS);
-
-        if (isDateTimeOperandFormatChange) {
-          recordFilterToUpsert.value =
-            convertDateTimeFilterValue({
-              value: recordFilterToUpsert.value,
-              targetOperand: newOperand,
-              timeZone: userTimezone,
-            }) ?? '';
-        } else if (filterValueIsEmpty || isStillRelativeFilterValue.success) {
-          const zonedDateToUse = Temporal.Now.zonedDateTimeISO(userTimezone);
-
-          if (recordFilterToUpsert.type === 'DATE') {
-            const initialNowDateFilterValue = zonedDateToUse
-              .toPlainDate()
-              .toString();
-
-            recordFilterToUpsert.value = initialNowDateFilterValue;
-          } else {
-            if (newOperand === RecordFilterOperand.IS) {
-              recordFilterToUpsert.value = zonedDateToUse
-                .toPlainDate()
-                .toString();
-            } else {
-              recordFilterToUpsert.value = zonedDateToUse
-                .toInstant()
-                .toString();
-            }
-          }
-        }
+        recordFilterToUpsert.value = getDateFilterValueForOperand({
+          operand: newOperand,
+          previousOperand: objectFilterDropdownCurrentRecordFilter?.operand,
+          value: recordFilterToUpsert.value,
+          filterType: recordFilterToUpsert.type,
+          timeZone: userTimezone,
+        });
       }
     }
 

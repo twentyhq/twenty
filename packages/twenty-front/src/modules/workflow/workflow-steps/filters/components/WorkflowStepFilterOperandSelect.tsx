@@ -1,6 +1,6 @@
 import { DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET } from '@/object-record/advanced-filter/constants/DefaultAdvancedFilterDropdownSideOffset';
 import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
-import { convertDateTimeFilterValue } from '@/object-record/object-filter-dropdown/utils/convertDateTimeFilterValue';
+import { getDateFilterValueFromRangeStart } from '@/object-record/object-filter-dropdown/utils/getDateFilterValueFromRangeStart';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { useGetRelativeDateFilterWithUserTimezone } from '@/object-record/record-filter/hooks/useGetRelativeDateFilterWithUserTimezone';
 import { Select } from '@/ui/input/components/Select';
@@ -17,25 +17,6 @@ import {
   dateRangeFilterValueSchema,
   stringifyDateRangeFilterValue,
 } from 'twenty-shared/utils';
-
-const getDateFilterValueFromRangeStart = ({
-  startDay,
-  operand,
-  filterType,
-  timeZone,
-}: {
-  startDay: string;
-  operand: ViewFilterOperand;
-  filterType: StepFilter['type'];
-  timeZone: string;
-}) =>
-  filterType === 'DATE' || operand === ViewFilterOperand.IS
-    ? startDay
-    : (convertDateTimeFilterValue({
-        value: startDay,
-        targetOperand: operand,
-        timeZone,
-      }) ?? '');
 
 type WorkflowStepFilterOperandSelectProps = {
   stepFilter: StepFilter;
