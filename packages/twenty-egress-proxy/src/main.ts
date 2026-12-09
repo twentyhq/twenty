@@ -8,7 +8,7 @@ import { resolveHostAddresses } from './utils/resolve-host-addresses';
 import { writeLogEvent } from './utils/write-log-event';
 
 const DEFAULT_PORT = 3128;
-// About half of what a 512 MB replica holds, at roughly 20 KB per tunnel.
+// Past it, CONNECTs get a 503; about half of what a 512 MB replica holds, at roughly 20 KB per tunnel.
 const DEFAULT_MAX_CONNECTIONS = 10_000;
 // A fifth of the connection cap, so one workspace can't take a whole replica.
 const DEFAULT_MAX_TUNNELS_PER_WORKSPACE = 2_000;

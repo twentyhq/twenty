@@ -1,5 +1,26 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > answers 503 past the soft connection cap 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": null,
+      "reason": "too-many-connections",
+      "target": "api.example.test:443",
+      "workspaceId": null,
+    },
+  ],
+  "responseLines": [
+    "HTTP/1.1 503 Service Unavailable",
+    "Content-Length: 0",
+    "Connection: close",
+    "",
+    "",
+  ],
+}
+`;
+
 exports[`Egress proxy refuses what a run is not allowed to reach (integration) > closes a tunnel that does not start with TLS 1`] = `
 {
   "logEvents": [
@@ -38,13 +59,13 @@ exports[`Egress proxy refuses what a run is not allowed to reach (integration) >
 }
 `;
 
-exports[`Egress proxy refuses what a run is not allowed to reach (integration) > drops connections past the global cap 1`] = `
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > drops connections past the hard connection cap, 10% above the soft one 1`] = `
 {
   "logEvents": [
     {
       "event": "refused",
       "logicFunctionId": null,
-      "reason": "too-many-connections",
+      "reason": "connection-dropped",
       "target": null,
       "workspaceId": null,
     },

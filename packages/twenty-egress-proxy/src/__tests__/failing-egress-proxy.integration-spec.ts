@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { connect, type Socket } from 'node:net';
+import { type Socket } from 'node:net';
 
 import { signEgressProxyToken } from 'twenty-shared/logic-function';
 import { describe, expect, it } from 'vitest';
@@ -85,20 +85,30 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     },
   );
 
-  it('drops connections past the global cap', async () => {
-    const { proxyServer, proxyPort, sendConnect, signToken, logEvents } =
+  it('answers 503 past the soft connection cap', async () => {
+    const { holdIdleConnections, sendConnect, signToken, logEvents } =
       await startEgressProxy({ maxConnections: 1 });
-    const firstConnectionAccepted = once(proxyServer, 'connection');
-    const firstConnection = connect({ host: '127.0.0.1', port: proxyPort });
 
-    await firstConnectionAccepted;
+    await holdIdleConnections(1);
 
     const { responseLines } = await sendConnect({
       port: 443,
       token: await signToken(),
     });
 
-    firstConnection.destroy();
+    expect({ responseLines, logEvents }).toMatchSnapshot();
+  });
+
+  it('drops connections past the hard connection cap, 10% above the soft one', async () => {
+    const { holdIdleConnections, sendConnect, signToken, logEvents } =
+      await startEgressProxy({ maxConnections: 1 });
+
+    await holdIdleConnections(2);
+
+    const { responseLines } = await sendConnect({
+      port: 443,
+      token: await signToken(),
+    });
 
     expect({ responseLines, logEvents }).toMatchSnapshot();
   });

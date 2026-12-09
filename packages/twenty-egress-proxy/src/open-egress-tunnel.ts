@@ -1,4 +1,3 @@
-import { STATUS_CODES } from 'node:http';
 import { type Duplex } from 'node:stream';
 
 import { verifyEgressProxyToken } from 'twenty-shared/logic-function';
@@ -9,6 +8,7 @@ import {
   type EgressProxyLogEvent,
   type EgressProxyRefusalReason,
 } from './types/egress-proxy-log-event.type';
+import { buildRefusalResponse } from './utils/build-refusal-response';
 import { connectUpstream } from './utils/connect-upstream';
 import { type WorkspaceTunnelLimiter } from './utils/create-workspace-tunnel-limiter';
 import { getProxyAuthorizationToken } from './utils/get-proxy-authorization-token';
@@ -25,18 +25,6 @@ export type EgressProxyOptions = {
   isAllowedAddress: (address: string) => boolean;
   log: (logEvent: EgressProxyLogEvent) => void;
 };
-
-const buildRefusalResponse = (statusCode: number): string =>
-  [
-    `HTTP/1.1 ${statusCode} ${STATUS_CODES[statusCode]}`,
-    ...(statusCode === 407
-      ? ['Proxy-Authenticate: Basic realm="twenty-egress-proxy"']
-      : []),
-    'Content-Length: 0',
-    'Connection: close',
-    '',
-    '',
-  ].join('\r\n');
 
 export const openEgressTunnel = async ({
   options,

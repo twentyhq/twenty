@@ -29,6 +29,7 @@ export type EgressProxyTestContext = {
   upstreamReceivedData: Buffer[];
   logEvents: EgressProxyLogEvent[];
   signToken: (claims?: Partial<EgressProxyTokenClaims>) => Promise<string>;
+  holdIdleConnections: (count: number) => Promise<void>;
   sendConnect: (request: {
     host?: string;
     port?: number;
@@ -117,6 +118,18 @@ export const startEgressProxy = async ({
       privateKey,
     });
 
+  const holdIdleConnections = async (count: number) => {
+    for (let index = 0; index < count; index++) {
+      const accepted = once(proxyServer, 'connection');
+      const idleConnection = connect({ host: '127.0.0.1', port: proxyPort });
+
+      onTestFinished(() => {
+        idleConnection.destroy();
+      });
+      await accepted;
+    }
+  };
+
   const sendConnect: EgressProxyTestContext['sendConnect'] = async ({
     host = ALLOWED_HOST,
     port = upstreamPort,
@@ -166,6 +179,7 @@ export const startEgressProxy = async ({
     upstreamReceivedData,
     logEvents,
     signToken,
+    holdIdleConnections,
     sendConnect,
   };
 };
