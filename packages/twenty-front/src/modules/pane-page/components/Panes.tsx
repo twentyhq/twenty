@@ -1,4 +1,4 @@
-import { createPath, matchPath, Navigate, useLocation } from 'react-router-dom';
+import { createPath, Navigate, useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -6,6 +6,7 @@ import { SPLIT_VIEW_ROUTE_PATHS } from '@/app/routing/split-view/constants/Split
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { Pane } from '@/pane-page/components/Pane';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
+import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
 export const Panes = () => {
   const location = useLocation();
@@ -13,7 +14,7 @@ export const Panes = () => {
 
   const paneLocations = parseSplitViewPaneLocationsFromPath(location);
   const isSplitViewPath = Object.values(SPLIT_VIEW_ROUTE_PATHS).some((path) =>
-    isDefined(matchPath(path, location.pathname)),
+    isMatchingLocation(location, path),
   );
 
   if (isSplitViewPath && !isDefined(paneLocations)) {

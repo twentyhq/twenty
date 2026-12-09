@@ -2,10 +2,8 @@ import { type useStore } from 'jotai';
 import { type Navigator } from 'react-router-dom';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
-import { getPaneNavigationDestination } from '@/app/routing/split-view/utils/getPaneNavigationDestination';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
-import { getPaneCurrentLocation } from '@/pane-page/utils/getPaneCurrentLocation';
-import { getPaneNavigationOptions } from '@/pane-page/utils/getPaneNavigationOptions';
+import { navigateFromPane } from '@/pane-page/utils/navigateFromPane';
 
 export const createPaneNavigator = ({
   store,
@@ -22,27 +20,16 @@ export const createPaneNavigator = ({
 }): Navigator & AppNavigator => {
   const navigateWith =
     (navigate: AppNavigator['push']): AppNavigator['push'] =>
-    (to, state, options) => {
-      const destination = getPaneNavigationDestination({
-        currentLocation: getPaneCurrentLocation({
-          store,
-          panePosition,
-          panePageId,
-        }),
+    (to, state, options) =>
+      navigateFromPane({
+        store,
+        panePosition,
+        panePageId,
+        navigate,
         to,
-        sourcePanePosition: panePosition,
-      });
-
-      navigate(
-        destination.to,
         state,
-        getPaneNavigationOptions({
-          store,
-          options,
-          destinationPanePosition: destination.destinationPanePosition,
-        }),
-      );
-    };
+        options,
+      });
 
   return {
     ...parentNavigator,

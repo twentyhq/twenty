@@ -11,7 +11,7 @@ export const useNavigateOutsideSplitView = () => {
 
   return (to: To) => {
     if (isDefined(pane)) {
-      pane.openOutsideSplitView({ to });
+      pane.openOutsideSplitView(to);
 
       return;
     }

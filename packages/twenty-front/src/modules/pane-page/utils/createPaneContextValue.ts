@@ -4,14 +4,13 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
-import { getPaneNavigationDestination } from '@/app/routing/split-view/utils/getPaneNavigationDestination';
-import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPaneCurrentLocation } from '@/pane-page/utils/getPaneCurrentLocation';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { getPaneNavigationOptions } from '@/pane-page/utils/getPaneNavigationOptions';
+import { navigateFromPane } from '@/pane-page/utils/navigateFromPane';
 
 export const createPaneContextValue = ({
   store,
@@ -26,35 +25,28 @@ export const createPaneContextValue = ({
   isInSplitView: boolean;
   parentAppNavigator: AppNavigator;
 }): PaneContextValue => {
-  const getCurrentLocation = () =>
-    getPaneCurrentLocation({ store, panePosition, panePageId });
+  const getLocationOfPane = (locatedPanePosition: PanePosition) => {
+    const currentLocation = getPaneCurrentLocation({
+      store,
+      panePosition,
+      panePageId,
+    });
 
-  const getFirstPaneLocation = () => {
-    const currentLocation = getCurrentLocation();
-
-    if (!isDefined(currentLocation)) {
-      return null;
-    }
-
-    return (
-      parseSplitViewPaneLocationsFromPath(currentLocation)?.firstPaneLocation ??
-      currentLocation
-    );
+    return isDefined(currentLocation)
+      ? getPaneLocation({
+          location: currentLocation,
+          panePosition: locatedPanePosition,
+        })
+      : null;
   };
 
   return {
     panePosition,
     isInSplitView,
     isFocused: () => store.get(focusedPanePositionState.atom) === panePosition,
-    getLocation: () => {
-      const currentLocation = getCurrentLocation();
-
-      return isDefined(currentLocation)
-        ? getPaneLocation({ location: currentLocation, panePosition })
-        : null;
-    },
+    getLocation: () => getLocationOfPane(panePosition),
     openInSecondPane: ({ to, options }) => {
-      const firstPaneLocation = getFirstPaneLocation();
+      const firstPaneLocation = getLocationOfPane('first');
       const splitViewPath = isDefined(firstPaneLocation)
         ? buildSplitViewPathFromPaneLocations({
             firstPaneLocation,
@@ -74,29 +66,21 @@ export const createPaneContextValue = ({
         }),
       );
     },
-    openInSamePane: ({ to, options }) => {
-      const destination = getPaneNavigationDestination({
-        currentLocation: getCurrentLocation(),
+    openInSamePane: ({ to, options }) =>
+      navigateFromPane({
+        store,
+        panePosition,
+        panePageId,
+        navigate: parentAppNavigator.push,
         to,
-        sourcePanePosition: panePosition,
+        options,
         shouldStayInPane: true,
-      });
-
-      parentAppNavigator.push(
-        destination.to,
-        undefined,
-        getPaneNavigationOptions({
-          store,
-          options,
-          destinationPanePosition: destination.destinationPanePosition,
-        }),
-      );
-    },
-    openOutsideSplitView: ({ to, options }) => {
-      parentAppNavigator.push(to, undefined, options);
+      }),
+    openOutsideSplitView: (to) => {
+      parentAppNavigator.push(to);
     },
     closeSecondPane: () => {
-      const firstPaneLocation = getFirstPaneLocation();
+      const firstPaneLocation = getLocationOfPane('first');
 
       if (isDefined(firstPaneLocation)) {
         parentAppNavigator.push(createPath(firstPaneLocation));

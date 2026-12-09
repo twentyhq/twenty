@@ -81,12 +81,8 @@ describe('createPaneContextValue', () => {
   it('opens a page outside the split view', () => {
     const { pane, parentAppNavigator } = createSecondPaneContextValue();
 
-    pane.openOutsideSplitView({ to: '/objects/people' });
+    pane.openOutsideSplitView('/objects/people');
 
-    expect(parentAppNavigator.push).toHaveBeenCalledWith(
-      '/objects/people',
-      undefined,
-      undefined,
-    );
+    expect(parentAppNavigator.push).toHaveBeenCalledWith('/objects/people');
   });
 });
