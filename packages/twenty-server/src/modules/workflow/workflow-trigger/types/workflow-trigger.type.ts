@@ -5,6 +5,7 @@ import {
 } from 'twenty-shared/workflow';
 
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
+import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 
 export enum WorkflowTriggerType {
   DATABASE_EVENT = 'DATABASE_EVENT',
@@ -93,7 +94,7 @@ export type WorkflowAppEventTrigger = BaseTrigger & {
   type: WorkflowTriggerType.APP_EVENT;
   settings: BaseWorkflowTriggerSettings & {
     eventUniversalIdentifier: string;
-    input?: Record<string, string>;
+    filter?: TriggerFilterSettings;
   };
 };
 

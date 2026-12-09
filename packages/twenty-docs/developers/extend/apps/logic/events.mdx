@@ -140,33 +140,10 @@ export default defineAgent({
 Every event your app declares shows up in the workflow builder, under **Apps** in the trigger list, labelled with its `label`. A workspace member picks it as the trigger of a workflow, and each emitted occurrence starts a run.
 
 - The steps read the occurrence as `{{trigger.id}}`, `{{trigger.occurredAt}}` and `{{trigger.properties.<name>}}`. The variable picker lists the properties from the event's `schema`, with their `label`.
+- The member can add **Conditions** on the occurrence under the event, on any of its properties. A workflow only starts for the occurrences that match them; the others create no run.
 - Your app does not know which workflows listen. Put in `properties` only what any member who builds a workflow may see; prefer record ids to content, so workflows read records through their own permissions.
 - A run that cannot be queued is recorded as a failed run of that workflow, and `emitEvent` still succeeds.
 - Your app can also ship a workflow on one of its own events: give `defineWorkflow` a trigger `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. A trigger on an event your app does not declare fails to sync. This needs twenty-sdk 2.71.0 or later, applied to a server on 2.71.0 or later (`"engines": { "twenty": ">=2.71.0" }`): older servers reject it as an unsupported trigger type.
-
-### Letting a member narrow the trigger
-
-Some events only matter to a member for one value of a property: the messages of one account, the deals of one pipeline. Set `optionsLogicFunctionUniversalIdentifier` on a string property, and the trigger shows it as a select filled by that [options function](/developers/extend/apps/logic/logic-functions#loading-select-options-from-a-logic-function):
-
-```ts
-schema: {
-  type: 'object',
-  properties: {
-    accountId: {
-      type: 'string',
-      label: 'Account',
-      optionsLogicFunctionUniversalIdentifier:
-        LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
-    },
-    messageId: { type: 'string', format: 'uuid' },
-  },
-},
-```
-
-- The member picks a value or leaves **All**. A workflow narrowed to a value only starts for occurrences whose property equals it; the others create no run.
-- The options function receives the values already picked in the trigger and acts as the member who opened it, so it can list only what that member may choose. It must belong to the app that declares the event.
-- Emit the property with the same `value` the options function returns.
-- This needs a server on 2.72.0 or later. Older servers ignore the property and start the workflow for every occurrence.
 
 ## Limits
 

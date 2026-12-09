@@ -1,10 +1,12 @@
 import { Test } from '@nestjs/testing';
 
 import { type EventOccurrence } from 'twenty-shared/application';
+import { StepLogicalOperator, ViewFilterOperand } from 'twenty-shared/types';
 
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
@@ -19,6 +21,22 @@ const OCCURRENCE: EventOccurrence = {
   properties: { text: 'Hello' },
 };
 
+const buildTextFilter = (text: string): TriggerFilterSettings => ({
+  stepFilterGroups: [
+    { id: 'filter-group-id', logicalOperator: StepLogicalOperator.AND },
+  ],
+  stepFilters: [
+    {
+      id: 'filter-id',
+      type: 'string',
+      stepOutputKey: '{{trigger.properties.text}}',
+      operand: ViewFilterOperand.IS,
+      value: text,
+      stepFilterGroupId: 'filter-group-id',
+    },
+  ],
+});
+
 describe('WorkflowAppEventTriggerWorkspaceService', () => {
   const claims = new Set<string>();
   let enqueueTriggerOrFailRun: jest.Mock;
@@ -28,11 +46,11 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
   const buildCacheMaps = ({
     eventUniversalIdentifier = EVENT_UNIVERSAL_IDENTIFIER,
     isInstallPending = false,
-    input,
+    filter,
   }: {
     eventUniversalIdentifier?: string;
     isInstallPending?: boolean;
-    input?: Record<string, string>;
+    filter?: TriggerFilterSettings;
   } = {}) => ({
     workflowAutomatedTriggerMaps: {
       byWorkflowId: {
@@ -41,7 +59,7 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
           coreWorkflowVersionId: 'workflow-version-id',
           applicationId: APPLICATION_ID,
           type: AutomatedTriggerType.APP_EVENT,
-          settings: { eventUniversalIdentifier, input },
+          settings: { eventUniversalIdentifier, filter },
         },
       },
     },
@@ -126,24 +144,24 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
     expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
   });
 
-  it('should not start a workflow narrowed to another property value', async () => {
+  it('should start a workflow whose filter the occurrence matches', async () => {
     getOrRecompute.mockResolvedValue(
-      buildCacheMaps({ input: { text: 'Goodbye' } }),
-    );
-
-    await triggerWorkflows();
-
-    expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
-  });
-
-  it('should start a workflow narrowed to the occurrence property value', async () => {
-    getOrRecompute.mockResolvedValue(
-      buildCacheMaps({ input: { text: 'Hello' } }),
+      buildCacheMaps({ filter: buildTextFilter('Hello') }),
     );
 
     await triggerWorkflows();
 
     expect(enqueueTriggerOrFailRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not start a workflow whose filter the occurrence does not match', async () => {
+    getOrRecompute.mockResolvedValue(
+      buildCacheMaps({ filter: buildTextFilter('Goodbye') }),
+    );
+
+    await triggerWorkflows();
+
+    expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
   });
 
   it('should not start a workflow whose application is still installing', async () => {

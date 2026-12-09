@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { baseTriggerSchema } from './base-trigger-schema';
+import { stepFilterGroupSchema } from './step-filter-group-schema';
+import { stepFilterSchema } from './step-filter-schema';
 
 export const workflowAppEventTriggerSchema = baseTriggerSchema.extend({
   type: z.literal('APP_EVENT'),
@@ -7,11 +9,14 @@ export const workflowAppEventTriggerSchema = baseTriggerSchema.extend({
     eventUniversalIdentifier: z
       .uuid()
       .describe('Universal identifier of the app event that starts the run.'),
-    input: z
-      .record(z.string(), z.string())
+    filter: z
+      .object({
+        stepFilterGroups: z.array(stepFilterGroupSchema),
+        stepFilters: z.array(stepFilterSchema),
+      })
       .optional()
       .describe(
-        'Optional values keyed by event property name. The workflow only runs for occurrences whose properties equal them; other occurrences are skipped before a run is created.',
+        'Optional condition evaluated against the event occurrence, whose properties are under {{trigger.properties.propertyName}}. The workflow only runs when the occurrence matches; other occurrences are skipped before a run is created.',
       ),
     outputSchema: z.looseObject({}),
   }),

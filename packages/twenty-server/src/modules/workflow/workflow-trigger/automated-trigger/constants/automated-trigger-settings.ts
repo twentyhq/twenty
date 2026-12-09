@@ -1,13 +1,13 @@
 import { type StepFilter, type StepFilterGroup } from 'twenty-shared/types';
 
-export type DatabaseEventTriggerFilterSettings = {
+export type TriggerFilterSettings = {
   stepFilters: StepFilter[];
   stepFilterGroups: StepFilterGroup[];
 };
 
 export type BaseDatabaseEventTriggerSettings = {
   eventName: string;
-  filter?: DatabaseEventTriggerFilterSettings;
+  filter?: TriggerFilterSettings;
 };
 
 export type DatabaseEventTriggerSettings =
@@ -29,7 +29,7 @@ export type CronTriggerSettings = {
 
 export type AppEventTriggerSettings = {
   eventUniversalIdentifier: string;
-  input?: Record<string, string>;
+  filter?: TriggerFilterSettings;
 };
 
 export type AutomatedTriggerSettings =

@@ -1,4 +1,5 @@
 import { type WorkflowManifest } from 'twenty-shared/application';
+import { StepLogicalOperator, ViewFilterOperand } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
@@ -363,9 +364,9 @@ describe('reconstructWorkflowsManifest', () => {
     ]);
   });
 
-  it('keeps the input an app event trigger is narrowed to', () => {
+  it('keeps the filter of an app event trigger', () => {
     const manifest = appEventWorkflow('d1000000-0000-4000-8000-000000000000');
-    const narrowedManifest: WorkflowManifest = {
+    const filteredManifest: WorkflowManifest = {
       ...manifest,
       version: {
         ...manifest.version,
@@ -374,7 +375,24 @@ describe('reconstructWorkflowsManifest', () => {
           type: 'APP_EVENT',
           settings: {
             eventUniversalIdentifier: APP_EVENT_UID,
-            input: { text: 'Hello' },
+            filter: {
+              stepFilterGroups: [
+                {
+                  id: 'filter-group-id',
+                  logicalOperator: StepLogicalOperator.AND,
+                },
+              ],
+              stepFilters: [
+                {
+                  id: 'filter-id',
+                  type: 'string',
+                  stepOutputKey: '{{trigger.properties.text}}',
+                  operand: ViewFilterOperand.IS,
+                  value: 'Hello',
+                  stepFilterGroupId: 'filter-group-id',
+                },
+              ],
+            },
           },
           nextStepIds: [STEP_UID],
         },
@@ -382,9 +400,9 @@ describe('reconstructWorkflowsManifest', () => {
     };
 
     expect(
-      reconstruct({ synced: [syncWorkflow({ manifest: narrowedManifest })] })
+      reconstruct({ synced: [syncWorkflow({ manifest: filteredManifest })] })
         .workflows,
-    ).toEqual([narrowedManifest]);
+    ).toEqual([filteredManifest]);
   });
 
   it('reports system and unsupported workflows', () => {

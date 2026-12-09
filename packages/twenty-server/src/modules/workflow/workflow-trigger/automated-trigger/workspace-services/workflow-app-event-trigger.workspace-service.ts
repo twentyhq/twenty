@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { type EventOccurrence } from 'twenty-shared/application';
 
@@ -10,11 +10,16 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { isCachedAppEventTrigger } from 'src/engine/core-modules/workflow/utils/cached-workflow-automated-trigger.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { isAppEventOccurrenceMatchingTriggerInput } from 'src/modules/workflow/workflow-trigger/utils/is-app-event-occurrence-matching-trigger-input.util';
+import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
+import { isTriggerPayloadMatchingFilter } from 'src/modules/workflow/workflow-trigger/utils/is-trigger-payload-matching-filter.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 @Injectable()
 export class WorkflowAppEventTriggerWorkspaceService {
+  private readonly logger = new Logger(
+    WorkflowAppEventTriggerWorkspaceService.name,
+  );
+
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workflowTriggerDispatchWorkspaceService: WorkflowTriggerDispatchWorkspaceService,
@@ -44,11 +49,15 @@ export class WorkflowAppEventTriggerWorkspaceService {
         !isCachedAppEventTrigger(trigger) ||
         trigger.settings.eventUniversalIdentifier !==
           eventUniversalIdentifier ||
-        !isAppEventOccurrenceMatchingTriggerInput({
-          input: trigger.settings.input,
-          properties: occurrence.properties,
-        }) ||
-        isApplicationInstallPending(flatApplicationMaps, trigger.applicationId)
+        isApplicationInstallPending(
+          flatApplicationMaps,
+          trigger.applicationId,
+        ) ||
+        !this.occurrenceMatchesFilter({
+          occurrence,
+          filter: trigger.settings.filter,
+          workflowId: trigger.workflowId,
+        })
       ) {
         continue;
       }
@@ -79,6 +88,28 @@ export class WorkflowAppEventTriggerWorkspaceService {
             },
           }),
       });
+    }
+  }
+
+  private occurrenceMatchesFilter({
+    occurrence,
+    filter,
+    workflowId,
+  }: {
+    occurrence: EventOccurrence;
+    filter: TriggerFilterSettings | undefined;
+    workflowId: string;
+  }): boolean {
+    try {
+      return isTriggerPayloadMatchingFilter({ filter, payload: occurrence });
+    } catch (error) {
+      this.logger.error(
+        `Failed to evaluate app-event trigger filter for workflow ${workflowId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+
+      return false;
     }
   }
 }
