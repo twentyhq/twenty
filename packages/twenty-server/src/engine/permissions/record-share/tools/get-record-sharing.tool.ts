@@ -7,6 +7,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { RECORD_SHARING_TOOL_NAMES } from 'src/engine/permissions/record-share/constants/record-sharing-tool-names.constant';
 import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/record-share/constants/record-sharing-access-policy.constant';
 import { recordSharingTargetFields } from 'src/engine/permissions/record-share/tools/schemas/record-sharing-tool.schema';
 import { runRecordSharingTool } from 'src/engine/permissions/record-share/tools/utils/run-record-sharing-tool.util';
@@ -16,9 +17,9 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 const getRecordSharingInputSchema = z.object(recordSharingTargetFields);
 
 @DefineTool({
-  name: 'get_record_sharing',
+  name: RECORD_SHARING_TOOL_NAMES.getRecordSharing,
   isReadOnly: true,
-  category: ToolCategory.ROLE,
+  category: ToolCategory.ACTION,
   accessPolicy: RECORD_SHARING_ACCESS_POLICY,
   description: `Show who can access one record and why, as the record's Share panel does.
 

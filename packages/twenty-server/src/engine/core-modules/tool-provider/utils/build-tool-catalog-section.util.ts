@@ -29,7 +29,7 @@ const getCategoryLabel = (category: ToolCategory): string => {
     case ToolCategory.WEBHOOK:
       return 'Webhook Tools (outgoing webhooks)';
     case ToolCategory.ROLE:
-      return 'Roles & Permissions Tools (roles, object, field and row-level permissions, record sharing)';
+      return 'Roles & Permissions Tools (roles, object, field and row-level permissions)';
     case ToolCategory.AGENT:
       return 'Agent Tools (create/manage AI agents and their triggers)';
     case ToolCategory.MCP:

@@ -8,6 +8,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { RECORD_SHARING_TOOL_NAMES } from 'src/engine/permissions/record-share/constants/record-sharing-tool-names.constant';
 import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/record-share/constants/record-sharing-access-policy.constant';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import {
@@ -24,9 +25,9 @@ const unshareRecordInputSchema = z
   .refine(hasExactlyOnePrincipal, { message: EXACTLY_ONE_PRINCIPAL_MESSAGE });
 
 @DefineTool({
-  name: 'unshare_record',
+  name: RECORD_SHARING_TOOL_NAMES.unshareRecord,
   isDestructive: true,
-  category: ToolCategory.ROLE,
+  category: ToolCategory.ACTION,
   accessPolicy: RECORD_SHARING_ACCESS_POLICY,
   description:
     "Remove the share a member or role was given on one record (a share with rowCause MANUAL in get_record_sharing). Access that comes from the role's permissions, a row-level rule or record ownership stays; change those with the role tools. Requires that you can manage the sharing of the record.",

@@ -37,7 +37,21 @@ const toPredicateNode = ({
   predicate,
   findFieldName,
 }: {
-  predicate: RowLevelPermissionPredicateDTO;
+  predicate: Pick<
+    RowLevelPermissionPredicateDTO,
+    | 'id'
+    | 'fieldMetadataId'
+    | 'operand'
+    | 'value'
+    | 'subFieldName'
+    | 'relationFieldMetadataId'
+    | 'workspaceMemberFieldMetadataId'
+    | 'workspaceMemberSubFieldName'
+    | 'workspaceMemberRelationFieldMetadataId'
+    | 'workspaceMemberRelationFilterFieldMetadataId'
+    | 'workspaceMemberRelationFilterValues'
+    | 'positionInRowLevelPermissionPredicateGroup'
+  >;
   findFieldName: MetadataNameResolvers['findFieldName'];
 }) => ({
   id: predicate.id,
@@ -91,8 +105,7 @@ type PredicateGroupNode = {
   predicateGroups: PredicateGroupNode[];
 };
 
-// Same shape as the upsert_row_level_permission_rules input, with names next to ids, so a rule can be read, edited and sent back;
-// fieldPermissions is read-only here and is written with upsert_field_permissions
+// The upsert_row_level_permission_rules input shape plus names, so a rule round-trips; fieldPermissions is read-only
 export const toRowLevelPermissionRuleTrees = ({
   rules,
   predicateGroups,

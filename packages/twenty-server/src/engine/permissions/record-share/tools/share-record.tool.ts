@@ -9,6 +9,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { RECORD_SHARING_TOOL_NAMES } from 'src/engine/permissions/record-share/constants/record-sharing-tool-names.constant';
 import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/record-share/constants/record-sharing-access-policy.constant';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import {
@@ -38,9 +39,9 @@ const shareRecordInputSchema = z
   .refine(hasExactlyOnePrincipal, { message: EXACTLY_ONE_PRINCIPAL_MESSAGE });
 
 @DefineTool({
-  name: 'share_record',
+  name: RECORD_SHARING_TOOL_NAMES.shareRecord,
   isDestructive: true,
-  category: ToolCategory.ROLE,
+  category: ToolCategory.ACTION,
   accessPolicy: RECORD_SHARING_ACCESS_POLICY,
   description:
     'Share one record with a workspace member or with every member of a role, at READ, READ_WRITE or FULL access. Sharing again with the same member or role replaces their access level. Only works on objects that support record-level sharing, and only when you can manage the sharing of that record (see get_record_sharing). Find member ids with find_records on workspaceMember and role ids with list_roles.',
