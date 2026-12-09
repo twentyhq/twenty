@@ -40,7 +40,7 @@ export const useOpenRecordShowPage = () => {
           isLayoutCustomizationModeEnabled: store.get(
             isLayoutCustomizationModeEnabledState.atom,
           ),
-          panePosition: pane.panePosition,
+          isInSplitView: pane.isInSplitView,
           pageType: store.get(
             contextStoreCurrentPageTypeComponentState.atomFamily({
               instanceId: contextStoreInstanceId,

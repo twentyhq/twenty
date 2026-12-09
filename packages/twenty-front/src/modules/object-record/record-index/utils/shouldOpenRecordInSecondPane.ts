@@ -1,19 +1,17 @@
 import { ContextStorePageType, OpenRecordIn } from 'twenty-shared/types';
 
-import { type PanePosition } from '@/pane-page/types/PanePosition';
-
 export const shouldOpenRecordInSecondPane = ({
   openRecordIn,
   isLayoutCustomizationModeEnabled,
-  panePosition,
+  isInSplitView,
   pageType,
 }: {
   openRecordIn: OpenRecordIn;
   isLayoutCustomizationModeEnabled: boolean;
-  panePosition: PanePosition;
+  isInSplitView: boolean;
   pageType: ContextStorePageType | null;
 }) =>
   openRecordIn === OpenRecordIn.SPLIT_VIEW &&
   !isLayoutCustomizationModeEnabled &&
-  panePosition === 'first' &&
+  !isInSplitView &&
   pageType === ContextStorePageType.Index;
