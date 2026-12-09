@@ -119,7 +119,7 @@ What was found on real app screens, as it was found. Not rules yet: the list gro
 - A `Select` is rebuilt from its parts in the app.
 - An image upload is assembled from `Text`, `Avatar` and `Button`, while `ImageInput` exists.
 - The country field is a select rebuilt in the app, while Twenty UI has a component made for it (`CountrySelect`).
-- A multiple select is built in the app: Twenty UI has none.
+- A multiple select is built in the app, while `Select` takes `multiple`.
 - A field is labelled with a `Text`, not a `Field.Label`.
 - `Field.Root` carries a `style` from the app.
 - A `Select` icon is recolored by the app.
@@ -127,7 +127,7 @@ What was found on real app screens, as it was found. Not rules yet: the list gro
 - A `Card`'s header, content and footer are restyled.
 - A `Textarea`'s height and resize handle are restyled.
 - A `Text` is restyled with margins and flex.
-- `Input`, `Select` and `Textarea` are restyled in the app while twenty-front has the complete components.
+- `Input`, `Select` and `Textarea` are restyled in the app to look like a complete field, with its label, help and error.
 
 ### States
 
