@@ -439,6 +439,7 @@ const AGENT_MANIFEST: AgentManifest = {
   icon: 'IconRobot',
   avatarColor: 'pink',
   avatarShape: 'pill',
+  avatarFace: 'playful',
   description: 'Scores new leads',
   prompt: 'Score the lead.',
   modelId: 'gpt-4o',

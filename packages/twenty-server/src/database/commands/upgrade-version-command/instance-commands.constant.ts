@@ -384,6 +384,9 @@ import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/da
 import { MoveViewIsPrivateOverridesToColumnSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796688631978-move-view-is-private-overrides-to-column';
 import { AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796724692097-add-user-workspace-inbox-attention-preferences';
 import { AddRoleToMetadataShareFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796742656464-add-role-to-metadata-share';
+import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796758829053-add-face-to-agent';
+import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758830053-replace-sleepy-assistant-avatar-face';
+import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758831053-set-marcel-as-default-assistant-profile';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -770,4 +773,7 @@ export const INSTANCE_COMMANDS = [
   MoveViewIsPrivateOverridesToColumnSlowInstanceCommand,
   AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand,
   AddRoleToMetadataShareFastInstanceCommand,
+  AddFaceToAgentFastInstanceCommand,
+  ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
+  SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,
 ];

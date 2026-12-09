@@ -20,11 +20,9 @@ import { AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-module
 import { getFlatEntityMapsExceptionContext } from 'src/engine/metadata-modules/flat-entity/utils/get-flat-entity-maps-exception-context.util';
 import { transpileFlatEntityOperationArrayToRecord } from 'src/engine/metadata-modules/flat-entity/utils/transpile-flat-entity-operation-array-to-record.util';
 import { MetadataSideEffectEngineService } from 'src/engine/metadata-modules/metadata-side-effect/services/metadata-side-effect-engine.service';
-import { PrivatableEntityVisibilityValidatorService } from 'src/engine/permissions/metadata-permissions/services/privatable-entity-visibility-validator.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { WorkspaceMigrationV2Exception } from 'src/engine/workspace-manager/workspace-migration.exception';
-import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
 import {
   enrichCreateWorkspaceMigrationActionsWithIds,
   IdByUniversalIdentifierByMetadataName,
@@ -39,7 +37,6 @@ import {
   WorkspaceMigrationOrchestratorFailedResult,
   WorkspaceMigrationOrchestratorSuccessfulResult,
 } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
-import { pushToOrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/utils/merge-orchestrator-failure-reports.util';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 import { WorkspaceMigrationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/workspace-migration-runner.service';
 
@@ -87,6 +84,7 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   providedIdByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
+  cascadeDeletionParentByUniversalIdentifier: Record<string, string>;
   dryRun?: boolean;
   shouldDeferActions?: boolean;
   workspaceCustomApplicationUniversalIdentifier: string;
@@ -116,7 +114,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     private readonly logger: LoggerService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly privatableEntityVisibilityValidatorService: PrivatableEntityVisibilityValidatorService,
     twentyConfigService: TwentyConfigService,
   ) {
     const logLevels = twentyConfigService.get('LOG_LEVELS');
@@ -399,32 +396,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         },
       );
 
-    if (!isSystemBuild) {
-      const privatableEntityVisibilityFailures =
-        await this.privatableEntityVisibilityValidatorService.validatePrivatableEntitiesVisibleToCaller(
-          {
-            workspaceId,
-            allFlatEntityOperationRecordByMetadataName,
-            allFlatEntityMaps: allRelatedFlatEntityMaps,
-            authContext,
-          },
-        );
-
-      if (privatableEntityVisibilityFailures.length > 0) {
-        const report = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
-
-        for (const failure of privatableEntityVisibilityFailures) {
-          pushToOrchestratorFailureReport({
-            report,
-            metadataName: failure.metadataName,
-            items: [failure],
-          });
-        }
-
-        return { status: 'fail', report };
-      }
-    }
-
     const {
       workspaceCustomFlatApplication: {
         universalIdentifier: workspaceCustomApplicationUniversalIdentifier,
@@ -476,6 +447,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         providedIdByUniversalIdentifierByMetadataName:
           idByUniversalIdentifierByMetadataName,
         authContext,
+        cascadeDeletionParentByUniversalIdentifier,
         dryRun,
         shouldDeferActions,
         flatApplicationMaps,
@@ -501,6 +473,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     excludedViewReferenceUniversalIdentifiers,
     providedIdByUniversalIdentifierByMetadataName,
     authContext,
+    cascadeDeletionParentByUniversalIdentifier,
     dryRun,
     shouldDeferActions,
     flatApplicationMaps,
@@ -555,6 +528,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         isMarketplaceApplication,
         excludedViewReferenceUniversalIdentifiers,
         authContext,
+        cascadeDeletionParentByUniversalIdentifier,
       },
       fromToAllFlatEntityMaps,
       workspaceId,

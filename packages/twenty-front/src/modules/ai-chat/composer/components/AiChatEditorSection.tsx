@@ -81,12 +81,6 @@ const StyledViewOnlyRow = styled.div`
 `;
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
-  background:
-    linear-gradient(
-      ${themeCssVariables.background.transparent.lighter},
-      ${themeCssVariables.background.transparent.lighter}
-    ),
-    ${themeCssVariables.background.primary};
   box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
   min-height: ${({ isMobile }) =>
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};

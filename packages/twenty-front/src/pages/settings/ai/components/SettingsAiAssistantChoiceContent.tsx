@@ -8,11 +8,13 @@ import { themeCssVariables } from 'twenty-ui/theme';
 type SettingsAiAssistantChoiceContentProps = {
   value: Pick<
     AiChatAssistantProfile,
-    'avatarShape' | 'avatarColor' | 'avatarFace' | 'isAvatarAnimated'
+    'avatarShape' | 'avatarColor' | 'avatarFace'
   >;
   title: string;
   description: string;
   isCustomize?: boolean;
+  isPreviewingIdle: boolean;
+  followsPointer: boolean;
 };
 
 const StyledContent = styled.div`
@@ -63,6 +65,8 @@ export const SettingsAiAssistantChoiceContent = ({
   title,
   description,
   isCustomize = false,
+  isPreviewingIdle,
+  followsPointer,
 }: SettingsAiAssistantChoiceContentProps) => (
   <StyledContent>
     <StyledPreview>
@@ -70,7 +74,8 @@ export const SettingsAiAssistantChoiceContent = ({
         shape={value.avatarShape}
         color={value.avatarColor}
         face={value.avatarFace}
-        isAnimated={value.isAvatarAnimated}
+        followsPointer={followsPointer}
+        activity={isPreviewingIdle ? 'idle' : 'static'}
         size={40}
       />
       {isCustomize && (

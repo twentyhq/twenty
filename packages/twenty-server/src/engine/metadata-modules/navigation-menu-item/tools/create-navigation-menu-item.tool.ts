@@ -224,7 +224,7 @@ export class CreateNavigationMenuItemTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, userWorkspaceId },
   }: ToolExecuteArgs<
     typeof createNavigationMenuItemInputSchema
   >): Promise<ToolOutput> {
@@ -281,7 +281,6 @@ export class CreateNavigationMenuItemTool extends BaseTool<
         input: toServiceInput(input, userWorkspaceId),
         workspaceId,
         authUserWorkspaceId: userWorkspaceId,
-        authContext,
       });
 
       return {
