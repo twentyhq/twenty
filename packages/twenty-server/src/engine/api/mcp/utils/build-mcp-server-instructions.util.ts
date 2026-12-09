@@ -28,7 +28,7 @@ export const buildMcpServerInstructions = ({
           `  Tools for objects or app functions created during this session only appear after reconnecting (the tool list does not change mid-session).`,
           `  load_skills(skillNames)             — load step-by-step instructions for complex tasks`,
           `  list_object_metadata_names()        — list this workspace's object names`,
-          `  list_skills()                       — list the available skill names`,
+          `  list_skills()                       — list the available skills and what each is for`,
         ]
       : [
           `Meta-tools (always available):`,
@@ -36,7 +36,7 @@ export const buildMcpServerInstructions = ({
           `  learn_tools(toolNames)              — fetch input schemas before calling tools; pass ALL needed tool names in one call, not one call per tool`,
           `  load_skills(skillNames)             — load step-by-step instructions for complex tasks`,
           `  list_object_metadata_names()        — list this workspace's object names`,
-          `  list_skills()                       — list the available skill names`,
+          `  list_skills()                       — list the available skills and what each is for`,
           `  get_tool_catalog(categories)        — fallback discovery, only when you do not know which tool exists. Pass ONE category, never call it unfiltered`,
         ]),
     ``,

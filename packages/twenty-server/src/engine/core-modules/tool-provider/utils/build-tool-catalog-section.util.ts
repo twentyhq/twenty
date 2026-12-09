@@ -32,6 +32,8 @@ const getCategoryLabel = (category: ToolCategory): string => {
       return 'Role Tools (manage roles and permissions)';
     case ToolCategory.AGENT:
       return 'Agent Tools (create/manage AI agents and their triggers)';
+    case ToolCategory.SKILL:
+      return 'Skill Tools (read and edit the instructions agents load with load_skills)';
     case ToolCategory.MCP:
       return 'MCP Server Tools (external tools, grouped by server)';
     default:

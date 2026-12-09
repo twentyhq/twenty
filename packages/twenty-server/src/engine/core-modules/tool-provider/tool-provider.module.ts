@@ -18,6 +18,7 @@ import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provide
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { ToolModule } from 'src/engine/core-modules/tool/tool.module';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
+import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
 import { AgentToolsModule } from 'src/engine/metadata-modules/ai/ai-agent/tools/agent-tools.module';
 import { AgentChatToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/agent-chat-tools.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
@@ -60,6 +61,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     WebhookToolsModule,
     RoleToolsModule,
     AgentToolsModule,
+    SkillToolsModule,
     AgentChatToolsModule,
     MetadataToolsModule,
     SearchToolsModule,

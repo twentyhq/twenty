@@ -1,0 +1,9 @@
+import { type SkillDTO } from 'src/engine/metadata-modules/skill/dtos/skill.dto';
+
+export const toSkillToolResult = ({
+  id,
+  name,
+  label,
+  description,
+  isActive,
+}: SkillDTO) => ({ id, name, label, description, isActive });

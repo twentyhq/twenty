@@ -1,0 +1,70 @@
+import { isValidSkillName, ToolCategory } from 'twenty-shared/ai';
+import { z } from 'zod';
+
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { SKILL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-access-policies.constant';
+import {
+  SKILL_CONTENT_DESCRIPTION,
+  SKILL_DESCRIPTION_DESCRIPTION,
+  SKILL_NAME_DESCRIPTION,
+} from 'src/engine/metadata-modules/skill/constants/skill-tool-input-descriptions.constant';
+import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
+
+const updateSkillInputSchema = z.object({
+  id: z.uuid().describe('Skill ID, from list_skills or load_skills'),
+  name: z
+    .string()
+    .refine(isValidSkillName, 'Invalid skill name')
+    .optional()
+    .describe(SKILL_NAME_DESCRIPTION),
+  label: z.string().min(1).optional().describe('Display name'),
+  description: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(SKILL_DESCRIPTION_DESCRIPTION),
+  content: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(`${SKILL_CONTENT_DESCRIPTION} Replaces the whole content.`),
+  icon: z.string().optional().describe('Tabler icon name, e.g. IconBook'),
+  isActive: z
+    .boolean()
+    .optional()
+    .describe('Set false to stop agents from loading it without deleting it.'),
+});
+
+@DefineTool({
+  name: 'update_skill',
+  category: ToolCategory.SKILL,
+  accessPolicy: SKILL_WRITE_ACCESS_POLICY,
+  icon: 'IconBook',
+  isDestructive: true,
+  description:
+    'Update a skill. Only the provided properties change. Standard skills that ship with Twenty cannot be edited; create a workspace skill instead.',
+})
+export class UpdateSkillTool extends BaseTool<typeof updateSkillInputSchema> {
+  readonly inputSchema = updateSkillInputSchema;
+
+  constructor(private readonly skillService: SkillService) {
+    super();
+  }
+
+  async execute({
+    input,
+    context: { workspaceId },
+  }: ToolExecuteArgs<typeof updateSkillInputSchema>): Promise<ToolOutput> {
+    const skill = await this.skillService.update(input, workspaceId);
+
+    return {
+      success: true,
+      message: `Updated the skill "${skill.label}"`,
+      result: toSkillToolResult(skill),
+    };
+  }
+}
