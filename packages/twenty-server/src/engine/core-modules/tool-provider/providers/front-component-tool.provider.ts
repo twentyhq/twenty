@@ -46,6 +46,7 @@ export class FrontComponentToolProvider implements ToolProvider {
         return {
           ...descriptor,
           approval: PUBLISH_FRONT_COMPONENT_TOOL.approval,
+          isDestructive: true,
         };
       }
       return descriptor;

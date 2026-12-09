@@ -21,7 +21,7 @@ export const createPublishFrontComponentTool = ({
 }) =>
   tool({
     description:
-      'Save the exact preview revision to the Workspace app. Use propose_tool_call with the draftId and checksum returned by the preview, and wait for explicit approval. Never call this tool directly. Saving makes the component available in the widget picker; it does not place a widget. Saved components use the normal app SDK and permissions.',
+      'Save the exact preview revision to the Workspace app, with the draftId and checksum returned by the preview. Requires explicit approval from the user: in the Twenty chat, propose it with propose_tool_call and never call it directly. Saving makes the component available in the widget picker; it does not place a widget. Saved components use the normal app SDK and permissions.',
     inputSchema: frontComponentDraftIdSchema.extend({
       checksum: z.string().regex(/^[a-f0-9]{64}$/),
     }),

@@ -64,6 +64,7 @@ import { type McpCoreQueryContext } from 'src/engine/api/mcp/types/mcp-core-quer
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 import { buildJsonRpcError } from 'src/engine/api/mcp/utils/build-json-rpc-error.util';
 import { getMcpToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-tool-annotations.util';
+import { getMcpApprovedToolName } from 'src/engine/api/mcp/utils/get-mcp-approved-tool-name.util';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
 import { GENERIC_RECORD_TOOL_FACTORIES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-factories.constant';
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
@@ -165,6 +166,7 @@ export class McpProtocolService {
       apiKey?: FlatApiKey;
       application?: FlatApplication;
       agentId?: string;
+      approvedToolName?: string;
     },
   ): Promise<{ toolSet: McpToolSet; toolContext: ToolContext }> {
     const actorMetadata = await this.buildActorMetadata(
@@ -180,6 +182,7 @@ export class McpProtocolService {
       userId: options?.userId,
       userWorkspaceId: options?.userWorkspaceId,
       agentId: options?.agentId,
+      approvedToolName: options?.approvedToolName,
       actorMetadata,
       excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
     };
@@ -522,7 +525,9 @@ export class McpProtocolService {
     const { name: toolName, arguments: toolArguments } = request.params;
     const progressToken = request.params._meta?.progressToken;
 
-    const { toolSet, toolContext } = await this.resolveMcpToolSet(context);
+    const { toolSet, toolContext } = await this.resolveMcpToolSet(context, {
+      approvedToolName: getMcpApprovedToolName({ toolName, toolArguments }),
+    });
 
     // Also keeps per-object names working for clients that snapshotted an earlier tools/list
     const shouldForwardToExecuteTool =
@@ -549,7 +554,10 @@ export class McpProtocolService {
     });
   }
 
-  private async resolveMcpToolSet(context: McpCoreQueryContext) {
+  private async resolveMcpToolSet(
+    context: McpCoreQueryContext,
+    { approvedToolName }: { approvedToolName?: string } = {},
+  ) {
     const { toolSet, toolContext } = await Sentry.startSpan(
       { name: 'mcp build tool set', op: 'mcp.tools', onlyIfParent: true },
       () =>
@@ -560,6 +568,7 @@ export class McpProtocolService {
           userWorkspaceId: context.userWorkspaceId,
           apiKey: context.apiKey,
           agentId: context.agentId,
+          approvedToolName,
         }),
     );
 
