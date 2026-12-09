@@ -3,8 +3,11 @@ export const OUTBOUND_REQUESTS_LOGIC_FUNCTION_SOURCE = `import https from 'https
 
 type OutboundRequest = {
   url: string;
-  client: 'fetch' | 'default-agent' | 'self-made-agent';
+  client: 'fetch' | 'default-agent' | 'self-made-agent' | 'kept-alive-agent';
 };
+
+// Kept across runs of the same container, like a client an SDK builds once.
+let keptAliveAgent: https.Agent | undefined;
 
 type RequestError = { code?: string; cause?: { code?: string } };
 
@@ -27,6 +30,12 @@ const send = ({ url, client }: OutboundRequest): Promise<string> => {
       (response) => \`status \${response.status}\`,
       describeError,
     );
+  }
+
+  if (client === 'kept-alive-agent') {
+    keptAliveAgent ??= new https.Agent({ keepAlive: true });
+
+    return getThroughAgent(url, keptAliveAgent);
   }
 
   return getThroughAgent(

@@ -32,7 +32,7 @@ const LOG_EVENT_POLL_INTERVAL_MS = 200;
 
 export type OutboundRequest = {
   url: string;
-  client: 'fetch' | 'default-agent' | 'self-made-agent';
+  client: 'fetch' | 'default-agent' | 'self-made-agent' | 'kept-alive-agent';
 };
 
 export type LambdaEgressProxy = {

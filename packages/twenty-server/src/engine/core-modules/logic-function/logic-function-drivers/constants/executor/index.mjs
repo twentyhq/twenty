@@ -110,6 +110,9 @@ export const handler = async (event) => {
 
     return await handlerFn(params, context);
   } finally {
+    // Keep-alive would otherwise carry this run's tunnels, approved with its token, into the next run.
+    await egressRelay?.closeTunnels();
+
     // oxlint-disable-next-line no-undef
     process.env = oldProcessEnv;
   }

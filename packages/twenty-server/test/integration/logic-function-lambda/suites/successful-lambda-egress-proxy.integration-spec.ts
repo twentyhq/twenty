@@ -122,6 +122,40 @@ describe('Logic functions on the Lambda driver go out through the egress proxy',
   );
 
   it(
+    'closes a kept-alive tunnel when its run ends, so the next run opens its own with its own token',
+    async () => {
+      await lambdaEgressProxy.setDeclaredHosts(['twenty.com']);
+
+      const firstRun = await lambdaEgressProxy.runOutboundRequests([
+        { url: 'https://twenty.com/', client: 'kept-alive-agent' },
+      ]);
+
+      expect(firstRun.result.data).toEqual({ outcomes: [REACHED] });
+      expect(
+        (
+          await firstRun.readRunLogEvents((logEvents) =>
+            logEvents.some(({ event }) => event === 'closed'),
+          )
+        ).map(({ event }) => event),
+      ).toEqual(['opened', 'closed']);
+
+      const secondRun = await lambdaEgressProxy.runOutboundRequests([
+        { url: 'https://twenty.com/', client: 'kept-alive-agent' },
+      ]);
+
+      expect(secondRun.result.data).toEqual({ outcomes: [REACHED] });
+      expect(
+        (
+          await secondRun.readRunLogEvents((logEvents) =>
+            logEvents.some(({ event }) => event === 'opened'),
+          )
+        ).filter(({ event }) => event === 'opened'),
+      ).toHaveLength(1);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
     'leaves functions of apps that declare no hosts out of the proxy',
     async () => {
       await lambdaEgressProxy.setDeclaredHosts(null);
