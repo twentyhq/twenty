@@ -10,18 +10,14 @@ const mocks = vi.hoisted(() => ({
   unfollowUser: vi.fn(),
   deleteRelation: vi.fn(),
   cancelRelationRequest: vi.fn(),
-  getPostsList: vi.fn(),
   listUserFollowing: vi.fn(),
   getClassicCompanyProfile: vi.fn(),
-  endorseClassicMemberSkill: vi.fn(),
   performClassicPeopleSearch: vi.fn(),
   performClassicCompaniesSearch: vi.fn(),
   saveSalesLeadToList: vi.fn(),
   saveSalesAccountToList: vi.fn(),
   getSalesLeadLists: vi.fn(),
   getSalesAccountLists: vi.fn(),
-  addPostReaction: vi.fn(),
-  addPostComment: vi.fn(),
   startChat: vi.fn(),
 }));
 
@@ -37,22 +33,16 @@ vi.mock('@unipile/sdk', () => ({
     unfollowUser = mocks.unfollowUser;
     deleteRelation = mocks.deleteRelation;
     cancelRelationRequest = mocks.cancelRelationRequest;
-    getPostsList = mocks.getPostsList;
     listUserFollowing = mocks.listUserFollowing;
   },
   UnipileLinkedIn: class {
     getClassicCompanyProfile = mocks.getClassicCompanyProfile;
-    endorseClassicMemberSkill = mocks.endorseClassicMemberSkill;
     performClassicPeopleSearch = mocks.performClassicPeopleSearch;
     performClassicCompaniesSearch = mocks.performClassicCompaniesSearch;
     saveSalesLeadToList = mocks.saveSalesLeadToList;
     saveSalesAccountToList = mocks.saveSalesAccountToList;
     getSalesLeadLists = mocks.getSalesLeadLists;
     getSalesAccountLists = mocks.getSalesAccountLists;
-  },
-  UnipilePosts: class {
-    addPostReaction = mocks.addPostReaction;
-    addPostComment = mocks.addPostComment;
   },
   UnipileMessaging: class {
     startChat = mocks.startChat;
@@ -81,12 +71,6 @@ const removeConnection =
   await import('src/logic-functions/linkedin-remove-connection-action');
 const withdrawConnectionRequest =
   await import('src/logic-functions/linkedin-withdraw-connection-request-action');
-const endorseSkill =
-  await import('src/logic-functions/linkedin-endorse-skill-action');
-const reactToLatestPost =
-  await import('src/logic-functions/linkedin-react-to-latest-post-action');
-const commentOnLatestPost =
-  await import('src/logic-functions/linkedin-comment-on-latest-post-action');
 const sendInmail =
   await import('src/logic-functions/linkedin-send-inmail-action');
 const searchPeople =
@@ -109,12 +93,6 @@ const PERSON_INPUT = {
 const COMPANY_INPUT = {
   connectedAccountId: 'connection-ada',
   companyProfileUrl: 'https://www.linkedin.com/company/twentyhq',
-};
-const POST = {
-  id: 'post-1',
-  share_url: 'https://www.linkedin.com/posts/post-1',
-  user_reacted: false,
-  permissions: { can_post_comments: true },
 };
 
 const mockProfile = (specifics: Record<string, unknown>, profile = {}) =>
@@ -149,8 +127,6 @@ beforeEach(() => {
       ],
     },
   });
-  mocks.getPostsList.mockResolvedValue({ data: { data: [POST] } });
-  mocks.addPostComment.mockResolvedValue({ data: { id: 'comment-1' } });
   mocks.startChat.mockResolvedValue({ data: { chat_id: 'chat-1' } });
 });
 
@@ -362,168 +338,6 @@ describe('Withdraw LinkedIn Connection Request', () => {
   );
 });
 
-describe('Endorse LinkedIn Skill', () => {
-  const INPUT = { ...PERSON_INPUT, skillName: ' cobol ' };
-
-  it('endorses the skill matching the name', async () => {
-    mockProfile({
-      member_id: 'member-1',
-      skills: [
-        { name: 'Python', endorsement_count: 0, endorsement_id: 1 },
-        { name: 'COBOL', endorsement_count: 3, endorsement_id: 2 },
-      ],
-    });
-    mocks.endorseClassicMemberSkill.mockResolvedValue({ data: {} });
-
-    expect(
-      await endorseSkill.linkedinEndorseSkillActionHandler(INPUT, CONTEXT),
-    ).toEqual({ status: 'endorsed' });
-    expect(mocks.endorseClassicMemberSkill).toHaveBeenCalledExactlyOnceWith({
-      ...UNIPILE_OPTIONS,
-      path: { account_id: 'acc_ada', member_id: 'member-1' },
-      body: { skill_id: '2' },
-    });
-  });
-
-  it('succeeds without endorsing an endorsed skill', async () => {
-    mockProfile({
-      member_id: 'member-1',
-      skills: [
-        {
-          name: 'COBOL',
-          endorsement_count: 3,
-          endorsement_id: 2,
-          endorsed: true,
-        },
-      ],
-    });
-
-    expect(
-      await endorseSkill.linkedinEndorseSkillActionHandler(INPUT, CONTEXT),
-    ).toEqual({ status: 'alreadyEndorsed' });
-    expect(mocks.endorseClassicMemberSkill).not.toHaveBeenCalled();
-  });
-
-  it('fails on a skill the profile does not list', async () => {
-    mockProfile({ member_id: 'member-1', skills: [] });
-
-    await expect(
-      endorseSkill.linkedinEndorseSkillActionHandler(INPUT, CONTEXT),
-    ).rejects.toThrow('"cobol" is not among the skills of this profile.');
-  });
-
-  it('requires a skill name before any lookup', async () => {
-    await expect(
-      endorseSkill.linkedinEndorseSkillActionHandler(
-        { ...PERSON_INPUT, skillName: ' ' },
-        CONTEXT,
-      ),
-    ).rejects.toThrow('skillName is required.');
-    expect(mocks.getUserProfile).not.toHaveBeenCalled();
-  });
-});
-
-describe('React to Latest LinkedIn Post', () => {
-  beforeEach(() => {
-    mocks.kvGet.mockResolvedValue('ACoGRACE');
-  });
-
-  it('reacts to the latest post, liking by default', async () => {
-    mocks.addPostReaction.mockResolvedValue({ data: {} });
-
-    expect(
-      await reactToLatestPost.linkedinReactToLatestPostActionHandler(
-        PERSON_INPUT,
-        CONTEXT,
-      ),
-    ).toEqual({ status: 'reacted', postId: 'post-1', postUrl: POST.share_url });
-    expect(mocks.getPostsList).toHaveBeenCalledExactlyOnceWith({
-      ...UNIPILE_OPTIONS,
-      path: { account_id: 'acc_ada', user_id: 'ACoGRACE' },
-      query: { limit: 1 },
-    });
-    expect(mocks.addPostReaction).toHaveBeenCalledExactlyOnceWith({
-      ...UNIPILE_OPTIONS,
-      path: { account_id: 'acc_ada', post_id: 'post-1' },
-      body: { reaction: 'linkedin_like' },
-    });
-  });
-
-  it('does not react twice', async () => {
-    mocks.getPostsList.mockResolvedValue({
-      data: { data: [{ ...POST, user_reacted: 'linkedin_like' }] },
-    });
-
-    expect(
-      await reactToLatestPost.linkedinReactToLatestPostActionHandler(
-        { ...PERSON_INPUT, reaction: 'celebrate' },
-        CONTEXT,
-      ),
-    ).toMatchObject({ status: 'alreadyReacted' });
-    expect(mocks.addPostReaction).not.toHaveBeenCalled();
-  });
-
-  it('succeeds without a post', async () => {
-    mocks.getPostsList.mockResolvedValue({ data: { data: [] } });
-
-    expect(
-      await reactToLatestPost.linkedinReactToLatestPostActionHandler(
-        PERSON_INPUT,
-        CONTEXT,
-      ),
-    ).toEqual({ status: 'noPost', postId: null, postUrl: null });
-  });
-
-  it('rejects an unknown reaction', async () => {
-    await expect(
-      reactToLatestPost.linkedinReactToLatestPostActionHandler(
-        { ...PERSON_INPUT, reaction: 'dislike' },
-        CONTEXT,
-      ),
-    ).rejects.toThrow('"dislike" is not a LinkedIn reaction.');
-  });
-});
-
-describe('Comment on Latest LinkedIn Post', () => {
-  const INPUT = { ...PERSON_INPUT, commentText: ' Great read ' };
-
-  beforeEach(() => {
-    mocks.kvGet.mockResolvedValue('ACoGRACE');
-  });
-
-  it('comments on the latest post', async () => {
-    expect(
-      await commentOnLatestPost.linkedinCommentOnLatestPostActionHandler(
-        INPUT,
-        CONTEXT,
-      ),
-    ).toEqual({
-      status: 'commented',
-      commentId: 'comment-1',
-      postId: 'post-1',
-      postUrl: POST.share_url,
-    });
-    expect(mocks.addPostComment).toHaveBeenCalledExactlyOnceWith({
-      ...UNIPILE_OPTIONS,
-      path: { account_id: 'acc_ada', post_id: 'post-1' },
-      body: { text: 'Great read' },
-    });
-  });
-
-  it('fails when comments are turned off', async () => {
-    mocks.getPostsList.mockResolvedValue({
-      data: { data: [{ ...POST, permissions: { can_post_comments: false } }] },
-    });
-
-    await expect(
-      commentOnLatestPost.linkedinCommentOnLatestPostActionHandler(
-        INPUT,
-        CONTEXT,
-      ),
-    ).rejects.toThrow('Comments are turned off');
-  });
-});
-
 describe('Send LinkedIn InMail', () => {
   it('starts an InMail conversation', async () => {
     mocks.kvGet.mockResolvedValue('ACoGRACE');
@@ -733,9 +547,6 @@ describe.each([
   unfollowPerson,
   removeConnection,
   withdrawConnectionRequest,
-  endorseSkill,
-  reactToLatestPost,
-  commentOnLatestPost,
   sendInmail,
   searchPeople,
   searchCompanies,
