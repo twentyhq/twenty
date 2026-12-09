@@ -40,21 +40,21 @@ export const Pane = ({ panePosition, location }: PaneProps) => {
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
 
   return (
-    <StyledPane
-      id={contextStoreComponentInstance.instanceId}
-      onPointerDownCapture={focusPane}
-      onFocusCapture={focusPane}
+    <ContextStoreComponentInstanceContext.Provider
+      value={contextStoreComponentInstance}
     >
-      <ContextStoreComponentInstanceContext.Provider
-        value={contextStoreComponentInstance}
-      >
-        <PaneNavigatorProvider panePosition={panePosition}>
+      <PaneNavigatorProvider panePosition={panePosition}>
+        <StyledPane
+          id={contextStoreComponentInstance.instanceId}
+          onPointerDownCapture={focusPane}
+          onFocusCapture={focusPane}
+        >
           <WorkspaceRoutes
             location={location}
             fallback={<PanePageUnavailable />}
           />
-        </PaneNavigatorProvider>
-      </ContextStoreComponentInstanceContext.Provider>
-    </StyledPane>
+        </StyledPane>
+      </PaneNavigatorProvider>
+    </ContextStoreComponentInstanceContext.Provider>
   );
 };
