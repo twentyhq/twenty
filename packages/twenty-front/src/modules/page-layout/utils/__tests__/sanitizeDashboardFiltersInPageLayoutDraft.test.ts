@@ -1,5 +1,6 @@
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
+import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { sanitizeDashboardFiltersInPageLayoutDraft } from '@/page-layout/utils/sanitizeDashboardFiltersInPageLayoutDraft';
 import {
   type PageLayoutFilter,
@@ -7,6 +8,7 @@ import {
   PageLayoutType,
 } from '~/generated-metadata/graphql';
 import {
+  TEST_AGGREGATE_CHART_CONFIGURATION,
   TEST_FIELD_METADATA_ID_1,
   TEST_FIELD_METADATA_ID_2,
   TEST_OBJECT_METADATA_ID,
@@ -34,7 +36,10 @@ const makeDateFilter = ({
   })),
 });
 
-const buildDraft = (filters: PageLayoutFilter[]): DraftPageLayout => {
+const buildDraft = (
+  filters: PageLayoutFilter[],
+  widgetOverrides: Partial<PageLayoutWidget> = {},
+): DraftPageLayout => {
   const tab: PageLayoutTab = {
     isSystemSideEffect: false,
     universalIdentifier: 'universal-identifier-mock',
@@ -47,7 +52,7 @@ const buildDraft = (filters: PageLayoutFilter[]): DraftPageLayout => {
     isActive: true,
     createdAt: '2024-01-01',
     updatedAt: '2024-01-01',
-    widgets: [createTestWidget({ id: 'pipeline-chart' })],
+    widgets: [createTestWidget({ id: 'pipeline-chart', ...widgetOverrides })],
   };
 
   return {
@@ -148,6 +153,64 @@ describe('sanitizeDashboardFiltersInPageLayoutDraft', () => {
     });
 
     expect(getBindings(result)).toEqual([]);
+  });
+
+  it('drops a new filter whose chart no longer reads dashboard filters', () => {
+    const result = sanitizeDashboardFiltersInPageLayoutDraft({
+      pageLayoutDraft: buildDraft(
+        [
+          makeDateFilter({
+            id: 'quarter',
+            bindings: [
+              {
+                widgetId: 'pipeline-chart',
+                fieldMetadataId: CLOSE_DATE_FIELD_ID,
+              },
+            ],
+          }),
+        ],
+        { configuration: TEST_AGGREGATE_CHART_CONFIGURATION },
+      ),
+      persistedFilters: [],
+      fieldMetadataItemsByObjectMetadataId,
+    });
+
+    expect(getBindings(result)).toEqual([]);
+  });
+
+  it('sends a changed field of a saved binding on a widget the editor cannot connect', () => {
+    const result = sanitizeDashboardFiltersInPageLayoutDraft({
+      pageLayoutDraft: buildDraft(
+        [
+          makeDateFilter({
+            id: 'quarter',
+            bindings: [
+              {
+                widgetId: 'pipeline-chart',
+                fieldMetadataId: CLOSE_DATE_FIELD_ID,
+              },
+            ],
+          }),
+        ],
+        { configuration: TEST_AGGREGATE_CHART_CONFIGURATION },
+      ),
+      persistedFilters: [
+        makeDateFilter({
+          id: 'quarter',
+          bindings: [
+            {
+              widgetId: 'pipeline-chart',
+              fieldMetadataId: OTHER_OBJECT_FIELD_ID,
+            },
+          ],
+        }),
+      ],
+      fieldMetadataItemsByObjectMetadataId,
+    });
+
+    expect(getBindings(result)).toEqual([
+      ['quarter', [`pipeline-chart:${CLOSE_DATE_FIELD_ID}`]],
+    ]);
   });
 
   it('drops a new filter whose only chart was deleted', () => {

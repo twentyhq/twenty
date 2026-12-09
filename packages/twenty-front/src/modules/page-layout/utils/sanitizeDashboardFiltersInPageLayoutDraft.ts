@@ -1,4 +1,5 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
@@ -22,28 +23,33 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
     return pageLayoutDraft;
   }
 
-  const objectMetadataIdByActiveWidgetId = new Map(
+  const activeWidgetsById = new Map(
     pageLayoutDraft.tabs
       .filter(({ isActive }) => isActive)
       .flatMap(({ widgets }) => widgets.filter(({ isActive }) => isActive))
-      .map(({ id, objectMetadataId }) => [id, objectMetadataId]),
+      .map((widget) => [widget.id, widget]),
   );
 
   const isBindingTargetAvailable = ({
-    pageLayoutWidgetId,
-    fieldMetadataId,
-  }: Pick<
-    PageLayoutFilterBinding,
-    'pageLayoutWidgetId' | 'fieldMetadataId'
-  >) => {
-    const objectMetadataId =
-      objectMetadataIdByActiveWidgetId.get(pageLayoutWidgetId);
+    binding: { pageLayoutWidgetId, fieldMetadataId },
+    isNewConnection,
+  }: {
+    binding: Pick<
+      PageLayoutFilterBinding,
+      'pageLayoutWidgetId' | 'fieldMetadataId'
+    >;
+    isNewConnection: boolean;
+  }) => {
+    const widget = activeWidgetsById.get(pageLayoutWidgetId);
 
     return (
-      isDefined(objectMetadataId) &&
-      (fieldMetadataItemsByObjectMetadataId.get(objectMetadataId) ?? []).some(
-        ({ id, isActive }) => id === fieldMetadataId && isActive,
-      )
+      isDefined(widget) &&
+      isDefined(widget.objectMetadataId) &&
+      (!isNewConnection ||
+        isDashboardDateFilterChart(widget.configuration.configurationType)) &&
+      (
+        fieldMetadataItemsByObjectMetadataId.get(widget.objectMetadataId) ?? []
+      ).some(({ id, isActive }) => id === fieldMetadataId && isActive)
     );
   };
 
@@ -55,18 +61,23 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
       );
 
       const bindings = filter.bindings.flatMap((binding) => {
-        if (!objectMetadataIdByActiveWidgetId.has(binding.pageLayoutWidgetId)) {
+        if (!activeWidgetsById.has(binding.pageLayoutWidgetId)) {
           return [];
-        }
-
-        if (isBindingTargetAvailable(binding)) {
-          return [binding];
         }
 
         const persistedBinding = persistedFilter?.bindings.find(
           ({ pageLayoutWidgetId }) =>
             pageLayoutWidgetId === binding.pageLayoutWidgetId,
         );
+
+        if (
+          isBindingTargetAvailable({
+            binding,
+            isNewConnection: !isDefined(persistedBinding),
+          })
+        ) {
+          return [binding];
+        }
 
         return isDefined(persistedBinding) ? [persistedBinding] : [];
       });
