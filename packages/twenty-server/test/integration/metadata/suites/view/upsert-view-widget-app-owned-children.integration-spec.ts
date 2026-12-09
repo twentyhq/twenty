@@ -169,16 +169,20 @@ describe('upsertViewWidget on a view owned by an installed app', () => {
     });
   });
 
-  it('rejects a workspace override switching the view to Kanban without a grouping field', async () => {
-    const { errors } = await upsertViewWidget({
-      expectToFail: true,
-      input: { widgetId, view: { type: ViewType.KANBAN_WIDGET } },
-    });
+  it.each([
+    [ViewType.KANBAN_WIDGET, 'Kanban view must have a main group by field'],
+    [ViewType.CALENDAR_WIDGET, 'Calendar view must have a calendar field'],
+  ] as const)(
+    'rejects a workspace override switching to %s without its required field',
+    async (type, message) => {
+      const { errors } = await upsertViewWidget({
+        expectToFail: true,
+        input: { widgetId, view: { type } },
+      });
 
-    expect(JSON.stringify(errors)).toContain(
-      'Kanban view must have a main group by field',
-    );
-  });
+      expect(JSON.stringify(errors)).toContain(message);
+    },
+  );
 
   it('rejects grouping a Person view by Opportunity stage through a workspace override', async () => {
     const stageFieldMetadataId = await findFieldMetadataIdByName({

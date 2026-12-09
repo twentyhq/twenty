@@ -74,15 +74,13 @@ export const validateFlatViewUpdate = ({
     });
   }
 
-  const groupingUpdates = [
-    { before: existingFlatView, after: updatedFlatView },
-  ];
+  const viewUpdates = [{ before: existingFlatView, after: updatedFlatView }];
 
   if (
     isDefined(existingFlatView.universalOverrides) ||
     isDefined(updatedFlatView.universalOverrides)
   ) {
-    groupingUpdates.push({
+    viewUpdates.push({
       before: resolveEffectiveUniversalFlatEntity({
         metadataName: 'view',
         universalFlatEntity: existingFlatView,
@@ -94,7 +92,17 @@ export const validateFlatViewUpdate = ({
     });
   }
 
-  for (const { before, after } of groupingUpdates) {
+  for (const { before, after } of viewUpdates) {
+    const calendarErrors = validateFlatViewCalendarFields({
+      flatView: after,
+      flatFieldMetadataMaps,
+    });
+
+    if (calendarErrors.length > 0) {
+      validationResult.errors.push(...calendarErrors);
+      break;
+    }
+
     const groupByFieldUniversalIdentifier =
       after.mainGroupByFieldMetadataUniversalIdentifier;
     const isKanban = getViewLayoutFromViewType(after.type) === ViewType.KANBAN;
@@ -162,10 +170,6 @@ export const validateFlatViewUpdate = ({
   }
 
   validationResult.errors.push(
-    ...validateFlatViewCalendarFields({
-      flatView: updatedFlatView,
-      flatFieldMetadataMaps,
-    }),
     ...validateFlatViewListPinnedField({
       flatView: updatedFlatView,
       flatFieldMetadataMaps,

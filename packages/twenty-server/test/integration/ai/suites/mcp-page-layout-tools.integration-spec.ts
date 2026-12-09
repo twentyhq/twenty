@@ -388,33 +388,37 @@ describe('MCP page layout tools (integration)', () => {
     }
   });
 
-  it('rejects grouping an Opportunities widget by Task status', async () => {
-    const taskStatusFieldMetadataId = await findFieldMetadataIdByName({
-      objectMetadataId: await findObjectMetadataIdByName('task'),
-      fieldName: 'status',
-    });
+  it.each([
+    ['task', 'status', 'Group by field must belong to the view object'],
+    ['opportunity', 'company', 'Widget group by field must be a select field'],
+  ])(
+    'rejects grouping an Opportunities widget by %s.%s',
+    async (objectName, fieldName, message) => {
+      const groupByFieldMetadataId = await findFieldMetadataIdByName({
+        objectMetadataId: await findObjectMetadataIdByName(objectName),
+        fieldName,
+      });
 
-    expect(
-      await executeToolThroughMcp({
-        toolName: 'update_page_layout_widget_view',
-        toolArguments: {
-          widgetId: relatedRecordsWidgetId,
-          mainGroupByFieldMetadataId: taskStatusFieldMetadataId,
-        },
-      }),
-    ).toMatchObject({
-      success: false,
-      error: expect.stringContaining(
-        'Group by field must belong to the view object',
-      ),
-    });
+      expect(
+        await executeToolThroughMcp({
+          toolName: 'update_page_layout_widget_view',
+          toolArguments: {
+            widgetId: relatedRecordsWidgetId,
+            mainGroupByFieldMetadataId: groupByFieldMetadataId,
+          },
+        }),
+      ).toMatchObject({
+        success: false,
+        error: expect.stringContaining(message),
+      });
 
-    const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
-      toolName: 'get_page_layout_widget',
-      toolArguments: { widgetId: relatedRecordsWidgetId },
-    });
-    expect(view?.mainGroupByFieldMetadataId).toBe(stageFieldMetadataId);
-  });
+      const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
+        toolName: 'get_page_layout_widget',
+        toolArguments: { widgetId: relatedRecordsWidgetId },
+      });
+      expect(view?.mainGroupByFieldMetadataId).toBe(stageFieldMetadataId);
+    },
+  );
 
   it('restores a related-records view only when it is scoped to the current record', async () => {
     const updateDisplay = (displaySettings: Record<string, unknown>) =>

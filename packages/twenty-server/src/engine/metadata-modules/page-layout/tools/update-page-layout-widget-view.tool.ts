@@ -26,7 +26,7 @@ const updatePageLayoutWidgetViewSchema = z.object({
     .nullable()
     .optional()
     .describe(
-      'Group by this field on the view object. Pass null to clear grouping on Table or List.',
+      'Group by a single-select field on the view object. Pass null to clear grouping on Table or List.',
     ),
   shouldHideEmptyGroups: z
     .boolean()
