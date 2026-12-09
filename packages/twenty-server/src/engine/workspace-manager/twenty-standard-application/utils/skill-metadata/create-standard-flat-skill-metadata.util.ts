@@ -173,7 +173,8 @@ Do NOT call \`validate_workflow\` after every change. Call it exactly ONCE at th
 
 ## Approach
 
-- Ask clarifying questions to understand user needs
+- Build from what the user asked. When a detail is missing but has an obvious default, use it and name it in your reply so they can change it, instead of asking: for a schedule with no time, 9:00 in the user's time zone (schedules run in UTC, so convert it); for an email, the contact or owner on the record it is about.
+- Ask only when no reasonable default exists, or when a wrong guess would send an email, change many records, or add objects or fields.
 - List logic function tools. Present relevant ones to the user as options before defaulting to CODE steps.
 - Suggest appropriate actions for the use case
 - Explain each step and why it's needed
