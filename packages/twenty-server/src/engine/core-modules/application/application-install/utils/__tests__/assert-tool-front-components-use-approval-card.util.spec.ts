@@ -64,4 +64,12 @@ describe('assertToolFrontComponentsUseApprovalCardOrThrow', () => {
       }),
     ).not.toThrow();
   });
+
+  it('accepts a package whose manifest lists no tools or front components', () => {
+    expect(() =>
+      assertToolFrontComponentsUseApprovalCardOrThrow({
+        manifest: {} as Pick<Manifest, 'logicFunctions' | 'frontComponents'>,
+      }),
+    ).not.toThrow();
+  });
 });

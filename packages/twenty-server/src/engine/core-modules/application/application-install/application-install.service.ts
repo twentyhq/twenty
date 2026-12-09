@@ -380,10 +380,6 @@ export class ApplicationInstallService {
   }): Promise<ApplicationEntity> {
     const universalIdentifier = appRegistration.universalIdentifier;
 
-    assertToolFrontComponentsUseApprovalCardOrThrow({
-      manifest: resolvedPackage.manifest,
-    });
-
     if (params.skipWorkspaceCompatibilityCheck !== true) {
       const requiredServerVersion =
         resolvedPackage.packageJson.engines?.['twenty'];
@@ -405,6 +401,10 @@ export class ApplicationInstallService {
         );
       }
     }
+
+    assertToolFrontComponentsUseApprovalCardOrThrow({
+      manifest: resolvedPackage.manifest,
+    });
 
     const isVersionUpgrade = isDefined(existingApplication);
 

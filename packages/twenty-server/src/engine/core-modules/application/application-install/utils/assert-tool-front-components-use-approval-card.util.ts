@@ -16,7 +16,13 @@ export const assertToolFrontComponentsUseApprovalCardOrThrow = ({
 }: {
   manifest: Pick<Manifest, 'logicFunctions' | 'frontComponents'>;
 }): void => {
-  const violations = getToolFrontComponentsWithoutApprovalCard({ manifest });
+  // A package manifest is parsed JSON, so an older one can miss these lists
+  const violations = getToolFrontComponentsWithoutApprovalCard({
+    manifest: {
+      logicFunctions: manifest.logicFunctions ?? [],
+      frontComponents: manifest.frontComponents ?? [],
+    },
+  });
 
   if (!isNonEmptyArray(violations)) {
     return;
