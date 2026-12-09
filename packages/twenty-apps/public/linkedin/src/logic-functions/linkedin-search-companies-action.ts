@@ -7,7 +7,7 @@ import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-se
 import { LINKEDIN_SEARCH_COMPANIES_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { collectLinkedinSearchResults } from 'src/logic-functions/utils/collect-linkedin-search-results.util';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
-import { getLinkedinSearchMaxResults } from 'src/logic-functions/utils/get-linkedin-search-max-results.util';
+import { getLinkedinSearchMaxResultsOrThrow } from 'src/logic-functions/utils/get-linkedin-search-max-results-or-throw.util';
 import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
 import { searchUnipileCompanies } from 'src/unipile/utils/search-unipile-companies.util';
 
@@ -31,7 +31,7 @@ export const linkedinSearchCompaniesActionHandler = async (
     throw new Error('keywords is required.');
   }
 
-  const resultLimit = getLinkedinSearchMaxResults(maxResults);
+  const resultLimit = getLinkedinSearchMaxResultsOrThrow(maxResults);
   const deadlineAtMs = getLinkedinSendDeadlineAtMs();
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({

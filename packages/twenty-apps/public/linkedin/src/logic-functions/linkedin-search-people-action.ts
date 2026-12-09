@@ -8,7 +8,7 @@ import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-se
 import { LINKEDIN_SEARCH_PEOPLE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { collectLinkedinSearchResults } from 'src/logic-functions/utils/collect-linkedin-search-results.util';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
-import { getLinkedinSearchMaxResults } from 'src/logic-functions/utils/get-linkedin-search-max-results.util';
+import { getLinkedinSearchMaxResultsOrThrow } from 'src/logic-functions/utils/get-linkedin-search-max-results-or-throw.util';
 import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
 import { searchUnipilePeople } from 'src/unipile/utils/search-unipile-people.util';
 
@@ -69,7 +69,11 @@ export const linkedinSearchPeopleActionHandler = async (
   const distance = isDefined(distanceOption)
     ? NETWORK_DISTANCE_BY_OPTION[distanceOption]
     : undefined;
-  const resultLimit = getLinkedinSearchMaxResults(maxResults);
+
+  if (isDefined(distanceOption) && !isDefined(distance)) {
+    throw new Error(`Unknown network distance "${distanceOption}".`);
+  }
+  const resultLimit = getLinkedinSearchMaxResultsOrThrow(maxResults);
   const deadlineAtMs = getLinkedinSendDeadlineAtMs();
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({

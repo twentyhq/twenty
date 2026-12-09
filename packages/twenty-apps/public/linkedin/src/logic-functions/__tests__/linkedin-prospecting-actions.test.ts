@@ -443,6 +443,19 @@ describe('Search LinkedIn People', () => {
     ).rejects.toThrow('Fill at least one of');
   });
 
+  it('rejects an unknown network distance', async () => {
+    await expect(
+      searchPeople.linkedinSearchPeopleActionHandler(
+        {
+          connectedAccountId: 'connection-ada',
+          keywords: 'cto',
+          networkDistance: '4th',
+        },
+        CONTEXT,
+      ),
+    ).rejects.toThrow('Unknown network distance "4th".');
+  });
+
   it.each([0, -1, 2.5, 'ten'])(
     'rejects an invalid max results (%j)',
     async (maxResults) => {

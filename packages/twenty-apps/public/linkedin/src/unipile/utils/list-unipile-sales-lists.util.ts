@@ -20,18 +20,22 @@ export const listUnipileSalesLists = async ({
     query: { limit: UNIPILE_SALES_LISTS_LIMIT },
   };
   const requestName = `list sales navigator ${kind} lists`;
-  const { data } =
-    kind === 'lead'
-      ? await requestUnipile(
-          requestName,
-          () => new UnipileLinkedIn().getSalesLeadLists(options),
-          { deadlineAtMs },
-        )
-      : await requestUnipile(
-          requestName,
-          () => new UnipileLinkedIn().getSalesAccountLists(options),
-          { deadlineAtMs },
-        );
+
+  if (kind === 'lead') {
+    const { data } = await requestUnipile(
+      requestName,
+      () => new UnipileLinkedIn().getSalesLeadLists(options),
+      { deadlineAtMs },
+    );
+
+    return data.data.map(({ id, name }) => ({ id, name }));
+  }
+
+  const { data } = await requestUnipile(
+    requestName,
+    () => new UnipileLinkedIn().getSalesAccountLists(options),
+    { deadlineAtMs },
+  );
 
   return data.data.map(({ id, name }) => ({ id, name }));
 };

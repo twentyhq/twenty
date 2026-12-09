@@ -10,7 +10,7 @@ type LinkedinProfileSpecifics = Extract<
 >;
 
 export const getLinkedinProfileSpecifics = (
-  profile: UnipileUserProfile,
+  profile: Pick<UnipileUserProfile, 'specifics'>,
 ): Partial<LinkedinProfileSpecifics> => {
   const { specifics } = profile;
 
