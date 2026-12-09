@@ -5,6 +5,7 @@ import {
   type ObjectRecordCreateEvent,
   type ObjectRecordDeleteEvent,
   type ObjectRecordDestroyEvent,
+  type ObjectRecordRestoreEvent,
   type ObjectRecordUpdateEvent,
   type ObjectRecordUpsertEvent,
 } from 'twenty-shared/database-events';
@@ -128,6 +129,21 @@ export class WorkflowDatabaseEventTriggerListener {
       payload,
       enrichPayload: (payloadToEnrich) =>
         this.enrichDestroyedEvent(payloadToEnrich),
+    });
+  }
+
+  @OnDatabaseBatchEvent('*', DatabaseEventAction.RESTORED)
+  async handleObjectRecordRestoreEvent(
+    payload: WorkspaceEventBatch<ObjectRecordRestoreEvent>,
+  ) {
+    if (await this.shouldIgnoreEvent(payload)) {
+      return;
+    }
+
+    await this.handleEvent({
+      payload,
+      enrichPayload: (payloadToEnrich) =>
+        this.enrichCreatedEvent(payloadToEnrich),
     });
   }
 
