@@ -36,9 +36,10 @@ const StyledCard = styled.div<{ isExpanded: boolean }>`
     ),
     ${themeCssVariables.background.primary};
   border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.xl};
+  border-radius: calc(${themeCssVariables.spacing[10]} / 2);
   box-shadow: ${themeCssVariables.boxShadow.strong};
   box-sizing: border-box;
+  corner-shape: round;
   display: flex;
   flex-direction: column;
   max-width: 100%;
@@ -63,7 +64,7 @@ const StyledReveal = styled(motion.div)`
 `;
 
 const StyledConversation = styled.div`
-  border-bottom: 1px solid ${themeCssVariables.border.color.light};
+  border-bottom: 1px solid ${themeCssVariables.border.color.medium};
 `;
 
 type SettingsFormAiPanelProps = {
