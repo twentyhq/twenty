@@ -128,6 +128,21 @@ describe('refreshWhatsappHistoryImportState', () => {
     );
   });
 
+  it('leaves a run that was just saved the time to queue its planner', async () => {
+    const startedState = {
+      ...RUNNING_STATE,
+      startedAt: new Date().toISOString(),
+    };
+
+    mocks.kvStore.set(STATE_KEY, startedState);
+    mockJobStates({});
+
+    await expect(
+      refreshWhatsappHistoryImportState('connection-id'),
+    ).resolves.toEqual(expect.objectContaining({ status: 'IMPORTING' }));
+    expect(mocks.kvStore.get(STATE_KEY)).toEqual(startedState);
+  });
+
   it('fails a run whose planner from before this format already finished', async () => {
     mocks.kvStore.set(PLANNING_KEY, {
       plannedChunkCount: 3,
