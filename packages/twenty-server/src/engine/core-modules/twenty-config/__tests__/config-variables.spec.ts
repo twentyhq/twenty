@@ -44,4 +44,34 @@ describe('validate', () => {
       expect.stringContaining(`each value in ${key} must be one of`),
     );
   });
+
+  it.each([
+    [
+      'LOGIC_FUNCTION_EGRESS_PROXY_URL',
+      'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY',
+      { LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: 'private-key' },
+    ],
+    [
+      'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY',
+      'LOGIC_FUNCTION_EGRESS_PROXY_URL',
+      { LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://egress-proxy:3128' },
+    ],
+  ])('should require %s once %s is set', (missingKey, setKey, config) => {
+    expect(() => validate(config)).toThrow(
+      'Config variables validation failed',
+    );
+    expect(Logger.error).toHaveBeenCalledWith(
+      `"${setKey}" is set but "${missingKey}" is not, set both or neither`,
+    );
+  });
+
+  it.each([
+    {},
+    {
+      LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://egress-proxy:3128',
+      LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: 'private-key',
+    },
+  ])('should accept both egress proxy variables or neither', (config) => {
+    expect(() => validate(config)).not.toThrow();
+  });
 });
