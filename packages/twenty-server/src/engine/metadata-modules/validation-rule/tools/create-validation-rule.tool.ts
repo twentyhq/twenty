@@ -28,6 +28,12 @@ const createValidationRuleInputSchema = z.object({
     .describe(
       'ID of the field the message is shown on. Omit to show it on the whole record.',
     ),
+  isActive: z
+    .boolean()
+    .default(false)
+    .describe(
+      'Whether the rule blocks saves right away. Defaults to false: the rule is saved inactive and only its syntax is checked. Set true only when the user asks for an active rule.',
+    ),
 });
 
 @DefineTool({
@@ -36,7 +42,7 @@ const createValidationRuleInputSchema = z.object({
   accessPolicy: VALIDATION_RULE_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    'Create a validation rule on an object. An invalid expression is rejected with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), they mean that rule: update it with update_validation_rule instead of creating another one.',
+    'Create a validation rule on an object. It is created inactive unless isActive is true, so it blocks no save until activated with update_validation_rule; check the expression first with validate_validation_rule_expression. An active rule rejects an invalid expression with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), they mean that rule: update it with update_validation_rule instead of creating another one.',
 })
 export class CreateValidationRuleTool extends BaseTool<
   typeof createValidationRuleInputSchema

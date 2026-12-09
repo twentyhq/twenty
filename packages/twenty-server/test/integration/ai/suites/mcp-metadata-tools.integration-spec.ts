@@ -31,6 +31,7 @@ const VALIDATION_RULE_TOOL_NAMES = [
   'validate_validation_rule_expression',
   'create_validation_rule',
   'update_validation_rule',
+  'delete_validation_rule',
 ];
 
 const METADATA_TOOL_NAMES = [
@@ -483,6 +484,7 @@ describe('MCP metadata tools (integration)', () => {
       message: 'Age cannot be negative',
       errorFieldMetadataId: ageField.id,
       objectMetadataId: petId,
+      isActive: false,
     });
 
     expect(
@@ -491,13 +493,13 @@ describe('MCP metadata tools (integration)', () => {
         toolArguments: {
           id: validationRule.id,
           message: 'An age cannot be negative',
-          isActive: false,
+          isActive: true,
         },
       }),
     ).toMatchObject({
       id: validationRule.id,
       message: 'An age cannot be negative',
-      isActive: false,
+      isActive: true,
     });
 
     expect(
@@ -506,6 +508,19 @@ describe('MCP metadata tools (integration)', () => {
         toolArguments: { objectName: PET_NAME_SINGULAR },
       }),
     ).toEqual([expect.objectContaining({ id: validationRule.id })]);
+
+    expect(
+      await runMetadataTool({
+        toolName: 'delete_validation_rule',
+        toolArguments: { id: validationRule.id },
+      }),
+    ).toMatchObject({ id: validationRule.id });
+    expect(
+      await runMetadataTool({
+        toolName: 'get_validation_rules',
+        toolArguments: { objectName: PET_NAME_SINGULAR },
+      }),
+    ).toEqual([]);
 
     expect(
       await runMetadataTool({
