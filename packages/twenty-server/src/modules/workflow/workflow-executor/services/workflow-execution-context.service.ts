@@ -186,7 +186,7 @@ export class WorkflowExecutionContextService {
   }) {
     const caches = await this.getRunWorkflowCaches({
       workspaceId,
-      checkFreshness: false,
+      shouldCheckFreshness: false,
     });
     const workflow = this.findRunWorkflow({
       workflowRun,
@@ -199,7 +199,7 @@ export class WorkflowExecutionContextService {
 
     const freshCaches = await this.getRunWorkflowCaches({
       workspaceId,
-      checkFreshness: true,
+      shouldCheckFreshness: true,
     });
     const freshWorkflow = this.findRunWorkflow({
       workflowRun,
@@ -218,10 +218,10 @@ export class WorkflowExecutionContextService {
 
   private getRunWorkflowCaches({
     workspaceId,
-    checkFreshness,
+    shouldCheckFreshness,
   }: {
     workspaceId: string;
-    checkFreshness: boolean;
+    shouldCheckFreshness: boolean;
   }) {
     return this.workspaceCacheService.getOrRecompute(
       workspaceId,
@@ -230,7 +230,7 @@ export class WorkflowExecutionContextService {
         'flatWorkflowMaps',
         'flatRoleTargetByApplicationIdMaps',
       ],
-      { checkFreshness },
+      { checkFreshness: shouldCheckFreshness },
     );
   }
 
