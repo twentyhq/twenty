@@ -51,41 +51,59 @@ jest.mock(
     ),
   }),
 );
-jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => ({
-  AiChatQuestionCard: ({
-    pendingQuestion,
-  }: {
-    pendingQuestion: AiChatPendingQuestion;
-  }) => (
-    <div role="group" aria-label="Questions">
-      {pendingQuestion.question.question}
-    </div>
-  ),
-}));
-jest.mock('@/ai-chat/tool-calls/components/AiChatFormCard', () => ({
-  AiChatFormCard: ({ fields }: { fields: RequestFormField[] }) => (
-    <div role="group" aria-label="Form">
-      {fields[0].label}
-    </div>
-  ),
-}));
+jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => {
+  const { ApprovalCard } = jest.requireActual('twenty-ui/components/feedback');
+
+  return {
+    AiChatQuestionCard: ({
+      pendingQuestion,
+    }: {
+      pendingQuestion: AiChatPendingQuestion;
+    }) => (
+      <ApprovalCard contentVariant="plain">
+        <div role="group" aria-label="Questions">
+          {pendingQuestion.question.question}
+        </div>
+      </ApprovalCard>
+    ),
+  };
+});
+jest.mock('@/ai-chat/tool-calls/components/AiChatFormCard', () => {
+  const { ApprovalCard } = jest.requireActual('twenty-ui/components/feedback');
+
+  return {
+    AiChatFormCard: ({ fields }: { fields: RequestFormField[] }) => (
+      <ApprovalCard contentVariant="plain">
+        <div role="group" aria-label="Form">
+          {fields[0].label}
+        </div>
+      </ApprovalCard>
+    ),
+  };
+});
 jest.mock('@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck', () => ({
   AiChatRecordApprovalDeck: () => (
     <div role="group" aria-label="Record approvals" />
   ),
 }));
-jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => ({
-  AiChatToolCallApprovalCard: ({
-    proposal,
-  }: {
-    proposal: ProposedToolCall;
-  }) => (
-    <div role="group" aria-label="Tool call approval">
-      {proposal.summary}
-      <textarea aria-label="Email body" />
-    </div>
-  ),
-}));
+jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
+  const { ApprovalCard } = jest.requireActual('twenty-ui/components/feedback');
+
+  return {
+    AiChatToolCallApprovalCard: ({
+      proposal,
+    }: {
+      proposal: ProposedToolCall;
+    }) => (
+      <ApprovalCard contentVariant="plain">
+        <div role="group" aria-label="Tool call approval">
+          {proposal.summary}
+          <textarea aria-label="Email body" />
+        </div>
+      </ApprovalCard>
+    ),
+  };
+});
 
 const QUESTION: AskQuestionItem = {
   header: 'Plan',
@@ -273,7 +291,9 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
-    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '1/2',
+    );
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
@@ -284,7 +304,9 @@ describe('AiChatPendingAskGate', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
-    expect(screen.getByText('Request 2 of 2')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '2/2',
+    );
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
     expect(
       screen.queryByRole('group', { name: 'Tool call approval' }),
@@ -292,7 +314,7 @@ describe('AiChatPendingAskGate', () => {
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
   });
 
-  it('says nothing runs until every request of a batch is answered', () => {
+  it('says nothing runs until every request of a batch is answered', async () => {
     mockPendingToolCalls([
       EMAIL_APPROVAL,
       { toolCallId: 'call-3', kind: 'question', question: QUESTION },
@@ -300,12 +322,14 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
+    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
+
     expect(
-      screen.getByText('Nothing runs until every request is answered'),
+      await screen.findByText('Nothing runs until every request is answered'),
     ).toBeInTheDocument();
   });
 
-  it('says approved requests wait on the last one left', () => {
+  it('says approved requests wait on the last one left', async () => {
     useAiChatToolCallRequests.mockReturnValue([
       toAnsweredRequest('call-0'),
       toAnsweredRequest('call-1'),
@@ -324,10 +348,16 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
+    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
+
     expect(
-      screen.getByText('Approved requests run once this one is answered'),
+      await screen.findByText(
+        'Approved requests run once this one is answered',
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText('Request 3 of 3')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '3/3',
+    );
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
@@ -362,7 +392,9 @@ describe('AiChatPendingAskGate', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText('Request 3 of 3')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '3/3',
+    );
     expect(screen.getByRole('group', { name: 'Form' })).toBeVisible();
   });
 
@@ -374,7 +406,9 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
-    expect(screen.getByText('Request 2 of 2')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '2/2',
+    );
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
@@ -383,7 +417,9 @@ describe('AiChatPendingAskGate', () => {
       screen.getByRole('button', { name: 'Previous request' }),
     );
 
-    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '1/2',
+    );
     expect(
       screen.getByRole('group', { name: 'Answered request' }),
     ).toBeVisible();
@@ -406,7 +442,7 @@ describe('AiChatPendingAskGate', () => {
     ).toBeVisible();
   });
 
-  it('shows the last record approval on its own card once the other requests are answered', () => {
+  it('shows the last record approval on its own card once the other requests are answered', async () => {
     useAiChatToolCallRequests.mockReturnValue([
       toAnsweredRequest('call-1'),
       toPendingRequest(RECORD_APPROVAL),
@@ -424,8 +460,12 @@ describe('AiChatPendingAskGate', () => {
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
+    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
+
     expect(
-      screen.getByText('Approved requests run once this one is answered'),
+      await screen.findByText(
+        'Approved requests run once this one is answered',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -482,7 +522,9 @@ describe('AiChatPendingAskGate', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '1/2',
+    );
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
   });
 
@@ -511,7 +553,9 @@ describe('AiChatPendingAskGate', () => {
     ]);
     rerenderGate();
 
-    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '1/2',
+    );
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
   });
 

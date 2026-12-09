@@ -1,5 +1,6 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { clsx } from 'clsx';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 
 import { CountPager } from '@ui/components/navigation/CountPager/CountPager';
 import { Card } from '@ui/primitives/surfaces/Card/Card';
@@ -22,10 +23,21 @@ export const ApprovalCard = ({
   ...props
 }: ApprovalCardProps) => {
   const pager = useContext(ApprovalCardPagerContext);
+  const onPagerDrawnChange = pager?.onDrawnChange;
   const hasHeader = isRenderableSlot(title) || isRenderableSlot(icon);
   const hasContent = isRenderableSlot(children);
   const hasFooter =
     isRenderableSlot(hint) || isRenderableSlot(actions) || isDefined(pager);
+
+  useEffect(() => {
+    if (!isDefined(onPagerDrawnChange)) {
+      return;
+    }
+
+    onPagerDrawnChange(true);
+
+    return () => onPagerDrawnChange(false);
+  }, [onPagerDrawnChange]);
 
   const renderContent = () => {
     if (contentVariant === 'plain') {
@@ -49,10 +61,14 @@ export const ApprovalCard = ({
       return null;
     }
 
-    const { tooltip, ...countPagerProps } = pager;
+    const {
+      tooltip,
+      onDrawnChange: _onDrawnChange,
+      ...countPagerProps
+    } = pager;
     const countPager = <CountPager {...countPagerProps} />;
 
-    return isRenderableSlot(tooltip) ? (
+    return isNonEmptyString(tooltip) ? (
       <Tooltip content={tooltip} side="top">
         {countPager}
       </Tooltip>
@@ -76,7 +92,11 @@ export const ApprovalCard = ({
             )}
           </div>
         )}
-        {hasContent && renderContent()}
+        {hasContent && (
+          <ApprovalCardPagerContext.Provider value={null}>
+            {renderContent()}
+          </ApprovalCardPagerContext.Provider>
+        )}
         {hasFooter && (
           <div className={styles.footer}>
             {isRenderableSlot(hint) && (

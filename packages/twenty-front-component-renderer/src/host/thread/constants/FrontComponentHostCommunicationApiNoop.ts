@@ -12,6 +12,8 @@ export const FRONT_COMPONENT_HOST_COMMUNICATION_API_NOOP: FrontComponentHostComm
     updateProgress: async () => {},
     copyToClipboard: async () => {},
     answerToolCallApproval: async () => {},
+    changeToolCallRequestIndex: async () => {},
+    reportToolCallRequestPagerDrawn: async () => {},
     uploadFile: async () => ({ status: 'failed', reason: 'upload-failed' }),
     storageSet: async () => {},
     storageDelete: async () => {},

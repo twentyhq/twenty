@@ -20,6 +20,7 @@ export { useLocation } from './hooks/useLocation';
 export { useRecordId } from './hooks/useRecordId';
 export { useToolCall } from './hooks/useToolCall';
 export { useToolCallApproval } from './hooks/useToolCallApproval';
+export { useToolCallRequestPager } from './hooks/useToolCallRequestPager';
 export { useSelectedRecordIds } from './hooks/useSelectedRecordIds';
 export { useSelectedRecordsFilter } from './hooks/useSelectedRecordsFilter';
 export { useSelectedObjectMetadata } from './hooks/useSelectedObjectMetadata';
@@ -35,11 +36,13 @@ export type { FrontComponentExecutionContext } from './types/FrontComponentExecu
 export type { FrontComponentLocation } from './types/FrontComponentLocation';
 export type { FrontComponentSelectedObjectMetadata } from './types/FrontComponentSelectedObjectMetadata';
 export type { FrontComponentToolCall } from './types/FrontComponentToolCall';
+export type { FrontComponentToolCallRequestPager } from './types/FrontComponentToolCallRequestPager';
 export type { FrontComponentToolCallStatus } from './types/FrontComponentToolCallStatus';
 export type { FrontComponentStorageType } from './types/FrontComponentStorageType';
 export { getFrontComponentCommandErrorDedupeKey } from './utils/getFrontComponentCommandErrorDedupeKey';
 export type {
   AnswerToolCallApprovalFunction,
+  ChangeToolCallRequestIndexFunction,
   CloseSidePanelFunction,
   CommandConfirmationModalAccent,
   CommandConfirmationModalResult,
@@ -50,6 +53,7 @@ export type {
   OpenCommandConfirmationModalHostFunction,
   OpenSidePanelPageFunction,
   OpenSidePanelPageParams,
+  ReportToolCallRequestPagerDrawnFunction,
   RequestAccessTokenRefreshFunction,
   StorageClearFunction,
   StorageDeleteFunction,

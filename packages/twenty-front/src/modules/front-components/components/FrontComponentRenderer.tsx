@@ -9,6 +9,7 @@ import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { type ApprovalCardPager } from 'twenty-ui/components/feedback';
 import { FrontComponentRendererContent } from '@/front-components/components/FrontComponentRendererContent';
 import { FrontComponentApplicationTokenPairEffect } from '@/front-components/components/FrontComponentApplicationTokenPairEffect';
 import { FrontComponentRendererLoadingStatesResetEffect } from '@/front-components/components/FrontComponentRendererLoadingStatesResetEffect';
@@ -30,6 +31,7 @@ type FrontComponentRendererProps = {
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
   onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
+  toolCallRequestPager?: ApprovalCardPager;
   loadingFallback?: ReactNode;
   unavailableFallback?: ReactNode;
   errorFallback?: ReactNode;
@@ -46,6 +48,7 @@ export const FrontComponentRenderer = ({
   timelineActivityId,
   toolCall,
   onToolCallApprovalAnswer,
+  toolCallRequestPager,
   loadingFallback,
   unavailableFallback,
   errorFallback,
@@ -143,6 +146,7 @@ export const FrontComponentRenderer = ({
           timelineActivityId={timelineActivityId}
           toolCall={toolCall}
           onToolCallApprovalAnswer={onToolCallApprovalAnswer}
+          toolCallRequestPager={toolCallRequestPager}
           loadingFallback={loadingFallback}
           errorFallback={errorFallback}
           shouldPreventPageZoom={shouldPreventPageZoom}

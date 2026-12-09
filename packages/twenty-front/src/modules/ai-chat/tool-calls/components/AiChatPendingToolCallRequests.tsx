@@ -2,13 +2,17 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { ApprovalCard } from 'twenty-ui/components/feedback';
-import { CountPager } from 'twenty-ui/components/navigation';
+import {
+  ApprovalCard,
+  type ApprovalCardPager,
+  ApprovalCardPagerProvider,
+} from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
+import { AiChatToolCallRequestPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestPagerContext';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
 import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
@@ -31,18 +35,6 @@ const StyledRequests = styled.div`
   flex-direction: column;
   gap: ${themeCssVariables.spacing[1]};
   width: 100%;
-`;
-
-const StyledStepper = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
-  padding: 0 ${themeCssVariables.spacing[1]};
-`;
-
-const StyledBatchHint = styled.div`
-  color: ${themeCssVariables.font.color.tertiary};
-  font-size: ${themeCssVariables.font.size.sm};
 `;
 
 type RequestSelection = {
@@ -103,44 +95,46 @@ export const AiChatPendingToolCallRequests = () => {
     pendingToolCalls.length === 1 &&
     toolCallRequests[currentIndex].status === 'pending';
 
+  const pager: ApprovalCardPager | null = hasSeveralRequests
+    ? {
+        'aria-label': t`Requests`,
+        index: currentIndex,
+        count: requestCount,
+        onIndexChange: selectRequest,
+        positionText: `${requestNumber}/${requestCount}`,
+        previousLabel: t`Previous request`,
+        nextLabel: t`Next request`,
+        tooltip: isLastRequestOfQueuedBatch
+          ? t`Approved requests run once this one is answered`
+          : t`Nothing runs until every request is answered`,
+      }
+    : null;
+
   return (
     <StyledRequests>
-      {hasSeveralRequests && (
-        <StyledStepper>
-          <CountPager
-            aria-label={t`Requests`}
-            index={currentIndex}
-            count={requestCount}
-            onIndexChange={selectRequest}
-            positionText={t`Request ${requestNumber} of ${requestCount}`}
-            positionPlacement="start"
-            previousLabel={t`Previous request`}
-            nextLabel={t`Next request`}
-          />
-          <StyledBatchHint>
-            {isLastRequestOfQueuedBatch
-              ? t`Approved requests run once this one is answered`
-              : t`Nothing runs until every request is answered`}
-          </StyledBatchHint>
-        </StyledStepper>
-      )}
-      {toolCallRequests.map((toolCallRequest, index) => (
-        <div key={toolCallRequest.toolCallId} hidden={index !== currentIndex}>
-          {toolCallRequest.status === 'pending' ? (
-            <AiChatAskCard
-              pendingToolCall={toolCallRequest.pendingToolCall}
-              isActive={index === currentIndex}
-            />
-          ) : (
-            <ApprovalCard contentVariant="plain">
-              <AiChatPausingToolStatusRenderer
-                toolPart={toolCallRequest.toolPart}
-                isStreaming={false}
-              />
-            </ApprovalCard>
-          )}
-        </div>
-      ))}
+      <AiChatToolCallRequestPagerContext.Provider value={pager}>
+        {toolCallRequests.map((toolCallRequest, index) => (
+          <div key={toolCallRequest.toolCallId} hidden={index !== currentIndex}>
+            <ApprovalCardPagerProvider
+              pager={index === currentIndex ? pager : null}
+            >
+              {toolCallRequest.status === 'pending' ? (
+                <AiChatAskCard
+                  pendingToolCall={toolCallRequest.pendingToolCall}
+                  isActive={index === currentIndex}
+                />
+              ) : (
+                <ApprovalCard contentVariant="plain">
+                  <AiChatPausingToolStatusRenderer
+                    toolPart={toolCallRequest.toolPart}
+                    isStreaming={false}
+                  />
+                </ApprovalCard>
+              )}
+            </ApprovalCardPagerProvider>
+          </div>
+        ))}
+      </AiChatToolCallRequestPagerContext.Provider>
     </StyledRequests>
   );
 };

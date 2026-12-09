@@ -3,6 +3,7 @@ import { styled } from '@linaria/react';
 import { type ReactNode, Suspense } from 'react';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
+import { type ApprovalCardPager } from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FrontComponentSkeletonLoader } from '@/front-components/components/FrontComponentSkeletonLoader';
@@ -18,6 +19,7 @@ type AiChatToolFrontComponentProps = {
   frontComponentId: string;
   toolCall: FrontComponentToolCall;
   onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
+  toolCallRequestPager?: ApprovalCardPager;
   unavailableFallback: ReactNode;
   errorFallback?: ReactNode;
   isBoxed?: boolean;
@@ -27,6 +29,7 @@ export const AiChatToolFrontComponent = ({
   frontComponentId,
   toolCall,
   onToolCallApprovalAnswer,
+  toolCallRequestPager,
   unavailableFallback,
   errorFallback,
   isBoxed = true,
@@ -38,6 +41,7 @@ export const AiChatToolFrontComponent = ({
         frontComponentId={frontComponentId}
         toolCall={toolCall}
         onToolCallApprovalAnswer={onToolCallApprovalAnswer}
+        toolCallRequestPager={toolCallRequestPager}
         loadingFallback={<FrontComponentSkeletonLoader />}
         unavailableFallback={unavailableFallback}
         errorFallback={errorFallback}

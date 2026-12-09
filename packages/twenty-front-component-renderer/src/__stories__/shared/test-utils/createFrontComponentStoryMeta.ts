@@ -17,6 +17,8 @@ export const hostApiMocks = {
   openCommandConfirmationModal: fn().mockResolvedValue(undefined),
   copyToClipboard: fn().mockResolvedValue(undefined),
   answerToolCallApproval: fn().mockResolvedValue(undefined),
+  changeToolCallRequestIndex: fn().mockResolvedValue(undefined),
+  reportToolCallRequestPagerDrawn: fn().mockResolvedValue(undefined),
   uploadFile: fn().mockResolvedValue({
     status: 'failed',
     reason: 'upload-failed',
@@ -58,6 +60,8 @@ export const resetFrontComponentStoryMocks = () => {
   hostApiMocks.openCommandConfirmationModal.mockClear();
   hostApiMocks.copyToClipboard.mockClear();
   hostApiMocks.answerToolCallApproval.mockClear();
+  hostApiMocks.changeToolCallRequestIndex.mockClear();
+  hostApiMocks.reportToolCallRequestPagerDrawn.mockClear();
   hostApiMocks.uploadFile.mockClear();
   hostApiMocks.storageSet.mockClear();
   hostApiMocks.storageDelete.mockClear();

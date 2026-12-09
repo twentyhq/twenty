@@ -104,10 +104,42 @@ describe('ApprovalCard pager', () => {
         <ApprovalCard title="Decline booking" />
       </ApprovalCardPagerProvider>,
     ],
-  ])('renders no footer %s', (_caseName, element) => {
-    const { container } = render(element);
+  ])('shows no pager %s', (_caseName, element) => {
+    render(element);
 
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
-    expect(container.querySelector(`.${styles.footer}`)).toBeNull();
+  });
+
+  it('shows the pager once when a card holds another card', () => {
+    render(
+      <ApprovalCardPagerProvider pager={buildPager()}>
+        <ApprovalCard title="Send email">
+          <ApprovalCard title="Sent" />
+        </ApprovalCard>
+      </ApprovalCardPagerProvider>,
+    );
+
+    expect(screen.getAllByRole('group', { name: 'Requests' })).toHaveLength(1);
+  });
+
+  it('reports when the pager is drawn and when it is gone', () => {
+    const onDrawnChange = vi.fn();
+    const pager = buildPager({ onDrawnChange });
+
+    const { rerender } = render(
+      <ApprovalCardPagerProvider pager={pager}>
+        <ApprovalCard title="Decline booking" />
+      </ApprovalCardPagerProvider>,
+    );
+
+    expect(onDrawnChange.mock.calls).toEqual([[true]]);
+
+    rerender(
+      <ApprovalCardPagerProvider pager={pager}>
+        <span>Booking declined</span>
+      </ApprovalCardPagerProvider>,
+    );
+
+    expect(onDrawnChange.mock.calls).toEqual([[true], [false]]);
   });
 });

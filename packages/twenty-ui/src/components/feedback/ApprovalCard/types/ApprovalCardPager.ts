@@ -1,5 +1,3 @@
-import { type ReactNode } from 'react';
-
 import { type CountPagerProps } from '@ui/components/navigation/CountPager/types/CountPagerProps';
 
 export type ApprovalCardPager = Pick<
@@ -13,5 +11,6 @@ export type ApprovalCardPager = Pick<
   | 'disabled'
   | 'aria-label'
 > & {
-  tooltip?: ReactNode;
+  tooltip?: string;
+  onDrawnChange?: (isDrawn: boolean) => void;
 };

@@ -8,7 +8,7 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
+import { isBoolean, isNonEmptyString } from '@sniptt/guards';
 import { useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -62,7 +62,10 @@ import {
   isPlainObject,
 } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { useToast } from 'twenty-ui/components/feedback';
+import {
+  type ApprovalCardPager,
+  useToast,
+} from 'twenty-ui/components/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { FileFolder } from '~/generated-metadata/graphql';
@@ -139,6 +142,7 @@ export const useFrontComponentExecutionContext = ({
   timelineActivityId,
   toolCall,
   onToolCallApprovalAnswer,
+  toolCallRequestPager,
   colorScheme,
 }: {
   frontComponentId: string;
@@ -150,6 +154,7 @@ export const useFrontComponentExecutionContext = ({
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
   onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
+  toolCallRequestPager?: ApprovalCardPager;
   colorScheme: 'light' | 'dark';
 }): {
   executionContext: FrontComponentExecutionContext;
@@ -495,6 +500,18 @@ export const useFrontComponentExecutionContext = ({
       : null,
     timelineActivityId: timelineActivityId ?? null,
     toolCall,
+    toolCallRequestPager: isDefined(toolCallRequestPager)
+      ? {
+          index: toolCallRequestPager.index,
+          count: toolCallRequestPager.count,
+          positionText: toolCallRequestPager.positionText,
+          previousLabel: toolCallRequestPager.previousLabel,
+          nextLabel: toolCallRequestPager.nextLabel,
+          'aria-label': toolCallRequestPager['aria-label'],
+          tooltip: toolCallRequestPager.tooltip,
+          disabled: toolCallRequestPager.disabled,
+        }
+      : undefined,
     colorScheme,
     // The host is always configured with APP_LOCALES, so this is a valid AppLocale.
     locale: i18n.locale as AppLocale,
@@ -546,6 +563,29 @@ export const useFrontComponentExecutionContext = ({
       if (isValidAnswer) {
         onToolCallApprovalAnswer(response);
       }
+    };
+
+  const changeToolCallRequestIndex: FrontComponentHostCommunicationApi['changeToolCallRequestIndex'] =
+    async (index) => {
+      if (
+        !isDefined(toolCallRequestPager) ||
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= toolCallRequestPager.count
+      ) {
+        return;
+      }
+
+      toolCallRequestPager.onIndexChange(index);
+    };
+
+  const reportToolCallRequestPagerDrawn: FrontComponentHostCommunicationApi['reportToolCallRequestPagerDrawn'] =
+    async (isDrawn) => {
+      if (!isBoolean(isDrawn)) {
+        return;
+      }
+
+      toolCallRequestPager?.onDrawnChange?.(isDrawn);
     };
 
   const copyToClipboard: FrontComponentHostCommunicationApi['copyToClipboard'] =
@@ -686,6 +726,8 @@ export const useFrontComponentExecutionContext = ({
       updateProgress,
       copyToClipboard,
       answerToolCallApproval,
+      changeToolCallRequestIndex,
+      reportToolCallRequestPagerDrawn,
       uploadFile: hostUploadFile,
       storageSet,
       storageDelete,

@@ -13,6 +13,8 @@ const createHostThreadImportsStub = (): FrontComponentHostCommunicationApi => ({
   updateProgress: jest.fn(),
   copyToClipboard: jest.fn(),
   answerToolCallApproval: jest.fn(),
+  changeToolCallRequestIndex: jest.fn(),
+  reportToolCallRequestPagerDrawn: jest.fn(),
   uploadFile: jest.fn(),
   storageSet: jest.fn(),
   storageDelete: jest.fn(),
@@ -34,6 +36,7 @@ describe('buildFrontComponentHostCommunicationApiFromThreadImports', () => {
 
     expect(Object.keys(hostCommunicationApi).sort()).toEqual([
       'answerToolCallApproval',
+      'changeToolCallRequestIndex',
       'closeSidePanel',
       'copyToClipboard',
       'enqueueSnackbar',
@@ -41,6 +44,7 @@ describe('buildFrontComponentHostCommunicationApiFromThreadImports', () => {
       'openCommandConfirmationModal',
       'openSidePanelPage',
       'queryMetadata',
+      'reportToolCallRequestPagerDrawn',
       'requestAccessTokenRefresh',
       'storageClear',
       'storageDelete',
@@ -74,6 +78,12 @@ describe('buildFrontComponentHostCommunicationApiFromThreadImports', () => {
     );
     expect(hostCommunicationApi.answerToolCallApproval).toBe(
       hostThreadImports.answerToolCallApproval,
+    );
+    expect(hostCommunicationApi.changeToolCallRequestIndex).toBe(
+      hostThreadImports.changeToolCallRequestIndex,
+    );
+    expect(hostCommunicationApi.reportToolCallRequestPagerDrawn).toBe(
+      hostThreadImports.reportToolCallRequestPagerDrawn,
     );
     expect(hostCommunicationApi.storageSet).toBe(hostThreadImports.storageSet);
     expect(hostCommunicationApi.storageDelete).toBe(

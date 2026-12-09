@@ -10,7 +10,10 @@ import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
+import {
+  type ApprovalCardPager,
+  useToast,
+} from 'twenty-ui/components/feedback';
 import { useThemeColorScheme } from 'twenty-ui/theme';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 import { type FrontComponentSourcesPreload } from '@/front-components/types/FrontComponentSourcesPreload';
@@ -33,6 +36,7 @@ type FrontComponentRendererContentProps = {
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
   onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
+  toolCallRequestPager?: ApprovalCardPager;
   loadingFallback?: ReactNode;
   errorFallback?: ReactNode;
   shouldPreventPageZoom?: boolean;
@@ -49,6 +53,7 @@ export const FrontComponentRendererContent = ({
   timelineActivityId,
   toolCall,
   onToolCallApprovalAnswer,
+  toolCallRequestPager,
   loadingFallback,
   errorFallback,
   shouldPreventPageZoom,
@@ -89,6 +94,7 @@ export const FrontComponentRendererContent = ({
     timelineActivityId,
     toolCall,
     onToolCallApprovalAnswer,
+    toolCallRequestPager,
     colorScheme,
   });
 

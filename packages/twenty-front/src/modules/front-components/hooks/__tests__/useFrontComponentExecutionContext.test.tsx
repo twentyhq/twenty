@@ -1568,6 +1568,92 @@ describe('useFrontComponentExecutionContext', () => {
     });
   });
 
+  describe('toolCallRequestPager', () => {
+    const buildToolCallRequestPager = () => ({
+      'aria-label': 'Requests',
+      index: 0,
+      count: 3,
+      onIndexChange: jest.fn(),
+      onDrawnChange: jest.fn(),
+      positionText: '1/3',
+      previousLabel: 'Previous request',
+      nextLabel: 'Next request',
+      tooltip: 'Nothing runs until every request is answered',
+    });
+
+    it('sends the pager to the component without its callbacks', () => {
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        toolCallRequestPager: buildToolCallRequestPager(),
+      });
+
+      expect(result.current.executionContext.toolCallRequestPager).toEqual({
+        'aria-label': 'Requests',
+        index: 0,
+        count: 3,
+        positionText: '1/3',
+        previousLabel: 'Previous request',
+        nextLabel: 'Next request',
+        tooltip: 'Nothing runs until every request is answered',
+        disabled: undefined,
+      });
+    });
+
+    it('shows the request the component asks for', async () => {
+      const toolCallRequestPager = buildToolCallRequestPager();
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        toolCallRequestPager,
+      });
+
+      await act(async () => {
+        await result.current.frontComponentHostCommunicationApi.changeToolCallRequestIndex(
+          2,
+        );
+      });
+
+      expect(toolCallRequestPager.onIndexChange.mock.calls).toEqual([[2]]);
+    });
+
+    it('ignores a request index outside the requests', async () => {
+      const toolCallRequestPager = buildToolCallRequestPager();
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        toolCallRequestPager,
+      });
+      const { changeToolCallRequestIndex } =
+        result.current.frontComponentHostCommunicationApi;
+
+      await act(async () => {
+        await changeToolCallRequestIndex(3);
+        await changeToolCallRequestIndex(-1);
+        await changeToolCallRequestIndex(0.5);
+        // @ts-expect-error the worker can send any payload
+        await changeToolCallRequestIndex('1');
+      });
+
+      expect(toolCallRequestPager.onIndexChange).not.toHaveBeenCalled();
+    });
+
+    it('tells the host whether the component draws the pager', async () => {
+      const toolCallRequestPager = buildToolCallRequestPager();
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        toolCallRequestPager,
+      });
+      const { reportToolCallRequestPagerDrawn } =
+        result.current.frontComponentHostCommunicationApi;
+
+      await act(async () => {
+        await reportToolCallRequestPagerDrawn(true);
+        // @ts-expect-error the worker can send any payload
+        await reportToolCallRequestPagerDrawn('yes');
+      });
+
+      expect(toolCallRequestPager.onDrawnChange.mock.calls).toEqual([[true]]);
+    });
+  });
+
   describe('copyToClipboard', () => {
     it('should copy the provided text through the silent clipboard helper', async () => {
       const { result } = renderUseFrontComponentExecutionContext({

@@ -67,3 +67,72 @@ export const ToolCallApproval: Story = {
     },
   },
 };
+
+const toolCallApprovalAmongRequestsStory = runFrontComponentStory({
+  frontComponentBundleName: 'host-api-tool-call-approval',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const requests = await canvas.findByRole(
+      'group',
+      { name: 'Requests' },
+      { timeout: MOUNT_TIMEOUT },
+    );
+
+    await expect(requests).toHaveTextContent('2/3');
+
+    await waitFor(
+      () => {
+        expect(
+          hostApiMocks.reportToolCallRequestPagerDrawn,
+        ).toHaveBeenCalledWith(true);
+      },
+      { timeout: HOST_API_TIMEOUT },
+    );
+
+    await userEvent.hover(requests);
+
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByText(
+        'Nothing runs until every request is answered',
+      ),
+    ).toBeVisible();
+
+    await userEvent.click(
+      within(requests).getByRole('button', { name: 'Next request' }),
+    );
+
+    await waitFor(
+      () => {
+        expect(hostApiMocks.changeToolCallRequestIndex).toHaveBeenCalledWith(2);
+      },
+      { timeout: HOST_API_TIMEOUT },
+    );
+  },
+});
+
+export const ToolCallApprovalAmongRequests: Story = {
+  ...toolCallApprovalAmongRequestsStory,
+  args: {
+    ...toolCallApprovalAmongRequestsStory.args,
+    executionContext: {
+      ...FRONT_COMPONENT_STORY_DEFAULT_EXECUTION_CONTEXT,
+      frontComponentId: 'host-api-tool-call-approval',
+      toolCall: {
+        toolCallId: 'call-1',
+        toolName: 'app_tool_decide_cal_booking',
+        status: 'approval-requested',
+        input: { bookingId: 'booking-1', decision: 'APPROVE' },
+      },
+      toolCallRequestPager: {
+        'aria-label': 'Requests',
+        index: 1,
+        count: 3,
+        positionText: '2/3',
+        previousLabel: 'Previous request',
+        nextLabel: 'Next request',
+        tooltip: 'Nothing runs until every request is answered',
+      },
+    },
+  },
+};

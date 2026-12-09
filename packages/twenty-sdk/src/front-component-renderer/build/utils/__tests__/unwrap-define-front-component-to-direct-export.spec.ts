@@ -2,6 +2,8 @@ import { transformSync } from 'esbuild';
 import { vi } from 'vitest';
 
 import { unwrapDefineFrontComponentToDirectExport } from '@/front-component-renderer/build/utils/unwrap-define-front-component-to-direct-export';
+import { FRONT_COMPONENT_CONTEXT_KEY } from '@/sdk/front-component/constants/front-component-context-key';
+import { frontComponentHostCommunicationApi } from '@/sdk/front-component/globals/frontComponentHostCommunicationApi';
 
 const INLINE_EXPRESSION_COMPONENT_SOURCE = `import { defineFrontComponent } from 'twenty-sdk/define';
 
@@ -50,6 +52,8 @@ export default defineSettingsFrontComponent({
 });
 `;
 
+const PAGER_CONTEXT_PROVIDER = 'approval-card-pager-context-provider';
+
 type RenderedElement = {
   component: (props: object) => unknown;
   props: object;
@@ -76,7 +80,15 @@ const loadRenderer = ({
   } = { exports: {} };
   const requireModule = (specifier: string) => {
     if (specifier === 'react') {
-      return { useEffect };
+      return {
+        useEffect,
+        useMemo: (factory: () => unknown) => factory(),
+        useSyncExternalStore: (
+          _subscribe: unknown,
+          getSnapshot: () => unknown,
+        ) => getSnapshot(),
+        createContext: () => ({ Provider: PAGER_CONTEXT_PROVIDER }),
+      };
     }
     if (specifier === 'react-dom/client') {
       return {
@@ -194,12 +206,77 @@ export const createSummarizeRecordEffect = () => () => null;
     await Promise.resolve();
     expect(onReady).not.toHaveBeenCalled();
     expect(renderedElements).toEqual([
-      { component: expect.any(Function), props },
+      {
+        component: expect.any(Function),
+        props: { children: { component: expect.any(Function), props } },
+      },
     ]);
     effects.forEach((effect) => effect());
     await result;
     expect(onReady).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('provides the tool call request pager to the approval card of the component', async () => {
+    vi.useFakeTimers();
+    const globalScope = globalThis as Record<string, unknown>;
+    const changeToolCallRequestIndex = vi.fn();
+    const reportToolCallRequestPagerDrawn = vi.fn();
+    const toolCallRequestPager = {
+      index: 1,
+      count: 3,
+      positionText: '2/3',
+      previousLabel: 'Previous request',
+      nextLabel: 'Next request',
+      'aria-label': 'Requests',
+    };
+
+    globalScope[FRONT_COMPONENT_CONTEXT_KEY] = { toolCallRequestPager };
+    frontComponentHostCommunicationApi.changeToolCallRequestIndex =
+      changeToolCallRequestIndex;
+    frontComponentHostCommunicationApi.reportToolCallRequestPagerDrawn =
+      reportToolCallRequestPagerDrawn;
+
+    const providedPagers: {
+      onIndexChange: (index: number) => void;
+      onDrawnChange: (isDrawn: boolean) => void;
+    }[] = [];
+    const renderer = loadRenderer({
+      render: (element) => {
+        const pagerProvider = element.component(
+          element.props,
+        ) as RenderedElement;
+        const pagerContextProvider = pagerProvider.component(
+          pagerProvider.props,
+        ) as { component: string; props: { value: (typeof providedPagers)[0] } };
+
+        expect(pagerContextProvider.component).toBe(PAGER_CONTEXT_PROVIDER);
+        providedPagers.push(pagerContextProvider.props.value);
+      },
+    });
+
+    void renderer.default({}).catch(() => {});
+
+    expect(providedPagers).toEqual([
+      {
+        ...toolCallRequestPager,
+        onIndexChange: expect.any(Function),
+        onDrawnChange: expect.any(Function),
+      },
+    ]);
+
+    providedPagers[0].onIndexChange(2);
+    providedPagers[0].onDrawnChange(true);
+
+    expect(changeToolCallRequestIndex.mock.calls).toEqual([[2]]);
+    expect(reportToolCallRequestPagerDrawn.mock.calls).toEqual([[true]]);
+
+    delete globalScope[FRONT_COMPONENT_CONTEXT_KEY];
+    delete globalScope.__twentyUiApprovalCardPagerContext__;
+    frontComponentHostCommunicationApi.changeToolCallRequestIndex = undefined;
+    frontComponentHostCommunicationApi.reportToolCallRequestPagerDrawn =
+      undefined;
+    await vi.runOnlyPendingTimersAsync();
   });
 
   it('rejects the initial render when mounting fails', async () => {

@@ -75,6 +75,8 @@ export const buildFrontComponentMcpAppHostCommunicationApi = ({
     enqueueSnackbar: rejectMcpAppHostActionOrThrow,
     updateProgress: rejectMcpAppHostActionOrThrow,
     answerToolCallApproval: rejectMcpAppHostActionOrThrow,
+    changeToolCallRequestIndex: rejectMcpAppHostActionOrThrow,
+    reportToolCallRequestPagerDrawn: rejectMcpAppHostActionOrThrow,
     uploadFile: rejectMcpAppHostActionOrThrow,
     storageSet: rejectMcpAppHostActionOrThrow,
     storageDelete: rejectMcpAppHostActionOrThrow,

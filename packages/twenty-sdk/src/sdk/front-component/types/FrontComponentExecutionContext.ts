@@ -4,6 +4,7 @@ import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { type FrontComponentLocation } from './FrontComponentLocation';
 import { type FrontComponentSelectedObjectMetadata } from './FrontComponentSelectedObjectMetadata';
 import { type FrontComponentToolCall } from './FrontComponentToolCall';
+import { type FrontComponentToolCallRequestPager } from './FrontComponentToolCallRequestPager';
 
 export type FrontComponentExecutionContext = {
   frontComponentId: string;
@@ -27,4 +28,6 @@ export type FrontComponentExecutionContext = {
   location?: FrontComponentLocation;
   /** Set when the component renders an AI chat tool call */
   toolCall?: FrontComponentToolCall;
+  /** Set when the tool call is one of several requests the user pages through */
+  toolCallRequestPager?: FrontComponentToolCallRequestPager;
 };

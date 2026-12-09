@@ -15663,14 +15663,14 @@
         "type": "ReactNode",
         "required": true,
         "defaultValue": null,
-        "description": "Content whose ApprovalCard instances show the pager."
+        "description": "Content whose outermost ApprovalCard shows the pager."
       },
       {
         "name": "pager",
         "type": "ApprovalCardPager | null",
         "required": true,
         "defaultValue": null,
-        "description": "Position and navigation of the request shown, drawn as a CountPager before the actions of every ApprovalCard inside. The caller formats `positionText` and supplies `previousLabel`, `nextLabel` and the `aria-label` naming the group. `tooltip` is optional text shown when hovering the pager. Pass null for no pager."
+        "description": "Position and navigation of the request shown, drawn as a CountPager before the actions of the outermost ApprovalCard inside. A card nested in the content of another card draws none. The caller formats `positionText` and supplies `previousLabel`, `nextLabel` and the `aria-label` naming the group. `tooltip` is optional text shown when hovering the pager. `onDrawnChange` is optional and is called with true once a card draws the pager, then with false when that card is gone. Pass null for no pager."
       }
     ]
   },

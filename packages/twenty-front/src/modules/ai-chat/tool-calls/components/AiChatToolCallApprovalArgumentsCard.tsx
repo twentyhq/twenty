@@ -13,7 +13,7 @@ import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/component
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
 import { AiChatToolCallApprovalRecordCreateFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordCreateFields';
-import { AiChatToolFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolFrontComponent';
+import { AiChatToolCallApprovalFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponent';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
 import { getProposedToolCallRecordTarget } from '@/ai-chat/tool-calls/utils/getProposedToolCallRecordTarget';
 import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName';
@@ -199,7 +199,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   }
 
   return (
-    <AiChatToolFrontComponent
+    <AiChatToolCallApprovalFrontComponent
       frontComponentId={toolFrontComponentId}
       toolCall={{
         toolCallId,
@@ -212,9 +212,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
           ? approve({ arguments: response.arguments })
           : reject()
       }
-      unavailableFallback={card}
-      errorFallback={card}
-      isBoxed={false}
+      fallback={card}
     />
   );
 };
