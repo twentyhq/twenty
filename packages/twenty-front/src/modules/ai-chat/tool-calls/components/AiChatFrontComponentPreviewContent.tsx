@@ -107,16 +107,18 @@ export const AiChatFrontComponentPreviewContent = ({
         key={retryCount}
         loadPreview={loadPreview}
       />
-      <div>
-        <Badge>{t`Sample data`}</Badge>
-        {isDefined(preview) && (
-          <Badge>
-            {preview.pageLayoutType === PageLayoutType.DASHBOARD
-              ? t`Dashboard widget`
-              : t`Record page widget`}
-          </Badge>
-        )}
-      </div>
+      {isFramed && (
+        <div>
+          <Badge>{t`Sample data`}</Badge>
+          {isDefined(preview) && (
+            <Badge>
+              {preview.pageLayoutType === PageLayoutType.DASHBOARD
+                ? t`Dashboard widget`
+                : t`Record page widget`}
+            </Badge>
+          )}
+        </div>
+      )}
       {isDefined(preview) && (
         <>
           {!preview.isCurrent && (

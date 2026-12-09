@@ -63,7 +63,9 @@ type Story = StoryObj<typeof AiChatToolCallApprovalCard>;
 export const ComponentPreview: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText('Sample data')).toBeVisible();
+    await expect(
+      await canvas.findByText('Dashboard widget · Sample data'),
+    ).toBeVisible();
     await userEvent.click(
       await canvas.findByRole(
         'button',
@@ -266,9 +268,9 @@ export const PendingRequests: Story = {
       }),
     ).toHaveLength(1);
     await userEvent.click(canvas.getByRole('button', { name: 'Next request' }));
-    await canvas.findByText('Record page widget');
+    await canvas.findByText('Record page widget · Sample data');
     await expect(requestedDraftIds).toEqual(['current', 'record-page']);
-    await expect(canvas.getAllByText('Sample data')).toHaveLength(1);
+    await expect(canvas.getAllByText(/Sample data/)).toHaveLength(1);
     await userEvent.click(
       canvas.getByRole('button', { name: 'Previous request' }),
     );

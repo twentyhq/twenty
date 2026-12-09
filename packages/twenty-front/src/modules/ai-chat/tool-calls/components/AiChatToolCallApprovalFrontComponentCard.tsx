@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ProposedToolCall } from 'twenty-shared/ai';
+import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { IconApps } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
@@ -62,10 +63,21 @@ const AiChatToolCallApprovalFrontComponentContent = ({
   const canApprove =
     canLoadPreview && preview?.isCurrent && isRendered && !isDefined(error);
 
+  const getHint = () => {
+    if (!isDefined(preview)) {
+      return t`Sample data`;
+    }
+
+    return preview.pageLayoutType === PageLayoutType.DASHBOARD
+      ? t`Dashboard widget · Sample data`
+      : t`Record page widget · Sample data`;
+  };
+
   return (
     <AiChatToolCallApprovalCardLayout
       title={t`Publish component`}
       Icon={IconApps}
+      hint={canLoadPreview ? getHint() : undefined}
       isContentBoxed={false}
       actions={
         <>
