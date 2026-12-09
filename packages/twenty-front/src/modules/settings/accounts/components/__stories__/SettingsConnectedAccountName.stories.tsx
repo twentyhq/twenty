@@ -89,7 +89,9 @@ export const GeneratedName: Story = {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('jane-doe')).toBeVisible();
-    expect(canvas.queryByText('GitHub #1')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.queryByText('GitHub #1')).not.toBeInTheDocument(),
+    );
   },
 };
 
