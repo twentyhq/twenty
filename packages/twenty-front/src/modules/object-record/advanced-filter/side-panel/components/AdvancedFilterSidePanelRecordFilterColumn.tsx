@@ -13,8 +13,6 @@ import { type RecordFilterGroup } from '@/object-record/record-filter-group/type
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
-import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div`
@@ -35,20 +33,7 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
   recordFilter,
   recordFilterIndex,
 }: AdvancedFilterSidePanelRecordFilterColumnProps) => {
-  const { readonly, RootFilterOperandAndValueContainer } = useContext(
-    AdvancedFilterContext,
-  );
-  const isRootAndFilter =
-    !isDefined(recordFilterGroup.parentRecordFilterGroupId) &&
-    recordFilterGroup.logicalOperator === RecordFilterGroupLogicalOperator.AND;
-  const operandSelect = (
-    <AdvancedFilterSidePanelRecordFilterOperandSelect
-      recordFilterId={recordFilter.id}
-    />
-  );
-  const valueInput = (
-    <AdvancedFilterSidePanelValueFormInput recordFilterId={recordFilter.id} />
-  );
+  const { readonly } = useContext(AdvancedFilterContext);
 
   return (
     <ObjectFilterDropdownComponentInstanceContext.Provider
@@ -79,18 +64,12 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
             recordFilterId={recordFilter.id}
           />
         )}
-        {isDefined(RootFilterOperandAndValueContainer) && isRootAndFilter ? (
-          <RootFilterOperandAndValueContainer
-            recordFilterId={recordFilter.id}
-            operandSelect={operandSelect}
-            valueInput={valueInput}
-          />
-        ) : (
-          <>
-            {operandSelect}
-            {valueInput}
-          </>
-        )}
+        <AdvancedFilterSidePanelRecordFilterOperandSelect
+          recordFilterId={recordFilter.id}
+        />
+        <AdvancedFilterSidePanelValueFormInput
+          recordFilterId={recordFilter.id}
+        />
       </AdvancedFilterSidePanelColumn>
     </ObjectFilterDropdownComponentInstanceContext.Provider>
   );

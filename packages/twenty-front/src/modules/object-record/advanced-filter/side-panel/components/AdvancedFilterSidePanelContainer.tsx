@@ -5,7 +5,6 @@ import { AdvancedFilterSidePanelRecordFilterGroupColumn } from '@/object-record/
 import { AdvancedFilterAddFilterRuleSelect } from '@/object-record/advanced-filter/components/AdvancedFilterAddFilterRuleSelect';
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
-import { type AdvancedFilterRootFilterOperandAndValueContainerComponent } from '@/object-record/advanced-filter/types/AdvancedFilterRootFilterOperandAndValueContainerComponent';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { isRecordFilterGroupChildARecordFilterGroup } from '@/object-record/advanced-filter/utils/isRecordFilterGroupChildARecordFilterGroup';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
@@ -34,7 +33,6 @@ export type AdvancedFilterSidePanelContainerProps = {
   onUpdate?: () => void;
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
-  RootFilterOperandAndValueContainer?: AdvancedFilterRootFilterOperandAndValueContainerComponent;
   AdditionalRootFilters?: ComponentType<{ hasRecordFilters: boolean }>;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
@@ -45,7 +43,6 @@ export const AdvancedFilterSidePanelContainer = ({
   onUpdate,
   objectMetadataItem,
   VariablePicker,
-  RootFilterOperandAndValueContainer,
   AdditionalRootFilters,
   isWorkflowFindRecords,
   shouldHideRelationFields,
@@ -66,9 +63,6 @@ export const AdvancedFilterSidePanelContainer = ({
         isWorkflowFindRecords,
         readonly,
         VariablePicker,
-        RootFilterOperandAndValueContainer: readonly
-          ? undefined
-          : RootFilterOperandAndValueContainer,
         objectMetadataItem,
         shouldHideRelationFields,
       }}

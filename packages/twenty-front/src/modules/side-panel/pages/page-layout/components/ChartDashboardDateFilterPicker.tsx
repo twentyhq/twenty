@@ -1,5 +1,6 @@
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
+import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { ChartDashboardDateFilterCreateForm } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm';
 import { useConnectChartDashboardDateFilter } from '@/side-panel/pages/page-layout/hooks/useConnectChartDashboardDateFilter';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
@@ -10,35 +11,31 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { useLingui } from '@lingui/react/macro';
 import { useContext, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
   IconCalendarEvent,
   IconFilter,
   IconVariablePlus,
 } from 'twenty-ui/icon';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { useTheme } from 'twenty-ui/theme';
 
 const CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET = 4;
 
 type ChartDashboardDateFilterPickerProps = {
   dropdownId: string;
   fieldMetadataId: string;
-  recordFilterId?: string;
-  selectedFilterId?: string;
-  isAttachedToInput?: boolean;
+  selectedFilterId: string;
 };
 
 export const ChartDashboardDateFilterPicker = ({
   dropdownId,
   fieldMetadataId,
-  recordFilterId,
   selectedFilterId,
-  isAttachedToInput,
 }: ChartDashboardDateFilterPickerProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -46,6 +43,10 @@ export const ChartDashboardDateFilterPicker = ({
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
   const dateFilters = useAtomComponentSelectorValue(
     dashboardDraftDateFiltersComponentSelector,
+    pageLayoutId,
+  );
+  const pageLayoutEditingWidgetId = useAtomComponentStateValue(
+    pageLayoutEditingWidgetIdComponentState,
     pageLayoutId,
   );
   const setChartDashboardDateFilterNewName = useSetAtomComponentFamilyState(
@@ -66,8 +67,14 @@ export const ChartDashboardDateFilterPicker = ({
   }
 
   const fieldLabel = fieldMetadataItem.label;
-  const visibleDateFilters = dateFilters.filter(({ label }) =>
-    label.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+  const visibleDateFilters = dateFilters.filter(
+    ({ id, label, bindings }) =>
+      (id === selectedFilterId ||
+        !bindings.some(
+          ({ pageLayoutWidgetId }) =>
+            pageLayoutWidgetId === pageLayoutEditingWidgetId,
+        )) &&
+      label.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -85,28 +92,15 @@ export const ChartDashboardDateFilterPicker = ({
       type="picker"
       onOpenChange={handleOpenChange}
     >
-      {isAttachedToInput ? (
-        <VariablePickerContainer>
-          <Dropdown.Trigger
-            aria-label={t`Connect dashboard filter`}
-            render={<VariablePickerTrigger />}
-            nativeButton={false}
-          >
-            <IconVariablePlus size={theme.icon.size.md} />
-          </Dropdown.Trigger>
-        </VariablePickerContainer>
-      ) : (
+      <VariablePickerContainer>
         <Dropdown.Trigger
-          render={
-            <IconButton
-              aria-label={t`Connect dashboard filter`}
-              variant="ghost"
-            >
-              <IconVariablePlus color={themeCssVariables.font.color.tertiary} />
-            </IconButton>
-          }
-        />
-      )}
+          aria-label={t`Connect dashboard filter`}
+          render={<VariablePickerTrigger />}
+          nativeButton={false}
+        >
+          <IconVariablePlus size={theme.icon.size.md} />
+        </Dropdown.Trigger>
+      </VariablePickerContainer>
       <DropdownContent
         align="end"
         sideOffset={CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET}
@@ -137,7 +131,6 @@ export const ChartDashboardDateFilterPicker = ({
                     label,
                     fieldMetadataId,
                     selectedFilterId,
-                    recordFilterId,
                   })
                 }
                 startIcon={<IconCalendarEvent />}
@@ -164,7 +157,6 @@ export const ChartDashboardDateFilterPicker = ({
           <ChartDashboardDateFilterCreateForm
             dropdownId={dropdownId}
             fieldMetadataId={fieldMetadataId}
-            recordFilterId={recordFilterId}
             selectedFilterId={selectedFilterId}
           />
         </Dropdown.Page>

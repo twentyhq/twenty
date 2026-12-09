@@ -137,7 +137,6 @@ export const ChartDashboardDateFilterRule = ({
             dropdownId={dropdownId}
             fieldMetadataId={fieldMetadataId}
             selectedFilterId={filterId}
-            isAttachedToInput
           />
         </FormFieldInputRowContainer>
       </FormFieldInputContainer>

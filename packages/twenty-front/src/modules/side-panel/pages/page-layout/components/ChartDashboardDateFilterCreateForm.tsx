@@ -21,14 +21,12 @@ const StyledForm = styled.form`
 type ChartDashboardDateFilterCreateFormProps = {
   dropdownId: string;
   fieldMetadataId: string;
-  recordFilterId?: string;
-  selectedFilterId?: string;
+  selectedFilterId: string;
 };
 
 export const ChartDashboardDateFilterCreateForm = ({
   dropdownId,
   fieldMetadataId,
-  recordFilterId,
   selectedFilterId,
 }: ChartDashboardDateFilterCreateFormProps) => {
   const { t } = useLingui();
@@ -58,7 +56,6 @@ export const ChartDashboardDateFilterCreateForm = ({
       label,
       fieldMetadataId,
       selectedFilterId,
-      recordFilterId,
     });
   };
 

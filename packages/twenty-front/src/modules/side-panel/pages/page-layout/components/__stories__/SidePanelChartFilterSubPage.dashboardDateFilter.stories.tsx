@@ -1,18 +1,16 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
-import { initializeChartSettingsStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartSettingsStory';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   FeatureFlagKey,
-  ViewFilterOperand,
+  PageLayoutFilterType,
 } from '~/generated-metadata/graphql';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
@@ -20,57 +18,10 @@ import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
-const { pageLayoutId } = CHART_SETTINGS_STORY_DATA;
+const { pageLayoutId, widgetId } = CHART_SETTINGS_STORY_DATA;
 const draftState = pageLayoutDraftComponentState.atomFamily({
   instanceId: pageLayoutId,
 });
-
-const initializeChartWithCloseDateFilter = ({
-  operand,
-  value,
-}: {
-  operand: ViewFilterOperand;
-  value: string;
-}) => {
-  const closeDateField = getMockFieldMetadataItemOrThrow({
-    objectMetadataItem: getMockObjectMetadataItemOrThrow('opportunity'),
-    fieldName: 'closeDate',
-  });
-
-  initializeChartSettingsStory();
-
-  const draft = jotaiStore.get(draftState);
-
-  jotaiStore.set(draftState, {
-    ...draft,
-    tabs: draft.tabs.map((tab) => ({
-      ...tab,
-      widgets: tab.widgets.map((widget) => ({
-        ...widget,
-        configuration: {
-          ...widget.configuration,
-          filter: {
-            recordFilters: [
-              {
-                id: 'close-date-filter',
-                fieldMetadataId: closeDateField.id,
-                operand,
-                value,
-                recordFilterGroupId: 'root-group',
-              },
-            ],
-            recordFilterGroups: [
-              {
-                id: 'root-group',
-                logicalOperator: RecordFilterGroupLogicalOperator.AND,
-              },
-            ],
-          },
-        },
-      })),
-    })),
-  });
-};
 
 const meta: Meta<typeof SidePanelChartFilterSubPage> = {
   title:
@@ -152,53 +103,69 @@ export const ReplaceWithNewDashboardFilter: Story = {
   },
 };
 
-const turnChartFilterIntoDashboardFilter = async ({
-  canvasElement,
-  operandLabel,
-}: {
-  canvasElement: HTMLElement;
-  operandLabel: string;
-}) => {
-  const canvas = within(canvasElement);
-  const page = within(canvasElement.ownerDocument.body);
-
-  await canvas.findByText(operandLabel);
-  await userEvent.click(
-    await canvas.findByRole('button', { name: 'Connect dashboard filter' }),
-  );
-  await userEvent.click(await page.findByText('New dashboard filter'));
-  await userEvent.click(await page.findByRole('button', { name: 'Create' }));
-
-  await canvas.findByRole('button', { name: 'Disconnect Close date' });
-  expect(canvas.queryByText(operandLabel)).toBeNull();
-};
-
-export const TurnChartFilterIntoDashboardFilter: Story = {
+export const SwitchToAnotherDashboardFilter: Story = {
   beforeEach: () => {
-    initializeChartWithCloseDateFilter({
-      operand: ViewFilterOperand.IS_IN_PAST,
-      value: '',
+    const createdAtField = getMockFieldMetadataItemOrThrow({
+      objectMetadataItem: getMockObjectMetadataItemOrThrow('opportunity'),
+      fieldName: 'createdAt',
+    });
+    const draft = jotaiStore.get(draftState);
+
+    jotaiStore.set(draftState, {
+      ...draft,
+      filters: [
+        ...(draft.filters ?? []),
+        {
+          id: 'creation-period',
+          type: PageLayoutFilterType.DATE,
+          label: 'Creation period',
+          position: 1,
+          bindings: [
+            {
+              id: `creation-period-${widgetId}`,
+              pageLayoutWidgetId: widgetId,
+              fieldMetadataId: createdAtField.id,
+            },
+          ],
+        },
+        {
+          id: 'fiscal-year',
+          type: PageLayoutFilterType.DATE,
+          label: 'Fiscal year',
+          position: 2,
+          bindings: [
+            {
+              id: 'fiscal-year-other-chart',
+              pageLayoutWidgetId: 'other-chart',
+              fieldMetadataId: createdAtField.id,
+            },
+          ],
+        },
+      ],
     });
   },
-  play: ({ canvasElement }) =>
-    turnChartFilterIntoDashboardFilter({
-      canvasElement,
-      operandLabel: 'Is in past',
-    }),
-};
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
 
-export const TurnChartFilterWithValueIntoDashboardFilter: Story = {
-  beforeEach: () => {
-    initializeChartWithCloseDateFilter({
-      operand: ViewFilterOperand.IS_BEFORE,
-      value: '2026-12-04',
+    await canvas.findByText('Creation period');
+    const [reportingPeriodPicker] = await canvas.findAllByRole('button', {
+      name: 'Connect dashboard filter',
     });
+
+    await userEvent.click(reportingPeriodPicker);
+
+    const fiscalYearOption = await page.findByText('Fiscal year');
+
+    expect(page.getAllByText('Creation period')).toHaveLength(1);
+    expect(page.getAllByText('Reporting period')).toHaveLength(2);
+
+    await userEvent.click(fiscalYearOption);
+
+    await canvas.findByText('Fiscal year');
+    expect(canvas.queryByText('Reporting period')).toBeNull();
+    expect(canvas.getByText('Creation period')).toBeVisible();
   },
-  play: ({ canvasElement }) =>
-    turnChartFilterIntoDashboardFilter({
-      canvasElement,
-      operandLabel: 'Is before',
-    }),
 };
 
 const expectNoDashboardFilterRule = async (canvasElement: HTMLElement) => {
