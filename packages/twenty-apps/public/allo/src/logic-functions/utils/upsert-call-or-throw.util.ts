@@ -1,3 +1,4 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -25,7 +26,7 @@ const doesCallMatchOrThrow = async ({
     throw new Error('Calls query returned no connection');
   }
 
-  return calls.edges.length > 0;
+  return isNonEmptyArray(calls.edges);
 };
 
 const updateCallOrThrow = async ({

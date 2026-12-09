@@ -1,3 +1,5 @@
+import { isNonEmptyArray } from '@sniptt/guards';
+
 type RecordWithId = { id: string };
 
 type IdFilter = {
@@ -32,7 +34,7 @@ export const createMissingRecordsOrThrow = async <
   findIds: (filter: IdFilter) => Promise<string[]>;
   createRecords: (records: TRecord[]) => Promise<void>;
 }): Promise<number> => {
-  if (records.length === 0) {
+  if (!isNonEmptyArray(records)) {
     return 0;
   }
 
@@ -42,7 +44,7 @@ export const createMissingRecordsOrThrow = async <
     (record) => !existingIds.has(record.id),
   );
 
-  if (missingRecords.length === 0) {
+  if (!isNonEmptyArray(missingRecords)) {
     return 0;
   }
 

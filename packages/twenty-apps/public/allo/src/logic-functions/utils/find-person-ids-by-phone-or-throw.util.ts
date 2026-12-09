@@ -58,7 +58,7 @@ export const findPersonIdsByPhoneOrThrow = async ({
 }): Promise<string[]> => {
   const digits = getDigits(phoneNumber);
 
-  if (digits.length === 0) {
+  if (!isNonEmptyString(digits)) {
     return [];
   }
 

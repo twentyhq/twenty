@@ -1,3 +1,4 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -43,7 +44,7 @@ export const syncCallTargetsOrThrow = async ({
   callId: string;
   personIds: string[];
 }): Promise<number> => {
-  if (personIds.length === 0) {
+  if (!isNonEmptyArray(personIds)) {
     return 0;
   }
 
