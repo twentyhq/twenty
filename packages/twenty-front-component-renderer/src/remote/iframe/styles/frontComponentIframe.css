@@ -32,3 +32,14 @@
 html {
   font-size: 13px;
 }
+
+/* twenty-front's element defaults, in the same layer so component styles still override them */
+@layer twenty-ui {
+  button {
+    font-size: 13px;
+  }
+
+  form {
+    display: contents;
+  }
+}
