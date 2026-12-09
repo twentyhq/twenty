@@ -11,10 +11,8 @@ import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolv
 import { type PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { detachAgentChatChannelThreadsFromWorkspaceMember } from 'src/engine/metadata-modules/ai/ai-chat/utils/detach-agent-chat-channel-threads-from-workspace-member.util';
-import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
-import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
+import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -669,10 +667,9 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
       ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatFieldMetadataMaps']);
 
     await detachAgentChatChannelThreadsFromWorkspaceMember({
-      threadRepository: global.app.get<
-        string,
-        AgentHistoryRepository<AgentChatThreadWorkspaceEntity>
-      >(getAgentHistoryRepositoryToken('agentChatThread'), { strict: false }),
+      workspaceOrmManager: getAppProviderByClassName<WorkspaceOrmManager>(
+        'WorkspaceOrmManager',
+      ),
       flatFieldMetadataMaps,
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: JONY,
