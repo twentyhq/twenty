@@ -42,9 +42,6 @@ export const ACTION_TOOL_LABELS = {
   complete_file_upload: {
     label: i18nLabel(msg`Complete File Upload`),
   },
-  share_record: {
-    label: i18nLabel(msg`Share Record`),
-  },
 } satisfies Record<string, ActionToolLabel>;
 
 export type ActionToolId = keyof typeof ACTION_TOOL_LABELS;
