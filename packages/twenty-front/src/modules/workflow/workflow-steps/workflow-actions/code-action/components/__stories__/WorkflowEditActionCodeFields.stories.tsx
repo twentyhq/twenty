@@ -357,3 +357,28 @@ export const FilesInput: Story = {
     expect(await canvas.findByText('proposal.pdf')).toBeVisible();
   },
 };
+
+export const FilesInputWithStandaloneVariable: Story = {
+  args: {
+    functionInput: { attachments: '{{trigger.attachments}}' },
+    inputSchema: [
+      {
+        type: 'object',
+        properties: {
+          attachments: { type: 'files', label: 'Attachments' },
+        },
+      },
+    ],
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Remove variable' }),
+    );
+
+    await waitFor(() => {
+      expect(args.onInputChange).toHaveBeenLastCalledWith([], ['attachments']);
+    });
+  },
+};

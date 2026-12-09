@@ -129,7 +129,13 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     return (
       <WorkflowSendEmailAttachments
         label={label}
-        files={Array.isArray(inputValue) ? inputValue : []}
+        files={
+          Array.isArray(inputValue)
+            ? inputValue
+            : isStandaloneVariableString(inputValue)
+              ? [inputValue]
+              : []
+        }
         onChange={onChange}
         readonly={readonly}
         VariablePicker={VariablePicker}

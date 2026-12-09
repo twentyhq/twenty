@@ -113,12 +113,48 @@ export class FileService {
       return null;
     }
 
+    return this.isFileInAllowedFileFolders({ file, allowedFileFolders })
+      ? file
+      : null;
+  }
+
+  async getFilesByIds({
+    fileIds,
+    workspaceId,
+    allowedFileFolders,
+  }: {
+    fileIds: string[];
+    workspaceId: string;
+    allowedFileFolders: FileFolder[];
+  }): Promise<FileEntity[]> {
+    if (fileIds.length === 0) {
+      return [];
+    }
+
+    const files = await this.fileRepository.find(workspaceId, {
+      where: {
+        id: In(fileIds),
+        status: In([FILE_STATUS.UPLOADED, FILE_STATUS.REMOTE]),
+      },
+    });
+
+    return files.filter((file) =>
+      this.isFileInAllowedFileFolders({ file, allowedFileFolders }),
+    );
+  }
+
+  private isFileInAllowedFileFolders({
+    file,
+    allowedFileFolders,
+  }: {
+    file: FileEntity;
+    allowedFileFolders: FileFolder[];
+  }): boolean {
     const [fileFolder] = file.path.split('/');
-    const isFileFolderAllowed = allowedFileFolders.some(
+
+    return allowedFileFolders.some(
       (allowedFileFolder) => allowedFileFolder === fileFolder,
     );
-
-    return isFileFolderAllowed ? file : null;
   }
 
   async getFileBySignedUrl({

@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import { FileFolder } from 'twenty-shared/types';
+import { type EmailAttachment, FileFolder } from 'twenty-shared/types';
 import { isDefined, resolveInput } from 'twenty-shared/utils';
-import { type WorkflowActionFile } from 'twenty-shared/workflow';
+import {
+  type InputSchemaProperty,
+  type WorkflowActionFile,
+} from 'twenty-shared/workflow';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
@@ -22,7 +25,7 @@ import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executo
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { isWorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/guards/is-workflow-logic-function-action.guard';
 import { WorkflowLogicFunctionActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-input.type';
-import { resolveLogicFunctionFilesInputs } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/utils/resolve-logic-function-files-inputs.util';
+import { mapLogicFunctionFilesInputs } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/utils/map-logic-function-files-inputs.util';
 import { resolveEmailFiles } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/utils/resolve-email-files.util';
 
 const LOGIC_FUNCTION_FILE_INPUT_FOLDERS = [
@@ -104,13 +107,12 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       },
     );
 
-    const payload = await resolveLogicFunctionFilesInputs({
+    const payload = await this.resolveFilesInputs({
       input: workflowActionInput.logicFunctionInput,
       properties:
         logicFunction.workflowActionTriggerSettings.inputSchema?.[0]
           ?.properties,
-      resolveFiles: (files) =>
-        this.resolveWorkflowActionFiles({ files, workspaceId }),
+      workspaceId,
     });
 
     const result = await this.logicFunctionExecutorService.execute({
@@ -127,44 +129,110 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     return { result: result.data || {} };
   }
 
-  private async resolveWorkflowActionFiles({
-    files,
+  private async resolveFilesInputs({
+    input,
+    properties,
     workspaceId,
   }: {
-    files: unknown;
+    input: Record<string, unknown>;
+    properties: Record<string, InputSchemaProperty> | undefined;
     workspaceId: string;
-  }): Promise<WorkflowActionFile[]> {
-    return Promise.all(
-      resolveEmailFiles(files, {}).map(async ({ id, name }) => {
-        const file = await this.fileService.getFileById({
-          fileId: id,
-          workspaceId,
-          allowedFileFolders: LOGIC_FUNCTION_FILE_INPUT_FOLDERS,
-        });
+  }): Promise<Record<string, unknown>> {
+    const attachments: EmailAttachment[] = [];
 
+    const normalizedInput = mapLogicFunctionFilesInputs({
+      input,
+      properties,
+      mapFiles: (files) => {
+        const normalizedFiles = resolveEmailFiles(files, {});
+
+        attachments.push(...normalizedFiles);
+
+        return normalizedFiles;
+      },
+    });
+
+    if (attachments.length === 0) {
+      return normalizedInput;
+    }
+
+    const workflowActionFilesById = await this.getWorkflowActionFilesById({
+      attachments,
+      workspaceId,
+    });
+
+    return mapLogicFunctionFilesInputs({
+      input: normalizedInput,
+      properties,
+      mapFiles: (files) =>
+        resolveEmailFiles(files, {}).flatMap(
+          ({ id }) => workflowActionFilesById.get(id) ?? [],
+        ),
+    });
+  }
+
+  private async getWorkflowActionFilesById({
+    attachments,
+    workspaceId,
+  }: {
+    attachments: EmailAttachment[];
+    workspaceId: string;
+  }): Promise<Map<string, WorkflowActionFile>> {
+    const files = await this.fileService.getFilesByIds({
+      fileIds: [...new Set(attachments.map(({ id }) => id))],
+      workspaceId,
+      allowedFileFolders: LOGIC_FUNCTION_FILE_INPUT_FOLDERS,
+    });
+
+    const filesById = new Map(files.map((file) => [file.id, file]));
+
+    const missingAttachments = attachments.filter(
+      ({ id }) => !filesById.has(id),
+    );
+
+    if (missingAttachments.length > 0) {
+      throw new WorkflowStepExecutorException(
+        `Files not found: ${missingAttachments
+          .map(({ id, name }) => `${name} (${id})`)
+          .join(', ')}`,
+        WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+      );
+    }
+
+    const namesById = new Map(attachments.map(({ id, name }) => [id, name]));
+
+    const workflowActionFiles = await Promise.all(
+      files.map(async (file): Promise<WorkflowActionFile> => {
         const fileFolder = LOGIC_FUNCTION_FILE_INPUT_FOLDERS.find(
-          (allowedFileFolder) => file?.path.startsWith(`${allowedFileFolder}/`),
+          (allowedFileFolder) => file.path.startsWith(`${allowedFileFolder}/`),
         );
 
-        if (!isDefined(file) || !isDefined(fileFolder)) {
+        if (!isDefined(fileFolder)) {
           throw new WorkflowStepExecutorException(
-            `File not found: ${name} (${id})`,
+            `File not found: ${file.id}`,
             WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
           );
         }
 
         return {
-          id,
-          name,
+          id: file.id,
+          name: namesById.get(file.id) ?? file.id,
           mimeType: file.mimeType,
           size: file.size,
           url: await this.fileUrlService.signFileByIdUrl({
-            fileId: id,
+            fileId: file.id,
             workspaceId,
             fileFolder,
           }),
         };
       }),
+    );
+
+    return new Map(
+      workflowActionFiles.map((workflowActionFile) => [
+        workflowActionFile.id,
+        workflowActionFile,
+      ]),
     );
   }
 }
