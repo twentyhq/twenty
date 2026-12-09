@@ -964,6 +964,16 @@ export default defineLogicFunction({
 
 Once the app is installed, **Enrich Company** appears in the workflow builder's action picker. The builder renders `companyName` and `domain` as input fields (each able to pull values from previous steps), and downstream steps can reference the step's `taskId` and `enriched` outputs.
 
+##### Failing the step
+
+A workflow action fails its step when the handler throws, or when it returns an object with `success: false`. The step's error is the returned `error`, or `message` when there is no `error`:
+
+```ts
+return { success: false, error: 'A valid IPv4 or IPv6 address is required.' };
+```
+
+A failed step follows its error handling options in the builder (retry on failure, continue on failure), and its returned data is not passed to later steps. To hand a negative outcome to the next steps instead, such as "no match found", return it with `success: true` or without a `success` key.
+
 ##### Loading select options from a logic function
 
 A string input with an `enum` renders as a select with fixed options. When the options are only known at runtime (the channels of a chat workspace, the pipelines of an external tool), set `optionsLogicFunctionUniversalIdentifier` instead: the builder runs that logic function when the step is opened and lists what it returns.

@@ -28,7 +28,30 @@ const APP_ID = randomUUID();
 const FUNCTION_ID = randomUUID();
 
 const COMPANY_NAME = `${PREFIX} company`;
-const REPORTED_ERROR = 'A valid IPv4 or IPv6 address is required.';
+
+const REPORTED_FAILURES = [
+  {
+    reported: 'its error',
+    data: {
+      success: false,
+      status: 'ERROR',
+      message: 'People Data Labs enrichment failed.',
+      error: 'A valid IPv4 or IPv6 address is required.',
+    },
+    expectedError: 'A valid IPv4 or IPv6 address is required.',
+  },
+  {
+    reported: 'its message when it has no error',
+    data: { success: false, message: 'People Data Labs enrichment failed.' },
+    expectedError: 'People Data Labs enrichment failed.',
+  },
+  {
+    reported: 'a generic error when it has neither',
+    data: { success: false, errored: 2 },
+    expectedError:
+      'Logic function "Application workflow test function" reported a failure',
+  },
+];
 
 const WORKFLOW = buildTestApplicationWorkflow(PREFIX, [
   logicFunctionStep(FUNCTION_ID),
@@ -37,7 +60,7 @@ const WORKFLOW = buildTestApplicationWorkflow(PREFIX, [
 
 const [LOGIC_FUNCTION_STEP, CREATE_COMPANY_STEP] = WORKFLOW.steps;
 
-describe('application logic function step reporting a failure', () => {
+describe('application logic function step returning success false without throwing', () => {
   let coreWorkflowVersionId: string;
   const createdWorkflowRunIds: string[] = [];
 
@@ -89,56 +112,58 @@ describe('application logic function step reporting a failure', () => {
     jest.useFakeTimers();
   });
 
-  it('fails the step and the run when the function returns success false without throwing', async () => {
-    const executeSpy = jest
-      .spyOn(
-        getAppProviderByClassName<LogicFunctionExecutorService>(
-          'LogicFunctionExecutorService',
-        ),
-        'execute',
-      )
-      .mockResolvedValue({
-        data: {
-          success: false,
-          status: 'ERROR',
-          message: 'People Data Labs enrichment failed.',
-          error: REPORTED_ERROR,
-        },
-        duration: 1,
-        billedDurationMs: 1,
-        logs: '',
-        status: LogicFunctionExecutionStatus.SUCCESS,
-      });
+  it.each(REPORTED_FAILURES)(
+    'fails the step with $reported',
+    async ({ data, expectedError }) => {
+      const executeSpy = jest
+        .spyOn(
+          getAppProviderByClassName<LogicFunctionExecutorService>(
+            'LogicFunctionExecutorService',
+          ),
+          'execute',
+        )
+        .mockResolvedValue({
+          data,
+          duration: 1,
+          billedDurationMs: 1,
+          logs: '',
+          status: LogicFunctionExecutionStatus.SUCCESS,
+        });
 
-    try {
-      const response = await runCoreWorkflowVersion(coreWorkflowVersionId);
+      try {
+        const response = await runCoreWorkflowVersion(coreWorkflowVersionId);
 
-      expect(response.body.errors).toBeUndefined();
+        expect(response.body.errors).toBeUndefined();
 
-      const workflowRunId =
-        response.body.data.runCoreWorkflowVersion.workflowRunId;
+        const workflowRunId =
+          response.body.data.runCoreWorkflowVersion.workflowRunId;
 
-      createdWorkflowRunIds.push(workflowRunId);
+        createdWorkflowRunIds.push(workflowRunId);
 
-      const workflowRun = await waitForTestWorkflowRun(
-        workflowRunId,
-        ({ status }) =>
-          status === WorkflowRunStatus.FAILED ||
-          status === WorkflowRunStatus.COMPLETED,
-      );
+        const workflowRun = await waitForTestWorkflowRun(
+          workflowRunId,
+          ({ status }) =>
+            status === WorkflowRunStatus.FAILED ||
+            status === WorkflowRunStatus.COMPLETED,
+        );
 
-      expect(workflowRun.status).toBe(WorkflowRunStatus.FAILED);
-      expect(
-        workflowRun.state.stepInfos[LOGIC_FUNCTION_STEP.universalIdentifier],
-      ).toMatchObject({ status: 'FAILED', error: REPORTED_ERROR });
-      expect(
-        workflowRun.state.stepInfos[CREATE_COMPANY_STEP.universalIdentifier]
-          .status,
-      ).toBe('NOT_STARTED');
-      expect(executeSpy).toHaveBeenCalledTimes(1);
-      expect(await countTestCompanies(COMPANY_NAME)).toBe(0);
-    } finally {
-      executeSpy.mockRestore();
-    }
-  }, 120000);
+        expect(workflowRun.status).toBe(WorkflowRunStatus.FAILED);
+        expect(
+          workflowRun.state.stepInfos[LOGIC_FUNCTION_STEP.universalIdentifier],
+        ).toMatchObject({ status: 'FAILED', error: expectedError });
+        expect(
+          workflowRun.state.stepInfos[CREATE_COMPANY_STEP.universalIdentifier]
+            .status,
+        ).toBe('NOT_STARTED');
+        expect(executeSpy).toHaveBeenCalledTimes(1);
+        expect(executeSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ workspaceId: SEED_APPLE_WORKSPACE_ID }),
+        );
+        expect(await countTestCompanies(COMPANY_NAME)).toBe(0);
+      } finally {
+        executeSpy.mockRestore();
+      }
+    },
+    120000,
+  );
 });
