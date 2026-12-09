@@ -9,7 +9,7 @@ import { getLinkedinActionRecipientOrThrow } from 'src/logic-functions/utils/get
 import { isUnipileFollowStateError } from 'src/logic-functions/utils/is-unipile-follow-state-error.util';
 import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
 import { followUnipileUser } from 'src/unipile/utils/follow-unipile-user.util';
-import { isUnipileUserFollowed } from 'src/unipile/utils/is-unipile-user-followed.util';
+import { getUnipileUserFollowState } from 'src/unipile/utils/get-unipile-user-follow-state.util';
 
 type LinkedinFollowPersonActionInput = {
   connectedAccountId?: unknown;
@@ -44,11 +44,11 @@ export const linkedinFollowPersonActionHandler = async (
     // Unipile rejects following an already followed user: confirm it from the following list so re-runs succeed
     if (
       isUnipileFollowStateError(error) &&
-      (await isUnipileUserFollowed({
+      (await getUnipileUserFollowState({
         accountId: unipileAccountId,
         userId: providerId,
         deadlineAtMs,
-      }))
+      })) === 'followed'
     ) {
       return { status: 'alreadyFollowing' };
     }

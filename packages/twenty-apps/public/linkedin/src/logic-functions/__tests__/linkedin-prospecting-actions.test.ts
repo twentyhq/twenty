@@ -274,6 +274,18 @@ describe('Unfollow LinkedIn Person', () => {
       unfollowPerson.linkedinUnfollowPersonActionHandler(PERSON_INPUT, CONTEXT),
     ).rejects.toThrow('Unipile unfollow user failed (422): Invalid');
   });
+
+  it('keeps the error when the following list is too long to scan', async () => {
+    mocks.unfollowUser.mockRejectedValue({ status: 422, title: 'Invalid' });
+    mocks.listUserFollowing.mockResolvedValue({
+      data: { data: [{ id: 'ACoOTHER' }], next_cursor: 'next' },
+    });
+
+    await expect(
+      unfollowPerson.linkedinUnfollowPersonActionHandler(PERSON_INPUT, CONTEXT),
+    ).rejects.toThrow('Unipile unfollow user failed (422): Invalid');
+    expect(mocks.listUserFollowing).toHaveBeenCalledTimes(10);
+  });
 });
 
 describe('Remove LinkedIn Connection', () => {
@@ -504,7 +516,7 @@ describe('Send LinkedIn InMail', () => {
       path: { account_id: 'acc_ada' },
       body: {
         text: 'Hello Grace',
-        users_ids: ['ACoGRACE'],
+        users_ids: 'ACoGRACE',
         specifics: { linkedin: { classic: { inmail: true } } },
       },
     });

@@ -8,7 +8,7 @@ import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-
 import { getLinkedinActionRecipientOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-or-throw.util';
 import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
 import { isUnipileFollowStateError } from 'src/logic-functions/utils/is-unipile-follow-state-error.util';
-import { isUnipileUserFollowed } from 'src/unipile/utils/is-unipile-user-followed.util';
+import { getUnipileUserFollowState } from 'src/unipile/utils/get-unipile-user-follow-state.util';
 import { unfollowUnipileUser } from 'src/unipile/utils/unfollow-unipile-user.util';
 
 type LinkedinUnfollowPersonActionInput = {
@@ -46,11 +46,11 @@ export const linkedinUnfollowPersonActionHandler = async (
   } catch (error) {
     if (
       isUnipileFollowStateError(error) &&
-      !(await isUnipileUserFollowed({
+      (await getUnipileUserFollowState({
         accountId: unipileAccountId,
         userId: providerId,
         deadlineAtMs,
-      }))
+      })) === 'notFollowed'
     ) {
       return { status: 'notFollowing' };
     }

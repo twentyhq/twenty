@@ -20,7 +20,7 @@ export const sendUnipileInmail = async ({
         path: { account_id: accountId },
         body: {
           text,
-          users_ids: [userId],
+          users_ids: userId,
           specifics: { linkedin: { classic: { inmail: true } } },
         },
       }),
