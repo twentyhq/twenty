@@ -349,8 +349,8 @@ export const STANDARD_OBJECTS = {
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callParticipant,
         fields: STANDARD_OBJECT_FIELDS.callParticipant,
         viewFieldNames: [
-          'displayName',
           'handle',
+          'displayName',
           'call',
           'role',
           'person',

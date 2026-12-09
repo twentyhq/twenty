@@ -115,7 +115,7 @@ describe('Call standard metadata build', () => {
     ]);
   });
 
-  it('lists call participants starting with their display name', () => {
+  it('lists call participants starting with their phone number', () => {
     expect(
       getViewFieldNames({
         objectName: 'callParticipant',
@@ -124,8 +124,8 @@ describe('Call standard metadata build', () => {
             .universalIdentifier,
       }),
     ).toEqual([
-      'displayName',
       'handle',
+      'displayName',
       'call',
       'role',
       'person',

@@ -8,18 +8,6 @@ export const computeStandardCallParticipantViewFields = (
   args: Omit<CreateStandardViewFieldArgs<'callParticipant'>, 'context'>,
 ): Record<string, FlatViewField> => {
   return {
-    allCallParticipantsDisplayName: createStandardViewFieldFlatMetadata({
-      ...args,
-      objectName: 'callParticipant',
-      context: {
-        viewName: 'allCallParticipants',
-        viewFieldName: 'displayName',
-        fieldName: 'displayName',
-        position: 0,
-        isVisible: true,
-        size: 150,
-      },
-    }),
     allCallParticipantsHandle: createStandardViewFieldFlatMetadata({
       ...args,
       objectName: 'callParticipant',
@@ -27,6 +15,18 @@ export const computeStandardCallParticipantViewFields = (
         viewName: 'allCallParticipants',
         viewFieldName: 'handle',
         fieldName: 'handle',
+        position: 0,
+        isVisible: true,
+        size: 150,
+      },
+    }),
+    allCallParticipantsDisplayName: createStandardViewFieldFlatMetadata({
+      ...args,
+      objectName: 'callParticipant',
+      context: {
+        viewName: 'allCallParticipants',
+        viewFieldName: 'displayName',
+        fieldName: 'displayName',
         position: 1,
         isVisible: true,
         size: 150,
