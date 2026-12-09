@@ -65,6 +65,21 @@ describe('validate', () => {
     );
   });
 
+  it.each(['https://egress-proxy:3128', 'http://egress-proxy'])(
+    'should refuse the egress proxy address %s, since the proxy only speaks plain HTTP on an explicit port',
+    (egressProxyUrl) => {
+      expect(() =>
+        validate({
+          LOGIC_FUNCTION_EGRESS_PROXY_URL: egressProxyUrl,
+          LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: 'private-key',
+        }),
+      ).toThrow('Config variables validation failed');
+      expect(Logger.error).toHaveBeenCalledWith(
+        'LOGIC_FUNCTION_EGRESS_PROXY_URL must be an http:// address with a port, such as http://egress-proxy:3128',
+      );
+    },
+  );
+
   it.each([
     {},
     {

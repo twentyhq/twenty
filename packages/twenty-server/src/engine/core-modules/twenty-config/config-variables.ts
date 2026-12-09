@@ -946,7 +946,19 @@ export class ConfigVariables {
       'URL of the egress proxy that Lambda logic functions go through when IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED is on for their workspace (e.g. http://egress-proxy:3128)',
     type: ConfigVariableType.STRING,
   })
-  @IsUrl({ require_tld: false, require_protocol: true })
+  // The relay opens a plain TCP connection to the proxy, so an https:// address would break every proxied run.
+  @IsUrl(
+    {
+      require_tld: false,
+      require_protocol: true,
+      protocols: ['http'],
+      require_port: true,
+    },
+    {
+      message:
+        'LOGIC_FUNCTION_EGRESS_PROXY_URL must be an http:// address with a port, such as http://egress-proxy:3128',
+    },
+  )
   @IsSetAlongWith('LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY')
   @IsOptional()
   LOGIC_FUNCTION_EGRESS_PROXY_URL?: string;
