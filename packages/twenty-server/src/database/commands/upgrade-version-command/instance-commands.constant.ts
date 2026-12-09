@@ -387,6 +387,7 @@ import { AddRoleToMetadataShareFastInstanceCommand } from 'src/database/commands
 import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796758829053-add-face-to-agent';
 import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758830053-replace-sleepy-assistant-avatar-face';
 import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758831053-set-marcel-as-default-assistant-profile';
+import { BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796820217945-backfill-inbox-push-preferences-from-notification-level';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -776,4 +777,5 @@ export const INSTANCE_COMMANDS = [
   AddFaceToAgentFastInstanceCommand,
   ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
   SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,
+  BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand,
 ];

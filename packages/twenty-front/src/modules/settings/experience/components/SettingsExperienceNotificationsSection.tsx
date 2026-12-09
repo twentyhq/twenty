@@ -1,11 +1,14 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Section } from 'twenty-ui/components/layout';
+import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useIsInboxWebPushEnabled } from '@/inbox/hooks/useIsInboxWebPushEnabled';
-import { BrowserNotificationPermissionCard } from '@/settings/experience/components/BrowserNotificationPermissionCard';
+import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
+import { BrowserNotificationPermissionCardContent } from '@/settings/experience/components/BrowserNotificationPermissionCardContent';
 import { InboxNotificationPreferences } from '@/settings/experience/components/InboxNotificationPreferences';
+import { InboxNotificationPreviewSwitch } from '@/settings/experience/components/InboxNotificationPreviewSwitch';
 
 const StyledNotificationControls = styled.div`
   display: flex;
@@ -25,10 +28,14 @@ export const SettingsExperienceNotificationsSection = () => {
     <Section.Root>
       <Section.Header
         title={t`Notifications`}
-        description={t`Get notified of new inbox messages on this device when you are not looking at Twenty. Your choices below apply to every device`}
+        description={t`Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device`}
       />
       <StyledNotificationControls>
-        <BrowserNotificationPermissionCard />
+        <Card.Root fullWidth>
+          <BrowserNotificationPermissionCardContent />
+          <SettingsCardSeparator />
+          <InboxNotificationPreviewSwitch />
+        </Card.Root>
         <InboxNotificationPreferences />
       </StyledNotificationControls>
     </Section.Root>

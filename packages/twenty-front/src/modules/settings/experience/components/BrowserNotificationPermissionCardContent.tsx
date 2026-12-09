@@ -3,7 +3,6 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { IconDeviceDesktop, IconHelp } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { SettingsOptionCardContentButton } from '@/settings/components/SettingsOptions/SettingsOptionCardContentButton';
@@ -24,7 +23,7 @@ const StyledButtons = styled.div`
   gap: ${themeCssVariables.spacing[2]};
 `;
 
-export const BrowserNotificationPermissionCard = () => {
+export const BrowserNotificationPermissionCardContent = () => {
   const { t } = useLingui();
   const { openDialog } = useDialog();
   const browserNotificationPermission = useAtomStateValue(
@@ -38,10 +37,10 @@ export const BrowserNotificationPermissionCard = () => {
   const { sendBrowserTestNotification } = useSendBrowserTestNotification();
 
   const descriptionByPermission = {
-    default: t`Allow this browser to show new inbox messages as notifications`,
-    granted: t`New inbox messages notify you while your browser is running`,
+    default: t`Allow this browser to show push notifications`,
+    granted: t`Push notifications show while your browser is running`,
     denied: t`Blocked in this browser. Allow notifications for this site in the browser settings`,
-    unsupported: t`This browser cannot show notifications`,
+    unsupported: t`This browser cannot show push notifications`,
   };
 
   const openSetupDialogAtStep = (step: BrowserNotificationSetupStep) => {
@@ -102,14 +101,12 @@ export const BrowserNotificationPermissionCard = () => {
 
   return (
     <>
-      <Card.Root fullWidth>
-        <SettingsOptionCardContentButton
-          Icon={IconDeviceDesktop}
-          title={t`Notifications`}
-          description={descriptionByPermission[browserNotificationPermission]}
-          Button={buttonByPermission[browserNotificationPermission]}
-        />
-      </Card.Root>
+      <SettingsOptionCardContentButton
+        Icon={IconDeviceDesktop}
+        title={t`Notifications`}
+        description={descriptionByPermission[browserNotificationPermission]}
+        Button={buttonByPermission[browserNotificationPermission]}
+      />
       <BrowserNotificationPermissionEffect />
       <BrowserNotificationSetupDialog />
     </>

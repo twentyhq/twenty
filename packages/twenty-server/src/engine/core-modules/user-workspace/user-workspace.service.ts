@@ -133,7 +133,6 @@ export class UserWorkspaceService {
   async updateInboxNotificationSettings({
     workspaceId,
     userWorkspaceId,
-    inboxNotificationLevel,
     isInboxNotificationPreviewEnabled,
   }: InboxNotificationSettings & {
     workspaceId: string;
@@ -141,7 +140,7 @@ export class UserWorkspaceService {
   }): Promise<UserWorkspaceEntity> {
     await this.userWorkspaceRepository.update(
       { id: userWorkspaceId, workspaceId },
-      { inboxNotificationLevel, isInboxNotificationPreviewEnabled },
+      { isInboxNotificationPreviewEnabled },
     );
 
     return this.userWorkspaceRepository.findOneOrFail({
@@ -213,7 +212,6 @@ export class UserWorkspaceService {
       select: {
         id: true,
         userId: true,
-        inboxNotificationLevel: true,
         isInboxNotificationPreviewEnabled: true,
         inboxAttentionPreferences: true,
       },
