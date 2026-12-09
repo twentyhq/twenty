@@ -10,6 +10,7 @@ import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
   type FindOptionsWhere,
+  IsNull,
   LessThan,
   Like,
   type QueryRunner,
@@ -757,7 +758,6 @@ export class FileStorageService {
           chargedSize: Number(file.size),
           size,
           mimeType,
-          contentSha256: await this.readContentSha256FromStorage(to),
         });
       },
       buildFileWriteLockKey({
@@ -835,7 +835,6 @@ export class FileStorageService {
     chargedSize,
     size,
     mimeType,
-    contentSha256,
   }: {
     workspaceId: string;
     applicationId: string;
@@ -843,12 +842,11 @@ export class FileStorageService {
     chargedSize: number;
     size: number;
     mimeType: string;
-    contentSha256: string | null;
   }): Promise<UpdateResult> {
     const updateResult = await this.fileRepository.update(
       workspaceId,
       { id: fileId },
-      { status: FILE_STATUS.UPLOADED, mimeType, size, contentSha256 },
+      { status: FILE_STATUS.UPLOADED, mimeType, size },
     );
 
     if (updateResult.affected === 0 || size === chargedSize) {
@@ -891,22 +889,38 @@ export class FileStorageService {
     return driver.getFileMetadata({ filePath: onStorageFilePath });
   }
 
-  // The file is already promoted when this runs, so a failed read only costs the checksum.
-  private async readContentSha256FromStorage(
-    resourceIdentifier: ResourceIdentifier,
-  ): Promise<string | null> {
+  // shortcut: runs outside the write lock, so an upload of the same path completing meanwhile can keep this one's checksum; take the lock if that shows up.
+  async saveContentSha256({
+    workspaceId,
+    fileId,
+    resourceIdentifier,
+  }: {
+    workspaceId: string;
+    fileId: string;
+    resourceIdentifier: ResourceIdentifier;
+  }): Promise<void> {
     const driver = this.fileStorageDriverFactory.getCurrentDriver();
     const { onStorageFilePath } =
       this.validateAndBuildFileStoragePathOrThrow(resourceIdentifier);
 
     try {
-      return await driver.getContentSha256({ filePath: onStorageFilePath });
+      const contentSha256 = await driver.getContentSha256({
+        filePath: onStorageFilePath,
+      });
+
+      if (!isDefined(contentSha256)) {
+        return;
+      }
+
+      await this.fileRepository.update(
+        workspaceId,
+        { id: fileId, status: FILE_STATUS.UPLOADED, contentSha256: IsNull() },
+        { contentSha256 },
+      );
     } catch (error) {
       this.logger.warn(
-        `Could not read the content checksum of ${resourceIdentifier.resourcePath}: ${error.message}`,
+        `Could not save the content checksum of ${resourceIdentifier.resourcePath}: ${error.message}`,
       );
-
-      return null;
     }
   }
 

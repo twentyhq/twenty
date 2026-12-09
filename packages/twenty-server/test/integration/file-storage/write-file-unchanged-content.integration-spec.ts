@@ -254,13 +254,21 @@ describe('Writing a file whose stored content is unchanged', () => {
 
     expect(affected).toBe(1);
 
-    return resourcePath;
+    return { pendingFile, storageLocation, resourcePath };
   };
 
-  it('promotes a direct upload with the checksum of its stored content', async () => {
-    const resourcePath = await promoteDirectUpload('bbbb');
+  it('saves the checksum of a promoted direct upload from storage', async () => {
+    const { pendingFile, storageLocation, resourcePath } =
+      await promoteDirectUpload('bbbb');
 
-    expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe('bbbb');
+    expect(await findRowContentSha256(resourcePath)).toBeNull();
+
+    await fileStorageService.saveContentSha256({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      fileId: pendingFile.id,
+      resourceIdentifier: { ...storageLocation, resourcePath },
+    });
+
     expect(await findRowContentSha256(resourcePath)).toBe(
       computeSha256('bbbb'),
     );
