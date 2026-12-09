@@ -1,9 +1,10 @@
 import { type useStore } from 'jotai';
-import { matchRoutes, type Path, type RouterState } from 'react-router-dom';
+import { type RouterState } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type PaneRoute } from '@/app/routing/split-view/types/PaneRoute';
+import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRoutes';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
-import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
@@ -16,10 +17,12 @@ import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 export const syncPanePageHistoryWithRouterState = ({
   store,
   routeObjects,
+  canDisplaySplitView,
   routerState: { location, historyAction },
 }: {
   store: ReturnType<typeof useStore>;
   routeObjects: WorkspaceRouteObject[];
+  canDisplaySplitView: boolean;
   routerState: Pick<RouterState, 'location' | 'historyAction'>;
 }) => {
   const panePageHistory = store.get(panePageHistoryState.atom);
@@ -48,6 +51,8 @@ export const syncPanePageHistoryWithRouterState = ({
     panePageHistoryEntry: {
       locationKey: location.key,
       pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
       panePageIds,
     },
   });
@@ -62,36 +67,42 @@ export const syncPanePageHistoryWithRouterState = ({
   }
 
   const { panePageIds: nextPanePageIds } = nextPanePageHistoryEntry;
-  const splitViewPaneLocations = parseSplitViewPaneLocationsFromPath(location);
+  const paneRoutes = resolvePaneRoutes({
+    routeObjects,
+    location,
+    canDisplaySplitView,
+  });
 
   const setPanePageRouteContextStoreValues = ({
     panePageId,
-    paneLocation,
+    paneRoute,
   }: {
     panePageId: string;
-    paneLocation: Path;
+    paneRoute: PaneRoute;
   }) =>
     setRouteContextStoreValues({
       store,
       contextStoreInstanceId: panePageId,
-      location: paneLocation,
-      routeParams: matchRoutes(routeObjects, paneLocation)?.at(-1)?.params,
+      location: paneRoute.location,
+      routePath: paneRoute.routePath,
+      routeParams: paneRoute.params,
     });
 
-  if (isDefined(splitViewPaneLocations) && isDefined(nextPanePageIds.second)) {
+  if (paneRoutes.type !== 'redirect') {
     setPanePageRouteContextStoreValues({
       panePageId: nextPanePageIds.first,
-      paneLocation: splitViewPaneLocations.firstPaneLocation,
+      paneRoute: paneRoutes.first,
     });
+  }
+
+  if (paneRoutes.type === 'split' && isDefined(nextPanePageIds.second)) {
     setPanePageRouteContextStoreValues({
       panePageId: nextPanePageIds.second,
-      paneLocation: splitViewPaneLocations.secondPaneLocation,
+      paneRoute: paneRoutes.second,
     });
-  } else {
-    setPanePageRouteContextStoreValues({
-      panePageId: nextPanePageIds.first,
-      paneLocation: location,
-    });
+  }
+
+  if (paneRoutes.type === 'single') {
     store.set(focusedPanePositionState.atom, 'first');
   }
 

@@ -53,12 +53,12 @@ export class UpdateViewFilterTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewFilterInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewFilter',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const filter = await this.viewFilterService.updateOne({
@@ -71,6 +71,7 @@ export class UpdateViewFilterTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {

@@ -5,8 +5,11 @@ import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentTyp
 export const useResetFocusStackToRecordIndex = () => {
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
-  const resetFocusStackToRecordIndex = () => {
+  const resetFocusStackToRecordIndex = ({
+    shouldKeepItemsAbovePage = false,
+  }: { shouldKeepItemsAbovePage?: boolean } = {}) => {
     resetFocusStackToFocusItem({
+      shouldKeepItemsAbovePage,
       focusStackItem: {
         focusId: PageFocusId.RecordIndex,
         componentInstance: {

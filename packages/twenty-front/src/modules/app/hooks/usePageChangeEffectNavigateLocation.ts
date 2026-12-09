@@ -11,7 +11,9 @@ import { useShouldOpenGettingStarted } from '@/getting-started/hooks/useShouldOp
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { getPaneRecordIndexObjectNamePlurals } from '@/pane-page/utils/getPaneRecordIndexObjectNamePlurals';
+import { getDisplayedPaneRoutes } from '@/app/routing/split-view/utils/getDisplayedPaneRoutes';
+import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRoutes';
+import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 import { useOnboardingStatus } from '@/onboarding/hooks/useOnboardingStatus';
 import { isOnboardingCheckoutPendingState } from '@/onboarding/states/isOnboardingCheckoutPendingState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -62,14 +64,12 @@ export const usePageChangeEffectNavigateLocation = () => {
 
   const routeObjects = useWorkspaceRouteObjects();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-  const isSomePaneOnRecordIndexPageOfUnknownObject = Object.values(
-    getPaneRecordIndexObjectNamePlurals({
-      routeObjects,
-      pathname: location.pathname,
-    }),
+  const canDisplaySplitView = useCanDisplaySplitView();
+  const isSomePaneOnRecordIndexPageOfUnknownObject = getDisplayedPaneRoutes(
+    resolvePaneRoutes({ routeObjects, location, canDisplaySplitView }),
   ).some(
-    (objectNamePlural) =>
-      isDefined(objectNamePlural) &&
+    ({ routePath, params: { objectNamePlural } }) =>
+      routePath === AppPath.RecordIndexPage &&
       !objectMetadataItems?.some(
         (objectMetadataItem) =>
           objectMetadataItem.namePlural === objectNamePlural,

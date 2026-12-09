@@ -30,6 +30,10 @@ export const listMostRecentUnipileChats = async ({
       chatById.set(chat.id, chat);
     }
 
+    console.log(
+      `[whatsapp] Unipile chats page: ${page.items.length} chats (${chatById.size} of ${limit} wanted, ${page.totalCount ?? '-'} in total), ${isNonEmptyString(page.nextCursor) ? 'next cursor given' : 'no next cursor'}`,
+    );
+
     if (
       page.items.length === 0 ||
       !isNonEmptyString(page.nextCursor) ||

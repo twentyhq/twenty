@@ -15,6 +15,8 @@ import {
 import { ApiPath, ViewSortDirection } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { paginateMetadataRestItems } from 'src/engine/api/rest/metadata/utils/paginate-metadata-rest-items.util';
 import { type AuthenticatedRequest } from 'src/engine/api/rest/types/authenticated-request.type';
@@ -78,10 +80,12 @@ export class ViewSortController {
   async create(
     @Body() input: CreateViewSortInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewSortDTO> {
     return await this.viewSortService.createOne({
       createViewSortInput: input,
       workspaceId,
+      authContext,
     });
   }
 
@@ -91,10 +95,12 @@ export class ViewSortController {
     @Param('id') id: string,
     @Body() input: { direction?: ViewSortDirection },
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewSortDTO> {
     return await this.viewSortService.updateOne({
       updateViewSortInput: { id, update: input },
       workspaceId,
+      authContext,
     });
   }
 
@@ -103,10 +109,12 @@ export class ViewSortController {
   async delete(
     @Param('id') id: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<{ success: boolean }> {
     const deletedViewSort = await this.viewSortService.deleteOne({
       deleteViewSortInput: { id },
       workspaceId,
+      authContext,
     });
 
     return { success: isDefined(deletedViewSort) };
