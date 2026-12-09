@@ -79,7 +79,6 @@ export const useAddRecordGroup = () => {
     }
 
     setRecordGroupsFromViewGroups({
-      viewId: currentViewId,
       mainGroupByFieldMetadataId: view.mainGroupByFieldMetadataId,
       viewGroups: [...view.viewGroups, newViewGroup],
       objectMetadataItem,
