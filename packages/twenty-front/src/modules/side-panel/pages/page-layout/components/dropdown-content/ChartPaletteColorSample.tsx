@@ -34,7 +34,7 @@ export const ChartPaletteColorSample = () => (
       d="M7 7Q3.04 8.77 0.34 4.84A7 7 0 0 1 7 0Q4.1 3.77 7 7Z"
       fill={themeCssVariables.tag.background.amber}
     />
-    <g fill="none">
+    <g fill="none" strokeWidth={1}>
       <path
         d="M7 0.5A6.5 6.5 0 0 1 13.18 4.99"
         stroke={themeCssVariables.tag.text.red}
