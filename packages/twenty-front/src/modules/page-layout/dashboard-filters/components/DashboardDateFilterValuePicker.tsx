@@ -14,17 +14,18 @@ import {
 } from 'twenty-shared/utils';
 import {
   type PageLayoutFilter,
+  type PageLayoutFilterDefaultValue,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 
 type DashboardDateFilterValuePickerProps = {
-  dateFilter: Pick<PageLayoutFilter, 'id' | 'bindings' | 'defaultValue'>;
-  operand: ViewFilterOperand;
+  dateFilter: Pick<PageLayoutFilter, 'id' | 'bindings'>;
+  filterValue: PageLayoutFilterDefaultValue;
 };
 
 export const DashboardDateFilterValuePicker = ({
   dateFilter,
-  operand,
+  filterValue,
 }: DashboardDateFilterValuePickerProps) => {
   const { userTimezone } = useUserTimezone();
   const fieldMetadataItemByIdMap = useAtomStateValue(
@@ -32,7 +33,7 @@ export const DashboardDateFilterValuePicker = ({
   );
   const { setDashboardDateFilterValue } = useSetDashboardDateFilterValue();
 
-  const value = dateFilter.defaultValue?.value;
+  const { operand, value } = filterValue;
   const instanceId = `dashboard-date-filter-${dateFilter.id}-value`;
 
   const handleValueChange = (newValue: string) => {
@@ -62,8 +63,8 @@ export const DashboardDateFilterValuePicker = ({
 
   if (
     shouldDashboardDateFilterUseTime({
-      operand,
-      dateFilter,
+      filterValue,
+      bindings: dateFilter.bindings,
       fieldMetadataItemByIdMap,
     })
   ) {

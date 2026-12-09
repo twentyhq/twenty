@@ -11,17 +11,17 @@ import { isDefined } from 'twenty-shared/utils';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import {
   type PageLayoutFilter,
-  type ViewFilterOperand,
+  type PageLayoutFilterDefaultValue,
 } from '~/generated-metadata/graphql';
 
 type DashboardDateFilterOperandSelectProps = {
-  dateFilter: Pick<PageLayoutFilter, 'id' | 'defaultValue'>;
-  operand: ViewFilterOperand;
+  dateFilter: Pick<PageLayoutFilter, 'id'>;
+  filterValue: PageLayoutFilterDefaultValue;
 };
 
 export const DashboardDateFilterOperandSelect = ({
   dateFilter,
-  operand,
+  filterValue,
 }: DashboardDateFilterOperandSelectProps) => {
   const { t } = useLingui();
   const { userTimezone, isSystemTimezone } = useUserTimezone();
@@ -40,7 +40,7 @@ export const DashboardDateFilterOperandSelect = ({
   );
 
   const selectedOption =
-    options.find(({ value }) => value === operand) ?? options[0];
+    options.find(({ value }) => value === filterValue.operand) ?? options[0];
 
   const handleOperandChange = ({ value }: SelectOption) => {
     const newOperand = DASHBOARD_DATE_FILTER_OPERANDS.find(
@@ -55,7 +55,7 @@ export const DashboardDateFilterOperandSelect = ({
       filterId: dateFilter.id,
       value: getDashboardDateFilterValueForOperand({
         operand: newOperand,
-        value: dateFilter.defaultValue?.value ?? '',
+        value: filterValue.value,
         timeZone: userTimezone,
       }),
     });

@@ -10,6 +10,7 @@ import { isRecordFilterOperandExpectingValue } from 'twenty-shared/utils';
 import { IconX } from 'twenty-ui/icon';
 import {
   type PageLayoutFilter,
+  type PageLayoutFilterDefaultValue,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 
@@ -25,7 +26,10 @@ export const DashboardDateFilterDropdownContent = ({
 }: DashboardDateFilterDropdownContentProps) => {
   const { closeDropdown } = useCloseDropdown();
 
-  const operand = dateFilter.defaultValue?.operand ?? ViewFilterOperand.IS;
+  const filterValue: PageLayoutFilterDefaultValue = dateFilter.defaultValue ?? {
+    operand: ViewFilterOperand.IS,
+    value: '',
+  };
 
   return (
     <LegacyDropdownContent widthInPixels={DATE_PICKER_DROPDOWN_CONTENT_WIDTH}>
@@ -41,14 +45,14 @@ export const DashboardDateFilterDropdownContent = ({
       </DropdownMenuHeader>
       <DashboardDateFilterOperandSelect
         dateFilter={dateFilter}
-        operand={operand}
+        filterValue={filterValue}
       />
-      {isRecordFilterOperandExpectingValue(operand) && (
+      {isRecordFilterOperandExpectingValue(filterValue.operand) && (
         <>
           <DropdownMenuSeparator />
           <DashboardDateFilterValuePicker
             dateFilter={dateFilter}
-            operand={operand}
+            filterValue={filterValue}
           />
         </>
       )}
