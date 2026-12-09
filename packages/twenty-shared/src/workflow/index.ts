@@ -171,7 +171,6 @@ export type {
 } from './types/WorkflowRunStepLog';
 export type { WorkflowStepWait } from './types/WorkflowStepWait';
 export { canObjectBeManagedByAutomation } from './utils/canObjectBeManagedByAutomation';
-export { compareInputSchemaPropertyEntriesByPosition } from './utils/compareInputSchemaPropertyEntriesByPosition';
 export { extractRawVariableNamePart } from './utils/extractRawVariableNameParts';
 export { getDefaultMcpToolInputFromJsonSchema } from './utils/getDefaultMcpToolInputFromJsonSchema';
 export { getFunctionInputFromInputSchema } from './utils/getFunctionInputFromInputSchema';

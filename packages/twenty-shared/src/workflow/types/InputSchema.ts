@@ -18,8 +18,6 @@ export type InputSchemaProperty = {
   label?: string;
   objectUniversalIdentifier?: string;
   optionsLogicFunctionUniversalIdentifier?: string;
-  // Set by the server from the declaration order, which jsonb storage loses
-  position?: number;
 };
 
 type Properties = {

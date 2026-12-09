@@ -108,21 +108,4 @@ describe('getDefaultFunctionInputFromInputSchema', () => {
       { company: null, people: [] },
     ]);
   });
-
-  it('should order properties by position, unpositioned ones last', () => {
-    const inputSchema: InputSchema = [
-      {
-        type: 'object',
-        properties: {
-          body: { type: 'string', position: 1 },
-          extra: { type: 'string' },
-          from: { type: 'string', position: 0 },
-        },
-      },
-    ];
-
-    expect(
-      Object.keys(getFunctionInputFromInputSchema(inputSchema)[0]),
-    ).toEqual(['from', 'body', 'extra']);
-  });
 });

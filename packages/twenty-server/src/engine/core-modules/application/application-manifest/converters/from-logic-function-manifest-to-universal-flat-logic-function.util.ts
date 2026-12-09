@@ -15,7 +15,6 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { toStoredDatabaseEventTriggerSettingsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util';
-import { withInputSchemaPropertyPositions } from 'src/engine/core-modules/application/application-manifest/utils/with-input-schema-property-positions.util';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
 
 const resolveExecutionMode = ({
@@ -77,23 +76,6 @@ const toStoredEventTriggerSettings = (
   };
 };
 
-const toStoredWorkflowActionTriggerSettings = (
-  workflowActionTriggerSettings: LogicFunctionManifest['workflowActionTriggerSettings'],
-): UniversalFlatLogicFunction['workflowActionTriggerSettings'] => {
-  if (!isDefined(workflowActionTriggerSettings)) {
-    return null;
-  }
-
-  const { inputSchema } = workflowActionTriggerSettings;
-
-  return {
-    ...workflowActionTriggerSettings,
-    ...(isDefined(inputSchema)
-      ? { inputSchema: withInputSchemaPropertyPositions(inputSchema) }
-      : {}),
-  };
-};
-
 export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
   logicFunctionManifest,
   applicationUniversalIdentifier,
@@ -146,9 +128,8 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     serverRouteTriggerSettings:
       logicFunctionManifest.serverRouteTriggerSettings ?? null,
     toolTriggerSettings: logicFunctionManifest.toolTriggerSettings ?? null,
-    workflowActionTriggerSettings: toStoredWorkflowActionTriggerSettings(
-      logicFunctionManifest.workflowActionTriggerSettings,
-    ),
+    workflowActionTriggerSettings:
+      logicFunctionManifest.workflowActionTriggerSettings ?? null,
     isBuildUpToDate: true,
     executionMode: resolveExecutionMode({
       logicFunctionManifest,
