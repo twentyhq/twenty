@@ -167,6 +167,17 @@ describe('upsertViewWidget on a view owned by an installed app', () => {
     });
   });
 
+  it('rejects a workspace override switching the view to Kanban without a grouping field', async () => {
+    const { errors } = await upsertViewWidget({
+      expectToFail: true,
+      input: { widgetId, view: { type: ViewType.KANBAN_WIDGET } },
+    });
+
+    expect(JSON.stringify(errors)).toContain(
+      'Kanban view must have a main group by field',
+    );
+  });
+
   it('deletes the app-owned sorts, filters and filter groups left out of the input', async () => {
     expect(await countViewChildren(viewId)).toEqual({
       sorts: 1,
