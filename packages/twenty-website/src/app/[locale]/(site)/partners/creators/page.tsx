@@ -22,6 +22,7 @@ import {
   CreatorApplyButton,
   CreatorAudiences,
   CreatorReferralScene,
+  CreatorWalkthrough,
   ProgramHero,
 } from '@/sections/partner-programs';
 import { Button, Signoff } from '@/ui';
@@ -72,12 +73,12 @@ export default async function CreatorProgramPage({
           body={msg`Create content or run a community. Earn 20% on every team you bring to Twenty, every month for a year.`}
           heading={msg`Become a\n*Twenty creator*`}
           scheme="muted"
-          underMenu
         />
         <CreatorAudiences />
         <StepperWithVisuals
           anchorId={HOW_IT_WORKS_ANCHOR_ID}
           steps={CREATOR_STEPPER_STEPS}
+          Visual={CreatorWalkthrough}
         />
         <Signoff
           body={i18n._(

@@ -122,16 +122,15 @@ const SubmitTarget = styled.span`
 `;
 
 type CreatorWalkthroughProps = {
-  active: boolean;
   progress?: number;
   stepOffset?: number;
 };
 
-function Scene({ active, progress, stepOffset = 0 }: CreatorWalkthroughProps) {
+function Scene({ progress, stepOffset = 0 }: CreatorWalkthroughProps) {
   const { i18n } = useLingui();
   const reduced = usePrefersReducedMotion();
   const autoplay = useStepAutoplayTime(
-    active && !isDefined(progress) && !reduced,
+    !isDefined(progress) && !reduced,
     STEP_MS,
   );
   const swipeStart = stepOffset === 0 ? 0 : stepOffset - 1 + SWIPE_END;
@@ -148,7 +147,7 @@ function Scene({ active, progress, stepOffset = 0 }: CreatorWalkthroughProps) {
   return (
     <Frame
       aria-hidden
-      data-active={active ? '' : undefined}
+      data-active=""
       data-scrub=""
       style={cssVariableStyle({
         '--form-opacity': 1 - revealBetween(open, 0, 0.4),
@@ -177,10 +176,7 @@ function Scene({ active, progress, stepOffset = 0 }: CreatorWalkthroughProps) {
         <CreatorPayoutStepVisual position={position} />
       </Surface>
       <SubmitTarget>
-        <StepClickCursor
-          active={active && !reduced}
-          clickAtMs={0.68 * STEP_MS}
-        />
+        <StepClickCursor active={!reduced} clickAtMs={0.68 * STEP_MS} />
       </SubmitTarget>
     </Frame>
   );
