@@ -512,7 +512,7 @@ export class AgentChatSharingService {
           { lastActivityAt: claimedAt },
         );
 
-        const { identifiers: insertedParticipants } = await transactionScope
+        await transactionScope
           .getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
             'inboxThreadParticipant',
             { shouldSkipEventEmission: true },
@@ -530,7 +530,7 @@ export class AgentChatSharingService {
         await this.threadAccessService.recomputeThreadsAccess({
           workspaceId,
           threadIds: [threadId],
-          participantIds: insertedParticipants.map(({ id }) => id),
+          participantIds: [],
           transactionScope,
         });
 
@@ -581,26 +581,21 @@ export class AgentChatSharingService {
       return [];
     }
 
-    const { identifiers: insertedParticipants } =
-      await participantRepository.insert(
-        setUpThreadIds.map((threadId) => ({
-          threadId,
-          workspaceMemberId,
-          lastReadAt: setUpAt,
-          archivedAt: isArchived ? setUpAt : null,
-          isSubscribed,
-        })),
-        { onConflictDoNothing: true },
-      );
-
-    const insertedParticipantIds: string[] = insertedParticipants.map(
-      ({ id }) => id,
+    await participantRepository.insert(
+      setUpThreadIds.map((threadId) => ({
+        threadId,
+        workspaceMemberId,
+        lastReadAt: setUpAt,
+        archivedAt: isArchived ? setUpAt : null,
+        isSubscribed,
+      })),
+      { onConflictDoNothing: true },
     );
 
     await this.threadAccessService.recomputeThreadsAccess({
       workspaceId,
       threadIds: setUpThreadIds,
-      participantIds: insertedParticipantIds,
+      participantIds: [],
       transactionScope,
     });
 
