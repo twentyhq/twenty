@@ -438,7 +438,7 @@ describe.each([
         .properties?.connectedAccountId,
     ).toEqual({
       type: 'string',
-      label: 'Send from (manual runs only)',
+      label: 'Send from',
       optionsLogicFunctionUniversalIdentifier:
         LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
     });
@@ -452,7 +452,7 @@ describe('LinkedIn message recipient dropdown configuration', () => {
         .properties?.recipientProfileUrl,
     ).toEqual({
       type: 'string',
-      label: 'Recipient LinkedIn profile',
+      label: 'Recipient',
       optionsLogicFunctionUniversalIdentifier:
         LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER,
     });
@@ -484,10 +484,14 @@ describe('LinkedIn message recipient dropdown configuration', () => {
     ).toEqual(['connectedAccountId', 'recipientProfileUrl', 'note']);
   });
 
-  it('keeps the connection request recipient a free text input', () => {
+  it('keeps the connection request recipient a free text input with an example', () => {
     expect(
       connectionRequestAction.config.workflowActionTriggerSettings
         ?.inputSchema?.[0].properties?.recipientProfileUrl,
-    ).toEqual({ type: 'string', label: 'Recipient LinkedIn profile' });
+    ).toEqual({
+      type: 'string',
+      label: 'Recipient',
+      placeholder: 'e.g. john-ternus',
+    });
   });
 });
