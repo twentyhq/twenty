@@ -8,6 +8,8 @@ import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRout
 import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRoutes';
 import { Pane } from '@/pane-page/components/Pane';
 import { SplitViewListPaneResizeHandle } from '@/pane-page/components/SplitViewListPaneResizeHandle';
+import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
+import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 
 const StyledPanes = styled.div`
@@ -15,6 +17,14 @@ const StyledPanes = styled.div`
   flex: 1 1 0;
   min-height: 0;
   min-width: 0;
+
+  &[data-has-list-pane-width='true'] > :first-child {
+    flex: 0 0
+      var(
+        ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
+        ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
+      );
+  }
 
   @media print {
     display: block;
@@ -41,31 +51,24 @@ export const Panes = () => {
     return <Navigate to={paneRoutes.to} replace />;
   }
 
-  if (paneRoutes.type === 'single') {
-    return (
-      <StyledPanes ref={panesRef}>
-        <Pane
-          id={firstPaneId}
-          panePosition="first"
-          location={paneRoutes.first.location}
-        />
-      </StyledPanes>
-    );
-  }
+  const secondPaneRoute =
+    paneRoutes.type === 'split' ? paneRoutes.second : undefined;
 
   const listBesideRecordObjectNamePlural =
     paneRoutes.first.routePath === AppPath.RecordIndexPage &&
-    paneRoutes.second.routePath === AppPath.RecordShowPage
+    secondPaneRoute?.routePath === AppPath.RecordShowPage
       ? paneRoutes.first.params.objectNamePlural
       : undefined;
 
   return (
-    <StyledPanes ref={panesRef}>
+    <StyledPanes
+      ref={panesRef}
+      data-has-list-pane-width={isDefined(listBesideRecordObjectNamePlural)}
+    >
       <Pane
         id={firstPaneId}
         panePosition="first"
         location={paneRoutes.first.location}
-        hasListPaneWidth={isDefined(listBesideRecordObjectNamePlural)}
       />
       {isDefined(listBesideRecordObjectNamePlural) && (
         <SplitViewListPaneResizeHandle
@@ -74,7 +77,9 @@ export const Panes = () => {
           listPaneId={firstPaneId}
         />
       )}
-      <Pane panePosition="second" location={paneRoutes.second.location} />
+      {isDefined(secondPaneRoute) && (
+        <Pane panePosition="second" location={secondPaneRoute.location} />
+      )}
     </StyledPanes>
   );
 };

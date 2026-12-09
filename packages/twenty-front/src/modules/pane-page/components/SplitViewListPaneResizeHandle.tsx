@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { type RefObject, useCallback, useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 import { ResizeHandle } from 'twenty-ui/primitives/layout';
 
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
@@ -34,29 +33,25 @@ export const SplitViewListPaneResizeHandle = ({
   const [liveListPaneWidth, setLiveListPaneWidth] = useState<number | null>(
     null,
   );
-  const [panesWidth, setPanesWidth] = useState<number | null>(null);
+  const [maxListPaneWidth, setMaxListPaneWidth] = useState(
+    SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.max,
+  );
   const setIsResizablePanelDragging = useSetAtomState(
     isResizablePanelDraggingState,
   );
 
-  const maxListPaneWidth = isDefined(panesWidth)
-    ? getSplitViewListPaneMaxWidth(panesWidth)
-    : SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.max;
-  const displayedListPaneWidth = Math.min(
-    liveListPaneWidth ?? listPaneWidth,
-    maxListPaneWidth,
-  );
-
   const handlePanesDimensionChange = useCallback(
     ({ width }: { width: number }) => {
-      setPanesWidth(width);
+      const nextMaxListPaneWidth = getSplitViewListPaneMaxWidth(width);
+
+      setMaxListPaneWidth(nextMaxListPaneWidth);
       setSplitViewListPaneWidthCssVariable({
         panesElement: panesRef.current,
         listPaneWidth: Math.min(
           store.get(
             splitViewListPaneWidthFamilyState.atomFamily(objectNamePlural),
           ),
-          getSplitViewListPaneMaxWidth(width),
+          nextMaxListPaneWidth,
         ),
       });
     },
@@ -96,7 +91,7 @@ export const SplitViewListPaneResizeHandle = ({
         placement="gap"
         min={SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.min}
         max={maxListPaneWidth}
-        value={displayedListPaneWidth}
+        value={liveListPaneWidth ?? listPaneWidth}
         onValueChange={handleValueChange}
         onValueCommitted={handleWidthCommitted}
         onResizeStart={handleResizeStart}

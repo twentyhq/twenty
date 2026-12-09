@@ -50,6 +50,9 @@ const SplitViewListPaneResizeHandleStory = ({
   );
 };
 
+const getResizeHandle = (canvasElement: HTMLElement) =>
+  within(canvasElement).getByRole('separator', { name: 'Resize list' });
+
 const expectListPaneWidth = (canvasElement: HTMLElement, width: string) =>
   waitFor(() =>
     expect(within(canvasElement).getByText('List')).toHaveStyle({ width }),
@@ -73,9 +76,7 @@ type Story = StoryObj<typeof SplitViewListPaneResizeHandleStory>;
 
 export const ResizesWithKeyboard: Story = {
   play: async ({ canvasElement }) => {
-    const resizeHandle = within(canvasElement).getByRole('separator', {
-      name: 'Resize list',
-    });
+    const resizeHandle = getResizeHandle(canvasElement);
 
     await expectListPaneWidth(canvasElement, '400px');
 
@@ -98,9 +99,7 @@ export const ResizesWithKeyboard: Story = {
 export const LeavesRoomForTheRecord: Story = {
   args: { panesWidth: 700 },
   play: async ({ canvasElement }) => {
-    const resizeHandle = within(canvasElement).getByRole('separator', {
-      name: 'Resize list',
-    });
+    const resizeHandle = getResizeHandle(canvasElement);
 
     await waitFor(() =>
       expect(resizeHandle).toHaveAttribute('aria-valuemax', '380'),
@@ -122,9 +121,7 @@ export const ResizesRightToLeft: Story = {
     ),
   ],
   play: async ({ canvasElement }) => {
-    const resizeHandle = within(canvasElement).getByRole('separator', {
-      name: 'Resize list',
-    });
+    const resizeHandle = getResizeHandle(canvasElement);
 
     await userEvent.tab();
     await expect(resizeHandle).toHaveFocus();
