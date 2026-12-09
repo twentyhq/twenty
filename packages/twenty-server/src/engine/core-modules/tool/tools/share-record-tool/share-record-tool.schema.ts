@@ -15,7 +15,7 @@ export const ShareRecordToolInputZodSchema = z
       .uuid()
       .nullish()
       .describe(
-        'The id of the workspace member to share the record with. Find it with find_records on objectName workspaceMember. Set either workspaceMemberId or roleId, not both.',
+        'The id of the workspace member to share the record with. Find it with find_records on objectName workspaceMember, or find_many_workspace_members where per-object tools are listed. Set either workspaceMemberId or roleId, not both.',
       ),
     roleId: z
       .string()

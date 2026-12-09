@@ -602,6 +602,7 @@ describe('MCP tool catalog (integration)', () => {
           texts: [
             initializeResponse.body.result.instructions,
             ...tools.map((tool) => tool.description ?? ''),
+            ...tools.map((tool) => JSON.stringify(tool.inputSchema)),
           ],
           listedToolNames: tools.map((tool) => tool.name),
         }),
