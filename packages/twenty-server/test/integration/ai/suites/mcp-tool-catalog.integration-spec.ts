@@ -348,7 +348,7 @@ describe('MCP tool catalog (integration)', () => {
       }
     });
 
-    it('should flag the tools that overwrite or delete as destructive', async () => {
+    it('should flag the tools that overwrite, delete or send as destructive', async () => {
       const destructiveHintByToolName = Object.fromEntries(
         (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
           (tool) => [tool.name, tool.annotations?.destructiveHint],
@@ -369,8 +369,25 @@ describe('MCP tool catalog (integration)', () => {
         delete_workflow: true,
         create_draft_from_workflow_version: true,
         save_campaign: true,
-        send_email: false,
+        send_email: true,
+        send_campaign_test: true,
         get_views: false,
+      });
+    });
+
+    it('should flag only the tools that reach outside the workspace as open world', async () => {
+      const openWorldHintByToolName = Object.fromEntries(
+        (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
+          (tool) => [tool.name, tool.annotations?.openWorldHint],
+        ),
+      );
+
+      expect(openWorldHintByToolName).toMatchObject({
+        send_email: true,
+        find_records: false,
+        create_records: false,
+        delete_records: false,
+        create_object_metadata: false,
       });
     });
 
@@ -615,12 +632,12 @@ describe('MCP tool catalog (integration)', () => {
       });
       expect(annotationsByToolName.create_one_person).toMatchObject({
         readOnlyHint: false,
-        openWorldHint: true,
+        openWorldHint: false,
         destructiveHint: false,
       });
       expect(annotationsByToolName.update_one_person).toMatchObject({
         readOnlyHint: false,
-        openWorldHint: true,
+        openWorldHint: false,
         destructiveHint: true,
       });
     });
