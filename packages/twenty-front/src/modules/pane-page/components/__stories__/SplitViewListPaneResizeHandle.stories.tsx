@@ -52,7 +52,13 @@ const SplitViewListPaneResizeHandleStory = ({
 const getResizeHandle = (canvasElement: HTMLElement) =>
   within(canvasElement).getByRole('separator', { name: 'Resize list' });
 
-const expectListPaneWidth = (canvasElement: HTMLElement, width: string) =>
+const expectListPaneWidth = ({
+  canvasElement,
+  width,
+}: {
+  canvasElement: HTMLElement;
+  width: string;
+}) =>
   waitFor(() =>
     expect(within(canvasElement).getByText('List')).toHaveStyle({ width }),
   );
@@ -77,20 +83,20 @@ export const ResizesWithKeyboard: Story = {
   play: async ({ canvasElement }) => {
     const resizeHandle = getResizeHandle(canvasElement);
 
-    await expectListPaneWidth(canvasElement, '400px');
+    await expectListPaneWidth({ canvasElement, width: '400px' });
 
     await userEvent.tab();
     await expect(resizeHandle).toHaveFocus();
 
     await userEvent.keyboard('{ArrowRight}');
     await expect(resizeHandle).toHaveAttribute('aria-valuenow', '410');
-    await expectListPaneWidth(canvasElement, '410px');
+    await expectListPaneWidth({ canvasElement, width: '410px' });
 
     await userEvent.keyboard('{End}');
-    await expectListPaneWidth(canvasElement, '600px');
+    await expectListPaneWidth({ canvasElement, width: '600px' });
 
     await userEvent.keyboard('{Home}');
-    await expectListPaneWidth(canvasElement, '320px');
+    await expectListPaneWidth({ canvasElement, width: '320px' });
     await expect(jotaiStore.get(companiesListPaneWidthAtom)).toBe(320);
   },
 };
@@ -104,7 +110,7 @@ export const LeavesRoomForTheRecord: Story = {
       expect(resizeHandle).toHaveAttribute('aria-valuemax', '380'),
     );
     await expect(resizeHandle).toHaveAttribute('aria-valuenow', '380');
-    await expectListPaneWidth(canvasElement, '380px');
+    await expectListPaneWidth({ canvasElement, width: '380px' });
     await expect(jotaiStore.get(companiesListPaneWidthAtom)).toBe(400);
   },
 };
@@ -127,6 +133,6 @@ export const ResizesRightToLeft: Story = {
 
     await userEvent.keyboard('{ArrowLeft}');
     await expect(resizeHandle).toHaveAttribute('aria-valuenow', '410');
-    await expectListPaneWidth(canvasElement, '410px');
+    await expectListPaneWidth({ canvasElement, width: '410px' });
   },
 };
