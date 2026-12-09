@@ -287,12 +287,16 @@ export class AgentChatThreadService {
     args: AgentChatThreadAccessArgs;
     threadBefore: AgentChatThreadWorkspaceEntity | null;
   }): Promise<AgentChatThreadWorkspaceEntity> {
-    const thread = await this.sharingService.restoreThreadWithAccess(args);
+    const thread = await this.sharingService.restoreThreadWithAccess({
+      ...args,
+      threadBefore,
+    });
 
     if (isDefined(threadBefore)) {
       await this.threadRecordEventService.emitThreadUpdated({
         workspaceId: args.workspaceId,
         threadBefore,
+        threadAfter: thread,
         action: DatabaseEventAction.RESTORED,
       });
     }
