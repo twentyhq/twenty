@@ -1,4 +1,5 @@
 import { type WorkflowManifest } from 'twenty-shared/application';
+import { StepLogicalOperator, ViewFilterOperand } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
@@ -361,6 +362,47 @@ describe('reconstructWorkflowsManifest', () => {
           'app event trigger on an event this application does not declare',
       },
     ]);
+  });
+
+  it('keeps the filter of an app event trigger', () => {
+    const manifest = appEventWorkflow('d1000000-0000-4000-8000-000000000000');
+    const filteredManifest: WorkflowManifest = {
+      ...manifest,
+      version: {
+        ...manifest.version,
+        trigger: {
+          universalIdentifier: TRIGGER_UID,
+          type: 'APP_EVENT',
+          settings: {
+            eventUniversalIdentifier: APP_EVENT_UID,
+            filter: {
+              stepFilterGroups: [
+                {
+                  id: 'filter-group-id',
+                  logicalOperator: StepLogicalOperator.AND,
+                },
+              ],
+              stepFilters: [
+                {
+                  id: 'filter-id',
+                  type: 'string',
+                  stepOutputKey: '{{trigger.properties.text}}',
+                  operand: ViewFilterOperand.IS,
+                  value: 'Hello',
+                  stepFilterGroupId: 'filter-group-id',
+                },
+              ],
+            },
+          },
+          nextStepIds: [STEP_UID],
+        },
+      },
+    };
+
+    expect(
+      reconstruct({ synced: [syncWorkflow({ manifest: filteredManifest })] })
+        .workflows,
+    ).toEqual([filteredManifest]);
   });
 
   it('reports system and unsupported workflows', () => {

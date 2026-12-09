@@ -122,6 +122,10 @@ const restartHistoryImportAfterInitialSync = async ({
     };
   }
 
+  console.log(
+    `[whatsapp] initial sync of connection ${connectedAccountId} completed at ${completedAt}: restarting the history import (run ${historyImport?.runId ?? '-'} is ${historyImport?.status ?? 'missing'}, listed at ${historyImport?.listingStartedAt ?? '-'})`,
+  );
+
   await restartWhatsappHistoryImport({
     connectedAccountId,
     settings: await getWhatsappSettings(connectedAccountId),
