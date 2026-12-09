@@ -14,7 +14,24 @@ describe('getPaneNavigationDestination', () => {
         to: '/object/person/jane',
         sourcePanePosition: 'second',
       }),
-    ).toBe('/object/company/acme/split/object/person/jane?tab=notes');
+    ).toEqual({
+      to: '/object/company/acme/split/object/person/jane?tab=notes',
+      destinationPanePosition: 'second',
+    });
+  });
+
+  it('keeps a navigation that stays in its pane beside the other page', () => {
+    expect(
+      getPaneNavigationDestination({
+        currentLocation: SPLIT_VIEW_LOCATION,
+        to: '/object/company/globex',
+        sourcePanePosition: 'second',
+        shouldStayInPane: true,
+      }),
+    ).toEqual({
+      to: '/objects/companies/split/object/company/globex?viewId=customers',
+      destinationPanePosition: 'second',
+    });
   });
 
   it.each([
@@ -35,7 +52,7 @@ describe('getPaneNavigationDestination', () => {
           to: '/settings/profile',
           sourcePanePosition: 'first',
         }),
-      ).toBe('/settings/profile');
+      ).toEqual({ to: '/settings/profile', destinationPanePosition: 'first' });
     },
   );
 });

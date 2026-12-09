@@ -4,7 +4,7 @@ import { type SplitViewPaneLocations } from '@/app/routing/split-view/types/Spli
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
-export const getSplitViewPathAfterPaneNavigation = ({
+export const getSplitViewPaneNavigationDestination = ({
   sourcePanePosition,
   paneLocations: { firstPaneLocation, secondPaneLocation },
   destinationLocation,
@@ -14,7 +14,7 @@ export const getSplitViewPathAfterPaneNavigation = ({
   paneLocations: SplitViewPaneLocations;
   destinationLocation: Path;
   shouldStayInPane?: boolean;
-}) => {
+}): { splitViewPath: string | null; destinationPanePosition: PanePosition } => {
   const sourceLocation =
     sourcePanePosition === 'first' ? firstPaneLocation : secondPaneLocation;
   const isDestinationInSourcePane =
@@ -22,10 +22,13 @@ export const getSplitViewPathAfterPaneNavigation = ({
     destinationLocation.pathname === sourceLocation.pathname;
 
   if (isDestinationInSourcePane && sourcePanePosition === 'first') {
-    return buildSplitViewPathFromPaneLocations({
-      firstPaneLocation: destinationLocation,
-      secondPaneLocation,
-    });
+    return {
+      splitViewPath: buildSplitViewPathFromPaneLocations({
+        firstPaneLocation: destinationLocation,
+        secondPaneLocation,
+      }),
+      destinationPanePosition: 'first',
+    };
   }
 
   const isSecondPanePageMovedToFirst =
@@ -33,10 +36,13 @@ export const getSplitViewPathAfterPaneNavigation = ({
     sourcePanePosition === 'second' &&
     firstPaneLocation.type === 'list';
 
-  return buildSplitViewPathFromPaneLocations({
-    firstPaneLocation: isSecondPanePageMovedToFirst
-      ? secondPaneLocation
-      : firstPaneLocation,
-    secondPaneLocation: destinationLocation,
-  });
+  return {
+    splitViewPath: buildSplitViewPathFromPaneLocations({
+      firstPaneLocation: isSecondPanePageMovedToFirst
+        ? secondPaneLocation
+        : firstPaneLocation,
+      secondPaneLocation: destinationLocation,
+    }),
+    destinationPanePosition: 'second',
+  };
 };
