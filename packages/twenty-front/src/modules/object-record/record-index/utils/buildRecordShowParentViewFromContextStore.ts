@@ -3,11 +3,10 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { type ContextStoreRecordShowParentView } from '@/context-store/types/ContextStoreRecordShowParentView';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
-import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
+import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 
 export const buildRecordShowParentViewFromContextStore = ({
   store,
@@ -41,15 +40,11 @@ export const buildRecordShowParentViewFromContextStore = ({
 
   return buildRecordShowParentView({
     store,
-    recordIndexId: getPanePageRecordIndexId({
-      objectNamePlural: objectMetadataItem.namePlural,
-      viewId: currentViewId,
-      panePageId: store.get(
-        contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
-          contextStoreInstanceId,
-        ),
-      ),
-    }),
+    recordIndexId: store.get(
+      recordIndexIdFromContextStoreComponentSelector.selectorFamily({
+        instanceId: contextStoreInstanceId,
+      }),
+    ),
     objectMetadataItem,
     currentViewId,
   });
