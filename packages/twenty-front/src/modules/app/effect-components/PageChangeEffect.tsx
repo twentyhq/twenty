@@ -131,7 +131,7 @@ export const PageChangeEffect = () => {
       }
 
       setPreviousLocation(location.pathname);
-      executeTasksOnAnyLocationChange();
+      executeTasksOnAnyLocationChange(location);
       store.set(isLogConsoleFullScreenState.atom, false);
     }
   }, [
