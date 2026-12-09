@@ -13,6 +13,16 @@ const properties: Record<string, InputSchemaProperty> = {
       attachments: { type: FieldMetadataType.FILES },
     },
   },
+  messages: {
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        text: { type: 'string' },
+        attachments: { type: FieldMetadataType.FILES },
+      },
+    },
+  },
 };
 
 describe('mapFilesInputs', () => {
@@ -33,6 +43,26 @@ describe('mapFilesInputs', () => {
       attachments: 'mapped top-level',
       message: { subject: 'Hi', attachments: 'mapped nested' },
       undeclared: { attachments: 'undeclared' },
+    });
+  });
+
+  it('should map files inputs inside array items', () => {
+    expect(
+      mapFilesInputs({
+        properties,
+        input: {
+          messages: [
+            { text: 'First', attachments: 'first' },
+            { text: 'Second', attachments: 'second' },
+          ],
+        },
+        mapFilesInput: (value) => `mapped ${value}`,
+      }),
+    ).toEqual({
+      messages: [
+        { text: 'First', attachments: 'mapped first' },
+        { text: 'Second', attachments: 'mapped second' },
+      ],
     });
   });
 

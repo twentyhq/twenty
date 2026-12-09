@@ -13,6 +13,16 @@ const properties: Record<string, InputSchemaProperty> = {
       attachments: { type: FieldMetadataType.FILES },
     },
   },
+  messages: {
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        text: { type: 'string' },
+        attachments: { type: FieldMetadataType.FILES },
+      },
+    },
+  },
 };
 
 describe('collectFilesInputValues', () => {
@@ -27,6 +37,20 @@ describe('collectFilesInputValues', () => {
         },
       }),
     ).toEqual([[{ id: 'top-level-file' }], [{ id: 'nested-file' }]]);
+  });
+
+  it('should collect the values of files inputs inside array items', () => {
+    expect(
+      collectFilesInputValues({
+        properties,
+        input: {
+          messages: [
+            { text: 'First', attachments: [{ id: 'first-file' }] },
+            { text: 'Second', attachments: [{ id: 'second-file' }] },
+          ],
+        },
+      }),
+    ).toEqual([[{ id: 'first-file' }], [{ id: 'second-file' }]]);
   });
 
   it('should ignore inputs the schema does not declare as files', () => {
