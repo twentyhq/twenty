@@ -31,7 +31,7 @@ export class PlaceFrontComponentTool extends BaseTool<
   readonly inputSchema = placeFrontComponentSchema;
 
   constructor(
-    private readonly addPageLayoutWidgetTool: CreatePageLayoutWidgetTool,
+    private readonly createPageLayoutWidgetTool: CreatePageLayoutWidgetTool,
   ) {
     super();
   }
@@ -40,7 +40,7 @@ export class PlaceFrontComponentTool extends BaseTool<
     input: parameters,
     context,
   }: ToolExecuteArgs<typeof placeFrontComponentSchema>): Promise<ToolOutput> {
-    return this.addPageLayoutWidgetTool.execute({
+    return this.createPageLayoutWidgetTool.execute({
       context,
       input: {
         pageLayoutTabId: parameters.pageLayoutTabId,
