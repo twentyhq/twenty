@@ -473,6 +473,15 @@ describe('LinkedIn message recipient dropdown configuration', () => {
     });
   });
 
+  it('declares the connection request inputs in the same order, note last', () => {
+    expect(
+      Object.keys(
+        connectionRequestAction.config.workflowActionTriggerSettings
+          ?.inputSchema?.[0].properties ?? {},
+      ),
+    ).toEqual(['connectedAccountId', 'recipientProfileUrl', 'note']);
+  });
+
   it('keeps the connection request recipient a free text input', () => {
     expect(
       connectionRequestAction.config.workflowActionTriggerSettings

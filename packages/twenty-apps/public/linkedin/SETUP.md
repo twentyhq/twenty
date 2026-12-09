@@ -90,7 +90,9 @@ Personal accounts can only be used by a workflow running as their owner, and onl
 
 In **Send LinkedIn Message**, the recipient is a searchable dropdown too. It lists the people of the one-to-one conversations among the 100 most recent conversations of the account chosen in **Send from**, with their LinkedIn picture, and saves their profile URL. It stays empty until an account of the member configuring the step is chosen. The list is kept for five minutes per account, so a conversation started in the meantime shows up after that. For anyone else, map the field to a previous step that holds a LinkedIn profile URL or identifier. The connection request recipient stays a text input: its recipients are not contacts yet.
 
-**Attachments** takes uploaded files and files from a previous step, such as a record's Files field, up to 25 MB per message in total. It needs Twenty 2.72.0 or later, as does the order of the fields in the step: sender, recipient, message, attachments. Older versions render a text input there, and a value typed in it fails the step.
+**Attachments** takes uploaded files and files from a previous step, such as a record's Files field, up to 25 MB per message in total. It needs Twenty 2.72.0 or later; older versions render a text input there, and a value typed in it fails the step.
+
+Both steps list their fields in the same order: sender, recipient, then the message with its attachments or the note. Older versions of Twenty order them differently.
 
 Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. A failed action fails its workflow step with the error message, and profile lookups count against the account's existing daily limit. A recipient is looked up once: later sends to the same profile reuse the result.
 
