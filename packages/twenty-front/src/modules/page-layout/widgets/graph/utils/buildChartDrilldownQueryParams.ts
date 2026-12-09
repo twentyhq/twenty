@@ -4,6 +4,7 @@ import { type BuildChartDrilldownQueryParamsInput } from '@/page-layout/widgets/
 import { buildFilterFromChartBucket } from '@/page-layout/widgets/graph/utils/buildFilterFromChartBucket';
 import { buildFilterQueryParams } from '@/page-layout/widgets/graph/utils/buildFilterQueryParams';
 import { buildSortsFromChartConfig } from '@/page-layout/widgets/graph/utils/buildSortsFromChartConfig';
+import { getStricterDateFilterValue } from '@/page-layout/widgets/graph/utils/getStricterDateFilterValue';
 import { normalizeChartConfigurationFields } from '@/page-layout/widgets/graph/utils/normalizeChartConfigurationFields';
 import { sanitizeChartRecordFilters } from '@/side-panel/pages/page-layout/utils/sanitizeChartRecordFilters';
 import { isDefined } from 'twenty-shared/utils';
@@ -63,10 +64,21 @@ export const buildChartDrilldownQueryParams = ({
       firstDayOfTheWeek,
     });
 
-    primaryFilters.forEach((filter) => {
-      drilldownQueryParams.append(
-        `filter[${filter.fieldName}][${filter.operand}]`,
-        filter.value,
+    primaryFilters.forEach(({ fieldName, operand, value }) => {
+      const filterQueryParamKey = `filter[${fieldName}][${operand}]`;
+      // Set when dashboard filters cannot join an OR root group with child groups
+      const dashboardFilterValue =
+        drilldownQueryParams.get(filterQueryParamKey);
+
+      drilldownQueryParams.set(
+        filterQueryParamKey,
+        isDefined(dashboardFilterValue)
+          ? getStricterDateFilterValue({
+              operand,
+              currentValue: dashboardFilterValue,
+              nextValue: value,
+            })
+          : value,
       );
     });
   }

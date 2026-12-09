@@ -25,6 +25,29 @@ const closeDateAfterDecemberFifteenth = {
   value: '2026-12-14T18:30:00Z',
 };
 
+const chartFilterWithOrRootGroup = {
+  recordFilterGroups: [
+    {
+      id: 'root-group',
+      logicalOperator: RecordFilterGroupLogicalOperator.OR,
+    },
+    {
+      id: 'child-group',
+      logicalOperator: RecordFilterGroupLogicalOperator.AND,
+      parentRecordFilterGroupId: 'root-group',
+    },
+  ],
+  recordFilters: [
+    {
+      id: 'stage-filter',
+      fieldMetadataId: stageField.id,
+      operand: ViewFilterOperand.IS_NOT_EMPTY,
+      value: '',
+      recordFilterGroupId: 'child-group',
+    },
+  ],
+};
+
 const getRecordListParams = ({
   configuration,
   primaryBucketRawValue,
@@ -126,28 +149,7 @@ describe('buildChartDrilldownQueryParams', () => {
       configuration: {
         ...TEST_BAR_CHART_CONFIGURATION,
         primaryAxisGroupByFieldMetadataId: stageField.id,
-        filter: {
-          recordFilterGroups: [
-            {
-              id: 'root-group',
-              logicalOperator: RecordFilterGroupLogicalOperator.OR,
-            },
-            {
-              id: 'child-group',
-              logicalOperator: RecordFilterGroupLogicalOperator.AND,
-              parentRecordFilterGroupId: 'root-group',
-            },
-          ],
-          recordFilters: [
-            {
-              id: 'stage-filter',
-              fieldMetadataId: stageField.id,
-              operand: ViewFilterOperand.IS_NOT_EMPTY,
-              value: '',
-              recordFilterGroupId: 'child-group',
-            },
-          ],
-        },
+        filter: chartFilterWithOrRootGroup,
       },
       primaryBucketRawValue: 'NEW',
     });
@@ -156,5 +158,31 @@ describe('buildChartDrilldownQueryParams', () => {
     expect(params.get('filter[closeDate][IS_AFTER]')).toBe(
       '2026-12-14T18:30:00Z',
     );
+  });
+
+  it('keeps the stricter date when the dashboard date cannot join the chart filter group', () => {
+    const getClickedMonthParams = (primaryBucketRawValue: string) =>
+      getRecordListParams({
+        configuration: {
+          ...TEST_BAR_CHART_CONFIGURATION,
+          primaryAxisGroupByFieldMetadataId: closeDateField.id,
+          primaryAxisDateGranularity: ObjectRecordGroupByDateGranularity.MONTH,
+          filter: chartFilterWithOrRootGroup,
+        },
+        primaryBucketRawValue,
+      });
+
+    const decemberParams = getClickedMonthParams('2026-12-01');
+    const januaryParams = getClickedMonthParams('2027-01-01');
+
+    expect(decemberParams.getAll('filter[closeDate][IS_AFTER]')).toEqual([
+      '2026-12-14T18:30:00Z',
+    ]);
+    expect(decemberParams.get('filter[closeDate][IS_BEFORE]')).toBe(
+      '2027-01-01T00:00:00+05:30',
+    );
+    expect(januaryParams.getAll('filter[closeDate][IS_AFTER]')).toEqual([
+      '2027-01-01T00:00:00+05:30',
+    ]);
   });
 });
