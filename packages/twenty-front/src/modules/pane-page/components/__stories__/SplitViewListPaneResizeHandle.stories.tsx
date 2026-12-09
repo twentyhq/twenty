@@ -20,7 +20,11 @@ const StyledPanes = styled.div<{ widthInPixels: number }>`
   width: ${({ widthInPixels }) => widthInPixels}px;
 `;
 
-const StyledPane = styled.div`
+const StyledListPane = styled.div`
+  flex: 0 0 var(${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE});
+`;
+
+const StyledRecordPane = styled.div`
   flex: 1 1 0;
 `;
 
@@ -34,26 +38,22 @@ const SplitViewListPaneResizeHandleStory = ({
   const panesRef = useRef<HTMLDivElement>(null);
 
   return (
-    <StyledPanes
-      ref={panesRef}
-      widthInPixels={panesWidth}
-      data-testid="split-view-panes"
-    >
-      <StyledPane id="list-pane">List</StyledPane>
+    <StyledPanes ref={panesRef} widthInPixels={panesWidth}>
+      <StyledListPane id="list-pane">List</StyledListPane>
       <SplitViewListPaneResizeHandle
         objectNamePlural="companies"
         panesRef={panesRef}
         listPaneId="list-pane"
       />
-      <StyledPane>Record</StyledPane>
+      <StyledRecordPane>Record</StyledRecordPane>
     </StyledPanes>
   );
 };
 
-const getListPaneWidth = (canvasElement: HTMLElement) =>
-  within(canvasElement)
-    .getByTestId('split-view-panes')
-    .style.getPropertyValue(SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE);
+const expectListPaneWidth = (canvasElement: HTMLElement, width: string) =>
+  waitFor(() =>
+    expect(within(canvasElement).getByText('List')).toHaveStyle({ width }),
+  );
 
 const meta: Meta<typeof SplitViewListPaneResizeHandleStory> = {
   title: 'Modules/PanePage/SplitViewListPaneResizeHandle',
@@ -77,20 +77,20 @@ export const ResizesWithKeyboard: Story = {
       name: 'Resize list',
     });
 
-    await waitFor(() => expect(getListPaneWidth(canvasElement)).toBe('400px'));
+    await expectListPaneWidth(canvasElement, '400px');
 
     await userEvent.tab();
     await expect(resizeHandle).toHaveFocus();
 
     await userEvent.keyboard('{ArrowRight}');
     await expect(resizeHandle).toHaveAttribute('aria-valuenow', '410');
-    await waitFor(() => expect(getListPaneWidth(canvasElement)).toBe('410px'));
+    await expectListPaneWidth(canvasElement, '410px');
 
     await userEvent.keyboard('{End}');
-    await waitFor(() => expect(getListPaneWidth(canvasElement)).toBe('600px'));
+    await expectListPaneWidth(canvasElement, '600px');
 
     await userEvent.keyboard('{Home}');
-    await waitFor(() => expect(getListPaneWidth(canvasElement)).toBe('320px'));
+    await expectListPaneWidth(canvasElement, '320px');
     await expect(jotaiStore.get(companiesListPaneWidthAtom)).toBe(320);
   },
 };
@@ -106,7 +106,7 @@ export const LeavesRoomForTheRecord: Story = {
       expect(resizeHandle).toHaveAttribute('aria-valuemax', '380'),
     );
     await expect(resizeHandle).toHaveAttribute('aria-valuenow', '380');
-    await waitFor(() => expect(getListPaneWidth(canvasElement)).toBe('380px'));
+    await expectListPaneWidth(canvasElement, '380px');
     await expect(jotaiStore.get(companiesListPaneWidthAtom)).toBe(400);
   },
 };
@@ -131,6 +131,6 @@ export const ResizesRightToLeft: Story = {
 
     await userEvent.keyboard('{ArrowLeft}');
     await expect(resizeHandle).toHaveAttribute('aria-valuenow', '410');
-    await waitFor(() => expect(getListPaneWidth(canvasElement)).toBe('410px'));
+    await expectListPaneWidth(canvasElement, '410px');
   },
 };
