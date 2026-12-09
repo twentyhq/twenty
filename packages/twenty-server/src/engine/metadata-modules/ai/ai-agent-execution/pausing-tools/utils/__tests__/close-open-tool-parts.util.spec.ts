@@ -2,6 +2,7 @@ import {
   ASK_QUESTION_TOOL_NAME,
   PROPOSE_TOOL_CALL_TOOL_NAME,
 } from 'twenty-shared/ai';
+import { type FindOperator } from 'typeorm';
 
 import { closeOpenToolParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/close-open-tool-parts.util';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
@@ -26,28 +27,22 @@ const QUESTIONS = [
   },
 ];
 
+const renderStatusGuard = (toolOutputCondition: FindOperator<unknown>) => ({
+  sql: toolOutputCondition.getSql?.('"toolOutput"'),
+  parameters: toolOutputCondition.objectLiteralParameters,
+});
+
+const buildExpectedStatusGuard = (status: string) => ({
+  sql: `"toolOutput"->'result'->>'status' = :toolCallStatus`,
+  parameters: { toolCallStatus: status },
+});
+
 const closeParts = async (
   parts: Partial<AgentMessagePartWorkspaceEntity>[],
 ) => {
-  const writes: { id: string; result: unknown; expectedStatus: string }[] = [];
   const messagePartRepository = {
     find: jest.fn().mockResolvedValue(parts),
-    query: jest.fn(async (_workspaceId, run) =>
-      run({
-        table: (name: string) => name,
-        manager: {
-          query: async (
-            _sql: string,
-            [id, toolOutput, expectedStatus]: [string, string, string],
-          ) =>
-            writes.push({
-              id,
-              result: JSON.parse(toolOutput).result,
-              expectedStatus,
-            }),
-        },
-      }),
-    ),
+    update: jest.fn().mockResolvedValue({ affected: 1 }),
   };
 
   await closeOpenToolParts({
@@ -56,7 +51,11 @@ const closeParts = async (
     workspaceId: 'workspace-id',
   });
 
-  return writes;
+  return messagePartRepository.update.mock.calls.map(([, where, values]) => ({
+    id: where.id,
+    statusGuard: renderStatusGuard(where.toolOutput),
+    toolOutput: values.toolOutput,
+  }));
 };
 
 describe('closeOpenToolParts', () => {
@@ -73,8 +72,10 @@ describe('closeOpenToolParts', () => {
     ).toEqual([
       {
         id: 'questions',
-        result: expect.objectContaining({ status: 'skipped' }),
-        expectedStatus: 'pending',
+        statusGuard: buildExpectedStatusGuard('pending'),
+        toolOutput: expect.objectContaining({
+          result: expect.objectContaining({ status: 'skipped' }),
+        }),
       },
     ]);
   });
@@ -92,18 +93,25 @@ describe('closeOpenToolParts', () => {
     ).toEqual([
       {
         id: 'proposal',
-        result: {
-          status: 'failed',
-          proposal: PROPOSAL,
-          error:
-            'Interrupted before its outcome was recorded. It may or may not have run.',
-        },
-        expectedStatus: 'running',
+        statusGuard: buildExpectedStatusGuard('running'),
+        toolOutput: expect.objectContaining({
+          result: {
+            status: 'failed',
+            proposal: PROPOSAL,
+            error:
+              'Interrupted before its outcome was recorded. It may or may not have run.',
+          },
+        }),
       },
     ]);
   });
 
-  it('closes a queued approval as not run, since its batch never ran', async () => {
+  it('closes a queued approval as not run, since its batch never ran, and keeps the rest of its output', async () => {
+    const queuedAnswer = {
+      output: { decision: 'approve' },
+      workspaceMemberId: 'member-1',
+    };
+
     expect(
       await closeParts([
         {
@@ -112,18 +120,18 @@ describe('closeOpenToolParts', () => {
           toolInput: PROPOSE_INPUT,
           toolOutput: {
             result: { status: 'queued', proposal: PROPOSAL },
-            queuedAnswer: {
-              output: { decision: 'approve' },
-              workspaceMemberId: 'member-1',
-            },
+            queuedAnswer,
           },
         },
       ]),
     ).toEqual([
       {
         id: 'queued',
-        result: { status: 'skipped', proposal: PROPOSAL },
-        expectedStatus: 'queued',
+        statusGuard: buildExpectedStatusGuard('queued'),
+        toolOutput: expect.objectContaining({
+          result: { status: 'skipped', proposal: PROPOSAL },
+          queuedAnswer,
+        }),
       },
     ]);
   });

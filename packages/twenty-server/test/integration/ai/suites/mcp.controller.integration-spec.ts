@@ -207,7 +207,7 @@ describe('MCP Controller (integration)', () => {
       }
     }, 60_000);
 
-    it('should list prompts and resources as empty arrays', async () => {
+    it('should list no prompts, and each skill as a resource', async () => {
       const prompts = await postMcp({
         jsonrpc: '2.0',
         method: 'prompts/list',
@@ -222,7 +222,12 @@ describe('MCP Controller (integration)', () => {
         id: 'resources-1',
       }).expect(200);
 
-      expect(Array.isArray(resources.body.result.resources)).toBe(true);
+      expect(resources.body.result.resources).toContainEqual(
+        expect.objectContaining({
+          uri: 'skill://workflow-building/SKILL.md',
+          mimeType: 'text/markdown',
+        }),
+      );
     });
 
     it('should list the front component MCP App resource template', async () => {
@@ -576,6 +581,88 @@ describe('MCP Controller (integration)', () => {
 
       expect(res.body.result.resultType).toBeUndefined();
       expect(res.body.result.ttlMs).toBeUndefined();
+    });
+
+    describe('Skills extension', () => {
+      const SKILL_URI = 'skill://workflow-building/SKILL.md';
+
+      it('should declare the skills extension', async () => {
+        const res = await postModernMcp({ method: 'server/discover' }).expect(
+          200,
+        );
+
+        expect(res.body.result.capabilities.extensions).toEqual({
+          'io.modelcontextprotocol/skills': {},
+        });
+      });
+
+      it('should list workspace skills as a complete private cacheable result', async () => {
+        const res = await postModernMcp({ method: 'skills/list' }).expect(200);
+
+        expect(res.body.result).toMatchObject({
+          resultType: 'complete',
+          ttlMs: 60_000,
+          cacheScope: 'private',
+        });
+        expect(
+          res.body.result.skills.find(
+            (skill: { uri: string }) => skill.uri === SKILL_URI,
+          ),
+        ).toMatchObject({
+          frontmatter: { name: 'workflow-building' },
+          resources: [
+            {
+              uri: SKILL_URI,
+              digest: expect.stringMatching(/^sha256:[0-9a-f]{64}$/),
+            },
+          ],
+        });
+      });
+
+      it('should get one skill by the URI of its SKILL.md', async () => {
+        const res = await postModernMcp({
+          method: 'skills/get',
+          params: { uri: SKILL_URI },
+        }).expect(200);
+
+        expect(res.body.result).toMatchObject({
+          resultType: 'complete',
+          skill: { uri: SKILL_URI },
+        });
+      });
+
+      it('should refuse a skill it does not serve', async () => {
+        const res = await postModernMcp({
+          method: 'skills/get',
+          params: { uri: 'skill://unknown-skill/SKILL.md' },
+        }).expect(200);
+
+        expect(res.body.error.code).toBe(-32602);
+      });
+
+      it('should read a SKILL.md whose size matches its listing', async () => {
+        const listing = await postModernMcp({
+          method: 'skills/get',
+          params: { uri: SKILL_URI },
+        }).expect(200);
+
+        const res = await postModernMcp({
+          method: 'resources/read',
+          params: { uri: SKILL_URI },
+          headers: { 'Mcp-Name': SKILL_URI },
+        }).expect(200);
+
+        const [content] = res.body.result.contents;
+
+        expect(content).toMatchObject({
+          uri: SKILL_URI,
+          mimeType: 'text/markdown',
+        });
+        expect(content.text).toMatch(/^---\nname: "workflow-building"\n/);
+        expect(Buffer.byteLength(content.text)).toBe(
+          listing.body.result.skill.resources[0].size,
+        );
+      });
     });
   });
 });

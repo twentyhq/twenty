@@ -3,11 +3,13 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   getConnection,
   type LogicFunctionExecutionContext,
+  type LogicFunctionJobFailure,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-attachment-deadline-margin-milliseconds.constant';
 import { LINKEDIN_HISTORY_IMPORT_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-history-import-daily-profile-lookup-limit.constant';
+import { LINKEDIN_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/linkedin-history-import-chat-job-retry-limit.constant';
 import { LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS } from 'src/constants/linkedin-history-import-timeout-seconds.constant';
 import { LINKEDIN_IMPORT_CHAT_CONTACTS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinHistoryImportChatJobResult } from 'src/logic-functions/types/linkedin-history-import-chat-job-result.type';
@@ -25,6 +27,7 @@ import {
 } from 'src/logic-functions/utils/ingest-linkedin-messages.util';
 import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-chat-selected.util';
 import { isLinkedinGroupChat } from 'src/logic-functions/utils/is-linkedin-group-chat.util';
+import { recordLinkedinHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-linkedin-history-import-chat-job-failure.util';
 import { scheduleLinkedinHistoryImportChatJob } from 'src/logic-functions/utils/schedule-linkedin-history-import-chat-job.util';
 import { scheduleNextLinkedinHistoryImportContacts } from 'src/logic-functions/utils/schedule-next-linkedin-history-import-contacts.util';
 import { getUnipileChatIfExists } from 'src/unipile/utils/get-unipile-chat-if-exists.util';
@@ -178,5 +181,14 @@ export default defineLogicFunction({
   description:
     'Matches or creates the people of one past LinkedIn conversation, queues the import of its messages when it has at least one person, then moves on to the next conversation.',
   timeoutSeconds: LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS,
+  retryLimit: LINKEDIN_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
   handler: linkedinImportChatContactsHandler,
+  onJobFailure: ({
+    payload,
+    error,
+  }: LogicFunctionJobFailure<LinkedinImportChatContactsJobPayload>) =>
+    recordLinkedinHistoryImportChatJobFailure({
+      job: { kind: 'CONTACTS', payload },
+      message: error.message,
+    }),
 });

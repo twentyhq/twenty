@@ -10,12 +10,14 @@ import { isDefined } from 'twenty-sdk/utils';
 import { WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/whatsapp-attachment-deadline-margin-milliseconds.constant';
 import { WHATSAPP_CHAT_OPTIONS_MAX_COUNT } from 'src/constants/whatsapp-chat-options-max-count.constant';
 import { WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/whatsapp-import-history-timeout-seconds.constant';
+import { WHATSAPP_INITIAL_SYNC_POLL_DELAY_MILLISECONDS } from 'src/constants/whatsapp-initial-sync-poll-delay-milliseconds.constant';
 import { WHATSAPP_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type WhatsappPlanHistoryImportJobPayload } from 'src/logic-functions/types/whatsapp-plan-history-import-job-payload.type';
 import { failWhatsappHistoryImportJob } from 'src/logic-functions/utils/fail-whatsapp-history-import-job.util';
 import { getActiveWhatsappHistoryImportState } from 'src/logic-functions/utils/get-active-whatsapp-history-import-state.util';
 import { getWhatsappPlanHistoryImportJobId } from 'src/logic-functions/utils/get-whatsapp-history-import-job-id.util';
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
+import { isWhatsappInitialSyncInProgress } from 'src/logic-functions/utils/is-whatsapp-initial-sync-in-progress.util';
 import {
   getWhatsappHistoryImportPlanning,
   saveWhatsappHistoryImportChatProgress,
@@ -25,10 +27,12 @@ import { scheduleNextWhatsappHistoryImportContacts } from 'src/logic-functions/u
 import { orderSelectedWhatsappChatsByRecency } from 'src/logic-functions/utils/order-selected-whatsapp-chats-by-recency.util';
 import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-import-state.type';
 import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
+import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
 import { listMostRecentUnipileChats } from 'src/unipile/utils/list-most-recent-unipile-chats.util';
-import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
-
-const WHATSAPP_PLAN_HISTORY_IMPORT_RETRY_LIMIT = 3;
+import {
+  requestUnipile,
+  UnipileRateLimitError,
+} from 'src/unipile/utils/request-unipile.util';
 
 type WhatsappPlanHistoryImportResult = {
   status: 'CANCELLED' | 'PAUSED' | 'PLANNED';
@@ -38,9 +42,11 @@ type WhatsappPlanHistoryImportResult = {
 const pausePlanning = async ({
   payload,
   delayMs,
+  isRateLimited,
 }: {
   payload: WhatsappPlanHistoryImportJobPayload;
   delayMs: number;
+  isRateLimited: boolean;
 }): Promise<WhatsappPlanHistoryImportResult> => {
   const nextPayload = {
     ...payload,
@@ -48,19 +54,22 @@ const pausePlanning = async ({
   };
   const planJobId = getWhatsappPlanHistoryImportJobId(nextPayload);
 
-  await saveWhatsappHistoryImportPlanning({
-    ...payload,
-    planning: {
-      planJobId,
-      resumeAt: new Date(Date.now() + delayMs).toISOString(),
-    },
-  });
+  // Queued first: a planning naming a job that does not exist yet reads as a stalled run
   await enqueueJobs({
     logicFunctionUniversalIdentifier:
       WHATSAPP_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER,
     jobs: [{ jobId: planJobId, payload: nextPayload }],
-    retryLimit: WHATSAPP_PLAN_HISTORY_IMPORT_RETRY_LIMIT,
     delayMs,
+  });
+  await saveWhatsappHistoryImportPlanning({
+    ...payload,
+    planning: {
+      planJobId,
+      // The settings page presents a resume date as a WhatsApp rate limit
+      resumeAt: isRateLimited
+        ? new Date(Date.now() + delayMs).toISOString()
+        : undefined,
+    },
   });
 
   return { status: 'PAUSED' };
@@ -114,17 +123,36 @@ const planHistoryImport = async ({
     );
   }
 
+  const deadlineAtMs =
+    invokedAt +
+    WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS * 1000 -
+    WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS;
   let chats: UnipileChat[];
 
   try {
+    const account = await requestUnipile(
+      'get account',
+      () => getUnipileAccount(unipileAccountId),
+      { deadlineAtMs },
+    );
+
+    if (isWhatsappInitialSyncInProgress(account)) {
+      console.log(
+        `[whatsapp] history run ${runId}: waiting for the initial sync (${account.initial_sync?.status})`,
+      );
+
+      return pausePlanning({
+        payload,
+        delayMs: WHATSAPP_INITIAL_SYNC_POLL_DELAY_MILLISECONDS,
+        isRateLimited: false,
+      });
+    }
+
     chats = await listChatsToImport({
       connectedAccountId,
       unipileAccountId,
       state,
-      deadlineAtMs:
-        invokedAt +
-        WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS * 1000 -
-        WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS,
+      deadlineAtMs,
     });
   } catch (error) {
     if (!(error instanceof UnipileRateLimitError)) {
@@ -135,7 +163,11 @@ const planHistoryImport = async ({
       `[whatsapp] history run ${runId}: listing paused for ${error.retryAfterSeconds}s: ${error.message}`,
     );
 
-    return pausePlanning({ payload, delayMs: error.retryAfterSeconds * 1000 });
+    return pausePlanning({
+      payload,
+      delayMs: error.retryAfterSeconds * 1000,
+      isRateLimited: true,
+    });
   }
 
   if (!isDefined(await getActiveWhatsappHistoryImportState(payload))) {
@@ -156,6 +188,8 @@ const planHistoryImport = async ({
     ...payload,
     planning: {
       chatIds: chats.map((chat) => chat.id),
+      // A sync that completes while the listing runs must still count as later than it
+      listingStartedAt: new Date(invokedAt).toISOString(),
       planJobId: getWhatsappPlanHistoryImportJobId(payload),
     },
   });
@@ -209,7 +243,8 @@ export default defineLogicFunction({
   universalIdentifier: WHATSAPP_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-plan-history-import',
   description:
-    'Lists the past WhatsApp conversations of a connection, most recent first, and starts importing their contacts one conversation after another.',
+    'Waits for WhatsApp to hand over the history of a connection, lists its past conversations, most recent first, and starts importing their contacts one conversation after another.',
   timeoutSeconds: WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS,
+  retryLimit: 3,
   handler: whatsappPlanHistoryImportHandler,
 });

@@ -196,6 +196,39 @@ describe('jsonSchemaToInputSchema', () => {
     });
   });
 
+  it('preserves optionsLogicFunctionUniversalIdentifier on properties and array items', () => {
+    const result = jsonSchemaToInputSchema({
+      type: 'object',
+      properties: {
+        channel: {
+          type: 'string',
+          optionsLogicFunctionUniversalIdentifier: 'list-channels',
+        },
+        tags: {
+          type: 'array',
+          items: {
+            type: 'string',
+            optionsLogicFunctionUniversalIdentifier: 'list-tags',
+          },
+        },
+      },
+    });
+
+    expect(result[0]?.properties).toEqual({
+      channel: {
+        type: 'string',
+        optionsLogicFunctionUniversalIdentifier: 'list-channels',
+      },
+      tags: {
+        type: 'array',
+        items: {
+          type: 'string',
+          optionsLogicFunctionUniversalIdentifier: 'list-tags',
+        },
+      },
+    });
+  });
+
   it('does not set label when empty or omitted', () => {
     const result = jsonSchemaToInputSchema({
       type: 'object',

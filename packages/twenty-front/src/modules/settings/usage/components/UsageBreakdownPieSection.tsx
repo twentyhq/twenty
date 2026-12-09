@@ -7,7 +7,6 @@ import { getUsageOperationTypeLabel } from '@/settings/usage/utils/getUsageOpera
 import { Select } from '@/ui/input/components/Select';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { useChartColors } from 'twenty-ui/utilities';
 import { Section } from 'twenty-ui/components/layout';
 import { type UsageOperationType } from '~/generated-metadata/graphql';
 
@@ -42,19 +41,22 @@ export const UsageBreakdownPieSection = ({
       skip,
     });
 
-  const breakdownDataByField = {
-    operationType: analytics?.usageByOperationType ?? [],
-    application: analytics?.usageByApplication ?? [],
-    model: analytics?.usageByModel ?? [],
-  };
-  const breakdownData = breakdownDataByField[breakdownField];
-  const chartColors = useChartColors({ count: breakdownData.length });
-
   if (isInitialLoading) {
     return <UsageSectionSkeleton />;
   }
 
-  if (!analytics || breakdownData.length === 0) {
+  if (!isDefined(analytics)) {
+    return null;
+  }
+
+  const breakdownDataByField = {
+    operationType: analytics.usageByOperationType,
+    application: analytics.usageByApplication,
+    model: analytics.usageByModel,
+  };
+  const breakdownData = breakdownDataByField[breakdownField];
+
+  if (breakdownData.length === 0) {
     return null;
   }
 
@@ -80,10 +82,9 @@ export const UsageBreakdownPieSection = ({
     return isDefined(operationTypeLabel) ? t(operationTypeLabel) : key;
   };
 
-  const pieData = breakdownData.map((item, index) => ({
-    id: formatLabel(item),
+  const pieData = breakdownData.map((item) => ({
+    category: formatLabel(item),
     value: item.workspaceCreditsUsed,
-    color: chartColors[index].value,
   }));
 
   const resolvedDescription = description ?? formatUsageValue(total);

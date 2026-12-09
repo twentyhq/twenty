@@ -10,7 +10,7 @@ description: 使用双向 MANY_TO_ONE / ONE_TO_MANY 关系将对象连接在一�
 | `MANY_TO_ONE` | 该对象的多条记录指向目标对象的一条记录 | 是（`joinColumnName`） |
 | `ONE_TO_MANY` | 该对象的一条记录拥有目标对象的多条记录 | 否（反向侧）              |
 
-## 关系如何工作
+## 关系如何工作 {#how-relations-work}
 
 每个关系都需要两个相互引用的字段：
 
@@ -19,7 +19,7 @@ description: 使用双向 MANY_TO_ONE / ONE_TO_MANY 关系将对象连接在一�
 
 两个字段都使用 `FieldType.RELATION`，并通过 `relationTargetFieldMetadataUniversalIdentifier` 相互交叉引用。
 
-## 示例：Post Card 拥有多个收件人
+## 示例：Post Card 拥有多个收件人 {#example-post-card-has-many-recipients}
 
 一个 `PostCard` 可以发送给多个 `PostCardRecipient` 记录。 每个收件人只隶属于一张 PostCard。
 
@@ -83,7 +83,7 @@ export default defineField({
 \*\*循环导入：\*\*两个关系字段相互引用对方的 `universalIdentifier`。 为避免循环导入问题，请在各自文件中将字段 ID 作为具名常量导出，并在另一个文件中导入它们。 构建系统会在编译时解析这些引用。
 </Note>
 
-## 联结关系
+## 联结关系 {#junction-relations}
 
 联结对象将一条源记录连接到一条或多条目标记录。 例如，`PostCardRecipient` 可以同时包含 `postCard` 关系和 `recipient` 关系。 在源对象的 `ONE_TO_MANY` 字段上，将 `junctionTargetFieldUniversalIdentifier` 设置为联结对象上指向目标的关系字段：
 
@@ -106,7 +106,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` 必须标识联结对象上的 `MANY_TO_ONE` 或 morph 关系。 当[时间线活动扇出](/zh/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events)等功能遍历联结时，它会告知 Twenty 哪条相关记录是目标。
 
-## 与标准对象建立关系
+## 与标准对象建立关系 {#relating-to-standard-objects}
 
 要与内置的 Twenty 对象（Person、Company 等）建立关系，请使用 `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`：
 
@@ -142,7 +142,7 @@ export default defineField({
 });
 ```
 
-## 关系字段属性
+## 关系字段属性 {#relation-field-properties}
 
 | 属性                                                         | 必填                 | 描述                                                             |
 | ---------------------------------------------------------- | ------------------ | -------------------------------------------------------------- |
@@ -154,7 +154,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | 仅适用于 MANY_TO_ONE   | 外键的数据库列名（例如，`postCardId`）                                      |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | 仅限联结 `ONE_TO_MANY` | 联结对象上指向扇出目标的关系字段                                               |
 
-## 内联关系字段
+## 内联关系字段 {#inline-relation-fields}
 
 你也可以直接在 [`defineObject`](/zh/developers/extend/apps/data/objects) 中声明关系。 以内联方式声明时，省略 `objectUniversalIdentifier`——它会从父对象继承：
 

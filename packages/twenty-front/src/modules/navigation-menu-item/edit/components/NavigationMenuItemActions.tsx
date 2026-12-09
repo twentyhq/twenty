@@ -17,10 +17,7 @@ import {
 } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
-import {
-  FeatureFlagKey,
-  type NavigationMenuItem,
-} from '~/generated-metadata/graphql';
+import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
 import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
 import { type NavigationMenuItemMoveDestination } from '@/navigation-menu-item/common/types/NavigationMenuItemMoveDestination';
@@ -31,10 +28,8 @@ import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hoo
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
-import { NavigationMenuItemVisibilityEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemVisibilityEditor';
 import { useNavigationMenuItemVisibilityOption } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 type NavigationMenuItemMoveOptionGroup = {
   id: string;
@@ -59,9 +54,6 @@ export const NavigationMenuItemActions = ({
   const { homeNavigationMenuTabLabel } = useHomeNavigationMenuTab();
   const { getIcon } = useIcons();
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const containerId =
     section === 'workspace'
       ? getNavigationMenuItemContainerId({
@@ -83,10 +75,8 @@ export const NavigationMenuItemActions = ({
   )?.type;
   const isAtContainerTopLevel =
     section === 'workspace' &&
-    isCustomizableSidebarEnabled &&
     (!isDefined(item.parentId) || parentType === NavigationMenuItemType.TAB);
-  const isMovingAcrossTabs =
-    section === 'workspace' && isCustomizableSidebarEnabled;
+  const isMovingAcrossTabs = section === 'workspace';
   const getTabName = (tabId: string | null) => {
     const tab = tabs.find(({ id }) => id === tabId);
 
@@ -246,12 +236,6 @@ export const NavigationMenuItemActions = ({
           </>
         )}
       </Dropdown.Page>
-      {isDefined(visibilityOption) && (
-        <Dropdown.Page id="visibility">
-          <Dropdown.Back>{visibilityOption.label}</Dropdown.Back>
-          <NavigationMenuItemVisibilityEditor item={item} />
-        </Dropdown.Page>
-      )}
       <Dropdown.Page id="folders">
         <Dropdown.Back>{moveToLabel}</Dropdown.Back>
         <Dropdown.Section scrollable>

@@ -3,21 +3,21 @@ title: İlişki Alanları
 description: İlişki alanlarını kullanarak farklı nesnelerdeki kayıtları birbirine bağlayın.
 ---
 
-## İlişki Türleri
+## İlişki Türleri {#types-of-relations}
 
-### Bire-çok
+### Bire-çok {#one-to-many}
 
 Nesne A'daki bir kayıt, Nesne B'deki birçok kayda bağlanabilir.
 
 **Örnek:** Bir Şirketin birçok Kişisi (çalışanı) olabilir.
 
-### Çoktan-bire
+### Çoktan-bire {#many-to-one}
 
 Nesne A'daki birçok kayıt, Nesne B'deki tek bir kayda bağlanabilir.
 
 **Örnek:** Birçok Kişi tek bir Şirkete ait olabilir.
 
-### Birden Fazla Nesne Türüne İşaret Eden İlişkiler
+### Birden Fazla Nesne Türüne İşaret Eden İlişkiler {#relations-to-multiple-object-types}
 
 Bazı nesneler, ilişkinin bir tarafında birden fazla nesne türüne bağlanabilir.
 
@@ -33,7 +33,7 @@ Benzer şekilde, bir Proje ("bir" tarafında) birden çok Kişiden, birden çok 
 **İçe/Dışa Aktarma kısıtlaması**: Birden fazla nesne türüne işaret eden ilişkiler CSV içe/dışa aktarma için henüz desteklenmiyor. Bu özellik yol haritamızda.
 </Warning>
 
-### Çoktan-çoka
+### Çoktan-çoka {#many-to-many}
 
 Nesne A'daki birçok kayıt, Nesne B'deki birçok kayda bağlanabilir.
 
@@ -47,7 +47,7 @@ Nesne A'daki birçok kayıt, Nesne B'deki birçok kayda bağlanabilir.
 
 Eksiksiz bir adım adım kılavuz için [Çoktan Çoğa İlişkiler Nasıl Oluşturulur](/tr/user-guide/data-model/how-tos/create-many-to-many-relations) bölümüne bakın.
 
-## Bir İlişki Alanı Oluşturma
+## Bir İlişki Alanı Oluşturma {#creating-a-relation-field}
 
 1. **Ayarlar → Veri Modeli** bölümüne gidin
 2. İlişki eklemek istediğiniz nesneyi seçin
@@ -60,7 +60,7 @@ Eksiksiz bir adım adım kılavuz için [Çoktan Çoğa İlişkiler Nasıl Oluş
    * İlişki türü (bire-çok, çoktan-bire)
 7. **Kaydet**'e tıklayın
 
-## Standart İlişkiler
+## Standart İlişkiler {#standard-relations}
 
 Twenty, standart nesneler arasında önceden oluşturulmuş ilişkilerle birlikte gelir:
 
@@ -70,25 +70,25 @@ Twenty, standart nesneler arasında önceden oluşturulmuş ilişkilerle birlikt
 | Fırsatlar    | Şirketler   | Çoktan-bire |
 | Fırsatlar    | İnsanlar    | Çoktan-bire |
 
-## En İyi Uygulamalar
+## En İyi Uygulamalar {#best-practices}
 
-### İlişkileri Planlama
+### İlişkileri Planlama {#planning-relations}
 
 * **Veri modelinizi haritalayın**: İlişkileri oluşturmadan önce planlayın
 * **Yönü değerlendirin**: İlişkiye hangi nesnenin "sahip" olduğunu düşünün
 * **Döngüsel bağımlılıklardan kaçının**: Veri modelinizi temiz tutun
 
-### İlişkileri Adlandırma
+### İlişkileri Adlandırma {#naming-relations}
 
 * **Açık adlar kullanın**: İlişkinin neyi temsil ettiğini açıkça belirtin
 * **Tutarlı olun**: İlişkiler genelinde benzer adlandırma kalıpları kullanın
 * **Her iki tarafı da dikkate alın**: İlişkinin her iki tarafını da uygun şekilde adlandırın
 
-### Performans
+### Performans {#performance}
 
 * **Aşırı ilişkilendirmeyin**: Çok fazla ilişki çalışma alanınızı yavaşlatabilir
 
-## Kısıtlamalar
+## Kısıtlamalar {#limitations}
 
 * **İlişkileri silmek** bağlantıyı kaldırır, ancak ilişkili kayıtları silmez
 * **Döngüsel ilişkiler** veri bütünlüğünü korumak için kaçınılmalıdır

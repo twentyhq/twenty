@@ -5,7 +5,7 @@ description: Crie um fluxo de trabalho para gerar e anexar um PDF (como um orça
 
 Gere automaticamente ou obtenha um PDF e anexe-o a um registo no Twenty. Isto é normalmente utilizado para criar orçamentos, faturas ou relatórios que estão associados a Empresas, Oportunidades ou outros objetos.
 
-## Visão Geral
+## Visão Geral {#overview}
 
 Este fluxo de trabalho utiliza um **Gatilho Manual** para que os utilizadores possam gerar um PDF a pedido para qualquer registo selecionado. Uma **Função lógica** trata de:
 
@@ -13,16 +13,16 @@ Este fluxo de trabalho utiliza um **Gatilho Manual** para que os utilizadores po
 2. Carregar o ficheiro para o Twenty
 3. Criar um Anexo ligado ao registo
 
-## Pré-requisitos
+## Pré-requisitos {#prerequisites}
 
 Antes de configurar o fluxo de trabalho:
 
 1. **Crie uma Chave de API**: Vá a **Definições → APIs** e crie uma nova chave de API. Você precisará deste token para a função lógica.
 2. **Configure um serviço de geração de PDF** (opcional): Se quiser gerar PDFs dinamicamente (por exemplo, orçamentos), utilize um serviço como o Carbone, o PDFMonkey ou o DocuSeal para criar o PDF e obter um URL de transferência.
 
-## Configuração passo a passo
+## Configuração passo a passo {#step-by-step-setup}
 
-### Etapa 1: Configurar o gatilho
+### Etapa 1: Configurar o gatilho {#step-1-configure-the-trigger}
 
 1. Vá a **Fluxos de Trabalho** e crie um novo fluxo de trabalho
 2. Selecione **Gatilho Manual**
@@ -32,13 +32,13 @@ Antes de configurar o fluxo de trabalho:
 Com um disparador Manual usuários podem executar este fluxo de trabalho usando um botão que aparece no topo direito, depois que um registro é selecionado — isso executa o fluxo de trabalho para gerar e anexar um PDF.
 </Tip>
 
-### Passo 2: Adicionar uma Função lógica
+### Passo 2: Adicionar uma Função lógica {#step-2-add-a-logic-function}
 
 1. Adicionar uma ação **Código** (função lógica)
 2. Crie uma nova função com o código abaixo
 3. Configure os parâmetros de entrada
 
-#### Parâmetros de Entrada
+#### Parâmetros de Entrada {#input-parameters}
 
 | Parâmetro   | Valor                   |
 | ----------- | ----------------------- |
@@ -48,7 +48,7 @@ Com um disparador Manual usuários podem executar este fluxo de trabalho usando 
 Se estiver a anexar a um objeto diferente (Pessoa, Oportunidade, etc.), renomeie o parâmetro em conformidade (por exemplo, `personId`, `opportunityId`) e atualize a função lógica.
 </Note>
 
-#### Código da Função lógica
+#### Código da Função lógica {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -187,9 +187,9 @@ export const main = async (
 };
 ```
 
-### Passo 3: Personalizar para o seu caso de utilização
+### Passo 3: Personalizar para o seu caso de utilização {#step-3-customize-for-your-use-case}
 
-#### Para anexar a um objeto diferente
+#### Para anexar a um objeto diferente {#to-attach-to-a-different-object}
 
 Substitua `targetCompanyId` pelo campo apropriado:
 
@@ -202,7 +202,7 @@ Substitua `targetCompanyId` pelo campo apropriado:
 
 Atualize tanto o parâmetro da função como o objeto `variables.data` na mutação de anexo.
 
-#### Para utilizar um URL de PDF dinâmico
+#### Para utilizar um URL de PDF dinâmico {#to-use-a-dynamic-pdf-url}
 
 Se utilizar um serviço de geração de PDF, pode:
 
@@ -218,7 +218,7 @@ export const main = async (
 };
 ```
 
-### Etapa 4: Testar e ativar
+### Etapa 4: Testar e ativar {#step-4-test-and-activate}
 
 1. Guarde o fluxo de trabalho
 2. Aceda a um registo de Empresa
@@ -226,11 +226,11 @@ export const main = async (
 4. Verifique a secção **Anexos** no registo para confirmar que o PDF foi anexado
 5. Ative o fluxo de trabalho
 
-## Combinar com Serviços de Geração de PDF
+## Combinar com Serviços de Geração de PDF {#combining-with-pdf-generation-services}
 
 Para criar orçamentos ou faturas dinâmicos:
 
-### Exemplo: Gerar Orçamento → Anexar PDF
+### Exemplo: Gerar Orçamento → Anexar PDF {#example-generate-quote-→-attach-pdf}
 
 | Etapa | Ação                     | Finalidade                                             |
 | ----- | ------------------------ | ------------------------------------------------------ |
@@ -239,7 +239,7 @@ Para criar orçamentos ou faturas dinâmicos:
 | 3     | Requisição HTTP          | Chamar a API de geração de PDF com os dados do registo |
 | 4     | Função lógica            | Transferir e anexar o PDF gerado                       |
 
-### Serviços Populares de Geração de PDF
+### Serviços Populares de Geração de PDF {#popular-pdf-generation-services}
 
 * **Carbone** - Geração de documentos baseada em modelos
 * **PDFMonkey** - Criação dinâmica de PDF a partir de modelos
@@ -248,7 +248,7 @@ Para criar orçamentos ou faturas dinâmicos:
 
 Cada serviço fornece uma API que retorna uma URL em PDF, que você pode passar para a função lógica.
 
-## Resolução de Problemas
+## Resolução de Problemas {#troubleshooting}
 
 | Problema                    | Solução                                                                      |
 | --------------------------- | ---------------------------------------------------------------------------- |
@@ -256,7 +256,7 @@ Cada serviço fornece uma API que retorna uma URL em PDF, que você pode passar 
 | "Falha ao carregar"         | Verifique se a sua chave de API é válida e tem permissões de escrita         |
 | "Falha na criação do anexo" | Garanta que o nome do campo de ID do objeto corresponde ao objeto de destino |
 
-## Relacionados
+## Relacionados {#related}
 
 * [Gatilhos de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-triggers)
 * [Funções lógicas](/pt/user-guide/workflows/capabilities/workflow-actions#code)

@@ -5,7 +5,7 @@ description: Comprender el consumo y la gestión de los créditos de flujo de tr
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Asignación de créditos
+## Asignación de créditos {#credit-allocation}
 
 Los flujos de trabajo utilizan los créditos de tu espacio de trabajo, asignados en función de tu plan y del número de usuarios:
 
@@ -19,11 +19,11 @@ Los flujos de trabajo utilizan los créditos de tu espacio de trabajo, asignados
 Los créditos incluidos son generosos para automatizaciones estándar: un crédito cubre unos 10.000 pasos de flujo de trabajo estándar. La mayoría de los equipos no superarán este límite con un uso típico de flujos de trabajo. Los créditos adicionales se necesitan principalmente para acciones avanzadas de Code y flujos de trabajo impulsados por IA. Consulta [Créditos](/es/user-guide/billing/capabilities/credits) para obtener información sobre la acumulación y los paquetes de créditos.
 </Note>
 
-## Cómo Funciona el Consumo de Créditos
+## Cómo Funciona el Consumo de Créditos {#how-credit-consumption-works}
 
 Los créditos se consumen cuando se ejecutan los workflows, no cuando los creas. Cada acción de workflow consume créditos en base a su complejidad:
 
-### Consumo de Créditos por Tipo de Acción
+### Consumo de Créditos por Tipo de Acción {#credit-consumption-by-action-type}
 
 * **Operaciones internas básicas**: Consumo de créditos muy bajo
   * Buscar Registros
@@ -45,7 +45,7 @@ Los créditos se consumen cuando se ejecutan los workflows, no cuando los creas.
   * **No se consumen créditos** durante el período de espera
   * Un retraso de 5 minutos cuesta lo mismo que un retraso de 5 días
 
-### Deducción en Tiempo Real
+### Deducción en Tiempo Real {#real-time-deduction}
 
 Los créditos se deducen en tiempo real a medida que se ejecutan los workflows. Esto significa:
 
@@ -53,15 +53,15 @@ Los créditos se deducen en tiempo real a medida que se ejecutan los workflows. 
 * Solo los workflows activos y en ejecución utilizan la asignación de créditos
 * Los workflows fallidos aún consumen créditos para los pasos completados
 
-## Gestión de Créditos
+## Gestión de Créditos {#managing-credits}
 
-### Verificar Uso de Créditos
+### Verificar Uso de Créditos {#check-credit-usage}
 
 1. Ir a **Ajustes → Facturación**
 2. Ve tu consumo actual de créditos y saldo restante
 3. Monitorea patrones de uso para optimizar tus workflows
 
-### Adquirir Créditos Adicionales
+### Adquirir Créditos Adicionales {#purchasing-additional-credits}
 
 Si necesitas más créditos adicionales a la asignación de tu plan:
 
@@ -69,7 +69,7 @@ Si necesitas más créditos adicionales a la asignación de tu plan:
 2. Haz clic en la opción para adquirir créditos adicionales. Hay paquetes de diferentes tamaños disponibles.
 3. Los créditos se suman a tu saldo actual
 
-## Mejores prácticas
+## Mejores prácticas {#best-practices}
 
 * **Procesamiento por lote**: Usa operaciones a granel e Iterador de forma eficiente para reducir las llamadas de acción individuales
 * **Optimización de disparadores manuales**: Para los disparadores manuales, elige la disponibilidad `Bulk` para procesar varios registros en una sola ejecución de un flujo de trabajo

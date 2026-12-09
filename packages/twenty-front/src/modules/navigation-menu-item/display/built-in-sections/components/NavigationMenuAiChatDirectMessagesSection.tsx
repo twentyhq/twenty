@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { getLoudestInboxAttentionLevel } from 'twenty-shared/ai';
 import { type ReactNode } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -7,6 +8,8 @@ import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadCli
 import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMessageButton';
 import { InboxThreadListFetchMoreTrigger } from '@/inbox/components/InboxThreadListFetchMoreTrigger';
 import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxDirectMessageItem';
+import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { NavigationDrawerInboxSuggestedDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem';
 import { inboxDirectMessageSuggestedMembersSelector } from '@/inbox/states/selectors/inboxDirectMessageSuggestedMembersSelector';
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
@@ -33,6 +36,10 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
   headerAction,
 }: NavigationMenuAiChatDirectMessagesSectionProps) => {
   const { t } = useLingui();
+  const {
+    directMessages: directMessageAttentions,
+    getDirectMessageAttentionLevel,
+  } = useInboxAttention();
   const sidePanelThreadId = useSidePanelAiChatThreadId();
   const pageThreadId = useAiChatPageThreadId();
   const currentThreadId = sidePanelThreadId ?? pageThreadId;
@@ -79,6 +86,7 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     <NavigationDrawerInboxDirectMessageItem
       key={directMessage.threadId}
       directMessage={directMessage}
+      attentionLevel={getDirectMessageAttentionLevel(directMessage.threadId)}
       isActive={directMessage.threadId === currentThreadId}
       onSelect={(threadId) => handleThreadClick({ id: threadId })}
     />
@@ -95,12 +103,19 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     <CollapsibleNavigationDrawerSection
       sectionId={INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID}
       label={t`Direct messages`}
+      collapsedLabelAccessory={
+        <NavigationDrawerInboxSectionAttentionDot
+          attentionLevel={getLoudestInboxAttentionLevel(
+            directMessageAttentions.map(({ level }) => level),
+          )}
+        />
+      }
       rightIcon={
         headerAction ?? (
           <InboxNewDirectMessageButton shouldOpenInFullPage={false} />
         )
       }
-      alwaysShowRightIcon
+      alwaysShowRightIcon={isDefined(headerAction)}
     >
       {visibleDirectMessages.map(renderDirectMessage)}
       {visibleSuggestedMembers.map((member) => (

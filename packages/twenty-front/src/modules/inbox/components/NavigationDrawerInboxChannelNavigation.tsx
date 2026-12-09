@@ -7,6 +7,7 @@ import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDr
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { INBOX_CHANNEL_NAVIGATION_ITEMS } from '@/inbox/constants/InboxChannelNavigationItems';
 import { useOpenInboxChannel } from '@/inbox/hooks/useOpenInboxChannel';
+import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import { type InboxChannelSummary } from '@/inbox/types/InboxChannelSummary';
 import { type InboxChannelView } from '@/inbox/types/InboxChannelView';
 import { getInboxChannelNavigationItemOrThrow } from '@/inbox/utils/getInboxChannelNavigationItemOrThrow';
@@ -18,10 +19,12 @@ import { NavigationDrawerItemGroup } from '@/ui/navigation/navigation-drawer/com
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { getNavigationSubItemLeftAdornment } from '@/ui/navigation/navigation-drawer/utils/getNavigationSubItemLeftAdornment';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
+import { InboxAttentionLevel } from '~/generated-metadata/graphql';
 
 type NavigationDrawerInboxChannelNavigationProps = {
   channel: AiChatChannel;
   summary?: InboxChannelSummary;
+  attention?: InboxAttentionCount;
   channelView: InboxChannelView | null;
   isActive: boolean;
   icon?: ReactElement;
@@ -32,6 +35,7 @@ type NavigationDrawerInboxChannelNavigationProps = {
 export const NavigationDrawerInboxChannelNavigation = ({
   channel,
   summary,
+  attention,
   channelView,
   isActive,
   icon,
@@ -97,7 +101,7 @@ export const NavigationDrawerInboxChannelNavigation = ({
         secondaryLabel={isChannelAccessible ? undefined : t`Not open to you`}
         Icon={icon ?? <AiChatChannelIcon channel={channel} />}
         variant={isChannelAccessible ? 'default' : 'tertiary'}
-        isUnread={summary?.hasUnreadOpen}
+        isUnread={isDefined(attention) && attention.count > 0}
         active={isActive && !areChildrenVisible}
         onClick={isChannelAccessible ? handleClick : undefined}
         triggerEvent="CLICK"
@@ -115,8 +119,13 @@ export const NavigationDrawerInboxChannelNavigation = ({
       <Collapsible.Root open={areChildrenVisible}>
         <Collapsible.Panel id={childrenId} dimension="height">
           {INBOX_CHANNEL_NAVIGATION_ITEMS.map(
-            ({ channelStatus, label, Icon, countKey, unreadKey }, index) => {
-              const count = summary?.[countKey];
+            ({ channelStatus, label, Icon, countKey }, index) => {
+              const count = isDefined(countKey)
+                ? summary?.[countKey]
+                : attention?.count;
+              const attentionLevel = isDefined(countKey)
+                ? InboxAttentionLevel.NONE
+                : (attention?.level ?? InboxAttentionLevel.NONE);
               const hasCount = isDefined(count) && count > 0;
 
               return (
@@ -125,7 +134,9 @@ export const NavigationDrawerInboxChannelNavigation = ({
                   label={t(label)}
                   accessibleSecondaryLabel={hasCount ? `${count}` : undefined}
                   Icon={Icon}
-                  isUnread={isDefined(unreadKey) ? summary?.[unreadKey] : false}
+                  isUnread={
+                    hasCount && attentionLevel !== InboxAttentionLevel.NONE
+                  }
                   active={index === selectedIndex}
                   indentationLevel={2}
                   subItemIndentation="compact"
@@ -143,7 +154,10 @@ export const NavigationDrawerInboxChannelNavigation = ({
                   triggerEvent="CLICK"
                   rightOptions={
                     hasCount ? (
-                      <NavigationDrawerInboxCountBadge count={count} />
+                      <NavigationDrawerInboxCountBadge
+                        count={count}
+                        attentionLevel={attentionLevel}
+                      />
                     ) : undefined
                   }
                   alwaysShowRightOptions={hasCount}

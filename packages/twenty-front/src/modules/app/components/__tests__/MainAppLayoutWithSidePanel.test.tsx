@@ -1,24 +1,19 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
-import {
-  MemoryRouter,
-  type NavigateFunction,
-  useNavigate,
-  useRoutes,
-} from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
+import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
-import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
 import { MainAppLayoutWithSidePanel } from '@/app/components/MainAppLayoutWithSidePanel';
 
 const mockProviderStats = { current: 0, max: 0 };
 const mockSeenParams: Record<string, string | undefined>[] = [];
 
-jest.mock('@/context-store/components/RouteContextStoreProvider', () => {
+jest.mock('@/context-store/components/RouteContextStoreEffects', () => {
   const { useParams } = jest.requireActual('react-router-dom');
 
   return {
-    RouteContextStoreProvider: () => {
+    RouteContextStoreEffects: () => {
       mockSeenParams.push(useParams());
 
       useEffect(() => {
@@ -71,43 +66,53 @@ const routeObjects: WorkspaceRouteObject[] = [
   },
 ];
 
-const navigateRef: { current: NavigateFunction | null } = { current: null };
+const renderMainSurfaceInDataRouter = (initialEntry: string) => {
+  const router = createMemoryRouter(
+    [
+      {
+        element: <WorkspaceRouteObjectsProvider routeObjects={routeObjects} />,
+        children: [{ path: '*', element: <MainAppLayoutWithSidePanel /> }],
+      },
+    ],
+    { initialEntries: [initialEntry] },
+  );
 
-const NavigateProbeEffect = () => {
-  navigateRef.current = useNavigate();
+  render(<RouterProvider useTransitions={false} router={router} />);
 
-  return null;
+  return router;
 };
 
-const MainSurfaceRoutes = () =>
-  useRoutes([
-    {
-      element: <MainAppLayoutWithSidePanel />,
-      children: getWorkspaceRouteObjectsForSurface(routeObjects, 'main'),
-    },
-  ]);
+class ClientSideRequestStub {
+  method = 'GET';
+  signal: AbortSignal;
+
+  constructor(
+    public url: string,
+    { signal }: { signal: AbortSignal },
+  ) {
+    this.signal = signal;
+  }
+}
 
 describe('MainAppLayoutWithSidePanel', () => {
-  it('hosts one route context store provider that reads the matched leaf params', async () => {
-    render(
-      <MemoryRouter initialEntries={['/objects/companies']}>
-        <NavigateProbeEffect />
-        <MainSurfaceRoutes />
-      </MemoryRouter>,
-    );
+  beforeAll(() => {
+    // jsdom has no Request, which the data router builds on every navigation
+    Object.defineProperty(globalThis, 'Request', {
+      value: ClientSideRequestStub,
+      configurable: true,
+    });
+  });
+
+  it('hosts one set of route context store effects that reads the matched leaf params', async () => {
+    const router = renderMainSurfaceInDataRouter('/objects/companies');
 
     expect(await screen.findByText('record index page')).toBeInTheDocument();
-    // react-router shares one params object across a matched branch, so the provider above the routes reads leaf params
+    // react-router shares one params object across a matched branch, so the effects above the routes read leaf params
     expect(mockSeenParams.at(-1)?.objectNamePlural).toBe('companies');
 
-    act(() => {
-      navigateRef.current?.('/settings/profile');
-    });
+    await act(() => router.navigate('/settings/profile'));
 
-    await waitFor(() => {
-      expect(screen.getByText('settings page')).toBeInTheDocument();
-    });
-
+    expect(screen.getByText('settings page')).toBeInTheDocument();
     expect(mockSeenParams.at(-1)?.objectNamePlural).toBeUndefined();
     expect(mockProviderStats.max).toBe(1);
   });

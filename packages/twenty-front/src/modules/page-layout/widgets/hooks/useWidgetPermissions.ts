@@ -2,9 +2,15 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { getFieldPermissions } from '@/object-metadata/utils/getFieldPermissions';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
+import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
+import { recordTableWidgetViewDraftByWidgetIdComponentFamilySelector } from '@/page-layout/states/selectors/recordTableWidgetViewDraftByWidgetIdComponentFamilySelector';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { extractFieldMetadataIdsFromWidget } from '@/page-layout/utils/extractFieldMetadataIdsFromWidget';
+import { getWidgetConfigurationViewId } from '@/page-layout/utils/getWidgetConfigurationViewId';
+import { widgetUsesRecordTableView } from '@/page-layout/utils/widgetUsesRecordTableView';
 import { type WidgetAccessDenialInfo } from '@/page-layout/widgets/types/WidgetAccessDenialInfo';
+import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
+import { useViewById } from '@/views/hooks/useViewById';
 import {
   canAccessThroughAllRecordsOrRlsPermission,
   isDefined,
@@ -22,6 +28,25 @@ export const useWidgetPermissions = (
   const { t } = useLingui();
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const { objectMetadataItems } = useObjectMetadataItems();
+  const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
+
+  const viewId = widgetUsesRecordTableView(widget)
+    ? getWidgetConfigurationViewId(widget.configuration)
+    : null;
+  const { view } = useViewById(viewId);
+  const draftSnapshot = useAtomComponentFamilySelectorValue(
+    recordTableWidgetViewDraftByWidgetIdComponentFamilySelector,
+    { widgetId: widget.id },
+  );
+
+  const isViewUnavailable =
+    isDefined(viewId) &&
+    !isDefined(view) &&
+    !(isPageLayoutInEditMode && isDefined(draftSnapshot));
+
+  if (isViewUnavailable) {
+    return { hasAccess: false, restriction: { type: 'view' } };
+  }
 
   if (!isDefined(widget.objectMetadataId)) {
     return {

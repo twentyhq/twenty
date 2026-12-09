@@ -42,6 +42,30 @@ Nothing to do by hand. The app registers the webhook with Telegram, with the
 secret, each time a member starts connecting their account. After rotating
 `TELEGRAM_WEBHOOK_SECRET`, start one connection to put the new secret in use.
 
+## 4. Optional: Log in with Telegram
+
+Members can also connect with Telegram's own sign-in page from the app's
+connections. It needs Twenty 2.68.0 or later.
+
+1. In @BotFather, open the bot, select **Login Widget** and switch it to
+   OpenID Connect login.
+2. Add this URL to the allowed URLs. Telegram refuses any redirect it does not
+   list:
+
+   ```text
+   <server-url>/auth/apps/callback
+   ```
+
+3. Set the Client ID and Client Secret BotFather shows on the app
+   registration:
+
+| Variable | Value |
+| --- | --- |
+| `TELEGRAM_LOGIN_CLIENT_ID` | The Client ID from **Login Widget**. |
+| `TELEGRAM_LOGIN_CLIENT_SECRET` | The Client Secret shown next to it. |
+
+Until both are set, the Telegram connection cannot be added.
+
 ## Record links in answers
 
 The bot links records to the workspace URL. Telegram drops links to

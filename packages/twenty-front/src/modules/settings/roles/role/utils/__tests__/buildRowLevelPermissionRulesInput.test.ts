@@ -147,4 +147,31 @@ describe('buildRowLevelPermissionRulesInput', () => {
 
     expect(rules).toEqual([]);
   });
+
+  it('keeps the member relation a dynamic value is reached through', () => {
+    const [rule] = buildRowLevelPermissionRulesInput({
+      rules: [buildRule({ id: 'membership-rule' })],
+      predicateGroups: [],
+      predicates: [
+        buildPredicate({
+          id: 'membership-predicate',
+          rowLevelPermissionPredicateGroupId: null,
+          rowLevelPermissionRuleId: 'membership-rule',
+          workspaceMemberFieldMetadataId: 'membership-company-field',
+          workspaceMemberRelationFieldMetadataId: 'member-memberships-field',
+          workspaceMemberRelationFilterFieldMetadataId: 'membership-role-field',
+          workspaceMemberRelationFilterValues: ['LEAD'],
+        }),
+      ],
+    });
+
+    expect(rule.predicates).toEqual([
+      expect.objectContaining({
+        workspaceMemberFieldMetadataId: 'membership-company-field',
+        workspaceMemberRelationFieldMetadataId: 'member-memberships-field',
+        workspaceMemberRelationFilterFieldMetadataId: 'membership-role-field',
+        workspaceMemberRelationFilterValues: ['LEAD'],
+      }),
+    ]);
+  });
 });

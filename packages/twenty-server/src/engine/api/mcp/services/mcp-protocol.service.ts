@@ -7,11 +7,21 @@ import {
   type ListToolsResult,
   createMcpHandler,
   ProtocolError,
+  ProtocolErrorCode,
   Server,
   type ServerContext,
 } from '@modelcontextprotocol/server';
+import {
+  GetSkillRequestParamsSchema,
+  ListSkillsRequestParamsSchema,
+} from '@modelcontextprotocol/core/ext/skills';
+import {
+  SKILLS_GET_METHOD,
+  SKILLS_LIST_METHOD,
+} from '@modelcontextprotocol/server/ext/skills';
 import * as Sentry from '@sentry/node';
 import {
+  EXECUTE_TOOL_TOOL_NAME,
   GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
@@ -21,16 +31,20 @@ import { isDefined } from 'twenty-shared/utils';
 import { MCP_EXCLUDED_TOOL_NAMES } from 'src/engine/api/mcp/constants/mcp-excluded-tool-names.constant';
 import { MCP_GENERIC_MODE_LISTED_TOOL_CATEGORIES } from 'src/engine/api/mcp/constants/mcp-generic-mode-listed-tool-categories.constant';
 import { MCP_METHODS_RETURNING_INSTRUCTIONS } from 'src/engine/api/mcp/constants/mcp-methods-returning-instructions.constant';
+import { MCP_MODERN_PROTOCOL_VERSION } from 'src/engine/api/mcp/constants/mcp-modern-protocol-version.constant';
+import { MCP_PRIVATE_RESULT_CACHE_HINT } from 'src/engine/api/mcp/constants/mcp-private-result-cache-hint.constant';
 import { MCP_RESULT_CACHE_HINTS } from 'src/engine/api/mcp/constants/mcp-result-cache-hints.constant';
 import { MCP_SERVER_CAPABILITIES } from 'src/engine/api/mcp/constants/mcp-server-capabilities.constant';
 import { MCP_PROGRESS_NOTIFICATION_METHOD } from 'src/engine/api/mcp/constants/mcp-progress-notification.constant';
 import { MCP_SERVER_INFO } from 'src/engine/api/mcp/constants/mcp-server-info.constant';
+import { MCP_SKILL_RESOURCE_URI_PREFIX } from 'src/engine/api/mcp/constants/mcp-skill-resource-uri-prefix.constant';
 import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
 import { McpAppService } from 'src/engine/api/mcp/services/mcp-app.service';
 import { McpInstructionBuilderService } from 'src/engine/api/mcp/services/mcp-instruction-builder.service';
+import { McpSkillService } from 'src/engine/api/mcp/services/mcp-skill.service';
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
 import { createGenericRecordTools } from 'src/engine/core-modules/tool-provider/tools/generic-record-tools.tool';
 import {
@@ -64,10 +78,7 @@ import {
   createLearnToolsTool,
   LEARN_TOOLS_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
-import {
-  createExecuteToolTool,
-  EXECUTE_TOOL_TOOL_NAME,
-} from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import { createExecuteToolTool } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import {
   createGetToolCatalogTool,
   GET_TOOL_CATALOG_TOOL_NAME,
@@ -98,6 +109,7 @@ export class McpProtocolService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly mcpAppService: McpAppService,
+    private readonly mcpSkillService: McpSkillService,
   ) {}
 
   private async buildActorMetadata(
@@ -291,25 +303,82 @@ export class McpProtocolService {
           this.handleToolsCall({ request, serverContext, context }),
       }),
     );
-    server.setRequestHandler('resources/list', async () => ({
-      resources: [],
-    }));
+    server.setRequestHandler('resources/list', () =>
+      this.runWorkspaceMemberRequest({
+        context,
+        handleRequest: async () => ({
+          resources: await this.mcpSkillService.listSkillResources(
+            context.workspace.id,
+          ),
+        }),
+      }),
+    );
     server.setRequestHandler('resources/templates/list', () =>
       this.mcpAppService.listResourceTemplates(context.workspace.id),
     );
     server.setRequestHandler('resources/read', (request) =>
       this.runWorkspaceMemberRequest({
         context,
-        handleRequest: () =>
-          this.mcpAppService.readResource({
+        handleRequest: () => {
+          if (request.params.uri.startsWith(MCP_SKILL_RESOURCE_URI_PREFIX)) {
+            return this.mcpSkillService.readSkillFile({
+              uri: request.params.uri,
+              workspaceId: context.workspace.id,
+            });
+          }
+
+          return this.mcpAppService.readResource({
             uri: request.params.uri,
             context,
-          }),
+          });
+        },
       }),
+    );
+    server.setRequestHandler(
+      SKILLS_LIST_METHOD,
+      { params: ListSkillsRequestParamsSchema },
+      () =>
+        this.runWorkspaceMemberRequest({
+          context,
+          handleRequest: async () => ({
+            skills: await this.mcpSkillService.listSkills(context.workspace.id),
+            ...this.buildExtensionCacheFields(server),
+          }),
+        }),
+    );
+    server.setRequestHandler(
+      SKILLS_GET_METHOD,
+      { params: GetSkillRequestParamsSchema },
+      ({ uri }) =>
+        this.runWorkspaceMemberRequest({
+          context,
+          handleRequest: async () => {
+            const skill = await this.mcpSkillService.findSkill({
+              uri,
+              workspaceId: context.workspace.id,
+            });
+
+            if (!isDefined(skill)) {
+              throw new ProtocolError(
+                ProtocolErrorCode.InvalidParams,
+                `No skill is served at ${uri}`,
+              );
+            }
+
+            return { skill, ...this.buildExtensionCacheFields(server) };
+          },
+        }),
     );
     server.setRequestHandler('prompts/list', async () => ({ prompts: [] }));
 
     return server;
+  }
+
+  // The SDK fills ttlMs and cacheScope for core methods only, so extension results carry their own
+  private buildExtensionCacheFields(server: Server) {
+    return server.getNegotiatedProtocolVersion() === MCP_MODERN_PROTOCOL_VERSION
+      ? MCP_PRIVATE_RESULT_CACHE_HINT
+      : {};
   }
 
   private async runWorkspaceMemberRequest<TResult>({

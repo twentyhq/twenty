@@ -2,12 +2,12 @@
 title: Řešení potíží
 ---
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 Pokud narazíte na jakýkoli problém při nastavování prostředí pro vývoj, při aktualizaci své instance nebo při samostatném hostování,
 zde jsou některá řešení běžných problémů.
 
-### Vlastní hosting
+### Vlastní hosting {#self-hosting}
 
 #### První instalace skončí chybou `password authentication failed for user "postgres"`
 
@@ -28,7 +28,7 @@ docker compose down --volumes
 docker compose up -d
 ```
 
-#### Nalezeny konce řádků CR [Windows]
+#### Nalezeny konce řádků CR [Windows] {#cr-line-breaks-found-windows}
 
 K tomu dochází díky znakům s liniovým jádrem Windows v kombinaci s konfigurací Git. Zkuste spustit:
 
@@ -38,7 +38,7 @@ git config --global core.autocrlf false
 
 Pak smažte úložiště a naklonujte jej znovu.
 
-#### Chybí schéma metadat
+#### Chybí schéma metadat {#missing-metadata-schema}
 
 Během instalace Twenty musíte nastavit svou postgres databázi s správnými schématy, rozšířeními a uživateli.
 Pokud se vám podaří spustit toto nastavování, měli byste mít ve své databázi schémata `default` a `metadata`.
@@ -48,11 +48,11 @@ Pokud nemáte, ujistěte se, že na vašem počítači není spuštěna více ne
 
 Před inicializací databáze musíte vytvořit balíček `dvacet e-mailů` (`npx nx spustit dvacet e-mailů:build`).
 
-#### Chybí balíček twenty-x
+#### Chybí balíček twenty-x {#missing-twenty-x-package}
 
 Ujistěte se, že v kořenovém adresáři spouštíte `yarn` a poté spusťte `npx nx server:dev twenty-server`. Pokud stále nefunguje, zkuste chybějící balíček sestavit ručně.
 
-#### Lint při ukládání nefunguje
+#### Lint při ukládání nefunguje {#lint-on-save-not-working}
 
 Toto by mělo fungovat přímo s nainstalovaným rozšířením Oxc (`oxc.oxc-vscode`). Pokud to nefunguje, zkuste to přidat do nastavení VS kódu (rozsah dev kontejneru):
 
@@ -64,7 +64,7 @@ Toto by mělo fungovat přímo s nainstalovaným rozšířením Oxc (`oxc.oxc-vs
 }
 ```
 
-#### Při běhu `npx nx start` nebo `npx nx start 21 front`, je vyhozena chyba mimo paměť
+#### Při běhu `npx nx start` nebo `npx nx start 21 front`, je vyhozena chyba mimo paměť {#while-running-npx-nx-start-or-npx-nx-start-twenty-front-an-out-of-memory-error-is-thrown}
 
 Spusťte pouze služby, které potřebujete, místo `npx nx start`. Například pokud pracujete na serveru, spusťte pouze `npx nx worker twenty-server`
 
@@ -86,11 +86,11 @@ Zjistit, které procesy přebírají většinu RAM. Ve dvaceti letech jsme si v�
 **Pokud to nefunguje:**
 Restartování zařízení pomáhá vyčistit ducha procesy.
 
-#### Při běhu `npx nx start` se v protokolech objevují podivné [0] a [1]
+#### Při běhu `npx nx start` se v protokolech objevují podivné [0] a [1] {#while-running-npx-nx-start-there-are-weird-0-and-1-in-logs}
 
 To je očekávané, protože příkaz `npx nx start` spouští více příkazů v pozadí
 
-#### E-maily nejsou odesílány
+#### E-maily nejsou odesílány {#no-emails-are-sent}
 
 Většinou je to proto, že `worker` neběží na pozadí. Zkuste spustit
 
@@ -98,21 +98,21 @@ Většinou je to proto, že `worker` neběží na pozadí. Zkuste spustit
 npx nx worker twenty-server
 ```
 
-#### Nelze připojit můj účet Microsoft 365 k dvaceti
+#### Nelze připojit můj účet Microsoft 365 k dvaceti {#cannot-connect-my-microsoft-365-account-to-twenty}
 
 Většinou je to proto, že váš administrátor pro váš účet nepovolil licenci Microsoft 365. Zkontrolujte [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home).
 
 Pokud máte chybový kód `AADSTS50020`, pravděpodobně používáte osobní účet Microsoft. Tento přístup ještě není podporován. Více informací [zde](https://learn.microsoft.com/fr-fr/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50020-user-account-identity-provider-does-not-exist)
 
-#### Při běhu `yarn` se varování zobrazí v konzoli
+#### Při běhu `yarn` se varování zobrazí v konzoli {#while-running-yarn-warnings-appear-in-the-console}
 
 Varování informují o načítání dalších závislostí, které nejsou explicitně uvedeny v `package.json`, takže pokud se neobjeví žádná vážná chyba, vše by mělo fungovat podle očekávání.
 
-#### Když uživatel přistupuje na přihlašovací stránku, objeví se v záznamech chyba o neautorizovaném uživateli, který se snaží získat přístup k pracovnímu prostoru
+#### Když uživatel přistupuje na přihlašovací stránku, objeví se v záznamech chyba o neautorizovaném uživateli, který se snaží získat přístup k pracovnímu prostoru {#when-a-user-accesses-the-login-page-an-error-about-an-unauthorized-user-trying-to-access-a-workspace-appears-in-the-logs}
 
 To je očekáváno jako uživatel je neautorizovaný při odhlášení, protože jeho identita nebyla ověřena.
 
-#### Jak zkontrolovat, zda váš worker běží?
+#### Jak zkontrolovat, zda váš worker běží? {#how-to-check-if-your-worker-is-running}
 
 * Jděte na [webhook-test.com](https://webhook-test.com/) a zkopírujte **Svou unikátní webhook URL**.
 
@@ -163,7 +163,7 @@ plugins: [
     ],
 ```
 
-#### Administrační panel není přístupný
+#### Administrační panel není přístupný {#admin-panel-not-accessible}
 
 Spusťte `UPDATE core."user" SET "canAccessFullAdminPanel" = TRUE WHERE email = 'you@yourdomain.com';` v databázovém kontejneru, abyste získali přístup k administrátorskému panelu.
 
@@ -193,9 +193,9 @@ add_header X-Accel-Buffering no always;
 }
 ```
 
-### Sestavení Dockeru
+### Sestavení Dockeru {#1-click-docker-compose}
 
-#### Nelze se přihlásit
+#### Nelze se přihlásit {#unable-to-log-in}
 
 Pokud se nemůžete přihlásit po nastavení:
 
@@ -212,7 +212,7 @@ Pokud se nemůžete přihlásit po nastavení:
 
 Všimněte si, že příkaz `database:reset` zcela vymaže databázi a znovu ji obnoví od nuly.
 
-#### Problémy s připojením za reverzní proxy
+#### Problémy s připojením za reverzní proxy {#connection-issues-behind-a-reverse-proxy}
 
 Pokud provozujete Twenty za reverzní proxy a máte problémy s připojením:
 
@@ -229,7 +229,7 @@ Pokud provozujete Twenty za reverzní proxy a máte problémy s připojením:
 
    Po provedení změn restartujte jak reverzní proxy, tak kontejnery Twenty.
 
-#### Chyba při nahrávání obrázku - přístup odepřen
+#### Chyba při nahrávání obrázku - přístup odepřen {#error-when-uploading-an-image-permission-denied}
 
 Změna vlastnictví datové složky na hostiteli z uživatele root na jiného uživatele a skupinu tento problém vyřeší.
 
@@ -237,7 +237,7 @@ Změna vlastnictví datové složky na hostiteli z uživatele root na jiného u�
 
 Spusťte příkaz `yarn command:prod application:rebuild-default-deps` ve svém kontejneru twenty-server, abyste opravili problém s chybějícími závislostmi.
 
-## Získání pomoci
+## Získání pomoci {#getting-help}
 
 Pokud se setkáte s problémy, které tento průvodce nepokrývá:
 

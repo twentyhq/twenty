@@ -5,11 +5,11 @@ description: Muestra datos de registros relacionados (p. ej., información de la
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Muestra datos de registros relacionados directamente en tus registros — por ejemplo, muestra el recuento de empleados de una Empresa en sus Oportunidades. Esta solución provisional con flujos de trabajo es útil hasta que los campos anidados estén disponibles de forma nativa.
 
-## Casos de Uso Comunes
+## Casos de Uso Comunes {#common-use-cases}
 
 | Fuente      | Destino     | Campos a copiar                                                         |
 | ----------- | ----------- | ----------------------------------------------------------------------- |
@@ -17,20 +17,20 @@ Muestra datos de registros relacionados directamente en tus registros — por ej
 | Persona     | Oportunidad | Correo electrónico, Teléfono, Cargo                                     |
 | Oportunidad | Empresa     | Importe de la última oportunidad, Fecha de la última oportunidad ganada |
 
-## Copia básica de campos
+## Copia básica de campos {#basic-field-copy}
 
-### Ejemplo: Copiar el correo electrónico del contacto a la oportunidad
+### Ejemplo: Copiar el correo electrónico del contacto a la oportunidad {#example-copy-contact-email-to-opportunity}
 
 **Objetivo**: Al establecer un Punto de contacto en una oportunidad, copia su correo electrónico a la oportunidad para un acceso sencillo.
 
-### Requisito previo
+### Requisito previo {#prerequisite}
 
 Crea los campos de destino en **Configuración → Modelo de datos → Oportunidades** antes de crear el flujo de trabajo:
 
 * Correo electrónico del contacto (tipo: Email)
 * Teléfono del contacto (tipo: Phone)
 
-### Configuración
+### Configuración {#setup}
 
 1. **Desencadenante**: Se actualiza el registro (Oportunidades, campo Punto de contacto)
 
@@ -46,13 +46,13 @@ Crea los campos de destino en **Configuración → Modelo de datos → Oportunid
    * Correo electrónico del contacto: `{{searchRecords[0].email}}`
    * Teléfono del contacto: `{{searchRecords[0].phone}}`
 
-## Copiar varios campos
+## Copiar varios campos {#copy-multiple-fields}
 
-### Ejemplo: Sincronizar la información de la empresa con todas las oportunidades relacionadas
+### Ejemplo: Sincronizar la información de la empresa con todas las oportunidades relacionadas {#example-sync-company-info-to-all-related-opportunities}
 
 **Objetivo**: Cuando cambien los detalles de la empresa, actualiza todas las oportunidades relacionadas.
 
-### Configuración
+### Configuración {#setup-2}
 
 1. **Desencadenante**: Se actualiza el registro (Empresas)
    * Campos: Industria, Tamaño de la empresa, Ingresos anuales
@@ -70,20 +70,20 @@ Crea los campos de destino en **Configuración → Modelo de datos → Oportunid
    * Tamaño de la empresa: `{{trigger.properties.after.companySize}}`
    * ARR de la empresa: `{{trigger.properties.after.annualRevenue}}`
 
-## Copiar al crear el registro
+## Copiar al crear el registro {#copy-on-record-creation}
 
-### Ejemplo: Rellenar previamente la oportunidad con datos de la empresa
+### Ejemplo: Rellenar previamente la oportunidad con datos de la empresa {#example-pre-fill-opportunity-with-company-data}
 
 **Objetivo**: Al crear una oportunidad vinculada a una empresa, copia automáticamente la información clave de la empresa.
 
-### Requisito previo
+### Requisito previo {#prerequisite-2}
 
 Crea los campos de destino en **Configuración → Modelo de datos → Oportunidades**:
 
 * Industria de la empresa (tipo: Texto)
 * Tamaño de la empresa (tipo: Número)
 
-### Configuración
+### Configuración {#setup-3}
 
 1. **Desencadenante**: Se crea el registro (Oportunidades)
    * Filtro: La empresa no está vacía
@@ -102,20 +102,20 @@ Crea los campos de destino en **Configuración → Modelo de datos → Oportunid
 **Limitación de Tareas y Notas**: Las relaciones en Tareas y Notas están codificadas como de muchos a muchos y aún no están disponibles en los desencadenantes o acciones de flujos de trabajo. Para acceder a estas relaciones, usa la [API](/es/developers/extend/api).
 </Note>
 
-## Sincronización bidireccional
+## Sincronización bidireccional {#bidirectional-sync}
 
-### Ejemplo: Mantener sincronizado el contacto principal
+### Ejemplo: Mantener sincronizado el contacto principal {#example-keep-primary-contact-in-sync}
 
 **Objetivo**: Cuando cambie el contacto principal de una empresa, actualiza el contacto. Cuando una persona se convierta en contacto principal, actualiza la empresa.
 
-### Flujo de trabajo 1: Empresa → Persona
+### Flujo de trabajo 1: Empresa → Persona {#workflow-1-company-→-person}
 
 1. **Desencadenante**: Se actualiza el registro (Empresas, campo Contacto principal)
 2. **Actualizar registro**: Establece "Es contacto principal" de la persona en true
 3. **Buscar registros**: Encuentra el contacto principal anterior
 4. **Actualizar registro**: Establece "Es contacto principal" del contacto anterior en false
 
-### Flujo de trabajo 2: Persona → Empresa
+### Flujo de trabajo 2: Persona → Empresa {#workflow-2-person-→-company}
 
 1. **Desencadenante**: Se actualiza el registro (Personas, Es contacto principal = true)
 2. **Actualizar registro**: Establece el Contacto principal de la empresa en esta persona
@@ -124,9 +124,9 @@ Crea los campos de destino en **Configuración → Modelo de datos → Oportunid
 Ten cuidado con las sincronizaciones bidireccionales para evitar bucles infinitos. Usa filtros para comprobar si el valor realmente cambió antes de actualizar.
 </Note>
 
-## Uso de código para mapeo complejo
+## Uso de código para mapeo complejo {#using-code-for-complex-mapping}
 
-### Ejemplo: Transformar datos durante la copia
+### Ejemplo: Transformar datos durante la copia {#example-transform-data-during-copy}
 
 **Objetivo**: Copiar y formatear el número de teléfono de la persona a la oportunidad.
 
@@ -148,27 +148,27 @@ export const main = async (params) => {
 };
 ```
 
-## Mejores prácticas
+## Mejores prácticas {#best-practices}
 
-### Evitar bucles
+### Evitar bucles {#avoid-loops}
 
 * No crees flujos de trabajo que se activen mutuamente sin fin
 * Usa condiciones específicas de campo
 * Añade comprobaciones para ver si el valor realmente cambió
 
-### Gestionar datos faltantes
+### Gestionar datos faltantes {#handle-missing-data}
 
 * Comprueba siempre que el registro de origen exista antes de copiar
 * Proporciona valores predeterminados para los campos opcionales
 * Usa filtros para omitir cuando el campo de origen esté vacío
 
-### Rendimiento
+### Rendimiento {#performance}
 
 * Procesa actualizaciones por lotes al copiar a muchos registros
 * Usa flujos de trabajo programados para operaciones de sincronización masiva
 * Considera usar Iterator para actualizaciones de múltiples registros
 
-## Relacionado
+## Relacionado {#related}
 
 * [Acciones de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-actions)
 * [Disparadores de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-triggers)
