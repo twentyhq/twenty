@@ -137,7 +137,6 @@ export const SettingsFormAiPanel = ({
                 <StyledConversation>
                   <SettingsFormAiHeader
                     isRunning={isRunning}
-                    hasReply={shouldShowReply}
                     onMinimize={minimize}
                   />
                   <AnimatePresence initial={false}>
