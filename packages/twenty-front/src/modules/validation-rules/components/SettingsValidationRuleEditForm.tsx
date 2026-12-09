@@ -19,9 +19,9 @@ import { useValidationRuleMutations } from '@/validation-rules/hooks/useValidati
 import { type ValidationRule } from '@/validation-rules/types/ValidationRule';
 import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
 import { getValidationRuleFormEdits } from '@/validation-rules/utils/getValidationRuleFormEdits';
+import { getValidationRuleFormErrors } from '@/validation-rules/utils/getValidationRuleFormErrors';
 import { getValidationRuleFormValues } from '@/validation-rules/utils/getValidationRuleFormValues';
 import { getValidationRuleSaveErrorMessage } from '@/validation-rules/utils/getValidationRuleSaveErrorMessage';
-import { isValidationRuleFormSubmittable } from '@/validation-rules/utils/isValidationRuleFormSubmittable';
 
 const DELETE_VALIDATION_RULE_MODAL_ID = 'validation-rule-edit-delete';
 
@@ -61,6 +61,7 @@ export const SettingsValidationRuleEditForm = ({
     ...serverFormValues,
     ...editedValues,
   };
+  const formErrors = getValidationRuleFormErrors({ values, fields });
 
   if (
     !isDefined(editedValues.expression) &&
@@ -147,9 +148,7 @@ export const SettingsValidationRuleEditForm = ({
       breadcrumbLabel={validationRule.name}
       stepLabel={t`Edit rule`}
       saveLabel={validationRule.isActive ? t`Save` : t`Activate`}
-      isSaveDisabled={
-        isSaving || !isValidationRuleFormSubmittable({ values, fields })
-      }
+      isSaveDisabled={isSaving || formErrors.length > 0}
       onSave={handleSave}
     >
       <SettingsValidationRuleForm

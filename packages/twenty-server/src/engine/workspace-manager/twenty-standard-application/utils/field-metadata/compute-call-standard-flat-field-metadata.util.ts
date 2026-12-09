@@ -495,8 +495,6 @@ export const buildCallStandardFlatFieldMetadatas = ({
       targetObjectName: 'callParticipant',
       targetFieldName: 'call',
       settings: { relationType: RelationType.ONE_TO_MANY },
-      junctionTargetFieldUniversalIdentifier:
-        STANDARD_OBJECTS.callParticipant.fields.person.universalIdentifier,
     },
     standardObjectMetadataRelatedEntityIds,
     dependencyFlatEntityMaps,

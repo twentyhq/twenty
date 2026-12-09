@@ -12,6 +12,7 @@ import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMeta
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { getPanePagePlacementFromContextStoreInstanceId } from '@/pane-page/utils/getPanePagePlacementFromContextStoreInstanceId';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type EngineComponentKey,
@@ -98,6 +99,10 @@ export const buildHeadlessCommandContextApi = ({
       isRecordFilterAboutSoftDelete({ recordFilter, objectMetadataItems }),
     ),
     contextStoreInstanceId,
+    sourcePanePage: getPanePagePlacementFromContextStoreInstanceId({
+      store,
+      contextStoreInstanceId,
+    }),
     objectMetadataItem: objectMetadataItem ?? null,
     nativePageKey,
     currentViewId,
