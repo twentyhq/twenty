@@ -11726,7 +11726,7 @@ msgstr "Prozent nicht leer"
 #. js-lingui-id: 0Lbaux
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Permanently delete"
-msgstr ""
+msgstr "Dauerhaft löschen"
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13038,7 +13038,7 @@ msgstr "Antwortstatus"
 #. js-lingui-id: yKu/3Y
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Restore"
-msgstr ""
+msgstr "Wiederherstellen"
 
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -17936,7 +17936,7 @@ msgstr "Verwenden, wenn der Benutzer ein Unternehmen oder eine Person recherchie
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
 msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
-msgstr ""
+msgstr "Verwenden, wenn der Benutzer fragt, wer was sehen oder ändern kann: Rollen, Berechtigungen auf Objekt-, Feld- und Zeilenebene, Berechtigungskennzeichen, Freigabe von Datensätzen oder Zuweisung einer Rolle an eine Person"
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
