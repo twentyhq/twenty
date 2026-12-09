@@ -1,4 +1,5 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
@@ -48,6 +49,8 @@ export const PageChangeEffect = () => {
   const workspaceRouteObjects = useWorkspaceRouteObjects();
 
   const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
+  const [previousFocusedPanePosition, setPreviousFocusedPanePosition] =
+    useState(focusedPanePosition);
   const focusedPanePathname = getPaneLocation({
     location,
     panePosition: focusedPanePosition,
@@ -89,7 +92,9 @@ export const PageChangeEffect = () => {
 
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
-  const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex();
+  const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex(
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  );
 
   const { openNewRecordTitleCell } = useOpenNewRecordTitleCell();
 
@@ -199,11 +204,15 @@ export const PageChangeEffect = () => {
   ]);
 
   useEffect(() => {
-    if (focusedPanePathname === previousFocusedPanePathname) {
+    if (
+      focusedPanePathname === previousFocusedPanePathname &&
+      focusedPanePosition === previousFocusedPanePosition
+    ) {
       return;
     }
 
     setPreviousFocusedPanePathname(focusedPanePathname);
+    setPreviousFocusedPanePosition(focusedPanePosition);
 
     const hasOnlyFocusedPaneChanged = location.pathname === previousLocation;
 
@@ -418,6 +427,8 @@ export const PageChangeEffect = () => {
     previousLocation,
     focusedPanePathname,
     previousFocusedPanePathname,
+    focusedPanePosition,
+    previousFocusedPanePosition,
     resetFocusStackToRecordIndex,
     resetFocusStackToFocusItem,
     refreshShownInboxThreadList,

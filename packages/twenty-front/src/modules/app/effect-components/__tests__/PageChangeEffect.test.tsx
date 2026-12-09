@@ -13,6 +13,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
@@ -22,6 +23,9 @@ import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
+import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
+import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import {
   type SidePanelNavigationStackItem,
@@ -432,6 +436,62 @@ describe('PageChangeEffect', () => {
 
     act(() => {
       jotaiStore.set(focusedPanePositionState.atom, 'first');
+    });
+  });
+
+  it('should move the list hotkeys to the pane that takes focus', async () => {
+    const panePageIds = {
+      first: 'people-page-id',
+      second: 'people-page-id-in-second-pane',
+    };
+    const splitViewPathname = '/objects/people/split/objects/people';
+
+    renderPageChangeEffect();
+
+    act(() => {
+      jotaiStore.set(panePageHistoryState.atom, {
+        entries: [
+          {
+            locationKey: 'split-view',
+            pathname: splitViewPathname,
+            search: '',
+            hash: '',
+            panePageIds,
+          },
+        ],
+        currentEntryIndex: 0,
+      });
+      setPanePagePointers({ store: jotaiStore, panePageIds });
+    });
+    act(() => navigateMainPage?.(splitViewPathname));
+
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        `${PageFocusId.RecordIndex}-${panePageIds.first}`,
+      );
+    });
+
+    act(() =>
+      setFocusedPanePosition({ store: jotaiStore, panePosition: 'second' }),
+    );
+
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        `${PageFocusId.RecordIndex}-${panePageIds.second}`,
+      );
+    });
+
+    act(() => {
+      jotaiStore.set(focusedPanePositionState.atom, 'first');
+      ['first', 'second', MAIN_CONTEXT_STORE_INSTANCE_ID].forEach(
+        (contextStoreInstanceId) =>
+          jotaiStore.set(
+            contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
+              contextStoreInstanceId,
+            ),
+            null,
+          ),
+      );
     });
   });
 
