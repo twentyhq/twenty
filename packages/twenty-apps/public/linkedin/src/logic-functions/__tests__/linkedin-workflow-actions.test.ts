@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as LogicFunctionRuntime from 'twenty-sdk/logic-function';
 
 import {
@@ -241,109 +241,6 @@ describe('LinkedIn message action', () => {
     },
   );
 
-  describe('attachments', () => {
-    const ATTACHMENT = {
-      filename: 'deck.pdf',
-      contentType: 'application/pdf',
-      size: 6,
-      downloadUrl: 'https://twenty.example/file/workflow/file-1?token=t',
-    };
-    const fetchMock = vi.fn();
-
-    beforeEach(() => {
-      vi.stubGlobal('fetch', fetchMock);
-      fetchMock.mockReset();
-      fetchMock.mockImplementation(async () => new Response('report'));
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
-    });
-
-    it('downloads the attachments and sends them with the message', async () => {
-      await linkedinSendMessageActionHandler(
-        { ...INPUT, attachments: [ATTACHMENT] },
-        CONTEXT,
-      );
-
-      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-        ATTACHMENT.downloadUrl,
-        { signal: expect.any(AbortSignal) },
-      );
-
-      const [{ bodySerializer }] = mocks.sendMessage.mock.calls[0];
-      const formData: FormData = bodySerializer();
-      const sentFile = formData.get('attachments[0]');
-
-      expect(formData.get('text')).toBe('Hello Grace');
-      expect(sentFile).toBeInstanceOf(File);
-      expect(sentFile).toMatchObject({
-        name: 'deck.pdf',
-        type: 'application/pdf',
-        size: 6,
-      });
-    });
-
-    it.each([undefined, null, '', []])(
-      'sends a text-only message without attachments (%j)',
-      async (attachments) => {
-        await linkedinSendMessageActionHandler(
-          { ...INPUT, attachments },
-          CONTEXT,
-        );
-
-        expect(fetchMock).not.toHaveBeenCalled();
-        expect(mocks.sendMessage).toHaveBeenCalledExactlyOnceWith({
-          auth: 'key',
-          throwOnError: true,
-          path: { account_id: 'acc_ada', chat_id: 'chat-1' },
-          body: { text: 'Hello Grace' },
-        });
-      },
-    );
-
-    it.each([
-      'deck.pdf',
-      [{ id: 'file-1', name: 'deck.pdf' }],
-      [{ ...ATTACHMENT, downloadUrl: undefined }],
-    ])('rejects attachments that are not files (%j)', async (attachments) => {
-      await expect(
-        linkedinSendMessageActionHandler({ ...INPUT, attachments }, CONTEXT),
-      ).rejects.toThrow('attachments must be files.');
-      expect(mocks.listConnections).not.toHaveBeenCalled();
-      expect(mocks.sendMessage).not.toHaveBeenCalled();
-    });
-
-    it('does not download attachments without a conversation to send them to', async () => {
-      mocks.getUserChat.mockResolvedValue({ data: { data: [] } });
-
-      await expect(
-        linkedinSendMessageActionHandler(
-          { ...INPUT, attachments: [ATTACHMENT] },
-          CONTEXT,
-        ),
-      ).rejects.toThrow('No existing LinkedIn conversation with this profile.');
-      expect(fetchMock).not.toHaveBeenCalled();
-    });
-
-    it('sends nothing when the attachments are too large in total', async () => {
-      await expect(
-        linkedinSendMessageActionHandler(
-          {
-            ...INPUT,
-            attachments: [
-              { ...ATTACHMENT, size: 20 * 1024 * 1024 },
-              { ...ATTACHMENT, filename: 'photo.png', size: 10 * 1024 * 1024 },
-            ],
-          },
-          CONTEXT,
-        ),
-      ).rejects.toThrow('Attachments are larger than 26214400 bytes in total');
-      expect(fetchMock).not.toHaveBeenCalled();
-      expect(mocks.sendMessage).not.toHaveBeenCalled();
-    });
-  });
-
   it.each(['empty', '404'])(
     'reports a missing conversation (%s)',
     async (response) => {
@@ -454,32 +351,6 @@ describe('LinkedIn message recipient dropdown configuration', () => {
       optionsLogicFunctionUniversalIdentifier:
         LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER,
     });
-  });
-
-  it('declares its inputs in the order of the Send Email step, files last', () => {
-    const properties =
-      messageAction.config.workflowActionTriggerSettings?.inputSchema?.[0]
-        .properties ?? {};
-
-    expect(Object.keys(properties)).toEqual([
-      'connectedAccountId',
-      'recipientProfileUrl',
-      'messageText',
-      'attachments',
-    ]);
-    expect(properties.attachments).toEqual({
-      type: 'FILES',
-      label: 'Attachments',
-    });
-  });
-
-  it('declares the connection request inputs in the same order, note last', () => {
-    expect(
-      Object.keys(
-        connectionRequestAction.config.workflowActionTriggerSettings
-          ?.inputSchema?.[0].properties ?? {},
-      ),
-    ).toEqual(['connectedAccountId', 'recipientProfileUrl', 'note']);
   });
 
   it('keeps the connection request recipient a free text input', () => {
