@@ -20,6 +20,7 @@ import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-mess
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
+import { findDuplicatedFileId } from 'src/engine/core-modules/file/files-field/utils/find-duplicated-file-id.util';
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { writeFilesValue } from 'src/engine/core-modules/file/files-field/utils/write-files-value.util';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
@@ -298,6 +299,22 @@ export class FilesFieldSync {
     }
   }
 
+  private validateFilesFieldHasNoDuplicatedFile(
+    newFilesValue: FileItem[],
+  ): void {
+    const fileId = findDuplicatedFileId(newFilesValue);
+
+    if (isDefined(fileId)) {
+      throw new TwentyOrmException(
+        `File ${fileId} is listed more than once in the same field`,
+        TwentyOrmExceptionCode.INVALID_INPUT,
+        {
+          userFriendlyMessage: msg`File ${fileId} is listed more than once in the same field.`,
+        },
+      );
+    }
+  }
+
   private validateFileFieldUniversalIdentifier(
     fileId: string,
     fileEntity: FileEntity,
@@ -335,6 +352,7 @@ export class FilesFieldSync {
     }
 
     this.validateFilesFieldMaxValues(filesField, newFilesValue);
+    this.validateFilesFieldHasNoDuplicatedFile(newFilesValue);
 
     const diff = this.computeFilesFieldDiff(existingFilesValue, newFilesValue);
 
