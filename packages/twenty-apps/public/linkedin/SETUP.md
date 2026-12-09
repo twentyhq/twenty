@@ -92,7 +92,7 @@ In **Send LinkedIn Message**, the recipient is a searchable dropdown too. It lis
 
 **Attachments** takes uploaded files and files from a previous step, such as a record's Files field, up to 25 MB per message in total. It needs Twenty 2.72.0 or later; older versions render a text input there, and a value typed in it fails the step.
 
-Both steps list their fields in the same order: sender, recipient, then the message with its attachments or the note. Older versions of Twenty order them differently.
+Both steps declare their fields in the same order: sender, recipient, then the message with its attachments or the note. Showing them in that order is a Twenty feature separate from file inputs: a version without it lists the fields in another order, and the steps work the same.
 
 Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. A failed action fails its workflow step with the error message, and profile lookups count against the account's existing daily limit. A recipient is looked up once: later sends to the same profile reuse the result.
 
