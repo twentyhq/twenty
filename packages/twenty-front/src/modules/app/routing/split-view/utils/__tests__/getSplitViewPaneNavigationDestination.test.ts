@@ -2,7 +2,7 @@ import { resolvePath, type To } from 'react-router-dom';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
-import { getSplitViewPathAfterPaneNavigation } from '@/app/routing/split-view/utils/getSplitViewPathAfterPaneNavigation';
+import { getSplitViewPaneNavigationDestination } from '@/app/routing/split-view/utils/getSplitViewPaneNavigationDestination';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 type PaneNavigation = {
@@ -23,7 +23,7 @@ const getPaneNavigationResult = ({
   );
   assertIsDefinedOrThrow(paneLocations);
 
-  return getSplitViewPathAfterPaneNavigation({
+  return getSplitViewPaneNavigationDestination({
     sourcePanePosition,
     paneLocations,
     destinationLocation: resolvePath(to),
@@ -34,7 +34,7 @@ const getPaneNavigationResult = ({
 const navigateFromPane = (paneNavigation: PaneNavigation) =>
   getPaneNavigationResult(paneNavigation).splitViewPath;
 
-describe('getSplitViewPathAfterPaneNavigation', () => {
+describe('getSplitViewPaneNavigationDestination', () => {
   it('opens a page clicked in the first pane in the second pane', () => {
     expect(
       navigateFromPane({

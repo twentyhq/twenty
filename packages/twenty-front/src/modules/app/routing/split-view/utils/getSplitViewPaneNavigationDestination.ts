@@ -4,7 +4,7 @@ import { type SplitViewPaneLocations } from '@/app/routing/split-view/types/Spli
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
-export const getSplitViewPathAfterPaneNavigation = ({
+export const getSplitViewPaneNavigationDestination = ({
   sourcePanePosition,
   paneLocations: { firstPaneLocation, secondPaneLocation },
   destinationLocation,
