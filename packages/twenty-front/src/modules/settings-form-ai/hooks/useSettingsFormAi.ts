@@ -15,6 +15,7 @@ import { settingsFormAiIntegrationComponentState } from '@/settings-form-ai/stat
 import { type SettingsFormAiReply } from '@/settings-form-ai/types/SettingsFormAiReply';
 import { type SettingsFormAiRun } from '@/settings-form-ai/types/SettingsFormAiRun';
 import { describeSettingsFormAiFieldUpdates } from '@/settings-form-ai/utils/describeSettingsFormAiFieldUpdates';
+import { findClosestIconName } from '@/settings-form-ai/utils/findClosestIconName';
 import { resolveSettingsFormAiUpdate } from '@/settings-form-ai/utils/resolveSettingsFormAiUpdate';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -125,7 +126,11 @@ export const useSettingsFormAi = () => {
         editableFields: currentIntegration.editableFields,
         currentValues: currentIntegration.values,
         valuesKnownToAssistant: run.valuesKnownToAssistant,
-        isKnownIcon: (iconName) => isDefined(getIcons()[iconName]),
+        resolveIconName: (requestedIconName) =>
+          findClosestIconName({
+            requestedIconName,
+            iconNames: Object.keys(getIcons()),
+          }),
       });
 
       if (Object.keys(appliedValues).length > 0) {

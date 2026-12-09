@@ -23,7 +23,7 @@ describe('resolveSettingsFormAiUpdate', () => {
         editableFields: EDITABLE_FIELDS,
         currentValues: VALUES,
         valuesKnownToAssistant: VALUES,
-        isKnownIcon: () => true,
+        resolveIconName: (iconName) => iconName,
       }),
     ).toEqual({
       appliedValues: { expression: 'false', errorFieldMetadataId: 'amount-id' },
@@ -45,7 +45,7 @@ describe('resolveSettingsFormAiUpdate', () => {
         editableFields: EDITABLE_FIELDS,
         currentValues: { ...VALUES, expression: 'typed' },
         valuesKnownToAssistant: VALUES,
-        isKnownIcon: () => true,
+        resolveIconName: (iconName) => iconName,
       }),
     ).toEqual({
       appliedValues: {},
@@ -59,7 +59,24 @@ describe('resolveSettingsFormAiUpdate', () => {
     });
   });
 
-  it('should keep the current icon when the assistant names one that does not exist', () => {
+  it('should apply the closest real icon to a name that does not exist', () => {
+    const iconFields: SettingsFormAiEditableField[] = [
+      { name: 'icon', label: 'Icon', type: 'ICON', isNullable: false },
+    ];
+    const iconValues = { icon: 'IconListCheck' };
+
+    expect(
+      resolveSettingsFormAiUpdate({
+        update: { icon: 'IconWorldGlobe' },
+        editableFields: iconFields,
+        currentValues: iconValues,
+        valuesKnownToAssistant: iconValues,
+        resolveIconName: () => 'IconWorld',
+      }).appliedValues,
+    ).toEqual({ icon: 'IconWorld' });
+  });
+
+  it('should keep the current icon when no real icon is close', () => {
     const iconFields: SettingsFormAiEditableField[] = [
       { name: 'icon', label: 'Icon', type: 'ICON', isNullable: false },
     ];
@@ -71,7 +88,7 @@ describe('resolveSettingsFormAiUpdate', () => {
         editableFields: iconFields,
         currentValues: iconValues,
         valuesKnownToAssistant: iconValues,
-        isKnownIcon: (iconName) => iconName === 'IconWorld',
+        resolveIconName: () => null,
       }),
     ).toEqual({
       appliedValues: {},

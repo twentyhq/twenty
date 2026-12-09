@@ -1,4 +1,5 @@
 import { isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import {
   type SettingsFormAiEditableField,
   type SettingsFormAiForm,
@@ -13,17 +14,30 @@ export const resolveSettingsFormAiUpdate = ({
   editableFields,
   currentValues,
   valuesKnownToAssistant,
-  isKnownIcon,
+  resolveIconName,
 }: {
   update: SettingsFormAiValues;
   editableFields: SettingsFormAiEditableField[];
   currentValues: SettingsFormAiValues;
   valuesKnownToAssistant: SettingsFormAiValues;
-  isKnownIcon: (iconName: string) => boolean;
+  resolveIconName: (requestedIconName: string) => string | null;
 }): {
   appliedValues: SettingsFormAiValues;
   outcomes: SettingsFormAiFieldUpdateOutcome[];
 } => {
+  const resolvedValues = Object.fromEntries(
+    Object.entries(update).map(([fieldName, value]) => {
+      const field = editableFields.find(({ name }) => name === fieldName);
+
+      return [
+        fieldName,
+        field?.type === 'ICON' && isString(value)
+          ? resolveIconName(value)
+          : value,
+      ];
+    }),
+  );
+
   const getStatus = ({
     fieldName,
     field,
@@ -38,9 +52,7 @@ export const resolveSettingsFormAiUpdate = ({
       return 'REJECTED_EDITED_BY_USER';
     }
 
-    const value = update[fieldName];
-
-    if (field?.type === 'ICON' && isString(value) && !isKnownIcon(value)) {
+    if (field?.type === 'ICON' && !isDefined(resolvedValues[fieldName])) {
       return 'REJECTED_UNKNOWN_ICON';
     }
 
@@ -63,7 +75,7 @@ export const resolveSettingsFormAiUpdate = ({
     appliedValues: Object.fromEntries(
       outcomes
         .filter(({ status }) => status === 'APPLIED')
-        .map(({ fieldName }) => [fieldName, update[fieldName]]),
+        .map(({ fieldName }) => [fieldName, resolvedValues[fieldName]]),
     ),
     outcomes,
   };
