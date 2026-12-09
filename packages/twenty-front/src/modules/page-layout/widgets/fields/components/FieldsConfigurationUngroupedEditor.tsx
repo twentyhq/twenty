@@ -38,7 +38,6 @@ const StyledFieldsDroppable = styled.div`
 type FieldsConfigurationUngroupedEditorProps = {
   ungroupedFields: FieldsWidgetGroupField[];
   onMoveField: (sourceIndex: number, destinationIndex: number) => void;
-  onToggleFieldVisibility: (fieldMetadataId: string) => void;
   onOpenFieldVisibility: (fieldMetadataItem: FieldMetadataItem) => void;
   onAddGroup: () => void;
 };
@@ -46,7 +45,6 @@ type FieldsConfigurationUngroupedEditorProps = {
 export const FieldsConfigurationUngroupedEditor = ({
   ungroupedFields,
   onMoveField,
-  onToggleFieldVisibility,
   onOpenFieldVisibility,
   onAddGroup,
 }: FieldsConfigurationUngroupedEditorProps) => {
@@ -153,18 +151,10 @@ export const FieldsConfigurationUngroupedEditor = ({
                   orientation="horizontal"
                 >
                   <FieldsConfigurationFieldEditor
-                    field={{
-                      fieldMetadataId: field.fieldMetadataItem.id,
-                      position: field.position,
-                      isVisible: field.isVisible,
-                    }}
                     fieldMetadata={field.fieldMetadataItem}
                     hasConditionalAvailability={isDefined(
                       field.conditionalAvailability,
                     )}
-                    onToggleVisibility={() => {
-                      onToggleFieldVisibility(field.fieldMetadataItem.id);
-                    }}
                     onOpenVisibility={() => {
                       onOpenFieldVisibility(field.fieldMetadataItem);
                     }}

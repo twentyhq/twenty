@@ -135,11 +135,7 @@ export const Pinned: Story = {
 
 export const SingleWidget: Story = {
   render: (args) => (
-    <SingleWidgetTabSettingsContent
-      {...args}
-      pageLayoutId="tab-settings-story"
-      singleWidget={makeWidget('widget-id', 0)}
-    />
+    <SingleWidgetTabSettingsContent {...args} />
   ),
   play: Regular.play,
 };
