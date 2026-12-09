@@ -110,6 +110,7 @@ describe('WorkspaceProviderEffect', () => {
           '_self',
         ),
       );
+      expect(windowOpenSpy).toHaveBeenCalledTimes(1);
     });
 
     it('stays on the default domain when creating a new workspace', async () => {
