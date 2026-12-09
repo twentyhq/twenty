@@ -5,12 +5,12 @@ import { AdvancedFilterSidePanelRecordFilterGroupColumn } from '@/object-record/
 import { AdvancedFilterAddFilterRuleSelect } from '@/object-record/advanced-filter/components/AdvancedFilterAddFilterRuleSelect';
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
-import { type AdvancedFilterAdditionalRootFiltersComponent } from '@/object-record/advanced-filter/types/AdvancedFilterAdditionalRootFiltersComponent';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { isRecordFilterGroupChildARecordFilterGroup } from '@/object-record/advanced-filter/utils/isRecordFilterGroupChildARecordFilterGroup';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { styled } from '@linaria/react';
+import { type ComponentType } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -33,7 +33,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   onUpdate?: () => void;
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
-  AdditionalRootFilters?: AdvancedFilterAdditionalRootFiltersComponent;
+  AdditionalRootFilters?: ComponentType<{ hasRecordFilters: boolean }>;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
 };
