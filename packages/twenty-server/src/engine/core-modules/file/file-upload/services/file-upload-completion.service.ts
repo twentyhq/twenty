@@ -140,8 +140,7 @@ export class FileUploadCompletionService {
       ifMatchChecksum: checksum,
       size,
       mimeType,
-      // Without a storage checksum nothing ties the promoted bytes to the ones this hash describes.
-      contentSha256: isDefined(checksum) ? (contentSha256 ?? null) : null,
+      contentSha256: contentSha256 ?? null,
     });
 
     // Losing the row means the cleanup cron reaped it; leak the promoted object rather than risk deleting a later upload.
