@@ -60,7 +60,7 @@ jobs:
           public_key=$(openssl genpkey -algorithm ed25519 | openssl pkey -pubout | grep -v -- '-----' | tr -d '\n')
           docker run --detach --name egress-proxy --publish 3128:3128 \
             --env EGRESS_PROXY_TOKEN_PUBLIC_KEYS="$public_key" twenty-egress-proxy:ci
-          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 \
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 \
             http://127.0.0.1:3128/health || { docker logs egress-proxy; exit 1; }
   ci-egress-proxy-status-check:
     if: always() && !cancelled()
