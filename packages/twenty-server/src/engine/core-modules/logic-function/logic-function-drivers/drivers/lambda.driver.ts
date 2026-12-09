@@ -80,17 +80,17 @@ export class LambdaDriver implements LogicFunctionDriver {
   private readonly layerManager: LambdaLayerManagerService;
   private readonly executorManager: LambdaExecutorManagerService;
   private readonly logicFunctionResourceService: LogicFunctionResourceService;
-  private readonly egressProxy:
+  private readonly egressProxyConfig:
     | { url: string; tokenPrivateKey: Promise<CryptoKey> }
     | undefined;
 
   constructor(options: LambdaDriverOptions) {
     this.logicFunctionResourceService = options.logicFunctionResourceService;
-    this.egressProxy = isDefined(options.egressProxy)
+    this.egressProxyConfig = isDefined(options.egressProxyConfig)
       ? {
-          url: options.egressProxy.url,
+          url: options.egressProxyConfig.url,
           tokenPrivateKey: this.importEgressProxyTokenPrivateKey(
-            options.egressProxy.tokenPrivateKey,
+            options.egressProxyConfig.tokenPrivateKey,
           ),
         }
       : undefined;
@@ -222,7 +222,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     context,
     env,
     timeoutMs = 900_000,
-    egressProxy,
+    proxiedOutboundHosts,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
     const { executionMode } = flatLogicFunction;
 
@@ -281,7 +281,7 @@ export class LambdaDriver implements LogicFunctionDriver {
         ...executorPayload.env,
         ...(await this.buildEgressProxyEnv({
           flatLogicFunction,
-          egressProxy,
+          proxiedOutboundHosts,
           timeoutMs,
         })),
       };
@@ -418,23 +418,26 @@ export class LambdaDriver implements LogicFunctionDriver {
 
   private async buildEgressProxyEnv({
     flatLogicFunction,
-    egressProxy,
+    proxiedOutboundHosts,
     timeoutMs,
-  }: Pick<LogicFunctionExecuteParams, 'egressProxy'> & {
+  }: Pick<LogicFunctionExecuteParams, 'proxiedOutboundHosts'> & {
     flatLogicFunction: Pick<ExecutableFlatLogicFunction, 'id' | 'workspaceId'>;
     timeoutMs: number;
   }): Promise<Record<string, string>> {
-    if (!isDefined(egressProxy) || !isDefined(this.egressProxy)) {
+    if (
+      !isDefined(proxiedOutboundHosts) ||
+      !isDefined(this.egressProxyConfig)
+    ) {
       return {};
     }
 
     return {
       [EGRESS_PROXY_URL_ENV_VARIABLE_NAME]: await buildEgressProxyUrl({
-        egressProxyUrl: this.egressProxy.url,
-        tokenPrivateKey: await this.egressProxy.tokenPrivateKey,
+        egressProxyUrl: this.egressProxyConfig.url,
+        tokenPrivateKey: await this.egressProxyConfig.tokenPrivateKey,
         workspaceId: flatLogicFunction.workspaceId,
         logicFunctionId: flatLogicFunction.id,
-        allowedOutboundHosts: egressProxy.allowedOutboundHosts,
+        allowedOutboundHosts: proxiedOutboundHosts,
         timeoutMs,
       }),
     };

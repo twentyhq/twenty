@@ -90,7 +90,7 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           coreEntityCacheService: this.coreEntityCacheService,
           ...getLambdaConnectionOptions(this.twentyConfigService),
           sdkClientArchiveService: this.sdkClientArchiveService,
-          egressProxy: this.getEgressProxyOptions(),
+          egressProxyConfig: this.getEgressProxyConfig(),
         });
       }
 
@@ -101,7 +101,7 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
     }
   }
 
-  private getEgressProxyOptions(): LambdaDriverOptions['egressProxy'] {
+  private getEgressProxyConfig(): LambdaDriverOptions['egressProxyConfig'] {
     const url = this.twentyConfigService.get('LOGIC_FUNCTION_EGRESS_PROXY_URL');
     const tokenPrivateKey = this.twentyConfigService.get(
       'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY',

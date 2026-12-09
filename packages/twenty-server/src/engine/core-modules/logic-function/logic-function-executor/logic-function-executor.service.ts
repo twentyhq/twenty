@@ -50,7 +50,7 @@ import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/l
 import { ALLOWED_OUTBOUND_HOSTS_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/allowed-outbound-hosts-env-variable-name.constant';
 import { ENGINE_INJECTED_SECRET_ENV_VARIABLE_NAMES } from 'src/engine/core-modules/logic-function/logic-function-executor/constants/engine-injected-secret-env-variable-names.constant';
 import { buildAllowedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-allowed-outbound-hosts.util';
-import { buildEgressProxyRunParams } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-egress-proxy-run-params.util';
+import { getProxiedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-proxied-outbound-hosts.util';
 import { buildLogicFunctionErrorLogLine } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-error-log-line.util';
 import { buildLogicFunctionExecutionUsage } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-execution-usage.util';
 import { buildLogicFunctionRunMetricEvent } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-logic-function-run-metric-event.util';
@@ -459,7 +459,7 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        egressProxy: buildEgressProxyRunParams({
+        proxiedOutboundHosts: getProxiedOutboundHosts({
           isEgressProxyEnabled:
             featureFlagsMap[
               FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED

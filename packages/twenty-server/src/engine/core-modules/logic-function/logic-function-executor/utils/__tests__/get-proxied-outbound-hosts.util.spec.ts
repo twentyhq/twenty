@@ -1,18 +1,18 @@
-import { buildEgressProxyRunParams } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/build-egress-proxy-run-params.util';
+import { getProxiedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-proxied-outbound-hosts.util';
 
-describe('buildEgressProxyRunParams', () => {
+describe('getProxiedOutboundHosts', () => {
   it('sends a run through the proxy when the flag is on and its app declares hosts', () => {
     expect(
-      buildEgressProxyRunParams({
+      getProxiedOutboundHosts({
         isEgressProxyEnabled: true,
         allowedOutboundHosts: ['api.example.com'],
       }),
-    ).toEqual({ allowedOutboundHosts: ['api.example.com'] });
+    ).toEqual(['api.example.com']);
   });
 
   it('keeps a run direct when its app declares no hosts', () => {
     expect(
-      buildEgressProxyRunParams({
+      getProxiedOutboundHosts({
         isEgressProxyEnabled: true,
         allowedOutboundHosts: null,
       }),
@@ -21,7 +21,7 @@ describe('buildEgressProxyRunParams', () => {
 
   it('keeps a run direct when the flag is off', () => {
     expect(
-      buildEgressProxyRunParams({
+      getProxiedOutboundHosts({
         isEgressProxyEnabled: false,
         allowedOutboundHosts: ['api.example.com'],
       }),

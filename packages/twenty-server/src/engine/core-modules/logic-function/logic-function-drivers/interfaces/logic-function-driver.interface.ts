@@ -36,7 +36,7 @@ export type LogicFunctionExecuteParams = {
   env?: Record<string, string>;
   timeoutMs?: number;
   // Set when the run goes through the egress proxy.
-  egressProxy?: { allowedOutboundHosts: string[] };
+  proxiedOutboundHosts?: string[];
 };
 
 export type LogicFunctionEnsureExecutorUpToDateParams = {
