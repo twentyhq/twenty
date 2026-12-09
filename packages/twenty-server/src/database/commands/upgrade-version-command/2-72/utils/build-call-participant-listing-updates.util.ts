@@ -10,11 +10,21 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
+type FlatObjectMetadataByUniversalIdentifier = Pick<
+  FlatEntityMaps<FlatObjectMetadata>,
+  'byUniversalIdentifier'
+>;
+
+type FlatFieldMetadataByUniversalIdentifier = Pick<
+  FlatEntityMaps<FlatFieldMetadata>,
+  'byUniversalIdentifier'
+>;
+
 const CALL_PARTICIPANT_DISPLAY_NAME_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.callParticipant.fields.displayName.universalIdentifier;
 
 const buildCallParticipantsFieldWithoutJunctionTarget = (
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
+  flatFieldMetadataMaps: FlatFieldMetadataByUniversalIdentifier,
 ): FlatFieldMetadata | undefined => {
   const callParticipantsField =
     flatFieldMetadataMaps.byUniversalIdentifier[
@@ -57,8 +67,8 @@ const buildCallParticipantObjectLabelledByDisplayName = ({
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
 }: {
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  flatObjectMetadataMaps: FlatObjectMetadataByUniversalIdentifier;
+  flatFieldMetadataMaps: FlatFieldMetadataByUniversalIdentifier;
 }): FlatObjectMetadata | undefined => {
   const callParticipantObject =
     flatObjectMetadataMaps.byUniversalIdentifier[
@@ -90,8 +100,8 @@ export const buildCallParticipantListingUpdates = ({
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
 }: {
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  flatObjectMetadataMaps: FlatObjectMetadataByUniversalIdentifier;
+  flatFieldMetadataMaps: FlatFieldMetadataByUniversalIdentifier;
 }): {
   fieldMetadatasToUpdate: FlatFieldMetadata[];
   objectMetadatasToUpdate: FlatObjectMetadata[];
