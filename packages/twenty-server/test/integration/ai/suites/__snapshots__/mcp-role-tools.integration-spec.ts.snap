@@ -283,6 +283,7 @@ Restricting a relation field on the whole object also restricts its inverse fiel
 On a rule, pass the rule's top-level predicate group as rowLevelPermissionPredicateGroupId: wrap the rule's conditions in one top-level group with upsert_row_level_permission_rules first if it has none. Required fields and morph relations cannot be restricted on a rule, and system objects cannot be restricted at all.
 Read the current restrictions with list_roles. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "fieldPermissions": {
           "description": "Field restrictions to set. Restrictions not listed are kept as they are.",
@@ -364,6 +365,7 @@ Read the current restrictions with list_roles. System-managed roles (like Admin)
 Flags only matter for what the role-wide switches leave closed: canUpdateAllSettings opens every settings flag and canAccessAllTools every tool flag (set those with update_role).
 IMPORTANT: this replaces the role's full flag set. Read the current flags with list_roles and include every flag to keep. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "permissionFlagKeys": {
           "description": "The complete set of permission flags to keep on the role. Flags omitted are removed; an empty list removes them all. Standard flags: API_KEYS_AND_WEBHOOKS, WORKSPACE, WORKSPACE_MEMBERS, ROLES, DATA_MODEL, SECURITY, WORKFLOWS, IMPERSONATE, SSO_BYPASS, APPLICATIONS, MARKETPLACE_APPS, LAYOUTS, BILLING, AI_SETTINGS, AI, VIEWS, UPLOAD_FILE, DOWNLOAD_FILE, SEND_EMAIL_TOOL, CREATE_CALENDAR_EVENT_TOOL, HTTP_REQUEST_TOOL, CODE_INTERPRETER_TOOL, IMPORT_CSV, EXPORT_CSV, CONNECTED_ACCOUNTS, PROFILE_INFORMATION, READ_PRIVATE_CHANNELS. Applications can add their own.",
