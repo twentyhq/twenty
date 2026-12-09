@@ -54,13 +54,13 @@ describe('Agent chat web push notifications', () => {
     });
   });
 
-  afterEach(async () => {
-    await context.cleanup();
-    await webPush.removeSubscriptions();
+  afterEach(() => context.cleanup());
+  afterEach(() => webPush.deleteSessions());
+  afterEach(() => {
     models.restore();
     jest.restoreAllMocks();
-    await setJonyInboxAttentionPreferences({});
   });
+  afterEach(() => setJonyInboxAttentionPreferences({}));
 
   const sendMemberMessage = async ({
     threadId,

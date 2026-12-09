@@ -9,8 +9,8 @@ import { In } from 'typeorm';
 
 import { USER_SESSION_COOKIE_NAME } from 'src/engine/core-modules/user-session/constants/user-session-cookie-name.constant';
 import { type UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
+import { UserSessionEntity } from 'src/engine/core-modules/user-session/user-session.entity';
 import { type WebPushService } from 'src/engine/core-modules/web-push/services/web-push.service';
-import { WebPushSubscriptionEntity } from 'src/engine/core-modules/web-push/web-push-subscription.entity';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -24,24 +24,23 @@ export const captureAgentChatWebPushNotifications = async ({
   const vapidPublicKey = await findWebPushVapidPublicKey();
   const userSessionService =
     getAppProviderByClassName<UserSessionService>('UserSessionService');
-  const endpoints = await Promise.all(
+  const sessionIds = await Promise.all(
     members.map(async (member) => {
-      const { sessionToken } = await userSessionService.createSession({
+      const { sessionToken, session } = await userSessionService.createSession({
         userId: USER_DATA_SEED_IDS[member],
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS[member],
         authProvider: AuthProviderEnum.Password,
       });
-      const endpoint = `https://fcm.googleapis.com/fcm/send/agent-chat-push-${randomUUID()}`;
       const response = await upsertWebPushSubscription({
         cookieHeader: `${USER_SESSION_COOKIE_NAME}=${sessionToken}`,
         vapidPublicKey,
-        endpoint,
+        endpoint: `https://fcm.googleapis.com/fcm/send/agent-chat-push-${randomUUID()}`,
       });
 
       expect(response.body.errors).toBeUndefined();
 
-      return endpoint;
+      return session.id;
     }),
   );
   const sendNotification = jest
@@ -59,9 +58,9 @@ export const captureAgentChatWebPushNotifications = async ({
           ({ tag }) => tag === getAgentChatWebPushNotificationTag(threadId),
         ),
     clearNotifications: () => sendNotification.mockClear(),
-    removeSubscriptions: () =>
-      getCoreRepository<WebPushSubscriptionEntity>(
-        WebPushSubscriptionEntity,
-      ).delete({ endpoint: In(endpoints) }),
+    deleteSessions: () =>
+      getCoreRepository<UserSessionEntity>(UserSessionEntity).delete({
+        id: In(sessionIds),
+      }),
   };
 };
