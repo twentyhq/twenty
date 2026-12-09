@@ -4,7 +4,10 @@ import { type IconComponent } from 'twenty-ui/icon';
 
 import { AiChatApprovalEditableValueButton } from '@/ai-chat/tool-calls/components/AiChatApprovalEditableValueButton';
 import { FieldInput } from '@/object-record/record-field/ui/components/FieldInput';
-import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
+import {
+  FieldContext,
+  type RecordUpdateHook,
+} from '@/object-record/record-field/ui/contexts/FieldContext';
 import {
   FieldInputEventContext,
   type FieldInputEvent,
@@ -104,6 +107,16 @@ export const AiChatApprovalRecordChangeInlineValue = ({
     }
   };
 
+  // clearing a select reports through this hook, not through the input events
+  const useUpdateProposedValue: RecordUpdateHook = () => [
+    ({ variables }) =>
+      onChange(
+        variables.updateOneRecordInput[fieldDefinition.metadata.fieldName] ??
+          null,
+      ),
+    {},
+  ];
+
   return (
     <RecordFieldComponentInstanceContext.Provider value={{ instanceId }}>
       <FieldContext.Provider
@@ -115,6 +128,7 @@ export const AiChatApprovalRecordChangeInlineValue = ({
           isDisplayModeFixHeight: true,
           maxWidth: 200,
           onCloseEditMode: closeEditMode,
+          useUpdateRecord: useUpdateProposedValue,
         }}
       >
         <RecordInlineCellContext.Provider
