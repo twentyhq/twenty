@@ -86,6 +86,29 @@ const pageLayout: PageLayout = {
   ],
 };
 
+type SavedValue = NonNullable<PageLayout['filters']>[number]['defaultValue'];
+
+const SAVED_DAY: SavedValue = {
+  __typename: 'PageLayoutFilterDefaultValue',
+  operand: ViewFilterOperand.IS,
+  value: '2020-01-15',
+};
+
+const setSavedValue = (defaultValue: SavedValue) => {
+  jotaiStore.set(
+    pageLayoutPersistedComponentState.atomFamily({
+      instanceId: PAGE_LAYOUT_ID,
+    }),
+    {
+      ...pageLayout,
+      filters: pageLayout.filters?.map((filter) => ({
+        ...filter,
+        defaultValue,
+      })),
+    },
+  );
+};
+
 const meta: Meta<typeof DashboardDateFiltersBar> = {
   title: 'Modules/PageLayout/DashboardFilters/DashboardDateFiltersBar',
   component: DashboardDateFiltersBar,
@@ -156,26 +179,7 @@ export const ViewerPicksAnotherOperandThenResets: Story = {
 };
 
 export const ViewerGoesBackToTheSavedOperand: Story = {
-  beforeEach: () => {
-    jotaiStore.set(
-      pageLayoutPersistedComponentState.atomFamily({
-        instanceId: PAGE_LAYOUT_ID,
-      }),
-      {
-        ...pageLayout,
-        filters: pageLayout.filters?.map(
-          (filter): NonNullable<PageLayout['filters']>[number] => ({
-            ...filter,
-            defaultValue: {
-              __typename: 'PageLayoutFilterDefaultValue',
-              operand: ViewFilterOperand.IS,
-              value: '2020-01-15',
-            },
-          }),
-        ),
-      },
-    );
-  },
+  beforeEach: () => setSavedValue(SAVED_DAY),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
@@ -195,5 +199,39 @@ export const ViewerGoesBackToTheSavedOperand: Story = {
       expect(canvas.getByText(/^: /).textContent).toBe(savedValueLabel),
     );
     expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
+  },
+};
+
+export const ViewerPicksADate: Story = {
+  beforeEach: () => setSavedValue(SAVED_DAY),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const savedValueLabel = (await canvas.findByText(/^: /)).textContent ?? '';
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(
+      await body.findByRole('gridcell', {
+        name: /^Choose Monday, January 20th, 2020/,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(canvas.getByText(/^: /).textContent).not.toBe(savedValueLabel),
+    );
+    await canvas.findByRole('button', { name: 'Reset' });
+  },
+};
+
+export const FilterWithoutSavedValueOffersADate: Story = {
+  beforeEach: () => setSavedValue(null),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+
+    await body.findByText('Is');
+    expect((await body.findAllByRole('gridcell')).length).toBeGreaterThan(0);
   },
 };

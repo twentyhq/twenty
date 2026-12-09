@@ -1,0 +1,92 @@
+import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
+import { useSetDashboardDateFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardDateFilterValue';
+import { shouldDashboardDateFilterUseTime } from '@/page-layout/dashboard-filters/utils/shouldDashboardDateFilterUseTime';
+import { DatePicker } from '@/ui/input/components/internal/date/components/DatePicker';
+import { DateRangePicker } from '@/ui/input/components/internal/date/components/DateRangePicker';
+import { DateTimePicker } from '@/ui/input/components/internal/date/components/DateTimePicker';
+import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import {
+  instantFilterValueSchema,
+  plainDateFilterValueSchema,
+  stringifyDateRangeFilterValue,
+} from 'twenty-shared/utils';
+import {
+  type PageLayoutFilter,
+  ViewFilterOperand,
+} from '~/generated-metadata/graphql';
+
+type DashboardDateFilterValuePickerProps = {
+  dateFilter: Pick<PageLayoutFilter, 'id' | 'bindings' | 'defaultValue'>;
+  operand: ViewFilterOperand;
+};
+
+export const DashboardDateFilterValuePicker = ({
+  dateFilter,
+  operand,
+}: DashboardDateFilterValuePickerProps) => {
+  const { userTimezone } = useUserTimezone();
+  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
+  const { setDashboardDateFilterValue } = useSetDashboardDateFilterValue();
+
+  const value = dateFilter.defaultValue?.value;
+  const instanceId = `dashboard-date-filter-${dateFilter.id}-value`;
+
+  const handleValueChange = (newValue: string) => {
+    setDashboardDateFilterValue({
+      filterId: dateFilter.id,
+      value: { operand, value: newValue },
+    });
+  };
+
+  if (operand === ViewFilterOperand.IS_BETWEEN) {
+    return (
+      <DateRangePicker
+        instanceId={instanceId}
+        dateRange={getDateRangeFilterValueFromDateFilterValue({
+          value,
+          timeZone: userTimezone,
+        })}
+        onChange={(dateRange) =>
+          handleValueChange(stringifyDateRangeFilterValue(dateRange))
+        }
+      />
+    );
+  }
+
+  const instant = instantFilterValueSchema.safeParse(value).data;
+  const plainDate = plainDateFilterValueSchema.safeParse(value).data;
+
+  if (
+    shouldDashboardDateFilterUseTime({
+      operand,
+      dateFilter,
+      objectMetadataItems,
+    })
+  ) {
+    return (
+      <DateTimePicker
+        instanceId={instanceId}
+        date={
+          instant?.toZonedDateTimeISO(userTimezone) ??
+          plainDate?.toZonedDateTime(userTimezone) ??
+          null
+        }
+        onChange={(zonedDateTime) =>
+          handleValueChange(zonedDateTime?.toInstant().toString() ?? '')
+        }
+        clearable={false}
+      />
+    );
+  }
+
+  return (
+    <DatePicker
+      instanceId={instanceId}
+      plainDateString={plainDate?.toString() ?? null}
+      onChange={(plainDateString) => handleValueChange(plainDateString ?? '')}
+      onClear={() => handleValueChange('')}
+    />
+  );
+};
