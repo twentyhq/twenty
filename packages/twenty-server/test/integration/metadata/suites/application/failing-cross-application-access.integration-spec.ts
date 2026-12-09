@@ -49,7 +49,12 @@ import {
   syncMcpServerTools,
   updateMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
+import {
+  type FakeMcpServer,
+  startFakeMcpServer,
+} from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
@@ -618,14 +623,14 @@ const workspaceCustomMcpServerEndpointTestCases: EachTestingContext<McpServerEnd
       title: 'syncMcpServerTools',
       context: {
         requestMcpServer: async ({ mcpServerId, token }) =>
-          (await syncMcpServerTools(mcpServerId, token)).body,
+          (await syncMcpServerTools({ id: mcpServerId, token: token })).body,
       },
     },
     {
       title: 'deleteMcpServer',
       context: {
         requestMcpServer: async ({ mcpServerId, token }) =>
-          (await deleteMcpServer(mcpServerId, token)).body,
+          (await deleteMcpServer({ id: mcpServerId, token: token })).body,
       },
     },
   ];
@@ -633,6 +638,7 @@ const workspaceCustomMcpServerEndpointTestCases: EachTestingContext<McpServerEnd
 describe('Application token access to another application should fail', () => {
   let globalTestContext: GlobalTestContext;
   let executeSpy: jest.SpyInstance;
+  let fakeMcpServer: FakeMcpServer;
 
   beforeAll(async () => {
     const callingApplication = await setupApplicationWithResources({
@@ -662,10 +668,18 @@ describe('Application token access to another application should fail', () => {
       expectToFail: false,
     });
 
+    await updateConfigVariable({
+      input: {
+        key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
+        value: ['127.0.0.1'],
+      },
+    });
+    fakeMcpServer = await startFakeMcpServer();
+
     const createMcpServerResponse = await createMcpServer({
       name: 'cross_application_docs',
       label: 'Cross application docs',
-      url: 'https://docs.example.com/mcp',
+      url: fakeMcpServer.url,
     });
 
     globalTestContext = {
@@ -700,7 +714,11 @@ describe('Application token access to another application should fail', () => {
   });
 
   afterAll(async () => {
-    await deleteMcpServer(globalTestContext.workspaceCustomMcpServerId);
+    await deleteMcpServer({ id: globalTestContext.workspaceCustomMcpServerId });
+    await fakeMcpServer.close();
+    await updateConfigVariable({
+      input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },
+    });
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier:
         globalTestContext.callingApplication.universalIdentifier,

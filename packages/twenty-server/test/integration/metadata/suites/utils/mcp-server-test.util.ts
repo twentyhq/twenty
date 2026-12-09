@@ -93,7 +93,13 @@ export const updateMcpServer = ({
     token,
   );
 
-export const syncMcpServerTools = (id: string, token?: string) =>
+export const syncMcpServerTools = ({
+  id,
+  token,
+}: {
+  id: string;
+  token?: string;
+}) =>
   makeMetadataApiRequest(
     {
       query: SYNC_MCP_SERVER_TOOLS_MUTATION,
@@ -102,7 +108,13 @@ export const syncMcpServerTools = (id: string, token?: string) =>
     token,
   );
 
-export const deleteMcpServer = (id: string, token?: string) =>
+export const deleteMcpServer = ({
+  id,
+  token,
+}: {
+  id: string;
+  token?: string;
+}) =>
   makeMetadataApiRequest(
     {
       query: DELETE_MCP_SERVER_MUTATION,
