@@ -24,11 +24,15 @@ import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
-import { getOutputSchemaFromValue } from 'twenty-shared/logic-function';
+import {
+  getOutputSchemaFromValue,
+  inputSchemaToOutputSchema,
+} from 'twenty-shared/logic-function';
 import { type FunctionInput } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconPlayerPlay, IconSettingsAutomation } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
 const INPUT_TAB_ID = 'input';
@@ -97,6 +101,14 @@ export const WorkflowEditActionLogicFunction = ({
   );
 
   const inputSchema = logicFunction?.workflowActionTriggerSettings?.inputSchema;
+
+  const declaredOutputSchema =
+    logicFunction?.workflowActionTriggerSettings?.outputSchema;
+
+  // The server ignores expectedOutputSchema when the function declares its output
+  const hasDeclaredOutputSchema =
+    isDefined(declaredOutputSchema) &&
+    Object.keys(inputSchemaToOutputSchema(declaredOutputSchema)).length > 0;
 
   // Edits wait here until the debounced save, so that quick successive edits compose
   const [pendingSettingsEdits, setPendingSettingsEdits] =
@@ -284,11 +296,13 @@ export const WorkflowEditActionLogicFunction = ({
               description={t`You can see the function logic in your application settings.`}
             />
           )}
-          <WorkflowExpectedOutputBodyInput
-            defaultValue={action.settings.expectedOutputSchema}
-            onChange={handleExpectedOutputBodyChange}
-            readonly={actionOptions.readonly}
-          />
+          {!hasDeclaredOutputSchema && (
+            <WorkflowExpectedOutputBodyInput
+              defaultValue={action.settings.expectedOutputSchema}
+              onChange={handleExpectedOutputBodyChange}
+              readonly={actionOptions.readonly}
+            />
+          )}
         </StyledContainer>
       )}
     </WorkflowStepBody>
