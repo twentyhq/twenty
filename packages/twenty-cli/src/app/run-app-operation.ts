@@ -7,6 +7,8 @@ import {
   parseNullData,
   parseToolingResult,
 } from '@/app/parse-tooling-result';
+import { getEngineVersionRange } from '@/app/manifest/get-engine-version-range';
+import { assertCliSatisfiesEngineRange } from '@/app/project/assert-cli-satisfies-engine-range';
 import { resolveAppProject } from '@/app/project/resolve-app-project';
 import { resolveSourceSdk } from '@/app/project/resolve-source-sdk';
 import { runAppWorker } from '@/app/run-app-worker';
@@ -64,6 +66,14 @@ const runAppOperation = async <TData>({
     explicitPath: readStringOption(options, 'path'),
     workingDirectory: process.cwd(),
   });
+
+  if (operation === 'build') {
+    assertCliSatisfiesEngineRange({
+      cliVersion: CLI_VERSION,
+      engineRange: getEngineVersionRange(project.path),
+    });
+  }
+
   const sdk = await resolveSourceSdk({
     appPath: project.path,
     warn: output.warn,

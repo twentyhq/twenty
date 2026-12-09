@@ -628,6 +628,10 @@ with `NODE_VERSION_UNSUPPORTED`; any other Node version outside that range
 continues with a `NODE_VERSION_UNTESTED` warning, which `doctor` also reports.
 The CLI never installs dependencies or substitutes another SDK.
 
+`twenty app build`, and the commands that build first (`plan`, `apply`,
+`publish`), fail with `CLI_VERSION_UNSUPPORTED` when the CLI version does not
+satisfy the app's `engines.twenty` range.
+
 Yarn Plug'n'Play is not supported; use `nodeLinker: node-modules`.
 
 ### Compiler requirements
