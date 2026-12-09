@@ -153,7 +153,7 @@ export type { InboxEffectivePreferences } from './types/InboxEffectivePreference
 export type { InboxPreference } from './types/InboxPreference';
 export type { InboxPreferenceDefinition } from './types/InboxPreferenceDefinition';
 export type { InboxPreferenceScope } from './types/InboxPreferenceScope';
-export type { InboxPushNews } from './types/InboxPushNews';
+export type { InboxPushEvent } from './types/InboxPushEvent';
 export type { InboxThreadAttention } from './types/InboxThreadAttention';
 export type { InboxThreadChannelStatus } from './types/InboxThreadChannelStatus';
 export type { InboxThreadFacts } from './types/InboxThreadFacts';
