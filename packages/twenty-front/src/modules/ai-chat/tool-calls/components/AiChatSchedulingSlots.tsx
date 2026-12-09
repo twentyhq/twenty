@@ -39,7 +39,7 @@ const StyledHeader = styled.div`
 `;
 
 const StyledDate = styled.div`
-  color: ${themeCssVariables.font.color.primary};
+  color: ${themeCssVariables.font.color.secondary};
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
 `;
