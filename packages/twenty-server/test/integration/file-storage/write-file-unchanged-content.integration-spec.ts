@@ -240,10 +240,7 @@ describe('Writing a file whose stored content is unchanged', () => {
       fileFolder: FILE_FOLDER,
     };
     const from = { ...storageLocation, resourcePath: pendingResourcePath };
-    const metadata = await fileStorageService.getFileMetadata({
-      ...from,
-      shouldReadContentSha256: true,
-    });
+    const metadata = await fileStorageService.getFileMetadata(from);
 
     const { affected } = await fileStorageService.promotePendingFile({
       workspaceId: SEED_APPLE_WORKSPACE_ID,

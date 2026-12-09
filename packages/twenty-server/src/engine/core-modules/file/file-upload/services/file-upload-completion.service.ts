@@ -60,7 +60,6 @@ export class FileUploadCompletionService {
             workspaceId: request.workspaceId,
             file: request.file,
             storageLocation: this.getApplicationFileStorageLocation(request),
-            shouldStoreContentSha256: true,
           });
 
           return { success: true as const, value };
@@ -75,12 +74,10 @@ export class FileUploadCompletionService {
     workspaceId,
     file,
     storageLocation,
-    shouldStoreContentSha256,
   }: {
     workspaceId: string;
     file: FileEntity;
     storageLocation: FileUploadStorageLocation;
-    shouldStoreContentSha256?: boolean;
   }): Promise<CompletedUploadedFile> {
     const pendingLocation: FileUploadStorageLocation = {
       ...storageLocation,
@@ -91,10 +88,8 @@ export class FileUploadCompletionService {
     };
 
     // Never fall back to the final path: a previous upload's object there would complete an upload that sent nothing.
-    const metadata = await this.fileStorageService.getFileMetadata({
-      ...pendingLocation,
-      shouldReadContentSha256: shouldStoreContentSha256,
-    });
+    const metadata =
+      await this.fileStorageService.getFileMetadata(pendingLocation);
 
     if (!isDefined(metadata)) {
       throw new FileUploadException(

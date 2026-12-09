@@ -882,16 +882,13 @@ export class FileStorageService {
   }
 
   async getFileMetadata(
-    params: ResourceIdentifier & { shouldReadContentSha256?: boolean },
+    params: ResourceIdentifier,
   ): Promise<FileStorageMetadata | null> {
     const driver = this.fileStorageDriverFactory.getCurrentDriver();
     const { onStorageFilePath } =
       this.validateAndBuildFileStoragePathOrThrow(params);
 
-    return driver.getFileMetadata({
-      filePath: onStorageFilePath,
-      shouldReadContentSha256: params.shouldReadContentSha256,
-    });
+    return driver.getFileMetadata({ filePath: onStorageFilePath });
   }
 
   async getPresignedUploadUrl(

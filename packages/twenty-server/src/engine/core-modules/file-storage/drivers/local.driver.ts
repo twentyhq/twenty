@@ -232,7 +232,6 @@ export class LocalDriver implements StorageDriver {
 
   async getFileMetadata(params: {
     filePath: string;
-    shouldReadContentSha256?: boolean;
   }): Promise<FileStorageMetadata | null> {
     const joinedPath = join(this.options.storagePath, params.filePath);
     let filePath: string;
@@ -251,9 +250,7 @@ export class LocalDriver implements StorageDriver {
       return {
         size: stats.size,
         checksum: buildStatChecksum(stats),
-        contentSha256: params.shouldReadContentSha256
-          ? await this.computeContentSha256(filePath)
-          : undefined,
+        contentSha256: await this.computeContentSha256(filePath),
       };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
