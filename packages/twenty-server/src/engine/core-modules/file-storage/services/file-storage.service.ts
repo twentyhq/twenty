@@ -732,7 +732,7 @@ export class FileStorageService {
     ifMatchChecksum,
     size,
     mimeType,
-    shouldStoreContentSha256 = false,
+    contentSha256 = null,
   }: {
     workspaceId: string;
     file: Pick<FileEntity, 'id' | 'path' | 'applicationId' | 'size'>;
@@ -741,7 +741,7 @@ export class FileStorageService {
     ifMatchChecksum?: string;
     size: number;
     mimeType: string;
-    shouldStoreContentSha256?: boolean;
+    contentSha256?: string | null;
   }): Promise<UpdateResult> {
     return this.cacheLockService.withLock(
       async () => {
@@ -753,11 +753,6 @@ export class FileStorageService {
 
         // The presigned PUT can still overwrite quarantine after the sniff, so only the inspected version is promoted.
         await this.move({ from, to, ifMatchChecksum });
-
-        // Hashed after the move: the presigned PUT can still rewrite the pending object, never the promoted one.
-        const contentSha256 = shouldStoreContentSha256
-          ? await this.computeContentSha256OrNull(to)
-          : null;
 
         return this.markFileUploaded({
           workspaceId,
@@ -874,7 +869,7 @@ export class FileStorageService {
   }
 
   // The checksum only lets a later upload be skipped, so failing to read it back must not fail the upload it follows.
-  private async computeContentSha256OrNull(
+  async computeContentSha256OrNull(
     resourceIdentifier: ResourceIdentifier,
   ): Promise<string | null> {
     const abortController = new AbortController();

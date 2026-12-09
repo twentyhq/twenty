@@ -129,6 +129,14 @@ export class FileUploadCompletionService {
       metadata,
     });
 
+    // Hashed before taking the write lock. Without a storage checksum nothing ties the promoted bytes to the hashed ones.
+    const contentSha256 =
+      shouldStoreContentSha256 && isDefined(checksum)
+        ? await this.fileStorageService.computeContentSha256OrNull(
+            pendingLocation,
+          )
+        : null;
+
     const { affected } = await this.fileStorageService.promotePendingFile({
       workspaceId,
       file,
@@ -137,7 +145,7 @@ export class FileUploadCompletionService {
       ifMatchChecksum: checksum,
       size,
       mimeType,
-      shouldStoreContentSha256,
+      contentSha256,
     });
 
     // Losing the row means the cleanup cron reaped it; leak the promoted object rather than risk deleting a later upload.

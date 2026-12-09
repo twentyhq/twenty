@@ -251,14 +251,17 @@ describe('Writing a file whose stored content is unchanged', () => {
         fileFolder: FILE_FOLDER,
       };
 
+      const from = { ...storageLocation, resourcePath: pendingResourcePath };
+
       const { affected } = await fileStorageService.promotePendingFile({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         file: pendingFile,
-        from: { ...storageLocation, resourcePath: pendingResourcePath },
+        from,
         to: { ...storageLocation, resourcePath },
         size: 4,
         mimeType: 'text/plain',
-        shouldStoreContentSha256: true,
+        contentSha256:
+          await fileStorageService.computeContentSha256OrNull(from),
       });
 
       expect(affected).toBe(1);
