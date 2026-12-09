@@ -102,19 +102,30 @@ Give inputs visible labels with `Field.Label` and associate help and errors thro
 
 Preserve keyboard navigation, focus handling, and accessible names when composing triggers. Prefer the library's interaction behavior over hand-written clickable containers.
 
-## Rules From Screen Reviews
+## Problems Seen In Screen Reviews
 
-Each rule below comes from a problem seen on a real app screen.
+One line per problem met on a real app screen, as it was met. The list grows with each review; it is not sorted or merged yet.
 
-- Left-align the page. Never center its content.
-- Do not set a page width. Fill the container Twenty gives you.
-- Do not hardcode fixed column widths.
-- No hard-coded pixel value. Sizes and spacing come from tokens or from the piece.
-- Use a Twenty UI component before assembling primitives. If none exists, assemble the primitives as they are and report the missing component.
-- A field label is a `Field.Label`, not a `Text`.
-- Never put a `style` on a Twenty UI piece, not even on its wrapper. Its props are its only settings.
-- A save status speaks only when something changes. No permanent "autosave" label.
-- Show a field's error on the field, once. A toast alone is not enough.
+- Do not center the page's column.
+- Do not set a `max-width` on the page.
+- Do not give the page a fixed width in pixels.
+- Do not invent a grid with hard-coded column widths.
+- Do not hardcode a menu's `maxHeight`.
+- Do not rebuild a `Select` from its parts when a component exists.
+- Do not assemble an image upload from `Text`, `Avatar` and `Button`: use `ImageInput`.
+- Do not pick a country with a `Select` and an emoji flag: use `CountrySelect`.
+- Do not build a multiple select in the app: report that it is missing.
+- Do not label a field with a `Text`: use `Field.Label`.
+- Do not put a `style` on `Field.Root`.
+- Do not recolor a `Select` icon.
+- Do not restyle `Select.Trigger` or `Select.Value` for width or ellipsis.
+- Do not restyle a `Card`'s header, content or footer.
+- Do not restyle a `Textarea`'s height or resize handle.
+- Do not restyle a `Text` with margins or flex.
+- Do not show a permanent "autosave" status.
+- Do not show three messages for one field error.
+- Do not report a field error with a toast alone: show it on the field.
+- Do not leave a rejected value in a field as if it were saved.
 
 ## Quick Checks
 

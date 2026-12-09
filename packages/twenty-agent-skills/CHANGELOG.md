@@ -10,7 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
-- `develop-app`: added nine design rules from screen reviews to `front-component-ui.md` (left-aligned pages, no page width or hard-coded pixel value, components before primitives, no `style` on a Twenty UI piece, field errors on the field).
+- `develop-app`: started a list of problems seen in screen reviews in `front-component-ui.md`, one line per problem.
 - `develop-app`: `defineSkill` names must now be lowercase letters, digits and single hyphens, up to 64 characters.
 - `develop-app`: documented `definePermissionsApprovalLogicFunction`, run once a member approves the wider permissions an upgrade requested, and `hasPendingPermissions` on the post-install payload.
 - `develop-app`: documented `defineInboxChannel` and `inboxChannelUniversalIdentifier` on `sendInboxMessage`, for posting an app's conversations to a channel it ships instead of naming members.
