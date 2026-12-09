@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   type LogicFunctionExecutionContext,
+  RetryableLogicFunctionError,
   getConnection,
   reportConnectionAuthFailure,
 } from 'twenty-sdk/logic-function';
@@ -16,6 +17,7 @@ import { ensureTelegramWebhook } from 'src/logic-functions/utils/ensure-telegram
 import { getTelegramBotCredentialsOrThrow } from 'src/logic-functions/utils/get-telegram-bot-credentials-or-throw';
 import { persistTelegramUserLink } from 'src/logic-functions/utils/persist-telegram-user-link';
 import { sendTelegramMessage } from 'src/logic-functions/utils/send-telegram-message';
+import { toErrorMessage } from 'src/logic-functions/utils/to-error-message';
 
 type TelegramOnConnectResult = {
   outcome: 'LINKED' | 'LINK_CONFLICT' | 'LINKED_TO_ANOTHER_MEMBER';
@@ -27,8 +29,12 @@ export const telegramOnConnectHandler = async (
 ): Promise<TelegramOnConnectResult> => {
   const botCredentials = getTelegramBotCredentialsOrThrow();
 
-  // Without the webhook the bot never hears the member; a failure here makes the job retry.
-  await ensureTelegramWebhook(botCredentials);
+  // Without the webhook the bot never hears the member, and only this error type makes the job retry.
+  await ensureTelegramWebhook(botCredentials).catch((error: unknown) => {
+    throw new RetryableLogicFunctionError(
+      `Could not register the Telegram webhook: ${toErrorMessage(error)}`,
+    );
+  });
 
   const connection = await getConnection(connectedAccountId);
   const telegramUserId = connection.externalAccountId;

@@ -129,7 +129,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
     ]);
   });
 
-  it('links nothing until the webhook can be registered', async () => {
+  it('asks for a retry and links nothing when the webhook cannot be registered', async () => {
     vi.unstubAllGlobals();
     stubTelegramApi({
       failures: {
@@ -137,7 +137,10 @@ describe('connecting Telegram through Log in with Telegram', () => {
       },
     });
 
-    await expect(connect()).rejects.toThrow('Too Many Requests');
+    await expect(connect()).rejects.toMatchObject({
+      name: 'RetryableLogicFunctionError',
+      message: expect.stringContaining('Too Many Requests'),
+    });
     expect(coreFake.state.links).toEqual([]);
     expect(kvFake.serverClaims.size).toBe(0);
   });
