@@ -16,7 +16,7 @@ export const buildRecordShowParentView = ({
 }: {
   store: Store;
   recordIndexId: string;
-  objectMetadataItem: EnrichedObjectMetadataItem;
+  objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'id' | 'nameSingular'>;
   currentViewId: string | null | undefined;
 }): ContextStoreRecordShowParentView => {
   const currentView = isDefined(currentViewId)
