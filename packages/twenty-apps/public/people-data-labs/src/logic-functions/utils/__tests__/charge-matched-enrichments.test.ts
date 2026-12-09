@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { chargeCredits } from 'twenty-sdk/billing';
 
-import { COMPANY_MATCH_PRICE_DOLLARS } from 'src/constants/company-match-price-dollars';
-import { IP_MATCH_PRICE_DOLLARS } from 'src/constants/ip-match-price-dollars';
-import { PERSON_MATCH_PRICE_DOLLARS } from 'src/constants/person-match-price-dollars';
+import { MATCH_PRICE_DOLLARS } from 'src/constants/match-price-dollars';
 import { chargeMatchedEnrichments } from 'src/logic-functions/utils/charge-matched-enrichments';
 
 vi.mock('twenty-sdk/billing', () => ({
@@ -18,7 +16,7 @@ describe('chargeMatchedEnrichments', () => {
   it('charges 15 cents per person match', async () => {
     await chargeMatchedEnrichments({
       matchedCount: 3,
-      pricePerMatchDollars: PERSON_MATCH_PRICE_DOLLARS,
+      pricePerMatchDollars: MATCH_PRICE_DOLLARS.person,
       resourceContext: 'pdl/person',
     });
 
@@ -33,7 +31,7 @@ describe('chargeMatchedEnrichments', () => {
   it('charges 7.5 cents per company match', async () => {
     await chargeMatchedEnrichments({
       matchedCount: 2,
-      pricePerMatchDollars: COMPANY_MATCH_PRICE_DOLLARS,
+      pricePerMatchDollars: MATCH_PRICE_DOLLARS.company,
       resourceContext: 'pdl/company',
     });
 
@@ -48,7 +46,7 @@ describe('chargeMatchedEnrichments', () => {
   it('charges 7.5 cents per IP match', async () => {
     await chargeMatchedEnrichments({
       matchedCount: 1,
-      pricePerMatchDollars: IP_MATCH_PRICE_DOLLARS,
+      pricePerMatchDollars: MATCH_PRICE_DOLLARS.ip,
       resourceContext: 'pdl/ip',
     });
 
@@ -63,7 +61,7 @@ describe('chargeMatchedEnrichments', () => {
   it('does not charge when nothing matched', async () => {
     await chargeMatchedEnrichments({
       matchedCount: 0,
-      pricePerMatchDollars: PERSON_MATCH_PRICE_DOLLARS,
+      pricePerMatchDollars: MATCH_PRICE_DOLLARS.person,
       resourceContext: 'pdl/person',
     });
 

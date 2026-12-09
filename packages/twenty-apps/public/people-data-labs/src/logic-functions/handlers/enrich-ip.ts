@@ -1,8 +1,8 @@
 import { isIP } from 'node:net';
 
-import { isString } from '@sniptt/guards';
+import { isNonEmptyString, isString } from '@sniptt/guards';
 
-import { IP_MATCH_PRICE_DOLLARS } from 'src/constants/ip-match-price-dollars';
+import { MATCH_PRICE_DOLLARS } from 'src/constants/match-price-dollars';
 import { PDL_ACCESS_ERROR_MESSAGE } from 'src/constants/pdl-access-error-message';
 import { PDL_IP_CONFIDENCE_VALUES } from 'src/constants/pdl-ip-confidence-values';
 import { PdlConfigError } from 'src/logic-functions/errors/pdl-config-error';
@@ -54,10 +54,11 @@ export const enrichIpCore = async ({
     return buildIpErrorResult({ ip, error: INVALID_IP_MESSAGE });
   }
 
-  const hasMinConfidence =
-    isDefined(input.minConfidence) && input.minConfidence !== '';
+  const isMinConfidenceSet = isString(input.minConfidence)
+    ? isNonEmptyString(input.minConfidence)
+    : isDefined(input.minConfidence);
 
-  if (hasMinConfidence && !isPdlIpConfidence(input.minConfidence)) {
+  if (isMinConfidenceSet && !isPdlIpConfidence(input.minConfidence)) {
     return buildIpErrorResult({ ip, error: INVALID_MIN_CONFIDENCE_MESSAGE });
   }
 
@@ -111,7 +112,7 @@ export const enrichIpCore = async ({
 
   await chargeMatchedEnrichments({
     matchedCount: 1,
-    pricePerMatchDollars: IP_MATCH_PRICE_DOLLARS,
+    pricePerMatchDollars: MATCH_PRICE_DOLLARS.ip,
     resourceContext: 'pdl/ip',
   });
 

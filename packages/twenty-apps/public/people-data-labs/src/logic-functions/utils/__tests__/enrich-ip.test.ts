@@ -13,12 +13,12 @@ const stubFetch = ({ status, json }: { status: number; json: unknown }) => {
 
 describe('enrichIp', () => {
   beforeEach(() => {
-    process.env.PDL_API_KEY = 'secret-key';
+    vi.stubEnv('PDL_API_KEY', 'secret-key');
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    delete process.env.PDL_API_KEY;
+    vi.unstubAllEnvs();
   });
 
   it('sends a GET to the IP enrich endpoint with the API key and no body', async () => {

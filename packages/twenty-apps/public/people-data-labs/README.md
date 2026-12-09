@@ -17,15 +17,11 @@ Pay only for matches, in Twenty credits — **not found and skipped records are 
 - **Company match:** $0.075
 - **IP match:** $0.075
 
-## IP enrichment
+## Identify website visitors
 
-**Enrich IP** identifies the company behind an IPv4 or IPv6 address, using PDL's [IP Enrichment API](https://docs.peopledatalabs.com/docs/ip-enrichment-api). It returns the company (name, website, industry, size, location, confidence) and writes nothing to your records. It identifies an organization, never a person.
+**Know which companies are on your site.** Send a visitor's IP address and get back the company behind it — name, website, industry, size and location — ready to match with your CRM.
 
-- **Workflow step** — add **Enrich IP**, then use the returned company website to find or create the Company.
-- **AI chat** — the **IP enrichment** skill and its `app_enrich_ip` tool.
-- **API** — `POST /s/people-data-labs/enrich-ip` with a Twenty API key and a JSON body `{ "ip": "72.212.42.169" }`.
-
-**Minimum confidence** (`very high` to `very low`) only returns, and bills, matches at least that confident. Residential, mobile, VPN and hosting addresses usually return no company.
+Use it as a workflow step, from AI chat, or through the API. See the [setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/people-data-labs/SETUP.md#ip-enrichment).
 
 ## Match requirements
 

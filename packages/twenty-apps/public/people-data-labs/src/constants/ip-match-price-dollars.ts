@@ -1,1 +1,0 @@
-export const IP_MATCH_PRICE_DOLLARS = 0.075;
