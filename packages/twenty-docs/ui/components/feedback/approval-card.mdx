@@ -115,7 +115,7 @@ In a front component, answer the approval with `useToolCallApproval()` from `twe
 
 When a card is one of several requests, the host that lists them wraps the card in `ApprovalCardPagerProvider`. The outermost `ApprovalCard` inside then shows a [CountPager](/ui/components/navigation/count-pager) in its footer, before the actions, so the card itself needs no extra prop. A card nested in the content of another card shows none. The footer appears for the pager alone when the card has no `hint` or `actions`.
 
-In a front component the AI chat is that host: the `ApprovalCard` of a tool's approval card shows the pager with no code in the component. A component that draws its own card reads the same pager with `useToolCallRequestPager()` from `twenty-sdk/front-component`.
+In a front component the AI chat is that host: the `ApprovalCard` of a tool's approval card shows the pager with no code in the component.
 
 <StoryEmbed
   storyId="ui-feedback-approvalcardpagerprovider--display"

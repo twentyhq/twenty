@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **`logoUrl` on the connections returned by `listConnections` and `getConnection`.** The absolute URL of the connection provider's `logo`, or `null` when the provider declares none. Both calls now always request it, so from this SDK version `listConnections` and `getConnection` require Twenty 2.72.
 
-- **`useToolCallRequestPager()` in `twenty-sdk/front-component`.** When a tool's approval card is one of several requests, the chat pages through them. An `ApprovalCard` from `twenty-ui/components/feedback` draws that pager in its footer with no code in the component, once the app is rebuilt with this SDK version and a `twenty-ui` that has `ApprovalCardPagerProvider`. A component that draws its own card reads the pager with this hook and passes it to `CountPager`. It returns `null` when the call is the only request. Until a component draws the pager, the chat draws it under the card. Requires Twenty 2.72.
+- **Request pager in a tool's `ApprovalCard`.** When a tool's approval card is one of several requests, the chat pages through them. An `ApprovalCard` from `twenty-ui/components/feedback` draws that pager in its footer with no code in the component, once the app is rebuilt with this SDK version and a `twenty-ui` that has `ApprovalCardPagerProvider`. Until it does, the chat draws the pager under the card. Requires Twenty 2.72.
 
 - **`useToolCallApproval()` in `twenty-sdk/front-component`.** A tool's front component now draws the whole approval card, buttons included, and answers with `approve(arguments?)` or `reject()`. `canAnswer` and `pendingDecision` drive the buttons' disabled and loading states. Use `ApprovalCard` from `twenty-ui/components/feedback` to match the built-in cards. Once the call is decided, the chat shows the decision, the arguments and any feedback or error instead of the component, and the tool's result stays in the agent's reply. Requires Twenty 2.67.
 
@@ -35,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`databaseEventTriggerSettings`, the `payloads` argument of `enqueueJobs` and the `jobIds` field of its result are now marked `@deprecated`.** They keep working. Use `eventTriggerSettings`, the `jobs` argument and the `jobs` result field instead. `enqueueJob` was already marked.
 
 ### Changed
+
+- **`ApprovalCard` is required to answer a tool approval.** A tool's front component that calls `useToolCallApproval()` without rendering an `ApprovalCard` gets a build warning. `twenty app publish` then fails, and Twenty refuses to install the package. A component that only displays the call is not concerned.
 
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.
 

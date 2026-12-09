@@ -435,6 +435,11 @@ export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermiss
 export { getRoleManifestGrantsNotCoveredBy } from './utils/getRoleManifestGrantsNotCoveredBy';
 export { getRowLevelPermissionPredicatesFromRoleManifest } from './utils/getRowLevelPermissionPredicatesFromRoleManifest';
 export { getRowLevelRestrictionSignature } from './utils/getRowLevelRestrictionSignature';
+export type { ToolFrontComponentWithoutApprovalCard } from './utils/getToolFrontComponentsWithoutApprovalCard';
+export {
+  getToolFrontComponentsWithoutApprovalCard,
+  formatToolFrontComponentWithoutApprovalCard,
+} from './utils/getToolFrontComponentsWithoutApprovalCard';
 export { hasRunAgentMessageContentOrAttachments } from './utils/hasRunAgentMessageContentOrAttachments';
 export { isConnectionProviderScope } from './utils/isConnectionProviderScope';
 export { isFrontComponentWidgetPageLayoutType } from './utils/isFrontComponentWidgetPageLayoutType';

@@ -17,6 +17,7 @@ import {
 } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
+import { assertToolFrontComponentsUseApprovalCardOrThrow } from 'src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util';
 import { buildApplicationFileList } from 'src/engine/core-modules/application/application-install/utils/build-application-file-list.util';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { resolveAcceptedBillingPricesOnInstallCompleted } from 'src/engine/core-modules/application/utils/resolve-accepted-billing-prices-on-install-completed.util';
@@ -378,6 +379,10 @@ export class ApplicationInstallService {
     progressReporter: ApplicationLifecycleProgressReporter<ApplicationInstallStep>;
   }): Promise<ApplicationEntity> {
     const universalIdentifier = appRegistration.universalIdentifier;
+
+    assertToolFrontComponentsUseApprovalCardOrThrow({
+      manifest: resolvedPackage.manifest,
+    });
 
     if (params.skipWorkspaceCompatibilityCheck !== true) {
       const requiredServerVersion =

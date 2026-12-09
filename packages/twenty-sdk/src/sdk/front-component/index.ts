@@ -20,7 +20,6 @@ export { useLocation } from './hooks/useLocation';
 export { useRecordId } from './hooks/useRecordId';
 export { useToolCall } from './hooks/useToolCall';
 export { useToolCallApproval } from './hooks/useToolCallApproval';
-export { useToolCallRequestPager } from './hooks/useToolCallRequestPager';
 export { useSelectedRecordIds } from './hooks/useSelectedRecordIds';
 export { useSelectedRecordsFilter } from './hooks/useSelectedRecordsFilter';
 export { useSelectedObjectMetadata } from './hooks/useSelectedObjectMetadata';
