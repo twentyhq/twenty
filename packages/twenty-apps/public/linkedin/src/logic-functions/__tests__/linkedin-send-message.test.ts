@@ -117,9 +117,7 @@ describe('linkedinSendMessageHandler', () => {
           { ...ATTACHMENT, filename: 'photo.png', size: 10 * 1024 * 1024 },
         ],
       }),
-    ).rejects.toThrow(
-      'Attachments of a reply are larger than 26214400 bytes in total',
-    );
+    ).rejects.toThrow('Attachments are larger than 26214400 bytes in total');
     expect(mocks.downloadSendMessageAttachmentOrThrow).not.toHaveBeenCalled();
     expect(mocks.sendUnipileChatMessage).not.toHaveBeenCalled();
   });
