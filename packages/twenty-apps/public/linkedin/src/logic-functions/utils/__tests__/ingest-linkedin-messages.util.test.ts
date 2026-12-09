@@ -2,6 +2,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_LINKEDIN_SETTINGS } from 'src/constants/default-linkedin-settings.constant';
+import { LINKEDIN_MESSAGE_RECEIVED_EVENTS_BUDGET_MILLISECONDS } from 'src/constants/linkedin-message-received-events-budget-milliseconds.constant';
 import { LINKEDIN_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinSettings } from 'src/types/linkedin-settings.type';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
@@ -552,5 +553,32 @@ describe('ingestLinkedinMessages', () => {
     ).resolves.toMatchObject({ ingestedMessageCount: 1 });
 
     consoleError.mockRestore();
+  });
+
+  it('stops waiting for an event request that stalls', async () => {
+    vi.useFakeTimers();
+
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+
+    mocks.emitEvent.mockReturnValue(new Promise(() => undefined));
+
+    const ingestion = ingest({
+      messages: [
+        buildMessage(false),
+        { ...buildMessage(false), id: 'message-received-later' },
+      ],
+    });
+
+    await vi.advanceTimersByTimeAsync(
+      LINKEDIN_MESSAGE_RECEIVED_EVENTS_BUDGET_MILLISECONDS,
+    );
+
+    await expect(ingestion).resolves.toMatchObject({ ingestedMessageCount: 2 });
+    expect(mocks.emitEvent).toHaveBeenCalledOnce();
+
+    consoleError.mockRestore();
+    vi.useRealTimers();
   });
 });
