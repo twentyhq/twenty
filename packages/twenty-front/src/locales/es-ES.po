@@ -31140,6 +31140,13 @@ msgstr "El endpoint de la API para tu proveedor compatible con OpenAI"
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "La aplicación sigue funcionando con su acceso actual hasta que un administrador la apruebe."
 
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
+
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The average of a number field over the related records, or over those matching the condition."

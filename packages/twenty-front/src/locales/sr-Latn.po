@@ -31140,6 +31140,13 @@ msgstr "Krajnja tačka API-ja za vaš OpenAI-kompatibilan provajder"
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "Aplikacija nastavlja da radi sa trenutnim pristupom dok administrator ne odobri."
 
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
+
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The average of a number field over the related records, or over those matching the condition."

@@ -31140,6 +31140,13 @@ msgstr "Το API endpoint για τον πάροχό σας που είναι σ
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "Η εφαρμογή συνεχίζει να εκτελείται με την τρέχουσα πρόσβασή της μέχρι να εγκρίνει ένας διαχειριστής."
 
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
+
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The average of a number field over the related records, or over those matching the condition."

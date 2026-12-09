@@ -31140,6 +31140,13 @@ msgstr "نقطة نهاية واجهة برمجة التطبيقات لمزود�
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "يستمر التطبيق في العمل بوصوله الحالي إلى أن يوافق مشرف."
 
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
+
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The average of a number field over the related records, or over those matching the condition."

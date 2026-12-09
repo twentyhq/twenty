@@ -31140,6 +31140,13 @@ msgstr "OpenAI 호환 공급자용 API 엔드포인트"
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "관리자가 승인할 때까지 앱은 현재 액세스 권한으로 계속 실행됩니다."
 
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
+
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The average of a number field over the related records, or over those matching the condition."
