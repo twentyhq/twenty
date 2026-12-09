@@ -207,6 +207,7 @@ export const FieldsConfigurationGroupEditor = ({
                   >
                     <FieldsConfigurationFieldEditor
                       fieldMetadata={field.fieldMetadataItem}
+                      isVisible={field.isVisible}
                       hasConditionalAvailability={isDefined(
                         field.conditionalAvailability,
                       )}

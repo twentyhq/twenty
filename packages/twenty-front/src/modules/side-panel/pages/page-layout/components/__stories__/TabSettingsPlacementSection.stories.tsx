@@ -14,13 +14,15 @@ import { SingleWidgetTabSettingsContent } from '@/side-panel/pages/page-layout/c
 import { WidgetSettingsManageSection } from '@/side-panel/pages/page-layout/components/WidgetSettingsManageSection';
 import { WidgetSettingsPlacementSection } from '@/side-panel/pages/page-layout/components/WidgetSettingsPlacementSection';
 import { WIDGET_SETTINGS_SELECTABLE_ITEM_IDS } from '@/side-panel/pages/page-layout/constants/settings/WidgetSettingsSelectableItemIds';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
+import { sidePanelSubPageStackComponentState } from '@/side-panel/states/sidePanelSubPageStackComponentState';
+import { SidePanelSubPages } from '@/side-panel/types/SidePanelSubPages';
 import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
 import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
@@ -29,11 +31,23 @@ const WIDGET_SETTINGS_STORY_LAYOUT_ID = 'widget-placement-story';
 const WIDGET_SETTINGS_STORY_WIDGET_ID = 'placement-widget';
 const WIDGET_SETTINGS_STORY_SOURCE_TAB_ID = 'source-tab';
 const WIDGET_SETTINGS_STORY_DESTINATION_TAB_ID = 'destination-tab';
+const WIDGET_SETTINGS_STORY_SIDE_PANEL_ID = 'placement-side-panel';
 
 const meta: Meta<typeof RegularTabSettingsContent> = {
   title: 'Modules/SidePanel/PageLayout/TabSettingsPlacementSection',
   component: RegularTabSettingsContent,
-  decorators: [ComponentDecorator, MemoryRouterDecorator, ToastDecorator],
+  decorators: [
+    ComponentDecorator,
+    MemoryRouterDecorator,
+    ToastDecorator,
+    (Story) => (
+      <SidePanelPageComponentInstanceContext.Provider
+        value={{ instanceId: WIDGET_SETTINGS_STORY_SIDE_PANEL_ID }}
+      >
+        <Story />
+      </SidePanelPageComponentInstanceContext.Provider>
+    ),
+  ],
   args: {
     canSetAsPinned: true,
     canUnpin: false,
@@ -73,6 +87,12 @@ const meta: Meta<typeof RegularTabSettingsContent> = {
         instanceId: WIDGET_SETTINGS_STORY_LAYOUT_ID,
       }),
       WIDGET_SETTINGS_STORY_WIDGET_ID,
+    );
+    jotaiStore.set(
+      sidePanelSubPageStackComponentState.atomFamily({
+        instanceId: WIDGET_SETTINGS_STORY_SIDE_PANEL_ID,
+      }),
+      [],
     );
     jotaiStore.set(focusStackState.atom, [
       {
@@ -134,9 +154,7 @@ export const Pinned: Story = {
 };
 
 export const SingleWidget: Story = {
-  render: (args) => (
-    <SingleWidgetTabSettingsContent {...args} />
-  ),
+  render: (args) => <SingleWidgetTabSettingsContent {...args} />,
   play: Regular.play,
 };
 
@@ -257,29 +275,21 @@ export const WidgetVisibility: Story = {
   ),
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const trigger = await body.findByRole('button', {
-      name: /^Visibility Restriction/,
-    });
+
+    const trigger = await body.findByRole('button', { name: /^Visibility/ });
+
+    expect(trigger).toHaveTextContent('Everyone');
+
     await userEvent.click(trigger);
+
     expect(
-      await body.findByRole('option', { name: 'Any device' }),
-    ).toHaveAttribute('aria-selected', 'true');
-    await userEvent.click(body.getByRole('option', { name: 'Desktop' }));
-    await waitFor(() => {
-      expect(trigger).toHaveAttribute('aria-expanded', 'false');
-      expect(trigger).toHaveFocus();
-    });
-    expect(
-      jotaiStore.get(
-        pageLayoutDraftComponentState.atomFamily({
-          instanceId: WIDGET_SETTINGS_STORY_LAYOUT_ID,
-        }),
-      ).tabs[0].widgets[0].conditionalAvailability,
-    ).toEqual(buildDeviceConditionalEvaluationNode('DESKTOP'));
-    await userEvent.click(trigger);
-    expect(
-      await body.findByRole('option', { name: 'Desktop' }),
-    ).toHaveAttribute('aria-selected', 'true');
-    await userEvent.keyboard('{Escape}');
+      jotaiStore
+        .get(
+          sidePanelSubPageStackComponentState.atomFamily({
+            instanceId: WIDGET_SETTINGS_STORY_SIDE_PANEL_ID,
+          }),
+        )
+        .map(({ subPage }) => subPage),
+    ).toEqual([SidePanelSubPages.PageLayoutWidgetVisibility]);
   },
 };

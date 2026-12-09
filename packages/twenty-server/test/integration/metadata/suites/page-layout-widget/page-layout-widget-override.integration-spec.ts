@@ -214,9 +214,7 @@ describe('Page layout widget override behavior', () => {
   it('should override conditionalDisplay independently from title', async () => {
     const overriddenTitle = `Multi Override ${Date.now()}`;
     const overriddenConditionalDisplay = {
-      fieldMetadataId: '00000000-0000-0000-0000-000000000001',
-      operator: 'is',
-      value: 'test',
+      and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
     };
 
     const { data: titleData } = await updateOnePageLayoutWidget({
@@ -243,8 +241,11 @@ describe('Page layout widget override behavior', () => {
     expect(conditionalData.updatePageLayoutWidget.conditionalDisplay).toEqual(
       overriddenConditionalDisplay,
     );
+    expect(
+      conditionalData.updatePageLayoutWidget.conditionalAvailability,
+    ).toEqual(buildDeviceConditionalEvaluationNode('MOBILE'));
 
-    await updateOnePageLayoutWidget({
+    const { data: clearedData } = await updateOnePageLayoutWidget({
       expectToFail: false,
       input: {
         id: seededWidgetId,
@@ -253,6 +254,10 @@ describe('Page layout widget override behavior', () => {
       },
       gqlFields: WIDGET_OVERRIDE_GQL_FIELDS,
     });
+
+    expect(
+      clearedData.updatePageLayoutWidget.conditionalAvailability,
+    ).toBeNull();
   });
 
   it('should override the visibility tree independently from title', async () => {

@@ -17,7 +17,11 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
-import { IconRefreshDot, IconSwitchHorizontal, IconTrash } from 'twenty-ui/icon';
+import {
+  IconRefreshDot,
+  IconSwitchHorizontal,
+  IconTrash,
+} from 'twenty-ui/icon';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 
 const RESET_WIDGET_TO_DEFAULT_MODAL_ID = 'reset-widget-to-default-modal';

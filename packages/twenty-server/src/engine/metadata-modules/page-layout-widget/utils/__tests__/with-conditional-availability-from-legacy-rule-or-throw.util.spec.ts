@@ -39,9 +39,22 @@ describe('withConditionalAvailabilityFromLegacyRuleOrThrow', () => {
   });
 
   it('leaves an input without a rule as it is', () => {
-    const input = { id: 'widget', conditionalAvailabilityExpression: null };
+    const input = { id: 'widget' };
 
     expect(withConditionalAvailabilityFromLegacyRuleOrThrow(input)).toBe(input);
+  });
+
+  it('clears the tree of a rule cleared through its legacy form', () => {
+    expect(
+      withConditionalAvailabilityFromLegacyRuleOrThrow({
+        conditionalAvailabilityExpression: null,
+        conditionalDisplay: null,
+      }),
+    ).toEqual({
+      conditionalAvailabilityExpression: null,
+      conditionalDisplay: null,
+      conditionalAvailability: null,
+    });
   });
 
   it('rejects a rule it cannot read', () => {

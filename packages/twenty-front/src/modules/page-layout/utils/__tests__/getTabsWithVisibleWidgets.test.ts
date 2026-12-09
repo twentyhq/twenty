@@ -395,10 +395,13 @@ describe('getTabsWithVisibleWidgets', () => {
   });
 
   describe('with record-gated widgets', () => {
-    const createRecordGatedWidget = (
-      id: string,
-      functionName: 'noneEquals' | 'everyEquals',
-    ): PageLayoutTab['widgets'][0] =>
+    const createRecordGatedWidget = ({
+      id,
+      functionName,
+    }: {
+      id: string;
+      functionName: 'noneEquals' | 'everyEquals';
+    }): PageLayoutTab['widgets'][0] =>
       createMockWidget(id, {
         type: 'FUNCTION_CALL',
         functionName,
@@ -412,10 +415,7 @@ describe('getTabsWithVisibleWidgets', () => {
     // `noneEquals`, not `not everyEquals`: they differ on the empty selection held until the record loads.
     const sentOnlyTab = () =>
       createMockTab('sent-only', [
-        createRecordGatedWidget(
-          'widget-1',
-          'noneEquals',
-        ),
+        createRecordGatedWidget({ id: 'widget-1', functionName: 'noneEquals' }),
       ]);
 
     it('should drop a tab whose widgets are all gated out by the selected record', () => {
@@ -473,10 +473,10 @@ describe('getTabsWithVisibleWidgets', () => {
       const result = getTabsWithVisibleWidgets({
         tabs: [
           createMockTab('draft-only', [
-            createRecordGatedWidget(
-              'widget-1',
-              'everyEquals',
-            ),
+            createRecordGatedWidget({
+              id: 'widget-1',
+              functionName: 'everyEquals',
+            }),
           ]),
           createMockTab('always', [createMockWidget('w')]),
         ],

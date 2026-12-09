@@ -37,6 +37,13 @@ export const withConditionalAvailabilityFromLegacyRuleOrThrow = <
     return pageLayoutWidgetRuleInput;
   }
 
+  if (
+    conditionalAvailabilityExpression === undefined &&
+    conditionalDisplay === undefined
+  ) {
+    return pageLayoutWidgetRuleInput;
+  }
+
   if (isNonEmptyString(conditionalAvailabilityExpression)) {
     const parseResult = parseConditionalEvaluationExpression({
       expression: conditionalAvailabilityExpression,
@@ -54,7 +61,7 @@ export const withConditionalAvailabilityFromLegacyRuleOrThrow = <
   }
 
   if (!isDefined(conditionalDisplay)) {
-    return pageLayoutWidgetRuleInput;
+    return { ...pageLayoutWidgetRuleInput, conditionalAvailability: null };
   }
 
   const node = fromLegacyJsonLogicToConditionalAvailability(conditionalDisplay);
