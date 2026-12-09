@@ -211,6 +211,66 @@ describe('Writing a file whose stored content is unchanged', () => {
     expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe('aaaa');
   });
 
+  it.each([
+    { isReadable: true, expectedContentSha256: computeSha256('bbbb') },
+    { isReadable: false, expectedContentSha256: null },
+  ])(
+    'promotes a direct upload and stores its checksum only when the bytes can be read back (readable: $isReadable)',
+    async ({ isReadable, expectedContentSha256 }) => {
+      const resourcePath = `unchanged-content/${v4()}.txt`;
+      const pendingFile = await fileStorageService.createPendingFile({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        applicationUniversalIdentifier,
+        fileFolder: FILE_FOLDER,
+        resourcePath,
+        fileId: v4(),
+        size: 4,
+        mimeType: 'application/octet-stream',
+        settings: FILE_SETTINGS,
+      });
+      const pendingResourcePath = buildPendingUploadResourcePath({
+        fileId: pendingFile.id,
+        resourcePath,
+      });
+
+      writtenResourcePaths.add(resourcePath);
+      mkdirSync(dirname(getStoredFilePath(pendingResourcePath)), {
+        recursive: true,
+      });
+      writeFileSync(getStoredFilePath(pendingResourcePath), 'bbbb');
+
+      if (!isReadable) {
+        jest
+          .spyOn(fileStorageService, 'readFile')
+          .mockRejectedValueOnce(new Error('storage unavailable'));
+      }
+
+      const storageLocation = {
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        applicationUniversalIdentifier,
+        fileFolder: FILE_FOLDER,
+      };
+
+      const { affected } = await fileStorageService.promotePendingFile({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        file: pendingFile,
+        from: { ...storageLocation, resourcePath: pendingResourcePath },
+        to: { ...storageLocation, resourcePath },
+        size: 4,
+        mimeType: 'text/plain',
+        shouldStoreContentSha256: true,
+      });
+
+      expect(affected).toBe(1);
+      expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe(
+        'bbbb',
+      );
+      expect(await findRowContentSha256(resourcePath)).toBe(
+        expectedContentSha256,
+      );
+    },
+  );
+
   it('keeps the row hash in step with the stored bytes when writes race on one path', async () => {
     const resourcePath = `unchanged-content/${v4()}.txt`;
 

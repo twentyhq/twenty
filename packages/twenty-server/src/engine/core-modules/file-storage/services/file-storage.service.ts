@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import { createHash } from 'crypto';
 import { basename, dirname, join } from 'path';
-import { type Readable } from 'stream';
+import { addAbortSignal, type Readable } from 'stream';
 import { v4 } from 'uuid';
 
 import { FileFolder } from 'twenty-shared/types';
@@ -21,6 +21,7 @@ import { ApplicationEntity } from 'src/engine/core-modules/application/applicati
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { findActiveFlatApplicationByUniversalIdentifier } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-universal-identifier.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { CONTENT_SHA256_DEADLINE_MS } from 'src/engine/core-modules/file-storage/constants/content-sha256-deadline.constant';
 import { type StorageDriver } from 'src/engine/core-modules/file-storage/drivers/interfaces/storage-driver.interface';
 import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
 import {
@@ -52,6 +53,7 @@ import { UsageUnit } from 'src/engine/core-modules/usage/enums/usage-unit.enum';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { withDeadline } from 'src/utils/with-deadline';
 export type ResourceIdentifier = {
   workspaceId: string;
   applicationUniversalIdentifier: string;
@@ -61,6 +63,8 @@ export type ResourceIdentifier = {
 
 @Injectable()
 export class FileStorageService {
+  private readonly logger = new Logger(FileStorageService.name);
+
   constructor(
     private readonly fileStorageDriverFactory: FileStorageDriverFactory,
     @InjectWorkspaceScopedRepository(FileEntity)
@@ -523,7 +527,9 @@ export class FileStorageService {
         ({ contentSha256, filePath, onStorageFilePath }) =>
           isNonEmptyString(contentSha256) &&
           storedContentSha256ByPath.get(filePath) === contentSha256 &&
-          driver.checkFileExists({ filePath: onStorageFilePath }),
+          driver
+            .checkFileExists({ filePath: onStorageFilePath })
+            .catch(() => false),
       ),
     );
   }
@@ -807,7 +813,7 @@ export class FileStorageService {
 
         // Hashed after the move: the presigned PUT can still rewrite the pending object, never the promoted one.
         const contentSha256 = shouldStoreContentSha256
-          ? await this.computeContentSha256(to)
+          ? await this.computeContentSha256OrNull(to)
           : null;
 
         return this.markFileUploaded({
@@ -924,16 +930,40 @@ export class FileStorageService {
     return updateResult;
   }
 
-  private async computeContentSha256(
+  // The checksum only lets a later upload be skipped, so failing to read it back must not fail the upload it follows.
+  private async computeContentSha256OrNull(
     resourceIdentifier: ResourceIdentifier,
-  ): Promise<string> {
-    const hash = createHash('sha256');
+  ): Promise<string | null> {
+    const abortController = new AbortController();
+    const computeContentSha256 = async () => {
+      const hash = createHash('sha256');
+      const stream = addAbortSignal(
+        abortController.signal,
+        await this.readFile(resourceIdentifier),
+      );
 
-    for await (const chunk of await this.readFile(resourceIdentifier)) {
-      hash.update(chunk);
+      for await (const chunk of stream) {
+        hash.update(chunk);
+      }
+
+      return hash.digest('hex');
+    };
+
+    try {
+      return await withDeadline({
+        promise: computeContentSha256(),
+        timeoutMs: CONTENT_SHA256_DEADLINE_MS,
+        createTimeoutError: () =>
+          new Error(`no checksum after ${CONTENT_SHA256_DEADLINE_MS}ms`),
+      });
+    } catch (error) {
+      abortController.abort();
+      this.logger.warn(
+        `Could not hash "${resourceIdentifier.resourcePath}", it will be uploaded again next time: ${error}`,
+      );
+
+      return null;
     }
-
-    return hash.digest('hex');
   }
 
   async writeFileStream(
