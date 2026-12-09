@@ -85,6 +85,28 @@ export const ComponentPreview: Story = {
   },
 };
 
+export const CompanySizeOverview: Story = {
+  args: {
+    proposal: {
+      ...PROPOSAL,
+      summary: 'Save this company size overview to the Workspace app',
+      arguments: { draftId: 'companies', checksum: 'a'.repeat(64) },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByText(
+        '3 companies listed, 2 ideal customer profiles',
+        {},
+        { timeout: 30000 },
+      ),
+    ).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled();
+  },
+};
+
 export const SupersededPreview: Story = {
   args: {
     proposal: {
