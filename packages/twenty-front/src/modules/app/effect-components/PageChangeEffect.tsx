@@ -99,9 +99,7 @@ export const PageChangeEffect = () => {
 
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
-  const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex(
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
-  );
+  const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex();
 
   const { openNewRecordTitleCell } = useOpenNewRecordTitleCell();
 

@@ -13,6 +13,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
@@ -97,7 +98,11 @@ const renderPageChangeEffect = () => {
       <I18nProvider i18n={i18n}>
         <MemoryRouter initialEntries={['/object/company/company-record-id']}>
           <WorkspaceRouteObjectsContext.Provider value={[]}>
-            {children}
+            <ContextStoreComponentInstanceContext.Provider
+              value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+            >
+              {children}
+            </ContextStoreComponentInstanceContext.Provider>
             <MainPageNavigatorEffect />
           </WorkspaceRouteObjectsContext.Provider>
         </MemoryRouter>

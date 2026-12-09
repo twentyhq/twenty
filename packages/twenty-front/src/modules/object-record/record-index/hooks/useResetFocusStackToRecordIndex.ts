@@ -6,13 +6,9 @@ import { getRecordIndexFocusId } from '@/object-record/record-index/utils/getRec
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 
-export const useResetFocusStackToRecordIndex = (
-  contextStoreInstanceIdFromProps?: string,
-) => {
+export const useResetFocusStackToRecordIndex = () => {
   const store = useStore();
-  const contextStoreInstanceIdFromContext = useContextStoreInstanceId();
-  const contextStoreInstanceId =
-    contextStoreInstanceIdFromProps ?? contextStoreInstanceIdFromContext;
+  const contextStoreInstanceId = useContextStoreInstanceId();
 
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
