@@ -1,5 +1,4 @@
 import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
-import { getDashboardDateFiltersBoundToWidgets } from '@/page-layout/dashboard-filters/utils/getDashboardDateFiltersBoundToWidgets';
 import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -26,6 +25,7 @@ import { isFieldMetadataDateKind } from 'twenty-shared/utils';
 
 import { GraphType } from '@/side-panel/pages/page-layout/types/GraphType';
 import { assertChartWidgetOrThrow } from '@/side-panel/pages/page-layout/utils/assertChartWidgetOrThrow';
+import { getChartDashboardDateFilterRules } from '@/side-panel/pages/page-layout/utils/getChartDashboardDateFilterRules';
 import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
@@ -56,14 +56,6 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
     dashboardDraftDateFiltersComponentSelector,
     pageLayoutId,
   );
-  const connectedDateFilterCount =
-    isDashboardFiltersEnabled &&
-    isDashboardDateFilterChart(configuration.configurationType)
-      ? getDashboardDateFiltersBoundToWidgets({
-          filters: draftDateFilters,
-          widgets: [widget],
-        }).length
-      : 0;
 
   const { getChartSettingsValues } = useChartSettingsValues({
     objectMetadataId: widget.objectMetadataId,
@@ -109,6 +101,16 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
   const objectMetadataItem = objectMetadataItems.find(
     (item) => item.id === widget.objectMetadataId,
   );
+
+  const connectedDateFilterCount =
+    isDashboardFiltersEnabled &&
+    isDashboardDateFilterChart(configuration.configurationType)
+      ? getChartDashboardDateFilterRules({
+          dateFilters: draftDateFilters,
+          widgetId: widget.id,
+          fieldMetadataItems: objectMetadataItem?.fields ?? [],
+        }).length
+      : 0;
 
   const visibleItemIds = chartSettings.flatMap((group) =>
     group.items
