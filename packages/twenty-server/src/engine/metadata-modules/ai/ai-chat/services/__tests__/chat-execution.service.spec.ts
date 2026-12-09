@@ -28,6 +28,7 @@ import {
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 const USER_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea411';
@@ -139,6 +140,14 @@ const streamChatAndCaptureTurn = async ({
       {
         provide: WorkspaceSchemaCardService,
         useValue: { findQueryableObjects: jest.fn().mockResolvedValue([]) },
+      },
+      {
+        provide: WorkspaceCacheService,
+        useValue: {
+          getOrRecompute: jest
+            .fn()
+            .mockResolvedValue({ flatWorkspaceMemberMaps: { byId: {} } }),
+        },
       },
     ],
   }).compile();

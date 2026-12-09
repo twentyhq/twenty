@@ -3484,6 +3484,11 @@ msgstr "IA este întreruptă"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "IA îți asociază coloanele cu câmpurile, inclusiv pe cele redenumite."
 
+#. js-lingui-id: OCOAU3
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "AI on settings forms"
+msgstr "AI în formularele de setări"
+
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -4880,6 +4885,16 @@ msgstr "Cereți unui administrator al spațiului de lucru să adauge un expedito
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
 msgid "Ask AI"
 msgstr "Întreabă AI"
+
+#. js-lingui-id: hwRbaA
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form"
+msgstr ""
+
+#. js-lingui-id: xoJvpa
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form..."
+msgstr ""
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -7339,6 +7354,11 @@ msgstr "Închide setările"
 msgid "Close side panel"
 msgstr "Închide panoul lateral"
 
+#. js-lingui-id: DywiB6
+#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+msgid "Close split view"
+msgstr "Închide vizualizarea împărțită"
+
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
 msgid "Close video"
@@ -7790,6 +7810,7 @@ msgstr "Calculat la citire, deci nu are nicio valoare stocată de indexat"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Condition"
 msgstr "Condiție"
 
@@ -8252,6 +8273,7 @@ msgid "Contains"
 msgstr "Conține"
 
 #. js-lingui-id: 4b3oEV
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
@@ -9977,6 +9999,7 @@ msgid "Dashboard duplicated successfully"
 msgstr "Tabloul de bord a fost duplicat cu succes"
 
 #. js-lingui-id: OFfvOb
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Dashboard filters"
 msgstr "Filtre pentru tabloul de bord"
@@ -10968,6 +10991,7 @@ msgstr "Descrie ce dorești ca AI să facă..."
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
@@ -11255,6 +11279,7 @@ msgstr "Descoperire pe {defaultDomain}"
 
 #. js-lingui-id: 1QfxQT
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 msgid "Dismiss"
 msgstr "Închide"
 
@@ -16864,6 +16889,7 @@ msgid "Included per seat"
 msgstr "Incluse per loc"
 
 #. js-lingui-id: 11h9eK
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 msgid "Includes"
 msgstr "Include"
@@ -17809,6 +17835,11 @@ msgstr "Păstrați urmărirea deschiderilor și clicurilor mele"
 msgid "Keep Twenty"
 msgstr "Păstrează Twenty"
 
+#. js-lingui-id: PIXdFZ
+#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+msgid "Kept your edit to {label}"
+msgstr ""
+
 #. js-lingui-id: 7sMeHQ
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
 msgid "Key"
@@ -18645,7 +18676,6 @@ msgstr "Conținutul linkului"
 #. js-lingui-id: pQjjYo
 #: src/modules/command-menu-item/display/hooks/useCommandMenuAppActions.ts
 #: src/modules/marketplace/hooks/useCopyMarketplaceAppLink.ts
-#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
@@ -19799,6 +19829,7 @@ msgstr "Se îmbină..."
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Message"
 msgstr "Mesaj"
@@ -19814,6 +19845,11 @@ msgstr "Trimite mesaj lui {recipientName}"
 #: src/modules/chat/components/ChatMessageFloatingActions.tsx
 msgid "Message actions"
 msgstr "Acțiuni pentru mesaje"
+
+#. js-lingui-id: Vjat/X
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
+msgid "Message is required"
+msgstr ""
 
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -20198,6 +20234,7 @@ msgstr "Mai multe ({remainingCount})"
 
 #. js-lingui-id: JcD7qf
 #: src/modules/command-menu-item/components/RecordIndexCommandMenuDropdown.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "More actions"
 msgstr "Mai multe acțiuni"
 
@@ -20499,6 +20536,7 @@ msgstr "N/A"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
@@ -20547,6 +20585,7 @@ msgstr "Numele în ambele forme, singular (de exemplu, 'Factură') și plural (d
 
 #. js-lingui-id: 8/brI5
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Name is required"
 msgstr "Numele este obligatoriu"
 
@@ -23071,6 +23110,7 @@ msgid "Open an email editor to edit the page style."
 msgstr "Deschide un editor de e-mail pentru a edita stilul paginii."
 
 #. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Open app preferences"
 msgstr "Deschide preferințele aplicației"
@@ -23178,6 +23218,12 @@ msgstr "Deschide înregistrarea"
 msgid "Open records alongside the current page"
 msgstr "Deschideți înregistrările alături de pagina curentă"
 
+#. js-lingui-id: EBIp8F
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
+#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+msgid "Open records beside their list"
+msgstr "Deschide înregistrările lângă lista acestora"
+
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
 msgid "Open records in"
@@ -23258,6 +23304,7 @@ msgstr "Doar deschideri și clicuri"
 #. js-lingui-id: Fzfj4N
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "Operand"
@@ -24453,7 +24500,7 @@ msgid "Please type \"{confirmationValue}\" to confirm you want to delete this ap
 msgstr "Tastați \"{confirmationValue}\" pentru a confirma că doriți să ștergeți această aplicație. Toate instalările din spațiile de lucru asociate acesteia își vor pierde acreditările OAuth."
 
 #. js-lingui-id: L0SEpC
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Please type \"{confirmationValue}\" to confirm you want to uninstall this application."
 msgstr ""
 
@@ -26452,6 +26499,7 @@ msgstr "Retrimite invitația"
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersResetButton.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -28594,6 +28642,7 @@ msgstr "Trimite mai târziu"
 
 #. js-lingui-id: pi1oME
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Send message"
 msgstr "Trimite mesajul"
 
@@ -28836,6 +28885,11 @@ msgstr "Setați variabilele de server necesare: {missingVariableKeys}"
 #: src/modules/settings/applications/components/SettingsApplicationConfigurationSection.tsx
 msgid "Set up {applicationName} for your workspace"
 msgstr "Configurează {applicationName} pentru spațiul tău de lucru"
+
+#. js-lingui-id: 7LqHQ2
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Set up {displayName} for your account"
+msgstr "Configurați {displayName} pentru contul dvs."
 
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -29113,6 +29167,11 @@ msgstr "Afișează {0}"
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "Afișează {hiddenOptionalCount} argumente opționale"
 
+#. js-lingui-id: 0gwNwd
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
+msgstr "Afișați o intrare AI flotantă în formularele de setări, care completează câmpurile pentru a le putea revizui și salva."
+
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 msgid "Show all"
@@ -29221,6 +29280,7 @@ msgstr "Afișați mai multe"
 
 #. js-lingui-id: wdogIE
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Show on"
 msgstr "Afișează pe"
 
@@ -29857,6 +29917,8 @@ msgstr "Separare valori multiple"
 #. js-lingui-id: /xCSTz
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
+#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Split view"
 msgstr "Vizualizare împărțită"
 
@@ -30159,10 +30221,12 @@ msgstr "Oprește impersonarea"
 
 #. js-lingui-id: lQeGNv
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Stop response"
 msgstr "Oprește răspunsul"
 
 #. js-lingui-id: NnvXp5
+#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 msgid "Stopped"
 msgstr "Oprit"
@@ -31099,6 +31163,13 @@ msgstr "Endpointul API pentru furnizorul dvs. compatibil cu OpenAI"
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "Aplicația continuă să ruleze cu accesul său curent până când un administrator o aprobă."
+
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -33320,13 +33391,13 @@ msgstr "Eroare neașteptată la analizarea expresiei cron"
 
 #. js-lingui-id: fo0VXg
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstall"
 msgstr ""
 
 #. js-lingui-id: Qtg9Qc
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstall Application?"
 msgstr ""
 
@@ -33341,7 +33412,7 @@ msgid "Uninstalled"
 msgstr "Dezinstalat"
 
 #. js-lingui-id: v3XLn7
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstalling {displayedUninstallProgress}"
 msgstr "Se dezinstalează {displayedUninstallProgress}"
 
@@ -33894,6 +33965,11 @@ msgstr "Actualizat"
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Updated (on specific fields)"
 msgstr "Actualizat (pe anumite câmpuri)"
+
+#. js-lingui-id: /4YBZU
+#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+msgid "Updated {label}"
+msgstr ""
 
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -35397,6 +35473,7 @@ msgid "Welcome, {workspaceName}."
 msgstr "Bun venit, {workspaceName}."
 
 #. js-lingui-id: mAi8YZ
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 msgid "What {applicationName} adds to your workspace"
 msgstr "Ce adaugă {applicationName} în spațiul tău de lucru"
@@ -36199,7 +36276,7 @@ msgid "Yellow"
 msgstr "Galben"
 
 #. js-lingui-id: 3d1wCB
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx

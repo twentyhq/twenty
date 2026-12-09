@@ -9,8 +9,7 @@ import {
   type ObjectRecordUpsertEvent,
 } from 'twenty-shared/database-events';
 import { type ObjectRecord } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
+import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
@@ -36,11 +35,11 @@ import { buildApplicationQueueJobScope } from 'src/engine/core-modules/applicati
 import { filterEventsByUpdatedFields } from 'src/engine/workspace-event-emitter/utils/filter-events-by-updated-fields.util';
 import { isDatabaseEventTriggerListeningToEvent } from 'src/engine/workspace-event-emitter/utils/is-database-event-trigger-listening-to-event.util';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
-import { evaluateStepFilters } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-step-filters.util';
 import {
   type AutomatedTriggerSettings,
   type BaseDatabaseEventTriggerSettings,
 } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
+import { isTriggerPayloadMatchingFilter } from 'src/modules/workflow/workflow-trigger/utils/is-trigger-payload-matching-filter.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 type DatabaseEventTriggerListener = {
@@ -518,16 +517,8 @@ export class WorkflowDatabaseEventTriggerListener {
     const { filter } =
       eventListener.settings as BaseDatabaseEventTriggerSettings;
 
-    if (!isDefined(filter) || !isNonEmptyArray(filter.stepFilters)) {
-      return true;
-    }
-
     try {
-      return evaluateStepFilters({
-        stepFilters: filter.stepFilters,
-        stepFilterGroups: filter.stepFilterGroups,
-        context: { [TRIGGER_STEP_ID]: eventPayload },
-      });
+      return isTriggerPayloadMatchingFilter({ filter, payload: eventPayload });
     } catch (error) {
       this.logger.error(
         `Failed to evaluate database-event trigger filter for workflow ${eventListener.workflowId}: ${

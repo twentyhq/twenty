@@ -153,6 +153,21 @@ describe('parseTelegramUpdate', () => {
     ).toEqual({ kind: 'BLOCKED', user: USER });
   });
 
+  it('ignores the notices Telegram sends after a login', () => {
+    const notice = { message_id: 1, chat: PRIVATE_CHAT, from: USER };
+
+    expect(
+      parseTelegramUpdate({
+        message: { ...notice, connected_website: 'twenty.example' },
+      }),
+    ).toBeUndefined();
+    expect(
+      parseTelegramUpdate({
+        message: { ...notice, write_access_allowed: {} },
+      }),
+    ).toBeUndefined();
+  });
+
   it('ignores messages outside a direct chat', () => {
     expect(
       parseTelegramUpdate({

@@ -31,12 +31,12 @@ export class UpdateViewFieldTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewFieldInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewField',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const viewField = await this.viewFieldService.updateOne({
@@ -53,6 +53,7 @@ export class UpdateViewFieldTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {

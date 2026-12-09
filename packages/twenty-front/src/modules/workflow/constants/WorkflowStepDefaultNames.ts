@@ -191,4 +191,9 @@ export const WORKFLOW_STEP_DEFAULT_NAMES: Array<{
     name: DatabaseTriggerDefaultLabel.RECORD_UPSERTED,
     label: msg`Record is created or updated`,
   },
+  {
+    type: 'DATABASE_EVENT',
+    name: DatabaseTriggerDefaultLabel.RECORD_IS_DESTROYED,
+    label: msg`Record is permanently deleted`,
+  },
 ]);

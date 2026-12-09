@@ -23,6 +23,7 @@ const FILTER_DESCRIPTION =
   'Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. ' +
   'Multi-select and array fields use containsAny, containsIlike or isEmptyArray. ' +
   'Combine with { and: [...] }, { or: [...] }, { not: {...} }. ' +
+  'Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. ' +
   FILTER_RANGE_HINT;
 
 const objectName = z
@@ -130,12 +131,23 @@ const updateRecordsInputSchema = z.object({
   ),
 });
 
-const deleteRecordsInputSchema = z.object({
-  objectName,
-  filter: filter.describe(
-    `Selects the records to delete; use { id: { in: [...] } } to delete by id. A broad filter deletes many records at once: verify its scope with find_records first. ${FILTER_DESCRIPTION}`,
-  ),
-});
+const buildFilteredRecordsInputSchema = (filterDescription: string) =>
+  z.object({
+    objectName,
+    filter: filter.describe(`${filterDescription} ${FILTER_DESCRIPTION}`),
+  });
+
+const deleteRecordsInputSchema = buildFilteredRecordsInputSchema(
+  'Selects the records to delete; use { id: { in: [...] } } to delete by id. A broad filter deletes many records at once: verify its scope with find_records first.',
+);
+
+const restoreRecordsInputSchema = buildFilteredRecordsInputSchema(
+  'Selects the deleted records to restore; use { id: { in: [...] } } to restore by id.',
+);
+
+const destroyRecordsInputSchema = buildFilteredRecordsInputSchema(
+  'Selects the records to permanently delete; use { id: { in: [...] } } to target ids.',
+);
 
 const mergeRecordsInputSchema = z.object({
   objectName,
@@ -284,8 +296,22 @@ export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   defineGenericRecordTool({
     name: 'delete_records',
     description:
-      'Soft-delete the records matching a filter. Deleted records are hidden from normal queries and can be restored.',
+      'Soft-delete the records matching a filter. Deleted records are hidden from normal queries and can be brought back with restore_records.',
     inputSchema: deleteRecordsInputSchema,
+    toOperationArguments: (input) => ({ filter: input.filter }),
+  }),
+  defineGenericRecordTool({
+    name: 'restore_records',
+    description:
+      'Restore soft-deleted records matching a filter, making them visible again. Find them first with find_records and a deletedAt filter.',
+    inputSchema: restoreRecordsInputSchema,
+    toOperationArguments: (input) => ({ filter: input.filter }),
+  }),
+  defineGenericRecordTool({
+    name: 'destroy_records',
+    description:
+      'Permanently delete the records matching a filter. This cannot be undone: prefer delete_records unless the user asked for permanent deletion. Matches active and soft-deleted records alike; to empty the trash only, add deletedAt: { is: "NOT_NULL" } to the filter.',
+    inputSchema: destroyRecordsInputSchema,
     toOperationArguments: (input) => ({ filter: input.filter }),
   }),
   defineGenericRecordTool({
