@@ -1,8 +1,8 @@
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
-import { In } from 'typeorm';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { type FindOptionsWhere, In } from 'typeorm';
 
 import { AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-participant-column-names.constant';
 import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
@@ -11,7 +11,8 @@ import { AgentChatThreadParticipantEventService } from 'src/engine/metadata-modu
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
 import { type AgentChatThreadParticipantRow } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-row.type';
 import { type AgentChatThreadParticipantWrite } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-write.type';
-import { buildNextAgentChatLastMentionedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-agent-chat-last-mentioned-at.util';
+import { type BuildAgentChatThreadParticipantValues } from 'src/engine/metadata-modules/ai/ai-chat/types/build-agent-chat-thread-participant-values.type';
+import { buildInboxParticipantDeliveryValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-participant-delivery-values.util';
 import { buildNextAgentChatThreadParticipantUpdatedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-agent-chat-thread-participant-updated-at.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
@@ -52,6 +53,8 @@ export class AgentChatInboxParticipantWriterService {
 
     await this.sharingService.getParticipantObjectMetadataId(workspaceId);
 
+    const isMentioned = reason === AgentChatInboxDeliveryReason.MENTION;
+
     const participantWrites =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
         (scope) =>
@@ -59,8 +62,9 @@ export class AgentChatInboxParticipantWriterService {
             scope,
             workspaceId,
             threadId,
-            memberIds: participantWorkspaceMemberIds,
-            reason,
+            workspaceMemberIds: participantWorkspaceMemberIds,
+            buildValues: (participant) =>
+              buildInboxParticipantDeliveryValues({ participant, isMentioned }),
           }),
         buildSystemAuthContext(workspaceId),
         { lite: true },
@@ -72,6 +76,120 @@ export class AgentChatInboxParticipantWriterService {
         ...participantWrite,
       });
     }
+  }
+
+  async upsertParticipantInboxState({
+    scope,
+    workspaceId,
+    threadId,
+    workspaceMemberIds,
+    buildValues,
+    updateCondition = {},
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    scope: WorkspaceTransactionScope;
+    workspaceMemberIds: string[];
+    buildValues: BuildAgentChatThreadParticipantValues;
+    updateCondition?: FindOptionsWhere<AgentChatThreadParticipantRow>;
+  }): Promise<AgentChatThreadParticipantWrite[]> {
+    const participantRepository =
+      scope.getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
+        'inboxThreadParticipant',
+        { shouldSkipEventEmission: true },
+      );
+    const findParticipants = (
+      where: FindOptionsWhere<AgentChatThreadParticipantRow>,
+    ) =>
+      participantRepository.find({
+        select: AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES,
+        where: { ...where, threadId },
+        withDeleted: true,
+      });
+    const findThreadParticipants = () =>
+      findParticipants({ workspaceMemberId: In(workspaceMemberIds) });
+
+    let participantsBefore = await findThreadParticipants();
+    const existingParticipantWorkspaceMemberIds = new Set(
+      participantsBefore.map(({ workspaceMemberId }) => workspaceMemberId),
+    );
+    const participantsToInsert = workspaceMemberIds
+      .filter(
+        (workspaceMemberId) =>
+          !existingParticipantWorkspaceMemberIds.has(workspaceMemberId),
+      )
+      .flatMap((workspaceMemberId) => {
+        const values = buildValues(null);
+
+        return isDefined(values)
+          ? [{ ...values, threadId, workspaceMemberId }]
+          : [];
+      });
+    const insertedParticipantIds = new Set<string>();
+
+    if (isNonEmptyArray(participantsToInsert)) {
+      const { identifiers } = await participantRepository.insert(
+        participantsToInsert,
+        { onConflictDoNothing: true },
+      );
+
+      for (const { id } of identifiers) {
+        insertedParticipantIds.add(id);
+      }
+
+      await this.threadAccessService.recomputeThreadsAccess({
+        workspaceId,
+        threadIds: [threadId],
+        participantIds: identifiers.map(({ id }) => id),
+        transactionScope: scope,
+      });
+
+      participantsBefore = await findThreadParticipants();
+    }
+
+    const participantBeforeByWorkspaceMemberId = new Map(
+      participantsBefore
+        .filter(({ id }) => !insertedParticipantIds.has(id))
+        .map((participant) => [participant.workspaceMemberId, participant]),
+    );
+    const writtenParticipantIds = new Set(insertedParticipantIds);
+
+    for (const participantBefore of participantBeforeByWorkspaceMemberId.values()) {
+      const values = buildValues(participantBefore);
+
+      if (!isDefined(values)) {
+        continue;
+      }
+
+      const { generatedMaps: updatedParticipants } =
+        await participantRepository.update(
+          { ...updateCondition, id: participantBefore.id },
+          {
+            ...values,
+            updatedAt: buildNextAgentChatThreadParticipantUpdatedAt(
+              participantBefore.updatedAt,
+            ),
+          },
+        );
+
+      if (isNonEmptyArray(updatedParticipants)) {
+        writtenParticipantIds.add(participantBefore.id);
+      }
+    }
+
+    if (writtenParticipantIds.size === 0) {
+      return [];
+    }
+
+    const participantsAfter = await findParticipants({
+      id: In([...writtenParticipantIds]),
+    });
+
+    return participantsAfter.map((participantAfter) => ({
+      before:
+        participantBeforeByWorkspaceMemberId.get(
+          participantAfter.workspaceMemberId,
+        ) ?? null,
+      after: participantAfter,
+    }));
   }
 
   private async assertCanDeliverToWorkspaceMembers({
@@ -96,109 +214,5 @@ export class AgentChatInboxParticipantWriterService {
     ) {
       throwAgentChatThreadNotFound();
     }
-  }
-
-  private async upsertParticipantInboxState({
-    scope,
-    workspaceId,
-    threadId,
-    memberIds: participantWorkspaceMemberIds,
-    reason,
-  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
-    scope: WorkspaceTransactionScope;
-    memberIds: string[];
-    reason: AgentChatInboxDeliveryReason;
-  }): Promise<AgentChatThreadParticipantWrite[]> {
-    const participantRepository =
-      scope.getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
-        'inboxThreadParticipant',
-        { shouldSkipEventEmission: true },
-      );
-    const findParticipants = () =>
-      participantRepository.find({
-        select: AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES,
-        where: {
-          threadId,
-          workspaceMemberId: In(participantWorkspaceMemberIds),
-        },
-        withDeleted: true,
-      });
-
-    let participantsBefore = await findParticipants();
-    const existingParticipantWorkspaceMemberIds = new Set(
-      participantsBefore.map(({ workspaceMemberId }) => workspaceMemberId),
-    );
-    const missingParticipantWorkspaceMemberIds =
-      participantWorkspaceMemberIds.filter(
-        (workspaceMemberId) =>
-          !existingParticipantWorkspaceMemberIds.has(workspaceMemberId),
-      );
-    const insertedParticipantIds = new Set<string>();
-    const shouldMarkAsMentioned =
-      reason === AgentChatInboxDeliveryReason.MENTION;
-
-    if (isNonEmptyArray(missingParticipantWorkspaceMemberIds)) {
-      const lastMentionedAt = shouldMarkAsMentioned
-        ? new Date().toISOString()
-        : null;
-      const { identifiers } = await participantRepository.insert(
-        missingParticipantWorkspaceMemberIds.map((workspaceMemberId) => ({
-          threadId,
-          workspaceMemberId,
-          lastMentionedAt,
-        })),
-        { onConflictDoNothing: true },
-      );
-
-      for (const { id } of identifiers) {
-        insertedParticipantIds.add(id);
-      }
-
-      await this.threadAccessService.recomputeThreadsAccess({
-        workspaceId,
-        threadIds: [threadId],
-        participantIds: identifiers.map(({ id }) => id),
-        transactionScope: scope,
-      });
-
-      participantsBefore = await findParticipants();
-    }
-
-    const participantBeforeByWorkspaceMemberId = new Map(
-      participantsBefore
-        .filter(({ id }) => !insertedParticipantIds.has(id))
-        .map((participant) => [participant.workspaceMemberId, participant]),
-    );
-
-    for (const participantBefore of participantBeforeByWorkspaceMemberId.values()) {
-      await participantRepository.update(
-        { id: participantBefore.id },
-        {
-          lastReadAt: null,
-          archivedAt: null,
-          snoozedUntil: null,
-          isSubscribed: true,
-          ...(shouldMarkAsMentioned
-            ? {
-                lastMentionedAt:
-                  buildNextAgentChatLastMentionedAt(participantBefore),
-              }
-            : {}),
-          updatedAt: buildNextAgentChatThreadParticipantUpdatedAt(
-            participantBefore.updatedAt,
-          ),
-        },
-      );
-    }
-
-    const participantsAfter = await findParticipants();
-
-    return participantsAfter.map((participantAfter) => ({
-      before:
-        participantBeforeByWorkspaceMemberId.get(
-          participantAfter.workspaceMemberId,
-        ) ?? null,
-      after: participantAfter,
-    }));
   }
 }
