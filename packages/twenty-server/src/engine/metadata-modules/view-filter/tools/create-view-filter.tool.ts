@@ -46,6 +46,7 @@ export class CreateViewFilterTool extends BaseTool<
         subFieldName: input.subFieldName,
       },
       workspaceId,
+      authContext,
     });
 
     return {

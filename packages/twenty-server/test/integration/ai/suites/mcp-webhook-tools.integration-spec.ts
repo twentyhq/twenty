@@ -70,6 +70,7 @@ describe('MCP webhook tools (integration)', () => {
       targetUrl: TARGET_URL,
       operations: ['person.created'],
       description: null,
+      secret: expect.stringMatching(/^[0-9a-f]{64}$/),
     });
     expect(await listWebhookIdsThroughMcp()).toContain(webhookId);
 

@@ -6,12 +6,15 @@ import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
 import { PageLayoutToolsModule } from 'src/engine/metadata-modules/page-layout/tools/page-layout-tools.module';
+import { DashboardModule } from 'src/modules/dashboard/dashboard.module';
 import { CreateCompleteDashboardTool } from 'src/modules/dashboard/tools/create-complete-dashboard.tool';
+import { DuplicateDashboardTool } from 'src/modules/dashboard/tools/duplicate-dashboard.tool';
 import { GetDashboardTool } from 'src/modules/dashboard/tools/get-dashboard.tool';
 import { ListDashboardsTool } from 'src/modules/dashboard/tools/list-dashboards.tool';
 
 @Module({
   imports: [
+    DashboardModule,
     PageLayoutToolsModule,
     PageLayoutModule,
     PageLayoutTabModule,
@@ -21,6 +24,7 @@ import { ListDashboardsTool } from 'src/modules/dashboard/tools/list-dashboards.
   ],
   providers: [
     CreateCompleteDashboardTool,
+    DuplicateDashboardTool,
     GetDashboardTool,
     ListDashboardsTool,
   ],

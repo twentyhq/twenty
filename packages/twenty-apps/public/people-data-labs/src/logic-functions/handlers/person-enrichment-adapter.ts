@@ -2,7 +2,7 @@ import { PDL_PERSON_REQUIRED_FIELD_OPTIONS } from 'src/constants/pdl-person-requ
 import { PDL_PERSON_REQUIRED_FIELDS_ENV_VAR_NAME } from 'src/constants/pdl-person-required-fields-env-var-name';
 import { PDL_PERSON_MIN_LIKELIHOOD_ENV_VAR_NAME } from 'src/constants/pdl-person-min-likelihood-env-var-name';
 import { PDL_PERSON_WEAK_IDENTIFIER_MIN_LIKELIHOOD_ENV_VAR_NAME } from 'src/constants/pdl-person-weak-identifier-min-likelihood-env-var-name';
-import { PERSON_MATCH_PRICE_DOLLARS } from 'src/constants/person-match-price-dollars';
+import { MATCH_PRICE_DOLLARS } from 'src/constants/match-price-dollars';
 import { buildPersonMatchedData } from 'src/logic-functions/utils/build-person-matched-data';
 import { enrichPeople } from 'src/logic-functions/utils/enrich-people';
 import { extractPersonMatchParams } from 'src/logic-functions/utils/extract-person-match-params';
@@ -22,7 +22,7 @@ export const personEnrichmentAdapter: BatchEnrichmentAdapter<
   objectNameSingular: 'Person',
   noIdentifierMessage:
     'No usable identifier (email, LinkedIn, PDL id, or name paired with a company) to match against PDL.',
-  pricePerMatchDollars: PERSON_MATCH_PRICE_DOLLARS,
+  pricePerMatchDollars: MATCH_PRICE_DOLLARS.person,
   minLikelihoodEnvVarName: PDL_PERSON_MIN_LIKELIHOOD_ENV_VAR_NAME,
   weakIdentifierMinLikelihoodEnvVarName:
     PDL_PERSON_WEAK_IDENTIFIER_MIN_LIKELIHOOD_ENV_VAR_NAME,

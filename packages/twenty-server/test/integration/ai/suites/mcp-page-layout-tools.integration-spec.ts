@@ -266,6 +266,97 @@ describe('MCP page layout tools (integration)', () => {
     expect(fields).toMatchObject({ viewFields: expect.any(Array) });
   });
 
+  it('switches a related-records Kanban to List with the same view, columns and current-record filter', async () => {
+    const currentRecord = {
+      isCurrentRecordSelected: true,
+      selectedRecordIds: [],
+    };
+    const { id: pipelineViewId } = await runPageLayoutTool<{ id: string }>({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        name: NAME_PREFIX + ' pipeline',
+        objectNameSingular: 'opportunity',
+        type: ViewType.KANBAN_WIDGET,
+        mainGroupByFieldName: 'stage',
+        fields: [
+          { fieldName: 'name', size: 240 },
+          { fieldName: 'amount', size: 180 },
+        ],
+        filters: [
+          {
+            fieldName: 'company',
+            operand: ViewFilterOperand.IS,
+            value: currentRecord,
+          },
+        ],
+      },
+    });
+    let widgetId: string | undefined;
+    try {
+      widgetId = await createFieldWidget({
+        title: NAME_PREFIX + ' pipeline',
+        row: 3,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: companyObjectMetadataId,
+          fieldName: 'opportunities',
+        }),
+        fieldDisplayMode: FieldDisplayMode.TABLE,
+        widgetViewId: pipelineViewId,
+      });
+      const readWidget = () =>
+        runPageLayoutTool<GetPageLayoutWidgetResult>({
+          toolName: 'get_page_layout_widget',
+          toolArguments: { widgetId },
+        });
+      const readFields = () =>
+        runPageLayoutTool({
+          toolName: 'get_view_fields',
+          toolArguments: { viewId: pipelineViewId },
+        });
+      const readFilters = () =>
+        runPageLayoutTool({
+          toolName: 'get_view_filters',
+          toolArguments: { viewId: pipelineViewId },
+        });
+
+      expect(await readWidget()).toMatchObject({
+        widget: { layout: 'KANBAN' },
+        view: { id: pipelineViewId, type: ViewType.KANBAN_WIDGET },
+      });
+      const fields = await readFields();
+      const filters = await readFilters();
+      expect(fields).toMatchObject({
+        viewFields: [
+          { fieldName: 'name', position: 0, size: 240 },
+          { fieldName: 'amount', position: 1, size: 180 },
+        ],
+      });
+      expect(filters).toMatchObject({
+        viewFilters: [{ operand: ViewFilterOperand.IS, value: currentRecord }],
+      });
+
+      await runPageLayoutTool({
+        toolName: 'update_page_layout_widget_view',
+        toolArguments: { widgetId, type: ViewType.LIST_WIDGET },
+      });
+
+      expect(await readWidget()).toMatchObject({
+        widget: { layout: 'LIST' },
+        view: { id: pipelineViewId, type: ViewType.LIST_WIDGET },
+      });
+      expect(await readFields()).toEqual(fields);
+      expect(await readFilters()).toEqual(filters);
+    } finally {
+      if (isDefined(widgetId)) {
+        await destroyOnePageLayoutWidget({
+          expectToFail: false,
+          input: { id: widgetId },
+        });
+      }
+      await destroyOneView({ expectToFail: false, viewId: pipelineViewId });
+    }
+  });
+
   it('restores a related-records view only when it is scoped to the current record', async () => {
     const updateDisplay = (displaySettings: Record<string, unknown>) =>
       executeToolThroughMcp({
@@ -420,7 +511,13 @@ describe('MCP page layout tools (integration)', () => {
     }
   });
 
-  it('reads a card widget without an embedded table view', async () => {
+  it('cannot switch the view layout of a card widget without an embedded view', async () => {
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'update_page_layout_widget_view',
+        toolArguments: { widgetId: cardWidgetId, type: ViewType.LIST_WIDGET },
+      }),
+    ).toMatchObject({ success: false });
     expect(
       await runPageLayoutTool({
         toolName: 'get_page_layout_widget',

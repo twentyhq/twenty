@@ -8,6 +8,7 @@ import {
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -55,9 +56,11 @@ export class FieldsWidgetUpsertService {
   async upsertFieldsWidget({
     input,
     workspaceId,
+    authContext,
   }: {
     input: UpsertFieldsWidgetInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewEntity> {
     const hasGroups = isDefined(input.groups);
     const hasFields = isDefined(input.fields);
@@ -181,6 +184,7 @@ export class FieldsWidgetUpsertService {
         flatFieldMetadataMaps,
         flatViewMaps,
         flatViewFieldGroupMaps,
+        authContext,
       });
     } else {
       await this.upsertFieldsWidgetWithFields({
@@ -195,6 +199,7 @@ export class FieldsWidgetUpsertService {
         labelIdentifierFieldMetadataId,
         flatFieldMetadataMaps,
         flatViewMaps,
+        authContext,
       });
     }
 
@@ -224,6 +229,7 @@ export class FieldsWidgetUpsertService {
     flatFieldMetadataMaps,
     flatViewMaps,
     flatViewFieldGroupMaps,
+    authContext,
   }: {
     inputGroups: UpsertFieldsWidgetGroupInput[];
     existingGroups: FlatViewFieldGroup[];
@@ -236,6 +242,7 @@ export class FieldsWidgetUpsertService {
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     flatViewMaps: FlatViewMaps;
     flatViewFieldGroupMaps: FlatViewFieldGroupMaps;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<void> {
     const now = new Date().toISOString();
     const inputGroupIds = new Set(inputGroups.map((g) => g.id));
@@ -612,6 +619,7 @@ export class FieldsWidgetUpsertService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier,
         },
       );
@@ -635,6 +643,7 @@ export class FieldsWidgetUpsertService {
     labelIdentifierFieldMetadataId,
     flatFieldMetadataMaps,
     flatViewMaps,
+    authContext,
   }: {
     inputFields: UpsertFieldsWidgetFieldInput[];
     existingGroups: FlatViewFieldGroup[];
@@ -646,6 +655,7 @@ export class FieldsWidgetUpsertService {
     labelIdentifierFieldMetadataId: string | null;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     flatViewMaps: FlatViewMaps;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<void> {
     const now = new Date().toISOString();
 
@@ -888,6 +898,7 @@ export class FieldsWidgetUpsertService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier,
         },
       );
