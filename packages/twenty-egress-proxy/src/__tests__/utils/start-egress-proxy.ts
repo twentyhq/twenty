@@ -41,6 +41,27 @@ export type EgressProxyTestContext = {
   }>;
 };
 
+export const buildConnectRequest = ({
+  host,
+  port,
+  token,
+}: {
+  host: string;
+  port: number;
+  token: string | null;
+}): string =>
+  [
+    `CONNECT ${host}:${port} HTTP/1.1`,
+    `Host: ${host}:${port}`,
+    ...(token === null
+      ? []
+      : [
+          `Proxy-Authorization: Basic ${Buffer.from(`twenty:${token}`).toString('base64')}`,
+        ]),
+    '',
+    '',
+  ].join('\r\n');
+
 export const sendClientHelloUntilClosed = async ({
   socket,
   servername,
@@ -136,22 +157,7 @@ export const startEgressProxy = async ({
     token,
   }) => {
     const socket = connect({ host: '127.0.0.1', port: proxyPort });
-    const proxyAuthorizationHeaders =
-      token === null
-        ? []
-        : [
-            `Proxy-Authorization: Basic ${Buffer.from(`twenty:${token}`).toString('base64')}`,
-          ];
-
-    socket.write(
-      [
-        `CONNECT ${host}:${port} HTTP/1.1`,
-        `Host: ${host}:${port}`,
-        ...proxyAuthorizationHeaders,
-        '',
-        '',
-      ].join('\r\n'),
-    );
+    socket.write(buildConnectRequest({ host, port, token }));
 
     const response = await new Promise<Buffer | null>((resolve) => {
       socket.once('data', resolve);

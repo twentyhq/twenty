@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { drainEgressProxyServer } from '../utils/drain-egress-proxy-server';
 import {
   ALLOWED_HOST,
+  buildConnectRequest,
   RUN_IDENTITY,
   sendClientHelloUntilClosed,
   startEgressProxy,
@@ -117,6 +118,33 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
     expect(statusCode).toBe(200);
 
     socket.end();
+    await once(upstreamSocket, 'close');
+
+    expect(logEvents).toEqual([]);
+  });
+
+  it('closes the upstream connection when the client resets while the proxy connects upstream', async () => {
+    let clientSocket: Socket | undefined;
+    const { proxyPort, upstreamPort, upstreamServer, signToken, logEvents } =
+      await startEgressProxy({
+        // Called right before the upstream connect, so the reset lands while it is in flight.
+        isAllowedAddress: (address) => {
+          clientSocket?.resetAndDestroy();
+
+          return address === '127.0.0.1';
+        },
+      });
+    const upstreamConnection = once(upstreamServer, 'connection');
+    const token = await signToken();
+
+    clientSocket = connect({ host: '127.0.0.1', port: proxyPort });
+    clientSocket.on('error', () => undefined);
+    clientSocket.write(
+      buildConnectRequest({ host: ALLOWED_HOST, port: upstreamPort, token }),
+    );
+
+    const [upstreamSocket]: Socket[] = await upstreamConnection;
+
     await once(upstreamSocket, 'close');
 
     expect(logEvents).toEqual([]);

@@ -146,8 +146,10 @@ export const openEgressTunnel = async ({
   // Any port is allowed, so this check is what keeps tunnels to TLS: other protocols carry no server name to check.
   const clientHello = await readClientHello({ clientSocket, head });
 
+  // A client that left during the upstream connect closed before the listener above existed.
   if (clientHello.status === 'client-gone') {
     clientSocket.destroy();
+    upstreamSocket.destroy();
 
     return;
   }
