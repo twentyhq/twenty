@@ -18,14 +18,15 @@ import {
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'People Data Labs',
-  description: 'Enrich People and Companies with People Data Labs data.',
+  description:
+    'Enrich People and Companies with People Data Labs data, and identify the company behind an IP address.',
   logo: 'public/people-data-labs-icon.png',
   category: 'Enrichment',
   author: 'Twenty',
   galleryImages: ['public/gallery/cover.png'],
   billing: {
     description:
-      '$0.15 per person match and $0.075 per company match. Not found and skipped records are free. Billed to your Twenty credits.',
+      '$0.15 per person match, $0.075 per company match and $0.075 per IP match. Not found and skipped records are free. Billed to your Twenty credits.',
   },
   applicationVariables: {
     [PDL_COMPANY_REQUIRED_FIELDS_ENV_VAR_NAME]: {

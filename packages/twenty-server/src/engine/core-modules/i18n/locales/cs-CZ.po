@@ -4936,13 +4936,13 @@ msgstr "Výchozí rozvržení účastníka události v kalendáři"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Layout"
-msgstr ""
+msgstr "Výchozí rozvržení hovoru"
 
 #. js-lingui-id: Yqo/b1
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Participant Layout"
-msgstr ""
+msgstr "Výchozí rozvržení účastníka hovoru"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -17855,6 +17855,11 @@ msgstr "Údaje o využití se nepodařilo načíst. Zkuste to prosím později."
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Usage quota exhausted for this period."
 msgstr "Kvóta využití pro toto období byla vyčerpána."
+
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr ""
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts

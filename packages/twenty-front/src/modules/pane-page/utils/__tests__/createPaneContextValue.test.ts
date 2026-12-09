@@ -1,7 +1,13 @@
 import { createStore } from 'jotai';
+import { AppPath } from 'twenty-shared/types';
 
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { createPaneContextValue } from '@/pane-page/utils/createPaneContextValue';
+
+const routeObjects = [
+  { path: AppPath.RecordIndexPage },
+  { path: AppPath.RecordShowPage },
+];
 
 const createSecondPaneContextValue = ({
   panePageId,
@@ -25,6 +31,7 @@ const createSecondPaneContextValue = ({
 
   const pane = createPaneContextValue({
     store,
+    routeObjects,
     panePosition: 'second',
     panePageId,
     parentAppNavigator,

@@ -4936,13 +4936,13 @@ msgstr "默认日历事件参与者布局"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Layout"
-msgstr ""
+msgstr "默认通话布局"
 
 #. js-lingui-id: Yqo/b1
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Participant Layout"
-msgstr ""
+msgstr "默认通话参与者布局"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -17855,6 +17855,11 @@ msgstr "无法读取用量。请稍后再试。"
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Usage quota exhausted for this period."
 msgstr "本周期的使用配额已耗尽。"
+
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr ""
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
