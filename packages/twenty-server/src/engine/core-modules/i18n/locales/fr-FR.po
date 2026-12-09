@@ -2940,6 +2940,7 @@ msgstr "Enregistrements d'appel"
 
 #. js-lingui-id: rqQpQX
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Call Recordings"
 msgstr "Enregistrements d'appel"
@@ -4930,6 +4931,18 @@ msgstr "Disposition d’événement de calendrier par défaut"
 msgctxt "pageLayout.name"
 msgid "Default Calendar Event Participant Layout"
 msgstr "Disposition par défaut du participant à l’événement de calendrier"
+
+#. js-lingui-id: VX9Ofy
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Layout"
+msgstr "Disposition d'appel par défaut"
+
+#. js-lingui-id: Yqo/b1
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Participant Layout"
+msgstr "Disposition des participants à l'appel par défaut"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -7087,7 +7100,9 @@ msgstr "Général"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-recording-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -7840,6 +7855,11 @@ msgstr "Dossier de fichiers invalide."
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "Invalid file ID."
 msgstr "ID de fichier invalide."
+
+#. js-lingui-id: bjhDrR
+#: src/engine/core-modules/file-storage/interfaces/file-storage-exception.ts
+msgid "Invalid file path."
+msgstr "Chemin de fichier invalide."
 
 #. js-lingui-id: +ECOke
 #: src/engine/api/common/common-args-processors/filter-arg-processor/filter-arg-processor.service.ts
@@ -11581,6 +11601,7 @@ msgstr "Participants"
 
 #. js-lingui-id: Yp8zt3
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Participants"
 msgstr "Participants"
@@ -14603,6 +14624,8 @@ msgstr "Système"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -17832,6 +17855,11 @@ msgstr "L’utilisation n’a pas pu être lue. Veuillez réessayer plus tard."
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Usage quota exhausted for this period."
 msgstr "Le quota d'utilisation est épuisé pour cette période."
+
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr ""
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts

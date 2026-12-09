@@ -419,7 +419,10 @@ export class FieldPermissionService {
       flatEntityMaps: flatFieldMetadataMaps,
     });
 
-    if (!isDefined(flatFieldMetadata)) {
+    if (
+      !isDefined(flatFieldMetadata) ||
+      flatFieldMetadata.objectMetadataId !== fieldPermission.objectMetadataId
+    ) {
       throw new PermissionsException(
         PermissionsExceptionMessage.FIELD_METADATA_NOT_FOUND,
         PermissionsExceptionCode.FIELD_METADATA_NOT_FOUND,

@@ -1,6 +1,7 @@
 import { getJobs, type JobStatusResult } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { WHATSAPP_HISTORY_IMPORT_PLANNER_QUEUEING_GRACE_MILLISECONDS } from 'src/constants/whatsapp-history-import-planner-queueing-grace-milliseconds.constant';
 import { type WhatsappHistoryImportChatProgress } from 'src/logic-functions/types/whatsapp-history-import-chat-progress.type';
 import { type WhatsappHistoryImportPlanning } from 'src/logic-functions/types/whatsapp-history-import-planning.type';
 import {
@@ -43,26 +44,58 @@ export const finishWhatsappHistoryImport = async ({
     runId: state.runId,
   });
 
+  console.log(
+    `[whatsapp] history run ${state.runId}: ${state.status}, ${state.importedConversationCount} of ${state.totalConversationCount ?? '-'} conversations imported, ${state.processedConversationCount} processed${isDefined(state.error) ? ` (${state.error.code}: ${state.error.message})` : ''}`,
+  );
+
   return state;
 };
 
 const getFutureDate = (date: string | undefined): string | undefined =>
   isDefined(date) && Date.parse(date) > Date.now() ? date : undefined;
 
-const getPlanningError = async (
-  planning: WhatsappHistoryImportPlanning,
-  runId: string,
-): Promise<WhatsappHistoryImportState['error']> => {
+const getPlanningError = async ({
+  run,
+  planning,
+  startedAt,
+}: {
+  run: WhatsappHistoryImportRun;
+  planning: WhatsappHistoryImportPlanning;
+  startedAt: string;
+}): Promise<WhatsappHistoryImportState['error']> => {
   if (isDefined(planning.error)) {
     return planning.error;
   }
 
   const planJobId =
-    planning.planJobId ?? getWhatsappPlanHistoryImportJobId({ runId });
+    planning.planJobId ?? getWhatsappPlanHistoryImportJobId(run);
   const [planJob] = await getJobs([planJobId]);
+
+  // A run is saved before its planner is queued
+  if (
+    !isDefined(planJob) &&
+    Date.now() - Date.parse(startedAt) <
+      WHATSAPP_HISTORY_IMPORT_PLANNER_QUEUEING_GRACE_MILLISECONDS
+  ) {
+    return undefined;
+  }
 
   // A finished planner always lists its conversations, unless it is one from before this format
   if (!isDefined(planJob) || planJob.state === 'COMPLETED') {
+    // The planner may have paused or listed the conversations after its planning was read
+    const latestPlanning = await getWhatsappHistoryImportPlanning(run);
+
+    if (
+      isDefined(latestPlanning.chatIds) ||
+      latestPlanning.planJobId !== planning.planJobId
+    ) {
+      return undefined;
+    }
+
+    console.log(
+      `[whatsapp] history run ${run.runId}: stalled, planning job ${planJobId} is ${planJob?.state ?? 'missing'} and listed no conversation`,
+    );
+
     return STALLED_ERROR;
   }
 
@@ -87,6 +120,10 @@ const failChat = async ({
     status: 'FAILED',
     error,
   };
+
+  console.log(
+    `[whatsapp] history run ${run.runId} conversation ${chatId}: marked FAILED by the refresh (${error.code}: ${error.message})`,
+  );
 
   await saveWhatsappHistoryImportChatProgress({ ...run, chatId, progress });
 
@@ -127,28 +164,27 @@ const checkImportingChat = async ({
     `${jobId}${JOB_FAILURE_HANDLER_JOB_ID_SUFFIX}`,
   );
 
-  if (isDefined(failureHandlerJob)) {
-    // A job that failed without a retry left ends COMPLETED, and its onJobFailure would mark FAILED an attempt queued before it has run
-    if (
-      failureHandlerJob.state !== 'COMPLETED' &&
-      failureHandlerJob.state !== 'FAILED'
-    ) {
-      return progress;
-    }
+  // A job that failed without a retry left ends COMPLETED, and its onJobFailure would mark FAILED an attempt queued before it has run
+  if (
+    isDefined(failureHandlerJob) &&
+    failureHandlerJob.state !== 'COMPLETED' &&
+    failureHandlerJob.state !== 'FAILED'
+  ) {
+    return progress;
+  }
 
-    // The handler may have settled the conversation after its progress was read
-    const latestProgress = await getWhatsappHistoryImportChatProgress({
-      ...run,
-      chatId,
-    });
+  // The job or its failure handler may have moved the conversation on after its progress was read
+  const latestProgress = await getWhatsappHistoryImportChatProgress({
+    ...run,
+    chatId,
+  });
 
-    if (
-      latestProgress?.status !== 'IMPORTING' ||
-      !isDefined(latestProgress.job) ||
-      getWhatsappHistoryImportChatJobId(latestProgress.job) !== jobId
-    ) {
-      return latestProgress ?? progress;
-    }
+  if (
+    latestProgress?.status !== 'IMPORTING' ||
+    !isDefined(latestProgress.job) ||
+    getWhatsappHistoryImportChatJobId(latestProgress.job) !== jobId
+  ) {
+    return latestProgress ?? progress;
   }
 
   const recoveryCount = (progress.recoveryCount ?? 0) + 1;
@@ -158,6 +194,10 @@ const checkImportingChat = async ({
   }
 
   const attempt = (progress.job.payload.attempt ?? 0) + 1;
+
+  console.log(
+    `[whatsapp] history run ${run.runId} conversation ${chatId}: job ${jobId} is ${job?.state ?? 'missing'} without finishing it, queued again (recovery ${recoveryCount} of ${WHATSAPP_HISTORY_IMPORT_MAX_RECOVERIES})`,
+  );
 
   await scheduleWhatsappHistoryImportChatJob({
     job:
@@ -264,7 +304,11 @@ export const refreshWhatsappHistoryImportState = async (
   const planning = await getWhatsappHistoryImportPlanning(run);
 
   if (!isDefined(planning.chatIds)) {
-    const error = await getPlanningError(planning, state.runId);
+    const error = await getPlanningError({
+      run,
+      planning,
+      startedAt: state.startedAt,
+    });
     const listingState = {
       ...state,
       resumeAt: getFutureDate(planning.resumeAt),
@@ -306,6 +350,7 @@ export const refreshWhatsappHistoryImportState = async (
   ).length;
   const currentState: WhatsappHistoryImportState = {
     ...state,
+    listingStartedAt: planning.listingStartedAt,
     importedConversationCount,
     processedConversationCount:
       progresses.length - importingProgresses.length - pendingCount,

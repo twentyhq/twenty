@@ -6,6 +6,7 @@ export type DraftPageLayout = Pick<
   | 'name'
   | 'type'
   | 'objectMetadataId'
+  | 'filters'
   | 'tabs'
   | 'defaultTabToFocusOnMobileAndSidePanelId'
   | 'isFirstTabPinned'
