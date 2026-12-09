@@ -9,6 +9,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { RolePermissionFlagService } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.service';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
+import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 
 const upsertPermissionFlagsInputSchema = z.object({
   roleId: z.uuid().describe('Id of the role'),
@@ -37,13 +38,14 @@ export class UpsertPermissionFlagsTool extends BaseTool<
   constructor(
     private readonly rolePermissionFlagService: RolePermissionFlagService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly rolePermissionsService: RolePermissionsService,
   ) {
     super();
   }
 
   async execute({
     input,
-    context: { workspaceId },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof upsertPermissionFlagsInputSchema
   >): Promise<ToolOutput> {
@@ -51,6 +53,9 @@ export class UpsertPermissionFlagsTool extends BaseTool<
       await this.rolePermissionFlagService.upsertPermissionFlags({
         workspaceId,
         input,
+        actingRoleIds: await this.rolePermissionsService.findRoleIds({
+          authContext,
+        }),
       });
     const { flatPermissionFlagMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(

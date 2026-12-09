@@ -272,11 +272,17 @@ export class RoleResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args('upsertPermissionFlagsInput')
     upsertPermissionFlagsInput: UpsertPermissionFlagsInput,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    actingUserWorkspaceId?: string,
   ): Promise<RolePermissionFlagDTO[]> {
     const flatRolePermissionFlags =
       await this.rolePermissionFlagService.upsertPermissionFlags({
         workspaceId: workspace.id,
         input: upsertPermissionFlagsInput,
+        actingRoleIds: await this.getActingRoleIds({
+          workspaceId: workspace.id,
+          actingUserWorkspaceId,
+        }),
       });
     const { flatPermissionFlagMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(

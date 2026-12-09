@@ -1,10 +1,14 @@
-import { SystemPermissionFlag } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { PermissionsException } from 'src/engine/permissions/permissions.exception';
 import {
+  validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow,
   validateRoleDeletionDoesNotLockOutActorOrThrow,
   validateRoleUpdateDoesNotLockOutActorOrThrow,
 } from 'src/engine/metadata-modules/role/utils/validate-role-mutation-does-not-lock-out-actor.util';
@@ -22,6 +26,30 @@ const createFlatRole = (overrides: Partial<FlatRole>): FlatRole =>
   }) as FlatRole;
 
 const emptyFlagMaps: FlatRolePermissionFlagMaps = createEmptyFlatEntityMaps();
+
+const rolesRolePermissionFlagId = 'role-permission-flag-id';
+
+const rolesFlagMaps: FlatRolePermissionFlagMaps = {
+  byUniversalIdentifier: {
+    [rolesRolePermissionFlagId]: {
+      id: rolesRolePermissionFlagId,
+      universalIdentifier: rolesRolePermissionFlagId,
+      permissionFlagId: 'permission-flag-id',
+      permissionFlagUniversalIdentifier: SystemPermissionFlag.ROLES,
+      roleId: actingRoleId,
+      roleUniversalIdentifier: actingRoleId,
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+      applicationUniversalIdentifier: 'application-universal-identifier',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+  },
+  universalIdentifierById: {
+    [rolesRolePermissionFlagId]: rolesRolePermissionFlagId,
+  },
+  universalIdentifiersByApplicationId: {},
+};
 
 describe('validateRoleDeletionDoesNotLockOutActorOrThrow', () => {
   it('throws when deleting a role the actor holds', () => {
@@ -65,37 +93,14 @@ describe('validateRoleUpdateDoesNotLockOutActorOrThrow', () => {
   });
 
   it('allows the revocation when the role keeps an explicit ROLES permission flag', () => {
-    const rolePermissionFlagId = 'role-permission-flag-id';
-    const flagMaps: FlatRolePermissionFlagMaps = {
-      byUniversalIdentifier: {
-        [rolePermissionFlagId]: {
-          id: rolePermissionFlagId,
-          universalIdentifier: rolePermissionFlagId,
-          permissionFlagId: 'permission-flag-id',
-          permissionFlagUniversalIdentifier: SystemPermissionFlag.ROLES,
-          roleId: actingRoleId,
-          roleUniversalIdentifier: actingRoleId,
-          workspaceId: 'workspace-id',
-          applicationId: 'application-id',
-          applicationUniversalIdentifier: 'application-universal-identifier',
-          createdAt: '2026-01-01T00:00:00.000Z',
-          updatedAt: '2026-01-01T00:00:00.000Z',
-        },
-      },
-      universalIdentifierById: {
-        [rolePermissionFlagId]: rolePermissionFlagId,
-      },
-      universalIdentifiersByApplicationId: {},
-    };
-
     expect(() =>
       validateRoleUpdateDoesNotLockOutActorOrThrow({
         flatRole: createFlatRole({
-          rolePermissionFlagIds: [rolePermissionFlagId],
+          rolePermissionFlagIds: [rolesRolePermissionFlagId],
         }),
         canUpdateAllSettingsUpdate: false,
         actingRoleIds: [actingRoleId],
-        flatRolePermissionFlagMaps: flagMaps,
+        flatRolePermissionFlagMaps: rolesFlagMaps,
       }),
     ).not.toThrow();
   });
@@ -129,6 +134,70 @@ describe('validateRoleUpdateDoesNotLockOutActorOrThrow', () => {
         canUpdateAllSettingsUpdate: false,
         actingRoleIds: undefined,
         flatRolePermissionFlagMaps: emptyFlagMaps,
+      }),
+    ).not.toThrow();
+  });
+});
+
+describe('validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow', () => {
+  const roleManagerRole = createFlatRole({
+    canUpdateAllSettings: false,
+    rolePermissionFlagIds: [rolesRolePermissionFlagId],
+  });
+
+  it('throws when removing the ROLES flag from a role the actor holds without settings access', () => {
+    expect(() =>
+      validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow({
+        flatRole: roleManagerRole,
+        permissionFlagKeys: [],
+        actingRoleIds: [actingRoleId],
+        flatRolePermissionFlagMaps: rolesFlagMaps,
+      }),
+    ).toThrow(PermissionsException);
+  });
+
+  it('allows the upsert when the ROLES flag is kept', () => {
+    expect(() =>
+      validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow({
+        flatRole: roleManagerRole,
+        permissionFlagKeys: [PermissionFlagType.ROLES],
+        actingRoleIds: [actingRoleId],
+        flatRolePermissionFlagMaps: rolesFlagMaps,
+      }),
+    ).not.toThrow();
+  });
+
+  it('allows removing the ROLES flag when the role keeps settings access', () => {
+    expect(() =>
+      validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow({
+        flatRole: createFlatRole({
+          rolePermissionFlagIds: [rolesRolePermissionFlagId],
+        }),
+        permissionFlagKeys: [],
+        actingRoleIds: [actingRoleId],
+        flatRolePermissionFlagMaps: rolesFlagMaps,
+      }),
+    ).not.toThrow();
+  });
+
+  it('allows removing the ROLES flag from a role the actor does not hold', () => {
+    expect(() =>
+      validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow({
+        flatRole: roleManagerRole,
+        permissionFlagKeys: [],
+        actingRoleIds: ['other-role-id'],
+        flatRolePermissionFlagMaps: rolesFlagMaps,
+      }),
+    ).not.toThrow();
+  });
+
+  it('allows the upsert when no acting roles are provided (system caller)', () => {
+    expect(() =>
+      validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow({
+        flatRole: roleManagerRole,
+        permissionFlagKeys: [],
+        actingRoleIds: undefined,
+        flatRolePermissionFlagMaps: rolesFlagMaps,
       }),
     ).not.toThrow();
   });

@@ -8,6 +8,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { fromCreateRolePermissionFlagInputToFlatRolePermissionFlagToCreate } from 'src/engine/metadata-modules/flat-role-permission-flag/utils/from-create-role-permission-flag-input-to-flat-role-permission-flag-to-create.util';
 import { type UpsertPermissionFlagsInput } from 'src/engine/metadata-modules/role-permission-flag/dtos/upsert-permission-flags.input';
+import { validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow } from 'src/engine/metadata-modules/role/utils/validate-role-mutation-does-not-lock-out-actor.util';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -27,9 +28,11 @@ export class RolePermissionFlagService {
   public async upsertPermissionFlags({
     workspaceId,
     input,
+    actingRoleIds,
   }: {
     workspaceId: string;
     input: UpsertPermissionFlagsInput;
+    actingRoleIds?: string[];
   }): Promise<FlatRolePermissionFlag[]> {
     const { flatPermissionFlagMaps, flatRolePermissionFlagMaps, flatRoleMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -81,6 +84,13 @@ export class RolePermissionFlagService {
         },
       );
     }
+
+    validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow({
+      flatRole: role,
+      permissionFlagKeys: input.permissionFlagKeys,
+      actingRoleIds,
+      flatRolePermissionFlagMaps,
+    });
 
     const currentRolePermissionFlagsForRole = Object.values(
       flatRolePermissionFlagMaps.byUniversalIdentifier,

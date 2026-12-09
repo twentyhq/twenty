@@ -59,3 +59,39 @@ export const validateRoleUpdateDoesNotLockOutActorOrThrow = ({
     );
   }
 };
+
+export const validatePermissionFlagsUpsertDoesNotLockOutActorOrThrow = ({
+  flatRole,
+  permissionFlagKeys,
+  actingRoleIds,
+  flatRolePermissionFlagMaps,
+}: {
+  flatRole: FlatRole;
+  permissionFlagKeys: string[];
+  actingRoleIds: string[] | undefined;
+  flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
+}): void => {
+  if (!flatRole.isEditable || !actingRoleIds?.includes(flatRole.id)) {
+    return;
+  }
+
+  if (
+    flatRole.canUpdateAllSettings ||
+    permissionFlagKeys.includes(PermissionFlagType.ROLES)
+  ) {
+    return;
+  }
+
+  const hasRolesPermissionFlag = flatRoleHasPermissionFlag({
+    flatRole,
+    permissionFlag: PermissionFlagType.ROLES,
+    flatRolePermissionFlagMaps,
+  });
+
+  if (hasRolesPermissionFlag) {
+    throw new PermissionsException(
+      PermissionsExceptionMessage.CANNOT_REVOKE_OWN_SETTINGS_ACCESS,
+      PermissionsExceptionCode.CANNOT_REVOKE_OWN_SETTINGS_ACCESS,
+    );
+  }
+};
