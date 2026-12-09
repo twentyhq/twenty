@@ -10,7 +10,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.72.0', 1796752253677)
+@RegisteredWorkspaceCommand('2.72.0', 1796797686864)
 @Command({
   name: 'upgrade:2-72:list-every-call-participant',
   description:
