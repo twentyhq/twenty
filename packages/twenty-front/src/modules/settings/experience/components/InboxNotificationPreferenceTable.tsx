@@ -4,7 +4,6 @@ import {
   INBOX_PREFERENCE_KEYS,
   type InboxAttentionLevel,
   type InboxEffectivePreferences,
-  type InboxPreference,
   type InboxPreferenceKey,
 } from 'twenty-shared/ai';
 import { SegmentedControl } from 'twenty-ui/components/input';
@@ -13,6 +12,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { INBOX_BADGE_LEVEL_LABELS } from '@/settings/experience/constants/InboxBadgeLevelLabels';
 import { INBOX_PREFERENCE_KEY_LABELS } from '@/settings/experience/constants/InboxPreferenceKeyLabels';
+import { type InboxPreferenceChange } from '@/settings/experience/types/InboxPreferenceChange';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
@@ -45,7 +45,7 @@ const StyledChangedDot = styled.span`
 type InboxNotificationPreferenceTableProps = {
   preferences: InboxEffectivePreferences;
   changedKeys: InboxPreferenceKey[];
-  onChange: (key: InboxPreferenceKey, change: Partial<InboxPreference>) => void;
+  onChange: (preferenceChange: InboxPreferenceChange) => void;
 };
 
 export const InboxNotificationPreferenceTable = ({
@@ -85,14 +85,18 @@ export const InboxNotificationPreferenceTable = ({
                   fullWidth
                   options={badgeOptions}
                   value={preferences[key].badge}
-                  onValueChange={(badge) => onChange(key, { badge })}
+                  onValueChange={(badge) =>
+                    onChange({ key, change: { badge } })
+                  }
                 />
               </TableCell>
               <TableCell align="center">
                 <Switch
                   aria-label={t`Push for ${label}`}
                   checked={preferences[key].push}
-                  onCheckedChange={(push) => onChange(key, { push })}
+                  onCheckedChange={(push) =>
+                    onChange({ key, change: { push } })
+                  }
                 />
               </TableCell>
             </TableRow>

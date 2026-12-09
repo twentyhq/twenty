@@ -1,7 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import {
-  getEffectiveInboxPreferences,
   INBOX_PREFERENCE_DEFINITIONS,
   INBOX_PREFERENCE_KEYS,
 } from 'twenty-shared/ai';
@@ -10,8 +9,9 @@ import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { InboxNotificationPreferenceTable } from '@/settings/experience/components/InboxNotificationPreferenceTable';
-import { useInboxMemberPreferences } from '@/settings/experience/hooks/useInboxMemberPreferences';
-import { buildInboxPreferenceScopeWithChange } from '@/settings/experience/utils/buildInboxPreferenceScopeWithChange';
+import { useSaveInboxMemberPreferences } from '@/settings/experience/hooks/useSaveInboxMemberPreferences';
+import { inboxEffectivePreferencesSelector } from '@/settings/experience/states/inboxEffectivePreferencesSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 const StyledTableActions = styled.div`
@@ -21,17 +21,16 @@ const StyledTableActions = styled.div`
 
 export const InboxNotificationPreferences = () => {
   const { t } = useLingui();
-  const { memberPreferences, saveMemberPreferences } =
-    useInboxMemberPreferences();
+  const inboxEffectivePreferences = useAtomStateValue(
+    inboxEffectivePreferencesSelector,
+  );
+  const { saveInboxPreferenceChange, resetInboxMemberPreferences } =
+    useSaveInboxMemberPreferences();
 
-  const effectivePreferences = getEffectiveInboxPreferences({
-    preferences: { member: memberPreferences },
-    channelId: null,
-  });
   const changedKeys = INBOX_PREFERENCE_KEYS.filter(
     (key) =>
       !isDeeplyEqual(
-        effectivePreferences[key],
+        inboxEffectivePreferences[key],
         INBOX_PREFERENCE_DEFINITIONS[key].defaultPreference,
       ),
   );
@@ -39,16 +38,10 @@ export const InboxNotificationPreferences = () => {
   return (
     <div>
       <InboxNotificationPreferenceTable
-        preferences={effectivePreferences}
+        preferences={inboxEffectivePreferences}
         changedKeys={changedKeys}
-        onChange={(key, change) =>
-          void saveMemberPreferences(
-            buildInboxPreferenceScopeWithChange({
-              scope: memberPreferences,
-              key,
-              change,
-            }),
-          )
+        onChange={(preferenceChange) =>
+          void saveInboxPreferenceChange(preferenceChange)
         }
       />
       {changedKeys.length > 0 && (
@@ -56,7 +49,7 @@ export const InboxNotificationPreferences = () => {
           <Button
             size="sm"
             startIcon={<IconRestore />}
-            onClick={() => void saveMemberPreferences({})}
+            onClick={() => void resetInboxMemberPreferences()}
           >
             {t`Reset to defaults`}
           </Button>

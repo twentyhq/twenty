@@ -1,13 +1,13 @@
 import { useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
-import { getEffectiveInboxPreferences } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconEye } from 'twenty-ui/icon';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { useInboxMemberPreferences } from '@/settings/experience/hooks/useInboxMemberPreferences';
+import { inboxEffectivePreferencesSelector } from '@/settings/experience/states/inboxEffectivePreferencesSelector';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { UPDATE_INBOX_NOTIFICATION_SETTINGS } from '@/web-push/graphql/mutations/updateInboxNotificationSettings';
 import {
   type UpdateInboxNotificationSettingsInput,
@@ -24,7 +24,9 @@ export const InboxNotificationPreviewSwitch = () => {
   const [currentUserWorkspace, setCurrentUserWorkspace] = useAtomState(
     currentUserWorkspaceState,
   );
-  const { memberPreferences } = useInboxMemberPreferences();
+  const inboxEffectivePreferences = useAtomStateValue(
+    inboxEffectivePreferencesSelector,
+  );
   const [updateInboxNotificationSettings] = useMutation<
     { updateInboxNotificationSettings: InboxNotificationSettings },
     { input: UpdateInboxNotificationSettingsInput }
@@ -34,12 +36,9 @@ export const InboxNotificationPreviewSwitch = () => {
     return null;
   }
 
-  const isAnyPushEnabled = Object.values(
-    getEffectiveInboxPreferences({
-      preferences: { member: memberPreferences },
-      channelId: null,
-    }),
-  ).some(({ push }) => push);
+  const isAnyPushEnabled = Object.values(inboxEffectivePreferences).some(
+    ({ push }) => push,
+  );
 
   const saveInboxNotificationPreview = async (isChecked: boolean) => {
     const { data } = await updateInboxNotificationSettings({
