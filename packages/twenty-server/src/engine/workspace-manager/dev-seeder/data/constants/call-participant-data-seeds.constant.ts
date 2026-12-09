@@ -68,7 +68,7 @@ export const CALL_PARTICIPANT_DATA_SEEDS: CallParticipantDataSeed[] =
         }),
         callId: template.id,
         handle: template.contactHandle,
-        displayName: getCallSeedContactName(template),
+        displayName: getCallSeedContactName(template.personId),
         role: isOutbound ? 'TO' : 'FROM',
         personId: template.personId,
         workspaceMemberId: null,
