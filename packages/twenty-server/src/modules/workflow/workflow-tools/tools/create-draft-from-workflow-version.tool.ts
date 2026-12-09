@@ -15,10 +15,6 @@ const createDraftFromWorkflowVersionSchema = z.object({
     .describe('The core workflow version UUID to create a draft from'),
 });
 
-type CreateDraftFromWorkflowVersionInput = z.infer<
-  typeof createDraftFromWorkflowVersionSchema
->;
-
 @DefineTool({
   name: 'create_draft_from_workflow_version',
   category: ToolCategory.WORKFLOW,

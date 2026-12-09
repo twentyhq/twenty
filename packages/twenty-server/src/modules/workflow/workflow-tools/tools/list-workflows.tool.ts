@@ -40,8 +40,6 @@ const listWorkflowsSchema = z.object({
     ),
 });
 
-type ListWorkflowsInput = z.infer<typeof listWorkflowsSchema>;
-
 @DefineTool({
   name: 'list_workflows',
   category: ToolCategory.WORKFLOW,

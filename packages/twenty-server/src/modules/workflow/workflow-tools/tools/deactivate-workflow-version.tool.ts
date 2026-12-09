@@ -14,10 +14,6 @@ const deactivateWorkflowVersionSchema = z.object({
     .describe('The core workflow version UUID to deactivate'),
 });
 
-type DeactivateWorkflowVersionInput = z.infer<
-  typeof deactivateWorkflowVersionSchema
->;
-
 @DefineTool({
   name: 'deactivate_workflow_version',
   category: ToolCategory.WORKFLOW,

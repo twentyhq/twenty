@@ -21,10 +21,6 @@ const createWorkflowVersionEdgeSchema = z.object({
   sourceConnectionOptions: workflowStepConnectionOptionsSchema.optional(),
 });
 
-type CreateWorkflowVersionEdgeInput = z.infer<
-  typeof createWorkflowVersionEdgeSchema
->;
-
 @DefineTool({
   name: 'create_workflow_version_edge',
   category: ToolCategory.WORKFLOW,

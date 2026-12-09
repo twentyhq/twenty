@@ -1,18 +1,14 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
-import { ToolCategory } from 'twenty-shared/ai';
 
-import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
-import { createGetFrontComponentUiDocsTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/get-front-component-ui-docs.tool';
+import { GetFrontComponentUiDocsTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/get-front-component-ui-docs.tool';
 
 const SERVER_ROOT = resolve(__dirname, '../../../../../../..');
 const getDocumentation = (names: string[] = []) =>
-  executeToolFromToolSet(
-    { get_front_component_ui_docs: createGetFrontComponentUiDocsTool() },
-    'get_front_component_ui_docs',
-    { names },
-    ToolCategory.FRONT_COMPONENT,
-  );
+  new GetFrontComponentUiDocsTool().execute({
+    input: { names },
+    context: { workspaceId: 'workspace-id' },
+  });
 
 describe('get_front_component_ui_docs', () => {
   it('reuses documentation across tool instances', async () => {

@@ -16,8 +16,6 @@ const validateWorkflowSchema = z.object({
     .describe('The core workflow version UUID to validate'),
 });
 
-type ValidateWorkflowInput = z.infer<typeof validateWorkflowSchema>;
-
 @DefineTool({
   name: 'validate_workflow',
   category: ToolCategory.WORKFLOW,

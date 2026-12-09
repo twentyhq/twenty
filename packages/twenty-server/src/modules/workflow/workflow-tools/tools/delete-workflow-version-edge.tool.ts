@@ -21,10 +21,6 @@ const deleteWorkflowVersionEdgeSchema = z.object({
   sourceConnectionOptions: workflowStepConnectionOptionsSchema.optional(),
 });
 
-type DeleteWorkflowVersionEdgeInput = z.infer<
-  typeof deleteWorkflowVersionEdgeSchema
->;
-
 @DefineTool({
   name: 'delete_workflow_version_edge',
   category: ToolCategory.WORKFLOW,

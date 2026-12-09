@@ -17,8 +17,6 @@ const getWorkflowRunSchema = z.object({
   workflowRunId: z.uuid().describe('The UUID of the workflow run to inspect'),
 });
 
-type GetWorkflowRunInput = z.infer<typeof getWorkflowRunSchema>;
-
 const FAILED_STEP_STATUSES: StepStatus[] = [
   StepStatus.FAILED,
   StepStatus.FAILED_SAFELY,

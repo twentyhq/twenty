@@ -20,10 +20,6 @@ const getWorkflowCurrentVersionSchema = z.object({
     ),
 });
 
-type GetWorkflowCurrentVersionInput = z.infer<
-  typeof getWorkflowCurrentVersionSchema
->;
-
 @DefineTool({
   name: 'get_workflow_current_version',
   category: ToolCategory.WORKFLOW,

@@ -15,10 +15,6 @@ const deleteWorkflowVersionStepSchema = z.object({
   stepId: z.string().uuid().describe('The UUID of the step to delete'),
 });
 
-type DeleteWorkflowVersionStepInput = z.infer<
-  typeof deleteWorkflowVersionStepSchema
->;
-
 @DefineTool({
   name: 'delete_workflow_version_step',
   category: ToolCategory.WORKFLOW,

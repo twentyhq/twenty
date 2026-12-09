@@ -1,4 +1,3 @@
-import { FrontComponentToolProvider } from 'src/engine/core-modules/tool-provider/providers/front-component-tool.provider';
 import { Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -74,7 +73,6 @@ import { ToolRegistryService } from './services/tool-registry.service';
     RecordFilesResolverService,
     provideWorkspaceScopedRepository(FileEntity),
     ActionToolProvider,
-    FrontComponentToolProvider,
     DatabaseToolProvider,
     LogicFunctionToolProvider,
     McpToolProvider,
@@ -84,20 +82,17 @@ import { ToolRegistryService } from './services/tool-registry.service';
         actionProvider: ActionToolProvider,
         databaseProvider: DatabaseToolProvider,
         logicFunctionProvider: LogicFunctionToolProvider,
-        frontComponentProvider: FrontComponentToolProvider,
         mcpProvider: McpToolProvider,
       ) => [
         actionProvider,
         databaseProvider,
         logicFunctionProvider,
-        frontComponentProvider,
         mcpProvider,
       ],
       inject: [
         ActionToolProvider,
         DatabaseToolProvider,
         LogicFunctionToolProvider,
-        FrontComponentToolProvider,
         McpToolProvider,
       ],
     },

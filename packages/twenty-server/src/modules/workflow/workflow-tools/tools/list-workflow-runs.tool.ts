@@ -39,8 +39,6 @@ const listWorkflowRunsSchema = z.object({
     .describe(`Maximum number of runs to return (default ${DEFAULT_LIMIT})`),
 });
 
-type ListWorkflowRunsInput = z.infer<typeof listWorkflowRunsSchema>;
-
 @DefineTool({
   name: 'list_workflow_runs',
   category: ToolCategory.WORKFLOW,

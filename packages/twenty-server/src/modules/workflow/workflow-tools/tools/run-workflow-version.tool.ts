@@ -24,8 +24,6 @@ const runWorkflowVersionSchema = z.object({
     ),
 });
 
-type RunWorkflowVersionInput = z.infer<typeof runWorkflowVersionSchema>;
-
 @DefineTool({
   name: 'run_workflow_version',
   category: ToolCategory.WORKFLOW,

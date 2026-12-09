@@ -16,8 +16,6 @@ const deleteWorkflowSchema = z.object({
     .describe('The core workflow UUID to delete'),
 });
 
-type DeleteWorkflowInput = z.infer<typeof deleteWorkflowSchema>;
-
 @DefineTool({
   name: 'delete_workflow',
   category: ToolCategory.WORKFLOW,

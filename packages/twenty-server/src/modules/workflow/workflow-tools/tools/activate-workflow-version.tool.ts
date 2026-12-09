@@ -14,10 +14,6 @@ const activateWorkflowVersionSchema = z.object({
     .describe('The core workflow version UUID to activate'),
 });
 
-type ActivateWorkflowVersionInput = z.infer<
-  typeof activateWorkflowVersionSchema
->;
-
 @DefineTool({
   name: 'activate_workflow_version',
   category: ToolCategory.WORKFLOW,
