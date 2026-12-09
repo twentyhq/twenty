@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { type ConnectedAccountProvider } from 'twenty-shared/types';
@@ -113,6 +114,9 @@ export class ConnectedAccountOAuthService {
     throw new AuthException(
       `${handle} is already connected by ${ownerEmail}. Ask them to reconnect it from Settings > Accounts.`,
       AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      {
+        userFriendlyMessage: msg`${handle} is already connected by ${ownerEmail}. Ask them to reconnect it from Settings > Accounts.`,
+      },
     );
   }
 }
