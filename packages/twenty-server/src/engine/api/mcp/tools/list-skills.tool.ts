@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 
 export const LIST_SKILLS_TOOL_NAME = 'list_skills';
 
@@ -26,7 +28,7 @@ type ListSkillsResult = {
 
 export const createListSkillsTool = (
   skillService: SkillService,
-  workspaceId: string,
+  context: Pick<ToolContext, 'workspaceId' | 'application' | 'authContext'>,
 ) => ({
   description:
     'List the active skills in the workspace with what each is for. Use it to pick skills for load_skills, or to get the id of one to edit.',
@@ -34,9 +36,13 @@ export const createListSkillsTool = (
   execute: async ({
     includeInactive = false,
   }: z.infer<typeof listSkillsInputSchema> = {}): Promise<ListSkillsResult> => {
-    const skills = includeInactive
-      ? await skillService.findAll(workspaceId)
-      : await skillService.findAllFlatSkills(workspaceId);
+    const workspaceSkills = includeInactive
+      ? await skillService.findAll(context.workspaceId)
+      : await skillService.findAllFlatSkills(context.workspaceId);
+
+    const skills = workspaceSkills.filter((skill) =>
+      canCallerReachSkill({ skill, context, operation: 'read' }),
+    );
 
     return {
       skills: skills.map(({ id, name, label, description, isActive }) => ({

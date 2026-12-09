@@ -24,13 +24,17 @@ type SkillResult = {
 
 type ListedSkills = { skills: SkillResult[] };
 
-const listSkills = async (
-  toolArguments: Record<string, unknown> = {},
-): Promise<SkillResult[]> => {
+const listSkills = async ({
+  toolArguments = {},
+  token = API_KEY_ACCESS_TOKEN,
+}: {
+  toolArguments?: Record<string, unknown>;
+  token?: string;
+} = {}): Promise<SkillResult[]> => {
   const result = await callMcpTool({
     toolName: 'list_skills',
     toolArguments,
-    token: API_KEY_ACCESS_TOKEN,
+    token,
   });
 
   expect(result.isError).toBe(false);
@@ -133,9 +137,17 @@ describe('MCP skill tools (integration)', () => {
 
     expect(updated.result?.isActive).toBe(false);
     expect((await listSkills()).map(({ id }) => id)).not.toContain(skillId);
-    expect(await listSkills({ includeInactive: true })).toContainEqual(
-      expect.objectContaining({ id: skillId, isActive: false }),
-    );
+    expect(
+      await listSkills({ toolArguments: { includeInactive: true } }),
+    ).toContainEqual(expect.objectContaining({ id: skillId, isActive: false }));
+    expect(
+      (
+        await listSkills({
+          toolArguments: { includeInactive: true },
+          token: applicationToken,
+        })
+      ).map(({ id }) => id),
+    ).not.toContain(skillId);
   });
 
   it('should delete the skill', async () => {

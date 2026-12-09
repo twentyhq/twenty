@@ -238,7 +238,7 @@ export class McpProtocolService {
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LIST_SKILLS_TOOL_NAME]: {
-        ...createListSkillsTool(this.skillService, workspace.id),
+        ...createListSkillsTool(this.skillService, toolContext),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LEARN_TOOLS_TOOL_NAME]: {
