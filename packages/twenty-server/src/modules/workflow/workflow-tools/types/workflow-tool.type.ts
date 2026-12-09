@@ -7,4 +7,5 @@ export type WorkflowTool = {
   execute: (parameters: never) => Promise<unknown>;
   isDestructive?: boolean;
   isReadOnly?: boolean;
+  isOpenWorld?: boolean;
 };

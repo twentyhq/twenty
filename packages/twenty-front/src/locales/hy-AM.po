@@ -4208,6 +4208,7 @@ msgstr "և"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "ԵՎ"
@@ -4889,12 +4890,12 @@ msgstr "Հարցրեք AI-ին"
 #. js-lingui-id: hwRbaA
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
-msgstr ""
+msgstr "Խնդրեք AI-ին լրացնել այս ձևը"
 
 #. js-lingui-id: xoJvpa
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form..."
-msgstr ""
+msgstr "Խնդրեք AI-ին լրացնել այս ձևը..."
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -10161,6 +10162,11 @@ msgstr "Ամսաթիվ և ժամ"
 msgid "Date field"
 msgstr "Ամսաթվի դաշտ"
 
+#. js-lingui-id: SkfL05
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Date field: {fieldLabel}"
+msgstr ""
+
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
@@ -11236,6 +11242,11 @@ msgstr "Անջատված"
 #: src/modules/side-panel/pages/compose-email/components/SidePanelComposeEmailPage.tsx
 msgid "Discard"
 msgstr "Ջնջել սևագիրը"
+
+#. js-lingui-id: DXsVbj
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Disconnect {filterLabel}"
+msgstr ""
 
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -17838,7 +17849,7 @@ msgstr "Պահպանել Twenty"
 #. js-lingui-id: PIXdFZ
 #: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
 msgid "Kept your edit to {label}"
-msgstr ""
+msgstr "Պահպանվեց {label}-ում ձեր կատարած փոփոխությունը"
 
 #. js-lingui-id: 7sMeHQ
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
@@ -19849,7 +19860,7 @@ msgstr "Հաղորդագրության գործողություններ"
 #. js-lingui-id: Vjat/X
 #: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Message is required"
-msgstr ""
+msgstr "Հաղորդագրությունը պարտադիր է"
 
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -24153,10 +24164,20 @@ msgstr "Վերջնական ջնջում։ Մուտքագրեք օրերի քան
 msgid "Permanently deleted"
 msgstr "Վերջնականապես ջնջվել է"
 
+#. js-lingui-id: kPkXFE
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleted {objectLabel}"
+msgstr ""
+
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
 msgid "Permanently deleted records keep no values."
 msgstr "Վերջնականապես ջնջված գրառումները արժեքներ չեն պահում։"
+
+#. js-lingui-id: DSzW1B
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleting {objectLabel}"
+msgstr ""
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -25608,12 +25629,12 @@ msgid "Record is deleted"
 msgstr "Գրառումը ջնջվել է"
 
 #. js-lingui-id: B6/jGB
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is permanently deleted"
 msgstr "Գրառումն անվերադարձ ջնջվել է"
 
 #. js-lingui-id: 72O3vf
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is restored"
 msgstr "Գրառումը վերականգնվել է"
 
@@ -26686,10 +26707,20 @@ msgstr "Վերականգնել հավելվածի կողմից սահմանվա�
 msgid "Restored"
 msgstr "Վերականգնվել է"
 
+#. js-lingui-id: 5D/gOm
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restored {objectLabel}"
+msgstr ""
+
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Restored from trash"
 msgstr "Վերականգնվել է աղբարկղից"
+
+#. js-lingui-id: DjXITL
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restoring {objectLabel}"
+msgstr ""
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -29563,6 +29594,11 @@ msgstr "Բաց թողնված"
 msgid "Sky"
 msgstr "Երկինք"
 
+#. js-lingui-id: mYvccP
+#: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
+msgid "Slice names"
+msgstr ""
+
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
 msgid "Small heading that hides its content"
@@ -31169,7 +31205,7 @@ msgstr "Հավելվածը շարունակում է գործել իր ընթա�
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
-msgstr ""
+msgstr "Օգնականը չկարողացավ պատասխանել։"
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
@@ -33969,7 +34005,7 @@ msgstr "Թարմացված (կոնկրետ դաշտերի համար)"
 #. js-lingui-id: /4YBZU
 #: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
 msgid "Updated {label}"
-msgstr ""
+msgstr "Թարմացվել է {label}"
 
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -35618,6 +35654,7 @@ msgstr "Ձեր փորձաշրջանի ավարտից հետո ձեզանից կ�
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "Որտեղ"

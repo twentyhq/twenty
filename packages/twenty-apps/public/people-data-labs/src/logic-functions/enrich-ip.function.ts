@@ -1,5 +1,6 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 
+import { DEFAULT_IP_MIN_CONFIDENCE } from 'src/constants/default-ip-min-confidence';
 import { PDL_IP_CONFIDENCE_VALUES } from 'src/constants/pdl-ip-confidence-values';
 import { PDL_LOGIC_FUNCTION_CONSTANTS } from 'src/constants/universal-identifiers';
 import { enrichIpCore } from 'src/logic-functions/handlers/enrich-ip';
@@ -7,6 +8,14 @@ import {
   type EnrichIpHandlerInput,
   toEnrichIpInput,
 } from 'src/logic-functions/utils/to-enrich-ip-input';
+
+// A new workflow step takes the first enum value as its default.
+const WORKFLOW_MIN_CONFIDENCE_OPTIONS = [
+  DEFAULT_IP_MIN_CONFIDENCE,
+  ...PDL_IP_CONFIDENCE_VALUES.filter(
+    (confidence) => confidence !== DEFAULT_IP_MIN_CONFIDENCE,
+  ),
+];
 
 const handler = (input: EnrichIpHandlerInput) =>
   enrichIpCore({ input: toEnrichIpInput(input) });
@@ -34,7 +43,7 @@ export default defineLogicFunction({
           minConfidence: {
             type: 'string',
             label: 'Minimum confidence',
-            enum: [...PDL_IP_CONFIDENCE_VALUES],
+            enum: WORKFLOW_MIN_CONFIDENCE_OPTIONS,
           },
         },
       },
