@@ -10,6 +10,7 @@ import {
   type EgressProxyRefusalReason,
 } from './types/egress-proxy-log-event.type';
 import { connectUpstream } from './utils/connect-upstream';
+import { type WorkspaceTunnelLimiter } from './utils/create-workspace-tunnel-limiter';
 import { getProxyAuthorizationToken } from './utils/get-proxy-authorization-token';
 import { isOutboundHostAllowed } from './utils/is-outbound-host-allowed';
 import { isServerNameAllowed } from './utils/is-server-name-allowed';
@@ -39,12 +40,14 @@ const buildRefusalResponse = (statusCode: number): string =>
 
 export const openEgressTunnel = async ({
   options,
+  workspaceTunnelLimiter,
   target,
   proxyAuthorization,
   clientSocket,
   head,
 }: {
   options: EgressProxyOptions;
+  workspaceTunnelLimiter: WorkspaceTunnelLimiter;
   target: string | undefined;
   proxyAuthorization: string | undefined;
   clientSocket: Duplex;
@@ -116,12 +119,32 @@ export const openEgressTunnel = async ({
     return refuse({ reason: 'address-not-allowed', statusCode: 403 });
   }
 
+  // Reserved before connecting upstream, so parallel CONNECTs can't all slip past the cap.
+  const releaseWorkspaceTunnel = workspaceTunnelLimiter.reserve(
+    claims.workspaceId,
+  );
+
+  if (!isDefined(releaseWorkspaceTunnel)) {
+    return refuse({ reason: 'too-many-tunnels', statusCode: 429 });
+  }
+
+  // A client that left during DNS has already emitted 'close', so the listener below would never run.
+  if (clientSocket.destroyed) {
+    releaseWorkspaceTunnel();
+
+    return;
+  }
+
+  clientSocket.once('close', releaseWorkspaceTunnel);
+
   const upstream = await connectUpstream({
     addresses,
     port: connectTarget.port,
   });
 
   if (!isDefined(upstream)) {
+    releaseWorkspaceTunnel();
+
     return refuse({ reason: 'upstream-unreachable', statusCode: 502 });
   }
 

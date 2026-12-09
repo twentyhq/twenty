@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { connect } from 'node:net';
+import { connect, type Socket } from 'node:net';
 
 import { signEgressProxyToken } from 'twenty-shared/logic-function';
 import { describe, expect, it } from 'vitest';
@@ -101,6 +101,40 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     firstConnection.destroy();
 
     expect({ responseLines, logEvents }).toMatchSnapshot();
+  });
+
+  it("refuses a workspace's tunnels past its cap, without affecting other workspaces", async () => {
+    const { upstreamServer, sendConnect, signToken, logEvents } =
+      await startEgressProxy({ maxTunnelsPerWorkspace: 1 });
+    const upstreamConnection = once(upstreamServer, 'connection');
+
+    const firstTunnel = await sendConnect({ token: await signToken() });
+    const [firstUpstreamSocket]: Socket[] = await upstreamConnection;
+    const refusedTunnel = await sendConnect({
+      port: 443,
+      token: await signToken(),
+    });
+    const otherWorkspaceTunnel = await sendConnect({
+      token: await signToken({ workspaceId: 'other-workspace-id' }),
+    });
+
+    firstTunnel.socket.destroy();
+    await once(firstUpstreamSocket, 'close');
+
+    const tunnelAfterRelease = await sendConnect({ token: await signToken() });
+
+    otherWorkspaceTunnel.socket.destroy();
+    tunnelAfterRelease.socket.destroy();
+
+    expect([
+      firstTunnel.statusCode,
+      otherWorkspaceTunnel.statusCode,
+      tunnelAfterRelease.statusCode,
+    ]).toEqual([200, 200, 200]);
+    expect({
+      responseLines: refusedTunnel.responseLines,
+      logEvents,
+    }).toMatchSnapshot();
   });
 
   it('logs an unexpected error and closes the connection', async () => {

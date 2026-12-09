@@ -10,6 +10,8 @@ import { writeLogEvent } from './utils/write-log-event';
 const DEFAULT_PORT = 3128;
 // About half of what a 512 MB replica holds, at roughly 20 KB per tunnel.
 const DEFAULT_MAX_CONNECTIONS = 10_000;
+// A fifth of the connection cap, so one workspace can't take a whole replica.
+const DEFAULT_MAX_TUNNELS_PER_WORKSPACE = 2_000;
 const TUNNEL_IDLE_TIMEOUT_MS = 5 * 60_000;
 // Exits before the orchestrator's kill, which comes 30 seconds after SIGTERM by default on ECS and Kubernetes.
 const SHUTDOWN_GRACE_PERIOD_MS = 25_000;
@@ -50,6 +52,10 @@ const maxConnections = readIntegerSetting({
   name: 'EGRESS_PROXY_MAX_CONNECTIONS',
   defaultValue: DEFAULT_MAX_CONNECTIONS,
 });
+const maxTunnelsPerWorkspace = readIntegerSetting({
+  name: 'EGRESS_PROXY_MAX_TUNNELS_PER_WORKSPACE',
+  defaultValue: DEFAULT_MAX_TUNNELS_PER_WORKSPACE,
+});
 
 const server = createEgressProxyServer({
   tokenPublicKeys: await Promise.all(
@@ -62,6 +68,7 @@ const server = createEgressProxyServer({
   isAllowedAddress: isPublicAddress,
   log: writeLogEvent,
   maxConnections,
+  maxTunnelsPerWorkspace,
 }).listen(port);
 
 process.once('SIGTERM', () => {

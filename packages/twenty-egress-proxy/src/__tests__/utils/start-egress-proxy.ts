@@ -61,10 +61,12 @@ export const startEgressProxy = async ({
   lookupAddresses = async (hostname) =>
     hostname.endsWith('.test') ? ['127.0.0.1'] : [],
   maxConnections = 1_000,
+  maxTunnelsPerWorkspace = 1_000,
 }: {
   isUpstreamKeptOpen?: boolean;
   idleTimeoutMs?: number;
   maxConnections?: number;
+  maxTunnelsPerWorkspace?: number;
   isAllowedAddress?: EgressProxyOptions['isAllowedAddress'];
   lookupAddresses?: EgressProxyOptions['lookupAddresses'];
 } = {}): Promise<EgressProxyTestContext> => {
@@ -94,6 +96,7 @@ export const startEgressProxy = async ({
     lookupAddresses,
     isAllowedAddress,
     maxConnections,
+    maxTunnelsPerWorkspace,
     log: (logEvent) => logEvents.push(logEvent),
   });
   const proxyPort = await listenOnRandomPort(proxyServer);

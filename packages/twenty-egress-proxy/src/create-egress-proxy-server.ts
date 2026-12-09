@@ -4,14 +4,22 @@ import {
   type EgressProxyOptions,
   openEgressTunnel,
 } from './open-egress-tunnel';
+import { createWorkspaceTunnelLimiter } from './utils/create-workspace-tunnel-limiter';
 
 // The token carries the app's host list and rides base64-encoded twice, which can pass Node's 16 KB default.
 const MAX_HEADER_SIZE_BYTES = 64 * 1_024;
 
 export const createEgressProxyServer = ({
   maxConnections,
+  maxTunnelsPerWorkspace,
   ...options
-}: EgressProxyOptions & { maxConnections: number }): Server => {
+}: EgressProxyOptions & {
+  maxConnections: number;
+  maxTunnelsPerWorkspace: number;
+}): Server => {
+  const workspaceTunnelLimiter = createWorkspaceTunnelLimiter(
+    maxTunnelsPerWorkspace,
+  );
   const server = createServer(
     { maxHeaderSize: MAX_HEADER_SIZE_BYTES },
     (request, response) => {
@@ -21,6 +29,7 @@ export const createEgressProxyServer = ({
     // An unhandled rejection would stop the process and every other tunnel with it.
     openEgressTunnel({
       options,
+      workspaceTunnelLimiter,
       target: request.url,
       proxyAuthorization: request.headers['proxy-authorization'],
       clientSocket,

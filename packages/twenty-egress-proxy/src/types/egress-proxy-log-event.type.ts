@@ -7,7 +7,8 @@ export type EgressProxyRefusalReason =
   | 'upstream-unreachable'
   | 'server-name-mismatch'
   | 'internal-error'
-  | 'too-many-connections';
+  | 'too-many-connections'
+  | 'too-many-tunnels';
 
 export type EgressProxyCloseReason = 'ended' | 'idle' | 'token-expired';
 
