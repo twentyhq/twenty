@@ -6,7 +6,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { type ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 
 import {
   AuthException,
@@ -67,7 +67,7 @@ export class ConnectedAccountOAuthService {
     }
   }
 
-  async verifyMailboxIsNotConnectedByAnotherMember({
+  async verifyMailboxIsNotConnectedByAnotherMemberOrThrow({
     handle,
     provider,
     userId,
@@ -83,11 +83,11 @@ export class ConnectedAccountOAuthService {
       workspaceId,
     });
 
-    const connectedAccounts = await this.connectedAccountRepository.find({
-      where: { handle, provider, workspaceId },
+    const activeConnectedAccounts = await this.connectedAccountRepository.find({
+      where: { handle, provider, workspaceId, archivedAt: IsNull() },
     });
 
-    const isConnectedByCurrentMember = connectedAccounts.some(
+    const isConnectedByCurrentMember = activeConnectedAccounts.some(
       (connectedAccount) =>
         connectedAccount.userWorkspaceId === userWorkspace?.id,
     );
@@ -96,9 +96,7 @@ export class ConnectedAccountOAuthService {
       return;
     }
 
-    const connectedAccountOfAnotherMember = connectedAccounts.find(
-      (connectedAccount) => !isDefined(connectedAccount.archivedAt),
-    );
+    const connectedAccountOfAnotherMember = activeConnectedAccounts[0];
 
     if (!isDefined(connectedAccountOfAnotherMember)) {
       return;

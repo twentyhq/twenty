@@ -117,7 +117,7 @@ export class MicrosoftAPIsAuthController {
 
       const handle = emails[0].value.toLowerCase();
 
-      await this.connectedAccountOAuthService.verifyMailboxIsNotConnectedByAnotherMember(
+      await this.connectedAccountOAuthService.verifyMailboxIsNotConnectedByAnotherMemberOrThrow(
         {
           handle,
           provider: ConnectedAccountProvider.MICROSOFT,
