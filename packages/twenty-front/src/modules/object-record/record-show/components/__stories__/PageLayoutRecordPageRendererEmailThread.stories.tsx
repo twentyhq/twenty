@@ -113,6 +113,7 @@ const emailThreadPageLayout = {
   name: 'Message Thread',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  isFullWidth: true,
   objectMetadataId: messageThreadObjectMetadataItem.id,
   isSystemSideEffect: false,
   applicationId: '',

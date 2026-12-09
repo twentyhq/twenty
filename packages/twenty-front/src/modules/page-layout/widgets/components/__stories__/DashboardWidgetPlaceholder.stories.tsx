@@ -24,6 +24,7 @@ const mockPageLayout: PageLayout = {
   name: 'Test Layout',
   type: PageLayoutType.DASHBOARD,
   isFirstTabPinned: true,
+  isFullWidth: true,
   isSystemSideEffect: false,
   objectMetadataId: null,
   universalIdentifier: '20202020-0000-0000-0000-000000000001',

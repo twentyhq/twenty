@@ -4397,6 +4397,7 @@ type PageLayout {
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
+  isFullWidth: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID

@@ -121,6 +121,7 @@ export const createStandardPageLayoutFlatMetadata = ({
     objectMetadataUniversalIdentifier: objectUniversalIdentifier,
     isSystemSideEffect: type === PageLayoutType.RECORD_PAGE,
     isFirstTabPinned: true,
+    isFullWidth: true,
     navigationMenuItemIds: [],
     tabIds: [],
     filterIds: [],
