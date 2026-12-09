@@ -49,18 +49,15 @@ export const Pane = ({
   hasListPaneWidth = false,
 }: PaneProps) => {
   const store = useStore();
-  const contextStoreComponentInstance =
-    CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[panePosition];
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
 
   return (
     <ContextStoreComponentInstanceContext.Provider
-      value={contextStoreComponentInstance}
+      value={CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[panePosition]}
     >
       <PaneNavigatorProvider panePosition={panePosition}>
         <StyledPane
-          id={contextStoreComponentInstance.instanceId}
           data-has-list-pane-width={hasListPaneWidth}
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}

@@ -96,7 +96,6 @@ export const SplitViewListPaneResizeHandle = ({
         onResizeEnd={handleResizeEnd}
         scale={getUiZoom}
         aria-label={t`Resize list`}
-        aria-controls="first"
       />
     </>
   );
