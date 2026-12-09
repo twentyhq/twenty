@@ -35,6 +35,24 @@ export const SettingsBuiltInAccountAppDetails = ({
   );
   const configurationLinks = useBuiltInAccountAppConfigurationLinks();
 
+  const actions = canAccessApplicationPreferences
+    ? [
+        <Button
+          key="preferences"
+          startIcon={<IconUser />}
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            navigateSettings(SettingsPath.AppPreferencesApp, {
+              applicationId: builtInAccountApp.id,
+            })
+          }
+        >
+          {t`Open app preferences`}
+        </Button>,
+      ]
+    : undefined;
+
   return (
     <SettingsPageLayout
       title={appName}
@@ -65,25 +83,7 @@ export const SettingsBuiltInAccountAppDetails = ({
             displayName={appName}
             description={t(builtInAccountApp.description)}
             coverImageUrl={builtInAccountApp.coverImage}
-            actions={
-              canAccessApplicationPreferences
-                ? [
-                    <Button
-                      key="preferences"
-                      startIcon={<IconUser />}
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        navigateSettings(SettingsPath.AppPreferencesApp, {
-                          applicationId: builtInAccountApp.id,
-                        })
-                      }
-                    >
-                      {t`Open app preferences`}
-                    </Button>,
-                  ]
-                : undefined
-            }
+            actions={actions}
           />
         </Section.Root>
         {isNonEmptyArray(configurationLinks) && (
