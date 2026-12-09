@@ -24,6 +24,7 @@ import { type AgentChatThreadCreationArgs } from 'src/engine/metadata-modules/ai
 import { type AgentChatThreadCreationResult } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-creation-result.type';
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
 import { type AgentChatThreadActivity } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-activity.type';
+import { type AgentChatThreadWriteStep } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-write-step.type';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
 import { isUniqueViolationError } from 'src/engine/workspace-query-executor/utils/is-unique-violation-error.util';
@@ -35,8 +36,8 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { throwAgentChatChannelBusy } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-channel-busy.util';
 import { lockAgentChatChannelForThreadWriteOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/lock-agent-chat-channel-for-thread-write-or-throw.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
+import { updateInboxThreadWithWriter } from 'src/engine/metadata-modules/ai/ai-chat/utils/update-inbox-thread-with-writer.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
-import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import {
@@ -525,36 +526,20 @@ export class AgentChatThreadService {
       }
     }
 
-    const writeAssignment = async ({
-      manager,
-      table,
-    }: Pick<
-      AgentHistoryStorageContext,
-      'manager' | 'table'
-    >): Promise<void> => {
-      const assignedThreadIds = await manager.query<{ id: string }[]>(
-        `WITH assigned_thread AS (
-           UPDATE ${table('agentChatThread')}
-           SET "assigneeId" = $2::uuid,
-             "updatedAt" = now(),
-             "writerWorkspaceMemberIds" = CASE
-               WHEN $2::uuid IS NULL
-                 OR $2::uuid = "workspaceMemberId"
-                 OR $2::uuid::text = ANY(COALESCE("writerWorkspaceMemberIds", '{}'))
-               THEN "writerWorkspaceMemberIds"
-               ELSE array_append(COALESCE("writerWorkspaceMemberIds", '{}'), $2::uuid::text)
-             END
-           WHERE id = $1
-           RETURNING id
-         )
-         SELECT id FROM assigned_thread`,
-        [args.threadId, assigneeWorkspaceMemberId],
-      );
-
-      if (assignedThreadIds.length !== 1) {
-        throwAgentChatThreadNotFound();
-      }
-    };
+    const writeAssignment: AgentChatThreadWriteStep = ({ scope, threadId }) =>
+      updateInboxThreadWithWriter({
+        threadRepository:
+          scope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+            'inboxThread',
+            { shouldSkipEventEmission: true },
+          ),
+        threadId,
+        values: { assigneeId: assigneeWorkspaceMemberId },
+        writerWorkspaceMemberId:
+          assigneeWorkspaceMemberId === thread.workspaceMemberId
+            ? null
+            : assigneeWorkspaceMemberId,
+      });
 
     if (isDefined(assigneeWorkspaceMemberId)) {
       await this.participantService.markAsAssigned({
@@ -565,7 +550,11 @@ export class AgentChatThreadService {
         writeAssignment,
       });
     } else {
-      await this.threadRepository.query(args.workspaceId, writeAssignment);
+      await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+        (scope) => writeAssignment({ scope, threadId: args.threadId }),
+        buildSystemAuthContext(args.workspaceId),
+        { lite: true },
+      );
     }
 
     await this.threadRecordEventService.emitThreadUpdated({

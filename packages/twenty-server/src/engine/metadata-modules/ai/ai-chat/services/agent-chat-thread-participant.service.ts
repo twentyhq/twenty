@@ -1,10 +1,13 @@
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import {
+  type AgentChatInboxState,
+  AgentChatThreadConversationType,
+} from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
+import { type FindOptionsWhere, IsNull, Not } from 'typeorm';
 
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
@@ -18,6 +21,7 @@ import { type AgentChatThreadParticipantDTO } from 'src/engine/metadata-modules/
 import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
 import { END_AGENT_CHAT_THREAD_SNOOZE_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-thread-snooze-job-name.constant';
 import { type EndAgentChatThreadSnoozeJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-thread-snooze-job.types';
+import { AgentChatInboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-participant-writer.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadParticipantEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant-event.service';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
@@ -26,18 +30,21 @@ import { type AgentChatThreadWriteStep } from 'src/engine/metadata-modules/ai/ai
 import { type AgentChatThreadParticipantRow } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-row.type';
 import { type AgentChatThreadParticipantWrite } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-write.type';
 import { type AgentChatThreadActivity } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-activity.type';
-import { buildAgentChatThreadParticipantOwnerShareInsert } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-owner-share-insert.util';
+import { buildInboxActionParticipantValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-action-participant-values.util';
+import { buildInboxParticipantArchiveIfFollowingValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-participant-archive-if-following-values.util';
+import { buildInboxParticipantAssignedValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-participant-assigned-values.util';
+import { buildInboxParticipantMemberActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-participant-member-activity-values.util';
+import { buildInboxParticipantMentionResolutionValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-participant-mention-resolution-values.util';
+import { buildInboxParticipantSnoozeEndValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-participant-snooze-end-values.util';
 import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
 import { buildAgentChatThreadParticipantLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-lock-key.util';
+import { buildNextAgentChatThreadParticipantUpdatedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-agent-chat-thread-participant-updated-at.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
-import { buildInboxActionStampParameters } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-action-stamp-parameters.util';
 import { computeInboxThreadSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-snooze-remaining-delay.util';
+import { updateInboxThreadWithWriter } from 'src/engine/metadata-modules/ai/ai-chat/utils/update-inbox-thread-with-writer.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import {
-  type AgentHistoryStorageContext,
-  AgentHistoryWorkspaceStorageService,
-} from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
+import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import {
   AiException,
@@ -47,139 +54,19 @@ import {
   PermissionsException,
   PermissionsExceptionCode,
 } from 'src/engine/permissions/permissions.exception';
+import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
-type BuildParticipantWriteQuery = (args: {
-  participantTable: string;
-  threadTable: string;
-  // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
-  isPrivate: boolean;
-}) => string;
-
-const NEXT_PARTICIPANT_UPDATED_AT = `GREATEST(clock_timestamp(), participant."updatedAt" + interval '1 millisecond')`;
-
-const ALL_MENTIONS_RESOLVED_AT = `GREATEST(participant."mentionsResolvedAt", participant."lastMentionedAt")`;
+type BuildThreadParticipantValues = (args: {
+  participant: AgentChatThreadParticipantRow | null;
+  thread: Pick<AgentChatThreadWorkspaceEntity, 'lastActivityAt'>;
+}) => Partial<AgentChatInboxState> | null;
 
 const IS_IN_INBOX = `(participant."isSubscribed" AND (participant."archivedAt" IS NULL OR thread."lastActivityAt" > participant."archivedAt"))`;
 
 const PARTICIPANT_LOCK_QUERY =
   'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))';
-
-const buildSnoozeQuery: BuildParticipantWriteQuery = ({
-  participantTable,
-  isPrivate,
-}) =>
-  `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "archivedAt", "snoozedUntil", "isSubscribed")
-   VALUES ($1, $2, ${isPrivate}, $4::timestamptz, $3, true)
-   ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-     "archivedAt" = EXCLUDED."archivedAt",
-     "snoozedUntil" = EXCLUDED."snoozedUntil",
-     "isSubscribed" = true,
-     "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-   RETURNING *`;
-
-const buildMentionResolutionQuery = ({
-  participantTable,
-}: {
-  participantTable: string;
-}) =>
-  `UPDATE ${participantTable} AS participant
-   SET "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT}, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-   WHERE "threadId" = $1 AND "workspaceMemberId" = $2
-     AND ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE}
-   RETURNING *`;
-
-// For archiving on a member's behalf: an UPDATE that skips a member who does
-// not follow the chat, where ARCHIVE would subscribe them
-const buildArchiveIfFollowingQuery: BuildParticipantWriteQuery = ({
-  participantTable,
-}) =>
-  `UPDATE ${participantTable} AS participant
-   SET "archivedAt" = $3::timestamptz,
-     "snoozedUntil" = NULL,
-     "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT},
-     "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-   WHERE "threadId" = $1 AND "workspaceMemberId" = $2 AND "isSubscribed"
-   RETURNING *`;
-
-// Mirrored by applyAgentChatInboxAction for the optimistic copy
-const INBOX_ACTION_QUERIES: Record<
-  AgentChatInboxAction,
-  BuildParticipantWriteQuery
-> = {
-  // Read up to what the thread holds now, never past it, and never back.
-  // Reading or marking unread tracks a chat without following it
-  [AgentChatInboxAction.READ]: ({ participantTable, threadTable, isPrivate }) =>
-    `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt", "isSubscribed")
-     SELECT thread.id, $2, ${isPrivate}, thread."lastActivityAt", false FROM ${threadTable} thread WHERE thread.id = $1
-     ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-       "lastReadAt" = GREATEST(participant."lastReadAt", EXCLUDED."lastReadAt"),
-       "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT},
-       "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-     RETURNING *`,
-  [AgentChatInboxAction.UNREAD]: ({ participantTable, isPrivate }) =>
-    `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt", "isSubscribed")
-     VALUES ($1, $2, ${isPrivate}, NULL, false)
-     ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-       "lastReadAt" = NULL,
-       "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-     RETURNING *`,
-  [AgentChatInboxAction.ARCHIVE]: ({ participantTable, isPrivate }) =>
-    `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "archivedAt", "isSubscribed")
-     VALUES ($1, $2, ${isPrivate}, $3::timestamptz, true)
-     ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-       "archivedAt" = EXCLUDED."archivedAt",
-       "snoozedUntil" = NULL,
-       "isSubscribed" = true,
-       "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT},
-       "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-     RETURNING *`,
-  [AgentChatInboxAction.SNOOZE]: buildSnoozeQuery,
-  [AgentChatInboxAction.MOVE_TO_INBOX]: ({ participantTable, isPrivate }) =>
-    `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}")
-     VALUES ($1, $2, ${isPrivate})
-     ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-       "archivedAt" = NULL,
-       "snoozedUntil" = NULL,
-       "isSubscribed" = true,
-       "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-     RETURNING *`,
-  [AgentChatInboxAction.SUBSCRIBE]: ({ participantTable, isPrivate }) =>
-    `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}")
-     VALUES ($1, $2, ${isPrivate})
-     ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-       "isSubscribed" = true,
-       "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-     RETURNING *`,
-  // Files the chat under done and keeps it there whatever happens in it,
-  // until the member is mentioned or writes in it again
-  [AgentChatInboxAction.UNSUBSCRIBE]: ({ participantTable, isPrivate }) =>
-    `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "isSubscribed", "archivedAt")
-     VALUES ($1, $2, ${isPrivate}, false, $3::timestamptz)
-     ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-       "isSubscribed" = false,
-       "archivedAt" = EXCLUDED."archivedAt",
-       "snoozedUntil" = NULL,
-       "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT},
-       "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-     RETURNING *`,
-};
-
-// TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
-const buildOwnerShareExpression = ({
-  isPrivate,
-  ...ownerShare
-}: Parameters<typeof buildAgentChatThreadParticipantOwnerShareInsert>[0] & {
-  isPrivate: boolean;
-}): string => {
-  if (!isPrivate) {
-    return '';
-  }
-
-  return `, owner_share AS (
-    ${buildAgentChatThreadParticipantOwnerShareInsert(ownerShare)}
-  )`;
-};
 
 const EMPTY_OPEN_THREADS_SUMMARY: AgentChatOpenThreadsSummaryDTO = {
   openThreadCount: 0,
@@ -194,9 +81,6 @@ const EMPTY_OPEN_THREADS_SUMMARY: AgentChatOpenThreadsSummaryDTO = {
   hasUnreadAssignedThread: false,
 };
 
-const PARTICIPANT_COLUMNS = AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES.map(
-  (columnName) => `"${columnName}"`,
-).join(', ');
 // Every row is granted to its member, and every change to it is sent as a
 // record event, which only that member is let through to receive.
 @Injectable()
@@ -211,6 +95,7 @@ export class AgentChatThreadParticipantService {
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly threadAccessService: AgentChatThreadAccessService,
     private readonly storageService: AgentHistoryWorkspaceStorageService,
+    private readonly participantWriterService: AgentChatInboxParticipantWriterService,
   ) {}
 
   async updateInboxState({
@@ -232,6 +117,7 @@ export class AgentChatThreadParticipantService {
       isArchivedOnlyIfFollowing && action === AgentChatInboxAction.ARCHIVE;
     const isSnooze = action === AgentChatInboxAction.SNOOZE;
     const snoozeEnd = isSnooze ? snoozedUntil : null;
+    const writtenAt = new Date();
 
     // Sorted so two writes of the same member lock their rows in one order
     const uniqueThreadIds = [...new Set(threadIds)].sort();
@@ -255,14 +141,15 @@ export class AgentChatThreadParticipantService {
       }
     }
 
+    const { table } = this.storageService.getContext(workspaceId);
+
     // The assignee is checked under the thread's lock, which an assignment
     // takes too, so the member cannot be assigned while unsubscribing
     const assertIsNotAssignee: AgentChatThreadWriteStep = async ({
-      manager,
-      table,
+      scope,
       threadId,
     }) => {
-      const [thread] = await manager.query<{ assigneeId: string | null }[]>(
+      const [thread] = await scope.executeRawQuery(
         `SELECT "assigneeId" FROM ${table('agentChatThread')} WHERE id = $1 FOR UPDATE`,
         [threadId],
       );
@@ -275,20 +162,29 @@ export class AgentChatThreadParticipantService {
       }
     };
 
-    return this.write(
-      {
-        ...memberArgs,
-        threadIds: uniqueThreadIds,
-        isEveryRowRequired: !isArchiveIfFollowing,
-      },
-      isArchiveIfFollowing
-        ? buildArchiveIfFollowingQuery
-        : INBOX_ACTION_QUERIES[action],
-      buildInboxActionStampParameters({ action, snoozedUntil: snoozeEnd }),
-      action === AgentChatInboxAction.UNSUBSCRIBE
-        ? assertIsNotAssignee
-        : writeThread,
-    );
+    return this.write({
+      ...memberArgs,
+      threadIds: uniqueThreadIds,
+      isEveryRowRequired: !isArchiveIfFollowing,
+      buildValues: isArchiveIfFollowing
+        ? ({ participant }) =>
+            buildInboxParticipantArchiveIfFollowingValues({
+              participant,
+              writtenAt,
+            })
+        : ({ participant, thread }) =>
+            buildInboxActionParticipantValues({
+              action,
+              participant,
+              writtenAt,
+              threadLastActivityAt: thread.lastActivityAt,
+              snoozedUntil: snoozeEnd,
+            }),
+      writeThread:
+        action === AgentChatInboxAction.UNSUBSCRIBE
+          ? assertIsNotAssignee
+          : writeThread,
+    });
   }
 
   async resolveMention({
@@ -297,35 +193,45 @@ export class AgentChatThreadParticipantService {
   }: AgentChatThreadAccessArgs & {
     writeResponse: AgentChatThreadWriteStep;
   }): Promise<void> {
-    await this.write(
-      { ...args, threadIds: [args.threadId] },
-      buildMentionResolutionQuery,
-      [],
-      writeResponse,
-    );
+    await this.write({
+      ...args,
+      threadIds: [args.threadId],
+      buildValues: buildInboxParticipantMentionResolutionValues,
+      writeThread: writeResponse,
+    });
   }
 
   async resolveMentionInTransaction({
     scope,
     ...args
   }: AgentChatThreadAccessArgs & {
-    scope: Pick<AgentHistoryTransactionScope, 'executeRawQuery'>;
+    scope: Pick<AgentHistoryTransactionScope, 'executeRawQuery' | 'update'>;
   }): Promise<void> {
     await this.sharingService.assertHasMentionResolutionOrThrow(
       args.workspaceId,
     );
-    const { table } = this.storageService.getContext(args.workspaceId);
 
-    // Taken by the writes on the other pool too, so before and after stay this write's
-    await scope.executeRawQuery(PARTICIPANT_LOCK_QUERY, [
-      buildAgentChatThreadParticipantLockKey(args),
-    ]);
-    await scope.executeRawQuery(
-      buildMentionResolutionQuery({
-        participantTable: table('agentChatThreadParticipant'),
-      }),
-      [args.threadId, args.workspaceMemberId],
-    );
+    await this.acquireParticipantLock({ scope, ...args });
+
+    const participant = await this.findParticipant(args);
+    const values = buildInboxParticipantMentionResolutionValues({
+      participant,
+    });
+
+    if (!isDefined(participant) || !isDefined(values)) {
+      return;
+    }
+
+    await scope.update({
+      name: 'agentChatThreadParticipant',
+      where: { id: participant.id },
+      values: {
+        ...values,
+        updatedAt: buildNextAgentChatThreadParticipantUpdatedAt(
+          participant.updatedAt,
+        ),
+      },
+    });
   }
 
   // An assignee follows the chat and finds it in their inbox, unread unless
@@ -341,22 +247,17 @@ export class AgentChatThreadParticipantService {
     isSelfAssigned: boolean;
     writeAssignment: AgentChatThreadWriteStep;
   }): Promise<void> {
-    await this.write(
-      { ...args, threadIds: [threadId] },
-      ({ participantTable, threadTable, isPrivate }) =>
-        `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt")
-         SELECT thread.id, $2, ${isPrivate}, CASE WHEN $3::boolean THEN thread."lastActivityAt" END
-         FROM ${threadTable} thread WHERE thread.id = $1
-         ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-           "lastReadAt" = CASE WHEN $3::boolean THEN participant."lastReadAt" END,
-           "archivedAt" = NULL,
-           "snoozedUntil" = NULL,
-           "isSubscribed" = true,
-           "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-         RETURNING *`,
-      [isSelfAssigned],
-      writeAssignment,
-    );
+    await this.write({
+      ...args,
+      threadIds: [threadId],
+      buildValues: ({ participant, thread }) =>
+        buildInboxParticipantAssignedValues({
+          participant,
+          isSelfAssigned,
+          threadLastActivityAt: thread.lastActivityAt,
+        }),
+      writeThread: writeAssignment,
+    });
   }
 
   // A snooze ends by moving the chat back to the inbox. The snooze stays
@@ -391,20 +292,16 @@ export class AgentChatThreadParticipantService {
     }
 
     // A snooze the member replaced or cleared since has nothing to end
-    await this.write(
-      {
-        workspaceId: args.workspaceId,
-        workspaceMemberId: args.workspaceMemberId,
-        threadIds: [args.threadId],
+    await this.write({
+      workspaceId: args.workspaceId,
+      workspaceMemberId: args.workspaceMemberId,
+      threadIds: [args.threadId],
+      buildValues: buildInboxParticipantSnoozeEndValues,
+      updateCondition: {
+        snoozedUntil: new Date(snoozedUntil),
+        archivedAt: Not(IsNull()),
       },
-      ({ participantTable }) =>
-        `UPDATE ${participantTable} AS participant
-         SET "archivedAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-         WHERE "threadId" = $1 AND "workspaceMemberId" = $2
-           AND "snoozedUntil" = $3 AND "archivedAt" IS NOT NULL
-         RETURNING *`,
-      [snoozedUntil],
-    );
+    });
   }
 
   async isFollowing(args: AgentChatThreadAccessArgs): Promise<boolean> {
@@ -412,10 +309,7 @@ export class AgentChatThreadParticipantService {
       args.workspaceId,
     );
 
-    const participant = await this.threadRepository.query(
-      args.workspaceId,
-      ({ manager, table }) => this.findOne({ manager, table, ...args }),
-    );
+    const participant = await this.findParticipant(args);
 
     return participant?.isSubscribed ?? false;
   }
@@ -426,10 +320,7 @@ export class AgentChatThreadParticipantService {
       args.workspaceId,
     );
 
-    const participant = await this.threadRepository.query(
-      args.workspaceId,
-      ({ manager, table }) => this.findOne({ manager, table, ...args }),
-    );
+    const participant = await this.findParticipant(args);
 
     if (!isDefined(participant)) {
       return;
@@ -454,104 +345,77 @@ export class AgentChatThreadParticipantService {
   }): Promise<AgentChatThreadActivity> {
     const participantObjectMetadataId =
       await this.sharingService.getParticipantObjectMetadataId(workspaceId);
-    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
-    const isPrivate =
-      !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
+    const isRuleAccessEnabled =
+      await this.threadAccessService.isRuleAccessEnabled(workspaceId);
 
     const activityValues = buildInboxThreadActivityValues({
       text,
       senderWorkspaceMemberId: workspaceMemberId,
     });
 
-    const { rows, before, after } = await this.threadRepository.query(
-      workspaceId,
-      async ({ manager, table }) => {
-        const before = await this.findOne({
-          manager,
-          table,
-          workspaceId,
-          workspaceMemberId,
-          threadId,
-          lock: true,
-        });
-
-        const rows = await manager.query<AgentChatThreadActivity[]>(
-          `WITH thread AS (
-             UPDATE ${table('agentChatThread')}
-             SET "updatedAt" = now(),
-               "lastActivityAt" = $4::timestamptz,
-               "lastMessageText" = $3,
-               "lastMessageSenderWorkspaceMemberId" = $2::uuid,
-               "writerWorkspaceMemberIds" = CASE
-                 WHEN $2::uuid::text = ANY(COALESCE("writerWorkspaceMemberIds", '{}')) THEN "writerWorkspaceMemberIds"
-                 ELSE array_append(COALESCE("writerWorkspaceMemberIds", '{}'), $2::uuid::text)
-               END
-             WHERE id = $1
-             RETURNING id, ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS}
-           ), participant AS (
-             INSERT INTO ${table('agentChatThreadParticipant')} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt")
-             SELECT thread.id, $2, ${isPrivate}, thread."lastActivityAt" FROM thread
-             ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-               "lastReadAt" = GREATEST(participant."lastReadAt", EXCLUDED."lastReadAt"),
-               "archivedAt" = NULL,
-               "snoozedUntil" = NULL,
-               "isSubscribed" = true,
-               "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-             RETURNING id, "workspaceMemberId"
-           )${buildOwnerShareExpression({
-             workspaceId,
-             participantSource: 'participant',
-             objectMetadataIdParameter: '$5',
-             isPrivate,
-           })}
-           SELECT ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS} FROM thread`,
-          [
-            threadId,
-            workspaceMemberId,
-            activityValues.lastMessageText,
-            activityValues.lastActivityAt,
-            ...(isPrivate ? [participantObjectMetadataId] : []),
-          ],
-        );
-
-        const after = await this.findOne({
-          manager,
-          table,
-          workspaceId,
-          workspaceMemberId,
-          threadId,
-        });
-
-        if (!isPrivate && !isDefined(before) && isDefined(after)) {
-          await this.threadAccessService.recomputeThreadsAccess({
+    const { activity, participantWrites } =
+      await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+        async (scope) => {
+          await this.acquireParticipantLock({
+            scope,
             workspaceId,
-            threadIds: [threadId],
-            participantIds: [after.id],
-            transactionScope: {
-              workspaceId,
-              executeRawQuery: (sql, parameters = []) =>
-                manager.query(sql, parameters),
-            },
+            workspaceMemberId,
+            threadId,
           });
-        }
 
-        return { rows, before, after };
-      },
-    );
+          const threadRepository =
+            scope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+              'inboxThread',
+              { shouldSkipEventEmission: true },
+            );
 
-    if (rows.length !== 1) {
-      return throwAgentChatThreadNotFound();
-    }
+          await updateInboxThreadWithWriter({
+            threadRepository,
+            threadId,
+            values: activityValues,
+            writerWorkspaceMemberId: workspaceMemberId,
+          });
 
-    if (isDefined(after)) {
-      await this.participantEventService.emitParticipantWritten({
-        workspaceId,
-        before,
-        after,
-      });
-    }
+          const { lastActivityAt, updatedAt, ...recordedColumns } =
+            (await threadRepository.findOne({
+              where: { id: threadId },
+              select: AGENT_CHAT_THREAD_ACTIVITY_COLUMNS,
+              withDeleted: true,
+            })) ?? throwAgentChatThreadNotFound();
 
-    return rows[0];
+          const participantWrites =
+            await this.participantWriterService.upsertParticipantInboxState({
+              scope,
+              workspaceId,
+              threadId,
+              workspaceMemberIds: [workspaceMemberId],
+              buildValues: (participant) =>
+                buildInboxParticipantMemberActivityValues({
+                  participant,
+                  lastActivityAt: activityValues.lastActivityAt,
+                }),
+              participantObjectMetadataId,
+              isRuleAccessEnabled,
+            });
+
+          const activity: AgentChatThreadActivity = {
+            ...recordedColumns,
+            lastActivityAt: new Date(lastActivityAt ?? updatedAt),
+            updatedAt: new Date(updatedAt),
+          };
+
+          return { activity, participantWrites };
+        },
+        buildSystemAuthContext(workspaceId),
+        { lite: true },
+      );
+
+    await this.emitParticipantWrites({
+      workspaceId,
+      writes: participantWrites,
+    });
+
+    return activity;
   }
 
   async countMembers({
@@ -683,37 +547,39 @@ export class AgentChatThreadParticipantService {
     );
   }
 
-  private async findOne({
-    manager,
-    table,
+  // Also taken when the row does not exist yet, so two first writes cannot
+  // both send it as created
+  private async acquireParticipantLock({
+    scope,
+    ...args
+  }: AgentChatThreadAccessArgs & {
+    scope: Pick<WorkspaceTransactionScope, 'executeRawQuery'>;
+  }): Promise<void> {
+    await scope.executeRawQuery(PARTICIPANT_LOCK_QUERY, [
+      buildAgentChatThreadParticipantLockKey(args),
+    ]);
+  }
+
+  private findParticipant({
     workspaceId,
     workspaceMemberId,
     threadId,
-    lock = false,
-  }: AgentChatThreadAccessArgs &
-    Pick<AgentHistoryStorageContext, 'manager' | 'table'> & {
-      lock?: boolean;
-    }): Promise<AgentChatThreadParticipantRow | null> {
-    // Also taken when the row does not exist yet, so two first writes cannot
-    // both send it as created
-    if (lock) {
-      await manager.query(PARTICIPANT_LOCK_QUERY, [
-        buildAgentChatThreadParticipantLockKey({
-          workspaceId,
-          threadId,
-          workspaceMemberId,
-        }),
-      ]);
-    }
-
-    const [participant] = await manager.query<AgentChatThreadParticipantRow[]>(
-      `SELECT ${PARTICIPANT_COLUMNS}
-       FROM ${table('agentChatThreadParticipant')}
-       WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
-      [threadId, workspaceMemberId],
+  }: AgentChatThreadAccessArgs): Promise<AgentChatThreadParticipantRow | null> {
+    return this.workspaceOrmManager.executeInWorkspaceContext(
+      () =>
+        this.workspaceOrmManager
+          .getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
+            'inboxThreadParticipant',
+            { shouldSkipEventEmission: true },
+          )
+          .findOne({
+            select: AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES,
+            where: { threadId, workspaceMemberId },
+            withDeleted: true,
+          }),
+      buildSystemAuthContext(workspaceId),
+      { lite: true },
     );
-
-    return participant ?? null;
   }
 
   private async assertCanWriteInboxState({
@@ -751,94 +617,79 @@ export class AgentChatThreadParticipantService {
 
   // Each row is locked while it is read and written, so the change sent is
   // the one this write made; one transaction writes all of them or none
-  private async write(
-    {
-      workspaceId,
-      workspaceMemberId,
-      threadIds,
-      isEveryRowRequired = false,
-    }: Omit<AgentChatThreadAccessArgs, 'threadId'> & {
-      threadIds: string[];
-      isEveryRowRequired?: boolean;
-    },
-    buildQuery: BuildParticipantWriteQuery,
-    extraParameters: unknown[] = [],
-    writeThread?: AgentChatThreadWriteStep,
-  ): Promise<AgentChatThreadParticipantRow[]> {
-    const objectMetadataId =
+  private async write({
+    workspaceId,
+    workspaceMemberId,
+    threadIds,
+    isEveryRowRequired = false,
+    buildValues,
+    updateCondition,
+    writeThread,
+  }: Omit<AgentChatThreadAccessArgs, 'threadId'> & {
+    threadIds: string[];
+    isEveryRowRequired?: boolean;
+    buildValues: BuildThreadParticipantValues;
+    updateCondition?: FindOptionsWhere<AgentChatThreadParticipantRow>;
+    writeThread?: AgentChatThreadWriteStep;
+  }): Promise<AgentChatThreadParticipantRow[]> {
+    const participantObjectMetadataId =
       await this.sharingService.getParticipantObjectMetadataId(workspaceId);
-    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
-    const isPrivate =
-      !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
+    const isRuleAccessEnabled =
+      await this.threadAccessService.isRuleAccessEnabled(workspaceId);
 
-    const writes = await this.threadRepository.query(
-      workspaceId,
-      async ({ manager, table }) => {
-        const parameterCount = extraParameters.length + 3;
-        const query = `WITH written_participant AS (
-             ${buildQuery({
-               participantTable: table('agentChatThreadParticipant'),
-               threadTable: table('agentChatThread'),
-               isPrivate,
-             })}
-           )${buildOwnerShareExpression({
-             workspaceId,
-             participantSource: 'written_participant',
-             objectMetadataIdParameter: `$${parameterCount}`,
-             isPrivate,
-           })}
-           SELECT ${PARTICIPANT_COLUMNS} FROM written_participant`;
-        const writes: AgentChatThreadParticipantWrite[] = [];
+    const writes =
+      await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+        async (scope) => {
+          const threadRepository =
+            scope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+              'inboxThread',
+              { shouldSkipEventEmission: true },
+            );
+          const writes: AgentChatThreadParticipantWrite[] = [];
 
-        for (const threadId of threadIds) {
-          const before = await this.findOne({
-            manager,
-            table,
-            workspaceId,
-            workspaceMemberId,
-            threadId,
-            lock: true,
-          });
-
-          await writeThread?.({ manager, table, threadId });
-
-          const [after] = await manager.query<AgentChatThreadParticipantRow[]>(
-            query,
-            [
-              threadId,
-              workspaceMemberId,
-              ...extraParameters,
-              ...(isPrivate ? [objectMetadataId] : []),
-            ],
-          );
-
-          if (isDefined(after)) {
-            writes.push({ before, after });
-          } else if (isEveryRowRequired) {
-            throwAgentChatThreadNotFound();
-          }
-        }
-
-        if (!isPrivate) {
-          const createdParticipants = writes
-            .filter(({ before }) => !isDefined(before))
-            .map(({ after }) => after);
-
-          await this.threadAccessService.recomputeThreadsAccess({
-            workspaceId,
-            threadIds: createdParticipants.map(({ threadId }) => threadId),
-            participantIds: createdParticipants.map(({ id }) => id),
-            transactionScope: {
+          for (const threadId of threadIds) {
+            await this.acquireParticipantLock({
+              scope,
               workspaceId,
-              executeRawQuery: (sql, parameters = []) =>
-                manager.query(sql, parameters),
-            },
-          });
-        }
+              workspaceMemberId,
+              threadId,
+            });
 
-        return writes;
-      },
-    );
+            await writeThread?.({ scope, threadId });
+
+            const thread = await threadRepository.findOne({
+              where: { id: threadId },
+              select: ['id', 'lastActivityAt'],
+              withDeleted: true,
+            });
+            const [write] = isDefined(thread)
+              ? await this.participantWriterService.upsertParticipantInboxState(
+                  {
+                    scope,
+                    workspaceId,
+                    threadId,
+                    workspaceMemberIds: [workspaceMemberId],
+                    buildValues: (participant) =>
+                      buildValues({ participant, thread }),
+                    updateCondition,
+                    participantObjectMetadataId,
+                    isRuleAccessEnabled,
+                  },
+                )
+              : [];
+
+            if (isDefined(write)) {
+              writes.push(write);
+            } else if (isEveryRowRequired) {
+              throwAgentChatThreadNotFound();
+            }
+          }
+
+          return writes;
+        },
+        buildSystemAuthContext(workspaceId),
+        { lite: true },
+      );
 
     await this.emitParticipantWrites({ workspaceId, writes });
 

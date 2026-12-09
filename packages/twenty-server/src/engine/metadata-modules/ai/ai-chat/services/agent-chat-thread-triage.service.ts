@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, IsNull, Not } from 'typeorm';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -31,6 +31,8 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 // Channel actions write the shared copy, and the actor's if they follow.
 // Personal actions write the actor's, and the shared one for the assignee.
@@ -44,6 +46,7 @@ export class AgentChatThreadTriageService {
     private readonly threadRecordEventService: AgentChatThreadRecordEventService,
     @InjectMessageQueue(MessageQueue.delayedJobsQueue)
     private readonly delayedJobsQueueService: MessageQueueService,
+    private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
   async updateInboxState({
@@ -83,9 +86,8 @@ export class AgentChatThreadTriageService {
 
     const channelCopyWrite = this.buildChannelCopyWrite({
       change,
-      workspaceMemberId: memberArgs.workspaceMemberId,
       threadIds: assignedChannelThreads.map(({ id }) => id),
-      isAssigneeOnly: true,
+      assigneeWorkspaceMemberId: memberArgs.workspaceMemberId,
     });
 
     const participants = await this.participantService.updateInboxState({
@@ -176,9 +178,7 @@ export class AgentChatThreadTriageService {
 
     const channelCopyWrite = this.buildChannelCopyWrite({
       change,
-      workspaceMemberId,
       threadIds: [threadId],
-      isAssigneeOnly: false,
     });
 
     if (
@@ -202,8 +202,10 @@ export class AgentChatThreadTriageService {
         writeThread: channelCopyWrite.write,
       });
     } else {
-      await this.threadRepository.query(workspaceId, (context) =>
-        channelCopyWrite.write({ ...context, threadId }),
+      await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+        (scope) => channelCopyWrite.write({ scope, threadId }),
+        buildSystemAuthContext(workspaceId),
+        { lite: true },
       );
     }
 
@@ -314,14 +316,12 @@ export class AgentChatThreadTriageService {
 
   private buildChannelCopyWrite({
     change,
-    workspaceMemberId,
     threadIds,
-    isAssigneeOnly,
+    assigneeWorkspaceMemberId,
   }: {
     change: AgentChatThreadTriageChange;
-    workspaceMemberId: string | null;
     threadIds: string[];
-    isAssigneeOnly: boolean;
+    assigneeWorkspaceMemberId?: string;
   }): {
     write: AgentChatThreadWriteStep;
     threadsAfter: Map<string, AgentChatThreadWorkspaceEntity>;
@@ -333,41 +333,44 @@ export class AgentChatThreadTriageService {
         ? change.snoozedUntil
         : null;
 
-    const write: AgentChatThreadWriteStep = async ({
-      manager,
-      table,
-      threadId,
-    }) => {
+    const write: AgentChatThreadWriteStep = async ({ scope, threadId }) => {
       if (!channelThreadIds.has(threadId)) {
         return;
       }
 
-      const [threadAfter] = await manager.query<
-        AgentChatThreadWorkspaceEntity[]
-      >(
-        `WITH filed_thread AS (
-           UPDATE ${table('agentChatThread')}
-           SET "channelArchivedAt" = $2::timestamptz,
-             "channelSnoozedUntil" = $3,
-             "updatedAt" = now()
-           WHERE id = $1 AND "channelId" IS NOT NULL
-             AND (NOT $5::boolean OR "assigneeId" = $4::uuid)
-           RETURNING *
-         )
-         SELECT * FROM filed_thread`,
-        [
-          threadId,
-          change.action === AgentChatInboxAction.MOVE_TO_INBOX
-            ? null
-            : computeInboxThreadArchivedAt({
-                snoozedUntil: channelSnoozedUntil,
-                writtenAt: new Date(),
-              }),
-          channelSnoozedUntil,
-          workspaceMemberId,
-          isAssigneeOnly,
-        ],
+      const threadRepository =
+        scope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+          'inboxThread',
+          { shouldSkipEventEmission: true },
+        );
+      const { generatedMaps: filedThreads } = await threadRepository.update(
+        {
+          id: threadId,
+          channelId: Not(IsNull()),
+          ...(isDefined(assigneeWorkspaceMemberId)
+            ? { assigneeId: assigneeWorkspaceMemberId }
+            : {}),
+        },
+        {
+          channelArchivedAt:
+            change.action === AgentChatInboxAction.MOVE_TO_INBOX
+              ? null
+              : (computeInboxThreadArchivedAt({
+                  snoozedUntil: channelSnoozedUntil,
+                  writtenAt: new Date(),
+                })?.toISOString() ?? null),
+          channelSnoozedUntil: channelSnoozedUntil?.toISOString() ?? null,
+        },
       );
+
+      if (!isNonEmptyArray(filedThreads)) {
+        return;
+      }
+
+      const threadAfter = await threadRepository.findOne({
+        where: { id: threadId },
+        withDeleted: true,
+      });
 
       if (isDefined(threadAfter)) {
         threadsAfter.set(threadId, threadAfter);

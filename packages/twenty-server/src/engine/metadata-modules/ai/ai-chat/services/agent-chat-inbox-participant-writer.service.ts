@@ -1,8 +1,8 @@
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
-import { In } from 'typeorm';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { type FindOptionsWhere, In } from 'typeorm';
 
 import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
 import { PrivateRecordSystemWriteService } from 'src/engine/permissions/private-record/services/private-record-system-write.service';
@@ -13,16 +13,14 @@ import { AgentChatThreadParticipantEventService } from 'src/engine/metadata-modu
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
 import { type AgentChatThreadParticipantRow } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-row.type';
 import { type AgentChatThreadParticipantWrite } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-write.type';
+import { type BuildAgentChatThreadParticipantValues } from 'src/engine/metadata-modules/ai/ai-chat/types/build-agent-chat-thread-participant-values.type';
 import { buildAgentChatThreadParticipantOwnerShares } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-owner-shares.util';
-import { buildNextAgentChatLastMentionedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-agent-chat-last-mentioned-at.util';
+import { buildInboxParticipantDeliveryValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-participant-delivery-values.util';
 import { buildNextAgentChatThreadParticipantUpdatedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-agent-chat-thread-participant-updated-at.util';
-import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
 export class AgentChatInboxParticipantWriterService {
@@ -30,7 +28,6 @@ export class AgentChatInboxParticipantWriterService {
     private readonly sharingService: AgentChatSharingService,
     private readonly participantEventService: AgentChatThreadParticipantEventService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
     private readonly privateRecordSystemWriteService: PrivateRecordSystemWriteService,
     private readonly threadAccessService: AgentChatThreadAccessService,
@@ -58,19 +55,11 @@ export class AgentChatInboxParticipantWriterService {
     });
 
     const { workspaceId, threadId } = access;
-
-    await this.sharingService.getParticipantObjectMetadataId(workspaceId);
-
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-        'featureFlagsMap',
-      ]);
-    const participantObjectMetadata =
-      findAgentChatFlatObjectMetadata(
-        flatObjectMetadataMaps,
-        'agentChatThreadParticipant',
-      ) ?? throwAgentChatThreadNotFound();
+    const participantObjectMetadataId =
+      await this.sharingService.getParticipantObjectMetadataId(workspaceId);
+    const isRuleAccessEnabled =
+      await this.threadAccessService.isRuleAccessEnabled(workspaceId);
+    const isMentioned = reason === AgentChatInboxDeliveryReason.MENTION;
 
     const participantWrites =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
@@ -79,9 +68,11 @@ export class AgentChatInboxParticipantWriterService {
             scope,
             workspaceId,
             threadId,
-            memberIds: participantWorkspaceMemberIds,
-            reason,
-            participantObjectMetadata,
+            workspaceMemberIds: participantWorkspaceMemberIds,
+            buildValues: (participant) =>
+              buildInboxParticipantDeliveryValues({ participant, isMentioned }),
+            participantObjectMetadataId,
+            isRuleAccessEnabled,
           }),
         buildSystemAuthContext(workspaceId),
         { lite: true },
@@ -93,6 +84,127 @@ export class AgentChatInboxParticipantWriterService {
         ...participantWrite,
       });
     }
+  }
+
+  async upsertParticipantInboxState({
+    scope,
+    workspaceId,
+    threadId,
+    workspaceMemberIds,
+    buildValues,
+    updateCondition = {},
+    participantObjectMetadataId,
+    isRuleAccessEnabled,
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    scope: WorkspaceTransactionScope;
+    workspaceMemberIds: string[];
+    buildValues: BuildAgentChatThreadParticipantValues;
+    updateCondition?: FindOptionsWhere<AgentChatThreadParticipantRow>;
+    participantObjectMetadataId: string;
+    isRuleAccessEnabled: boolean;
+  }): Promise<AgentChatThreadParticipantWrite[]> {
+    const participantRepository =
+      scope.getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
+        'inboxThreadParticipant',
+        { shouldSkipEventEmission: true },
+      );
+    const findParticipants = (
+      where: FindOptionsWhere<AgentChatThreadParticipantRow>,
+    ) =>
+      participantRepository.find({
+        select: AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES,
+        where: { ...where, threadId },
+        withDeleted: true,
+      });
+    const findThreadParticipants = () =>
+      findParticipants({ workspaceMemberId: In(workspaceMemberIds) });
+
+    let participantsBefore = await findThreadParticipants();
+    const existingParticipantWorkspaceMemberIds = new Set(
+      participantsBefore.map(({ workspaceMemberId }) => workspaceMemberId),
+    );
+    const participantsToInsert = workspaceMemberIds
+      .filter(
+        (workspaceMemberId) =>
+          !existingParticipantWorkspaceMemberIds.has(workspaceMemberId),
+      )
+      .flatMap((workspaceMemberId) => {
+        const values = buildValues(null);
+
+        return isDefined(values)
+          ? [{ ...values, threadId, workspaceMemberId }]
+          : [];
+      });
+    const insertedParticipantIds = new Set<string>();
+
+    if (isNonEmptyArray(participantsToInsert)) {
+      const { identifiers } = await participantRepository.insert(
+        participantsToInsert,
+        { onConflictDoNothing: true },
+      );
+
+      for (const { id } of identifiers) {
+        insertedParticipantIds.add(id);
+      }
+
+      participantsBefore = await findThreadParticipants();
+    }
+
+    const participantBeforeByWorkspaceMemberId = new Map(
+      participantsBefore
+        .filter(({ id }) => !insertedParticipantIds.has(id))
+        .map((participant) => [participant.workspaceMemberId, participant]),
+    );
+    const writtenParticipantIds = new Set(insertedParticipantIds);
+
+    for (const participantBefore of participantBeforeByWorkspaceMemberId.values()) {
+      const values = buildValues(participantBefore);
+
+      if (!isDefined(values)) {
+        continue;
+      }
+
+      const { generatedMaps: updatedParticipants } =
+        await participantRepository.update(
+          { ...updateCondition, id: participantBefore.id },
+          {
+            ...values,
+            updatedAt: buildNextAgentChatThreadParticipantUpdatedAt(
+              participantBefore.updatedAt,
+            ),
+          },
+        );
+
+      if (isNonEmptyArray(updatedParticipants)) {
+        writtenParticipantIds.add(participantBefore.id);
+      }
+    }
+
+    if (writtenParticipantIds.size === 0) {
+      return [];
+    }
+
+    const participantsAfter = await findParticipants({
+      id: In([...writtenParticipantIds]),
+    });
+
+    await this.grantWrittenParticipantsAccess({
+      scope,
+      workspaceId,
+      threadId,
+      insertedParticipantIds: [...insertedParticipantIds],
+      writtenParticipants: participantsAfter,
+      participantObjectMetadataId,
+      isRuleAccessEnabled,
+    });
+
+    return participantsAfter.map((participantAfter) => ({
+      before:
+        participantBeforeByWorkspaceMemberId.get(
+          participantAfter.workspaceMemberId,
+        ) ?? null,
+      after: participantAfter,
+    }));
   }
 
   private async assertCanDeliverToWorkspaceMembers({
@@ -120,134 +232,48 @@ export class AgentChatInboxParticipantWriterService {
     }
   }
 
-  private async upsertParticipantInboxState({
+  private async grantWrittenParticipantsAccess({
     scope,
     workspaceId,
     threadId,
-    memberIds: participantWorkspaceMemberIds,
-    reason,
-    participantObjectMetadata,
+    insertedParticipantIds,
+    writtenParticipants,
+    participantObjectMetadataId,
+    isRuleAccessEnabled,
   }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
     scope: WorkspaceTransactionScope;
-    memberIds: string[];
-    reason: AgentChatInboxDeliveryReason;
-    participantObjectMetadata: FlatObjectMetadata;
-  }): Promise<AgentChatThreadParticipantWrite[]> {
-    const participantRepository =
-      scope.getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
-        'inboxThreadParticipant',
-        { shouldSkipEventEmission: true },
-      );
-    const findParticipants = () =>
-      participantRepository.find({
-        select: AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES,
-        where: {
-          threadId,
-          workspaceMemberId: In(participantWorkspaceMemberIds),
-        },
-        withDeleted: true,
-      });
-
-    let participantsBefore = await findParticipants();
-    const existingParticipantWorkspaceMemberIds = new Set(
-      participantsBefore.map(({ workspaceMemberId }) => workspaceMemberId),
-    );
-    const missingParticipantWorkspaceMemberIds =
-      participantWorkspaceMemberIds.filter(
-        (workspaceMemberId) =>
-          !existingParticipantWorkspaceMemberIds.has(workspaceMemberId),
-      );
-    const insertedParticipantIds = new Set<string>();
-    const isRuleAccessEnabled =
-      await this.threadAccessService.isRuleAccessEnabled(workspaceId);
-    const shouldMarkAsMentioned =
-      reason === AgentChatInboxDeliveryReason.MENTION;
-
-    if (isNonEmptyArray(missingParticipantWorkspaceMemberIds)) {
-      const lastMentionedAt = shouldMarkAsMentioned
-        ? new Date().toISOString()
-        : null;
-      const { identifiers } = await participantRepository.insert(
-        missingParticipantWorkspaceMemberIds.map((workspaceMemberId) => ({
-          threadId,
-          workspaceMemberId,
-          lastMentionedAt,
-        })),
-        { onConflictDoNothing: true },
-      );
-
-      for (const { id } of identifiers) {
-        insertedParticipantIds.add(id);
-      }
-
-      if (isRuleAccessEnabled) {
-        await this.threadAccessService.recomputeThreadsAccess({
-          workspaceId,
-          threadIds: [threadId],
-          participantIds: identifiers.map(({ id }) => id),
-          transactionScope: scope,
-        });
-      } else {
-        // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
-        await this.privateRecordSystemWriteService.setRecordsPrivacy({
-          workspaceId,
-          objectMetadataId: participantObjectMetadata.id,
-          recordIds: identifiers.map(({ id }) => id),
-          isPrivate: true,
-          transactionScope: scope,
-        });
-      }
-
-      participantsBefore = await findParticipants();
-    }
-
-    const participantBeforeByWorkspaceMemberId = new Map(
-      participantsBefore
-        .filter(({ id }) => !insertedParticipantIds.has(id))
-        .map((participant) => [participant.workspaceMemberId, participant]),
-    );
-
-    for (const participantBefore of participantBeforeByWorkspaceMemberId.values()) {
-      await participantRepository.update(
-        { id: participantBefore.id },
-        {
-          lastReadAt: null,
-          archivedAt: null,
-          snoozedUntil: null,
-          isSubscribed: true,
-          ...(shouldMarkAsMentioned
-            ? {
-                lastMentionedAt:
-                  buildNextAgentChatLastMentionedAt(participantBefore),
-              }
-            : {}),
-          updatedAt: buildNextAgentChatThreadParticipantUpdatedAt(
-            participantBefore.updatedAt,
-          ),
-        },
-      );
-    }
-
-    const participantsAfter = await findParticipants();
-
-    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
-    if (!isRuleAccessEnabled) {
-      await this.recordShareSystemWriteService.insertRecordShares({
+    insertedParticipantIds: string[];
+    writtenParticipants: AgentChatThreadParticipantRow[];
+    participantObjectMetadataId: string;
+    isRuleAccessEnabled: boolean;
+  }): Promise<void> {
+    if (isRuleAccessEnabled) {
+      await this.threadAccessService.recomputeThreadsAccess({
         workspaceId,
-        recordShares: buildAgentChatThreadParticipantOwnerShares({
-          participants: participantsAfter,
-          objectMetadataId: participantObjectMetadata.id,
-        }),
+        threadIds: isNonEmptyArray(insertedParticipantIds) ? [threadId] : [],
+        participantIds: insertedParticipantIds,
         transactionScope: scope,
       });
+
+      return;
     }
 
-    return participantsAfter.map((participantAfter) => ({
-      before:
-        participantBeforeByWorkspaceMemberId.get(
-          participantAfter.workspaceMemberId,
-        ) ?? null,
-      after: participantAfter,
-    }));
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
+    await this.privateRecordSystemWriteService.setRecordsPrivacy({
+      workspaceId,
+      objectMetadataId: participantObjectMetadataId,
+      recordIds: insertedParticipantIds,
+      isPrivate: true,
+      transactionScope: scope,
+    });
+
+    await this.recordShareSystemWriteService.insertRecordShares({
+      workspaceId,
+      recordShares: buildAgentChatThreadParticipantOwnerShares({
+        participants: writtenParticipants,
+        objectMetadataId: participantObjectMetadataId,
+      }),
+      transactionScope: scope,
+    });
   }
 }

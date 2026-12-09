@@ -1,4 +1,5 @@
 import { type ObjectLiteral } from 'typeorm';
+import { type LegacyInboxObjectName } from 'twenty-shared/ai';
 
 import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
@@ -11,7 +12,7 @@ export type AgentHistoryTransactionScope = {
     values: ObjectLiteral | ObjectLiteral[];
   }) => Promise<void>;
   update: (args: {
-    name: AgentHistoryObjectName;
+    name: LegacyInboxObjectName;
     where: ObjectLiteral;
     values: ObjectLiteral;
   }) => Promise<number>;

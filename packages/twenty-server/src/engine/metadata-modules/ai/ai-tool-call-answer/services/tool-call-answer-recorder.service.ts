@@ -1,19 +1,25 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { PAUSING_TOOLS } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/pausing-tools.constant';
 import { findAwaitingPausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/find-awaiting-pausing-tool.util';
 import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
 import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
+import { type AgentChatThreadWriteStep } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-write-step.type';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
+import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
-import { buildEndWaitingAgentTurnQuery } from 'src/engine/metadata-modules/ai/ai-history/utils/build-end-waiting-agent-turn-query.util';
+import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
+import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
+import { buildToolCallStatusCondition } from 'src/engine/metadata-modules/ai/ai-history/utils/build-tool-call-status-condition.util';
 import { readToolCallStatus } from 'src/engine/metadata-modules/ai/ai-history/utils/read-tool-call-status.util';
 import { buildToolCallNotPendingException } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/build-tool-call-not-pending-exception.util';
+import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 @Injectable()
 export class ToolCallAnswerRecorderService {
@@ -22,6 +28,7 @@ export class ToolCallAnswerRecorderService {
     private readonly messagePartRepository: AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
     private readonly threadRecordEventService: AgentChatThreadRecordEventService,
     private readonly participantService: AgentChatThreadParticipantService,
+    private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
   async findAwaitingToolParts({
@@ -76,14 +83,8 @@ export class ToolCallAnswerRecorderService {
     toolOutput: Record<string, unknown>;
     workspaceId: string;
   }): Promise<boolean> {
-    return this.messagePartRepository.query(workspaceId, ({ manager, table }) =>
-      this.claimToolPartWith({
-        manager,
-        table,
-        partId,
-        toolOutput,
-        status: 'queued',
-      }),
+    return this.runInTransaction(workspaceId, (scope) =>
+      this.claimToolPartWith({ scope, partId, toolOutput, status: 'queued' }),
     );
   }
 
@@ -105,10 +106,9 @@ export class ToolCallAnswerRecorderService {
       threadId,
       workspaceId,
       workspaceMemberId,
-      writeResponse: async ({ manager, table }) => {
+      writeResponse: async ({ scope }) => {
         const isClaimed = await this.claimToolPartWith({
-          manager,
-          table,
+          scope,
           partId,
           toolOutput,
           status: 'pending',
@@ -141,13 +141,10 @@ export class ToolCallAnswerRecorderService {
   }): Promise<void> {
     let isPendingQuestionCleared = false;
 
-    const writeResponse = async ({
-      manager,
-      table,
-    }: Pick<AgentHistoryStorageContext, 'manager' | 'table'>) => {
-      await manager.query(
-        `UPDATE ${table('agentMessagePart')} SET "toolOutput" = $2::jsonb, "updatedAt" = now() WHERE id = $1`,
-        [partId, JSON.stringify(toolOutput)],
+    const writeResponse: AgentChatThreadWriteStep = async ({ scope }) => {
+      await this.getMessagePartRepository(scope).update(
+        { id: partId },
+        { toolOutput },
       );
 
       if (!isLastAnswer) {
@@ -155,8 +152,7 @@ export class ToolCallAnswerRecorderService {
       }
 
       isPendingQuestionCleared = await this.clearPendingQuestionWith({
-        manager,
-        table,
+        scope,
         threadId,
         messageId,
       });
@@ -170,7 +166,9 @@ export class ToolCallAnswerRecorderService {
         writeResponse,
       });
     } else {
-      await this.messagePartRepository.query(workspaceId, writeResponse);
+      await this.runInTransaction(workspaceId, (scope) =>
+        writeResponse({ scope, threadId }),
+      );
     }
 
     if (isPendingQuestionCleared) {
@@ -191,10 +189,9 @@ export class ToolCallAnswerRecorderService {
     messageId: string;
     workspaceId: string;
   }): Promise<void> {
-    const isPendingQuestionCleared = await this.messagePartRepository.query(
+    const isPendingQuestionCleared = await this.runInTransaction(
       workspaceId,
-      ({ manager, table }) =>
-        this.clearPendingQuestionWith({ manager, table, threadId, messageId }),
+      (scope) => this.clearPendingQuestionWith({ scope, threadId, messageId }),
     );
 
     if (isPendingQuestionCleared) {
@@ -206,52 +203,106 @@ export class ToolCallAnswerRecorderService {
     }
   }
 
+  private runInTransaction<TResult>(
+    workspaceId: string,
+    work: (scope: WorkspaceTransactionScope) => Promise<TResult>,
+  ): Promise<TResult> {
+    return this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+      work,
+      buildSystemAuthContext(workspaceId),
+      { lite: true },
+    );
+  }
+
+  private getMessagePartRepository(scope: WorkspaceTransactionScope) {
+    return scope.getRepositoryWithoutPermissionChecks<AgentMessagePartWorkspaceEntity>(
+      'inboxMessagePart',
+      { shouldSkipEventEmission: true },
+    );
+  }
+
   private async claimToolPartWith({
-    manager,
-    table,
+    scope,
     partId,
     toolOutput,
     status,
-  }: Pick<AgentHistoryStorageContext, 'manager' | 'table'> & {
+  }: {
+    scope: WorkspaceTransactionScope;
     partId: string;
     toolOutput: Record<string, unknown>;
     status: 'pending' | 'queued';
   }): Promise<boolean> {
-    const claimedParts = await manager.query<{ id: string }[]>(
-      `WITH claimed_part AS (UPDATE ${table('agentMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
-       WHERE id = $1 AND "toolOutput"->'result'->>'status' = $3 RETURNING id) SELECT id FROM claimed_part`,
-      [partId, JSON.stringify(toolOutput), status],
-    );
+    const messagePartRepository = this.getMessagePartRepository(scope);
+    const part = await messagePartRepository.findOne({
+      where: { id: partId },
+      select: ['id', 'toolOutput'],
+      withDeleted: true,
+    });
 
-    return claimedParts.length === 1;
-  }
-
-  private async clearPendingQuestionWith({
-    manager,
-    table,
-    threadId,
-    messageId,
-  }: Pick<AgentHistoryStorageContext, 'manager' | 'table'> & {
-    threadId: string;
-    messageId: string;
-  }): Promise<boolean> {
-    const clearedThreads = await manager.query<{ id: string }[]>(
-      `WITH cleared AS (
-         UPDATE ${table('agentChatThread')} SET "pendingQuestionMessageId" = NULL, "updatedAt" = now()
-         WHERE id = $1 AND "pendingQuestionMessageId" = $2
-         RETURNING id
-       ) SELECT id FROM cleared`,
-      [threadId, messageId],
-    );
-
-    if (clearedThreads.length === 0) {
+    if (
+      !isDefined(part) ||
+      !isPlainObject(part.toolOutput) ||
+      readToolCallStatus(part.toolOutput) !== status
+    ) {
       return false;
     }
 
-    await manager.query(buildEndWaitingAgentTurnQuery({ table }), [
-      messageId,
-      AgentTurnStatus.COMPLETED,
-    ]);
+    const { generatedMaps: claimedParts } = await messagePartRepository.update(
+      { id: partId, toolOutput: buildToolCallStatusCondition(status) },
+      { toolOutput: { ...part.toolOutput, ...toolOutput } },
+    );
+
+    return isNonEmptyArray(claimedParts);
+  }
+
+  private async clearPendingQuestionWith({
+    scope,
+    threadId,
+    messageId,
+  }: {
+    scope: WorkspaceTransactionScope;
+    threadId: string;
+    messageId: string;
+  }): Promise<boolean> {
+    const { generatedMaps: clearedThreads } = await scope
+      .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+        'inboxThread',
+        { shouldSkipEventEmission: true },
+      )
+      .update(
+        { id: threadId, pendingQuestionMessageId: messageId },
+        { pendingQuestionMessageId: null },
+      );
+
+    if (!isNonEmptyArray(clearedThreads)) {
+      return false;
+    }
+
+    const message = await scope
+      .getRepositoryWithoutPermissionChecks<AgentMessageWorkspaceEntity>(
+        'inboxMessage',
+        { shouldSkipEventEmission: true },
+      )
+      .findOne({
+        where: { id: messageId },
+        select: ['id', 'turnId'],
+        withDeleted: true,
+      });
+
+    if (isDefined(message?.turnId)) {
+      await scope
+        .getRepositoryWithoutPermissionChecks<AgentTurnWorkspaceEntity>(
+          'agentTurn',
+          { shouldSkipEventEmission: true },
+        )
+        .update(
+          { id: message.turnId, status: AgentTurnStatus.WAITING_FOR_INPUT },
+          {
+            status: AgentTurnStatus.COMPLETED,
+            endedAt: new Date().toISOString(),
+          },
+        );
+    }
 
     return true;
   }

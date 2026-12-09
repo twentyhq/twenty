@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { isString } from '@sniptt/guards';
 import { type ObjectLiteral } from 'typeorm';
-import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
+import {
+  INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
+  type LegacyInboxObjectName,
+} from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -38,7 +41,7 @@ export class AgentHistoryTransactionService {
   }): Promise<TResult> {
     return this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       (transactionScope) => {
-        const getRepository = (name: AgentHistoryObjectName) =>
+        const getRepository = (name: LegacyInboxObjectName) =>
           transactionScope.getRepositoryWithoutPermissionChecks(
             INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name],
             { shouldSkipEventEmission: true },

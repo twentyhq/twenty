@@ -368,15 +368,15 @@ describe('Chat thread participant mentions through the authenticated API', () =>
           'AgentChatThreadParticipantService',
         ).resolveMention({
           ...buildJonyThreadAccess(threadId),
-          writeResponse: async ({ manager, table }) => {
-            const [{ backendProcessId }] = await manager.query<
-              { backendProcessId: number }[]
-            >('SELECT pg_backend_pid() AS "backendProcessId"');
+          writeResponse: async ({ scope }) => {
+            const [{ backendProcessId }] = await scope.executeRawQuery(
+              'SELECT pg_backend_pid() AS "backendProcessId"',
+            );
 
             writeEvents.emit('started', backendProcessId);
             await writeResumed;
-            await manager.query(
-              `SELECT id FROM ${table('agentChatThread')} WHERE id = $1 FOR UPDATE`,
+            await scope.executeRawQuery(
+              `SELECT id FROM ${SCHEMA}."inboxThread" WHERE id = $1 FOR UPDATE`,
               [threadId],
             );
           },
