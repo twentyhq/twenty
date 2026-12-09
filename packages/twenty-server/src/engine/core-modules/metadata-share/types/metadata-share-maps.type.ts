@@ -3,7 +3,9 @@ type RoleId = string;
 type MetadataName = string;
 type MetadataId = string;
 
-type MetadataIdsByMetadataName = Partial<Record<MetadataName, MetadataId[]>>;
+export type MetadataIdsByMetadataName = Partial<
+  Record<MetadataName, MetadataId[]>
+>;
 
 export type MetadataShareMaps = {
   metadataIdsByUserWorkspaceIdAndMetadataName: Partial<
