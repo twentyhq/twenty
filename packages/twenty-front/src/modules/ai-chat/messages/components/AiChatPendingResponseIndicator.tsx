@@ -55,7 +55,7 @@ export const AiChatPendingResponseIndicator = () => {
     : 'authorHeader';
 
   return (
-    <StyledPendingResponseWrapper>
+    <StyledPendingResponseWrapper role="status">
       <AiChatThinkingPlaceholder
         variant={isAiChatInboxEnabled ? inboxPlaceholderVariant : 'loader'}
       />

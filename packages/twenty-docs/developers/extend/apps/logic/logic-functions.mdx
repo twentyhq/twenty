@@ -1004,7 +1004,7 @@ workflowActionTriggerSettings: {
 },
 ```
 
-The options function returns an array of `{ value, label }` objects, or of plain strings when the value is its own label. It receives the step's current inputs as its payload and runs again when they change, so the options of one input can depend on another; an input mapped to a previous step arrives as its `{{variable}}` text, not as a value. It [acts as the person](#whose-access-a-call-uses) who opened the step. Put the property on the `items` of an `array` input to get a multi-select. The function must belong to the same app as the workflow action; it needs no trigger of its own, and anyone who can edit workflows can run it.
+The options function returns an array of `{ value, label }` objects, or of plain strings when the value is its own label. An option can also carry a `logoUrl`, an `http(s)` image URL shown next to its label in a single select. Mark one option with `isDefault: true` to have a single select pick it when the step opens with that input empty; a value already set, or emptied by hand while the step is open, is left alone. It receives the step's current inputs as its payload and runs again when they change, so the options of one input can depend on another; an input mapped to a previous step arrives as its `{{variable}}` text, not as a value. It [acts as the person](#whose-access-a-call-uses) who opened the step. Put the property on the `items` of an `array` input to get a multi-select. The function must belong to the same app as the workflow action; it needs no trigger of its own, and anyone who can edit workflows can run it.
 
 <Note>
   **Write a good `description`.** AI agents rely on the function's `description`

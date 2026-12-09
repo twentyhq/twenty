@@ -24,6 +24,7 @@ export interface AccessGroupPropagationProgress {
 export interface Agent {
     applicationId?: Scalars['UUID']
     avatarColor?: Scalars['String']
+    avatarFace?: Scalars['String']
     avatarShape?: Scalars['String']
     createdAt: Scalars['DateTime']
     description?: Scalars['String']
@@ -388,6 +389,7 @@ export interface AppConnection {
     externalAccountId?: Scalars['String']
     handle: Scalars['String']
     id: Scalars['ID']
+    logoUrl?: Scalars['String']
     name: Scalars['String']
     providerName: Scalars['String']
     providerType: Scalars['String']
@@ -2557,7 +2559,8 @@ export type MetadataEventAction = 'CREATED' | 'DELETED' | 'UPDATED'
 export interface MetadataShareDTO {
     createdAt: Scalars['DateTime']
     id: Scalars['UUID']
-    sharedWithUserWorkspaceId: Scalars['UUID']
+    sharedWithRoleId?: Scalars['UUID']
+    sharedWithUserWorkspaceId?: Scalars['UUID']
     __typename: 'MetadataShareDTO'
 }
 
@@ -4890,6 +4893,7 @@ export interface AddQuerySubscriptionInput {eventStreamId: Scalars['String'],ope
 export interface AgentGenqlSelection{
     applicationId?: boolean | number
     avatarColor?: boolean | number
+    avatarFace?: boolean | number
     avatarShape?: boolean | number
     createdAt?: boolean | number
     description?: boolean | number
@@ -5272,6 +5276,7 @@ export interface AppConnectionGenqlSelection{
     externalAccountId?: boolean | number
     handle?: boolean | number
     id?: boolean | number
+    logoUrl?: boolean | number
     name?: boolean | number
     providerName?: boolean | number
     providerType?: boolean | number
@@ -6446,7 +6451,7 @@ export interface ConnectionParametersInput {connectionSecurity?: (EmailConnectio
 
 export interface CreateAgentChatChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name: Scalars['String'],roleIds: Scalars['UUID'][]}
 
-export interface CreateAgentInput {avatarColor?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isPrivate?: (Scalars['Boolean'] | null),label: Scalars['String'],modelConfiguration?: (Scalars['JSON'] | null),modelId: Scalars['String'],name?: (Scalars['String'] | null),prompt: Scalars['String'],responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
+export interface CreateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isPrivate?: (Scalars['Boolean'] | null),label: Scalars['String'],modelConfiguration?: (Scalars['JSON'] | null),modelId: Scalars['String'],name?: (Scalars['String'] | null),prompt: Scalars['String'],responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
 
 export interface CreateApiKeyInput {expiresAt: Scalars['String'],name: Scalars['String'],revokedAt?: (Scalars['String'] | null),roleId: Scalars['UUID']}
 
@@ -7746,6 +7751,7 @@ export interface MetadataEventGenqlSelection{
 export interface MetadataShareDTOGenqlSelection{
     createdAt?: boolean | number
     id?: boolean | number
+    sharedWithRoleId?: boolean | number
     sharedWithUserWorkspaceId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -7987,7 +7993,7 @@ export interface MutationGenqlSelection{
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
-    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithUserWorkspaceId: Scalars['UUID']} })
+    removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithRoleId?: (Scalars['UUID'] | null), sharedWithUserWorkspaceId?: (Scalars['UUID'] | null)} })
     removeQueryFromEventStream?: { __args: {input: RemoveQueryFromEventStreamInput} }
     removeRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     removeRoleFromAgent?: { __args: {agentId: Scalars['UUID']} }
@@ -8029,7 +8035,7 @@ export interface MutationGenqlSelection{
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
     setInboxAttentionPreferences?: (UserWorkspaceGenqlSelection & { __args: {input: SetInboxAttentionPreferencesInput} })
-    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithUserWorkspaceId: Scalars['UUID']} })
+    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithRoleId?: (Scalars['UUID'] | null), sharedWithUserWorkspaceId?: (Scalars['UUID'] | null)} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     setResourceCreditSubscriptionPrice?: (BillingUpdateGenqlSelection & { __args: {priceId: Scalars['String']} })
@@ -9567,7 +9573,7 @@ export interface UnsubscribeTopicGenqlSelection{
 
 export interface UpdateAgentChatChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),roleIds?: (Scalars['UUID'][] | null)}
 
-export interface UpdateAgentInput {avatarColor?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isPrivate?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),modelConfiguration?: (Scalars['JSON'] | null),modelId?: (Scalars['String'] | null),name?: (Scalars['String'] | null),prompt?: (Scalars['String'] | null),responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
+export interface UpdateAgentInput {avatarColor?: (Scalars['String'] | null),avatarFace?: (Scalars['String'] | null),avatarShape?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),isPrivate?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),modelConfiguration?: (Scalars['JSON'] | null),modelId?: (Scalars['String'] | null),name?: (Scalars['String'] | null),prompt?: (Scalars['String'] | null),responseFormat?: (Scalars['JSON'] | null),roleId?: (Scalars['UUID'] | null),triggers?: (Scalars['JSON'][] | null)}
 
 export interface UpdateApiKeyInput {expiresAt?: (Scalars['String'] | null),id: Scalars['UUID'],name?: (Scalars['String'] | null),revokedAt?: (Scalars['String'] | null)}
 

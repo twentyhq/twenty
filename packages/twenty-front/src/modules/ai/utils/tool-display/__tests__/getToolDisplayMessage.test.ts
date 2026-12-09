@@ -455,7 +455,7 @@ describe('getToolDisplayMessage', () => {
   });
 
   describe('react_to_message', () => {
-    it('should name the emoji Ada reacts with', () => {
+    it('should name the emoji Marcel reacts with', () => {
       expect(
         getToolDisplayMessage({
           input: { emoji: '👍' },

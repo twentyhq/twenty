@@ -2,6 +2,7 @@ import { DEFAULT_WIDGET_SIZE } from 'twenty-shared/constants';
 
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
+import { convertPageLayoutFiltersToUpdateInput } from '@/page-layout/utils/convertPageLayoutFiltersToUpdateInput';
 import { getWidgetGridPosition } from '@/page-layout/utils/getWidgetGridPosition';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -49,9 +50,21 @@ const buildWidgetPosition = (
   }
 };
 
-export const convertPageLayoutDraftToUpdateInput = (
-  pageLayoutDraft: DraftPageLayout,
-): UpdatePageLayoutWithTabsInput => {
+export const convertPageLayoutDraftToUpdateInput = ({
+  pageLayoutDraft,
+  isDashboardFiltersEnabled = false,
+}: {
+  pageLayoutDraft: Pick<
+    DraftPageLayout,
+    | 'name'
+    | 'type'
+    | 'objectMetadataId'
+    | 'isFirstTabPinned'
+    | 'tabs'
+    | 'filters'
+  >;
+  isDashboardFiltersEnabled?: boolean;
+}): UpdatePageLayoutWithTabsInput => {
   return {
     name: pageLayoutDraft.name,
     type: pageLayoutDraft.type,
@@ -87,5 +100,13 @@ export const convertPageLayoutDraftToUpdateInput = (
           })),
         };
       }),
+    ...(isDashboardFiltersEnabled && isDefined(pageLayoutDraft.filters)
+      ? {
+          filters: convertPageLayoutFiltersToUpdateInput({
+            filters: pageLayoutDraft.filters,
+            tabs: pageLayoutDraft.tabs,
+          }),
+        }
+      : {}),
   };
 };

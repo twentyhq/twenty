@@ -14,6 +14,7 @@ export type PieChartProps = Omit<
   centerLabel?: string;
   showLegend?: boolean;
   showValueLabels?: boolean;
+  showCategoryLabels?: boolean;
   isLegendInteractive?: boolean;
   isAnimated?: boolean;
   formatValue?: ChartValueFormatter;

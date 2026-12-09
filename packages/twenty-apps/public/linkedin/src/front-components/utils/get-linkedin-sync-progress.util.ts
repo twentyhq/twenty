@@ -8,11 +8,14 @@ export const getLinkedinSyncProgress = (
   const { processedConversationCount, totalConversationCount } = historyImport;
 
   if (!isDefined(totalConversationCount) || totalConversationCount <= 0) {
-    return 0;
+    return 1;
   }
 
   return Math.min(
     99,
-    Math.floor((processedConversationCount / totalConversationCount) * 100),
+    Math.max(
+      1,
+      Math.floor((processedConversationCount / totalConversationCount) * 100),
+    ),
   );
 };
