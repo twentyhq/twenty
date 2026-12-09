@@ -5,10 +5,10 @@ import { type Path } from 'react-router-dom';
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
+import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
 import { SPLIT_VIEW_LIST_PANE_WIDTH } from '@/pane-page/constants/SplitViewListPaneWidth';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
-import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 
 const StyledPane = styled.div`
   display: flex;
@@ -59,7 +59,7 @@ export const Pane = ({
         <PaneNavigatorProvider panePosition={panePosition}>
           <WorkspaceRoutes
             location={location}
-            fallback={<WorkspaceRouteUnavailable />}
+            fallback={<PanePageUnavailable />}
           />
         </PaneNavigatorProvider>
       </ContextStoreComponentInstanceContext.Provider>

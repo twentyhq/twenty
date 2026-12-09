@@ -6,7 +6,7 @@ import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 
-export const RecordShowPageUnavailable = () => {
+export const PanePageUnavailable = () => {
   const pane = useContext(PaneContext);
 
   if (pane?.panePosition !== 'second') {

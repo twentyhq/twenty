@@ -21,7 +21,7 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
 import { RecordShowPageTitle } from '@/object-record/record-show/components/RecordShowPageTitle';
-import { RecordShowPageUnavailable } from '@/object-record/record-show/components/RecordShowPageUnavailable';
+import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
 
 type RecordShowPageShellProps = {
   objectNameSingular: string;
@@ -72,7 +72,7 @@ export const RecordShowPageShell = ({
     return (
       <>
         {resourceEffect}
-        <RecordShowPageUnavailable />
+        <PanePageUnavailable />
       </>
     );
   }

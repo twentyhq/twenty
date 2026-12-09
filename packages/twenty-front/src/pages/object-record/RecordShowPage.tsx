@@ -9,7 +9,7 @@ import {
   type RecordShowPageParameters,
   RecordShowPageContent,
 } from '@/object-record/record-show/components/RecordShowPageContent';
-import { RecordShowPageUnavailable } from '@/object-record/record-show/components/RecordShowPageUnavailable';
+import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -33,7 +33,7 @@ export const RecordShowPage = () => {
     !isRouteObjectMetadataAvailable &&
     (isInSidePanel || (isDefined(pane) && isSplitViewOpen))
   ) {
-    return <RecordShowPageUnavailable />;
+    return <PanePageUnavailable />;
   }
 
   const CoreObjectShowPage = findCoreObjectShowPage(
