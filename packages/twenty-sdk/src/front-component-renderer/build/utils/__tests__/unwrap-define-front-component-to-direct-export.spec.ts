@@ -230,7 +230,12 @@ export const createSummarizeRecordEffect = () => () => null;
       'aria-label': 'Requests',
     };
 
-    globalScope[FRONT_COMPONENT_CONTEXT_KEY] = { toolCallRequestPager };
+    globalScope[FRONT_COMPONENT_CONTEXT_KEY] = {
+      toolCallRequestPager: {
+        ...toolCallRequestPager,
+        fieldOfALaterHost: 'ignored',
+      },
+    };
     frontComponentHostCommunicationApi.changeToolCallRequestIndex =
       changeToolCallRequestIndex;
 
@@ -259,6 +264,7 @@ export const createSummarizeRecordEffect = () => () => null;
         onIndexChange: expect.any(Function),
       },
     ]);
+    expect(providedPagers[0]).not.toHaveProperty('fieldOfALaterHost');
 
     providedPagers[0].onIndexChange(2);
 
