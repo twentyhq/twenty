@@ -154,7 +154,8 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
         metadataName: 'workflowVersion',
         universalFlatEntity: {
           universalIdentifier: 'workflow-version-1',
-          coreWorkflowUniversalIdentifier: PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
+          coreWorkflowUniversalIdentifier:
+            PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
         },
         allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
         authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),

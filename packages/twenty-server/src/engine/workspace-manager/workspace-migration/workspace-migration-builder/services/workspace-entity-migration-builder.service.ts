@@ -585,15 +585,18 @@ export abstract class WorkspaceEntityMigrationBuilderService<
     buildOptions: WorkspaceMigrationValidationBuildOptions;
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: AllUniversalFlatEntityMaps;
   }): FailedFlatEntityValidateAndBuild<T>['errors'][number] | undefined {
-    // Side-effect writes act for the engine, not the caller, so only requested entities are checked
-    const isRequestedByCaller =
-      buildOptions.universalIdentifiersRequestedByCallerByMetadataName?.[
-        this.metadataName
-      ]?.has(universalIdentifier) ?? false;
+    // Engine cascades reach rows on views the caller cannot see, such as sorts on a deleted field
+    const isCascadeDeletion =
+      type === 'delete' &&
+      isDefined(
+        buildOptions.cascadeDeletionParentByUniversalIdentifier?.[
+          universalIdentifier
+        ],
+      );
 
     if (
       buildOptions.isSystemBuild ||
-      !isRequestedByCaller ||
+      isCascadeDeletion ||
       universalFlatEntities.every((universalFlatEntity) =>
         isUniversalFlatEntityVisibleToCaller({
           metadataName: this.metadataName,

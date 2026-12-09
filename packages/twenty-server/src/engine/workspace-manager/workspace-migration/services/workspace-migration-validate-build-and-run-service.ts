@@ -18,7 +18,6 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { getFlatEntityMapsExceptionContext } from 'src/engine/metadata-modules/flat-entity/utils/get-flat-entity-maps-exception-context.util';
-import { getUniversalIdentifiersByMetadataNameFromOperationRecord } from 'src/engine/metadata-modules/flat-entity/utils/get-universal-identifiers-by-metadata-name-from-operation-record.util';
 import { transpileFlatEntityOperationArrayToRecord } from 'src/engine/metadata-modules/flat-entity/utils/transpile-flat-entity-operation-array-to-record.util';
 import { MetadataSideEffectEngineService } from 'src/engine/metadata-modules/metadata-side-effect/services/metadata-side-effect-engine.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -85,9 +84,7 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   providedIdByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
-  universalIdentifiersRequestedByCallerByMetadataName: Partial<
-    Record<AllMetadataName, ReadonlySet<string>>
-  >;
+  cascadeDeletionParentByUniversalIdentifier: Record<string, string>;
   dryRun?: boolean;
   shouldDeferActions?: boolean;
   workspaceCustomApplicationUniversalIdentifier: string;
@@ -399,11 +396,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         },
       );
 
-    const universalIdentifiersRequestedByCallerByMetadataName =
-      getUniversalIdentifiersByMetadataNameFromOperationRecord(
-        allFlatEntityOperationRecordByMetadataName,
-      );
-
     const {
       workspaceCustomFlatApplication: {
         universalIdentifier: workspaceCustomApplicationUniversalIdentifier,
@@ -455,7 +447,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         providedIdByUniversalIdentifierByMetadataName:
           idByUniversalIdentifierByMetadataName,
         authContext,
-        universalIdentifiersRequestedByCallerByMetadataName,
+        cascadeDeletionParentByUniversalIdentifier,
         dryRun,
         shouldDeferActions,
         flatApplicationMaps,
@@ -481,7 +473,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     excludedViewReferenceUniversalIdentifiers,
     providedIdByUniversalIdentifierByMetadataName,
     authContext,
-    universalIdentifiersRequestedByCallerByMetadataName,
+    cascadeDeletionParentByUniversalIdentifier,
     dryRun,
     shouldDeferActions,
     flatApplicationMaps,
@@ -536,7 +528,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         isMarketplaceApplication,
         excludedViewReferenceUniversalIdentifiers,
         authContext,
-        universalIdentifiersRequestedByCallerByMetadataName,
+        cascadeDeletionParentByUniversalIdentifier,
       },
       fromToAllFlatEntityMaps,
       workspaceId,
