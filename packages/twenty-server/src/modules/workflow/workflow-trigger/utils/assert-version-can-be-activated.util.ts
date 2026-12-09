@@ -18,6 +18,7 @@ import {
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { assertWaitForEventStepIsValid } from 'src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util';
 import { assertFormStepIsValid } from 'src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util';
+import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 
 type ActivatableWorkflowVersion = Pick<
   WorkflowVersionEntity,
@@ -85,6 +86,10 @@ function assertVersionIsValid(workflowVersion: ActivatableWorkflowVersion) {
     workflowVersion.trigger.type,
     workflowVersion.trigger.settings,
   );
+
+  if (workflowVersion.trigger.type === WorkflowTriggerType.CRON) {
+    computeCronPatternFromSchedule(workflowVersion.trigger);
+  }
 
   workflowVersion.steps.forEach((step) => {
     assertStepIsValid(step);
