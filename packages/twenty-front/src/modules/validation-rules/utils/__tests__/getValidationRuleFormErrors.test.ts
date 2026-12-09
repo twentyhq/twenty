@@ -1,6 +1,6 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { isValidationRuleFormSubmittable } from '@/validation-rules/utils/isValidationRuleFormSubmittable';
+import { getValidationRuleFormErrors } from '@/validation-rules/utils/getValidationRuleFormErrors';
 
 const FIELDS = [
   {
@@ -19,37 +19,37 @@ const VALID_VALUES = {
   errorFieldMetadataId: null,
 };
 
-describe('isValidationRuleFormSubmittable', () => {
+describe('getValidationRuleFormErrors', () => {
   it('should accept a compiling expression with a name and a message', () => {
     expect(
-      isValidationRuleFormSubmittable({ values: VALID_VALUES, fields: FIELDS }),
-    ).toBe(true);
+      getValidationRuleFormErrors({ values: VALID_VALUES, fields: FIELDS }),
+    ).toEqual([]);
   });
 
   it('should refuse a blank name', () => {
     expect(
-      isValidationRuleFormSubmittable({
+      getValidationRuleFormErrors({
         values: { ...VALID_VALUES, name: '  ' },
         fields: FIELDS,
-      }),
-    ).toBe(false);
+      }).map(({ field }) => field),
+    ).toEqual(['name']);
   });
 
   it('should refuse a blank message', () => {
     expect(
-      isValidationRuleFormSubmittable({
+      getValidationRuleFormErrors({
         values: { ...VALID_VALUES, message: '  ' },
         fields: FIELDS,
-      }),
-    ).toBe(false);
+      }).map(({ field }) => field),
+    ).toEqual(['message']);
   });
 
   it('should refuse an expression that does not compile', () => {
     expect(
-      isValidationRuleFormSubmittable({
+      getValidationRuleFormErrors({
         values: { ...VALID_VALUES, expression: 'stag != "WON"' },
         fields: FIELDS,
-      }),
-    ).toBe(false);
+      }).map(({ field }) => field),
+    ).toEqual(['expression']);
   });
 });
