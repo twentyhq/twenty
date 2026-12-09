@@ -1028,6 +1028,46 @@ handler: async () => {
 
 Rândul închide panoul lateral și deschide `target`, o cale din Twenty care începe cu `/`; orice altă țintă este ignorată. `APPLICATION_ID` este setat la fiecare rulare, astfel încât funcția să poată indica pagina propriei aplicații din **Setări → Preferințe aplicații**. `icon` acceptă un nume de pictogramă, precum propriul `icon` al acțiunii, și este implicit `IconPlus`. Rândul este afișat și cu o listă `options` goală, astfel un membru care încă nu are nimic de selectat găsește unde să se conecteze. Acest lucru necesită Twenty 2.72 sau o versiune ulterioară: un server mai vechi citește doar o matrice, așa că declarați `"twenty": ">=2.72.0"` în `engines` ale unei aplicații care returnează obiectul.
 
+##### Utilizarea fișierelor ca intrare
+
+O intrare de tip `files` redă același câmp **Încărcați fișierul** ca acțiunea **Trimiteți e-mail**: utilizatorii încarcă fișiere în pas sau mapează fișiere dintr-un pas anterior, cum ar fi câmpul de fișiere al unei înregistrări.
+
+```ts
+workflowActionTriggerSettings: {
+  label: 'Send message',
+  inputSchema: [
+    {
+      type: 'object',
+      properties: {
+        message: { type: 'string', label: 'Message', multiline: true },
+        attachments: { type: 'files', label: 'Attachments' },
+      },
+    },
+  ],
+},
+```
+
+Când pasul rulează, handlerul primește fiecare fișier ca `SendAppMessageAttachment` (`filename`, `contentType`, `size` și `downloadUrl`), aceeași structură pe care o primește o aplicație pentru atașamentele unui mesaj pe care îl trimite. `downloadUrl` este un link semnat pentru descărcarea conținutului fișierului, fără a fi necesară altă autentificare. Pasul eșuează atunci când un fișier nu mai există. Fila **Test** a pasului transmite fișierele în același mod.
+
+```ts
+import { type SendAppMessageAttachment } from 'twenty-sdk/logic-function';
+
+const handler = async ({
+  attachments,
+}: {
+  attachments: SendAppMessageAttachment[];
+}) => {
+  for (const attachment of attachments) {
+    const content = await fetch(attachment.downloadUrl).then((response) =>
+      response.arrayBuffer(),
+    );
+    // upload `content` to the external service
+  }
+};
+```
+
+Aceasta necesită Twenty 2.72 sau o versiune ulterioară: un server mai vechi transmite referințele brute la fișiere fără `downloadUrl`, deci declară `"twenty": ">=2.72.0"` în `engines` al unei aplicații care utilizează o intrare `files`.
+
 <Note>
   **Scrieți o `description` bună.** Agenții AI se bazează pe câmpul `description`
   al funcției pentru a decide când să folosească instrumentul. Fiți specifici cu privire la ce face instrumentul și
