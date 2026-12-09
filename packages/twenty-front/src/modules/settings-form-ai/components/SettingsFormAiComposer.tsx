@@ -8,7 +8,8 @@ import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvata
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { SettingsFormAiSendButton } from '@/settings-form-ai/components/SettingsFormAiSendButton';
 
-const EXPAND_TRANSITION = `calc(${themeCssVariables.animation.duration.normal} * 1s) cubic-bezier(0.2, 0.8, 0.2, 1)`;
+const EXPAND_TRANSITION = `calc(${themeCssVariables.animation.duration.normal} * 1s) cubic-bezier(0.2, 0, 0, 1)`;
+const FADE_TRANSITION = `calc(${themeCssVariables.animation.duration.fast} * 1s) ease-out`;
 
 const COLLAPSED_HEIGHT = `calc(${themeCssVariables.spacing[10]} - 2px)`;
 const EXPANDED_HEIGHT = themeCssVariables.spacing[20];
@@ -19,9 +20,12 @@ const StyledComposer = styled.div<{ isExpanded: boolean; isFolded: boolean }>`
   flex-shrink: 0;
   height: ${({ isExpanded, isFolded }) =>
     isFolded ? '0' : isExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT};
+  opacity: ${({ isFolded }) => (isFolded ? 0 : 1)};
   overflow: hidden;
   position: relative;
-  transition: height ${EXPAND_TRANSITION};
+  transition:
+    height ${EXPAND_TRANSITION},
+    opacity ${FADE_TRANSITION};
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -131,6 +135,10 @@ export const SettingsFormAiComposer = ({
   const hasText = isNonEmptyString(text.trim());
 
   const getPlaceholder = () => {
+    if (isFolded) {
+      return '';
+    }
+
     if (!isExpanded) {
       return t`Ask ${displayName} to fill this form...`;
     }

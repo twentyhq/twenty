@@ -47,7 +47,7 @@ const StyledCard = styled.div<{ isExpanded: boolean }>`
   overflow: hidden;
   pointer-events: auto;
   transition: width calc(${themeCssVariables.animation.duration.normal} * 1s)
-    cubic-bezier(0.2, 0.8, 0.2, 1);
+    cubic-bezier(0.2, 0, 0, 1);
   width: ${({ isExpanded }) =>
     isExpanded
       ? SETTINGS_FORM_AI_EXPANDED_WIDTH
@@ -164,7 +164,15 @@ export const SettingsFormAiPanel = ({
                         key={reply.runId}
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
+                        exit={{
+                          opacity: 0,
+                          height: 0,
+                          transition: {
+                            opacity: {
+                              duration: theme.animation.duration.fast,
+                            },
+                          },
+                        }}
                       >
                         <SettingsFormAiReply reply={reply} />
                       </StyledReveal>
