@@ -1,4 +1,5 @@
 import { isArray, isNonEmptyString, isNumber, isObject } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 
@@ -7,7 +8,13 @@ type JsonRecord = Record<string, unknown>;
 const isJsonRecord = (value: unknown): value is JsonRecord =>
   isObject(value) && !isArray(value);
 
-const readString = (data: JsonRecord, key: string): string | null => {
+const readString = ({
+  data,
+  key,
+}: {
+  data: JsonRecord;
+  key: string;
+}): string | null => {
   const value = data[key];
 
   return isNonEmptyString(value) ? value : null;
@@ -34,9 +41,9 @@ export const parseAlloWebhookEvent = (
     return null;
   }
 
-  const topic = readString(envelope, 'topic');
+  const topic = readString({ data: envelope, key: 'topic' });
 
-  if (topic === null) {
+  if (!isDefined(topic)) {
     return null;
   }
 
@@ -50,9 +57,9 @@ export const parseAlloWebhookEvent = (
     return null;
   }
 
-  const id = readString(data, 'id');
+  const id = readString({ data, key: 'id' });
 
-  if (id === null) {
+  if (!isDefined(id)) {
     return null;
   }
 
@@ -60,17 +67,17 @@ export const parseAlloWebhookEvent = (
     topic,
     call: {
       id,
-      startDate: readString(data, 'start_date'),
-      type: readString(data, 'type'),
-      result: readString(data, 'result'),
-      fromNumber: readString(data, 'from_number'),
-      fromName: readString(data, 'from_name'),
-      toNumber: readString(data, 'to'),
-      toName: readString(data, 'to_name'),
+      startDate: readString({ data, key: 'start_date' }),
+      type: readString({ data, key: 'type' }),
+      result: readString({ data, key: 'result' }),
+      fromNumber: readString({ data, key: 'from_number' }),
+      fromName: readString({ data, key: 'from_name' }),
+      toNumber: readString({ data, key: 'to' }),
+      toName: readString({ data, key: 'to_name' }),
       lengthInMinutes: isNumber(data.length_in_minutes)
         ? data.length_in_minutes
         : null,
-      userEmail: readString(data, 'user_email'),
+      userEmail: readString({ data, key: 'user_email' }),
     },
   };
 };

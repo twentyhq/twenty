@@ -1,24 +1,38 @@
+import { isDefined } from 'twenty-sdk/utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import { findPersonIdsByPhone } from 'src/logic-functions/utils/find-person-ids-by-phone.util';
 
-const buildCoreApiClient = (people: object[]) => ({
-  query: vi.fn().mockResolvedValue({
-    people: { edges: people.map((node) => ({ node })) },
-  }),
+const buildPeoplePage = ({
+  people,
+  endCursor,
+}: {
+  people: object[];
+  endCursor?: string;
+}) => ({
+  people: {
+    edges: people.map((node) => ({ node })),
+    pageInfo: { hasNextPage: isDefined(endCursor), endCursor },
+  },
 });
+
+const buildCoreApiClient = (people: object[]) => ({
+  query: vi.fn().mockResolvedValue(buildPeoplePage({ people })),
+});
+
+const JANE = {
+  id: 'jane',
+  phones: {
+    primaryPhoneCallingCode: '+33',
+    primaryPhoneNumber: '612345678',
+    additionalPhones: [],
+  },
+};
 
 describe('findPersonIdsByPhone', () => {
   it('should match a person whose calling code and number add up to the phone number', async () => {
     const coreApiClient = buildCoreApiClient([
-      {
-        id: 'jane',
-        phones: {
-          primaryPhoneCallingCode: '+33',
-          primaryPhoneNumber: '612345678',
-          additionalPhones: [],
-        },
-      },
+      JANE,
       {
         id: 'same-digits-other-country',
         phones: {
@@ -49,6 +63,27 @@ describe('findPersonIdsByPhone', () => {
     await expect(
       findPersonIdsByPhone({ coreApiClient, phoneNumber: '+33612345678' }),
     ).resolves.toEqual(['john']);
+  });
+
+  it('should follow the cursor to matches past the first page', async () => {
+    const coreApiClient = {
+      query: vi
+        .fn()
+        .mockResolvedValueOnce(
+          buildPeoplePage({ people: [], endCursor: 'cursor-1' }),
+        )
+        .mockResolvedValueOnce(buildPeoplePage({ people: [JANE] })),
+    };
+
+    await expect(
+      findPersonIdsByPhone({ coreApiClient, phoneNumber: '+33612345678' }),
+    ).resolves.toEqual(['jane']);
+    expect(coreApiClient.query).toHaveBeenCalledTimes(2);
+    expect(coreApiClient.query).toHaveBeenLastCalledWith({
+      people: expect.objectContaining({
+        __args: expect.objectContaining({ after: 'cursor-1' }),
+      }),
+    });
   });
 
   it('should not query people for an empty number', async () => {

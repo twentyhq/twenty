@@ -4,17 +4,13 @@ import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { type CallParticipantRecord } from 'src/logic-functions/types/call-participant-record.type';
 import { type CallUpsertOutcome } from 'src/logic-functions/types/call-upsert-outcome.type';
-import {
-  buildAlloCallSyncFields,
-  getAlloCallDirection,
-  getAlloCallExternalParty,
-} from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
-import {
-  computeAlloCallId,
-  computeAlloCallParticipantId,
-} from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
+import { computeAlloCallId } from 'src/logic-functions/utils/compute-allo-call-id.util';
+import { computeAlloCallParticipantId } from 'src/logic-functions/utils/compute-allo-call-participant-id.util';
 import { findPersonIdsByPhone } from 'src/logic-functions/utils/find-person-ids-by-phone.util';
 import { findWorkspaceMemberIdByEmail } from 'src/logic-functions/utils/find-workspace-member-id-by-email.util';
+import { getAlloCallDirection } from 'src/logic-functions/utils/get-allo-call-direction.util';
+import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
 import { normalizePhoneHandle } from 'src/logic-functions/utils/normalize-phone-handle.util';
 import { syncCallParticipantsOrThrow } from 'src/logic-functions/utils/sync-call-participants-or-throw.util';
 import { syncCallTargetsOrThrow } from 'src/logic-functions/utils/sync-call-targets-or-throw.util';
@@ -33,7 +29,7 @@ export const syncAlloCallOrThrow = async ({
 }: {
   coreApiClient: Pick<CoreApiClient, 'query' | 'mutation'>;
   call: AlloCallCompletedEvent;
-  applicationId: string | null;
+  applicationId: string;
 }): Promise<AlloCallSyncResult> => {
   const callId = computeAlloCallId(call.id);
 

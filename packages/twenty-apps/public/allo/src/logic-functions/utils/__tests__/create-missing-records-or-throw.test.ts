@@ -1,3 +1,4 @@
+import { isDefined } from 'twenty-sdk/utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createMissingRecordsOrThrow } from 'src/logic-functions/utils/create-missing-records-or-throw.util';
@@ -5,7 +6,7 @@ import { createMissingRecordsOrThrow } from 'src/logic-functions/utils/create-mi
 const RECORDS = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 
 const isDeletedFilter = (filter: { deletedAt?: unknown }) =>
-  filter.deletedAt !== undefined;
+  isDefined(filter.deletedAt);
 
 const buildFindIds = ({
   activeIds,

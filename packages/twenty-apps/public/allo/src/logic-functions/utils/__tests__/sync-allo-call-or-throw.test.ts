@@ -1,12 +1,15 @@
+import { isDefined } from 'twenty-sdk/utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
-import {
-  computeAlloCallId,
-  computeAlloCallParticipantId,
-  computeAlloCallTargetId,
-} from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { computeAlloCallId } from 'src/logic-functions/utils/compute-allo-call-id.util';
+import { computeAlloCallParticipantId } from 'src/logic-functions/utils/compute-allo-call-participant-id.util';
+import { computeAlloCallTargetId } from 'src/logic-functions/utils/compute-allo-call-target-id.util';
 import { syncAlloCallOrThrow } from 'src/logic-functions/utils/sync-allo-call-or-throw.util';
+
+type QueryRequest = Partial<
+  Record<string, { __args: { filter: Record<string, unknown> } }>
+>;
 
 const OUTBOUND_CALL: AlloCallCompletedEvent = {
   id: 'cll_1',
@@ -34,47 +37,54 @@ const JANE = {
 
 const buildCoreApiClient = ({
   isCallDeleted = false,
-}: { isCallDeleted?: boolean } = {}) => ({
-  query: vi.fn().mockImplementation(async (request: object) => {
-    const [key] = Object.keys(request);
+  deletedTargetPersonIds = [],
+}: { isCallDeleted?: boolean; deletedTargetPersonIds?: string[] } = {}) => ({
+  query: vi.fn().mockImplementation(async (request: QueryRequest) => {
+    if (isDefined(request.calls)) {
+      const isDeletedLookup = isDefined(request.calls.__args.filter.deletedAt);
 
-    switch (key) {
-      case 'calls': {
-        const filter = (request as { calls: { __args: { filter: object } } })
-          .calls.__args.filter;
-        const isDeletedLookup = 'deletedAt' in filter;
-
-        return {
-          calls: {
-            edges:
-              isDeletedLookup && isCallDeleted
-                ? [{ node: { id: CALL_ID } }]
-                : [],
-          },
-        };
-      }
-      case 'people':
-        return { people: { edges: [{ node: JANE }] } };
-      case 'workspaceMembers':
-        return {
-          workspaceMembers: { edges: [{ node: { id: 'member-john' } }] },
-        };
-      default:
-        return { [key]: { edges: [] } };
+      return {
+        calls: {
+          edges:
+            isDeletedLookup && isCallDeleted ? [{ node: { id: CALL_ID } }] : [],
+        },
+      };
     }
+
+    if (isDefined(request.people)) {
+      return {
+        people: {
+          edges: [{ node: JANE }],
+          pageInfo: { hasNextPage: false, endCursor: null },
+        },
+      };
+    }
+
+    if (
+      isDefined(request.callTargets) &&
+      isDefined(request.callTargets.__args.filter.deletedAt)
+    ) {
+      return {
+        callTargets: {
+          edges: deletedTargetPersonIds.map((targetPersonId) => ({
+            node: { id: 'manual-target', targetPersonId },
+          })),
+        },
+      };
+    }
+
+    if (isDefined(request.workspaceMembers)) {
+      return {
+        workspaceMembers: { edges: [{ node: { id: 'member-john' } }] },
+      };
+    }
+
+    return Object.fromEntries(
+      Object.keys(request).map((key) => [key, { edges: [] }]),
+    );
   }),
   mutation: vi.fn().mockResolvedValue({}),
 });
-
-const findMutation = (
-  coreApiClient: ReturnType<typeof buildCoreApiClient>,
-  name: string,
-) =>
-  coreApiClient.mutation.mock.calls
-    .map(
-      ([request]) => request as Record<string, { __args: { data: unknown } }>,
-    )
-    .find((request) => name in request)?.[name].__args.data;
 
 describe('syncAlloCallOrThrow', () => {
   it('should write the call, both sides and file it on the matched person', async () => {
@@ -92,45 +102,91 @@ describe('syncAlloCallOrThrow', () => {
       createdTargetCount: 1,
     });
 
-    expect(findMutation(coreApiClient, 'createCall')).toMatchObject({
-      id: CALL_ID,
-      direction: 'OUTBOUND',
-      externalId: 'cll_1',
+    expect(coreApiClient.mutation).toHaveBeenCalledTimes(3);
+    expect(coreApiClient.mutation).toHaveBeenNthCalledWith(1, {
+      createCall: {
+        __args: {
+          data: expect.objectContaining({
+            id: CALL_ID,
+            direction: 'OUTBOUND',
+            externalId: 'cll_1',
+            applicationId: 'application-1',
+          }),
+        },
+        id: true,
+      },
+    });
+    expect(coreApiClient.mutation).toHaveBeenNthCalledWith(2, {
+      createCallParticipants: {
+        __args: {
+          data: [
+            {
+              id: computeAlloCallParticipantId({
+                alloCallId: 'cll_1',
+                role: 'FROM',
+              }),
+              callId: CALL_ID,
+              role: 'FROM',
+              handle: '+33112345678',
+              displayName: 'Acme',
+              personId: null,
+              workspaceMemberId: 'member-john',
+            },
+            {
+              id: computeAlloCallParticipantId({
+                alloCallId: 'cll_1',
+                role: 'TO',
+              }),
+              callId: CALL_ID,
+              role: 'TO',
+              handle: '+33612345678',
+              displayName: 'Marie Dupont',
+              personId: 'person-jane',
+              workspaceMemberId: null,
+            },
+          ],
+        },
+        id: true,
+      },
+    });
+    expect(coreApiClient.mutation).toHaveBeenNthCalledWith(3, {
+      createCallTargets: {
+        __args: {
+          data: [
+            {
+              id: computeAlloCallTargetId({
+                alloCallId: 'cll_1',
+                personId: 'person-jane',
+              }),
+              callId: CALL_ID,
+              targetPersonId: 'person-jane',
+              isAutomaticallyAssigned: true,
+              isManuallyAssigned: false,
+            },
+          ],
+        },
+        id: true,
+      },
+    });
+  });
+
+  it('should not file the call again on a person the user unlinked', async () => {
+    const coreApiClient = buildCoreApiClient({
+      deletedTargetPersonIds: ['person-jane'],
     });
 
-    expect(findMutation(coreApiClient, 'createCallParticipants')).toEqual([
-      {
-        id: computeAlloCallParticipantId({ alloCallId: 'cll_1', role: 'FROM' }),
-        callId: CALL_ID,
-        role: 'FROM',
-        handle: '+33112345678',
-        displayName: 'Acme',
-        personId: null,
-        workspaceMemberId: 'member-john',
-      },
-      {
-        id: computeAlloCallParticipantId({ alloCallId: 'cll_1', role: 'TO' }),
-        callId: CALL_ID,
-        role: 'TO',
-        handle: '+33612345678',
-        displayName: 'Marie Dupont',
-        personId: 'person-jane',
-        workspaceMemberId: null,
-      },
-    ]);
-
-    expect(findMutation(coreApiClient, 'createCallTargets')).toEqual([
-      {
-        id: computeAlloCallTargetId({
-          alloCallId: 'cll_1',
-          personId: 'person-jane',
-        }),
-        callId: CALL_ID,
-        targetPersonId: 'person-jane',
-        isAutomaticallyAssigned: true,
-        isManuallyAssigned: false,
-      },
-    ]);
+    await expect(
+      syncAlloCallOrThrow({
+        coreApiClient,
+        call: OUTBOUND_CALL,
+        applicationId: 'application-1',
+      }),
+    ).resolves.toEqual({
+      outcome: 'CREATED',
+      createdParticipantCount: 2,
+      createdTargetCount: 0,
+    });
+    expect(coreApiClient.mutation).toHaveBeenCalledTimes(2);
   });
 
   it('should write nothing for a call the user deleted', async () => {
@@ -140,7 +196,7 @@ describe('syncAlloCallOrThrow', () => {
       syncAlloCallOrThrow({
         coreApiClient,
         call: OUTBOUND_CALL,
-        applicationId: null,
+        applicationId: 'application-1',
       }),
     ).resolves.toEqual({
       outcome: 'SKIPPED_DELETED',

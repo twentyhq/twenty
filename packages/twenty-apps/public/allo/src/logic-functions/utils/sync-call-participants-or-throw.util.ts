@@ -1,4 +1,5 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { type CallParticipantRecord } from 'src/logic-functions/types/call-participant-record.type';
 import { createMissingRecordsOrThrow } from 'src/logic-functions/utils/create-missing-records-or-throw.util';
@@ -13,14 +14,19 @@ export const syncCallParticipantsOrThrow = async ({
   createMissingRecordsOrThrow({
     records: callParticipants,
     findIds: async (filter) => {
-      const { callParticipants: found } = await coreApiClient.query({
-        callParticipants: {
-          __args: { filter, first: callParticipants.length },
-          edges: { node: { id: true } },
-        },
-      });
+      const { callParticipants: foundCallParticipants } =
+        await coreApiClient.query({
+          callParticipants: {
+            __args: { filter, first: callParticipants.length },
+            edges: { node: { id: true } },
+          },
+        });
 
-      return (found?.edges ?? []).map(
+      if (!isDefined(foundCallParticipants)) {
+        throw new Error('Call participants query returned no connection');
+      }
+
+      return foundCallParticipants.edges.map(
         (edge: { node: { id: string } }) => edge.node.id,
       );
     },

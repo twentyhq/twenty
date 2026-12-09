@@ -10,7 +10,7 @@ const alloWebhookRouteHandler = (routePayload: RoutePayload<unknown>) =>
     routePayload,
     receivedAt: Date.now(),
     signingSecret: process.env.ALLO_WEBHOOK_SECRET,
-    applicationId: process.env.APPLICATION_ID ?? null,
+    applicationId: process.env.APPLICATION_ID,
     coreApiClient: new CoreApiClient({ runAs: 'application' }),
   });
 

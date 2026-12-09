@@ -1,4 +1,6 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 type PersonPhonesRecord = {
   id: string;
@@ -13,6 +15,8 @@ type PersonPhonesRecord = {
 };
 
 const CALLING_CODE_MAX_DIGITS = 3;
+const PEOPLE_PER_PAGE = 200;
+const MAX_PAGES = 5;
 
 const getDigits = (value: string | null | undefined): string =>
   (value ?? '').replace(/\D/g, '');
@@ -33,7 +37,13 @@ const getPersonPhones = (
   ...(person.phones?.additionalPhones ?? []),
 ];
 
-const hasPhone = (person: PersonPhonesRecord, digits: string): boolean =>
+const hasPhone = ({
+  person,
+  digits,
+}: {
+  person: PersonPhonesRecord;
+  digits: string;
+}): boolean =>
   getPersonPhones(person).some(
     ({ callingCode, number }) =>
       getDigits(callingCode) + getDigits(number) === digits,
@@ -53,35 +63,60 @@ export const findPersonIdsByPhone = async ({
   }
 
   const storedNumberCandidates = getStoredNumberCandidates(digits);
+  const personIds: string[] = [];
+  let after: string | undefined;
 
-  const { people } = await coreApiClient.query({
-    people: {
-      __args: {
-        filter: {
-          or: [
-            { phones: { primaryPhoneNumber: { in: storedNumberCandidates } } },
-            ...storedNumberCandidates.map((storedNumber) => ({
-              phones: { additionalPhones: { like: `%"${storedNumber}"%` } },
-            })),
-          ],
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const { people } = await coreApiClient.query({
+      people: {
+        __args: {
+          filter: {
+            or: [
+              {
+                phones: { primaryPhoneNumber: { in: storedNumberCandidates } },
+              },
+              ...storedNumberCandidates.map((storedNumber) => ({
+                phones: { additionalPhones: { like: `%"${storedNumber}"%` } },
+              })),
+            ],
+          },
+          first: PEOPLE_PER_PAGE,
+          ...(isDefined(after) ? { after } : {}),
         },
-        first: 50,
-      },
-      edges: {
-        node: {
-          id: true,
-          phones: {
-            primaryPhoneNumber: true,
-            primaryPhoneCallingCode: true,
-            additionalPhones: { number: true, callingCode: true },
+        edges: {
+          node: {
+            id: true,
+            phones: {
+              primaryPhoneNumber: true,
+              primaryPhoneCallingCode: true,
+              additionalPhones: { number: true, callingCode: true },
+            },
           },
         },
+        pageInfo: { hasNextPage: true, endCursor: true },
       },
-    },
-  });
+    });
 
-  return (people?.edges ?? [])
-    .map((edge: { node: PersonPhonesRecord }) => edge.node)
-    .filter((person: PersonPhonesRecord) => hasPhone(person, digits))
-    .map((person: PersonPhonesRecord) => person.id);
+    if (!isDefined(people)) {
+      throw new Error('People query returned no connection');
+    }
+
+    personIds.push(
+      ...people.edges
+        .map((edge: { node: PersonPhonesRecord }) => edge.node)
+        .filter((person: PersonPhonesRecord) => hasPhone({ person, digits }))
+        .map((person: PersonPhonesRecord) => person.id),
+    );
+
+    if (
+      !people.pageInfo.hasNextPage ||
+      !isNonEmptyString(people.pageInfo.endCursor)
+    ) {
+      break;
+    }
+
+    after = people.pageInfo.endCursor;
+  }
+
+  return personIds;
 };

@@ -13,7 +13,7 @@ const FIELDS: CallSyncFields = {
   answeredAt: null,
   endedAt: '2026-12-09T09:05:00.000Z',
   externalId: 'allo-call-1',
-  applicationId: null,
+  applicationId: 'application-1',
 };
 
 const buildCoreApiClient = ({

@@ -1,34 +1,37 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { computeAlloCallTargetId } from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { computeAlloCallTargetId } from 'src/logic-functions/utils/compute-allo-call-target-id.util';
 import { createMissingRecordsOrThrow } from 'src/logic-functions/utils/create-missing-records-or-throw.util';
+
+const CALL_TARGETS_PER_CALL_MAX = 100;
 
 const findTargetedPersonIds = async ({
   coreApiClient,
-  callId,
+  filter,
 }: {
   coreApiClient: Pick<CoreApiClient, 'query'>;
-  callId: string;
-}): Promise<Set<string>> => {
+  filter: { callId: { eq: string }; deletedAt?: { is: 'NOT_NULL' } };
+}): Promise<string[]> => {
   const { callTargets } = await coreApiClient.query({
     callTargets: {
-      __args: { filter: { callId: { eq: callId } }, first: 100 },
+      __args: { filter, first: CALL_TARGETS_PER_CALL_MAX },
       edges: { node: { targetPersonId: true } },
     },
   });
 
-  return new Set(
-    (callTargets?.edges ?? [])
-      .map(
-        (edge: { node: { targetPersonId?: string | null } }) =>
-          edge.node.targetPersonId,
-      )
-      .filter(isDefined),
-  );
+  if (!isDefined(callTargets)) {
+    throw new Error('Call targets query returned no connection');
+  }
+
+  return callTargets.edges
+    .map(
+      (edge: { node: { targetPersonId?: string | null } }) =>
+        edge.node.targetPersonId,
+    )
+    .filter(isDefined);
 };
 
-// Files the call on each matched person, skipping people a user already filed it on
 export const syncCallTargetsOrThrow = async ({
   coreApiClient,
   alloCallId,
@@ -44,10 +47,18 @@ export const syncCallTargetsOrThrow = async ({
     return 0;
   }
 
-  const targetedPersonIds = await findTargetedPersonIds({
-    coreApiClient,
-    callId,
-  });
+  // Deleted targets count too, so a link the user removed is never filed again
+  const [activePersonIds, deletedPersonIds] = await Promise.all([
+    findTargetedPersonIds({
+      coreApiClient,
+      filter: { callId: { eq: callId } },
+    }),
+    findTargetedPersonIds({
+      coreApiClient,
+      filter: { callId: { eq: callId }, deletedAt: { is: 'NOT_NULL' } },
+    }),
+  ]);
+  const targetedPersonIds = new Set([...activePersonIds, ...deletedPersonIds]);
 
   const callTargets = [...new Set(personIds)]
     .filter((personId) => !targetedPersonIds.has(personId))
@@ -62,14 +73,18 @@ export const syncCallTargetsOrThrow = async ({
   return createMissingRecordsOrThrow({
     records: callTargets,
     findIds: async (filter) => {
-      const { callTargets: found } = await coreApiClient.query({
+      const { callTargets: foundCallTargets } = await coreApiClient.query({
         callTargets: {
           __args: { filter, first: callTargets.length },
           edges: { node: { id: true } },
         },
       });
 
-      return (found?.edges ?? []).map(
+      if (!isDefined(foundCallTargets)) {
+        throw new Error('Call targets query returned no connection');
+      }
+
+      return foundCallTargets.edges.map(
         (edge: { node: { id: string } }) => edge.node.id,
       );
     },

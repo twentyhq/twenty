@@ -1,38 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
-import {
-  type CallDirection,
-  type CallStatus,
-  type CallSyncFields,
-} from 'src/logic-functions/types/call-sync-fields.type';
-
-const ALLO_RESULT_TO_CALL_STATUS: Record<string, CallStatus> = {
-  ANSWERED: 'ANSWERED',
-  VOICEMAIL: 'VOICEMAIL',
-  TRANSFERRED_AI: 'ANSWERED',
-  TRANSFERRED_EXTERNAL: 'ANSWERED',
-  RECEIVED: 'NO_ANSWER',
-  CLOSED: 'NO_ANSWER',
-  BLOCKED: 'FAILED',
-  FAILED: 'FAILED',
-  FAILED_EXTERNAL: 'FAILED',
-};
+import { type CallSyncFields } from 'src/logic-functions/types/call-sync-fields.type';
+import { getAlloCallDirection } from 'src/logic-functions/utils/get-allo-call-direction.util';
+import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
+import { getAlloCallStatus } from 'src/logic-functions/utils/get-allo-call-status.util';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
-
-export const getAlloCallDirection = (
-  call: Pick<AlloCallCompletedEvent, 'type'>,
-): CallDirection => (call.type === 'OUTBOUND' ? 'OUTBOUND' : 'INBOUND');
-
-// Allo may add results, so an unknown one falls back on whether the call lasted
-const getAlloCallStatus = (
-  call: Pick<AlloCallCompletedEvent, 'result' | 'lengthInMinutes'>,
-): CallStatus =>
-  (isNonEmptyString(call.result)
-    ? ALLO_RESULT_TO_CALL_STATUS[call.result]
-    : undefined) ??
-  ((call.lengthInMinutes ?? 0) > 0 ? 'ANSWERED' : 'NO_ANSWER');
 
 const parseDate = (value: string | null): Date | null => {
   if (!isNonEmptyString(value)) {
@@ -44,23 +19,27 @@ const parseDate = (value: string | null): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-export const getAlloCallExternalParty = (
-  call: AlloCallCompletedEvent,
-): { number: string | null; name: string | null } =>
-  getAlloCallDirection(call) === 'OUTBOUND'
-    ? { number: call.toNumber, name: call.toName }
-    : { number: call.fromNumber, name: call.fromName };
-
 export const buildAlloCallSyncFields = ({
   call,
   applicationId,
 }: {
-  call: AlloCallCompletedEvent;
-  applicationId: string | null;
+  call: Pick<
+    AlloCallCompletedEvent,
+    | 'id'
+    | 'type'
+    | 'result'
+    | 'startDate'
+    | 'lengthInMinutes'
+    | 'fromNumber'
+    | 'fromName'
+    | 'toNumber'
+    | 'toName'
+  >;
+  applicationId: string;
 }): CallSyncFields => {
   const startedAt = parseDate(call.startDate);
   const endedAt =
-    startedAt !== null && call.lengthInMinutes !== null
+    isDefined(startedAt) && isDefined(call.lengthInMinutes)
       ? new Date(
           startedAt.getTime() + call.lengthInMinutes * MILLISECONDS_PER_MINUTE,
         )

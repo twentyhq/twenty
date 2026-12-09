@@ -14,14 +14,18 @@ const doesCallMatchOrThrow = async ({
     deletedAt?: { is: 'NOT_NULL' };
   };
 }): Promise<boolean> => {
-  const queryResult = await coreApiClient.query({
+  const { calls } = await coreApiClient.query({
     calls: {
       __args: { filter, first: 1 },
       edges: { node: { id: true } },
     },
   });
 
-  return isDefined(queryResult.calls?.edges?.[0]?.node);
+  if (!isDefined(calls)) {
+    throw new Error('Calls query returned no connection');
+  }
+
+  return calls.edges.length > 0;
 };
 
 const updateCallOrThrow = async ({

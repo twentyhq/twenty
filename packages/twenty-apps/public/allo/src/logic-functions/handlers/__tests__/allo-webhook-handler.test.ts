@@ -37,19 +37,27 @@ const CALL_COMPLETED_BODY = JSON.stringify({
   },
 });
 
-const sign = (rawBody: string, key = SIGNING_KEY) =>
+const sign = ({
+  rawBody,
+  key = SIGNING_KEY,
+}: {
+  rawBody: string;
+  key?: Buffer;
+}) =>
   `v1,${createHmac('sha256', key)
     .update(`${WEBHOOK_ID}.${WEBHOOK_TIMESTAMP}.${rawBody}`)
     .digest('base64')}`;
 
 const handle = ({
   rawBody = CALL_COMPLETED_BODY,
-  signature = sign(rawBody),
+  signature = sign({ rawBody }),
   signingSecret = SIGNING_SECRET,
+  applicationId = 'application-1',
 }: {
   rawBody?: string;
   signature?: string;
   signingSecret?: string;
+  applicationId?: string;
 } = {}) =>
   alloWebhookHandler({
     routePayload: {
@@ -62,7 +70,7 @@ const handle = ({
     },
     receivedAt: RECEIVED_AT,
     signingSecret,
-    applicationId: 'application-1',
+    applicationId,
     coreApiClient: { query: vi.fn(), mutation: vi.fn() },
   });
 
@@ -78,7 +86,7 @@ describe('alloWebhookHandler', () => {
       createdParticipantCount: 2,
       createdTargetCount: 1,
     });
-    expect(syncAlloCallOrThrow).toHaveBeenCalledWith(
+    expect(syncAlloCallOrThrow).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         applicationId: 'application-1',
         call: expect.objectContaining({
@@ -91,7 +99,10 @@ describe('alloWebhookHandler', () => {
 
   it('should reject a delivery signed with another secret', async () => {
     const response = await handle({
-      signature: sign(CALL_COMPLETED_BODY, Buffer.from('another-key')),
+      signature: sign({
+        rawBody: CALL_COMPLETED_BODY,
+        key: Buffer.from('another-key'),
+      }),
     });
 
     expect(response).toMatchObject({ status: 401 });
@@ -102,6 +113,13 @@ describe('alloWebhookHandler', () => {
     await expect(handle({ signingSecret: '' })).resolves.toMatchObject({
       status: 503,
     });
+  });
+
+  it('should fail loudly when the runtime gives no application id', async () => {
+    await expect(handle({ applicationId: '' })).rejects.toThrow(
+      'APPLICATION_ID',
+    );
+    expect(syncAlloCallOrThrow).not.toHaveBeenCalled();
   });
 
   it('should skip topics other than call.completed', async () => {

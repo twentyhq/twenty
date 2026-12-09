@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+// Same +digits form as the server's canonicalizePersonHandle, so handles match people
 export const normalizePhoneHandle = (
   phoneNumber: string | null,
 ): string | null => {
@@ -9,9 +10,5 @@ export const normalizePhoneHandle = (
 
   const digits = phoneNumber.replace(/\D/g, '');
 
-  if (digits.length === 0) {
-    return null;
-  }
-
-  return phoneNumber.trim().startsWith('+') ? `+${digits}` : digits;
+  return isNonEmptyString(digits) ? `+${digits}` : null;
 };

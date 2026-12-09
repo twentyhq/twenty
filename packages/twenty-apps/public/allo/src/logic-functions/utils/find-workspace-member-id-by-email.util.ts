@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 export const findWorkspaceMemberIdByEmail = async ({
   coreApiClient,
@@ -24,5 +25,9 @@ export const findWorkspaceMemberIdByEmail = async ({
     },
   });
 
-  return workspaceMembers?.edges?.[0]?.node?.id ?? null;
+  if (!isDefined(workspaceMembers)) {
+    throw new Error('Workspace members query returned no connection');
+  }
+
+  return workspaceMembers.edges[0]?.node.id ?? null;
 };

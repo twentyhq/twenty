@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  computeAlloCallId,
-  computeAlloCallParticipantId,
-  computeAlloCallTargetId,
-} from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { computeAlloCallId } from 'src/logic-functions/utils/compute-allo-call-id.util';
+import { computeAlloCallParticipantId } from 'src/logic-functions/utils/compute-allo-call-participant-id.util';
+import { computeAlloCallTargetId } from 'src/logic-functions/utils/compute-allo-call-target-id.util';
 
 const UUID_V4_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

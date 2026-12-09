@@ -17,5 +17,5 @@ export type CallSyncFields = {
   answeredAt: string | null;
   endedAt: string | null;
   externalId: string;
-  applicationId: string | null;
+  applicationId: string;
 };

@@ -1,7 +1,6 @@
 import { createHash } from 'crypto';
 
-// The same Allo call always maps to the same record ids, so repeated or
-// concurrent webhooks converge on one row through the primary key.
+// Deterministic ids let repeated or concurrent webhooks converge on one row
 export const computeAlloRecordId = (seed: string): string => {
   const bytes = createHash('sha256').update(`allo:${seed}`).digest();
 
@@ -12,22 +11,3 @@ export const computeAlloRecordId = (seed: string): string => {
 
   return `${hexadecimalValue.slice(0, 8)}-${hexadecimalValue.slice(8, 12)}-${hexadecimalValue.slice(12, 16)}-${hexadecimalValue.slice(16, 20)}-${hexadecimalValue.slice(20)}`;
 };
-
-export const computeAlloCallId = (alloCallId: string): string =>
-  computeAlloRecordId(`call:${alloCallId}`);
-
-export const computeAlloCallParticipantId = ({
-  alloCallId,
-  role,
-}: {
-  alloCallId: string;
-  role: 'FROM' | 'TO';
-}): string => computeAlloRecordId(`call-participant:${alloCallId}:${role}`);
-
-export const computeAlloCallTargetId = ({
-  alloCallId,
-  personId,
-}: {
-  alloCallId: string;
-  personId: string;
-}): string => computeAlloRecordId(`call-target:${alloCallId}:${personId}`);
