@@ -1,4 +1,4 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, Int, ObjectType } from '@nestjs/graphql';
 
 import { type InboxAttentionLevel } from 'twenty-shared/ai';
 
@@ -9,6 +9,9 @@ import { INBOX_ATTENTION_LEVEL } from 'src/engine/metadata-modules/ai/ai-chat/en
 export class InboxDirectMessageAttentionDTO {
   @Field(() => UUIDScalarType)
   threadId: string;
+
+  @Field(() => Int)
+  count: number;
 
   @Field(() => INBOX_ATTENTION_LEVEL)
   level: InboxAttentionLevel;

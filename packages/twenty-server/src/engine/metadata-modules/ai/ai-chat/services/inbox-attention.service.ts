@@ -18,11 +18,13 @@ import { type InboxAttention } from 'src/engine/metadata-modules/ai/ai-chat/type
 import { type InboxTriageCounts } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-triage-counts.type';
 import { buildInboxAttentionSummary } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-attention-summary.util';
 import { buildInboxThreadFacts } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-facts.util';
+import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { type AgentChatThreadParticipantWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread-participant.workspace-entity';
 import {
   PermissionsException,
   PermissionsExceptionCode,
 } from 'src/engine/permissions/permissions.exception';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const PARTICIPANT_COLUMN_NAMES = [
@@ -77,6 +79,7 @@ export class InboxAttentionService {
           preferences: {},
           accessibleChannelIds: [],
         }),
+        directMessages: [],
         triageCounts: EMPTY_INBOX_TRIAGE_COUNTS,
       };
     }
@@ -96,14 +99,26 @@ export class InboxAttentionService {
         }),
       ]);
 
+    const summary = buildInboxAttentionSummary({
+      threads,
+      preferences:
+        settingsByUserId[authContext.user.id]?.inboxAttentionPreferences ?? {},
+      accessibleChannelIds: accessibleChannels.map(({ id }) => id),
+    });
+
+    const unreadMessageCountByThreadId = await this.countUnreadMessagesByThread(
+      {
+        authContext,
+        threadIds: summary.directMessages.map(({ threadId }) => threadId),
+      },
+    );
+
     return {
-      ...buildInboxAttentionSummary({
-        threads,
-        preferences:
-          settingsByUserId[authContext.user.id]?.inboxAttentionPreferences ??
-          {},
-        accessibleChannelIds: accessibleChannels.map(({ id }) => id),
-      }),
+      ...summary,
+      directMessages: summary.directMessages.map((directMessage) => ({
+        ...directMessage,
+        count: unreadMessageCountByThreadId.get(directMessage.threadId) ?? 0,
+      })),
       triageCounts,
     };
   }
@@ -224,6 +239,62 @@ export class InboxAttentionService {
         return triageCounts ?? EMPTY_INBOX_TRIAGE_COUNTS;
       },
     });
+  }
+
+  private async countUnreadMessagesByThread({
+    authContext,
+    threadIds,
+  }: {
+    authContext: UserWorkspaceAuthContext;
+    threadIds: string[];
+  }): Promise<Map<string, number>> {
+    if (threadIds.length === 0) {
+      return new Map();
+    }
+
+    // Members cannot read messages through their role, so like chat history
+    // they are read without permission checks, limited to threads in the
+    // member's own inbox
+    const counts = await this.workspaceOrmManager.executeInWorkspaceContext(
+      () =>
+        this.workspaceOrmManager
+          .getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantWorkspaceEntity>(
+            'inboxThreadParticipant',
+          )
+          .createQueryBuilder('participant')
+          .innerJoin('participant.thread', 'thread')
+          .innerJoin('thread.messages', 'message')
+          // A new message or marking unread clears the read cursor, so your
+          // own last reply is what keeps earlier messages read
+          .leftJoin(
+            'thread.messages',
+            'laterOwnMessage',
+            '"laterOwnMessage"."threadId" = "thread"."id" AND "laterOwnMessage"."senderWorkspaceMemberId" = :readerWorkspaceMemberId AND "laterOwnMessage"."createdAt" > "message"."createdAt"',
+          )
+          .select('thread.id', 'threadId')
+          .addSelect('COUNT(message.id)::int', 'count')
+          .where({ workspaceMemberId: authContext.workspaceMemberId })
+          .andWhere('thread.id IN (:...unreadThreadIds)', {
+            unreadThreadIds: threadIds,
+          })
+          .andWhere('message.role <> :systemRole', {
+            systemRole: AgentMessageRole.SYSTEM,
+          })
+          .andWhere(
+            'message.senderWorkspaceMemberId IS DISTINCT FROM :readerWorkspaceMemberId',
+            { readerWorkspaceMemberId: authContext.workspaceMemberId },
+          )
+          .andWhere(
+            '(participant.lastReadAt IS NULL OR message.createdAt > participant.lastReadAt)',
+          )
+          .andWhere('laterOwnMessage.id IS NULL')
+          .groupBy('thread.id')
+          .getRawMany<{ threadId: string; count: number }>(),
+      buildSystemAuthContext(authContext.workspace.id),
+      { lite: true },
+    );
+
+    return new Map(counts.map(({ threadId, count }) => [threadId, count]));
   }
 
   private createInboxQueryBuilder(workspaceMemberId: string) {

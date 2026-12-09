@@ -18,7 +18,7 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
 
 const INBOX_ATTENTION = parse(
-  `query InboxAttention { inboxAttention { total { count level } triage { count level } channels { channelId count level } directMessages { threadId level } triageCounts { openCount needsInputCount mentionedCount assignedToMeCount assignedCount unassignedCount } } }`,
+  `query InboxAttention { inboxAttention { total { count level } triage { count level } channels { channelId count level } directMessages { threadId count level } triageCounts { openCount needsInputCount mentionedCount assignedToMeCount assignedCount unassignedCount } } }`,
 );
 
 const OPEN_THREADS_SUMMARY_COUNTS = parse(
@@ -44,7 +44,7 @@ type InboxAttention = {
   total: { count: number; level: string };
   triage: { count: number; level: string };
   channels: { channelId: string; count: number; level: string }[];
-  directMessages: { threadId: string; level: string }[];
+  directMessages: { threadId: string; count: number; level: string }[];
   triageCounts: TriageCounts;
 };
 
@@ -165,6 +165,16 @@ export const sendMessageAsJony = async (threadId: string) => {
       text: 'Hello Jane',
       shouldAssistantReply: false,
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    }),
+  );
+};
+
+export const sendMessageAsJane = async (threadId: string) => {
+  assertGraphQLSuccessfulResponse(
+    await sendChatParticipationMessage({
+      threadId,
+      text: 'Hello Jony',
+      shouldAssistantReply: false,
     }),
   );
 };

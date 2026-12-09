@@ -18,6 +18,7 @@ export const GET_INBOX_ATTENTION = gql`
       }
       directMessages {
         threadId
+        count
         level
       }
       triageCounts {

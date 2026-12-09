@@ -35,10 +35,8 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
   headerAction,
 }: NavigationDrawerInboxDirectMessagesSectionProps) => {
   const { t } = useLingui();
-  const {
-    directMessages: directMessageAttentions,
-    getDirectMessageAttentionLevel,
-  } = useInboxAttention();
+  const { directMessages: directMessageAttentions, getDirectMessageAttention } =
+    useInboxAttention();
   const isNavigationDrawerContentExpanded =
     useIsNavigationDrawerContentExpanded();
   const [isShowingMore, setIsShowingMore] = useState(false);
@@ -80,9 +78,7 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
         <NavigationDrawerInboxDirectMessageItem
           key={directMessage.threadId}
           directMessage={directMessage}
-          attentionLevel={getDirectMessageAttentionLevel(
-            directMessage.threadId,
-          )}
+          attention={getDirectMessageAttention(directMessage.threadId)}
           isActive={directMessage.threadId === currentThreadId}
           onSelect={onSelect}
         />

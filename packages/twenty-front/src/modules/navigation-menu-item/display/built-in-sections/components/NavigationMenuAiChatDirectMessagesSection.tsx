@@ -36,10 +36,8 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
   headerAction,
 }: NavigationMenuAiChatDirectMessagesSectionProps) => {
   const { t } = useLingui();
-  const {
-    directMessages: directMessageAttentions,
-    getDirectMessageAttentionLevel,
-  } = useInboxAttention();
+  const { directMessages: directMessageAttentions, getDirectMessageAttention } =
+    useInboxAttention();
   const sidePanelThreadId = useSidePanelAiChatThreadId();
   const pageThreadId = useAiChatPageThreadId();
   const currentThreadId = sidePanelThreadId ?? pageThreadId;
@@ -86,7 +84,7 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     <NavigationDrawerInboxDirectMessageItem
       key={directMessage.threadId}
       directMessage={directMessage}
-      attentionLevel={getDirectMessageAttentionLevel(directMessage.threadId)}
+      attention={getDirectMessageAttention(directMessage.threadId)}
       isActive={directMessage.threadId === currentThreadId}
       onSelect={(threadId) => handleThreadClick({ id: threadId })}
     />

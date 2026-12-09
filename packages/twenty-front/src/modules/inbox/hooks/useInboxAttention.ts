@@ -48,10 +48,10 @@ export const useInboxAttention = () => {
     getChannelAttention: (channelId: string): InboxAttentionCount =>
       channels.find((channel) => channel.channelId === channelId) ??
       EMPTY_INBOX_ATTENTION_COUNT,
-    getDirectMessageAttentionLevel: (threadId: string): InboxAttentionLevel =>
+    getDirectMessageAttention: (threadId: string): InboxAttentionCount =>
       directMessages.find(
         (directMessage) => directMessage.threadId === threadId,
-      )?.level ?? InboxAttentionLevel.NONE,
+      ) ?? EMPTY_INBOX_ATTENTION_COUNT,
     isInboxAttentionLoaded: isDefined(data),
   };
 };

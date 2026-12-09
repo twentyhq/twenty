@@ -3123,6 +3123,7 @@ type InboxChannelAttention {
 }
 
 type InboxDirectMessageAttention {
+  count: Int!
   level: InboxAttentionLevel!
   threadId: UUID!
 }
