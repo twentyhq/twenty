@@ -107,13 +107,25 @@ export class ConnectedAccountOAuthService {
       relations: { user: true },
     });
 
-    const ownerEmail = ownerUserWorkspace?.user.email ?? 'another member';
+    const ownerName = [
+      ownerUserWorkspace?.user.firstName,
+      ownerUserWorkspace?.user.lastName,
+    ]
+      .filter(isNonEmptyString)
+      .join(' ');
+
+    if (!isNonEmptyString(ownerName)) {
+      throw new AuthException(
+        `${handle} is already connected by another workspace member`,
+        AuthExceptionCode.MAILBOX_CONNECTED_BY_ANOTHER_MEMBER,
+      );
+    }
 
     throw new AuthException(
-      `${handle} is already connected by ${ownerEmail}. Ask them to reconnect it from Settings > Accounts.`,
-      AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      `${handle} is already connected by ${ownerName}. Ask them to reconnect it from Settings > Accounts.`,
+      AuthExceptionCode.MAILBOX_CONNECTED_BY_ANOTHER_MEMBER,
       {
-        userFriendlyMessage: msg`${handle} is already connected by ${ownerEmail}. Ask them to reconnect it from Settings > Accounts.`,
+        userFriendlyMessage: msg`${handle} is already connected by ${ownerName}. Ask them to reconnect it from Settings > Accounts.`,
       },
     );
   }
