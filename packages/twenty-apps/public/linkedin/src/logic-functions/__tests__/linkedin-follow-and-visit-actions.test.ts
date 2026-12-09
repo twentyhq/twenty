@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
   getUserProfile: vi.fn(),
   followUser: vi.fn(),
+  listUserFollowing: vi.fn(),
   visitUserProfile: vi.fn(),
   getClassicCompanyProfile: vi.fn(),
 }));
@@ -22,6 +23,7 @@ vi.mock('@unipile/sdk', () => ({
   UnipileUsers: class {
     getUserProfile = mocks.getUserProfile;
     followUser = mocks.followUser;
+    listUserFollowing = mocks.listUserFollowing;
     visitUserProfile = mocks.visitUserProfile;
   },
   UnipileLinkedIn: class {
@@ -113,6 +115,35 @@ describe('LinkedIn follow person action', () => {
     expect(mocks.followUser).not.toHaveBeenCalled();
   });
 
+  it('succeeds on a re-run when the profile is already followed', async () => {
+    mocks.followUser.mockRejectedValue({ status: 422, title: 'Unprocessable' });
+    mocks.listUserFollowing
+      .mockResolvedValueOnce({
+        data: { data: [{ id: 'ACoADA' }], next_cursor: 'page-2' },
+      })
+      .mockResolvedValueOnce({ data: { data: [{ id: 'ACoGRACE' }] } });
+
+    expect(await linkedinFollowPersonActionHandler(INPUT, CONTEXT)).toEqual({
+      status: 'alreadyFollowing',
+    });
+    expect(mocks.listUserFollowing).toHaveBeenLastCalledWith({
+      ...UNIPILE_OPTIONS,
+      path: { account_id: 'acc_ada', user_id: 'me' },
+      query: { cursor: 'page-2', limit: 100 },
+    });
+  });
+
+  it('keeps the follow error when the profile is not followed', async () => {
+    mocks.followUser.mockRejectedValue({ status: 422, title: 'Unprocessable' });
+    mocks.listUserFollowing.mockResolvedValue({
+      data: { data: [{ id: 'ACoADA' }] },
+    });
+
+    await expect(
+      linkedinFollowPersonActionHandler(INPUT, CONTEXT),
+    ).rejects.toThrow('Unipile follow user failed (422): Unprocessable');
+  });
+
   it('fails on a failed follow without retrying it', async () => {
     mocks.followUser.mockRejectedValue({
       status: 429,
@@ -123,6 +154,7 @@ describe('LinkedIn follow person action', () => {
       linkedinFollowPersonActionHandler(INPUT, CONTEXT),
     ).rejects.toThrow('Unipile follow user failed (429): Too many requests');
     expect(mocks.followUser).toHaveBeenCalledOnce();
+    expect(mocks.listUserFollowing).not.toHaveBeenCalled();
   });
 });
 

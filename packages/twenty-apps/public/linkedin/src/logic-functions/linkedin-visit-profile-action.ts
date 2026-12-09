@@ -11,7 +11,7 @@ import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-se
 import { LINKEDIN_VISIT_PROFILE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
-import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
+import { getLinkedinActionRecipientIdentifierOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier-or-throw.util';
 import { getLinkedinProviderIdKey } from 'src/logic-functions/utils/get-linkedin-provider-id-key.util';
 import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
 import { getUnipileUserVisit } from 'src/unipile/utils/get-unipile-user-visit.util';
@@ -34,13 +34,7 @@ export const linkedinVisitProfileActionHandler = async (
   });
 
   const profileIdentifier =
-    getLinkedinActionRecipientIdentifier(recipientProfileUrl);
-
-  if (!isNonEmptyString(profileIdentifier)) {
-    throw new Error(
-      `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
-    );
-  }
+    getLinkedinActionRecipientIdentifierOrThrow(recipientProfileUrl);
 
   // The visit token comes with a fresh profile view, so the cached provider id cannot replace it
   await consumeLinkedinProfileLookupOrThrow({

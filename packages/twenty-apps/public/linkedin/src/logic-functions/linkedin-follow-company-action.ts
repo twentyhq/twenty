@@ -49,7 +49,7 @@ export const linkedinFollowCompanyActionHandler = async (
   });
 
   // Following an already followed page fails on Unipile, which would fail re-runs on the same company
-  if (company.is_following === true) {
+  if (company.is_following) {
     return { status: 'alreadyFollowing' };
   }
 
