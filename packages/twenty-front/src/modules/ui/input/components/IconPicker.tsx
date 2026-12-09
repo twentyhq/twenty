@@ -197,6 +197,7 @@ export const IconPicker = ({
                       <LightIconButton aria-label={t`Choose icon color`}>
                         <ColorSample
                           colorName={iconColorPicker.selectedColor}
+                          size="md"
                         />
                       </LightIconButton>
                     }

@@ -68,7 +68,7 @@ export const EmailColorInput = ({
             aria-label={t`Pick a color`}
             onClick={() => nativeColorInputRef.current?.click()}
           >
-            <ColorSample colorName="gray" color={swatchColor} />
+            <ColorSample colorName="gray" color={swatchColor} size="md" />
           </LightIconButton>
           <StyledNativeColorInput
             ref={nativeColorInputRef}
