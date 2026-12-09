@@ -69,25 +69,20 @@ export class ReadFileTool implements Tool {
       isPlainObject(record) ? record[fieldName] : undefined,
     );
 
+    const fileNotFound = failure(
+      `No file ${fileId} in the FILES field "${fieldName}" of this record.`,
+    );
+
     if (!filesOfField.success) {
-      return failure(
-        `No record found, or its field "${fieldName}" is not a FILES field.`,
-      );
+      return fileNotFound;
     }
 
     const fileOfField = filesOfField.data.find(
-      (file) => !isDefined(fileId) || file.fileId === fileId,
+      (file) => file.fileId === fileId,
     );
 
-    if (
-      !isDefined(fileOfField) ||
-      (!isDefined(fileId) && filesOfField.data.length > 1)
-    ) {
-      return failure(
-        `Pass the fileId of one of the files in this field: ${filesOfField.data
-          .map((file) => `${file.fileId} (${file.label})`)
-          .join(', ')}.`,
-      );
+    if (!isDefined(fileOfField)) {
+      return fileNotFound;
     }
 
     const file = await this.fileService.getFileBySignedUrl({
@@ -95,10 +90,8 @@ export class ReadFileTool implements Tool {
       workspaceId: context.workspaceId,
     });
 
-    if (!isDefined(file) || file.id !== fileOfField.fileId) {
-      return failure(
-        `No file found for this field. Check that "${fieldName}" is a FILES field.`,
-      );
+    if (!isDefined(file) || file.id !== fileId) {
+      return fileNotFound;
     }
 
     return {

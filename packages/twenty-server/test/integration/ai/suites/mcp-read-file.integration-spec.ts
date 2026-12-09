@@ -86,12 +86,13 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should return an image of a record as MCP image content', async () => {
-    const { attachmentId } = await attachFile('logo.png');
+    const { attachmentId, fileId } = await attachFile('logo.png');
 
     const result = await readFileThroughMcp({
       objectName: 'attachment',
       recordId: attachmentId,
       fieldName: 'file',
+      fileId,
     });
 
     expect(result.isError).toBe(false);
