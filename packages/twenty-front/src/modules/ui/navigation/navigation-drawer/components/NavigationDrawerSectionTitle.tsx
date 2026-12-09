@@ -61,7 +61,8 @@ const StyledRightIcon = styled.div<StyledRightIconProps>`
   opacity: ${({ isMobile, $alwaysVisible }) =>
     isMobile || $alwaysVisible ? 1 : 0};
 
-  .section-title-container:hover & {
+  .section-title-container:hover &,
+  &:has(:focus-visible) {
     opacity: 1;
   }
 `;
@@ -69,6 +70,7 @@ const StyledRightIcon = styled.div<StyledRightIconProps>`
 type NavigationDrawerSectionTitleProps = {
   onClick?: () => void;
   label: string;
+  labelAccessory?: React.ReactNode;
   rightIcon?: React.ReactNode;
   alwaysShowRightIcon?: boolean;
   isOpen?: boolean;
@@ -77,6 +79,7 @@ type NavigationDrawerSectionTitleProps = {
 export const NavigationDrawerSectionTitle = ({
   onClick,
   label,
+  labelAccessory,
   rightIcon,
   alwaysShowRightIcon = false,
   isOpen,
@@ -97,6 +100,7 @@ export const NavigationDrawerSectionTitle = ({
         <StyledDisplayLabel size="xs" weight="semibold" color="tertiary">
           {label}
         </StyledDisplayLabel>
+        {labelAccessory}
         {isOpen !== undefined && (
           <StyledChevron>
             <MotionIconChevronRight

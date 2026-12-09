@@ -1,12 +1,11 @@
 import { CommandMenuForMobile } from '@/command-menu/components/CommandMenuForMobile';
 import { useCommandMenuHotKeys } from '@/command-menu/hooks/useCommandMenuHotKeys';
-import { RouteContextStoreProvider } from '@/context-store/components/RouteContextStoreProvider';
 import { LogConsole } from '@/log-console/components/LogConsole';
+import { Panes } from '@/pane-page/components/Panes';
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
 import { SidePanelPathUrlSyncEffect } from '@/side-panel/routing/components/SidePanelPathUrlSyncEffect';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
-import { Outlet } from 'react-router-dom';
 
 const StyledRow = styled.div`
   display: flex;
@@ -62,11 +61,10 @@ export const MainAppLayoutWithSidePanel = () => {
 
   return (
     <StyledRow>
-      <RouteContextStoreProvider />
       <SidePanelPathUrlSyncEffect />
       <StyledMainColumn>
         <StyledContent>
-          <Outlet />
+          <Panes />
         </StyledContent>
         <LogConsole />
       </StyledMainColumn>

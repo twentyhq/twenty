@@ -5,7 +5,7 @@ description: İş akışlarını tetiklemek için harici hizmetlerden veri alın
 
 Webhook tetikleyicileri, harici hizmetlerin benzersiz bir URL'ye veri göndererek iş akışlarınızı başlatmasına olanak tanır. Formları, üçüncü taraf uygulamaları ve özel entegrasyonları bağlamak için bunları kullanın.
 
-## Webhook'lar Ne Zaman Kullanılır
+## Webhook'lar Ne Zaman Kullanılır {#when-to-use-webhooks}
 
 | Kullanım alanı                | Örnek                                                    |
 | ----------------------------- | -------------------------------------------------------- |
@@ -14,15 +14,15 @@ Webhook tetikleyicileri, harici hizmetlerin benzersiz bir URL'ye veri gönderere
 | **Özel entegrasyonlar**       | Uygulamanız → Twenty otomasyonu                          |
 | **Kod gerektirmeyen araçlar** | Zapier, Make, n8n bağlantıları                           |
 
-## Adım adım kurulum
+## Adım adım kurulum {#step-by-step-setup}
 
-### Adım 1: İş akışını oluşturun
+### Adım 1: İş akışını oluşturun {#step-1-create-the-workflow}
 
 1. **Ayarlar → İş Akışları** bölümüne gidin
 2. **+ Yeni İş Akışı**'na tıklayın
 3. Adlandırın (ör. "Website Form Submission")
 
-### Adım 2: Webhook tetikleyicisini yapılandırın
+### Adım 2: Webhook tetikleyicisini yapılandırın {#step-2-configure-the-webhook-trigger}
 
 1. Tetikleyici bloğuna tıklayın
 2. **Webhook**'u seçin
@@ -32,7 +32,7 @@ Webhook tetikleyicileri, harici hizmetlerin benzersiz bir URL'ye veri gönderere
    ```
 4. Bu URL'yi kopyalayın—harici hizmetiniz için buna ihtiyacınız olacak
 
-### Adım 3: Beklenen veri yapısını tanımlayın
+### Adım 3: Beklenen veri yapısını tanımlayın {#step-3-define-expected-data-structure}
 
 **POST** istekleri için beklenen gövde yapısını tanımlayın:
 
@@ -51,7 +51,7 @@ Webhook tetikleyicileri, harici hizmetlerin benzersiz bir URL'ye veri gönderere
 
 3. **Kaydet**'e tıklayın—bu, sonraki adımlarda kullanabileceğiniz değişkenler oluşturur
 
-### Adım 4: Eylemler ekleyin
+### Adım 4: Eylemler ekleyin {#step-4-add-actions}
 
 Şimdi webhook verisini kullanan eylemler ekleyin:
 
@@ -68,7 +68,7 @@ Webhook tetikleyicileri, harici hizmetlerin benzersiz bir URL'ye veri gönderere
 | E-posta | `{{trigger.body.email}}`                                |
 | Şirket  | `{{trigger.body.company}}` temelinde ara veya oluşturun |
 
-### Adım 5: Webhook'u test edin
+### Adım 5: Webhook'u test edin {#step-5-test-the-webhook}
 
 Etkinleştirmeden önce, webhook'unuzu test edin:
 
@@ -87,13 +87,13 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 3. Test JSON gövdenizi ekleyin
 4. Gönderin ve iş akışı çalıştırmalarını kontrol edin
 
-### Adım 6: Etkinleştir
+### Adım 6: Etkinleştir {#step-6-activate}
 
 Test edildikten sonra, iş akışını yayına almak için **Etkinleştir**'e tıklayın.
 
-## Farklı veri yapılarıyla çalışma
+## Farklı veri yapılarıyla çalışma {#handling-different-data-structures}
 
-### İç içe veri
+### İç içe veri {#nested-data}
 
 Webhook'unuz iç içe veri gönderiyorsa:
 
@@ -109,7 +109,7 @@ Webhook'unuz iç içe veri gönderiyorsa:
 
 Şu şekilde referans verin: `{{trigger.body.contact.email}}`
 
-### Diziler
+### Diziler {#arrays}
 
 Veri diziler içeriyorsa:
 
@@ -164,7 +164,7 @@ Artık sonraki adımlarda `product.name` ve `product.qty` öğelerini ayrı ayr�
 Dizileri ele alma hakkında daha fazla ayrıntı için bkz. [Kod Eylemlerinde Dizileri Ele Alma](/tr/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Tetikleyicileri](/tr/user-guide/workflows/capabilities/workflow-triggers)
 * [İş Akışı Eylemleri](/tr/user-guide/workflows/capabilities/workflow-actions)

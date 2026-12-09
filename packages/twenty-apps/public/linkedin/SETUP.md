@@ -37,8 +37,9 @@ The WhatsApp app can share the same Unipile application: give each app its own w
 | On connect | `linkedin-on-connect` | Creates a private message channel matched on the Person **LinkedIn** field and bound to the `linkedin-messaging` provider, and routes the Unipile account's webhooks to this workspace |
 | Webhook | `linkedin-webhook-resolver` | Checks the `unipile-signature` header and dispatches the event to the workspace that connected the account |
 | New message | `linkedin-handle-webhook-event` | Ingests the message into the member's channel; flags the connection when LinkedIn signs the account out |
+| Connection check | `linkedin-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `linkedin-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
-| Install, upgrade | `linkedin-post-install` | Binds channels connected before replies existed to the `linkedin-messaging` provider |
+| Install, upgrade | `linkedin-post-install` | Binds channels connected before replies existed to the `linkedin-messaging` provider, and keeps connections made before 1.2.0 on **All chats**, their import policy until **Selected chats** became the default |
 | Disconnect, uninstall | `linkedin-on-disconnect`, `linkedin-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
 
 Unipile only exposes internal `ACo…` profile ids on messages, so the app looks up each participant's public profile URL once and caches it. LinkedIn limits profile lookups to roughly 100 a day per account.
@@ -49,12 +50,47 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 
 - **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
 - **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. Starting a new conversation happens on LinkedIn.
-- **Recent history is imported on its own.** Connecting your account imports your 50 most recent conversations, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation, people matching). LinkedIn allows about 100 profile lookups a day per account: the import keeps part of them for new messages and, once its share is used, resumes the next day.
+- **Nothing is imported until you choose.** A connection starts on **Selected chats** with no conversation selected. Pick conversations in **Import**, or choose **All chats** or **Contacts only**. Connections made before 1.2.0 stay on **All chats**.
+- **Recent history is imported on its own.** With **All chats** or **Contacts only**, connecting your account imports your 50 most recent conversations, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation, people matching). LinkedIn allows about 100 profile lookups a day per account: the import keeps part of them for new messages and, once its share is used, resumes the next day.
 - **You can pick the conversations to import.** In **Import**, choose **Selected chats** and tick the conversations Twenty should bring in: only those are imported, new messages and history alike, whoever is in them. The list shows your 200 most recent conversations at most, and up to 200 can be selected.
 - **Contacts only and group chats start from names.** There, a participant's LinkedIn profile is first looked up only when a Person has the same first and last name, so a contact saved under another name is not recognized until their LinkedIn URL is known. Once a contact is found and contact auto-creation applies, the other participants are looked up too, so they can be created.
 - **A group conversation shows on every member.** Each message of a group is linked to all its members, so the conversation appears on the record of each of them. Members of groups imported earlier are linked the next time the history is imported.
 - **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
 - **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → Apps preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
+
+## Workflow trigger
+
+**LinkedIn Message Received** starts a workflow each time a connected LinkedIn account receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it.
+
+The steps read `{{trigger.properties.<name>}}`:
+
+| Property | Value |
+|---|---|
+| `connectedAccountId` | Twenty connection ID of the account that received the message |
+| `accountProfileUrl` | LinkedIn profile URL of the account that received the message |
+| `messageId` | The Message record |
+| `messageThreadId` | The conversation the message belongs to |
+| `senderPersonId` | The Person linked to the sender, left out when nobody matches |
+| `senderProfileUrl` | LinkedIn profile URL of the sender |
+| `receivedAt` | When LinkedIn received the message |
+
+The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run. Conditions need Twenty 2.72.0 or later.
+
+- **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
+- **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
+- **Runs have no member.** A run started by this trigger cannot send from a personal account, so **Send LinkedIn Message** and **Send LinkedIn Connection Request** fail in it.
+
+## Workflow actions
+
+**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. Both have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier. This uses Twenty's dynamic workflow input options; older versions render a text input accepting the Twenty connection ID returned by `listConnections({ providerName: 'linkedin' })`.
+
+The input remains a regular string, with `optionsLogicFunctionUniversalIdentifier` pointing to `linkedin-list-account-options`. The dropdown displays account names and saves the chosen Twenty connection ID in `connectedAccountId`. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection. A member with a single LinkedIn account gets it preselected when the field is empty; with several accounts, the choice stays theirs.
+
+Personal accounts can only be used by a workflow running as their owner, and only a workflow launched manually runs as a member. Both actions therefore fail in a workflow started by a record, schedule or webhook trigger, which is why the field reads **Send from (manual runs only)**. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
+
+In **Send LinkedIn Message**, the recipient is a searchable dropdown too. It lists the people of the one-to-one conversations among the 100 most recent conversations of the account chosen in **Send from**, with their LinkedIn picture, and saves their profile URL. It stays empty until an account of the member configuring the step is chosen. The list is kept for five minutes per account, so a conversation started in the meantime shows up after that. For anyone else, map the field to a previous step that holds a LinkedIn profile URL or identifier. The connection request recipient stays a text input: its recipients are not contacts yet.
+
+Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. A failed action fails its workflow step with the error message, and profile lookups count against the account's existing daily limit. A recipient is looked up once: later sends to the same profile reuse the result.
 
 ## Development
 

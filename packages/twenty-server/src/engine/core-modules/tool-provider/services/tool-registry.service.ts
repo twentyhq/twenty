@@ -180,10 +180,14 @@ export class ToolRegistryService {
   async getToolsByName(
     names: string[],
     context: ToolContext,
-    options?: ToolOutputTransformOptions,
+    options?: ToolOutputTransformOptions & ToolCatalogOptions,
   ): Promise<ToolSet> {
     return this.hydrateToolSet(
-      await this.getDescriptorsByName({ names, context }),
+      await this.getDescriptorsByName({
+        names,
+        context,
+        categories: options?.categories,
+      }),
       context,
       options,
     );
@@ -192,11 +196,12 @@ export class ToolRegistryService {
   async getDescriptorsByName({
     names,
     context,
+    categories,
   }: {
     names: string[];
     context: ToolContext;
-  }): Promise<ToolDescriptor[]> {
-    const catalog = await this.getCatalog(context);
+  } & ToolCatalogOptions): Promise<ToolDescriptor[]> {
+    const catalog = await this.getCatalog(context, { categories });
     const nameSet = new Set(names);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
@@ -468,18 +473,6 @@ export class ToolRegistryService {
 
       return output;
     }
-  }
-
-  async spillToolOutputIfTooLarge(
-    output: ToolOutput,
-    context: ToolContext,
-    toolName: string,
-  ): Promise<ToolOutput> {
-    return this.toolOutputSpillService.spillIfTooLarge(
-      output,
-      { workspaceId: context.workspaceId },
-      { toolName },
-    );
   }
 
   async getToolsByCategories(

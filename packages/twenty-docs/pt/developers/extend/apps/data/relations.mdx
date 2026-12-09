@@ -10,7 +10,7 @@ As relações conectam dois objetos entre si. No Twenty, as relações são semp
 | `MANY_TO_ONE`   | Muitos registros deste objeto apontam para um registro do destino | Sim (`joinColumnName`) |
 | `ONE_TO_MANY`   | Um registro deste objeto possui muitos registros do destino       | Não (o lado inverso)   |
 
-## Como as relações funcionam
+## Como as relações funcionam {#how-relations-work}
 
 Toda relação requer **dois campos** que façam referência um ao outro:
 
@@ -19,7 +19,7 @@ Toda relação requer **dois campos** que façam referência um ao outro:
 
 Ambos os campos usam `FieldType.RELATION` e fazem referência cruzada um ao outro via `relationTargetFieldMetadataUniversalIdentifier`.
 
-## Exemplo: Um cartão postal tem muitos destinatários
+## Exemplo: Um cartão postal tem muitos destinatários {#example-post-card-has-many-recipients}
 
 Um `PostCard` pode ser enviado para muitos registros `PostCardRecipient`. Cada destinatário pertence a exatamente um cartão postal.
 
@@ -83,7 +83,7 @@ export default defineField({
 **Importações circulares:** ambos os campos de relação fazem referência ao `universalIdentifier` um do outro. Para evitar problemas de importação circular, exporte os IDs dos seus campos como constantes nomeadas de cada arquivo e importe-os no outro. O sistema de build resolve isso em tempo de compilação.
 </Note>
 
-## Relações de junção
+## Relações de junção {#junction-relations}
 
 Um objeto de junção conecta um registro de origem a um ou mais registros de destino. Por exemplo, `PostCardRecipient` pode conter tanto uma relação `postCard` quanto uma relação `recipient`. No campo `ONE_TO_MANY` do objeto de origem, defina `junctionTargetFieldUniversalIdentifier` como o campo de relação no objeto de junção que aponta para o destino:
 
@@ -106,7 +106,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` deve identificar uma relação `MANY_TO_ONE` ou morph no objeto de junção. Isso informa ao Twenty qual registro relacionado é o destino quando um recurso como [distribuição de atividade da linha do tempo](/pt/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events) percorre a junção.
 
-## Relacionando a objetos padrão
+## Relacionando a objetos padrão {#relating-to-standard-objects}
 
 Para criar uma relação com um objeto integrado do Twenty (Person, Company, etc.), use `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`:
 
@@ -142,7 +142,7 @@ export default defineField({
 });
 ```
 
-## Propriedades de campos de relação
+## Propriedades de campos de relação {#relation-field-properties}
 
 | Propriedade                                                | Obrigatório                   | Descrição                                                                                                  |
 | ---------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -154,7 +154,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | Apenas para MANY_TO_ONE       | Nome da coluna no banco de dados para a chave estrangeira (por exemplo, `postCardId`)                      |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Somente ONE_TO_MANY de junção | Campo de relação no objeto de junção que aponta para o destino da distribuição                             |
 
-## Campos de relação inline
+## Campos de relação inline {#inline-relation-fields}
 
 Você também pode declarar uma relação diretamente dentro de [`defineObject`](/pt/developers/extend/apps/data/objects). Quando estiver inline, omita `objectUniversalIdentifier` — ele é herdado do objeto pai:
 

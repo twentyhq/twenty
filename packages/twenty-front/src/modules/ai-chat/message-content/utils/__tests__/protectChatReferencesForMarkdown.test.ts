@@ -16,10 +16,10 @@ describe('protectChatReferencesForMarkdown', () => {
   it('escapes assistant labels using the same markdown protection as ordinary references', () => {
     expect(
       protectChatReferencesForMarkdown(
-        'Ask [[record:agentChatAssistant:agentChatAssistant:*Ada* _team_]] now',
+        'Ask [[record:agentChatAssistant:agentChatAssistant:*Marcel* _team_]] now',
       ),
     ).toBe(
-      `Ask ${MARKER}\\[\\[record:agentChatAssistant:agentChatAssistant:\\*Ada\\* \\_team\\_\\]\\] now`,
+      `Ask ${MARKER}\\[\\[record:agentChatAssistant:agentChatAssistant:\\*Marcel\\* \\_team\\_\\]\\] now`,
     );
   });
 
@@ -46,7 +46,7 @@ describe('protectChatReferencesForMarkdown', () => {
   });
 
   it('preserves legacy plain mentions and their surrounding prose', () => {
-    const text = 'Ask @Ada or @Nova: [support] to review 50% today.';
+    const text = 'Ask @Marcel or @Nova: [support] to review 50% today.';
 
     expect(protectChatReferencesForMarkdown(text)).toBe(text);
   });
@@ -88,6 +88,16 @@ describe('protectChatReferencesForMarkdown', () => {
       ),
     ).toBe(
       `Ping ${MARKER}\\[\\[record:person:a1b2c3d4-e5f6-7890-abcd-ef1234567890:Doe: Jane\\]\\]`,
+    );
+  });
+
+  it('should keep an email or URL in a label from becoming a link', () => {
+    expect(
+      protectChatReferencesForMarkdown(
+        'Ask [[record:workspaceMember:a1b2c3d4-e5f6-7890-abcd-ef1234567890:martin@twenty.com]] about [[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:https://www.acme.com]]',
+      ),
+    ).toBe(
+      `Ask ${MARKER}\\[\\[record:workspaceMember:a1b2c3d4-e5f6-7890-abcd-ef1234567890:martin@twenty${MARKER}\\.com\\]\\] about ${MARKER}\\[\\[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:https:${MARKER}//www${MARKER}\\.acme${MARKER}\\.com\\]\\]`,
     );
   });
 

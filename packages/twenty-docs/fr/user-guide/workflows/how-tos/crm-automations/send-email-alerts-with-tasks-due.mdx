@@ -9,7 +9,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Envoyer des rappels quotidiens par e-mail à chaque membre de l'équipe concernant ses tâches arrivant à échéance aujourd'hui.
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce workflow s'exécute selon un calendrier et :
 
@@ -18,29 +18,29 @@ Ce workflow s'exécute selon un calendrier et :
 3. Trouve ses tâches arrivant à échéance aujourd'hui
 4. Formate et envoie un e-mail personnalisé
 
-## Configuration pas à pas
+## Configuration pas à pas {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="Démonstration vidéo" />
 
-### Étape 1 : Configurer le déclencheur
+### Étape 1 : Configurer le déclencheur {#step-1-configure-the-trigger}
 
 1. Allez dans **Paramètres → Workflows** et créez un nouveau workflow
 2. Sélectionnez **Selon un calendrier** comme déclencheur
 3. Utilisez une expression cron pour tous les jours à 8:00 : `0 8 * * *`
 
-### Étape 2 : Rechercher tous les membres de l'espace de travail
+### Étape 2 : Rechercher tous les membres de l'espace de travail {#step-2-search-for-all-workspace-members}
 
 1. Ajoutez une action **Rechercher des enregistrements**
 2. Sélectionnez **Membres de l'espace de travail** (dans les objets avancés)
 3. Aucun filtre nécessaire — cela renvoie tous les membres
 
-### Étape 3 : Ajouter un itérateur
+### Étape 3 : Ajouter un itérateur {#step-3-add-an-iterator}
 
 1. Ajoutez une action **Itérateur**
 2. Définissez le tableau d'entrée sur les membres de l'espace de travail de l'étape précédente
 3. Toutes les actions à l'intérieur de l'itérateur s'exécuteront une fois par membre
 
-### Étape 4 : Rechercher les tâches arrivant à échéance aujourd'hui (dans l'itérateur)
+### Étape 4 : Rechercher les tâches arrivant à échéance aujourd'hui (dans l'itérateur) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. À l'intérieur de l'itérateur, ajoutez une action **Rechercher des enregistrements**
 2. Sélectionnez **Tâches** comme objet
@@ -48,7 +48,7 @@ Ce workflow s'exécute selon un calendrier et :
    * **Assigné** = membre actuel de l'espace de travail (depuis l'itérateur)
    * **Date d'échéance** = aujourd'hui
 
-### Étape 5 : Mettre en forme les tâches dans le corps de l'e-mail (dans l'itérateur)
+### Étape 5 : Mettre en forme les tâches dans le corps de l'e-mail (dans l'itérateur) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 Ajoutez une action **Code** pour mettre en forme les tâches en une liste lisible avec des liens :
 
@@ -82,7 +82,7 @@ export const main = async (params: {
 Remplacez `yourSubDomain` par le sous-domaine réel de votre espace de travail Twenty.
 </Note>
 
-### Étape 6 : Envoyer un e-mail (dans l'itérateur)
+### Étape 6 : Envoyer un e-mail (dans l'itérateur) {#step-6-send-email-inside-iterator}
 
 1. Ajoutez une action **Envoyer un e-mail** (toujours dans l'itérateur)
 2. Configurer:
@@ -93,13 +93,13 @@ Remplacez `yourSubDomain` par le sous-domaine réel de votre espace de travail T
 | **Objet**            | Vos tâches arrivant à échéance aujourd'hui                                     |
 | **Corps du message** | `{{code.formattedTasks}}`                                                      |
 
-### Étape 7 : Tester et activer
+### Étape 7 : Tester et activer {#step-7-test-and-activate}
 
 1. Cliquez sur **Test** pour exécuter le workflow manuellement
 2. Vérifiez les boîtes de réception pour les e-mails
 3. Activez le workflow
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Actions de workflows](/fr/user-guide/workflows/capabilities/workflow-actions)
 * [Envoyer des e-mails depuis des workflows](/fr/user-guide/workflows/capabilities/send-emails-from-workflows)

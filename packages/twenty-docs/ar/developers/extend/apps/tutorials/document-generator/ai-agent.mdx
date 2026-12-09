@@ -7,13 +7,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 لأن `generate-document` مكشوفة كـ **أداة**، يمكن لوكيل الذكاء الاصطناعي أن يطلق عليها.
 دعونا نضيف وكيلا ومهارة حتى يمكن للمستخدمين أن يقولوا فقط *"إنشاء اقتراح لـ
 Jeffery Griffin"*.
 
-## المهارة
+## المهارة {#the-skill}
 
 A [skill](/ar/developers/extend/apps/logic/skills-and-agents) قابل لإعادة الاستخدام- المعرفة التي تربطها بالوكلاء. علمنا النموذج كيفية استخدام
   الأداة.
@@ -37,7 +37,7 @@ export default defineSkill({
 });
 ```
 
-## الوكيل
+## الوكيل {#the-agent}
 
 [agent](/ar/developers/extend/apps/logic/skills-and-agents) يزوج موجه مع نموذج
 . تعيين 'استمارة الاستجابة' بشكل صريح لتجنب تحذير البناء.
@@ -67,7 +67,7 @@ export default defineAgent({
 [الفصل 2](/ar/developers/extend/apps/tutorials/document-generator/generating-documents#grant-it-access).
 </Note>
 
-## جرب ذلك
+## جرب ذلك {#try-it}
 
 افتح محادثة مع **مساعد مستندات** واطلب منها إعداد وثيقة لشخص
 في إدارة علاقات العملاء الخاصة بك. يجد السجل، يستدعي `generate-document`، ويُرجِع

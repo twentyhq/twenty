@@ -10,6 +10,7 @@ import { AiFrontComponentModule } from 'src/engine/metadata-modules/ai/ai-front-
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
 import { AgentChatStreamStateModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-stream-state.module';
 import { AgentChatThreadLifecycleModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-thread-lifecycle.module';
+import { AgentChatAccessSwitchModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-access-switch.module';
 import { AgentChatThreadModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-thread.module';
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
@@ -58,6 +59,9 @@ import { ChatExecutionService } from 'src/engine/metadata-modules/ai/ai-chat/ser
 import { MessagePruningService } from 'src/engine/metadata-modules/ai/ai-chat/services/message-pruning.service';
 import { SystemPromptBuilderService } from 'src/engine/metadata-modules/ai/ai-chat/services/system-prompt-builder.service';
 import { AgentInboxThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox-thread.resolver';
+import { InboxAttentionPreferencesResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-attention-preferences.resolver';
+import { InboxAttentionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-attention.resolver';
+import { InboxAttentionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-attention.service';
 import { AgentInboxAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-access.service';
 import { TabPresenceModule } from 'src/engine/core-modules/tab-presence/tab-presence.module';
 import { WebPushModule } from 'src/engine/core-modules/web-push/web-push.module';
@@ -69,6 +73,8 @@ import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules
   imports: [
     ApplicationGrantRoleLookupModule,
     CoreEntityCacheModule,
+    // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
+    AgentChatAccessSwitchModule,
     AgentChatStreamStateModule,
     AgentChatThreadLifecycleModule,
     AgentChatThreadModule,
@@ -131,6 +137,9 @@ import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules
     provideWorkspaceScopedRepository(FileEntity),
     AgentInboxThreadResolver,
     AgentInboxAccessService,
+    InboxAttentionPreferencesResolver,
+    InboxAttentionResolver,
+    InboxAttentionService,
   ],
   exports: [
     AgentChatThreadModule,

@@ -6,6 +6,7 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { useDeleteUnsubscribeTopic } from '@/settings/unsubscribe-topics/hooks/useDeleteUnsubscribeTopic';
 import { useUpdateUnsubscribeTopic } from '@/settings/unsubscribe-topics/hooks/useUpdateUnsubscribeTopic';
 import { SETTINGS_UNSUBSCRIBE_TAB_IDS } from '@/settings/unsubscribers/constants/SettingsUnsubscribeTabIds';
+import { SETTINGS_COMMUNICATION_PAGE } from '@/settings/workspace/constants/SettingsCommunicationPage';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -126,7 +127,7 @@ export const SettingsWorkspaceUnsubscribeTopicDetail = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`Communication`,
+          children: t(SETTINGS_COMMUNICATION_PAGE.label),
           href: getSettingsPath(SettingsPath.WorkspaceCommunications),
         },
         {

@@ -11,7 +11,6 @@ import { UiScalePicker } from '@/settings/experience/components/UiScalePicker';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { SETTINGS_EXPERIENCE_SECTION_IDS } from '@/settings/experience/constants/SettingsExperienceSectionIds';
 import { SETTINGS_EXPERIENCE_TAB_ID } from '@/settings/experience/constants/SettingsExperienceTabId';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
@@ -19,7 +18,6 @@ import { Section } from 'twenty-ui/components/layout';
 import { IconLanguage, IconTextSize } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { SettingsAppearance } from '~/pages/settings/profile/appearance/components/SettingsAppearance';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { LocalePicker } from '~/pages/settings/profile/appearance/components/LocalePicker';
 
 const EXPERIENCE_SECTIONS =
@@ -28,9 +26,6 @@ const EXPERIENCE_SECTIONS =
 export const SettingsExperience = () => {
   const { t } = useLingui();
   const pageLabel = t(SETTINGS_EXPERIENCE_PAGE.label);
-  const isWorkspaceAppearanceEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
-  );
 
   return (
     <SettingsPageLayout
@@ -76,11 +71,7 @@ export const SettingsExperience = () => {
                 <SettingsOptionCardContentSelect
                   Icon={IconTextSize}
                   title={t`Scale`}
-                  description={
-                    isWorkspaceAppearanceEnabled
-                      ? t`Size of the interface, or the workspace default`
-                      : t`Size of the interface`
-                  }
+                  description={t`Size of the interface, or the workspace default`}
                 >
                   <UiScalePicker />
                 </SettingsOptionCardContentSelect>

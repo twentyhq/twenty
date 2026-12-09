@@ -7,11 +7,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
-## 概要
+## 概要 {#overview}
 
 このワークフローは新しいメールを受信するたびにトリガーされ、その送信者からのメールの合計数で Person レコード上のカスタムフィールドを更新します。
 
-## 前提条件
+## 前提条件 {#prerequisites}
 
 このワークフローを設定する前に、**People** オブジェクトにカスタムフィールドを作成します:
 
@@ -19,11 +19,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 2. 新しい **Number** フィールドを追加します
 3. 「この人物から受信したメール数」などの名前を付けます
 
-## ステップバイステップの設定
+## ステップバイステップの設定 {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="デモ動画" />
 
-### ステップ 1: トリガーを設定
+### ステップ 1: トリガーを設定 {#step-1-configure-the-trigger}
 
 1. 「**Workflows**」に移動し、新しいワークフローを作成します
 2. トリガーとして **Record is Created** を選択します
@@ -33,14 +33,14 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 Message Participant は、メッセージ ID と person ID の組み合わせで、メッセージごとに一意のレコードを作成します。 これは、送信者（または受信者）のメールアドレスを含む `handle` フィールドにアクセスできるため、Messages を直接扱うよりも追跡が容易です。
 </Note>
 
-### ステップ 2: Role でフィルター
+### ステップ 2: Role でフィルター {#step-2-filter-on-role}
 
 1. 「**Filter**」アクションを追加します
 2. 条件を設定します: **Role** が **FROM** と等しい
 
 これにより、この人物が送信したメッセージのみをカウントし、相手宛てに送られたメッセージは含めないようにします。
 
-### ステップ 3: 同じ Handle を持つすべての Message Participants を検索
+### ステップ 3: 同じ Handle を持つすべての Message Participants を検索 {#step-3-search-all-message-participants-with-same-handle}
 
 1. 「**Search Records**」アクションを追加します
 2. オブジェクトとして **Message Participants** を選択します
@@ -53,7 +53,7 @@ Message Participant は、メッセージ ID と person ID の組み合わせで
 Search Records アクションは、返せるレコードが最大 200 件に制限されています。 ただし、個々のレコードではなく `totalCount` の値のみを使用するため、このステップではこの人物が送信したメールの総数が返されます。
 </Note>
 
-### ステップ 4: Create or Update Record アクションで Person レコードを更新
+### ステップ 4: Create or Update Record アクションで Person レコードを更新 {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. 「**Create or Update Record**」アクションを追加します
 2. オブジェクトとして **People** を選択します
@@ -62,7 +62,7 @@ Search Records アクションは、返せるレコードが最大 200 件に制
 
 Search Records アクションの `totalCount` の値は、この人物から受信したメールの総数を表します。
 
-## 関連
+## 関連 {#related}
 
 * [ワークフローのアクション](/ja/user-guide/workflows/capabilities/workflow-actions)
 * [カスタムフィールドの作成方法](/ja/user-guide/data-model/how-tos/customize-your-data-model)

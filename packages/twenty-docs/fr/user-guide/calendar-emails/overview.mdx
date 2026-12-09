@@ -3,7 +3,7 @@ title: Calendrier et e-mails
 description: Connectez vos comptes de messagerie et de calendrier à Twenty.
 ---
 
-## Options de connexion
+## Options de connexion {#connection-options}
 
 ### Compte Google (Gmail & Google Calendar)
 
@@ -25,7 +25,7 @@ description: Connectez vos comptes de messagerie et de calendrier à Twenty.
 6. Configurez les paramètres de synchronisation du calendrier (visibilité, création automatique) → cliquez sur **Ajouter un compte**
 7. Vos e-mails et vos événements de calendrier commenceront à se synchroniser automatiquement
 
-### Configuration IMAP/SMTP/CalDAV (Autres fournisseurs)
+### Configuration IMAP/SMTP/CalDAV (Autres fournisseurs) {#imap/smtp/caldav-setup-other-providers}
 
 Pour les autres fournisseurs de services de messagerie et de calendrier :
 
@@ -44,7 +44,7 @@ OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
 Cela désactive le mode sécurisé pour **toutes** les requêtes sortantes (actions HTTP de flux de travail, webhooks et connexions IMAP/SMTP/CalDAV), donc ne l’activez que sur des réseaux de confiance et isolés où la protection SSRF n’est pas nécessaire.
 </Note>
 
-### Plusieurs boîtes aux lettres
+### Plusieurs boîtes aux lettres {#multiple-mailboxes}
 
 * **Comptes illimités** : Connectez plusieurs comptes de messagerie par utilisateur
 * **Gestion de Compte**: Basculez entre différentes boîtes aux lettres
@@ -54,9 +54,9 @@ Cela désactive le mode sécurisé pour **toutes** les requêtes sortantes (acti
 Seules les vraies boîtes aux lettres peuvent être connectées (par exemple, support@domain.com avec sa propre boîte de réception). Les alias email qui redirigent vers une autre boîte aux lettres ne peuvent pas être connectés à Twenty.
 </Warning>
 
-## Configuration des Emails
+## Configuration des Emails {#email-configuration}
 
-### Visibilité des Messages
+### Visibilité des Messages {#message-visibility}
 
 Choisissez différents niveaux de visibilité pour vos e-mails :
 
@@ -64,7 +64,7 @@ Choisissez différents niveaux de visibilité pour vos e-mails :
 * **Objet et métadonnées** : Partagez la ligne d'objet ainsi que les métadonnées
 * **Tout le contenu des e-mails** : Partagez l'intégralité du contenu des e-mails, y compris les pièces jointes
 
-### Création Automatique de Contacts
+### Création Automatique de Contacts {#contact-auto-creation}
 
 * **Désactivée**: Pas de création automatique de contacts
 * **Pour les messages envoyés et reçus**: Créer des contacts pour toutes les interactions e-mail externes
@@ -82,7 +82,7 @@ Choisissez différents niveaux de visibilité pour vos e-mails :
 Il s’agit d’un paramètre à l’échelle de l’espace de travail (utile pour les universités ou les organisations partageant un même domaine).
 </Note>
 
-### Contrôlez quels emails sont synchronisés avec Sélection des dossiers de messages
+### Contrôlez quels emails sont synchronisés avec Sélection des dossiers de messages {#control-which-emails-get-synced-with-message-folder-selection}
 
 Contrôlez quels dossiers e-mail sont synchronisés avec Twenty :
 
@@ -103,23 +103,23 @@ Cela vous donne un contrôle précis sur les e-mails qui apparaissent dans votre
 
 **Remarque** : Nous ne fournissons pas d'adresse email CC pour une synchronisation sélective. Utilisez plutôt la fonctionnalité Message Folder ci-dessus pour obtenir le même niveau de contrôle sur les e-mails qui se synchronisent avec Twenty.
 
-## Configuration des Calendriers
+## Configuration des Calendriers {#calendar-configuration}
 
-### Visibilité des Événements
+### Visibilité des Événements {#event-visibility}
 
 Choisissez ce qui sera visible pour les autres utilisateurs dans votre espace de travail :
 
 * **Tout** : Les détails de l'événement seront partagés avec votre équipe
 * **Métadonnées** : Seules la date et les participants seront partagés avec votre équipe
 
-### Création Automatique de Contacts pour les Réunions
+### Création Automatique de Contacts pour les Réunions {#contact-auto-creation-for-meetings}
 
 * **Oui** : Créez automatiquement des contacts pour les participants aux réunions qui ne sont pas dans votre CRM
 * **Non** : Liez uniquement les réunions à des contacts existants
 
 <Note>Lorsque cette option est activée, les contacts sont automatiquement liés à leurs enregistrements Entreprise en fonction de leur domaine de messagerie. Si l'entreprise n'existe pas encore, Twenty la crée pour vous.</Note>
 
-### Contrôler quels événements sont synchronisés
+### Contrôler quels événements sont synchronisés {#control-which-events-get-synced}
 
 * **Importation de Réunions** : Importez automatiquement les événements de calendrier
 * **Lien de Contacts** : Associez des réunions aux enregistrements de personnes et d'entreprises
@@ -130,7 +130,7 @@ Choisissez ce qui sera visible pour les autres utilisateurs dans votre espace de
 * **Lien de Contacts** : Événements automatiquement liés aux enregistrements CRM
 * **Événements d'Équipe** : Visibilité partagée du calendrier
 
-## Fréquence de Synchronisation
+## Fréquence de Synchronisation {#sync-frequency}
 
 **Mises à jour toutes les 5 minutes** : Les données de messagerie et de calendrier sont synchronisées automatiquement toutes les 5 minutes après l'importation initiale.
 
@@ -138,7 +138,7 @@ Choisissez ce qui sera visible pour les autres utilisateurs dans votre espace de
 **Durée de la synchronisation initiale**: La synchronisation du calendrier se termine rapidement (généralement en quelques minutes), tandis que la synchronisation des emails prend plus de temps pour les grandes boîtes aux lettres. Twenty importe des emails à environ **400 messages par minute** (soumis aux limites de débit de l'API Gmail), de sorte qu'une boîte aux lettres contenant 10,000 emails prend environ 25 minutes. Ne vous inquiétez pas si vous voyez des contacts provenant d'événements de calendrier apparaître avant vos contacts e-mail ; c'est un comportement normal.
 </Note>
 
-## Prochaines étapes
+## Prochaines étapes {#next-steps}
 
 * [Fonctionnalités de la boîte aux lettres](/fr/user-guide/calendar-emails/capabilities/mailbox)
 * [Résoudre les problèmes d'e-mails manquants](/fr/user-guide/calendar-emails/how-tos/i-dont-see-emails-on-records)

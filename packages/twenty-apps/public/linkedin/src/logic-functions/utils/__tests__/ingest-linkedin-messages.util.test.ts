@@ -2,11 +2,15 @@ import { isDefined } from 'twenty-sdk/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_LINKEDIN_SETTINGS } from 'src/constants/default-linkedin-settings.constant';
+import { LINKEDIN_MESSAGE_RECEIVED_EVENTS_BUDGET_MILLISECONDS } from 'src/constants/linkedin-message-received-events-budget-milliseconds.constant';
+import { LINKEDIN_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { type LinkedinSettings } from 'src/types/linkedin-settings.type';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 
 const mocks = vi.hoisted(() => ({
   ingestMessages: vi.fn(),
+  emitEvent: vi.fn(),
   matchLinkedinParticipantPersonId: vi.fn(),
   createLinkedinPerson: vi.fn(),
   importLinkedinMessageAttachments: vi.fn(),
@@ -17,6 +21,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('twenty-sdk/logic-function', () => ({
   ingestMessages: mocks.ingestMessages,
+  emitEvent: mocks.emitEvent,
 }));
 
 vi.mock(
@@ -118,21 +123,30 @@ const GROUP_CHAT = {
   participants: [{ is_self: false, user: PRIYA }],
 };
 
+const ALL_CHATS_SETTINGS: LinkedinSettings = {
+  ...DEFAULT_LINKEDIN_SETTINGS,
+  importPolicy: 'ALL',
+};
+
 const ingest = ({
-  settings = DEFAULT_LINKEDIN_SETTINGS,
+  settings = ALL_CHATS_SETTINGS,
   messages = [buildMessage(true)],
   chat = ONE_TO_ONE_CHAT,
   counterparts = [PRIYA],
 }: {
   counterparts?: UnipileUser[];
-  settings?: typeof DEFAULT_LINKEDIN_SETTINGS;
+  settings?: LinkedinSettings;
   messages?: UnipileMessage[];
   chat?: typeof ONE_TO_ONE_CHAT | typeof GROUP_CHAT;
 } = {}) =>
   ingestLinkedinMessages({
     unipileAccountId: 'acc_1',
     attachmentDeadlineAtMs: DEADLINE_AT_MS,
-    channel: { id: 'channel-id', handle: 'https://www.linkedin.com/in/me' },
+    channel: {
+      id: 'channel-id',
+      handle: 'https://www.linkedin.com/in/me',
+      connectedAccountId: 'connection-id',
+    },
     settings,
     chat,
     counterparts,
@@ -476,5 +490,96 @@ describe('ingestLinkedinMessages', () => {
     expect(mocks.importLinkedinMessageAttachments).toHaveBeenCalledWith(
       expect.objectContaining({ messages: [] }),
     );
+  });
+
+  it('emits a message received event for a received message', async () => {
+    mocks.matchLinkedinParticipantPersonId.mockResolvedValue('person-id');
+
+    await ingest({ messages: [buildMessage(false)] });
+
+    expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
+      eventUniversalIdentifier:
+        LINKEDIN_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER,
+      id: 'linkedin-message-received.connection-id.id-message-received',
+      properties: {
+        connectedAccountId: 'connection-id',
+        accountProfileUrl: 'https://www.linkedin.com/in/me',
+        messageId: 'id-message-received',
+        messageThreadId: 'thread-id',
+        senderPersonId: 'person-id',
+        senderProfileUrl: 'https://www.linkedin.com/in/priya-nair',
+        receivedAt: '2026-10-29T07:44:08.382Z',
+      },
+    });
+  });
+
+  it('emits the event without a sender person when nobody matches', async () => {
+    await ingest({
+      settings: { ...ALL_CHATS_SETTINGS, contactAutoCreationPolicy: 'NONE' },
+      messages: [buildMessage(false)],
+    });
+
+    expect(mocks.emitEvent).toHaveBeenCalledOnce();
+    expect(mocks.emitEvent.mock.calls[0][0].properties).not.toHaveProperty(
+      'senderPersonId',
+    );
+  });
+
+  it('emits no message received event for a message the member sent', async () => {
+    await ingest({ messages: [buildMessage(true), buildMessage(false)] });
+
+    expect(mocks.emitEvent).toHaveBeenCalledOnce();
+    expect(mocks.emitEvent.mock.calls[0][0].properties.messageId).toBe(
+      'id-message-received',
+    );
+  });
+
+  it('emits no event for a message Twenty did not ingest', async () => {
+    mocks.ingestMessages.mockResolvedValue([]);
+
+    await ingest({ messages: [buildMessage(false)] });
+
+    expect(mocks.emitEvent).not.toHaveBeenCalled();
+  });
+
+  it('keeps importing when the event cannot be emitted', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+
+    mocks.emitEvent.mockRejectedValue(new Error('Events are unavailable'));
+
+    await expect(
+      ingest({ messages: [buildMessage(false)] }),
+    ).resolves.toMatchObject({ ingestedMessageCount: 1 });
+
+    consoleError.mockRestore();
+  });
+
+  it('stops waiting for an event request that stalls', async () => {
+    vi.useFakeTimers();
+
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+
+    mocks.emitEvent.mockReturnValue(new Promise(() => undefined));
+
+    const ingestion = ingest({
+      messages: [
+        buildMessage(false),
+        { ...buildMessage(false), id: 'message-received-later' },
+      ],
+    });
+
+    await vi.advanceTimersByTimeAsync(
+      LINKEDIN_MESSAGE_RECEIVED_EVENTS_BUDGET_MILLISECONDS,
+    );
+
+    await expect(ingestion).resolves.toMatchObject({ ingestedMessageCount: 2 });
+    expect(mocks.emitEvent).toHaveBeenCalledOnce();
+
+    consoleError.mockRestore();
+    vi.useRealTimers();
   });
 });

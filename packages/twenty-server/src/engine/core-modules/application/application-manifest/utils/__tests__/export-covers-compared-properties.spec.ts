@@ -259,6 +259,7 @@ const NAVIGATION_MENU_ITEM_MANIFEST: Required<
   nativePageKey: 'workflows',
   builtInSectionKey: 'favorites',
   visibleItemLimit: 10,
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
   parentUniversalIdentifier: '88888888-8888-4888-8888-888888888888',
   viewUniversalIdentifier: VIEW_UID,
   targetObjectUniversalIdentifier: OBJECT_UID,
@@ -359,7 +360,7 @@ const FIELD_RESTRICTION_LISTS =
   'written as unreadableFields and uneditableFields under its object or rule';
 
 const NOT_IN_APP_MANIFESTS_YET =
-  'only set on individual roles, which are not exported';
+  'only set on base access roles, which are not exported';
 
 const NESTED_IN_RULE =
   'a predicate and a predicate group are written under their rule';
@@ -367,7 +368,7 @@ const PREDICATE_GROUP_OPERATIONS_GAP =
   'not in app manifests until the engine reads predicate group operations';
 
 const WORKSPACE_MEMBER_RELATION_GAP =
-  'no manifest slot yet for member values read through a relation of the workspace member';
+  'declared by an application, not written back on export yet';
 
 const ROW_LEVEL_PERMISSION_KIND_GAPS = {
   deletedAt:
@@ -438,6 +439,7 @@ const AGENT_MANIFEST: AgentManifest = {
   icon: 'IconRobot',
   avatarColor: 'pink',
   avatarShape: 'pill',
+  avatarFace: 'playful',
   description: 'Scores new leads',
   prompt: 'Score the lead.',
   modelId: 'gpt-4o',
@@ -599,7 +601,10 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: { universalRelationScope: 'relationScope' },
     workspaceLocalProperties: ['isActive', 'universalOverrides'],
-    knownGaps: {},
+    knownGaps: {
+      conditionalAvailability:
+        'no manifest slot; a view field carrying one is written without it',
+    },
   },
   {
     metadataName: 'viewFilter',

@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TintedIconTileReference from '/snippets/ui/generated/components/data-display/tinted-icon-tile.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 مرّر محتوى الأيقونة عبر فتحة العقدة `icon` المكتوبة بأحرف صغيرة. تستمد البلاطة لون خلفيتها ولون المقدمة الموروث من لوحة ألوان النسق. محتوى الأيقونة زخرفي. أبقِ تسمية مرئية بجانبها، أو امنح الجذر `role="img"` واسمًا متاحًا لصورة مستقلة ذات تسمية.
 
 <StoryEmbed storyId="ui-components-data-display-tintedicontile--display" title="أيقونة الشركة على لوحة ملوّنة" height={100} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';
@@ -30,7 +30,7 @@ export const CompanyLabel = () => (
 );
 ```
 
-## الهندسة والتركيب الأصلي
+## الهندسة والتركيب الأصلي {#geometry-and-native-composition}
 
 تستخدم البلاطة افتراضيًا قيمة 16px عبر رمز التباعد، وتستخدم رمز نصف قطر الحد الصغير. اضبط أبعاد الأيقونة وسمك الخط على العقدة نفسها. يتحكم `style` أو `className` الخاص بالجذر في عرض البلاطة وارتفاعها وحدودها وشكلها وألوانها؛ وتتجاوز الأنماط الصريحة الإعدادات الافتراضية للوحة الألوان. يجب أن يرث العمل الفني المخصص `currentColor` عند استخدامه لون المقدمة من لوحة الألوان.
 
@@ -57,7 +57,7 @@ export const CustomCompanyTile = () => (
 
 استبدل `Icon={CompanyIcon}` بـ `icon={<CompanyIcon size={16} />}`. انقل خياري `size` و`stroke` السابقين إلى عقدة الأيقونة، واستخدم أنماط الجذر لأبعاد البلاطة المخصصة.
 
-## الخصائص
+## الخصائص {#props}
 
 <TintedIconTileReference />
 

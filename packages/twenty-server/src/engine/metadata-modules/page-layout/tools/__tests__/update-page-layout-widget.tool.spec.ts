@@ -40,6 +40,9 @@ const buildDeps = () => ({
   },
   pageLayoutToolService: {
     assertWidgetAvailableOnPageLayoutOrThrow: jest.fn(),
+    getWidgetConfigurationForToolOutput: jest
+      .fn()
+      .mockImplementation(({ configuration }) => configuration),
     computePageLayoutIdentifierMaps: jest.fn().mockResolvedValue({
       objectIdByName: {
         opportunity: OPPORTUNITY_OBJECT_ID,
@@ -215,6 +218,7 @@ describe('update_page_layout_widget tool', () => {
       id: WIDGET_ID,
       workspaceId: WORKSPACE_ID,
       updateData: { title: 'Renamed widget' },
+      shouldCreateRelatedRecordsView: false,
     });
     expect(result).toEqual({
       success: false,

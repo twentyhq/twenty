@@ -194,31 +194,16 @@ describe('useSwitchNavigationDrawerTab', () => {
     {
       case: 'the tab is already active',
       isLayoutCustomizationModeEnabled: false,
-      isCustomizableSidebarEnabled: true,
       tabId: 'chats-tab-id',
     },
     {
       case: 'the layout is being customized',
       isLayoutCustomizationModeEnabled: true,
-      isCustomizableSidebarEnabled: true,
-      tabId: 'other-tab-id',
-    },
-    {
-      case: 'the customizable sidebar is disabled',
-      isLayoutCustomizationModeEnabled: false,
-      isCustomizableSidebarEnabled: false,
       tabId: 'other-tab-id',
     },
   ])(
     'opens nothing when $case',
-    ({
-      isLayoutCustomizationModeEnabled,
-      isCustomizableSidebarEnabled,
-      tabId,
-    }) => {
-      jest
-        .mocked(useIsFeatureEnabled)
-        .mockReturnValue(isCustomizableSidebarEnabled);
+    ({ isLayoutCustomizationModeEnabled, tabId }) => {
       const { result, store } = renderSwitchNavigationDrawerMode({
         pathname: '/objects/people',
         currentNavigationMenuTabId: 'chats-tab-id',
@@ -267,25 +252,6 @@ describe('useSwitchNavigationDrawerTab', () => {
     );
 
     expect(result.current.location.pathname).toBe(DEFAULT_HOME_PAGE_PATH);
-  });
-
-  it('returns from the chat page without navigating itself while the customizable sidebar is off', () => {
-    jest.mocked(useIsFeatureEnabled).mockReturnValue(false);
-
-    const { result, store } = renderSwitchNavigationDrawerMode({
-      pathname: AI_CHAT_PATH,
-    });
-
-    act(() =>
-      result.current.switchNavigationDrawerTab(
-        NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-      ),
-    );
-
-    expect(mockReturnFromExpandedAiChat).toHaveBeenCalled();
-    expect(store.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-    );
   });
 
   it('opens the chat page from the settings mode', () => {
@@ -387,41 +353,6 @@ describe('useSwitchNavigationDrawerTab', () => {
       expect(store.get(isNavigationDrawerExpandedState.atom)).toBe(isExpanded);
     },
   );
-
-  it('stays collapsed through Home → Settings → AI → Home while the customizable sidebar is off', () => {
-    jest.mocked(useIsFeatureEnabled).mockReturnValue(false);
-    jest.mocked(useSwitchToNewAiChat).mockImplementation(
-      jest.requireActual<{
-        useSwitchToNewAiChat: typeof useSwitchToNewAiChat;
-      }>('@/ai-chat/composer/hooks/useSwitchToNewAiChat').useSwitchToNewAiChat,
-    );
-    jest.mocked(useReturnFromExpandedAiChat).mockImplementation(
-      jest.requireActual<{
-        useReturnFromExpandedAiChat: typeof useReturnFromExpandedAiChat;
-      }>('@/ai-chat/hooks/useReturnFromExpandedAiChat')
-        .useReturnFromExpandedAiChat,
-    );
-    const { result, store } = renderSwitchNavigationDrawerMode({
-      pathname: DEFAULT_HOME_PAGE_PATH,
-    });
-    act(() => store.set(isNavigationDrawerExpandedState.atom, false));
-
-    expect(result.current.location.pathname).toBe(DEFAULT_HOME_PAGE_PATH);
-    expect(store.get(isNavigationDrawerExpandedState.atom)).toBe(false);
-
-    for (const [mode, pathname] of [
-      [NAVIGATION_DRAWER_TABS.SETTINGS, '/settings/profile'],
-      [NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY, '/chat'],
-      [NAVIGATION_DRAWER_TABS.NAVIGATION_MENU, DEFAULT_HOME_PAGE_PATH],
-    ] as const) {
-      window.history.replaceState(null, '', result.current.location.pathname);
-      act(() => result.current.switchNavigationDrawerTab(mode));
-
-      expect(result.current.location.pathname).toBe(pathname);
-      expect(store.get(isNavigationDrawerExpandedState.atom)).toBe(false);
-    }
-    window.history.replaceState(null, '', '/');
-  });
 
   it('opens the settings drawer on mobile even when it was closed', () => {
     jest.mocked(useIsMobile).mockReturnValue(true);

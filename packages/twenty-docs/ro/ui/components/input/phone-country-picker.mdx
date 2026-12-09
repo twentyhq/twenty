@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import PhoneCountryPickerReference from '/snippets/ui/generated/components/input/phone-country-picker.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `PhoneCountryPicker` combină un declanșator cu steagul țării, o fereastră pop-up, căutarea și opțiuni pentru codurile de apelare. Folosește componenta completă pentru selectarea obișnuită sau compune `Root`, `Trigger` și `Options` cu [Dropdown](/ro/ui/components/navigation/dropdown) atunci când ai nevoie de o fereastră pop-up personalizată. Ambele forme partajează aceleași țări pregătite și aceeași selecție.
 
 <StoryEmbed storyId="ui-input-phonecountrypicker--display" title="Selectarea țării pentru telefon" height={260} />
 
-## Utilizare
+## Utilizare {#usage}
 
 Furnizează propriile date despre țări și un nume accesibil pentru declanșator. Folosește `value` cu `onValueChange` pentru selecția controlată sau `defaultValue` pentru selecția necontrolată. `null` reprezintă absența unei țări selectate.
 
@@ -55,7 +55,7 @@ Fiecare `PhoneCountryOption` are un `value` unic și stabil, un `label` localiza
 
 Selectorul adaugă semnul plus și izolează codurile de apelare de la stânga la dreapta în rândurile opțiunilor și în indicațiile de instrumente pentru depășire, inclusiv în interfețele de la dreapta la stânga. Furnizează țările în ordinea în care dorești să fie afișate. Țara selectată apare prima cât timp corespunde interogării; celelalte potriviri își păstrează ordinea furnizată.
 
-## Compunere compusă
+## Compunere compusă {#compound-composition}
 
 Aceasta este o modificare incompatibilă a API-ului pentru apelanții compuși existenți. Adaugă `PhoneCountryPicker.Root` în jurul lui `Dropdown.Root`, mută `countries`, `value` și `onValueChange` din `Options` în `Root` și elimină `Trigger.country`. Ambele părți necesită acum `Root` și derivă din acesta țara selectată.
 
@@ -93,7 +93,7 @@ const COUNTRIES: PhoneCountryOption[] = [
 
 Păstrează o singură rădăcină pentru fiecare selector. Dropdown-ul partajat gestionează deschiderea, poziționarea ferestrei pop-up, paginile, focalizarea și navigarea prin căutare. Folosește `dropdownProps` și `contentProps` pe selectorul complet sau configurează direct părțile Dropdown în utilizarea compusă.
 
-## Căutare și selectare
+## Căutare și selectare {#search-and-selection}
 
 Căutarea găsește subșiruri în etichetele furnizate ale țărilor, identificatorii stabili și codurile de apelare. Etichetele și identificatorii folosesc normalizarea partajată `normalizeSearchText`: text cu litere mici, descompunere Unicode NFD și gestionarea accentelor care ține cont de sistemul de scriere. De exemplu, `reunion` corespunde cu `Réunion`, iar `gb` corespunde cu un identificator `GB`. Distincțiile semnificative din sistemele de scriere sunt păstrate conform acelui ajutor. Spațiile albe din jurul interogării sunt eliminate; spațiile albe interne sunt păstrate. Pentru căutarea după codul de apelare, un semn plus la început este opțional, astfel încât `44`, `+44` și `" +44 "` corespund codului de apelare furnizat `44`. Căutarea nu analizează un număr de telefon complet și nu deduce o țară din acesta.
 
@@ -101,23 +101,23 @@ Căutarea găsește subșiruri în etichetele furnizate ale țărilor, identific
 
 Setează `disabled` pe selectorul complet sau pe `Root` pentru a-i dezactiva declanșatorul, căutarea și selecția. O țară dezactivată rămâne vizibilă și nu poate fi selectată. `Trigger.disabled` și `Options.disabled` pot dezactiva suplimentar acele părți individuale.
 
-## Ținte și etichete native
+## Ținte și etichete native {#native-targets-and-labels}
 
 Atributele native, gestionarele de evenimente, `className`, `style`, `ref`, `render` și `children` opțional ale selectorului complet vizează declanșatorul său. `children` înlocuiește steagul implicit sau pictograma globului și indicatorul chevron. `contentProps` vizează `Dropdown.Content`; `optionsProps` vizează div-ul rădăcină al opțiunilor și furnizează `searchLabel`, `listLabel` și `emptyLabel`. În utilizarea compusă, proprietățile native, referințele și compunerea de randare vizează butonul `Trigger` sau div-ul `Options` corespunzător. `Root` nu redă niciun nod DOM.
 
 Furnizează etichete localizate pentru țări și `aria-label` necesar pentru declanșator. Eticheta țării selectate descrie declanșatorul, în timp ce steagul și indicatorul chevron sunt decorative. O selecție goală afișează o pictogramă cu globul. Fereastra pop-up preia numele declanșatorului, cu excepția cazului în care un `Dropdown.Title` sau o etichetă explicită pentru conținut îi atribuie un nume. `searchLabel` are implicit valoarea `Search` și denumește atât câmpul de căutare, cât și substituentul acestuia. `listLabel` are implicit valoarea `Countries` și denumește independent caseta cu listă. `emptyLabel` are implicit valoarea `No results`.
 
-## Integrarea câmpului de introducere a numărului de telefon
+## Integrarea câmpului de introducere a numărului de telefon {#phone-input-integration}
 
 Selectorul este livrat fără un catalog de țări, un pachet de resurse pentru steaguri sau un mediu de execuție pentru câmpul de introducere a numărului de telefon. Adaptorul frontend gestionează analiza, validarea, formatarea numerelor de telefon, schițele de editare și persistența. Mapează țara selectată din biblioteca de telefonie la `Root.value` sau la `value` al selectorului complet și mapează înapoi modificările țării printr-un singur callback. Păstrează textul numărului de telefon în proprietarul său existent atunci când modifici sau ștergi o țară ori aplici o actualizare externă a țării selectate.
 
 Trimiterea nativă a formularului, resetarea, obligatoriu, doar pentru citire și integrarea cu Field pentru acest selector personalizat sunt amânate. Selectorul complet transmite atributele native ale declanșatorului conform contractului pentru buton Dropdown.
 
-## Rendererul componentei Front
+## Rendererul componentei Front {#front-component-renderer}
 
 Exemplele din galerie pentru React și Preact includ selectorul complet și compunerea compusă. Poziționarea portalului, geometria, derularea, închiderea și focalizarea aparțin Dropdown-ului partajat și integrării cu renderer-ul. Selectorul nu introduce un mediu de execuție separat pentru renderer.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <PhoneCountryPickerReference />
 

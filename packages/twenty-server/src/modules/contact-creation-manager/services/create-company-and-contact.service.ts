@@ -20,6 +20,7 @@ import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connect
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { isDuplicateEntryError } from 'src/engine/twenty-orm/utils/is-duplicate-entry-error.util';
+import { shouldCaptureException } from 'src/engine/utils/global-exception-handler.util';
 import { CONTACTS_CREATION_BATCH_SIZE } from 'src/modules/contact-creation-manager/constants/contacts-creation-batch-size.constant';
 import { CreateCompanyService } from 'src/modules/contact-creation-manager/services/create-company.service';
 import { CreatePersonService } from 'src/modules/contact-creation-manager/services/create-person.service';
@@ -217,11 +218,13 @@ export class CreateCompanyAndPersonService {
           return { hasHitDuplicateEntry: true };
         }
 
-        this.exceptionHandlerService.captureExceptions([error], {
-          workspace: {
-            id: workspaceId,
-          },
-        });
+        if (shouldCaptureException(error)) {
+          this.exceptionHandlerService.captureExceptions([error], {
+            workspace: {
+              id: workspaceId,
+            },
+          });
+        }
       }
 
       return { hasHitDuplicateEntry: false };

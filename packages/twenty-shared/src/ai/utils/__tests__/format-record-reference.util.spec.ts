@@ -17,9 +17,9 @@ describe('formatRecordReference', () => {
       formatRecordReference({
         objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
         recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-        displayName: 'Ada',
+        displayName: 'Marcel',
       }),
-    ).toBe('[[record:agentChatAssistant:agentChatAssistant:Ada]]');
+    ).toBe('[[record:agentChatAssistant:agentChatAssistant:Marcel]]');
   });
 
   it('keeps the assistant label readable for message and model consumers', () => {

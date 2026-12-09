@@ -8,7 +8,7 @@ export const buildUniversalFlatPageLayout = ({
 }: {
   universalIdentifier: string;
   defaultTabUniversalIdentifier?: string | null;
-}): UniversalCreatePageLayoutAction['flatEntity'] => ({
+}): UniversalCreatePageLayoutAction['flatEntities'][number] => ({
   universalIdentifier,
   applicationUniversalIdentifier: 'application',
   name: 'Layout',

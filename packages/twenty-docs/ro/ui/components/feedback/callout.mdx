@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CalloutReference from '/snippets/ui/generated/components/feedback/callout.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Callout` combină noduri de titlu, descriere, pictogramă și acțiune. Utilizează `status` pentru `neutral`, `info`, `success`, `warning` sau `error`. Implicit, este `info` și acceptă aspectul `soft`. Starea selectează o paletă gri, albastră, verde, portocalie sau roșie; `color` înlocuiește acea paletă fără a schimba sensul.
 
 <StoryEmbed storyId="ui-feedback-callout--display" title="Exemplu de callout" height={230} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Callout } from 'twenty-ui/components/feedback';
@@ -29,13 +29,13 @@ export const WorkflowNotice = () => (
 );
 ```
 
-## Opțiuni vizuale
+## Opțiuni vizuale {#visual-options}
 
 Comparați stările semantice folosind același conținut. Alegeți o stare pentru semnificația mesajului și suprascrieți culoarea numai atunci când designul înconjurător o impune.
 
 <StoryEmbed storyId="ui-feedback-callout--catalog" title="Stări de feedback pentru callout" height={1010} />
 
-## Notificare care poate fi închisă
+## Notificare care poate fi închisă {#dismissible-notice}
 
 ```tsx
 import { useState } from 'react';
@@ -67,23 +67,23 @@ export const ImportNotice = ({ onReview }: { onReview: () => void }) => {
 };
 ```
 
-## Închidere și etichete
+## Închidere și etichete {#dismissal-and-labels}
 
 Transmiterea `onDismiss` expune un buton de închidere accesibil. Fiecare activare prin indicator sau tastatură îl apelează o dată. Callout-ul rămâne redat până când apelantul său îl ascunde. Omiteți `onDismiss` pentru un mesaj persistent. Valoarea implicită pentru `closeLabel` este `Close`.
 
 Aplicația dvs. deține conținutul, acțiunile, numele accesibile și traducerile. Utilizați `Callout.Action` pentru un buton ghost mic, cu grosime normală a fontului. Acceptă proprietăți Button, inclusiv atribute de link, starea dezactivată, referințe și redare personalizată; dimensiunea și aspectul sunt fixe. Zona pentru acțiuni acceptă și butoane personalizate, linkuri, controale dezactivate sau mai multe noduri. Pictograma implicită de ajutor este decorativă; transmiteți `icon={null}` pentru a o omite sau furnizați un nod cu semantică accesibilă adecvată. Twenty nu necesită un furnizor i18n.
 
-## Integrare nativă
+## Integrare nativă {#native-integration}
 
 Atributele native, `className`, `style` și `ref` vizează elementul rădăcină `div`. Utilizați `render` pentru a compune un alt element rădăcină sau un callback care primește proprietățile rădăcinii și `{ status, variant, color }`. `title` și `description` sunt zone de conținut. `fullWidth` elimină lățimea maximă implicită de 512px.
 
 Componenta nu adaugă niciun rol de regiune live și nicio notificare. Furnizați `role`, `aria-live` și alte atribute accesibile native atunci când fluxul de lucru din jur le necesită.
 
-## Migrare
+## Migrare {#migration}
 
 Înlocuiți `variant` semantic anterior cu `status` și constructorul `Icon` cu un nod `icon`. Înlocuiți obiectele de acțiune `{ label, onClick }` cu `Callout.Action` sau controale personalizate. Înlocuiți `isClosable` și `onClose` cu `onDismiss` și redați condiționat callout-ul în apelant atunci când închiderea ar trebui să îl ascundă. Conținutul tradus existent și etichetele acțiunilor rămân în aplicație.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <CalloutReference />
 

@@ -18,7 +18,8 @@ const StyledTitleContent = styled.div`
 `;
 
 const StyledTitle = styled.div`
-  min-width: 0;
+  flex-shrink: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

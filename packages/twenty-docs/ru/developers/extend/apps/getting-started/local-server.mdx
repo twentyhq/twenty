@@ -5,7 +5,7 @@ description: Запустите полную среду разработки Twe
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Запустите Twenty локально
+## Запустите Twenty локально {#start-twenty-locally}
 
 Установите и запустите Docker, затем выполните:
 
@@ -37,7 +37,7 @@ twenty local stop
 выбрать другой порт. Используйте контекст локального сокета Docker;
 удалённые движки Docker не поддерживаются этими командами.
 
-## Обновить или сбросить
+## Обновить или сбросить {#upgrade-or-reset}
 
 ```bash
 twenty local upgrade 2.53.1
@@ -68,7 +68,7 @@ twenty local start
 Сброс запросов для подтверждения. Скрипты должны пройти `--yes`. Сохраненные удаленные репозитории и
 учетные данные не удаляются.
 
-## Интеграционные тесты
+## Интеграционные тесты {#integration-tests}
 
 Используйте отдельный тестовый экземпляр с портом по умолчанию `2021`:
 
@@ -86,7 +86,7 @@ TWENTY_API_URL=http://localhost:2021 yarn test
 `twentyhq/twenty/.github/actions/spawn-twenty-app-dev-test@main` и отдельно устанавливает
 автономный CLI.
 
-## Другие локальные конфигурации
+## Другие локальные конфигурации {#other-local-setups}
 
 Для исходной копии Twenty также подходит существующая среда разработки:
 
@@ -100,7 +100,7 @@ twenty auth login --url http://localhost:3000 --name local
 имя хоста рабочего пространства. Для развёртывания в производственной среде следуйте
 [руководству по самостоятельному хостингу](/ru/developers/self-host/self-host).
 
-## Зависимости проекта
+## Зависимости проекта {#project-dependencies}
 
 Установите `twenty-sdk` и `twenty-client-sdk` в качестве зависимостей проекта. Установите
 CLI `twenty` глобально, затем выполните `twenty app typecheck`, `twenty app build` и

@@ -45,7 +45,7 @@ export class WorkspaceMigrationSettingsMenuItemActionsBuilderService extends Wor
       action: {
         type: 'create',
         metadataName: 'settingsMenuItem',
-        flatEntity: args.flatEntityToValidate,
+        flatEntities: [args.flatEntityToValidate],
       },
     };
   }
