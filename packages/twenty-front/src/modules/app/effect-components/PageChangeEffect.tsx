@@ -1,6 +1,4 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
@@ -22,10 +20,10 @@ import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell
 import { PageFocusId } from '@/types/PageFocusId';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { focusedPanePageIdSelector } from '@/pane-page/states/selectors/focusedPanePageIdSelector';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { getPaneRecordShowRecordIds } from '@/pane-page/utils/getPaneRecordShowRecordIds';
 import { useStore } from 'jotai';
@@ -51,13 +49,9 @@ export const PageChangeEffect = () => {
   const workspaceRouteObjects = useWorkspaceRouteObjects();
 
   const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
-  const contextStoreEntryIdByInstanceId = useAtomFamilyStateValue(
-    contextStoreEntryIdByInstanceIdFamilyState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
-  );
-  const [previousFocusedPanePageId, setPreviousFocusedPanePageId] = useState(
-    contextStoreEntryIdByInstanceId,
-  );
+  const focusedPanePageId = useAtomStateValue(focusedPanePageIdSelector);
+  const [previousFocusedPanePageId, setPreviousFocusedPanePageId] =
+    useState(focusedPanePageId);
   const focusedPanePathname = getPaneLocation({
     location,
     panePosition: focusedPanePosition,
@@ -211,13 +205,13 @@ export const PageChangeEffect = () => {
   useEffect(() => {
     if (
       focusedPanePathname === previousFocusedPanePathname &&
-      contextStoreEntryIdByInstanceId === previousFocusedPanePageId
+      focusedPanePageId === previousFocusedPanePageId
     ) {
       return;
     }
 
     setPreviousFocusedPanePathname(focusedPanePathname);
-    setPreviousFocusedPanePageId(contextStoreEntryIdByInstanceId);
+    setPreviousFocusedPanePageId(focusedPanePageId);
 
     const hasOnlyFocusedPaneChanged = location.pathname === previousLocation;
 
@@ -432,7 +426,7 @@ export const PageChangeEffect = () => {
     previousLocation,
     focusedPanePathname,
     previousFocusedPanePathname,
-    contextStoreEntryIdByInstanceId,
+    focusedPanePageId,
     previousFocusedPanePageId,
     resetFocusStackToRecordIndex,
     resetFocusStackToFocusItem,
