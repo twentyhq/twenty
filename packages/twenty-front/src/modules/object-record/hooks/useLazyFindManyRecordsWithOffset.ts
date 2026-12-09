@@ -38,7 +38,7 @@ export const useLazyFindManyRecordsWithOffset = ({
     useFindManyRecordsQuery({
       objectNameSingular,
       recordGqlFields,
-      includeTotalCount: false,
+      shouldIncludeTotalCount: false,
     });
 
   const { handleFindManyRecordsError } = useHandleFindManyRecordsError({
