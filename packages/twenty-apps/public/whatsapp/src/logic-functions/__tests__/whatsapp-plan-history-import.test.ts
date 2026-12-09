@@ -273,11 +273,12 @@ describe('whatsappPlanHistoryImportHandler', () => {
     vi.useRealTimers();
   });
 
-  it('dates a listing from its start, so a sync completing meanwhile still counts as later', async () => {
+  it('dates a listing from the moment it starts reading the conversations', async () => {
     vi.useFakeTimers({ now: Date.UTC(2026, 0, 1, 0, 31) });
-    mocks.getUnipileAccount.mockResolvedValue({
-      created_at: '2026-01-01T00:00:00.000Z',
-      initial_sync: { status: 'running', started_at: '2026-01-01T00:00:05Z' },
+    mocks.getUnipileAccount.mockImplementation(async () => {
+      vi.setSystemTime(Date.UTC(2026, 0, 1, 0, 31, 30));
+
+      return { initial_sync: { status: 'completed' } };
     });
     mocks.listUnipileChats.mockImplementation(async () => {
       vi.setSystemTime(Date.UTC(2026, 0, 1, 0, 32));
@@ -289,7 +290,7 @@ describe('whatsappPlanHistoryImportHandler', () => {
 
     expect(mocks.kvStore.get(PLANNING_KEY)).toEqual(
       expect.objectContaining({
-        listingStartedAt: '2026-01-01T00:31:00.000Z',
+        listingStartedAt: '2026-01-01T00:31:30.000Z',
       }),
     );
     vi.useRealTimers();

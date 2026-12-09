@@ -128,6 +128,7 @@ const planHistoryImport = async ({
     WHATSAPP_IMPORT_HISTORY_TIMEOUT_SECONDS * 1000 -
     WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS;
   let chats: UnipileChat[];
+  let listingStartedAt: string;
 
   try {
     const account = await requestUnipile(
@@ -148,6 +149,8 @@ const planHistoryImport = async ({
       });
     }
 
+    // Dated before the listing: a sync that completes while it runs must still count as later than it
+    listingStartedAt = new Date().toISOString();
     chats = await listChatsToImport({
       connectedAccountId,
       unipileAccountId,
@@ -188,8 +191,7 @@ const planHistoryImport = async ({
     ...payload,
     planning: {
       chatIds: chats.map((chat) => chat.id),
-      // A sync that completes while the listing runs must still count as later than it
-      listingStartedAt: new Date(invokedAt).toISOString(),
+      listingStartedAt,
       planJobId: getWhatsappPlanHistoryImportJobId(payload),
     },
   });
