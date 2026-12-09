@@ -104,6 +104,7 @@ type SettingsFormAiComposerProps = {
   isExpanded: boolean;
   isRunning: boolean;
   isFollowUp: boolean;
+  examplePrompt: string;
   onTextChange: (text: string) => void;
   onSend: (text: string) => void;
   onStop: () => void;
@@ -114,6 +115,7 @@ export const SettingsFormAiComposer = ({
   isExpanded,
   isRunning,
   isFollowUp,
+  examplePrompt,
   onTextChange,
   onSend,
   onStop,
@@ -123,6 +125,14 @@ export const SettingsFormAiComposer = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const hasText = isNonEmptyString(text.trim());
+
+  const getPlaceholder = () => {
+    if (!isExpanded) {
+      return t`Ask ${displayName} to fill this form...`;
+    }
+
+    return isFollowUp ? t`Ask a follow-up...` : examplePrompt;
+  };
 
   const focusTextarea = () => textareaRef.current?.focus();
 
@@ -185,11 +195,7 @@ export const SettingsFormAiComposer = ({
         isExpanded={isExpanded}
         rows={1}
         aria-label={t`Ask AI to fill this form`}
-        placeholder={
-          isFollowUp
-            ? t`Ask a follow-up...`
-            : t`Ask ${displayName} to fill this form...`
-        }
+        placeholder={getPlaceholder()}
         value={text}
         readOnly={isRunning}
         onChange={(event) => onTextChange(event.target.value)}

@@ -124,7 +124,10 @@ export const SettingsFormAiPanel = ({
                 exit={{ opacity: 0, height: 0 }}
               >
                 <StyledConversation>
-                  <SettingsFormAiHeader isRunning={isRunning} />
+                  <SettingsFormAiHeader
+                    isRunning={isRunning}
+                    hasReply={shouldShowReply}
+                  />
                   <AnimatePresence initial={false}>
                     {shouldShowReply && (
                       <StyledReveal
@@ -146,6 +149,7 @@ export const SettingsFormAiPanel = ({
             isExpanded={isExpanded}
             isRunning={isRunning}
             isFollowUp={shouldShowReply}
+            examplePrompt={integration.examplePrompt}
             onTextChange={setDraft}
             onSend={sendMessage}
             onStop={stop}

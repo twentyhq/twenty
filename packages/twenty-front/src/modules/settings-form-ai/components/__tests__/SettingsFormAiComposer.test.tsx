@@ -28,6 +28,7 @@ const ComposerHarness = ({
         isExpanded
         isRunning={isRunning}
         isFollowUp={isFollowUp}
+        examplePrompt="e.g. Every company needs a name"
         onTextChange={setText}
         onSend={onSend}
         onStop={onStop}
@@ -85,6 +86,15 @@ describe('SettingsFormAiComposer', () => {
     await user.keyboard('{Escape}');
 
     expect(getField()).not.toHaveFocus();
+  });
+
+  it('suggests an example for the form until there is a reply', () => {
+    render(<ComposerHarness />);
+
+    expect(getField()).toHaveAttribute(
+      'placeholder',
+      'e.g. Every company needs a name',
+    );
   });
 
   it('invites a follow-up once there is a reply', () => {
