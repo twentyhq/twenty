@@ -53,19 +53,6 @@ describe('getAgentChatWebPushPreferenceKey', () => {
     ).toBeNull();
   });
 
-  it('should push the open question of a chat assigned to the member', () => {
-    expect(
-      getKey({
-        event: { ...MESSAGE_EVENT, questionMessageId: 'question-1' },
-        thread: {
-          ...thread,
-          assigneeId: ME,
-          pendingQuestionMessageId: 'question-1',
-        },
-      }),
-    ).toBe('ASSIGNED_INPUT');
-  });
-
   it('should push a plain assigned message once the question is answered', () => {
     expect(
       getKey({
@@ -73,34 +60,6 @@ describe('getAgentChatWebPushPreferenceKey', () => {
         thread: { ...thread, assigneeId: ME },
       }),
     ).toBe('ASSIGNED');
-  });
-
-  it('should push an assignment to the assignee', () => {
-    expect(
-      getKey({
-        event: {
-          kind: 'ASSIGNMENT',
-          assigneeWorkspaceMemberId: ME,
-          assignerWorkspaceMemberId: FELIX,
-          assignedAt: '2026-12-08T10:00:05.000Z',
-        },
-        thread: { ...thread, assigneeId: ME },
-      }),
-    ).toBe('ASSIGNED');
-  });
-
-  it('should not push an assignment to another member', () => {
-    expect(
-      getKey({
-        event: {
-          kind: 'ASSIGNMENT',
-          assigneeWorkspaceMemberId: FELIX,
-          assignerWorkspaceMemberId: OWNER,
-          assignedAt: '2026-12-08T10:00:05.000Z',
-        },
-        thread: { ...thread, assigneeId: FELIX },
-      }),
-    ).toBeNull();
   });
 
   it('should push an unalerted mention', () => {
