@@ -128,7 +128,7 @@ export class ActionToolProvider implements ToolProvider {
           this.sendEmailTool,
           includeSchemas,
           context.locale,
-          { approval: EMAIL_TOOL_APPROVALS.send_email },
+          { approval: EMAIL_TOOL_APPROVALS.send_email, isDestructive: true },
         ),
       );
       descriptors.push(
@@ -163,6 +163,7 @@ export class ActionToolProvider implements ToolProvider {
           this.createCalendarEventTool,
           includeSchemas,
           context.locale,
+          { isDestructive: true },
         ),
       );
     }
