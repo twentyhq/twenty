@@ -36,7 +36,7 @@ const setMetadataSharingEnabled = (value: boolean) =>
     expectToFail: false,
   });
 
-const pinAsMember = ({
+const createNavigationMenuItemAsMember = ({
   expectToFail,
   ...input
 }: {
@@ -116,8 +116,8 @@ describe('navigation menu item creation on a private target (integration)', () =
   it.each([
     {
       target: 'view',
-      pin: () =>
-        pinAsMember({
+      createItem: () =>
+        createNavigationMenuItemAsMember({
           type: NavigationMenuItemType.VIEW,
           viewId: privateViewId,
           expectToFail: true,
@@ -125,8 +125,8 @@ describe('navigation menu item creation on a private target (integration)', () =
     },
     {
       target: 'agent',
-      pin: () =>
-        pinAsMember({
+      createItem: () =>
+        createNavigationMenuItemAsMember({
           type: NavigationMenuItemType.AGENT,
           agentId: privateAgentId,
           expectToFail: true,
@@ -134,17 +134,17 @@ describe('navigation menu item creation on a private target (integration)', () =
     },
     {
       target: 'workflow',
-      pin: () =>
-        pinAsMember({
+      createItem: () =>
+        createNavigationMenuItemAsMember({
           type: NavigationMenuItemType.WORKFLOW,
           workflowId: privateWorkflowId,
           expectToFail: true,
         }),
     },
   ])(
-    "refuses a member pinning another user's private $target",
-    async ({ pin }) => {
-      const { errors } = await pin();
+    "refuses a member's navigation menu item on another user's private $target",
+    async ({ createItem }) => {
+      const { errors } = await createItem();
 
       expect(errors?.[0]?.extensions?.code).toBe(
         ErrorCode.METADATA_VALIDATION_FAILED,
@@ -182,12 +182,12 @@ describe('navigation menu item creation on a private target (integration)', () =
       },
     },
   ])(
-    'lets a member pin a private workflow shared with $principal',
+    'lets a member add a navigation menu item on a private workflow shared with $principal',
     async ({ shareWithMember }) => {
       const unshare = await shareWithMember();
 
       try {
-        const { data, errors } = await pinAsMember({
+        const { data, errors } = await createNavigationMenuItemAsMember({
           type: NavigationMenuItemType.WORKFLOW,
           workflowId: privateWorkflowId,
           expectToFail: false,
