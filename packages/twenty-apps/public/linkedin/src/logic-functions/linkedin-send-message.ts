@@ -7,12 +7,12 @@ import {
   type SendAppMessageResult,
 } from 'twenty-sdk/logic-function';
 
-import { LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-attachment-deadline-margin-milliseconds.constant';
 import { LINKEDIN_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/linkedin-attachment-max-size-bytes.constant';
 import { LINKEDIN_SEND_MESSAGE_ATTACHMENTS_MAX_TOTAL_SIZE_BYTES } from 'src/constants/linkedin-send-message-attachments-max-total-size-bytes.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEND_MESSAGE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { downloadSendMessageAttachmentOrThrow } from 'src/logic-functions/utils/download-send-message-attachment.util';
+import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
 import { type UnipileOutgoingAttachment } from 'src/unipile/types/unipile-outgoing-attachment.type';
 import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';
 
@@ -73,10 +73,7 @@ export const linkedinSendMessageHandler = async ({
     );
   }
 
-  const deadlineAtMs =
-    Date.now() +
-    LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS * 1000 -
-    LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS;
+  const deadlineAtMs = getLinkedinSendDeadlineAtMs();
 
   const unipileAttachments =
     await downloadAttachmentsWithinTotalSizeLimitOrThrow({

@@ -39,6 +39,7 @@ export const handleLinkedinHistoryImportChatJobError = async ({
   return failLinkedinHistoryImportJob({
     error,
     context,
+    logPrefix: `[linkedin] history run ${runId} conversation ${chat.id}: ${job.kind} job`,
     onFinalFailure: async (importError) => {
       if (job.kind === 'CONTACTS') {
         await scheduleNextLinkedinHistoryImportContacts({
