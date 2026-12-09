@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useContext, useMemo } from 'react';
 
 import { myConnectedAccountsState } from '@/accounts/states/myConnectedAccountsState';
 import { EmailComposerFields } from '@/activities/emails/components/EmailComposerFields';
@@ -11,6 +11,7 @@ import { type EmailDraftPrefill } from '@/activities/emails/types/EmailDraftPref
 import { getReplySenderConnectedAccountId } from '@/activities/emails/utils/getReplySenderConnectedAccountId';
 import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
 import { EmailThreadComposerCommandMenuItemsEffect } from '@/page-layout/widgets/email-thread/components/EmailThreadComposerCommandMenuItemsEffect';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
@@ -211,11 +212,19 @@ export const EmailThreadComposer = ({
     }
   }, [isComposerOpen, canSendReply, handleSend]);
 
+  const pane = useContext(PaneContext);
+
+  const isOutsideFocusedPane = useCallback(
+    () => isDefined(pane) && !pane.isFocused(),
+    [pane],
+  );
+
   useHotkeysOnFocusedElement({
     keys: ['ctrl+Enter,meta+Enter'],
     callback: handleSendHotkey,
     focusId: isInSidePanel ? SIDE_PANEL_FOCUS_ID : PageFocusId.RecordShowPage,
     dependencies: [handleSendHotkey],
+    options: { ignoreEventWhen: isOutsideFocusedPane },
   });
 
   return (

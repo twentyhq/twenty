@@ -6,6 +6,7 @@ import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 import { getPaneNavigationDestination } from '@/app/routing/split-view/utils/getPaneNavigationDestination';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPaneCurrentLocation } from '@/pane-page/utils/getPaneCurrentLocation';
@@ -44,6 +45,7 @@ export const createPaneContextValue = ({
   return {
     panePosition,
     isInSplitView,
+    isFocused: () => store.get(focusedPanePositionState.atom) === panePosition,
     getLocation: () => {
       const currentLocation = getCurrentLocation();
 
