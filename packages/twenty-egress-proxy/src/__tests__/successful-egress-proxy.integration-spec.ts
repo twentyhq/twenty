@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { connect } from 'node:net';
+import { connect, type Socket } from 'node:net';
 import { connect as connectTls } from 'node:tls';
 
 import { MAX_ALLOWED_OUTBOUND_HOSTS } from 'twenty-shared/constants';
@@ -102,6 +102,24 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
     expect(logEvents.at(-1)).toEqual(
       expect.objectContaining({ event: 'closed', closeReason: 'idle' }),
     );
+  });
+
+  it('closes the upstream connection as soon as the client leaves before its TLS handshake', async () => {
+    const { sendConnect, signToken, upstreamServer, logEvents } =
+      await startEgressProxy();
+    const upstreamConnection = once(upstreamServer, 'connection');
+
+    const { statusCode, socket } = await sendConnect({
+      token: await signToken(),
+    });
+    const [upstreamSocket]: Socket[] = await upstreamConnection;
+
+    expect(statusCode).toBe(200);
+
+    socket.end();
+    await once(upstreamSocket, 'close');
+
+    expect(logEvents).toEqual([]);
   });
 
   it('stops accepting connections on drain but lets open tunnels finish', async () => {

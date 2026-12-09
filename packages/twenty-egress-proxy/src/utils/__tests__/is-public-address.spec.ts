@@ -26,6 +26,7 @@ describe('isPublicAddress', () => {
     'fd00:ec2::254',
     'fe80::1',
     '2001:db8::1',
+    '3fff::1',
     '64:ff9b::a00:1',
     'not-an-address',
   ])('refuses the non-public address %s', (address) => {

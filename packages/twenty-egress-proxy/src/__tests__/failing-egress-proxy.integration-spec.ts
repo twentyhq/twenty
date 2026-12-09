@@ -84,6 +84,21 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     },
   );
 
+  it('logs an unexpected error and closes the connection', async () => {
+    const { sendConnect, signToken, logEvents } = await startEgressProxy({
+      lookupAddresses: () => {
+        throw new Error('Unexpected lookup failure');
+      },
+    });
+
+    const { responseLines } = await sendConnect({
+      port: 443,
+      token: await signToken(),
+    });
+
+    expect({ responseLines, logEvents }).toMatchSnapshot();
+  });
+
   it('closes the tunnel when the TLS server name is not the requested host', async () => {
     const { sendConnect, signToken, upstreamReceivedData, logEvents } =
       await startEgressProxy();

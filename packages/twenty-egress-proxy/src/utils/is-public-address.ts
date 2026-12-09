@@ -25,6 +25,7 @@ for (const [network, prefix] of [
   ['2001::', 23],
   ['2001:db8::', 32],
   ['2002::', 16],
+  ['3fff::', 20],
 ] as const) {
   NON_PUBLIC_ADDRESSES.addSubnet(network, prefix, 'ipv6');
 }

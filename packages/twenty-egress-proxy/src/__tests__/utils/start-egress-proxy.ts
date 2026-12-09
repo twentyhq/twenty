@@ -10,6 +10,7 @@ import {
 import { onTestFinished } from 'vitest';
 
 import { createEgressProxyServer } from '../../create-egress-proxy-server';
+import { type EgressProxyOptions } from '../../open-egress-tunnel';
 import { type EgressProxyLogEvent } from '../../types/egress-proxy-log-event.type';
 import { listenOnRandomPort } from './listen-on-random-port';
 
@@ -23,6 +24,7 @@ export const RUN_IDENTITY = {
 export type EgressProxyTestContext = {
   proxyServer: Server;
   proxyPort: number;
+  upstreamServer: ReturnType<typeof createServer>;
   upstreamPort: number;
   upstreamReceivedData: Buffer[];
   logEvents: EgressProxyLogEvent[];
@@ -32,7 +34,7 @@ export type EgressProxyTestContext = {
     port?: number;
     token: string | null;
   }) => Promise<{
-    statusCode: number;
+    statusCode: number | null;
     responseLines: string[];
     socket: Socket;
   }>;
@@ -56,10 +58,13 @@ export const startEgressProxy = async ({
   isUpstreamKeptOpen = false,
   idleTimeoutMs = 60_000,
   isAllowedAddress = (address) => address === '127.0.0.1',
+  lookupAddresses = async (hostname) =>
+    hostname.endsWith('.test') ? ['127.0.0.1'] : [],
 }: {
   isUpstreamKeptOpen?: boolean;
   idleTimeoutMs?: number;
-  isAllowedAddress?: (address: string) => boolean;
+  isAllowedAddress?: EgressProxyOptions['isAllowedAddress'];
+  lookupAddresses?: EgressProxyOptions['lookupAddresses'];
 } = {}): Promise<EgressProxyTestContext> => {
   const upstreamReceivedData: Buffer[] = [];
   const logEvents: EgressProxyLogEvent[] = [];
@@ -84,8 +89,7 @@ export const startEgressProxy = async ({
   const proxyServer = createEgressProxyServer({
     tokenPublicKeys: [publicKey],
     idleTimeoutMs,
-    lookupAddresses: async (hostname) =>
-      hostname.endsWith('.test') ? ['127.0.0.1'] : [],
+    lookupAddresses,
     isAllowedAddress,
     log: (logEvent) => logEvents.push(logEvent),
   });
@@ -130,7 +134,15 @@ export const startEgressProxy = async ({
       ].join('\r\n'),
     );
 
-    const [response]: Buffer[] = await once(socket, 'data');
+    const response = await new Promise<Buffer | null>((resolve) => {
+      socket.once('data', resolve);
+      socket.once('close', () => resolve(null));
+    });
+
+    if (response === null) {
+      return { statusCode: null, responseLines: [], socket };
+    }
+
     const responseLines = response.toString().split('\r\n');
 
     return {
@@ -143,6 +155,7 @@ export const startEgressProxy = async ({
   return {
     proxyServer,
     proxyPort,
+    upstreamServer,
     upstreamPort,
     upstreamReceivedData,
     logEvents,

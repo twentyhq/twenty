@@ -4,6 +4,11 @@ import { readTlsServerName } from './read-tls-server-name';
 
 const CLIENT_HELLO_TIMEOUT_MS = 10_000;
 
+export type ClientHelloReadResult =
+  | { status: 'complete'; data: Buffer; serverName: string | null }
+  | { status: 'invalid' }
+  | { status: 'client-gone' };
+
 // Leaves the socket paused with nothing consumed past the returned data, so it can be piped afterwards.
 export const readClientHello = ({
   clientSocket,
@@ -11,17 +16,23 @@ export const readClientHello = ({
 }: {
   clientSocket: Duplex;
   head: Buffer;
-}): Promise<{ data: Buffer; serverName: string | null } | null> =>
+}): Promise<ClientHelloReadResult> =>
   new Promise((resolve) => {
+    // The client can leave while the proxy resolves DNS and connects upstream, before these listeners exist.
+    if (clientSocket.destroyed) {
+      resolve({ status: 'client-gone' });
+
+      return;
+    }
+
     let data = head;
 
-    const finish = (
-      result: { data: Buffer; serverName: string | null } | null,
-    ) => {
+    const finish = (result: ClientHelloReadResult) => {
       clearTimeout(timeout);
       clientSocket.pause();
       clientSocket.off('data', onData);
-      clientSocket.off('close', onClose);
+      clientSocket.off('end', onClientGone);
+      clientSocket.off('close', onClientGone);
       resolve(result);
     };
 
@@ -29,9 +40,9 @@ export const readClientHello = ({
       const result = readTlsServerName(data);
 
       if (result.status === 'complete') {
-        finish({ data, serverName: result.serverName });
+        finish({ status: 'complete', data, serverName: result.serverName });
       } else if (result.status === 'invalid') {
-        finish(null);
+        finish({ status: 'invalid' });
       }
     };
 
@@ -40,11 +51,16 @@ export const readClientHello = ({
       readServerName();
     };
 
-    const onClose = () => finish(null);
+    // The proxy's server keeps half-open sockets, so a client that ends its side only emits 'end'.
+    const onClientGone = () => finish({ status: 'client-gone' });
 
-    const timeout = setTimeout(() => finish(null), CLIENT_HELLO_TIMEOUT_MS);
+    const timeout = setTimeout(
+      () => finish({ status: 'invalid' }),
+      CLIENT_HELLO_TIMEOUT_MS,
+    );
 
     clientSocket.on('data', onData);
-    clientSocket.once('close', onClose);
+    clientSocket.once('end', onClientGone);
+    clientSocket.once('close', onClientGone);
     readServerName();
   });

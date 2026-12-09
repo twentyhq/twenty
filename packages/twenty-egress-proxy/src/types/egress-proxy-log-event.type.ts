@@ -5,7 +5,8 @@ export type EgressProxyRefusalReason =
   | 'dns-failure'
   | 'address-not-allowed'
   | 'upstream-unreachable'
-  | 'server-name-mismatch';
+  | 'server-name-mismatch'
+  | 'internal-error';
 
 export type EgressProxyCloseReason = 'ended' | 'idle' | 'token-expired';
 

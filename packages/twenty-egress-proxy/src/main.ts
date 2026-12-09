@@ -20,6 +20,13 @@ if (tokenPublicKeys.length === 0) {
   throw new Error('EGRESS_PROXY_TOKEN_PUBLIC_KEYS is required');
 }
 
+// An empty value would otherwise become port 0, which listens on a random port.
+const port = Number(process.env.EGRESS_PROXY_PORT || DEFAULT_PORT);
+
+if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+  throw new Error('EGRESS_PROXY_PORT must be a port number from 1 to 65535');
+}
+
 const server = createEgressProxyServer({
   tokenPublicKeys: await Promise.all(
     tokenPublicKeys.map((key) =>
@@ -30,7 +37,7 @@ const server = createEgressProxyServer({
   lookupAddresses: resolveHostAddresses,
   isAllowedAddress: isPublicAddress,
   log: writeLogEvent,
-}).listen(Number(process.env.EGRESS_PROXY_PORT ?? DEFAULT_PORT));
+}).listen(port);
 
 process.once('SIGTERM', () => {
   void drainEgressProxyServer({

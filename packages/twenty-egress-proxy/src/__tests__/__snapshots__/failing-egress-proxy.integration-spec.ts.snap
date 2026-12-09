@@ -38,6 +38,21 @@ exports[`Egress proxy refuses what a run is not allowed to reach (integration) >
 }
 `;
 
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > logs an unexpected error and closes the connection 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": null,
+      "reason": "internal-error",
+      "target": "api.example.test:443",
+      "workspaceId": null,
+    },
+  ],
+  "responseLines": [],
+}
+`;
+
 exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses 'a host that does not resolve' 1`] = `
 {
   "logEvents": [

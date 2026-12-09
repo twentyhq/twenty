@@ -22,5 +22,14 @@ export const createEgressProxyServer = (options: EgressProxyOptions): Server =>
       proxyAuthorization: request.headers['proxy-authorization'],
       clientSocket,
       head,
-    }).catch(() => clientSocket.destroy());
+    }).catch(() => {
+      clientSocket.destroy();
+      options.log({
+        event: 'refused',
+        reason: 'internal-error',
+        target: request.url ?? null,
+        workspaceId: null,
+        logicFunctionId: null,
+      });
+    });
   });

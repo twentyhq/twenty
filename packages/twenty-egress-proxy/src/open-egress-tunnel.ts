@@ -127,17 +127,24 @@ export const openEgressTunnel = async ({
 
   const { socket: upstreamSocket, address } = upstream;
 
+  // From here on, whatever ends the client also ends the upstream connection, an unexpected error included.
+  clientSocket.once('close', () => upstreamSocket.destroy());
+
   clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
 
   // Any port is allowed, so this check is what keeps tunnels to TLS: other protocols carry no server name to check.
   const clientHello = await readClientHello({ clientSocket, head });
 
+  if (clientHello.status === 'client-gone') {
+    clientSocket.destroy();
+
+    return;
+  }
+
   if (
-    !isDefined(clientHello) ||
+    clientHello.status === 'invalid' ||
     !isServerNameAllowed({ serverName: clientHello.serverName, hostname })
   ) {
-    upstreamSocket.destroy();
-
     return refuse({ reason: 'server-name-mismatch', statusCode: null });
   }
 
