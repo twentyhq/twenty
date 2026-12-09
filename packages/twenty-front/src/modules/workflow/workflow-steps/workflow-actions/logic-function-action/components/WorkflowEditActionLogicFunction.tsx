@@ -25,6 +25,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
 import { getOutputSchemaFromValue } from 'twenty-shared/logic-function';
+import { type FunctionInput } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconPlayerPlay, IconSettingsAutomation } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -49,6 +50,18 @@ const StyledResultContainer = styled.div`
   flex-direction: column;
   position: relative;
 `;
+
+type WorkflowLogicFunctionActionSettings =
+  WorkflowLogicFunctionAction['settings'];
+
+type WorkflowLogicFunctionActionSettingsEdits = Partial<
+  Pick<
+    WorkflowLogicFunctionActionSettings,
+    'expectedOutputSchema' | 'outputSchema'
+  >
+> & {
+  logicFunctionInput?: FunctionInput;
+};
 
 type WorkflowEditActionLogicFunctionProps = {
   action: WorkflowLogicFunctionAction;
@@ -85,16 +98,21 @@ export const WorkflowEditActionLogicFunction = ({
 
   const inputSchema = logicFunction?.workflowActionTriggerSettings?.inputSchema;
 
-  // Edits made before the debounced save reaches the action build on this copy
-  const [settings, setSettings] = useState(action.settings);
+  // Edits wait here until the debounced save, so that quick successive edits compose
+  const [pendingSettingsEdits, setPendingSettingsEdits] =
+    useState<WorkflowLogicFunctionActionSettingsEdits>({});
+
+  const {
+    logicFunctionInput: pendingLogicFunctionInput,
+    ...pendingSettingsFields
+  } = pendingSettingsEdits;
+
+  const logicFunctionInput =
+    pendingLogicFunctionInput ?? action.settings.input.logicFunctionInput;
 
   const functionInput = useMemo(
-    () =>
-      getLogicFunctionActionInput({
-        inputSchema,
-        logicFunctionInput: settings.input.logicFunctionInput,
-      }),
-    [inputSchema, settings.input.logicFunctionInput],
+    () => getLogicFunctionActionInput({ inputSchema, logicFunctionInput }),
+    [inputSchema, logicFunctionInput],
   );
 
   const saveSettings = useDebouncedCallback(() => {
@@ -104,16 +122,25 @@ export const WorkflowEditActionLogicFunction = ({
 
     actionOptions.onActionUpdate({
       ...action,
-      settings,
+      settings: {
+        ...action.settings,
+        ...pendingSettingsFields,
+        input: {
+          ...action.settings.input,
+          logicFunctionInput,
+        },
+      },
     });
+
+    setPendingSettingsEdits({});
   }, 500);
 
   const updateSettings = (
-    getUpdatedSettings: (
-      currentSettings: WorkflowLogicFunctionAction['settings'],
-    ) => WorkflowLogicFunctionAction['settings'],
+    getUpdatedSettingsEdits: (
+      currentSettingsEdits: WorkflowLogicFunctionActionSettingsEdits,
+    ) => WorkflowLogicFunctionActionSettingsEdits,
   ) => {
-    setSettings(getUpdatedSettings);
+    setPendingSettingsEdits(getUpdatedSettingsEdits);
     saveSettings();
   };
 
@@ -124,8 +151,8 @@ export const WorkflowEditActionLogicFunction = ({
 
     const newOutputSchema = getOutputSchemaFromValue(testResult);
 
-    updateSettings((currentSettings) => ({
-      ...currentSettings,
+    updateSettings((currentSettingsEdits) => ({
+      ...currentSettingsEdits,
       outputSchema: newOutputSchema,
     }));
   };
@@ -146,19 +173,18 @@ export const WorkflowEditActionLogicFunction = ({
   });
 
   const handleInputChange = (value: unknown, path: string[]) => {
-    updateSettings((currentSettings) => ({
-      ...currentSettings,
-      input: {
-        ...currentSettings.input,
-        logicFunctionInput: setNestedValue(
-          getLogicFunctionActionInput({
-            inputSchema,
-            logicFunctionInput: currentSettings.input.logicFunctionInput,
-          }),
-          path,
-          value,
-        ),
-      },
+    updateSettings((currentSettingsEdits) => ({
+      ...currentSettingsEdits,
+      logicFunctionInput: setNestedValue(
+        getLogicFunctionActionInput({
+          inputSchema,
+          logicFunctionInput:
+            currentSettingsEdits.logicFunctionInput ??
+            action.settings.input.logicFunctionInput,
+        }),
+        path,
+        value,
+      ),
     }));
   };
 
@@ -179,8 +205,8 @@ export const WorkflowEditActionLogicFunction = ({
       return;
     }
 
-    updateSettings((currentSettings) => ({
-      ...currentSettings,
+    updateSettings((currentSettingsEdits) => ({
+      ...currentSettingsEdits,
       expectedOutputSchema: parsedValue,
     }));
   };

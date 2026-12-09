@@ -2,7 +2,8 @@ import { type WorkflowLogicFunctionAction } from '@/workflow/types/Workflow';
 import { WorkflowEditActionLogicFunction } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowEditActionLogicFunction';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { useState } from 'react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
@@ -37,9 +38,65 @@ const DEFAULT_ACTION = {
   },
 } satisfies WorkflowLogicFunctionAction;
 
+type WorkflowEditActionLogicFunctionProps = Parameters<
+  typeof WorkflowEditActionLogicFunction
+>[0];
+
+const WorkflowEditActionLogicFunctionWithFlow = ({
+  action: initialAction,
+  actionOptions,
+}: WorkflowEditActionLogicFunctionProps) => {
+  const [action, setAction] = useState(initialAction);
+
+  if (actionOptions.readonly === true) {
+    return (
+      <WorkflowEditActionLogicFunction
+        action={action}
+        actionOptions={actionOptions}
+      />
+    );
+  }
+
+  const handleRetryChangeFromElsewhere = () => {
+    setAction((currentAction) => ({
+      ...currentAction,
+      settings: {
+        ...currentAction.settings,
+        errorHandlingOptions: {
+          ...currentAction.settings.errorHandlingOptions,
+          retryOnFailure: { value: 3 },
+        },
+      },
+    }));
+  };
+
+  const handleActionUpdate = (updatedAction: WorkflowLogicFunctionAction) => {
+    setAction(updatedAction);
+    actionOptions.onActionUpdate(updatedAction);
+  };
+
+  return (
+    <>
+      <button type="button" onClick={handleRetryChangeFromElsewhere}>
+        Change retry options elsewhere
+      </button>
+      <WorkflowEditActionLogicFunction
+        action={action}
+        actionOptions={{ onActionUpdate: handleActionUpdate }}
+      />
+    </>
+  );
+};
+
 const meta: Meta<typeof WorkflowEditActionLogicFunction> = {
   title: 'Modules/Workflow/Actions/LogicFunction/EditAction',
   component: WorkflowEditActionLogicFunction,
+  render: (args) => (
+    <WorkflowEditActionLogicFunctionWithFlow
+      action={args.action}
+      actionOptions={args.actionOptions}
+    />
+  ),
   parameters: {
     msw: {
       handlers: [
@@ -109,16 +166,16 @@ export const KeepsTwoQuickInputChanges: Story = {
     },
   },
   play: async ({ canvasElement, args }) => {
-    const [recipientEditor, messageEditor] = await waitFor(() => {
-      const editors = canvasElement.querySelectorAll('.ProseMirror');
+    const canvas = within(canvasElement);
 
-      expect(editors.length).toBeGreaterThanOrEqual(2);
-
-      return Array.from(editors);
-    });
-
-    await userEvent.type(recipientEditor, 'Ada');
-    await userEvent.type(messageEditor, 'Hello');
+    await userEvent.type(
+      await canvas.findByRole('textbox', { name: 'Recipient' }),
+      'Ada',
+    );
+    await userEvent.type(
+      await canvas.findByRole('textbox', { name: 'Message' }),
+      'Hello',
+    );
 
     if (args.actionOptions.readonly === true) {
       throw new Error('Expected an editable step');
@@ -134,6 +191,48 @@ export const KeepsTwoQuickInputChanges: Story = {
               logicFunctionId: LOGIC_FUNCTION_ID,
               logicFunctionInput: { recipient: 'Ada', message: 'Hello' },
             },
+          }),
+        }),
+      );
+    });
+  },
+};
+
+export const KeepsSettingsChangedElsewhere: Story = {
+  args: {
+    actionOptions: {
+      onActionUpdate: fn(),
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    const recipientInput = await canvas.findByRole('textbox', {
+      name: 'Recipient',
+    });
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Change retry options elsewhere' }),
+    );
+    await userEvent.type(recipientInput, 'Ada');
+
+    if (args.actionOptions.readonly === true) {
+      throw new Error('Expected an editable step');
+    }
+
+    const { onActionUpdate } = args.actionOptions;
+
+    await waitFor(() => {
+      expect(onActionUpdate).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          settings: expect.objectContaining({
+            input: {
+              logicFunctionId: LOGIC_FUNCTION_ID,
+              logicFunctionInput: { recipient: 'Ada', message: null },
+            },
+            errorHandlingOptions: expect.objectContaining({
+              retryOnFailure: { value: 3 },
+            }),
           }),
         }),
       );
