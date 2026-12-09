@@ -7,7 +7,6 @@ const OWNER = 'member-owner';
 const MESSAGE_EVENT = {
   kind: 'MESSAGE' as const,
   lastActivityAt: '2026-12-08T10:00:00.000Z',
-  questionMessageId: null,
 };
 
 const thread = {
@@ -39,6 +38,7 @@ const getKey = (
     participant: unreadFollowedParticipant,
     preferences: {},
     hasUnalertedMention: false,
+    hasUnalertedQuestion: false,
     ...overrides,
   });
 
@@ -53,13 +53,20 @@ describe('getAgentChatWebPushPreferenceKey', () => {
     ).toBeNull();
   });
 
-  it('should push a plain assigned message once the question is answered', () => {
+  it('should push the open question of a chat assigned to the member until it was alerted', () => {
+    const assignedThreadWithQuestion = {
+      ...thread,
+      assigneeId: ME,
+      pendingQuestionMessageId: 'question-1',
+    };
+
     expect(
       getKey({
-        event: { ...MESSAGE_EVENT, questionMessageId: 'question-1' },
-        thread: { ...thread, assigneeId: ME },
+        thread: assignedThreadWithQuestion,
+        hasUnalertedQuestion: true,
       }),
-    ).toBe('ASSIGNED');
+    ).toBe('ASSIGNED_INPUT');
+    expect(getKey({ thread: assignedThreadWithQuestion })).toBe('ASSIGNED');
   });
 
   it('should push an unalerted mention', () => {

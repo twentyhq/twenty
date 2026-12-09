@@ -8,20 +8,10 @@ export const isAgentChatWebPushEventOutdated = ({
   thread,
 }: {
   event: AgentChatWebPushEvent;
-  thread: Pick<
-    AgentChatThreadWorkspaceEntity,
-    'lastActivityAt' | 'assigneeId' | 'pendingQuestionMessageId'
-  >;
+  thread: Pick<AgentChatThreadWorkspaceEntity, 'lastActivityAt' | 'assigneeId'>;
 }): boolean => {
   if (event.kind === 'ASSIGNMENT') {
     return thread.assigneeId !== event.assigneeWorkspaceMemberId;
-  }
-
-  if (
-    isDefined(event.questionMessageId) &&
-    event.questionMessageId === thread.pendingQuestionMessageId
-  ) {
-    return false;
   }
 
   return (

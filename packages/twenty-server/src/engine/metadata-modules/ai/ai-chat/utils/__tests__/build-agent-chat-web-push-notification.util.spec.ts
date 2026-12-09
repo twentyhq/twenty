@@ -37,7 +37,6 @@ const channelThread = {
 const MESSAGE_EVENT = {
   kind: 'MESSAGE' as const,
   lastActivityAt: '2026-11-16T10:00:00.000Z',
-  questionMessageId: null,
 };
 
 const build = (

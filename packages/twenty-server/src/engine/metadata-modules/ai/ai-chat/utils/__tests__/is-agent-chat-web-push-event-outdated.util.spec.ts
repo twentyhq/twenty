@@ -8,7 +8,6 @@ const LATER_ACTIVITY_AT = '2026-12-08T10:00:05.000Z';
 const MESSAGE_EVENT = {
   kind: 'MESSAGE' as const,
   lastActivityAt: ACTIVITY_AT,
-  questionMessageId: null,
 };
 
 const ASSIGNMENT_EVENT = {
@@ -21,7 +20,6 @@ const ASSIGNMENT_EVENT = {
 const thread = {
   lastActivityAt: ACTIVITY_AT,
   assigneeId: null,
-  pendingQuestionMessageId: null,
 };
 
 describe('isAgentChatWebPushEventOutdated', () => {
@@ -35,28 +33,6 @@ describe('isAgentChatWebPushEventOutdated', () => {
     expect(
       isAgentChatWebPushEventOutdated({
         event: MESSAGE_EVENT,
-        thread: { ...thread, lastActivityAt: LATER_ACTIVITY_AT },
-      }),
-    ).toBe(true);
-  });
-
-  it('should keep a question that is still open after newer activity', () => {
-    expect(
-      isAgentChatWebPushEventOutdated({
-        event: { ...MESSAGE_EVENT, questionMessageId: 'question-1' },
-        thread: {
-          ...thread,
-          lastActivityAt: LATER_ACTIVITY_AT,
-          pendingQuestionMessageId: 'question-1',
-        },
-      }),
-    ).toBe(false);
-  });
-
-  it('should drop a question that was answered before newer activity', () => {
-    expect(
-      isAgentChatWebPushEventOutdated({
-        event: { ...MESSAGE_EVENT, questionMessageId: 'question-1' },
         thread: { ...thread, lastActivityAt: LATER_ACTIVITY_AT },
       }),
     ).toBe(true);

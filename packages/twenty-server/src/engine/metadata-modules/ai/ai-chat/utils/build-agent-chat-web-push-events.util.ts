@@ -9,10 +9,7 @@ const buildMessageEvents = ({
   thread,
 }: {
   updatedFields: string[];
-  thread: Pick<
-    AgentChatThreadWorkspaceEntity,
-    'lastActivityAt' | 'pendingQuestionMessageId'
-  >;
+  thread: Pick<AgentChatThreadWorkspaceEntity, 'lastActivityAt'>;
 }): AgentChatWebPushEvent[] => {
   if (
     !updatedFields.includes('lastActivityAt') ||
@@ -25,9 +22,6 @@ const buildMessageEvents = ({
     {
       kind: 'MESSAGE',
       lastActivityAt: new Date(thread.lastActivityAt).toISOString(),
-      questionMessageId: updatedFields.includes('pendingQuestionMessageId')
-        ? thread.pendingQuestionMessageId
-        : null,
     },
   ];
 };
@@ -71,7 +65,7 @@ export const buildAgentChatWebPushEvents = ({
     updatedFields: string[];
     after: Pick<
       AgentChatThreadWorkspaceEntity,
-      'lastActivityAt' | 'pendingQuestionMessageId' | 'assigneeId' | 'updatedAt'
+      'lastActivityAt' | 'assigneeId' | 'updatedAt'
     >;
   };
 }): AgentChatWebPushEvent[] => [

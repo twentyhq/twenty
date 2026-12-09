@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import {
   type AgentChatInboxState,
+  getInboxThreadQuestionOwnerId,
   INBOX_PREFERENCE_DEFINITIONS,
   type InboxPreferenceKey,
   isAgentChatMentionUnresolved,
@@ -36,7 +37,7 @@ import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-membe
 import { toIsoStringOrNull } from 'src/utils/date/toIsoStringOrNull';
 
 const RENOTIFY_COOLDOWN_MS = 15_000;
-const ALERTED_MENTION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const ALERTED_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class AgentChatWebPushNotificationService {
@@ -129,6 +130,20 @@ export class AgentChatWebPushNotificationService {
           )
           .filter(isDefined),
       });
+    const questionOwnerId = getInboxThreadQuestionOwnerId({
+      assigneeId: thread.assigneeId,
+      ownerWorkspaceMemberId: thread.workspaceMemberId,
+    });
+    const hasUnalertedQuestion =
+      event.kind === 'MESSAGE' &&
+      isDefined(thread.pendingQuestionMessageId) &&
+      isDefined(questionOwnerId) &&
+      unfocusedWorkspaceMemberIds.includes(questionOwnerId) &&
+      (await this.claimUnalertedQuestion({
+        workspaceId,
+        thread,
+        workspaceMemberId: questionOwnerId,
+      }));
     const recipients = unfocusedWorkspaceMemberIds.flatMap(
       (workspaceMemberId) => {
         const workspaceMember = workspaceMemberById[workspaceMemberId];
@@ -153,6 +168,8 @@ export class AgentChatWebPushNotificationService {
           preferences: inboxNotificationSettings.inboxAttentionPreferences,
           hasUnalertedMention:
             workspaceMemberIdsWithUnalertedMention.has(workspaceMemberId),
+          hasUnalertedQuestion:
+            hasUnalertedQuestion && workspaceMemberId === questionOwnerId,
         });
 
         return isDefined(preferenceKey)
@@ -307,7 +324,7 @@ export class AgentChatWebPushNotificationService {
         const isFirstClaim = await this.cacheStorageService.setIfAbsent(
           `agent-chat-alerted-mention:${workspaceId}:${threadId}:${workspaceMemberId}:${participant.lastMentionedAt}`,
           true,
-          ALERTED_MENTION_TTL_MS,
+          ALERTED_TTL_MS,
         );
 
         return isFirstClaim ? workspaceMemberId : null;
@@ -315,6 +332,25 @@ export class AgentChatWebPushNotificationService {
     );
 
     return new Set(claimedWorkspaceMemberIds.filter(isDefined));
+  }
+
+  private claimUnalertedQuestion({
+    workspaceId,
+    thread,
+    workspaceMemberId,
+  }: {
+    workspaceId: string;
+    thread: Pick<
+      AgentChatThreadWorkspaceEntity,
+      'id' | 'pendingQuestionMessageId'
+    >;
+    workspaceMemberId: string;
+  }): Promise<boolean> {
+    return this.cacheStorageService.setIfAbsent(
+      `agent-chat-alerted-question:${workspaceId}:${thread.id}:${thread.pendingQuestionMessageId}:${workspaceMemberId}`,
+      true,
+      ALERTED_TTL_MS,
+    );
   }
 
   private async findParticipants({

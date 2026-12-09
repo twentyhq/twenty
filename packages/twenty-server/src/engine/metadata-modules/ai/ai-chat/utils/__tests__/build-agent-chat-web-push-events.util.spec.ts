@@ -7,7 +7,6 @@ const thread: Parameters<
   typeof buildAgentChatWebPushEvents
 >[0]['properties']['after'] = {
   lastActivityAt: '2026-12-08T10:00:00.000Z',
-  pendingQuestionMessageId: 'question-1',
   assigneeId: JONY,
   updatedAt: '2026-12-08T10:00:05.000Z',
 };
@@ -27,25 +26,9 @@ const build = ({
   });
 
 describe('buildAgentChatWebPushEvents', () => {
-  it('should report new activity without a question when the question did not change', () => {
+  it('should report new activity', () => {
     expect(build({ updatedFields: ['lastActivityAt'] })).toEqual([
-      {
-        kind: 'MESSAGE',
-        lastActivityAt: '2026-12-08T10:00:00.000Z',
-        questionMessageId: null,
-      },
-    ]);
-  });
-
-  it('should carry the question that the activity opened', () => {
-    expect(
-      build({ updatedFields: ['lastActivityAt', 'pendingQuestionMessageId'] }),
-    ).toEqual([
-      {
-        kind: 'MESSAGE',
-        lastActivityAt: '2026-12-08T10:00:00.000Z',
-        questionMessageId: 'question-1',
-      },
+      { kind: 'MESSAGE', lastActivityAt: '2026-12-08T10:00:00.000Z' },
     ]);
   });
 

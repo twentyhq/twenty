@@ -7,7 +7,6 @@ import {
   type InboxPreferenceKey,
   type InboxPushEvent,
 } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentChatWebPushEvent } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-web-push-event.type';
 import { buildInboxThreadFacts } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-facts.util';
@@ -20,6 +19,7 @@ export const getAgentChatWebPushPreferenceKey = ({
   participant,
   preferences,
   hasUnalertedMention,
+  hasUnalertedQuestion,
 }: {
   event: AgentChatWebPushEvent;
   thread: Parameters<typeof buildInboxThreadFacts>[0]['thread'] &
@@ -28,6 +28,7 @@ export const getAgentChatWebPushPreferenceKey = ({
   participant: AgentChatInboxState;
   preferences: InboxAttentionPreferences;
   hasUnalertedMention: boolean;
+  hasUnalertedQuestion: boolean;
 }): InboxPreferenceKey | null => {
   const memberEventChecks: [InboxPushEvent, boolean][] = [
     [
@@ -36,12 +37,7 @@ export const getAgentChatWebPushPreferenceKey = ({
         thread.lastMessageSenderWorkspaceMemberId !== workspaceMemberId,
     ],
     ['MENTION', hasUnalertedMention],
-    [
-      'QUESTION',
-      event.kind === 'MESSAGE' &&
-        isDefined(event.questionMessageId) &&
-        event.questionMessageId === thread.pendingQuestionMessageId,
-    ],
+    ['QUESTION', hasUnalertedQuestion],
     [
       'ASSIGNMENT',
       event.kind === 'ASSIGNMENT' &&
