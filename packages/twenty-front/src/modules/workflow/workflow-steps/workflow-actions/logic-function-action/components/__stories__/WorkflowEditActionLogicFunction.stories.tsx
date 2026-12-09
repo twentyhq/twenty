@@ -48,7 +48,7 @@ const WorkflowEditActionLogicFunctionWithFlow = ({
 }: WorkflowEditActionLogicFunctionProps) => {
   const [action, setAction] = useState(initialAction);
 
-  if (actionOptions.readonly === true) {
+  if (actionOptions.readonly) {
     return (
       <WorkflowEditActionLogicFunction
         action={action}
@@ -177,7 +177,7 @@ export const KeepsTwoQuickInputChanges: Story = {
       'Hello',
     );
 
-    if (args.actionOptions.readonly === true) {
+    if (args.actionOptions.readonly) {
       throw new Error('Expected an editable step');
     }
 
@@ -207,16 +207,19 @@ export const KeepsSettingsChangedElsewhere: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    const recipientInput = await canvas.findByRole('textbox', {
-      name: 'Recipient',
-    });
-
+    await userEvent.type(
+      await canvas.findByRole('textbox', { name: 'Recipient' }),
+      'Ada',
+    );
     await userEvent.click(
       canvas.getByRole('button', { name: 'Change retry options elsewhere' }),
     );
-    await userEvent.type(recipientInput, 'Ada');
+    await userEvent.type(
+      canvas.getByRole('textbox', { name: 'Message' }),
+      'Hello',
+    );
 
-    if (args.actionOptions.readonly === true) {
+    if (args.actionOptions.readonly) {
       throw new Error('Expected an editable step');
     }
 
@@ -228,7 +231,7 @@ export const KeepsSettingsChangedElsewhere: Story = {
           settings: expect.objectContaining({
             input: {
               logicFunctionId: LOGIC_FUNCTION_ID,
-              logicFunctionInput: { recipient: 'Ada', message: null },
+              logicFunctionInput: { recipient: 'Ada', message: 'Hello' },
             },
             errorHandlingOptions: expect.objectContaining({
               retryOnFailure: { value: 3 },
