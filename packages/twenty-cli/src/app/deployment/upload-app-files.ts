@@ -129,43 +129,45 @@ const runConcurrently = async <TItem>({
   }
 };
 
-// Best effort: a server that cannot answer (an older one has no such query) costs the skip, never the upload.
-const findUnchangedPaths = async ({
-  artifacts,
-  context,
+const toStoredFileKey = ({
+  fileFolder,
+  path,
 }: {
-  artifacts: ToolingArtifact[];
-  context: UploadBatchContext;
-}) => {
+  fileFolder: string;
+  path: string;
+}) => `${fileFolder}/${path}`;
+
+// Best effort: a server that cannot answer (an older one has no such query) costs the skip, never the upload.
+const findStoredChecksums = async (context: UploadBatchContext) => {
   try {
     const data = await createMetadataClient({
       target: context.target,
       signal: context.signal,
     }).query({
-      __name: 'FindUnchangedApplicationFiles',
-      findUnchangedApplicationFiles: {
+      __name: 'FindApplicationFiles',
+      findApplicationFiles: {
         __args: {
           applicationUniversalIdentifier:
             context.applicationUniversalIdentifier,
-          files: artifacts.map((artifact) => ({
-            fileFolder: toUploadRequest(artifact).fileFolder,
-            filePath: artifact.path,
-            sha256: artifact.sha256,
-          })),
         },
-        filePath: true,
+        fileFolder: true,
+        path: true,
+        sha256: true,
       },
     });
 
-    return new Set(
-      data.findUnchangedApplicationFiles.map(({ filePath }) => filePath),
+    return new Map(
+      data.findApplicationFiles.map((file) => [
+        toStoredFileKey(file),
+        file.sha256,
+      ]),
     );
   } catch (error) {
     if (context.signal.aborted) {
       throw error;
     }
 
-    return new Set<string>();
+    return new Map<string, string | null>();
   }
 };
 
@@ -365,14 +367,12 @@ export const uploadAppFiles = async ({
   target,
   signal,
   progress,
-  shouldForceUpload,
 }: {
   build: ToolingBuild;
   snapshotDirectory: string;
   target: ResolvedTarget;
   signal: AbortSignal;
   progress: AppUploadProgress;
-  shouldForceUpload: boolean;
 }) => {
   build.files.forEach(toUploadRequest);
 
@@ -391,31 +391,29 @@ export const uploadAppFiles = async ({
     build.files.map((artifact) => [artifact.path, artifact]),
   );
   const failures: UploadFailure[] = [];
+  const storedChecksums = await findStoredChecksums(context);
+  const filesToUpload = build.files.filter(
+    (artifact) =>
+      storedChecksums.get(
+        toStoredFileKey({
+          fileFolder: toUploadRequest(artifact).fileFolder,
+          path: artifact.path,
+        }),
+      ) !== artifact.sha256,
+  );
+
+  progress.unchangedFileCount = build.files.length - filesToUpload.length;
 
   for (
     let batchStart = 0;
-    batchStart < build.files.length;
+    batchStart < filesToUpload.length;
     batchStart += APPLICATION_FILE_UPLOAD_BATCH_SIZE
   ) {
-    const artifacts = build.files.slice(
-      batchStart,
-      batchStart + APPLICATION_FILE_UPLOAD_BATCH_SIZE,
-    );
-    const unchangedPaths = shouldForceUpload
-      ? new Set<string>()
-      : await findUnchangedPaths({ artifacts, context });
-    const artifactsToUpload = artifacts.filter(
-      (artifact) => !unchangedPaths.has(artifact.path),
-    );
-
-    progress.unchangedFileCount += artifacts.length - artifactsToUpload.length;
-
-    if (!isNonEmptyArray(artifactsToUpload)) {
-      continue;
-    }
-
     const { uploadTargets, failures: refusals } = await requestUploadTargets({
-      artifacts: artifactsToUpload,
+      artifacts: filesToUpload.slice(
+        batchStart,
+        batchStart + APPLICATION_FILE_UPLOAD_BATCH_SIZE,
+      ),
       context,
     });
 

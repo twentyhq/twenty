@@ -14,7 +14,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { completeApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/complete-application-file-uploads.util';
 import { createApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/create-application-file-uploads.util';
 import { exportApplication } from 'test/integration/metadata/suites/application/utils/export-application.util';
-import { findUnchangedApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-unchanged-application-files.util';
+import { findApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-application-files.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { installMarketplaceApp } from 'test/integration/metadata/suites/application/utils/install-marketplace-app.util';
 import { runApplicationHealthCheck } from 'test/integration/metadata/suites/application/utils/run-application-health-check.util';
@@ -393,19 +393,12 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
       },
     },
     {
-      title: 'findUnchangedApplicationFiles',
+      title: 'findApplicationFiles',
       context: {
         requestOtherApplication: ({ otherApplication, token }) =>
-          findUnchangedApplicationFiles({
+          findApplicationFiles({
             applicationUniversalIdentifier:
               otherApplication.universalIdentifier,
-            files: [
-              {
-                fileFolder: 'BuiltLogicFunction',
-                filePath: 'dist/handler.mjs',
-                sha256: 'a'.repeat(64),
-              },
-            ],
             token,
             expectToFail: true,
           }),

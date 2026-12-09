@@ -624,6 +624,13 @@ export interface ApplicationExportFile {
     __typename: 'ApplicationExportFile'
 }
 
+export interface ApplicationFile {
+    fileFolder: FileFolder
+    path: Scalars['String']
+    sha256?: Scalars['String']
+    __typename: 'ApplicationFile'
+}
+
 export interface ApplicationFileCompletionError {
     fileId: Scalars['UUID']
     message: Scalars['String']
@@ -3504,6 +3511,7 @@ export interface Query {
     exportApplication: ApplicationExport
     field: Field
     fields: FieldConnection
+    findApplicationFiles: ApplicationFile[]
     findApplicationPendingDeferredOperationCount: Scalars['Int']
     findApplicationRegistrationByClientId?: PublicApplicationRegistration
     findApplicationRegistrationByUniversalIdentifier?: ApplicationRegistration
@@ -3524,7 +3532,6 @@ export interface Query {
     findOneApplication: Application
     findOneApplicationRegistration: ApplicationRegistration
     findOneLogicFunction: LogicFunction
-    findUnchangedApplicationFiles: UnchangedApplicationFile[]
     findUninstallApplicationJobStatus?: JobStatus
     findUpgradeApplicationJobStatus?: JobStatus
     findWorkspaceAiStats: WorkspaceAiStats
@@ -4208,12 +4215,6 @@ export interface TwoFactorAuthenticationRecoveryStatus {
     isAwaitingRecoveryEnrollment: Scalars['Boolean']
     pendingRecoveryCodeExpiresAt?: Scalars['DateTime']
     __typename: 'TwoFactorAuthenticationRecoveryStatus'
-}
-
-export interface UnchangedApplicationFile {
-    fileFolder: FileFolder
-    filePath: Scalars['String']
-    __typename: 'UnchangedApplicationFile'
 }
 
 export type UnsubscribeHostnameStatus = 'ACTIVE' | 'FAILED' | 'PENDING'
@@ -5542,7 +5543,13 @@ export interface ApplicationExportFileGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface ApplicationFileChecksumInput {fileFolder: FileFolder,filePath: Scalars['String'],sha256: Scalars['String']}
+export interface ApplicationFileGenqlSelection{
+    fileFolder?: boolean | number
+    path?: boolean | number
+    sha256?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
 
 export interface ApplicationFileCompletionErrorGenqlSelection{
     fileId?: boolean | number
@@ -8778,6 +8785,7 @@ export interface QueryGenqlSelection{
     filter: FieldFilter, 
     /** Limit or page results. */
     paging: CursorPaging} })
+    findApplicationFiles?: (ApplicationFileGenqlSelection & { __args: {applicationUniversalIdentifier: Scalars['String']} })
     findApplicationPendingDeferredOperationCount?: { __args: {universalIdentifier: Scalars['String']} }
     findApplicationRegistrationByClientId?: (PublicApplicationRegistrationGenqlSelection & { __args: {clientId: Scalars['String']} })
     findApplicationRegistrationByUniversalIdentifier?: (ApplicationRegistrationGenqlSelection & { __args: {universalIdentifier: Scalars['String']} })
@@ -8798,7 +8806,6 @@ export interface QueryGenqlSelection{
     findOneApplication?: (ApplicationGenqlSelection & { __args?: {id?: (Scalars['UUID'] | null), universalIdentifier?: (Scalars['UUID'] | null)} })
     findOneApplicationRegistration?: (ApplicationRegistrationGenqlSelection & { __args: {id: Scalars['String']} })
     findOneLogicFunction?: (LogicFunctionGenqlSelection & { __args: {input: LogicFunctionIdInput} })
-    findUnchangedApplicationFiles?: (UnchangedApplicationFileGenqlSelection & { __args: {applicationUniversalIdentifier: Scalars['String'], files: ApplicationFileChecksumInput[]} })
     findUninstallApplicationJobStatus?: (JobStatusGenqlSelection & { __args: {jobId?: (Scalars['String'] | null), universalIdentifier: Scalars['String']} })
     findUpgradeApplicationJobStatus?: (JobStatusGenqlSelection & { __args: {jobId?: (Scalars['String'] | null), universalIdentifier: Scalars['String']} })
     findWorkspaceAiStats?: WorkspaceAiStatsGenqlSelection
@@ -9598,13 +9605,6 @@ export interface TwoFactorAuthenticationRecoveryStatusGenqlSelection{
 }
 
 export interface UUIDFilterComparison {eq?: (Scalars['UUID'] | null),gt?: (Scalars['UUID'] | null),gte?: (Scalars['UUID'] | null),iLike?: (Scalars['UUID'] | null),in?: (Scalars['UUID'][] | null),is?: (Scalars['Boolean'] | null),isNot?: (Scalars['Boolean'] | null),like?: (Scalars['UUID'] | null),lt?: (Scalars['UUID'] | null),lte?: (Scalars['UUID'] | null),neq?: (Scalars['UUID'] | null),notILike?: (Scalars['UUID'] | null),notIn?: (Scalars['UUID'][] | null),notLike?: (Scalars['UUID'] | null)}
-
-export interface UnchangedApplicationFileGenqlSelection{
-    fileFolder?: boolean | number
-    filePath?: boolean | number
-    __typename?: boolean | number
-    __scalar?: boolean | number
-}
 
 export interface UnsubscribeTopicGenqlSelection{
     createdAt?: boolean | number
@@ -10941,6 +10941,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationExportFile = (obj?: { __typename?: any } | null): obj is ApplicationExportFile => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationExportFile"')
       return ApplicationExportFile_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationFile_possibleTypes: string[] = ['ApplicationFile']
+    export const isApplicationFile = (obj?: { __typename?: any } | null): obj is ApplicationFile => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationFile"')
+      return ApplicationFile_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -13357,14 +13365,6 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isTwoFactorAuthenticationRecoveryStatus = (obj?: { __typename?: any } | null): obj is TwoFactorAuthenticationRecoveryStatus => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isTwoFactorAuthenticationRecoveryStatus"')
       return TwoFactorAuthenticationRecoveryStatus_possibleTypes.includes(obj.__typename)
-    }
-    
-
-
-    const UnchangedApplicationFile_possibleTypes: string[] = ['UnchangedApplicationFile']
-    export const isUnchangedApplicationFile = (obj?: { __typename?: any } | null): obj is UnchangedApplicationFile => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isUnchangedApplicationFile"')
-      return UnchangedApplicationFile_possibleTypes.includes(obj.__typename)
     }
     
 

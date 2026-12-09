@@ -134,10 +134,8 @@ const server = await startTestServer((request, response) => {
     });
   }
 
-  if (query.includes('findUnchangedApplicationFiles')) {
-    return sendJson(response, 200, {
-      data: { findUnchangedApplicationFiles: [] },
-    });
+  if (query.includes('findApplicationFiles')) {
+    return sendJson(response, 200, { data: { findApplicationFiles: [] } });
   }
 
   if (query.includes('createApplicationFileUploads')) {

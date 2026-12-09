@@ -2,11 +2,14 @@ import { Field, ObjectType } from '@nestjs/graphql';
 
 import { FileFolder } from 'twenty-shared/types';
 
-@ObjectType('UnchangedApplicationFile')
-export class UnchangedApplicationFileDTO {
+@ObjectType('ApplicationFile')
+export class ApplicationFileDTO {
   @Field(() => FileFolder)
   fileFolder: FileFolder;
 
   @Field()
-  filePath: string;
+  path: string;
+
+  @Field(() => String, { nullable: true })
+  sha256: string | null;
 }

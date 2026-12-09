@@ -34,11 +34,6 @@ export const APP_APPLY_COMMAND_DEFINITION: TargetCommandDefinition = {
       description:
         'Apply object and field deletions without asking; does not change which entities are deleted',
     },
-    {
-      flags: '--force-upload',
-      description:
-        'Upload every file, including the ones the workspace already stores unchanged',
-    },
   ],
   examples: [
     'twenty app apply --remote dev',

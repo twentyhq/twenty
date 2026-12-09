@@ -51,7 +51,6 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
         inferDeletionFromMissingEntities,
         isCreationApproved: readBooleanOption(context.options, 'create'),
         isDeletionApproved: readBooleanOption(context.options, 'yes'),
-        shouldForceUpload: readBooleanOption(context.options, 'forceUpload'),
         shouldWaitForDeferredOperations: true,
       });
     },

@@ -144,8 +144,8 @@ type ServerState = {
   heldSchemaResponse?: ServerResponse;
   pendingDeferredOperationCounts: number[];
   isDeferredOperationQueryUnsupported: boolean;
-  unchangedFilePaths: string[];
-  isUnchangedFilesQueryUnsupported: boolean;
+  storedFiles: { fileFolder: string; path: string; sha256: string | null }[];
+  isApplicationFilesQueryUnsupported: boolean;
 };
 
 const state: ServerState = {
@@ -156,8 +156,8 @@ const state: ServerState = {
   snapshotPath: '',
   pendingDeferredOperationCounts: [],
   isDeferredOperationQueryUnsupported: false,
-  unchangedFilePaths: [],
-  isUnchangedFilesQueryUnsupported: false,
+  storedFiles: [],
+  isApplicationFilesQueryUnsupported: false,
 };
 
 const graphqlError = (code: string, subCode?: string) => ({
@@ -185,7 +185,7 @@ const getOperation = (request: RecordedRequest) => {
     [
       ['createApplicationRegistration', 'registration'],
       ['createDevelopmentApplication', 'installation'],
-      ['findUnchangedApplicationFiles', 'unchanged-files'],
+      ['findApplicationFiles', 'application-files'],
       ['createApplicationFileUploads', 'upload-targets'],
       ['completeApplicationFileUploads', 'upload-complete'],
       ['syncApplication', 'sync'],
@@ -296,31 +296,20 @@ const server = await startTestServer((request, response) => {
     );
   }
 
-  if (operation === 'unchanged-files') {
-    if (state.isUnchangedFilesQueryUnsupported) {
+  if (operation === 'application-files') {
+    if (state.isApplicationFilesQueryUnsupported) {
       return sendJson(response, 400, {
         errors: [
           {
             message:
-              'Cannot query field "findUnchangedApplicationFiles" on type "Query".',
+              'Cannot query field "findApplicationFiles" on type "Query".',
           },
         ],
       });
     }
 
-    const files = isArray(variables.files) ? variables.files : [];
-
     return sendJson(response, 200, {
-      data: {
-        findUnchangedApplicationFiles: files
-          .filter(isPlainObject)
-          .filter((file) =>
-            state.unchangedFilePaths.some(
-              (filePath) => filePath === file.filePath,
-            ),
-          )
-          .map((file) => ({ filePath: file.filePath })),
-      },
+      data: { findApplicationFiles: state.storedFiles },
     });
   }
 
@@ -600,8 +589,8 @@ describe('app apply', () => {
       heldSchemaResponse: undefined,
       pendingDeferredOperationCounts: [],
       isDeferredOperationQueryUnsupported: false,
-      unchangedFilePaths: [],
-      isUnchangedFilesQueryUnsupported: false,
+      storedFiles: [],
+      isApplicationFilesQueryUnsupported: false,
     });
     server.requests.length = 0;
   });
@@ -653,7 +642,7 @@ describe('app apply', () => {
       expect(operations()).toEqual([
         'preview',
         'installation',
-        'unchanged-files',
+        'application-files',
         'upload-targets',
         'put',
         'put',
@@ -1685,7 +1674,7 @@ describe('app apply', () => {
       'registration',
       'installation',
       'preview',
-      'unchanged-files',
+      'application-files',
       'upload-targets',
       'put',
       'put',
@@ -1805,8 +1794,19 @@ describe('app apply', () => {
     },
   );
 
-  it('asks the server which files are unchanged and uploads only the others', async () => {
-    state.unchangedFilePaths = ['logic-functions/hello.mjs'];
+  it('uploads only the files whose checksum differs from the one the server stores', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'BuiltLogicFunction',
+        path: 'logic-functions/hello.mjs',
+        sha256: hashContent(FILES[0].content),
+      },
+      {
+        fileFolder: 'PublicAsset',
+        path: 'public/logo.svg',
+        sha256: hashContent('<svg>older</svg>'),
+      },
+    ];
 
     const { envelope, exitCode } = await runJson();
 
@@ -1816,21 +1816,6 @@ describe('app apply', () => {
       byteCount: 11,
       unchangedFileCount: 1,
     });
-    expect(readRequestArguments('unchanged-files')).toEqual({
-      applicationUniversalIdentifier: APPLICATION.universalIdentifier,
-      files: [
-        {
-          fileFolder: 'BuiltLogicFunction',
-          filePath: 'logic-functions/hello.mjs',
-          sha256: hashContent(FILES[0].content),
-        },
-        {
-          fileFolder: 'PublicAsset',
-          filePath: 'public/logo.svg',
-          sha256: hashContent(FILES[1].content),
-        },
-      ],
-    });
     expect(readRequestArguments('upload-targets')).toEqual({
       applicationUniversalIdentifier: APPLICATION.universalIdentifier,
       files: [
@@ -1839,8 +1824,19 @@ describe('app apply', () => {
     });
   });
 
-  it('requests no upload when the server holds every file unchanged', async () => {
-    state.unchangedFilePaths = FILES.map(({ path }) => path);
+  it('requests no upload when the server stores every file unchanged', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'BuiltLogicFunction',
+        path: 'logic-functions/hello.mjs',
+        sha256: hashContent(FILES[0].content),
+      },
+      {
+        fileFolder: 'PublicAsset',
+        path: 'public/logo.svg',
+        sha256: hashContent(FILES[1].content),
+      },
+    ];
 
     const { envelope, exitCode } = await runJson();
 
@@ -1854,10 +1850,17 @@ describe('app apply', () => {
     expect(operations()).toContain('sync');
   });
 
-  it('uploads every file without asking with --force-upload', async () => {
-    state.unchangedFilePaths = FILES.map(({ path }) => path);
+  it('uploads a file stored under the same path in another folder or without a checksum', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'Source',
+        path: 'logic-functions/hello.mjs',
+        sha256: hashContent(FILES[0].content),
+      },
+      { fileFolder: 'PublicAsset', path: 'public/logo.svg', sha256: null },
+    ];
 
-    const { envelope, exitCode } = await runJson('--force-upload');
+    const { envelope, exitCode } = await runJson();
 
     expect(exitCode).toBe(0);
     expect(envelope.data.upload).toEqual({
@@ -1865,11 +1868,10 @@ describe('app apply', () => {
       byteCount: 40,
       unchangedFileCount: 0,
     });
-    expect(operations()).not.toContain('unchanged-files');
   });
 
-  it('uploads every file when the server cannot say which are unchanged', async () => {
-    state.isUnchangedFilesQueryUnsupported = true;
+  it('uploads every file when the server cannot list the files it stores', async () => {
+    state.isApplicationFilesQueryUnsupported = true;
 
     const { envelope, exitCode } = await runJson();
 

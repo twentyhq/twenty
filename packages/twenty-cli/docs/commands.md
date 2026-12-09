@@ -757,10 +757,10 @@ File bytes go straight to the upload URLs the server returns, without the CLI's
 credentials. Each file is checked against the build's size and SHA-256 before
 anything is uploaded.
 
-Before requesting upload URLs, the CLI asks the server which files it already
-stores with the same SHA-256 and leaves those out. The summary reports them as
-unchanged. Pass `--force-upload` to upload every file without asking. If the
-server cannot answer, every file is uploaded.
+Before requesting upload URLs, the CLI asks the server for the files it already
+stores and their SHA-256, and leaves out the ones whose checksum matches the
+build. The summary reports them as unchanged. If the server cannot answer, every
+file is uploaded.
 
 ### Record the pull baseline
 

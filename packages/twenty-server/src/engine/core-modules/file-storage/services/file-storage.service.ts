@@ -10,7 +10,6 @@ import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
   type FindOptionsWhere,
-  In,
   LessThan,
   Like,
   type QueryRunner,
@@ -476,64 +475,6 @@ export class FileStorageService {
     }
 
     return driver.checkFileExists({ filePath: onStorageFilePath });
-  }
-
-  async areUploadedFileContentsUnchanged({
-    workspaceId,
-    applicationUniversalIdentifier,
-    applicationId,
-    files,
-  }: Pick<
-    ResourceIdentifier,
-    'workspaceId' | 'applicationUniversalIdentifier'
-  > & {
-    applicationId: string;
-    files: (Pick<ResourceIdentifier, 'fileFolder' | 'resourcePath'> & {
-      contentSha256: string;
-    })[];
-  }): Promise<boolean[]> {
-    const candidates = files.map((file) => ({
-      contentSha256: file.contentSha256,
-      ...this.validateAndBuildFileStoragePathOrThrow({
-        workspaceId,
-        applicationUniversalIdentifier,
-        fileFolder: file.fileFolder,
-        resourcePath: file.resourcePath,
-      }),
-    }));
-
-    if (!isNonEmptyArray(candidates)) {
-      return [];
-    }
-
-    const uploadedFiles = await this.fileRepository.find(workspaceId, {
-      select: { path: true, contentSha256: true },
-      where: {
-        applicationId,
-        status: FILE_STATUS.UPLOADED,
-        path: In(candidates.map(({ filePath }) => filePath)),
-      },
-    });
-    const storedContentSha256ByPath = new Map(
-      uploadedFiles.map((file) => [file.path, file.contentSha256]),
-    );
-    const driver = this.fileStorageDriverFactory.getCurrentDriver();
-
-    return Promise.all(
-      candidates.map(
-        ({ contentSha256, filePath, onStorageFilePath }) =>
-          storedContentSha256ByPath.get(filePath) === contentSha256 &&
-          driver
-            .checkFileExists({ filePath: onStorageFilePath })
-            .catch((error: unknown) => {
-              this.logger.warn(
-                `Could not check that "${onStorageFilePath}" is still in storage, requesting its upload: ${error}`,
-              );
-
-              return false;
-            }),
-      ),
-    );
   }
 
   async writeFile({

@@ -808,10 +808,11 @@ export type ApplicationExportFile = {
   path: Scalars['String']['output'];
 };
 
-export type ApplicationFileChecksumInput = {
+export type ApplicationFile = {
+  __typename?: 'ApplicationFile';
   fileFolder: FileFolder;
-  filePath: Scalars['String']['input'];
-  sha256: Scalars['String']['input'];
+  path: Scalars['String']['output'];
+  sha256?: Maybe<Scalars['String']['output']>;
 };
 
 export type ApplicationFileCompletionError = {
@@ -6629,6 +6630,7 @@ export type Query = {
   exportApplication: ApplicationExport;
   field: Field;
   fields: FieldConnection;
+  findApplicationFiles: Array<ApplicationFile>;
   findApplicationPendingDeferredOperationCount: Scalars['Int']['output'];
   findApplicationRegistrationByClientId?: Maybe<PublicApplicationRegistration>;
   findApplicationRegistrationByUniversalIdentifier?: Maybe<ApplicationRegistration>;
@@ -6649,7 +6651,6 @@ export type Query = {
   findOneApplication: Application;
   findOneApplicationRegistration: ApplicationRegistration;
   findOneLogicFunction: LogicFunction;
-  findUnchangedApplicationFiles: Array<UnchangedApplicationFile>;
   findUninstallApplicationJobStatus?: Maybe<JobStatus>;
   findUpgradeApplicationJobStatus?: Maybe<JobStatus>;
   findWorkspaceAiStats: WorkspaceAiStats;
@@ -6930,6 +6931,11 @@ export type QueryFieldsArgs = {
 };
 
 
+export type QueryFindApplicationFilesArgs = {
+  applicationUniversalIdentifier: Scalars['String']['input'];
+};
+
+
 export type QueryFindApplicationPendingDeferredOperationCountArgs = {
   universalIdentifier: Scalars['String']['input'];
 };
@@ -7004,12 +7010,6 @@ export type QueryFindOneApplicationRegistrationArgs = {
 
 export type QueryFindOneLogicFunctionArgs = {
   input: LogicFunctionIdInput;
-};
-
-
-export type QueryFindUnchangedApplicationFilesArgs = {
-  applicationUniversalIdentifier: Scalars['String']['input'];
-  files: Array<ApplicationFileChecksumInput>;
 };
 
 
@@ -8276,12 +8276,6 @@ export type UuidFilterComparison = {
   notILike?: InputMaybe<Scalars['UUID']['input']>;
   notIn?: InputMaybe<Array<Scalars['UUID']['input']>>;
   notLike?: InputMaybe<Scalars['UUID']['input']>;
-};
-
-export type UnchangedApplicationFile = {
-  __typename?: 'UnchangedApplicationFile';
-  fileFolder: FileFolder;
-  filePath: Scalars['String']['output'];
 };
 
 export enum UnsubscribeHostnameStatus {

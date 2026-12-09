@@ -755,10 +755,10 @@ type ApplicationExportFile {
   path: String!
 }
 
-input ApplicationFileChecksumInput {
+type ApplicationFile {
   fileFolder: FileFolder!
-  filePath: String!
-  sha256: String!
+  path: String!
+  sha256: String
 }
 
 type ApplicationFileCompletionError {
@@ -4764,6 +4764,7 @@ type Query {
     """Limit or page results."""
     paging: CursorPaging! = {first: 10}
   ): FieldConnection!
+  findApplicationFiles(applicationUniversalIdentifier: String!): [ApplicationFile!]!
   findApplicationPendingDeferredOperationCount(universalIdentifier: String!): Int!
   findApplicationRegistrationByClientId(clientId: String!): PublicApplicationRegistration
   findApplicationRegistrationByUniversalIdentifier(universalIdentifier: String!): ApplicationRegistration
@@ -4784,7 +4785,6 @@ type Query {
   findOneApplication(id: UUID, universalIdentifier: UUID): Application!
   findOneApplicationRegistration(id: String!): ApplicationRegistration!
   findOneLogicFunction(input: LogicFunctionIdInput!): LogicFunction!
-  findUnchangedApplicationFiles(applicationUniversalIdentifier: String!, files: [ApplicationFileChecksumInput!]!): [UnchangedApplicationFile!]!
   findUninstallApplicationJobStatus(jobId: String, universalIdentifier: String!): JobStatus
   findUpgradeApplicationJobStatus(jobId: String, universalIdentifier: String!): JobStatus
   findWorkspaceAiStats: WorkspaceAiStats!
@@ -5739,11 +5739,6 @@ input UUIDFilterComparison {
   notILike: UUID
   notIn: [UUID!]
   notLike: UUID
-}
-
-type UnchangedApplicationFile {
-  fileFolder: FileFolder!
-  filePath: String!
 }
 
 enum UnsubscribeHostnameStatus {

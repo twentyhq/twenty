@@ -5,7 +5,7 @@ import { join } from 'path';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { completeApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/complete-application-file-uploads.util';
 import { createApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/create-application-file-uploads.util';
-import { findUnchangedApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-unchanged-application-files.util';
+import { findApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-application-files.util';
 import { putApplicationFileUploadTarget } from 'test/integration/metadata/suites/application/utils/put-application-file-upload-target.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { v4 as uuidv4 } from 'uuid';
@@ -202,34 +202,27 @@ describe('Direct application file upload', () => {
     },
   );
 
-  it('should report a file as unchanged only when its checksum matches the stored content', async () => {
+  it('should list an uploaded file with the checksum of its stored content', async () => {
     jest.useRealTimers();
 
-    const filePath = 'src/unchanged.js';
-    const body = Buffer.from('export const unchanged = true;');
-    const sha256 = createHash('sha256').update(body).digest('hex');
-    const findUnchangedFiles = async (
-      files: { fileFolder: string; filePath: string; sha256: string }[],
-    ) => {
-      const { data, errors } = await findUnchangedApplicationFiles({
+    const path = 'src/listed.js';
+    const body = Buffer.from('export const listed = true;');
+    const findListedFile = async () => {
+      const { data, errors } = await findApplicationFiles({
         applicationUniversalIdentifier: TEST_APP_UID,
-        files,
       });
 
       expect(errors).toBeUndefined();
 
-      return data!.findUnchangedApplicationFiles;
+      return data!.findApplicationFiles.find((file) => file.path === path);
     };
-
-    expect(
-      await findUnchangedFiles([{ fileFolder: 'Source', filePath, sha256 }]),
-    ).toEqual([]);
 
     const { data } = await createApplicationFileUploads({
       applicationUniversalIdentifier: TEST_APP_UID,
-      files: [{ fileFolder: 'Source', filePath, size: body.length }],
+      files: [{ fileFolder: 'Source', filePath: path, size: body.length }],
     });
     const [uploadTarget] = data!.createApplicationFileUploads.targets;
+    const pendingFile = await findListedFile();
 
     await putApplicationFileUploadTarget({ uploadTarget, body });
     await completeApplicationFileUploads({
@@ -237,24 +230,16 @@ describe('Direct application file upload', () => {
       fileIds: [uploadTarget.fileId],
     });
 
-    const unchangedFiles = await findUnchangedFiles([
-      { fileFolder: 'Source', filePath, sha256 },
-      { fileFolder: 'Source', filePath: 'src/never-uploaded.js', sha256 },
-      { fileFolder: 'FilesField', filePath, sha256 },
-      { fileFolder: 'Source', filePath: '../escape.js', sha256 },
-    ]);
-    const changedFiles = await findUnchangedFiles([
-      {
-        fileFolder: 'Source',
-        filePath,
-        sha256: createHash('sha256').update('changed').digest('hex'),
-      },
-    ]);
+    const uploadedFile = await findListedFile();
 
     jest.useFakeTimers();
 
-    expect(unchangedFiles).toEqual([{ fileFolder: 'Source', filePath }]);
-    expect(changedFiles).toEqual([]);
+    expect(pendingFile).toBeUndefined();
+    expect(uploadedFile).toEqual({
+      fileFolder: 'Source',
+      path,
+      sha256: createHash('sha256').update(body).digest('hex'),
+    });
   }, 60000);
 
   it('should fail slow: reserve valid files and report a disallowed folder as a per-file error', async () => {

@@ -16,14 +16,13 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { settings } from 'src/engine/constants/settings';
 import { ApplicationDevelopmentService } from 'src/engine/core-modules/application/application-development/application-development.service';
 import { ApplicationFileUploadService } from 'src/engine/core-modules/application/application-development/application-file-upload.service';
+import { ApplicationFileDTO } from 'src/engine/core-modules/application/application-development/dtos/application-file.dto';
 import { ApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/application.input';
 import { CompleteApplicationFileUploadsResultDTO } from 'src/engine/core-modules/application/application-development/dtos/complete-application-file-uploads-result.dto';
 import { CompleteApplicationFileUploadsInput } from 'src/engine/core-modules/application/application-development/dtos/complete-application-file-uploads.input';
 import { CreateApplicationFileUploadsResultDTO } from 'src/engine/core-modules/application/application-development/dtos/create-application-file-uploads-result.dto';
 import { CreateApplicationFileUploadsInput } from 'src/engine/core-modules/application/application-development/dtos/create-application-file-uploads.input';
 import { CreateDevelopmentApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/create-development-application.input';
-import { FindUnchangedApplicationFilesInput } from 'src/engine/core-modules/application/application-development/dtos/find-unchanged-application-files.input';
-import { UnchangedApplicationFileDTO } from 'src/engine/core-modules/application/application-development/dtos/unchanged-application-file.dto';
 import { DevelopmentApplicationDTO } from 'src/engine/core-modules/application/application-development/dtos/development-application.dto';
 import { UploadApplicationFileInput } from 'src/engine/core-modules/application/application-development/dtos/upload-application-file.input';
 import { WorkspaceMigrationDTO } from 'src/engine/core-modules/application/application-development/dtos/workspace-migration.dto';
@@ -31,6 +30,7 @@ import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/
 import { FileDTO } from 'src/engine/core-modules/file/dtos/file.dto';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { ApplicationTargetArgs } from 'src/engine/decorators/auth/application-target-args.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
@@ -164,27 +164,22 @@ export class ApplicationDevelopmentResolver {
     });
   }
 
-  @Query(() => [UnchangedApplicationFileDTO])
+  @Query(() => [ApplicationFileDTO])
   @UseGuards(
     AccessPolicyGuard(APPLICATION_FILE_UPLOAD_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
-  async findUnchangedApplicationFiles(
+  async findApplicationFiles(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @ApplicationTargetArgs<FindUnchangedApplicationFilesInput>({
+    @ApplicationTargetArg('applicationUniversalIdentifier', {
       kind: 'applicationUniversalIdentifier',
-      idKey: 'applicationUniversalIdentifier',
       requireApplicationRegistrationOwnership: true,
     })
-    {
-      applicationUniversalIdentifier,
-      files,
-    }: FindUnchangedApplicationFilesInput,
-  ): Promise<UnchangedApplicationFileDTO[]> {
-    return this.applicationFileUploadService.findUnchangedApplicationFiles({
+    applicationUniversalIdentifier: string,
+  ): Promise<ApplicationFileDTO[]> {
+    return this.applicationFileUploadService.findApplicationFiles({
       workspaceId,
       applicationUniversalIdentifier,
-      files,
     });
   }
 

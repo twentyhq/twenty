@@ -5,20 +5,19 @@ import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import { ALLOWED_APPLICATION_FILE_FOLDERS } from 'src/engine/core-modules/application/application-development/constants/application-development.constants';
+import { type ApplicationFileDTO } from 'src/engine/core-modules/application/application-development/dtos/application-file.dto';
 import { CompleteApplicationFileUploadsResultDTO } from 'src/engine/core-modules/application/application-development/dtos/complete-application-file-uploads-result.dto';
 import { CreateApplicationFileUploadsResultDTO } from 'src/engine/core-modules/application/application-development/dtos/create-application-file-uploads-result.dto';
 import { type ApplicationFileUploadRequestInput } from 'src/engine/core-modules/application/application-development/dtos/create-application-file-uploads.input';
-import { type ApplicationFileChecksumInput } from 'src/engine/core-modules/application/application-development/dtos/find-unchanged-application-files.input';
-import { type UnchangedApplicationFileDTO } from 'src/engine/core-modules/application/application-development/dtos/unchanged-application-file.dto';
 import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
 import { settings } from 'src/engine/constants/settings';
-import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { validateFilePath } from 'src/engine/core-modules/file-storage/utils/validate-file-path.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
+import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import {
   type BatchUploadTargetRequest,
   FileUploadTargetService,
@@ -36,7 +35,6 @@ const APPLICATION_FILE_SETTINGS = {
 export class ApplicationFileUploadService {
   constructor(
     private readonly applicationLookupService: ApplicationLookupService,
-    private readonly fileStorageService: FileStorageService,
     private readonly fileUploadTargetService: FileUploadTargetService,
     private readonly fileUploadCompletionService: FileUploadCompletionService,
     @InjectWorkspaceScopedRepository(FileEntity)
@@ -115,40 +113,40 @@ export class ApplicationFileUploadService {
     return result;
   }
 
-  // shortcut: a file the server rewrites on upload (a sanitized SVG) never matches and uploads every time; upgrade if those get large.
-  async findUnchangedApplicationFiles({
+  // shortcut: trusts the file row, an object removed from storage behind the server is not uploaded again; check storage if that happens.
+  // shortcut: a file the server rewrites on upload (a sanitized SVG) never matches the client checksum and uploads every time; upgrade if those get large.
+  async findApplicationFiles({
     workspaceId,
     applicationUniversalIdentifier,
-    files,
   }: {
     workspaceId: string;
     applicationUniversalIdentifier: string;
-    files: ApplicationFileChecksumInput[];
-  }): Promise<UnchangedApplicationFileDTO[]> {
+  }): Promise<ApplicationFileDTO[]> {
     const application = await this.findApplicationOrThrow({
       workspaceId,
       applicationUniversalIdentifier,
     });
 
-    const validFiles = files.filter(
-      (file) => !isDefined(this.getFileLocationValidationError(file)),
-    );
+    const files = await this.fileRepository.find(workspaceId, {
+      select: { path: true, contentSha256: true },
+      where: { applicationId: application.id, status: FILE_STATUS.UPLOADED },
+    });
 
-    const unchangedFlags =
-      await this.fileStorageService.areUploadedFileContentsUnchanged({
-        workspaceId,
-        applicationUniversalIdentifier,
-        applicationId: application.id,
-        files: validFiles.map((file) => ({
-          fileFolder: file.fileFolder,
-          resourcePath: file.filePath,
-          contentSha256: file.sha256,
-        })),
-      });
+    return files.flatMap((file) => {
+      const fileFolder = ALLOWED_APPLICATION_FILE_FOLDERS.find((folder) =>
+        file.path.startsWith(`${folder}/`),
+      );
 
-    return validFiles
-      .filter((_file, index) => unchangedFlags[index])
-      .map(({ fileFolder, filePath }) => ({ fileFolder, filePath }));
+      return isDefined(fileFolder)
+        ? [
+            {
+              fileFolder,
+              path: file.path.slice(fileFolder.length + 1),
+              sha256: file.contentSha256,
+            },
+          ]
+        : [];
+    });
   }
 
   async completeApplicationFileUploads({
@@ -207,8 +205,9 @@ export class ApplicationFileUploadService {
     return result;
   }
 
-  private getFileLocationValidationError(
-    file: Pick<ApplicationFileUploadRequestInput, 'fileFolder' | 'filePath'>,
+  private getFileValidationError(
+    file: ApplicationFileUploadRequestInput,
+    maxFileSize: number,
   ): string | undefined {
     if (!ALLOWED_APPLICATION_FILE_FOLDERS.includes(file.fileFolder)) {
       return `Invalid fileFolder for application file upload. Allowed values: ${ALLOWED_APPLICATION_FILE_FOLDERS.join(', ')}`;
@@ -219,19 +218,8 @@ export class ApplicationFileUploadService {
       fileFolder: file.fileFolder,
     });
 
-    return pathValidationResult.isValid
-      ? undefined
-      : pathValidationResult.error;
-  }
-
-  private getFileValidationError(
-    file: ApplicationFileUploadRequestInput,
-    maxFileSize: number,
-  ): string | undefined {
-    const locationValidationError = this.getFileLocationValidationError(file);
-
-    if (isDefined(locationValidationError)) {
-      return locationValidationError;
+    if (!pathValidationResult.isValid) {
+      return pathValidationResult.error;
     }
 
     if (file.size > maxFileSize) {
