@@ -38,7 +38,7 @@ const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
   }};
   column-gap: ${themeCssVariables.spacing[1]};
   corner-shape: round;
-  cursor: ${({ onClick }) => (onClick ? 'pointer' : 'default')};
+  cursor: pointer;
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
