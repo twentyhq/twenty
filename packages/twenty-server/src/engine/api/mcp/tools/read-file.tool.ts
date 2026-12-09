@@ -1,15 +1,28 @@
 import { type ToolResultOutput } from '@ai-sdk/provider-utils';
 import { z } from 'zod';
 
+import { type McpReadFileInput } from 'src/engine/api/mcp/types/mcp-read-file-input.type';
 import { type McpReadFileResult } from 'src/engine/api/mcp/types/mcp-read-file-result.type';
 
 export const READ_FILE_TOOL_NAME = 'read_file';
 
 const readFileInputSchema = z.object({
-  url: z
+  objectName: z
     .string()
     .describe(
-      'The signed url of the file, exactly as returned in a files field or attachment of a record.',
+      'Singular name of the object the record belongs to, such as "attachment".',
+    ),
+  recordId: z.string().describe('Id of the record that holds the file.'),
+  fieldName: z
+    .string()
+    .describe(
+      'Name of the FILES field that holds the file, such as "file" on an attachment.',
+    ),
+  fileId: z
+    .string()
+    .optional()
+    .describe(
+      'The fileId of the file in that field. Needed only when the field holds several files.',
     ),
   offset: z
     .number()
@@ -22,16 +35,13 @@ const readFileInputSchema = z.object({
 });
 
 export const createReadFileTool = (
-  readFile: (input: {
-    url: string;
-    offset: number;
-  }) => Promise<McpReadFileResult>,
+  readFile: (input: McpReadFileInput) => Promise<McpReadFileResult>,
 ) => ({
   description:
-    'Read a file attached to a record, such as a files field or an attachment. Pass the signed url returned with the record. Returns the text of PDF, Word (docx), Excel (xlsx), CSV and other text files, in parts for long files, and returns PNG, JPEG, GIF and WebP images as images.',
+    'Read a file of a record, from a FILES field such as the "file" field of an attachment. Returns the text of PDF, Word (docx), Excel (xlsx), CSV and other text files, in parts for long files, and returns PNG, JPEG, GIF and WebP images as images.',
   inputSchema: readFileInputSchema,
-  execute: ({ url, offset }: z.infer<typeof readFileInputSchema>) =>
-    readFile({ url, offset: offset ?? 0 }),
+  execute: ({ offset, ...input }: z.infer<typeof readFileInputSchema>) =>
+    readFile({ ...input, offset: offset ?? 0 }),
   toModelOutput: ({
     output,
   }: {

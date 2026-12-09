@@ -1,15 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { FileFolder } from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { type McpReadFileInput } from 'src/engine/api/mcp/types/mcp-read-file-input.type';
 import { type McpReadFileResult } from 'src/engine/api/mcp/types/mcp-read-file-result.type';
 import { type ReadableFileKind } from 'src/engine/api/mcp/types/readable-file-kind.type';
 import { extractDocxText } from 'src/engine/api/mcp/utils/extract-docx-text.util';
 import { extractPdfText } from 'src/engine/api/mcp/utils/extract-pdf-text.util';
 import { extractXlsxText } from 'src/engine/api/mcp/utils/extract-xlsx-text.util';
+import { getFilesOfRecordField } from 'src/engine/api/mcp/utils/get-files-of-record-field.util';
 import { getReadableFileKind } from 'src/engine/api/mcp/utils/get-readable-file-kind.util';
 import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
+import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
 const ONE_MEGABYTE = 1024 * 1024;
@@ -34,26 +39,72 @@ const tooLargeOrUnreadable = (maxFileSizeBytes: number) =>
 export class McpFileReaderService {
   private readonly logger = new Logger(McpFileReaderService.name);
 
-  constructor(private readonly fileService: FileService) {}
+  constructor(
+    private readonly fileService: FileService,
+    private readonly toolRegistryService: ToolRegistryService,
+  ) {}
 
   async readFile({
-    url,
+    objectName,
+    recordId,
+    fieldName,
+    fileId,
     offset,
-    workspaceId,
-  }: {
-    url: string;
-    offset: number;
-    workspaceId: string;
+    toolContext,
+  }: McpReadFileInput & {
+    toolContext: ToolContext;
   }): Promise<McpReadFileResult> {
-    const file = await this.fileService.getFileBySignedUrl({
-      fileUrl: url,
+    const { workspaceId } = toolContext;
+
+    const recordOutput =
+      await this.toolRegistryService.resolveAndExecuteDatabaseCrud({
+        objectName,
+        operation: 'find_one',
+        args: { id: recordId, select: [fieldName] },
+        context: toolContext,
+      });
+
+    if (!recordOutput.success) {
+      return failure(recordOutput.error ?? recordOutput.message);
+    }
+
+    const filesOfField = getFilesOfRecordField({
+      findOneResult: recordOutput.result,
+      fieldName,
+    });
+
+    if (!isNonEmptyArray(filesOfField)) {
+      return failure(
+        `The field "${fieldName}" of this record holds no files. Pass a FILES field, such as "file" on an attachment.`,
+      );
+    }
+
+    const pickFileFailure = failure(
+      `Pass the fileId of one of the files in this field: ${filesOfField
+        .map((fileEntry) => `${fileEntry.fileId} (${fileEntry.label})`)
+        .join(', ')}.`,
+    );
+
+    if (!isDefined(fileId) && filesOfField.length > 1) {
+      return pickFileFailure;
+    }
+
+    const fileOfField = filesOfField.find(
+      (fileEntry) => !isDefined(fileId) || fileEntry.fileId === fileId,
+    );
+
+    if (!isDefined(fileOfField)) {
+      return pickFileFailure;
+    }
+
+    const file = await this.fileService.getFileById({
+      fileId: fileOfField.fileId,
       workspaceId,
+      allowedFileFolders: [FileFolder.FilesField],
     });
 
     if (!isDefined(file)) {
-      return failure(
-        'This file link is not valid or it expired, or the file no longer exists. Fetch the record again to get a fresh link.',
-      );
+      return failure('This file no longer exists.');
     }
 
     const fileKind = getReadableFileKind(file.mimeType);

@@ -234,12 +234,8 @@ export class McpProtocolService {
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [READ_FILE_TOOL_NAME]: {
-        ...createReadFileTool(({ url, offset }) =>
-          this.mcpFileReaderService.readFile({
-            url,
-            offset,
-            workspaceId: workspace.id,
-          }),
+        ...createReadFileTool((input) =>
+          this.mcpFileReaderService.readFile({ ...input, toolContext }),
         ),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },

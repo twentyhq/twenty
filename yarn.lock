@@ -117,15 +117,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/mistral@npm:^4.0.56":
-  version: 4.0.56
-  resolution: "@ai-sdk/mistral@npm:4.0.56"
+"@ai-sdk/mistral@npm:^4.0.95":
+  version: 4.0.95
+  resolution: "@ai-sdk/mistral@npm:4.0.95"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
+    livekit-client: ^2.23.0
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/270f3c395ebf16829e85dd6cd9de3dc741a2bc0f0eb3aacfeb61b52c0c2a3db22109862caae9e92c31300d1f3a991eb60fea0bdfe4fba58e94136771bfa7b53a
+  peerDependenciesMeta:
+    livekit-client:
+      optional: true
+  checksum: 10c0/62c16218a6edae42f82394efb584a8364b1cc542d33571a461e4c4e67c5c79a6137195473bae4a74efdf04ec23c5fb4fcd708e99e518cd648065d0b687fbac13
   languageName: node
   linkType: hard
 
@@ -183,6 +187,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@ai-sdk/provider-utils@npm:5.0.88":
+  version: 5.0.88
+  resolution: "@ai-sdk/provider-utils@npm:5.0.88"
+  dependencies:
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@standard-schema/spec": "npm:^1.1.0"
+    "@workflow/serde": "npm:4.1.0"
+    eventsource-parser: "npm:^3.1.1"
+  peerDependencies:
+    zod: ^3.25.76 || ^4.1.8
+  checksum: 10c0/2cc8e10dfb770ee6b6349cfefe00e28541f0b04aa6b6c52e809e75bd9358cf115cd9c5ab599b5605e57e92a005ed80c44a8e5a83522c6959e67ec2672a2cc2cf
+  languageName: node
+  linkType: hard
+
 "@ai-sdk/provider@npm:4.0.21":
   version: 4.0.21
   resolution: "@ai-sdk/provider@npm:4.0.21"
@@ -198,6 +216,15 @@ __metadata:
   dependencies:
     json-schema: "npm:^0.4.0"
   checksum: 10c0/00375df617caa30e58b9639acb7705cad21de7d8220470f64515de1323f2d1914e7d74e03bb372254b8e216d59866b93d901ba766fb852405afe93f8c8409e14
+  languageName: node
+  linkType: hard
+
+"@ai-sdk/provider@npm:4.0.40":
+  version: 4.0.40
+  resolution: "@ai-sdk/provider@npm:4.0.40"
+  dependencies:
+    json-schema: "npm:^0.4.0"
+  checksum: 10c0/53aabead73f6eb03752550c46084d8097cdc1a43022bb3d6836713a01d3afaadcab80287e236ea31ae208c2b6c7b1e2212784a5f112faf1d9f6d1cb493c6d9c5
   languageName: node
   linkType: hard
 
@@ -28119,7 +28146,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eventsource-parser@npm:^3.0.1":
+"eventsource-parser@npm:^3.0.1, eventsource-parser@npm:^3.1.1":
   version: 3.1.1
   resolution: "eventsource-parser@npm:3.1.1"
   checksum: 10c0/dd3236c61140587253dcaaf947de528ac0e7371caffdc53c77afaeee36a17661f00e251a6ea16af56c99be5ac138303e67b5d750630e7c41b02e3564e8ad8c44
@@ -45604,7 +45631,7 @@ __metadata:
     "@ai-sdk/azure": "npm:^4.0.89"
     "@ai-sdk/google": "npm:^4.0.87"
     "@ai-sdk/groq": "npm:4.0.54"
-    "@ai-sdk/mistral": "npm:^4.0.56"
+    "@ai-sdk/mistral": "npm:^4.0.95"
     "@ai-sdk/openai": "npm:^4.0.83"
     "@ai-sdk/openai-compatible": "npm:^3.0.62"
     "@ai-sdk/provider": "npm:4.0.21"

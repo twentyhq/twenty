@@ -58,10 +58,10 @@ const getTextOf = (result: McpReadFileCallResult) =>
 describe('read_file through MCP (integration)', () => {
   const createdAttachmentIds: string[] = [];
 
-  const attachFileAndGetSignedUrl = async (
+  const attachFile = async (
     filename: string,
     content: Buffer,
-  ): Promise<string> => {
+  ): Promise<{ attachmentId: string; fileId: string }> => {
     const uploadedFile = await uploadFileWithDirectUpload({
       filename,
       content,
@@ -77,21 +77,19 @@ describe('read_file through MCP (integration)', () => {
     });
 
     expect(created.success).toBe(true);
-    createdAttachmentIds.push(created.result?.id as string);
 
-    const found = await executeToolThroughMcp<{
-      records: Array<{ file: Array<{ url: string }> }>;
-    }>({
-      toolName: 'find_one_attachment',
-      toolArguments: { id: created.result?.id },
-    });
+    const attachmentId = created.result?.id as string;
 
-    const signedUrl = found.result?.records[0].file[0].url;
+    createdAttachmentIds.push(attachmentId);
 
-    expect(signedUrl).toContain('/file/files-field/');
-
-    return signedUrl as string;
+    return { attachmentId, fileId: uploadedFile.id };
   };
+
+  const fileOf = (attachmentId: string) => ({
+    objectName: 'attachment',
+    recordId: attachmentId,
+    fieldName: 'file',
+  });
 
   beforeAll(() => {
     jest.useRealTimers();
@@ -102,12 +100,12 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should return the text of a PDF attached to a record', async () => {
-    const url = await attachFileAndGetSignedUrl(
+    const { attachmentId } = await attachFile(
       'contract.pdf',
       Buffer.from(CONTRACT_PDF),
     );
 
-    const result = await readFileThroughMcp({ url });
+    const result = await readFileThroughMcp(fileOf(attachmentId));
 
     expect(result.isError).toBe(false);
     expect(getTextOf(result)).toContain('[Page 1 of 1]');
@@ -115,12 +113,12 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should return an image as MCP image content', async () => {
-    const url = await attachFileAndGetSignedUrl(
+    const { attachmentId } = await attachFile(
       'logo.png',
       Buffer.from(ONE_PIXEL_PNG_BASE64, 'base64'),
     );
 
-    const result = await readFileThroughMcp({ url });
+    const result = await readFileThroughMcp(fileOf(attachmentId));
 
     expect(result.isError).toBe(false);
     expect(result.content).toContainEqual({
@@ -132,18 +130,21 @@ describe('read_file through MCP (integration)', () => {
 
   it('should read a long file in parts, continuing from the offset it gives', async () => {
     const longText = 'Line of the master services agreement.\n'.repeat(1000);
-    const url = await attachFileAndGetSignedUrl(
+    const { attachmentId } = await attachFile(
       'agreement.txt',
       Buffer.from(longText),
     );
 
-    const firstPart = await readFileThroughMcp({ url });
+    const firstPart = await readFileThroughMcp(fileOf(attachmentId));
 
     expect(getTextOf(firstPart)).toContain(
       'Call read_file again with offset 30000',
     );
 
-    const secondPart = await readFileThroughMcp({ url, offset: 30000 });
+    const secondPart = await readFileThroughMcp({
+      ...fileOf(attachmentId),
+      offset: 30000,
+    });
 
     expect(getTextOf(secondPart)).toContain(
       `Characters 30000 to ${longText.length} of ${longText.length}.`,
@@ -152,28 +153,39 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should refuse a file type it cannot read', async () => {
-    const url = await attachFileAndGetSignedUrl(
+    const { attachmentId } = await attachFile(
       'diagram.svg',
       Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
     );
 
-    const result = await readFileThroughMcp({ url });
+    const result = await readFileThroughMcp(fileOf(attachmentId));
 
     expect(result.isError).toBe(true);
     expect(getTextOf(result)).toContain('is not supported');
   });
 
-  it('should refuse a link whose token was tampered with', async () => {
-    const url = await attachFileAndGetSignedUrl(
-      'tampered.txt',
+  it('should refuse a file that is not in the given record', async () => {
+    const { fileId: confidentialFileId } = await attachFile(
+      'confidential.txt',
       Buffer.from('Confidential terms'),
+    );
+    const { attachmentId: otherAttachmentId } = await attachFile(
+      'public.txt',
+      Buffer.from('Public terms'),
     );
 
     const result = await readFileThroughMcp({
-      url: url.replace(/token=[^&]+/, 'token=forged'),
+      ...fileOf(otherAttachmentId),
+      fileId: confidentialFileId,
     });
 
     expect(result.isError).toBe(true);
     expect(getTextOf(result)).not.toContain('Confidential terms');
+  });
+
+  it('should refuse a record that does not exist', async () => {
+    const result = await readFileThroughMcp(fileOf(randomUUID()));
+
+    expect(result.isError).toBe(true);
   });
 });
