@@ -6,7 +6,6 @@ import {
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import {
   AiException,
   AiExceptionCode,
@@ -148,10 +147,7 @@ export const fromUpdateAgentInputToFlatAgentToUpdate = ({
     flatEntityMaps: flatAgentMaps,
   });
 
-  if (
-    !isDefined(existingFlatAgent) ||
-    !isPrivatableEntityVisibleToCaller({ privatableEntity: existingFlatAgent })
-  ) {
+  if (!isDefined(existingFlatAgent)) {
     throw new AiException('Agent not found', AiExceptionCode.AGENT_NOT_FOUND, {
       userFriendlyMessage: msg`The agent you are looking for could not be found. It may have been deleted or you may not have access to it.`,
     });

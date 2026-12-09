@@ -1483,7 +1483,83 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
     },
     "universalIdentifier": "818d7fd0-a166-41e5-ba53-bebfc6622b5f",
-    "views": {},
+    "views": {
+      "allCalls": {
+        "universalIdentifier": "39845cc9-3ad6-5262-833f-20065662e592",
+        "viewFields": {
+          "callParticipants": {
+            "universalIdentifier": "0ffae67a-b36a-54fe-9b52-4c879769f42b",
+          },
+          "callTargets": {
+            "universalIdentifier": "0201ef22-be8f-5fe1-a5b2-172a65c0d2ac",
+          },
+          "direction": {
+            "universalIdentifier": "e2d99143-080b-5523-b03f-f6473347f1fe",
+          },
+          "endedAt": {
+            "universalIdentifier": "913cd348-8745-5f8d-a13e-bdf3be626ba9",
+          },
+          "outcome": {
+            "universalIdentifier": "d2f94e77-a61b-5c5c-8c06-de9369aa8d1d",
+          },
+          "startedAt": {
+            "universalIdentifier": "4904b9c3-774a-5fdf-8eeb-e33afd31d032",
+          },
+          "status": {
+            "universalIdentifier": "4ae68a95-4b73-5aeb-b1f4-91f241e99ccd",
+          },
+          "title": {
+            "universalIdentifier": "b50c3ef4-3552-55ab-bc64-58f4bbc132ea",
+          },
+        },
+      },
+      "callRecordPageFields": {
+        "universalIdentifier": "e605a8d8-842e-5335-b30d-001c584ddfb9",
+        "viewFieldGroups": {
+          "general": {
+            "universalIdentifier": "1e6752d0-a176-518c-b8ee-52713558413b",
+          },
+          "system": {
+            "universalIdentifier": "459b1b66-e456-58ea-a16e-b79870abb3ba",
+          },
+        },
+        "viewFields": {
+          "answeredAt": {
+            "universalIdentifier": "1405d785-2d6c-530f-bdaa-60be5db4cd09",
+          },
+          "callTargets": {
+            "universalIdentifier": "0676e868-a955-5e6f-9fd0-8403682d635e",
+          },
+          "createdAt": {
+            "universalIdentifier": "27cb3369-4df1-5330-b6f8-c35a3301ba6f",
+          },
+          "createdBy": {
+            "universalIdentifier": "f282854f-c5b1-5b06-9d86-62aa2409cf1e",
+          },
+          "direction": {
+            "universalIdentifier": "ed3e0015-1187-5d7d-b690-1ea2033f6d93",
+          },
+          "endedAt": {
+            "universalIdentifier": "2a85b46f-2c79-54f3-907b-1bc25a346704",
+          },
+          "externalId": {
+            "universalIdentifier": "f0561caf-6838-5484-b822-be80869f919f",
+          },
+          "outcome": {
+            "universalIdentifier": "031e1601-433a-59d3-90b1-23764d774085",
+          },
+          "startedAt": {
+            "universalIdentifier": "3d2d92e5-d055-55f4-aa6a-43e061cbe0b0",
+          },
+          "status": {
+            "universalIdentifier": "ad6cbde7-5326-50bd-9e9a-8177c816a06c",
+          },
+          "title": {
+            "universalIdentifier": "7d25aad7-23cd-5890-b8e0-7b0ab7bde33c",
+          },
+        },
+      },
+    },
   },
   "callParticipant": {
     "fields": {
@@ -1542,7 +1618,71 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
     },
     "universalIdentifier": "196d6399-af6b-4fb5-bbf0-541fdff8b713",
-    "views": {},
+    "views": {
+      "allCallParticipants": {
+        "universalIdentifier": "b30497a8-1794-565d-97f8-cfda25b70839",
+        "viewFields": {
+          "call": {
+            "universalIdentifier": "cd0d26e1-6093-5722-bb7c-05ba9a141adf",
+          },
+          "createdAt": {
+            "universalIdentifier": "4db99f4e-7f1f-5f05-bad9-7d39a78a2f72",
+          },
+          "displayName": {
+            "universalIdentifier": "b571c9f4-0c15-50e3-9f4f-c87f689f34e9",
+          },
+          "handle": {
+            "universalIdentifier": "96dfa202-c077-5a2b-8a40-75785b2901c9",
+          },
+          "person": {
+            "universalIdentifier": "b27ef2c8-ea24-5214-8064-541c392aabfd",
+          },
+          "role": {
+            "universalIdentifier": "87b9b5f9-4767-5cb2-b481-ee562f9479b5",
+          },
+          "workspaceMember": {
+            "universalIdentifier": "fb381cd7-8e14-5183-8014-496a6e71eea4",
+          },
+        },
+      },
+      "callParticipantRecordPageFields": {
+        "universalIdentifier": "5bb77719-096a-5ea2-bf7b-5dc14f56a6ea",
+        "viewFieldGroups": {
+          "general": {
+            "universalIdentifier": "c7334064-bfd9-528e-b9df-478fe5152f3a",
+          },
+          "system": {
+            "universalIdentifier": "58a92886-b4e8-5c96-bef4-e6bc616a2035",
+          },
+        },
+        "viewFields": {
+          "call": {
+            "universalIdentifier": "5e43650d-f0db-5e2c-8734-625b6dd32d83",
+          },
+          "createdAt": {
+            "universalIdentifier": "b571f9b0-4f9e-5eb7-91d5-6b9ca7c8edad",
+          },
+          "createdBy": {
+            "universalIdentifier": "ef3660d2-f01f-5614-8259-cfc43a7fdd2f",
+          },
+          "displayName": {
+            "universalIdentifier": "24ff8709-337e-5c56-9afd-9d4b61709974",
+          },
+          "handle": {
+            "universalIdentifier": "9de5d92f-cca0-560e-8cd3-73fe89e6396c",
+          },
+          "person": {
+            "universalIdentifier": "739673d2-98e3-5942-89bb-64baf156b9d3",
+          },
+          "role": {
+            "universalIdentifier": "43c3c99a-d0f5-542c-a576-efb787b9e4bf",
+          },
+          "workspaceMember": {
+            "universalIdentifier": "3097ce3a-67f5-5963-80dd-ed98751a8744",
+          },
+        },
+      },
+    },
   },
   "callRecording": {
     "fields": {

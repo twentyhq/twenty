@@ -343,12 +343,14 @@ describe('Manifest sync - front component widgetAvailability', () => {
         'create_page_layout_tab',
         'create_page_layout_widget',
         'delete_page_layout_widget',
+        'duplicate_dashboard',
         'get_dashboard',
         'get_page_layout_widget',
         'list_dashboards',
         'list_record_page_layouts',
         'place_front_component',
         'update_page_layout_widget',
+        'update_page_layout_widget_view',
       ]);
     });
 

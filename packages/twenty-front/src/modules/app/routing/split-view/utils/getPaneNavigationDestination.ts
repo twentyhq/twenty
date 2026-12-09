@@ -1,23 +1,30 @@
 import { type Path, resolvePath, type To } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getSplitViewPathAfterPaneNavigation } from '@/app/routing/split-view/utils/getSplitViewPathAfterPaneNavigation';
+import { getSplitViewPaneNavigationDestination } from '@/app/routing/split-view/utils/getSplitViewPaneNavigationDestination';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
+import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const getPaneNavigationDestination = ({
+  routeObjects,
   currentLocation,
   to,
   sourcePanePosition,
+  shouldStayInPane,
 }: {
-  currentLocation: Path;
+  routeObjects: WorkspaceRouteObject[];
+  currentLocation: Path | undefined;
   to: To;
   sourcePanePosition: PanePosition;
-}): To => {
-  const paneLocations = parseSplitViewPaneLocationsFromPath(currentLocation);
+  shouldStayInPane?: boolean;
+}): { to: To; destinationPanePosition: PanePosition } => {
+  const paneLocations = isDefined(currentLocation)
+    ? parseSplitViewPaneLocationsFromPath(currentLocation)
+    : null;
 
   if (!isDefined(paneLocations)) {
-    return to;
+    return { to, destinationPanePosition: 'first' };
   }
 
   const sourceLocation =
@@ -25,11 +32,16 @@ export const getPaneNavigationDestination = ({
       ? paneLocations.firstPaneLocation
       : paneLocations.secondPaneLocation;
 
-  return (
-    getSplitViewPathAfterPaneNavigation({
+  const { splitViewPath, destinationPanePosition } =
+    getSplitViewPaneNavigationDestination({
+      routeObjects,
       sourcePanePosition,
       paneLocations,
       destinationLocation: resolvePath(to, sourceLocation.pathname),
-    }) ?? to
-  );
+      shouldStayInPane,
+    });
+
+  return isDefined(splitViewPath)
+    ? { to: splitViewPath, destinationPanePosition }
+    : { to, destinationPanePosition: 'first' };
 };

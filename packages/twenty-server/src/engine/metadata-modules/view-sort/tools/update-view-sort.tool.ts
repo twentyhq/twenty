@@ -56,6 +56,7 @@ export class UpdateViewSortTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {

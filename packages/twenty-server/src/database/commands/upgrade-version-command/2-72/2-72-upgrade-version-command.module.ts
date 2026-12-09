@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
 import { SyncCallStandardObjectsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796727238881-sync-call-standard-objects.command';
 import { RemoveGoToPrefixFromCommandMenuItemLabelsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796733558000-remove-go-to-prefix-from-command-menu-item-labels.command';
+import { ListEveryCallParticipantCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796797686864-list-every-call-participant.command';
+import { SyncCallViewsAndRecordPagesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796797695120-sync-call-views-and-record-pages.command';
 import { UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796822571632-update-view-and-dashboard-building-skills-tool-arguments.command';
 import { UpdateSkillsToNameReferencesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796823853629-update-skills-to-name-references.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
@@ -19,6 +21,8 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
   providers: [
     SyncCallStandardObjectsCommand,
     RemoveGoToPrefixFromCommandMenuItemLabelsCommand,
+    ListEveryCallParticipantCommand,
+    SyncCallViewsAndRecordPagesCommand,
     UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand,
     UpdateSkillsToNameReferencesCommand,
   ],

@@ -27,6 +27,7 @@ import { answerTelegramAssistantRequest } from 'src/logic-functions/utils/answer
 import { callTelegramApiOrThrow } from 'src/logic-functions/utils/call-telegram-api-or-throw';
 import { completeTelegramUserLink } from 'src/logic-functions/utils/complete-telegram-user-link';
 import { disconnectTelegramUser } from 'src/logic-functions/utils/disconnect-telegram-user';
+import { flagTelegramConnectionsForReconnect } from 'src/logic-functions/utils/flag-telegram-connections-for-reconnect';
 import { getTelegramBotCredentialsOrThrow } from 'src/logic-functions/utils/get-telegram-bot-credentials-or-throw';
 import { isTelegramAttachmentReadable } from 'src/logic-functions/utils/is-telegram-attachment-readable';
 import { parseTelegramUpdate } from 'src/logic-functions/utils/parse-telegram-update';
@@ -54,8 +55,22 @@ export const telegramUpdateHandler = async (
   const client = new CoreApiClient({ runAs: 'application' });
   const telegramUserId = `${event.user.id}`;
 
-  if (event.kind === 'BLOCKED') {
+  if (event.kind === 'BLOCKED' || event.kind === 'DISCONNECT') {
     await disconnectTelegramUser({ client, telegramUserId });
+    // The app cannot remove a connection, so the member is asked to reconnect instead.
+    await flagTelegramConnectionsForReconnect(telegramUserId).catch(
+      (error: unknown) => {
+        console.warn('[telegram] could not flag the connection', error);
+      },
+    );
+
+    if (event.kind === 'DISCONNECT') {
+      await sendTelegramMessage({
+        botToken,
+        chatId: event.chatId,
+        text: TELEGRAM_DISCONNECTED_TEXT,
+      });
+    }
 
     return { outcome: 'DISCONNECTED' };
   }
@@ -96,13 +111,6 @@ export const telegramUpdateHandler = async (
     await reply(LINK_OUTCOME_TEXTS[outcome]);
 
     return { outcome };
-  }
-
-  if (event.kind === 'DISCONNECT') {
-    await disconnectTelegramUser({ client, telegramUserId });
-    await reply(TELEGRAM_DISCONNECTED_TEXT);
-
-    return { outcome: 'DISCONNECTED' };
   }
 
   const links = await findTelegramUserLinks({

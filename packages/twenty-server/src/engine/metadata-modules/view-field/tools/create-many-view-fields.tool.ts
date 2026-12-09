@@ -79,6 +79,7 @@ export class CreateManyViewFieldsTool extends BaseTool<
         label: viewField.label,
       })),
       workspaceId,
+      authContext,
     });
 
     return {

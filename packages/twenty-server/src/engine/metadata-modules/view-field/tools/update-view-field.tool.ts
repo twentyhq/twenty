@@ -64,6 +64,7 @@ export class UpdateViewFieldTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {
