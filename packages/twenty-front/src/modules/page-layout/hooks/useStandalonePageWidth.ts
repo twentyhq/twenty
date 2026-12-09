@@ -10,7 +10,7 @@ const isPageLayoutWidth = (value: string | null): value is PageLayoutWidth =>
   Object.values<string>(PageLayoutWidth).includes(value);
 
 // PROTOTYPE (TWE-94): the server does not store `width` yet, so the value an app
-// declares in definePageLayout is simulated with `?pageLayoutWidth=REGULAR|FULL`.
+// declares in definePageLayout is simulated with `?pageLayoutWidth=NARROW|FULL`.
 // The real version reads `currentPageLayout.width`.
 export const useStandalonePageWidth = (): PageLayoutWidth | null => {
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();

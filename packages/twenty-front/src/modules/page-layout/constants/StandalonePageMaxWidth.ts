@@ -5,6 +5,6 @@ import { PageLayoutWidth } from 'twenty-shared/types';
 // `null` means no limit: the content fills the page.
 export const STANDALONE_PAGE_MAX_WIDTH: Record<PageLayoutWidth, number | null> =
   {
-    [PageLayoutWidth.REGULAR]: 720,
+    [PageLayoutWidth.NARROW]: 720,
     [PageLayoutWidth.FULL]: null,
   };

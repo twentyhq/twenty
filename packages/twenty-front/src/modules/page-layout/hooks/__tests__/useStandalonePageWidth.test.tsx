@@ -58,9 +58,9 @@ describe('useStandalonePageWidth', () => {
     expect(
       renderWidth({
         type: PageLayoutType.STANDALONE_PAGE,
-        search: '?pageLayoutWidth=REGULAR',
+        search: '?pageLayoutWidth=NARROW',
       }),
-    ).toBe(PageLayoutWidth.REGULAR);
+    ).toBe(PageLayoutWidth.NARROW);
   });
 
   it('should return null when no width is declared', () => {
@@ -73,7 +73,7 @@ describe('useStandalonePageWidth', () => {
     expect(
       renderWidth({
         type: PageLayoutType.RECORD_PAGE,
-        search: '?pageLayoutWidth=REGULAR',
+        search: '?pageLayoutWidth=NARROW',
       }),
     ).toBeNull();
   });
