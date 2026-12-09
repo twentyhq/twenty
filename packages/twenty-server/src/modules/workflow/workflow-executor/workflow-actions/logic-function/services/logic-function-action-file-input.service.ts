@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 import { type SendAppMessageAttachment } from 'twenty-shared/application';
-import { type EmailAttachment } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isValidUuid } from 'twenty-shared/utils';
+import { type InputSchema } from 'twenty-shared/workflow';
 
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
@@ -11,6 +11,11 @@ import {
   WorkflowStepExecutorException,
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
+import { collectFilesInputValues } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/utils/collect-files-input-values.util';
+import { mapFilesInputs } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/utils/map-files-inputs.util';
+import { toEmailAttachments } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/utils/to-email-attachments.util';
+
+type DownloadableFile = Omit<SendAppMessageAttachment, 'filename'>;
 
 @Injectable()
 export class LogicFunctionActionFileInputService {
@@ -20,42 +25,89 @@ export class LogicFunctionActionFileInputService {
   ) {}
 
   // A logic function cannot read workspace files, so it gets a signed URL for each
-  async buildDownloadableFilesOrThrow({
-    files,
+  async resolveFilesInputsOrThrow({
+    inputSchema,
+    logicFunctionInput,
     workspaceId,
   }: {
-    files: EmailAttachment[];
+    inputSchema: InputSchema | undefined;
+    logicFunctionInput: Record<string, unknown>;
     workspaceId: string;
-  }): Promise<SendAppMessageAttachment[]> {
-    return Promise.all(
-      files.map(async ({ id, name }) => {
-        const file = await this.fileService.getFileById({
-          fileId: id,
-          workspaceId,
-          allowedFileFolders: EMAIL_ATTACHMENT_FILE_FOLDERS,
-        });
+  }): Promise<Record<string, unknown>> {
+    const properties = inputSchema?.[0]?.properties;
+
+    if (!isDefined(properties)) {
+      return logicFunctionInput;
+    }
+
+    const attachments = collectFilesInputValues({
+      properties,
+      input: logicFunctionInput,
+    }).flatMap(toEmailAttachments);
+
+    const downloadableFileById = await this.findDownloadableFileById({
+      fileIds: attachments.map(({ id }) => id),
+      workspaceId,
+    });
+
+    const missingAttachments = attachments.filter(
+      ({ id }) => !downloadableFileById.has(id),
+    );
+
+    if (missingAttachments.length > 0) {
+      throw new WorkflowStepExecutorException(
+        `File(s) not found: ${missingAttachments.map(({ name, id }) => `${name} (${id})`).join(', ')}`,
+        WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+      );
+    }
+
+    return mapFilesInputs({
+      properties,
+      input: logicFunctionInput,
+      mapFilesInput: (value): SendAppMessageAttachment[] =>
+        toEmailAttachments(value).flatMap(({ id, name }) => {
+          const downloadableFile = downloadableFileById.get(id);
+
+          return isDefined(downloadableFile)
+            ? [{ filename: name, ...downloadableFile }]
+            : [];
+        }),
+    });
+  }
+
+  private async findDownloadableFileById({
+    fileIds,
+    workspaceId,
+  }: {
+    fileIds: string[];
+    workspaceId: string;
+  }): Promise<Map<string, DownloadableFile>> {
+    const files = await this.fileService.getFilesByIds({
+      fileIds: [...new Set(fileIds)].filter(isValidUuid),
+      workspaceId,
+      allowedFileFolders: EMAIL_ATTACHMENT_FILE_FOLDERS,
+    });
+
+    const downloadableFiles = await Promise.all(
+      files.map(async ({ id, path, mimeType, size }) => {
         const fileFolder = EMAIL_ATTACHMENT_FILE_FOLDERS.find(
-          (allowedFileFolder) => file?.path.startsWith(`${allowedFileFolder}/`),
+          (allowedFileFolder) => path.startsWith(`${allowedFileFolder}/`),
         );
 
-        if (!isDefined(file) || !isDefined(fileFolder)) {
-          throw new WorkflowStepExecutorException(
-            `File not found: ${name} (${id})`,
-            WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
-          );
+        if (!isDefined(fileFolder)) {
+          return undefined;
         }
 
-        return {
-          filename: name,
-          contentType: file.mimeType,
-          size: file.size,
-          downloadUrl: await this.fileUrlService.signFileByIdUrl({
-            fileId: id,
-            workspaceId,
-            fileFolder,
-          }),
-        };
+        const downloadUrl = await this.fileUrlService.signFileByIdUrl({
+          fileId: id,
+          workspaceId,
+          fileFolder,
+        });
+
+        return [id, { contentType: mimeType, size, downloadUrl }] as const;
       }),
     );
+
+    return new Map(downloadableFiles.filter(isDefined));
   }
 }
