@@ -54,6 +54,22 @@ export default async function render(container) {
   update();
 }`;
 
+const METRIC_PREVIEW_SOURCE = `export default function render(container) {
+  const widget = document.createElement('html-div');
+  widget.setAttribute('style', 'display:flex;flex-direction:column;gap:var(--t-spacing-1);font-family:var(--t-font-family)');
+  const label = document.createElement('html-span');
+  label.textContent = 'Open deals';
+  label.setAttribute('style', 'color:var(--t-font-color-tertiary);font-size:var(--t-font-size-sm)');
+  const value = document.createElement('html-span');
+  value.textContent = '24';
+  value.setAttribute('style', 'color:var(--t-font-color-primary);font-size:var(--t-font-size-xxl);font-weight:var(--t-font-weight-semi-bold)');
+  const caption = document.createElement('html-span');
+  caption.textContent = '$1.2m in pipeline';
+  caption.setAttribute('style', 'color:var(--t-font-color-secondary);font-size:var(--t-font-size-md)');
+  widget.append(label, value, caption);
+  container.appendChild(widget);
+}`;
+
 const COMPANY_RECORDS = [
   { id: 'acme', name: 'Acme', employees: 50, idealCustomerProfile: true },
   { id: 'nova', name: 'Nova', employees: 220, idealCustomerProfile: false },
@@ -83,7 +99,9 @@ export const getFrontComponentPreviewMock = (draftId = 'current') => ({
   componentSource:
     draftId === 'companies'
       ? COMPANY_PREVIEW_SOURCE
-      : (RUNTIME_ERROR_SOURCES[draftId] ?? COMPONENT_SOURCE),
+      : draftId === 'metric'
+        ? METRIC_PREVIEW_SOURCE
+        : (RUNTIME_ERROR_SOURCES[draftId] ?? COMPONENT_SOURCE),
   applicationId: 'storybook-app',
   sharedDependenciesChecksum: 'storybook-checksum',
   mockQueryResult:

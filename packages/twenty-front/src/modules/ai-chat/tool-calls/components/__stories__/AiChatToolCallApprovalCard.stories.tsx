@@ -85,23 +85,19 @@ export const ComponentPreview: Story = {
   },
 };
 
-export const CompanySizeOverview: Story = {
+export const MetricWidget: Story = {
   args: {
     proposal: {
       ...PROPOSAL,
-      summary: 'Save this company size overview to the Workspace app',
-      arguments: { draftId: 'companies', checksum: 'a'.repeat(64) },
+      summary: 'Save this open deals widget to the Workspace app',
+      arguments: { draftId: 'metric', checksum: 'a'.repeat(64) },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(
-      await canvas.findByText(
-        '3 companies listed, 2 ideal customer profiles',
-        {},
-        { timeout: 30000 },
-      ),
+      await canvas.findByText('Open deals', {}, { timeout: 30000 }),
     ).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled();
   },
