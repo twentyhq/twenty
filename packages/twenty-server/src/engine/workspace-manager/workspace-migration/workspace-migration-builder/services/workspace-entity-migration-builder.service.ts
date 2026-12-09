@@ -25,6 +25,7 @@ import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-e
 import { PRIVATABLE_ENTITY_NOT_FOUND_CODE } from 'src/engine/permissions/metadata-permissions/constants/privatable-entity-not-found-code.constant';
 import { assignPrivatableEntityCreatorOnCreate } from 'src/engine/permissions/metadata-permissions/utils/assign-privatable-entity-creator-on-create.util';
 import { getPrivatableEntityPrivacyValidationErrors } from 'src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util';
+import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
 import { WorkspaceMigrationBuilderAdditionalCacheDataMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-builder-additional-cache-data-maps.type';
 import { AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
@@ -176,7 +177,9 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         this.getPrivatableEntityVisibilityFailure({
           type: 'delete',
           universalIdentifier: universalIdentifierToDelete,
+          universalFlatEntities: [universalFlatEntityToDelete],
           buildOptions,
+          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
         });
 
       if (isDefined(privatableEntityVisibilityFailure)) {
@@ -290,7 +293,9 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         this.getPrivatableEntityVisibilityFailure({
           type: 'create',
           universalIdentifier: universalIdentifierToDelete,
+          universalFlatEntities: [universalFlatEntityToCreate],
           buildOptions,
+          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
         });
 
       if (isDefined(privatableEntityVisibilityFailure)) {
@@ -368,11 +373,23 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         );
       }
 
+      const fromFlatEntity =
+        fromFlatEntityMaps.byUniversalIdentifier[
+          flatEntityToUpdateUniversalIdentifier
+        ];
+
       const privatableEntityVisibilityFailure =
         this.getPrivatableEntityVisibilityFailure({
           type: 'update',
           universalIdentifier: flatEntityToUpdateUniversalIdentifier,
+          universalFlatEntities: [
+            fromFlatEntity,
+            toFlatEntityMaps.byUniversalIdentifier[
+              flatEntityToUpdateUniversalIdentifier
+            ],
+          ].filter(isDefined),
           buildOptions,
+          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
         });
 
       if (isDefined(privatableEntityVisibilityFailure)) {
@@ -389,10 +406,6 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         additionalCacheDataMaps,
         universalIdentifier: flatEntityToUpdateUniversalIdentifier,
       });
-      const fromFlatEntity =
-        fromFlatEntityMaps.byUniversalIdentifier[
-          flatEntityToUpdateUniversalIdentifier
-        ];
       const centralizedUpdateErrors = [
         ...this.validateNoNonUpdatablePropertyDivergence(
           flatEntityUpdate.nonUpdatablePropertyDivergences,
@@ -562,16 +575,34 @@ export abstract class WorkspaceEntityMigrationBuilderService<
   private getPrivatableEntityVisibilityFailure({
     type,
     universalIdentifier,
+    universalFlatEntities,
     buildOptions,
+    optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
   }: {
     type: WorkspaceMigrationActionType;
     universalIdentifier: string;
+    universalFlatEntities: MetadataUniversalFlatEntity<T>[];
     buildOptions: WorkspaceMigrationValidationBuildOptions;
+    optimisticFlatEntityMapsAndRelatedFlatEntityMaps: AllUniversalFlatEntityMaps;
   }): FailedFlatEntityValidateAndBuild<T>['errors'][number] | undefined {
-    if (
-      !buildOptions.universalIdentifiersNotVisibleToCallerByMetadataName?.[
+    // Side-effect writes act for the engine, not the caller, so only requested entities are checked
+    const isRequestedByCaller =
+      buildOptions.universalIdentifiersRequestedByCallerByMetadataName?.[
         this.metadataName
-      ]?.has(universalIdentifier)
+      ]?.has(universalIdentifier) ?? false;
+
+    if (
+      buildOptions.isSystemBuild ||
+      !isRequestedByCaller ||
+      universalFlatEntities.every((universalFlatEntity) =>
+        isUniversalFlatEntityVisibleToCaller({
+          metadataName: this.metadataName,
+          universalFlatEntity,
+          allUniversalFlatEntityMaps:
+            optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          authContext: buildOptions.authContext,
+        }),
+      )
     ) {
       return undefined;
     }

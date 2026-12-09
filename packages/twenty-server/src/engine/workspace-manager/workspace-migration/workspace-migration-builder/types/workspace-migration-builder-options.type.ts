@@ -12,7 +12,7 @@ export type WorkspaceMigrationBuilderOptions = {
   isMarketplaceApplication?: boolean;
   excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   authContext?: WorkspaceAuthContext;
-  universalIdentifiersNotVisibleToCallerByMetadataName?: Partial<
+  universalIdentifiersRequestedByCallerByMetadataName?: Partial<
     Record<AllMetadataName, ReadonlySet<string>>
   >;
 };
