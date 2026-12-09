@@ -3327,6 +3327,7 @@ export interface PieChartConfiguration {
     configurationType: WidgetConfigurationType
     dateGranularity?: ObjectRecordGroupByDateGranularity
     description?: Scalars['String']
+    displayCategoryLabel?: Scalars['Boolean']
     displayDataLabel?: Scalars['Boolean']
     displayLegend?: Scalars['Boolean']
     filter?: Scalars['JSON']
@@ -8564,6 +8565,7 @@ export interface PieChartConfigurationGenqlSelection{
     configurationType?: boolean | number
     dateGranularity?: boolean | number
     description?: boolean | number
+    displayCategoryLabel?: boolean | number
     displayDataLabel?: boolean | number
     displayLegend?: boolean | number
     filter?: boolean | number

@@ -31,6 +31,7 @@ type SettingsValidationRuleFormProps = {
   fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   values: ValidationRuleFormValues;
+  expressionEditorKey: string;
   onChange: (values: ValidationRuleFormValues) => void;
 };
 
@@ -39,6 +40,7 @@ export const SettingsValidationRuleForm = ({
   fields,
   editorFields,
   values,
+  expressionEditorKey,
   onChange,
 }: SettingsValidationRuleFormProps) => {
   const { t } = useLingui();
@@ -88,6 +90,7 @@ export const SettingsValidationRuleForm = ({
           }
           content={
             <ValidationRuleExpressionEditor
+              key={expressionEditorKey}
               value={values.expression}
               fields={fields}
               editorFields={editorFields}
