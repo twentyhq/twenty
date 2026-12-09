@@ -10,7 +10,6 @@ import { PageLayoutScrollResetEffect } from '@/page-layout/components/PageLayout
 import { PageLayoutTabList } from '@/page-layout/components/PageLayoutTabList';
 import { PageLayoutTabListEffect } from '@/page-layout/components/PageLayoutTabListEffect';
 import { PAGE_LAYOUT_LEFT_PANEL_CONTAINER_WIDTH } from '@/page-layout/constants/PageLayoutLeftPanelContainerWidth';
-import { STANDALONE_PAGE_MAX_WIDTH } from '@/page-layout/constants/StandalonePageMaxWidth';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { usePageLayoutAddTabStrategy } from '@/page-layout/hooks/usePageLayoutAddTabStrategy';
@@ -23,6 +22,7 @@ import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils
 import { shouldEnableTabEditingFeatures } from '@/page-layout/utils/shouldEnableTabEditingFeatures';
 import { shouldPrerenderPageLayoutTab } from '@/page-layout/utils/shouldPrerenderPageLayoutTab';
 import { sortTabsByPosition } from '@/page-layout/utils/sortTabsByPosition';
+import { SETTINGS_CONTENT_MAX_WIDTH } from '@/settings/constants/SettingsContentMaxWidth';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -239,7 +239,9 @@ export const PageLayoutTabsRenderer = () => {
   const hasTabPanels = shouldRenderTabList && !behaveAsLinks;
 
   const isStandalonePageFullWidth = useIsStandalonePageFullWidth();
-  const maxWidth = isStandalonePageFullWidth ? null : STANDALONE_PAGE_MAX_WIDTH;
+  const maxWidth = isStandalonePageFullWidth
+    ? null
+    : SETTINGS_CONTENT_MAX_WIDTH;
 
   const tabList = shouldRenderTabList && (
     <PageLayoutTabList

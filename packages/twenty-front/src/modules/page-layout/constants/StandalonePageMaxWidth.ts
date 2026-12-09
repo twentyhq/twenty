@@ -1,1 +1,0 @@
-export const STANDALONE_PAGE_MAX_WIDTH = 720;
