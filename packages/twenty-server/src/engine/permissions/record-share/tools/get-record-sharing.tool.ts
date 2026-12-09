@@ -54,9 +54,12 @@ export class GetRecordSharingTool extends BaseTool<
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,
         message: `Sharing of ${input.objectNameSingular} record`,
-        result: await this.recordSharingPermissionsService.findRecordSharingPanel(
-          { objectMetadataId, recordId: input.recordId, authContext },
-        ),
+        result:
+          await this.recordSharingPermissionsService.findRecordSharingPanel({
+            objectMetadataId,
+            recordId: input.recordId,
+            authContext,
+          }),
       }),
     });
   }

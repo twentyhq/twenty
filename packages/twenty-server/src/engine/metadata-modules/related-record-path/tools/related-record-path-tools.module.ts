@@ -9,9 +9,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 
 @Module({
   imports: [RelatedRecordPathModule, WorkspaceCacheModule],
-  providers: [
-    ListRelatedRecordPathsTool,
-    UpsertRelatedRecordPathTool,
-  ],
+  providers: [ListRelatedRecordPathsTool, UpsertRelatedRecordPathTool],
 })
 export class RelatedRecordPathToolsModule {}
