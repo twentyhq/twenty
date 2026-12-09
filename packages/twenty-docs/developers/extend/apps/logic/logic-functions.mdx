@@ -964,6 +964,27 @@ export default defineLogicFunction({
 
 Once the app is installed, **Enrich Company** appears in the workflow builder's action picker. The builder renders `companyName` and `domain` as input fields (each able to pull values from previous steps), and downstream steps can reference the step's `taskId` and `enriched` outputs.
 
+The builder lists the input fields in the order `inputSchema` declares them.
+
+##### Taking files as input
+
+An input of type `FILES` renders as a file field: the person uploads files or maps the files of a previous step, such as a record's Files field. The handler receives them as an array of `{ filename, contentType, size, downloadUrl }` and fetches each `downloadUrl`, a signed link that expires, when it needs the content.
+
+```ts
+workflowActionTriggerSettings: {
+  label: 'Send message',
+  inputSchema: [
+    {
+      type: 'object',
+      properties: {
+        text: { type: 'string', label: 'Message', multiline: true },
+        attachments: { type: 'FILES', label: 'Attachments' },
+      },
+    },
+  ],
+},
+```
+
 ##### Loading select options from a logic function
 
 A string input with an `enum` renders as a select with fixed options. When the options are only known at runtime (the channels of a chat workspace, the pipelines of an external tool), set `optionsLogicFunctionUniversalIdentifier` instead: the builder runs that logic function when the step is opened and lists what it returns.

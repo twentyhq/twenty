@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, resolveInput } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
@@ -16,7 +17,9 @@ import {
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
+import { resolveEmailFiles } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/utils/resolve-email-files.util';
 import { isWorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/guards/is-workflow-logic-function-action.guard';
+import { LogicFunctionActionFileInputService } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/services/logic-function-action-file-input.service';
 import { WorkflowLogicFunctionActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/types/workflow-logic-function-action-input.type';
 
 @Injectable()
@@ -25,6 +28,7 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly logicFunctionActionFileInputService: LogicFunctionActionFileInputService,
   ) {}
 
   async execute({
@@ -90,10 +94,34 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       },
     );
 
+    const logicFunctionInput = { ...workflowActionInput.logicFunctionInput };
+
+    const [inputSchema] =
+      logicFunction.workflowActionTriggerSettings.inputSchema ?? [];
+
+    for (const [inputKey, { type }] of Object.entries(
+      inputSchema?.properties ?? {},
+    )) {
+      if (type !== FieldMetadataType.FILES) {
+        continue;
+      }
+
+      logicFunctionInput[inputKey] =
+        await this.logicFunctionActionFileInputService.buildDownloadableFilesOrThrow(
+          {
+            files: resolveEmailFiles(
+              step.settings.input.logicFunctionInput?.[inputKey],
+              context,
+            ),
+            workspaceId,
+          },
+        );
+    }
+
     const result = await this.logicFunctionExecutorService.execute({
       logicFunctionId: workflowActionInput.logicFunctionId,
       workspaceId,
-      payload: workflowActionInput.logicFunctionInput,
+      payload: logicFunctionInput,
       ...getUserFromAuthContext(authContext),
     });
 
