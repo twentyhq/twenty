@@ -15,6 +15,7 @@ const toValidationRuleFormValuesUpdate = (
 ): Partial<ValidationRuleFormValues> => ({
   ...(isDefined(update.name) && { name: update.name }),
   ...('description' in update && { description: update.description ?? null }),
+  ...(isDefined(update.icon) && { icon: update.icon }),
   ...(isDefined(update.expression) && { expression: update.expression }),
   ...(isDefined(update.message) && { message: update.message }),
   ...('errorFieldMetadataId' in update && {
@@ -34,7 +35,12 @@ export const buildValidationRuleSettingsFormAiIntegration = ({
   >;
   values: Pick<
     ValidationRuleFormValues,
-    'name' | 'description' | 'expression' | 'message' | 'errorFieldMetadataId'
+    | 'name'
+    | 'description'
+    | 'icon'
+    | 'expression'
+    | 'message'
+    | 'errorFieldMetadataId'
   >;
   validationErrors: ValidationRuleFormError[];
   onUpdate: (update: Partial<ValidationRuleFormValues>) => void;
@@ -52,6 +58,7 @@ export const buildValidationRuleSettingsFormAiIntegration = ({
         type: 'TEXT',
         isNullable: true,
       },
+      { name: 'icon', label: t`Icon`, type: 'ICON', isNullable: false },
       {
         name: 'expression',
         label: t`Condition`,
@@ -87,6 +94,7 @@ export const buildValidationRuleSettingsFormAiIntegration = ({
     values: {
       name: values.name,
       description: values.description,
+      icon: values.icon,
       expression: values.expression,
       message: values.message,
       errorFieldMetadataId: values.errorFieldMetadataId,

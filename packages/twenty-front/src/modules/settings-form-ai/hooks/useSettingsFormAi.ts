@@ -5,6 +5,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { v4 } from 'uuid';
 
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
@@ -31,6 +32,7 @@ export const useSettingsFormAi = () => {
   const apolloClient = useApolloClient();
   const store = useStore();
   const stopSettingsFormAiRun = useStopSettingsFormAiRun();
+  const { getIcons } = useIcons();
   const activeRunAtom = useAtomComponentStateCallbackState(
     settingsFormAiActiveRunComponentState,
   );
@@ -123,6 +125,7 @@ export const useSettingsFormAi = () => {
         editableFields: currentIntegration.editableFields,
         currentValues: currentIntegration.values,
         valuesKnownToAssistant: run.valuesKnownToAssistant,
+        isKnownIcon: (iconName) => isDefined(getIcons()[iconName]),
       });
 
       if (Object.keys(appliedValues).length > 0) {

@@ -23,6 +23,7 @@ describe('resolveSettingsFormAiUpdate', () => {
         editableFields: EDITABLE_FIELDS,
         currentValues: VALUES,
         valuesKnownToAssistant: VALUES,
+        isKnownIcon: () => true,
       }),
     ).toEqual({
       appliedValues: { expression: 'false', errorFieldMetadataId: 'amount-id' },
@@ -44,6 +45,7 @@ describe('resolveSettingsFormAiUpdate', () => {
         editableFields: EDITABLE_FIELDS,
         currentValues: { ...VALUES, expression: 'typed' },
         valuesKnownToAssistant: VALUES,
+        isKnownIcon: () => true,
       }),
     ).toEqual({
       appliedValues: {},
@@ -53,6 +55,28 @@ describe('resolveSettingsFormAiUpdate', () => {
           label: 'Condition',
           status: 'REJECTED_EDITED_BY_USER',
         },
+      ],
+    });
+  });
+
+  it('should keep the current icon when the assistant names one that does not exist', () => {
+    const iconFields: SettingsFormAiEditableField[] = [
+      { name: 'icon', label: 'Icon', type: 'ICON', isNullable: false },
+    ];
+    const iconValues = { icon: 'IconListCheck' };
+
+    expect(
+      resolveSettingsFormAiUpdate({
+        update: { icon: 'IconMadeUp' },
+        editableFields: iconFields,
+        currentValues: iconValues,
+        valuesKnownToAssistant: iconValues,
+        isKnownIcon: (iconName) => iconName === 'IconWorld',
+      }),
+    ).toEqual({
+      appliedValues: {},
+      outcomes: [
+        { fieldName: 'icon', label: 'Icon', status: 'REJECTED_UNKNOWN_ICON' },
       ],
     });
   });
