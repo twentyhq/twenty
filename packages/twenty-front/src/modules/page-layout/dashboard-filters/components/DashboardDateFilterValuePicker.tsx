@@ -86,6 +86,7 @@ export const DashboardDateFilterValuePicker = ({
       instanceId={instanceId}
       plainDateString={plainDate?.toString() ?? null}
       onChange={(plainDateString) => handleValueChange(plainDateString ?? '')}
+      onClose={(plainDateString) => handleValueChange(plainDateString ?? '')}
       onClear={() => handleValueChange('')}
     />
   );

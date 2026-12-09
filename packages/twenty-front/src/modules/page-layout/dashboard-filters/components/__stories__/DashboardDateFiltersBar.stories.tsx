@@ -223,15 +223,36 @@ export const ViewerPicksADate: Story = {
   },
 };
 
-export const FilterWithoutSavedValueOffersADate: Story = {
+export const ViewerClearsTheDate: Story = {
+  beforeEach: () => setSavedValue(SAVED_DAY),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(/^: /);
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(await body.findByText('Clear'));
+
+    await canvas.findByRole('button', { name: 'Reset' });
+    expect(canvas.queryByText(/^: /)).toBeNull();
+  },
+};
+
+export const FilterWithoutSavedValueTakesTheHighlightedDay: Story = {
   beforeEach: () => setSavedValue(null),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(await canvas.findByText('Reporting period'));
-
     await body.findByText('Is');
-    expect((await body.findAllByRole('gridcell')).length).toBeGreaterThan(0);
+    expect(canvas.queryByText(/^: /)).toBeNull();
+
+    await userEvent.click(
+      await body.findByRole('gridcell', { selected: true }),
+    );
+
+    await canvas.findByText(/^: /);
+    await canvas.findByRole('button', { name: 'Reset' });
   },
 };

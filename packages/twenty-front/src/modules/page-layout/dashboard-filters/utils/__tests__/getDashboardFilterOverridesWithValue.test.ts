@@ -19,6 +19,23 @@ describe('getDashboardFilterOverridesWithValue', () => {
     ).toEqual({ 'other-filter': IS_TODAY, 'reporting-period': IS_TODAY });
   });
 
+  it('should keep a date that differs from the saved one', () => {
+    const pickedDay = { operand: ViewFilterOperand.IS, value: '2026-12-05' };
+
+    expect(
+      getDashboardFilterOverridesWithValue({
+        overrides: {},
+        filterId: 'reporting-period',
+        value: pickedDay,
+        savedValue: {
+          __typename: 'PageLayoutFilterDefaultValue',
+          operand: ViewFilterOperand.IS,
+          value: '2026-12-04',
+        },
+      })['reporting-period'],
+    ).toEqual(pickedDay);
+  });
+
   it('should drop the override when the viewer goes back to the saved value', () => {
     expect(
       getDashboardFilterOverridesWithValue({
