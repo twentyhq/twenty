@@ -7,6 +7,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-access-policies.constant';
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
+import { assertCallerCanManageMcpServer } from 'src/engine/metadata-modules/mcp-server/tools/utils/assert-caller-can-manage-mcp-server.util';
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 
 const deleteMcpServerInputSchema = z.object({
@@ -33,9 +34,18 @@ export class DeleteMcpServerTool extends BaseTool<
 
   async execute({
     input: { id },
-    context: { workspaceId },
+    context,
   }: ToolExecuteArgs<typeof deleteMcpServerInputSchema>): Promise<ToolOutput> {
-    const mcpServer = await this.mcpServerService.delete(id, workspaceId);
+    await assertCallerCanManageMcpServer({
+      mcpServerService: this.mcpServerService,
+      id,
+      context,
+    });
+
+    const mcpServer = await this.mcpServerService.delete(
+      id,
+      context.workspaceId,
+    );
 
     return {
       success: true,

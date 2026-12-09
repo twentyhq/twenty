@@ -8,6 +8,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-access-policies.constant';
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
+import { assertCallerCanManageMcpServer } from 'src/engine/metadata-modules/mcp-server/tools/utils/assert-caller-can-manage-mcp-server.util';
 import {
   MCP_SERVER_NAME_DESCRIPTION,
   MCP_SERVER_SIGN_IN_SCOPE_DESCRIPTION,
@@ -50,8 +51,16 @@ export class UpdateMcpServerTool extends BaseTool<
 
   async execute({
     input: { id, ...update },
-    context: { workspaceId, userWorkspaceId },
+    context,
   }: ToolExecuteArgs<typeof updateMcpServerInputSchema>): Promise<ToolOutput> {
+    const { workspaceId, userWorkspaceId } = context;
+
+    await assertCallerCanManageMcpServer({
+      mcpServerService: this.mcpServerService,
+      id,
+      context,
+    });
+
     const mcpServer = await this.mcpServerService.update(
       { id, update },
       workspaceId,

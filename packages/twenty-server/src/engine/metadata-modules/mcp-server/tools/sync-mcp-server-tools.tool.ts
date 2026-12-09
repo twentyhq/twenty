@@ -7,6 +7,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-access-policies.constant';
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
+import { assertCallerCanManageMcpServer } from 'src/engine/metadata-modules/mcp-server/tools/utils/assert-caller-can-manage-mcp-server.util';
 import { buildMcpServerToolOutput } from 'src/engine/metadata-modules/mcp-server/tools/utils/build-mcp-server-tool-output.util';
 
 const syncMcpServerToolsInputSchema = z.object({
@@ -32,10 +33,18 @@ export class SyncMcpServerToolsTool extends BaseTool<
 
   async execute({
     input: { id },
-    context: { workspaceId, userWorkspaceId },
+    context,
   }: ToolExecuteArgs<
     typeof syncMcpServerToolsInputSchema
   >): Promise<ToolOutput> {
+    const { workspaceId, userWorkspaceId } = context;
+
+    await assertCallerCanManageMcpServer({
+      mcpServerService: this.mcpServerService,
+      id,
+      context,
+    });
+
     const mcpServer = await this.mcpServerService.syncTools({
       id,
       workspaceId,

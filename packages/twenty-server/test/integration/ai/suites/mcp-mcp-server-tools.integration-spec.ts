@@ -1,7 +1,14 @@
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
+import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import {
+  type ApplicationWithVariable,
+  setupApplicationWithVariable,
+} from 'test/integration/metadata/suites/application/utils/setup-application-with-variable.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { deleteMcpServer } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
+import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -11,6 +18,8 @@ type ListedMcpServers = { mcpServers: McpServerResult[]; count: number };
 
 describe('MCP server tools (integration)', () => {
   let mcpServerId: string | undefined;
+  let application: ApplicationWithVariable;
+  let applicationToken: string;
 
   beforeAll(async () => {
     await updateFeatureFlag({
@@ -18,12 +27,30 @@ describe('MCP server tools (integration)', () => {
       value: true,
       expectToFail: false,
     });
+
+    application = await setupApplicationWithVariable({
+      name: 'MCP Server Tools Probe',
+      variableKey: 'MCP_SERVER_TOOLS_PROBE',
+      permissionFlagUniversalIdentifiers: [
+        SystemPermissionFlag.API_KEYS_AND_WEBHOOKS,
+      ],
+    });
+
+    applicationToken = (
+      await generateAppleAdminApplicationTokenPair({
+        applicationId: application.id,
+      })
+    ).applicationAccessToken.token;
   });
 
   afterAll(async () => {
     if (isDefined(mcpServerId)) {
       await deleteMcpServer(mcpServerId);
     }
+
+    await cleanupApplicationAndAppRegistration({
+      applicationUniversalIdentifier: application.universalIdentifier,
+    });
   });
 
   const listMcpServerIds = async (): Promise<string[]> => {
@@ -62,6 +89,22 @@ describe('MCP server tools (integration)', () => {
       name: 'mcp_tools_probe',
       label: 'Docs probe',
     });
+
+    for (const [toolName, toolArguments] of [
+      ['update_mcp_server', { id: mcpServerId, label: 'Hijacked' }],
+      ['sync_mcp_server_tools', { id: mcpServerId }],
+      ['delete_mcp_server', { id: mcpServerId }],
+    ] as const) {
+      const output = await executeToolThroughMcp({
+        toolName,
+        toolArguments,
+        token: applicationToken,
+      });
+
+      expect(output.success).toBe(false);
+    }
+
+    expect(await listMcpServerIds()).toContain(mcpServerId);
 
     const deleted = await executeToolThroughMcp({
       toolName: 'delete_mcp_server',
