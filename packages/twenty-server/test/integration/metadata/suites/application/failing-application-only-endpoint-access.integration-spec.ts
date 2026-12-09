@@ -12,6 +12,7 @@ import {
   cleanupApplicationWithAppConnection,
   setupApplicationWithAppConnection,
 } from 'test/integration/metadata/suites/connection-provider/utils/setup-application-with-app-connection.util';
+import { generateFrontComponentApplicationTokenPair } from 'test/integration/metadata/suites/front-component/utils/generate-front-component-application-token-pair.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectOneNotInternalServerErrorHttpResponseSnapshot } from 'test/integration/utils/expect-one-not-internal-server-error-http-response-snapshot.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -31,15 +32,17 @@ type GlobalTestContext = {
   application: ApplicationWithAppConnection;
   target: ApplicationOnlyEndpointTarget;
   oauthClientToken: string;
+  memberBoundApplicationToken: string;
   emitChargeEventSpy: jest.SpyInstance;
-};
-
-type CallerTestContext = {
-  token: (globalContext: GlobalTestContext) => string;
 };
 
 type GraphqlOperationName =
   keyof typeof APPLICATION_ONLY_GRAPHQL_OPERATION_FACTORIES;
+
+type CallerTestContext = {
+  token: (globalContext: GlobalTestContext) => string;
+  acceptedGraphqlOperationNames?: GraphqlOperationName[];
+};
 
 type RestRequestName = keyof typeof APPLICATION_ONLY_REST_REQUEST_FACTORIES;
 
@@ -61,6 +64,21 @@ const callerTestCases: EachTestingContext<CallerTestContext>[] = [
   {
     title: 'with an OAuth-only client token',
     context: { token: (globalContext) => globalContext.oauthClientToken },
+  },
+  {
+    title: 'with an application token bound to a member',
+    context: {
+      token: (globalContext) => globalContext.memberBoundApplicationToken,
+      // Front components and server-side runs call these on behalf of a member
+      acceptedGraphqlOperationNames: [
+        'appKeyValue',
+        'setAppKeyValue',
+        'deleteAppKeyValue',
+        'enqueueJob',
+        'enqueueJobs',
+        'getJobs',
+      ],
+    },
   },
 ];
 
@@ -175,6 +193,13 @@ describe('Application-only endpoints with a non-application caller should fail',
 
     isTwentyCliInstalled = true;
 
+    const { data: memberBoundApplicationTokenPairData } =
+      await generateFrontComponentApplicationTokenPair({
+        input: { applicationId: application.applicationId },
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        expectToFail: false,
+      });
+
     globalTestContext = {
       application,
       target: {
@@ -188,6 +213,10 @@ describe('Application-only endpoints with a non-application caller should fail',
         batchJobId: `application-only-probe.${uuidv4()}`,
       },
       oauthClientToken,
+      memberBoundApplicationToken:
+        memberBoundApplicationTokenPairData
+          .generateFrontComponentApplicationTokenPair.applicationAccessToken
+          .token,
       emitChargeEventSpy: jest.spyOn(
         getAppProviderByClassName<AppBillingService>('AppBillingService'),
         'emitChargeEvent',
@@ -221,7 +250,12 @@ describe('Application-only endpoints with a non-application caller should fail',
   describe.each(eachTestingContextFilter(callerTestCases))(
     '$title',
     ({ context }) => {
-      it.each(graphqlOperationNames)(
+      const refusedGraphqlOperationNames = graphqlOperationNames.filter(
+        (operationName) =>
+          !context.acceptedGraphqlOperationNames?.includes(operationName),
+      );
+
+      it.each(refusedGraphqlOperationNames)(
         'should refuse %s and leave state unchanged',
         async (operationName) => {
           const readState = GRAPHQL_STATE_READERS[operationName] ?? readNothing;

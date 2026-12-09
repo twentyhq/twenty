@@ -29,7 +29,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       userSession: false,
       apiKey: false,
       oauthClient: false,
-      application: true,
+      application: { withUser: false, withoutUser: true },
     },
     requiredPermissionFlags: [],
   }),
