@@ -3,9 +3,7 @@ import { EXECUTE_ONE_LOGIC_FUNCTION } from '@/logic-functions/graphql/mutations/
 import { logicFunctionsSelector } from '@/logic-functions/states/logicFunctionsSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
-import { workflowCodeFieldsDynamicEnumDefaultValueFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumDefaultValueFamilyState';
 import { workflowCodeFieldsDynamicEnumOptionsFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumOptionsFamilyState';
-import { getWorkflowCodeFieldsDynamicEnumDefaultValue } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsDynamicEnumDefaultValue';
 import { parseWorkflowCodeFieldsDynamicEnumOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/parseWorkflowCodeFieldsDynamicEnumOptions';
 import { useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
@@ -39,11 +37,6 @@ export const WorkflowCodeFieldsDynamicEnumOptionsEffect = ({
 
   const setWorkflowCodeFieldsDynamicEnumOptions = useSetAtomFamilyState(
     workflowCodeFieldsDynamicEnumOptionsFamilyState,
-    instanceId,
-  );
-
-  const setWorkflowCodeFieldsDynamicEnumDefaultValue = useSetAtomFamilyState(
-    workflowCodeFieldsDynamicEnumDefaultValueFamilyState,
     instanceId,
   );
 
@@ -93,9 +86,6 @@ export const WorkflowCodeFieldsDynamicEnumOptionsEffect = ({
         setWorkflowCodeFieldsDynamicEnumOptions(
           parseWorkflowCodeFieldsDynamicEnumOptions(execution?.data),
         );
-        setWorkflowCodeFieldsDynamicEnumDefaultValue(
-          getWorkflowCodeFieldsDynamicEnumDefaultValue(execution?.data),
-        );
       })
       .catch((error) => {
         if (isStale) {
@@ -103,8 +93,10 @@ export const WorkflowCodeFieldsDynamicEnumOptionsEffect = ({
         }
 
         enqueueToast(getToastOptionsFromError({ error }));
-        setWorkflowCodeFieldsDynamicEnumOptions([]);
-        setWorkflowCodeFieldsDynamicEnumDefaultValue(null);
+        setWorkflowCodeFieldsDynamicEnumOptions({
+          options: [],
+          defaultValue: null,
+        });
       });
 
     return () => {
@@ -115,7 +107,6 @@ export const WorkflowCodeFieldsDynamicEnumOptionsEffect = ({
     serializedStepInput,
     executeOneLogicFunction,
     setWorkflowCodeFieldsDynamicEnumOptions,
-    setWorkflowCodeFieldsDynamicEnumDefaultValue,
     enqueueToast,
     loadErrorMessage,
   ]);

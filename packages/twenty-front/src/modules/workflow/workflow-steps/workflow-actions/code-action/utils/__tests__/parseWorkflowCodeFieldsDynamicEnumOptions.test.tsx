@@ -8,10 +8,13 @@ describe('parseWorkflowCodeFieldsDynamicEnumOptions', () => {
         'general',
         { value: 'C123', label: 'Sales', extra: true },
       ]),
-    ).toEqual([
-      { value: 'general', label: 'general' },
-      { value: 'C123', label: 'Sales' },
-    ]);
+    ).toEqual({
+      options: [
+        { value: 'general', label: 'general' },
+        { value: 'C123', label: 'Sales' },
+      ],
+      defaultValue: null,
+    });
   });
 
   it('should show the logo of an option that has an http logoUrl', () => {
@@ -23,20 +26,23 @@ describe('parseWorkflowCodeFieldsDynamicEnumOptions', () => {
           logoUrl: 'https://example.com/sales.png',
         },
       ]),
-    ).toEqual([
-      {
-        value: 'C123',
-        label: 'Sales',
-        LeftComponent: (
-          <Avatar
-            shape="square"
-            size="md"
-            name="Sales"
-            src="https://example.com/sales.png"
-          />
-        ),
-      },
-    ]);
+    ).toEqual({
+      options: [
+        {
+          value: 'C123',
+          label: 'Sales',
+          LeftComponent: (
+            <Avatar
+              shape="square"
+              size="md"
+              name="Sales"
+              src="https://example.com/sales.png"
+            />
+          ),
+        },
+      ],
+      defaultValue: null,
+    });
   });
 
   it('should keep an option without logo when its logoUrl is not an http url', () => {
@@ -50,25 +56,52 @@ describe('parseWorkflowCodeFieldsDynamicEnumOptions', () => {
         { value: 'C456', label: 'Support', logoUrl: '/sales.png' },
         { value: 'C789', label: 'Ops', logoUrl: 42 },
       ]),
-    ).toEqual([
-      { value: 'C123', label: 'Sales' },
-      { value: 'C456', label: 'Support' },
-      { value: 'C789', label: 'Ops' },
-    ]);
+    ).toEqual({
+      options: [
+        { value: 'C123', label: 'Sales' },
+        { value: 'C456', label: 'Support' },
+        { value: 'C789', label: 'Ops' },
+      ],
+      defaultValue: null,
+    });
+  });
+
+  it('should return the value of the first valid option marked as default', () => {
+    expect(
+      parseWorkflowCodeFieldsDynamicEnumOptions([
+        'general',
+        { value: 'C123', label: 'Sales', isDefault: 'true' },
+        { value: 'C000', isDefault: true },
+        { value: 'C456', label: 'Support', isDefault: true },
+        { value: 'C789', label: 'Ops', isDefault: true },
+      ]),
+    ).toEqual({
+      options: [
+        { value: 'general', label: 'general' },
+        { value: 'C123', label: 'Sales' },
+        { value: 'C456', label: 'Support' },
+        { value: 'C789', label: 'Ops' },
+      ],
+      defaultValue: 'C456',
+    });
   });
 
   it('should drop malformed options and non-array results', () => {
+    const noOptions = { options: [], defaultValue: null };
+
     expect(
       parseWorkflowCodeFieldsDynamicEnumOptions([
         42,
         null,
         { value: 'C123' },
-        { value: 1, label: 'Sales' },
+        { value: 1, label: 'Sales', isDefault: true },
       ]),
-    ).toEqual([]);
+    ).toEqual(noOptions);
     expect(parseWorkflowCodeFieldsDynamicEnumOptions({ options: [] })).toEqual(
-      [],
+      noOptions,
     );
-    expect(parseWorkflowCodeFieldsDynamicEnumOptions(undefined)).toEqual([]);
+    expect(parseWorkflowCodeFieldsDynamicEnumOptions(undefined)).toEqual(
+      noOptions,
+    );
   });
 });

@@ -1,8 +1,8 @@
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
-import { type SelectOption } from 'twenty-ui/primitives/input';
+import { type WorkflowCodeFieldsDynamicEnumOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/types/WorkflowCodeFieldsDynamicEnumOptions';
 
 export const workflowCodeFieldsDynamicEnumOptionsFamilyState =
-  createAtomFamilyState<SelectOption[], string>({
+  createAtomFamilyState<WorkflowCodeFieldsDynamicEnumOptions, string>({
     key: 'workflowCodeFieldsDynamicEnumOptionsFamilyState',
-    defaultValue: [],
+    defaultValue: { options: [], defaultValue: null },
   });
