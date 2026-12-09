@@ -1,6 +1,5 @@
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { getDashboardDateFilterType } from '@/page-layout/dashboard-filters/utils/getDashboardDateFilterType';
-import { isDefined } from 'twenty-shared/utils';
+import { instantFilterValueSchema, isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const convertDashboardDateFilterToRecordFilter = ({
@@ -24,6 +23,9 @@ export const convertDashboardDateFilterToRecordFilter = ({
     operand: defaultValue.operand,
     value: defaultValue.value,
     displayValue: defaultValue.value,
-    type: getDashboardDateFilterType(defaultValue.value),
+    // Same rule as the server's default value validation: only an instant boundary is a date-time
+    type: instantFilterValueSchema.safeParse(defaultValue.value).success
+      ? 'DATE_TIME'
+      : 'DATE',
   };
 };

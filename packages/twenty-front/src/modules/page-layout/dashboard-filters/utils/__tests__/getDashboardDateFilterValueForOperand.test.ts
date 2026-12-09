@@ -16,7 +16,7 @@ describe('getDashboardDateFilterValueForOperand', () => {
     expect(
       getDashboardDateFilterValueForOperand({
         operand: ViewFilterOperand.IS_IN_PAST,
-        previousValue: { operand: ViewFilterOperand.IS, value: '2026-12-04' },
+        value: '2026-12-04',
         timeZone,
       }),
     ).toEqual({ operand: ViewFilterOperand.IS_IN_PAST, value: '' });
@@ -26,20 +26,40 @@ describe('getDashboardDateFilterValueForOperand', () => {
     expect(
       getDashboardDateFilterValueForOperand({
         operand: ViewFilterOperand.IS_BEFORE,
-        previousValue: { operand: ViewFilterOperand.IS_IN_PAST, value: '' },
+        value: '',
         timeZone,
       }),
     ).toEqual({ operand: ViewFilterOperand.IS_BEFORE, value: '2026-12-09' });
+  });
+
+  it('should turn a day into a one day range', () => {
+    expect(
+      getDashboardDateFilterValueForOperand({
+        operand: ViewFilterOperand.IS_BETWEEN,
+        value: '2026-12-04',
+        timeZone,
+      }),
+    ).toEqual({
+      operand: ViewFilterOperand.IS_BETWEEN,
+      value: JSON.stringify({ start: '2026-12-04', end: '2026-12-04' }),
+    });
+  });
+
+  it('should keep the start of a range when switching to a single day', () => {
+    expect(
+      getDashboardDateFilterValueForOperand({
+        operand: ViewFilterOperand.IS,
+        value: JSON.stringify({ start: '2026-12-01', end: '2026-12-31' }),
+        timeZone,
+      }),
+    ).toEqual({ operand: ViewFilterOperand.IS, value: '2026-12-01' });
   });
 
   it('should keep a time between before and after', () => {
     expect(
       getDashboardDateFilterValueForOperand({
         operand: ViewFilterOperand.IS_AFTER,
-        previousValue: {
-          operand: ViewFilterOperand.IS_BEFORE,
-          value: '2026-12-30T18:30:00Z',
-        },
+        value: '2026-12-30T18:30:00Z',
         timeZone,
       }),
     ).toEqual({
@@ -48,14 +68,11 @@ describe('getDashboardDateFilterValueForOperand', () => {
     });
   });
 
-  it('should reduce a time to its day in the viewer time zone for "Is"', () => {
+  it('should reduce a time to its day in the viewer time zone', () => {
     expect(
       getDashboardDateFilterValueForOperand({
         operand: ViewFilterOperand.IS,
-        previousValue: {
-          operand: ViewFilterOperand.IS_BEFORE,
-          value: '2026-12-30T18:30:00Z',
-        },
+        value: '2026-12-30T18:30:00Z',
         timeZone,
       }),
     ).toEqual({ operand: ViewFilterOperand.IS, value: '2026-12-31' });

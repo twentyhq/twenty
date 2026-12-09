@@ -1,34 +1,47 @@
-import { getDateFilterValueForOperand } from '@/object-record/object-filter-dropdown/utils/getDateFilterValueForOperand';
-import { getDashboardDateFilterType } from '@/page-layout/dashboard-filters/utils/getDashboardDateFilterType';
-import { isRecordFilterOperandExpectingValue } from 'twenty-shared/utils';
+import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
+import {
+  instantFilterValueSchema,
+  isRecordFilterOperandExpectingValue,
+  stringifyDateRangeFilterValue,
+} from 'twenty-shared/utils';
 import {
   type PageLayoutFilterDefaultValue,
-  type ViewFilterOperand,
+  ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 
 export const getDashboardDateFilterValueForOperand = ({
   operand,
-  previousValue,
+  value,
   timeZone,
 }: {
   operand: ViewFilterOperand;
-  previousValue: PageLayoutFilterDefaultValue | null | undefined;
+  value: string | undefined;
   timeZone: string;
 }): PageLayoutFilterDefaultValue => {
   if (!isRecordFilterOperandExpectingValue(operand)) {
     return { operand, value: '' };
   }
 
-  const value = previousValue?.value ?? '';
+  const instant = instantFilterValueSchema.safeParse(value);
+
+  if (
+    instant.success &&
+    (operand === ViewFilterOperand.IS_AFTER ||
+      operand === ViewFilterOperand.IS_BEFORE)
+  ) {
+    return { operand, value: instant.data.toString() };
+  }
+
+  const dateRange = getDateRangeFilterValueFromDateFilterValue({
+    value,
+    timeZone,
+  });
 
   return {
     operand,
-    value: getDateFilterValueForOperand({
-      operand,
-      previousOperand: previousValue?.operand,
-      value,
-      filterType: getDashboardDateFilterType(value),
-      timeZone,
-    }),
+    value:
+      operand === ViewFilterOperand.IS_BETWEEN
+        ? stringifyDateRangeFilterValue(dateRange)
+        : dateRange.start,
   };
 };

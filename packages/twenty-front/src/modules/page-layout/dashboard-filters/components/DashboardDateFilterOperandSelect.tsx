@@ -56,7 +56,7 @@ export const DashboardDateFilterOperandSelect = ({
         filterId: dateFilter.id,
         value: getDashboardDateFilterValueForOperand({
           operand,
-          previousValue: dateFilter.defaultValue,
+          value: dateFilter.defaultValue?.value,
           timeZone: userTimezone,
         }),
         savedValue: currentPageLayout.filters?.find(
