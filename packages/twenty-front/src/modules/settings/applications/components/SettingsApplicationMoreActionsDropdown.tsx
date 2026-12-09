@@ -22,23 +22,22 @@ export type SettingsApplicationMoreActionsLink = {
   onClick: () => void;
 };
 
-export type SettingsApplicationMoreActionsUninstall = {
-  onUninstall: () => void;
-  isUninstalling?: boolean;
-  uninstallProgress?: number;
-  disabledReason?: string;
-};
-
 type SettingsApplicationMoreActionsDropdownProps = {
   applicationId: string;
   links: SettingsApplicationMoreActionsLink[];
-  uninstall?: SettingsApplicationMoreActionsUninstall;
+  onUninstall?: () => void;
+  isUninstalling?: boolean;
+  uninstallProgress?: number;
+  uninstallDisabledReason?: string;
 };
 
 export const SettingsApplicationMoreActionsDropdown = ({
   applicationId,
   links,
-  uninstall,
+  onUninstall,
+  isUninstalling,
+  uninstallProgress,
+  uninstallDisabledReason,
 }: SettingsApplicationMoreActionsDropdownProps) => {
   const { t } = useLingui();
   const { openDialog } = useDialog();
@@ -46,15 +45,13 @@ export const SettingsApplicationMoreActionsDropdown = ({
 
   const confirmationValue = t`yes`;
   const displayedUninstallProgress = formatQueueJobProgressLabel(
-    Math.max(
-      uninstall?.uninstallProgress ?? 0,
-      MINIMUM_DISPLAYED_UNINSTALL_PROGRESS,
-    ),
+    Math.max(uninstallProgress ?? 0, MINIMUM_DISPLAYED_UNINSTALL_PROGRESS),
   );
+  const isUninstallBlocked = isNonEmptyString(uninstallDisabledReason);
 
   return (
     <>
-      {uninstall?.isUninstalling === true && (
+      {isUninstalling && (
         <Button
           startIcon={<IconTrash />}
           variant="outline"
@@ -90,26 +87,19 @@ export const SettingsApplicationMoreActionsDropdown = ({
                 {label}
               </Dropdown.ActionItem>
             ))}
-            {isDefined(uninstall) && (
+            {isDefined(onUninstall) && (
               <Tooltip
-                content={uninstall.disabledReason}
+                content={uninstallDisabledReason}
                 side="bottom"
                 positionMethod="fixed"
                 delay={TooltipDelay.shortDelay}
-                disabled={!isNonEmptyString(uninstall.disabledReason)}
+                disabled={!isUninstallBlocked}
               >
-                <span
-                  tabIndex={
-                    isNonEmptyString(uninstall.disabledReason) ? 0 : undefined
-                  }
-                >
+                <span tabIndex={isUninstallBlocked ? 0 : undefined}>
                   <Dropdown.ActionItem
                     color="danger"
                     startIcon={<IconTrash />}
-                    disabled={
-                      isNonEmptyString(uninstall.disabledReason) ||
-                      uninstall.isUninstalling === true
-                    }
+                    disabled={isUninstallBlocked || isUninstalling}
                     onClick={() => openDialog(uninstallDialogId)}
                   >{t`Uninstall`}</Dropdown.ActionItem>
                 </span>
@@ -118,7 +108,7 @@ export const SettingsApplicationMoreActionsDropdown = ({
           </Dropdown.Section>
         </DropdownContent>
       </DropdownRoot>
-      {isDefined(uninstall) && (
+      {isDefined(onUninstall) && (
         <ConfirmationDialog
           confirmationPlaceholder={confirmationValue}
           confirmationValue={confirmationValue}
@@ -130,9 +120,9 @@ export const SettingsApplicationMoreActionsDropdown = ({
               uninstall this application.
             </Trans>
           }
-          onConfirmClick={uninstall.onUninstall}
+          onConfirmClick={onUninstall}
           confirmButtonText={t`Uninstall`}
-          loading={uninstall.isUninstalling}
+          loading={isUninstalling}
         />
       )}
     </>

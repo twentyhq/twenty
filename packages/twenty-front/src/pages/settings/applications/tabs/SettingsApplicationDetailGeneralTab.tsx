@@ -205,17 +205,12 @@ export const SettingsApplicationDetailGeneralTab = ({
             key="more"
             applicationId={application.id}
             links={shouldShowMarketplaceLinkInMenu ? [marketplaceLink] : []}
-            uninstall={
-              canUninstall
-                ? {
-                    onUninstall,
-                    isUninstalling,
-                    uninstallProgress,
-                    disabledReason:
-                      application.isUninstallBlockedByOtherWorkspaceInstallations
-                        ? t`Other workspaces rely on this app's server route, which is served from this workspace. Transfer the app ownership to another workspace where it is installed, or uninstall it from all other workspaces, before uninstalling it here.`
-                        : undefined,
-                  }
+            onUninstall={canUninstall ? onUninstall : undefined}
+            isUninstalling={isUninstalling}
+            uninstallProgress={uninstallProgress}
+            uninstallDisabledReason={
+              application.isUninstallBlockedByOtherWorkspaceInstallations
+                ? t`Other workspaces rely on this app's server route, which is served from this workspace. Transfer the app ownership to another workspace where it is installed, or uninstall it from all other workspaces, before uninstalling it here.`
                 : undefined
             }
           />,

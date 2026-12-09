@@ -5,10 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'jotai';
 import { type ReactNode } from 'react';
 
-import {
-  SettingsApplicationMoreActionsDropdown,
-  type SettingsApplicationMoreActionsUninstall,
-} from '@/settings/applications/components/SettingsApplicationMoreActionsDropdown';
+import { SettingsApplicationMoreActionsDropdown } from '@/settings/applications/components/SettingsApplicationMoreActionsDropdown';
 
 const mockOpenDialog = jest.fn();
 
@@ -33,10 +30,14 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 
 const renderDropdown = ({
   onMarketplaceClick = jest.fn(),
-  uninstall = { onUninstall: jest.fn() },
+  isUninstalling,
+  uninstallProgress,
+  uninstallDisabledReason,
 }: {
   onMarketplaceClick?: () => void;
-  uninstall?: SettingsApplicationMoreActionsUninstall;
+  isUninstalling?: boolean;
+  uninstallProgress?: number;
+  uninstallDisabledReason?: string;
 } = {}) =>
   render(
     <SettingsApplicationMoreActionsDropdown
@@ -48,7 +49,10 @@ const renderDropdown = ({
           onClick: onMarketplaceClick,
         },
       ]}
-      uninstall={uninstall}
+      onUninstall={jest.fn()}
+      isUninstalling={isUninstalling}
+      uninstallProgress={uninstallProgress}
+      uninstallDisabledReason={uninstallDisabledReason}
     />,
     { wrapper: Wrapper },
   );
@@ -87,9 +91,7 @@ describe('SettingsApplicationMoreActionsDropdown', () => {
   it('disables the uninstall and explains why when a reason is given', async () => {
     const user = userEvent.setup();
 
-    renderDropdown({
-      uninstall: { onUninstall: jest.fn(), disabledReason: DISABLED_REASON },
-    });
+    renderDropdown({ uninstallDisabledReason: DISABLED_REASON });
     await openMenu(user);
 
     const uninstallItem = screen.getByRole('menuitem', { name: 'Uninstall' });
@@ -101,7 +103,7 @@ describe('SettingsApplicationMoreActionsDropdown', () => {
     expect(mockOpenDialog).not.toHaveBeenCalled();
 
     act(() => {
-      (uninstallItem.parentElement as HTMLElement).focus();
+      uninstallItem.parentElement?.focus();
     });
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
@@ -110,9 +112,7 @@ describe('SettingsApplicationMoreActionsDropdown', () => {
   });
 
   it('starts the uninstall progress at 10% before the first progress event', () => {
-    renderDropdown({
-      uninstall: { onUninstall: jest.fn(), isUninstalling: true },
-    });
+    renderDropdown({ isUninstalling: true });
 
     expect(
       screen.getByRole('button', { name: 'Uninstalling (10%)' }),
@@ -120,13 +120,7 @@ describe('SettingsApplicationMoreActionsDropdown', () => {
   });
 
   it('shows the uninstall progress once it passes 10%', () => {
-    renderDropdown({
-      uninstall: {
-        onUninstall: jest.fn(),
-        isUninstalling: true,
-        uninstallProgress: 60,
-      },
-    });
+    renderDropdown({ isUninstalling: true, uninstallProgress: 60 });
 
     expect(
       screen.getByRole('button', { name: 'Uninstalling (60%)' }),
