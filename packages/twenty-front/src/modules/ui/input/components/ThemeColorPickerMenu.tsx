@@ -13,19 +13,20 @@ type ThemeColorPickerMenuProps = {
   selectedColor?: ThemeColor;
   onSelectColor: (color: ThemeColor) => void;
   colorNames?: readonly ThemeColor[];
-  pinnedOption?: {
-    label: string;
-    startIcon: ReactNode;
-    isSelected: boolean;
-    onSelect: () => void;
-  };
+  pinnedOptionLabel?: string;
+  pinnedOptionStartIcon?: ReactNode;
+  isPinnedOptionSelected?: boolean;
+  onSelectPinnedOption?: () => void;
 };
 
 export const ThemeColorPickerMenu = ({
   selectedColor,
   onSelectColor,
   colorNames = MAIN_COLOR_NAMES,
-  pinnedOption,
+  pinnedOptionLabel,
+  pinnedOptionStartIcon,
+  isPinnedOptionSelected = false,
+  onSelectPinnedOption,
 }: ThemeColorPickerMenuProps) => {
   const { t } = useLingui();
   const colorLabels = useColorLabels();
@@ -39,7 +40,8 @@ export const ThemeColorPickerMenu = ({
       )
     : colorNames;
   const shouldShowPinnedOption =
-    isDefined(pinnedOption) && pinnedOption.label.toLowerCase().includes(query);
+    isDefined(pinnedOptionLabel) &&
+    pinnedOptionLabel.toLowerCase().includes(query);
 
   return (
     <>
@@ -53,13 +55,11 @@ export const ThemeColorPickerMenu = ({
       <Dropdown.SelectionGroup
         aria-label={t`Colors`}
         value={
-          pinnedOption?.isSelected === true
-            ? PINNED_OPTION_VALUE
-            : (selectedColor ?? null)
+          isPinnedOptionSelected ? PINNED_OPTION_VALUE : (selectedColor ?? null)
         }
         onValueChange={(selectedColorName) => {
           if (selectedColorName === PINNED_OPTION_VALUE) {
-            pinnedOption?.onSelect();
+            onSelectPinnedOption?.();
             return;
           }
 
@@ -76,9 +76,9 @@ export const ThemeColorPickerMenu = ({
           <Dropdown.Section>
             <Dropdown.OptionItem
               value={PINNED_OPTION_VALUE}
-              startIcon={pinnedOption.startIcon}
+              startIcon={pinnedOptionStartIcon}
             >
-              {pinnedOption.label}
+              {pinnedOptionLabel}
             </Dropdown.OptionItem>
           </Dropdown.Section>
         )}

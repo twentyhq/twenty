@@ -53,13 +53,12 @@ export const ChartColorSelectionDropdownContent = () => {
       onSelectColor={(color) =>
         updateCurrentWidgetConfig({ configToUpdate: { color } })
       }
-      pinnedOption={{
-        label: t`Default palette`,
-        startIcon: <ChartPaletteColorSample />,
-        isSelected: currentColor === 'auto',
-        onSelect: () =>
-          updateCurrentWidgetConfig({ configToUpdate: { color: 'auto' } }),
-      }}
+      pinnedOptionLabel={t`Default palette`}
+      pinnedOptionStartIcon={<ChartPaletteColorSample />}
+      isPinnedOptionSelected={currentColor === 'auto'}
+      onSelectPinnedOption={() =>
+        updateCurrentWidgetConfig({ configToUpdate: { color: 'auto' } })
+      }
     />
   );
 };
