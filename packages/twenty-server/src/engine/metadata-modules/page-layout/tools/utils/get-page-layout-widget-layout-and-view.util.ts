@@ -9,7 +9,7 @@ import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/override
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 
-const findActiveView = ({
+export const findActiveWidgetView = ({
   viewId,
   flatViewMaps,
 }: {
@@ -61,7 +61,7 @@ export const getPageLayoutWidgetLayoutAndView = ({
   }
 
   const view = isNonEmptyString(configuration.viewId)
-    ? findActiveView({ viewId: configuration.viewId, flatViewMaps })
+    ? findActiveWidgetView({ viewId: configuration.viewId, flatViewMaps })
     : null;
 
   return {

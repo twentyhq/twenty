@@ -1,14 +1,7 @@
-import { msg } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
-import {
-  FieldDisplayMode,
-  PageLayoutType,
-  WidgetType,
-} from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { FieldDisplayMode, WidgetType } from 'twenty-shared/types';
 import { z } from 'zod';
 
-import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -17,10 +10,6 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
-import {
-  PageLayoutWidgetException,
-  PageLayoutWidgetExceptionCode,
-} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import {
   widgetPositionSchema,
   addWidgetConfigurationSchema,
@@ -68,7 +57,7 @@ You can reference the object and fields by NAME instead of UUID: pass objectName
 
 Chart widgets (AGGREGATE_CHART, BAR_CHART, LINE_CHART, PIE_CHART) accept configuration.filter to restrict which records feed the chart, e.g. filter: { recordFilters: [{ fieldName: "createdAt", operand: "IS_RELATIVE", value: "PAST_7_DAY" }] }. Filter fields can be referenced by fieldName or fieldMetadataId and must belong to the widget object.
 
-On a record page use type FIELD with fieldName or fieldMetadataId and fieldDisplayMode. Use TABLE for Related Records, which creates a dedicated view filtered to the current record. For a Fields group pass type FIELDS and configuration { configurationType: "FIELDS" }.
+On a record page, add a FIELD by fieldName or fieldMetadataId. For Related Records, add the relation field, then call update_page_layout_widget with the returned widgetId and fieldDisplayMode TABLE. The update creates the default columns and current-record filter. For a Fields group, first use create_view with type FIELDS_WIDGET on the record page object, then add a FIELDS widget with its viewId.
 
 For RECORD_TABLE widgets: create a dedicated view first with upsert_complete_view (type TABLE, with its fields/filters/sorts in one call), then pass its viewId in configuration. Never reuse an existing record index view.
 
@@ -89,7 +78,6 @@ export class AddPageLayoutWidgetTool extends BaseTool<
   constructor(
     private readonly pageLayoutToolService: PageLayoutToolService,
     private readonly pageLayoutWidgetService: PageLayoutWidgetService,
-    private readonly viewAccessService: ViewAccessService,
   ) {
     super();
   }
@@ -99,11 +87,12 @@ export class AddPageLayoutWidgetTool extends BaseTool<
     context,
   }: ToolExecuteArgs<typeof addPageLayoutWidgetSchema>): Promise<ToolOutput> {
     try {
+      const { configuration, pageLayoutTabId, position } = parameters;
       await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
         {
-          configuration: parameters.configuration,
-          pageLayoutTabId: parameters.pageLayoutTabId,
-          position: parameters.position,
+          configuration,
+          pageLayoutTabId,
+          position,
           context: {
             workspaceId: context.workspaceId,
             callingApplication: context.application,
@@ -118,49 +107,26 @@ export class AddPageLayoutWidgetTool extends BaseTool<
         await this.pageLayoutToolService.computePageLayoutIdentifierMaps({
           workspaceId: context.workspaceId,
         });
-      const { configuration } = parameters;
       let objectMetadataId = getObjectMetadataId({
         objectMetadataId: parameters.objectMetadataId,
         objectName: parameters.objectName,
         maps: identifierMaps,
       });
-      const shouldCreateWidgetView =
-        configuration.configurationType === WidgetConfigurationType.FIELDS ||
-        (configuration.configurationType === WidgetConfigurationType.FIELD &&
-          configuration.fieldDisplayMode === FieldDisplayMode.TABLE);
-
       if (
         configuration.configurationType === WidgetConfigurationType.FIELD ||
         configuration.configurationType === WidgetConfigurationType.FIELDS
       ) {
-        const layout =
-          await this.pageLayoutToolService.findActivePageLayoutForTabOrThrow({
-            pageLayoutTabId: parameters.pageLayoutTabId,
-            position: parameters.position,
-            workspaceId: context.workspaceId,
-          });
-        if (
-          layout.type !== PageLayoutType.RECORD_PAGE ||
-          !isDefined(layout.objectMetadataId) ||
-          (isDefined(objectMetadataId) &&
-            layout.objectMetadataId !== objectMetadataId)
-        ) {
-          throw new PageLayoutWidgetException(
-            'Field widgets require a record page for the selected object.',
-            PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+        objectMetadataId =
+          await this.pageLayoutToolService.getRecordPageWidgetObjectMetadataIdOrThrow(
             {
-              userFriendlyMessage: msg`Choose a record page for the selected object.`,
+              objectMetadataId,
+              fieldsViewId:
+                'viewId' in configuration ? configuration.viewId : undefined,
+              pageLayoutTabId,
+              position,
+              workspaceId: context.workspaceId,
             },
           );
-        }
-        objectMetadataId = layout.objectMetadataId;
-      }
-
-      if (shouldCreateWidgetView) {
-        await this.viewAccessService.canUserCreateView({
-          isPrivate: false,
-          authContext: context.authContext,
-        });
       }
       const widget = await this.pageLayoutWidgetService.create({
         input: {
@@ -173,13 +139,15 @@ export class AddPageLayoutWidgetTool extends BaseTool<
           ),
         },
         workspaceId: context.workspaceId,
-        shouldCreateWidgetView,
-        authContext: context.authContext,
       });
 
       return {
         success: true,
-        message: `Widget "${parameters.title}" added`,
+        message:
+          configuration.configurationType === WidgetConfigurationType.FIELD &&
+          configuration.fieldDisplayMode === FieldDisplayMode.TABLE
+            ? `Widget "${widget.title}" added. Call update_page_layout_widget with this widgetId and fieldDisplayMode TABLE to create its scoped view.`
+            : `Widget "${widget.title}" added`,
         result: {
           widgetId: widget.id,
           title: widget.title,

@@ -681,6 +681,11 @@ export const addWidgetConfigurationSchema = z.discriminatedUnion(
     }),
     z.object({
       configurationType: z.literal(WidgetConfigurationType.FIELDS),
+      viewId: z
+        .uuid()
+        .describe(
+          'ID of a shared FIELDS_WIDGET view created for this widget on the record page object.',
+        ),
     }),
   ],
 );

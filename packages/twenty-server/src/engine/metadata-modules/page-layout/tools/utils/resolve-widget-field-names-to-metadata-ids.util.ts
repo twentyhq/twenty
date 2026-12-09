@@ -193,7 +193,6 @@ export const resolveConfigurationFieldNamesToIds = (
     case WidgetConfigurationType.FIELDS:
       return {
         ...configuration,
-        viewId: null,
         newFieldDefaultVisibility: true,
       };
     case WidgetConfigurationType.AGGREGATE_CHART: {

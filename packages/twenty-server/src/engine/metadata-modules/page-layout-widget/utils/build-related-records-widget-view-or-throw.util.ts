@@ -9,6 +9,7 @@ import {
   getFieldWidgetRelationFilterPath,
   isDefined,
 } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -22,10 +23,6 @@ import { fromCreateViewFieldInputToFlatViewFieldToCreate } from 'src/engine/meta
 import { fromCreateViewFilterInputToFlatViewFilterToCreate } from 'src/engine/metadata-modules/flat-view-filter/utils/from-create-view-filter-input-to-flat-view-filter-to-create.util';
 import { fromCreateViewInputToFlatViewToCreate } from 'src/engine/metadata-modules/flat-view/utils/from-create-view-input-to-flat-view-to-create.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
-import { type CreateViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/create-view.input';
-import { type FieldsConfigurationDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/fields-configuration.dto';
-import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { type FieldConfigurationDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/field-configuration.dto';
 import {
   PageLayoutWidgetException,
@@ -42,9 +39,8 @@ const buildUnsupportedFieldException = () =>
     },
   );
 
-export const buildPageLayoutWidgetViewOrThrow = ({
+export const buildRelatedRecordsWidgetViewOrThrow = ({
   configuration,
-  objectMetadataId,
   flatApplication,
   flatFieldMetadataMaps,
   flatFieldMetadataOptionMaps,
@@ -53,8 +49,7 @@ export const buildPageLayoutWidgetViewOrThrow = ({
   flatViewFieldGroupMaps,
   flatViewFilterGroupMaps,
 }: {
-  configuration: FieldConfigurationDTO | FieldsConfigurationDTO;
-  objectMetadataId?: string | null;
+  configuration: FieldConfigurationDTO;
   flatApplication: FlatApplication;
 } & Pick<
   AllFlatEntityMaps,
@@ -65,57 +60,6 @@ export const buildPageLayoutWidgetViewOrThrow = ({
   | 'flatViewFieldGroupMaps'
   | 'flatViewFilterGroupMaps'
 >) => {
-  const buildView = (createViewInput: CreateViewInput) => {
-    const { flatViewToCreate } = fromCreateViewInputToFlatViewToCreate({
-      createViewInput,
-      flatApplication,
-      flatFieldMetadataMaps,
-      flatFieldMetadataOptionMaps,
-      flatObjectMetadataMaps,
-    });
-
-    return {
-      configuration: { ...configuration, viewId: flatViewToCreate.id },
-      flatViewMaps: {
-        ...flatViewMaps,
-        universalIdentifierById: {
-          ...flatViewMaps.universalIdentifierById,
-          [flatViewToCreate.id]: flatViewToCreate.universalIdentifier,
-        },
-      },
-      flatEntityOperations: {
-        view: {
-          flatEntityToCreate: [flatViewToCreate],
-          flatEntityToUpdate: [],
-          flatEntityToDelete: [],
-        },
-      },
-    };
-  };
-
-  if (configuration.configurationType === WidgetConfigurationType.FIELDS) {
-    if (!isDefined(objectMetadataId)) {
-      throw new PageLayoutWidgetException(
-        'A Fields widget requires a record page object.',
-        PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
-      );
-    }
-    const object = resolveEffectiveFlatEntity({
-      metadataName: 'objectMetadata',
-      flatEntity: findFlatEntityByIdInFlatEntityMapsOrThrow({
-        flatEntityId: objectMetadataId,
-        flatEntityMaps: flatObjectMetadataMaps,
-      }),
-    });
-
-    return buildView({
-      name: t`${object.labelSingular} Fields`,
-      icon: 'IconListDetails',
-      objectMetadataId,
-      type: ViewType.FIELDS_WIDGET,
-    });
-  }
-
   const sourceField = findActiveFlatFieldMetadataById(
     configuration.fieldMetadataId,
     flatFieldMetadataMaps,
@@ -185,14 +129,30 @@ export const buildPageLayoutWidgetViewOrThrow = ({
     metadataName: 'objectMetadata',
     flatEntity: targetFlatObjectMetadata,
   });
-  const view = buildView({
-    name: t`${targetObject.labelPlural} Table`,
-    icon: targetObject.icon ?? 'IconTable',
-    objectMetadataId: targetObject.id,
-    type: ViewType.TABLE_WIDGET,
-    isCompact: false,
+  const viewId = v4();
+
+  const { flatViewToCreate } = fromCreateViewInputToFlatViewToCreate({
+    createViewInput: {
+      id: viewId,
+      name: t`${targetObject.labelPlural} Table`,
+      icon: targetObject.icon ?? 'IconTable',
+      objectMetadataId: targetObject.id,
+      type: ViewType.TABLE_WIDGET,
+      isCompact: false,
+    },
+    flatApplication,
+    flatFieldMetadataMaps,
+    flatFieldMetadataOptionMaps,
+    flatObjectMetadataMaps,
   });
-  const { viewId } = view.configuration;
+
+  const flatViewMapsWithCreatedView = {
+    ...flatViewMaps,
+    universalIdentifierById: {
+      ...flatViewMaps.universalIdentifierById,
+      [viewId]: flatViewToCreate.universalIdentifier,
+    },
+  };
 
   const targetFields = findManyFlatEntityByIdInFlatEntityMaps({
     flatEntityIds: targetObject.fieldIds,
@@ -214,7 +174,7 @@ export const buildPageLayoutWidgetViewOrThrow = ({
       createViewFieldInput: { ...viewField, viewId },
       flatApplication,
       flatFieldMetadataMaps,
-      flatViewMaps: view.flatViewMaps,
+      flatViewMaps: flatViewMapsWithCreatedView,
       flatViewFieldGroupMaps,
     }),
   );
@@ -234,14 +194,19 @@ export const buildPageLayoutWidgetViewOrThrow = ({
       },
       flatApplication,
       flatFieldMetadataMaps,
-      flatViewMaps: view.flatViewMaps,
+      flatViewMaps: flatViewMapsWithCreatedView,
       flatViewFilterGroupMaps,
     });
 
   return {
-    ...view,
+    configuration: { ...configuration, viewId },
+    flatViewMaps: flatViewMapsWithCreatedView,
     flatEntityOperations: {
-      ...view.flatEntityOperations,
+      view: {
+        flatEntityToCreate: [flatViewToCreate],
+        flatEntityToUpdate: [],
+        flatEntityToDelete: [],
+      },
       viewField: {
         flatEntityToCreate: flatViewFieldsToCreate,
         flatEntityToUpdate: [],
