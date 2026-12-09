@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { PageFocusId } from '@/types/PageFocusId';
 
 export const getRecordIndexFocusId = ({
@@ -8,5 +9,5 @@ export const getRecordIndexFocusId = ({
   panePageId: string | null;
 }): string =>
   isDefined(panePageId)
-    ? `${PageFocusId.RecordIndex}-${panePageId}`
+    ? getPanePageScopedId({ id: PageFocusId.RecordIndex, panePageId })
     : PageFocusId.RecordIndex;
