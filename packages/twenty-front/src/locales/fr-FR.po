@@ -19827,6 +19827,11 @@ msgstr "Envoyer un message à {recipientName}"
 msgid "Message actions"
 msgstr "Actions du message"
 
+#. js-lingui-id: Vjat/X
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
+msgid "Message is required"
+msgstr ""
+
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 msgid "Message not found"
@@ -20560,6 +20565,7 @@ msgstr "Nom à la fois au singulier (par exemple, 'Facture') et au pluriel (par 
 
 #. js-lingui-id: 8/brI5
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Name is required"
 msgstr "Le nom est requis"
 

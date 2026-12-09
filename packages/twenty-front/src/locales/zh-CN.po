@@ -19827,6 +19827,11 @@ msgstr "向 {recipientName} 发送消息"
 msgid "Message actions"
 msgstr "消息操作"
 
+#. js-lingui-id: Vjat/X
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
+msgid "Message is required"
+msgstr ""
+
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 msgid "Message not found"
@@ -20560,6 +20565,7 @@ msgstr "名称的单数形式（例如，“发票”）和复数形式（例如
 
 #. js-lingui-id: 8/brI5
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Name is required"
 msgstr "名称为必填项"
 
