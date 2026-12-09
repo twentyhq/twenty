@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import bytes from 'bytes';
 import { isDefined } from 'twenty-shared/utils';
-import { In } from 'typeorm';
+import { In, Like } from 'typeorm';
 
 import { ALLOWED_APPLICATION_FILE_FOLDERS } from 'src/engine/core-modules/application/application-development/constants/application-development.constants';
 import { type ApplicationFileDTO } from 'src/engine/core-modules/application/application-development/dtos/application-file.dto';
@@ -129,7 +129,11 @@ export class ApplicationFileUploadService {
 
     const files = await this.fileRepository.find(workspaceId, {
       select: { path: true, contentSha256: true },
-      where: { applicationId: application.id, status: FILE_STATUS.UPLOADED },
+      where: ALLOWED_APPLICATION_FILE_FOLDERS.map((fileFolder) => ({
+        applicationId: application.id,
+        status: FILE_STATUS.UPLOADED,
+        path: Like(`${fileFolder}/%`),
+      })),
     });
 
     return files.flatMap((file) => {
