@@ -107,6 +107,7 @@ const meta: Meta<typeof SidePanelPageLayoutTabSettingsContent> = {
       {
         ...pageLayoutDraft,
         isFirstTabPinned: true,
+        isFullWidth: true,
         applicationId: '',
         universalIdentifier: PAGE_LAYOUT_ID,
         isSystemSideEffect: false,

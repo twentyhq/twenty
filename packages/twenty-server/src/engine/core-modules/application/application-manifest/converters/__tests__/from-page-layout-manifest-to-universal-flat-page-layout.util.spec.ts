@@ -28,6 +28,7 @@ describe('fromPageLayoutManifestToUniversalFlatPageLayout', () => {
     ).toBeNull();
     expect(result.tabUniversalIdentifiers).toEqual([]);
     expect(result.isFirstTabPinned).toBe(true);
+    expect(result.isFullWidth).toBe(true);
   });
 
   it('should convert a record page layout manifest', () => {
@@ -76,11 +77,13 @@ describe('fromPageLayoutManifestToUniversalFlatPageLayout', () => {
         type: PageLayoutType.RECORD_PAGE,
         objectUniversalIdentifier: 'obj-uuid-1',
         isFirstTabPinned: false,
+        isFullWidth: false,
       },
       applicationUniversalIdentifier,
       now,
     });
 
     expect(result.isFirstTabPinned).toBe(false);
+    expect(result.isFullWidth).toBe(false);
   });
 });

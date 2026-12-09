@@ -1027,6 +1027,46 @@ handler: async () => {
 
 La riga chiude il pannello laterale e apre `target`, un percorso all'interno di Twenty che inizia con `/`; qualsiasi altro target viene ignorato. `APPLICATION_ID` viene impostato a ogni esecuzione, quindi la funzione può rimandare alla pagina della propria app in **Impostazioni → Preferenze app**. `icon` accetta un nome di icona come il proprio `icon` dell'azione e per impostazione predefinita è `IconPlus`. La riga viene visualizzata anche con un elenco `options` vuoto, ed è così che un membro che non ha ancora nulla da scegliere trova dove connettersi. Questo richiede Twenty 2.72 o una versione successiva: un server precedente legge solo un array, quindi dichiara `"twenty": ">=2.72.0"` negli `engines` di un'app che restituisce l'oggetto.
 
+##### Uso dei file come input
+
+Un input di tipo `files` mostra lo stesso campo **Carica file** dell'azione **Invia email**: le persone caricano file nel passaggio o mappano file da un passaggio precedente, ad esempio il campo file di un record.
+
+```ts
+workflowActionTriggerSettings: {
+  label: 'Send message',
+  inputSchema: [
+    {
+      type: 'object',
+      properties: {
+        message: { type: 'string', label: 'Message', multiline: true },
+        attachments: { type: 'files', label: 'Attachments' },
+      },
+    },
+  ],
+},
+```
+
+Quando il passaggio viene eseguito, il gestore riceve ciascun file come `SendAppMessageAttachment` (`filename`, `contentType`, `size` e `downloadUrl`), con la stessa struttura che un'app riceve per gli allegati di un messaggio che invia. `downloadUrl` è un link firmato per scaricare il contenuto del file, senza necessità di altra autenticazione. Il passaggio non riesce quando un file non esiste più. La scheda **Test** del passaggio passa i file allo stesso modo.
+
+```ts
+import { type SendAppMessageAttachment } from 'twenty-sdk/logic-function';
+
+const handler = async ({
+  attachments,
+}: {
+  attachments: SendAppMessageAttachment[];
+}) => {
+  for (const attachment of attachments) {
+    const content = await fetch(attachment.downloadUrl).then((response) =>
+      response.arrayBuffer(),
+    );
+    // upload `content` to the external service
+  }
+};
+```
+
+Questo richiede Twenty 2.72 o versioni successive: un server precedente passa i riferimenti ai file non elaborati senza `downloadUrl`, quindi dichiara `"twenty": ">=2.72.0"` negli `engines` di un'app che usa un input `files`.
+
 <Note>
   **Scrivi una buona `description`.** Gli agenti IA fanno affidamento sul campo `description`
   della funzione per decidere quando usare lo strumento. Sii specifico su cosa fa lo strumento e
