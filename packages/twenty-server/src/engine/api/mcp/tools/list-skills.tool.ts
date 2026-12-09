@@ -4,7 +4,14 @@ import { type SkillService } from 'src/engine/metadata-modules/skill/skill.servi
 
 export const LIST_SKILLS_TOOL_NAME = 'list_skills';
 
-const listSkillsInputSchema = z.object({});
+const listSkillsInputSchema = z.object({
+  includeInactive: z
+    .boolean()
+    .optional()
+    .describe(
+      'Also list deactivated skills, which agents cannot load, e.g. to reactivate one with update_skill.',
+    ),
+});
 
 type ListSkillsResult = {
   skills: {
@@ -12,6 +19,7 @@ type ListSkillsResult = {
     name: string;
     label: string;
     description: string | null;
+    isActive: boolean;
   }[];
   message: string;
 };
@@ -23,19 +31,24 @@ export const createListSkillsTool = (
   description:
     'List the active skills in the workspace with what each is for. Use it to pick skills for load_skills, or to get the id of one to edit.',
   inputSchema: listSkillsInputSchema,
-  execute: async (): Promise<ListSkillsResult> => {
-    const allSkills = await skillService.findAllFlatSkills(workspaceId);
+  execute: async ({
+    includeInactive = false,
+  }: z.infer<typeof listSkillsInputSchema> = {}): Promise<ListSkillsResult> => {
+    const skills = includeInactive
+      ? await skillService.findAll(workspaceId)
+      : await skillService.findAllFlatSkills(workspaceId);
 
     return {
-      skills: allSkills.map(({ id, name, label, description }) => ({
+      skills: skills.map(({ id, name, label, description, isActive }) => ({
         id,
         name,
         label,
-        description,
+        description: description ?? null,
+        isActive,
       })),
       message:
-        allSkills.length > 0
-          ? `Found ${allSkills.length} skill(s).`
+        skills.length > 0
+          ? `Found ${skills.length} skill(s).`
           : 'No skills are currently available in this workspace.',
     };
   },

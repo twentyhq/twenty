@@ -6,4 +6,10 @@ export const toSkillToolResult = ({
   label,
   description,
   isActive,
-}: SkillDTO) => ({ id, name, label, description, isActive });
+}: Pick<SkillDTO, 'id' | 'name' | 'label' | 'description' | 'isActive'>) => ({
+  id,
+  name,
+  label,
+  description,
+  isActive,
+});

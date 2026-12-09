@@ -8,6 +8,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-access-policies.constant';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
 
 const getSkillInputSchema = z.object({
@@ -32,11 +33,14 @@ export class GetSkillTool extends BaseTool<typeof getSkillInputSchema> {
 
   async execute({
     input: { id },
-    context: { workspaceId },
+    context,
   }: ToolExecuteArgs<typeof getSkillInputSchema>): Promise<ToolOutput> {
-    const skill = await this.skillService.findById(id, workspaceId);
+    const skill = await this.skillService.findById(id, context.workspaceId);
 
-    if (!isDefined(skill)) {
+    if (
+      !isDefined(skill) ||
+      !canCallerReachSkill({ skill, context, operation: 'read' })
+    ) {
       return {
         success: false,
         message: `Skill "${id}" not found`,

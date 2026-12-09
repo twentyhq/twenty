@@ -1,4 +1,5 @@
 import { isValidSkillName, ToolCategory } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -12,6 +13,7 @@ import {
   SKILL_NAME_DESCRIPTION,
 } from 'src/engine/metadata-modules/skill/constants/skill-tool-input-descriptions.constant';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
 
 const updateSkillInputSchema = z.object({
@@ -57,9 +59,30 @@ export class UpdateSkillTool extends BaseTool<typeof updateSkillInputSchema> {
 
   async execute({
     input,
-    context: { workspaceId },
+    context,
   }: ToolExecuteArgs<typeof updateSkillInputSchema>): Promise<ToolOutput> {
-    const skill = await this.skillService.update(input, workspaceId);
+    const { id } = input;
+    const existingSkill = await this.skillService.findById(
+      id,
+      context.workspaceId,
+    );
+
+    if (
+      !isDefined(existingSkill) ||
+      !canCallerReachSkill({
+        skill: existingSkill,
+        context,
+        operation: 'manage',
+      })
+    ) {
+      return {
+        success: false,
+        message: `Skill "${id}" not found`,
+        error: 'SKILL_NOT_FOUND',
+      };
+    }
+
+    const skill = await this.skillService.update(input, context.workspaceId);
 
     return {
       success: true,

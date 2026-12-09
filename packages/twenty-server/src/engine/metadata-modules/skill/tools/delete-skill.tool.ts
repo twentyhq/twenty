@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -7,6 +8,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { SKILL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-access-policies.constant';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
 
 const deleteSkillInputSchema = z.object({
@@ -31,9 +33,29 @@ export class DeleteSkillTool extends BaseTool<typeof deleteSkillInputSchema> {
 
   async execute({
     input: { id },
-    context: { workspaceId },
+    context,
   }: ToolExecuteArgs<typeof deleteSkillInputSchema>): Promise<ToolOutput> {
-    const skill = await this.skillService.delete(id, workspaceId);
+    const existingSkill = await this.skillService.findById(
+      id,
+      context.workspaceId,
+    );
+
+    if (
+      !isDefined(existingSkill) ||
+      !canCallerReachSkill({
+        skill: existingSkill,
+        context,
+        operation: 'manage',
+      })
+    ) {
+      return {
+        success: false,
+        message: `Skill "${id}" not found`,
+        error: 'SKILL_NOT_FOUND',
+      };
+    }
+
+    const skill = await this.skillService.delete(id, context.workspaceId);
 
     return {
       success: true,
