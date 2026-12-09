@@ -89,4 +89,26 @@ describe('definePageLayout', () => {
       'PageLayoutWidget header command menu item universalIdentifiers must be unique',
     );
   });
+
+  it('accepts a width on a standalone page', () => {
+    const result = definePageLayout({
+      ...makePageLayoutConfig(),
+      type: 'STANDALONE_PAGE',
+      width: 'NARROW',
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects a width on other page layout types', () => {
+    const result = definePageLayout({
+      ...makePageLayoutConfig(),
+      width: 'NARROW',
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      'PageLayout width is only supported on STANDALONE_PAGE',
+    );
+  });
 });

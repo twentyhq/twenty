@@ -3191,6 +3191,7 @@ export interface PageLayout {
     type: PageLayoutType
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
+    width: PageLayoutWidth
     __typename: 'PageLayout'
 }
 
@@ -3298,6 +3299,8 @@ export interface PageLayoutWidgetVerticalListPosition {
     layoutMode: PageLayoutTabLayoutMode
     __typename: 'PageLayoutWidgetVerticalListPosition'
 }
+
+export type PageLayoutWidth = 'FULL' | 'NARROW'
 
 export interface PathCommandMenuItemPayload {
     path: Scalars['String']
@@ -8421,6 +8424,7 @@ export interface PageLayoutGenqlSelection{
     type?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
+    width?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -14513,6 +14517,11 @@ export const enumPageLayoutType = {
 export const enumPageLayoutWidgetVerticalListHeightBehavior = {
    FIT_CONTENT: 'FIT_CONTENT' as const,
    TAB_VIEWPORT: 'TAB_VIEWPORT' as const
+}
+
+export const enumPageLayoutWidth = {
+   FULL: 'FULL' as const,
+   NARROW: 'NARROW' as const
 }
 
 export const enumPermissionFlagType = {

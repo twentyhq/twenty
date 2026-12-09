@@ -1,4 +1,4 @@
-import { PageLayoutType } from 'twenty-shared/types';
+import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 
 import { type UniversalCreatePageLayoutAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/types/workspace-migration-page-layout-action.type';
 
@@ -15,6 +15,7 @@ export const buildUniversalFlatPageLayout = ({
   type: PageLayoutType.RECORD_PAGE,
   isSystemSideEffect: false,
   isFirstTabPinned: false,
+  width: PageLayoutWidth.FULL,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
     defaultTabUniversalIdentifier,

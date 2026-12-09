@@ -16,6 +16,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  PageLayoutWidth,
   WidgetConfigurationType,
   WidgetType,
 } from '~/generated-metadata/graphql';
@@ -113,6 +114,7 @@ const emailThreadPageLayout = {
   name: 'Message Thread',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  width: PageLayoutWidth.FULL,
   objectMetadataId: messageThreadObjectMetadataItem.id,
   isSystemSideEffect: false,
   applicationId: '',

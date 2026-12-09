@@ -4396,6 +4396,7 @@ type PageLayout {
   type: PageLayoutType!
   universalIdentifier: UUID!
   updatedAt: DateTime!
+  width: PageLayoutWidth!
 }
 
 type PageLayoutFilter {
@@ -4508,6 +4509,11 @@ type PageLayoutWidgetVerticalListPosition {
   heightBehavior: PageLayoutWidgetVerticalListHeightBehavior
   index: Int!
   layoutMode: PageLayoutTabLayoutMode!
+}
+
+enum PageLayoutWidth {
+  FULL
+  NARROW
 }
 
 type PathCommandMenuItemPayload {

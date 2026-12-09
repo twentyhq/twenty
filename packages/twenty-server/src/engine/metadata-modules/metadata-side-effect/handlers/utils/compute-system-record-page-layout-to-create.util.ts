@@ -5,7 +5,7 @@ import {
 } from 'twenty-shared/application';
 
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { PageLayoutType } from 'twenty-shared/types';
+import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 import {
   TAB_PROPS,
   WIDGET_PROPS,
@@ -156,6 +156,7 @@ export const computeSystemRecordPageLayoutToCreate = ({
     filterUniversalIdentifiers: [],
     isSystemSideEffect: true,
     isFirstTabPinned: true,
+    width: PageLayoutWidth.FULL,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

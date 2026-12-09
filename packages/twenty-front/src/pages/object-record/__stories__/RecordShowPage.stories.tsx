@@ -10,6 +10,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  PageLayoutWidth,
   WidgetConfigurationType,
   WidgetType,
 } from '~/generated-metadata/graphql';
@@ -42,6 +43,7 @@ const personPageLayout = {
   name: 'Person',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  width: PageLayoutWidth.FULL,
   objectMetadataId: personObjectMetadataItem.id,
   isSystemSideEffect: false,
   applicationId: '',

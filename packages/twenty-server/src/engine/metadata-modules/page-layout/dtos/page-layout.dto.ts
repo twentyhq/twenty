@@ -1,11 +1,16 @@
 import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
-import { PageLayoutType, SerializedRelation } from 'twenty-shared/types';
+import {
+  PageLayoutType,
+  PageLayoutWidth,
+  SerializedRelation,
+} from 'twenty-shared/types';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { PageLayoutFilterDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter.dto';
 import { PageLayoutTabDTO } from 'src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto';
 
 registerEnumType(PageLayoutType, { name: 'PageLayoutType' });
+registerEnumType(PageLayoutWidth, { name: 'PageLayoutWidth' });
 
 @ObjectType('PageLayout')
 export class PageLayoutDTO {
@@ -44,6 +49,12 @@ export class PageLayoutDTO {
 
   @Field({ nullable: false, defaultValue: true })
   isFirstTabPinned: boolean;
+
+  @Field(() => PageLayoutWidth, {
+    nullable: false,
+    defaultValue: PageLayoutWidth.FULL,
+  })
+  width: PageLayoutWidth;
 
   @Field()
   createdAt: Date;

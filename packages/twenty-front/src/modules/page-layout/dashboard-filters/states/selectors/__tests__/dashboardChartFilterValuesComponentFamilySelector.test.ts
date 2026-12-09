@@ -7,6 +7,7 @@ import { makeDraft } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import {
   PageLayoutFilterType,
   PageLayoutType,
+  PageLayoutWidth,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 import { MOCKED_DATE } from '~/testing/constants/MockedDate';
@@ -36,6 +37,7 @@ describe('dashboardChartFilterValuesComponentFamilySelector', () => {
         id: PAGE_LAYOUT_ID,
         type: PageLayoutType.DASHBOARD,
         applicationId: '',
+        width: PageLayoutWidth.FULL,
         universalIdentifier: PAGE_LAYOUT_ID,
         isSystemSideEffect: false,
         createdAt: MOCKED_DATE,

@@ -33,7 +33,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 
 const StyledContainer = styled.div<{ containerWidth: number }>`
@@ -150,6 +150,7 @@ const PageLayoutTabListPlayground = ({
             __typename: 'PageLayoutTab',
             isActive: true,
             applicationId: '',
+            width: PageLayoutWidth.FULL,
             isSystemSideEffect: false,
             universalIdentifier: 'universal-identifier-mock',
             id: `new-tab-${nextIndex}`,
@@ -244,6 +245,7 @@ const meta: Meta<typeof PageLayoutTabListPlayground> = {
         objectMetadataId: null,
         defaultTabToFocusOnMobileAndSidePanelId: null,
         isFirstTabPinned: false,
+        width: PageLayoutWidth.FULL,
       },
     );
     const draft = jotaiStore.get(
@@ -256,6 +258,7 @@ const meta: Meta<typeof PageLayoutTabListPlayground> = {
       {
         ...draft,
         applicationId: '',
+        width: PageLayoutWidth.FULL,
         universalIdentifier: 'instance-id',
         isSystemSideEffect: false,
         createdAt: '2026-08-01T00:00:00.000Z',

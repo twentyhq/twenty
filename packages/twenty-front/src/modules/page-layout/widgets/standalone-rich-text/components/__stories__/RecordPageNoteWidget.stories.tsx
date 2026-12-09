@@ -34,6 +34,7 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  PageLayoutWidth,
   WidgetType,
 } from '~/generated-metadata/graphql';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
@@ -152,6 +153,7 @@ const meta: Meta<typeof RecordPageNoteWidgetStory> = {
       type: args.layoutType,
       objectMetadataId: company.id,
       applicationId: '',
+      width: PageLayoutWidth.FULL,
       universalIdentifier: PAGE_LAYOUT_TEST_INSTANCE_ID,
       isSystemSideEffect: false,
       createdAt: '2026-08-01T00:00:00.000Z',

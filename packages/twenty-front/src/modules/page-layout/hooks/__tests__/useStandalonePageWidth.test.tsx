@@ -7,16 +7,14 @@ import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayo
 import { renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
-import { MemoryRouter } from 'react-router-dom';
-import { PageLayoutWidth } from 'twenty-shared/types';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 
 const renderWidth = ({
   type,
-  search,
+  width,
 }: {
   type: PageLayoutType;
-  search: string;
+  width: PageLayoutWidth;
 }) => {
   const store = createStore();
 
@@ -32,6 +30,7 @@ const renderWidth = ({
       type,
       isSystemSideEffect: false,
       isFirstTabPinned: false,
+      width,
       objectMetadataId: null,
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
       createdAt: new Date().toISOString(),
@@ -43,38 +42,30 @@ const renderWidth = ({
   );
 
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <MemoryRouter initialEntries={[`/page${search}`]}>
-      <PageLayoutTestWrapper store={store} layoutType={type}>
-        {children}
-      </PageLayoutTestWrapper>
-    </MemoryRouter>
+    <PageLayoutTestWrapper store={store} layoutType={type}>
+      {children}
+    </PageLayoutTestWrapper>
   );
 
   return renderHook(() => useStandalonePageWidth(), { wrapper }).result.current;
 };
 
 describe('useStandalonePageWidth', () => {
-  it('should return the declared width on a standalone page', () => {
+  it('should return the stored width on a standalone page', () => {
     expect(
       renderWidth({
         type: PageLayoutType.STANDALONE_PAGE,
-        search: '?pageLayoutWidth=NARROW',
+        width: PageLayoutWidth.NARROW,
       }),
     ).toBe(PageLayoutWidth.NARROW);
   });
 
-  it('should return null when no width is declared', () => {
-    expect(
-      renderWidth({ type: PageLayoutType.STANDALONE_PAGE, search: '' }),
-    ).toBeNull();
-  });
-
-  it('should ignore the width on other page layout types', () => {
+  it('should stay full width on other page layout types', () => {
     expect(
       renderWidth({
         type: PageLayoutType.RECORD_PAGE,
-        search: '?pageLayoutWidth=NARROW',
+        width: PageLayoutWidth.NARROW,
       }),
-    ).toBeNull();
+    ).toBe(PageLayoutWidth.FULL);
   });
 });

@@ -29,6 +29,7 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  PageLayoutWidth,
   ViewType,
   WidgetConfigurationType,
   WidgetType,
@@ -139,6 +140,7 @@ const createPageLayoutWithWidget = (
   name: 'Mock Page Layout',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  width: PageLayoutWidth.FULL,
   isSystemSideEffect: true,
   objectMetadataId,
   universalIdentifier: '20202020-0000-0000-0000-000000000001',
