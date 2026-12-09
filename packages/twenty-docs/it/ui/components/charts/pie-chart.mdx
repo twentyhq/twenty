@@ -36,6 +36,8 @@ export const DealsChart = () => (
 
 `showCategoryLabels` assegna un nome a ogni spicchio accanto ad esso e `showValueLabels` ne mostra il valore e la quota. Attiva entrambe per ottenere `Won · 5 (40.0%)`. Con le etichette di categoria, imposta `showLegend={false}` quando i nomi accanto agli spicchi sono sufficienti.
 
+Il grafico amplia i margini laterali per adattare le etichette, fino al 30% della sua larghezza su ciascun lato. Un'etichetta ancora troppo lunga per lo spazio accanto al suo spicchio termina con dei puntini di sospensione; il relativo tooltip la mostra per intero.
+
 ## Metrica centrale {#center-metric}
 
 `centerValue` e `centerLabel` mostrano un riepilogo al centro del grafico a ciambella, ad esempio il totale. Formatta `centerValue` autonomamente; il grafico lo mostra così com'è.
