@@ -14,6 +14,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { completeApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/complete-application-file-uploads.util';
 import { createApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/create-application-file-uploads.util';
 import { exportApplication } from 'test/integration/metadata/suites/application/utils/export-application.util';
+import { findApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-application-files.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { installMarketplaceApp } from 'test/integration/metadata/suites/application/utils/install-marketplace-app.util';
 import { runApplicationHealthCheck } from 'test/integration/metadata/suites/application/utils/run-application-health-check.util';
@@ -386,6 +387,18 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
                 size: 32,
               },
             ],
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'findApplicationFiles',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          findApplicationFiles({
+            applicationUniversalIdentifier:
+              otherApplication.universalIdentifier,
             token,
             expectToFail: true,
           }),

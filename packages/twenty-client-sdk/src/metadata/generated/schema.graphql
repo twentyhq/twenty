@@ -755,6 +755,12 @@ type ApplicationExportFile {
   path: String!
 }
 
+type ApplicationFile {
+  fileFolder: FileFolder!
+  path: String!
+  sha256: String
+}
+
 type ApplicationFileCompletionError {
   fileId: UUID!
   message: String!
@@ -4761,6 +4767,7 @@ type Query {
     """Limit or page results."""
     paging: CursorPaging! = {first: 10}
   ): FieldConnection!
+  findApplicationFiles(applicationUniversalIdentifier: String!): [ApplicationFile!]!
   findApplicationPendingDeferredOperationCount(universalIdentifier: String!): Int!
   findApplicationRegistrationByClientId(clientId: String!): PublicApplicationRegistration
   findApplicationRegistrationByUniversalIdentifier(universalIdentifier: String!): ApplicationRegistration
