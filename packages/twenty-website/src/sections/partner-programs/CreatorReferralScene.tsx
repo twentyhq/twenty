@@ -1,10 +1,7 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { useEffect, useRef } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
-import { useMenuStyleWriter } from '@/platform/menu-style';
 import {
   HalftoneImageBackdrop,
   type HalftoneImageBackdropProps,
@@ -13,10 +10,8 @@ import {
   DURATION,
   EASING,
   HERO_COMPOSITION,
-  MENU_HEIGHT_PX,
   paletteColorNumber,
   REDUCED_MOTION,
-  semanticColor,
 } from '@/tokens';
 
 import { CREATOR_HERO_BACKDROP } from './creator-hero-backdrop';
@@ -78,35 +73,8 @@ const Picture = styled.div`
 `;
 
 export function CreatorReferralScene() {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const setMenuBackground = useMenuStyleWriter()?.setBackground;
-
-  useEffect(() => {
-    if (!isDefined(setMenuBackground)) {
-      return;
-    }
-    const hero = frameRef.current?.closest('section');
-    const surface = isDefined(hero)
-      ? getComputedStyle(hero).backgroundColor
-      : semanticColor.surface;
-    const update = () => {
-      const opaque = Math.min(Math.max(window.scrollY / MENU_HEIGHT_PX, 0), 1);
-      setMenuBackground(
-        opaque === 1
-          ? null
-          : `color-mix(in srgb, ${surface} ${Math.round(opaque * 100)}%, transparent)`,
-      );
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', update);
-      setMenuBackground(null);
-    };
-  }, [setMenuBackground]);
-
   return (
-    <Backdrop aria-hidden ref={frameRef}>
+    <Backdrop aria-hidden>
       <Scene>
         <Picture>
           <HalftoneImageBackdrop

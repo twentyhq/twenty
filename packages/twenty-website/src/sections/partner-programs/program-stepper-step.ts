@@ -1,1 +1,6 @@
-export type { StepperVisualStep as ProgramStepperStep } from '../home-stepper/StepperWithVisuals';
+import { type MessageDescriptor } from '@lingui/core';
+
+export type ProgramStepperStep = {
+  body: MessageDescriptor;
+  heading: MessageDescriptor;
+};

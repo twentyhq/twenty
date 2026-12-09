@@ -2,6 +2,7 @@ export { CREATOR_STEPPER_STEPS } from './creator-stepper-steps.data';
 export { CreatorApplyButton } from './CreatorApplyButton';
 export { CreatorAudiences } from './CreatorAudiences';
 export { CreatorReferralScene } from './CreatorReferralScene';
+export { CreatorWalkthrough } from './creator-step-visuals/CreatorWalkthrough';
 export { ProgramExplainer } from './ProgramExplainer';
 export { ProgramHero } from './ProgramHero';
 export { INTEGRATOR_STEPPER_STEPS } from './integrator-stepper-steps.data';

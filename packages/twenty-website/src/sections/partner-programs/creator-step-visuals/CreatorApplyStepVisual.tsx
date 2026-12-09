@@ -3,6 +3,7 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
+import { isDefined } from 'twenty-shared/utils';
 import {
   IconForms,
   IconLink,
@@ -130,11 +131,12 @@ const Submit = styled(RowLabel)`
   }
 `;
 
+const CREATOR_CHANNEL = 'theopsletter.example';
+
 const FIELDS = [
   {
     Icon: IconLink,
     label: msg`Main channel (URL)`,
-    value: msg`theopsletter.example`,
   },
   {
     Icon: IconUsers,
@@ -163,7 +165,9 @@ export function CreatorApplyStepVisual({ position }: { position: number }) {
       <FormFields>
         {FIELDS.map(({ Icon, label, value }, index) => {
           const elapsed = position - index * FIELD_STAGGER;
-          const characters = Array.from(i18n._(value));
+          const characters = Array.from(
+            isDefined(value) ? i18n._(value) : CREATOR_CHANNEL,
+          );
           const length = Math.floor(
             clampProgress(elapsed / TYPING_DURATION) * characters.length,
           );
