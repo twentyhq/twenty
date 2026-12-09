@@ -258,8 +258,19 @@ export class AgentChatSharingService {
       return [];
     }
 
-    const authContext = await this.getAuthContextOrThrow(args);
+    return this.findCallerReadableThreadIds({
+      authContext: await this.getAuthContextOrThrow(args),
+      threadIds,
+    });
+  }
 
+  async findCallerReadableThreadIds({
+    authContext,
+    threadIds,
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threadIds: string[];
+  }): Promise<string[]> {
     return this.workspaceOrmManager.executeInWorkspaceContext(
       async () => [
         ...(await this.findThreadIdsGrantedForOperation({
