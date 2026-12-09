@@ -1,4 +1,5 @@
 import { useDashboardChartTimezone } from '@/page-layout/dashboard-filters/hooks/useDashboardChartTimezone';
+import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { type BarChartSeriesWithColor } from '@/page-layout/widgets/graph/graph-widget-bar-chart/types/BarChartSeries';
@@ -23,6 +24,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type UseGraphBarChartWidgetDataProps = {
+  widgetId: string;
   objectMetadataItemId: string;
   configuration: BarChartConfiguration;
 };
@@ -50,12 +52,15 @@ type UseGraphBarChartWidgetDataResult = {
 };
 
 export const useGraphBarChartWidgetData = ({
+  widgetId,
   objectMetadataItemId,
   configuration,
 }: UseGraphBarChartWidgetDataProps): UseGraphBarChartWidgetDataResult => {
   const { objectMetadataItem } = useObjectMetadataItemById({
     objectId: objectMetadataItemId,
   });
+
+  const dashboardChartFilterInput = useDashboardChartFilterInput(widgetId);
 
   const timezone = useDashboardChartTimezone(configuration.timezone);
 
@@ -73,6 +78,7 @@ export const useGraphBarChartWidgetData = ({
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,
+        ...dashboardChartFilterInput,
         configuration: dataConfiguration,
       },
     },
