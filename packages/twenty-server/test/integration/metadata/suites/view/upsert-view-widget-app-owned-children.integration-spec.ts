@@ -3,6 +3,8 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { upsertViewWidget } from 'test/integration/metadata/suites/view/utils/upsert-view-widget.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -175,6 +177,25 @@ describe('upsertViewWidget on a view owned by an installed app', () => {
 
     expect(JSON.stringify(errors)).toContain(
       'Kanban view must have a main group by field',
+    );
+  });
+
+  it('rejects grouping a Person view by Opportunity stage through a workspace override', async () => {
+    const stageFieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: await findObjectMetadataIdByName('opportunity'),
+      fieldName: 'stage',
+    });
+
+    const { errors } = await upsertViewWidget({
+      expectToFail: true,
+      input: {
+        widgetId,
+        view: { mainGroupByFieldMetadataId: stageFieldMetadataId },
+      },
+    });
+
+    expect(JSON.stringify(errors)).toContain(
+      'Group by field must belong to the view object',
     );
   });
 

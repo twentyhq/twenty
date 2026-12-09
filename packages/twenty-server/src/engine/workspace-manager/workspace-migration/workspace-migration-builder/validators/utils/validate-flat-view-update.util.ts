@@ -15,17 +15,6 @@ import { validateFlatViewListPinnedField } from 'src/engine/workspace-manager/wo
 import { validateFlatViewPresetFilter } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-preset-filter.util';
 import { isAllowedFlatViewKanbanMainGroupByField } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/is-allowed-flat-view-kanban-main-group-by-field.util';
 
-type ViewGrouping = Pick<
-  UniversalFlatView,
-  'type' | 'mainGroupByFieldMetadataUniversalIdentifier'
->;
-
-const becomesKanbanWithoutGroup = (before: ViewGrouping, after: ViewGrouping) =>
-  getViewLayoutFromViewType(after.type) === ViewType.KANBAN &&
-  !isDefined(after.mainGroupByFieldMetadataUniversalIdentifier) &&
-  (isDefined(before.mainGroupByFieldMetadataUniversalIdentifier) ||
-    getViewLayoutFromViewType(before.type) !== ViewType.KANBAN);
-
 export const validateFlatViewUpdate = ({
   universalIdentifier,
   flatEntityUpdate,
@@ -85,47 +74,57 @@ export const validateFlatViewUpdate = ({
     });
   }
 
-  const viewBecomesKanban =
-    getViewLayoutFromViewType(updatedFlatView.type) === ViewType.KANBAN &&
-    getViewLayoutFromViewType(existingFlatView.type) !== ViewType.KANBAN;
+  const groupingUpdates = [
+    { before: existingFlatView, after: updatedFlatView },
+  ];
 
-  const updatedMainGroupByFieldMetadataUniversalIdentifier =
-    updatedFlatView.mainGroupByFieldMetadataUniversalIdentifier;
-  const groupByFieldChanged =
-    existingFlatView.mainGroupByFieldMetadataUniversalIdentifier !==
-    updatedMainGroupByFieldMetadataUniversalIdentifier;
-
-  const hasViewOverrides =
-    isDefined(existingFlatView.universalOverrides) ||
-    isDefined(updatedFlatView.universalOverrides);
   if (
-    becomesKanbanWithoutGroup(existingFlatView, updatedFlatView) ||
-    (hasViewOverrides &&
-      becomesKanbanWithoutGroup(
-        resolveEffectiveUniversalFlatEntity({
-          metadataName: 'view',
-          universalFlatEntity: existingFlatView,
-        }),
-        resolveEffectiveUniversalFlatEntity({
-          metadataName: 'view',
-          universalFlatEntity: updatedFlatView,
-        }),
-      ))
+    isDefined(existingFlatView.universalOverrides) ||
+    isDefined(updatedFlatView.universalOverrides)
   ) {
-    validationResult.errors.push({
-      code: ViewExceptionCode.INVALID_VIEW_DATA,
-      message: t`Kanban view must have a main group by field`,
-      userFriendlyMessage: msg`Kanban view must have a main group by field`,
+    groupingUpdates.push({
+      before: resolveEffectiveUniversalFlatEntity({
+        metadataName: 'view',
+        universalFlatEntity: existingFlatView,
+      }),
+      after: resolveEffectiveUniversalFlatEntity({
+        metadataName: 'view',
+        universalFlatEntity: updatedFlatView,
+      }),
     });
-    return validationResult;
   }
 
-  if (
-    isDefined(updatedMainGroupByFieldMetadataUniversalIdentifier) &&
-    (groupByFieldChanged || viewBecomesKanban)
-  ) {
+  for (const { before, after } of groupingUpdates) {
+    const groupByFieldUniversalIdentifier =
+      after.mainGroupByFieldMetadataUniversalIdentifier;
+    const isKanban = getViewLayoutFromViewType(after.type) === ViewType.KANBAN;
+    const becomesKanban =
+      isKanban && getViewLayoutFromViewType(before.type) !== ViewType.KANBAN;
+
+    if (
+      before.mainGroupByFieldMetadataUniversalIdentifier ===
+        groupByFieldUniversalIdentifier &&
+      !becomesKanban
+    ) {
+      continue;
+    }
+
+    if (!isDefined(groupByFieldUniversalIdentifier)) {
+      if (isKanban) {
+        validationResult.errors.push({
+          code: ViewExceptionCode.INVALID_VIEW_DATA,
+          message: t`Kanban view must have a main group by field`,
+          userFriendlyMessage: msg`Kanban view must have a main group by field`,
+        });
+
+        return validationResult;
+      }
+
+      continue;
+    }
+
     const mainGroupByFieldMetadata = findFlatEntityByUniversalIdentifier({
-      universalIdentifier: updatedMainGroupByFieldMetadataUniversalIdentifier,
+      universalIdentifier: groupByFieldUniversalIdentifier,
       flatEntityMaps: flatFieldMetadataMaps,
     });
 
@@ -135,16 +134,30 @@ export const validateFlatViewUpdate = ({
         message: t`Kanban main group by field metadata not found`,
         userFriendlyMessage: msg`Kanban main group by field metadata not found`,
       });
-    } else if (
-      !isAllowedFlatViewKanbanMainGroupByField({
-        mainGroupByFieldMetadata,
-      })
+      break;
+    }
+
+    if (
+      mainGroupByFieldMetadata.objectMetadataUniversalIdentifier !==
+      after.objectMetadataUniversalIdentifier
+    ) {
+      validationResult.errors.push({
+        code: ViewExceptionCode.INVALID_VIEW_DATA,
+        message: t`Group by field must belong to the view object`,
+        userFriendlyMessage: msg`Group by field must belong to the view object`,
+      });
+      break;
+    }
+
+    if (
+      !isAllowedFlatViewKanbanMainGroupByField({ mainGroupByFieldMetadata })
     ) {
       validationResult.errors.push({
         code: ViewExceptionCode.INVALID_VIEW_DATA,
         message: t`Kanban main group by field must be a SELECT or a many-to-one relation field`,
         userFriendlyMessage: msg`Kanban main group by field must be a select or a many-to-one relation field`,
       });
+      break;
     }
   }
 

@@ -30,12 +30,18 @@ import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layou
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
+import { type UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const NAME_PREFIX = 'MCP page layout tools';
 
 type GetPageLayoutWidgetResult = NonNullable<
   Awaited<ReturnType<GetPageLayoutWidgetTool['execute']>>['result']
+>;
+
+type UpdateWidgetViewSettings = Omit<
+  Parameters<UpdatePageLayoutWidgetViewTool['execute']>[0]['input'],
+  'widgetId'
 >;
 
 type ListedRecordPageLayout = {
@@ -335,7 +341,7 @@ describe('MCP page layout tools (integration)', () => {
         viewFilters: [{ operand: ViewFilterOperand.IS, value: currentRecord }],
       });
 
-      const updateView = (settings: Record<string, unknown>) =>
+      const updateView = (settings: UpdateWidgetViewSettings) =>
         runPageLayoutTool({
           toolName: 'update_page_layout_widget_view',
           toolArguments: { widgetId, ...settings },
@@ -380,6 +386,34 @@ describe('MCP page layout tools (integration)', () => {
       }
       await destroyOneView({ expectToFail: false, viewId: pipelineViewId });
     }
+  });
+
+  it('rejects grouping an Opportunities widget by Task status', async () => {
+    const taskStatusFieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: await findObjectMetadataIdByName('task'),
+      fieldName: 'status',
+    });
+
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'update_page_layout_widget_view',
+        toolArguments: {
+          widgetId: relatedRecordsWidgetId,
+          mainGroupByFieldMetadataId: taskStatusFieldMetadataId,
+        },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining(
+        'Group by field must belong to the view object',
+      ),
+    });
+
+    const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
+      toolName: 'get_page_layout_widget',
+      toolArguments: { widgetId: relatedRecordsWidgetId },
+    });
+    expect(view?.mainGroupByFieldMetadataId).toBe(stageFieldMetadataId);
   });
 
   it('restores a related-records view only when it is scoped to the current record', async () => {
