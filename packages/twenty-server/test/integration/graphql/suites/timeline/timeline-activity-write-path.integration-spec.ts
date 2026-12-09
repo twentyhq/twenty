@@ -172,6 +172,7 @@ const CALENDAR_EVENT_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.calendarEvent.universalIdentifier;
 const ATTACHMENT_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.attachment.universalIdentifier;
+const CALL_UNIVERSAL_IDENTIFIER = STANDARD_OBJECTS.call.universalIdentifier;
 
 const COMPANY_ID = '20202020-7171-4000-8000-000000000001';
 const POSITION_COMPANY_ID = '20202020-7171-4000-8000-000000000002';
@@ -193,6 +194,17 @@ const ROUTED_CALENDAR_EVENT_RESCHEDULED_STARTS_AT = '2024-04-09T16:00:00.000Z';
 const ATTACHMENT_ID = '20202020-7171-4000-8000-000000000016';
 const ORM_V2_COMPOSITE_COMPANY_ID = '20202020-7171-4000-8000-000000000017';
 const API_KEY_COMPANY_ID = '20202020-7171-4000-8000-000000000019';
+const ROUTED_CALL_ID = '20202020-7171-4000-8000-000000000020';
+const CALL_PERSON_ID = '20202020-7171-4000-8000-000000000021';
+const CALL_COMPANY_ID = '20202020-7171-4000-8000-000000000022';
+const CALL_OPPORTUNITY_ID = '20202020-7171-4000-8000-000000000023';
+const CALL_TARGET_IDS = {
+  person: '20202020-7171-4000-8000-000000000024',
+  company: '20202020-7171-4000-8000-000000000025',
+  opportunity: '20202020-7171-4000-8000-000000000026',
+};
+const ROUTED_CALL_STARTED_AT = '2024-05-06T10:00:00.000Z';
+const ROUTED_CALL_RESCHEDULED_STARTED_AT = '2024-05-07T11:30:00.000Z';
 const BATCH_COMPANY_IDS = [
   '20202020-7171-4000-8000-000000000008',
   '20202020-7171-4000-8000-000000000009',
@@ -200,6 +212,14 @@ const BATCH_COMPANY_IDS = [
 
 const CREATED_RECORD_IDS: { objectMetadataSingularName: string; id: string }[] =
   [
+    ...Object.values(CALL_TARGET_IDS).map((id) => ({
+      objectMetadataSingularName: 'callTarget',
+      id,
+    })),
+    { objectMetadataSingularName: 'call', id: ROUTED_CALL_ID },
+    { objectMetadataSingularName: 'opportunity', id: CALL_OPPORTUNITY_ID },
+    { objectMetadataSingularName: 'person', id: CALL_PERSON_ID },
+    { objectMetadataSingularName: 'company', id: CALL_COMPANY_ID },
     { objectMetadataSingularName: 'attachment', id: ATTACHMENT_ID },
     {
       objectMetadataSingularName: 'calendarEventParticipant',
@@ -953,6 +973,103 @@ describe('timeline activity write path (integration)', () => {
       expect(new Date(activitiesAfterClearing[0].happensAt).toISOString()).toBe(
         ROUTED_CALENDAR_EVENT_RESCHEDULED_STARTS_AT,
       );
+    });
+  });
+
+  describe('call routing', () => {
+    it('should write a linked entry on every record a call is filed on and move it with the call start', async () => {
+      const callLinkedTimelineActivityTypeId =
+        timelineActivityTypeIdByObjectAndAction.get(
+          buildKey('linked', CALL_UNIVERSAL_IDENTIFIER),
+        );
+
+      expect(callLinkedTimelineActivityTypeId).toBeDefined();
+
+      await createRecord({
+        objectMetadataSingularName: 'person',
+        data: {
+          id: CALL_PERSON_ID,
+          name: { firstName: 'Call', lastName: 'Target' },
+        },
+      });
+      await createRecord({
+        objectMetadataSingularName: 'company',
+        data: { id: CALL_COMPANY_ID, name: 'Call target company' },
+      });
+      await createRecord({
+        objectMetadataSingularName: 'opportunity',
+        data: { id: CALL_OPPORTUNITY_ID, name: 'Call target opportunity' },
+      });
+      await createRecord({
+        objectMetadataSingularName: 'call',
+        data: {
+          id: ROUTED_CALL_ID,
+          title: 'Call with Call Target',
+          direction: 'OUTBOUND',
+          status: 'ANSWERED',
+          startedAt: ROUTED_CALL_STARTED_AT,
+        },
+      });
+      await createRecord({
+        objectMetadataSingularName: 'callTarget',
+        data: {
+          id: CALL_TARGET_IDS.person,
+          callId: ROUTED_CALL_ID,
+          targetPersonId: CALL_PERSON_ID,
+        },
+      });
+      await createRecord({
+        objectMetadataSingularName: 'callTarget',
+        data: {
+          id: CALL_TARGET_IDS.company,
+          callId: ROUTED_CALL_ID,
+          targetCompanyId: CALL_COMPANY_ID,
+        },
+      });
+      await createRecord({
+        objectMetadataSingularName: 'callTarget',
+        data: {
+          id: CALL_TARGET_IDS.opportunity,
+          callId: ROUTED_CALL_ID,
+          targetOpportunityId: CALL_OPPORTUNITY_ID,
+        },
+      });
+
+      for (const targetFilter of [
+        { targetPersonId: { eq: CALL_PERSON_ID } },
+        { targetCompanyId: { eq: CALL_COMPANY_ID } },
+        { targetOpportunityId: { eq: CALL_OPPORTUNITY_ID } },
+      ]) {
+        const callActivities = await findTimelineActivities({
+          ...targetFilter,
+          timelineActivityTypeId: { eq: callLinkedTimelineActivityTypeId },
+        });
+
+        expect(callActivities).toHaveLength(1);
+        expect(callActivities[0]).toMatchObject({
+          linkedRecordId: ROUTED_CALL_ID,
+          linkedRecordCachedName: 'Call with Call Target',
+        });
+        expect(new Date(callActivities[0].happensAt).toISOString()).toBe(
+          ROUTED_CALL_STARTED_AT,
+        );
+      }
+
+      await updateRecord({
+        objectMetadataSingularName: 'call',
+        recordId: ROUTED_CALL_ID,
+        data: { startedAt: ROUTED_CALL_RESCHEDULED_STARTED_AT },
+      });
+
+      const activitiesAfterReschedule = await findTimelineActivities({
+        targetPersonId: { eq: CALL_PERSON_ID },
+        timelineActivityTypeId: { eq: callLinkedTimelineActivityTypeId },
+      });
+
+      expect(activitiesAfterReschedule).toHaveLength(1);
+      expect(
+        new Date(activitiesAfterReschedule[0].happensAt).toISOString(),
+      ).toBe(ROUTED_CALL_RESCHEDULED_STARTED_AT);
     });
   });
 

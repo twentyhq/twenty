@@ -298,6 +298,26 @@ const STANDARD_TIMELINE_ACTIVITY_TYPE_DEFINITION_SOURCES: StandardTimelineActivi
         },
       },
     },
+    {
+      name: 'callLinked',
+      universalIdentifier: '20202020-0d1a-4f0e-8a55-1c0a2f0a2c13',
+      label: msg({
+        message: `had a call`,
+        context: 'timelineActivityType.label',
+      }),
+      icon: 'IconPhone',
+      frontComponentUniversalIdentifier: null,
+      emit: {
+        on: 'linked',
+        objectUniversalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,
+        through: {
+          relationFieldUniversalIdentifier:
+            STANDARD_OBJECTS.call.fields.callTargets.universalIdentifier,
+          happensAtFieldUniversalIdentifier:
+            STANDARD_OBJECTS.call.fields.startedAt.universalIdentifier,
+        },
+      },
+    },
   ];
 
 // Normalized properties keep the committed 2.34 upgrade command stable
