@@ -20,8 +20,7 @@ exports[`MCP static tool input validation (integration) should refuse create_age
 
 exports[`MCP static tool input validation (integration) should refuse delete_role with a role id that is not a UUID 1`] = `
 {
-  "error": "The arguments do not match the input schema of delete_role: ✖ Unrecognized key: "roleId"
-✖ Invalid input: expected string, received undefined
+  "error": "The arguments do not match the input schema of delete_role: ✖ Invalid UUID
   → at id",
   "message": "Invalid arguments for delete_role",
   "success": false,
