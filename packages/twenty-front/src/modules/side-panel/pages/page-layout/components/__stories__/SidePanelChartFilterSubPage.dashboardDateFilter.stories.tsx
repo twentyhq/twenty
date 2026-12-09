@@ -265,6 +265,25 @@ export const ConvertDateRuleToNewDashboardFilter: Story = {
   },
 };
 
+export const DateRangePickerAlignment: Story = {
+  beforeEach: () =>
+    initializeChartDateRule({
+      operand: ViewFilterOperand.IS_BETWEEN,
+      value: '',
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const connectButton = await canvas.findByRole('button', {
+      name: 'Connect dashboard filter',
+    });
+    const endDateLabel = canvas.getByText('End date');
+
+    expect(connectButton.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      endDateLabel.getBoundingClientRect().bottom,
+    );
+  },
+};
+
 const expectNoDashboardFilterRule = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
 

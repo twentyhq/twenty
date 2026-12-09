@@ -13,8 +13,8 @@ import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledRow = styled.div<{ hasLabelAboveControl?: boolean }>`
-  align-items: ({ hasLabelAboveControl }) =>
-    hasLabelAboveControl ? 'flex-end' : 'flex-start';
+  align-items: ${({ hasLabelAboveControl }) =>
+    hasLabelAboveControl ? 'flex-end' : 'flex-start'};
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
 `;
