@@ -5,6 +5,7 @@ import { AppPath } from 'twenty-shared/types';
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
 
 jest.mock('@/context-store/utils/setRouteContextStoreValues', () => ({
@@ -22,9 +23,11 @@ const SPLIT_VIEW_PATH =
 const syncWithPath = ({
   store,
   path,
+  canDisplaySplitView = true,
 }: {
   store: ReturnType<typeof createStore>;
   path: string;
+  canDisplaySplitView?: boolean;
 }) => {
   const location: Location = {
     pathname: '/',
@@ -38,6 +41,7 @@ const syncWithPath = ({
   syncPanePageHistoryWithRouterState({
     store,
     routeObjects,
+    canDisplaySplitView,
     routerState: { location, historyAction: NavigationType.Push },
   });
 };
@@ -82,6 +86,7 @@ describe('syncPanePageHistoryWithRouterState', () => {
           pathname: '/objects/people',
           search: '?viewId=view-1',
         }),
+        routePath: AppPath.RecordIndexPage,
         routeParams: { objectNamePlural: 'people' },
       }),
     );
@@ -92,16 +97,21 @@ describe('syncPanePageHistoryWithRouterState', () => {
           pathname: '/object/person/1',
           search: '?tab=notes',
         }),
+        routePath: AppPath.RecordShowPage,
         routeParams: { objectNameSingular: 'person', objectRecordId: '1' },
       }),
     );
   });
 
-  it('points main back to the first pane once the second pane closes', () => {
+  it('points main to the focused pane until the second pane closes', () => {
     const store = createStore();
 
     syncWithPath({ store, path: SPLIT_VIEW_PATH });
-    store.set(focusedPanePositionState.atom, 'second');
+    setFocusedPanePosition({ store, panePosition: 'second' });
+
+    expect(
+      getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
+    ).toBe(getContextStoreEntryId({ store, contextStoreInstanceId: 'second' }));
 
     syncWithPath({ store, path: '/objects/people' });
 
@@ -117,5 +127,14 @@ describe('syncPanePageHistoryWithRouterState', () => {
     expect(
       getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
     ).toBe(getContextStoreEntryId({ store, contextStoreInstanceId: 'first' }));
+  });
+
+  it('fills no page of a split URL that is redirected', () => {
+    const store = createStore();
+
+    jest.mocked(setRouteContextStoreValues).mockClear();
+    syncWithPath({ store, path: SPLIT_VIEW_PATH, canDisplaySplitView: false });
+
+    expect(setRouteContextStoreValues).not.toHaveBeenCalled();
   });
 });

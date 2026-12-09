@@ -20,6 +20,7 @@ type GraphWidgetPieChartProps = {
   colorMode: GraphColorMode;
   onCategoryClick?: (category: string) => void;
   showDataLabels?: boolean;
+  showCategoryLabels?: boolean;
   showCenterMetric?: boolean;
   dashboardRecordFilters?: PersistedRecordFilter[];
   tooltipDisplayType?: GraphValueFormatOptions['displayType'];
@@ -41,6 +42,7 @@ export const GraphWidgetPieChart = ({
   customFormatter,
   onCategoryClick,
   showDataLabels = false,
+  showCategoryLabels = false,
   showCenterMetric = true,
   dashboardRecordFilters,
 }: GraphWidgetPieChartProps) => {
@@ -81,6 +83,7 @@ export const GraphWidgetPieChart = ({
       centerLabel={showCenterMetric ? centerMetricLabel : undefined}
       showLegend={showLegend}
       showValueLabels={showDataLabels}
+      showCategoryLabels={showCategoryLabels}
       isLegendInteractive={isLegendInteractive}
       formatValue={formatValue}
       onCategoryClick={onCategoryClick}

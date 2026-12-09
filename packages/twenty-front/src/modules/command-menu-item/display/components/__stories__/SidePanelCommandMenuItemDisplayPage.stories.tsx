@@ -248,7 +248,9 @@ const createDecorator = ({
       NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
     );
     jotaiStore.set(
-      commandMenuPinnedInlineLayoutFamilyState.atomFamily('page-header'),
+      commandMenuPinnedInlineLayoutFamilyState.atomFamily(
+        `page-header-${MAIN_CONTEXT_STORE_INSTANCE_ID}`,
+      ),
       {
         containerWidth: pinnedItemsContainerWidth,
         commandMenuItemWidthsByKey: Object.fromEntries(

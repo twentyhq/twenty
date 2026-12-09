@@ -44,6 +44,7 @@ export class CreateViewSortTool extends BaseTool<
         direction: input.direction,
       },
       workspaceId,
+      authContext,
     });
 
     return {
