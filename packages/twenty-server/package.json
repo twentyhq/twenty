@@ -183,7 +183,7 @@
     "type-fest": "4.10.1",
     "typeorm": "patch:typeorm@0.3.31#./patches/typeorm+0.3.31.patch",
     "typescript": "^5.9.3",
-    "unzipper": "^0.12.3",
+    "unzipper": "^0.12.4",
     "uuid": "^11.1.1",
     "web-push": "3.6.7",
     "zod": "^4.6.6"
