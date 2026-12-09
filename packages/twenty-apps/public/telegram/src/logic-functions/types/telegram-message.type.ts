@@ -11,4 +11,6 @@ export type TelegramMessage = {
   caption?: string;
   photo?: TelegramPhotoSize[];
   document?: TelegramDocument;
+  connected_website?: string;
+  write_access_allowed?: object;
 };
