@@ -343,7 +343,9 @@ describe('MCP page layout tools (integration)', () => {
       await updateView({ mainGroupByFieldMetadataId: null }),
     ).toMatchObject({
       success: false,
-      message: expect.stringContaining('Kanban requires a group-by field'),
+      error: expect.stringContaining(
+        'Kanban view must have a main group by field',
+      ),
     });
     expect(
       await updateView({

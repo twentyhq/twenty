@@ -5,11 +5,20 @@ import {
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
+  ViewType,
 } from 'twenty-shared/types';
-import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
+import {
+  getViewLayoutFromViewType,
+  isDefined,
+  isFieldMetadataItemAvailableAsWidgetGroupByField,
+  isRecordTableWidgetViewType,
+} from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import {
+  getWorkspaceAuthContext,
+  workspaceAuthContextStorage,
+} from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -28,6 +37,7 @@ import { type FlatViewFilterGroup } from 'src/engine/metadata-modules/flat-view-
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 import { getDefaultViewFilterOperand } from 'src/engine/metadata-modules/flat-view-filter/utils/get-default-view-filter-operand.util';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
+import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -37,12 +47,15 @@ import { type UpsertViewWidgetViewFieldInput } from 'src/engine/metadata-modules
 import { type UpsertViewWidgetViewFilterGroupInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-filter-group.input';
 import { type UpsertViewWidgetViewFilterInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-filter.input';
 import { type UpsertViewWidgetViewSortInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-sort.input';
+import { type UpsertViewWidgetViewSettingsInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget-view-settings.input';
 import { type UpsertViewWidgetInput } from 'src/engine/metadata-modules/view/dtos/inputs/upsert-view-widget.input';
 import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entity';
 import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
+import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
+import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { sortViewFilterGroupInputsParentsFirst } from 'src/engine/metadata-modules/view/utils/sort-view-filter-group-inputs-parents-first.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -80,6 +93,8 @@ export class ViewWidgetUpsertService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
+    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
+    private readonly recordFieldPermissionsReadService: RecordFieldPermissionsReadService,
     @InjectWorkspaceScopedRepository(ViewEntity)
     private readonly viewRepository: WorkspaceScopedRepository<ViewEntity>,
   ) {}
@@ -190,15 +205,14 @@ export class ViewWidgetUpsertService {
     };
 
     if (isDefined(input.view)) {
-      if (
-        isDefined(input.view.type) &&
-        !isRecordTableWidgetViewType(input.view.type)
-      ) {
-        throw new ViewException(
-          t`Widget views must use a widget view type`,
-          ViewExceptionCode.INVALID_VIEW_DATA,
-        );
-      }
+      await this.validateWidgetViewSettingsOrThrow({
+        settings: input.view,
+        view: resolveEffectiveFlatEntity({
+          metadataName: 'view',
+          flatEntity: flatView,
+        }),
+        flatFieldMetadataMaps,
+      });
     }
 
     if (
@@ -392,6 +406,74 @@ export class ViewWidgetUpsertService {
     }
 
     return view;
+  }
+
+  private async validateWidgetViewSettingsOrThrow({
+    settings,
+    view,
+    flatFieldMetadataMaps,
+  }: {
+    settings: UpsertViewWidgetViewSettingsInput;
+    view: FlatView;
+    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  }): Promise<void> {
+    const {
+      type,
+      mainGroupByFieldMetadataId = view.mainGroupByFieldMetadataId,
+    } = settings;
+    if (isDefined(type) && !isRecordTableWidgetViewType(type)) {
+      throw new ViewException(
+        t`Widget views must use a widget view type`,
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+    if (
+      getViewLayoutFromViewType(type ?? view.type) === ViewType.KANBAN &&
+      !isDefined(mainGroupByFieldMetadataId)
+    ) {
+      throw new ViewException(
+        t`Kanban view must have a main group by field`,
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+    if (
+      !isDefined(mainGroupByFieldMetadataId) ||
+      mainGroupByFieldMetadataId === view.mainGroupByFieldMetadataId
+    ) {
+      return;
+    }
+
+    const field = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: mainGroupByFieldMetadataId,
+      flatEntityMaps: flatFieldMetadataMaps,
+    });
+    const principals =
+      await this.principalPermissionsReadService.resolvePermissionsPrincipalsOrThrow(
+        {
+          authContext: getWorkspaceAuthContext(),
+        },
+      );
+    const unreadableFields =
+      await this.recordFieldPermissionsReadService.findUnreadableFields({
+        principals,
+        objectMetadataId: view.objectMetadataId,
+      });
+    if (
+      !isDefined(field) ||
+      field.objectMetadataId !== view.objectMetadataId ||
+      unreadableFields.has(field.id) ||
+      !isFieldMetadataItemAvailableAsWidgetGroupByField(
+        resolveEffectiveFlatEntity({
+          metadataName: 'fieldMetadata',
+          flatEntity: field,
+        }),
+      )
+    ) {
+      throw new ViewException(
+        t`Choose an active, readable, non-formula SELECT field on the widget view’s object.`,
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
   }
 
   private computeViewFieldOperations({

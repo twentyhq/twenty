@@ -66,7 +66,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
 
   async execute({
     input: { widgetId, ...settings },
-    context: { workspaceId, authContext },
+    context: { workspaceId },
   }: ToolExecuteArgs<typeof updatePageLayoutWidgetViewSchema>) {
     const activeWidget =
       await this.pageLayoutToolService.findActiveWidgetWithPageLayout({
@@ -102,23 +102,11 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
       mainGroupByFieldMetadataId === undefined
         ? layoutAndView.view.mainGroupByFieldMetadataId
         : mainGroupByFieldMetadataId;
-    if (!isDefined(groupByFieldId) && layout === ViewType.KANBAN) {
-      return { success: false, message: 'Kanban requires a group-by field.' };
-    }
     if (!isDefined(groupByFieldId) && isDefined(shouldHideEmptyGroups)) {
       return {
         success: false,
         message: 'Choose a group-by field before changing Hide empty groups.',
       };
-    }
-    if (isDefined(mainGroupByFieldMetadataId)) {
-      await this.pageLayoutToolService.assertWidgetGroupByFieldAvailableOrThrow(
-        {
-          fieldMetadataId: mainGroupByFieldMetadataId,
-          objectMetadataId: layoutAndView.view.objectMetadataId,
-          authContext,
-        },
-      );
     }
 
     const view = await this.viewWidgetUpsertService.upsertViewWidget({
