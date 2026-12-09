@@ -43,11 +43,19 @@ import { deleteSkill } from 'test/integration/metadata/suites/skill/utils/delete
 import { findSkill } from 'test/integration/metadata/suites/skill/utils/find-skill.util';
 import { findSkills } from 'test/integration/metadata/suites/skill/utils/find-skills.util';
 import { updateSkill } from 'test/integration/metadata/suites/skill/utils/update-skill.util';
+import {
+  createMcpServer,
+  deleteMcpServer,
+  syncMcpServerTools,
+  updateMcpServer,
+} from 'test/integration/metadata/suites/utils/mcp-server-test.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
@@ -63,6 +71,7 @@ type GlobalTestContext = {
   otherApplication: ApplicationWithResources;
   userBoundToken: string;
   unboundToken: string;
+  workspaceCustomMcpServerId: string;
 };
 
 type TokenTestContext = {
@@ -72,6 +81,13 @@ type TokenTestContext = {
 type EndpointTestContext = {
   requestOtherApplication: (params: {
     otherApplication: ApplicationWithResources;
+    token: string;
+  }) => Promise<{ errors: BaseGraphQLError[] }>;
+};
+
+type McpServerEndpointTestContext = {
+  requestMcpServer: (params: {
+    mcpServerId: string;
     token: string;
   }) => Promise<{ errors: BaseGraphQLError[] }>;
 };
@@ -583,6 +599,37 @@ const listEndpointTestCases: EachTestingContext<ListEndpointTestContext>[] = [
   },
 ];
 
+const workspaceCustomMcpServerEndpointTestCases: EachTestingContext<McpServerEndpointTestContext>[] =
+  [
+    {
+      title: 'updateMcpServer',
+      context: {
+        requestMcpServer: async ({ mcpServerId, token }) =>
+          (
+            await updateMcpServer({
+              id: mcpServerId,
+              update: { label: 'Renamed MCP server' },
+              token,
+            })
+          ).body,
+      },
+    },
+    {
+      title: 'syncMcpServerTools',
+      context: {
+        requestMcpServer: async ({ mcpServerId, token }) =>
+          (await syncMcpServerTools(mcpServerId, token)).body,
+      },
+    },
+    {
+      title: 'deleteMcpServer',
+      context: {
+        requestMcpServer: async ({ mcpServerId, token }) =>
+          (await deleteMcpServer(mcpServerId, token)).body,
+      },
+    },
+  ];
+
 describe('Application token access to another application should fail', () => {
   let globalTestContext: GlobalTestContext;
   let executeSpy: jest.SpyInstance;
@@ -609,11 +656,25 @@ describe('Application token access to another application should fail', () => {
       }),
     ]);
 
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
+      value: true,
+      expectToFail: false,
+    });
+
+    const createMcpServerResponse = await createMcpServer({
+      name: 'cross_application_docs',
+      label: 'Cross application docs',
+      url: 'https://docs.example.com/mcp',
+    });
+
     globalTestContext = {
       callingApplication,
       otherApplication,
       userBoundToken: userBoundTokenPair.applicationAccessToken.token,
       unboundToken: unboundTokenPair.applicationAccessToken.token,
+      workspaceCustomMcpServerId:
+        createMcpServerResponse.body.data.createMcpServer.id,
     };
   }, 120000);
 
@@ -639,6 +700,7 @@ describe('Application token access to another application should fail', () => {
   });
 
   afterAll(async () => {
+    await deleteMcpServer(globalTestContext.workspaceCustomMcpServerId);
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier:
         globalTestContext.callingApplication.universalIdentifier,
@@ -657,6 +719,20 @@ describe('Application token access to another application should fail', () => {
         async ({ context }) => {
           const { errors } = await context.requestOtherApplication({
             otherApplication: globalTestContext.otherApplication,
+            token: tokenContext.token(globalTestContext),
+          });
+
+          expectOneNotInternalServerErrorSnapshot({ errors });
+        },
+      );
+
+      it.each(
+        eachTestingContextFilter(workspaceCustomMcpServerEndpointTestCases),
+      )(
+        'should refuse $title on an MCP server of the workspace custom application',
+        async ({ context }) => {
+          const { errors } = await context.requestMcpServer({
+            mcpServerId: globalTestContext.workspaceCustomMcpServerId,
             token: tokenContext.token(globalTestContext),
           });
 

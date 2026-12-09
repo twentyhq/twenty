@@ -80,6 +80,18 @@ exports[`Application token access to another application should fail with a user
 }
 `;
 
+exports[`Application token access to another application should fail with a user-bound application token should refuse deleteMcpServer on an MCP server of the workspace custom application 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "An application token can only reach its own application",
+  "name": "ForbiddenError",
+}
+`;
+
 exports[`Application token access to another application should fail with a user-bound application token should refuse deleteOneAgent on another application 1`] = `
 {
   "extensions": {
@@ -254,6 +266,18 @@ exports[`Application token access to another application should fail with a user
 }
 `;
 
+exports[`Application token access to another application should fail with a user-bound application token should refuse syncMcpServerTools on an MCP server of the workspace custom application 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "An application token can only reach its own application",
+  "name": "ForbiddenError",
+}
+`;
+
 exports[`Application token access to another application should fail with a user-bound application token should refuse to run a workflow action of another application 1`] = `
 {
   "extensions": {
@@ -313,6 +337,18 @@ exports[`Application token access to another application should fail with a user
     "userFriendlyMessage": "You do not have permission to perform this action.",
   },
   "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application token access to another application should fail with a user-bound application token should refuse updateMcpServer on an MCP server of the workspace custom application 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "An application token can only reach its own application",
+  "name": "ForbiddenError",
 }
 `;
 
@@ -431,6 +467,18 @@ exports[`Application token access to another application should fail with an app
 `;
 
 exports[`Application token access to another application should fail with an application token without user binding should refuse deactivateSkill on another application 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "An application token can only reach its own application",
+  "name": "ForbiddenError",
+}
+`;
+
+exports[`Application token access to another application should fail with an application token without user binding should refuse deleteMcpServer on an MCP server of the workspace custom application 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",
@@ -616,6 +664,18 @@ exports[`Application token access to another application should fail with an app
 }
 `;
 
+exports[`Application token access to another application should fail with an application token without user binding should refuse syncMcpServerTools on an MCP server of the workspace custom application 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "An application token can only reach its own application",
+  "name": "ForbiddenError",
+}
+`;
+
 exports[`Application token access to another application should fail with an application token without user binding should refuse to run a workflow action of another application 1`] = `
 {
   "extensions": {
@@ -675,6 +735,18 @@ exports[`Application token access to another application should fail with an app
     "userFriendlyMessage": "You do not have permission to perform this action.",
   },
   "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application token access to another application should fail with an application token without user binding should refuse updateMcpServer on an MCP server of the workspace custom application 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "An application token can only reach its own application",
+  "name": "ForbiddenError",
 }
 `;
 
