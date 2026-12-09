@@ -26602,6 +26602,11 @@ msgstr "调整 {label} 列的大小"
 msgid "Resize input"
 msgstr "调整输入大小"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"

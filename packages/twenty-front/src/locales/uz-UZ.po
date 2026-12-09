@@ -26602,6 +26602,11 @@ msgstr "{label} ustunining o‘lchamini o‘zgartirish"
 msgid "Resize input"
 msgstr "Kiritish maydonining o‘lchamini o‘zgartirish"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"

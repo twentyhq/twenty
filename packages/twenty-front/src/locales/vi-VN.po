@@ -26602,6 +26602,11 @@ msgstr "Thay đổi kích thước cột {label}"
 msgid "Resize input"
 msgstr "Thay đổi kích thước đầu vào"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"

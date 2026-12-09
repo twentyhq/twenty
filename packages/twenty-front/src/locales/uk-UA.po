@@ -26602,6 +26602,11 @@ msgstr "Змінити розмір стовпця {label}"
 msgid "Resize input"
 msgstr "Змінити розмір введення"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"

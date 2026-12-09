@@ -26602,6 +26602,11 @@ msgstr "Verander grootte van {label}-kolom"
 msgid "Resize input"
 msgstr "Verander invoergrootte"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"

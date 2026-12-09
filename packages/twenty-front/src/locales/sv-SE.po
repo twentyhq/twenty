@@ -26604,6 +26604,11 @@ msgstr "Ändra storlek på kolumnen {label}"
 msgid "Resize input"
 msgstr "Ändra storlek på inmatning"
 
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr ""
+
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
