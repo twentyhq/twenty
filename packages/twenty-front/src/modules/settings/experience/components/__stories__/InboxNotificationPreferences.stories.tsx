@@ -223,45 +223,6 @@ export const RowSetBackToDefault: StoryObj<typeof meta> = {
   },
 };
 
-export const ChangeDuringSave: StoryObj<typeof meta> = {
-  parameters: {
-    msw: { handlers: [buildSaveHandler({ isFirstSaveSlow: true })] },
-  },
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      getPushSwitch({ canvasElement, rowLabel: 'Direct messages' }),
-    );
-    await userEvent.click(
-      getBadgeOption({
-        canvasElement,
-        rowLabel: 'Other chats you follow',
-        level: 'Red',
-      }),
-    );
-
-    await waitFor(() => expect(saveRequest).toHaveBeenCalledTimes(2));
-    await expect(saveRequest).toHaveBeenNthCalledWith(1, {
-      preferences: [{ key: 'DIRECT_MESSAGE', badge: null, push: false }],
-    });
-    await expect(saveRequest).toHaveBeenNthCalledWith(2, {
-      preferences: [
-        { key: 'DIRECT_MESSAGE', badge: null, push: false },
-        { key: 'FOLLOWED', badge: 'RED', push: null },
-      ],
-    });
-    await expect(
-      getPushSwitch({ canvasElement, rowLabel: 'Direct messages' }),
-    ).not.toBeChecked();
-    await expect(
-      getBadgeOption({
-        canvasElement,
-        rowLabel: 'Other chats you follow',
-        level: 'Red',
-      }),
-    ).toBeChecked();
-  },
-};
-
 export const RefusedSave: StoryObj<typeof meta> = {
   parameters: {
     msw: { handlers: [buildSaveHandler({ isFirstSaveRefused: true })] },

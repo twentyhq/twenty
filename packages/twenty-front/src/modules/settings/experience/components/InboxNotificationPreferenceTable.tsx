@@ -12,7 +12,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { INBOX_BADGE_LEVEL_LABELS } from '@/settings/experience/constants/InboxBadgeLevelLabels';
 import { INBOX_PREFERENCE_KEY_LABELS } from '@/settings/experience/constants/InboxPreferenceKeyLabels';
-import { type InboxPreferenceChange } from '@/settings/experience/types/InboxPreferenceChange';
+import { useSaveInboxMemberPreferences } from '@/settings/experience/hooks/useSaveInboxMemberPreferences';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
@@ -45,15 +45,14 @@ const StyledChangedDot = styled.span`
 type InboxNotificationPreferenceTableProps = {
   preferences: InboxEffectivePreferences;
   changedKeys: InboxPreferenceKey[];
-  onChange: (preferenceChange: InboxPreferenceChange) => void;
 };
 
 export const InboxNotificationPreferenceTable = ({
   preferences,
   changedKeys,
-  onChange,
 }: InboxNotificationPreferenceTableProps) => {
   const { t, i18n } = useLingui();
+  const { saveInboxPreferenceChange } = useSaveInboxMemberPreferences();
   const badgeOptions = BADGE_LEVELS.map((level) => ({
     value: level,
     label: i18n._(INBOX_BADGE_LEVEL_LABELS[level]),
@@ -86,7 +85,7 @@ export const InboxNotificationPreferenceTable = ({
                   options={badgeOptions}
                   value={preferences[key].badge}
                   onValueChange={(badge) =>
-                    onChange({ key, change: { badge } })
+                    void saveInboxPreferenceChange({ key, change: { badge } })
                   }
                 />
               </TableCell>
@@ -95,7 +94,7 @@ export const InboxNotificationPreferenceTable = ({
                   aria-label={t`Push for ${label}`}
                   checked={preferences[key].push}
                   onCheckedChange={(push) =>
-                    onChange({ key, change: { push } })
+                    void saveInboxPreferenceChange({ key, change: { push } })
                   }
                 />
               </TableCell>

@@ -24,8 +24,7 @@ export const InboxNotificationPreferences = () => {
   const inboxEffectivePreferences = useAtomStateValue(
     inboxEffectivePreferencesSelector,
   );
-  const { saveInboxPreferenceChange, resetInboxMemberPreferences } =
-    useSaveInboxMemberPreferences();
+  const { resetInboxMemberPreferences } = useSaveInboxMemberPreferences();
 
   const changedKeys = INBOX_PREFERENCE_KEYS.filter(
     (key) =>
@@ -40,9 +39,6 @@ export const InboxNotificationPreferences = () => {
       <InboxNotificationPreferenceTable
         preferences={inboxEffectivePreferences}
         changedKeys={changedKeys}
-        onChange={(preferenceChange) =>
-          void saveInboxPreferenceChange(preferenceChange)
-        }
       />
       {changedKeys.length > 0 && (
         <StyledTableActions>
