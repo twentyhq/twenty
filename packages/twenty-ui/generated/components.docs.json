@@ -1457,7 +1457,7 @@
         "type": "\"md\" | \"sm\"",
         "required": false,
         "defaultValue": "sm",
-        "description": "Icon size of the swatch: sm (14px) or md (16px)."
+        "description": "Circle size: sm (14px) or md (16px). Both occupy a 16px icon box, so labels after a swatch line up with labels after an icon."
       },
       {
         "name": "style",

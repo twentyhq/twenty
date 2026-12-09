@@ -31,6 +31,7 @@ export const Default: Story = {
     await expect(canvas.getByRole('img', { name: 'Green' })).toHaveStyle({
       width: '14px',
       height: '14px',
+      margin: '1px',
       borderRadius: '50%',
     });
   },
@@ -42,6 +43,7 @@ export const Medium: Story = {
     await expect(canvas.getByRole('img', { name: 'Green' })).toHaveStyle({
       width: '16px',
       height: '16px',
+      margin: '0px',
     });
   },
 };
