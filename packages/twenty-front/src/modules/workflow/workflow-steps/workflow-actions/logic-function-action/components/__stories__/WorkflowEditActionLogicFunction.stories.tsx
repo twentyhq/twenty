@@ -3,6 +3,7 @@ import { WorkflowEditActionLogicFunction } from '@/workflow/workflow-steps/workf
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { useState } from 'react';
+import { type InputSchema } from 'twenty-shared/workflow';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -37,6 +38,46 @@ const DEFAULT_ACTION = {
     },
   },
 } satisfies WorkflowLogicFunctionAction;
+
+const getFindOneLogicFunctionHandler = (outputSchema?: InputSchema) =>
+  graphql.query('FindOneLogicFunction', () =>
+    HttpResponse.json({
+      data: {
+        findOneLogicFunction: {
+          __typename: 'LogicFunction',
+          id: LOGIC_FUNCTION_ID,
+          name: 'send-message',
+          description: null,
+          runtime: 'nodejs22.x',
+          timeoutSeconds: 60,
+          executionMode: 'SYNC',
+          sourceHandlerPath: 'src/index.ts',
+          handlerName: 'main',
+          cronTriggerSettings: null,
+          databaseEventTriggerSettings: null,
+          httpRouteTriggerSettings: null,
+          toolTriggerSettings: null,
+          workflowActionTriggerSettings: {
+            inputSchema: [
+              {
+                type: 'object',
+                properties: {
+                  recipient: { type: 'string', label: 'Recipient' },
+                  message: { type: 'string', label: 'Message' },
+                },
+              },
+            ],
+            outputSchema,
+          },
+          applicationId: null,
+          universalIdentifier: LOGIC_FUNCTION_ID,
+          canRunOnDemand: true,
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      },
+    }),
+  );
 
 type WorkflowEditActionLogicFunctionProps = Parameters<
   typeof WorkflowEditActionLogicFunction
@@ -99,46 +140,7 @@ const meta: Meta<typeof WorkflowEditActionLogicFunction> = {
   ),
   parameters: {
     msw: {
-      handlers: [
-        graphql.query('FindOneLogicFunction', () =>
-          HttpResponse.json({
-            data: {
-              findOneLogicFunction: {
-                __typename: 'LogicFunction',
-                id: LOGIC_FUNCTION_ID,
-                name: 'send-message',
-                description: null,
-                runtime: 'nodejs22.x',
-                timeoutSeconds: 60,
-                executionMode: 'SYNC',
-                sourceHandlerPath: 'src/index.ts',
-                handlerName: 'main',
-                cronTriggerSettings: null,
-                databaseEventTriggerSettings: null,
-                httpRouteTriggerSettings: null,
-                toolTriggerSettings: null,
-                workflowActionTriggerSettings: {
-                  inputSchema: [
-                    {
-                      type: 'object',
-                      properties: {
-                        recipient: { type: 'string', label: 'Recipient' },
-                        message: { type: 'string', label: 'Message' },
-                      },
-                    },
-                  ],
-                },
-                applicationId: null,
-                universalIdentifier: LOGIC_FUNCTION_ID,
-                canRunOnDemand: true,
-                createdAt: '2026-01-01T00:00:00.000Z',
-                updatedAt: '2026-01-01T00:00:00.000Z',
-              },
-            },
-          }),
-        ),
-        ...graphqlMocks.handlers,
-      ],
+      handlers: [getFindOneLogicFunctionHandler(), ...graphqlMocks.handlers],
     },
   },
   args: {
@@ -240,5 +242,51 @@ export const KeepsSettingsChangedElsewhere: Story = {
         }),
       );
     });
+  },
+};
+
+export const HidesExpectedOutputBodyWhenOutputIsDeclared: Story = {
+  args: {
+    actionOptions: {
+      onActionUpdate: fn(),
+    },
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        getFindOneLogicFunctionHandler([
+          { type: 'object', properties: { messageId: { type: 'string' } } },
+        ]),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByRole('textbox', { name: 'Recipient' });
+
+    expect(canvas.queryByText('Expected Output Body')).not.toBeInTheDocument();
+  },
+};
+
+export const ShowsExpectedOutputBodyWhenDeclaredOutputHasNoFields: Story = {
+  args: {
+    actionOptions: {
+      onActionUpdate: fn(),
+    },
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        getFindOneLogicFunctionHandler([{ type: 'string' }]),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Expected Output Body')).toBeVisible();
   },
 };

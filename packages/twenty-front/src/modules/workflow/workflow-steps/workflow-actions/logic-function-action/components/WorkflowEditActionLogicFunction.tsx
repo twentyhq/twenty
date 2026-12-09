@@ -25,8 +25,8 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
 import {
+  getDeclaredOutputSchema,
   getOutputSchemaFromValue,
-  inputSchemaToOutputSchema,
 } from 'twenty-shared/logic-function';
 import { type FunctionInput } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
@@ -102,13 +102,12 @@ export const WorkflowEditActionLogicFunction = ({
 
   const inputSchema = logicFunction?.workflowActionTriggerSettings?.inputSchema;
 
-  const declaredOutputSchema =
-    logicFunction?.workflowActionTriggerSettings?.outputSchema;
-
   // The server ignores expectedOutputSchema when the function declares its output
-  const hasDeclaredOutputSchema =
-    isDefined(declaredOutputSchema) &&
-    Object.keys(inputSchemaToOutputSchema(declaredOutputSchema)).length > 0;
+  const hasDeclaredOutputSchema = isDefined(
+    getDeclaredOutputSchema(
+      logicFunction?.workflowActionTriggerSettings?.outputSchema,
+    ),
+  );
 
   // Edits wait here until the debounced save, so that quick successive edits compose
   const [pendingSettingsEdits, setPendingSettingsEdits] =

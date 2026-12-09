@@ -5,7 +5,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { isString } from '@sniptt/guards';
 import {
   getOutputSchemaFromValue,
-  inputSchemaToOutputSchema,
+  getDeclaredOutputSchema,
 } from 'twenty-shared/logic-function';
 import { isDefined, isValidVariable } from 'twenty-shared/utils';
 import {
@@ -353,20 +353,9 @@ export class WorkflowSchemaWorkspaceService {
       flatEntityMaps: flatLogicFunctionMaps,
     });
 
-    const declaredInputSchema =
-      flatLogicFunction?.workflowActionTriggerSettings?.outputSchema;
-
-    if (!isDefined(declaredInputSchema)) {
-      return undefined;
-    }
-
-    const declaredOutputSchema = inputSchemaToOutputSchema(declaredInputSchema);
-
-    if (Object.keys(declaredOutputSchema).length === 0) {
-      return undefined;
-    }
-
-    return declaredOutputSchema;
+    return getDeclaredOutputSchema(
+      flatLogicFunction?.workflowActionTriggerSettings?.outputSchema,
+    );
   }
 
   private async computeDatabaseEventTriggerOutputSchema({
