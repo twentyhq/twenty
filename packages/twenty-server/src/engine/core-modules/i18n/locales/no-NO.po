@@ -4936,13 +4936,13 @@ msgstr "Standard layout for deltaker i kalenderhendelse"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Layout"
-msgstr ""
+msgstr "Standard samtaleoppsett"
 
 #. js-lingui-id: Yqo/b1
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Call Participant Layout"
-msgstr ""
+msgstr "Standard oppsett for samtaledeltaker"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -17855,6 +17855,11 @@ msgstr "Forbruk kunne ikke leses. Vennligst prøv igjen senere."
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Usage quota exhausted for this period."
 msgstr "Brukskvoten er oppbrukt for denne perioden."
+
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr ""
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts

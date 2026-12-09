@@ -3487,7 +3487,7 @@ msgstr "AI přiřadí vaše sloupce k polím, včetně přejmenovaných."
 #. js-lingui-id: OCOAU3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI on settings forms"
-msgstr ""
+msgstr "AI ve formulářích nastavení"
 
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -7347,7 +7347,7 @@ msgstr "Zavřít postranní panel"
 #. js-lingui-id: DywiB6
 #: src/modules/pane-page/components/SecondPaneCloseButton.tsx
 msgid "Close split view"
-msgstr ""
+msgstr "Zavřít rozdělené zobrazení"
 
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
@@ -23202,7 +23202,7 @@ msgstr "Otevírat záznamy vedle aktuální stránky"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Open records beside their list"
-msgstr ""
+msgstr "Otevírat záznamy vedle jejich seznamu"
 
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
@@ -28868,7 +28868,7 @@ msgstr "Nastavte {applicationName} pro svůj pracovní prostor"
 #. js-lingui-id: 7LqHQ2
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Set up {displayName} for your account"
-msgstr ""
+msgstr "Nastavte {displayName} pro svůj účet"
 
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -29149,7 +29149,7 @@ msgstr "Zobrazit {hiddenOptionalCount} volitelných argumentů"
 #. js-lingui-id: 0gwNwd
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr ""
+msgstr "Zobrazí plovoucí vstup AI ve formulářích nastavení, který vyplní pole, abyste je mohli zkontrolovat a uložit."
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -31139,6 +31139,13 @@ msgstr "Koncový bod API pro vašeho poskytovatele kompatibilního s OpenAI"
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "Aplikace bude nadále fungovat se svým aktuálním přístupem, dokud ji správce neschválí."
+
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts

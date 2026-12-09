@@ -3487,7 +3487,7 @@ msgstr "AI 会将您的列与字段匹配，即使字段已重命名也没问题
 #. js-lingui-id: OCOAU3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI on settings forms"
-msgstr ""
+msgstr "设置表单中的 AI"
 
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -7347,7 +7347,7 @@ msgstr "关闭侧边栏"
 #. js-lingui-id: DywiB6
 #: src/modules/pane-page/components/SecondPaneCloseButton.tsx
 msgid "Close split view"
-msgstr ""
+msgstr "关闭拆分视图"
 
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
@@ -23202,7 +23202,7 @@ msgstr "在当前页面旁边打开记录"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Open records beside their list"
-msgstr ""
+msgstr "在列表旁打开记录"
 
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
@@ -28868,7 +28868,7 @@ msgstr "为你的工作区设置 {applicationName}"
 #. js-lingui-id: 7LqHQ2
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Set up {displayName} for your account"
-msgstr ""
+msgstr "为你的账户设置 {displayName}"
 
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -29149,7 +29149,7 @@ msgstr "显示 {hiddenOptionalCount} 个可选参数"
 #. js-lingui-id: 0gwNwd
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr ""
+msgstr "在设置表单中显示一个浮动 AI 输入框，为您填写字段以供审核和保存。"
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -31139,6 +31139,13 @@ msgstr "您的 OpenAI 兼容提供商的 API 端点"
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "在管理员批准之前，该应用会继续以当前权限运行。"
+
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
 
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts

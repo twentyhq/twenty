@@ -2403,7 +2403,7 @@ msgstr "このレコードにメモを追加する: "
 #. js-lingui-id: Ad+JsP
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
 msgid "Add a person with an email to this company first"
-msgstr "この会社にメールアドレスを持つ人物を先に追加してください。"
+msgstr "この企業にメールアドレスを持つ個人を先に追加"
 
 #. js-lingui-id: +mN79K
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
@@ -2491,7 +2491,7 @@ msgstr "担当者にメールアドレスを先に追加してください。"
 #. js-lingui-id: LVzaHu
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
 msgid "Add an email to this person first"
-msgstr "この人物にメールアドレスを先に追加してください。"
+msgstr "この個人にメールアドレスを先に追加"
 
 #. js-lingui-id: KD0hdw
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -2807,13 +2807,13 @@ msgstr "お支払い方法を追加"
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 msgid "Add people or a channel"
-msgstr "ユーザーまたはチャンネルを追加"
+msgstr "コンタクトまたはチャンネルを追加"
 
 #. js-lingui-id: px+kkc
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or everyone"
-msgstr "ユーザーまたは全員を追加"
+msgstr "コンタクトまたは全員を追加"
 
 #. js-lingui-id: aYtHO6
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
@@ -2923,7 +2923,7 @@ msgstr "タブを追加"
 #. js-lingui-id: O6B1gJ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes."
-msgstr "個人の会社の業界など、関連レコードのフィールドを表示するテーブル列を追加します。インスタンスのアップグレード完了後に有効にしてください。"
+msgstr "関連するレコードのフィールド（例：個人の所属企業の業種など）を表示するためのテーブル列を追加できます。インスタンスのアップグレード完了後に有効になります。"
 
 #. js-lingui-id: 3RqxtX
 #: src/modules/onboarding/components/OnboardingInviteTeamSkipDialog.tsx
@@ -3487,7 +3487,7 @@ msgstr "AI が列をフィールドに対応付けます。名前を変更した
 #. js-lingui-id: OCOAU3
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI on settings forms"
-msgstr ""
+msgstr "設定フォーム上のAI"
 
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -5319,7 +5319,7 @@ msgstr "イベントに参加した人の連絡先を自動で作成します。
 #. js-lingui-id: lgw3U4
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
 msgid "Automatically create contacts for people."
-msgstr "人々のために自動的に連絡先を作成する。"
+msgstr "自動的にコンタクトの連絡先を作成する。"
 
 #. js-lingui-id: RpExX0
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
@@ -6974,7 +6974,7 @@ msgstr "適用されるデフォルト通貨を選択"
 #. js-lingui-id: KoXi44
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "Choose the default modes for people and agents"
-msgstr "ユーザーとエージェントのデフォルトモードを選択"
+msgstr "コンタクトとエージェントのデフォルトモードを選択"
 
 #. js-lingui-id: LHce7q
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -7347,7 +7347,7 @@ msgstr "サイドパネルを閉じる"
 #. js-lingui-id: DywiB6
 #: src/modules/pane-page/components/SecondPaneCloseButton.tsx
 msgid "Close split view"
-msgstr ""
+msgstr "分割ビューを閉じる"
 
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
@@ -7677,7 +7677,7 @@ msgstr "会社"
 #. js-lingui-id: 7i8j3G
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 msgid "Company"
-msgstr "会社"
+msgstr "企業"
 
 #. js-lingui-id: awM9hH
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -9025,7 +9025,7 @@ msgstr "タスクを作成する"
 #. js-lingui-id: Jk5UrD
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Create a task for this company: "
-msgstr "この会社のタスクを作成する: "
+msgstr "この企業のタスクを作成する: "
 
 #. js-lingui-id: T9fLSG
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
@@ -11580,7 +11580,7 @@ msgstr "メールを下書きする"
 #. js-lingui-id: /b72oP
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Draft an email to this company about "
-msgstr "この会社についてのメールを下書きする: "
+msgstr "この企業についてのメールを下書きする: "
 
 #. js-lingui-id: DbAw4C
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
@@ -13373,7 +13373,7 @@ msgstr ""
 "\n"
 "## ✨ 含まれるもの\n"
 "\n"
-"- **人物と企業**: 連絡先と、それらが属する取引先\n"
+"- **コンタクトと企業**: 連絡先と、それらが属する取引先\n"
 "- **商談**: ステージごとの営業パイプライン\n"
 "- **メモとタスク**: 任意のレコードに添付できるアクティビティとフォローアップ\n"
 "- **メールとカレンダーイベント**: 接続済みアカウントから同期され、適切なレコードにリンクされます\n"
@@ -13486,7 +13486,7 @@ msgstr "以下の人物とドメインをメール同期から除外します。
 #: src/modules/settings/workspace/components/SettingsWorkspaceBlocklistSection.tsx
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Exclude the following people and domains from the email and calendar sync of every workspace member"
-msgstr "すべてのワークスペースメンバーのメールとカレンダーの同期から、以下の人物とドメインを除外します"
+msgstr "すべてのワークスペースメンバーのメールとカレンダーの同期から、以下のコンタクトとドメインを除外します"
 
 #. js-lingui-id: g3jaWB
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -13857,7 +13857,7 @@ msgstr "モデルの追加に失敗しました"
 #: src/modules/side-panel/pages/add-to-message-list/hooks/useAddPeopleToMessageList.ts
 #: src/modules/side-panel/pages/add-to-message-list/hooks/useAddPeopleToMessageList.ts
 msgid "Failed to add people to the list. Please try again."
-msgstr "リストにユーザーを追加できませんでした。もう一度お試しください。"
+msgstr "リストにコンタクトを追加できませんでした。もう一度お試しください。"
 
 #. js-lingui-id: gU+vGA
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -18131,7 +18131,7 @@ msgstr "最後のメッセージ"
 #: src/modules/settings/members/components/MemberNameFields.tsx
 #: src/pages/onboarding/CreateProfile.tsx
 msgid "Last name"
-msgstr "姓"
+msgstr "名"
 
 #. js-lingui-id: UXBCwc
 #: src/modules/object-record/record-field/ui/form-types/components/FormFullNameFieldInput.tsx
@@ -20786,7 +20786,7 @@ msgstr "新しいチャット"
 #. js-lingui-id: TsXckK
 #: src/modules/sign-in-background-mock/components/BackgroundMockPage.tsx
 msgid "New Company"
-msgstr "新規会社"
+msgstr "新規企業"
 
 #. js-lingui-id: +HY5kX
 #: src/modules/page-layout/widgets/chat-threads/components/WidgetActionChatThreadCreate.tsx
@@ -21669,7 +21669,7 @@ msgstr "一致する会話はありません"
 #. js-lingui-id: Dfn8RY
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "No matching people or roles"
-msgstr "一致するユーザーまたは役割がありません"
+msgstr "一致するコンタクトまたは役割がありません"
 
 #. js-lingui-id: c/bX1U
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
@@ -22902,7 +22902,7 @@ msgstr "一回限り"
 #. js-lingui-id: ghcoqW
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "One-to-one conversations between people"
-msgstr "人々の間の個別の会話"
+msgstr "コンタクトとの個別の会話"
 
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
@@ -23015,7 +23015,7 @@ msgstr "このレコードの作成者と、このレコードへのフルアク
 #. js-lingui-id: afNmH6
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
 msgid "Only the creator of this record, people with full access to it and admins can change who has access."
-msgstr "このレコードの作成者、このレコードへのフルアクセス権を持つユーザー、および管理者のみが、アクセス権を持つユーザーを変更できます。"
+msgstr "このレコードの作成者、フルアクセス権を持つユーザー、および管理者にのみ、アクセス権の変更が許可されます。"
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -23202,7 +23202,7 @@ msgstr "現在のページの横にレコードを開く"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Open records beside their list"
-msgstr ""
+msgstr "リストの横でレコードを開く"
 
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
@@ -24040,12 +24040,12 @@ msgstr "保留中"
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 msgid "People"
-msgstr "人物"
+msgstr "コンタクト"
 
 #. js-lingui-id: 5ls+QH
 #: src/modules/side-panel/pages/add-to-message-list/hooks/useAddPeopleToMessageList.ts
 msgid "People added to the list."
-msgstr "リストにユーザーを追加しました。"
+msgstr "リストにコンタクトを追加しました。"
 
 #. js-lingui-id: PxBA+g
 #: src/modules/settings/accounts/components/SettingsAccountsMessageAutoCreationCard.tsx
@@ -24060,7 +24060,7 @@ msgstr "送信したメールの相手。"
 #. js-lingui-id: XFoNbi
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "People you add get this record even if their role can't access {objectLabelPlural}. Field permissions still apply."
-msgstr "追加したユーザーには、そのロールで{objectLabelPlural}にアクセスできない場合でも、このレコードが付与されます。フィールドの権限は引き続き適用されます。"
+msgstr "追加したコンタクトには、そのロールで{objectLabelPlural}にアクセスできない場合でも、このレコードが付与されます。フィールドの権限は引き続き適用されます。"
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -24185,7 +24185,7 @@ msgstr "人物を作成しました"
 #. js-lingui-id: 9Ch1Ry
 #: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
 msgid "Person ID"
-msgstr "人物 ID"
+msgstr "個人 ID"
 
 #. js-lingui-id: Lz7jRL
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -26458,12 +26458,12 @@ msgstr "キャンペーンを再スケジュール"
 #. js-lingui-id: Vae65A
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Research this company"
-msgstr "この会社を調査する"
+msgstr "この企業を調査"
 
 #. js-lingui-id: ycHL5x
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Research this company and summarize what they do, how big they are and any recent news."
-msgstr "この会社を調査し、事業内容、規模、最近のニュースを要約してください。"
+msgstr "この企業を調査し、事業内容、規模、最近のニュースを要約してください。"
 
 #. js-lingui-id: G42SNI
 #: src/modules/auth/sign-in-up/components/EmailVerificationSent.tsx
@@ -28161,7 +28161,7 @@ msgstr "国番号を選択"
 #. js-lingui-id: N84DtY
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/constants/FormFieldDefaultTexts.ts
 msgid "Select a Company"
-msgstr "会社を選択"
+msgstr "企業を選択"
 
 #. js-lingui-id: L+nQeT
 #: src/modules/object-record/record-field/ui/form-types/components/FormCountrySelectInput.tsx
@@ -28868,7 +28868,7 @@ msgstr "ワークスペース用に{applicationName}を設定する"
 #. js-lingui-id: 7LqHQ2
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
 msgid "Set up {displayName} for your account"
-msgstr ""
+msgstr "アカウント用に {displayName} を設定"
 
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -29149,7 +29149,7 @@ msgstr "任意の引数を{hiddenOptionalCount}件表示"
 #. js-lingui-id: 0gwNwd
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr ""
+msgstr "設定フォームにフローティングAI入力を表示し、確認して保存するためのフィールドを入力します。"
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -31140,6 +31140,13 @@ msgstr "OpenAI 互換プロバイダー用の API エンドポイント"
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "管理者が承認するまで、アプリは現在のアクセス権限で実行され続けます。"
 
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr ""
+
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The average of a number field over the related records, or over those matching the condition."
@@ -31343,7 +31350,7 @@ msgstr "プロバイダーの API で使用されるモデル識別子"
 #. js-lingui-id: 3o2gOg
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 msgid "The modes people and agents choose between"
-msgstr "ユーザーとエージェントが選択するモード"
+msgstr "コンタクトとエージェントが選択するモード"
 
 #. js-lingui-id: h8mvCd
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
@@ -35470,7 +35477,7 @@ msgstr "このフィールドのラベルについて各言語で表示される
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 msgid "What people see when the condition is false, and where it shows."
-msgstr "条件が false のときにユーザーに表示される内容と、その表示場所。"
+msgstr "条件が false のときにコンタクトに表示される内容と、その表示場所。"
 
 #. js-lingui-id: 51JeJw
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
