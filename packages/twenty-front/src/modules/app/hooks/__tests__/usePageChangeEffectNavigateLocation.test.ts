@@ -14,6 +14,7 @@ import { OnboardingStatus, PageLayoutType } from '~/generated-metadata/graphql';
 import { useIsCurrentLocationOnAWorkspace } from '@/domain-manager/hooks/useIsCurrentLocationOnAWorkspace';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
 import { SPLIT_VIEW_ROUTE_PATHS } from '@/app/routing/split-view/constants/SplitViewRoutePaths';
+import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 import { UNTESTED_APP_PATHS } from '~/testing/constants/UntestedAppPaths';
 import { isMatchingLocation } from '~/utils/isMatchingLocation';
 
@@ -99,6 +100,7 @@ jest.mock('@/app/routing/components/WorkspaceRouteObjectsProvider', () => {
   return {
     useWorkspaceRouteObjects: () => [
       { path: AppPath.RecordIndexPage },
+      { path: AppPath.RecordShowPage },
       {
         path: getAppPath(AppPath.RecordIndexPage, {
           objectNamePlural: 'workflows',
@@ -107,6 +109,11 @@ jest.mock('@/app/routing/components/WorkspaceRouteObjectsProvider', () => {
     ],
   };
 });
+
+jest.mock('@/pane-page/hooks/useCanDisplaySplitView');
+const setupMockCanDisplaySplitView = (canDisplaySplitView: boolean) => {
+  jest.mocked(useCanDisplaySplitView).mockReturnValue(canDisplaySplitView);
+};
 
 type TestAppPath = AppPath | typeof SPLIT_VIEW_ROUTE_PATHS.list;
 
@@ -195,6 +202,7 @@ const testCases: {
   isBillingEnabled?: boolean;
   isMinimalMetadataReady?: boolean;
   isOnboardingCheckoutPending?: boolean;
+  canDisplaySplitView?: boolean;
   shouldOpenGettingStartedResult?: { shouldOpenGettingStarted: boolean; isLoading: boolean };
 }[] = [
   { loc: AppPath.Verify, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.PLAN_REQUIRED, res: AppPath.PlanRequired },
@@ -399,6 +407,7 @@ const testCases: {
   { loc: AppPath.RecordShowPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined },
 
   { loc: SPLIT_VIEW_ROUTE_PATHS.list, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: AppPath.NotFound, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object' },
+  { loc: SPLIT_VIEW_ROUTE_PATHS.list, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.COMPLETED, res: undefined, objectNamePluralFromParams: 'non-existing-object', objectNamePluralFromMetadata: 'existing-object', canDisplaySplitView: false },
 
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: false, onboardingStatus: OnboardingStatus.PLAN_REQUIRED, res: AppPath.PlanRequired },
   { loc: AppPath.WorkflowIndexPage, isLogged: true, isWorkspaceSuspended: true, onboardingStatus: OnboardingStatus.COMPLETED, res: getSettingsPath(SettingsPath.Billing) },
@@ -529,10 +538,12 @@ describe('usePageChangeEffectNavigateLocation', () => {
       isBillingEnabled,
       isMinimalMetadataReady,
       isOnboardingCheckoutPending,
+      canDisplaySplitView,
       shouldOpenGettingStartedResult,
       res,
     }) => {
       setupMockIsMatchingLocation(loc);
+      setupMockCanDisplaySplitView(canDisplaySplitView ?? true);
       setupMockShouldOpenGettingStarted(shouldOpenGettingStartedResult);
       setupMockOnboardingStatus(onboardingStatus);
       setupMockIsWorkspaceActivationStatusEqualsTo(isWorkspaceSuspended);
@@ -568,7 +579,10 @@ describe('usePageChangeEffectNavigateLocation', () => {
               .length) +
           ['nonExistingObjectInParam', 'existingObjectInParam:false'].length +
           ['nonExistingObjectInParam:metadataNotReady'].length +
-          ['splitView:nonExistingObjectInParam'].length +
+          [
+            'splitView:nonExistingObjectInParam',
+            'splitView:nonExistingObjectInParam:noRoom',
+          ].length +
           ['dedicatedObjectsRoute'].length +
           ['caseWithRedirectionToVerifyEmailRedirectPath', 'caseWithout']
             .length +

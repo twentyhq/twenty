@@ -1,4 +1,7 @@
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import {
+  STANDARD_OBJECTS,
+  STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-shared/metadata';
 
 import { collectCallStandardUniversalIdentifiers } from 'src/database/commands/upgrade-version-command/2-72/utils/collect-call-standard-universal-identifiers.util';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
@@ -68,5 +71,16 @@ describe('collectCallStandardUniversalIdentifiers', () => {
     expect(universalIdentifiers.pageLayoutTab).toHaveLength(3);
     expect(universalIdentifiers.pageLayoutWidget.length).toBeGreaterThan(0);
     expect(universalIdentifiers.commandMenuItem).toHaveLength(3);
+  });
+
+  it('leaves the record pages to the command that creates their views', () => {
+    expect(universalIdentifiers.pageLayout).not.toContain(
+      STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage
+        .universalIdentifier,
+    );
+    expect(universalIdentifiers.pageLayout).not.toContain(
+      STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callParticipantRecordPage
+        .universalIdentifier,
+    );
   });
 });
