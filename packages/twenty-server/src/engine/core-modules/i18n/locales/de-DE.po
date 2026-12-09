@@ -10447,6 +10447,7 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "Keine Berechtigung für den Zugriff auf diesen OAuth-Anbieter."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "Nicht gefunden"
@@ -11721,6 +11722,11 @@ msgstr "Prozent leer"
 #: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Prozent nicht leer"
+
+#. js-lingui-id: 0Lbaux
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Permanently delete"
+msgstr ""
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13029,6 +13035,11 @@ msgctxt "fieldMetadata.label"
 msgid "Response Status"
 msgstr "Antwortstatus"
 
+#. js-lingui-id: yKu/3Y
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Restore"
+msgstr ""
+
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13976,11 +13987,6 @@ msgstr "Anteil der zugestellten Empfänger, die auf einen getrackten Link geklic
 msgctxt "fieldMetadata.description"
 msgid "Share of delivered recipients who opened the email, excluding Apple Mail privacy opens"
 msgstr "Anteil der zugestellten Empfänger, die die E-Mail geöffnet haben, ohne Öffnungen durch Apple Mail-Datenschutz"
-
-#. js-lingui-id: FiE0YS
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Share Record"
-msgstr "Datensatz teilen"
 
 #. js-lingui-id: mPgP26
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -17859,7 +17865,7 @@ msgstr "Das Nutzungskontingent für diesen Zeitraum ist ausgeschöpft."
 #. js-lingui-id: GwNPuY
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Use a company domain. Public email providers cannot be verified for sending."
-msgstr ""
+msgstr "Verwenden Sie eine Unternehmensdomain. Öffentliche E-Mail-Anbieter können nicht für den Versand verifiziert werden."
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -17926,11 +17932,11 @@ msgctxt "skill.description"
 msgid "Use when the user asks to research or enrich a company or a person, fill in what the CRM does not know about them, or find out what a company actually does"
 msgstr "Verwenden, wenn der Benutzer ein Unternehmen oder eine Person recherchieren oder anreichern, Informationen ergänzen möchte, die dem CRM darüber fehlen, oder herausfinden möchte, was ein Unternehmen tatsächlich macht"
 
-#. js-lingui-id: WXgRGD
+#. js-lingui-id: zo71Db
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
-msgid "Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone"
-msgstr "Verwenden, wenn der Benutzer fragt, wer was sehen oder ändern kann: beim Erstellen einer Rolle, Bearbeiten von Berechtigungen oder Zuweisen einer Rolle an eine Person"
+msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
+msgstr ""
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
