@@ -16,26 +16,31 @@ import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks
 import { useLingui } from '@lingui/react/macro';
 import { useContext, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { IconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
   IconCalendarEvent,
   IconFilter,
   IconVariablePlus,
 } from 'twenty-ui/icon';
-import { useTheme } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 const CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET = 4;
 
 type ChartDashboardDateFilterPickerProps = {
   dropdownId: string;
   fieldMetadataId: string;
-  selectedFilterId: string;
+  selectedFilterId?: string;
+  isAttachedToInput?: boolean;
+  onConnected?: () => void;
 };
 
 export const ChartDashboardDateFilterPicker = ({
   dropdownId,
   fieldMetadataId,
   selectedFilterId,
+  isAttachedToInput = true,
+  onConnected,
 }: ChartDashboardDateFilterPickerProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -77,6 +82,26 @@ export const ChartDashboardDateFilterPicker = ({
       label.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );
 
+  const handleConnect = ({
+    filterId,
+    label,
+  }: {
+    filterId: string;
+    label: string;
+  }) => {
+    const isConnected = connectChartDashboardDateFilter({
+      dropdownId,
+      filterId,
+      label,
+      fieldMetadataId,
+      selectedFilterId,
+    });
+
+    if (isConnected) {
+      onConnected?.();
+    }
+  };
+
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
       return;
@@ -92,15 +117,28 @@ export const ChartDashboardDateFilterPicker = ({
       type="picker"
       onOpenChange={handleOpenChange}
     >
-      <VariablePickerContainer>
+      {isAttachedToInput ? (
+        <VariablePickerContainer>
+          <Dropdown.Trigger
+            aria-label={t`Connect dashboard filter`}
+            render={<VariablePickerTrigger />}
+            nativeButton={false}
+          >
+            <IconVariablePlus size={theme.icon.size.md} />
+          </Dropdown.Trigger>
+        </VariablePickerContainer>
+      ) : (
         <Dropdown.Trigger
-          aria-label={t`Connect dashboard filter`}
-          render={<VariablePickerTrigger />}
-          nativeButton={false}
-        >
-          <IconVariablePlus size={theme.icon.size.md} />
-        </Dropdown.Trigger>
-      </VariablePickerContainer>
+          render={
+            <IconButton
+              aria-label={t`Connect dashboard filter`}
+              variant="ghost"
+            >
+              <IconVariablePlus color={themeCssVariables.font.color.tertiary} />
+            </IconButton>
+          }
+        />
+      )}
       <DropdownContent
         align="end"
         sideOffset={CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET}
@@ -124,15 +162,7 @@ export const ChartDashboardDateFilterPicker = ({
               <Dropdown.OptionItem
                 key={id}
                 selected={id === selectedFilterId}
-                onSelect={() =>
-                  connectChartDashboardDateFilter({
-                    dropdownId,
-                    filterId: id,
-                    label,
-                    fieldMetadataId,
-                    selectedFilterId,
-                  })
-                }
+                onSelect={() => handleConnect({ filterId: id, label })}
                 startIcon={<IconCalendarEvent />}
               >
                 {label}
@@ -156,8 +186,7 @@ export const ChartDashboardDateFilterPicker = ({
           </Dropdown.Header>
           <ChartDashboardDateFilterCreateForm
             dropdownId={dropdownId}
-            fieldMetadataId={fieldMetadataId}
-            selectedFilterId={selectedFilterId}
+            onCreate={handleConnect}
           />
         </Dropdown.Page>
       </DropdownContent>

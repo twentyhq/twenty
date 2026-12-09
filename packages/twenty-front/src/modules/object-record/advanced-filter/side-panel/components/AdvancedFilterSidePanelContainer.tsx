@@ -4,7 +4,10 @@ import { AdvancedFilterSidePanelRecordFilterColumn } from '@/object-record/advan
 import { AdvancedFilterSidePanelRecordFilterGroupColumn } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterGroupColumn';
 import { AdvancedFilterAddFilterRuleSelect } from '@/object-record/advanced-filter/components/AdvancedFilterAddFilterRuleSelect';
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
-import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
+import {
+  AdvancedFilterContext,
+  type RootFilterOperandAndValueContainerComponent,
+} from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { isRecordFilterGroupChildARecordFilterGroup } from '@/object-record/advanced-filter/utils/isRecordFilterGroupChildARecordFilterGroup';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
@@ -34,6 +37,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
   AdditionalRootFilters?: ComponentType<{ hasRecordFilters: boolean }>;
+  RootFilterOperandAndValueContainer?: RootFilterOperandAndValueContainerComponent;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
 };
@@ -44,6 +48,7 @@ export const AdvancedFilterSidePanelContainer = ({
   objectMetadataItem,
   VariablePicker,
   AdditionalRootFilters,
+  RootFilterOperandAndValueContainer,
   isWorkflowFindRecords,
   shouldHideRelationFields,
 }: AdvancedFilterSidePanelContainerProps) => {
@@ -63,6 +68,7 @@ export const AdvancedFilterSidePanelContainer = ({
         isWorkflowFindRecords,
         readonly,
         VariablePicker,
+        RootFilterOperandAndValueContainer,
         objectMetadataItem,
         shouldHideRelationFields,
       }}

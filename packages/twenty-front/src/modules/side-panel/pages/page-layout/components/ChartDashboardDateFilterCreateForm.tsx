@@ -1,5 +1,4 @@
 import { ChartDashboardDateFilterCreateFormFocusEffect } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateFormFocusEffect';
-import { useConnectChartDashboardDateFilter } from '@/side-panel/pages/page-layout/hooks/useConnectChartDashboardDateFilter';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { chartDashboardDateFilterNewNameComponentFamilyState } from '@/side-panel/pages/page-layout/states/chartDashboardDateFilterNewNameComponentFamilyState';
 import { useAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyState';
@@ -20,14 +19,12 @@ const StyledForm = styled.form`
 
 type ChartDashboardDateFilterCreateFormProps = {
   dropdownId: string;
-  fieldMetadataId: string;
-  selectedFilterId: string;
+  onCreate: (filter: { filterId: string; label: string }) => void;
 };
 
 export const ChartDashboardDateFilterCreateForm = ({
   dropdownId,
-  fieldMetadataId,
-  selectedFilterId,
+  onCreate,
 }: ChartDashboardDateFilterCreateFormProps) => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
@@ -37,8 +34,6 @@ export const ChartDashboardDateFilterCreateForm = ({
       dropdownId,
       pageLayoutId,
     );
-  const { connectChartDashboardDateFilter } =
-    useConnectChartDashboardDateFilter();
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const label = chartDashboardDateFilterNewName.trim();
@@ -50,13 +45,7 @@ export const ChartDashboardDateFilterCreateForm = ({
       return;
     }
 
-    connectChartDashboardDateFilter({
-      dropdownId,
-      filterId: v4(),
-      label,
-      fieldMetadataId,
-      selectedFilterId,
-    });
+    onCreate({ filterId: v4(), label });
   };
 
   return (
