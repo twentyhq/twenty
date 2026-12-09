@@ -212,14 +212,17 @@ export class ViewToolIdentifierService {
     settings: ViewSettingsInput;
     existingView?: ViewDTO;
   }): Promise<ViewSettingsFieldMetadataIds> {
-    const resolveIfDefined = (
-      fieldName: string | undefined,
+    const resolveIfDefined = ({
+      fieldName,
+      resolve,
+    }: {
+      fieldName: string | undefined;
       resolve: (args: {
         workspaceId: string;
         objectMetadataId: string;
         fieldName: string;
-      }) => Promise<string>,
-    ): Promise<string | undefined> =>
+      }) => Promise<string>;
+    }): Promise<string | undefined> =>
       isDefined(fieldName)
         ? resolve({ workspaceId, objectMetadataId, fieldName })
         : Promise.resolve(undefined);
@@ -230,18 +233,22 @@ export class ViewToolIdentifierService {
       calendarFieldMetadataId,
       calendarEndFieldMetadataId,
     ] = await Promise.all([
-      resolveIfDefined(settings.mainGroupByFieldName, (args) =>
-        this.resolveGroupByFieldMetadataIdOrThrow(args),
-      ),
-      resolveIfDefined(settings.kanbanAggregateOperationFieldName, (args) =>
-        this.resolveFieldMetadataIdOrThrow(args),
-      ),
-      resolveIfDefined(settings.calendarFieldName, (args) =>
-        this.resolveCalendarFieldMetadataIdOrThrow(args),
-      ),
-      resolveIfDefined(settings.calendarEndFieldName, (args) =>
-        this.resolveCalendarFieldMetadataIdOrThrow(args),
-      ),
+      resolveIfDefined({
+        fieldName: settings.mainGroupByFieldName,
+        resolve: (args) => this.resolveGroupByFieldMetadataIdOrThrow(args),
+      }),
+      resolveIfDefined({
+        fieldName: settings.kanbanAggregateOperationFieldName,
+        resolve: (args) => this.resolveFieldMetadataIdOrThrow(args),
+      }),
+      resolveIfDefined({
+        fieldName: settings.calendarFieldName,
+        resolve: (args) => this.resolveCalendarFieldMetadataIdOrThrow(args),
+      }),
+      resolveIfDefined({
+        fieldName: settings.calendarEndFieldName,
+        resolve: (args) => this.resolveCalendarFieldMetadataIdOrThrow(args),
+      }),
     ]);
 
     // Only a call that sets the type is checked, so a saved view never blocks unrelated edits
