@@ -256,6 +256,15 @@ export const FormDateTimeFieldInput = ({
             timeZone ?? userTimezone,
           );
 
+  const inputRightElement =
+    rightElement ??
+    (isDefined(VariablePicker) ? (
+      <VariablePicker
+        instanceId={instanceId}
+        onVariableSelect={handleVariableTagInsert}
+      />
+    ) : undefined);
+
   return (
     <FormFieldInputContainer>
       {label ? <Field.Label>{label}</Field.Label> : null}
@@ -266,10 +275,7 @@ export const FormDateTimeFieldInput = ({
             ref={refs.setReference}
             formFieldInputInstanceId={instanceId}
             enableGlobalEscapeHotkeysConflictingWithKeyboard={false}
-            hasRightElement={
-              !readonly &&
-              (isDefined(rightElement) || isDefined(VariablePicker))
-            }
+            hasRightElement={!readonly && isDefined(inputRightElement)}
             variant={variant}
           >
             {draftValue.type === 'static' ? (
@@ -324,14 +330,7 @@ export const FormDateTimeFieldInput = ({
             </div>
           </FloatingPortal>
         ) : null}
-        {!readonly &&
-          (rightElement ??
-            (VariablePicker && (
-              <VariablePicker
-                instanceId={instanceId}
-                onVariableSelect={handleVariableTagInsert}
-              />
-            )))}
+        {!readonly && inputRightElement}
       </FormFieldInputRowContainer>
     </FormFieldInputContainer>
   );

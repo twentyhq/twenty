@@ -13,7 +13,6 @@ import { type RecordFilterGroup } from '@/object-record/record-filter-group/type
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
-import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -35,13 +34,9 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
   recordFilter,
   recordFilterIndex,
 }: AdvancedFilterSidePanelRecordFilterColumnProps) => {
-  const { readonly, RootFilterOperandAndValueContainer } = useContext(
+  const { readonly, FilterOperandAndValueContainer } = useContext(
     AdvancedFilterContext,
   );
-  const isEditableRootAndFilter =
-    !readonly &&
-    !isDefined(recordFilterGroup.parentRecordFilterGroupId) &&
-    recordFilterGroup.logicalOperator === RecordFilterGroupLogicalOperator.AND;
   const operandSelect = (
     <AdvancedFilterSidePanelRecordFilterOperandSelect
       recordFilterId={recordFilter.id}
@@ -50,25 +45,25 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
   const valueInput = (
     <AdvancedFilterSidePanelValueFormInput recordFilterId={recordFilter.id} />
   );
-  let operandAndValue = (
-    <>
-      {operandSelect}
-      {valueInput}
-    </>
-  );
+  const renderOperandAndValue = () => {
+    if (!isDefined(FilterOperandAndValueContainer)) {
+      return (
+        <>
+          {operandSelect}
+          {valueInput}
+        </>
+      );
+    }
 
-  if (
-    isEditableRootAndFilter &&
-    isDefined(RootFilterOperandAndValueContainer)
-  ) {
-    operandAndValue = (
-      <RootFilterOperandAndValueContainer
+    return (
+      <FilterOperandAndValueContainer
         recordFilter={recordFilter}
+        recordFilterGroup={recordFilterGroup}
         operandSelect={operandSelect}
         valueInput={valueInput}
       />
     );
-  }
+  };
 
   return (
     <ObjectFilterDropdownComponentInstanceContext.Provider
@@ -99,7 +94,7 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
             recordFilterId={recordFilter.id}
           />
         )}
-        {operandAndValue}
+        {renderOperandAndValue()}
       </AdvancedFilterSidePanelColumn>
     </ObjectFilterDropdownComponentInstanceContext.Provider>
   );

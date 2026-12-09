@@ -1,14 +1,16 @@
 import { AdvancedFilterSidePanelValueFormInput } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelValueFormInput';
 import {
   AdvancedFilterContext,
-  type RootFilterOperandAndValueContainerComponent,
+  type FilterOperandAndValueContainerComponent,
 } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { configurableViewFilterOperands } from '@/object-record/object-filter-dropdown/utils/configurableViewFilterOperands';
-import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRemoveRecordFilter';
 import { ChartDashboardDateFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
-import { RecordFilterOperand } from 'twenty-shared/types';
+import {
+  RecordFilterGroupLogicalOperator,
+  RecordFilterOperand,
+} from 'twenty-shared/types';
 import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -30,15 +32,20 @@ const SINGLE_VALUE_DATE_OPERANDS = [
   RecordFilterOperand.IS_AFTER,
 ];
 
-export const ChartDashboardDateFilterOperandAndValueContainer: RootFilterOperandAndValueContainerComponent =
-  ({ recordFilter, operandSelect, valueInput }) => {
-    const { objectMetadataItem } = useContext(AdvancedFilterContext);
-    const { removeRecordFilter } = useRemoveRecordFilter();
+export const ChartDashboardDateFilterOperandAndValueContainer: FilterOperandAndValueContainerComponent =
+  ({ recordFilter, recordFilterGroup, operandSelect, valueInput }) => {
+    const { objectMetadataItem, readonly } = useContext(AdvancedFilterContext);
+    const isInRootAndGroup =
+      !isDefined(recordFilterGroup.parentRecordFilterGroupId) &&
+      recordFilterGroup.logicalOperator ===
+        RecordFilterGroupLogicalOperator.AND;
     const field = objectMetadataItem.fields.find(
       ({ id }) => id === recordFilter.fieldMetadataId,
     );
 
     if (
+      readonly ||
+      !isInRootAndGroup ||
       !isDefined(field) ||
       !field.isActive ||
       !isFieldMetadataDateKind(field.type) ||
@@ -61,9 +68,7 @@ export const ChartDashboardDateFilterOperandAndValueContainer: RootFilterOperand
         dropdownId={`chart-dashboard-date-filter-${recordFilter.id}`}
         fieldMetadataId={field.id}
         isAttachedToInput={hasSingleDateInput}
-        onConnected={() =>
-          removeRecordFilter({ recordFilterId: recordFilter.id })
-        }
+        recordFilterId={recordFilter.id}
       />
     );
 

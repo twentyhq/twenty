@@ -65,7 +65,7 @@ type ChartDashboardDateFilterPickerProps = {
   fieldMetadataId: string;
   selectedFilterId?: string;
   isAttachedToInput?: boolean;
-  onConnected?: () => void;
+  recordFilterId?: string;
 };
 
 export const ChartDashboardDateFilterPicker = ({
@@ -73,7 +73,7 @@ export const ChartDashboardDateFilterPicker = ({
   fieldMetadataId,
   selectedFilterId,
   isAttachedToInput = true,
-  onConnected,
+  recordFilterId,
 }: ChartDashboardDateFilterPickerProps) => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
@@ -113,26 +113,6 @@ export const ChartDashboardDateFilterPicker = ({
         )) &&
       label.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );
-
-  const handleConnect = ({
-    filterId,
-    label,
-  }: {
-    filterId: string;
-    label: string;
-  }) => {
-    const isConnected = connectChartDashboardDateFilter({
-      dropdownId,
-      filterId,
-      label,
-      fieldMetadataId,
-      selectedFilterId,
-    });
-
-    if (isConnected) {
-      onConnected?.();
-    }
-  };
 
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
@@ -175,7 +155,16 @@ export const ChartDashboardDateFilterPicker = ({
               <Dropdown.OptionItem
                 key={id}
                 selected={id === selectedFilterId}
-                onSelect={() => handleConnect({ filterId: id, label })}
+                onSelect={() =>
+                  connectChartDashboardDateFilter({
+                    dropdownId,
+                    filterId: id,
+                    label,
+                    fieldMetadataId,
+                    selectedFilterId,
+                    recordFilterId,
+                  })
+                }
                 startIcon={<IconCalendarEvent />}
               >
                 {label}
@@ -199,7 +188,9 @@ export const ChartDashboardDateFilterPicker = ({
           </Dropdown.Header>
           <ChartDashboardDateFilterCreateForm
             dropdownId={dropdownId}
-            onCreate={handleConnect}
+            fieldMetadataId={fieldMetadataId}
+            selectedFilterId={selectedFilterId}
+            recordFilterId={recordFilterId}
           />
         </Dropdown.Page>
       </DropdownContent>

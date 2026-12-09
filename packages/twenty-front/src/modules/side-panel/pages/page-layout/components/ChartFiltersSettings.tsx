@@ -130,7 +130,7 @@ export const ChartFiltersSettings = ({
               onUpdate={handleFiltersUpdate}
               objectMetadataItem={objectMetadataItem}
               isWorkflowFindRecords={false}
-              RootFilterOperandAndValueContainer={
+              FilterOperandAndValueContainer={
                 canConnectDashboardDateFilter
                   ? ChartDashboardDateFilterOperandAndValueContainer
                   : undefined

@@ -6,7 +6,7 @@ import { AdvancedFilterAddFilterRuleSelect } from '@/object-record/advanced-filt
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
 import {
   AdvancedFilterContext,
-  type RootFilterOperandAndValueContainerComponent,
+  type FilterOperandAndValueContainerComponent,
 } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { isRecordFilterGroupChildARecordFilterGroup } from '@/object-record/advanced-filter/utils/isRecordFilterGroupChildARecordFilterGroup';
@@ -37,7 +37,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
   AdditionalRootFilters?: ComponentType<{ hasRecordFilters: boolean }>;
-  RootFilterOperandAndValueContainer?: RootFilterOperandAndValueContainerComponent;
+  FilterOperandAndValueContainer?: FilterOperandAndValueContainerComponent;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
 };
@@ -48,7 +48,7 @@ export const AdvancedFilterSidePanelContainer = ({
   objectMetadataItem,
   VariablePicker,
   AdditionalRootFilters,
-  RootFilterOperandAndValueContainer,
+  FilterOperandAndValueContainer,
   isWorkflowFindRecords,
   shouldHideRelationFields,
 }: AdvancedFilterSidePanelContainerProps) => {
@@ -68,7 +68,7 @@ export const AdvancedFilterSidePanelContainer = ({
         isWorkflowFindRecords,
         readonly,
         VariablePicker,
-        RootFilterOperandAndValueContainer,
+        FilterOperandAndValueContainer,
         objectMetadataItem,
         shouldHideRelationFields,
       }}

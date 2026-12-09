@@ -1,10 +1,22 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { createContext, type ComponentType, type ReactNode } from 'react';
 
-export type RootFilterOperandAndValueContainerComponent = ComponentType<{
-  recordFilter: RecordFilter;
+export type FilterOperandAndValueContainerComponent = ComponentType<{
+  recordFilter: Pick<
+    RecordFilter,
+    | 'id'
+    | 'fieldMetadataId'
+    | 'operand'
+    | 'relationTargetFieldMetadataId'
+    | 'subFieldName'
+  >;
+  recordFilterGroup: Pick<
+    RecordFilterGroup,
+    'parentRecordFilterGroupId' | 'logicalOperator'
+  >;
   operandSelect: ReactNode;
   valueInput: ReactNode;
 }>;
@@ -14,7 +26,7 @@ type AdvancedFilterContextType = {
   isWorkflowFindRecords?: boolean;
   readonly?: boolean;
   VariablePicker?: VariablePickerComponent;
-  RootFilterOperandAndValueContainer?: RootFilterOperandAndValueContainerComponent;
+  FilterOperandAndValueContainer?: FilterOperandAndValueContainerComponent;
   objectMetadataItem: EnrichedObjectMetadataItem;
   shouldHideRelationFields?: boolean;
 };

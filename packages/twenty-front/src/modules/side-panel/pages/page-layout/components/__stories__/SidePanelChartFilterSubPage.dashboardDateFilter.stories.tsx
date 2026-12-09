@@ -3,6 +3,7 @@ import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDr
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
+import { initializeChartDateRule } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartDateRule';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
@@ -170,57 +171,6 @@ export const SwitchToAnotherDashboardFilter: Story = {
   },
 };
 
-const initializeChartDateRule = ({
-  operand,
-  value,
-}: {
-  operand: ViewFilterOperand;
-  value: string;
-}) => {
-  const closeDateField = getMockFieldMetadataItemOrThrow({
-    objectMetadataItem: getMockObjectMetadataItemOrThrow('opportunity'),
-    fieldName: 'closeDate',
-  });
-  const draft = jotaiStore.get(draftState);
-
-  jotaiStore.set(draftState, {
-    ...draft,
-    filters: draft.filters?.map((filter) => ({
-      ...filter,
-      bindings: filter.bindings.map((binding) => ({
-        ...binding,
-        pageLayoutWidgetId: 'other-chart',
-      })),
-    })),
-    tabs: draft.tabs.map((tab) => ({
-      ...tab,
-      widgets: tab.widgets.map((widget) => ({
-        ...widget,
-        configuration: {
-          ...widget.configuration,
-          filter: {
-            recordFilters: [
-              {
-                id: 'close-date-rule',
-                fieldMetadataId: closeDateField.id,
-                operand,
-                value,
-                recordFilterGroupId: 'root-group',
-              },
-            ],
-            recordFilterGroups: [
-              {
-                id: 'root-group',
-                logicalOperator: RecordFilterGroupLogicalOperator.AND,
-              },
-            ],
-          },
-        },
-      })),
-    })),
-  });
-};
-
 export const ConvertDateRuleToExistingDashboardFilter: Story = {
   beforeEach: () =>
     initializeChartDateRule({
@@ -262,6 +212,23 @@ export const ConvertDateRuleToNewDashboardFilter: Story = {
 
     await canvas.findByRole('button', { name: 'Disconnect Close date' });
     expect(canvas.queryByText('Is in past')).toBeNull();
+  },
+};
+
+export const DateRuleInOrGroupCannotBeConverted: Story = {
+  beforeEach: () =>
+    initializeChartDateRule({
+      operand: ViewFilterOperand.IS_BEFORE,
+      value: '2026-12-04',
+      logicalOperator: RecordFilterGroupLogicalOperator.OR,
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Is before');
+    expect(
+      canvas.queryByRole('button', { name: 'Connect dashboard filter' }),
+    ).not.toBeInTheDocument();
   },
 };
 
