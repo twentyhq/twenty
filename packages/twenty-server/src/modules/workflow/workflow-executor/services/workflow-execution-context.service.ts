@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { FieldActorSource } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -15,6 +16,7 @@ import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/co
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
+import { type FlatRoleTargetByApplicationIdMaps } from 'src/engine/metadata-modules/role-target/types/flat-role-target-by-application-id-maps.type';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkflowRunWorkspaceEntity } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
@@ -49,7 +51,16 @@ export class WorkflowExecutionContextService {
       this.findWorkspaceOrThrow(runInfo.workspaceId),
     ]);
 
-    return this.buildExecutionContext(workflowRun, workspace);
+    const runWorkflowCaches = await this.getRunWorkflowCachesOrThrow({
+      workflowRun,
+      workspaceId: workspace.id,
+    });
+
+    return this.buildExecutionContext({
+      workflowRun,
+      workspace,
+      ...runWorkflowCaches,
+    });
   }
 
   // workspace workflow forms still read picked records unrestricted, relations included
@@ -60,16 +71,23 @@ export class WorkflowExecutionContextService {
     workflowRun: WorkflowRunWorkspaceEntity;
     workspaceId: string;
   }): Promise<WorkflowExecutionContext | null> {
-    const [workspace, { workflow }] = await Promise.all([
+    const [workspace, runWorkflowCaches] = await Promise.all([
       this.findWorkspaceOrThrow(workspaceId),
       this.getRunWorkflowCachesOrThrow({ workflowRun, workspaceId }),
     ]);
 
-    if (workflow.applicationId === workspace.workspaceCustomApplicationId) {
+    if (
+      runWorkflowCaches.workflow.applicationId ===
+      workspace.workspaceCustomApplicationId
+    ) {
       return null;
     }
 
-    return this.buildExecutionContext(workflowRun, workspace);
+    return this.buildExecutionContext({
+      workflowRun,
+      workspace,
+      ...runWorkflowCaches,
+    });
   }
 
   assertRunApplicationCanTriggerStepTargetOrThrow({
@@ -102,16 +120,19 @@ export class WorkflowExecutionContextService {
     );
   }
 
-  private async buildExecutionContext(
-    workflowRun: WorkflowRunWorkspaceEntity,
-    workspace: FlatWorkspace,
-  ): Promise<WorkflowExecutionContext> {
-    const { workflow, flatApplicationMaps, flatRoleTargetByApplicationIdMaps } =
-      await this.getRunWorkflowCachesOrThrow({
-        workflowRun,
-        workspaceId: workspace.id,
-      });
-
+  private async buildExecutionContext({
+    workflowRun,
+    workspace,
+    workflow,
+    flatApplicationMaps,
+    flatRoleTargetByApplicationIdMaps,
+  }: {
+    workflowRun: WorkflowRunWorkspaceEntity;
+    workspace: FlatWorkspace;
+    workflow: FlatWorkflow;
+    flatApplicationMaps: FlatApplicationCacheMaps;
+    flatRoleTargetByApplicationIdMaps: FlatRoleTargetByApplicationIdMaps;
+  }): Promise<WorkflowExecutionContext> {
     const application = resolveWorkflowRunApplicationOrThrow({
       applicationId: workflow.applicationId,
       applicationsById: flatApplicationMaps.byId,
