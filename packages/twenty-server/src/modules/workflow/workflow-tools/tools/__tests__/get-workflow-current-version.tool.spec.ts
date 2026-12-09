@@ -43,13 +43,13 @@ const buildDeps = ({
 });
 
 const buildTool = (deps: ReturnType<typeof buildDeps>) =>
-  buildWorkflowToolExecutor(
-    new GetWorkflowCurrentVersionTool(
+  buildWorkflowToolExecutor({
+    tool: new GetWorkflowCurrentVersionTool(
       deps.coreWorkflowListService as never,
       deps.coreWorkflowVersionListService as never,
     ),
-    buildContext(),
-  );
+    context: buildContext(),
+  });
 
 describe('get_workflow_current_version tool', () => {
   it('should read the definition from core using the core workflow id', async () => {

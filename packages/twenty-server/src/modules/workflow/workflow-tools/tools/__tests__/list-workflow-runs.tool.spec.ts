@@ -29,10 +29,10 @@ describe('list_workflow_runs tool', () => {
     const deps = buildDeps([]);
     const context = buildContext();
 
-    const tool = buildWorkflowToolExecutor(
-      new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     await tool.execute({});
 
@@ -71,10 +71,10 @@ describe('list_workflow_runs tool', () => {
     const deps = buildDeps(workflowRuns);
     const context = buildContext();
 
-    const tool = buildWorkflowToolExecutor(
-      new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     const result = await tool.execute({});
 
@@ -105,10 +105,10 @@ describe('list_workflow_runs tool', () => {
     };
     const context = buildContext();
 
-    const tool = buildWorkflowToolExecutor(
-      new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     await tool.execute({
       coreWorkflowId: 'core-wf-1',

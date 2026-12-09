@@ -21,12 +21,12 @@ const buildTool = () => {
     updateStep: jest.fn().mockResolvedValue(mockStep),
   };
 
-  const tool = buildWorkflowToolExecutor(
-    new UpdateWorkflowVersionStepTool(
+  const tool = buildWorkflowToolExecutor({
+    tool: new UpdateWorkflowVersionStepTool(
       coreWorkflowVersionMutationService as never,
     ),
-    { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT },
-  );
+    context: { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT },
+  });
 
   return { tool, coreWorkflowVersionMutationService };
 };

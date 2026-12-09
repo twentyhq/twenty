@@ -16,13 +16,13 @@ const buildTool = () => {
     deleteWorkflows: jest.fn().mockResolvedValue([]),
   };
 
-  const tool = buildWorkflowToolExecutor(
-    new DeleteWorkflowTool(
+  const tool = buildWorkflowToolExecutor({
+    tool: new DeleteWorkflowTool(
       coreWorkflowListService as never,
       coreWorkflowMutationService as never,
     ),
-    { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT },
-  );
+    context: { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT },
+  });
 
   return { tool, coreWorkflowListService, coreWorkflowMutationService };
 };

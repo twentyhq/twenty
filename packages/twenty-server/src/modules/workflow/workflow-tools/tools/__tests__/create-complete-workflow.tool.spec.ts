@@ -91,18 +91,18 @@ const buildTool = () => {
   const workflowAiAgentStepAgentService = {
     findAgentRunnableByNewStepOrThrow: jest.fn(),
   };
-  const tool = buildWorkflowToolExecutor(
-    new CreateCompleteWorkflowTool(
+  const tool = buildWorkflowToolExecutor({
+    tool: new CreateCompleteWorkflowTool(
       coreWorkflowMutationService as never,
       coreWorkflowLifecycleService as never,
       workflowAiAgentStepAgentService as never,
     ),
-    {
+    context: {
       workspaceId: 'workspace-id',
       userWorkspaceId: 'user-workspace-id',
       authContext: AUTH_CONTEXT,
     },
-  );
+  });
 
   return {
     tool,

@@ -30,10 +30,10 @@ describe('get_workflow_run tool', () => {
     const deps = buildDeps({ id: WORKFLOW_RUN_ID, state: {}, stepLogs: {} });
     const context = buildContext();
 
-    const tool = buildWorkflowToolExecutor(
-      new GetWorkflowRunTool(deps.workspaceOrmManager as never),
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new GetWorkflowRunTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
 
@@ -76,10 +76,10 @@ describe('get_workflow_run tool', () => {
     const deps = buildDeps(workflowRun);
     const context = buildContext();
 
-    const tool = buildWorkflowToolExecutor(
-      new GetWorkflowRunTool(deps.workspaceOrmManager as never),
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new GetWorkflowRunTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
 
@@ -105,8 +105,8 @@ describe('get_workflow_run tool', () => {
       })),
     };
 
-    const tool = buildWorkflowToolExecutor(
-      new GetWorkflowRunTool(
+    const tool = buildWorkflowToolExecutor({
+      tool: new GetWorkflowRunTool(
         buildDeps({
           id: WORKFLOW_RUN_ID,
           state: {
@@ -120,8 +120,8 @@ describe('get_workflow_run tool', () => {
           stepLogs: {},
         }).workspaceOrmManager as never,
       ),
-      buildContext(),
-    );
+      context: buildContext(),
+    });
 
     const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
 
@@ -141,10 +141,10 @@ describe('get_workflow_run tool', () => {
     const deps = buildDeps(null);
     const context = buildContext();
 
-    const tool = buildWorkflowToolExecutor(
-      new GetWorkflowRunTool(deps.workspaceOrmManager as never),
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new GetWorkflowRunTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
 
