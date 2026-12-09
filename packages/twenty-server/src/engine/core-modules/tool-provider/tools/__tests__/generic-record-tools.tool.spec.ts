@@ -45,6 +45,7 @@ describe('createGenericRecordTools', () => {
       'upsert_records',
       'delete_records',
       'restore_records',
+      'destroy_records',
       'merge_records',
     ]);
   });
@@ -124,6 +125,12 @@ describe('createGenericRecordTools', () => {
       'restore_records',
       { objectName: 'company', filter: { id: { in: ['a'] } } },
       'restore_many',
+      { filter: { id: { in: ['a'] } } },
+    ],
+    [
+      'destroy_records',
+      { objectName: 'company', filter: { id: { in: ['a'] } } },
+      'destroy_many',
       { filter: { id: { in: ['a'] } } },
     ],
     [

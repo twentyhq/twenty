@@ -12,6 +12,7 @@ import { DeleteRecordService } from 'src/engine/core-modules/record-crud/service
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { GroupByRecordsService } from 'src/engine/core-modules/record-crud/services/group-by-records.service';
 import { MergeManyRecordsService } from 'src/engine/core-modules/record-crud/services/merge-many-records.service';
+import { DestroyManyRecordsService } from 'src/engine/core-modules/record-crud/services/destroy-many-records.service';
 import { RestoreManyRecordsService } from 'src/engine/core-modules/record-crud/services/restore-many-records.service';
 import { UpdateManyRecordsService } from 'src/engine/core-modules/record-crud/services/update-many-records.service';
 import { UpdateRecordService } from 'src/engine/core-modules/record-crud/services/update-record.service';
@@ -38,6 +39,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     DeleteRecordService,
     DeleteManyRecordsService,
     RestoreManyRecordsService,
+    DestroyManyRecordsService,
     MergeManyRecordsService,
     FindRecordsService,
     GroupByRecordsService,
@@ -53,6 +55,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     DeleteRecordService,
     DeleteManyRecordsService,
     RestoreManyRecordsService,
+    DestroyManyRecordsService,
     MergeManyRecordsService,
     FindRecordsService,
     GroupByRecordsService,

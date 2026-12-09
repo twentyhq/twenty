@@ -51,6 +51,10 @@ export const CRUD_TOOL_STATUS_LABELS: Record<
     loading: msg`Restoring {objectLabel}`,
     completed: msg`Restored {objectLabel}`,
   },
+  destroy_many: {
+    loading: msg`Permanently deleting {objectLabel}`,
+    completed: msg`Permanently deleted {objectLabel}`,
+  },
   merge_many: {
     loading: msg`Merging {objectLabel}`,
     completed: msg`Merged {objectLabel}`,

@@ -8,6 +8,7 @@ import {
   IconRestore,
   IconSearch,
   IconTrash,
+  IconTrashX,
 } from 'twenty-ui/icon';
 
 export const RECORD_TOOL_OPERATION_ICONS: Record<
@@ -25,5 +26,6 @@ export const RECORD_TOOL_OPERATION_ICONS: Record<
   delete_one: IconTrash,
   delete_many: IconTrash,
   restore_many: IconRestore,
+  destroy_many: IconTrashX,
   merge_many: IconArrowMerge,
 };

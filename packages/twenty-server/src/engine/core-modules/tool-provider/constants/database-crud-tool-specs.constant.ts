@@ -185,6 +185,22 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
           'Filter to select which deleted records to restore; use { id: { in: [...] } } to restore by id. Supports field-level filters and logical operators (or, and, not).',
       }),
   },
+  destroy_many: {
+    verb: msg`Permanently delete`,
+    isPlural: true,
+    isDestructive: true,
+    isAvailable: ({ canDestroyRecords, canBeManagedByAutomation }) =>
+      canDestroyRecords && canBeManagedByAutomation,
+    buildDescription: ({ labelPlural, snakePlural }) =>
+      `Permanently delete ${labelPlural} records matching a filter. This cannot be undone. Matches active and soft-deleted records alike; to empty the trash only, add { deletedAt: { is: "NOT_NULL" } }. To remove records reversibly, use delete_many_${snakePlural}. State how many records match and wait for confirmation first.`,
+    buildInputSchema: ({ objectMetadata, unreadableFieldMetadataIds }) =>
+      generateBulkDeleteToolInputSchema({
+        objectMetadata,
+        unreadableFieldMetadataIds,
+        filterDescription:
+          'Filter to select which records to permanently delete; use { id: { in: [...] } } to target ids. Matches active and soft-deleted records alike. Supports field-level filters and logical operators (or, and, not).',
+      }),
+  },
   merge_many: {
     verb: msg`Merge`,
     isPlural: true,

@@ -10,6 +10,7 @@ export const DATABASE_CRUD_OPERATIONS = [
   'delete_one',
   'delete_many',
   'restore_many',
+  'destroy_many',
   'merge_many',
 ] as const;
 

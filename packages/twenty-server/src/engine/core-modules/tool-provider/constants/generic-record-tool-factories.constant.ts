@@ -145,6 +145,13 @@ const restoreRecordsInputSchema = z.object({
   ),
 });
 
+const destroyRecordsInputSchema = z.object({
+  objectName,
+  filter: filter.describe(
+    `Selects the records to permanently delete; use { id: { in: [...] } } to target ids. ${FILTER_DESCRIPTION}`,
+  ),
+});
+
 const mergeRecordsInputSchema = z.object({
   objectName,
   ids: z
@@ -301,6 +308,13 @@ export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
     description:
       'Restore soft-deleted records matching a filter, making them visible again. Find them first with find_records and a deletedAt filter.',
     inputSchema: restoreRecordsInputSchema,
+    toOperationArguments: (input) => ({ filter: input.filter }),
+  }),
+  defineGenericRecordTool({
+    name: 'destroy_records',
+    description:
+      'Permanently delete the records matching a filter. This cannot be undone: prefer delete_records unless the user asked for permanent deletion. Matches active and soft-deleted records alike; to empty the trash only, add deletedAt: { is: "NOT_NULL" } to the filter.',
+    inputSchema: destroyRecordsInputSchema,
     toOperationArguments: (input) => ({ filter: input.filter }),
   }),
   defineGenericRecordTool({
