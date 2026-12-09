@@ -2802,7 +2802,6 @@ export enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
-  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_LOOKUP_COLUMNS_ENABLED = 'IS_LOOKUP_COLUMNS_ENABLED',
@@ -2813,6 +2812,7 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
+  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED',
   IS_SETTINGS_SEARCH_ENABLED = 'IS_SETTINGS_SEARCH_ENABLED',
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 }
@@ -3035,21 +3035,6 @@ export type FormFieldConfiguration = {
   __typename?: 'FormFieldConfiguration';
   configurationType: WidgetConfigurationType;
   fieldMetadataId: Scalars['String']['output'];
-};
-
-export enum SettingsFormAiFormType {
-  VALIDATION_RULE = 'VALIDATION_RULE'
-}
-
-export type SettingsFormAiResult = {
-  __typename?: 'SettingsFormAiResult';
-  error?: Maybe<Scalars['String']['output']>;
-  formUpdate: Scalars['JSON']['output'];
-  object?: Maybe<Scalars['JSON']['output']>;
-  runId: Scalars['UUID']['output'];
-  success: Scalars['Boolean']['output'];
-  text?: Maybe<Scalars['String']['output']>;
-  usage: AiRunUsage;
 };
 
 export type FrontComponent = {
@@ -4196,8 +4181,8 @@ export type Mutation = {
   rotateApplicationRegistrationClientSecret: RotateClientSecret;
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
-  runSettingsFormAi: SettingsFormAiResult;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
+  runSettingsFormAi: SettingsFormAiResult;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
   sendChatMessage: SendChatMessageResult;
@@ -5291,13 +5276,13 @@ export type MutationRunApplicationHealthCheckArgs = {
 };
 
 
-export type MutationRunSettingsFormAiArgs = {
-  input: RunSettingsFormAiInput;
+export type MutationRunMyApplicationHealthCheckArgs = {
+  applicationId: Scalars['UUID']['input'];
 };
 
 
-export type MutationRunMyApplicationHealthCheckArgs = {
-  applicationId: Scalars['UUID']['input'];
+export type MutationRunSettingsFormAiArgs = {
+  input: RunSettingsFormAiInput;
 };
 
 
@@ -7886,6 +7871,21 @@ export type SetAppKeyValueInput = {
 
 export type SetInboxAttentionPreferencesInput = {
   preferences: Array<InboxPreferenceInput>;
+};
+
+export enum SettingsFormAiFormType {
+  VALIDATION_RULE = 'VALIDATION_RULE'
+}
+
+export type SettingsFormAiResult = {
+  __typename?: 'SettingsFormAiResult';
+  error?: Maybe<Scalars['String']['output']>;
+  formUpdate: Scalars['JSON']['output'];
+  object?: Maybe<Scalars['JSON']['output']>;
+  runId: Scalars['UUID']['output'];
+  success: Scalars['Boolean']['output'];
+  text?: Maybe<Scalars['String']['output']>;
+  usage: AiRunUsage;
 };
 
 export type SettingsMenuItem = {
