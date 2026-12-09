@@ -11,7 +11,8 @@ import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissio
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
-import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { type UniversalIdentifiersSharedWithCallerByMetadataName } from 'src/engine/permissions/metadata-share/types/universal-identifiers-shared-with-caller-by-metadata-name.type';
+import { isShareableMetadataName } from 'src/engine/permissions/metadata-share/utils/is-shareable-metadata-name.util';
 
 type UniversalFlatEntity = {
   universalIdentifier: string;
@@ -38,16 +39,6 @@ type PrivatableEntityReference = {
   universalIdentifier: string;
 };
 
-const SHAREABLE_METADATA_NAMES: ReadonlySet<string> = new Set(
-  Object.values(ShareableMetadataName),
-);
-
-const isUnshareablePrivatableMetadataName = (
-  metadataName: AllMetadataName,
-): metadataName is PrivatableMetadataName =>
-  isPrivatableMetadataName(metadataName) &&
-  !SHAREABLE_METADATA_NAMES.has(metadataName);
-
 const getPrivatableEntityReferences = ({
   metadataName,
   universalFlatEntity,
@@ -62,7 +53,7 @@ const getPrivatableEntityReferences = ({
     (relation) => {
       if (
         !isDefined(relation) ||
-        !isUnshareablePrivatableMetadataName(relation.metadataName)
+        !isPrivatableMetadataName(relation.metadataName)
       ) {
         return [];
       }
@@ -81,7 +72,7 @@ const getPrivatableEntityReferences = ({
     },
   );
 
-  return isUnshareablePrivatableMetadataName(metadataName)
+  return isPrivatableMetadataName(metadataName)
     ? [
         {
           metadataName,
@@ -92,16 +83,31 @@ const getPrivatableEntityReferences = ({
     : parentReferences;
 };
 
+const isPrivatableEntitySharedWithCaller = ({
+  reference,
+  universalIdentifiersSharedWithCallerByMetadataName,
+}: {
+  reference: PrivatableEntityReference;
+  universalIdentifiersSharedWithCallerByMetadataName: UniversalIdentifiersSharedWithCallerByMetadataName;
+}): boolean =>
+  isShareableMetadataName(reference.metadataName) &&
+  (universalIdentifiersSharedWithCallerByMetadataName[
+    reference.metadataName
+  ]?.has(reference.universalIdentifier) ??
+    false);
+
 export const isUniversalFlatEntityVisibleToCaller = ({
   metadataName,
   universalFlatEntity,
   allUniversalFlatEntityMaps,
   authContext,
+  universalIdentifiersSharedWithCallerByMetadataName = {},
 }: {
   metadataName: AllMetadataName;
   universalFlatEntity: UniversalFlatEntity;
   allUniversalFlatEntityMaps: UniversalFlatEntityMapsByMapsKey;
   authContext: WorkspaceAuthContext | undefined;
+  universalIdentifiersSharedWithCallerByMetadataName?: UniversalIdentifiersSharedWithCallerByMetadataName;
 }): boolean => {
   if (!isDefined(authContext) || isSystemAuthContext(authContext)) {
     return true;
@@ -118,7 +124,11 @@ export const isUniversalFlatEntityVisibleToCaller = ({
 
     return (
       !isDefined(privatableEntity) ||
-      isPrivatableEntityVisibleToCaller({ privatableEntity, authContext })
+      isPrivatableEntityVisibleToCaller({ privatableEntity, authContext }) ||
+      isPrivatableEntitySharedWithCaller({
+        reference,
+        universalIdentifiersSharedWithCallerByMetadataName,
+      })
     );
   });
 };

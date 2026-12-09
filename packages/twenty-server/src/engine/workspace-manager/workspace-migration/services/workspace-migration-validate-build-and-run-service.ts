@@ -20,6 +20,8 @@ import { AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-module
 import { getFlatEntityMapsExceptionContext } from 'src/engine/metadata-modules/flat-entity/utils/get-flat-entity-maps-exception-context.util';
 import { transpileFlatEntityOperationArrayToRecord } from 'src/engine/metadata-modules/flat-entity/utils/transpile-flat-entity-operation-array-to-record.util';
 import { MetadataSideEffectEngineService } from 'src/engine/metadata-modules/metadata-side-effect/services/metadata-side-effect-engine.service';
+import { MetadataShareReachService } from 'src/engine/permissions/metadata-share/services/metadata-share-reach.service';
+import { type UniversalIdentifiersSharedWithCallerByMetadataName } from 'src/engine/permissions/metadata-share/types/universal-identifiers-shared-with-caller-by-metadata-name.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { WorkspaceMigrationV2Exception } from 'src/engine/workspace-manager/workspace-migration.exception';
@@ -85,6 +87,7 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   providedIdByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
   cascadeDeletionParentByUniversalIdentifier: Record<string, string>;
+  universalIdentifiersSharedWithCallerByMetadataName: UniversalIdentifiersSharedWithCallerByMetadataName;
   dryRun?: boolean;
   shouldDeferActions?: boolean;
   workspaceCustomApplicationUniversalIdentifier: string;
@@ -114,6 +117,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     private readonly logger: LoggerService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataShareReachService: MetadataShareReachService,
     twentyConfigService: TwentyConfigService,
   ) {
     const logLevels = twentyConfigService.get('LOG_LEVELS');
@@ -434,6 +438,16 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       );
     }
 
+    const universalIdentifiersSharedWithCallerByMetadataName = isSystemBuild
+      ? {}
+      : await this.metadataShareReachService.findUniversalIdentifiersSharedWithCaller(
+          {
+            workspaceId,
+            authContext,
+            allFlatEntityMaps: allRelatedFlatEntityMaps,
+          },
+        );
+
     const result =
       await this.computeAndRunWorkspaceMigrationFromResolvedOperations({
         allFlatEntityOperationRecordByMetadataName:
@@ -448,6 +462,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
           idByUniversalIdentifierByMetadataName,
         authContext,
         cascadeDeletionParentByUniversalIdentifier,
+        universalIdentifiersSharedWithCallerByMetadataName,
         dryRun,
         shouldDeferActions,
         flatApplicationMaps,
@@ -474,6 +489,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     providedIdByUniversalIdentifierByMetadataName,
     authContext,
     cascadeDeletionParentByUniversalIdentifier,
+    universalIdentifiersSharedWithCallerByMetadataName,
     dryRun,
     shouldDeferActions,
     flatApplicationMaps,
@@ -529,6 +545,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         excludedViewReferenceUniversalIdentifiers,
         authContext,
         cascadeDeletionParentByUniversalIdentifier,
+        universalIdentifiersSharedWithCallerByMetadataName,
       },
       fromToAllFlatEntityMaps,
       workspaceId,

@@ -3,6 +3,7 @@ import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
+import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
 
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace';
 const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
@@ -148,18 +149,39 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
     ).toBe(true);
   });
 
-  it('leaves shareable parents to the sharing check', () => {
-    expect(
-      isUniversalFlatEntityVisibleToCaller({
-        metadataName: 'workflowVersion',
-        universalFlatEntity: {
-          universalIdentifier: 'workflow-version-1',
-          coreWorkflowUniversalIdentifier:
-            PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
-        },
-        allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
-        authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),
-      }),
-    ).toBe(true);
-  });
+  it.each([
+    {
+      title:
+        'hides a child of a private workflow from a member it is not shared with',
+      universalIdentifiersSharedWithCallerByMetadataName: undefined,
+      isVisible: false,
+    },
+    {
+      title:
+        'shows a child of a private workflow to a member it is shared with',
+      universalIdentifiersSharedWithCallerByMetadataName: {
+        [ShareableMetadataName.WORKFLOW]: new Set([
+          PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
+        ]),
+      },
+      isVisible: true,
+    },
+  ])(
+    '$title',
+    ({ universalIdentifiersSharedWithCallerByMetadataName, isVisible }) => {
+      expect(
+        isUniversalFlatEntityVisibleToCaller({
+          metadataName: 'workflowVersion',
+          universalFlatEntity: {
+            universalIdentifier: 'workflow-version-1',
+            coreWorkflowUniversalIdentifier:
+              PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
+          },
+          allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
+          authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),
+          universalIdentifiersSharedWithCallerByMetadataName,
+        }),
+      ).toBe(isVisible);
+    },
+  );
 });

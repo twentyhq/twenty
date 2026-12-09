@@ -9,9 +9,12 @@ import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-a
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
-import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { type UniversalIdentifiersSharedWithCallerByMetadataName } from 'src/engine/permissions/metadata-share/types/universal-identifiers-shared-with-caller-by-metadata-name.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -56,6 +59,47 @@ export class MetadataShareReachService {
     }
 
     return { visible, hidden };
+  }
+
+  async findUniversalIdentifiersSharedWithCaller({
+    workspaceId,
+    authContext,
+    allFlatEntityMaps,
+  }: {
+    workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
+    allFlatEntityMaps: Partial<AllFlatEntityMaps>;
+  }): Promise<UniversalIdentifiersSharedWithCallerByMetadataName> {
+    const universalIdentifiersSharedWithCallerByMetadataName: UniversalIdentifiersSharedWithCallerByMetadataName =
+      {};
+
+    for (const metadataName of Object.values(ShareableMetadataName)) {
+      const flatEntityMaps =
+        allFlatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)];
+
+      if (!isDefined(flatEntityMaps)) {
+        continue;
+      }
+
+      const metadataIdsSharedWithCaller =
+        await this.findMetadataIdsSharedWithCaller({
+          workspaceId,
+          metadataName,
+          authContext,
+        });
+
+      universalIdentifiersSharedWithCallerByMetadataName[metadataName] =
+        new Set(
+          [...metadataIdsSharedWithCaller].flatMap((metadataId) => {
+            const universalIdentifier =
+              flatEntityMaps.universalIdentifierById[metadataId];
+
+            return isDefined(universalIdentifier) ? [universalIdentifier] : [];
+          }),
+        );
+    }
+
+    return universalIdentifiersSharedWithCallerByMetadataName;
   }
 
   private async findMetadataIdsSharedWithCaller({

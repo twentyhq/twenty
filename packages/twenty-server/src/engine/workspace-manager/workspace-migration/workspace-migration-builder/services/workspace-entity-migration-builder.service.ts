@@ -604,6 +604,8 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           allUniversalFlatEntityMaps:
             optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
           authContext: buildOptions.authContext,
+          universalIdentifiersSharedWithCallerByMetadataName:
+            buildOptions.universalIdentifiersSharedWithCallerByMetadataName,
         }),
       )
     ) {
