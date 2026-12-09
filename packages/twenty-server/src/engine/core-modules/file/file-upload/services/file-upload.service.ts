@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { createHash } from 'crypto';
 import { Readable, Transform } from 'stream';
 import { pipeline } from 'stream/promises';
 
 import { msg } from '@lingui/core/macro';
+import { Crc64Nvme } from '@aws-sdk/crc64-nvme';
 import { isNonEmptyString } from '@sniptt/guards';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -182,7 +182,7 @@ export class FileUploadService {
 
     const declaredSize = Number(file.size);
     let receivedBytes = 0;
-    const contentHash = createHash('sha256');
+    const contentChecksum = new Crc64Nvme();
 
     const sizeLimiter = new Transform({
       transform: (chunk: Buffer, _encoding, callback) => {
@@ -202,7 +202,7 @@ export class FileUploadService {
           return;
         }
 
-        contentHash.update(chunk);
+        contentChecksum.update(chunk);
         callback(null, chunk);
       },
     });
@@ -250,7 +250,11 @@ export class FileUploadService {
     await this.fileRepository.update(
       workspaceId,
       { id: fileId, status: FILE_STATUS.PENDING },
-      { contentSha256: contentHash.digest('hex') },
+      {
+        contentCrc64Nvme: Buffer.from(await contentChecksum.digest()).toString(
+          'base64',
+        ),
+      },
     );
   }
 

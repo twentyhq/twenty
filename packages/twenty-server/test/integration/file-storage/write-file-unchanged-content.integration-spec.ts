@@ -211,7 +211,7 @@ describe('Writing a file whose stored content is unchanged', () => {
     expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe('aaaa');
   });
 
-  it('promotes a direct upload with the content checksum handed to it', async () => {
+  it('drops the checksum of a direct upload when the server rewrites its path', async () => {
     const resourcePath = `unchanged-content/${v4()}.txt`;
     const pendingFile = await fileStorageService.createPendingFile({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -250,14 +250,23 @@ describe('Writing a file whose stored content is unchanged', () => {
       ifMatchChecksum: metadata?.checksum,
       size: 4,
       mimeType: 'text/plain',
-      contentSha256: computeSha256('bbbb'),
+      contentCrc64Nvme: 'direct-upload-checksum',
     });
+    const findRowContentCrc64Nvme = async () => {
+      const [file] = await global.testDataSource.query(
+        `SELECT "contentCrc64Nvme" FROM core."file" WHERE "workspaceId" = $1 AND path = $2`,
+        [SEED_APPLE_WORKSPACE_ID, `${FILE_FOLDER}/${resourcePath}`],
+      );
+
+      return file.contentCrc64Nvme;
+    };
 
     expect(affected).toBe(1);
-    expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe('bbbb');
-    expect(await findRowContentSha256(resourcePath)).toBe(
-      computeSha256('bbbb'),
-    );
+    expect(await findRowContentCrc64Nvme()).toBe('direct-upload-checksum');
+
+    await writeFile({ resourcePath, content: 'aaaa' });
+
+    expect(await findRowContentCrc64Nvme()).toBeNull();
   });
 
   it('keeps the row hash in step with the stored bytes when writes race on one path', async () => {

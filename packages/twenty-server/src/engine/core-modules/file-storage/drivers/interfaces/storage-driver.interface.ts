@@ -59,7 +59,6 @@ export interface StorageDriver {
     filePath: string;
     contentType: string;
     contentLength: number;
-    contentSha256?: string;
     expiresInSeconds?: number;
   }): Promise<string | null>;
 

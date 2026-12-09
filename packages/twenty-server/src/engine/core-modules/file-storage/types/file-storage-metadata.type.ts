@@ -2,5 +2,5 @@
 export type FileStorageMetadata = {
   size: number;
   checksum?: string;
-  contentSha256?: string;
+  contentCrc64Nvme?: string;
 };

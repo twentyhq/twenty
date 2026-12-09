@@ -1658,13 +1658,13 @@ export default {
             ]
         },
         "ApplicationFile": {
+            "crc64Nvme": [
+                4
+            ],
             "fileFolder": [
                 314
             ],
             "path": [
-                4
-            ],
-            "sha256": [
                 4
             ],
             "__typename": [
@@ -1701,9 +1701,6 @@ export default {
                 314
             ],
             "filePath": [
-                4
-            ],
-            "sha256": [
                 4
             ],
             "size": [

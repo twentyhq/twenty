@@ -10,6 +10,9 @@ export class ApplicationFileDTO {
   @Field()
   path: string;
 
-  @Field(() => String, { nullable: true })
-  sha256: string | null;
+  @Field(() => String, {
+    nullable: true,
+    description: 'Base64 CRC-64/NVME of the content, as S3 reports it.',
+  })
+  crc64Nvme: string | null;
 }

@@ -625,9 +625,10 @@ export interface ApplicationExportFile {
 }
 
 export interface ApplicationFile {
+    /** Base64 CRC-64/NVME of the content, as S3 reports it. */
+    crc64Nvme?: Scalars['String']
     fileFolder: FileFolder
     path: Scalars['String']
-    sha256?: Scalars['String']
     __typename: 'ApplicationFile'
 }
 
@@ -5544,9 +5545,10 @@ export interface ApplicationExportFileGenqlSelection{
 }
 
 export interface ApplicationFileGenqlSelection{
+    /** Base64 CRC-64/NVME of the content, as S3 reports it. */
+    crc64Nvme?: boolean | number
     fileFolder?: boolean | number
     path?: boolean | number
-    sha256?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -5566,9 +5568,7 @@ export interface ApplicationFileUploadErrorGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface ApplicationFileUploadRequestInput {fileFolder: FileFolder,filePath: Scalars['String'],
-/** Hex SHA-256 of the content. When set, the upload request must send it base64-encoded in an x-amz-checksum-sha256 header. */
-sha256?: (Scalars['String'] | null),size: Scalars['Int']}
+export interface ApplicationFileUploadRequestInput {fileFolder: FileFolder,filePath: Scalars['String'],size: Scalars['Int']}
 
 export interface ApplicationFileUploadTargetGenqlSelection{
     contentType?: boolean | number

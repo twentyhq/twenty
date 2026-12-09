@@ -86,7 +86,6 @@ export class ApplicationFileUploadService {
       fileFolder: file.fileFolder,
       resourcePath: file.filePath,
       size: file.size,
-      contentSha256: file.sha256,
       settings: APPLICATION_FILE_SETTINGS,
     }));
 
@@ -115,7 +114,7 @@ export class ApplicationFileUploadService {
   }
 
   // shortcut: trusts the file row, an object removed from storage behind the server is not uploaded again; check storage if that happens.
-  // shortcut: a sanitized SVG, and a presigned upload that declared no sha256, has no checksum and uploads every time.
+  // shortcut: a sanitized SVG, and an object the storage backend did not checksum, has no checksum and uploads every time.
   async findApplicationFiles({
     workspaceId,
     applicationUniversalIdentifier,
@@ -129,7 +128,7 @@ export class ApplicationFileUploadService {
     });
 
     const files = await this.fileRepository.find(workspaceId, {
-      select: { path: true, contentSha256: true },
+      select: { path: true, contentCrc64Nvme: true },
       where: ALLOWED_APPLICATION_FILE_FOLDERS.map((fileFolder) => ({
         applicationId: application.id,
         status: FILE_STATUS.UPLOADED,
@@ -147,7 +146,7 @@ export class ApplicationFileUploadService {
             {
               fileFolder,
               path: file.path.slice(fileFolder.length + 1),
-              sha256: file.contentSha256,
+              crc64Nvme: file.contentCrc64Nvme,
             },
           ]
         : [];
@@ -229,10 +228,6 @@ export class ApplicationFileUploadService {
 
     if (file.size > maxFileSize) {
       return `File "${file.filePath}" is ${file.size} bytes, above the ${maxFileSize} bytes limit.`;
-    }
-
-    if (isDefined(file.sha256) && !/^[a-f0-9]{64}$/.test(file.sha256)) {
-      return `File "${file.filePath}" declares a sha256 that is not 64 lowercase hexadecimal characters.`;
     }
 
     return undefined;

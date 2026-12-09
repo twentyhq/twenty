@@ -11,14 +11,12 @@ export const putUploadFile = async ({
   target,
   uploadUrl,
   contentType,
-  contentSha256,
   bytes,
   signal,
 }: {
   target: Pick<ResolvedTarget, 'apiUrl' | 'proxyHeaders'>;
   uploadUrl: string;
   contentType: string;
-  contentSha256?: string;
   bytes: Blob | Uint8Array<ArrayBuffer>;
   signal: AbortSignal;
 }) => {
@@ -42,19 +40,7 @@ export const putUploadFile = async ({
     send: (proxyHeaderValues) =>
       fetchWithProxy(url, {
         method: 'PUT',
-        headers: {
-          ...proxyHeaderValues,
-          'Content-Type': contentType,
-          // A checksum declared with the upload request is signed into the upload URL, which then requires this header.
-          ...(isDefined(contentSha256)
-            ? {
-                'x-amz-checksum-sha256': Buffer.from(
-                  contentSha256,
-                  'hex',
-                ).toString('base64'),
-              }
-            : {}),
-        },
+        headers: { ...proxyHeaderValues, 'Content-Type': contentType },
         body: bytes,
         redirect: 'manual',
         signal: AbortSignal.any([

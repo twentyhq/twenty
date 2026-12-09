@@ -5,12 +5,7 @@ export const createApplicationFileUploadsQueryFactory = ({
   files,
 }: {
   applicationUniversalIdentifier: string;
-  files: {
-    fileFolder: string;
-    filePath: string;
-    size: number;
-    sha256?: string;
-  }[];
+  files: { fileFolder: string; filePath: string; size: number }[];
 }) => ({
   query: gql`
     mutation CreateApplicationFileUploads(

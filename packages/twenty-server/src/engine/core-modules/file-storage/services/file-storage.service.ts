@@ -555,14 +555,16 @@ export class FileStorageService {
 
         if (!isStoredContentUnchanged) {
           if (
-            isNonEmptyString(existingFile?.contentSha256) &&
-            (isDefined(queryRunner) ||
-              existingFile.contentSha256 !== contentSha256)
+            isDefined(existingFile) &&
+            (isNonEmptyString(existingFile.contentCrc64Nvme) ||
+              (isNonEmptyString(existingFile.contentSha256) &&
+                (isDefined(queryRunner) ||
+                  existingFile.contentSha256 !== contentSha256)))
           ) {
             await this.fileRepository.update(
               workspaceId,
               { id: existingFile.id },
-              { contentSha256: null },
+              { contentSha256: null, contentCrc64Nvme: null },
             );
           }
 
@@ -583,6 +585,7 @@ export class FileStorageService {
             size,
             settings,
             contentSha256: isDefined(queryRunner) ? null : contentSha256,
+            contentCrc64Nvme: null,
           },
           ['path', 'workspaceId', 'applicationId'],
         );
@@ -661,6 +664,7 @@ export class FileStorageService {
         settings,
         status: FILE_STATUS.PENDING,
         contentSha256: null,
+        contentCrc64Nvme: null,
         updatedAt: () => 'now()',
       },
       ['path', 'workspaceId', 'applicationId'],
@@ -728,7 +732,7 @@ export class FileStorageService {
     ifMatchChecksum,
     size,
     mimeType,
-    contentSha256 = null,
+    contentCrc64Nvme = null,
   }: {
     workspaceId: string;
     file: Pick<FileEntity, 'id' | 'path' | 'applicationId' | 'size'>;
@@ -737,14 +741,14 @@ export class FileStorageService {
     ifMatchChecksum?: string;
     size: number;
     mimeType: string;
-    contentSha256?: string | null;
+    contentCrc64Nvme?: string | null;
   }): Promise<UpdateResult> {
     return this.cacheLockService.withLock(
       async () => {
         await this.fileRepository.update(
           workspaceId,
           { path: file.path, applicationId: file.applicationId },
-          { contentSha256: null },
+          { contentSha256: null, contentCrc64Nvme: null },
         );
 
         // The presigned PUT can still overwrite quarantine after the sniff, so only the inspected version is promoted.
@@ -757,7 +761,7 @@ export class FileStorageService {
           chargedSize: Number(file.size),
           size,
           mimeType,
-          contentSha256,
+          contentCrc64Nvme,
         });
       },
       buildFileWriteLockKey({
@@ -797,7 +801,7 @@ export class FileStorageService {
           {
             status: FILE_STATUS.UPLOADED,
             ...storedFileInfo,
-            contentSha256: null,
+            contentCrc64Nvme: null,
           },
         );
 
@@ -840,7 +844,7 @@ export class FileStorageService {
     chargedSize,
     size,
     mimeType,
-    contentSha256,
+    contentCrc64Nvme,
   }: {
     workspaceId: string;
     applicationId: string;
@@ -848,12 +852,12 @@ export class FileStorageService {
     chargedSize: number;
     size: number;
     mimeType: string;
-    contentSha256: string | null;
+    contentCrc64Nvme: string | null;
   }): Promise<UpdateResult> {
     const updateResult = await this.fileRepository.update(
       workspaceId,
       { id: fileId },
-      { status: FILE_STATUS.UPLOADED, mimeType, size, contentSha256 },
+      { status: FILE_STATUS.UPLOADED, mimeType, size, contentCrc64Nvme },
     );
 
     if (updateResult.affected === 0 || size === chargedSize) {
@@ -900,7 +904,6 @@ export class FileStorageService {
     params: ResourceIdentifier & {
       contentType: string;
       contentLength: number;
-      contentSha256?: string;
       expiresInSeconds?: number;
     },
   ): Promise<string | null> {
@@ -912,7 +915,6 @@ export class FileStorageService {
       filePath: onStorageFilePath,
       contentType: params.contentType,
       contentLength: params.contentLength,
-      contentSha256: params.contentSha256,
       expiresInSeconds: params.expiresInSeconds,
     });
   }

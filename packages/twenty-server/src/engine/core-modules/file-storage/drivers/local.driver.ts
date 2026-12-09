@@ -246,10 +246,7 @@ export class LocalDriver implements StorageDriver {
     try {
       const stats = await fs.stat(filePath);
 
-      return {
-        size: stats.size,
-        checksum: buildStatChecksum(stats),
-      };
+      return { size: stats.size, checksum: buildStatChecksum(stats) };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         return null;

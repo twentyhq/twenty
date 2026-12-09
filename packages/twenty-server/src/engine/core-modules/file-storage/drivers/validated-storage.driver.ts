@@ -130,7 +130,6 @@ export class ValidatedStorageDriver implements StorageDriver {
     filePath: string;
     contentType: string;
     contentLength: number;
-    contentSha256?: string;
     expiresInSeconds?: number;
   }): Promise<string | null> {
     assertStoragePathIsSafe(params.filePath);

@@ -810,9 +810,10 @@ export type ApplicationExportFile = {
 
 export type ApplicationFile = {
   __typename?: 'ApplicationFile';
+  /** Base64 CRC-64/NVME of the content, as S3 reports it. */
+  crc64Nvme?: Maybe<Scalars['String']['output']>;
   fileFolder: FileFolder;
   path: Scalars['String']['output'];
-  sha256?: Maybe<Scalars['String']['output']>;
 };
 
 export type ApplicationFileCompletionError = {
@@ -831,8 +832,6 @@ export type ApplicationFileUploadError = {
 export type ApplicationFileUploadRequestInput = {
   fileFolder: FileFolder;
   filePath: Scalars['String']['input'];
-  /** Hex SHA-256 of the content. When set, the upload request must send it base64-encoded in an x-amz-checksum-sha256 header. */
-  sha256?: InputMaybe<Scalars['String']['input']>;
   size: Scalars['Int']['input'];
 };
 

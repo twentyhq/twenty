@@ -120,14 +120,14 @@ export class FileUploadCompletionService {
 
     this.assertMimeTypeAllowedForFolder(pendingLocation.fileFolder, mimeType);
 
-    const { size, checksum, contentSha256 } =
+    const { size, checksum, contentCrc64Nvme } =
       await this.sanitizeUploadedFileIfNeeded({
         storageLocation: pendingLocation,
         mimeType,
         metadata: {
           ...metadata,
-          contentSha256:
-            metadata.contentSha256 ?? file.contentSha256 ?? undefined,
+          contentCrc64Nvme:
+            metadata.contentCrc64Nvme ?? file.contentCrc64Nvme ?? undefined,
         },
       });
 
@@ -139,7 +139,7 @@ export class FileUploadCompletionService {
       ifMatchChecksum: checksum,
       size,
       mimeType,
-      contentSha256: contentSha256 ?? null,
+      contentCrc64Nvme: contentCrc64Nvme ?? null,
     });
 
     // Losing the row means the cleanup cron reaped it; leak the promoted object rather than risk deleting a later upload.

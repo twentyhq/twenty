@@ -8,7 +8,6 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
-import { createHash } from 'crypto';
 import { Readable } from 'stream';
 
 import { isDefined } from 'twenty-shared/utils';
@@ -163,13 +162,11 @@ describe('S3Driver.getFileMetadata', () => {
     );
   });
 
-  it('should return the SHA-256 S3 stored for the object as hex', async () => {
-    const contentSha256 = createHash('sha256').update('content').digest();
-
+  it('should return the CRC-64/NVME S3 holds for the object', async () => {
     mockS3Send.mockResolvedValue({
-      ContentLength: 7,
+      ContentLength: 9,
       ETag: '"etag"',
-      ChecksumSHA256: contentSha256.toString('base64'),
+      ChecksumCRC64NVME: 'rosUhgp5mIg=',
     });
 
     const driver = new S3Driver({
@@ -180,34 +177,12 @@ describe('S3Driver.getFileMetadata', () => {
     await expect(
       driver.getFileMetadata({ filePath: 'attachments/file.pdf' }),
     ).resolves.toEqual({
-      size: 7,
+      size: 9,
       checksum: '"etag"',
-      contentSha256: contentSha256.toString('hex'),
+      contentCrc64Nvme: 'rosUhgp5mIg=',
     });
     expect(mockS3Send.mock.calls[0][0].input).toMatchObject({
       ChecksumMode: 'ENABLED',
-    });
-  });
-
-  it('should not take the composite checksum of a multipart object for its content SHA-256', async () => {
-    mockS3Send.mockResolvedValue({
-      ContentLength: 7,
-      ETag: '"etag"',
-      ChecksumSHA256: 'part-checksums-digest-2',
-      ChecksumType: 'COMPOSITE',
-    });
-
-    const driver = new S3Driver({
-      bucketName: 'test-bucket',
-      region: 'us-east-1',
-    });
-
-    await expect(
-      driver.getFileMetadata({ filePath: 'attachments/file.pdf' }),
-    ).resolves.toEqual({
-      size: 7,
-      checksum: '"etag"',
-      contentSha256: undefined,
     });
   });
 });
@@ -365,7 +340,6 @@ describe('S3Driver.getPresignedUploadUrl', () => {
       {
         expiresIn: 900,
         signableHeaders: new Set(['content-type', 'content-length']),
-        unhoistableHeaders: new Set(['x-amz-checksum-sha256']),
       },
     );
 
@@ -378,28 +352,6 @@ describe('S3Driver.getPresignedUploadUrl', () => {
       ContentType: 'application/pdf',
       ContentLength: 1024,
     });
-  });
-
-  it('should sign the declared SHA-256 so S3 rejects any other content', async () => {
-    const contentSha256 = createHash('sha256').update('content').digest();
-
-    const driver = new S3Driver({
-      bucketName: 'test-bucket',
-      region: 'us-east-1',
-      presignEnabled: true,
-    });
-
-    await driver.getPresignedUploadUrl({
-      filePath: 'some/file.pdf',
-      contentType: 'application/pdf',
-      contentLength: 7,
-      contentSha256: contentSha256.toString('hex'),
-    });
-
-    const command = (getSignedUrl as jest.Mock).mock
-      .calls[0][1] as PutObjectCommand;
-
-    expect(command.input.ChecksumSHA256).toBe(contentSha256.toString('base64'));
   });
 });
 

@@ -31,12 +31,7 @@ export const createApplicationFileUploads = async ({
   token,
 }: {
   applicationUniversalIdentifier: string;
-  files: {
-    fileFolder: string;
-    filePath: string;
-    size: number;
-    sha256?: string;
-  }[];
+  files: { fileFolder: string; filePath: string; size: number }[];
   expectToFail?: boolean;
   token?: string;
 }): CommonResponseBody<{

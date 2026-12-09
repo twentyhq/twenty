@@ -1,5 +1,6 @@
 import { buildTestAppWorker } from '@/app/__tests__/utils/build-test-app-worker';
 import { writeTestSourceSdk } from '@/app/__tests__/utils/write-test-source-sdk';
+import { computeCrc64Nvme } from '@/app/deployment/compute-crc64-nvme';
 import { hashContent } from '@/utils/hash-content';
 import { existsSync } from 'node:fs';
 import {
@@ -145,7 +146,11 @@ type ServerState = {
   heldSchemaResponse?: ServerResponse;
   pendingDeferredOperationCounts: number[];
   isDeferredOperationQueryUnsupported: boolean;
-  storedFiles: { fileFolder: string; path: string; sha256: string | null }[];
+  storedFiles: {
+    fileFolder: string;
+    path: string;
+    crc64Nvme: string | null;
+  }[];
   isApplicationFilesQueryUnsupported: boolean;
   isApplicationFilesQueryFailing: boolean;
 };
@@ -475,10 +480,8 @@ describe('app apply', () => {
       ? readGraphqlRequest(request).arguments
       : undefined;
   };
-  const readUploadChecksumHeaders = () =>
-    server.requests
-      .filter((request) => request.method === 'PUT')
-      .map((request) => request.headers['x-amz-checksum-sha256']);
+  const toCrc64Nvme = (content: string) =>
+    computeCrc64Nvme(new Blob([content]));
   const readReleasedBuildId = () =>
     readFile(join(appPath, 'released.txt'), 'utf8');
 
@@ -1813,12 +1816,12 @@ describe('app apply', () => {
       {
         fileFolder: 'BuiltLogicFunction',
         path: 'logic-functions/hello.mjs',
-        sha256: hashContent(FILES[0].content),
+        crc64Nvme: await toCrc64Nvme(FILES[0].content),
       },
       {
         fileFolder: 'PublicAsset',
         path: 'public/logo.svg',
-        sha256: hashContent('<svg>older</svg>'),
+        crc64Nvme: await toCrc64Nvme('<svg>older</svg>'),
       },
     ];
 
@@ -1837,13 +1840,9 @@ describe('app apply', () => {
           fileFolder: 'PublicAsset',
           filePath: 'public/logo.svg',
           size: 11,
-          sha256: hashContent(FILES[1].content),
         },
       ],
     });
-    expect(readUploadChecksumHeaders()).toEqual([
-      Buffer.from(hashContent(FILES[1].content), 'hex').toString('base64'),
-    ]);
   });
 
   it('requests no upload when the server stores every file unchanged', async () => {
@@ -1851,12 +1850,12 @@ describe('app apply', () => {
       {
         fileFolder: 'BuiltLogicFunction',
         path: 'logic-functions/hello.mjs',
-        sha256: hashContent(FILES[0].content),
+        crc64Nvme: await toCrc64Nvme(FILES[0].content),
       },
       {
         fileFolder: 'PublicAsset',
         path: 'public/logo.svg',
-        sha256: hashContent(FILES[1].content),
+        crc64Nvme: await toCrc64Nvme(FILES[1].content),
       },
     ];
 
@@ -1877,9 +1876,9 @@ describe('app apply', () => {
       {
         fileFolder: 'Source',
         path: 'logic-functions/hello.mjs',
-        sha256: hashContent(FILES[0].content),
+        crc64Nvme: await toCrc64Nvme(FILES[0].content),
       },
-      { fileFolder: 'PublicAsset', path: 'public/logo.svg', sha256: null },
+      { fileFolder: 'PublicAsset', path: 'public/logo.svg', crc64Nvme: null },
     ];
 
     const { envelope, exitCode } = await runJson();
@@ -1892,7 +1891,7 @@ describe('app apply', () => {
     });
   });
 
-  it('uploads every file without declaring checksums when the server cannot list the files it stores', async () => {
+  it('uploads every file when the server cannot list the files it stores', async () => {
     state.isApplicationFilesQueryUnsupported = true;
 
     const { envelope, exitCode } = await runJson();
@@ -1914,7 +1913,6 @@ describe('app apply', () => {
         { fileFolder: 'PublicAsset', filePath: 'public/logo.svg', size: 11 },
       ],
     });
-    expect(readUploadChecksumHeaders()).toEqual([undefined, undefined]);
   });
 
   it('stops before uploading when a server that has the lookup fails to answer it', async () => {
@@ -1933,7 +1931,7 @@ describe('app apply', () => {
       {
         fileFolder: 'BuiltLogicFunction',
         path: 'a'.repeat(RESPONSE_BYTE_LIMIT),
-        sha256: null,
+        crc64Nvme: null,
       },
     ];
 
@@ -1945,7 +1943,6 @@ describe('app apply', () => {
       byteCount: 40,
       unchangedFileCount: 0,
     });
-    expect(readUploadChecksumHeaders()).not.toContain(undefined);
   });
 
   it('reports a partial upload and never syncs', async () => {

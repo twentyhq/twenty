@@ -3,6 +3,7 @@ import { APPLICATION_FILE_UPLOAD_BATCH_SIZE } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
+import { computeCrc64Nvme } from '@/app/deployment/compute-crc64-nvme';
 import { UPLOAD_FILE_FOLDER_BY_ARTIFACT_ROLE } from '@/app/deployment/constants/upload-file-folder-by-artifact-role.constant';
 import { isFieldUnsupportedByServer } from '@/app/deployment/is-field-unsupported-by-server';
 import { putUploadFile } from '@/app/deployment/put-upload-file';
@@ -34,7 +35,6 @@ type UploadBatchContext = {
   target: ResolvedTarget;
   signal: AbortSignal;
   progress: AppUploadProgress;
-  shouldDeclareChecksums: boolean;
 };
 
 const createInvalidUploadResponseError = () =>
@@ -139,7 +139,6 @@ const toStoredFileKey = ({
   path: string;
 }) => `${fileFolder}/${path}`;
 
-// An older server has no such query: it gets every file, without the checksums it would not accept either.
 const findStoredChecksums = async (
   context: Pick<
     UploadBatchContext,
@@ -159,29 +158,27 @@ const findStoredChecksums = async (
         },
         fileFolder: true,
         path: true,
-        sha256: true,
+        crc64Nvme: true,
       },
     });
 
     return new Map(
       data.findApplicationFiles.map((file) => [
         toStoredFileKey(file),
-        file.sha256,
+        file.crc64Nvme,
       ]),
     );
   } catch (error) {
+    // An older server has no such query, and a list above the response limit is ignored: every file uploads.
+    // shortcut: paginate the query when an app gets to that limit (about 100,000 files).
     if (
       isFieldUnsupportedByServer({
         error,
         fieldName: 'findApplicationFiles',
         typeName: 'Query',
-      })
+      }) ||
+      (error instanceof CliError && error.code === 'RESPONSE_LIMIT_EXCEEDED')
     ) {
-      return undefined;
-    }
-
-    // shortcut: a list above the response limit is ignored and every file uploads; paginate the query when an app gets there (about 100,000 files).
-    if (error instanceof CliError && error.code === 'RESPONSE_LIMIT_EXCEEDED') {
       return new Map<string, string | null>();
     }
 
@@ -195,7 +192,7 @@ const requestUploadTargets = async ({
 }: {
   artifacts: ToolingArtifact[];
   context: UploadBatchContext;
-}): Promise<{ uploadTargets: UploadTarget[]; failures: UploadFailure[] }> => {
+}) => {
   const data = await createMetadataClient({
     target: context.target,
     signal: context.signal,
@@ -204,12 +201,7 @@ const requestUploadTargets = async ({
     createApplicationFileUploads: {
       __args: {
         applicationUniversalIdentifier: context.applicationUniversalIdentifier,
-        files: artifacts.map((artifact) => ({
-          ...toUploadRequest(artifact),
-          ...(context.shouldDeclareChecksums
-            ? { sha256: artifact.sha256 }
-            : {}),
-        })),
+        files: artifacts.map(toUploadRequest),
       },
       targets: {
         fileId: true,
@@ -292,9 +284,6 @@ const sendUploadedBytes = async ({
           target: context.target,
           uploadUrl: uploadTarget.uploadUrl,
           contentType: uploadTarget.contentType,
-          contentSha256: context.shouldDeclareChecksums
-            ? artifact.sha256
-            : undefined,
           bytes,
           signal: context.signal,
         });
@@ -417,21 +406,31 @@ export const uploadAppFiles = async ({
     target,
     signal,
     progress,
-    shouldDeclareChecksums: isDefined(storedChecksums),
   };
   const artifactByPath = new Map(
     build.files.map((artifact) => [artifact.path, artifact]),
   );
   const failures: UploadFailure[] = [];
-  const filesToUpload = build.files.filter(
-    (artifact) =>
-      storedChecksums?.get(
-        toStoredFileKey({
-          fileFolder: toUploadRequest(artifact).fileFolder,
-          path: artifact.path,
-        }),
-      ) !== artifact.sha256,
-  );
+  const filesToUpload: ToolingArtifact[] = [];
+
+  for (const artifact of build.files) {
+    const storedChecksum = storedChecksums.get(
+      toStoredFileKey({
+        fileFolder: toUploadRequest(artifact).fileFolder,
+        path: artifact.path,
+      }),
+    );
+
+    if (
+      !isNonEmptyString(storedChecksum) ||
+      storedChecksum !==
+        (await computeCrc64Nvme(
+          await readSnapshotFile({ snapshotDirectory, artifact }),
+        ))
+    ) {
+      filesToUpload.push(artifact);
+    }
+  }
 
   progress.unchangedFileCount = build.files.length - filesToUpload.length;
 
