@@ -69,21 +69,22 @@ export class UpdateValidationRuleTool extends BaseTool<
   }: ToolExecuteArgs<typeof updateValidationRuleInputSchema>): Promise<
     ToolOutput<ValidationRuleDTO>
   > {
+    const shouldResolveErrorFieldName =
+      isDefined(errorFieldName) && update.errorFieldMetadataId === undefined;
+
+    const resolvedUpdate = shouldResolveErrorFieldName
+      ? {
+          ...update,
+          errorFieldMetadataId: await this.resolveErrorFieldMetadataId({
+            workspaceId,
+            validationRuleId: id,
+            errorFieldName,
+          }),
+        }
+      : update;
+
     const validationRule = await this.validationRuleService.update({
-      input: {
-        id,
-        update:
-          isDefined(errorFieldName) && update.errorFieldMetadataId === undefined
-            ? {
-                ...update,
-                errorFieldMetadataId: await this.resolveErrorFieldMetadataId({
-                  workspaceId,
-                  validationRuleId: id,
-                  errorFieldName,
-                }),
-              }
-            : update,
-      },
+      input: { id, update: resolvedUpdate },
       workspaceId,
     });
 

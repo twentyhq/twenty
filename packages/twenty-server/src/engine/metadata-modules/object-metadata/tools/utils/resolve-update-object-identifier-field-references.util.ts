@@ -11,22 +11,30 @@ type UpdateObjectMetadataToolInput = z.infer<
   typeof updateObjectMetadataInputSchema
 >;
 
-export const resolveUpdateObjectIdentifierFieldReferences = (
-  {
+export const resolveUpdateObjectIdentifierFieldReferences = ({
+  updateObjectInput: {
     labelIdentifierFieldName,
     labelIdentifierFieldMetadataId,
     imageIdentifierFieldName,
     imageIdentifierFieldMetadataId,
     ...input
-  }: UpdateObjectMetadataToolInput,
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>,
-  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>,
-) => {
-  const resolveIdentifierFieldId = (
-    fieldMetadataId: string | undefined,
-    fieldName: string | undefined,
-    argumentName: string,
-  ) =>
+  },
+  flatObjectMetadataMaps,
+  flatFieldMetadataMaps,
+}: {
+  updateObjectInput: UpdateObjectMetadataToolInput;
+  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+}) => {
+  const resolveIdentifierFieldId = ({
+    fieldMetadataId,
+    fieldName,
+    argumentName,
+  }: {
+    fieldMetadataId: string | undefined;
+    fieldName: string | undefined;
+    argumentName: string;
+  }) =>
     isDefined(fieldMetadataId) || isDefined(fieldName)
       ? resolveFieldMetadataReferenceOrThrow({
           fieldMetadataId,
@@ -38,16 +46,16 @@ export const resolveUpdateObjectIdentifierFieldReferences = (
         })
       : undefined;
 
-  const labelIdentifierFieldId = resolveIdentifierFieldId(
-    labelIdentifierFieldMetadataId,
-    labelIdentifierFieldName,
-    'labelIdentifierFieldName',
-  );
-  const imageIdentifierFieldId = resolveIdentifierFieldId(
-    imageIdentifierFieldMetadataId,
-    imageIdentifierFieldName,
-    'imageIdentifierFieldName',
-  );
+  const labelIdentifierFieldId = resolveIdentifierFieldId({
+    fieldMetadataId: labelIdentifierFieldMetadataId,
+    fieldName: labelIdentifierFieldName,
+    argumentName: 'labelIdentifierFieldName',
+  });
+  const imageIdentifierFieldId = resolveIdentifierFieldId({
+    fieldMetadataId: imageIdentifierFieldMetadataId,
+    fieldName: imageIdentifierFieldName,
+    argumentName: 'imageIdentifierFieldName',
+  });
 
   return {
     ...input,

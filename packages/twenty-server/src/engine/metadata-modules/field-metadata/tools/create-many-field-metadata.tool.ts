@@ -56,7 +56,10 @@ export class CreateManyFieldMetadataTool extends BaseTool<
     await this.fieldMetadataService.createManyFields({
       createFieldInputs: input.fields
         .map((field) =>
-          resolveCreateFieldObjectReferences(field, flatObjectMetadataMaps),
+          resolveCreateFieldObjectReferences({
+            createFieldInput: field,
+            flatObjectMetadataMaps,
+          }),
         )
         .map(({ icon, relationCreationPayload, ...createFieldInput }) => ({
           ...createFieldInput,

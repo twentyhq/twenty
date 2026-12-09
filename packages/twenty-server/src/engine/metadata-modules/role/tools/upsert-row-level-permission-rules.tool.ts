@@ -217,28 +217,39 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
       workspaceMemberFieldName,
       workspaceMemberFieldMetadataId,
       ...predicate
-    }: RowLevelPermissionPredicateInput) => ({
-      ...predicate,
-      fieldMetadataId: resolveFieldMetadataReferenceOrThrow({
+    }: RowLevelPermissionPredicateInput) => {
+      const resolvedFieldMetadataId = resolveFieldMetadataReferenceOrThrow({
         fieldMetadataId,
         fieldName,
         objectMetadataId,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
-      }),
-      workspaceMemberFieldMetadataId:
-        isDefined(workspaceMemberFieldMetadataId) ||
-        isNonEmptyString(workspaceMemberFieldName)
-          ? resolveFieldMetadataReferenceOrThrow({
-              fieldMetadataId: workspaceMemberFieldMetadataId,
-              fieldName: workspaceMemberFieldName,
-              objectMetadataId: workspaceMemberObjectMetadataId,
-              flatObjectMetadataMaps,
-              flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
-              argumentName: 'workspaceMemberFieldName',
-            })
-          : workspaceMemberFieldMetadataId,
-    });
+      });
+
+      if (
+        !isDefined(workspaceMemberFieldMetadataId) &&
+        !isNonEmptyString(workspaceMemberFieldName)
+      ) {
+        return {
+          ...predicate,
+          fieldMetadataId: resolvedFieldMetadataId,
+          workspaceMemberFieldMetadataId,
+        };
+      }
+
+      return {
+        ...predicate,
+        fieldMetadataId: resolvedFieldMetadataId,
+        workspaceMemberFieldMetadataId: resolveFieldMetadataReferenceOrThrow({
+          fieldMetadataId: workspaceMemberFieldMetadataId,
+          fieldName: workspaceMemberFieldName,
+          objectMetadataId: workspaceMemberObjectMetadataId,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+          argumentName: 'workspaceMemberFieldName',
+        }),
+      };
+    };
 
     const resolveGroup = <
       TGroup extends { predicates?: RowLevelPermissionPredicateInput[] },

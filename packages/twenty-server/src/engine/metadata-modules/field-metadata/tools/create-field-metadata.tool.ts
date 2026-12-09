@@ -43,7 +43,10 @@ export class CreateFieldMetadataTool extends BaseTool<
         'flatObjectMetadataMaps',
       ]);
     const { icon, relationCreationPayload, ...createFieldInput } =
-      resolveCreateFieldObjectReferences(input, flatObjectMetadataMaps);
+      resolveCreateFieldObjectReferences({
+        createFieldInput: input,
+        flatObjectMetadataMaps,
+      });
 
     const flatFieldMetadata = await this.fieldMetadataService.createOneField({
       createFieldInput: {

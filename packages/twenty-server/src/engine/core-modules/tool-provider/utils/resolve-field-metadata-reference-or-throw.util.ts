@@ -11,7 +11,6 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { findFlatFieldMetadataByName } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-flat-field-metadata-by-name.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-// Tools take a field by name or by id; the id wins when both are given
 export const resolveFieldMetadataReferenceOrThrow = ({
   fieldMetadataId,
   fieldName,

@@ -45,11 +45,11 @@ export class UpdateObjectMetadataTool extends BaseTool<
         'flatFieldMetadataMapsOrm',
       ]);
     const { id, icon, ...update } =
-      resolveUpdateObjectIdentifierFieldReferences(
-        input,
+      resolveUpdateObjectIdentifierFieldReferences({
+        updateObjectInput: input,
         flatObjectMetadataMaps,
-        flatFieldMetadataMapsOrm,
-      );
+        flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+      });
     const normalizedIcon = normalizeIconName(icon);
 
     const flatObjectMetadata = await this.objectMetadataService.updateOneObject(

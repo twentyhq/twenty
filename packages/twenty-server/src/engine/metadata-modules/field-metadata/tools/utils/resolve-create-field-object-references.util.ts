@@ -8,15 +8,18 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 
 type CreateFieldMetadataInput = z.infer<typeof createFieldMetadataInputSchema>;
 
-export const resolveCreateFieldObjectReferences = (
-  {
+export const resolveCreateFieldObjectReferences = ({
+  createFieldInput: {
     objectName,
     objectMetadataId,
     relationCreationPayload,
     ...createFieldInput
-  }: CreateFieldMetadataInput,
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>,
-) => {
+  },
+  flatObjectMetadataMaps,
+}: {
+  createFieldInput: CreateFieldMetadataInput;
+  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+}) => {
   if (!isDefined(relationCreationPayload)) {
     return {
       ...createFieldInput,

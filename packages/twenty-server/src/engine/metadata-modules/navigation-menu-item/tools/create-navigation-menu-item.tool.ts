@@ -149,11 +149,15 @@ type CreateNavigationMenuItemParams = z.infer<
   typeof createNavigationMenuItemInputSchema
 >;
 
-const toServiceInput = (
-  params: CreateNavigationMenuItemParams,
-  userWorkspaceId: string | undefined,
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>,
-): CreateNavigationMenuItemInput => {
+const toServiceInput = ({
+  params,
+  userWorkspaceId,
+  flatObjectMetadataMaps,
+}: {
+  params: CreateNavigationMenuItemParams;
+  userWorkspaceId: string | undefined;
+  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+}): CreateNavigationMenuItemInput => {
   const resolvedUserWorkspaceId =
     params.scope === 'user' ? userWorkspaceId : undefined;
   const base = {
@@ -303,16 +307,17 @@ export class CreateNavigationMenuItemTool extends BaseTool<
         };
       }
 
+      const { flatObjectMetadataMaps } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatObjectMetadataMaps',
+        ]);
+
       const created = await this.navigationMenuItemService.create({
-        input: toServiceInput(
-          input,
+        input: toServiceInput({
+          params: input,
           userWorkspaceId,
-          (
-            await this.workspaceCacheService.getOrRecompute(workspaceId, [
-              'flatObjectMetadataMaps',
-            ])
-          ).flatObjectMetadataMaps,
-        ),
+          flatObjectMetadataMaps,
+        }),
         workspaceId,
         authUserWorkspaceId: userWorkspaceId,
       });

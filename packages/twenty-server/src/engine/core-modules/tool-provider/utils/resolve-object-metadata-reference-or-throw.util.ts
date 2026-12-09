@@ -9,7 +9,6 @@ import {
   ObjectMetadataExceptionCode,
 } from 'src/engine/metadata-modules/object-metadata/object-metadata.exception';
 
-// Tools take an object by name or by id; the id wins when both are given
 export const resolveObjectMetadataReferenceOrThrow = ({
   objectMetadataId,
   objectName,

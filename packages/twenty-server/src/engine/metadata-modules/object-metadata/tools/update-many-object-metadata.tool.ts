@@ -56,11 +56,11 @@ export class UpdateManyObjectMetadataTool extends BaseTool<
     await this.objectMetadataService.updateManyObjects({
       updateObjectInputs: input.objects.map((object) => {
         const { id, icon, ...update } =
-          resolveUpdateObjectIdentifierFieldReferences(
-            object,
+          resolveUpdateObjectIdentifierFieldReferences({
+            updateObjectInput: object,
             flatObjectMetadataMaps,
-            flatFieldMetadataMapsOrm,
-          );
+            flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+          });
         const normalizedIcon = normalizeIconName(icon);
 
         return {
