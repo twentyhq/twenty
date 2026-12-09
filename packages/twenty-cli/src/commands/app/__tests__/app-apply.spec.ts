@@ -1,6 +1,5 @@
 import { buildTestAppWorker } from '@/app/__tests__/utils/build-test-app-worker';
 import { writeTestSourceSdk } from '@/app/__tests__/utils/write-test-source-sdk';
-import { computeCrc64Nvme } from '@/app/deployment/compute-crc64-nvme';
 import { hashContent } from '@/utils/hash-content';
 import { existsSync } from 'node:fs';
 import {
@@ -146,11 +145,7 @@ type ServerState = {
   heldSchemaResponse?: ServerResponse;
   pendingDeferredOperationCounts: number[];
   isDeferredOperationQueryUnsupported: boolean;
-  storedFiles: {
-    fileFolder: string;
-    path: string;
-    crc64Nvme: string | null;
-  }[];
+  storedFiles: { fileFolder: string; path: string; sha256: string | null }[];
   isApplicationFilesQueryUnsupported: boolean;
   isApplicationFilesQueryFailing: boolean;
 };
@@ -480,8 +475,6 @@ describe('app apply', () => {
       ? readGraphqlRequest(request).arguments
       : undefined;
   };
-  const toCrc64Nvme = (content: string) =>
-    computeCrc64Nvme(new Blob([content]));
   const readReleasedBuildId = () =>
     readFile(join(appPath, 'released.txt'), 'utf8');
 
@@ -1816,12 +1809,12 @@ describe('app apply', () => {
       {
         fileFolder: 'BuiltLogicFunction',
         path: 'logic-functions/hello.mjs',
-        crc64Nvme: await toCrc64Nvme(FILES[0].content),
+        sha256: hashContent(FILES[0].content),
       },
       {
         fileFolder: 'PublicAsset',
         path: 'public/logo.svg',
-        crc64Nvme: await toCrc64Nvme('<svg>older</svg>'),
+        sha256: hashContent('<svg>older</svg>'),
       },
     ];
 
@@ -1850,12 +1843,12 @@ describe('app apply', () => {
       {
         fileFolder: 'BuiltLogicFunction',
         path: 'logic-functions/hello.mjs',
-        crc64Nvme: await toCrc64Nvme(FILES[0].content),
+        sha256: hashContent(FILES[0].content),
       },
       {
         fileFolder: 'PublicAsset',
         path: 'public/logo.svg',
-        crc64Nvme: await toCrc64Nvme(FILES[1].content),
+        sha256: hashContent(FILES[1].content),
       },
     ];
 
@@ -1876,9 +1869,9 @@ describe('app apply', () => {
       {
         fileFolder: 'Source',
         path: 'logic-functions/hello.mjs',
-        crc64Nvme: await toCrc64Nvme(FILES[0].content),
+        sha256: hashContent(FILES[0].content),
       },
-      { fileFolder: 'PublicAsset', path: 'public/logo.svg', crc64Nvme: null },
+      { fileFolder: 'PublicAsset', path: 'public/logo.svg', sha256: null },
     ];
 
     const { envelope, exitCode } = await runJson();
@@ -1931,7 +1924,7 @@ describe('app apply', () => {
       {
         fileFolder: 'BuiltLogicFunction',
         path: 'a'.repeat(RESPONSE_BYTE_LIMIT),
-        crc64Nvme: null,
+        sha256: null,
       },
     ];
 

@@ -140,13 +140,6 @@ export class FileEntity {
   contentSha256: string | null;
 
   @WasIntroducedInUpgrade({
-    upgradeCommandName:
-      '2.72.0_AddContentCrc64NvmeToFileFastInstanceCommand_1796831152284',
-  })
-  @Column({ type: 'varchar', nullable: true })
-  contentCrc64Nvme: string | null;
-
-  @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_REMOTE_ORIGIN_TO_FILE_UPGRADE_COMMAND_NAME,
   })
   @Column({ type: 'jsonb', nullable: true })

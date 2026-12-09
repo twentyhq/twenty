@@ -161,30 +161,6 @@ describe('S3Driver.getFileMetadata', () => {
       }),
     );
   });
-
-  it('should return the CRC-64/NVME S3 holds for the object', async () => {
-    mockS3Send.mockResolvedValue({
-      ContentLength: 9,
-      ETag: '"etag"',
-      ChecksumCRC64NVME: 'rosUhgp5mIg=',
-    });
-
-    const driver = new S3Driver({
-      bucketName: 'test-bucket',
-      region: 'us-east-1',
-    });
-
-    await expect(
-      driver.getFileMetadata({ filePath: 'attachments/file.pdf' }),
-    ).resolves.toEqual({
-      size: 9,
-      checksum: '"etag"',
-      contentCrc64Nvme: 'rosUhgp5mIg=',
-    });
-    expect(mockS3Send.mock.calls[0][0].input).toMatchObject({
-      ChecksumMode: 'ENABLED',
-    });
-  });
 });
 
 describe('S3Driver.getPresignedUrl', () => {
@@ -422,10 +398,63 @@ describe('S3Driver.move', () => {
 
     const copyCommands = getCopyCommands();
 
-    expect(copyCommands).toHaveLength(3);
-    expect(copyCommands[0].input.CopySourceIfMatch).toBe('"etag"');
-    expect(copyCommands[1].input.CopySourceIfMatch).toBeUndefined();
-    expect(copyCommands[2].input.CopySourceIfMatch).toBeUndefined();
+    expect(
+      copyCommands.map((command) => command.input.CopySourceIfMatch),
+    ).toEqual(['"etag"', '"etag"', undefined, undefined]);
+  });
+
+  it('should return the SHA-256 S3 computed for the copy', async () => {
+    mockS3Send.mockImplementation(async (command) =>
+      command instanceof CopyObjectCommand
+        ? {
+            CopyObjectResult: {
+              ChecksumSHA256: 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=',
+            },
+          }
+        : { ETag: '"etag"' },
+    );
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await expect(driver.move(moveParams)).resolves.toEqual({
+      contentSha256:
+        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    });
+    expect(getCopyCommands()[0].input.ChecksumAlgorithm).toBe('SHA256');
+  });
+
+  it('should copy without a checksum once the backend refuses the option', async () => {
+    mockS3Send.mockImplementation(async (command) => {
+      if (
+        command instanceof CopyObjectCommand &&
+        isDefined(command.input.ChecksumAlgorithm)
+      ) {
+        throw Object.assign(new Error('Unsupported header'), {
+          name: 'InvalidArgument',
+          $metadata: { httpStatusCode: 400 },
+        });
+      }
+
+      return { ETag: '"etag"' };
+    });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await expect(driver.move(moveParams)).resolves.toEqual({
+      contentSha256: undefined,
+    });
+    await driver.move(moveParams);
+
+    expect(
+      getCopyCommands().map((command) => command.input.ChecksumAlgorithm),
+    ).toEqual(['SHA256', undefined, undefined]);
+    expect(getCopyCommands()[1].input.CopySourceIfMatch).toBe('"etag"');
   });
 
   it('should still report a failed precondition', async () => {

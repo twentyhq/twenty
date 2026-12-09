@@ -120,16 +120,11 @@ export class FileUploadCompletionService {
 
     this.assertMimeTypeAllowedForFolder(pendingLocation.fileFolder, mimeType);
 
-    const { size, checksum, contentCrc64Nvme } =
-      await this.sanitizeUploadedFileIfNeeded({
-        storageLocation: pendingLocation,
-        mimeType,
-        metadata: {
-          ...metadata,
-          contentCrc64Nvme:
-            metadata.contentCrc64Nvme ?? file.contentCrc64Nvme ?? undefined,
-        },
-      });
+    const { size, checksum } = await this.sanitizeUploadedFileIfNeeded({
+      storageLocation: pendingLocation,
+      mimeType,
+      metadata,
+    });
 
     const { affected } = await this.fileStorageService.promotePendingFile({
       workspaceId,
@@ -139,7 +134,8 @@ export class FileUploadCompletionService {
       ifMatchChecksum: checksum,
       size,
       mimeType,
-      contentCrc64Nvme: contentCrc64Nvme ?? null,
+      // Sanitizing rewrites an SVG, so the checksum of what was uploaded no longer describes it.
+      contentSha256: mimeType === 'image/svg+xml' ? null : file.contentSha256,
     });
 
     // Losing the row means the cleanup cron reaped it; leak the promoted object rather than risk deleting a later upload.

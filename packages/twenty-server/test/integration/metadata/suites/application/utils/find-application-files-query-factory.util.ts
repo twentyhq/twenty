@@ -12,7 +12,7 @@ export const findApplicationFilesQueryFactory = ({
       ) {
         fileFolder
         path
-        crc64Nvme
+        sha256
       }
     }
   `,

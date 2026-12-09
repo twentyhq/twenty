@@ -1130,7 +1130,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/crc64-nvme@npm:3.972.8, @aws-sdk/crc64-nvme@npm:^3.972.8":
+"@aws-sdk/crc64-nvme@npm:^3.972.8":
   version: 3.972.8
   resolution: "@aws-sdk/crc64-nvme@npm:3.972.8"
   dependencies:
@@ -45579,7 +45579,6 @@ __metadata:
     "@aws-sdk/client-ses": "npm:3.1169.0"
     "@aws-sdk/client-sesv2": "npm:3.1169.0"
     "@aws-sdk/client-sts": "npm:3.1169.0"
-    "@aws-sdk/crc64-nvme": "npm:3.972.8"
     "@aws-sdk/credential-providers": "npm:3.1169.0"
     "@aws-sdk/lib-storage": "npm:3.1169.0"
     "@aws-sdk/s3-request-presigner": "npm:3.1169.0"
@@ -46011,7 +46010,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "twenty@workspace:packages/twenty-cli"
   dependencies:
-    "@aws-sdk/crc64-nvme": "npm:3.972.8"
     "@sniptt/guards": "npm:^0.2.0"
     "@types/lodash.startcase": "npm:^4"
     "@types/node": "npm:^24.10.0"

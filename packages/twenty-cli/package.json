@@ -24,7 +24,6 @@
     "prepublish": "node scripts/prepublish.mjs"
   },
   "devDependencies": {
-    "@aws-sdk/crc64-nvme": "3.972.8",
     "@sniptt/guards": "^0.2.0",
     "@types/lodash.startcase": "^4",
     "@types/node": "^24.10.0",

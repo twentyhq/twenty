@@ -16,7 +16,7 @@ export const findApplicationFiles = async ({
   findApplicationFiles: {
     fileFolder: string;
     path: string;
-    crc64Nvme: string | null;
+    sha256: string | null;
   }[];
 }> => {
   const graphqlOperation = findApplicationFilesQueryFactory({

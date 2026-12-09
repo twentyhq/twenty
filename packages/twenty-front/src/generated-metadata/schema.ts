@@ -810,10 +810,9 @@ export type ApplicationExportFile = {
 
 export type ApplicationFile = {
   __typename?: 'ApplicationFile';
-  /** Base64 CRC-64/NVME of the content, as S3 reports it. */
-  crc64Nvme?: Maybe<Scalars['String']['output']>;
   fileFolder: FileFolder;
   path: Scalars['String']['output'];
+  sha256?: Maybe<Scalars['String']['output']>;
 };
 
 export type ApplicationFileCompletionError = {

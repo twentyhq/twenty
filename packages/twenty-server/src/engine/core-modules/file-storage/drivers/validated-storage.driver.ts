@@ -81,7 +81,7 @@ export class ValidatedStorageDriver implements StorageDriver {
     from: { folderPath: string; filename?: string };
     to: { folderPath: string; filename?: string };
     ifMatchChecksum?: string;
-  }): Promise<void> {
+  }): Promise<{ contentSha256?: string }> {
     assertStoragePathIsSafe(params.from.folderPath);
     assertStoragePathIsSafe(params.to.folderPath);
 

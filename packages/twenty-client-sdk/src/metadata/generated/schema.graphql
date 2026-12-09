@@ -756,10 +756,9 @@ type ApplicationExportFile {
 }
 
 type ApplicationFile {
-  """Base64 CRC-64/NVME of the content, as S3 reports it."""
-  crc64Nvme: String
   fileFolder: FileFolder!
   path: String!
+  sha256: String
 }
 
 type ApplicationFileCompletionError {

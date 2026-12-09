@@ -625,10 +625,9 @@ export interface ApplicationExportFile {
 }
 
 export interface ApplicationFile {
-    /** Base64 CRC-64/NVME of the content, as S3 reports it. */
-    crc64Nvme?: Scalars['String']
     fileFolder: FileFolder
     path: Scalars['String']
+    sha256?: Scalars['String']
     __typename: 'ApplicationFile'
 }
 
@@ -5545,10 +5544,9 @@ export interface ApplicationExportFileGenqlSelection{
 }
 
 export interface ApplicationFileGenqlSelection{
-    /** Base64 CRC-64/NVME of the content, as S3 reports it. */
-    crc64Nvme?: boolean | number
     fileFolder?: boolean | number
     path?: boolean | number
+    sha256?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }

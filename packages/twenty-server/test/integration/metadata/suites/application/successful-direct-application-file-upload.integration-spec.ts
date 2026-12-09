@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -237,7 +238,7 @@ describe('Direct application file upload', () => {
     expect(uploadedFile).toEqual({
       fileFolder: 'Source',
       path,
-      crc64Nvme: '+b5d54Hv/uE=',
+      sha256: createHash('sha256').update(body).digest('hex'),
     });
   }, 60000);
 

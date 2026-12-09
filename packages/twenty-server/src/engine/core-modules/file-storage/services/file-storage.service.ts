@@ -555,16 +555,14 @@ export class FileStorageService {
 
         if (!isStoredContentUnchanged) {
           if (
-            isDefined(existingFile) &&
-            (isNonEmptyString(existingFile.contentCrc64Nvme) ||
-              (isNonEmptyString(existingFile.contentSha256) &&
-                (isDefined(queryRunner) ||
-                  existingFile.contentSha256 !== contentSha256)))
+            isNonEmptyString(existingFile?.contentSha256) &&
+            (isDefined(queryRunner) ||
+              existingFile.contentSha256 !== contentSha256)
           ) {
             await this.fileRepository.update(
               workspaceId,
               { id: existingFile.id },
-              { contentSha256: null, contentCrc64Nvme: null },
+              { contentSha256: null },
             );
           }
 
@@ -585,7 +583,6 @@ export class FileStorageService {
             size,
             settings,
             contentSha256: isDefined(queryRunner) ? null : contentSha256,
-            contentCrc64Nvme: null,
           },
           ['path', 'workspaceId', 'applicationId'],
         );
@@ -664,7 +661,6 @@ export class FileStorageService {
         settings,
         status: FILE_STATUS.PENDING,
         contentSha256: null,
-        contentCrc64Nvme: null,
         updatedAt: () => 'now()',
       },
       ['path', 'workspaceId', 'applicationId'],
@@ -732,7 +728,7 @@ export class FileStorageService {
     ifMatchChecksum,
     size,
     mimeType,
-    contentCrc64Nvme = null,
+    contentSha256 = null,
   }: {
     workspaceId: string;
     file: Pick<FileEntity, 'id' | 'path' | 'applicationId' | 'size'>;
@@ -741,18 +737,18 @@ export class FileStorageService {
     ifMatchChecksum?: string;
     size: number;
     mimeType: string;
-    contentCrc64Nvme?: string | null;
+    contentSha256?: string | null;
   }): Promise<UpdateResult> {
     return this.cacheLockService.withLock(
       async () => {
         await this.fileRepository.update(
           workspaceId,
           { path: file.path, applicationId: file.applicationId },
-          { contentSha256: null, contentCrc64Nvme: null },
+          { contentSha256: null },
         );
 
         // The presigned PUT can still overwrite quarantine after the sniff, so only the inspected version is promoted.
-        await this.move({ from, to, ifMatchChecksum });
+        const moved = await this.move({ from, to, ifMatchChecksum });
 
         return this.markFileUploaded({
           workspaceId,
@@ -761,7 +757,7 @@ export class FileStorageService {
           chargedSize: Number(file.size),
           size,
           mimeType,
-          contentCrc64Nvme,
+          contentSha256: moved.contentSha256 ?? contentSha256,
         });
       },
       buildFileWriteLockKey({
@@ -801,7 +797,7 @@ export class FileStorageService {
           {
             status: FILE_STATUS.UPLOADED,
             ...storedFileInfo,
-            contentCrc64Nvme: null,
+            contentSha256: null,
           },
         );
 
@@ -844,7 +840,7 @@ export class FileStorageService {
     chargedSize,
     size,
     mimeType,
-    contentCrc64Nvme,
+    contentSha256,
   }: {
     workspaceId: string;
     applicationId: string;
@@ -852,12 +848,12 @@ export class FileStorageService {
     chargedSize: number;
     size: number;
     mimeType: string;
-    contentCrc64Nvme: string | null;
+    contentSha256: string | null;
   }): Promise<UpdateResult> {
     const updateResult = await this.fileRepository.update(
       workspaceId,
       { id: fileId },
-      { status: FILE_STATUS.UPLOADED, mimeType, size, contentCrc64Nvme },
+      { status: FILE_STATUS.UPLOADED, mimeType, size, contentSha256 },
     );
 
     if (updateResult.affected === 0 || size === chargedSize) {
@@ -1258,7 +1254,7 @@ export class FileStorageService {
     from: ResourceIdentifier;
     to: ResourceIdentifier;
     ifMatchChecksum?: string;
-  }): Promise<void> {
+  }): Promise<{ contentSha256?: string }> {
     const driver = this.fileStorageDriverFactory.getCurrentDriver();
 
     const { onStorageFilePath: fromPath } =

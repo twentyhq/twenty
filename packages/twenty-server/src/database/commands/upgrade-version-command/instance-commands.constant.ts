@@ -387,7 +387,6 @@ import { AddRoleToMetadataShareFastInstanceCommand } from 'src/database/commands
 import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796758829053-add-face-to-agent';
 import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758830053-replace-sleepy-assistant-avatar-face';
 import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758831053-set-marcel-as-default-assistant-profile';
-import { AddContentCrc64NvmeToFileFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796831152284-add-content-crc64-nvme-to-file';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -777,5 +776,4 @@ export const INSTANCE_COMMANDS = [
   AddFaceToAgentFastInstanceCommand,
   ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
   SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,
-  AddContentCrc64NvmeToFileFastInstanceCommand,
 ];

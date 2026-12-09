@@ -3,7 +3,6 @@ import { APPLICATION_FILE_UPLOAD_BATCH_SIZE } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
-import { computeCrc64Nvme } from '@/app/deployment/compute-crc64-nvme';
 import { UPLOAD_FILE_FOLDER_BY_ARTIFACT_ROLE } from '@/app/deployment/constants/upload-file-folder-by-artifact-role.constant';
 import { isFieldUnsupportedByServer } from '@/app/deployment/is-field-unsupported-by-server';
 import { putUploadFile } from '@/app/deployment/put-upload-file';
@@ -158,14 +157,14 @@ const findStoredChecksums = async (
         },
         fileFolder: true,
         path: true,
-        crc64Nvme: true,
+        sha256: true,
       },
     });
 
     return new Map(
       data.findApplicationFiles.map((file) => [
         toStoredFileKey(file),
-        file.crc64Nvme,
+        file.sha256,
       ]),
     );
   } catch (error) {
@@ -411,26 +410,15 @@ export const uploadAppFiles = async ({
     build.files.map((artifact) => [artifact.path, artifact]),
   );
   const failures: UploadFailure[] = [];
-  const filesToUpload: ToolingArtifact[] = [];
-
-  for (const artifact of build.files) {
-    const storedChecksum = storedChecksums.get(
-      toStoredFileKey({
-        fileFolder: toUploadRequest(artifact).fileFolder,
-        path: artifact.path,
-      }),
-    );
-
-    if (
-      !isNonEmptyString(storedChecksum) ||
-      storedChecksum !==
-        (await computeCrc64Nvme(
-          await readSnapshotFile({ snapshotDirectory, artifact }),
-        ))
-    ) {
-      filesToUpload.push(artifact);
-    }
-  }
+  const filesToUpload = build.files.filter(
+    (artifact) =>
+      storedChecksums.get(
+        toStoredFileKey({
+          fileFolder: toUploadRequest(artifact).fileFolder,
+          path: artifact.path,
+        }),
+      ) !== artifact.sha256,
+  );
 
   progress.unchangedFileCount = build.files.length - filesToUpload.length;
 

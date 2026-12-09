@@ -114,7 +114,7 @@ export class ApplicationFileUploadService {
   }
 
   // shortcut: trusts the file row, an object removed from storage behind the server is not uploaded again; check storage if that happens.
-  // shortcut: a sanitized SVG, and an object the storage backend did not checksum, has no checksum and uploads every time.
+  // shortcut: a sanitized SVG never matches the build's checksum, and a backend that does not hash its copies stores none: both upload every time.
   async findApplicationFiles({
     workspaceId,
     applicationUniversalIdentifier,
@@ -128,7 +128,7 @@ export class ApplicationFileUploadService {
     });
 
     const files = await this.fileRepository.find(workspaceId, {
-      select: { path: true, contentCrc64Nvme: true },
+      select: { path: true, contentSha256: true },
       where: ALLOWED_APPLICATION_FILE_FOLDERS.map((fileFolder) => ({
         applicationId: application.id,
         status: FILE_STATUS.UPLOADED,
@@ -146,7 +146,7 @@ export class ApplicationFileUploadService {
             {
               fileFolder,
               path: file.path.slice(fileFolder.length + 1),
-              crc64Nvme: file.contentCrc64Nvme,
+              sha256: file.contentSha256,
             },
           ]
         : [];

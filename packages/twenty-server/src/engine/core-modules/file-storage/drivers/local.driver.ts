@@ -301,7 +301,7 @@ export class LocalDriver implements StorageDriver {
     from: { folderPath: string; filename?: string };
     to: { folderPath: string; filename?: string };
     ifMatchChecksum?: string;
-  }): Promise<void> {
+  }): Promise<{ contentSha256?: string }> {
     const fromPath = path.resolve(
       this.options.storagePath,
       params.from.folderPath,
@@ -323,10 +323,12 @@ export class LocalDriver implements StorageDriver {
         expectedChecksum: params.ifMatchChecksum,
       });
 
-      return;
+      return {};
     }
 
     await this.renameOrThrow({ fromPath, toPath });
+
+    return {};
   }
 
   private async renameOrThrow({
