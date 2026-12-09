@@ -6,7 +6,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { MCP_SERVER_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-access-policies.constant';
+import { MCP_SERVER_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-read-access-policy.constant';
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 

@@ -6,14 +6,12 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-access-policies.constant';
+import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-write-access-policy.constant';
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
-import { assertCallerCanManageMcpServer } from 'src/engine/metadata-modules/mcp-server/tools/utils/assert-caller-can-manage-mcp-server.util';
-import {
-  MCP_SERVER_NAME_DESCRIPTION,
-  MCP_SERVER_SIGN_IN_SCOPE_DESCRIPTION,
-  MCP_SERVER_URL_DESCRIPTION,
-} from 'src/engine/metadata-modules/mcp-server/tools/constants/mcp-server-tool-input-descriptions.constant';
+import { assertCallerCanManageMcpServerOrThrow } from 'src/engine/metadata-modules/mcp-server/tools/utils/assert-caller-can-manage-mcp-server-or-throw.util';
+import { MCP_SERVER_NAME_DESCRIPTION } from 'src/engine/metadata-modules/mcp-server/tools/constants/mcp-server-name-description.constant';
+import { MCP_SERVER_SIGN_IN_SCOPE_DESCRIPTION } from 'src/engine/metadata-modules/mcp-server/tools/constants/mcp-server-sign-in-scope-description.constant';
+import { MCP_SERVER_URL_DESCRIPTION } from 'src/engine/metadata-modules/mcp-server/tools/constants/mcp-server-url-description.constant';
 import { buildMcpServerToolOutput } from 'src/engine/metadata-modules/mcp-server/tools/utils/build-mcp-server-tool-output.util';
 
 const updateMcpServerInputSchema = z.object({
@@ -55,7 +53,7 @@ export class UpdateMcpServerTool extends BaseTool<
   }: ToolExecuteArgs<typeof updateMcpServerInputSchema>): Promise<ToolOutput> {
     const { workspaceId, userWorkspaceId } = context;
 
-    await assertCallerCanManageMcpServer({
+    await assertCallerCanManageMcpServerOrThrow({
       mcpServerService: this.mcpServerService,
       id,
       context,

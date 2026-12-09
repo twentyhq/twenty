@@ -9,7 +9,7 @@ import {
 import { type McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
 
 // An application token only manages its own servers, as list_mcp_servers only shows those it reaches
-export const assertCallerCanManageMcpServer = async ({
+export const assertCallerCanManageMcpServerOrThrow = async ({
   mcpServerService,
   id,
   context,

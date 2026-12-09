@@ -5,9 +5,9 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-access-policies.constant';
+import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-write-access-policy.constant';
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
-import { assertCallerCanManageMcpServer } from 'src/engine/metadata-modules/mcp-server/tools/utils/assert-caller-can-manage-mcp-server.util';
+import { assertCallerCanManageMcpServerOrThrow } from 'src/engine/metadata-modules/mcp-server/tools/utils/assert-caller-can-manage-mcp-server-or-throw.util';
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 
 const deleteMcpServerInputSchema = z.object({
@@ -36,7 +36,7 @@ export class DeleteMcpServerTool extends BaseTool<
     input: { id },
     context,
   }: ToolExecuteArgs<typeof deleteMcpServerInputSchema>): Promise<ToolOutput> {
-    await assertCallerCanManageMcpServer({
+    await assertCallerCanManageMcpServerOrThrow({
       mcpServerService: this.mcpServerService,
       id,
       context,

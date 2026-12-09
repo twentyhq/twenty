@@ -12,10 +12,8 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import {
-  MCP_SERVER_READ_ACCESS_POLICY,
-  MCP_SERVER_WRITE_ACCESS_POLICY,
-} from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-access-policies.constant';
+import { MCP_SERVER_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-read-access-policy.constant';
+import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-write-access-policy.constant';
 import { CreateMcpServerInput } from 'src/engine/metadata-modules/mcp-server/dtos/create-mcp-server.input';
 import { McpServerDTO } from 'src/engine/metadata-modules/mcp-server/dtos/mcp-server.dto';
 import { UpdateMcpServerInput } from 'src/engine/metadata-modules/mcp-server/dtos/update-mcp-server.input';
