@@ -31,11 +31,9 @@ describe('getReleasedPanePageIds', () => {
       getReleasedPanePageIds({
         previousPanePageHistory: {
           entries: [COMPANIES_ENTRY, COMPANIES_BESIDE_RECORD_ENTRY],
-          currentEntryIndex: 0,
         },
         panePageHistory: {
           entries: [COMPANIES_ENTRY, PEOPLE_ENTRY],
-          currentEntryIndex: 1,
         },
       }),
     ).toEqual(['record-page']);
@@ -46,11 +44,9 @@ describe('getReleasedPanePageIds', () => {
       getReleasedPanePageIds({
         previousPanePageHistory: {
           entries: [COMPANIES_ENTRY, PEOPLE_ENTRY],
-          currentEntryIndex: 1,
         },
         panePageHistory: {
           entries: [COMPANIES_ENTRY, PEOPLE_ENTRY],
-          currentEntryIndex: 0,
         },
       }),
     ).toEqual([]);
