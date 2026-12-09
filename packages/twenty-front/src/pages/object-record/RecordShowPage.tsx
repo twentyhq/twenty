@@ -28,7 +28,7 @@ export const RecordShowPage = () => {
 
   if (
     !isRouteObjectMetadataAvailable &&
-    (isInSidePanel || pane?.isInSplitView === true)
+    (isInSidePanel || pane?.isInSplitView)
   ) {
     return <RecordShowPageUnavailable />;
   }
