@@ -64,7 +64,6 @@ describe('ShareRecordTool', () => {
     tool = module.get(ShareRecordTool);
   });
 
-  // Parsed the way the tool registry parses arguments before execute
   const execute = (
     input: Record<string, unknown>,
     authContext: WorkspaceAuthContext | undefined = USER_AUTH_CONTEXT,
