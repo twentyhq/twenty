@@ -541,6 +541,7 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
 - "KPI" / "just a number" → AGGREGATE_CHART
 - "Legend" → displayLegend
 - "Data labels" → displayDataLabel
+- "Slice names" / "label slices" (pie only) → displayCategoryLabel
 - "Hide empty values" → omitNullValues
 - "Min range" / "Max range" → rangeMin / rangeMax
 - "Running total" → isCumulative
