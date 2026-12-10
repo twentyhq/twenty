@@ -6,6 +6,7 @@ import { SidePanelDashboardDateFilterSettings } from '@/side-panel/pages/page-la
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -153,5 +154,34 @@ export const OpenChartOnAnotherTab: Story = {
     expect(jotaiStore.get(sidePanelNavigationStackState.atom)).toEqual([
       expect.objectContaining({ page: SidePanelPages.DashboardChartSettings }),
     ]);
+  },
+};
+
+export const Delete: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const [reportingPeriod] = jotaiStore.get(draftState).filters ?? [];
+    const createdAt = {
+      ...reportingPeriod,
+      id: 'created-at',
+      label: 'Created at',
+      position: 1,
+      bindings: [],
+    };
+    jotaiStore.set(draftState, {
+      ...jotaiStore.get(draftState),
+      filters: [reportingPeriod, createdAt],
+    });
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+    await userEvent.click(await body.findByRole('button', { name: 'Options' }));
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: 'Delete dashboard filter' }),
+    );
+
+    await waitFor(() =>
+      expect(jotaiStore.get(draftState).filters).toEqual([createdAt]),
+    );
+    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
   },
 };
