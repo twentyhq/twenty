@@ -27,8 +27,8 @@ export const getPageLayoutTabPlacement = <
 
   return {
     tab: tabs[index],
-    left: hasPinnedTab && index === 1 ? undefined : tabs[index - 1],
-    right: tabs.at(index + 1),
+    left: index > (hasPinnedTab ? 1 : 0) ? tabs[index - 1] : undefined,
+    right: index < tabs.length - 1 ? tabs[index + 1] : undefined,
     isPinned: hasPinnedTab && index === 0,
     hasOtherTabs,
   };
