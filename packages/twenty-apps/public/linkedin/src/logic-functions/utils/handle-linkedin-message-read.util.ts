@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { LINKEDIN_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinWebhookEventResult } from 'src/logic-functions/types/linkedin-webhook-event-result.type';
+import { buildLinkedinEventId } from 'src/logic-functions/utils/build-linkedin-event-id.util';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { createLinkedinCounterpartResolver } from 'src/logic-functions/utils/create-linkedin-counterpart-resolver.util';
 import { findLinkedinMessageByExternalId } from 'src/logic-functions/utils/find-linkedin-message-by-external-id.util';
@@ -24,7 +25,7 @@ export const handleLinkedinMessageRead = async ({
   unipileAccountId: string;
   receipt: UnipileMessageReceipt;
   deadlineAtMs: number;
-}): Promise<LinkedinWebhookEventResult> => {
+}): Promise<LinkedinWebhookEventResult & { isMessageMissing?: true }> => {
   const [channel] = await listMessageChannels({ connectedAccountId });
 
   if (!isDefined(channel)) {
@@ -37,7 +38,11 @@ export const handleLinkedinMessageRead = async ({
   });
 
   if (!isDefined(message)) {
-    return { handled: false, reason: 'Message is not in Twenty' };
+    return {
+      handled: false,
+      reason: 'Message is not in Twenty',
+      isMessageMissing: true,
+    };
   }
 
   if (!message.isOutgoing) {
@@ -73,7 +78,11 @@ export const handleLinkedinMessageRead = async ({
   await emitEvent({
     eventUniversalIdentifier: LINKEDIN_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER,
     // Webhook retries deliver a receipt again: a stable id runs each workflow once
-    id: `linkedin-message-read.${connectedAccountId}.${message.messageId}.${receipt.user_id}`,
+    id: buildLinkedinEventId('message-read', [
+      connectedAccountId,
+      message.messageId,
+      receipt.user_id,
+    ]),
     properties: {
       connectedAccountId,
       accountProfileUrl: channel.handle,
