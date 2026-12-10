@@ -1,18 +1,28 @@
 import { defineApplicationRole } from 'twenty-sdk/define';
 
-import { DEFAULT_ROLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  CALL_OBJECT_UNIVERSAL_IDENTIFIER,
+  DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 
 export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Allo sync role',
-  description: 'No CRM data access.',
+  description: 'Writes Allo calls into Call records.',
   recordsPermissions: {
     canReadAllRecords: false,
     canCreateAllRecords: false,
     canUpdateAllRecords: false,
     canSoftDeleteAllRecords: false,
     canDestroyAllRecords: false,
-    objects: [],
+    objects: [
+      {
+        objectUniversalIdentifier: CALL_OBJECT_UNIVERSAL_IDENTIFIER,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
+        canUpdateAllRecords: true,
+      },
+    ],
   },
   permissionFlagUniversalIdentifiers: [],
   canUpdateAllSettings: false,
