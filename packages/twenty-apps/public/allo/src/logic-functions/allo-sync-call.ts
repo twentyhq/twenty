@@ -1,0 +1,22 @@
+import { CoreApiClient } from 'twenty-client-sdk/core';
+import { defineLogicFunction } from 'twenty-sdk/define';
+
+import { ALLO_SYNC_CALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { alloSyncCallHandler } from 'src/logic-functions/handlers/allo-sync-call-handler';
+import { type AlloSyncCallPayload } from 'src/logic-functions/types/allo-sync-call-payload.type';
+
+export default defineLogicFunction({
+  universalIdentifier: ALLO_SYNC_CALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  name: 'allo-sync-call',
+  description:
+    'Writes a finished Allo call as a Call. Tries again later while Twenty cannot save it.',
+  timeoutSeconds: 60,
+  // enqueueJobs defaults to no retry, and this function is enqueued only that way
+  retryLimit: 3,
+  handler: (payload: AlloSyncCallPayload) =>
+    alloSyncCallHandler({
+      payload,
+      applicationId: process.env.APPLICATION_ID,
+      coreApiClient: new CoreApiClient({ runAs: 'application' }),
+    }),
+});
