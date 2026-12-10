@@ -3,6 +3,7 @@ import { RecordListEmptyState } from '@/object-record/record-list/components/Rec
 import { RecordListRecords } from '@/object-record/record-list/components/RecordListRecords';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { RecordListRecordsEffect } from '@/object-record/record-list/components/RecordListRecordsEffect';
+import { getRecordListInboxThreadAvatarFieldMetadataIds } from '@/object-record/record-list/utils/getRecordListInboxThreadAvatarFieldMetadataIds';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -12,10 +13,15 @@ const StyledBody = styled.div`
 `;
 
 export const RecordListBody = () => {
-  const { objectNameSingular } = useRecordIndexContextOrThrow();
+  const { objectNameSingular, objectMetadataItem } =
+    useRecordIndexContextOrThrow();
 
   const { records, loading, error, hasNextPage, fetchMoreRecords } =
-    useRecordIndexTableQuery(objectNameSingular);
+    useRecordIndexTableQuery({
+      objectNameSingular,
+      additionalFieldMetadataIds:
+        getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
+    });
 
   const isEmpty = !loading && !isDefined(error) && records.length === 0;
 

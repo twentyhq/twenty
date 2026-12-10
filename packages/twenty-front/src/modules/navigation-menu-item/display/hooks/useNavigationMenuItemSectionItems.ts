@@ -6,16 +6,10 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import {
-  FeatureFlagKey,
-  type NavigationMenuItem,
-} from '~/generated-metadata/graphql';
-import { isDefined } from 'twenty-shared/utils';
+import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 import { useNavigationMenuItemsByFolder } from '@/navigation-menu-item/display/folder/hooks/useNavigationMenuItemsByFolder';
 import { useNavigationMenuItemsData } from './useNavigationMenuItemsData';
-import { useWorkspaceSidebarRootSectionId } from '@/navigation-menu-item/display/hooks/useWorkspaceSidebarRootSectionId';
 import { useSortedNavigationMenuItems } from './useSortedNavigationMenuItems';
 
 export type NavigationMenuItemClickParams = {
@@ -25,10 +19,8 @@ export type NavigationMenuItemClickParams = {
 
 export const useNavigationMenuItemSectionItems = ({
   containerId = null,
-  shouldFlattenTopLevelSections,
 }: {
   containerId?: string | null;
-  shouldFlattenTopLevelSections?: boolean;
 } = {}): NavigationMenuItem[] => {
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const { workspaceNavigationMenuItemsSorted } = useSortedNavigationMenuItems();
@@ -40,21 +32,6 @@ export const useNavigationMenuItemSectionItems = ({
   const views = useAtomStateValue(viewsSelector);
   const objectMetadataItems = useNavigationObjectMetadataItems();
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
-
-  // TODO(@thomtrp): remove once IS_CUSTOMIZABLE_SIDEBAR_ENABLED is on for every workspace
-  const isFlatteningTopLevelSections =
-    shouldFlattenTopLevelSections ?? !isCustomizableSidebarEnabled;
-
-  const workspaceSidebarRootSectionId = useWorkspaceSidebarRootSectionId();
-  const isRootContainer =
-    !isDefined(containerId) || containerId === workspaceSidebarRootSectionId;
-  const rootSectionId =
-    isFlatteningTopLevelSections && isRootContainer
-      ? workspaceSidebarRootSectionId
-      : null;
 
   const flatItems = getWorkspaceSidebarOrphanItemsInDisplayOrder({
     workspaceNavigationMenuItems,
@@ -63,8 +40,7 @@ export const useNavigationMenuItemSectionItems = ({
     views,
     objectPermissionsByObjectMetadataId,
     includeInaccessibleObjectBackedItems: isLayoutCustomizationModeEnabled,
-    containerId: rootSectionId ?? containerId,
-    shouldIncludeTopLevelItems: isDefined(rootSectionId),
+    containerId,
   });
 
   return flattenNavigationMenuItemsWithFolderChildren(

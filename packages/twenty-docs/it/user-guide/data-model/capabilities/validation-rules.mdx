@@ -5,7 +5,7 @@ description: Imposta le condizioni che i record devono soddisfare prima di poter
 
 import { PageBanner } from '/snippets/page-banner.mdx';
 
-## Cosa sono le regole di convalida?
+## Cosa sono le regole di convalida? {#what-are-validation-rules}
 
 Una regola di convalida è una condizione che deve essere vera prima che un record possa essere creato o aggiornato. Se la condizione è falsa, Twenty blocca il salvataggio e mostra un messaggio che spiega cosa deve essere modificato.
 
@@ -16,7 +16,7 @@ Utilizza le regole per richiedere informazioni al momento giusto, ad esempio un 
   per modificare il modello di dati e gestirle.
 </Note>
 
-## Crea una regola di convalida
+## Crea una regola di convalida {#create-a-validation-rule}
 
 1. Vai a **Settings → Data Model** e seleziona l'oggetto che vuoi configurare.
 2. Apri la scheda **Settings**, trova **Validation rules** e fai clic su **Add rule**.
@@ -28,7 +28,7 @@ Utilizza le regole per richiedere informazioni al momento giusto, ad esempio un 
 
 Le nuove regole restano inattive finché non le attivi. Una regola richiede un nome, una condizione valida e un messaggio di errore prima di poter essere attivata.
 
-### Visualizza l'anteprima della regola
+### Visualizza l'anteprima della regola {#preview-your-rule}
 
 L'anteprima utilizza fino a tre record recenti dell'oggetto selezionato. Usa le frecce per spostarti tra di essi e controllare i valori usati dalla condizione.
 
@@ -40,7 +40,7 @@ L'anteprima utilizza fino a tre record recenti dell'oggetto selezionato. Usa le 
 
 Visualizzare l'anteprima di una regola non modifica alcun record. Se l'oggetto non ha ancora record, creane alcuni per provare l'anteprima.
 
-## Scrivi una condizione
+## Scrivi una condizione {#write-a-condition}
 
 Scrivi la condizione che consente il salvataggio. Ad esempio, `employees > 0` consente di salvare un'azienda solo quando il numero dei suoi dipendenti è maggiore di zero.
 
@@ -57,7 +57,7 @@ Utilizza nomi di campi come `employees`, anziché etichette visualizzate come **
 
 Racchiudi il testo tra virgolette singole o doppie e usa le parentesi per raggruppare le condizioni. Usa `and` e `or` anziché `&&` e `||`: `||` unisce due valori in un unico testo, ignorando un valore non impostato, come fa `concat`.
 
-### Verifica i valori mancanti
+### Verifica i valori mancanti {#check-for-missing-values}
 
 | Funzione                      | Usa                                                                                                                                                |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,7 +69,7 @@ Racchiudi il testo tra virgolette singole o doppie e usa le parentesi per raggru
 
 Per rendere obbligatorio un campo, usa `not isEmpty(fieldName)`. Funziona anche per i campi compositi, come email e indirizzi.
 
-### Confronta date
+### Confronta date {#compare-dates}
 
 | Funzione                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Usa                                                                                                                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -79,7 +79,7 @@ Per rendere obbligatorio un campo, usa `not isEmpty(fieldName)`. Funziona anche 
 | `datePart(date, part)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Ottiene una parte della data come numero, in UTC: `"YEAR"`, `"QUARTER"`, `"MONTH"`, `"WEEK"`, `"DAY"`, `"DAY_OF_WEEK"` (1 è lunedì), `"HOUR"` o `"MINUTE"`.                                                                                    |
 | `isInRelativeDateRange(date, direction, amount, unit)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Verifica se una data rientra in un periodo calcolato a partire da oggi, in UTC. `direction` è `"PAST"`, `"NEXT"` o `"THIS"`, `unit` è `"DAY"`, `"WEEK"`, `"MONTH"`, `"QUARTER"` o `"YEAR"`. `"PAST"` e `"NEXT"` escludono il periodo corrente. |
 
-### Calcolare i valori
+### Calcolare i valori {#compute-values}
 
 | Funzione                                             | Usa                                                                                        |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -96,7 +96,7 @@ I confronti tra date usano il giorno di calendario UTC quando una data non ha un
 
 Le unità sono `"MINUTE"`, `"HOUR"`, `"DAY"`, `"WEEK"`, `"MONTH"`, `"QUARTER"` o `"YEAR"`. Ad esempio, `dateDiff(closeDate, now, "DAY") >= 0 and dateDiff(closeDate, now, "DAY") \<= 30` consente un salvataggio solo alla data di chiusura o nei 30 giorni successivi.
 
-### Fai riferimento a campi compositi e correlati
+### Fai riferimento a campi compositi e correlati {#reference-composite-and-related-fields}
 
 Usa un punto per leggere una parte di un campo composito, come `name.firstName` o `amount.amountMicros`. Puoi anche leggere un campo tramite una relazione molti-a-uno, come `company.name` per una persona. Seleziona i campi dall'assistente per trovare i percorsi disponibili.
 
@@ -104,7 +104,7 @@ Gli importi in valuta sono memorizzati in micros: un'unità di valuta equivale a
 
 Per i campi di selezione, confronta il valore dell'opzione memorizzato, come `'CUSTOMER'`, anziché la relativa etichetta visualizzata. Controlla gli esempi dell'assistente per conoscere i valori disponibili per il tuo campo.
 
-## Regole di esempio
+## Regole di esempio {#example-rules}
 
 Adatta i nomi dei campi e i valori delle opzioni al tuo modello di dati. I campi `startDate`, `endDate` e `tags` riportati di seguito sono esempi di campi personalizzati.
 
@@ -118,7 +118,7 @@ Adatta i nomi dei campi e i valori delle opzioni al tuo modello di dati. I campi
 
 L'esempio dell'opportunità usa `or` per rendere condizionale il requisito dell'importo: gli altri stati possono essere salvati senza un importo.
 
-## Quando vengono verificate le regole
+## Quando vengono verificate le regole {#when-rules-are-checked}
 
 Le regole attive vengono verificate quando i record sono creati o aggiornati, incluse le modifiche apportate tramite l'API, le importazioni e i workflow. Per essere salvato, un record deve soddisfare tutte le regole attive per il relativo oggetto.
 
@@ -126,7 +126,7 @@ L'attivazione di una regola non modifica i record esistenti. Un record che non s
 
 Una condizione che legge un record correlato viene valutata quando viene salvato il record a cui appartiene la regola. La modifica del solo record correlato non comporta una nuova verifica.
 
-## Modifica, disattiva o elimina una regola
+## Modifica, disattiva o elimina una regola {#edit-disable-or-delete-a-rule}
 
 Torna a **Impostazioni → Modello di dati → il tuo oggetto → Impostazioni → Regole di convalida**, quindi fai clic sulla regola.
 

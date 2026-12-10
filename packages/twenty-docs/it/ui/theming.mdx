@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import ThemeProviderReference from '/snippets/ui/generated/theme/theme-provider.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 I componenti Twenty UI leggono le proprietà personalizzate CSS pubbliche con prefisso `--t-`. Quando applichi stili ai tuoi componenti, preferisci token semantici come `background.secondary` e `font.color.primary`; questi valori si adattano alla tavolozza attiva.
 
-## Usa i token negli stili
+## Usa i token negli stili {#use-tokens-in-styles}
 
 `themeCssVariables` associa i percorsi dei token ai riferimenti alle variabili CSS. Usalo per i valori che CSS risolve:
 
@@ -43,7 +43,7 @@ Il CSS equivalente usa direttamente le variabili:
 }
 ```
 
-## Leggi i valori risolti
+## Leggi i valori risolti {#read-resolved-values}
 
 `useTheme()` legge i token calcolati del provider attivo. Usalo quando un componente prevede un numero JavaScript, ad esempio una dimensione dell'icona. Il provider richiede che il foglio di stile del tema sia caricato nel browser per risolvere le variabili CSS.
 
@@ -60,7 +60,7 @@ export const CompleteIcon = () => {
 
 Ogni voce in `themeCssVariables` è una stringa di riferimento CSS, inclusi i token numerici. Non eseguire operazioni aritmetiche su queste stringhe. Sul server, i valori risolti dal browser non sono disponibili; consulta il [rendering lato server](/it/ui/ssr).
 
-## Limita una sovrascrittura
+## Limita una sovrascrittura {#scope-an-override}
 
 Passa `applyToRoot={false}` per applicare un tema a un sottoalbero. Sovrascrivi le variabili CSS pubbliche con il loro nome completo:
 
@@ -85,13 +85,13 @@ Le variabili con prefisso `--tw-` sono dettagli privati dei componenti. Usa le p
 
 Consulta il [riferimento dei token](/it/ui/tokens) per i nomi e i valori della tavolozza disponibili.
 
-## Valori espliciti e scala
+## Valori espliciti e scala {#explicit-values-and-scale}
 
 La prop `theme` fornisce valori del tema JavaScript risolti anziché leggere gli stili calcolati. Viene inoltre propagata ai provider annidati, a meno che non forniscano un altro tema esplicito. Ciò modifica i valori letti dagli hook; carica il foglio di stile appropriato e usa gli override CSS per definire lo stile dei componenti.
 
 `scale` scrive `--t-scale-user` nella radice del documento. Influisce solo sulle interfacce il cui CSS utilizza tale variabile ed è ignorata dai provider con ambito. `className` si applica a un wrapper con ambito; passarlo da solo non crea un wrapper. `overrides` crea un ambito anche quando `applyToRoot` rimane true.
 
-## Prop di ThemeProvider
+## Prop di ThemeProvider {#themeprovider-props}
 
 <ThemeProviderReference />
 

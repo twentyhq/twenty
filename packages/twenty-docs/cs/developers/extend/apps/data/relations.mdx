@@ -10,7 +10,7 @@ Relace propojují dva objekty. Ve Twenty jsou relace vždy **obousměrné** — 
 | `MANY_TO_ONE` | Mnoho záznamů tohoto objektu ukazuje na jeden záznam cílového objektu | Ano (`joinColumnName`) |
 | `ONE_TO_MANY` | Jeden záznam tohoto objektu má mnoho záznamů cílového objektu         | Ne (inverzní strana)   |
 
-## Jak fungují relace
+## Jak fungují relace {#how-relations-work}
 
 Každá relace vyžaduje dvě pole, která na sebe vzájemně odkazují:
 
@@ -19,7 +19,7 @@ Každá relace vyžaduje dvě pole, která na sebe vzájemně odkazují:
 
 Obě pole používají `FieldType.RELATION` a vzájemně se odkazují prostřednictvím `relationTargetFieldMetadataUniversalIdentifier`.
 
-## Příklad: Pohlednice má mnoho příjemců
+## Příklad: Pohlednice má mnoho příjemců {#example-post-card-has-many-recipients}
 
 `PostCard` lze odeslat mnoha záznamům `PostCardRecipient`. Každý příjemce náleží přesně jedné pohlednici.
 
@@ -83,7 +83,7 @@ export default defineField({
 **Cyklické importy:** obě relační pole odkazují na `universalIdentifier` toho druhého. Abyste předešli problémům s cyklickými importy, exportujte ID polí jako pojmenované konstanty z každého souboru a v druhém je importujte. Build systém je vyřeší v době kompilace.
 </Note>
 
-## Propojovací vztahy
+## Propojovací vztahy {#junction-relations}
 
 Propojovací objekt spojuje jeden zdrojový záznam s jedním nebo více cílovými záznamy. Například `PostCardRecipient` může obsahovat vztah `postCard` i vztah `recipient`. V poli `ONE_TO_MANY` zdrojového objektu nastavte `junctionTargetFieldUniversalIdentifier` na pole vztahu v propojovacím objektu, které ukazuje na cíl:
 
@@ -106,7 +106,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` musí identifikovat vztah `MANY_TO_ONE` nebo morfní vztah v propojovacím objektu. Systému Twenty udává, který související záznam je cílem, když funkce, jako je [rozvětvení aktivity časové osy](/cs/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events), prochází propojovacím objektem.
 
-## Vazby na standardní objekty
+## Vazby na standardní objekty {#relating-to-standard-objects}
 
 Chcete-li vytvořit relaci s vestavěným objektem Twenty (Person, Company atd.), použijte `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`:
 
@@ -142,7 +142,7 @@ export default defineField({
 });
 ```
 
-## Vlastnosti relačních polí
+## Vlastnosti relačních polí {#relation-field-properties}
 
 | Vlastnost                                                  | Povinné                           | Popis                                                                                             |
 | ---------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -154,7 +154,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | Pouze MANY_TO_ONE                 | Název databázového sloupce pro cizí klíč (např. `postCardId`)                                     |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Pouze pro propojovací ONE_TO_MANY | Pole vztahu v propojovacím objektu, které ukazuje na cíl rozvětvení                               |
 
-## Vložená relační pole
+## Vložená relační pole {#inline-relation-fields}
 
 Relaci můžete také deklarovat přímo uvnitř [`defineObject`](/cs/developers/extend/apps/data/objects). Pokud je pole vložené, vynechejte `objectUniversalIdentifier` — dědí se z nadřazeného objektu:
 

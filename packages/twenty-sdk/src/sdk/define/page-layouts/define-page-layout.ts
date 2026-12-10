@@ -3,6 +3,8 @@ import { createValidationResult } from '@/sdk/define/common/utils/create-validat
 import { type PageLayoutConfig } from '@/sdk/define/page-layouts/page-layout-config';
 import { validatePageLayoutConditionalAvailability } from '@/sdk/define/page-layouts/validate-page-layout-conditional-availability';
 import { validatePageLayoutWidget } from '@/sdk/define/page-layouts/validate-page-layout-widget';
+import { PageLayoutType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 export const definePageLayout: DefineEntity<PageLayoutConfig> = (config) => {
   const errors: string[] = [];
@@ -17,6 +19,13 @@ export const definePageLayout: DefineEntity<PageLayoutConfig> = (config) => {
 
   if (!config.type) {
     errors.push('PageLayout must have a type');
+  }
+
+  if (
+    isDefined(config.isFullWidth) &&
+    config.type !== PageLayoutType.STANDALONE_PAGE
+  ) {
+    errors.push('PageLayout isFullWidth is only supported on STANDALONE_PAGE');
   }
 
   for (const tab of config.tabs ?? []) {

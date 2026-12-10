@@ -3,9 +3,9 @@ title: Dépannage du Flux de Travail
 description: Problèmes courants des flux de travail et comment les résoudre.
 ---
 
-## Problèmes Courants et Solutions
+## Problèmes Courants et Solutions {#common-issues-and-solutions}
 
-### Flux de Travail Ne Se Déclenchant Pas
+### Flux de Travail Ne Se Déclenchant Pas {#workflow-not-triggering}
 
 **Symptômes**: Votre flux de travail ne s'exécute pas lorsque vous vous y attendez.
 
@@ -23,7 +23,7 @@ description: Problèmes courants des flux de travail et comment les résoudre.
 * Passez en revue la configuration du déclencheur
 * Contactez votre administrateur au sujet des autorisations
 
-### Déclenchement du flux de travail trop tôt (champs vides)
+### Déclenchement du flux de travail trop tôt (champs vides) {#workflow-triggers-too-early-empty-fields}
 
 **Symptômes**: Lors de la création manuelle d'un enregistrement dans l'interface, votre flux de travail se déclenche avant que vous n'ayez eu le temps de remplir tous les champs. Le flux de travail s'exécute alors que la plupart des champs sont vides.
 
@@ -44,7 +44,7 @@ description: Problèmes courants des flux de travail et comment les résoudre.
 Si vous souhaitez que le flux de travail ne s'exécute qu'une seule fois par enregistrement, ajoutez une action Filter pour vérifier un champ comme `createdAt equals updatedAt` (première sauvegarde) ou utilisez un champ à case à cocher personnalisé pour suivre si le flux de travail s'est déjà exécuté.
 </Tip>
 
-### Actions en échec
+### Actions en échec {#actions-failing}
 
 **Symptômes**: Le flux de travail s'exécute mais certaines actions échouent.
 
@@ -62,7 +62,7 @@ Si vous souhaitez que le flux de travail ne s'exécute qu'une seule fois par enr
 * Testez les connexions à l'API indépendamment
 * Passez en revue les autorisations des rôles
 
-### Erreurs de requête HTTP
+### Erreurs de requête HTTP {#http-request-errors}
 
 **Symptômes**: Les actions HTTP Request échouent ou renvoient des résultats inattendus.
 
@@ -82,7 +82,7 @@ Si vous souhaitez que le flux de travail ne s'exécute qu'une seule fois par enr
 * Testez d'abord l'appel d'API en dehors de Twenty
 * Ajoutez une gestion des erreurs dans les actions Code
 
-### Erreurs des actions Code
+### Erreurs des actions Code {#code-action-errors}
 
 **Symptômes**: Le code JavaScript ne s'exécute pas.
 
@@ -100,7 +100,7 @@ Si vous souhaitez que le flux de travail ne s'exécute qu'une seule fois par enr
 * Ajoutez des instructions console.log pour le débogage
 * Simplifiez les opérations complexes
 
-### E-mails non envoyés
+### E-mails non envoyés {#email-not-sending}
 
 **Symptômes**: L'action Send Email ne délivre pas les e-mails.
 
@@ -118,9 +118,9 @@ Si vous souhaitez que le flux de travail ne s'exécute qu'une seule fois par enr
 * Vérifiez les limites du fournisseur d'e-mails
 * Examinez le contenu de l'e-mail pour détecter des déclencheurs de spam
 
-## Débogage des flux de travail
+## Débogage des flux de travail {#debugging-workflows}
 
-### Utiliser les exécutions de flux de travail
+### Utiliser les exécutions de flux de travail {#using-workflow-runs}
 
 1. Accédez à l'éditeur de flux de travail
 2. Ouvrez le panneau **Runs**
@@ -128,14 +128,14 @@ Si vous souhaitez que le flux de travail ne s'exécute qu'une seule fois par enr
 4. Cliquez pour voir les détails étape par étape
 5. Passez en revue les messages d'erreur et les données de sortie
 
-### Tester les étapes individuellement
+### Tester les étapes individuellement {#testing-individual-steps}
 
 1. Pour les actions Code, utilisez le bouton **Test**
 2. Pour les requêtes HTTP, testez le point de terminaison séparément
 3. Créez des enregistrements de test pour déclencher des flux de travail
 4. Utilisez des déclencheurs manuels pour des tests contrôlés
 
-### Schémas de débogage courants
+### Schémas de débogage courants {#common-debugging-patterns}
 
 **Ajoutez des logs**:
 Utilisez des actions Code pour consigner des valeurs intermédiaires à des fins de débogage.
@@ -146,23 +146,23 @@ Testez chaque étape indépendamment pour identifier les échecs.
 **Vérifiez le flux de données**:
 Assurez-vous que chaque étape reçoit les données d'entrée attendues.
 
-## Bonnes pratiques pour éviter les problèmes
+## Bonnes pratiques pour éviter les problèmes {#best-practices-to-avoid-issues}
 
-### Avant l'activation
+### Avant l'activation {#before-activation}
 
 * Testez minutieusement en mode brouillon
 * Validez toutes les connexions API
 * Examinez attentivement les conditions de déclenchement
 * Documentez le comportement attendu
 
-### Pendant le développement
+### Pendant le développement {#during-development}
 
 * Utilisez des noms d'étapes descriptifs
 * Ajoutez des commentaires dans les actions Code
 * Testez avec des données réalistes
 * Prévoyez les cas limites
 
-### Après l'activation
+### Après l'activation {#after-activation}
 
 * Surveillez de près les premières exécutions
 * Configurez des alertes pour les échecs

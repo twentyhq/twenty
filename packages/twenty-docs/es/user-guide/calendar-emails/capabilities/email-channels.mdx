@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Un canal de correo electrónico conecta una dirección compartida, como `support@yourcompany.com`, con tu espacio de trabajo. Cada mensaje que recibe se vincula con las personas y empresas adecuadas, para que todo tu equipo vea la conversación completa.
 
-## Cómo funcionan los canales de correo electrónico
+## Cómo funcionan los canales de correo electrónico {#how-email-channels-work}
 
 Configuras un canal en hasta tres etapas. La etapa 1 te proporciona una bandeja de entrada compartida. Las etapas 2 y 3 son opcionales y solo se necesitan si quieres enviar desde el dominio del canal.
 
@@ -19,7 +19,7 @@ Configuras un canal en hasta tres etapas. La etapa 1 te proporciona una bandeja 
 
 La etapa 3 se basa en la etapa 2. La fase 1 es independiente: puede enviar campañas desde un dominio sin remitir su bandeja de entrada a Veinte.
 
-## Antes de comenzar
+## Antes de comenzar {#before-you-begin}
 
 Asegúrate de tener:
 
@@ -27,7 +27,7 @@ Asegúrate de tener:
 * Acceso a la configuración de reenvío en su proveedor de correo, como Microsoft 365 o Google Workspace, para el escenario 1.
 * Acceso a su proveedor de DNS, como Cloudflare o GoDaddy, para las etapas 2 y 3.
 
-## Etapa 1: Recibir email
+## Etapa 1: Recibir email {#stage-1-receive-email}
 
 Su proveedor de correo reenvía una copia de cada mensaje entrante a una dirección privada que Veinte crea para el canal.
 
@@ -56,7 +56,7 @@ Su proveedor de correo reenvía una copia de cada mensaje entrante a una direcci
 
 Tu bandeja de entrada compartida está lista. Si solo necesitas leer y rastrear conversaciones, puedes detenerte aquí.
 
-## Etapa 2: Responder desde la dirección compartida
+## Etapa 2: Responder desde la dirección compartida {#stage-2-reply-from-the-shared-address}
 
 Gmail, Outlook y otros proveedores sólo entregan el correo enviado en nombre de su dominio una vez que usted demuestre que usted es dueño de él. Lo hace añadiendo registros DNS.
 
@@ -87,7 +87,7 @@ Tu equipo ahora puede responder desde la dirección compartida. Para instruccion
   del **enlace de desuscripción** permanece **pendiente**, que no tiene ningún efecto en las respuestas.
 </Note>
 
-## Etapa 3: Enviar campañas
+## Etapa 3: Enviar campañas {#stage-3-send-campaigns}
 
 Cada campaña incluye un enlace para darse de baja. Twenty aloja la página para cancelar la suscripción en tu propio dominio, como `links.yourcompany.com`, para que los destinatarios vean tu marca en lugar de la nuestra.
 
@@ -106,7 +106,7 @@ Cada campaña incluye un enlace para darse de baja. Twenty aloja la página para
 
 Veinte sólo envía una campaña una vez que **autenticación de dominio** y **enlace de desuscripción** muestran **Verificado**.
 
-## Preguntas frecuentes
+## Preguntas frecuentes {#frequently-asked-questions}
 
 <AccordionGroup>
   <Accordion title="¿Necesito cambiar el DNS para usar una bandeja de entrada compartida?">
@@ -129,7 +129,7 @@ Veinte sólo envía una campaña una vez que **autenticación de dominio** y **e
   </Accordion>
 </AccordionGroup>
 
-## Artículos relacionados
+## Artículos relacionados {#related-articles}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card title="Reenviar una bandeja de entrada compartida" href="/es/user-guide/calendar-emails/how-tos/forward-a-shared-inbox-from-any-mail-provider" img="/images/documentation/topic-icons-v1/email-channels.svg">

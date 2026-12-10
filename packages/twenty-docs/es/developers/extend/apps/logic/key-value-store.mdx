@@ -5,7 +5,7 @@ description: Conserva resultados intermedios, almacena en caché datos y compart
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Las funciones de lógica se ejecutan aisladas en procesos de Node.js de corta duración; una vez que una ejecución finaliza, nada de lo que se mantuvo en memoria sobrevive. Cuando necesitas **recordar algo entre ejecuciones** (almacenar en caché una respuesta de API costosa, guardar un cursor para sincronizaciones incrementales, aplicar *debounce* al trabajo o traspasar estado de una función a otra), persiste esos datos en el almacén de clave-valor integrado.
 
@@ -20,7 +20,7 @@ El almacén es **persistente**: las entradas se almacenan en la base de datos Po
   └─────────────────┘   kv.get(key)          └──────────────────────────┘
 ```
 
-## Obtener, establecer, eliminar
+## Obtener, establecer, eliminar {#get-set-delete}
 
 Importa `kv` desde `twenty-sdk/logic-function`. Los valores pueden ser cualquier carga útil serializable en JSON.
 
@@ -37,7 +37,7 @@ await kv.set('sync-cursor:linear', newCursor);
 await kv.delete('sync-cursor:linear');
 ```
 
-## Ámbitos
+## Ámbitos {#scopes}
 
 Cada entrada tiene un ámbito (*scope*), que se pasa como una opción en cada llamada. El valor predeterminado es `WORKSPACE`.
 
@@ -58,7 +58,7 @@ const workspaceId = await kv.get<string>(`slack:team:${teamId}`, {
 
 Como una clave de servidor solo puede ser reclamada para el propio espacio de trabajo de quien la llama y nunca puede ser sobrescrita por otro, un espacio de trabajo no puede secuestrar un mapeo que pertenezca a otra persona. `kv.set` produce una excepción cuando la clave ya ha sido reclamada por otro espacio de trabajo.
 
-## Úsalo: almacena en caché una llamada costosa
+## Úsalo: almacena en caché una llamada costosa {#use-it-cache-an-expensive-call}
 
 Un uso típico es almacenar en caché una respuesta lenta o limitada por *rate limiting* de un tercero para que ejecuciones repetidas la reutilicen en lugar de pagar el coste cada vez.
 
@@ -103,7 +103,7 @@ export default defineLogicFunction({
 * **Qué almacenar.** Cualquier valor serializable en JSON: números, cadenas, arreglos, objetos. Mantén las entradas pequeñas; esto es para coordinación y almacenamiento en caché, no para *blobs* grandes o archivos. Para archivos, utiliza un campo `FILES` y [`uploadFile`](/es/developers/extend/apps/logic/logic-functions#uploading-files).
 * **Visibilidad.** Las entradas residen en la base de datos Postgres de la instancia, no como registros del espacio de trabajo; nunca aparecen en la interfaz de usuario del espacio de trabajo, no forman parte del modelo de datos de tu aplicación y no necesitan permisos de rol ni de objeto.
 
-## Alternativa: un objeto de almacenamiento consultable
+## Alternativa: un objeto de almacenamiento consultable {#alternative-a-queryable-store-object}
 
 El almacén integrado es deliberadamente opaco: las entradas no son registros, por lo que no puedes explorarlas en la interfaz de usuario, relacionarlas con otros objetos ni filtrarlas con consultas de registros. Cuando necesites algo de eso — por ejemplo, un registro de sincronización visible o estado por registro — define en su lugar un pequeño **objeto técnico** con un campo `key` único y un campo `value` de tipo `RAW_JSON`, y consúltalo mediante el [cliente de API tipado](/es/developers/extend/apps/logic/logic-functions#typed-api-clients-twenty-client-sdk). Consulta [Objects](/es/developers/extend/apps/data/objects) para la referencia de `defineObject` y [Data → Unique indexes](/es/developers/extend/apps/data/overview#unique-indexes) para aplicar la unicidad de la clave.
 

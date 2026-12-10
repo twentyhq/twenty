@@ -35,7 +35,7 @@ import { calculateValueRangeFromLineChartSeries } from '@ui/components/charts/in
 import { convertRowsToLineSeries } from '@ui/components/charts/internal/line-chart/utils/convertRowsToLineSeries';
 import { getLineChartLayout } from '@ui/components/charts/internal/line-chart/utils/getLineChartLayout';
 import { computeEffectiveValueRange } from '@ui/components/charts/internal/utils/computeEffectiveValueRange';
-import { createGraphColorRegistry } from '@ui/components/charts/internal/utils/createGraphColorRegistry';
+import { createGraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/utils/createGraphColorRegistry';
 import { getChartValueFormatters } from '@ui/components/charts/internal/utils/getChartValueFormatters';
 import { useTheme } from '@ui/theme';
 import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';

@@ -91,7 +91,7 @@ export const addParticipants = ({
     reason: AgentChatInboxDeliveryReason.MENTION,
   });
 
-const ADD_PARTICIPANTS = parse(
+export const ADD_PARTICIPANTS = parse(
   `mutation AddParticipants($input: AddAgentChatThreadParticipantsInput!) { addAgentChatThreadParticipants(input: $input) }`,
 );
 

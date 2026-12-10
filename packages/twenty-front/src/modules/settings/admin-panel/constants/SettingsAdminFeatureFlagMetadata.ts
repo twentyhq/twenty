@@ -24,10 +24,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Internal import setting column`,
     description: msg`Read the internal import setting from its new workspace column. Turned on by the 2.59 upgrade.`,
   },
-  [FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED]: {
-    label: msg`Customizable sidebar`,
-    description: msg`Organize the sidebar in tabs and sections, including built-in sections for favorites, chats and agents, and customize it in place.`,
-  },
   [FeatureFlagKey.IS_AI_CHAT_COMPONENT_BUILDER_ENABLED]: {
     label: msg`AI chat component builder`,
     description: msg`Create and preview frontend components in AI chat before adding them to the Workspace app.`,
@@ -74,6 +70,10 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Formula fields`,
     description: msg`Let fields compute their value from an expression over the record and its related records.`,
   },
+  [FeatureFlagKey.IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED]: {
+    label: msg`Front components in iframes`,
+    description: msg`Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet.`,
+  },
   [FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED]: {
     label: msg`Lookup columns`,
     description: msg`Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes.`,
@@ -82,13 +82,13 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Widget visibility rule tree`,
     description: msg`Read the visibility rule of page layout widgets from its tree form only. Enabled after the workspace upgrade copies the stored rules.`,
   },
-  [FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED]: {
-    label: msg`Inbox object names`,
-    description: msg`Use the inbox names for the chat thread and message objects. Turned on by the workspace upgrade that renames them, so don't toggle it by hand.`,
-  },
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: {
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
+  },
+  [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
+    label: msg`Logic function egress proxy`,
+    description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
   },
   [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
     label: msg`Settings search`,
@@ -97,5 +97,17 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   [FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED]: {
     label: msg`App permission approval`,
     description: msg`Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it.`,
+  },
+  [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
+    label: msg`MCP Apps`,
+    description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
+  },
+  [FeatureFlagKey.IS_SETTINGS_FORM_AI_ENABLED]: {
+    label: msg`AI on settings forms`,
+    description: msg`Show a floating AI input on settings forms that fills the fields for you to review and save.`,
+  },
+  [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
+    label: msg`Metadata sharing`,
+    description: msg`Let creators share their private workflows with other members.`,
   },
 };

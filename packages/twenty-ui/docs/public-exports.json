@@ -21,6 +21,20 @@
     "values": {},
     "types": {}
   },
+  "components/assistant-avatar": {
+    "reExports": [],
+    "values": {
+      "AssistantAvatar": "components/assistant-avatar/AssistantAvatar/AssistantAvatar"
+    },
+    "types": {
+      "AssistantAvatarActivity": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarActivity",
+      "AssistantAvatarColor": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarColor",
+      "AssistantAvatarFace": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarFace",
+      "AssistantAvatarProps": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarProps",
+      "AssistantAvatarShape": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarShape",
+      "AssistantAvatarSize": "components/assistant-avatar/AssistantAvatar/types/AssistantAvatarSize"
+    }
+  },
   "components/charts": {
     "reExports": [],
     "values": {
@@ -54,7 +68,6 @@
   "components/data-display": {
     "reExports": [],
     "values": {
-      "AssistantAvatar": "components/data-display/AssistantAvatar/AssistantAvatar",
       "AutoLinkText": "components/data-display/AutoLinkText/AutoLinkText",
       "AvatarGroup": "components/data-display/AvatarGroup/AvatarGroup",
       "BooleanValue": "components/data-display/BooleanValue/BooleanValue",
@@ -69,11 +82,6 @@
       "TintedIconTile": "components/data-display/TintedIconTile/TintedIconTile"
     },
     "types": {
-      "AssistantAvatarColor": "components/data-display/AssistantAvatar/types/AssistantAvatarColor",
-      "AssistantAvatarFace": "components/data-display/AssistantAvatar/types/AssistantAvatarFace",
-      "AssistantAvatarProps": "components/data-display/AssistantAvatar/types/AssistantAvatarProps",
-      "AssistantAvatarShape": "components/data-display/AssistantAvatar/types/AssistantAvatarShape",
-      "AssistantAvatarSize": "components/data-display/AssistantAvatar/types/AssistantAvatarSize",
       "AutoLinkTextProps": "components/data-display/AutoLinkText/types/AutoLinkTextProps",
       "AvatarGroupProps": "components/data-display/AvatarGroup/types/AvatarGroupProps",
       "BooleanValueProps": "components/data-display/BooleanValue/types/BooleanValueProps",
@@ -909,6 +917,7 @@
       "Button": "primitives/input/Button/Button",
       "ButtonGroup": "primitives/input/ButtonGroup/ButtonGroup",
       "Checkbox": "primitives/input/Checkbox/Checkbox",
+      "ChipsCombobox": "primitives/input/ChipsCombobox/ChipsCombobox",
       "Field": "primitives/input/Field/Field",
       "Input": "primitives/input/Input/Input",
       "InputGroup": "primitives/input/InputGroup/InputGroup",
@@ -983,6 +992,10 @@
       "CheckboxShape": "primitives/input/Checkbox/types/CheckboxShape",
       "CheckboxSize": "primitives/input/Checkbox/types/CheckboxSize",
       "CheckboxVariant": "primitives/input/Checkbox/types/CheckboxVariant",
+      "ChipsComboboxChipProps": "primitives/input/ChipsCombobox/types/ChipsComboboxChipProps",
+      "ChipsComboboxInputProps": "primitives/input/ChipsCombobox/types/ChipsComboboxInputProps",
+      "ChipsComboboxRootProps": "primitives/input/ChipsCombobox/types/ChipsComboboxRootProps",
+      "ChipsComboboxSelection": "primitives/input/ChipsCombobox/types/ChipsComboboxSelection",
       "FieldControlProps": "primitives/input/Field/types/FieldControlProps",
       "FieldDescriptionProps": "primitives/input/Field/types/FieldDescriptionProps",
       "FieldErrorProps": "primitives/input/Field/types/FieldErrorProps",
@@ -1349,11 +1362,13 @@
       "stringToThemeColorP3String": "utilities/color/utils/stringToThemeColorP3String",
       "themeColorSchema": "utilities/color/utils/themeColorSchema",
       "TOUCH_DEVICE_MEDIA_QUERY": "utilities/responsive/constants/TouchDeviceMediaQuery",
+      "useChartColors": "utilities/color/hooks/useChartColors",
       "useIsMobile": "utilities/responsive/hooks/useIsMobile",
       "useIsTouchDevice": "utilities/responsive/hooks/useIsTouchDevice",
       "useMediaQuery": "utilities/responsive/hooks/useMediaQuery"
     },
     "types": {
+      "ChartColor": "utilities/color/types/ChartColor",
       "Nullable": "utilities/types/Nullable"
     }
   }

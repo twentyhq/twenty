@@ -19,6 +19,7 @@ import { SidePanelComposeEmailPage } from '@/side-panel/pages/compose-email/comp
 import { SidePanelComposeCalendarEventPage } from '@/side-panel/pages/compose-calendar-event/components/SidePanelComposeCalendarEventPage';
 import { SidePanelCreateRelatedRecordPage } from '@/side-panel/pages/create-related-record/components/SidePanelCreateRelatedRecordPage';
 import { SidePanelEditColumnPage } from '@/side-panel/pages/edit-column/components/SidePanelEditColumnPage';
+import { SidePanelNavigationMenuItemVisibilityPage } from '@/side-panel/pages/navigation-menu-item-visibility/components/SidePanelNavigationMenuItemVisibilityPage';
 import { SidePanelRecordCreationFormPage } from '@/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage';
 import { SidePanelRecordCreationFormSettingsPage } from '@/side-panel/pages/record-creation-form-settings/components/SidePanelRecordCreationFormSettingsPage';
 import { SidePanelRecordUpdateFormPage } from '@/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage';
@@ -43,6 +44,7 @@ import { SidePanelRecordPageFieldsSettings } from '@/side-panel/pages/page-layou
 import { SidePanelPageLayoutDashboardWidgetTypeSelect } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect';
 import { SidePanelPageLayoutRecordPageWidgetTypeSelect } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect';
 import { SidePanelPageLayoutTabSettings } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutTabSettings';
+import { SidePanelDashboardDateFilterSettings } from '@/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings';
 import { SidePanelPageLayoutWidgetSettings } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutWidgetSettings';
 import { SidePanelMergeRecordPage } from '@/side-panel/pages/record-page/components/SidePanelMergeRecordPage';
 import { SidePanelMergeWithRecordPage } from '@/side-panel/pages/merge-with-record/components/SidePanelMergeWithRecordPage';
@@ -92,6 +94,10 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
     <SidePanelDashboardIframeSettings />,
   ],
   [SidePanelPages.PageLayoutTabSettings, <SidePanelPageLayoutTabSettings />],
+  [
+    SidePanelPages.DashboardDateFilterSettings,
+    <SidePanelDashboardDateFilterSettings />,
+  ],
   [
     SidePanelPages.PageLayoutWidgetSettings,
     <SidePanelPageLayoutWidgetSettings />,
@@ -153,4 +159,8 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.AiChatToolCall, <SidePanelAiChatToolCallPage />],
   [SidePanelPages.AiChatPromptDetails, <SidePanelAiChatPromptDetailsPage />],
   [SidePanelPages.EditColumn, <SidePanelEditColumnPage />],
+  [
+    SidePanelPages.NavigationMenuItemVisibility,
+    <SidePanelNavigationMenuItemVisibilityPage />,
+  ],
 ]);

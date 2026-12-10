@@ -5,7 +5,7 @@ description: Conventions de code et bonnes pratiques pour contribuer à Twenty.
 
 ## React
 
-### Composants fonctionnels uniquement
+### Composants fonctionnels uniquement {#functional-components-only}
 
 Utilisez toujours des composants fonctionnels TSX avec des exports nommés.
 
@@ -22,7 +22,7 @@ export function MyComponent() {
 };
 ```
 
-### Propriétés
+### Propriétés {#props}
 
 Créez un type nommé `{ComponentName}Props`. Utilisez la déstructuration. N'utilisez pas `React.FC`.
 
@@ -34,7 +34,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-### Pas de propagation de props à partir d'une seule variable
+### Pas de propagation de props à partir d'une seule variable {#no-single-variable-prop-spreading}
 
 ```tsx
 // ❌ Bad
@@ -44,9 +44,9 @@ const MyComponent = (props: MyComponentProps) => <Other {...props} />;
 const MyComponent = ({ prop1, prop2 }: MyComponentProps) => <Other {...{ prop1, prop2 }} />;
 ```
 
-## Gestion de l'état
+## Gestion de l'état {#state-management}
 
-### Atomes Jotai pour l'état global
+### Atomes Jotai pour l'état global {#jotai-atoms-for-global-state}
 
 ```tsx
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
@@ -62,7 +62,7 @@ export const myAtomState = createAtomState<string>({
 * N'utilisez pas `useRef` pour l'état — utilisez `useState` ou des atomes
 * Utilisez les familles d'atomes et les sélecteurs pour les listes
 
-### Évitez les re-renders inutiles
+### Évitez les re-renders inutiles {#avoid-unnecessary-re-renders}
 
 * Extrayez `useEffect` et la récupération de données dans des composants sidecar frères
 * Préférez les gestionnaires d'événements (`handleClick`, `handleChange`) à `useEffect`
@@ -109,7 +109,7 @@ const value = process.env.MY_VALUE ?? 'default';
 onClick?.();
 ```
 
-## Nommage
+## Nommage {#naming}
 
 * **Variables**: camelCase, explicites (`email` et non `value`, `fieldMetadata` et non `fm`)
 * **Constantes**: SCREAMING_SNAKE_CASE
@@ -119,7 +119,7 @@ onClick?.();
 * **Props de composant**: préfixez avec le nom du composant (`ButtonProps`)
 * **Composants stylés**: préfixez avec `Styled` (`StyledTitle`)
 
-## Stylisation
+## Stylisation {#styling}
 
 Utilisez les composants stylés [Linaria](https://github.com/callstack/linaria). Utilisez les valeurs du thème — évitez les `px`, `rem` ou couleurs en dur.
 
@@ -152,7 +152,7 @@ import { Foo } from '~/testing/decorators/Foo';
 import { Bar } from '@/modules/bar/components/Bar';
 ```
 
-## Structure des dossiers
+## Structure des dossiers {#folder-structure}
 
 ```
 front

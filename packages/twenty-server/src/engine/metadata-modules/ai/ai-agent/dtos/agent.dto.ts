@@ -10,6 +10,7 @@ import {
 import {
   type AiChatAssistantAvatarColor,
   type AiChatAssistantAvatarShape,
+  type AiChatAssistantAvatarFace,
 } from 'twenty-shared/ai';
 import { type AgentTrigger } from 'twenty-shared/application';
 import GraphQLJSON from 'graphql-type-json';
@@ -48,6 +49,10 @@ export class AgentDTO {
   @IsString()
   @Field(() => String, { nullable: true })
   avatarShape?: AiChatAssistantAvatarShape;
+
+  @IsString()
+  @Field(() => String, { nullable: true })
+  avatarFace?: AiChatAssistantAvatarFace;
 
   @IsString()
   @Field({ nullable: true })

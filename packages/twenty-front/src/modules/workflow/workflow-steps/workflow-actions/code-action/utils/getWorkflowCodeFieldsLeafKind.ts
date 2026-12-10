@@ -1,4 +1,4 @@
-import { isNonEmptyArray } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import {
   isRecordArraySchema,
   isRecordObjectSchema,
@@ -12,6 +12,7 @@ type WorkflowCodeFieldsLeafKind =
   | 'boolean'
   | 'enum'
   | 'enum-array'
+  | 'files'
   | 'number'
   | 'record'
   | 'record-array'
@@ -24,6 +25,10 @@ export const getWorkflowCodeFieldsLeafKind = (
     return 'text';
   }
 
+  if (property.type === 'files') {
+    return 'files';
+  }
+
   if (isRecordObjectSchema(property)) {
     return 'record';
   }
@@ -34,7 +39,8 @@ export const getWorkflowCodeFieldsLeafKind = (
 
   if (
     (property.type === 'string' || property.type === FieldMetadataType.TEXT) &&
-    isNonEmptyArray(property.enum)
+    (isNonEmptyArray(property.enum) ||
+      isNonEmptyString(property.optionsLogicFunctionUniversalIdentifier))
   ) {
     return 'enum';
   }

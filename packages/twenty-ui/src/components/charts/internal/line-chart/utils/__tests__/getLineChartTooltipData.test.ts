@@ -58,7 +58,7 @@ const createSeries = (key: string): LineChartEnrichedSeries => ({
   label: key,
   data: [],
   colorScheme: {
-    name: 'test',
+    name: 'gray',
     solid: '#solid',
     variations: [
       '#v0',

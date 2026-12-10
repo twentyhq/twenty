@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ListItemButtonReference from '/snippets/ui/generated/components/navigation/list-item-button.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `ListItemButton` pentru rânduri de acțiune și butoane de selectare independente. Combină aspectul [ListItem](/ro/ui/primitives/navigation/list-item) cu un buton nativ, inclusiv activarea cu Enter și Spațiu, focalizarea și comportamentul dezactivat. Implicit, are `type="button"`.
 
 <StoryEmbed storyId="ui-components-listitembutton--display" title="Exemplu ListItemButton" height={110} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { ListItemButton } from 'twenty-ui/components/navigation';
@@ -35,7 +35,7 @@ export const DuplicateAction = ({
 );
 ```
 
-## Acțiuni și stare dezactivată
+## Acțiuni și stare dezactivată {#actions-and-disabled-state}
 
 Transmiteți direct `onClick` și `disabled`. Butoanele dezactivate folosesc aspectul corespunzător al rândului, împiedică activarea și ies din ordinea de tabulare.
 
@@ -67,7 +67,7 @@ export const DuplicateAction = ({
 
 Setați `focusableWhenDisabled` pentru a menține focalizabil un buton dezactivat. Folosește `aria-disabled` și continuă să blocheze activarea. Atributele, evenimentele, stilurile, numele de clase ale butonului nativ și o referință `HTMLButtonElement` ajung la buton. Evenimentele se propagă normal; apelanții furnizează orice politică pentru `stopPropagation()` sau `preventDefault()`.
 
-## Selectare și sloturi vizuale
+## Selectare și sloturi vizuale {#selection-and-visual-slots}
 
 Aplicația dvs. gestionează independent stările `active`, `selected` și `focused`. Utilizați `active` pentru rândul deschis sau curent. Asociați `selected` cu starea accesibilă corespunzătoare, precum `aria-pressed` pentru un buton de comutare. `focused` evidențiază rândul fără a muta focalizarea DOM. Indicatorii și sugestiile pentru scurtături sunt decorative; aplicația dvs. înregistrează scurtăturile și gestionează navigarea.
 
@@ -95,7 +95,7 @@ export const ShowArchivedToggle = () => {
 
 Utilizați `startIcon`, `endIcon`, `description` și `descriptionPlacement` pentru conținut suplimentar. `color="danger"` marchează o acțiune distructivă. `shortcutJoinLabel` controlează textul dintre scurtăturile secvențiale, iar `hasSubmenu` afișează un indicator de submeniu.
 
-## Conținut de suport pe mai multe rânduri
+## Conținut de suport pe mai multe rânduri {#multiline-supporting-content}
 
 Setați `descriptionPlacement="below"` pentru a încadra textul de suport sub etichetă. Eticheta își păstrează comportamentul de trunchiere. Transmiteți [Text](/ro/ui/primitives/typography/text) cu `truncate` sau `lineClamp` ca `description` atunci când aveți nevoie de o previzualizare mai scurtă. Poziționările `inline` și `end` își păstrează aspectul existent.
 
@@ -129,7 +129,7 @@ export const PlanningAction = ({
 
 `active` aplică fundalul rândului curent. Setați `selectionAppearance="accent"` pentru o umplere de accent pe rândurile selectate, cu orice poziționare a descrierii; opțiunea implicită păstrează stilul existent de selecție bazat pe indicator. `focused` aplică fundalul evidențiat partajat; conturul vizibil la focalizare urmează focalizarea reală de la tastatură. Aceste proprietăți nu adaugă stare accesibilă și nu mută focalizarea. Activarea nativă a butonului și comportamentul dezactivat rămân neschimbate.
 
-## Comenzi independente
+## Comenzi independente {#independent-controls}
 
 Păstrați butoanele și casetele de selectare independente lângă `ListItemButton`, astfel încât fiecare să își păstreze propria focalizare și activare. Nu le imbricați în sloturile sale de conținut sau de pictogramă. Componenta nu are un slot `actions`. Utilizați un `ListItem` cu rădăcina sa implicită `div` pentru [un rând cu controale independente](/ro/ui/primitives/navigation/list-item#independent-controls) și asigurați comportamentul dezactivat și propagarea evenimentelor pentru fiecare control.
 
@@ -158,7 +158,7 @@ export const ContactActions = ({ onOpen, onDetails }: ContactActionsProps) => (
 
 Utilizați `ListItem` pentru conținut pasiv, linkuri sau proprietari semantici personalizați. Folosește părțile de element existente [Dropdown](/ro/ui/components/navigation/dropdown) și [Select](/ro/ui/primitives/input/select) în cadrul containerelor lor pop-up, care oferă roluri și navigare cu tastatura.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <ListItemButtonReference />
 

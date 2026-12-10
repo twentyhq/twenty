@@ -1,5 +1,5 @@
-import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
+import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { formatFileSize } from '@/file/utils/formatFileSize';
 import { useLingui } from '@lingui/react/macro';
@@ -7,7 +7,10 @@ import { useStore } from 'jotai';
 import { CODE_INTERPRETER_MAX_INPUT_FILE_SIZE_BYTES } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
+import { v4 } from 'uuid';
 
+import { type AiChatComposerLocalFile } from '@/ai-chat/composer/types/AiChatComposerLocalFile';
+import { sortAiChatComposerAttachmentsBySelection } from '@/ai-chat/composer/utils/sortAiChatComposerAttachmentsBySelection';
 import { type AiChatFileUIPart } from '@/ai-chat/types/AiChatFileUIPart';
 import { FileFolder } from '~/generated-metadata/graphql';
 
@@ -17,6 +20,23 @@ export const useAiChatFileUpload = () => {
   const { enqueueToast } = useToast();
   const store = useStore();
 
+  const updateLocalFile = ({
+    file,
+    threadId,
+    update,
+  }: {
+    file: File;
+    threadId: string;
+    update: Partial<Pick<AiChatComposerLocalFile, 'fileId' | 'status'>>;
+  }) =>
+    store.set(
+      aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
+      (previousLocalFiles) =>
+        previousLocalFiles.map((localFile) =>
+          localFile.file === file ? { ...localFile, ...update } : localFile,
+        ),
+    );
+
   const uploadComposerFile = async ({
     file,
     threadId,
@@ -24,13 +44,14 @@ export const useAiChatFileUpload = () => {
     file: File;
     threadId: string;
   }): Promise<AiChatFileUIPart | null> => {
-    const uploadingFilesAtom =
-      aiChatComposerUploadingFilesFamilyState.atomFamily({
-        threadId,
-      });
+    const localFilesAtom = aiChatComposerLocalFilesFamilyState.atomFamily({
+      threadId,
+    });
+    const isStillSelected = () =>
+      store.get(localFilesAtom).some((localFile) => localFile.file === file);
     const abortController = new AbortController();
-    const unsubscribeFromUploadingFiles = store.sub(uploadingFilesAtom, () => {
-      if (!store.get(uploadingFilesAtom).includes(file)) {
+    const unsubscribeFromLocalFiles = store.sub(localFilesAtom, () => {
+      if (!isStillSelected()) {
         abortController.abort();
       }
     });
@@ -41,33 +62,41 @@ export const useAiChatFileUpload = () => {
         signal: abortController.signal,
       });
 
-      if (!store.get(uploadingFilesAtom).includes(file)) {
+      if (!isStillSelected()) {
         return null;
       }
 
-      return {
+      const attachment: AiChatFileUIPart = {
         filename: file.name,
         mediaType: file.type,
         url: uploadedFile.url,
         fileId: uploadedFile.id,
         type: 'file',
       };
-    } catch {
-      const fileName = file.name;
 
+      updateLocalFile({
+        file,
+        threadId,
+        update: { fileId: uploadedFile.id, status: 'uploaded' },
+      });
+      store.set(
+        aiChatComposerAttachmentsFamilyState.atomFamily({ threadId }),
+        (previousUploadedFiles) =>
+          sortAiChatComposerAttachmentsBySelection({
+            attachments: [...previousUploadedFiles, attachment],
+            localFiles: store.get(localFilesAtom),
+          }),
+      );
+
+      return attachment;
+    } catch {
       if (!abortController.signal.aborted) {
-        enqueueToast({
-          status: 'error',
-          children: t`Failed to upload file: ${fileName}`,
-        });
+        updateLocalFile({ file, threadId, update: { status: 'failed' } });
       }
 
       return null;
     } finally {
-      unsubscribeFromUploadingFiles();
-      store.set(uploadingFilesAtom, (previousUploadingFiles) =>
-        previousUploadingFiles.filter((selectedFile) => selectedFile !== file),
-      );
+      unsubscribeFromLocalFiles();
     }
   };
 
@@ -101,28 +130,35 @@ export const useAiChatFileUpload = () => {
     }
 
     store.set(
-      aiChatComposerUploadingFilesFamilyState.atomFamily({ threadId }),
-      (previousUploadingFiles) => [...previousUploadingFiles, ...acceptedFiles],
+      aiChatComposerLocalFilesFamilyState.atomFamily({ threadId }),
+      (previousLocalFiles) => [
+        ...previousLocalFiles,
+        ...acceptedFiles.map((file): AiChatComposerLocalFile => ({
+          id: v4(),
+          file,
+          status: 'uploading',
+        })),
+      ],
     );
 
-    const successfulUploads = (
+    return (
       await Promise.all(
         acceptedFiles.map((file) => uploadComposerFile({ file, threadId })),
       )
     ).filter(isDefined);
-
-    if (isNonEmptyArray(successfulUploads)) {
-      store.set(
-        aiChatComposerAttachmentsFamilyState.atomFamily({ threadId }),
-        (previousUploadedFiles) => [
-          ...previousUploadedFiles,
-          ...successfulUploads,
-        ],
-      );
-    }
-
-    return successfulUploads;
   };
 
-  return { uploadFiles };
+  const retryUpload = async ({
+    file,
+    threadId,
+  }: {
+    file: File;
+    threadId: string;
+  }) => {
+    updateLocalFile({ file, threadId, update: { status: 'uploading' } });
+
+    await uploadComposerFile({ file, threadId });
+  };
+
+  return { uploadFiles, retryUpload };
 };

@@ -1,4 +1,5 @@
 import { type UnipileAccountStatus } from 'src/unipile/types/unipile-account-status.type';
+import { type UnipileInitialSync } from 'src/unipile/types/unipile-initial-sync.type';
 import { type UnipileProvider } from 'src/unipile/types/unipile-provider.type';
 
 export type UnipileAccount = {
@@ -9,4 +10,5 @@ export type UnipileAccount = {
   created_at: string;
   status: UnipileAccountStatus;
   provider: UnipileProvider;
+  initial_sync?: UnipileInitialSync;
 };

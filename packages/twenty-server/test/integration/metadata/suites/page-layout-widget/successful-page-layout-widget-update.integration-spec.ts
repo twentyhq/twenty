@@ -2,7 +2,7 @@ import {
   TEST_IFRAME_CONFIG,
   TEST_IFRAME_CONFIG_ALTERNATIVE,
   TEST_STANDALONE_RICH_TEXT_CONFIG,
-} from 'test/integration/constants/widget-configuration-test-data.constants';
+} from 'test/integration/constants/widget-configuration-test-data.constant';
 import { createOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/create-one-page-layout-tab.util';
 import { destroyOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/destroy-one-page-layout-tab.util';
 import { createOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/create-one-page-layout-widget.util';

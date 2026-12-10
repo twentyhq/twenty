@@ -1,3 +1,4 @@
+import { isCalDAVNetworkError } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/utils/is-caldav-network-error.util';
 import {
   CalendarEventImportDriverException,
   CalendarEventImportDriverExceptionCode,
@@ -7,6 +8,14 @@ export const parseCalDAVError = (
   error: Error,
 ): CalendarEventImportDriverException => {
   const { message } = error;
+
+  if (isCalDAVNetworkError(error)) {
+    return new CalendarEventImportDriverException(
+      message,
+      CalendarEventImportDriverExceptionCode.TEMPORARY_ERROR,
+      { cause: error },
+    );
+  }
 
   if (message.includes('Invalid credentials')) {
     return new CalendarEventImportDriverException(

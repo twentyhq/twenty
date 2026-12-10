@@ -1,6 +1,6 @@
 import { LINE_CHART_CONSTANTS } from '@ui/components/charts/internal/line-chart/constants/LineChartConstants';
 import { createAreaFillDef } from '@ui/components/charts/internal/line-chart/utils/createAreaFillDef';
-import { type GraphColorScheme } from '@ui/components/charts/internal/types/GraphColorScheme';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
 
 describe('createAreaFillDef', () => {
   const mockColorScheme: GraphColorScheme = {
@@ -51,7 +51,7 @@ describe('createAreaFillDef', () => {
 
   it('should use the solid color from color scheme', () => {
     const customColorScheme: GraphColorScheme = {
-      name: 'custom',
+      name: 'gray',
       solid: '#customSolid',
       variations: [
         '#v0',

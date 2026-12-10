@@ -1,10 +1,11 @@
 import { renderHook } from '@testing-library/react';
 
 import { usePieChartData } from '@ui/components/charts/internal/pie-chart/hooks/usePieChartData';
-import { type GraphColorRegistry } from '@ui/components/charts/internal/types/GraphColorRegistry';
-import { type GraphColorScheme } from '@ui/components/charts/internal/types/GraphColorScheme';
+import { type GraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/types/GraphColorRegistry';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
+import { type ThemeColor } from '@ui/theme';
 
-const createScheme = (name: string): GraphColorScheme => ({
+const createScheme = (name: ThemeColor): GraphColorScheme => ({
   name,
   solid: `${name}Solid`,
   variations: Array.from(

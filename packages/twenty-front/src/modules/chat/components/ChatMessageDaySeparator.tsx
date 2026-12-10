@@ -71,17 +71,12 @@ export const ChatMessageDaySeparator = ({
         role="separator"
         aria-label={`${dayLabel}, ${newLabel}`}
       >
-        <LabeledSeparator
-          labelPosition="end"
-          tone="danger"
-          hasStartMarker
-          aria-hidden
-        >
+        <LabeledSeparator labelPosition="end" tone="accent" aria-hidden>
           {''}
         </LabeledSeparator>
         {dayChip}
         <StyledNewLabelCell>
-          <LabeledSeparator labelPosition="end" tone="danger" aria-hidden>
+          <LabeledSeparator labelPosition="end" tone="accent" aria-hidden>
             {newLabel}
           </LabeledSeparator>
         </StyledNewLabelCell>

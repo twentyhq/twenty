@@ -4,9 +4,9 @@ import { type ChartLegendItem } from '@ui/components/charts/internal/components/
 import { type PieChartDataItemWithColor } from '@ui/components/charts/internal/pie-chart/types/PieChartDataItem';
 import { type PieChartEnrichedData } from '@ui/components/charts/internal/pie-chart/types/PieChartEnrichedData';
 import { calculatePieChartPercentage } from '@ui/components/charts/internal/pie-chart/utils/calculatePieChartPercentage';
-import { type GraphColorRegistry } from '@ui/components/charts/internal/types/GraphColorRegistry';
+import { type GraphColorRegistry } from '@ui/utilities/color/internal/chart-palette/types/GraphColorRegistry';
 import { buildAlphabeticalRankByKey } from '@ui/components/charts/internal/utils/buildAlphabeticalRankByKey';
-import { getColorScheme } from '@ui/components/charts/internal/utils/getColorScheme';
+import { getColorScheme } from '@ui/utilities/color/internal/chart-palette/utils/getColorScheme';
 import { type ThemeColor } from '@ui/theme';
 
 type UsePieChartDataProps = {

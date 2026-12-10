@@ -10,4 +10,6 @@ export type DefineToolOptions = {
   icon?: string;
   isDestructive?: boolean;
   isReadOnly?: boolean;
+  // Reaches systems outside the workspace: sends email, calls a third-party API
+  isOpenWorld?: boolean;
 };

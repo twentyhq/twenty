@@ -1,4 +1,5 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
 export type FieldsWidgetGroupField = {
   fieldMetadataItem: FieldMetadataItem;
@@ -6,6 +7,7 @@ export type FieldsWidgetGroupField = {
   isVisible: boolean;
   globalIndex: number;
   viewFieldId?: string;
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 };
 
 export type FieldsWidgetGroup = {

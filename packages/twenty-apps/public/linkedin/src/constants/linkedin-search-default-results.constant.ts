@@ -1,0 +1,1 @@
+export const LINKEDIN_SEARCH_DEFAULT_RESULTS = 10;

@@ -24,6 +24,8 @@ import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-mod
 import { isWidgetCurrentRecordFilter } from 'src/engine/metadata-modules/page-layout/tools/utils/is-widget-current-record-filter.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { type FieldConfigurationDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/field-configuration.dto';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { buildFieldByObjectIdAndNameKey } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-by-object-id-and-name-key.util';
@@ -52,6 +54,7 @@ const buildInvalidDisplaySettingsException = (message: string) =>
 @Injectable()
 export class PageLayoutToolService {
   constructor(
+    private readonly viewAccessService: ViewAccessService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly pageLayoutService: PageLayoutService,
     private readonly widgetService: PageLayoutWidgetService,
@@ -133,16 +136,21 @@ export class PageLayoutToolService {
   async getWidgetDisplayConfigurationOrThrow({
     widgetId,
     workspaceId,
+    authContext,
     configuration: updatedConfiguration,
     fieldDisplayMode,
     isUIEditable,
   }: {
     widgetId: string;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
     configuration?: AllPageLayoutWidgetConfiguration;
     fieldDisplayMode?: FieldDisplayMode;
     isUIEditable?: boolean;
-  }): Promise<AllPageLayoutWidgetConfiguration> {
+  }): Promise<{
+    configuration: AllPageLayoutWidgetConfiguration;
+    shouldCreateRelatedRecordsView: boolean;
+  }> {
     const activeWidget = await this.findActiveWidgetWithPageLayout({
       widgetId,
       workspaceId,
@@ -174,6 +182,23 @@ export class PageLayoutToolService {
     });
 
     if (
+      fieldDisplayMode === FieldDisplayMode.TABLE &&
+      configuration.configurationType === WidgetConfigurationType.FIELD &&
+      !isDefined(view) &&
+      pageLayout.type === PageLayoutType.RECORD_PAGE
+    ) {
+      await this.viewAccessService.canUserCreateView({
+        isPrivate: false,
+        authContext,
+      });
+
+      return {
+        configuration: nextConfiguration,
+        shouldCreateRelatedRecordsView: true,
+      };
+    }
+
+    if (
       isDefined(isUIEditable) &&
       !isDefined(
         getPageLayoutWidgetInlineEditingSetting({
@@ -198,7 +223,11 @@ export class PageLayoutToolService {
         workspaceId,
       });
     }
-    return nextConfiguration;
+
+    return {
+      configuration: nextConfiguration,
+      shouldCreateRelatedRecordsView: false,
+    };
   }
 
   async computePageLayoutIdentifierMaps({

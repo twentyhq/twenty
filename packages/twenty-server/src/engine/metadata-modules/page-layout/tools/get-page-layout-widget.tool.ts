@@ -12,7 +12,7 @@ import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-mod
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 
 const getPageLayoutWidgetSchema = z.object({
-  widgetId: z
+  id: z
     .uuid()
     .describe('Widget ID from list_record_page_layouts or get_dashboard.'),
 });
@@ -21,7 +21,7 @@ const getPageLayoutWidgetSchema = z.object({
   name: 'get_page_layout_widget',
   isReadOnly: true,
   description:
-    'Read a page layout widget by ID, including its configuration and the layout settings of the view it displays. Use the returned view ID with get_view_fields, get_view_filters, or get_view_sorts for details.',
+    'Read a page layout widget by ID, including its configuration and the layout settings of the view it displays. Use the returned view ID with list_view_fields, list_view_filters, or list_view_sorts for details.',
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_WIDGET_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -41,7 +41,7 @@ export class GetPageLayoutWidgetTool extends BaseTool<
   }: ToolExecuteArgs<typeof getPageLayoutWidgetSchema>) {
     const activeWidget =
       await this.pageLayoutToolService.findActiveWidgetWithPageLayout({
-        widgetId: input.widgetId,
+        widgetId: input.id,
         workspaceId,
       });
     if (!isDefined(activeWidget)) {

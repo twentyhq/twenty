@@ -1,7 +1,7 @@
 import { type PieChartDataItemWithColor } from '@ui/components/charts/internal/pie-chart/types/PieChartDataItem';
 import { type PieChartEnrichedData } from '@ui/components/charts/internal/pie-chart/types/PieChartEnrichedData';
 import { getPieChartTooltipData } from '@ui/components/charts/internal/pie-chart/utils/getPieChartTooltipData';
-import { type GraphColorScheme } from '@ui/components/charts/internal/types/GraphColorScheme';
+import { type GraphColorScheme } from '@ui/utilities/color/internal/chart-palette/types/GraphColorScheme';
 import { type ComputedDatum } from '@nivo/pie';
 
 describe('getPieChartTooltipData', () => {

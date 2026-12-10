@@ -11,6 +11,7 @@
 }
 
 .circle {
+  box-sizing: border-box;
   width: var(--t-spacing-4);
   border-radius: 50%;
   corner-shape: round;
