@@ -15,8 +15,7 @@ export const validateRedirectUri = (
   }
 
   const isLoopbackHttp =
-    isLoopbackHostname(parsed.hostname) &&
-    (parsed.protocol === 'http:' || parsed.protocol === 'https:');
+    parsed.protocol === 'http:' && isLoopbackHostname(parsed.hostname);
   const isAllowedCustomScheme =
     OAUTH_REDIRECT_URI_ALLOWED_CUSTOM_SCHEMES.includes(parsed.protocol);
 
@@ -27,7 +26,7 @@ export const validateRedirectUri = (
   ) {
     return {
       valid: false,
-      reason: `Redirect URIs must use HTTPS (except localhost) or an allowed custom scheme: ${uri}`,
+      reason: `Redirect URIs must use HTTPS, HTTP on a loopback host, or an allowed custom scheme: ${uri}`,
     };
   }
 

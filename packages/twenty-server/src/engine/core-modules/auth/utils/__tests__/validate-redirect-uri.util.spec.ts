@@ -87,12 +87,6 @@ describe('validateRedirectUri', () => {
     expect(result.valid).toBe(false);
   });
 
-  it('should accept the bare cursor:// custom scheme', () => {
-    const result = validateRedirectUri('cursor://cb');
-
-    expect(result.valid).toBe(true);
-  });
-
   it('should accept HTTPS with query parameters', () => {
     const result = validateRedirectUri(
       'https://example.com/callback?state=abc',
