@@ -153,27 +153,6 @@ exports[`Egress proxy refuses what a run is not allowed to reach (integration) >
 }
 `;
 
-exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses 'a non-public address' 1`] = `
-{
-  "logEvents": [
-    {
-      "event": "refused",
-      "logicFunctionId": "logic-function-id",
-      "reason": "address-not-allowed",
-      "target": "api.example.test:443",
-      "workspaceId": "workspace-id",
-    },
-  ],
-  "responseLines": [
-    "HTTP/1.1 403 Forbidden",
-    "Content-Length: 0",
-    "Connection: close",
-    "",
-    "",
-  ],
-}
-`;
-
 exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses 'a token signed with another key' 1`] = `
 {
   "logEvents": [
@@ -218,6 +197,48 @@ exports[`Egress proxy refuses what a run is not allowed to reach (integration) >
 }
 `;
 
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses 'an internal target on another port' 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": "logic-function-id",
+      "reason": "address-not-allowed",
+      "target": "api.example.test:443",
+      "workspaceId": "workspace-id",
+    },
+  ],
+  "responseLines": [
+    "HTTP/1.1 403 Forbidden",
+    "Content-Length: 0",
+    "Connection: close",
+    "",
+    "",
+  ],
+}
+`;
+
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses 'an unlisted private address' 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": "logic-function-id",
+      "reason": "address-not-allowed",
+      "target": "api.example.test:443",
+      "workspaceId": "workspace-id",
+    },
+  ],
+  "responseLines": [
+    "HTTP/1.1 403 Forbidden",
+    "Content-Length: 0",
+    "Connection: close",
+    "",
+    "",
+  ],
+}
+`;
+
 exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses a workspace's CONNECTs past its cap while earlier ones still wait on DNS 1`] = `
 {
   "logEvents": [
@@ -252,6 +273,91 @@ exports[`Egress proxy refuses what a run is not allowed to reach (integration) >
   ],
   "responseLines": [
     "HTTP/1.1 429 Too Many Requests",
+    "Content-Length: 0",
+    "Connection: close",
+    "",
+    "",
+  ],
+}
+`;
+
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses plain HTTP to 'a host the token does not allow' 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": "logic-function-id",
+      "reason": "host-not-allowed",
+      "target": "other.example.test:80",
+      "workspaceId": "workspace-id",
+    },
+  ],
+  "responseLines": [
+    "HTTP/1.1 403 Forbidden",
+    "Content-Length: 0",
+    "Connection: close",
+    "",
+    "",
+  ],
+}
+`;
+
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses plain HTTP to 'a missing token' 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": null,
+      "reason": "invalid-token",
+      "target": "api.example.test:80",
+      "workspaceId": null,
+    },
+  ],
+  "responseLines": [
+    "HTTP/1.1 407 Proxy Authentication Required",
+    "Proxy-Authenticate: Basic realm="twenty-egress-proxy"",
+    "Content-Length: 0",
+    "Connection: close",
+    "",
+    "",
+  ],
+}
+`;
+
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses plain HTTP to 'a public host' 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": "logic-function-id",
+      "reason": "plain-http-not-allowed",
+      "target": "api.example.test:80",
+      "workspaceId": "workspace-id",
+    },
+  ],
+  "responseLines": [
+    "HTTP/1.1 403 Forbidden",
+    "Content-Length: 0",
+    "Connection: close",
+    "",
+    "",
+  ],
+}
+`;
+
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses plain HTTP to 'an internal target on another port' 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": "logic-function-id",
+      "reason": "plain-http-not-allowed",
+      "target": "api.example.test:80",
+      "workspaceId": "workspace-id",
+    },
+  ],
+  "responseLines": [
+    "HTTP/1.1 403 Forbidden",
     "Content-Length: 0",
     "Connection: close",
     "",

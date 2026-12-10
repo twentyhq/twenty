@@ -9,7 +9,8 @@ export type EgressProxyRefusalReason =
   | 'internal-error'
   | 'too-many-connections'
   | 'connection-dropped'
-  | 'too-many-tunnels';
+  | 'too-many-tunnels'
+  | 'plain-http-not-allowed';
 
 export type EgressProxyCloseReason = 'ended' | 'idle' | 'token-expired';
 
@@ -18,7 +19,7 @@ type EgressProxyRunIdentity = {
   logicFunctionId: string | null;
 };
 
-type EgressProxyTunnel = EgressProxyRunIdentity & {
+type EgressProxyUpstreamConnection = EgressProxyRunIdentity & {
   host: string;
   port: number;
   address: string;
@@ -30,10 +31,18 @@ export type EgressProxyLogEvent =
       reason: EgressProxyRefusalReason;
       target: string | null;
     })
-  | (EgressProxyTunnel & { event: 'opened' })
-  | (EgressProxyTunnel & {
+  | (EgressProxyUpstreamConnection & { event: 'opened' })
+  | (EgressProxyUpstreamConnection & {
       event: 'closed';
       closeReason: EgressProxyCloseReason;
+      bytesSent: number;
+      bytesReceived: number;
+      durationMs: number;
+    })
+  | (EgressProxyUpstreamConnection & {
+      event: 'forwarded';
+      method: string;
+      statusCode: number | null;
       bytesSent: number;
       bytesReceived: number;
       durationMs: number;

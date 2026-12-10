@@ -1,8 +1,9 @@
 import { once } from 'node:events';
+import { Agent, type IncomingMessage, request } from 'node:http';
 import { connect, type Socket } from 'node:net';
 
 import { signEgressProxyToken } from 'twenty-shared/logic-function';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 
 import {
   ALLOWED_HOST,
@@ -16,6 +17,7 @@ import {
 type RefusedConnectTestCase = {
   title: string;
   host?: string;
+  internalHosts?: string[];
   isAllowedAddress?: (address: string) => boolean;
   buildToken: (
     signToken: EgressProxyTestContext['signToken'],
@@ -58,8 +60,41 @@ const refusedConnectTestCases: RefusedConnectTestCase[] = [
       signToken({ allowedOutboundHosts: ['unresolved.example.com'] }),
   },
   {
-    title: 'a non-public address',
+    title: 'an unlisted private address',
+    internalHosts: ['internal.example.test'],
     isAllowedAddress: () => false,
+    buildToken: (signToken) => signToken(),
+  },
+  {
+    title: 'an internal target on another port',
+    internalHosts: [ALLOWED_HOST],
+    isAllowedAddress: () => false,
+    buildToken: (signToken) => signToken(),
+  },
+];
+
+const refusedPlainHttpTestCases: Omit<
+  RefusedConnectTestCase,
+  'isAllowedAddress'
+>[] = [
+  {
+    title: 'a missing token',
+    internalHosts: [ALLOWED_HOST],
+    buildToken: async () => null,
+  },
+  {
+    title: 'a host the token does not allow',
+    host: 'other.example.test',
+    internalHosts: ['other.example.test'],
+    buildToken: (signToken) => signToken(),
+  },
+  {
+    title: 'a public host',
+    buildToken: (signToken) => signToken(),
+  },
+  {
+    title: 'an internal target on another port',
+    internalHosts: [ALLOWED_HOST],
     buildToken: (signToken) => signToken(),
   },
 ];
@@ -71,8 +106,9 @@ const TUNNEL_TARGET_MATCHER = {
 describe('Egress proxy refuses what a run is not allowed to reach (integration)', () => {
   it.each(refusedConnectTestCases)(
     'refuses $title',
-    async ({ host, isAllowedAddress, buildToken }) => {
+    async ({ host, internalHosts, isAllowedAddress, buildToken }) => {
       const { sendConnect, signToken, logEvents } = await startEgressProxy({
+        internalHosts,
         isAllowedAddress,
       });
 
@@ -85,6 +121,74 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
       expect({ responseLines, logEvents }).toMatchSnapshot();
     },
   );
+
+  it.each(refusedPlainHttpTestCases)(
+    'refuses plain HTTP to $title',
+    async ({ host, internalHosts, buildToken }) => {
+      const {
+        sendPlainHttpRequest,
+        signToken,
+        upstreamReceivedData,
+        logEvents,
+      } = await startEgressProxy({ internalHosts });
+
+      const { responseLines } = await sendPlainHttpRequest({
+        host,
+        token: await buildToken(signToken),
+      });
+
+      expect(upstreamReceivedData).toEqual([]);
+      expect({ responseLines, logEvents }).toMatchSnapshot();
+    },
+  );
+
+  it('checks the token of each plain HTTP request on a kept-alive connection', async () => {
+    const { proxyServer, proxyPort, upstreamPort, signToken } =
+      await startEgressProxy({
+        internalHosts: [ALLOWED_HOST],
+        upstreamResponse: Buffer.from(
+          'HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n',
+        ),
+      });
+    const agent = new Agent({ keepAlive: true, maxSockets: 1 });
+    let proxyConnectionCount = 0;
+
+    proxyServer.on('connection', () => proxyConnectionCount++);
+    onTestFinished(() => agent.destroy());
+
+    const sendThroughAgent = async (
+      token: string,
+    ): Promise<number | undefined> => {
+      const upstreamRequest = request({
+        agent,
+        host: '127.0.0.1',
+        port: proxyPort,
+        path: `http://${ALLOWED_HOST}:${upstreamPort}/`,
+        headers: {
+          'Proxy-Authorization': `Basic ${Buffer.from(`twenty:${token}`).toString('base64')}`,
+        },
+      }).end();
+      const [response]: IncomingMessage[] = await once(
+        upstreamRequest,
+        'response',
+      );
+
+      response.resume();
+      await once(response, 'end');
+
+      return response.statusCode;
+    };
+
+    const statusCodes = [
+      await sendThroughAgent(await signToken()),
+      await sendThroughAgent(
+        await signToken({ exp: Math.floor(Date.now() / 1_000) - 1 }),
+      ),
+    ];
+
+    expect(statusCodes).toEqual([204, 407]);
+    expect(proxyConnectionCount).toBe(1);
+  });
 
   it('answers 503 past the soft connection cap', async () => {
     const { holdIdleConnections, sendConnect, signToken, logEvents } =

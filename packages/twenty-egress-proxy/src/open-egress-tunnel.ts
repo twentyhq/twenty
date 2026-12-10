@@ -11,6 +11,7 @@ import {
 import { buildRefusalResponse } from './utils/build-refusal-response';
 import { connectUpstream } from './utils/connect-upstream';
 import { type WorkspaceTunnelLimiter } from './utils/create-workspace-tunnel-limiter';
+import { formatInternalTarget } from './utils/format-internal-target';
 import { getProxyAuthorizationToken } from './utils/get-proxy-authorization-token';
 import { isOutboundHostAllowed } from './utils/is-outbound-host-allowed';
 import { isServerNameAllowed } from './utils/is-server-name-allowed';
@@ -23,6 +24,7 @@ export type EgressProxyOptions = {
   idleTimeoutMs: number;
   lookupAddresses: (hostname: string) => Promise<string[]>;
   isAllowedAddress: (address: string) => boolean;
+  internalTargets: string[];
   log: (logEvent: EgressProxyLogEvent) => void;
 };
 
@@ -121,8 +123,12 @@ export const openEgressTunnel = async ({
     return refuse({ reason: 'dns-failure', statusCode: 502 });
   }
 
+  const isInternalTarget = options.internalTargets.includes(
+    formatInternalTarget({ hostname, port: connectTarget.port }),
+  );
+
   // Connecting to the address checked here, not a name resolved again, closes DNS rebinding.
-  if (!addresses.every(options.isAllowedAddress)) {
+  if (!isInternalTarget && !addresses.every(options.isAllowedAddress)) {
     return refuse({ reason: 'address-not-allowed', statusCode: 403 });
   }
 
