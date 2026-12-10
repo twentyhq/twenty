@@ -10,7 +10,7 @@ import { type AiEvaluationQuestionType } from 'twenty-shared/ai';
 
 export type AiEvaluationModel = Exclude<Experimental_DecisionModel, string>;
 
-// narrowed to the question types model configs can declare, so a new SDK type stays out until it is supported
+// a question type the SDK adds stays out until model configs can declare it
 export type AiEvaluationModelQuestion = Extract<
   Experimental_DecisionQuestion,
   { type: AiEvaluationQuestionType }
