@@ -1,12 +1,24 @@
 import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
-import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+import {
+  isJsonRecord,
+  type JsonRecord,
+} from 'src/logic-functions/utils/is-json-record.util';
 
 type AlloRequest = {
-  method: 'GET';
+  method: 'GET' | 'POST' | 'DELETE';
   path: string;
+  body?: JsonRecord;
+};
+
+export type AlloWebhook = {
+  id: string;
+  url: string;
+  isEnabled: boolean;
 };
 
 type AlloApiKeyInfo = {
@@ -15,6 +27,8 @@ type AlloApiKeyInfo = {
 };
 
 const ALLO_API_BASE_URL = 'https://api.withallo.com';
+const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
+const JSON_CONTENT_TYPE = 'application/json';
 // Leaves room inside the 10 second cap Twenty puts on the identify function
 const ALLO_API_REQUEST_TIMEOUT_MS = 8_000;
 
@@ -32,6 +46,7 @@ const readJsonOrNull = async ({
       return null;
     }
 
+    // An abort or reset while reading the body is as transient as a failed fetch
     throw new AlloUnreachableError({ method, path, error });
   }
 };
@@ -49,6 +64,9 @@ const readErrorCode = (errorBody: unknown): string | null => {
 const throwInvalidResponse = ({ method, path }: AlloRequest): never => {
   throw new Error(`Allo ${method} ${path} returned an unexpected response`);
 };
+
+const getWebhookPath = (webhookId: string): string =>
+  `${ALLO_WEBHOOKS_PATH}/${encodeURIComponent(webhookId)}`;
 
 export class AlloApiService {
   constructor(private readonly apiKey: string) {}
@@ -75,13 +93,93 @@ export class AlloApiService {
     };
   }
 
+  async listWebhooksOrThrow(): Promise<AlloWebhook[]> {
+    const request: AlloRequest = { method: 'GET', path: ALLO_WEBHOOKS_PATH };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isArray(data)) {
+      return throwInvalidResponse(request);
+    }
+
+    return data.flatMap((webhook) =>
+      isJsonRecord(webhook) &&
+      isNonEmptyString(webhook.id) &&
+      isString(webhook.url)
+        ? [
+            {
+              id: webhook.id,
+              url: webhook.url,
+              isEnabled: webhook.enabled === true,
+            },
+          ]
+        : [],
+    );
+  }
+
+  async getWebhookSigningSecretOrThrow(
+    webhookId: string,
+  ): Promise<string | null> {
+    const data = await this.requestDataOrThrow({
+      method: 'GET',
+      path: getWebhookPath(webhookId),
+    });
+
+    return isJsonRecord(data) && isNonEmptyString(data.signing_secret)
+      ? data.signing_secret
+      : null;
+  }
+
+  async createWebhookOrThrow({
+    url,
+    topics,
+  }: {
+    url: string;
+    topics: string[];
+  }): Promise<{ id: string; signingSecret: string }> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: ALLO_WEBHOOKS_PATH,
+      body: { url, topics },
+    };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isJsonRecord(data) || !isNonEmptyString(data.id)) {
+      return throwInvalidResponse(request);
+    }
+
+    const signingSecret = isNonEmptyString(data.signing_secret)
+      ? data.signing_secret
+      : await this.getWebhookSigningSecretOrThrow(data.id);
+
+    return isDefined(signingSecret)
+      ? { id: data.id, signingSecret }
+      : throwInvalidResponse(request);
+  }
+
+  async deleteWebhooksOrThrow(webhookIds: string[]): Promise<void> {
+    for (const webhookId of webhookIds) {
+      await this.requestDataOrThrow({
+        method: 'DELETE',
+        path: getWebhookPath(webhookId),
+      }).catch((error: unknown) => {
+        if (!isAlloNotFoundError(error)) {
+          throw error;
+        }
+      });
+    }
+  }
+
   private async requestDataOrThrow(request: AlloRequest): Promise<unknown> {
     const response = await fetch(`${ALLO_API_BASE_URL}${request.path}`, {
       method: request.method,
       headers: {
-        Accept: 'application/json',
+        Accept: JSON_CONTENT_TYPE,
         Authorization: `Api-Key ${this.apiKey}`,
+        ...(isDefined(request.body)
+          ? { 'Content-Type': JSON_CONTENT_TYPE }
+          : {}),
       },
+      body: isDefined(request.body) ? JSON.stringify(request.body) : undefined,
       signal: AbortSignal.timeout(ALLO_API_REQUEST_TIMEOUT_MS),
     }).catch((error: unknown) => {
       throw new AlloUnreachableError({
@@ -100,6 +198,10 @@ export class AlloApiService {
           await readJsonOrNull({ response, request }).catch(() => null),
         ),
       });
+    }
+
+    if (request.method === 'DELETE') {
+      return null;
     }
 
     const body = await readJsonOrNull({ response, request });
