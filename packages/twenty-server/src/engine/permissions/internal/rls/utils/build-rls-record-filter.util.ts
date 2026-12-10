@@ -34,6 +34,8 @@ import {
 } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { RLS_ANY_OF_OPERANDS } from 'src/engine/permissions/internal/rls/constants/rls-any-of-operands.constant';
+import { RLS_NONE_OF_OPERANDS } from 'src/engine/permissions/internal/rls/constants/rls-none-of-operands.constant';
 import { UNSATISFIABLE_RECORD_FILTER } from 'src/engine/permissions/internal/rls/constants/unsatisfiable-record-filter.constant';
 import { type RlsMemberFieldValues } from 'src/engine/permissions/internal/rls/types/rls-member-field-values.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
@@ -282,8 +284,17 @@ const buildPredicateRecordFilter = ({
     );
 
   if (Array.isArray(predicateValue)) {
-    const valueRecordFilters = predicateValue
-      .filter(isValueReadableByFilter)
+    const readableValues = predicateValue.filter(isValueReadableByFilter);
+
+    // Only an any-of match can ignore a value without widening the rule
+    if (
+      !RLS_ANY_OF_OPERANDS.includes(predicate.operand) &&
+      readableValues.length !== predicateValue.length
+    ) {
+      return UNSATISFIABLE_RECORD_FILTER;
+    }
+
+    const valueRecordFilters = readableValues
       .map(buildValueRecordFilter)
       .filter(isDefined);
 
@@ -291,9 +302,18 @@ const buildPredicateRecordFilter = ({
       return UNSATISFIABLE_RECORD_FILTER;
     }
 
-    return valueRecordFilters.length === 1
-      ? valueRecordFilters[0]
-      : { or: valueRecordFilters };
+    if (valueRecordFilters.length === 1) {
+      return valueRecordFilters[0];
+    }
+
+    if (RLS_ANY_OF_OPERANDS.includes(predicate.operand)) {
+      return { or: valueRecordFilters };
+    }
+
+    // Comparing a field to several values has no defined meaning
+    return RLS_NONE_OF_OPERANDS.includes(predicate.operand)
+      ? { and: valueRecordFilters }
+      : UNSATISFIABLE_RECORD_FILTER;
   }
 
   if (!isValueReadableByFilter(predicateValue)) {

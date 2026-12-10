@@ -29,10 +29,12 @@ const OBJECT_ID = 'object-1';
 const WORKSPACE_MEMBER_OBJECT_ID = 'workspace-member-object';
 const FIELD_ID = 'field-1';
 const STATUS_FIELD_ID = 'status-field';
+const AMOUNT_FIELD_ID = 'amount-field';
 const WORKSPACE_MEMBER_LOCALE_FIELD_ID = 'workspace-member-locale-field';
 const WORKSPACE_MEMBER_TEAM_FIELD_ID = 'workspace-member-team-field';
 const WORKSPACE_MEMBER_TAGS_FIELD_ID = 'workspace-member-tags-field';
 const WORKSPACE_MEMBER_ID_FIELD_ID = 'workspace-member-id-field';
+const WORKSPACE_MEMBER_QUOTA_FIELD_ID = 'workspace-member-quota-field';
 const USER_ROLE_ID = 'user-role-1';
 const APPLICATION_ROLE_ID = 'application-role-1';
 const UNRESTRICTED_ROLE_ID = 'unrestricted-role-1';
@@ -77,6 +79,7 @@ const flatObjectMetadata = getFlatObjectMetadataMock({
   fieldIds: [
     FIELD_ID,
     STATUS_FIELD_ID,
+    AMOUNT_FIELD_ID,
     OWNER_MORPH_ID,
     OWNER_COMPANY_FIELD_ID,
     OWNER_PERSON_FIELD_ID,
@@ -150,6 +153,20 @@ const flatFieldMetadataMaps = buildMaps([
       'option-closed',
       'option-sales',
     ],
+  }),
+  getFlatFieldMetadataMock({
+    id: AMOUNT_FIELD_ID,
+    universalIdentifier: AMOUNT_FIELD_ID,
+    name: 'amount',
+    type: FieldMetadataType.NUMBER,
+    objectMetadataId: OBJECT_ID,
+  }),
+  getFlatFieldMetadataMock({
+    id: WORKSPACE_MEMBER_QUOTA_FIELD_ID,
+    universalIdentifier: WORKSPACE_MEMBER_QUOTA_FIELD_ID,
+    name: 'quota',
+    type: FieldMetadataType.NUMBER,
+    objectMetadataId: WORKSPACE_MEMBER_OBJECT_ID,
   }),
   getFlatFieldMetadataMock({
     id: WORKSPACE_MEMBER_LOCALE_FIELD_ID,
@@ -735,6 +752,94 @@ describe('buildRecordFilterForRule with access group member values', () => {
         },
       }),
     ).toEqual({ name: { ilike: '%fr-FR%' } });
+  });
+
+  it('should ignore the unreadable values of a member list matched on any value', () => {
+    expect(
+      buildForAccessGroup({
+        roleId: LOCALE_BOUND_ROLE_ID,
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: ['fr-FR', ''],
+        },
+      }),
+    ).toEqual({ name: { ilike: '%fr-FR%' } });
+  });
+
+  it('should match nothing for a member list holding no readable value', () => {
+    expect(
+      buildForAccessGroup({
+        roleId: LOCALE_BOUND_ROLE_ID,
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: ['', ''],
+        },
+      }),
+    ).toEqual(UNSATISFIABLE_RECORD_FILTER);
+  });
+
+  describe('with a negated operand', () => {
+    const buildForExcludedLocales = (memberValue: string[]) =>
+      buildRecordFilterForRule({
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+        flatObjectMetadataMaps,
+        rowLevelPermissionRule: {
+          predicates: [
+            buildPredicate('predicate-excluded-locales', USER_ROLE_ID, {
+              operand: RowLevelPermissionPredicateOperand.DOES_NOT_CONTAIN,
+              workspaceMemberFieldMetadataId: WORKSPACE_MEMBER_LOCALE_FIELD_ID,
+            }),
+          ],
+          predicateGroups: [],
+        },
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: memberValue,
+        },
+      });
+
+    it('should exclude the records matching any value of a member list', () => {
+      expect(buildForExcludedLocales(['fr-FR', 'en-US'])).toEqual({
+        and: [
+          { not: { name: { ilike: '%fr-FR%' } } },
+          { not: { name: { ilike: '%en-US%' } } },
+        ],
+      });
+    });
+
+    it('should match nothing when a value of the member list is unreadable', () => {
+      expect(buildForExcludedLocales(['fr-FR', ''])).toEqual(
+        UNSATISFIABLE_RECORD_FILTER,
+      );
+    });
+  });
+
+  describe('with a comparison operand', () => {
+    const buildForQuota = (memberValue: string[]) =>
+      buildRecordFilterForRule({
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+        flatObjectMetadataMaps,
+        rowLevelPermissionRule: {
+          predicates: [
+            buildPredicate('predicate-amount-under-quota', USER_ROLE_ID, {
+              fieldMetadataId: AMOUNT_FIELD_ID,
+              operand: RowLevelPermissionPredicateOperand.LESS_THAN_OR_EQUAL,
+              workspaceMemberFieldMetadataId: WORKSPACE_MEMBER_QUOTA_FIELD_ID,
+            }),
+          ],
+          predicateGroups: [],
+        },
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_QUOTA_FIELD_ID}:`]: memberValue,
+        },
+      });
+
+    it('should compare to the only value of a member list', () => {
+      expect(buildForQuota(['10'])).toEqual({ amount: { lte: 10 } });
+    });
+
+    it('should match nothing for a member list of several values', () => {
+      expect(buildForQuota(['10', '20'])).toEqual(UNSATISFIABLE_RECORD_FILTER);
+    });
   });
 
   it('should compare a relation field to the id of the member', () => {
