@@ -381,12 +381,17 @@ export const uploadAppFiles = async ({
   target,
   signal,
   progress,
+  onFilesSelected,
 }: {
   build: ToolingBuild;
   snapshotDirectory: string;
   target: ResolvedTarget;
   signal: AbortSignal;
   progress: AppUploadProgress;
+  onFilesSelected: (selection: {
+    uploadFileCount: number;
+    unchangedFileCount: number;
+  }) => void;
 }) => {
   build.files.forEach(toUploadRequest);
 
@@ -421,6 +426,10 @@ export const uploadAppFiles = async ({
   );
 
   progress.unchangedFileCount = build.files.length - filesToUpload.length;
+  onFilesSelected({
+    uploadFileCount: filesToUpload.length,
+    unchangedFileCount: progress.unchangedFileCount,
+  });
 
   for (
     let batchStart = 0;
