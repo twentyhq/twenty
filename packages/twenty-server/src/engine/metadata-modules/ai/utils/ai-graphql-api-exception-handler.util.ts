@@ -48,7 +48,6 @@ export const aiGraphqlApiExceptionHandler = (error: Error) => {
       case AiExceptionCode.CHAT_CHANNELS_UNAVAILABLE:
       case AiExceptionCode.CHAT_UPGRADE_IN_PROGRESS:
       case AiExceptionCode.THREAD_AWAITING_ANSWER:
-      case AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE:
       case AiExceptionCode.CHAT_CHANNEL_NOT_EMPTY:
       case AiExceptionCode.CHAT_CHANNEL_BUSY:
         throw new ConflictError(error);

@@ -18,6 +18,7 @@ import { END_AGENT_CHAT_THREAD_SNOOZE_JOB_NAME } from 'src/engine/metadata-modul
 import { type EndAgentChatThreadSnoozeJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-thread-snooze-job.types';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadParticipantEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant-event.service';
+import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
 import { type AgentChatThreadWriteStep } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-write-step.type';
@@ -28,6 +29,7 @@ import { buildAgentChatThreadParticipantOwnerShareInsert } from 'src/engine/meta
 import { buildAgentChatThreadActivitySetClause } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-activity-set-clause.util';
 import { buildAgentChatThreadParticipantLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-lock-key.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
+import { updateAgentChatThreadAssigneeOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/update-agent-chat-thread-assignee-or-throw.util';
 import { findAgentChatSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-snooze-remaining-delay.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -36,10 +38,6 @@ import {
   AgentHistoryWorkspaceStorageService,
 } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
-import {
-  AiException,
-  AiExceptionCode,
-} from 'src/engine/metadata-modules/ai/ai.exception';
 
 type BuildParticipantWriteQuery = (args: {
   participantTable: string;
@@ -186,6 +184,7 @@ export class AgentChatThreadParticipantService {
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
     private readonly sharingService: AgentChatSharingService,
     private readonly participantEventService: AgentChatThreadParticipantEventService,
+    private readonly threadRecordEventService: AgentChatThreadRecordEventService,
     @InjectMessageQueue(MessageQueue.delayedJobsQueue)
     private readonly delayedJobsQueueService: MessageQueueService,
     private readonly threadAccessService: AgentChatThreadAccessService,
@@ -234,27 +233,34 @@ export class AgentChatThreadParticipantService {
       }
     }
 
+    const unassignedThreads: AgentChatThreadWorkspaceEntity[] = [];
+
     // The assignee is checked under the thread's lock, which an assignment
     // takes too, so the member cannot be assigned while unsubscribing
-    const assertIsNotAssignee: AgentChatThreadWriteStep = async ({
+    const unassignMember: AgentChatThreadWriteStep = async ({
       manager,
       table,
       threadId,
     }) => {
-      const [thread] = await manager.query<{ assigneeId: string | null }[]>(
-        `SELECT "assigneeId" FROM ${table('agentChatThread')} WHERE id = $1 FOR UPDATE`,
+      const [thread] = await manager.query<AgentChatThreadWorkspaceEntity[]>(
+        `SELECT * FROM ${table('agentChatThread')} WHERE id = $1 FOR UPDATE`,
         [threadId],
       );
 
-      if (thread?.assigneeId === workspaceMemberId) {
-        throw new AiException(
-          'The assignee of a chat cannot unsubscribe from it',
-          AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE,
-        );
+      if (thread?.assigneeId !== workspaceMemberId) {
+        return;
       }
+
+      await updateAgentChatThreadAssigneeOrThrow({
+        manager,
+        table,
+        threadId,
+        assigneeWorkspaceMemberId: null,
+      });
+      unassignedThreads.push(thread);
     };
 
-    return this.write(
+    const participants = await this.write(
       {
         ...memberArgs,
         threadIds: uniqueThreadIds,
@@ -265,9 +271,18 @@ export class AgentChatThreadParticipantService {
         : INBOX_ACTION_QUERIES[action],
       isSnooze ? [snoozeEnd] : [],
       action === AgentChatInboxAction.UNSUBSCRIBE
-        ? assertIsNotAssignee
+        ? unassignMember
         : writeThread,
     );
+
+    for (const threadBefore of unassignedThreads) {
+      await this.threadRecordEventService.emitThreadUpdated({
+        workspaceId,
+        threadBefore,
+      });
+    }
+
+    return participants;
   }
 
   async resolveMention({

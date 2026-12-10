@@ -3,6 +3,7 @@ import { createManyOperationFactory } from 'test/integration/graphql/utils/creat
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -78,11 +79,23 @@ describe('Record API chat creation initializes personal inbox state', () => {
     );
   };
 
+  const insertUnownedThread = async (assigneeId: string | null = null) => {
+    const threadId = context.registerThread();
+
+    await global.testDataSource.query(
+      `INSERT INTO "${context.schema}"."inboxThread" (id, title, "assigneeId") VALUES ($1, 'Unowned', $2)`,
+      [threadId, assigneeId],
+    );
+
+    return threadId;
+  };
+
   const expectCreatorInboxState = async (threadId: string) => {
     const thread = await context.readThread(threadId);
     const participants = await context.readParticipants(threadId);
 
     expect(thread.workspaceMemberId).toBe(context.workspaceMemberId);
+    expect(thread.assigneeId).toBe(context.workspaceMemberId);
     expect(thread.lastActivityAt).toEqual(expect.anything());
     expect(participants).toEqual([
       expect.objectContaining({
@@ -157,12 +170,106 @@ describe('Record API chat creation initializes personal inbox state', () => {
       threadIds: [threadId],
     });
 
-    expect((await context.readThread(threadId)).workspaceMemberId).toBe(
-      context.workspaceMemberId,
-    );
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: context.workspaceMemberId,
+    });
     expect(await context.readParticipants(threadId)).toEqual(
       participantsBefore,
     );
+  });
+
+  it('keeps the assignee of an unowned chat the record API gives its creator', async () => {
+    const threadId = await insertUnownedThread(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    );
+    const authContext = await context.sharingService.getAuthContextOrThrow({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+    });
+
+    await context.threadService.assignCreatedThreadsToCreator({
+      authContext,
+      threadIds: [threadId],
+    });
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+  });
+
+  it('assigns a chat created already owned by its creator under the chat rule flag', async () => {
+    const threadId = context.registerThread();
+
+    await global.testDataSource.query(
+      `INSERT INTO "${context.schema}"."inboxThread" (id, title, "workspaceMemberId") VALUES ($1, 'Owned', $2)`,
+      [threadId, context.workspaceMemberId],
+    );
+
+    const authContext = await context.sharingService.getAuthContextOrThrow({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+    });
+    const wasRuleAccessEnabled =
+      await context.featureFlagService.isFeatureEnabled(
+        FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
+        context.workspaceId,
+      );
+
+    await context.featureFlagService.upsertWorkspaceFeatureFlag({
+      workspaceId: context.workspaceId,
+      featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
+      value: true,
+    });
+
+    try {
+      await context.threadService.assignCreatedThreadsToCreator({
+        authContext,
+        threadIds: [threadId],
+      });
+    } finally {
+      await context.featureFlagService.upsertWorkspaceFeatureFlag({
+        workspaceId: context.workspaceId,
+        featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
+        value: wasRuleAccessEnabled,
+      });
+    }
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: context.workspaceMemberId,
+      lastActivityAt: expect.anything(),
+    });
+  });
+
+  it('assigns a new channel chat to its creator', async () => {
+    const threadId = await context.createChannelThread();
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      channelId: expect.any(String),
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: context.workspaceMemberId,
+    });
+  });
+
+  it('leaves a chat a run opens or continues for a member unassigned, as they do not follow it', async () => {
+    const openedThreadId = context.registerThread();
+    const unownedThreadId = await insertUnownedThread();
+
+    for (const threadId of [openedThreadId, unownedThreadId]) {
+      await context.threadService.claimThreadForRun({
+        workspaceId: context.workspaceId,
+        workspaceMemberId: context.workspaceMemberId,
+        threadId,
+        title: 'Run',
+      });
+
+      expect(await context.readThread(threadId)).toMatchObject({
+        workspaceMemberId: context.workspaceMemberId,
+        assigneeId: null,
+      });
+    }
   });
 
   it('initializes the same creator inbox state through createChatThread', async () => {

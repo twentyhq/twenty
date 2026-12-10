@@ -515,6 +515,7 @@ export class AgentChatSharingService {
     );
     const isRuleAccessEnabled =
       await this.threadAccessService.isRuleAccessEnabled(args.workspaceId);
+    const isCreatorFollowing = args.isSubscribed ?? true;
 
     await this.validateThreadCreationIsPermitted({
       authContext,
@@ -547,6 +548,7 @@ export class AgentChatSharingService {
           id: threadId,
           title: args.title ?? null,
           workspaceMemberId: authContext.workspaceMemberId,
+          assigneeId: isCreatorFollowing ? authContext.workspaceMemberId : null,
           ...(isDefined(args.channelId) ? { channelId: args.channelId } : {}),
         });
         if (!isRuleAccessEnabled) {
@@ -565,7 +567,7 @@ export class AgentChatSharingService {
           threadIds: [threadId],
           participantObjectMetadata,
           isArchived: args.isArchived,
-          isSubscribed: args.isSubscribed,
+          isSubscribed: isCreatorFollowing,
         });
 
         const createdThread =
