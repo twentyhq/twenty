@@ -178,9 +178,8 @@
       );
       --eye-offset-y: calc(
         (
-            sin(var(--frame-pitch)) *
-              cos(var(--frame-turn) * 6deg) - sin(var(--pitch)) *
-              cos(var(--turn) * 6deg)
+            sin(var(--frame-pitch)) * cos(var(--frame-turn) * 6deg) -
+              sin(var(--pitch)) * cos(var(--turn) * 6deg)
           ) *
           var(--assistant-avatar-eye-depth) * 1cqh
       );

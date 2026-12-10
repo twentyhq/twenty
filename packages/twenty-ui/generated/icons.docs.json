@@ -488,12 +488,24 @@
       "IconZzz",
       "IconZzzOff"
     ],
-    "props": ["color", "size", "stroke", "title"],
+    "props": [
+      "color",
+      "size",
+      "stroke",
+      "title"
+    ],
     "supportsSvgAttributes": true
   },
   {
-    "names": ["IconAddressBook", "IconChartBarHorizontal"],
-    "props": ["color", "size", "stroke"],
+    "names": [
+      "IconAddressBook",
+      "IconChartBarHorizontal"
+    ],
+    "props": [
+      "color",
+      "size",
+      "stroke"
+    ],
     "supportsSvgAttributes": false
   },
   {
@@ -537,12 +549,21 @@
       "IllustrationIconUid",
       "IllustrationIconUser"
     ],
-    "props": ["size"],
+    "props": [
+      "size"
+    ],
     "supportsSvgAttributes": false
   },
   {
-    "names": ["IconBrandTypesafeAi", "IconBrandXai", "IconProviderOpenai"],
-    "props": ["color", "size"],
+    "names": [
+      "IconBrandTypesafeAi",
+      "IconBrandXai",
+      "IconProviderOpenai"
+    ],
+    "props": [
+      "color",
+      "size"
+    ],
     "supportsSvgAttributes": false
   },
   {
@@ -552,12 +573,23 @@
       "IconTwentyStar",
       "IconTwentyStarFilled"
     ],
-    "props": ["size", "stroke"],
+    "props": [
+      "size",
+      "stroke"
+    ],
     "supportsSvgAttributes": false
   },
   {
-    "names": ["IconSparkle2"],
-    "props": ["aria-hidden", "className", "color", "size", "stroke"],
+    "names": [
+      "IconSparkle2"
+    ],
+    "props": [
+      "aria-hidden",
+      "className",
+      "color",
+      "size",
+      "stroke"
+    ],
     "supportsSvgAttributes": false
   }
 ]
