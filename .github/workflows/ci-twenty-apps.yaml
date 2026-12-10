@@ -89,19 +89,19 @@ jobs:
 
       - name: Spawn Twenty server
         id: twenty
-        if: matrix.app.hasIntegration
+        if: matrix.app.hasIntegration || matrix.server-source == 'local'
         uses: ./.github/actions/spawn-twenty-server
         with:
           source: ${{ matrix.server-source }}
 
       - name: Test app against server
-        if: matrix.app.hasIntegration
+        if: matrix.app.hasIntegration || matrix.server-source == 'local'
         uses: ./.github/actions/test-twenty-app
         with:
           api-url: ${{ steps.twenty.outputs.server-url }}
           api-key: ${{ steps.twenty.outputs.api-key }}
           app-path: ${{ matrix.app.path }}
-          mode: ${{ matrix.server-source == 'local' && 'installation-and-integration-test' || 'integration-test-only' }}
+          mode: ${{ matrix.server-source == 'local' && (matrix.app.hasIntegration && 'installation-and-integration-test' || 'installation-only') || 'integration-test-only' }}
 
       - name: Dump server and worker logs on failure
         if: failure() && matrix.server-source == 'local'
