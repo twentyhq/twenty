@@ -52,6 +52,22 @@ describe('evaluateCommandMenuItemRule', () => {
     ).toBe(false);
   });
 
+  it('falls back to an expression the tree parser could not read', () => {
+    expect(
+      evaluateCommandMenuItemRule({
+        conditionalRule: null,
+        conditionalExpression: 'numberOfSelectedRecords - 1 == 0',
+        commandMenuContextApi: {
+          ...buildContextApi({
+            isInSidePanel: false,
+            isCommandMenuItemConditionalAvailabilityEnabled: true,
+          }),
+          numberOfSelectedRecords: 3,
+        },
+      }),
+    ).toBe(false);
+  });
+
   it('passes an item without a rule', () => {
     expect(
       evaluateCommandMenuItemRule({

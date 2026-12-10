@@ -102,12 +102,17 @@ describe('resolveCommandMenuItemPinning', () => {
       ).toBe(false);
     });
 
-    it('ignores the legacy expression', () => {
+    it('ignores the legacy expression beside a tree', () => {
+      const item = {
+        isPinned: true,
+        conditionalPinnedExpression:
+          'everyEquals(selectedRecords, "status", "DRAFT")',
+        conditionalPinned,
+      };
+
       expect(
-        resolveCommandMenuItemPinning(
-          COMMAND_MENU_ITEM,
-          buildTreeContextApi('DRAFT'),
-        ).isPinned,
+        resolveCommandMenuItemPinning(item, buildTreeContextApi('SENT'))
+          .isPinned,
       ).toBe(true);
     });
   });
