@@ -216,6 +216,7 @@ export const SendsTheSavedDashboardFilterValue: Story = {
         }),
       ),
     );
+    expect(chartDataRequest).toHaveBeenCalledTimes(1);
     expect(
       chartDataRequest.mock.lastCall?.[0].configuration,
     ).not.toHaveProperty('filter');
@@ -242,6 +243,7 @@ export const PreviewsTheDraftDashboardFilterValueInEditMode: Story = {
         }),
       ),
     );
+    expect(chartDataRequest).toHaveBeenCalledTimes(1);
     expect(chartDataRequest.mock.lastCall?.[0]).not.toHaveProperty(
       'pageFilterValues',
     );
