@@ -15,7 +15,7 @@ const WORKSPACE_MEMBER_RECORD_UPDATE_BLOCKED_FIELD_NAMES = new Set<string>([
   'createdBy',
 ]);
 
-export const assertWorkspaceMemberRecordUpdateIsAllowed = ({
+export const assertWorkspaceMemberRecordUpdateIsAllowedOrThrow = ({
   update,
 }: {
   update: object;
