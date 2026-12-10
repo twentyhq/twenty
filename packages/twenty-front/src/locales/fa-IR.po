@@ -8133,7 +8133,8 @@ msgid "Connect an email account"
 msgstr "یک حساب ایمیل متصل کنید"
 
 #. js-lingui-id: jm9kp5
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
 msgid "Connect dashboard filter"
 msgstr "اتصال فیلتر داشبورد"
 

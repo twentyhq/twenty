@@ -2651,7 +2651,7 @@ msgstr "ファイルを追加"
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 msgid "Add files, records or skills"
-msgstr "ファイル、レコード、またはスキルを追加します。"
+msgstr "ファイル、レコード、またはスキルを追加します"
 
 #. js-lingui-id: vCSBPD
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
@@ -8133,7 +8133,8 @@ msgid "Connect an email account"
 msgstr "メールアカウントを接続"
 
 #. js-lingui-id: jm9kp5
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
 msgid "Connect dashboard filter"
 msgstr "ダッシュボードフィルターを接続"
 
@@ -31333,7 +31334,7 @@ msgstr "通話録音を処理できませんでした。"
 #. js-lingui-id: oji+JF
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "The call recording is being processed…"
-msgstr "通話録音を処理しています…"
+msgstr "通話録音を処理しています"
 
 #. js-lingui-id: ejqgDV
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationRecoveryCodeConfirmationDialog.tsx
@@ -31590,7 +31591,7 @@ msgstr "提案後にレコードが変更されたため、何も実行されま
 #. js-lingui-id: Ir4tSJ
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "The recorder is joining the call…"
-msgstr "レコーダーが通話に参加しています…"
+msgstr "レコーダーが通話に参加しています"
 
 #. js-lingui-id: 8vRPIJ
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingVideoPlayer.tsx
@@ -31697,7 +31698,7 @@ msgstr "インポート前に文字起こしの有効期限が切れました。
 #. js-lingui-id: Qdm4D5
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "The transcript is being prepared…"
-msgstr "書き起こしを準備しています…"
+msgstr "書き起こしを準備しています"
 
 #. js-lingui-id: nQjBTv
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
@@ -35338,7 +35339,7 @@ msgstr "{labelPlural} を読み込めませんでした。後でもう一度お�
 #. js-lingui-id: icGmU/
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "We could not reach the package registry to verify the package provenance. Please try again in a few minutes."
-msgstr "パッケージの証明書を確認するために、パッケージのレジストリに到達できませんでした。数分後にもう一度お試しください"
+msgstr "パッケージの証明書を確認するために、パッケージのレジストリに到達できませんでした。数分後にもう一度お試しください。"
 
 #. js-lingui-id: LCtrdC
 #: src/modules/validation-rules/utils/getFieldRemovalValidationRulesWarning.ts
