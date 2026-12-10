@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { isNonEmptyString } from '@sniptt/guards';
 
 import { WHATSAPP_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -31,8 +33,12 @@ export const emitWhatsappMessageReadEvent = async ({
 
   await emitWhatsappEvent({
     eventUniversalIdentifier: WHATSAPP_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER,
-    // Each group member sends their own receipt, and webhooks are retried
-    id: `whatsapp-message-read.${connectedAccountId}.${ingestedMessage.messageId}.${readerUserId}`,
+    // One run per reader of a message, even on webhook retries. Reader ids hold `@`, which occurrence ids refuse
+    id: `whatsapp-message-read.${createHash('sha256')
+      .update(
+        `${connectedAccountId}.${ingestedMessage.messageId}.${readerUserId}`,
+      )
+      .digest('hex')}`,
     properties: {
       connectedAccountId,
       accountPhoneNumber,

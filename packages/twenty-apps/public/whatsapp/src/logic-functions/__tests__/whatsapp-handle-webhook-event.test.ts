@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
@@ -648,6 +650,40 @@ describe('whatsappHandleWebhookEventHandler', () => {
       mocks.ingestMessages.mockResolvedValue([INGESTED_MESSAGE]);
     });
 
+    // Mirrors EVENT_OCCURRENCE_ID_PATTERN, which the server enforces on emitted ids
+    const EVENT_OCCURRENCE_ID_PATTERN = /^[\w.-]{1,128}$/;
+
+    it('emits occurrence ids the server accepts for real Twenty and WhatsApp ids', async () => {
+      const uuid = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+      mocks.listConnections.mockResolvedValue([
+        { id: uuid, externalAccountId: 'acc_1' },
+      ]);
+      mocks.kvGet.mockImplementation(async (key: string) =>
+        key === `whatsapp-settings:${uuid}` ? { importPolicy: 'ALL' } : null,
+      );
+      mocks.ingestMessages.mockResolvedValue([
+        { ...INGESTED_MESSAGE, messageId: uuid, messageThreadId: uuid },
+      ]);
+      mocks.getUnipileMessage.mockResolvedValue(
+        buildMessageEvent({ sender_id: 'me', is_sender: true }).payload,
+      );
+
+      await whatsappHandleWebhookEventHandler(
+        buildMessageEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+        }),
+      );
+      await whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT);
+
+      expect(mocks.emitEvent).toHaveBeenCalledTimes(2);
+      mocks.emitEvent.mock.calls.forEach(([{ id }]) =>
+        expect(id).toMatch(EVENT_OCCURRENCE_ID_PATTERN),
+      );
+    });
+
     it('emits Message Received for a received message', async () => {
       await whatsappHandleWebhookEventHandler(
         buildMessageEvent({
@@ -728,7 +764,9 @@ describe('whatsappHandleWebhookEventHandler', () => {
       });
       expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
         eventUniversalIdentifier: '0cae6f37-922a-4bed-ae2e-1224fccdaa53',
-        id: 'whatsapp-message-read.connection-id.message-id.33622222222@s.whatsapp.net',
+        id: `whatsapp-message-read.${createHash('sha256')
+          .update('connection-id.message-id.33622222222@s.whatsapp.net')
+          .digest('hex')}`,
         properties: {
           connectedAccountId: 'connection-id',
           accountPhoneNumber: CHANNEL_HANDLE,
