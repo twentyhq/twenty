@@ -1,10 +1,10 @@
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
-import { sortTabsByPosition } from '@/page-layout/utils/sortTabsByPosition';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { getPageLayoutTabPlacement, isDefined } from 'twenty-shared/utils';
 
 export const useMovePageLayoutTab = (pageLayoutIdFromProps?: string) => {
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
@@ -19,35 +19,24 @@ export const useMovePageLayoutTab = (pageLayoutIdFromProps?: string) => {
 
   const store = useStore();
 
-  // Deleted tabs are only deactivated in the draft; swapping with one would leave the rendered order unchanged.
   const swapWithNeighborTab = useCallback(
-    (tabId: string, offset: -1 | 1) => {
+    (tabId: string, direction: 'left' | 'right') => {
       store.set(pageLayoutDraftState, (prev) => {
-        const sortedActiveTabs = sortTabsByPosition(
-          prev.tabs.filter((tab) => tab.isActive),
-        );
-        const index = sortedActiveTabs.findIndex((tab) => tab.id === tabId);
-        const neighborIndex = index + offset;
+        const placement = getPageLayoutTabPlacement(prev, tabId);
+        const neighbor = placement?.[direction];
 
-        if (
-          index < 0 ||
-          neighborIndex < 0 ||
-          neighborIndex >= sortedActiveTabs.length
-        ) {
+        if (!isDefined(placement) || !isDefined(neighbor)) {
           return prev;
         }
-
-        const neighborTab = sortedActiveTabs[neighborIndex];
-        const currentPosition = sortedActiveTabs[index].position;
 
         return {
           ...prev,
           tabs: prev.tabs.map((tab) => {
             if (tab.id === tabId) {
-              return { ...tab, position: neighborTab.position };
+              return { ...tab, position: neighbor.position };
             }
-            if (tab.id === neighborTab.id) {
-              return { ...tab, position: currentPosition };
+            if (tab.id === neighbor.id) {
+              return { ...tab, position: placement.tab.position };
             }
             return tab;
           }),
@@ -58,12 +47,12 @@ export const useMovePageLayoutTab = (pageLayoutIdFromProps?: string) => {
   );
 
   const moveLeft = useCallback(
-    (tabId: string) => swapWithNeighborTab(tabId, -1),
+    (tabId: string) => swapWithNeighborTab(tabId, 'left'),
     [swapWithNeighborTab],
   );
 
   const moveRight = useCallback(
-    (tabId: string) => swapWithNeighborTab(tabId, 1),
+    (tabId: string) => swapWithNeighborTab(tabId, 'right'),
     [swapWithNeighborTab],
   );
 

@@ -204,6 +204,21 @@ export class PageLayoutTabService {
     workspaceId: string;
     updateData: UpdatePageLayoutTabInput;
   }): Promise<Omit<PageLayoutTabDTO, 'widgets'>> {
+    const [tab] = await this.updateMany({
+      updates: [{ id, update: updateData }],
+      workspaceId,
+    });
+
+    return tab;
+  }
+
+  async updateMany({
+    updates,
+    workspaceId,
+  }: {
+    updates: UpdatePageLayoutTabInputWithId[];
+    workspaceId: string;
+  }): Promise<Omit<PageLayoutTabDTO, 'widgets'>[]> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
@@ -217,12 +232,7 @@ export class PageLayoutTabService {
         },
       );
 
-    const updatePageLayoutTabInput: UpdatePageLayoutTabInputWithId = {
-      id,
-      update: updateData,
-    };
-
-    const flatPageLayoutTabToUpdate =
+    const flatTabsToUpdate = updates.map((updatePageLayoutTabInput) =>
       fromUpdatePageLayoutTabInputToFlatPageLayoutTabToUpdateOrThrow({
         updatePageLayoutTabInput,
         flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
@@ -230,7 +240,8 @@ export class PageLayoutTabService {
           workspaceCustomFlatApplication.universalIdentifier,
         workspaceCustomApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
-      });
+      }),
+    );
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -239,7 +250,7 @@ export class PageLayoutTabService {
             pageLayoutTab: {
               flatEntityToCreate: [],
               flatEntityToDelete: [],
-              flatEntityToUpdate: [flatPageLayoutTabToUpdate],
+              flatEntityToUpdate: flatTabsToUpdate,
             },
           },
           workspaceId,
@@ -264,18 +275,30 @@ export class PageLayoutTabService {
         },
       );
 
-    const updatedTab = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityId: id,
-      flatEntityMaps: recomputedFlatPageLayoutTabMaps,
-    });
+    const updatedTabs = updates.map(({ id }) =>
+      fromFlatPageLayoutTabToPageLayoutTabDto(
+        findFlatEntityByIdInFlatEntityMapsOrThrow({
+          flatEntityId: id,
+          flatEntityMaps: recomputedFlatPageLayoutTabMaps,
+        }),
+      ),
+    );
 
-    await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByTabId({
-      tabId: id,
-      workspaceId,
-      updatedAt: new Date(updatedTab.updatedAt),
-    });
+    const updatedLayouts = new Map(
+      updatedTabs.map((tab) => [tab.pageLayoutId, tab.updatedAt]),
+    );
 
-    return fromFlatPageLayoutTabToPageLayoutTabDto(updatedTab);
+    for (const [pageLayoutId, updatedAt] of updatedLayouts) {
+      await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByPageLayoutId(
+        {
+          pageLayoutId,
+          workspaceId,
+          updatedAt,
+        },
+      );
+    }
+
+    return updatedTabs;
   }
 
   async destroy({

@@ -319,15 +319,21 @@ describe('MCP page layout tools (integration)', () => {
     expect(listedWidgets?.map(({ id }) => id)).not.toContain(inactiveWidgetId);
   });
 
+  const readLayoutTabs = async () => {
+    const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
+      toolName: 'list_record_page_layouts',
+      toolArguments: { objectName: 'company' },
+    });
+    const layout = layouts.find(({ id }) => id === pageLayoutId);
+    jestExpectToBeDefined(layout);
+    return layout.tabs;
+  };
+
   it('renames a populated tab and changes only its icon through MCP', async () => {
     const readTab = async () => {
-      const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
-        toolName: 'list_record_page_layouts',
-        toolArguments: { objectName: 'company' },
-      });
-      const tab = layouts
-        .find(({ id }) => id === pageLayoutId)
-        ?.tabs.find(({ id }) => id === pageLayoutTabId);
+      const tab = (await readLayoutTabs()).find(
+        ({ id }) => id === pageLayoutTabId,
+      );
       jestExpectToBeDefined(tab);
       return tab;
     };
@@ -346,6 +352,68 @@ describe('MCP page layout tools (integration)', () => {
     });
 
     expect(await readTab()).toEqual({ ...before, title, icon });
+  });
+
+  it('moves a tab in both directions across an inactive tab through MCP', async () => {
+    const tabs = getAppProviderByClassName<DataSource>(
+      'DataSource',
+    ).getRepository<PageLayoutTabEntity>('PageLayoutTabEntity');
+    const createdIds: string[] = [];
+    const createTab = async (position: number) => {
+      const { pageLayoutTabId: id } = await runPageLayoutTool<{
+        pageLayoutTabId: string;
+      }>({
+        toolName: 'create_page_layout_tab',
+        toolArguments: { pageLayoutId, title: `Tab ${position}`, position },
+      });
+      createdIds.push(id);
+      return id;
+    };
+
+    try {
+      const first = await createTab(10);
+      const hidden = await createTab(20);
+      const last = await createTab(30);
+      const { workspaceId } = await tabs.findOneByOrFail({ id: hidden });
+      await tabs.update(hidden, { isActive: false });
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(workspaceId, ['flatPageLayoutTabMaps']);
+
+      const before = await readLayoutTabs();
+      expect(before.map(({ id }) => id)).toEqual([
+        pageLayoutTabId,
+        first,
+        last,
+      ]);
+
+      const move = (direction: 'left' | 'right') =>
+        executeToolThroughMcp({
+          toolName: 'update_page_layout_tab',
+          toolArguments: { id: first, move: direction },
+        });
+
+      expect(await move('left')).toMatchObject({ success: false });
+      expect(await move('right')).toMatchObject({
+        success: true,
+        result: { id: first, position: 30 },
+      });
+      expect(await readLayoutTabs()).toEqual([before[0], before[2], before[1]]);
+      expect(await tabs.findOneByOrFail({ id: hidden })).toMatchObject({
+        isActive: false,
+        position: 20,
+      });
+
+      expect(await move('left')).toMatchObject({
+        success: true,
+        result: { id: first, position: 10 },
+      });
+      expect(await readLayoutTabs()).toEqual(before);
+    } finally {
+      for (const id of createdIds) {
+        await destroyOnePageLayoutTab({ expectToFail: false, input: { id } });
+      }
+    }
   });
 
   it('reads the widget and returns a view ID the view tools can inspect', async () => {
