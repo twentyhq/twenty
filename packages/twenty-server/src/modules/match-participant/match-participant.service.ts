@@ -6,6 +6,7 @@ import { MessageChannelType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Any, In, Repository } from 'typeorm';
 
+import { isStandardObject } from 'src/engine/metadata-modules/flat-object-metadata/utils/is-standard-object.util';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
@@ -344,9 +345,11 @@ export class MatchParticipantService<
       async (transactionScope) => {
         // TODO(@ehconitin): remove once the 2.72 call objects sync has left the cross-upgrade window
         if (
-          !isDefined(
-            getWorkspaceContext().objectIdByNameSingular[objectMetadataName],
-          )
+          !isStandardObject({
+            flatObjectMetadataMaps:
+              getWorkspaceContext().flatObjectMetadataMaps,
+            nameSingular: objectMetadataName,
+          })
         ) {
           return;
         }

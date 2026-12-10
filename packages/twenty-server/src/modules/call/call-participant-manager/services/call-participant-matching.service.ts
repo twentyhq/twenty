@@ -3,6 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { In, IsNull } from 'typeorm';
 
+import { isStandardObject } from 'src/engine/metadata-modules/flat-object-metadata/utils/is-standard-object.util';
+import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -30,6 +32,16 @@ export class CallParticipantMatchingService {
 
     await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
+        if (
+          !isStandardObject({
+            flatObjectMetadataMaps:
+              getWorkspaceContext().flatObjectMetadataMaps,
+            nameSingular: 'callParticipant',
+          })
+        ) {
+          return;
+        }
+
         const unlinkedParticipants =
           await getWorkspaceRepositoryWithOptionalTransaction<CallParticipantWorkspaceEntity>(
             {

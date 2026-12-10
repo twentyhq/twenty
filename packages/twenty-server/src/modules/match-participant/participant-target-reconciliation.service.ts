@@ -5,6 +5,7 @@ import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { In, MoreThan, type ObjectLiteral } from 'typeorm';
 
+import { isStandardObject } from 'src/engine/metadata-modules/flat-object-metadata/utils/is-standard-object.util';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
@@ -52,9 +53,11 @@ export class ParticipantTargetReconciliationService {
       ] as const) {
         // TODO(@ehconitin): remove once the 2.72 call objects sync has left the cross-upgrade window
         if (
-          !isDefined(
-            getWorkspaceContext().objectIdByNameSingular[objectMetadataName],
-          )
+          !isStandardObject({
+            flatObjectMetadataMaps:
+              getWorkspaceContext().flatObjectMetadataMaps,
+            nameSingular: objectMetadataName,
+          })
         ) {
           continue;
         }
@@ -339,7 +342,10 @@ export class ParticipantTargetReconciliationService {
     // Target junction objects exist only after the upgrade metadata sync; no-op until then so imports keep
     // succeeding, and the following backfill covers the gap
     if (
-      !isDefined(getWorkspaceContext().objectIdByNameSingular[targetObjectName])
+      !isStandardObject({
+        flatObjectMetadataMaps: getWorkspaceContext().flatObjectMetadataMaps,
+        nameSingular: targetObjectName,
+      })
     ) {
       return;
     }
