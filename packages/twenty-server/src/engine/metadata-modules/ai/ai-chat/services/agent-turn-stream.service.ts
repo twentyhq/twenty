@@ -51,6 +51,7 @@ import {
 import { getCancelChannel } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-cancel-channel.util';
 import { mapAgentChatTurnOutcomeToTurnStatus } from 'src/engine/metadata-modules/ai/ai-chat/utils/map-agent-chat-turn-outcome-to-turn-status.util';
 import { updateAgentChatThreadUsage } from 'src/engine/metadata-modules/ai/ai-chat/utils/update-agent-chat-thread-usage.util';
+import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -373,13 +374,16 @@ export class AgentTurnStreamService {
         event:
           completion.stopReason === 'workspaceAllowance'
             ? { type: 'credits-exhausted', turnId }
-            : isDefined(threadId)
-              ? {
-                  type: 'message-persisted',
-                  messageId: streamed.assistantMessageId,
-                  turnId,
-                }
-              : { type: 'run-finished', turnId },
+            : finish?.outcome.kind === 'failed' &&
+                finish.outcome.failurePhase === 'interrupted'
+              ? { type: 'stream-error', ...AGENT_TURN_INTERRUPTED_ERROR }
+              : isDefined(threadId)
+                ? {
+                    type: 'message-persisted',
+                    messageId: streamed.assistantMessageId,
+                    turnId,
+                  }
+                : { type: 'run-finished', turnId },
         shouldKeepCatchup: isDefined(threadId),
       })
       .catch((error: unknown) =>

@@ -374,6 +374,30 @@ describe('AgentTurnStreamService streamTurn of a chat turn whose stream was inte
       }),
     );
   });
+
+  it('ends the stream with an error instead of a saved message', async () => {
+    const publish = jest.fn().mockResolvedValue(undefined);
+    const service = await buildService({
+      finish: jest.fn().mockResolvedValue(true),
+      eventPublisherService: { publish },
+    });
+
+    await streamPartsWithoutClaim({
+      service,
+      isBackgroundRun: false,
+      streamChannelId: 'run-channel-id',
+      parts: [
+        ...REPLY_PARTS.slice(0, -1),
+        { type: 'finish', finishReason: 'interrupted', totalUsage: {} },
+      ],
+    });
+
+    expect(publish.mock.lastCall?.[0].event).toEqual({
+      type: 'stream-error',
+      code: 'STREAM_INTERRUPTED',
+      message: 'The response was interrupted before it could finish.',
+    });
+  });
 });
 
 describe('AgentTurnStreamService streamTurn of a claimed turn', () => {
