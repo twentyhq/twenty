@@ -3,7 +3,8 @@ import { connect, createServer, type Server, type Socket } from 'node:net';
 
 import { listenOnRandomPort } from './listen-on-random-port';
 
-const EXCHANGE_TIMEOUT_MS = 5_000;
+// Below vitest's 5 s test timeout, so a hang fails with its own error.
+const EXCHANGE_TIMEOUT_MS = 3_000;
 const REQUEST_HEAD_END = '\r\n\r\n';
 
 export type UpstreamBehavior = (socket: Socket) => void;
@@ -109,10 +110,9 @@ export const relayThroughTunnel = async (
 export type Exchange = {
   received: Buffer;
   statusLine: string | null;
-  isTimedOut: boolean;
 };
 
-// Sends raw bytes to the proxy and collects whatever comes back until the proxy closes the connection.
+// Sends raw bytes to the proxy and collects whatever comes back until the proxy closes the connection, which it must do in time.
 export const exchangeWithProxy = async ({
   proxyPort,
   chunks,
@@ -149,6 +149,10 @@ export const exchangeWithProxy = async ({
 
   clearTimeout(timeout);
 
+  if (isTimedOut) {
+    throw new Error('The proxy kept the connection open');
+  }
+
   const received = Buffer.concat(receivedChunks);
   const firstLineEnd = received.indexOf('\r\n');
 
@@ -156,7 +160,6 @@ export const exchangeWithProxy = async ({
     received,
     statusLine:
       firstLineEnd === -1 ? null : received.toString('latin1', 0, firstLineEnd),
-    isTimedOut,
   };
 };
 
