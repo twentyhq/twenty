@@ -22,7 +22,6 @@ If Allo stops sending calls, the connection says so in Twenty: reconnect to fix 
 - Filing calls on the people you talked to, so they show on their records
 - Recordings, transcripts and AI summaries
 - Tags and summary edits made in Allo after the call
-- Removing the Allo webhooks when the app is uninstalled
 
 ## Development
 
