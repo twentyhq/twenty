@@ -33,6 +33,7 @@ import { RecordSharingToolsModule } from 'src/engine/permissions/record-share/to
 import { SearchToolsModule } from 'src/engine/core-modules/search/tools/search-tools.module';
 import { RelatedRecordPathToolsModule } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tools.module';
 import { RoleToolsModule } from 'src/engine/metadata-modules/role/tools/role-tools.module';
+import { FrontComponentToolsModule } from 'src/engine/metadata-modules/front-component/tools/front-component-tools.module';
 import { ViewToolsModule } from 'src/engine/metadata-modules/view/tools/view-tools.module';
 import { WebhookToolsModule } from 'src/engine/metadata-modules/webhook/tools/webhook-tools.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -56,6 +57,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     PermissionsModule,
     RecordSharingToolsModule,
     ViewToolsModule,
+    FrontComponentToolsModule,
     WorkspaceCacheModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
     McpServerClientModule,
