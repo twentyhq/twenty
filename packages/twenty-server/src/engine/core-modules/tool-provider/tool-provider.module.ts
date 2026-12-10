@@ -18,6 +18,7 @@ import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provide
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { ToolModule } from 'src/engine/core-modules/tool/tool.module';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
+import { McpServerToolsModule } from 'src/engine/metadata-modules/mcp-server/tools/mcp-server-tools.module';
 import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
 import { AgentToolsModule } from 'src/engine/metadata-modules/ai/ai-agent/tools/agent-tools.module';
 import { AgentChatToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/agent-chat-tools.module';
@@ -32,6 +33,7 @@ import { RecordSharingToolsModule } from 'src/engine/permissions/record-share/to
 import { SearchToolsModule } from 'src/engine/core-modules/search/tools/search-tools.module';
 import { RelatedRecordPathToolsModule } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tools.module';
 import { RoleToolsModule } from 'src/engine/metadata-modules/role/tools/role-tools.module';
+import { FrontComponentToolsModule } from 'src/engine/metadata-modules/front-component/tools/front-component-tools.module';
 import { ViewToolsModule } from 'src/engine/metadata-modules/view/tools/view-tools.module';
 import { WebhookToolsModule } from 'src/engine/metadata-modules/webhook/tools/webhook-tools.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -55,6 +57,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     PermissionsModule,
     RecordSharingToolsModule,
     ViewToolsModule,
+    FrontComponentToolsModule,
     WorkspaceCacheModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
     McpServerClientModule,
@@ -63,6 +66,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     RoleToolsModule,
     RelatedRecordPathToolsModule,
     AgentToolsModule,
+    McpServerToolsModule,
     SkillToolsModule,
     AgentChatToolsModule,
     MetadataToolsModule,

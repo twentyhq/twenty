@@ -95,75 +95,68 @@ Granting write access on an object without read access is invalid.",
     "name": "create_role",
   },
   {
-    "description": "Update an existing role's label, description, icon, global record permissions, settings access, or assignability.
+    "description": "Update an existing role's label, description, icon, global record permissions, settings access, or assignability. Omitted fields are left untouched.
 
 System-managed roles (isEditable=false, like Admin) cannot be updated. Updates that would remove your own access to role management are rejected.",
     "inputSchema": {
       "properties": {
-        "roleId": {
+        "canAccessAllTools": {
+          "description": "Grants access to all workspace tools",
+          "type": "boolean",
+        },
+        "canBeAssignedToAgents": {
+          "description": "Whether the role can be assigned to AI agents",
+          "type": "boolean",
+        },
+        "canBeAssignedToApiKeys": {
+          "description": "Whether the role can be assigned to API keys",
+          "type": "boolean",
+        },
+        "canBeAssignedToUsers": {
+          "description": "Whether the role can be assigned to users",
+          "type": "boolean",
+        },
+        "canDestroyAllObjectRecords": {
+          "description": "Default destroy access on all objects",
+          "type": "boolean",
+        },
+        "canReadAllObjectRecords": {
+          "description": "Default read access on all objects",
+          "type": "boolean",
+        },
+        "canSoftDeleteAllObjectRecords": {
+          "description": "Default soft-delete access on all objects",
+          "type": "boolean",
+        },
+        "canUpdateAllObjectRecords": {
+          "description": "Default update access on all objects",
+          "type": "boolean",
+        },
+        "canUpdateAllSettings": {
+          "description": "Grants full settings/admin access",
+          "type": "boolean",
+        },
+        "description": {
+          "description": "New description",
+          "type": "string",
+        },
+        "icon": {
+          "description": "New icon identifier",
+          "type": "string",
+        },
+        "id": {
           "description": "Id of the role to update",
           "format": "uuid",
           "type": "string",
         },
-        "update": {
-          "description": "Fields to change; omitted fields are left untouched",
-          "properties": {
-            "canAccessAllTools": {
-              "description": "Grants access to all workspace tools",
-              "type": "boolean",
-            },
-            "canBeAssignedToAgents": {
-              "description": "Whether the role can be assigned to AI agents",
-              "type": "boolean",
-            },
-            "canBeAssignedToApiKeys": {
-              "description": "Whether the role can be assigned to API keys",
-              "type": "boolean",
-            },
-            "canBeAssignedToUsers": {
-              "description": "Whether the role can be assigned to users",
-              "type": "boolean",
-            },
-            "canDestroyAllObjectRecords": {
-              "description": "Default destroy access on all objects",
-              "type": "boolean",
-            },
-            "canReadAllObjectRecords": {
-              "description": "Default read access on all objects",
-              "type": "boolean",
-            },
-            "canSoftDeleteAllObjectRecords": {
-              "description": "Default soft-delete access on all objects",
-              "type": "boolean",
-            },
-            "canUpdateAllObjectRecords": {
-              "description": "Default update access on all objects",
-              "type": "boolean",
-            },
-            "canUpdateAllSettings": {
-              "description": "Grants full settings/admin access",
-              "type": "boolean",
-            },
-            "description": {
-              "description": "New description",
-              "type": "string",
-            },
-            "icon": {
-              "description": "New icon identifier",
-              "type": "string",
-            },
-            "label": {
-              "description": "New display name",
-              "minLength": 1,
-              "type": "string",
-            },
-          },
-          "type": "object",
+        "label": {
+          "description": "New display name",
+          "minLength": 1,
+          "type": "string",
         },
       },
       "required": [
-        "roleId",
-        "update",
+        "id",
       ],
       "type": "object",
     },
@@ -175,14 +168,14 @@ System-managed roles (isEditable=false, like Admin) cannot be updated. Updates t
 System-managed roles (isEditable=false, like Admin), the workspace default role, and roles you are assigned to cannot be deleted.",
     "inputSchema": {
       "properties": {
-        "roleId": {
+        "id": {
           "description": "Id of the role to delete",
           "format": "uuid",
           "type": "string",
         },
       },
       "required": [
-        "roleId",
+        "id",
       ],
       "type": "object",
     },

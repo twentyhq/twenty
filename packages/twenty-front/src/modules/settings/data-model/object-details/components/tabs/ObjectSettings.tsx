@@ -11,12 +11,17 @@ import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObje
 import { SettingsObjectRelatedRecordPathsSection } from '@/related-record-paths/components/SettingsObjectRelatedRecordPathsSection';
 import { useHasRelatedRecordPathsEntitlement } from '@/related-record-paths/hooks/useHasRelatedRecordPathsEntitlement';
 import { SettingsCard } from '@/settings/components/SettingsCard';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { SettingsUpdateDataModelObjectAboutForm } from '@/settings/data-model/object-details/components/SettingsUpdateDataModelObjectAboutForm';
 import { SettingsObjectValidationRulesSection } from '@/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection';
+import { SETTINGS_OBJECT_DETAIL_PAGE_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs';
+import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
+import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailTabs';
+import { getSettingsObjectDetailVisibility } from '@/settings/data-model/object-details/utils/getSettingsObjectDetailVisibility';
 import { SettingsDataModelObjectSettingsFormCard } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectSettingsFormCard';
 import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import {
   type SettingsDataModelObjectAboutFormValues,
   settingsDataModelObjectAboutFormSchema,
@@ -37,7 +42,6 @@ import { Section } from 'twenty-ui/components/layout';
 import { IconArchive, IconBolt, IconSearch, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
-import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 type ObjectSettingsProps = {
@@ -64,6 +68,11 @@ const StyledDangerButtonsContainer = styled.div`
 `;
 
 const DELETE_OBJECT_MODAL_ID = 'delete-object-confirmation-modal';
+
+const SETTINGS_TAB =
+  SETTINGS_OBJECT_DETAIL_PAGE_TABS[
+    SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.SETTINGS
+  ];
 
 export const ObjectSettings = ({
   objectMetadataItem,
@@ -104,8 +113,14 @@ export const ObjectSettings = ({
   const isReadOnly =
     isObjectMetadataReadOnly({ objectMetadataItem }) || isDDLLocked;
 
+  const {
+    isRelatedRecordsSectionShown,
+    isValidationRulesSectionShown,
+    isDangerZoneSectionShown,
+  } = getSettingsObjectDetailVisibility({ objectMetadataItem, isReadOnly });
+
   const hasValidationRulesEntitlement = useHasValidationRulesEntitlement();
-  const hasRolesPermission = useHasPermissionFlag(PermissionFlagType.ROLES);
+  const { hasRequiredAccess } = useSettingsRequiredAccess();
   const hasRelatedRecordPathsEntitlement =
     useHasRelatedRecordPathsEntitlement();
 
@@ -166,97 +181,134 @@ export const ObjectSettings = ({
             objectMetadataItem={objectMetadataItem}
           />
         </Section.Root>
-        {hasRolesPermission && !objectMetadataItem.isRemote && (
-          <Section.Root>
-            <Section.Header
-              title={t`Related records`}
-              description={t`Records reached through these relations follow access to ${objectLabel}.`}
-              actions={
-                <OrganizationAdornment
-                  tooltipContent={
-                    hasRelatedRecordPathsEntitlement
-                      ? undefined
-                      : t`Upgrade to Organization to change related records`
+        {isRelatedRecordsSectionShown &&
+          hasRequiredAccess(
+            SETTINGS_TAB.sections[
+              SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS
+            ],
+          ) && (
+            <SettingsSectionAnchor
+              sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS}
+            >
+              <Section.Root>
+                <Section.Header
+                  title={t(
+                    SETTINGS_TAB.sections[
+                      SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS
+                    ].label,
+                  )}
+                  description={t`Records reached through these relations follow access to ${objectLabel}.`}
+                  actions={
+                    <OrganizationAdornment
+                      tooltipContent={
+                        hasRelatedRecordPathsEntitlement
+                          ? undefined
+                          : t`Upgrade to Organization to change related records`
+                      }
+                    />
                   }
                 />
-              }
-            />
-            <SettingsObjectRelatedRecordPathsSection
-              objectMetadataItem={objectMetadataItem}
-              isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
-            />
-          </Section.Root>
-        )}
-        {!objectMetadataItem.isRemote && !objectMetadataItem.isSystem && (
-          <Section.Root>
-            <Section.Header
-              title={t`Validation rules`}
-              description={t`Block records that break your rules, like an opportunity marked Won with no amount. Checked on every save.`}
-              actions={<OrganizationAdornment />}
-            />
-            {hasValidationRulesEntitlement ? (
-              <SettingsObjectValidationRulesSection
-                objectMetadataItem={objectMetadataItem}
-                isReadOnly={isReadOnly}
+                <SettingsObjectRelatedRecordPathsSection
+                  objectMetadataItem={objectMetadataItem}
+                  isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
+                />
+              </Section.Root>
+            </SettingsSectionAnchor>
+          )}
+        {isValidationRulesSectionShown && (
+          <SettingsSectionAnchor
+            sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.VALIDATION_RULES}
+          >
+            <Section.Root>
+              <Section.Header
+                title={t(
+                  SETTINGS_TAB.sections[
+                    SETTINGS_OBJECT_DETAIL_SECTION_IDS.VALIDATION_RULES
+                  ].label,
+                )}
+                description={t`Block records that break your rules, like an opportunity marked Won with no amount. Checked on every save.`}
+                actions={<OrganizationAdornment />}
               />
-            ) : (
-              <SettingsEnterpriseFeatureGateCard
-                title={t`Organization feature`}
-                description={t`Upgrade to Organization to set validation rules.`}
-                buttonTitle={t`Activate`}
-              />
-            )}
-          </Section.Root>
-        )}
-        <Section.Root>
-          <Section.Header
-            title={t`Advanced`}
-            description={t`Settings most workspaces never need to change`}
-          />
-          <StyledLinkCardsContainer>
-            <SettingsTranslationsCard
-              objectNamePlural={objectMetadataItem.namePlural}
-              disabled={hasUnsavedAboutEdits}
-            />
-            <SettingsCard
-              to={getSettingsPath(SettingsPath.ObjectSearch, {
-                objectNamePlural: objectMetadataItem.namePlural,
-              })}
-              Icon={<IconSearch size={theme.icon.size.md} />}
-              title={t`Configure search`}
-            />
-            <SettingsCard
-              to={getSettingsPath(SettingsPath.ObjectIndexes, {
-                objectNamePlural: objectMetadataItem.namePlural,
-              })}
-              Icon={<IconBolt size={theme.icon.size.md} />}
-              title={t`Manage indexes`}
-            />
-          </StyledLinkCardsContainer>
-        </Section.Root>
-        {!isReadOnly && (
-          <Section.Root>
-            <Section.Header
-              title={t`Danger zone`}
-              description={t`Deactivate object`}
-            />
-            <StyledDangerButtonsContainer>
-              <Button
-                startIcon={<IconArchive />}
-                size="sm"
-                onClick={handleDisable}
-              >{t`Deactivate`}</Button>
-              {getIsMetadataItemCustom(objectMetadataItem) && (
-                <Button
-                  startIcon={<IconTrash />}
-                  size="sm"
-                  onClick={handleDelete}
-                  variant="outline"
-                  color="danger"
-                >{t`Delete`}</Button>
+              {hasValidationRulesEntitlement ? (
+                <SettingsObjectValidationRulesSection
+                  objectMetadataItem={objectMetadataItem}
+                  isReadOnly={isReadOnly}
+                />
+              ) : (
+                <SettingsEnterpriseFeatureGateCard
+                  title={t`Organization feature`}
+                  description={t`Upgrade to Organization to set validation rules.`}
+                  buttonTitle={t`Activate`}
+                />
               )}
-            </StyledDangerButtonsContainer>
+            </Section.Root>
+          </SettingsSectionAnchor>
+        )}
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.ADVANCED}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(
+                SETTINGS_TAB.sections[
+                  SETTINGS_OBJECT_DETAIL_SECTION_IDS.ADVANCED
+                ].label,
+              )}
+              description={t`Settings most workspaces never need to change`}
+            />
+            <StyledLinkCardsContainer>
+              <SettingsTranslationsCard
+                objectNamePlural={objectMetadataItem.namePlural}
+                disabled={hasUnsavedAboutEdits}
+              />
+              <SettingsCard
+                to={getSettingsPath(SettingsPath.ObjectSearch, {
+                  objectNamePlural: objectMetadataItem.namePlural,
+                })}
+                Icon={<IconSearch size={theme.icon.size.md} />}
+                title={t`Configure search`}
+              />
+              <SettingsCard
+                to={getSettingsPath(SettingsPath.ObjectIndexes, {
+                  objectNamePlural: objectMetadataItem.namePlural,
+                })}
+                Icon={<IconBolt size={theme.icon.size.md} />}
+                title={t`Manage indexes`}
+              />
+            </StyledLinkCardsContainer>
           </Section.Root>
+        </SettingsSectionAnchor>
+        {isDangerZoneSectionShown && (
+          <SettingsSectionAnchor
+            sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.DANGER_ZONE}
+          >
+            <Section.Root>
+              <Section.Header
+                title={t(
+                  SETTINGS_TAB.sections[
+                    SETTINGS_OBJECT_DETAIL_SECTION_IDS.DANGER_ZONE
+                  ].label,
+                )}
+                description={t`Deactivate object`}
+              />
+              <StyledDangerButtonsContainer>
+                <Button
+                  startIcon={<IconArchive />}
+                  size="sm"
+                  onClick={handleDisable}
+                >{t`Deactivate`}</Button>
+                {getIsMetadataItemCustom(objectMetadataItem) && (
+                  <Button
+                    startIcon={<IconTrash />}
+                    size="sm"
+                    onClick={handleDelete}
+                    variant="outline"
+                    color="danger"
+                  >{t`Delete`}</Button>
+                )}
+              </StyledDangerButtonsContainer>
+            </Section.Root>
+          </SettingsSectionAnchor>
         )}
         <ConfirmationDialog
           dialogId={DELETE_OBJECT_MODAL_ID}

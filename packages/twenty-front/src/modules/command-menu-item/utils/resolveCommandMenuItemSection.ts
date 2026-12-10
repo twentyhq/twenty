@@ -4,6 +4,7 @@ import { COMMAND_MENU_ITEM_SECTION_BY_AVAILABILITY_TYPE } from '@/command-menu-i
 import { COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY } from '@/command-menu-item/constants/CommandMenuItemSectionByEngineComponentKey';
 import { type CommandMenuItemDefinition } from '@/command-menu-item/types/CommandMenuItemDefinition';
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
+import { isSettingsSubPageNavigationCommandMenuItem } from '@/command-menu-item/utils/isSettingsSubPageNavigationCommandMenuItem';
 import { type EngineComponentKey } from '~/generated-metadata/graphql';
 
 const sectionByEngineComponentKey: Partial<
@@ -21,10 +22,15 @@ export const resolveCommandMenuItemSection = (
   commandMenuItem: Pick<
     CommandMenuItemDefinition,
     'engineComponentKey' | 'availabilityType' | 'creationTargetObjectMetadataId'
-  >,
+  > &
+    Partial<Pick<CommandMenuItemDefinition, 'payload'>>,
 ): CommandMenuItemSection => {
   if (isPerObjectCreationCommandMenuItem(commandMenuItem)) {
     return 'CREATE_RECORD';
+  }
+
+  if (isSettingsSubPageNavigationCommandMenuItem(commandMenuItem)) {
+    return 'SETTINGS';
   }
 
   return (
